@@ -50,6 +50,7 @@ export {
   hasBracketError,
   identifiedErrorToMessage,
   isTypeError,
+  getDefinedSymbol,
 } from './utils';
 
 export { unnestTableRows } from './tools';
@@ -65,4 +66,4 @@ export * from './computer';
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
-export type { IdentifiedBlock } from './types';
+export type { IdentifiedBlock, BlocksInUseInformation } from './types';

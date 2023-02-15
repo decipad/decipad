@@ -9,6 +9,7 @@ import {
 import {
   assertElementType,
   insertNodes,
+  placeholderForCalculationLine,
   useNodeText,
 } from '@decipad/editor-utils';
 import {
@@ -19,17 +20,18 @@ import {
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
-import { useCallback, useMemo } from 'react';
 import { DraggableBlock } from '../block-management';
+import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
-import { useOnBlurNormalize } from '../hooks';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useOnDragEnd } from '../utils/useDnd';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -108,6 +110,8 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     [computer, editor, element, isReadOnly, lineResult]
   );
 
+  const onDragEnd = useOnDragEnd();
+
   const {
     closeEditor,
     focusNumber,
@@ -127,7 +131,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     closeEditor(element.id, focusNumber);
   }, [focusNumber, closeEditor, element.id]);
 
-  const isNameUsed = computer.isInUse$.use(lineId);
+  const [aPlaceholder] = useState(placeholderForCalculationLine());
 
   return (
     <DraggableBlock
@@ -135,7 +139,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? 'name-used' : undefined}
+      dependencyId={lineId}
       id={lineId}
       hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
@@ -147,11 +151,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         <UICodeLine
           highlight={selected}
           result={lineResult}
-          placeholder="Distance = 60 km/h * Time"
+          placeholder={aPlaceholder}
           syntaxError={syntaxError}
           isEmpty={isEmpty}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
+          onDragEnd={onDragEnd}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           hasNextSibling={!teleport && siblingCodeLines?.hasNext}
           hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}

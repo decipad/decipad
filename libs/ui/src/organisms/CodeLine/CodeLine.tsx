@@ -16,6 +16,7 @@ import {
   wiggle,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
+import { resultBubbleStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
@@ -117,7 +118,7 @@ const placeholderStyles = css(codeStyles, {
   },
 });
 
-const inlineResultStyles = css(p14Regular, {
+const inlineResultStyles = css(p14Regular, resultBubbleStyles, {
   ':empty': { display: 'none' },
 
   overflow: 'hidden',
@@ -126,9 +127,6 @@ const inlineResultStyles = css(p14Regular, {
 
   padding: '2px 8px',
 
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
-  borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   [smallScreenQuery]: {
@@ -170,6 +168,7 @@ interface CodeLineProps {
   readonly isEmpty?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
+  readonly onDragEnd?: (e: React.DragEvent) => void;
   readonly onClickedResult?: (arg0: Result.Result) => void;
   readonly hasNextSibling?: boolean;
   readonly hasPreviousSibling?: boolean;
@@ -186,6 +185,7 @@ export const CodeLine = ({
   isEmpty = false,
   onDragStartInlineResult,
   onDragStartCell,
+  onDragEnd,
   onClickedResult,
   hasNextSibling,
   hasPreviousSibling,
@@ -212,6 +212,7 @@ export const CodeLine = ({
         highlight && highlightedLineStyles,
       ]}
       spellCheck={false}
+      data-testid="code-line"
     >
       <code css={codeStyles}>{children}</code>
       {placeholder && isEmpty && (
@@ -233,7 +234,10 @@ export const CodeLine = ({
             onDragStartInlineResult?.(e);
             setGrabbing(true);
           }}
-          onDragEnd={() => setGrabbing(false)}
+          onDragEnd={(e) => {
+            onDragEnd?.(e);
+            setGrabbing(false);
+          }}
         >
           {inline}
         </div>
@@ -247,11 +251,17 @@ export function useResultInfo({
   result,
   syntaxError,
   onDragStartCell,
+  onDragEnd,
   onClickedResult,
   element,
 }: Pick<
   CodeLineProps,
-  'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult' | 'element'
+  | 'result'
+  | 'syntaxError'
+  | 'onDragStartCell'
+  | 'onDragEnd'
+  | 'onClickedResult'
+  | 'element'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
   const onOutputClick = useEventNoEffect(
     useCallback(() => {
@@ -296,6 +306,7 @@ export function useResultInfo({
             {...result}
             variant="block"
             onDragStartCell={onDragStartCell}
+            onDragEnd={onDragEnd}
             element={element}
           />
         </output>

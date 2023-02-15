@@ -14,10 +14,12 @@ import Resource from '@decipad/graphqlresource';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined, identity } from '@decipad/utils';
+import { timestamp } from '@decipad/services/utils';
 import assert from 'assert';
 import {
   getNotebookInitialState,
-  getNotebooks,
+  getNotebooksSharedWith,
+  getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { nanoid } from 'nanoid';
 import {
@@ -26,7 +28,6 @@ import {
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
-import timestamp from '../utils/timestamp';
 import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
 import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
@@ -97,9 +98,20 @@ const resolvers = {
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
     ) {
-      return getNotebooks({
+      return getWorkspaceNotebooks({
         user: loadUser(context),
         workspaceId,
+        page,
+      });
+    },
+
+    async padsSharedWithMe(
+      _: unknown,
+      { page }: { page: PageInput },
+      context: GraphqlContext
+    ) {
+      return getNotebooksSharedWith({
+        user: requireUser(context),
         page,
       });
     },

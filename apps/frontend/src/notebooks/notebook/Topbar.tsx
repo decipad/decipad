@@ -8,9 +8,11 @@ type TopbarProps = {
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
   readonly hasUnpublishedChanges: boolean;
+  readonly isPublishing?: boolean;
   readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
   readonly inviteEditorByEmail?: (email: string) => Promise<void>;
+  readonly removeEditorById?: (userId: string) => Promise<void>;
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
 };
@@ -19,11 +21,13 @@ const Topbar: FC<TopbarProps> = ({
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
+  isPublishing,
   duplicateNotebook,
   removeLocalChanges,
   publishNotebook = noop,
   unpublishNotebook = noop,
   inviteEditorByEmail = () => Promise.resolve(),
+  removeEditorById = () => Promise.resolve(),
 }) => {
   if (!notebook) {
     return null;
@@ -36,6 +40,7 @@ const Topbar: FC<TopbarProps> = ({
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}
       isPublished={notebook.isPublic || undefined}
+      isPublishing={isPublishing}
       onRevertChanges={removeLocalChanges}
       hasLocalChanges={hasLocalChanges}
       hasUnpublishedChanges={hasUnpublishedChanges}
@@ -43,6 +48,7 @@ const Topbar: FC<TopbarProps> = ({
       onPublish={publishNotebook}
       onUnpublish={unpublishNotebook}
       onInvite={inviteEditorByEmail}
+      onRemove={removeEditorById}
     />
   );
 };

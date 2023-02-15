@@ -66,7 +66,7 @@ test.describe('Calculation Blocks v2', () => {
     await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name1/);
 
     // Blur the variable name to make it realize the name is bad
-    await keyPress(page, 'ArrowDown');
+    await keyPress(page, 'Tab');
 
     await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
   });
@@ -82,7 +82,7 @@ test.describe('Calculation Blocks v2', () => {
     );
 
     // Blur it so it auto-fills some name into it
-    await keyPress(page, 'ArrowDown');
+    await keyPress(page, 'Tab');
 
     await expect(getStructuredVarNames(page).nth(lineNo)).toHaveText(/Name2/);
   });
@@ -134,10 +134,12 @@ test.describe('Calculation Blocks v2', () => {
     // Drag into a paragraph -> creates a magic number
     await (
       await getResults(page).nth(dragLineNo)
-    ).dragTo(page.locator('[data-slate-editor] p >> nth=-1'));
+    ).dragTo(page.locator('[data-testid="paragraph-wrapper"] >> nth=-1'));
 
     await expect(
-      page.locator('p [data-testid="number-result:555"]')
+      page.locator(
+        '[data-testid="paragraph-wrapper"] [data-testid="number-result:555"]'
+      )
     ).toBeVisible();
   });
 
