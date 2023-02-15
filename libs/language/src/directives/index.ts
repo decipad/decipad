@@ -6,10 +6,10 @@ import { directives } from './directives';
 
 export const expandDirectiveToType = (
   ctx: Context,
-  root: AST.AnyDirective
+  root: AST.Directive
 ): Promise<Type> => directives[root.args[0]].getType(ctx, root);
 
 export const expandDirectiveToValue = (
   realm: Realm,
-  root: AST.AnyDirective
+  root: AST.Directive
 ): Promise<Value> => directives[root.args[0]].getValue(realm, root);

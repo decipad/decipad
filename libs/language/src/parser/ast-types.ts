@@ -166,19 +166,12 @@ export interface SelectDirective {
   end?: Pos;
 }
 
-export interface AnyDirective {
+export interface Directive {
   type: 'directive';
   args: [string, ...Node[]];
   start?: Pos;
   end?: Pos;
 }
-
-export type Directive =
-  | AsDirective
-  | OfDirective
-  | OverDirective
-  | SelectDirective
-  | AnyDirective;
 
 // Columns, tables
 export interface ColumnItems {
@@ -375,6 +368,10 @@ export type Expression =
   | Sequence
   | Date
   | Directive
+  | AsDirective
+  | OfDirective
+  | OverDirective
+  | SelectDirective
   | MatrixRef
   | Match
   | Tiered;

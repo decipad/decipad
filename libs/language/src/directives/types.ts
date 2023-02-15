@@ -6,7 +6,7 @@ import type { Value } from '../value';
  * Often these are expressions that could've been modeled as function calls
  * But aren't because they need to see the AST to determine their result.
  */
-export interface DirectiveImpl<D extends AST.AnyDirective = AST.AnyDirective> {
+export interface DirectiveImpl<D extends AST.Directive = AST.Directive> {
   getType(ctx: Context, root: D): Promise<Type>;
   getValue(ctx: Realm, root: D): Promise<Value>;
 }

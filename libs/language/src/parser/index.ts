@@ -6,6 +6,7 @@ import { parse as languageParse } from './parser';
 import { SyntaxError } from './SyntaxError';
 
 export { nodeTypes } from './ast-types';
+export { decilang } from './decilang-tag';
 
 export { AST, Parser, n, SyntaxError };
 
