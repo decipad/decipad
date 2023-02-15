@@ -38,6 +38,20 @@ export default function GenericInvite({
       <Head />
       <Preview>{preview}</Preview>
       <Section style={main}>
+        <style>
+          {`
+            @media (prefers-color-scheme: dark) {
+              .logo {
+                filter: invert(1);
+              }
+
+              .button {
+                color: #161f2c;
+                background-color: #c1fa6b;
+              }
+            }
+          `}
+        </style>
         <Container style={container}>
           <Section style={{ marginTop: '32px' }}>
             <Img
@@ -46,6 +60,7 @@ export default function GenericInvite({
               width="42"
               alt="Vercel"
               style={logo}
+              className="logo"
             />
           </Section>
           <Text style={h1}>
@@ -59,7 +74,13 @@ export default function GenericInvite({
             <strong>{serviceName}</strong>.
           </Text>
           <Section style={{ textAlign: 'center' }}>
-            <Button pX={20} pY={12} style={btn} href={resourceUrl}>
+            <Button
+              pX={20}
+              pY={12}
+              style={btn}
+              href={resourceUrl}
+              className="button"
+            >
               View the {resourceType}
             </Button>
           </Section>
@@ -124,14 +145,10 @@ const container = {
   width: '465px',
 };
 
-const logo = {
+const logo: React.CSSProperties = {
   margin: '0 auto',
   objectPosition: 'left',
   objectFit: 'cover',
-
-  '@media (prefers-color-scheme: dark)': {
-    filter: 'invert(1)',
-  },
 };
 
 const h1 = {
@@ -174,11 +191,6 @@ const btn = {
   lineHeight: '40px',
   textDecoration: 'none',
   textAlign: 'center' as const,
-
-  '@media (prefers-color-scheme: dark)': {
-    color: '#161f2c',
-    backgroundColor: '#c1fa6b',
-  },
 };
 
 const hr = {
