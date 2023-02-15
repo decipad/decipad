@@ -1,3 +1,4 @@
+import Boom from '@hapi/boom';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
@@ -11,9 +12,12 @@ type Handler = (
 
 export const handler: Handler = async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
+  if (!notebookId) {
+    throw Boom.badRequest('no notebook id');
+  }
   return {
     statusCode: 200,
-    body: await renderNotebook({ notebookId, cookies: req.cookies }),
+    body: await renderNotebook({ notebookId, cookies: req.cookies ?? [] }),
     headers: {
       'content-type': 'text/html',
     },

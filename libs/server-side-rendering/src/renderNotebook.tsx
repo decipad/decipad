@@ -1,8 +1,5 @@
-/* eslint-disable no-promise-executor-return */
 /* eslint-disable no-underscore-dangle */
 /* eslint-disable import/no-extraneous-dependencies */
-/* eslint-disable react/jsx-pascal-case */
-import { app } from '@decipad/config';
 import {
   createClient,
   dedupExchange,
@@ -14,15 +11,20 @@ import { Script } from 'node:vm';
 import { renderToPipeableStream } from 'react-dom/server';
 import type { JSDOM } from 'jsdom';
 import { ReactNode } from 'react';
+import { readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+import { app } from '@decipad/config';
 import { getDefined } from '@decipad/utils';
 import { setupDOMExtensions } from './setupDOMExtensions';
 import { cookieToSetCookieHeader } from './utils/cookieToSetCookieHeader';
 import { App } from './App';
 import { bufferStream } from './utils/bufferStream';
+import { fetchReplacement } from './utils/fetchReplacement';
 
 interface RenderDependencies {
   element: () => ReactNode;
   prepass: (element: ReactNode) => Promise<string>;
+  indexHtml: string;
   extractData: () => unknown;
 }
 
@@ -43,25 +45,17 @@ function runApp() {
     const data = JSON.stringify(dependencies.extractData());
 
     console.log('DATA:', data);
-    const html = markup.replace(
-      '%DECI_SCRIPT%',
-      `
+    const html =
+      `<script>
       window.__REQUIRE_HYDRATION__ = true;
       window.__URQL_DATA__ = JSON.parse(${JSON.stringify(data)});
-      `.trim()
-    );
+      </script>`.trim() + markup;
     console.log('PREPASS FINISHED', html);
-    return html;
+    return dependencies.indexHtml
+      .replace('%DECIPAD_ROOT%', html)
+      .replace('<script defer="defer" src="/index.js"></script>', '');
   });
 }
-
-const fetchReplacement = (window: Window) => {
-  const { fetch: originalFetch } = window;
-  return (...args: Parameters<typeof fetch>) => {
-    console.log('fetch', args);
-    return originalFetch.apply(window, args);
-  };
-};
 
 const setupGlobal = async (
   dom: JSDOM,
@@ -97,6 +91,10 @@ const setupGlobal = async (
             onError,
           });
         }),
+      indexHtml: await readFile(
+        join('src', 'http', 'get-n-000notebookid', 'index.html'),
+        'utf-8'
+      ),
       extractData: () => ssrExchange.extractData(),
     },
   });
