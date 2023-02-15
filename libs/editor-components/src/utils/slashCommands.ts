@@ -15,7 +15,6 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
-  insertStructuredInput,
   insertDataSet,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
@@ -84,12 +83,6 @@ export const execute = ({
       break;
     case 'dropdown':
       insertDropdownBelow(editor, path, getAvailableIdentifier);
-      break;
-    case 'structured_in':
-      insertStructuredInput(editor, path, getAvailableIdentifier);
-      break;
-    case 'data_set':
-      insertDataSet(editor, path, getAvailableIdentifier);
       break;
     case 'table':
       insertTableBelow(editor, path, getAvailableIdentifier);

@@ -427,6 +427,7 @@ export interface ConnectionRecord extends TableRecordBase {
   gqlstate?: string;
   versionName?: string;
   protocol?: number;
+  expiresAt?: number;
 }
 
 export interface ExternalDataSourceRecord extends TableRecordBase {
@@ -596,6 +597,7 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   data_file_path?: string;
   updatedAt: number;
   version: string;
+  isBackup?: boolean;
 }
 
 export type AllowListRecord = TableRecordBase;

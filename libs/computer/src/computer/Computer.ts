@@ -53,6 +53,7 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
+  Program,
   ProgramBlock,
   UserParseError,
 } from '../types';
@@ -65,6 +66,7 @@ import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
+export type { TokenPos } from './getUsedIdentifiers';
 
 export interface ColumnDesc {
   tableName: string;
@@ -205,6 +207,18 @@ export class Computer {
     return undefined;
   }
 
+  getSymbolOrColumnName$ = listenerHelper(
+    this.results,
+    (_, blockId: string) => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+      return (
+        programBlock?.definesTableColumn?.join('.') ||
+        programBlock?.definesVariable ||
+        this.getSymbolDefinedInBlock(blockId)
+      );
+    }
+  );
+
   isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
     this.isInUse(...blockIds)
   );
@@ -253,20 +267,16 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefined(blockId?: string): AutocompleteName[] {
+  getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
-    const inSymbol = blockId && this.getSymbolDefinedInBlock(blockId);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
-    if (inSymbol) {
-      toIgnore.add(inSymbol);
-    }
     return Array.from(
-      findNames(this.computationRealm, program, toIgnore, inSymbol)
+      findNames(this.computationRealm, program, toIgnore, inBlockId)
     );
   }
 
-  getNamesDefined$ = listenerHelper(this.results, (_, blockId?: string) =>
-    this.getNamesDefined(blockId)
+  getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
+    this.getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
@@ -458,7 +468,7 @@ export class Computer {
 
     return this.results.pipe(
       concatMap(async () => this.expressionResult(exp)),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
@@ -678,6 +688,10 @@ export class Computer {
       inferExpression(this.computationRealm.inferContext, ast)
     );
     return expr.unit;
+  }
+
+  getLatestProgram(): Readonly<Program> {
+    return this.latestProgram;
   }
 
   /** @deprecated */

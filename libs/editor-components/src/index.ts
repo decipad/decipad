@@ -7,7 +7,6 @@ export * from './TeleportEditor';
 export * from './CodeLine';
 export * from './DataSet';
 export * from './Display';
-export * from './StructuredInput';
 export * from './hooks';
 export * from './Import/Import';
 export * from './InteractiveParagraph';

@@ -50,7 +50,6 @@ import {
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
   createSoftBreakPlugin,
-  createStructuredInputPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
   createUpdateComputerPlugin,
@@ -58,6 +57,7 @@ import {
   createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
   createDataSetPlugin,
+  createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -117,9 +117,6 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
-      createStructuredInputPlugin(
-        computer.getAvailableIdentifier.bind(computer)
-      ),
 
       createDataSetPlugin(),
 
@@ -238,6 +235,9 @@ export const plugins = ({
 
       // event interception
       createEventInterceptionSuperHandlerPlugin(),
+
+      // Migrations
+      createMigrateStructuredInputs(),
     ],
     {
       components: components(computer),

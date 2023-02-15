@@ -3,7 +3,7 @@ import { nanoid } from 'nanoid';
 import { queues } from '@architect/functions';
 import tables from '@decipad/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
-import timestamp from '../utils/timestamp';
+import { timestamp } from '@decipad/services/utils';
 import { createVerifier } from '../authentication';
 
 export interface INotifyInviteArguments {
@@ -71,6 +71,11 @@ export async function notify(args: INotifyInviteArguments) {
   const acceptLink = args.isRegistered
     ? args.resourceLink
     : await generateAuthLink(args);
+
+  if (process.env.ARC_ENV !== 'production') {
+    // eslint-disable-next-line no-console
+    console.info('invitation link:\n\n', acceptLink, '\n\n');
+  }
 
   await queues.publish({
     name: 'sendemail',
