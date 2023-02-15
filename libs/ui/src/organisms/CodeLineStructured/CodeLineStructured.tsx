@@ -53,6 +53,22 @@ export const CodeLineStructured = ({
     freshResult.errored === true
   );
 
+  /* Now, I know what you're thinking. A DIV inline?.
+   * Slate, seems to allow inline elements (span, var), to be clicked (And therefore the selection changes).
+   * but it doesn't do this for block elements like DIVs.
+   * Hence why we have this, instead of a span.
+   */
+  const getEquals = () => {
+    return (
+      <div
+        contentEditable={false}
+        css={{ color: grey400.rgb, display: 'inline' }}
+      >
+        ={' '}
+      </div>
+    );
+  };
+
   return (
     <StructuredInputLines>
       <div
@@ -67,9 +83,7 @@ export const CodeLineStructured = ({
           contentEditable={true}
           css={codeContainerStyles}
         >
-          <var contentEditable={false} css={{ color: grey400.rgb }}>
-            ={' '}
-          </var>
+          {getEquals()}
           {codeChild}
         </code>
         <div
