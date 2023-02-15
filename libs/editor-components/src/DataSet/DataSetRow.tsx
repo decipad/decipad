@@ -9,11 +9,11 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { cssVar, MenuItem, MenuList } from '@decipad/ui';
+import { cssVar, MenuItem, MenuList, StructuredInputUnits } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { findNodePath, getParentNode, removeNodes } from '@udecode/plate';
 import { Caret, Number, Trash } from 'libs/ui/src/icons';
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
@@ -27,6 +27,18 @@ export const DataSetRow: PlateComponent = ({
 
   const computer = useComputer();
   const editor = useTEditorRef();
+  const onChangeUnit = useElementMutatorCallback(editor, element, 'unit');
+
+  const parseUnit = useMemo(
+    () => computer.getUnitFromText.bind(computer),
+    [computer]
+  );
+
+  const formatUnit = useMemo(
+    () => computer.formatUnit.bind(computer),
+    [computer]
+  );
+
   const path = findNodePath(editor, element);
   const parent = getParentNode<DataSetElement>(editor, path!)![0];
   const changeSourceColumn = useElementMutatorCallback(
@@ -101,10 +113,12 @@ export const DataSetRow: PlateComponent = ({
         </MenuList>
       </div>
       <div css={typeStyles} contentEditable={false}>
-        Type
-        <div css={{ width: 16, height: 16 }}>
-          <Caret variant="down" />
-        </div>
+        <StructuredInputUnits
+          unit={element.unit}
+          onChangeUnit={onChangeUnit}
+          onParseUnit={parseUnit}
+          formatUnit={formatUnit}
+        />
       </div>
       <aside
         contentEditable={false}
@@ -147,11 +161,10 @@ const columnTriggerStyles = css({
 });
 
 const typeStyles = css({
-  flex: 2,
+  flex: 1,
   width: '100%',
   display: 'flex',
   alignItems: 'center',
-  justifyContent: 'space-between',
-  padding: '8px 4px 8px 4px',
+  justifyContent: 'end',
   border: `1px solid ${cssVar('borderColor')}`,
 });

@@ -222,6 +222,7 @@ export interface DataSetElement extends BaseElement {
 export interface DataSetRowElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET_ROW;
   sourceColumn: string | null;
+  unit?: string | Unit[];
   children: [StructuredVarnameElement];
 }
 
