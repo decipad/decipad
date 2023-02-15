@@ -1,34 +1,24 @@
+import { AST, Computer, Program, SerializedType } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import {
-  AST,
-  Computer,
-  nodeTypes,
-  Program,
-  SerializedType,
-} from '@decipad/computer';
 import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
-import { getNodeString } from '@udecode/plate';
-import { parseCell } from '@decipad/parse';
 import { N } from '@decipad/number';
+import { parseCell } from '@decipad/parse';
+import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
-import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
+import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
-const disallowedNodeTypes: AST.Node['type'][] = [
-  'column',
+const disallowNodeTypes: AST.Node['type'][] = [
   'range',
   'sequence',
   'match',
   'tiered',
 ];
-const allowedNodeTypes = (Object.keys(nodeTypes) as AST.Node['type'][]).filter(
-  (type) => !disallowedNodeTypes.includes(type)
-);
 
 const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
   async (_editor, computer, e: CodeLineV2Element): Promise<Program> => {
@@ -59,7 +49,7 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
           e.id,
           getNodeString(vname),
           getCodeLineSource(sourcetext),
-          allowedNodeTypes
+          disallowNodeTypes
         );
       }
     }
@@ -101,7 +91,7 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
           block.id,
           getNodeString(vname),
           getCodeLineSource(sourcetext),
-          allowedNodeTypes
+          disallowNodeTypes
         ),
       };
     }

@@ -41,7 +41,6 @@ export {
   getUnitByName,
   currencyUnits,
   isStatement,
-  nodeTypes,
 } from '@decipad/language';
 
 export {
@@ -50,6 +49,7 @@ export {
   hasBracketError,
   identifiedErrorToMessage,
   isTypeError,
+  getDefinedSymbol,
 } from './utils';
 
 export { unnestTableRows } from './tools';
