@@ -1,5 +1,10 @@
 import { MyEditor } from '@decipad/editor-types';
-import { insertText, getEditorString, setSelection } from '@udecode/plate';
+import {
+  insertText,
+  getEditorString,
+  setSelection,
+  getPointBefore,
+} from '@udecode/plate';
 import { BaseEditor, Range, Transforms, BasePoint, Editor } from 'slate';
 import type { MenuItem } from './AutoCompleteMenu';
 
@@ -22,26 +27,25 @@ export const commitAutocompleteItem = (
 
   toInsert += item.identifier;
 
-  let moveCursorBy;
+  let moveCursorBack;
   if (item.kind !== 'function') {
     toInsert += ' ';
-    moveCursorBy = toInsert.length;
+    moveCursorBack = false;
   } else {
     toInsert += '()';
-    moveCursorBy = toInsert.length - 1;
+    moveCursorBack = true;
   }
 
   insertText(editor, toInsert);
 
-  // Move cursor to the end of the inserted text (or before the closing parenthesis)
-  const pointToMoveTo = {
-    ...pointBefore,
-    offset: pointBefore.offset + moveCursorBy,
-  };
-  setSelection(editor, {
-    anchor: pointToMoveTo,
-    focus: pointToMoveTo,
-  });
+  // Move cursor to before the closing parenthesis
+  if (editor.selection?.focus && moveCursorBack) {
+    const pointToMoveTo = getPointBefore(editor, editor.selection.focus, {
+      distance: 1,
+      unit: 'character',
+    });
+    setSelection(editor, { anchor: pointToMoveTo, focus: pointToMoveTo });
+  }
 };
 
 const needsSpaceAfter = (character: string) =>
