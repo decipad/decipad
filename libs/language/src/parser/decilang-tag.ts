@@ -1,6 +1,9 @@
 import { AST, parseStatementOrThrow } from '..';
 import { mutateAst, isNode, isIdentifier } from '../utils';
 
+/** Construct a bit of decilang, and interpolate identifiers or other decilang ASTs.
+ * @example
+ *     decilang`${{ name: 'MyVariableName' }} = [1, 2, ${someExpressionAst}]`
 export const decilang = <RetType extends AST.Statement = AST.Statement>(
   strings: TemplateStringsArray,
   ...interpolations: (AST.Node | { name: string })[]
