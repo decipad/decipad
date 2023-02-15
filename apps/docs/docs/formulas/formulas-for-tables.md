@@ -41,7 +41,9 @@ Lets explore an example where we select the **Rent Amount** from the `Expenses` 
 
 ![lookup](./img/lookup3.png)
 
-## Filtering a table - filter()
+On this example we specify `.Amount` to select `$1,500`.
+
+## Filter a table - filter()
 
 You can select the elements from a table based on a condition:
 
@@ -58,7 +60,9 @@ filter(Flights, Flights.PassengerCount <= 140)
 }
 ```
 
-## sortby()
+## Reorder table rows 
+
+### Sort Table rows by column - sortby()
 
 This formula sorts a table by the values of a column:
 
@@ -75,7 +79,7 @@ sortby(Flights, Flights.DepartureTime)
 }
 ```
 
-## reverse()
+### Reverse table rows order - reverse()
 
 This formula reverses a table:
 
