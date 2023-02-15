@@ -65,6 +65,7 @@ export const DeciBoxLogo = (props: SVGProps<SVGSVGElement>) => (
     xmlns="http://www.w3.org/2000/svg"
     {...props}
   >
+    <title>Decipad animated loader</title>
     <path
       d="M0 11C0 4.925 4.925 0 11 0h38c6.075 0 11 4.925 11 11v38c0 6.075-4.925 11-11 11H11C4.925 60 0 55.075 0 49V11Z"
       fill="url(#a)"

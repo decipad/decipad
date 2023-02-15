@@ -11,10 +11,26 @@ interface SetupOptions {
   featureFlags?: Record<Flag, boolean>;
 }
 
+// Dirty hack, but does the job
+export async function waitForLoaderAnimation(page: Page) {
+  const pageHtml = await page.evaluate(() => {
+    return document.body.innerHTML;
+  });
+
+  const loaderTitle = '<title>Decipad animated loader</title>';
+
+  if (pageHtml.includes(loaderTitle)) {
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(300);
+  }
+}
+
 export async function waitForEditorToLoad(
   page: Page,
   options: SetupOptions = { showChecklist: false }
 ) {
+  await waitForLoaderAnimation(page);
+
   await page.locator('[data-slate-editor] h1').waitFor({
     state: 'visible',
     timeout: 30_000,
