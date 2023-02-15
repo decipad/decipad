@@ -37,7 +37,7 @@ Lets explore an example where we select the **Rent Amount** from the `Expenses` 
 
 ### 2. Select a value from a row
 
-You can extract a value by using the `lookup` function and specifying the column name in which said value is located.
+**To select a value from a row** add a dot `.` at the end of the formula `lookup()` with the name of the column you want to select.
 
 ![lookup](./img/lookup3.png)
 
