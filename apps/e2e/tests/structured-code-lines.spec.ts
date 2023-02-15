@@ -144,7 +144,7 @@ test.describe('Calculation Blocks v2', () => {
   });
 
   test('appears as a CodeLineFloat when pressing = in the middle of a line', async () => {
-    await page.locator('[data-slate-editor] p >> nth=-1').click();
+    await page.locator('[data-testid="paragraph-wrapper"] >> nth=-1').click();
 
     await page.keyboard.type('The tax rate is =');
     lineNo += 1;
@@ -162,7 +162,7 @@ test.describe('Calculation Blocks v2', () => {
   });
 
   test('appears as a CodeLineFloat when using the number detector', async () => {
-    await page.locator('[data-slate-editor] p >> nth=-1').click();
+    await page.locator('[data-testid="paragraph-wrapper"] >> nth=-1').click();
 
     await page.keyboard.type('I love the number 3');
     await page.locator('[data-testid="activate-potential-formula"]').click();
