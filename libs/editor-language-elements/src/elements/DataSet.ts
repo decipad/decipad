@@ -54,6 +54,7 @@ export const DataSet: InteractiveLanguageElement = {
         }
 
         // if percentage
+        /*
         if (false) {
           sourceColumn = astNode(
             'directive',
@@ -62,6 +63,7 @@ export const DataSet: InteractiveLanguageElement = {
             astNode('generic-identifier', '%')
           );
         }
+        */
 
         /*
         sourceColumn = astNode(
@@ -90,6 +92,7 @@ export const DataSet: InteractiveLanguageElement = {
       ...columnReassign
     );
     const stat = statementToIdentifiedBlock(element.id, ast, datasetName);
+    // TODO: Return empty table, with the column assignment.
     return [stat];
   },
 };
