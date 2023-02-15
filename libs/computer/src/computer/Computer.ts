@@ -467,8 +467,10 @@ export class Computer {
     const exp = parseExpressionOrThrow(decilang);
 
     return this.results.pipe(
-      concatMap(async () => this.expressionResult(exp)),
-      distinctUntilChanged(dequal)
+      map(() => exp),
+      distinctUntilChanged((cur, next) => dequal(cur, next)),
+      concatMap(async (exp) => this.expressionResult(exp)),
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
