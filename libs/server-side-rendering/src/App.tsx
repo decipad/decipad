@@ -2,6 +2,7 @@
 import { FC } from 'react';
 import { StaticRouter } from 'react-router-dom/server';
 import { Provider as GraphqlProvider, Client } from 'urql';
+// eslint-disable-next-line import/no-relative-packages
 import AppLoader from '../../../apps/frontend/src/AppLoader';
 
 interface AppProps {

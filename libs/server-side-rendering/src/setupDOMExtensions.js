@@ -1,38 +1,18 @@
-import { TextEncoder, TextDecoder } from 'util';
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
-import { app } from '@decipad/config';
 import { noop } from 'lodash';
+import { Script } from 'vm';
 
-const excludeWindowKeys = new Set(['setTimeout']);
-
-let setupDone = false;
-
-export const setupDOMExtensions = async () => {
-  if (setupDone) {
-    return;
-  }
-  const { window } = new JSDOM('', {
-    url: app().urlBase,
+export const setupDOMExtensions = async (location) => {
+  const dom = new JSDOM('', {
+    url: location,
     contentType: 'text/html',
     includeNodeLocations: true,
     storageQuota: 10000000,
+    runScripts: 'dangerously',
   });
 
-  global.window = window;
-  // for (const [key, value] of Object.entries(window)) {
-  //   if (!excludeWindowKeys.has(key)) {
-  //     global[key] = value;
-  //   }
-  // }
-
-  // Text{En,De}coder
-  if (!global.TextEncoder) {
-    global.TextEncoder = TextEncoder;
-    // @ts-expect-error Node's version is a good enough polyfill
-    global.TextDecoder = TextDecoder;
-  }
-
+  const window = dom.window;
   // Blob methods
   window.Blob = class Blob extends window.Blob {
     constructor(parts, ...args) {
@@ -67,8 +47,8 @@ export const setupDOMExtensions = async () => {
   Element.prototype.scrollIntoView = noop;
   Element.prototype.scrollTo = noop;
 
-  // geometry
-  await import('geometry-polyfill');
+  // // geometry
+  // await import('geometry-polyfill');
 
   // resizes
   window.ResizeObserver = class ResizeObserver {
@@ -135,14 +115,30 @@ export const setupDOMExtensions = async () => {
     },
   });
 
-  global.document = window.document;
-  global.navigator = window.navigator;
-  global.Element = window.Element;
-  global.MutationObserver = window.MutationObserver;
-  global.ResizeObserver = window.ResizeObserver;
-  global.devicePixelRatio = window.devicePixelRatio;
-  global.DOMException = window.DOMException;
+  // Text{En,De}coder
+  if (!window.TextEncoder) {
+    window.TextEncoder = TextEncoder;
+    window.TextDecoder = TextDecoder;
+  }
 
-  setupDone = true;
-  console.log('SSR DOM Setup is done');
+  const script = new Script(
+    `
+  globalThis.window = window;
+  globalThis.document = window.document;
+  globalThis.navigator = window.navigator;
+  globalThis.Element = window.Element;
+  globalThis.MutationObserver = window.MutationObserver;
+  globalThis.ResizeObserver = window.ResizeObserver;
+  globalThis.devicePixelRatio = window.devicePixelRatio;
+  globalThis.DOMException = window.DOMException;
+  globalThis.TextEncoder = TextEncoder;
+  globalThis.TextDecoder = TextDecoder;
+`,
+    { displayErrors: true }
+  );
+
+  const context = dom.getInternalVMContext();
+  script.runInContext(context);
+
+  return [dom, context];
 };

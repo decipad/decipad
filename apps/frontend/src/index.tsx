@@ -5,6 +5,7 @@ import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import { serviceWorker } from './serviceWorker';
 import AppLoader from './AppLoader';
+import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 
 suppressWarnings();
 
@@ -13,7 +14,9 @@ if (container) {
   const app = (
     <StrictMode>
       <BrowserRouter>
-        <AppLoader />
+        <GraphqlProvider>
+          <AppLoader />
+        </GraphqlProvider>
       </BrowserRouter>
     </StrictMode>
   );

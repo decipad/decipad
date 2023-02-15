@@ -7,11 +7,13 @@ import { TouchBackend } from 'react-dnd-touch-backend';
 import { QueryParamProvider } from 'use-query-params';
 import { ReactRouter6Adapter } from 'use-query-params/adapters/react-router-6';
 import { AnalyticsProvider } from './AnalyticsProvider';
-import { GraphqlProvider } from './GraphqlProvider';
 import { IntercomProvider } from './IntercomProvider';
 import { UpdatesHandler } from './UpdatesHandler';
 
-const backendForDND = 'ontouchstart' in window ? TouchBackend : HTML5Backend;
+const backendForDND = () =>
+  'window' in globalThis && 'ontouchstart' in window
+    ? TouchBackend
+    : HTML5Backend;
 
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   return (
@@ -19,15 +21,13 @@ export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
       <SessionProvider>
         <UpdatesHandler>
           <QueryParamProvider adapter={ReactRouter6Adapter}>
-            <GraphqlProvider>
-              <AnalyticsProvider>
-                <IntercomProvider>
-                  <DndProvider backend={backendForDND}>
-                    <GlobalStyles>{children}</GlobalStyles>
-                  </DndProvider>
-                </IntercomProvider>
-              </AnalyticsProvider>
-            </GraphqlProvider>
+            <AnalyticsProvider>
+              <IntercomProvider>
+                <DndProvider backend={backendForDND()}>
+                  <GlobalStyles>{children}</GlobalStyles>
+                </DndProvider>
+              </IntercomProvider>
+            </AnalyticsProvider>
           </QueryParamProvider>
         </UpdatesHandler>
       </SessionProvider>

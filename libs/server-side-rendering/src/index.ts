@@ -10,7 +10,6 @@ type Handler = (
 ) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
 
 export const handler: Handler = async (req) => {
-  console.log(req);
   const notebookId = (req.pathParameters ?? {}).notebookid;
   return {
     statusCode: 200,
