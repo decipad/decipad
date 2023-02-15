@@ -27,7 +27,7 @@ Lets explore an example where we select the **Rent Amount** from the `Expenses` 
 
 **To select a table row**, use the formula `lookup()` on a calculation block where you specify the table name on the first parameter and the condition to search on the second one.
 
-Take a look at this example.
+
 ![lookup](./img/lookup0.png)
 ![lookup](./img/lookup2.png)
 
