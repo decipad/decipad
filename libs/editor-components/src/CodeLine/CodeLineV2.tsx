@@ -1,4 +1,10 @@
-import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
+import {
+  IdentifiedError,
+  IdentifiedResult,
+  isValue as isCodeValue,
+  parseExpressionOrThrow,
+  Result,
+} from '@decipad/computer';
 import {
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
@@ -27,14 +33,19 @@ import {
   Tooltip,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
+import { dequal } from 'dequal';
 import { nanoid } from 'nanoid';
 import {
   Children,
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
+  useState,
 } from 'react';
+import { debounceTime, Subject, distinctUntilChanged } from 'rxjs';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
@@ -52,6 +63,26 @@ export const CodeLineV2: PlateComponent = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
+
+  const sourceCode = getNodeString(element.children[1]);
+
+  const subValue = useRef(new Subject<boolean>());
+  const [isValue, setIsValue] = useState(isCodeValue(sourceCode));
+
+  useEffect(() => {
+    try {
+      parseExpressionOrThrow(sourceCode);
+      subValue.current.next(isCodeValue(sourceCode));
+    } catch (e) {
+      // do nothing
+    }
+  }, [sourceCode]);
+
+  useEffect(() => {
+    subValue.current
+      .pipe(debounceTime(0), distinctUntilChanged(dequal))
+      .subscribe(setIsValue);
+  }, []);
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
@@ -171,9 +202,11 @@ export const CodeLineV2: PlateComponent = ({
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           variableNameChild={
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
+            <IsValueContext.Provider value={isValue}>
+              <VarResultContext.Provider value={lineResult}>
+                {childrenArray[0]}
+              </VarResultContext.Provider>
+            </IsValueContext.Provider>
           }
           codeChild={childrenArray[1]}
         />
@@ -186,10 +219,14 @@ export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
+export const IsValueContext = createContext<boolean>(true);
+
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
+  const isValue = useContext(IsValueContext);
+
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
   const empty = getNodeString(props.element).trim() === '';
 
@@ -212,6 +249,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   ? { kind: 'number', unit: null }
                   : varResult?.result.type
               }
+              isValue={isValue}
             >
               {props.children}
             </CodeVariableDefinition>

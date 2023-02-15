@@ -42,9 +42,11 @@ interface NonInteractiveCodeVariableProps {
   readonly children: ReactNode;
   readonly empty: boolean;
   readonly type?: SerializedType | CellValueType;
+  readonly isValue?: boolean;
 }
 
 export const CodeVariableDefinition = ({
+  isValue = true,
   empty,
   children,
   type,
@@ -53,10 +55,7 @@ export const CodeVariableDefinition = ({
 
   return (
     <span
-      css={[
-        varStyles(type?.kind === 'table-formula' ? 'formula' : 'simple'),
-        empty && emptyStyles,
-      ]}
+      css={[varStyles(isValue ? 'simple' : 'formula'), empty && emptyStyles]}
     >
       <span css={Icon && iconStyles} contentEditable={false}>
         {Icon && <Icon />}
