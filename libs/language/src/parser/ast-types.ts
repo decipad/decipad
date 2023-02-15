@@ -137,12 +137,48 @@ export interface Date {
 
 // Directives
 
-export interface Directive {
+export interface AsDirective {
+  type: 'directive';
+  args: ['as', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OfDirective {
+  type: 'directive';
+  args: ['of', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OverDirective {
+  type: 'directive';
+  args: ['over', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+/** @deprecated */
+export interface SelectDirective {
+  type: 'directive';
+  args: ['select', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface AnyDirective {
   type: 'directive';
   args: [string, ...Node[]];
   start?: Pos;
   end?: Pos;
 }
+
+export type Directive =
+  | AsDirective
+  | OfDirective
+  | OverDirective
+  | SelectDirective
+  | AnyDirective;
 
 // Columns, tables
 export interface ColumnItems {
