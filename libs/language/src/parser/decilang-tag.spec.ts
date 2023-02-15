@@ -21,3 +21,9 @@ it('creates ASTs with name interpolations, using the correct identifier type', (
     `"(table-column-assign (tablepartialdef Table) (coldef ColDef) (directive over (ref Ref) (generic-identifier GenericIdentifier)))"`
   );
 });
+
+it('works with column names as well', () => {
+  expect(
+    prettyPrintAST(decilang`Table.${{ name: 'ColName' }}`)
+  ).toMatchInlineSnapshot(`"(prop (ref Table).ColName)"`);
+});
