@@ -9,26 +9,33 @@ Built-in functions that operate on tables.
 
 ## Table lookups - lookup()
 
-The `lookup()` formula lets you access rows and values of your table to inspect or to reuse on calculations.
+The `lookup()` formula lets you access rows and values from a table to inspect or to reuse.
 
 **Syntax:** `lookup( Table, Table Column Condition )`
 
-* **Table** specifies which table you want to look up.
-* **Table Column Condition** selects a row based on your column condition.
+* **Table** specifies your target table.
+* **Table Column Condition** defines a searching condition to match.
 
 
-Take a look at this `Expenses` Table, where we want to select the **Rent Amount**.
+Lets explore an example where we select the **Rent Amount** from the `Expenses` table.
 
 ![lookup](./img/lookup0.png)
 
 
-**Firstly, to select a row**, we specify the name of the `Expenses` table and seach on the column `Expenses.Item` which row has a value equal to `"Rent"`.
 
+### 1. Select a table row
+
+**To select a table row**, use the formula `lookup()` on a calculation block where you specify the table name on the first parameter and the condition to search on the second one.
+
+Take a look at this example where we use the `Expenses` table from above.
+![lookup](./img/lookup0.png)
 ![lookup](./img/lookup2.png)
 
-Check how
+* On the first parameter specify the table name. In this example the table `Expenses`.
+* On the second parameter specify a condition to match the table column. In this example, the row where `Expenses.Item` is equal to `"Rent"`.
 
-**To select a value**
+
+### 2. Select a value from a row
 
 You can extract a value by using the `lookup` function and specifying the column name in which said value is located.
 
