@@ -79,7 +79,7 @@ The `reverse()` formula reverts the order of your table rows.
 
 **Syntax:** `reverse( Table)`
 
-* **Table** specifies your target table.
+* **Table** specifies the table to revert.
 
 ![lookup](./img/filter1.png)
 ![lookup](./img/reverse0.png)
