@@ -170,6 +170,11 @@ const btn = {
   lineHeight: '40px',
   textDecoration: 'none',
   textAlign: 'center' as const,
+
+  '@media (prefers-color-scheme: dark)': {
+    color: '#161f2c',
+    backgroundColor: '#c1fa6b',
+  },
 };
 
 const hr = {
