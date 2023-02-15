@@ -43,7 +43,7 @@ if (shouldOpen) {
 }
 
 const configureWebpack = (config) => {
-  console.log('config.entry', config.entry);
+  // config.mode = 'development';
   // Remove guard against importing modules outside of \`src\`.
   // Needed for workspace projects.
   config.resolve.plugins = config.resolve.plugins.filter(

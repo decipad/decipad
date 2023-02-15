@@ -1,9 +1,11 @@
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
-import { noop } from 'lodash';
-import { Script } from 'vm';
+import { Context, Script } from 'vm';
+import { noop } from '@decipad/utils';
 
-export const setupDOMExtensions = async (location) => {
+export const setupDOMExtensions = async (
+  location: string
+): Promise<[JSDOM, Context]> => {
   const dom = new JSDOM('', {
     url: location,
     contentType: 'text/html',
@@ -12,20 +14,34 @@ export const setupDOMExtensions = async (location) => {
     runScripts: 'dangerously',
   });
 
-  const window = dom.window;
+  const { window } = dom;
+  const { Blob: BlobBase } = window;
   // Blob methods
-  window.Blob = class Blob extends window.Blob {
-    constructor(parts, ...args) {
-      super(parts, ...args);
+  window.Blob = class Blob extends BlobBase {
+    constructor(parts: BlobPart[] | undefined, options?: BlobPropertyBag) {
+      super(parts, options);
       this.text = () =>
-        Buffer.concat(parts.map((part) => Buffer.from(part))).toString();
+        Promise.resolve(
+          Buffer.concat(
+            (parts ?? []).map((part) => Buffer.from(part as Uint8Array))
+          ).toString()
+        );
     }
   };
-  window.File = class File extends window.File {
-    constructor(parts, ...args) {
-      super(parts, ...args);
+  const { File: FileBase } = window;
+  window.File = class File extends FileBase {
+    constructor(
+      parts: BlobPart[],
+      fileName: string,
+      options?: FilePropertyBag
+    ) {
+      super(parts, fileName, options);
       this.text = () =>
-        Buffer.concat(parts.map((part) => Buffer.from(part))).toString();
+        Promise.resolve(
+          Buffer.concat(
+            (parts ?? []).map((part) => Buffer.from(part as Uint8Array))
+          ).toString()
+        );
     }
   };
 
@@ -51,8 +67,13 @@ export const setupDOMExtensions = async (location) => {
   // await import('geometry-polyfill');
 
   // resizes
+  interface ResizeObserverValue {
+    borderBoxSize: { inlineSize: number; blockSize: number };
+  }
+  type ResizeObserverCallback = (res: ResizeObserverValue[]) => unknown;
   window.ResizeObserver = class ResizeObserver {
-    constructor(cb) {
+    public cb: ResizeObserverCallback;
+    constructor(cb: ResizeObserverCallback) {
       this.cb = cb;
     }
     observe() {
@@ -68,8 +89,9 @@ export const setupDOMExtensions = async (location) => {
 
   // events
   window.DragEvent = class DragEvent extends MouseEvent {
-    constructor(...args) {
-      super(...args);
+    public readonly dataTransfer: unknown;
+    constructor(type: string, init?: MouseEventInit) {
+      super(type, init);
       this.dataTransfer = { getData: () => '' };
     }
   };
@@ -80,7 +102,11 @@ export const setupDOMExtensions = async (location) => {
 
   // very basic viewBox polyfill
   class SVGRect {
-    constructor(x, y, width, height) {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+    constructor(x: number, y: number, width: number, height: number) {
       this.x = x;
       this.y = y;
       this.width = width;
@@ -91,21 +117,28 @@ export const setupDOMExtensions = async (location) => {
     configurable: true,
     enumerable: true,
     get() {
-      const rect = new SVGRect(...this.getAttribute('viewBox').split(' '));
+      const rect = new SVGRect(
+        ...(this.getAttribute('viewBox').split(' ') as [
+          number,
+          number,
+          number,
+          number
+        ])
+      );
       return { baseVal: rect, animVal: rect };
     },
   });
 
-  window.matchMedia = noop;
+  window.matchMedia = () => new MediaQueryList();
 
   Object.defineProperty(window.HTMLCanvasElement.prototype, 'getContext', {
     configurable: true,
     enumerable: true,
     get() {
-      return function () {
+      return function getContext() {
         return {
           fillText: noop,
-          getImageData: function () {
+          getImageData() {
             return {
               data: '',
             };

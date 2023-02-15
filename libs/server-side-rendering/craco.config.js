@@ -28,23 +28,19 @@ const configureWebpack = (_config) => {
     canvas: false,
   };
 
-  config.module = {
-    ...config.module,
-    parser: {
-      ...config.module?.parser,
-      javascript: {
-        ...config.module?.parser?.javascript,
-        dynamicImportMode: 'eager',
-      },
-    },
-  };
+  // config.module = {
+  //   ...config.module,
+  //   parser: {
+  //     ...config.module?.parser,
+  //     javascript: {
+  //       ...config.module?.parser?.javascript,
+  //       dynamicImportMode: 'eager',
+  //     },
+  //   },
+  // };
 
-  config.plugins = config.plugins.filter(shouldIncludePlugin);
+  // config.plugins = config.plugins.filter(shouldIncludePlugin);
 
-  config.mode = 'development';
-  config.optimization = {};
-
-  console.log(config);
   return config;
 };
 
