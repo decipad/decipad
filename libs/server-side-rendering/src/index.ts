@@ -15,9 +15,11 @@ export const handler: Handler = async (req) => {
   if (!notebookId) {
     throw Boom.badRequest('no notebook id');
   }
+  const body = await renderNotebook({ notebookId, cookies: req.cookies ?? [] });
+  console.log('RESULT BODY:', body);
   return {
     statusCode: 200,
-    body: await renderNotebook({ notebookId, cookies: req.cookies ?? [] }),
+    body,
     headers: {
       'content-type': 'text/html',
     },

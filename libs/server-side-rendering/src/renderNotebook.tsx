@@ -45,15 +45,14 @@ function runApp() {
     const data = JSON.stringify(dependencies.extractData());
 
     console.log('DATA:', data);
-    const html =
-      `<script>
-      window.__REQUIRE_HYDRATION__ = true;
-      window.__URQL_DATA__ = JSON.parse(${JSON.stringify(data)});
-      </script>`.trim() + markup;
-    console.log('PREPASS FINISHED', html);
-    return dependencies.indexHtml
-      .replace('%DECIPAD_ROOT%', html)
-      .replace('<script defer="defer" src="/index.js"></script>', '');
+    console.log('PREPASS FINISHED', markup);
+    const bootstrappedMarkup = markup.replace(
+      '%DECIPAD_BOOTSTRAP%',
+      `window.__REQUIRE_HYDRATION__ = true;window.__URQL_DATA__ = JSON.parse(${JSON.stringify(
+        data
+      )});`
+    );
+    return dependencies.indexHtml.replace('%DECIPAD_ROOT%', bootstrappedMarkup);
   });
 }
 
@@ -81,14 +80,16 @@ const setupGlobal = async (
       ),
       prepass: (element: ReactNode) =>
         new Promise((onReady, onError) => {
-          const onAllReady = async () => {
-            const [s, p] = bufferStream();
-            p.then(onReady).catch(onError);
-            pipe(s);
-          };
           const { pipe } = renderToPipeableStream(element, {
-            onAllReady,
+            bootstrapScripts: ['/static/js/bundle.js'],
+            bootstrapScriptContent: '%DECIPAD_BOOTSTRAP%',
+            onAllReady: async () => {
+              const [s, p] = bufferStream();
+              p.then(onReady).catch(onError);
+              pipe(s);
+            },
             onError,
+            onShellError: onError,
           });
         }),
       indexHtml: await readFile(
@@ -117,7 +118,6 @@ export const renderNotebook = async ({
   const s = getDefined(
     runApp.toString().match(/function[^{]+\{([\s\S]*)\}$/)?.[1]
   );
-  console.log(s);
   const script = new Script(s, { displayErrors: true });
   return script.runInContext(context);
 };
