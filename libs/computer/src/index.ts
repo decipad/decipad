@@ -41,7 +41,6 @@ export {
   getUnitByName,
   currencyUnits,
   isStatement,
-  nodeTypes,
   isValue,
 } from '@decipad/language';
 
