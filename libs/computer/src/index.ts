@@ -42,6 +42,7 @@ export {
   currencyUnits,
   isStatement,
   nodeTypes,
+  isValue,
 } from '@decipad/language';
 
 export {
