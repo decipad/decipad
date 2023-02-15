@@ -1,3 +1,4 @@
+import { Computer } from '@decipad/computer';
 import {
   DataSetElement,
   ElementKind,
@@ -8,6 +9,7 @@ import {
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
+  ELEMENT_STRUCTURED_VARNAME,
   InlineNumberElement,
   MyEditor,
   MyElement,
