@@ -124,10 +124,14 @@ const container = {
   width: '465px',
 };
 
-const logo: React.CSSProperties = {
+const logo = {
   margin: '0 auto',
   objectPosition: 'left',
   objectFit: 'cover',
+
+  '@media (prefers-color-scheme: dark)': {
+    filter: 'invert(1)',
+  },
 };
 
 const h1 = {
