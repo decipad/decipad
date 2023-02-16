@@ -100,6 +100,19 @@ export interface AutoCompleteMenuProps {
   readonly result?: string | null;
 }
 
+type ItemBlockId = {
+  identifier: string;
+  blockId?: string;
+}
+
+const matchBlockIdOrIdentifier = (a: ItemBlockId, b: ItemBlockId | undefined) => {
+  if (!b?.blockId) { return false; }
+  if (a.blockId && b.blockId) {
+    return a.blockId === b.blockId;
+  }
+  return a.identifier === b.identifier;
+}
+
 export const AutoCompleteMenu = ({
   search = '',
   identifiers,
@@ -144,21 +157,21 @@ export const AutoCompleteMenu = ({
   const [matchingIdentifiers, setMathingIdentifiers] = useState(
     groupsWithItemsFiltered
       .flatMap(({ matchingItems }) => matchingItems)
-      .map(({ identifier }) => identifier)
+      .map(({ identifier, blockId }) => ({ identifier, blockId }))
   );
 
   useEffect(() => {
     setMathingIdentifiers((old) => {
       const newMatching = groupsWithItemsFiltered
         .flatMap(({ matchingItems }) => matchingItems)
-        .map(({ identifier }) => identifier);
+        .map(({ identifier, blockId }) => ({ identifier, blockId }));
       if (dequal(old, newMatching)) return old;
       return newMatching;
     });
   }, [search, groupsWithItemsFiltered]);
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
-  const [focusedItem, setFocusedItem] = useState<string>();
+  const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
 
   const allItems = groupsWithItemsFiltered.flatMap((g) => g.matchingItems);
 
@@ -168,7 +181,7 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowDown' && !event.shiftKey:
           const newFocusedItem =
             matchingIdentifiers[
-            (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
+            (focusedItem ? matchingIdentifiers.findIndex(elem => matchBlockIdOrIdentifier(elem, focusedItem)) : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItem);
           event.stopPropagation();
@@ -178,7 +191,7 @@ export const AutoCompleteMenu = ({
           setFocusedItem(
             matchingIdentifiers[
             (focusedItem
-              ? matchingIdentifiers.indexOf(focusedItem)
+              ? matchingIdentifiers.findIndex(elem => matchBlockIdOrIdentifier(elem, focusedItem))
               : matchingIdentifiers.length) - 1
             ] ?? matchingIdentifiers.slice(-1)[0]
           );
@@ -224,7 +237,7 @@ export const AutoCompleteMenu = ({
                   <AutoCompleteMenuItem
                     {...item}
                     key={item.blockId ?? item.identifier}
-                    focused={focusedItem === item.identifier || item.focused}
+                    focused={matchBlockIdOrIdentifier(item, focusedItem) || item.focused}
                     onExecute={() => onExecuteItem?.(item)}
                   />
                 ))}
