@@ -82,6 +82,15 @@ export default function Hello() {
             description="Get a closer look behind the scenes by joining our Discord channel, where the team is always a click away."
           />
         </GridContainer>
+
+        <br />
+
+<h2>Browse by category</h2>
+
+
+<h2>Popular Articles</h2>
+
+<h2>Recent Releases</h2>
       </div>
     </Layout>
   );
