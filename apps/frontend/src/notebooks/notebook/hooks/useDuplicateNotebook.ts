@@ -20,17 +20,16 @@ export const useDuplicateNotebook = ({
 }: UseDuplicateNotebookArgs) => {
   const toast = useToast();
   const navigate = useNavigate();
-  const [result] = useGetWorkspacesIDsQuery();
+  const [{ data, error }] = useGetWorkspacesIDsQuery();
   const [, duplicateNotebook] = useDuplicateNotebookMutation();
 
-  const { data, error } = result;
-
-  if (error || !data) {
+  if (error) {
+    console.error(error);
     throw new Error('Could not fetch workspaces');
   }
 
   const mutate = useCallback(async () => {
-    if (!editor) {
+    if (!editor || !data) {
       console.error('Failed to duplicate notebook. Missing editor.');
       toast('Failed to duplicate notebook', 'error');
       return;
@@ -64,7 +63,7 @@ export const useDuplicateNotebook = ({
       console.error('Failed to duplicate notebook. Error:', err);
       toast('Failed to duplicate notebook.', 'error');
     }
-  }, [data.workspaces, duplicateNotebook, editor, id, navigate, toast]);
+  }, [data, duplicateNotebook, editor, id, navigate, toast]);
 
   return [mutate];
 };

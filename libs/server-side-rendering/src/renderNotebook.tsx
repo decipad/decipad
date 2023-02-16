@@ -13,11 +13,11 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app } from '@decipad/config';
 import createCache from '@emotion/cache';
-import { cookieToSetCookieHeader } from './utils/cookieToSetCookieHeader';
 import { App } from './App';
-import { fetchReplacement } from './utils/fetchReplacement';
 import { createDOM } from './createDOM';
 import { runApp } from './runApp';
+import { fetchReplacement } from './utils/fetchReplacement';
+import { authCookieHeader } from './utils/authCookieHeader';
 
 const setupGlobal = async (
   dom: JSDOM,
@@ -36,7 +36,7 @@ const setupGlobal = async (
     url: `${urlBase}/graphql`,
     fetchOptions: {
       credentials: 'include',
-      headers: (cookies ?? []).map(cookieToSetCookieHeader),
+      headers: authCookieHeader(cookies ?? []),
     },
     suspense: true, // This activates urql's Suspense mode on the server-side
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
@@ -45,7 +45,8 @@ const setupGlobal = async (
   // css
   const emotionCache = createCache({ key: 'deci' });
 
-  window.fetch = fetchReplacement(window as unknown as Window);
+  global.fetch = fetchReplacement(global.fetch);
+
   Object.assign(window, {
     __DECI_IS_SSR__: true,
     __DECI_DEPENDENCIES__: {

@@ -1,6 +1,7 @@
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
 import { Context, Script } from 'vm';
+import 'cross-fetch/polyfill';
 import { noop } from '@decipad/utils';
 
 export const createDOM = async ({

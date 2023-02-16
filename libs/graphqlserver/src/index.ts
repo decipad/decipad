@@ -7,6 +7,7 @@ import {
 } from 'aws-lambda';
 import { trace } from '@decipad/backend-trace';
 import createServer from './server';
+import { debug } from './debug';
 
 type AdditionalContext = {
   additionalHeaders?: Map<string, string>;
@@ -66,6 +67,8 @@ export default function createHandler(): Handler {
       event.path = (
         event.requestContext as unknown as { http: { path: string } }
       ).http.path;
+
+      debug('event: %j', event);
 
       const p = handler(event, context, callback);
       if (p) {
