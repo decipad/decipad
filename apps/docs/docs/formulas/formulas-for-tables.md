@@ -62,7 +62,7 @@ In this example, two rows are returned, since both match `Expense.Amount` less o
 
 ## Reorder table rows 
 
-### Sort Table rows by column - sortby()
+### Sort table rows by column - sortby()
 
 The `sortby()` formula lets you reorder table rows based on any column.
 
