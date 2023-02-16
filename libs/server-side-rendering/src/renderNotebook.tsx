@@ -73,7 +73,8 @@ export const renderNotebook = async ({
   cookies: string[];
 }): Promise<string> => {
   const { urlBase } = app();
-  const location = `${urlBase}/n/${notebookId}`;
+  const path = `/n/${notebookId}`;
+  const location = `${urlBase}${path}`;
 
   const document = await readFile(
     join('src', 'http', 'get-n-000notebookid', 'index.html'),
@@ -81,7 +82,7 @@ export const renderNotebook = async ({
   );
   const [dom] = await createDOM({ location, document });
 
-  await setupGlobal(dom, { location, cookies, document });
+  await setupGlobal(dom, { location: path, cookies, document });
   global.window = dom.window as unknown as typeof global.window;
   global.document = dom.window.document;
 

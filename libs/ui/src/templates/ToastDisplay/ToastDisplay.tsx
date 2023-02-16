@@ -18,8 +18,7 @@ const ToastProvider: React.FC<React.PropsWithChildren<unknown>> = ({
       >
         {children}
       </ToastContext.Provider>
-    )) ||
-    null
+    )) || <>{children}</>
   );
 };
 
@@ -38,7 +37,6 @@ export const ToastDisplay: React.FC<React.PropsWithChildren<unknown>> = ({
       >
         <ToastProvider>{children}</ToastProvider>
       </ReactToastNotifications.ToastProvider>
-    )) ||
-    null
+    )) || <>{children}</>
   );
 };
