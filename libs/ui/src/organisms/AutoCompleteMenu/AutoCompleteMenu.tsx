@@ -86,6 +86,7 @@ const mainStyles = css({
 export type Identifier = {
   kind: 'variable' | 'function';
   identifier: string;
+  blockId?: string;
   type: string;
   editing?: boolean;
   focused?: boolean;
@@ -115,6 +116,7 @@ export const AutoCompleteMenu = ({
           .filter((i) => i.kind === 'variable' || i.kind === 'function')
           .map((i) => ({
             identifier: i.identifier,
+            blockId: i.blockId,
             kind: 'variable' as const,
             type: i.type,
             focused:
@@ -166,7 +168,7 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowDown' && !event.shiftKey:
           const newFocusedItem =
             matchingIdentifiers[
-              (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
+            (focusedItem ? matchingIdentifiers.indexOf(focusedItem) : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItem);
           event.stopPropagation();
@@ -175,9 +177,9 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowUp' && !event.shiftKey:
           setFocusedItem(
             matchingIdentifiers[
-              (focusedItem
-                ? matchingIdentifiers.indexOf(focusedItem)
-                : matchingIdentifiers.length) - 1
+            (focusedItem
+              ? matchingIdentifiers.indexOf(focusedItem)
+              : matchingIdentifiers.length) - 1
             ] ?? matchingIdentifiers.slice(-1)[0]
           );
           event.stopPropagation();
@@ -221,7 +223,7 @@ export const AutoCompleteMenu = ({
                 {matchingItems.map(({ ...item }) => (
                   <AutoCompleteMenuItem
                     {...item}
-                    key={item.identifier}
+                    key={item.blockId ?? item.identifier}
                     focused={focusedItem === item.identifier || item.focused}
                     onExecute={() => onExecuteItem?.(item)}
                   />
