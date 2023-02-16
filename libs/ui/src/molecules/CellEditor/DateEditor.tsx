@@ -7,6 +7,13 @@ import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { dateFormatForGranularity } from '../../utils/dateFormatForGranularity';
 
+// DatePicker renders siblings that should be hidden or contentEditable=false
+const datePickerWrapperStyles = css({
+  '.react-datepicker__aria-live': {
+    display: 'none',
+  },
+});
+
 const unitStyles = css({
   '&::after': {
     content: 'attr(data-unit)',
@@ -78,11 +85,16 @@ export const DateEditor: FC<DateEditorProps> = ({
   );
 
   return (
-    <span onClick={onClick} className="mydateeditorwrapper">
+    <span
+      onClick={onClick}
+      className="mydateeditorwrapper"
+      css={datePickerWrapperStyles}
+    >
       <DatePicker
         open={open && type?.kind === 'date'}
         dateFormat={dateFormat || 'yyyy-MM-dd'}
         selected={dateValue}
+        css
         onChange={onChangeValue}
         customInput={
           <span data-unit={unit ?? ''} css={unit && unitStyles}>
