@@ -94,7 +94,6 @@ export const DateEditor: FC<DateEditorProps> = ({
         open={open && type?.kind === 'date'}
         dateFormat={dateFormat || 'yyyy-MM-dd'}
         selected={dateValue}
-        css
         onChange={onChangeValue}
         customInput={
           <span data-unit={unit ?? ''} css={unit && unitStyles}>
