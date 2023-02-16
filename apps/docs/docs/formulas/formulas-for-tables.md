@@ -74,7 +74,7 @@ The `sortby()` formula lets you reorder table rows based on any column.
 ![lookup](./img/filter1.png)
 ![lookup](./img/sortby0.png)
 
-Notice how the returned table has its row ordered by `Expenses.Item`.
+Notice how on this example, the returned table has its row ordered by `Expenses.Item`.
 
 
 ### Reverse table rows order - reverse()
@@ -88,4 +88,4 @@ The `reverse()` formula reverts the order of your table rows.
 ![lookup](./img/filter1.png)
 ![lookup](./img/reverse0.png)
 
-Notice how the returned table has its row order reversed, compared to the original table.
+Notice how on this example, the returned table has its row order reversed, compared to the original table.
