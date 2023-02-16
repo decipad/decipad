@@ -57,6 +57,8 @@ The `filter()` formula lets you filter the values from a table.
 ![lookup](./img/filter1.png)
 ![lookup](./img/filter0.png)
 
+On this example, two rows are returned, since both matched the condition of the `Expense.Amount` being less or equal to `$500`.
+
 
 ## Reorder table rows 
 
@@ -72,6 +74,8 @@ The `sortby()` formula lets you reorder table rows based on any column.
 ![lookup](./img/filter1.png)
 ![lookup](./img/sortby0.png)
 
+Notice how the returned table has its rows ordered by `Expenses.Item`.
+
 
 ### Reverse table rows order - reverse()
 
@@ -83,3 +87,5 @@ The `reverse()` formula reverts the order of your table rows.
 
 ![lookup](./img/filter1.png)
 ![lookup](./img/reverse0.png)
+
+Notice how the returned table has its rows ordered reversed, compared to the original table.
