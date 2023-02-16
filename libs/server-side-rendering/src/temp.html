@@ -1,0 +1,1835 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" href="/favicon.png" />
+    <link rel="shortcut icon" type="image/x-icon" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#fff" />
+    <meta
+      name="description"
+      content="Decipad is an interactive notebook that helps everyone tell stories using data"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@decipad" />
+    <meta name="twitter:creator" content="@decipad" />
+    <meta property="og:title" content="Decipad — Make sense of numbers" />
+    <meta
+      property="og:description"
+      content="Decipad is an interactive notebook that helps everyone tell stories using data"
+    />
+    <meta property="og:url" content="https://decipad.com" />
+    <meta property="og:image" content="/preview.png" />
+    <meta property="og:image:alt" content="Decipad cover image" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Decipad" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preconnect" href="https://fonts.gstatic.com/" />
+    <link rel="preconnect" href="https://fonts.googleapis.com/" />
+    <title>Decipad — Make sense of numbers</title>
+    <script defer="defer" src="/index.js"></script>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root">
+      <style data-emotion="css-global 8n245j">
+        html {
+          line-height: 1.15;
+          -webkit-text-size-adjust: 100%;
+        }
+        body {
+          margin: 0;
+        }
+        main {
+          display: block;
+        }
+        h1 {
+          font-size: 2em;
+          margin: 0.67em 0;
+        }
+        hr {
+          box-sizing: content-box;
+          height: 0;
+          overflow: visible;
+        }
+        pre {
+          font-family: monospace, monospace;
+          font-size: 1em;
+        }
+        a {
+          background-color: transparent;
+        }
+        abbr[title] {
+          border-bottom: none;
+          -webkit-text-decoration: underline;
+          text-decoration: underline;
+          -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+        }
+        b,
+        strong {
+          font-weight: bolder;
+        }
+        code,
+        kbd,
+        samp {
+          font-family: monospace, monospace;
+          font-size: 1em;
+        }
+        small {
+          font-size: 80%;
+        }
+        sub,
+        sup {
+          font-size: 75%;
+          line-height: 0;
+          position: relative;
+          vertical-align: baseline;
+        }
+        sub {
+          bottom: -0.25em;
+        }
+        sup {
+          top: -0.5em;
+        }
+        img {
+          border-style: none;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: 100%;
+          line-height: 1.15;
+          margin: 0;
+        }
+        button,
+        input {
+          overflow: visible;
+        }
+        button,
+        select {
+          text-transform: none;
+        }
+        button,
+        [type='button'],
+        [type='reset'],
+        [type='submit'] {
+          -webkit-appearance: button;
+        }
+        button::-moz-focus-inner,
+        [type='button']::-moz-focus-inner,
+        [type='reset']::-moz-focus-inner,
+        [type='submit']::-moz-focus-inner {
+          border-style: none;
+          padding: 0;
+        }
+        button:-moz-focusring,
+        [type='button']:-moz-focusring,
+        [type='reset']:-moz-focusring,
+        [type='submit']:-moz-focusring {
+          outline: 1px dotted ButtonText;
+        }
+        fieldset {
+          padding: 0.35em 0.75em 0.625em;
+        }
+        legend {
+          box-sizing: border-box;
+          color: inherit;
+          display: table;
+          max-width: 100%;
+          padding: 0;
+          white-space: normal;
+        }
+        progress {
+          vertical-align: baseline;
+        }
+        textarea {
+          overflow: auto;
+        }
+        [type='checkbox'],
+        [type='radio'] {
+          box-sizing: border-box;
+          padding: 0;
+        }
+        [type='number']::-webkit-inner-spin-button,
+        [type='number']::-webkit-outer-spin-button {
+          height: auto;
+        }
+        [type='search'] {
+          -webkit-appearance: textfield;
+          outline-offset: -2px;
+        }
+        [type='search']::-webkit-search-decoration {
+          -webkit-appearance: none;
+        }
+        ::-webkit-file-upload-button {
+          -webkit-appearance: button;
+          font: inherit;
+        }
+        details {
+          display: block;
+        }
+        summary {
+          display: -webkit-box;
+          display: -webkit-list-item;
+          display: -ms-list-itembox;
+          display: list-item;
+        }
+        template {
+          display: none;
+        }
+        [hidden] {
+          display: none;
+        }</style
+      ><style data-emotion="css-global xl0fej">
+        html,
+        body,
+        div,
+        span,
+        applet,
+        object,
+        iframe,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        blockquote,
+        pre,
+        a,
+        abbr,
+        acronym,
+        address,
+        big,
+        cite,
+        code,
+        del,
+        dfn,
+        em,
+        img,
+        ins,
+        kbd,
+        q,
+        s,
+        samp,
+        small,
+        strike,
+        strong,
+        sub,
+        sup,
+        tt,
+        var,
+        b,
+        u,
+        i,
+        center,
+        dl,
+        dt,
+        dd,
+        ol,
+        ul,
+        li,
+        fieldset,
+        form,
+        label,
+        legend,
+        table,
+        caption,
+        tbody,
+        tfoot,
+        thead,
+        tr,
+        th,
+        td,
+        article,
+        aside,
+        canvas,
+        details,
+        embed,
+        figure,
+        figcaption,
+        footer,
+        header,
+        hgroup,
+        menu,
+        nav,
+        output,
+        ruby,
+        section,
+        summary,
+        time,
+        mark,
+        audio,
+        video {
+          margin: 0;
+          padding: 0;
+          border: 0;
+          font-size: 100%;
+          font: inherit;
+          vertical-align: baseline;
+        }
+        article,
+        aside,
+        details,
+        figcaption,
+        figure,
+        footer,
+        header,
+        hgroup,
+        menu,
+        nav,
+        section {
+          display: block;
+        }
+        body {
+          line-height: 1;
+        }
+        ol,
+        ul {
+          list-style: none;
+        }
+        blockquote,
+        q {
+          quotes: none;
+        }
+        blockquote:before,
+        blockquote:after,
+        q:before,
+        q:after {
+          content: '';
+          content: none;
+        }
+        table {
+          border-collapse: collapse;
+          border-spacing: 0;
+        }</style
+      ><style data-emotion="css-global 3kbdol">
+        html {
+          line-height: 1.5;
+          -webkit-text-size-adjust: 100%;
+          font-family: system-ui, sans-serif;
+          -webkit-font-smoothing: antialiased;
+          text-rendering: optimizeLegibility;
+          -moz-osx-font-smoothing: grayscale;
+          touch-action: manipulation;
+        }
+        body {
+          position: relative;
+          min-height: 100%;
+          font-feature-settings: 'kern';
+        }
+        *,
+        *::before,
+        *::after {
+          border-width: 0;
+          border-style: solid;
+          box-sizing: border-box;
+        }
+        main {
+          display: block;
+        }
+        hr {
+          border-top-width: 1px;
+          box-sizing: content-box;
+          height: 0;
+          overflow: visible;
+        }
+        pre,
+        code,
+        kbd,
+        samp {
+          font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 1em;
+        }
+        a {
+          background-color: transparent;
+          color: inherit;
+          -webkit-text-decoration: inherit;
+          text-decoration: inherit;
+        }
+        abbr[title] {
+          border-bottom: none;
+          -webkit-text-decoration: underline;
+          text-decoration: underline;
+          -webkit-text-decoration: underline dotted;
+          -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+        }
+        b,
+        strong {
+          font-weight: bold;
+        }
+        small {
+          font-size: 80%;
+        }
+        sub,
+        sup {
+          font-size: 75%;
+          line-height: 0;
+          position: relative;
+          vertical-align: baseline;
+        }
+        sub {
+          bottom: -0.25em;
+        }
+        sup {
+          top: -0.5em;
+        }
+        img {
+          border-style: none;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: 100%;
+          line-height: 1.15;
+          margin: 0;
+        }
+        button,
+        input {
+          overflow: visible;
+        }
+        button,
+        select {
+          text-transform: none;
+        }
+        button::-moz-focus-inner,
+        [type='button']::-moz-focus-inner,
+        [type='reset']::-moz-focus-inner,
+        [type='submit']::-moz-focus-inner {
+          border-style: none;
+          padding: 0;
+        }
+        fieldset {
+          padding: 0.35em 0.75em 0.625em;
+        }
+        legend {
+          box-sizing: border-box;
+          color: inherit;
+          display: table;
+          max-width: 100%;
+          padding: 0;
+          white-space: normal;
+        }
+        progress {
+          vertical-align: baseline;
+        }
+        textarea {
+          overflow: auto;
+        }
+        [type='checkbox'],
+        [type='radio'] {
+          box-sizing: border-box;
+          padding: 0;
+        }
+        [type='number']::-webkit-inner-spin-button,
+        [type='number']::-webkit-outer-spin-button {
+          -webkit-appearance: none !important;
+        }
+        input[type='number'] {
+          -moz-appearance: textfield;
+        }
+        [type='search'] {
+          -webkit-appearance: textfield;
+          outline-offset: -2px;
+        }
+        [type='search']::-webkit-search-decoration {
+          -webkit-appearance: none !important;
+        }
+        ::-webkit-file-upload-button {
+          -webkit-appearance: button;
+          font: inherit;
+        }
+        details {
+          display: block;
+        }
+        summary {
+          display: -webkit-box;
+          display: -webkit-list-item;
+          display: -ms-list-itembox;
+          display: list-item;
+        }
+        template {
+          display: none;
+        }
+        [hidden] {
+          display: none !important;
+        }
+        body,
+        blockquote,
+        dl,
+        dd,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        figure,
+        p,
+        pre {
+          margin: 0;
+        }
+        button {
+          background: transparent;
+          padding: 0;
+        }
+        fieldset {
+          margin: 0;
+          padding: 0;
+        }
+        ol,
+        ul {
+          margin: 0;
+          padding: 0;
+        }
+        textarea {
+          resize: vertical;
+        }
+        button,
+        [role='button'] {
+          cursor: pointer;
+        }
+        button::-moz-focus-inner {
+          border: 0 !important;
+        }
+        table {
+          border-collapse: collapse;
+        }
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          font-size: inherit;
+          font-weight: inherit;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          padding: 0;
+          line-height: inherit;
+          color: inherit;
+        }
+        img,
+        svg,
+        video,
+        canvas,
+        audio,
+        iframe,
+        embed,
+        object {
+          display: block;
+        }
+        img,
+        video {
+          max-width: 100%;
+          height: auto;
+        }
+        [data-js-focus-visible]
+          :focus:not([data-focus-visible-added]):not(
+            [data-focus-visible-disabled]
+          ) {
+          outline: none;
+          box-shadow: none;
+        }
+        select::-ms-expand {
+          display: none;
+        }
+        :root {
+          --chakra-vh: 100vh;
+        }
+        @supports (height: -webkit-fill-available) {
+          :root {
+            --chakra-vh: -webkit-fill-available;
+          }
+        }
+        @supports (height: -moz-fill-available) {
+          :root {
+            --chakra-vh: -moz-fill-available;
+          }
+        }
+        @supports (height: 100dvh) {
+          :root {
+            --chakra-vh: 100dvh;
+          }
+        }</style
+      ><style data-emotion="css-global x05mra--GlobalStyles--GlobalStyles">
+        * {
+          box-sizing: border-box;
+        }
+        html,
+        body,
+        #root {
+          width: 100%;
+          min-height: 100%;
+          margin: 0 !important;
+          padding: 0 !important;
+          display: grid;
+          grid-template-rows: 100%;
+          overflow-x: hidden;
+          position: relative;
+          background-color: var(--deci-backgroundColor, #ffffff);
+        }
+        button,
+        [type='button'],
+        [type='reset'],
+        [type='submit'] {
+          -webkit-appearance: none;
+        }
+        .slate-selection-area {
+          background: #4f90f22d;
+          border: 1px solid #4f90f2;
+        }
+        *:focus-visible {
+          outline: none;
+        }
+        svg {
+          pointer-events: none;
+        }
+        @media print {
+          body {
+            padding: 48px;
+          }
+          header {
+            display: none;
+          }
+        }
+        .excalidraw button[aria-label='Menu'],
+        .excalidraw button[aria-label='Undo'],
+        .excalidraw button[aria-label='Redo'],
+        .excalidraw .popover ul,
+        .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox),
+        .excalidraw label[title='Insert image — 9'],
+        .excalidraw .ToolIcon__keybinding,
+        .excalidraw label.color-input-container {
+          display: none;
+        }
+        .excalidraw main {
+          background-color: var(--deci-backgroundColor, #ffffff);
+          width: 100%;
+          height: 100%;
+        }
+        .excalidraw div .ToolIcon__icon {
+          width: 32px;
+          height: 32px;
+          background-color: var(--deci-highlightColor, #f5f7fa);
+          border-radius: 6px;
+        }
+        div.App-bottom-bar > div.Island,
+        div.App-bottom-bar > div.Island > footer.App-toolbar {
+          box-shadow: none;
+          border: 0;
+          background-color: transparent;
+        }
+        .excalidraw button.ToolIcon {
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        .excalidraw .Island.App-toolbar {
+          padding: 4px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+          box-shadow: 0px 2px 24px -4px [object Object];
+          border-radius: 8px;
+        }
+        body > textarea + div {
+          z-index: 100 !important;
+        }</style
+      ><style data-emotion="css-global 9xjpko">
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Bold.b968ea519094b4c093f5.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Bold.775967332497ceeba9c4.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: bold;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-BoldItalic.4af58b416020d8181655.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-BoldItalic.93e59dba2787a2e1c99f.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: bold;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Medium.f3f42ed8327ead13ac74.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Medium.396e18314bc1a8a160a5.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: 500 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Regular.dce425db6c3f90abcd5b.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Regular.01fbf77b2ebec695946a.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: normal;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-RegularItalic.7686876818a9fcc4f90e.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-RegularItalic.91db564f3eeac10a55b4.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: normal;
+          font-style: italic;
+        }</style
+      ><style data-emotion="css-global l7ok3o">
+        @font-face {
+          font-family: 'ABCDiatypeMono';
+          src: url('/static/media/ABCDiatypeMono-Regular.fa6514471261d3ddaaaf.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatypeMono-Regular.9ae47a8aa8b392ce71f2.woff')
+              format('woff');
+          font-display: swap;
+        }</style
+      ><style data-emotion="css-global 139rrht--text--GlobalTextStyles">
+        html {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: normal;
+          font-size: 1rem;
+          line-height: 1;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          text-rendering: optimizeLegibility;
+          font-smoothing: antialiased;
+        }</style
+      ><style data-emotion="css-global 1o22xhg--GlobalStyles--DatePickerStyles">
+        div.react-datepicker {
+          padding: 8px 0;
+          border-radius: 8px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        button.react-datepicker__navigation {
+          width: 4px;
+          height: 4px;
+          border: none;
+          padding: 22px 2px;
+          margin: 0 10px;
+          color: var(--deci-normalTextColor, #4d5664);
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle {
+          display: none;
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle {
+          display: none;
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle::before {
+          border-bottom-color: var(--deci-strongerHighlightColor, #e5e9f0);
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle::before {
+          border-top-color: var(--deci-strongerHighlightColor, #e5e9f0);
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle::after {
+          border-bottom-color: var(--deci-backgroundColor, #ffffff);
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle::after {
+          border-top-color: var(--deci-backgroundColor, #ffffff);
+        }
+        .react-datepicker__year-text.react-datepicker__year-text--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year-text.react-datepicker__year-text--selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year-text.react-datepicker__year--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__month-text.react-datepicker__month-text--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__day.react-datepicker__day--selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__day.react-datepicker__day--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__time-container
+          .react-datepicker__time
+          .react-datepicker__time-box
+          ul.react-datepicker__time-list
+          li.react-datepicker__time-list-item--selected[aria-selected] {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year--container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker__month-container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker__time-container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker .react-datepicker__header {
+          border-bottom: 1px solid;
+          border-bottom-color: var(--deci-highlightColor, #f5f7fa);
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header
+          > div.react-datepicker__current-month {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__year--container
+          > div.react-datepicker__header.react-datepicker-year-header {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header.react-datepicker-year-header {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__time-container.react-datepicker__time-container--with-today-button
+          > div.react-datepicker__header.react-datepicker__header--time {
+          display: none;
+        }
+        div.react-datepicker__time-container.react-datepicker__time-container--with-today-button
+          > div.react-datepicker__time {
+          border-radius: 8px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header
+          > div.react-datepicker__day-names {
+          padding-top: 16px;
+        }
+        div.react-datepicker .react-datepicker__header {
+          border: none;
+        }
+        .react-datepicker__day--outside-month {
+          color: var(--deci-strongHighlightColor, #ecf0f6) !important;
+          pointer-events: none;
+        }
+        .react-datepicker .react-datepicker__time-container {
+          border: none;
+          right: -95px;
+          background-color: var(--deci-backgroundColor, #ffffff);
+          --deci-currentTextColor: var(--deci-weakTextColor, #777e89);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.75rem;
+          line-height: 1.4;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+        }
+        .react-datepicker .react-datepicker__day-name,
+        .react-datepicker .react-datepicker__time-name {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-weakerTextColor, #aab1bd);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.875rem;
+          line-height: 1.4;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+        }
+        div.react-datepicker__today-button {
+          border: none;
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          background-color: var(--deci-backgroundColor, #ffffff);
+        }</style
+      ><!--$--><style data-emotion="css-global 8n245j">
+        html {
+          line-height: 1.15;
+          -webkit-text-size-adjust: 100%;
+        }
+        body {
+          margin: 0;
+        }
+        main {
+          display: block;
+        }
+        h1 {
+          font-size: 2em;
+          margin: 0.67em 0;
+        }
+        hr {
+          box-sizing: content-box;
+          height: 0;
+          overflow: visible;
+        }
+        pre {
+          font-family: monospace, monospace;
+          font-size: 1em;
+        }
+        a {
+          background-color: transparent;
+        }
+        abbr[title] {
+          border-bottom: none;
+          -webkit-text-decoration: underline;
+          text-decoration: underline;
+          -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+        }
+        b,
+        strong {
+          font-weight: bolder;
+        }
+        code,
+        kbd,
+        samp {
+          font-family: monospace, monospace;
+          font-size: 1em;
+        }
+        small {
+          font-size: 80%;
+        }
+        sub,
+        sup {
+          font-size: 75%;
+          line-height: 0;
+          position: relative;
+          vertical-align: baseline;
+        }
+        sub {
+          bottom: -0.25em;
+        }
+        sup {
+          top: -0.5em;
+        }
+        img {
+          border-style: none;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: 100%;
+          line-height: 1.15;
+          margin: 0;
+        }
+        button,
+        input {
+          overflow: visible;
+        }
+        button,
+        select {
+          text-transform: none;
+        }
+        button,
+        [type='button'],
+        [type='reset'],
+        [type='submit'] {
+          -webkit-appearance: button;
+        }
+        button::-moz-focus-inner,
+        [type='button']::-moz-focus-inner,
+        [type='reset']::-moz-focus-inner,
+        [type='submit']::-moz-focus-inner {
+          border-style: none;
+          padding: 0;
+        }
+        button:-moz-focusring,
+        [type='button']:-moz-focusring,
+        [type='reset']:-moz-focusring,
+        [type='submit']:-moz-focusring {
+          outline: 1px dotted ButtonText;
+        }
+        fieldset {
+          padding: 0.35em 0.75em 0.625em;
+        }
+        legend {
+          box-sizing: border-box;
+          color: inherit;
+          display: table;
+          max-width: 100%;
+          padding: 0;
+          white-space: normal;
+        }
+        progress {
+          vertical-align: baseline;
+        }
+        textarea {
+          overflow: auto;
+        }
+        [type='checkbox'],
+        [type='radio'] {
+          box-sizing: border-box;
+          padding: 0;
+        }
+        [type='number']::-webkit-inner-spin-button,
+        [type='number']::-webkit-outer-spin-button {
+          height: auto;
+        }
+        [type='search'] {
+          -webkit-appearance: textfield;
+          outline-offset: -2px;
+        }
+        [type='search']::-webkit-search-decoration {
+          -webkit-appearance: none;
+        }
+        ::-webkit-file-upload-button {
+          -webkit-appearance: button;
+          font: inherit;
+        }
+        details {
+          display: block;
+        }
+        summary {
+          display: -webkit-box;
+          display: -webkit-list-item;
+          display: -ms-list-itembox;
+          display: list-item;
+        }
+        template {
+          display: none;
+        }
+        [hidden] {
+          display: none;
+        }</style
+      ><style data-emotion="css-global xl0fej">
+        html,
+        body,
+        div,
+        span,
+        applet,
+        object,
+        iframe,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        p,
+        blockquote,
+        pre,
+        a,
+        abbr,
+        acronym,
+        address,
+        big,
+        cite,
+        code,
+        del,
+        dfn,
+        em,
+        img,
+        ins,
+        kbd,
+        q,
+        s,
+        samp,
+        small,
+        strike,
+        strong,
+        sub,
+        sup,
+        tt,
+        var,
+        b,
+        u,
+        i,
+        center,
+        dl,
+        dt,
+        dd,
+        ol,
+        ul,
+        li,
+        fieldset,
+        form,
+        label,
+        legend,
+        table,
+        caption,
+        tbody,
+        tfoot,
+        thead,
+        tr,
+        th,
+        td,
+        article,
+        aside,
+        canvas,
+        details,
+        embed,
+        figure,
+        figcaption,
+        footer,
+        header,
+        hgroup,
+        menu,
+        nav,
+        output,
+        ruby,
+        section,
+        summary,
+        time,
+        mark,
+        audio,
+        video {
+          margin: 0;
+          padding: 0;
+          border: 0;
+          font-size: 100%;
+          font: inherit;
+          vertical-align: baseline;
+        }
+        article,
+        aside,
+        details,
+        figcaption,
+        figure,
+        footer,
+        header,
+        hgroup,
+        menu,
+        nav,
+        section {
+          display: block;
+        }
+        body {
+          line-height: 1;
+        }
+        ol,
+        ul {
+          list-style: none;
+        }
+        blockquote,
+        q {
+          quotes: none;
+        }
+        blockquote:before,
+        blockquote:after,
+        q:before,
+        q:after {
+          content: '';
+          content: none;
+        }
+        table {
+          border-collapse: collapse;
+          border-spacing: 0;
+        }</style
+      ><style data-emotion="css-global 3kbdol">
+        html {
+          line-height: 1.5;
+          -webkit-text-size-adjust: 100%;
+          font-family: system-ui, sans-serif;
+          -webkit-font-smoothing: antialiased;
+          text-rendering: optimizeLegibility;
+          -moz-osx-font-smoothing: grayscale;
+          touch-action: manipulation;
+        }
+        body {
+          position: relative;
+          min-height: 100%;
+          font-feature-settings: 'kern';
+        }
+        *,
+        *::before,
+        *::after {
+          border-width: 0;
+          border-style: solid;
+          box-sizing: border-box;
+        }
+        main {
+          display: block;
+        }
+        hr {
+          border-top-width: 1px;
+          box-sizing: content-box;
+          height: 0;
+          overflow: visible;
+        }
+        pre,
+        code,
+        kbd,
+        samp {
+          font-family: SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+          font-size: 1em;
+        }
+        a {
+          background-color: transparent;
+          color: inherit;
+          -webkit-text-decoration: inherit;
+          text-decoration: inherit;
+        }
+        abbr[title] {
+          border-bottom: none;
+          -webkit-text-decoration: underline;
+          text-decoration: underline;
+          -webkit-text-decoration: underline dotted;
+          -webkit-text-decoration: underline dotted;
+          text-decoration: underline dotted;
+        }
+        b,
+        strong {
+          font-weight: bold;
+        }
+        small {
+          font-size: 80%;
+        }
+        sub,
+        sup {
+          font-size: 75%;
+          line-height: 0;
+          position: relative;
+          vertical-align: baseline;
+        }
+        sub {
+          bottom: -0.25em;
+        }
+        sup {
+          top: -0.5em;
+        }
+        img {
+          border-style: none;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          font-family: inherit;
+          font-size: 100%;
+          line-height: 1.15;
+          margin: 0;
+        }
+        button,
+        input {
+          overflow: visible;
+        }
+        button,
+        select {
+          text-transform: none;
+        }
+        button::-moz-focus-inner,
+        [type='button']::-moz-focus-inner,
+        [type='reset']::-moz-focus-inner,
+        [type='submit']::-moz-focus-inner {
+          border-style: none;
+          padding: 0;
+        }
+        fieldset {
+          padding: 0.35em 0.75em 0.625em;
+        }
+        legend {
+          box-sizing: border-box;
+          color: inherit;
+          display: table;
+          max-width: 100%;
+          padding: 0;
+          white-space: normal;
+        }
+        progress {
+          vertical-align: baseline;
+        }
+        textarea {
+          overflow: auto;
+        }
+        [type='checkbox'],
+        [type='radio'] {
+          box-sizing: border-box;
+          padding: 0;
+        }
+        [type='number']::-webkit-inner-spin-button,
+        [type='number']::-webkit-outer-spin-button {
+          -webkit-appearance: none !important;
+        }
+        input[type='number'] {
+          -moz-appearance: textfield;
+        }
+        [type='search'] {
+          -webkit-appearance: textfield;
+          outline-offset: -2px;
+        }
+        [type='search']::-webkit-search-decoration {
+          -webkit-appearance: none !important;
+        }
+        ::-webkit-file-upload-button {
+          -webkit-appearance: button;
+          font: inherit;
+        }
+        details {
+          display: block;
+        }
+        summary {
+          display: -webkit-box;
+          display: -webkit-list-item;
+          display: -ms-list-itembox;
+          display: list-item;
+        }
+        template {
+          display: none;
+        }
+        [hidden] {
+          display: none !important;
+        }
+        body,
+        blockquote,
+        dl,
+        dd,
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6,
+        hr,
+        figure,
+        p,
+        pre {
+          margin: 0;
+        }
+        button {
+          background: transparent;
+          padding: 0;
+        }
+        fieldset {
+          margin: 0;
+          padding: 0;
+        }
+        ol,
+        ul {
+          margin: 0;
+          padding: 0;
+        }
+        textarea {
+          resize: vertical;
+        }
+        button,
+        [role='button'] {
+          cursor: pointer;
+        }
+        button::-moz-focus-inner {
+          border: 0 !important;
+        }
+        table {
+          border-collapse: collapse;
+        }
+        h1,
+        h2,
+        h3,
+        h4,
+        h5,
+        h6 {
+          font-size: inherit;
+          font-weight: inherit;
+        }
+        button,
+        input,
+        optgroup,
+        select,
+        textarea {
+          padding: 0;
+          line-height: inherit;
+          color: inherit;
+        }
+        img,
+        svg,
+        video,
+        canvas,
+        audio,
+        iframe,
+        embed,
+        object {
+          display: block;
+        }
+        img,
+        video {
+          max-width: 100%;
+          height: auto;
+        }
+        [data-js-focus-visible]
+          :focus:not([data-focus-visible-added]):not(
+            [data-focus-visible-disabled]
+          ) {
+          outline: none;
+          box-shadow: none;
+        }
+        select::-ms-expand {
+          display: none;
+        }
+        :root {
+          --chakra-vh: 100vh;
+        }
+        @supports (height: -webkit-fill-available) {
+          :root {
+            --chakra-vh: -webkit-fill-available;
+          }
+        }
+        @supports (height: -moz-fill-available) {
+          :root {
+            --chakra-vh: -moz-fill-available;
+          }
+        }
+        @supports (height: 100dvh) {
+          :root {
+            --chakra-vh: 100dvh;
+          }
+        }</style
+      ><style data-emotion="css-global x05mra--GlobalStyles--GlobalStyles">
+        * {
+          box-sizing: border-box;
+        }
+        html,
+        body,
+        #root {
+          width: 100%;
+          min-height: 100%;
+          margin: 0 !important;
+          padding: 0 !important;
+          display: grid;
+          grid-template-rows: 100%;
+          overflow-x: hidden;
+          position: relative;
+          background-color: var(--deci-backgroundColor, #ffffff);
+        }
+        button,
+        [type='button'],
+        [type='reset'],
+        [type='submit'] {
+          -webkit-appearance: none;
+        }
+        .slate-selection-area {
+          background: #4f90f22d;
+          border: 1px solid #4f90f2;
+        }
+        *:focus-visible {
+          outline: none;
+        }
+        svg {
+          pointer-events: none;
+        }
+        @media print {
+          body {
+            padding: 48px;
+          }
+          header {
+            display: none;
+          }
+        }
+        .excalidraw button[aria-label='Menu'],
+        .excalidraw button[aria-label='Undo'],
+        .excalidraw button[aria-label='Redo'],
+        .excalidraw .popover ul,
+        .excalidraw label.ToolIcon:has(.ToolIcon_lock, .ToolIcon_type_checkbox),
+        .excalidraw label[title='Insert image — 9'],
+        .excalidraw .ToolIcon__keybinding,
+        .excalidraw label.color-input-container {
+          display: none;
+        }
+        .excalidraw main {
+          background-color: var(--deci-backgroundColor, #ffffff);
+          width: 100%;
+          height: 100%;
+        }
+        .excalidraw div .ToolIcon__icon {
+          width: 32px;
+          height: 32px;
+          background-color: var(--deci-highlightColor, #f5f7fa);
+          border-radius: 6px;
+        }
+        div.App-bottom-bar > div.Island,
+        div.App-bottom-bar > div.Island > footer.App-toolbar {
+          box-shadow: none;
+          border: 0;
+          background-color: transparent;
+        }
+        .excalidraw button.ToolIcon {
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        .excalidraw .Island.App-toolbar {
+          padding: 4px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+          box-shadow: 0px 2px 24px -4px [object Object];
+          border-radius: 8px;
+        }
+        body > textarea + div {
+          z-index: 100 !important;
+        }</style
+      ><style data-emotion="css-global 9xjpko">
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Bold.b968ea519094b4c093f5.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Bold.775967332497ceeba9c4.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: bold;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-BoldItalic.4af58b416020d8181655.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-BoldItalic.93e59dba2787a2e1c99f.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: bold;
+          font-style: italic;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Medium.f3f42ed8327ead13ac74.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Medium.396e18314bc1a8a160a5.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: 500 600;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-Regular.dce425db6c3f90abcd5b.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-Regular.01fbf77b2ebec695946a.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: normal;
+          font-style: normal;
+        }
+        @font-face {
+          font-family: 'ABC Diatype';
+          src: url('/static/media/ABCDiatype-RegularItalic.7686876818a9fcc4f90e.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatype-RegularItalic.91db564f3eeac10a55b4.woff')
+              format('woff');
+          font-display: swap;
+          font-weight: normal;
+          font-style: italic;
+        }</style
+      ><style data-emotion="css-global l7ok3o">
+        @font-face {
+          font-family: 'ABCDiatypeMono';
+          src: url('/static/media/ABCDiatypeMono-Regular.fa6514471261d3ddaaaf.woff2')
+              format('woff2'),
+            url('/static/media/ABCDiatypeMono-Regular.9ae47a8aa8b392ce71f2.woff')
+              format('woff');
+          font-display: swap;
+        }</style
+      ><style data-emotion="css-global 139rrht--text--GlobalTextStyles">
+        html {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: normal;
+          font-size: 1rem;
+          line-height: 1;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          text-rendering: optimizeLegibility;
+          font-smoothing: antialiased;
+        }</style
+      ><style data-emotion="css-global 1o22xhg--GlobalStyles--DatePickerStyles">
+        div.react-datepicker {
+          padding: 8px 0;
+          border-radius: 8px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        button.react-datepicker__navigation {
+          width: 4px;
+          height: 4px;
+          border: none;
+          padding: 22px 2px;
+          margin: 0 10px;
+          color: var(--deci-normalTextColor, #4d5664);
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle {
+          display: none;
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle {
+          display: none;
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle::before {
+          border-bottom-color: var(--deci-strongerHighlightColor, #e5e9f0);
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle::before {
+          border-top-color: var(--deci-strongerHighlightColor, #e5e9f0);
+        }
+        div.react-datepicker-popper[data-placement^='bottom']
+          div.react-datepicker__triangle::after {
+          border-bottom-color: var(--deci-backgroundColor, #ffffff);
+        }
+        div.react-datepicker-popper[data-placement^='top']
+          div.react-datepicker__triangle::after {
+          border-top-color: var(--deci-backgroundColor, #ffffff);
+        }
+        .react-datepicker__year-text.react-datepicker__year-text--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year-text.react-datepicker__year-text--selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year-text.react-datepicker__year--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__month-text.react-datepicker__month-text--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__day.react-datepicker__day--selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__day.react-datepicker__day--keyboard-selected {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__time-container
+          .react-datepicker__time
+          .react-datepicker__time-box
+          ul.react-datepicker__time-list
+          li.react-datepicker__time-list-item--selected[aria-selected] {
+          background-color: var(--deci-cellDateSelected, #dafca6);
+          color: black;
+        }
+        .react-datepicker__year--container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker__month-container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker__time-container .react-datepicker__header {
+          background-color: white;
+        }
+        .react-datepicker .react-datepicker__header {
+          border-bottom: 1px solid;
+          border-bottom-color: var(--deci-highlightColor, #f5f7fa);
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header
+          > div.react-datepicker__current-month {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__year--container
+          > div.react-datepicker__header.react-datepicker-year-header {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header.react-datepicker-year-header {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-normalTextColor, #4d5664);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          padding-bottom: 16px;
+          border-bottom: solid 1px var(--deci-highlightColor, #f5f7fa);
+          margin: auto 10px;
+        }
+        div.react-datepicker__time-container.react-datepicker__time-container--with-today-button
+          > div.react-datepicker__header.react-datepicker__header--time {
+          display: none;
+        }
+        div.react-datepicker__time-container.react-datepicker__time-container--with-today-button
+          > div.react-datepicker__time {
+          border-radius: 8px;
+          border: 1px solid var(--deci-borderColor, #ecf0f6);
+        }
+        div.react-datepicker__month-container
+          > div.react-datepicker__header
+          > div.react-datepicker__day-names {
+          padding-top: 16px;
+        }
+        div.react-datepicker .react-datepicker__header {
+          border: none;
+        }
+        .react-datepicker__day--outside-month {
+          color: var(--deci-strongHighlightColor, #ecf0f6) !important;
+          pointer-events: none;
+        }
+        .react-datepicker .react-datepicker__time-container {
+          border: none;
+          right: -95px;
+          background-color: var(--deci-backgroundColor, #ffffff);
+          --deci-currentTextColor: var(--deci-weakTextColor, #777e89);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.75rem;
+          line-height: 1.4;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+        }
+        .react-datepicker .react-datepicker__day-name,
+        .react-datepicker .react-datepicker__time-name {
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(--deci-weakerTextColor, #aab1bd);
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.875rem;
+          line-height: 1.4;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+        }
+        div.react-datepicker__today-button {
+          border: none;
+          --deci-currentTextColor: var(--deci-normalTextColor, #4d5664);
+          color: var(
+            --deci-currentTextColor,
+            var(--deci-normalTextColor, #4d5664)
+          );
+          font-family: 'ABC Diatype', sans-serif;
+          font-style: normal;
+          font-weight: 500;
+          font-size: 0.8125rem;
+          line-height: 1.36;
+          letter-spacing: unset;
+          font-feature-settings: unset;
+          background-color: var(--deci-backgroundColor, #ffffff);
+        }</style
+      ><!--$--><!--/$--><style data-emotion-css="q2061w">
+        .css-q2061w {
+          box-sizing: border-box;
+          max-height: 100%;
+          max-width: 100%;
+          overflow: hidden;
+          padding: 8px;
+          pointer-events: none;
+          position: fixed;
+          z-index: 1000;
+          top: 0;
+          left: 50%;
+          -webkit-transform: translateX(-50%);
+          -ms-transform: translateX(-50%);
+          transform: translateX(-50%);
+        }
+      </style>
+      <div class="react-toast-notifications__container css-q2061w"></div>
+      <!--/$-->
+    </div>
+  </body>
+  <script src="/static/js/bundle.js" async=""></script>
+  <script>
+    window.__REQUIRE_HYDRATION__ = true;
+    window.__URQL_DATA__ = JSON.parse('{}');
+  </script>
+</html>

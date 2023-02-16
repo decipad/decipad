@@ -1,5 +1,6 @@
 import type { SerializedTypes } from '@decipad/computer';
 import { CellValueType } from '@decipad/editor-types';
+import { useCanUseDom } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { format, parse } from 'date-fns';
 import { FC, MouseEvent, ReactNode, useCallback, useMemo } from 'react';
@@ -94,7 +95,7 @@ export const DateEditor: FC<DateEditorProps> = ({
         }
         showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
         showYearPicker={type?.kind === 'date' && type.date === 'year'}
-        portalId="date-picker-portal"
+        portalId={useCanUseDom() ? 'date-picker-portal' : undefined}
         todayButton="Today"
         timeClassName={() => 'deci-datepicker-selectable'}
       ></DatePicker>

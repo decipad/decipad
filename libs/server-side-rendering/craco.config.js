@@ -41,8 +41,8 @@ const configureWebpack = (_config) => {
 
   // config.plugins = config.plugins.filter(shouldIncludePlugin);
 
-  // config.mode = 'development';
-  // config.optimization = {};
+  config.mode = 'development';
+  config.optimization = {};
 
   // console.log(config);
   return config;

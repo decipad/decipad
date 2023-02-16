@@ -1,4 +1,5 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useCanUseDom } from '@decipad/react-utils';
 import {
   docs,
   notebooks,
@@ -104,7 +105,8 @@ export const App: FC = () => {
       )}
       {/* Feature flagging the feature flag switcher makes it unreacheable in
       production, even if you press the shortcut, unless you know how */}
-      {isFlagEnabled('FEATURE_FLAG_SWITCHER') &&
+      {useCanUseDom() &&
+        isFlagEnabled('FEATURE_FLAG_SWITCHER') &&
         createPortal(<FeatureFlagsSwitcher />, document.body)}
     </>
   );

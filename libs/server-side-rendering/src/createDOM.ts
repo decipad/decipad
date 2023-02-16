@@ -3,15 +3,19 @@ import { JSDOM } from 'jsdom';
 import { Context, Script } from 'vm';
 import { noop } from '@decipad/utils';
 
-export const setupDOMExtensions = async (
-  location: string
-): Promise<[JSDOM, Context]> => {
-  const dom = new JSDOM('', {
+export const createDOM = async ({
+  location,
+  document,
+}: {
+  location: string;
+  document: string;
+}): Promise<[JSDOM, Context]> => {
+  const dom = new JSDOM(document, {
     url: location,
     contentType: 'text/html',
     includeNodeLocations: true,
     storageQuota: 10000000,
-    runScripts: 'dangerously',
+    runScripts: 'outside-only',
   });
 
   const { window } = dom;

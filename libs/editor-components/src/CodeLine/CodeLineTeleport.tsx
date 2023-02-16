@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 import { PropsWithChildren, useEffect, useRef, useState } from 'react';
 import { noop } from 'lodash';
-import { useWindowListener } from '@decipad/react-utils';
+import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
 import { CodeLinePlaceholder, CodeLineFloat } from '@decipad/ui';
 
@@ -62,6 +62,8 @@ export const CodeLineTeleport: React.FC<
     setContentHeight(currentHeight);
   }, [isVisible, currentHeight, setContentHeight]);
 
+  const canUseDom = useCanUseDom();
+
   if (!isVisible) {
     return <span ref={codeLineRef}>{children}</span>;
   }
@@ -73,7 +75,7 @@ export const CodeLineTeleport: React.FC<
   return (
     <>
       <CodeLinePlaceholder height={contentHeight} onBringBack={onBringBack} />
-      {createPortal(editable, portal)}
+      {canUseDom && createPortal(editable, portal)}
     </>
   );
 };
