@@ -12,6 +12,7 @@ import { renderToPipeableStream } from 'react-dom/server';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app } from '@decipad/config';
+import createCache from '@emotion/cache';
 import { cookieToSetCookieHeader } from './utils/cookieToSetCookieHeader';
 import { App } from './App';
 import { fetchReplacement } from './utils/fetchReplacement';
@@ -27,6 +28,8 @@ const setupGlobal = async (
   }: { location: string; cookies: string[]; document: string }
 ) => {
   const { window } = dom;
+
+  // graphql
   const ssrExchange = createSsrExchange({ isClient: false });
   const urlBase = `${window.location.protocol}${window.location.host}`;
   const client = createClient({
@@ -38,12 +41,22 @@ const setupGlobal = async (
     suspense: true, // This activates urql's Suspense mode on the server-side
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
   });
+
+  // css
+  const emotionCache = createCache({ key: 'deci' });
+
   window.fetch = fetchReplacement(window as unknown as Window);
   Object.assign(window, {
     __DECI_IS_SSR__: true,
     __DECI_DEPENDENCIES__: {
+      emotionCache,
       element: () => (
-        <App location={location} client={client} urlBase={urlBase} />
+        <App
+          location={location}
+          client={client}
+          urlBase={urlBase}
+          emotionCache={emotionCache}
+        />
       ),
       indexHtml: document,
       renderToPipeableStream,

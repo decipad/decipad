@@ -1,6 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
+import { CacheProvider } from '@emotion/react';
+import createCache from '@emotion/cache';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import { serviceWorker } from './serviceWorker';
@@ -9,20 +11,28 @@ import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 
 suppressWarnings();
 
+const cache = createCache({ key: 'deci' });
+
 const container = document.getElementById('root');
 const app = (
   <StrictMode>
-    <BrowserRouter>
-      <GraphqlProvider>
-        <AppLoader />
-      </GraphqlProvider>
-    </BrowserRouter>
+    <CacheProvider value={cache}>
+      <BrowserRouter>
+        <GraphqlProvider>
+          <AppLoader />
+        </GraphqlProvider>
+      </BrowserRouter>
+    </CacheProvider>
   </StrictMode>
 );
 if (container) {
   // eslint-disable-next-line no-underscore-dangle
   if ((window as { __REQUIRE_HYDRATION__?: boolean }).__REQUIRE_HYDRATION__) {
-    hydrateRoot(container, app);
+    hydrateRoot(container, app, {
+      onRecoverableError: (err) => {
+        console.error('Error caught while hydrating:', err);
+      },
+    });
   } else {
     const root = createRoot(container);
     root.render(app);

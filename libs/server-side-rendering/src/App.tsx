@@ -1,4 +1,5 @@
 /* eslint-disable import/no-extraneous-dependencies */
+import { CacheProvider, EmotionCache } from '@emotion/react';
 import { FC, StrictMode } from 'react';
 import { StaticRouter } from 'react-router-dom/server';
 import { Provider as GraphqlProvider, Client } from 'urql';
@@ -9,14 +10,17 @@ interface AppProps {
   location: string;
   urlBase: string;
   client: Client;
+  emotionCache: EmotionCache;
 }
 
-export const App: FC<AppProps> = ({ location, urlBase, client }) => {
+export const App: FC<AppProps> = ({ location, client, emotionCache }) => {
   return (
     <StrictMode>
       <StaticRouter location={location}>
         <GraphqlProvider value={client}>
-          <AppLoader />
+          <CacheProvider value={emotionCache}>
+            <AppLoader />
+          </CacheProvider>
         </GraphqlProvider>
       </StaticRouter>
     </StrictMode>

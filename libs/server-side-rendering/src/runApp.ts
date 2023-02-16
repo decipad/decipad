@@ -4,9 +4,13 @@
 import { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { renderToPipeableStream } from 'react-dom/server';
+import createEmotionServer from '@emotion/server/create-instance';
+
+import { EmotionCache } from '@emotion/react';
 import { bufferStream } from './utils/bufferStream';
 
 interface RenderDependencies {
+  emotionCache: EmotionCache;
   element: () => ReactNode;
   prepass: (element: ReactNode) => Promise<string>;
   createRoot: typeof createRoot;
@@ -22,6 +26,10 @@ type WindowWithDependencies = Window & {
 export function runApp() {
   const dependencies = (window as unknown as WindowWithDependencies)
     .__DECI_DEPENDENCIES__;
+
+  const { extractCriticalToChunks, constructStyleTagsFromChunks } =
+    createEmotionServer(dependencies.emotionCache);
+
   const element = dependencies.element();
 
   const prepass = (element: ReactNode): Promise<string> =>
@@ -38,13 +46,15 @@ export function runApp() {
     });
 
   return prepass(element).then((markup) => {
-    window.close();
     const data = JSON.stringify(dependencies.extractData());
-
     console.log('DATA:', data);
+    const chunks = extractCriticalToChunks(markup);
+    const styles = constructStyleTagsFromChunks(chunks);
 
+    window.close();
     const { indexHtml } = dependencies;
     return indexHtml
+      .replace('<styles data-decipad-bootstrap></styles>', styles)
       .replace('%DECIPAD_ROOT%', markup)
       .replace(
         '<script data-decipad-bootstrap></script>',
