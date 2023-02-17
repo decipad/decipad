@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable no-underscore-dangle */
-import { ReactNode } from 'react';
+import { ReactElement, ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { renderToPipeableStream } from 'react-dom/server';
+import { renderToPipeableStream, renderToString } from 'react-dom/server';
 import createEmotionServer from '@emotion/server/create-instance';
 
 import { EmotionCache } from '@emotion/react';
@@ -11,7 +11,7 @@ import { bufferStream } from './utils/bufferStream';
 
 interface RenderDependencies {
   emotionCache: EmotionCache;
-  element: () => ReactNode;
+  element: () => ReactElement;
   prepass: (element: ReactNode) => Promise<string>;
   createRoot: typeof createRoot;
   renderToPipeableStream: typeof renderToPipeableStream;
@@ -23,6 +23,8 @@ type WindowWithDependencies = Window & {
   __DECI_DEPENDENCIES__: RenderDependencies;
 };
 
+const RENDER_TIMEOUT_MS = 5_000;
+
 export function runApp() {
   const dependencies = (window as unknown as WindowWithDependencies)
     .__DECI_DEPENDENCIES__;
@@ -32,17 +34,44 @@ export function runApp() {
 
   const element = dependencies.element();
 
-  const prepass = (element: ReactNode): Promise<string> =>
-    new Promise((onReady, onError) => {
+  const prepass = (element: ReactElement): Promise<string> =>
+    new Promise((onReady, onFinalError) => {
+      let timedOut = false;
+      let rendered = false;
+      const render = (force = false) => {
+        if (rendered && !force) {
+          return;
+        }
+        rendered = true;
+        pipe(s);
+      };
+      const onError = (err: unknown) => {
+        if (!timedOut) {
+          onFinalError(err);
+        }
+      };
       const [s, p] = bufferStream();
-      const { pipe } = renderToPipeableStream(element, {
-        onAllReady: () => {
-          pipe(s);
-        },
+      const { pipe, abort } = renderToPipeableStream(element, {
+        onAllReady: render,
         onError,
       });
 
-      p.then(onReady).catch(onError);
+      const timeout = setTimeout(() => {
+        timedOut = true;
+        try {
+          render();
+          abort();
+        } catch (err) {
+          console.error('Error aborting');
+          const result = renderToString(element);
+          onReady(result);
+        }
+      }, RENDER_TIMEOUT_MS);
+
+      p.then((res) => {
+        clearTimeout(timeout);
+        onReady(res);
+      }).catch(onError);
     });
 
   return prepass(element).then((markup) => {
