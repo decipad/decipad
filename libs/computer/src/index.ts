@@ -35,13 +35,14 @@ export {
   getBuiltinsForAutocomplete,
   deserializeType,
   Table,
+  decilang,
   Column,
   areUnitsConvertible,
   convertBetweenUnits,
   getUnitByName,
   currencyUnits,
   isStatement,
-  nodeTypes,
+  isValue,
 } from '@decipad/language';
 
 export {
