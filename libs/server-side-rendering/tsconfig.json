@@ -11,6 +11,6 @@
     { "path": "../config" },
     { "path": "../utils" },
     { "path": "../backendtypes" },
-    { "path": "../services" }
+    { "path": "../fetch" }
   ]
 }

@@ -4,29 +4,12 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
-import { authenticate, AuthResult } from '@decipad/services/authentication';
-import { auth } from '@decipad/config';
-import { Session } from 'next-auth';
 import { renderNotebook } from './renderNotebook';
+import { sessionFromReq } from './utils/sessionFromReq';
 
 type Handler = (
   req: APIGatewayProxyEvent
 ) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
-
-function hasUser(authResult: AuthResult): boolean {
-  return !!authResult.user;
-}
-
-const sessionFromReq = async (req: APIGatewayProxyEvent): Promise<Session> => {
-  const authResults = await authenticate(req);
-  const userCred = authResults.find(hasUser);
-  return {
-    expires: new Date(
-      Date.now() + auth().userKeyValidationExpirationSeconds
-    ).toISOString(),
-    user: userCred?.user,
-  };
-};
 
 export const handler: Handler = async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
@@ -34,10 +17,12 @@ export const handler: Handler = async (req) => {
     throw Boom.badRequest('no notebook id');
   }
 
+  const session = await sessionFromReq(req);
+  console.log('SSR session:', session);
   const body = await renderNotebook({
     notebookId,
     cookies: req.cookies ?? [],
-    session: await sessionFromReq(req),
+    session,
   });
   console.log('RESULT BODY:', body);
   return {

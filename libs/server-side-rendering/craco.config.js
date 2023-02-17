@@ -1,11 +1,12 @@
 const path = require('path');
+const { EnvironmentPlugin } = require('webpack');
 const webpack = require('webpack');
 
 const {
   configureWebpack: frontendDefaultConfigureWebpack,
 } = require('../../apps/frontend/craco.config');
 
-const excludePlugins = ['GenerateSW'];
+const excludePlugins = ['DefinePlugin'];
 
 const shouldIncludePlugin = (plugin) => {
   const pluginName = plugin.constructor?.name;
@@ -44,7 +45,7 @@ const configureWebpack = (_config) => {
   config.mode = 'development';
   config.optimization = {};
 
-  // console.log(config);
+  console.log(config);
   return config;
 };
 
