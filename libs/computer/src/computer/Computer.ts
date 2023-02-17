@@ -574,7 +574,7 @@ export class Computer {
 
         const blocks = this.ingestComputeRequest({
           ...req,
-          //program: programWithPrettyNames,
+          program: programWithPrettyNames,
         });
         const goodBlocks = getGoodBlocks(blocks);
 

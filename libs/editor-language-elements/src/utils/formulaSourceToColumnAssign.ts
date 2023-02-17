@@ -11,14 +11,14 @@ export function formulaSourceToColumnAssign(
   return {
     errors: error
       ? [
-        {
-          type: 'identified-error',
-          errorKind: 'parse-error',
-          id: columnFormulaBlockId,
-          error,
-          source,
-        },
-      ]
+          {
+            type: 'identified-error',
+            errorKind: 'parse-error',
+            id: columnFormulaBlockId,
+            error,
+            source,
+          },
+        ]
       : [],
     expression: solution,
     columnName,

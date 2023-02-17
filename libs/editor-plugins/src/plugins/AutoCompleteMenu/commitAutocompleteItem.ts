@@ -1,4 +1,8 @@
-import { ELEMENT_SMART_REF, MyEditor, SmartRefElement } from '@decipad/editor-types';
+import {
+  ELEMENT_SMART_REF,
+  MyEditor,
+  SmartRefElement,
+} from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
 import { insertText, getEditorString, nanoid } from '@udecode/plate';
 import { BaseEditor, Range, Transforms, BasePoint, Editor } from 'slate';
@@ -29,7 +33,6 @@ export const commitAutocompleteItem = (
     };
     insertNodes(editor, smartRef);
   }
-
 
   if (item.type !== 'function') {
     insertText(editor, ' ');
