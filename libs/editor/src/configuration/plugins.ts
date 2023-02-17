@@ -11,6 +11,7 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
+  createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
   createDndSmartRefPlugin,
@@ -27,6 +28,7 @@ import {
   createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createMigrateStructuredInputs,
   createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -55,8 +57,6 @@ import {
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
-  createDeduplicateElementIdsPlugin,
-  createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -86,6 +86,7 @@ import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
+import { createAttachmentPlugin } from '../../../editor-plugins/src/plugins/Attachment/createAttachmentPlugin';
 
 interface PluginOptions {
   computer: Computer;
@@ -155,6 +156,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
+      createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
 
