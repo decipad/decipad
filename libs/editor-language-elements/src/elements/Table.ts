@@ -26,13 +26,13 @@ export const Table: InteractiveLanguageElement = {
       const columnAssignments = columnAssigns.flatMap((columnAssign) => [
         ...(columnAssign.column
           ? [
-              statementToIdentifiedBlock(
-                columnAssign.blockId,
-                columnAssign.column,
-                tableName,
-                getColumnNameFromTableColumnAssign(columnAssign.column)
-              ),
-            ]
+            statementToIdentifiedBlock(
+              columnAssign.blockId,
+              columnAssign.column,
+              tableName,
+              getColumnNameFromTableColumnAssign(columnAssign.column)
+            ),
+          ]
           : []),
         ...columnAssign.errors,
       ]);

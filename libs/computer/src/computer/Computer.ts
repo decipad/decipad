@@ -126,7 +126,9 @@ export class Computer {
           leading: false,
           trailing: true,
         }),
-        map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
+        map(([computeReq, externalData]) => {
+          return { ...computeReq, externalData };
+        }),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
@@ -572,7 +574,7 @@ export class Computer {
 
         const blocks = this.ingestComputeRequest({
           ...req,
-          program: programWithPrettyNames,
+          //program: programWithPrettyNames,
         });
         const goodBlocks = getGoodBlocks(blocks);
 

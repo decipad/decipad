@@ -1,5 +1,6 @@
-import { MyEditor } from '@decipad/editor-types';
-import { insertText, getEditorString } from '@udecode/plate';
+import { ELEMENT_SMART_REF, MyEditor, SmartRefElement } from '@decipad/editor-types';
+import { insertNodes } from '@decipad/editor-utils';
+import { insertText, getEditorString, nanoid } from '@udecode/plate';
 import { BaseEditor, Range, Transforms, BasePoint, Editor } from 'slate';
 import { MenuItem } from './AutoCompleteMenu';
 
@@ -17,9 +18,20 @@ export const commitAutocompleteItem = (
     insertText(editor, ' ');
   }
 
-  insertText(editor, item.identifier);
+  if (!item.blockId) {
+    insertText(editor, item.identifier);
+  } else {
+    const smartRef: SmartRefElement = {
+      id: nanoid(),
+      type: ELEMENT_SMART_REF,
+      blockId: item.blockId,
+      children: [{ text: '' }],
+    };
+    insertNodes(editor, smartRef);
+  }
 
-  if (item.kind !== 'function') {
+
+  if (item.type !== 'function') {
     insertText(editor, ' ');
   }
 };
