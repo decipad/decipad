@@ -30,6 +30,7 @@ const highlightStyles = css(resultBubbleStyles, {
   display: 'inline-block',
   color: cssVar('magicNumberTextColor'),
   padding: '0px 6px',
+  paddingTop: '1px',
   lineHeight: '1.3',
   '@media print': {
     color: 'unset',
