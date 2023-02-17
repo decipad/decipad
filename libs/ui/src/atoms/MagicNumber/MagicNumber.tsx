@@ -29,8 +29,7 @@ const wrapperStyles = css({
 const highlightStyles = css(resultBubbleStyles, {
   display: 'inline-block',
   color: cssVar('magicNumberTextColor'),
-  padding: '0px 6px',
-  paddingTop: '1px',
+  padding: '1px 6px 0px 6px',
   lineHeight: '1.3',
   '@media print': {
     color: 'unset',
