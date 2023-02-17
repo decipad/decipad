@@ -13,6 +13,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { app } from '@decipad/config';
 import createCache from '@emotion/cache';
+import { Session } from 'next-auth';
 import { App } from './App';
 import { createDOM } from './createDOM';
 import { runApp } from './runApp';
@@ -25,18 +26,20 @@ const setupGlobal = async (
     location,
     cookies,
     document,
-  }: { location: string; cookies: string[]; document: string }
+    session,
+  }: { location: string; cookies: string[]; document: string; session: Session }
 ) => {
   const { window } = dom;
 
   // graphql
   const ssrExchange = createSsrExchange({ isClient: false });
   const urlBase = `${window.location.protocol}${window.location.host}`;
+  const authHeaders = authCookieHeader(cookies ?? []);
   const client = createClient({
     url: `${urlBase}/graphql`,
     fetchOptions: {
       credentials: 'include',
-      headers: authCookieHeader(cookies ?? []),
+      headers: authHeaders,
     },
     suspense: true, // This activates urql's Suspense mode on the server-side
     exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
@@ -45,7 +48,7 @@ const setupGlobal = async (
   // css
   const emotionCache = createCache({ key: 'deci' });
 
-  global.fetch = fetchReplacement(global.fetch);
+  global.fetch = fetchReplacement(global.fetch, { authHeaders });
 
   Object.assign(window, {
     __DECI_IS_SSR__: true,
@@ -57,6 +60,7 @@ const setupGlobal = async (
           client={client}
           urlBase={urlBase}
           emotionCache={emotionCache}
+          session={session}
         />
       ),
       indexHtml: document,
@@ -69,9 +73,11 @@ const setupGlobal = async (
 export const renderNotebook = async ({
   notebookId,
   cookies,
+  session,
 }: {
   notebookId: string;
   cookies: string[];
+  session: Session;
 }): Promise<string> => {
   const { urlBase } = app();
   const path = `/n/${notebookId}`;
@@ -83,7 +89,7 @@ export const renderNotebook = async ({
   );
   const [dom] = await createDOM({ location, document });
 
-  await setupGlobal(dom, { location: path, cookies, document });
+  await setupGlobal(dom, { location: path, cookies, document, session });
   global.window = dom.window as unknown as typeof global.window;
   global.document = dom.window.document;
 

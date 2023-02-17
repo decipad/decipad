@@ -9,7 +9,7 @@ export const authCookieHeader = (cookies: string[]): HeadersInit => {
     .filter((cookie) => cookie.name.includes('session-token'));
   if (authCookies.length > 0) {
     return {
-      'Set-Cookie': stringifyCookie(authCookies[0]),
+      cookie: stringifyCookie(authCookies[0]),
     };
   }
   return {};

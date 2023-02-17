@@ -1,5 +1,4 @@
 import { GlobalStyles, ToastDisplay } from '@decipad/ui';
-import { SessionProvider } from 'next-auth/react';
 import { FC, ReactNode } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -18,19 +17,17 @@ const backendForDND = () =>
 export const Providers: FC<{ children: ReactNode }> = ({ children }) => {
   return (
     <ToastDisplay>
-      <SessionProvider>
-        <UpdatesHandler>
-          <QueryParamProvider adapter={ReactRouter6Adapter}>
-            <AnalyticsProvider>
-              <IntercomProvider>
-                <DndProvider backend={backendForDND()}>
-                  <GlobalStyles>{children}</GlobalStyles>
-                </DndProvider>
-              </IntercomProvider>
-            </AnalyticsProvider>
-          </QueryParamProvider>
-        </UpdatesHandler>
-      </SessionProvider>
+      <UpdatesHandler>
+        <QueryParamProvider adapter={ReactRouter6Adapter}>
+          <AnalyticsProvider>
+            <IntercomProvider>
+              <DndProvider backend={backendForDND()}>
+                <GlobalStyles>{children}</GlobalStyles>
+              </DndProvider>
+            </IntercomProvider>
+          </AnalyticsProvider>
+        </QueryParamProvider>
+      </UpdatesHandler>
     </ToastDisplay>
   );
 };

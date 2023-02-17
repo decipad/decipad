@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { CacheProvider } from '@emotion/react';
+import { SessionProvider } from 'next-auth/react';
 import createCache from '@emotion/cache';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
@@ -16,13 +17,15 @@ const cache = createCache({ key: 'deci' });
 const container = document.getElementById('root');
 const app = (
   <StrictMode>
-    <CacheProvider value={cache}>
-      <BrowserRouter>
-        <GraphqlProvider>
-          <AppLoader />
-        </GraphqlProvider>
-      </BrowserRouter>
-    </CacheProvider>
+    <SessionProvider>
+      <CacheProvider value={cache}>
+        <BrowserRouter>
+          <GraphqlProvider>
+            <AppLoader />
+          </GraphqlProvider>
+        </BrowserRouter>
+      </CacheProvider>
+    </SessionProvider>
   </StrictMode>
 );
 if (container) {

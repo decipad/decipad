@@ -62,7 +62,7 @@ export function runApp() {
           render();
           abort();
         } catch (err) {
-          console.error('Error aborting');
+          console.error('Error aborting', err);
           const result = renderToString(element);
           onReady(result);
         }

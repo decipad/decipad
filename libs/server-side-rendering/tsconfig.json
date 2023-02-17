@@ -9,6 +9,8 @@
   "references": [
     { "path": "../../apps/frontend" },
     { "path": "../config" },
-    { "path": "../utils" }
+    { "path": "../utils" },
+    { "path": "../backendtypes" },
+    { "path": "../services" }
   ]
 }
