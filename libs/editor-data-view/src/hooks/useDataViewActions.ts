@@ -42,7 +42,7 @@ export interface TableActions {
 
 export const useDataViewActions = (
   editor: MyEditor,
-  element?: DataViewElement
+  element: DataViewElement | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {

@@ -7,7 +7,7 @@ export const useElementMutatorCallback = <
   PropName extends keyof E
 >(
   editor: MyReactEditor,
-  element: E | undefined,
+  element: E | null | undefined,
   propName: PropName,
   sideEffects?: () => void
 ): ((newValue: E[PropName]) => void) => {
