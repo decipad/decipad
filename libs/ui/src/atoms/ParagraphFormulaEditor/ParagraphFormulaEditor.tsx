@@ -19,7 +19,7 @@ export const ParagraphFormulaEditor = ({
 }: ParagraphFormulaEditorProps) => {
   return (
     <>
-      <div css={pParaEditStyles} data-test-id={'inline-formula-editor'}>
+      <div css={pParaEditStyles} data-testid={'inline-formula-editor'}>
         <span
           css={[
             pFormulaEditStyles,

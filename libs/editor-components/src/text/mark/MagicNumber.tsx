@@ -111,6 +111,10 @@ export const MagicNumber: PlateComponent = ({
               <ParagraphFormulaEditor
                 formula={
                   <input
+                    css={{
+                      width: '100%',
+                      backgroundColor: 'inherit',
+                    }}
                     value={magicNumberInput}
                     autoFocus
                     onChange={(ev) => {
