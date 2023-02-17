@@ -16,19 +16,18 @@ import createCache from '@emotion/cache';
 import { Session } from 'next-auth';
 import { App } from './App';
 import { createDOM } from './createDOM';
-import { runApp } from './runApp';
-import { fetchReplacement } from './utils/fetchReplacement';
+import { renderApp, RenderDependencies } from './renderApp';
 import { authCookieHeader } from './utils/authCookieHeader';
 
-const setupGlobal = async (
+const getDependencies = async (
   dom: JSDOM,
   {
+    document,
     location,
     cookies,
-    document,
     session,
-  }: { location: string; cookies: string[]; document: string; session: Session }
-) => {
+  }: { document: string; location: string; cookies: string[]; session: Session }
+): Promise<RenderDependencies> => {
   const { window } = dom;
 
   // graphql
@@ -48,26 +47,21 @@ const setupGlobal = async (
   // css
   const emotionCache = createCache({ key: 'deci' });
 
-  global.fetch = fetchReplacement(global.fetch, { authHeaders });
-
-  Object.assign(window, {
-    __DECI_IS_SSR__: true,
-    __DECI_DEPENDENCIES__: {
-      emotionCache,
-      element: () => (
-        <App
-          location={location}
-          client={client}
-          urlBase={urlBase}
-          emotionCache={emotionCache}
-          session={session}
-        />
-      ),
-      indexHtml: document,
-      renderToPipeableStream,
-      extractData: () => ssrExchange.extractData(),
-    },
-  });
+  return {
+    element: () => (
+      <App
+        location={location}
+        client={client}
+        urlBase={urlBase}
+        emotionCache={emotionCache}
+        session={session}
+      />
+    ),
+    indexHtml: document,
+    renderToPipeableStream,
+    extractData: () => ssrExchange.extractData(),
+    emotionCache,
+  };
 };
 
 export const renderNotebook = async ({
@@ -87,18 +81,15 @@ export const renderNotebook = async ({
     join('src', 'http', 'get-n-000notebookid', 'index.html'),
     'utf-8'
   );
-  const [dom] = await createDOM({ location, document });
 
-  await setupGlobal(dom, { location: path, cookies, document, session });
-  global.window = dom.window as unknown as typeof global.window;
-  global.document = dom.window.document;
+  const dom = await createDOM({ location, document });
 
-  return runApp();
+  const dependencies = await getDependencies(dom, {
+    document,
+    location: path,
+    cookies,
+    session,
+  });
 
-  // const s = getDefined(
-  //   runApp.toString().match(/function[^{]+\{([\s\S]*)\}$/)?.[1]
-  // );
-  // console.log('source code', s);
-  // const script = new Script(s, { displayErrors: true });
-  // return script.runInContext(context);
+  return renderApp(dependencies);
 };

@@ -1,33 +1,32 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable no-underscore-dangle */
-import { ReactElement, ReactNode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { ReactElement } from 'react';
 import { renderToPipeableStream, renderToString } from 'react-dom/server';
+import ReactDOM from 'react-dom';
 import createEmotionServer from '@emotion/server/create-instance';
 
 import { EmotionCache } from '@emotion/react';
 import { bufferStream } from './utils/bufferStream';
 
-interface RenderDependencies {
+export interface RenderDependencies {
   emotionCache: EmotionCache;
   element: () => ReactElement;
-  prepass: (element: ReactNode) => Promise<string>;
-  createRoot: typeof createRoot;
   renderToPipeableStream: typeof renderToPipeableStream;
   indexHtml: string;
   extractData: () => unknown;
 }
 
-type WindowWithDependencies = Window & {
-  __DECI_DEPENDENCIES__: RenderDependencies;
+ReactDOM.createPortal = () => {
+  throw new Error(
+    'someone created a portal, which is not supported in React SSR'
+  );
 };
 
 const RENDER_TIMEOUT_MS = 5_000;
 
-export function runApp() {
-  const dependencies = (window as unknown as WindowWithDependencies)
-    .__DECI_DEPENDENCIES__;
+export const renderApp = (dependencies: RenderDependencies) => {
+  (global.window as any).__DECI_IS_SSR__ = true;
 
   const { extractCriticalToChunks, constructStyleTagsFromChunks } =
     createEmotionServer(dependencies.emotionCache);
@@ -93,4 +92,4 @@ export function runApp() {
       )
       .replace('<script defer="defer" src="/index.js"></script>', '');
   });
-}
+};

@@ -1,6 +1,5 @@
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
-import { Context, Script } from 'vm';
 import 'cross-fetch/polyfill';
 import { noop } from '@decipad/utils';
 
@@ -10,7 +9,7 @@ export const createDOM = async ({
 }: {
   location: string;
   document: string;
-}): Promise<[JSDOM, Context]> => {
+}): Promise<JSDOM> => {
   const dom = new JSDOM(document, {
     url: location,
     contentType: 'text/html',
@@ -159,9 +158,8 @@ export const createDOM = async ({
     window.TextDecoder = TextDecoder;
   }
 
-  const script = new Script(
-    `
-  globalThis.window = window;
+  // major hack
+  globalThis.window = window as unknown as typeof Window;
   globalThis.document = window.document;
   globalThis.navigator = window.navigator;
   globalThis.Element = window.Element;
@@ -171,12 +169,6 @@ export const createDOM = async ({
   globalThis.DOMException = window.DOMException;
   globalThis.TextEncoder = TextEncoder;
   globalThis.TextDecoder = TextDecoder;
-`,
-    { displayErrors: true }
-  );
 
-  const context = dom.getInternalVMContext();
-  script.runInContext(context);
-
-  return [dom, context];
+  return dom;
 };

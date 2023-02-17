@@ -45,7 +45,7 @@ const configureWebpack = (_config) => {
   config.mode = 'development';
   config.optimization = {};
 
-  console.log(config);
+  // console.log(config);
   return config;
 };
 
