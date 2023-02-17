@@ -3,6 +3,7 @@ import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { noopPromise } from '@decipad/editor-utils';
 import {
+  createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
@@ -86,7 +87,6 @@ import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
 import { resetBlockTypeOptions } from './resetBlockTypeOptions';
-import { createAttachmentPlugin } from '../../../editor-plugins/src/plugins/Attachment/createAttachmentPlugin';
 
 interface PluginOptions {
   computer: Computer;
