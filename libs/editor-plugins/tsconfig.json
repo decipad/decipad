@@ -52,6 +52,5 @@
     {
       "path": "../number"
     },
-    { "path": "../editor-attachments" }
   ]
 }

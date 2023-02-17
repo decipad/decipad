@@ -1,5 +1,5 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
-import { canDropFile } from '@decipad/editor-attachments';
+import { canDropFile } from '@decipad/editor-components';
 
 export const createAttachmentPlugin = (): MyPlatePlugin => ({
   key: 'attachment',

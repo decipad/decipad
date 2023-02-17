@@ -5,7 +5,12 @@ import { produce } from 'immer';
 import axios, { AxiosProgressEvent } from 'axios';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
-import { dndStore, insertLiveConnection } from '@decipad/editor-components';
+import {
+  canDropFile,
+  dndStore,
+  insertLiveConnection,
+  validateItemAndGetFile,
+} from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
@@ -19,10 +24,8 @@ import { useDelayedTrue } from '@decipad/react-utils';
 import { insertImageBelow } from '@decipad/editor-utils';
 import { Path } from 'slate';
 import { dndStore as plateDndStore } from '@udecode/plate-ui-dnd';
-import { validateItemAndGetFile } from './validateItemAndGetFile';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { DropZoneDetector } from './DropZoneDetector';
-import { canDropFile } from './canDropFile';
 
 const uploadProgressWrapperStyles = css({
   zIndex: 3,
