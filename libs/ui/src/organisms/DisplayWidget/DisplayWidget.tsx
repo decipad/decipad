@@ -1,7 +1,7 @@
-import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { CodeResult } from '@decipad/ui';
+import type { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import type { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { CodeResult } from '@decipad/ui';
 import { ArrowOutlined, Caret } from '../../icons';
 import { cssVar, p14Regular, p32Medium } from '../../primitives';
 import {

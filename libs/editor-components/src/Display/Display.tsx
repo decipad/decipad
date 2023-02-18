@@ -29,7 +29,7 @@ import {
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
-import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
+import { DisplayWidget, VariableEditor } from '@decipad/ui';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   assertElementType,

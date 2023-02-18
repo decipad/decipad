@@ -1,5 +1,5 @@
 const path = require('path');
-const { EnvironmentPlugin } = require('webpack');
+const { EnvironmentPlugin, ProvidePlugin } = require('webpack');
 const webpack = require('webpack');
 
 const {
@@ -39,6 +39,11 @@ const configureWebpack = (_config) => {
   //     },
   //   },
   // };
+
+  config.resolve.alias = {
+    ...config.resolve.alias,
+    'react-datepicker/dist/react-datepicker.css': false,
+  };
 
   config.plugins = config.plugins.filter(shouldIncludePlugin);
 

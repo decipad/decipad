@@ -20,9 +20,6 @@
       "path": "../react-contexts"
     },
     {
-      "path": "../utils"
-    },
-    {
       "path": "../editor-types"
     }
   ]

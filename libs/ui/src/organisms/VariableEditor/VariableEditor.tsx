@@ -1,13 +1,13 @@
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
+import { css } from '@emotion/react';
+import { noop } from 'lodash';
 import { AnyElement } from '@decipad/editor-types';
 import { SerializedType } from '@decipad/computer';
 import { useThemeFromStore } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
-import { noop } from 'lodash';
-import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { VariableEditorMenu } from '..';
+import { VariableEditorMenu } from '../VariableEditorMenu/VariableEditorMenu';
 import { Ellipsis, Virus } from '../../icons';
-import { CellEditor } from '../../molecules';
+import { CellEditor } from '../../molecules/CellEditor/CellEditor';
 import {
   cssVar,
   grey300,

@@ -23,6 +23,9 @@
       "path": "../utils"
     },
     {
+      "path": "../editor-components"
+    },
+    {
       "path": "../editor-types"
     },
     {

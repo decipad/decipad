@@ -1,2 +1,2 @@
-export { plugins } from './plugins';
+// export { plugins } from './plugins';
 export { components } from './components';

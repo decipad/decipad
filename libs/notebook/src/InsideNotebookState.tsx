@@ -2,8 +2,8 @@ import { useNotebookState } from '@decipad/notebook-state';
 import { useEditorUserInteractionsContext } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { useEditorPlugins } from '@decipad/editor-config';
-import { NotebookProps } from './NotebokProps';
+import { useEditorPlugins } from '../../editor-config/src/useEditorPlugins';
+import type { NotebookProps } from './NotebokProps';
 
 type InsideNodebookStateProps = Omit<
   NotebookProps,
