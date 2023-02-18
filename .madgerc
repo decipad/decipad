@@ -10,5 +10,8 @@
       "skipTypeImports": true
     }
   },
+  "excludeRegExp": [
+    "debug.ts"
+  ],
   "tsConfig": "./tsconfig.json"
 }
