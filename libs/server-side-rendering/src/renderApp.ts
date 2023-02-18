@@ -75,7 +75,6 @@ export const renderApp = (dependencies: RenderDependencies) => {
 
   return prepass(element).then((markup) => {
     const data = JSON.stringify(dependencies.extractData());
-    console.log('DATA:', data);
     const chunks = extractCriticalToChunks(markup);
     const styles = constructStyleTagsFromChunks(chunks);
 

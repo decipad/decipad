@@ -185,5 +185,7 @@ export function createDocSyncEditor(
 
   syncEditor.isReadOnly = readOnly;
 
+  console.log('CREATED DOCSYNC EDITOR');
+
   return syncEditor;
 }

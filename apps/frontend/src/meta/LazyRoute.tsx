@@ -1,7 +1,5 @@
 import React, { ComponentProps, ReactNode } from 'react';
-import { LoadingLogo } from '@decipad/ui';
 import { ErrorBoundary } from './ErrorBoundary';
-import { Frame } from './Frame';
 
 type FrameProps = {
   readonly title?: string;
@@ -13,13 +11,4 @@ export const LazyRoute: React.FC<FrameProps> = ({
   title = null,
   suspenseFallback,
   ...props
-}) => (
-  <Frame
-    {...props}
-    title={title}
-    Heading={'h1'}
-    suspenseFallback={suspenseFallback || <LoadingLogo />}
-  >
-    {props.children}
-  </Frame>
-);
+}) => <>{props.children}</>;

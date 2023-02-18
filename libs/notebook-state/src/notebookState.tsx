@@ -6,7 +6,7 @@ import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
-import { NotebookState } from './state';
+import type { NotebookState } from './state';
 
 interface NotebookStateProviderProps {
   children?: ReactNode;

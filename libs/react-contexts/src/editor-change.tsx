@@ -24,7 +24,7 @@ import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
-import type { MyValue } from '../../editor-types/src';
+import type { MyValue } from '@decipad/editor-types';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
   new Observable<undefined>()
