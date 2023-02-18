@@ -21,6 +21,24 @@
     },
     {
       "path": "../editor-types"
+    },
+    {
+      "path": "../editor-plugins"
+    },
+    {
+      "path": "../editor-table"
+    },
+    {
+      "path": "../editor-data-view"
+    },
+    {
+      "path": "../editor-variable-def"
+    },
+    {
+      "path": "../editor-components"
+    },
+    {
+      "path": "../editor-config"
     }
   ]
 }

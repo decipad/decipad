@@ -6,7 +6,7 @@ import axios, { AxiosProgressEvent } from 'axios';
 import { dndStore } from '@udecode/plate-ui-dnd';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
-// import { insertLiveConnection } from '@decipad/editor-components';
+import { insertLiveConnection } from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
