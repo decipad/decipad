@@ -11,7 +11,8 @@
     }
   },
   "excludeRegExp": [
-    "debug.ts"
+    "debug.ts",
+    "meta/authentication/next-auth.d.ts"
   ],
   "tsConfig": "./tsconfig.json"
 }
