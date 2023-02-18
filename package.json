@@ -386,6 +386,7 @@
     "@types/react": "18.0.21",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
-    "@typescript-eslint/eslint-plugin": "5.52.0"
+    "@typescript-eslint/eslint-plugin": "5.52.0",
+    "fs-extra": "11.1.0"
   }
 }
