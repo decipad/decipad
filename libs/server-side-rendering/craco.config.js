@@ -29,20 +29,21 @@ const configureWebpack = (_config) => {
     canvas: false,
   };
 
-  // config.module = {
-  //   ...config.module,
-  //   parser: {
-  //     ...config.module?.parser,
-  //     javascript: {
-  //       ...config.module?.parser?.javascript,
-  //       dynamicImportMode: 'eager',
-  //     },
-  //   },
-  // };
+  config.module = {
+    ...config.module,
+    parser: {
+      ...config.module?.parser,
+      javascript: {
+        ...config.module?.parser?.javascript,
+        dynamicImportMode: 'eager',
+      },
+    },
+  };
 
   config.resolve.alias = {
     ...config.resolve.alias,
     'react-datepicker/dist/react-datepicker.css': false,
+    '@excalidraw/excalidraw': false,
   };
 
   config.plugins = config.plugins.filter(shouldIncludePlugin);

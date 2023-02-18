@@ -1,4 +1,4 @@
-// import { Image } from '@decipad/editor-components';
+import { Image } from '@decipad/editor-components';
 import {
   createTAutoformatPlugin,
   createTPlateEditor,

@@ -159,7 +159,7 @@ export const createDOM = async ({
   }
 
   // major hack
-  globalThis.window = window as unknown as typeof Window;
+  globalThis.window = window as unknown as typeof globalThis.window;
   globalThis.document = window.document;
   globalThis.navigator = window.navigator;
   globalThis.Element = window.Element;
