@@ -356,6 +356,7 @@
     "jest-config": "29.4.0",
     "jest-fetch-mock": "3.0.3",
     "lint-staged": "13.1.0",
+    "madge": "^6.0.0",
     "mkdirp": "1.0.4",
     "next": "13.1.1",
     "node-watch": "0.7.3",
