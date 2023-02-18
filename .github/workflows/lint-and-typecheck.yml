@@ -45,6 +45,9 @@ jobs:
       - name: Typecheck
         run: yarn typecheck
 
+      - name: Depcheck
+        run: yarn depcheck
+
   notify:
     name: Discord Notification
     runs-on: ubuntu-latest
