@@ -6,6 +6,7 @@ import { withScope, captureException } from '@sentry/serverless';
 import { GraphqlContext } from '@decipad/backendtypes';
 import { boomify } from '@hapi/boom';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
+import { debug } from './debug';
 
 const onError = (rc: GraphQLRequestContext) => {
   withScope((scope) => {
@@ -29,6 +30,7 @@ const onError = (rc: GraphQLRequestContext) => {
         }
 
         const { originalError } = error;
+        debug('Error', originalError);
         if (originalError instanceof Error) {
           if (
             originalError instanceof UserInputError ||

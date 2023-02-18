@@ -1,34 +1,45 @@
-import { lazy, StrictMode, Suspense } from 'react';
-import { createRoot } from 'react-dom/client';
-import { GlobalStyles, LoadingLogo } from '@decipad/ui';
+import { StrictMode } from 'react';
+import { createRoot, hydrateRoot } from 'react-dom/client';
+import { BrowserRouter } from 'react-router-dom';
+import { CacheProvider } from '@emotion/react';
+import { SessionProvider } from 'next-auth/react';
+import createCache from '@emotion/cache';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import { serviceWorker } from './serviceWorker';
+import AppLoader from './AppLoader';
+import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 
 suppressWarnings();
 
-const AppWithMeta = lazy(
-  () => import(/* webpackChunkName: "app-with-meta" */ './AppWithMeta')
-);
-
-const AppLoader: React.FC = () => {
-  return (
-    <GlobalStyles>
-      <Suspense fallback={<LoadingLogo />}>
-        <AppWithMeta />
-      </Suspense>
-    </GlobalStyles>
-  );
-};
+const cache = createCache({ key: 'deci' });
 
 const container = document.getElementById('root');
+const app = (
+  <StrictMode>
+    <SessionProvider>
+      <CacheProvider value={cache}>
+        <BrowserRouter>
+          <GraphqlProvider>
+            <AppLoader />
+          </GraphqlProvider>
+        </BrowserRouter>
+      </CacheProvider>
+    </SessionProvider>
+  </StrictMode>
+);
 if (container) {
-  const root = createRoot(container);
-  root.render(
-    <StrictMode>
-      <AppLoader />
-    </StrictMode>
-  );
+  // eslint-disable-next-line no-underscore-dangle
+  if ((window as { __REQUIRE_HYDRATION__?: boolean }).__REQUIRE_HYDRATION__) {
+    hydrateRoot(container, app, {
+      onRecoverableError: (err) => {
+        console.error('Error caught while hydrating:', err);
+      },
+    });
+  } else {
+    const root = createRoot(container);
+    root.render(app);
+  }
 } else {
   document.body.innerHTML = 'Fatal error: Cannot find root container element.';
 }
@@ -39,3 +50,5 @@ if (container) {
 reportWebVitals();
 
 serviceWorker();
+
+export default AppLoader;

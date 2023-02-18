@@ -1,3 +1,4 @@
+import { useCanUseDom } from '@decipad/react-utils';
 import { css, SerializedStyles } from '@emotion/react';
 import {
   Arrow,
@@ -127,22 +128,24 @@ export const Tooltip = ({
       >
         {trigger}
       </Trigger>
-      <Portal>
-        <Content
-          side={side}
-          align={align}
-          css={[
-            contentWrapperStyles,
-            variant === 'small' && smallVariantStyles(side),
-            onClick && clickableStyles,
-            wrapperStyles,
-          ]}
-          onClick={handleClick}
-        >
-          <Arrow css={arrowStyles} width={18} height={9} offset={6} />
-          <div css={contentStyles}>{children}</div>
-        </Content>
-      </Portal>
+      {useCanUseDom() && (
+        <Portal>
+          <Content
+            side={side}
+            align={align}
+            css={[
+              contentWrapperStyles,
+              variant === 'small' && smallVariantStyles(side),
+              onClick && clickableStyles,
+              wrapperStyles,
+            ]}
+            onClick={handleClick}
+          >
+            <Arrow css={arrowStyles} width={18} height={9} offset={6} />
+            <div css={contentStyles}>{children}</div>
+          </Content>
+        </Portal>
+      )}
     </Root>
   );
 };

@@ -38,7 +38,7 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
         email: session.user.email,
       });
     }
-  }, [session?.user.email, session?.user.id]);
+  }, [session?.user?.email, session?.user?.id]);
 
   return <>{children}</>;
 };

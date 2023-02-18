@@ -1,6 +1,6 @@
-import { TNode } from '@udecode/plate';
 import { createContext, useContext } from 'react';
-import { MyElement } from '@decipad/editor-types';
+import type { TNode } from '@udecode/plate';
+import type { MyElement } from '@decipad/editor-types';
 
 export type ShadowCalcReference = {
   numberId: string;
