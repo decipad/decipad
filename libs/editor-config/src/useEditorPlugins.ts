@@ -1,8 +1,8 @@
 import { useContext, useEffect, useMemo, useRef } from 'react';
 import { Computer } from '@decipad/computer';
-import { Subject } from 'rxjs';
-import type { MyPlatePlugin } from '@decipad/editor-types';
+import { MyPlatePlugin } from '@decipad/editor-types';
 import type { UserInteraction } from '@decipad/react-contexts';
+import { Subject } from 'rxjs';
 import { ClientEventsContext } from '@decipad/client-events';
 import * as configuration from './configuration';
 
@@ -15,9 +15,6 @@ export interface CreateEditorProps {
   interactions: Subject<UserInteraction>;
 }
 
-console.log(useContext, useEffect, useMemo, useRef);
-console.log(Computer, Subject, ClientEventsContext, configuration);
-
 export const useEditorPlugins = ({
   readOnly = false,
   computer,
@@ -25,5 +22,28 @@ export const useEditorPlugins = ({
   onNotebookTitleChange,
   interactions,
 }: CreateEditorProps): MyPlatePlugin[] | undefined => {
-  return useMemo(() => [], []);
+  const events = useContext(ClientEventsContext);
+
+  const title = useRef(notebookTitle);
+
+  useEffect(() => {
+    if (title.current !== notebookTitle) {
+      title.current = notebookTitle;
+    }
+  }, [notebookTitle]);
+
+  return useMemo(
+    () =>
+      !computer
+        ? undefined
+        : configuration.plugins({
+            readOnly,
+            computer,
+            events,
+            interactions,
+            notebookTitle: title.current,
+            onNotebookTitleChange,
+          }),
+    [computer, events, interactions, onNotebookTitleChange, readOnly]
+  );
 };
