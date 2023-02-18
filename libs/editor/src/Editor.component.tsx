@@ -14,6 +14,6 @@ export interface EditorProps {
 /**
  * TODO: remove Plate.id after plate patch
  */
-export const Editor = (props: EditorProps) => {
+export const Editor = () => {
   return <>Heydude</>;
 };

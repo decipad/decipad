@@ -1,14 +1,15 @@
-import { useEditorPlugins } from '@decipad/editor';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useEditorUserInteractionsContext } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
+import { useEditorPlugins } from '@decipad/editor-config';
 import { NotebookProps } from './NotebokProps';
 
 type InsideNodebookStateProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
 >;
+console.log(!!useEditorPlugins);
 
 export const InsideNotebookState = ({
   notebookId,
@@ -38,8 +39,6 @@ export const InsideNotebookState = ({
   } = useNotebookState();
 
   const interactions = useEditorUserInteractionsContext();
-
-  console.log(!!useEditorPlugins);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 

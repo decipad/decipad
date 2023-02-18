@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react"
   },
-  "include": ["src", "storybook"],
+  "include": ["src", "storybook", "../editor-config/src/useEditorPlugins.ts"],
   "references": [
     {
       "path": "../ui"
@@ -24,24 +24,6 @@
     },
     {
       "path": "../editor-types"
-    },
-    {
-      "path": "../editor-plugins"
-    },
-    {
-      "path": "../client-events"
-    },
-    {
-      "path": "../editor-components"
-    },
-    {
-      "path": "../editor-table"
-    },
-    {
-      "path": "../editor-variable-def"
-    },
-    {
-      "path": "../editor-data-view"
     }
   ]
 }

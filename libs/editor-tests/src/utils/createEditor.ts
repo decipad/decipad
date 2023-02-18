@@ -1,6 +1,6 @@
 import { MyEditor } from '@decipad/editor-types';
 import { createPlateEditor } from '@udecode/plate';
-import { plugins } from '@decipad/editor';
+import { plugins } from '@decipad/editor-config';
 import { Computer } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { Subject } from 'rxjs';

@@ -18,6 +18,7 @@
     "e2e": "apps/e2e",
     "editor": "libs/editor",
     "editor-components": "libs/editor-components",
+    "editor-config": "libs/editor-config",
     "editor-data-view": "libs/editor-data-view",
     "editor-language-elements": "libs/editor-language-elements",
     "editor-plugins": "libs/editor-plugins",
