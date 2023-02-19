@@ -4,7 +4,7 @@ import { useInitialSelection } from './useInitialSelection';
 
 interface InitialSelectionProps {
   loaded: boolean;
-  editor: MyEditor;
+  editor?: MyEditor;
 }
 
 export const InitialSelection: FC<InitialSelectionProps> = ({

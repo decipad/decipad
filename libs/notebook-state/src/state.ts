@@ -9,11 +9,12 @@ interface InitNotebookStateOptions {
 }
 
 export interface NotebookState {
+  notebookLoadedPromise: Promise<void>;
+  resolveNotebookLoadedPromise: () => void;
   notebookId?: string | undefined;
   syncClientState: 'idle' | 'created';
   editor?: DocSyncEditor | undefined;
   computer: Computer | undefined;
-  initComputer: () => void;
   initEditor: (
     notebookId: string,
     options: InitNotebookStateOptions,

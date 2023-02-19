@@ -7,7 +7,7 @@ import { NotebookState as UINotebookState } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
 
 interface NotebookStateProps {
-  isSavedRemotely: BehaviorSubject<boolean>;
+  isSavedRemotely?: BehaviorSubject<boolean>;
 }
 
 // In milliseconds
@@ -19,9 +19,9 @@ export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
 
   useEffect(() => {
     const sub = isSavedRemotely
-      .pipe(debounceTime(DEBOUNCE_TIME))
+      ?.pipe(debounceTime(DEBOUNCE_TIME))
       .subscribe((newSaved) => setSaved(newSaved));
-    return () => sub.unsubscribe();
+    return () => sub?.unsubscribe();
   }, [isSavedRemotely]);
 
   // State editor because this component needs to re-render on state changes.

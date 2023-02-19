@@ -38,6 +38,7 @@ export const EditorStack: FC<EditorStackProps> = ({
             <ComputerContextProvider computer={computer}>
               <TeleportEditor editor={editor}>
                 <Editor
+                  notebookLoadedPromise={Promise.resolve()}
                   notebookId={notebookId}
                   editor={editor}
                   loaded

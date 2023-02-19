@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { CacheProvider } from '@emotion/react';
 import { SessionProvider } from 'next-auth/react';
@@ -31,11 +31,11 @@ const app = (
 if (container) {
   // eslint-disable-next-line no-underscore-dangle
   if ((window as { __REQUIRE_HYDRATION__?: boolean }).__REQUIRE_HYDRATION__) {
-    // hydrateRoot(container, app, {
-    //   onRecoverableError: (err) => {
-    //     console.error('Error caught while hydrating:', err);
-    //   },
-    // });
+    hydrateRoot(container, app, {
+      onRecoverableError: (err) => {
+        console.error('Error caught while hydrating:', err);
+      },
+    });
   } else {
     const root = createRoot(container);
     root.render(app);

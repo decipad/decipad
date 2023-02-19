@@ -32,9 +32,10 @@ import { useWriteLock } from './utils/useWriteLock';
 export interface EditorProps {
   notebookId: string;
   loaded: boolean;
-  isSavedRemotely: BehaviorSubject<boolean>;
+  notebookLoadedPromise: Promise<void>;
+  isSavedRemotely?: BehaviorSubject<boolean>;
   readOnly: boolean;
-  editor: MyEditor;
+  editor?: MyEditor;
   children?: ReactNode;
 }
 
@@ -65,7 +66,11 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { loaded, isSavedRemotely, editor, readOnly } = props;
+  const { loaded, isSavedRemotely, editor, readOnly, notebookLoadedPromise } =
+    props;
+  if (!editor) {
+    throw notebookLoadedPromise;
+  }
 
   // Cursor remote presence
   // useCursors(editor);
