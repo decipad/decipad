@@ -43,13 +43,10 @@ const createStore = () =>
   create<NotebookState>((set, get) => ({
     ...initialState(),
     initEditor: (notebookId, { plugins, docsync }, getSession) => {
-      console.log('initEditor', notebookId, docsync);
       if (docsync.initialState == null) {
         // do not accept initializations without initial state
         return;
       }
-
-      console.log('initEditor2');
 
       // verify that if we have a matching connected docsync instance
       const { editor: oldEditor, syncClientState } = get();
@@ -71,6 +68,8 @@ const createStore = () =>
         }
       }
 
+      console.log('initEditor');
+
       const editor = createTPlateEditor({
         id: notebookId,
         plugins,
@@ -80,6 +79,7 @@ const createStore = () =>
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
         const { resolveNotebookLoadedPromise } = get();
+        console.log('RESOLVED 2');
         resolveNotebookLoadedPromise();
       }, LOAD_TIMEOUT_MS);
       const docSyncEditor = createDocSyncEditor(
@@ -100,6 +100,7 @@ const createStore = () =>
           set({ loadedFromRemote: true });
           docSyncEditor.offLoaded(onDocSyncEditorLoaded);
           const { resolveNotebookLoadedPromise } = get();
+          console.log('RESOLVED 1');
           resolveNotebookLoadedPromise();
         }
       };
@@ -111,7 +112,6 @@ const createStore = () =>
         .subscribe(() => {
           set({ hasLocalChanges: true });
         });
-      console.log('setting editor');
       set({
         editor: docSyncEditor,
         notebookHref: window.location.pathname,

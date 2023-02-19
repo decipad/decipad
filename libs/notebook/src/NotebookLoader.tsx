@@ -1,15 +1,16 @@
 import { FC, Suspense, useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
+import { useLocation } from 'react-router-dom';
 import {
   ComputerContextProvider,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { Editor } from '@decipad/editor';
-import { useLocation } from 'react-router-dom';
 import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
-import { useSession } from 'next-auth/react';
 import { useToast } from '@decipad/toast';
 import { EditorPlaceholder } from '@decipad/ui';
+import { Editor } from '@decipad/editor';
+import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { InitialSelection } from './InitialSelection';
 
@@ -54,7 +55,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     onNotebookTitleChange,
     interactions,
   });
-  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 
   useEffect(() => {
     if (editor) {
@@ -62,37 +62,24 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
-  useEffect(() => {
-    console.log('HERE');
-    if (notebookMetaLoaded && plugins) {
-      initEditor(
-        notebookId,
-        {
-          plugins,
-          docsync: {
-            readOnly,
-            authSecret: secret,
-            connectionParams,
-            initialState,
-            protocolVersion: 2,
-          },
+  console.log('notebookMetaLoaded', notebookMetaLoaded);
+  console.log('initialState', initialState);
+  if (notebookMetaLoaded && plugins) {
+    initEditor(
+      notebookId,
+      {
+        plugins,
+        docsync: {
+          readOnly,
+          authSecret: secret,
+          connectionParams,
+          initialState,
+          protocolVersion: 2,
         },
-        () => session ?? undefined
-      );
-    }
-  }, [
-    computer,
-    connectionParams,
-    editor,
-    initEditor,
-    initialState,
-    notebookId,
-    notebookMetaLoaded,
-    plugins,
-    readOnly,
-    secret,
-    session,
-  ]);
+      },
+      () => session ?? undefined
+    );
+  }
 
   const location = useLocation();
 
@@ -107,8 +94,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       onDocsync(editor);
     }
   }, [editor, onDocsync]);
-
-  // changes warning
 
   const warning: string | false =
     readOnly &&
@@ -125,6 +110,11 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       toast(warning as string, 'warning', { autoDismiss: false });
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
+
+  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
+
+  useNotebookWarning();
+  console.log('YEAHHHHH', loaded);
 
   return (
     <Suspense fallback={<EditorPlaceholder />}>
