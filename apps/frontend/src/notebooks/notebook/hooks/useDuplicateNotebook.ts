@@ -30,7 +30,9 @@ export const useDuplicateNotebook = ({
 
   const mutate = useCallback(async () => {
     if (!editor || !data) {
-      console.error('Failed to duplicate notebook. Missing editor.');
+      console.error(
+        'Failed to duplicate notebook. Missing editor or workspaces data.'
+      );
       toast('Failed to duplicate notebook', 'error');
       return;
     }
