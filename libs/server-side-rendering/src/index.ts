@@ -4,6 +4,7 @@ import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
+import { debug } from './debug';
 import { renderNotebook } from './renderNotebook';
 import { sessionFromReq } from './utils/sessionFromReq';
 
@@ -18,13 +19,13 @@ export const handler: Handler = async (req) => {
   }
 
   const session = await sessionFromReq(req);
-  console.log('SSR session:', session);
+  debug('SSR session:', session);
   const body = await renderNotebook({
     notebookId,
     cookies: req.cookies ?? [],
     session,
   });
-  console.log('RESULT BODY:', body);
+  debug('RESULT BODY:', body);
   return {
     statusCode: 200,
     body,

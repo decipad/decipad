@@ -13,8 +13,9 @@ export interface RenderDependencies {
   emotionCache: EmotionCache;
   element: () => ReactElement;
   renderToPipeableStream: typeof renderToPipeableStream;
-  indexHtml: string;
+  documentTemplate: string;
   extractData: () => unknown;
+  urlBase: string;
 }
 
 ReactDOM.createPortal = () => {
@@ -79,8 +80,9 @@ export const renderApp = (dependencies: RenderDependencies) => {
     const styles = constructStyleTagsFromChunks(chunks);
 
     window.close();
-    const { indexHtml } = dependencies;
-    return indexHtml
+    const { documentTemplate } = dependencies;
+    return documentTemplate
+      .replaceAll('%PUBLIC_URL%', dependencies.urlBase)
       .replace('<styles data-decipad-bootstrap></styles>', styles)
       .replace('%DECIPAD_ROOT%', markup)
       .replace(

@@ -38,6 +38,7 @@ const configureWebpack = (_config) => {
         dynamicImportMode: 'eager',
       },
     },
+    rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
   };
 
   config.resolve.alias = {

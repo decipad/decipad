@@ -7,10 +7,7 @@ import {
   fetchExchange,
   ssrExchange as createSsrExchange,
 } from 'urql';
-import type { JSDOM } from 'jsdom';
 import { renderToPipeableStream } from 'react-dom/server';
-import { readFile } from 'node:fs/promises';
-import { join } from 'node:path';
 import { app } from '@decipad/config';
 import createCache from '@emotion/cache';
 import { Session } from 'next-auth';
@@ -18,21 +15,21 @@ import { App } from './App';
 import { createDOM } from './createDOM';
 import { renderApp, RenderDependencies } from './renderApp';
 import { authCookieHeader } from './utils/authCookieHeader';
+import documentTemplate from '../public/index.html';
 
-const getDependencies = async (
-  dom: JSDOM,
-  {
-    document,
-    location,
-    cookies,
-    session,
-  }: { document: string; location: string; cookies: string[]; session: Session }
-): Promise<RenderDependencies> => {
-  const { window } = dom;
-
+const getDependencies = async ({
+  urlBase,
+  location,
+  cookies,
+  session,
+}: {
+  urlBase: string;
+  location: string;
+  cookies: string[];
+  session: Session;
+}): Promise<RenderDependencies> => {
   // graphql
   const ssrExchange = createSsrExchange({ isClient: false });
-  const urlBase = `${window.location.protocol}${window.location.host}`;
   const authHeaders = authCookieHeader(cookies ?? []);
   const client = createClient({
     url: `${urlBase}/graphql`,
@@ -48,6 +45,7 @@ const getDependencies = async (
   const emotionCache = createCache({ key: 'deci' });
 
   return {
+    urlBase,
     element: () => (
       <App
         location={location}
@@ -57,7 +55,7 @@ const getDependencies = async (
         session={session}
       />
     ),
-    indexHtml: document,
+    documentTemplate,
     renderToPipeableStream,
     extractData: () => ssrExchange.extractData(),
     emotionCache,
@@ -77,15 +75,10 @@ export const renderNotebook = async ({
   const path = `/n/${notebookId}`;
   const location = `${urlBase}${path}`;
 
-  const document = await readFile(
-    join('src', 'http', 'get-n-000notebookid', 'index.html'),
-    'utf-8'
-  );
+  await createDOM({ location, document: documentTemplate });
 
-  const dom = await createDOM({ location, document });
-
-  const dependencies = await getDependencies(dom, {
-    document,
+  const dependencies = await getDependencies({
+    urlBase,
     location: path,
     cookies,
     session,
