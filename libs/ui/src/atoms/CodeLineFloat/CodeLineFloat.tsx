@@ -28,7 +28,6 @@ const wrapperStyle = (offsetTop: number, offsetLeft: number) =>
     position: 'absolute',
     left: offsetLeft,
     top: offsetTop,
-    width: '375px',
     zIndex: 10,
     marginTop: '2px',
     padding: '8px 8px 0px 8px',
