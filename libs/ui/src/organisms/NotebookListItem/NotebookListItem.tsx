@@ -1,4 +1,3 @@
-import { getEmptyImage } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
@@ -26,6 +25,7 @@ import {
   AvailableSwatchColor,
   ColorStatusNames,
   DNDItemTypes,
+  getEmptyImage,
   swatchesThemed,
   TColorStatus,
   UserIconKey,
