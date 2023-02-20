@@ -12,7 +12,6 @@ import {
   Scale,
   Timer,
 } from '../../icons';
-import { cssVar } from '../../primitives';
 import { MenuList } from '../MenuList/MenuList';
 import { UnitMenuItem } from '../UnitMenuItem/UnitMenuItem';
 
@@ -49,11 +48,9 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   return (
     <div
       css={{
-        minWidth: '64px',
-        padding: '6px',
+        minWidth: '36px',
         display: 'flex',
         alignItems: 'center',
-        borderRight: `1px solid ${cssVar('borderColor')}`,
       }}
       contentEditable={false}
     >
@@ -66,10 +63,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           <div
             css={{
               width: '100%',
-              height: '100%',
               borderRadius: '16px',
               display: 'flex',
-              padding: '4px',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
@@ -84,7 +79,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               <div
                 css={{
                   width: 18,
-                  height: 18,
                   display: 'grid',
                   alignItems: 'center',
                 }}
@@ -95,7 +89,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
             <button
               css={{
                 width: 18,
-                height: 18,
                 display: 'grid',
               }}
             >

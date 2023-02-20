@@ -1,4 +1,3 @@
-import type { Unit } from '@decipad/computer';
 import {
   IdentifiedError,
   IdentifiedResult,
@@ -187,7 +186,6 @@ export const CodeLineV2: PlateComponent = ({
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
-  // TODO: Abstract into a hook.
   const formatUnit = useMemo(
     () => computer.formatUnit.bind(computer),
     [computer]
@@ -196,18 +194,7 @@ export const CodeLineV2: PlateComponent = ({
     () => computer.getUnitFromText.bind(computer),
     [computer]
   );
-
-  const onChangeUnitMutator = useElementMutatorCallback(
-    editor,
-    element,
-    'unit'
-  );
-  const onChangeUnit = useCallback(
-    (newUnit: '%' | string | Unit[]) => {
-      onChangeUnitMutator(newUnit);
-    },
-    [onChangeUnitMutator]
-  );
+  const onChangeUnit = useElementMutatorCallback(editor, element, 'unit');
 
   return (
     <DraggableBlock
@@ -236,16 +223,20 @@ export const CodeLineV2: PlateComponent = ({
             <IsValueContext.Provider value={isValue}>
               <VarResultContext.Provider value={lineResult}>
                 {childrenArray[0]}
-                <StructuredInputUnits
-                  unit={element.unit}
-                  formatUnit={formatUnit}
-                  onChangeUnit={onChangeUnit}
-                  onParseUnit={parseUnit}
-                />
               </VarResultContext.Provider>
             </IsValueContext.Provider>
           }
           codeChild={childrenArray[1]}
+          unitPicker={
+            isValue && (
+              <StructuredInputUnits
+                unit={element.unit}
+                formatUnit={formatUnit}
+                onChangeUnit={onChangeUnit}
+                onParseUnit={parseUnit}
+              />
+            )
+          }
         />
       </CodeLineTeleport>
     </DraggableBlock>
