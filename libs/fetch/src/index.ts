@@ -3,7 +3,7 @@ export function fetch(
   init?: RequestInit
 ): ReturnType<typeof global.fetch> {
   const base =
-    'location' in global
+    'window' in global && 'location' in window
       ? global.location.origin
       : process.env.DECI_APP_URL_BASE || 'http://localhost:3000';
   const { href } = new URL(url, base);
