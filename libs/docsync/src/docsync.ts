@@ -1,3 +1,7 @@
+import { Session } from 'next-auth';
+import { Awareness } from 'y-protocols/awareness';
+import { applyUpdate, Doc as YDoc } from 'yjs';
+import { PlateEditor } from '@udecode/plate';
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
@@ -5,11 +9,8 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { Awareness } from 'y-protocols/awareness';
-import { applyUpdate, Doc as YDoc } from 'yjs';
 import { MyEditor } from '@decipad/editor-types';
-import { PlateEditor } from '@udecode/plate';
-import { Session } from 'next-auth';
+import { supports } from '@decipad/support';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';
@@ -71,7 +72,9 @@ export function createDocSyncEditor(
 ) {
   (editor as PlateEditor).children = [];
   const doc = new YDoc();
-  const store = new IndexeddbPersistence(docId, doc, { readOnly });
+  const store = supports('indexeddb')
+    ? new IndexeddbPersistence(docId, doc, { readOnly })
+    : undefined;
   const initialTokenTime = Date.now();
 
   const isInitialTokenStale = () =>
@@ -95,7 +98,8 @@ export function createDocSyncEditor(
   let wsp: TWebSocketProvider | undefined;
   let awareness: Awareness | undefined;
 
-  const startWebsocket = ws && (!readOnly || initialState == null);
+  const startWebsocket =
+    ws && supports('websockets') && (!readOnly || initialState == null);
   if (startWebsocket) {
     wsp = createWebsocketProvider(doc, {
       WebSocketPolyfill,
@@ -120,7 +124,7 @@ export function createDocSyncEditor(
   let destroyed = false;
   let synced = false;
 
-  store.once('synced', () => {
+  const onceSynced = () => {
     if (synced) {
       return;
     }
@@ -138,7 +142,13 @@ export function createDocSyncEditor(
       }
       wsp?.connect();
     }
-  });
+  };
+
+  if (store) {
+    store.once('synced', onceSynced);
+  } else {
+    setTimeout(onceSynced, 0);
+  }
 
   // Cursor editor
   const cursorEditor = withCursor(yjsEditor, awareness, getSession);
