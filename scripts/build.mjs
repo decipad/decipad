@@ -9,6 +9,8 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
+const pExec = promisify(exec);
+
 const envVarNames = [
   'NEXTAUTH_URL',
   'REACT_APP_ANALYTICS_WRITE_KEY',
@@ -102,12 +104,10 @@ printEnv(env);
 console.log('');
 
 const installLambdaDependencies = async () => {
-  await promisify(exec)(
-    join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs')
-  );
+  await pExec(join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs'));
 };
 
-const buildLambdas = async () => {
+const buildTraditionalLambdas = async () => {
   const { watch, ...buildOptions } = await esBuildOptions(env);
 
   if (watch) {
@@ -122,7 +122,16 @@ const buildLambdas = async () => {
   }
 };
 
+const buildSSRLambdas = async () => {
+  console.log('Building server-side rendering lambdas...');
+  const { stdout, stderr } = await pExec('nx build server-side-rendering');
+  process.stdout.write(stdout);
+  process.stderr.write(stderr);
+  console.log('Done.');
+};
+
 (async () => {
   await installLambdaDependencies();
-  await buildLambdas();
+  await buildTraditionalLambdas();
+  await buildSSRLambdas();
 })();
