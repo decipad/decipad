@@ -11,6 +11,7 @@ export * from './focusAndSetSelection';
 export * from './generateHash';
 export * from './getAboveNodeSafe';
 export * from './getCodeLineSource';
+export * from './getEmptyImage';
 export * from './getNotebook';
 export * from './getPointSafe';
 export * from './getRangeSafe';

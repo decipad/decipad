@@ -1,3 +1,4 @@
+import { getEmptyImage } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
@@ -6,7 +7,6 @@ import { css } from '@emotion/react';
 import format from 'date-fns/format';
 import { FC, useEffect, useState } from 'react';
 import { useDrag, useDragLayer, XYCoord } from 'react-dnd';
-import { getEmptyImage } from 'react-dnd-html5-backend';
 import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
 import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';

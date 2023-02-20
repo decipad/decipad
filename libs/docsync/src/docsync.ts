@@ -134,7 +134,7 @@ export function createDocSyncEditor(
         try {
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
-          syncEditor.setLoadedRemotely();
+          setTimeout(() => syncEditor.setLoadedRemotely(), 0);
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error('Error applying initial update', err);

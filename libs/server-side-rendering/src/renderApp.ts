@@ -79,7 +79,6 @@ export const renderApp = (dependencies: RenderDependencies) => {
     const chunks = extractCriticalToChunks(markup);
     const styles = constructStyleTagsFromChunks(chunks);
 
-    window.close();
     const { documentTemplate } = dependencies;
     return documentTemplate
       .replaceAll('%PUBLIC_URL%', dependencies.urlBase)

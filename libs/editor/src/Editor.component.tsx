@@ -10,9 +10,9 @@ import {
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { LoadingFilter } from '@decipad/ui';
 import { Plate } from '@udecode/plate';
-import { EditorLayout } from 'libs/ui/src/atoms';
+import { EditorLayout, EditorPlaceholder } from 'libs/ui/src/atoms';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
@@ -25,8 +25,6 @@ import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
-  loaded: boolean;
-  notebookLoadedPromise: Promise<void>;
   isSavedRemotely?: BehaviorSubject<boolean>;
   readOnly: boolean;
   editor?: MyEditor;
@@ -60,14 +58,7 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { loaded, isSavedRemotely, editor, readOnly, notebookLoadedPromise } =
-    props;
-  if (!editor) {
-    throw notebookLoadedPromise;
-  }
-
-  // Cursor remote presence
-  // useCursors(editor);
+  const { isSavedRemotely, editor, readOnly } = props;
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
@@ -93,7 +84,7 @@ export const Editor = (props: EditorProps) => {
     true
   );
 
-  if (!loaded || !editor) {
+  if (!editor) {
     return <EditorPlaceholder />;
   }
 

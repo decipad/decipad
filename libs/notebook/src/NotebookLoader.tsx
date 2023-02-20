@@ -1,4 +1,4 @@
-import { FC, Suspense, useEffect, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -8,11 +8,11 @@ import {
 import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
-import { EditorPlaceholder } from '@decipad/ui';
 import { Editor } from '@decipad/editor';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { InitialSelection } from './InitialSelection';
+import { useSuspenseWhileNotLoaded } from './useSuspenseWhileNotLoaded';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -45,6 +45,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     destroy,
   } = useNotebookState();
 
+  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
+
   const interactions = useEditorUserInteractionsContext();
 
   const plugins = useEditorPlugins({
@@ -62,8 +64,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
-  console.log('notebookMetaLoaded', notebookMetaLoaded);
-  console.log('initialState', initialState);
   if (notebookMetaLoaded && plugins) {
     initEditor(
       notebookId,
@@ -80,6 +80,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       () => session ?? undefined
     );
   }
+
+  useSuspenseWhileNotLoaded({ loaded, loadedPromise: notebookLoadedPromise });
 
   const location = useLocation();
 
@@ -111,25 +113,18 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
-  const loaded = loadedFromRemote || timedOutLoadingFromRemote;
-
   useNotebookWarning();
-  console.log('YEAHHHHH', loaded);
 
   return (
-    <Suspense fallback={<EditorPlaceholder />}>
-      <ComputerContextProvider computer={computer}>
-        <Editor
-          notebookLoadedPromise={notebookLoadedPromise}
-          notebookId={notebookId}
-          loaded={loaded}
-          isSavedRemotely={editor?.isSavedRemotely()}
-          editor={editor}
-          readOnly={readOnly}
-        >
-          <InitialSelection loaded={loaded} editor={editor} />
-        </Editor>
-      </ComputerContextProvider>
-    </Suspense>
+    <ComputerContextProvider computer={computer}>
+      <Editor
+        notebookId={notebookId}
+        isSavedRemotely={editor?.isSavedRemotely()}
+        editor={editor}
+        readOnly={readOnly}
+      >
+        <InitialSelection loaded={loaded} editor={editor} />
+      </Editor>
+    </ComputerContextProvider>
   );
 };

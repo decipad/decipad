@@ -4,8 +4,8 @@ import {
   TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { getEmptyImage } from 'react-dnd-html5-backend';
 import { useDragNode } from '@udecode/plate-ui-dnd';
+import { getEmptyImage } from '@decipad/editor-utils';
 import { DRAG_ITEM_COLUMN, TableDndContext } from '../contexts/TableDndContext';
 
 export const useDragColumn = (

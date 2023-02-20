@@ -33,7 +33,7 @@ const initialState = (): Omit<
     hasLocalChanges: false,
     initialFocusDone: false,
     notebookLoadedPromise,
-    get resolveNotebookLoadedPromise() {
+    resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
     },
   };
@@ -68,8 +68,6 @@ const createStore = () =>
         }
       }
 
-      console.log('initEditor');
-
       const editor = createTPlateEditor({
         id: notebookId,
         plugins,
@@ -79,8 +77,7 @@ const createStore = () =>
       const loadTimeout = setTimeout(() => {
         set({ timedOutLoadingFromRemote: true });
         const { resolveNotebookLoadedPromise } = get();
-        console.log('RESOLVED 2');
-        resolveNotebookLoadedPromise();
+        resolveNotebookLoadedPromise()();
       }, LOAD_TIMEOUT_MS);
       const docSyncEditor = createDocSyncEditor(
         notebookId,
@@ -100,8 +97,9 @@ const createStore = () =>
           set({ loadedFromRemote: true });
           docSyncEditor.offLoaded(onDocSyncEditorLoaded);
           const { resolveNotebookLoadedPromise } = get();
-          console.log('RESOLVED 1');
-          resolveNotebookLoadedPromise();
+          setTimeout(() => {
+            resolveNotebookLoadedPromise()();
+          }, 0);
         }
       };
 
@@ -128,7 +126,6 @@ const createStore = () =>
     destroy: () => {
       const { syncClientState, editor } = get();
       if (syncClientState === 'created') {
-        console.log('destroy');
         editor?.disconnect();
         editor?.destroy();
         set(initialState());

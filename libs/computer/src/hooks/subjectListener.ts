@@ -57,7 +57,7 @@ export function listenerHelper<
     useSyncExternalStoreWithSelector(
       rootSubscribe,
       rootGet,
-      undefined,
+      rootGet,
       (item) => pick(select(item, ...a)),
       dequal
     );
