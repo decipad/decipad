@@ -130,7 +130,6 @@ export function docSyncEditor<E extends MyEditor>(
       return store?.remove() || Promise.resolve();
     },
     setLoadedRemotely() {
-      console.log('setLoadedRemotely called');
       events.emit('loaded', 'remote');
     },
     isDocSyncEnabled: true,

@@ -11,7 +11,7 @@ import { bufferStream } from './utils/bufferStream';
 
 export interface RenderDependencies {
   emotionCache: EmotionCache;
-  element: () => ReactElement;
+  getElement: () => ReactElement;
   renderToPipeableStream: typeof renderToPipeableStream;
   documentTemplate: string;
   extractData: () => unknown;
@@ -26,13 +26,13 @@ ReactDOM.createPortal = () => {
 
 const RENDER_TIMEOUT_MS = 5_000;
 
+type WindowWithSSR = typeof window & { __DECI_IS_SSR__?: boolean };
+
 export const renderApp = (dependencies: RenderDependencies) => {
-  (global.window as any).__DECI_IS_SSR__ = true;
+  (global.window as WindowWithSSR).__DECI_IS_SSR__ = true;
 
   const { extractCriticalToChunks, constructStyleTagsFromChunks } =
     createEmotionServer(dependencies.emotionCache);
-
-  const element = dependencies.element();
 
   const prepass = (element: ReactElement): Promise<string> =>
     new Promise((onReady, onFinalError) => {
@@ -43,6 +43,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
           return;
         }
         rendered = true;
+        // eslint-disable-next-line no-use-before-define
         pipe(s);
       };
       const onError = (err: unknown) => {
@@ -62,6 +63,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
           render();
           abort();
         } catch (err) {
+          // eslint-disable-next-line no-console
           console.error('Error aborting', err);
           const result = renderToString(element);
           onReady(result);
@@ -74,7 +76,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
       }).catch(onError);
     });
 
-  return prepass(element).then((markup) => {
+  return prepass(dependencies.getElement()).then((markup) => {
     const data = JSON.stringify(dependencies.extractData());
     const chunks = extractCriticalToChunks(markup);
     const styles = constructStyleTagsFromChunks(chunks);

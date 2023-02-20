@@ -1,3 +1,4 @@
+/* eslint-disable import/no-extraneous-dependencies */
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
 import 'cross-fetch/polyfill';

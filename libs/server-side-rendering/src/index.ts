@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
 import Boom from '@hapi/boom';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import {
@@ -18,13 +19,11 @@ export const handler: Handler = async (req) => {
   }
 
   const session = await sessionFromReq(req);
-  console.log('SSR session:', session);
   const body = await renderNotebook({
     notebookId,
     cookies: req.cookies ?? [],
     session,
   });
-  console.log('RESULT BODY:', body);
   return {
     statusCode: 200,
     body,

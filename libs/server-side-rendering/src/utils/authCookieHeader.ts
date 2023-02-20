@@ -1,3 +1,4 @@
+// eslint-disable-next-line import/no-extraneous-dependencies
 import {
   parse as parseCookie,
   stringify as stringifyCookie,

@@ -2,7 +2,7 @@ import { Writable } from 'node:stream';
 
 export const bufferStream = (): [Writable, Promise<string>] => {
   let b = '';
-  let resolve: (b: string) => void;
+  let resolve: (w: string) => void;
   let reject: (e: Error) => void;
   const p = new Promise<string>((_resolve, _reject) => {
     resolve = _resolve;

@@ -46,7 +46,7 @@ const getDependencies = async ({
 
   return {
     urlBase,
-    element: () => (
+    getElement: () => (
       <App
         location={location}
         client={client}
