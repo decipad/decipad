@@ -1,7 +1,7 @@
 import groupBy from 'lodash/groupBy';
 import sortBy from 'lodash/sortBy';
 import { getDefined } from '@decipad/utils';
-import { Identifier } from './AutoCompleteMenu';
+import type { Identifier } from './AutoCompleteMenu';
 
 export function groupIdentifiers(
   identifiers: Identifier[],
