@@ -1,6 +1,12 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useCanUseDom } from '@decipad/react-utils';
-import { docs, notebooks, onboard, workspaces } from '@decipad/routing';
+import {
+  docs,
+  notebooks,
+  onboard,
+  playground,
+  workspaces,
+} from '@decipad/routing';
 import { FeatureFlagsSwitcher, HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
 import { FC, lazy, useCallback } from 'react';
@@ -18,6 +24,9 @@ const Workspaces = lazy(loadWorkspaces);
 export const loadNotebooks = () =>
   import(/* webpackChunkName: "notebooks" */ './notebooks/Notebooks');
 const Notebooks = lazy(loadNotebooks);
+export const loadPlayground = () =>
+  import(/* webpackChunkName: "playground" */ './playground/Playground');
+const Playground = lazy(loadPlayground);
 
 export const App: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -59,6 +68,17 @@ export const App: FC = () => {
                 <Notebooks />
               </RequireOnboard>
             </LazyRoute>
+          }
+        />
+
+        <Route
+          path={playground.template}
+          element={
+            <RouteEvents category="playground">
+              <LazyRoute>
+                <Playground />
+              </LazyRoute>
+            </RouteEvents>
           }
         />
 
