@@ -1,7 +1,12 @@
-import { currencyUnits, Unit } from '@decipad/language';
+import {
+  currencyUnits,
+  parseUnit,
+  Unit,
+  UnitOfMeasure,
+} from '@decipad/language';
 import { FC, useCallback, useState } from 'react';
-import { CodeLineV2Element } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
+import { N } from '@decipad/number';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Caret,
@@ -16,8 +21,8 @@ import { MenuList } from '../MenuList/MenuList';
 import { UnitMenuItem } from '../UnitMenuItem/UnitMenuItem';
 
 export interface StructuredInputUnitsProps {
-  readonly unit: CodeLineV2Element['unit'];
-  readonly onChangeUnit: (unit: '%' | string | Unit[]) => void;
+  readonly unit: Unit[] | '%' | undefined;
+  readonly onChangeUnit: (unit?: Unit[] | '%' | undefined) => void;
   readonly onParseUnit: Computer['getUnitFromText'];
   readonly formatUnit: Computer['formatUnit'];
 }
@@ -27,6 +32,26 @@ type ExpandableColumns = 'distance' | 'currency' | 'weight' | 'time' | null;
 const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
 });
+
+const u = (unit: string | UnitOfMeasure): Unit[] | '%' | undefined => {
+  if (unit === '') {
+    return undefined;
+  }
+  if (unit === '%') {
+    return '%';
+  }
+  if (typeof unit === 'string') {
+    return [parseUnit(unit)];
+  }
+  return [
+    {
+      unit: unit.pretty || unit.name,
+      exp: N(1),
+      multiplier: N(1),
+      known: true,
+    },
+  ];
+};
 
 export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   unit,
@@ -51,8 +76,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         minWidth: '36px',
         display: 'flex',
         alignItems: 'center',
+        cursor: 'pointer',
       }}
-      contentEditable={false}
     >
       <MenuList
         root
@@ -97,7 +122,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           </div>
         }
       >
-        <MenuItem icon={<Number />} onSelect={() => onChangeUnit('')}>
+        <MenuItem icon={<Number />} onSelect={() => onChangeUnit(undefined)}>
           Number
         </MenuItem>
         <MenuItem icon={<Percentage />} onSelect={() => onChangeUnit('%')}>
@@ -112,13 +137,13 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           onChangeOpen={() => onColumnExpand('currency')}
           open={currentOpen === 'currency'}
         >
-          {presentableCurrencyUnits.map((u, i) => (
+          {presentableCurrencyUnits.map((unitOfMeasure, i) => (
             <MenuItem
               key={i}
-              icon={<span>{u.pretty ?? u.name}</span>}
-              onSelect={() => onChangeUnit(u.pretty ?? u.name)}
+              icon={<span>{unitOfMeasure.pretty ?? unitOfMeasure.name}</span>}
+              onSelect={() => onChangeUnit(u(unitOfMeasure))}
             >
-              {u.baseQuantity}
+              {unitOfMeasure.baseQuantity}
             </MenuItem>
           ))}
         </MenuList>
@@ -129,12 +154,14 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           onChangeOpen={() => onColumnExpand('distance')}
           open={currentOpen === 'distance'}
         >
-          <MenuItem onSelect={() => onChangeUnit('km')}>Kilometers</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('m')}>Meters</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('cm')}>Centimeters</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('miles')}>Miles</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('yards')}>Yards</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('inches')}>Inches</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('km'))}>Kilometers</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('m'))}>Meters</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('cm'))}>
+            Centimeters
+          </MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('miles'))}>Miles</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('yards'))}>Yards</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('inches'))}>Inches</MenuItem>
         </MenuList>
         <MenuList
           itemTrigger={
@@ -143,31 +170,33 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           onChangeOpen={() => onColumnExpand('weight')}
           open={currentOpen === 'weight'}
         >
-          <MenuItem onSelect={() => onChangeUnit('g')}>Grams</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('kg')}>Kilograms</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('ounces')}>Ounces</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('pounds')}>Pounds</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('ton')}>Ton</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('g'))}>Grams</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('kg'))}>Kilograms</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('ounces'))}>Ounces</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('pounds'))}>Pounds</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('ton'))}>Ton</MenuItem>
         </MenuList>
         <MenuList
           itemTrigger={<TriggerMenuItem icon={<Timer />}>Time</TriggerMenuItem>}
           onChangeOpen={() => onColumnExpand('time')}
           open={currentOpen === 'time'}
         >
-          <MenuItem onSelect={() => onChangeUnit('seconds')}>Seconds</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('minutes')}>Minutes</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('hours')}>Hours</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('days')}>Days</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('weeks')}>Weeks</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('months')}>Months</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit('years')}>Years</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('seconds'))}>
+            Seconds
+          </MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('minutes'))}>
+            Minutes
+          </MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('hours'))}>Hours</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('days'))}>Days</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('weeks'))}>Weeks</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('months'))}>Months</MenuItem>
+          <MenuItem onSelect={() => onChangeUnit(u('years'))}>Years</MenuItem>
         </MenuList>
         <UnitMenuItem
           placeholder="create custom"
           onSelect={(newUnit) => {
-            if (newUnit) {
-              onChangeUnit(newUnit);
-            }
+            onChangeUnit(newUnit ?? undefined);
           }}
           parseUnit={onParseUnit}
         />

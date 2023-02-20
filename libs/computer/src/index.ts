@@ -11,6 +11,7 @@ export type {
   Token,
   UnitOfMeasure,
   ColumnLike,
+  SimplisticValue,
 } from '@decipad/language';
 
 export {
@@ -43,6 +44,8 @@ export {
   currencyUnits,
   isStatement,
   isValue,
+  simpleValueToString,
+  replaceSimpleValueUnit,
 } from '@decipad/language';
 
 export {

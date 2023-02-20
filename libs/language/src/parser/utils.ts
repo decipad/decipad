@@ -1,4 +1,4 @@
-import DeciNumber from '@decipad/number';
+import DeciNumber, { N } from '@decipad/number';
 import { AST } from '..';
 import { getIdentifierString, isNode, isStatement } from '../utils';
 
@@ -10,10 +10,14 @@ const prettyPrint = (node: AST.Node, indent: number): string => {
 
   switch (node.type) {
     case 'literal': {
-      const [, value] = node.args;
-      return value instanceof DeciNumber
-        ? value.toString()
-        : JSON.stringify(value);
+      const [, value, numberFormat] = node.args;
+
+      if (value instanceof DeciNumber) {
+        return numberFormat === 'percentage'
+          ? `${value.mul(N(100)).toString()}%`
+          : value.toString();
+      }
+      return JSON.stringify(value);
     }
     case 'property-access': {
       const [ref, prop] = node.args;
