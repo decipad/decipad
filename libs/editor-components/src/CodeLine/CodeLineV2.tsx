@@ -1,3 +1,4 @@
+import type { Unit } from '@decipad/computer';
 import {
   IdentifiedError,
   IdentifiedResult,
@@ -19,6 +20,7 @@ import {
   assertElementType,
   insertNodes,
   isStructuredElement,
+  useElementMutatorCallback,
   useEnsureValidVariableName,
   useNodeText,
 } from '@decipad/editor-utils';
@@ -30,6 +32,7 @@ import {
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
@@ -67,10 +70,16 @@ export const CodeLineV2: PlateComponent = ({
   const sourceCode = getNodeString(element.children[1]);
 
   const subValue = useRef(new Subject<boolean>());
+
+  // isValue means that the codeline is just a value (Structured input),
+  // Otherwise it's considered a calculation.
   const [isValue, setIsValue] = useState(isCodeValue(sourceCode));
 
   useEffect(() => {
     try {
+      // Parse the expression before checking its a value,
+      // otherwise we might end up having unexpected jumps between
+      // Calculation mode or value mode
       parseExpressionOrThrow(sourceCode);
       subValue.current.next(isCodeValue(sourceCode));
     } catch (e) {
@@ -178,6 +187,28 @@ export const CodeLineV2: PlateComponent = ({
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
+  // TODO: Abstract into a hook.
+  const formatUnit = useMemo(
+    () => computer.formatUnit.bind(computer),
+    [computer]
+  );
+  const parseUnit = useMemo(
+    () => computer.getUnitFromText.bind(computer),
+    [computer]
+  );
+
+  const onChangeUnitMutator = useElementMutatorCallback(
+    editor,
+    element,
+    'unit'
+  );
+  const onChangeUnit = useCallback(
+    (newUnit: '%' | string | Unit[]) => {
+      onChangeUnitMutator(newUnit);
+    },
+    [onChangeUnitMutator]
+  );
+
   return (
     <DraggableBlock
       blockKind="structured"
@@ -205,6 +236,12 @@ export const CodeLineV2: PlateComponent = ({
             <IsValueContext.Provider value={isValue}>
               <VarResultContext.Provider value={lineResult}>
                 {childrenArray[0]}
+                <StructuredInputUnits
+                  unit={element.unit}
+                  formatUnit={formatUnit}
+                  onChangeUnit={onChangeUnit}
+                  onParseUnit={parseUnit}
+                />
               </VarResultContext.Provider>
             </IsValueContext.Provider>
           }

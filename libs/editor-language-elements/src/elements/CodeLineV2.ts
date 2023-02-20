@@ -48,7 +48,7 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
         return parseElementAsVariableAssignment(
           e.id,
           getNodeString(vname),
-          getCodeLineSource(sourcetext),
+          parsedInput,
           disallowNodeTypes
         );
       }
@@ -72,11 +72,7 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
     const [vname, sourcetext] = block.children;
 
     if (getCodeLineSource(block.children[1])?.trim()) {
-      const asNumber = await tryParseAsNumber(
-        editor,
-        computer,
-        block as CodeLineV2Element
-      );
+      const asNumber = await tryParseAsNumber(editor, computer, block);
 
       if (asNumber.length) {
         return {

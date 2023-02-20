@@ -1,6 +1,6 @@
-import { currencyUnits } from '@decipad/language';
+import { currencyUnits, Unit } from '@decipad/language';
 import { FC, useCallback, useState } from 'react';
-import { StructuredInputElement } from '@decipad/editor-types';
+import { CodeLineV2Element } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
@@ -17,8 +17,8 @@ import { MenuList } from '../MenuList/MenuList';
 import { UnitMenuItem } from '../UnitMenuItem/UnitMenuItem';
 
 export interface StructuredInputUnitsProps {
-  readonly unit: StructuredInputElement['unit'];
-  readonly onChangeUnit: (newType: StructuredInputElement['unit']) => void;
+  readonly unit: CodeLineV2Element['unit'];
+  readonly onChangeUnit: (unit: '%' | string | Unit[]) => void;
   readonly onParseUnit: Computer['getUnitFromText'];
   readonly formatUnit: Computer['formatUnit'];
 }
@@ -171,8 +171,10 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         </MenuList>
         <UnitMenuItem
           placeholder="create custom"
-          onSelect={(u) => {
-            onChangeUnit(u ?? undefined);
+          onSelect={(newUnit) => {
+            if (newUnit) {
+              onChangeUnit(newUnit);
+            }
           }}
           parseUnit={onParseUnit}
         />
