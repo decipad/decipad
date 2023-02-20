@@ -29,17 +29,17 @@ const configureWebpack = (_config) => {
     canvas: false,
   };
 
-  // config.module = {
-  //   ...config.module,
-  //   parser: {
-  //     ...config.module?.parser,
-  //     javascript: {
-  //       ...config.module?.parser?.javascript,
-  //       dynamicImportMode: 'eager',
-  //     },
-  //   },
-  //   rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
-  // };
+  config.module = {
+    ...config.module,
+    //   parser: {
+    //     ...config.module?.parser,
+    //     javascript: {
+    //       ...config.module?.parser?.javascript,
+    //       dynamicImportMode: 'eager',
+    //     },
+    //   },
+    rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
+  };
 
   config.resolve.alias = {
     ...config.resolve.alias,
