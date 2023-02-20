@@ -8,7 +8,6 @@ import {
   ssrExchange as createSsrExchange,
 } from 'urql';
 import { renderToPipeableStream } from 'react-dom/server';
-import { app } from '@decipad/config';
 import createCache from '@emotion/cache';
 import { Session } from 'next-auth';
 import { App } from './App';
@@ -63,22 +62,23 @@ const getDependencies = async ({
 };
 
 export const renderNotebook = async ({
+  baseUrl,
   notebookId,
   cookies,
   session,
 }: {
+  baseUrl: string;
   notebookId: string;
   cookies: string[];
   session: Session;
 }): Promise<string> => {
-  const { urlBase } = app();
   const path = `/n/${notebookId}`;
-  const location = `${urlBase}${path}`;
+  const location = `${baseUrl}${path}`;
 
   await createDOM({ location, document: documentTemplate });
 
   const dependencies = await getDependencies({
-    urlBase,
+    urlBase: baseUrl,
     location: path,
     cookies,
     session,

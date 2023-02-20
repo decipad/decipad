@@ -6,6 +6,7 @@ import {
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
 import { renderNotebook } from './renderNotebook';
+import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import { sessionFromReq } from './utils/sessionFromReq';
 
 type Handler = (
@@ -20,6 +21,7 @@ export const handler: Handler = async (req) => {
 
   const session = await sessionFromReq(req);
   const body = await renderNotebook({
+    baseUrl: baseUrlFromReq(req),
     notebookId,
     cookies: req.cookies ?? [],
     session,

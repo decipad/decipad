@@ -3,11 +3,14 @@ import { fetch } from '@decipad/fetch';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { Session } from 'next-auth';
 import { authCookieHeader } from './authCookieHeader';
+import { baseUrlFromReq } from './baseUrlFromReq';
 
 export const sessionFromReq = async (
   req: APIGatewayProxyEvent
 ): Promise<Session> => {
-  const res = await fetch('/api/auth/session', {
+  const base = baseUrlFromReq(req);
+  const sessionUrl = new URL('/api/auth/session', base);
+  const res = await fetch(sessionUrl, {
     headers: authCookieHeader(req.cookies ?? []),
   });
   if (!res.ok) {
