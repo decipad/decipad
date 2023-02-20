@@ -24,11 +24,9 @@ teardown () {
 
 trap "teardown" EXIT
 
-if [[ -z "${CI:-}" ]]; then
+if [[ -z "${DECI_E2E:-}" ]]; then
   yarn build:backend:watch&
   SERVICE_PIDS="${SERVICE_PIDS} ${!}"
-else
-  yarn build:backend
 fi
 
 cd apps/backend
