@@ -1,7 +1,6 @@
 const { Worker } = require('worker_threads');
 const assert = require('assert');
 const watch = require('node-watch');
-const { existsSync } = require('fs');
 
 const workerPath = `${__dirname}/run.js`;
 const workers = new Map();
@@ -11,8 +10,6 @@ function createWorkerFor(functionName, env, update) {
   const replyQueue = [];
 
   const workerData = {
-    arcConfig: JSON.parse(env.__ARC_CONFIG__),
-    arcContext: JSON.parse(env.__ARC_CONTEXT__),
     functionPath: functionName,
   };
 
@@ -31,14 +28,12 @@ function createWorkerFor(functionName, env, update) {
     work,
   };
 
-  if (existsSync(functionName)) {
-    const w = watch(functionName, () => {
-      update.status(`function ${functionName} changed`);
-      w.close();
-      fn.terminating = true;
-      fn.worker.terminate();
-    });
-  }
+  const w = watch(functionName, () => {
+    update.status(`function ${functionName} changed`);
+    w.close();
+    fn.terminating = true;
+    fn.worker.terminate();
+  });
 
   fn.worker.on('message', (message) => {
     if (message === 'ready') {
@@ -56,9 +51,6 @@ function createWorkerFor(functionName, env, update) {
   });
 
   fn.worker.once('error', (err) => {
-    if (err.message.startsWith('Uncaught')) {
-      return;
-    }
     update.error(`worker ${functionName} error:\n${err.stack}`);
     while (replyQueue.length > 0) {
       replyWith(err);
@@ -101,7 +93,7 @@ function createWorkerFor(functionName, env, update) {
   function replyWith(error, response) {
     fn.working = false;
     const reply = replyQueue.splice(0, 1)[0];
-    reply(error, response);
+    reply(error, response || '');
     maybeWork();
   }
 
