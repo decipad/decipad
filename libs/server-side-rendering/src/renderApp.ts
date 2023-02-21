@@ -95,7 +95,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
       )
       .replace(
         '<script src="/static/js/bundle.js" async=""></script>',
-        ` src="${dependencies.jsEntryPoint}" async=""`
+        `<script src="${dependencies.jsEntryPoint}" async=""></script>`
       )
       .replace('<script defer="defer" src="/index.js"></script>', '');
   });
