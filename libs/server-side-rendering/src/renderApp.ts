@@ -19,11 +19,12 @@ export interface RenderDependencies {
   urlBase: string;
 }
 
-ReactDOM.createPortal = () => {
-  throw new Error(
+ReactDOM.createPortal = (() => {
+  // eslint-disable-next-line no-console
+  console.error(
     'someone created a portal, which is not supported in React SSR'
   );
-};
+}) as unknown as typeof ReactDOM.createPortal;
 
 const RENDER_TIMEOUT_MS = 5_000;
 

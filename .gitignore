@@ -289,5 +289,6 @@ test-results
 # SSR
 apps/backend/src/http/*/static
 apps/backend/src/http/*/index.html
+apps/backend/src/http/*/*.ts
 apps/backend/src/http/*/asset-manifest.json
 apps/backend/src/http/*/*.map
