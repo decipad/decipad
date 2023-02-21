@@ -1,4 +1,5 @@
 import {
+  DataSetRowElement,
   ELEMENT_DATA_SET,
   ELEMENT_DATA_SET_ROW,
   ELEMENT_STRUCTURED_VARNAME,
@@ -85,6 +86,41 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     );
   }, [editor, element]);
 
+  const onSelectSource = useCallback(
+    (sourceId: string, sourceType: 'notebook-table' | 'live-connection') => {
+      const availableColumns = computer.getAllColumns$.get(sourceId);
+      const path = findNodePath(editor, element);
+      if (!path) return;
+
+      let counter = 1;
+      for (const column of availableColumns) {
+        insertNodes<DataSetRowElement>(
+          editor,
+          {
+            id: nanoid(),
+            type: ELEMENT_DATA_SET_ROW,
+            sourceColumn:
+              sourceType === 'notebook-table'
+                ? column.blockId!
+                : column.columnName,
+            children: [
+              {
+                id: nanoid(),
+                type: ELEMENT_STRUCTURED_VARNAME,
+                children: [{ text: `Column${counter}` }],
+              },
+            ],
+          },
+          {
+            at: [...path, 1],
+          }
+        );
+        counter += 1;
+      }
+    },
+    [editor, computer.getAllColumns$, element]
+  );
+
   const sourceName =
     element.sourceType === 'notebook-table'
       ? deciTables.find((t) => t.id === element.source)?.tableName
@@ -119,6 +155,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                       onSelect={() => {
                         changeSourceType('notebook-table');
                         changeSource(table.id);
+                        onSelectSource(table.id, 'notebook-table');
                       }}
                     >
                       {table.tableName}
@@ -131,6 +168,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                     onSelect={() => {
                       changeSourceType('live-connection');
                       changeSource(table.id);
+                      onSelectSource(table.id, 'live-connection');
                     }}
                   >
                     {table.tableName}
