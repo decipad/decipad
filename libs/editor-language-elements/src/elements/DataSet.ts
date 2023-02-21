@@ -100,8 +100,14 @@ export const DataSet: InteractiveLanguageElement = {
     );
 
     const identifiedColumns = columnReassign.map((c) =>
-      statementToIdentifiedBlock(c.id, c.tableColumnAssign, c.tableColumnName)
+      statementToIdentifiedBlock(
+        c.id,
+        c.tableColumnAssign,
+        c.tableColumnName,
+        c.tableColumnName
+      )
     );
+
     return [identifiedTable, ...identifiedColumns];
   },
 };
