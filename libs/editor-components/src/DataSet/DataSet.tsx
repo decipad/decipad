@@ -23,7 +23,12 @@ import {
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Children, useCallback, useState } from 'react';
-import { findNodePath, getNodeString, nanoid } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  nanoid,
+  removeNodes,
+} from '@udecode/plate';
 import { FolderOpen, Number } from 'libs/ui/src/icons';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
@@ -88,9 +93,22 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
 
   const onSelectSource = useCallback(
     (sourceId: string, sourceType: 'notebook-table' | 'live-connection') => {
-      const availableColumns = computer.getAllColumns$.get(sourceId);
+      changeSourceType(sourceType);
+      changeSource(sourceId);
+
       const path = findNodePath(editor, element);
       if (!path) return;
+
+      // Not working right now
+      if (element.children.length > 1) {
+        for (let i = 1; i < element.children.length; i += 1) {
+          removeNodes(editor, {
+            at: [...path, 1],
+          });
+        }
+      }
+
+      const availableColumns = computer.getAllColumns$.get(sourceId);
 
       let counter = 1;
       for (const column of availableColumns) {
@@ -118,7 +136,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
         counter += 1;
       }
     },
-    [editor, computer.getAllColumns$, element]
+    [editor, computer.getAllColumns$, element, changeSource, changeSourceType]
   );
 
   const sourceName =
@@ -166,8 +184,6 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                     icon={<Number />}
                     key={nanoid()}
                     onSelect={() => {
-                      changeSourceType('live-connection');
-                      changeSource(table.id);
                       onSelectSource(table.id, 'live-connection');
                     }}
                   >
