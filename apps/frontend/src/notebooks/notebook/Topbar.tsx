@@ -2,6 +2,7 @@ import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { FC } from 'react';
 import { BehaviorSubject } from 'rxjs';
+import { useGetWorkspacesIDsQuery } from '../../graphql';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
 type TopbarProps = {
@@ -29,6 +30,8 @@ const Topbar: FC<TopbarProps> = ({
   inviteEditorByEmail = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
 }) => {
+  const [userWorkspaces] = useGetWorkspacesIDsQuery();
+
   if (!notebook) {
     return null;
   }
@@ -36,6 +39,7 @@ const Topbar: FC<TopbarProps> = ({
   return (
     <NotebookTopbar
       notebook={notebook}
+      userWorkspaces={userWorkspaces.data?.workspaces}
       workspace={notebook.workspace}
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}
