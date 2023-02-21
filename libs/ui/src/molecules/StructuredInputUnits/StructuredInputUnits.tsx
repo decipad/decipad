@@ -1,12 +1,6 @@
-import {
-  currencyUnits,
-  parseUnit,
-  Unit,
-  UnitOfMeasure,
-} from '@decipad/language';
+import { AST, currencyUnits, UnitOfMeasure } from '@decipad/language';
+import { simpleValueUnitToString } from '@decipad/computer';
 import { FC, useCallback, useState } from 'react';
-import { Computer } from '@decipad/computer';
-import { N } from '@decipad/number';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Caret,
@@ -18,13 +12,11 @@ import {
   Timer,
 } from '../../icons';
 import { MenuList } from '../MenuList/MenuList';
-import { UnitMenuItem } from '../UnitMenuItem/UnitMenuItem';
+import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 
 export interface StructuredInputUnitsProps {
-  readonly unit: Unit[] | '%' | undefined;
-  readonly onChangeUnit: (unit?: Unit[] | '%' | undefined) => void;
-  readonly onParseUnit: Computer['getUnitFromText'];
-  readonly formatUnit: Computer['formatUnit'];
+  readonly unit: AST.Expression | '%' | undefined;
+  readonly onChangeUnit: (unit?: AST.Expression | '%' | undefined) => void;
 }
 
 type ExpandableColumns = 'distance' | 'currency' | 'weight' | 'time' | null;
@@ -33,7 +25,7 @@ const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
 });
 
-const u = (unit: string | UnitOfMeasure): Unit[] | '%' | undefined => {
+const u = (unit: string | UnitOfMeasure): AST.Expression | '%' | undefined => {
   if (unit === '') {
     return undefined;
   }
@@ -41,23 +33,14 @@ const u = (unit: string | UnitOfMeasure): Unit[] | '%' | undefined => {
     return '%';
   }
   if (typeof unit === 'string') {
-    return [parseUnit(unit)];
+    return { type: 'ref', args: [unit] };
   }
-  return [
-    {
-      unit: unit.pretty || unit.name,
-      exp: N(1),
-      multiplier: N(1),
-      known: true,
-    },
-  ];
+  return { type: 'ref', args: [unit.pretty || unit.name] };
 };
 
 export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   unit,
   onChangeUnit,
-  onParseUnit,
-  formatUnit,
 }) => {
   // No sub menu can be open at the same time
   const [open, setOpen] = useState(false);
@@ -94,11 +77,11 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               alignItems: 'center',
             }}
           >
-            {unit && unit.length > 0 ? (
+            {unit ? (
               typeof unit === 'string' ? (
                 unit
               ) : (
-                formatUnit(unit)
+                simpleValueUnitToString(unit)
               )
             ) : (
               <div
@@ -193,13 +176,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           <MenuItem onSelect={() => onChangeUnit(u('months'))}>Months</MenuItem>
           <MenuItem onSelect={() => onChangeUnit(u('years'))}>Years</MenuItem>
         </MenuList>
-        <UnitMenuItem
-          placeholder="create custom"
-          onSelect={(newUnit) => {
-            onChangeUnit(newUnit ?? undefined);
-          }}
-          parseUnit={onParseUnit}
-        />
+        <ASTUnitMenuItem placeholder="create custom" onSelect={onChangeUnit} />
       </MenuList>
     </div>
   );

@@ -1,15 +1,10 @@
-import {
-  AST,
-  decilang,
+import type {
   IdentifiedError,
   IdentifiedResult,
-  isValue,
-  parseExpression,
-  type Result,
-  type Unit,
+  Result,
+  SimpleValue,
 } from '@decipad/computer';
 import {
-  CodeLineV2ElementCode,
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -38,13 +33,7 @@ import {
   StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
-import {
-  findNodePath,
-  getNodeString,
-  getPreviousNode,
-  insertText,
-  isElement,
-} from '@udecode/plate';
+import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
   Children,
@@ -54,7 +43,6 @@ import {
   useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { simpleValueToString, replaceSimpleValueUnit } from '@decipad/computer';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { useOnBlurNormalize } from '../hooks';
@@ -64,8 +52,9 @@ import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useSimpleValueInfo } from './useSimpleValueInfo';
 
-type Variant = 'error' | 'calculation' | 'value';
+export type Variant = 'error' | 'calculation' | 'value';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -77,11 +66,10 @@ export const CodeLineV2: PlateComponent = ({
   const computer = useComputer();
   const sourceCode = getCodeLineSource(element.children[1]);
 
-  const definedVariables = computer.getSetOfNamesDefined$.use();
-  // What state are we in? Code line, input, or error?
-  const variant = useMemo(
-    () => getVariant(element.children[1], definedVariables),
-    [element, definedVariables]
+  const { simpleValue, onChangeUnit } = useSimpleValueInfo(
+    computer,
+    element,
+    sourceCode
   );
 
   const selected = useSelected();
@@ -177,32 +165,6 @@ export const CodeLineV2: PlateComponent = ({
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
-  const formatUnit = useMemo(
-    () => computer.formatUnit.bind(computer),
-    [computer]
-  );
-  const parseUnit = useMemo(
-    () => computer.getUnitFromText.bind(computer),
-    [computer]
-  );
-  const onChangeUnit = (unit: '%' | Unit[] | undefined) => {
-    const ast =
-      sourceCode.trim() === ''
-        ? decilang<AST.Expression>`0`
-        : parseExpression(sourceCode).solution;
-    const withNewUnit =
-      ast && isValue(ast) && replaceSimpleValueUnit(ast, unit);
-    const newCode = withNewUnit && simpleValueToString(withNewUnit);
-
-    const pathForChanging = findNodePath(editor, element);
-
-    if (pathForChanging && newCode) {
-      insertText(editor, newCode, { at: [...pathForChanging, 1, 0] });
-    }
-  };
-  const unit =
-    (lineResult?.result as Result.Result<'number'>)?.type?.unit ?? undefined;
-
   return (
     <DraggableBlock
       blockKind="structured"
@@ -221,30 +183,26 @@ export const CodeLineV2: PlateComponent = ({
       >
         <CodeLineStructured
           highlight={selected}
-          result={lineResult?.result}
+          result={simpleValue != null ? undefined : lineResult?.result}
           syntaxError={syntaxError}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           variableNameChild={
-            <VariantContext.Provider value={variant}>
+            <SimpleValueContext.Provider value={simpleValue}>
               <VarResultContext.Provider value={lineResult}>
                 {childrenArray[0]}
               </VarResultContext.Provider>
-            </VariantContext.Provider>
+            </SimpleValueContext.Provider>
           }
           codeChild={childrenArray[1]}
           unitPicker={
-            <div contentEditable={false}>
-              {variant === 'value' && (
-                <StructuredInputUnits
-                  unit={unit}
-                  formatUnit={formatUnit}
-                  onChangeUnit={onChangeUnit}
-                  onParseUnit={parseUnit}
-                />
-              )}
-            </div>
+            simpleValue != null && (
+              <StructuredInputUnits
+                unit={simpleValue.unit}
+                onChangeUnit={onChangeUnit}
+              />
+            )
           }
         />
       </CodeLineTeleport>
@@ -252,33 +210,19 @@ export const CodeLineV2: PlateComponent = ({
   );
 };
 
-function getVariant(
-  codeLine: CodeLineV2ElementCode,
-  definedVariables: Set<string>
-): Variant {
-  const code = getCodeLineSource(codeLine);
-  if (code.trim() === '') return 'value';
-
-  const { error, solution } = parseExpression(code);
-
-  if (error) return 'error';
-  return isValue(solution, definedVariables) &&
-    !codeLine.children.find((c) => isElement(c))
-    ? 'value'
-    : 'calculation';
-}
-
 export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
-export const VariantContext = createContext<Variant>('value');
+export const SimpleValueContext = createContext<SimpleValue | undefined>(
+  undefined
+);
 
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
-  const variant = useContext(VariantContext);
+  const simpleValue = useContext(SimpleValueContext);
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
   const empty = getNodeString(props.element).trim() === '';
@@ -302,7 +246,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   ? { kind: 'number', unit: null }
                   : varResult?.result.type
               }
-              isValue={variant === 'value'}
+              isValue={simpleValue != null}
             >
               {props.children}
             </CodeVariableDefinition>

@@ -56,6 +56,10 @@ it('only allows numeric powers after **', () => {
   expect(isValue('10 meters ^ second')).toBeFalsy();
 });
 
+it('doesnt allow pow at the root', () => {
+  expect(isValue('10 ** 2')).toBeFalsy();
+});
+
 it('returns false on a calculation with units', () => {
   expect(isValue('20 km + 10')).toBeFalsy();
 });

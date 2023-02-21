@@ -1,6 +1,10 @@
 import DeciNumber from '@decipad/number';
 import { AST, parseExpression } from '..';
-import { findLiteralNumber, SimplisticValue } from './common';
+import {
+  findLiteralNumber,
+  SimpleValueAST,
+  simplisticFunctions,
+} from './common';
 import { getIdentifierString } from '../utils';
 
 /**
@@ -10,8 +14,9 @@ import { getIdentifierString } from '../utils';
  */
 export function isValue(
   sourceCode: AST.Expression | string,
-  definedVariables = new Set<string>()
-): sourceCode is SimplisticValue {
+  definedVariables = new Set<string>(),
+  unitsOnly = false
+): sourceCode is SimpleValueAST {
   if (typeof sourceCode === 'string' && sourceCode.trim() === '') return true;
 
   const exp =
@@ -26,23 +31,16 @@ export function isValue(
   }
 
   const root = findLiteralNumber(exp);
-  if (root == null) return false;
+  if (unitsOnly ? root != null : root == null) return false;
+
   return isArgListValue(exp, root, definedVariables);
 }
 
-const plainExpressionAcceptableFunctions = [
-  '**',
-  '^',
-  'implicit*',
-  'unary-',
-  'per',
-  '/',
-  '*',
-];
 function isArgListValue(
   exp: AST.Expression,
-  root: DeciNumber,
-  definedVariables = new Set<string>()
+  root?: DeciNumber,
+  definedVariables = new Set<string>(),
+  depth = 0
 ): boolean {
   if (isPlainNumber(exp)) {
     return exp.args[1] === root;
@@ -53,19 +51,21 @@ function isArgListValue(
   if (exp.type === 'function-call') {
     const fname = getIdentifierString(exp.args[0]);
 
-    if (plainExpressionAcceptableFunctions.includes(fname)) {
+    if (simplisticFunctions.includes(fname)) {
       const [leftArg, rightArg] = exp.args[1].args;
 
       if (fname === '**' || fname === '^') {
         return (
+          depth > 0 &&
           isPlainNumber(rightArg) &&
-          isArgListValue(leftArg, root, definedVariables)
+          leftArg.type === 'ref' &&
+          !definedVariables.has(leftArg.args[0])
         );
       }
 
       return (
-        isArgListValue(leftArg, root, definedVariables) &&
-        isArgListValue(rightArg, root, definedVariables)
+        isArgListValue(leftArg, root, definedVariables, depth + 1) &&
+        isArgListValue(rightArg, root, definedVariables, depth + 1)
       );
     }
 
