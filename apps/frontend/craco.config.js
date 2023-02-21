@@ -43,6 +43,16 @@ if (shouldOpen) {
 }
 
 const configureWebpack = (config) => {
+  config.entry = {
+    main: require.resolve('./src/index.tsx'),
+    'register-service-worker': require.resolve('./src/serviceWorker.ts'),
+  };
+
+  config.output = {
+    ...config.output,
+    filename: '[name].[contenthash].bundle.js',
+  };
+
   // config.mode = 'development';
   // Remove guard against importing modules outside of \`src\`.
   // Needed for workspace projects.
@@ -61,21 +71,6 @@ const configureWebpack = (config) => {
       mainFields: ['module', 'main'],
     })
   );
-
-  // add service worker plugin
-  if (process.env.NODE_ENV === 'production') {
-    config.plugins.push(serviceWorkerConfig());
-
-    if (process.env.SENTRY_DSN) {
-      config.plugins.push(
-        new SentryPlugin({
-          release: process.env.GIT_COMMIT_HASH,
-          dsn: process.env.SENTRY_DSN,
-          include: '../../dist/apps/frontend',
-        })
-      );
-    }
-  }
 
   // Configure babel-loader to handle workspace projects as well.
   const babelRule = config.module.rules[1].oneOf.find((r) => {
@@ -135,6 +130,19 @@ const configureWebpack = (config) => {
       'styled-components'
     ),
   };
+
+  if (process.env.SENTRY_DSN) {
+    config.plugins.push(
+      new SentryPlugin({
+        release: process.env.GIT_COMMIT_HASH,
+        dsn: process.env.SENTRY_DSN,
+        include: '../../dist/apps/frontend',
+      })
+    );
+  }
+
+  // add service worker plugin
+  config.plugins.push(serviceWorkerConfig());
 
   return config;
 };

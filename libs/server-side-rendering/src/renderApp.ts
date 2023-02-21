@@ -11,6 +11,7 @@ import { bufferStream } from './utils/bufferStream';
 
 export interface RenderDependencies {
   jsEntryPoint: string;
+  swEntryPoint: string;
   emotionCache: EmotionCache;
   getElement: () => ReactElement;
   renderToPipeableStream: typeof renderToPipeableStream;
@@ -97,6 +98,10 @@ export const renderApp = (dependencies: RenderDependencies) => {
       .replace(
         '<script src="/static/js/bundle.js" async=""></script>',
         `<script src="${dependencies.jsEntryPoint}" async=""></script>`
+      )
+      .replace(
+        '<script src="/static/js/register-service-worker.js" async=""></script>',
+        `<script src="${dependencies.swEntryPoint}" async=""></script>`
       )
       .replace('<script defer="defer" src="/index.js"></script>', '');
   });

@@ -16,7 +16,7 @@ const shouldIncludePlugin = (plugin) => {
 
 const configureWebpack = (_config) => {
   const config = frontendDefaultConfigureWebpack(_config);
-  config.entry = path.resolve(path.join(__dirname, 'src'));
+  config.entry.main = path.resolve(path.join(__dirname, 'src'));
   config.output = {
     ...config.output,
     // filename: 'index.js',

@@ -4,7 +4,10 @@ import { fetch } from '@decipad/fetch';
 import { baseUrlFromReq } from './baseUrlFromReq';
 
 export interface Manifest {
-  files: { 'main.js': string } & Record<string, string>;
+  files: {
+    'main.js': string;
+    'register-service-worker.js': string;
+  } & Record<string, string>;
 }
 
 export const loadManifest = async (

@@ -6,7 +6,6 @@ import { SessionProvider } from 'next-auth/react';
 import createCache from '@emotion/cache';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
-import { serviceWorker } from './serviceWorker';
 import AppLoader from './AppLoader';
 import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 
@@ -48,7 +47,5 @@ if (container) {
 // to log results (for example: reportWebVitals(console.log))
 // or send to an analytics endpoint. Learn more: https://bit.ly/CRA-vitals
 reportWebVitals();
-
-serviceWorker();
 
 export default AppLoader;

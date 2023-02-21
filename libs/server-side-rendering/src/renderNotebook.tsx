@@ -18,6 +18,7 @@ import documentTemplate from '../public/index.html';
 
 interface GetDependenciesProps {
   jsEntryPoint: string;
+  swEntryPoint: string;
   urlBase: string;
   location: string;
   cookies: string[];
@@ -26,6 +27,7 @@ interface GetDependenciesProps {
 
 const getDependencies = async ({
   jsEntryPoint,
+  swEntryPoint,
   urlBase,
   location,
   cookies,
@@ -49,6 +51,7 @@ const getDependencies = async ({
 
   return {
     jsEntryPoint,
+    swEntryPoint,
     urlBase,
     getElement: () => (
       <App
@@ -68,6 +71,7 @@ const getDependencies = async ({
 
 export interface RenderNotebookProps {
   jsEntryPoint: string;
+  swEntryPoint: string;
   baseUrl: string;
   notebookId: string;
   cookies: string[];
@@ -76,6 +80,7 @@ export interface RenderNotebookProps {
 
 export const renderNotebook = async ({
   jsEntryPoint,
+  swEntryPoint,
   baseUrl,
   notebookId,
   cookies,
@@ -88,6 +93,7 @@ export const renderNotebook = async ({
 
   const dependencies = await getDependencies({
     jsEntryPoint,
+    swEntryPoint,
     urlBase: baseUrl,
     location: path,
     cookies,
