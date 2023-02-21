@@ -6,7 +6,7 @@ import {
 import { insertNodes } from '@decipad/editor-utils';
 import { insertText, getEditorString, nanoid } from '@udecode/plate';
 import { BaseEditor, Range, Transforms, BasePoint, Editor } from 'slate';
-import { MenuItem } from './AutoCompleteMenu';
+import type { MenuItem } from './AutoCompleteMenu';
 
 export const commitAutocompleteItem = (
   editor: MyEditor,
