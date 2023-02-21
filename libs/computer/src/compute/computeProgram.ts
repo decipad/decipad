@@ -62,10 +62,16 @@ const computeStatement = async (
     get result() {
       if (statement.type === 'table') {
         const type = getDefined(
-          realm.inferContext.stack.get(getDefined(variableName))
+          realm.inferContext.stack.get(
+            getDefined(variableName),
+            'global',
+            statement.args[0].args[1]
+          )
         );
         const value = realm.interpreterRealm.stack.get(
-          getDefined(variableName)
+          getDefined(variableName),
+          'global',
+          statement.args[0].args[1]
         );
         return serializeResult(type, value?.getData());
       }

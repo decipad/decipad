@@ -21,7 +21,9 @@ export const inferColumnAssign = async (
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
 
-  const table = ctx.stack.get(tableName)?.isTable();
+  const table = ctx.stack
+    .get(tableName, 'lexical', tableNameAst.args[1])
+    ?.isTable();
 
   if (table == null || table?.errorCause) {
     return table ?? t.impossible(InferError.missingVariable(tableName));
@@ -59,7 +61,10 @@ export async function evaluateColumnAssign(
     return UnknownValue;
   }
 
-  const table = getInstanceof(getDefined(realm.stack.get(tableName)), Table);
+  const table = getInstanceof(
+    getDefined(realm.stack.get(tableName, 'lexical', tableNameAst.args[1])),
+    Table
+  );
 
   const columns = new Map(zip(table.columnNames, table.columns));
 
@@ -75,10 +80,14 @@ export async function evaluateColumnAssign(
     [tableName, columnName],
     newColumn,
     'function',
-    realm.statementId
+    tableNameAst.args[1]
   );
 
   return getDefined(
-    realm.stack.getNamespaced([tableName, columnName], 'function')
+    realm.stack.getNamespaced(
+      [tableName, columnName],
+      'function',
+      tableColAst.args[1]
+    )
   );
 }

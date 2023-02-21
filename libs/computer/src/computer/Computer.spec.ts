@@ -54,6 +54,72 @@ it('retrieves syntax errors', async () => {
   ).toEqual(['block-0 -> Syntax Error']);
 });
 
+it('supports ids', async () => {
+  expect(
+    await computeOnTestComputer({
+      program: [
+        {
+          id: 'block-0',
+          block: {
+            type: 'block',
+            args: [
+              astNode(
+                'assign',
+                astNode('def', 'A', 'block-0'),
+                astNode('literal', 'number', N(0))
+              ),
+            ],
+
+            id: 'block-0',
+          },
+          type: 'identified-block',
+        },
+        {
+          id: 'block-1',
+          block: {
+            type: 'block',
+            args: [
+              astNode(
+                'assign',
+                astNode('def', 'B', 'block-1'),
+                astNode('literal', 'number', N(1))
+              ),
+            ],
+
+            id: 'block-1',
+          },
+          type: 'identified-block',
+        },
+        {
+          id: 'block-2',
+          block: {
+            type: 'block',
+            args: [
+              astNode(
+                'column',
+                astNode(
+                  'column-items',
+                  astNode('ref', '', 'block-1'),
+                  astNode('ref', 'B', '')
+                )
+              ),
+            ],
+
+            id: 'block-2',
+          },
+          type: 'identified-block',
+        },
+      ],
+    })
+  ).toMatchInlineSnapshot(`
+    Array [
+      "block-0 -> 0",
+      "block-1 -> 1",
+      "block-2 -> [1, 1]",
+    ]
+  `);
+});
+
 describe('caching', () => {
   it('honours cache', async () => {
     // Fill in cache

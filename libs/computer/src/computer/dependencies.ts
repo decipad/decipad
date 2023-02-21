@@ -87,7 +87,7 @@ export const dependencies = (
         return unique(args.flatMap(findRefs));
       }
       case 'funcref': {
-        return node.args;
+        return [node.args[0]];
       }
       case 'function-call': {
         const [funcName, argList] = node.args;
@@ -125,10 +125,10 @@ export const dependencies = (
             return [];
           }
         }
-        return node.args;
+        return [node.args[0]];
       }
       case 'tablepartialdef': {
-        return node.args;
+        return [node.args[0]];
       }
       case 'table-column': {
         const [, column] = node.args;

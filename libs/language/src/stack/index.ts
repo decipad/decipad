@@ -220,15 +220,21 @@ export class Stack<T> {
     return false;
   }
 
-  get(varName: string, varGroup: VarGroup = 'lexical') {
-    return this.getNamespaced(['', varName], varGroup);
+  get(
+    varName: string,
+    varGroup: VarGroup = 'lexical',
+    id: string | undefined = undefined
+  ) {
+    return this.getNamespaced(['', varName], varGroup, id);
   }
 
   getNamespaced(
     [ns, name]: readonly [namespace: string, name: string],
-    varGroup: VarGroup
+    varGroup: VarGroup,
+    id?: string
   ): T | null {
-    const foundWithId = ns === '' && this.idMap.get(name);
+    const foundWithId =
+      this.idMap.get(id ?? '') ?? (ns === '' && this.idMap.get(name));
     if (foundWithId) {
       return this.getNamespaced(foundWithId, varGroup);
     }

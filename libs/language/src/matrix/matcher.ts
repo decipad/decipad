@@ -71,7 +71,10 @@ export const inferMatchers = async (
   const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
 
   logRetrievedName(ctx, dimName);
-  const dimension = ctx.stack.get(dimName);
+  const dimension = ctx.stack.get(
+    dimName,
+    'lexical' /* , 'TODO ID of dimension' */
+  );
 
   if (!dimension) {
     return t.impossible(InferError.missingVariable(dimName));

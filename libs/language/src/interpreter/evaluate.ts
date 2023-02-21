@@ -69,7 +69,7 @@ export async function evaluate(
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
       const value = await evaluate(realm, node.args[1]);
-      realm.stack.set(varName, value, 'function', realm.statementId);
+      realm.stack.set(varName, value, 'function', node.args[0].args[1]);
       return value;
     }
     case 'ref': {
@@ -84,7 +84,7 @@ export async function evaluate(
       if (c) {
         return c.value;
       }
-      const value = realm.stack.get(identifier);
+      const value = realm.stack.get(identifier, 'lexical', node.args[1]);
       if (value != null) {
         return value;
       }
@@ -119,7 +119,12 @@ export async function evaluate(
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
-            realm.stack.set(argName, args[i]);
+            realm.stack.set(
+              argName,
+              args[i],
+              'lexical',
+              customFunc.args[1].args[i].args[1]
+            );
           }
 
           const funcBody: AST.Block = customFunc.args[2];

@@ -38,7 +38,11 @@ it('can check if names are global', async () => {
     expect(stack.isNameGlobal(['', 'Table'])).toEqual(true);
 
     stack.set('variable', '1');
-    stack.setNamespaced(['Table', 'Column'], '1', 'lexical');
+
+    stack.setNamespaced(['Table', 'Column'], '100', 'lexical');
+
+    expect(stack.getNamespaced(['Table', 'Column'], 'lexical')).toEqual('100');
+    expect(stack.getNamespaced(['Table', 'Column'], 'global')).toEqual('1');
 
     expect(stack.isNameGlobal(['', 'variable'])).toEqual(false);
     expect(stack.isNameGlobal(['Table', 'Column'])).toEqual(false);
@@ -112,7 +116,7 @@ it('can use namespaces', () => {
     `"[[\\"ColName\\",\\"1\\"]]"`
   );
   expect(
-    stack.getNamespaced(['TableToSplit', 'ColName'], 'function')
+    stack.getNamespaced(['TableToSplit', 'ColName'], 'lexical')
   ).toMatchInlineSnapshot(`"1"`);
 });
 
@@ -141,35 +145,30 @@ describe('scope modifiers', () => {
     stack.set('Duplicate', 'Global', 'global');
 
     expect(getHas('Duplicate', 'global')).toEqual('Global');
-    expect(getHas('Duplicate', 'function')).toEqual('Global');
     expect(getHas('Duplicate', 'lexical')).toEqual('Global');
 
     await stack.withPush(async () => {
       stack.set('Duplicate', 'lexical', 'lexical');
 
       expect(getHas('Duplicate', 'global')).toEqual('Global');
-      expect(getHas('Duplicate', 'function')).toEqual('Global');
       expect(getHas('Duplicate', 'lexical')).toEqual('lexical');
     });
 
     await stack.withPushCall(async () => {
-      stack.set('Duplicate', 'Function', 'function');
+      stack.set('Duplicate', 'Function', 'lexical');
 
       expect(getHas('Duplicate', 'global')).toEqual('Global');
-      expect(getHas('Duplicate', 'function')).toEqual('Function');
       expect(getHas('Duplicate', 'lexical')).toEqual('Function');
 
       await stack.withPush(async () => {
         stack.set('Duplicate', 'lexical', 'lexical');
 
         expect(getHas('Duplicate', 'global')).toEqual('Global');
-        expect(getHas('Duplicate', 'function')).toEqual('Function');
         expect(getHas('Duplicate', 'lexical')).toEqual('lexical');
       });
     });
 
     expect(getHas('Duplicate', 'global')).toEqual('Global');
-    expect(getHas('Duplicate', 'function')).toEqual('Global');
     expect(getHas('Duplicate', 'lexical')).toEqual('Global');
   });
 
@@ -177,19 +176,16 @@ describe('scope modifiers', () => {
     await stack.withPushCall(async () => {
       await stack.withPush(async () => {
         stack.set('Global', 'Global', 'global');
-        stack.set('Function', 'Function', 'function');
         stack.set('Lexical', 'Lexical', 'lexical');
       });
 
       expect(getHas('Lexical', 'lexical')).toEqual(null);
-      expect(getHas('Function', 'lexical')).toEqual('Function');
-      expect(getHas('Function', 'function')).toEqual('Function');
+      expect(getHas('Global', 'lexical')).toEqual('Global');
     });
 
     // Cleaned up
     expect(getHas('lexical', 'lexical')).toEqual(null);
-    expect(getHas('Function', 'lexical')).toEqual(null);
-    expect(getHas('Function', 'function')).toEqual(null);
+    expect(getHas('Global', 'lexical')).toEqual('Global');
   });
 });
 

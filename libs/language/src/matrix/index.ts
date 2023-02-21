@@ -84,7 +84,7 @@ export async function inferMatrixAssign(
       .mapType((newMatrix) => dimension.sameAs(newMatrix));
   }
 
-  context.stack.set(varName, newMatrix, 'function', context.statementId);
+  context.stack.set(varName, newMatrix, 'function', varExp.args[1]);
   return newMatrix;
 }
 
@@ -107,6 +107,6 @@ export async function evaluateMatrixAssign(
 
   const newColumn = await evaluateMultidimAssignment(realm, assign, dimension);
 
-  realm.stack.set(varName, newColumn, 'function', realm.statementId);
+  realm.stack.set(varName, newColumn, 'function', varRef.args[1]);
   return newColumn;
 }

@@ -30,7 +30,7 @@ export const inferCategories = async (
       return t.column(setCell, getDefined(contents.columnSize), name);
     });
 
-  ctx.stack.set(name, theSet, 'function', ctx.statementId);
+  ctx.stack.set(name, theSet, 'function', nameExp.args[1]);
   return theSet;
 };
 
@@ -45,6 +45,6 @@ export const evaluateCategories = async (
 
   const theSet = getColumnLike(contents);
 
-  realm.stack.set(name, theSet, 'function', realm.statementId);
+  realm.stack.set(name, theSet, 'function', nameExp.args[1]);
   return theSet;
 };

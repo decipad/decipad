@@ -68,7 +68,11 @@ export const evaluateTableColumnIteratively = async (
       for (let index = 0; index < rowCount; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.set(otherColName, otherCol.atIndex(index));
+          realm.stack.set(
+            otherColName,
+            otherCol.atIndex(index),
+            'lexical' /* 'TODO otherCol id' */
+          );
         }
         // eslint-disable-next-line no-await-in-loop
         yield evaluate(realm, column);
@@ -102,7 +106,7 @@ export const evaluateTable = async (
         [tableName, name],
         value,
         'function',
-        realm.statementId
+        tName.args[1]
       );
     };
 
@@ -134,7 +138,7 @@ export const evaluateTable = async (
     }
 
     return getInstanceof(
-      getDefined(realm.stack.get(tableName, 'function')),
+      getDefined(realm.stack.get(tableName, 'function', tName.args[1])),
       Table
     );
   });

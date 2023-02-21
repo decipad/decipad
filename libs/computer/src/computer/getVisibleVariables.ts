@@ -37,7 +37,7 @@ export const getVisibleVariables = (
     if (sym) {
       globalVars.add(sym);
 
-      const type = inferContext.stack.get(sym, 'global');
+      const type = inferContext.stack.get(sym, 'global', blockId);
       if (type?.columnNames != null) {
         for (const col of type.columnNames) {
           // Columns are visible within a table

@@ -75,7 +75,7 @@ export const inferExpression = wrap(
           return c.type;
         }
 
-        const fromStack = ctx.stack.get(name);
+        const fromStack = ctx.stack.get(name, 'lexical', expr.args[1]);
         if (fromStack) {
           logRetrievedName(ctx, name);
           return fromStack;
@@ -239,7 +239,7 @@ const inferStatementInternal = wrap(
             ? t.impossible(InferError.duplicatedName(varName))
             : await inferExpression(ctx, nValue);
 
-        ctx.stack.set(varName, type, 'function', ctx.statementId);
+        ctx.stack.set(varName, type, 'function', nName.args[1]);
         return type;
       }
       case 'table': {

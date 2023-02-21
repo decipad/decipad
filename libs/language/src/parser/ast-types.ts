@@ -16,14 +16,14 @@ export interface Noop {
 
 export interface Def {
   type: 'def';
-  args: [varName: string];
+  args: [varName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface TableDef {
   type: 'tabledef';
-  args: [varName: string];
+  args: [varName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
@@ -31,49 +31,49 @@ export interface TableDef {
 /** The table part of a table column definition */
 export interface TablePartialDef {
   type: 'tablepartialdef';
-  args: [tableName: string];
+  args: [tableName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface CatDef {
   type: 'catdef';
-  args: [varName: string];
+  args: [varName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface Ref {
   type: 'ref';
-  args: [varName: string];
+  args: [varName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface ExternalRef {
   type: 'externalref';
-  args: [randomId: string];
+  args: [randomId: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface FuncRef {
   type: 'funcref';
-  args: [functionName: string];
+  args: [functionName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface FuncDef {
   type: 'funcdef';
-  args: [functionName: string];
+  args: [functionName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }
 
 export interface ColDef {
   type: 'coldef';
-  args: [colName: string];
+  args: [colName: string, id?: string];
   start?: Pos;
   end?: Pos;
 }

@@ -12,13 +12,17 @@ export const inferVariable = (
   varName: RefLike,
   expectedDim?: string | null
 ) => {
-  const variable = context.stack.get(refName(varName));
+  const variable = context.stack.get(
+    refName(varName),
+    'lexical',
+    typeof varName !== 'string' ? varName.args[1] : undefined
+  );
 
   if (!variable) {
     return t.impossible(InferError.missingVariable(refName(varName)));
   } else if (expectedDim && getIndexName(variable) !== expectedDim) {
     const expectedTable = expectedDim
-      ? context.stack.get(expectedDim)
+      ? context.stack.get(expectedDim, 'lexical' /* , 'TODO ID of dimension' */)
       : undefined;
     return t.impossible(
       InferError.expectedTableAndAssociatedColumn(expectedTable, variable)
@@ -29,7 +33,11 @@ export const inferVariable = (
 };
 
 export const evaluateVariable = (realm: Realm, varName: RefLike) => {
-  const variable = realm.stack.get(refName(varName));
+  const variable = realm.stack.get(
+    refName(varName),
+    'lexical',
+    typeof varName !== 'string' ? varName.args[1] : undefined
+  );
 
   if (!variable) {
     throw new RuntimeError(InferError.missingVariable(refName(varName)));

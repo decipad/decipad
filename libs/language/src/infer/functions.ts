@@ -37,7 +37,12 @@ export const inferFunction = async (
     }
 
     for (const [argDef, arg] of zip(fArgs.args, givenArguments)) {
-      ctx.stack.set(getIdentifierString(argDef), arg);
+      ctx.stack.set(
+        getIdentifierString(argDef),
+        arg,
+        'lexical',
+        argDef.args[1]
+      );
     }
 
     let returned;

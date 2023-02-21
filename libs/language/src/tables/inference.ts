@@ -19,7 +19,7 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
 
   if (table.args.some((a) => a.type === 'table-spread')) {
     const ret = t.impossible(InferError.retiredFeature('table-spread'));
-    ctx.stack.set(tableName, ret, 'function', ctx.statementId);
+    ctx.stack.set(tableName, ret, 'function', table.args[0].args[1]);
     return ret;
   }
 
@@ -39,7 +39,9 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
       }
     }
 
-    return getDefined(ctx.stack.get(tableName, 'function'));
+    return getDefined(
+      ctx.stack.get(tableName, 'function' /* 'TODO table id' */)
+    );
   });
 
   return tableType;
@@ -59,7 +61,7 @@ export async function inferTableColumn(
 ): Promise<Type> {
   ctx.stack.createNamespace(tableName, 'function');
   const otherColumns = getDefined(
-    ctx.stack.getNamespace(tableName, 'function')
+    ctx.stack.getNamespace(tableName, 'function' /* , 'TODO table id' */)
   );
 
   const exp: AST.Expression =
@@ -85,8 +87,8 @@ export async function inferTableColumn(
   ctx.stack.setNamespaced(
     [tableName, columnName],
     type,
-    'function',
-    ctx.statementId
+    'function'
+    // 'TODO table column id'
   );
 
   return type;
@@ -99,7 +101,11 @@ export async function inferTableColumnPerCell(
 ) {
   // Make other cells in this row available
   for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-    ctx.stack.set(otherColumnName, otherColumn);
+    ctx.stack.set(
+      otherColumnName,
+      otherColumn,
+      'lexical' /* 'TODO other oclumn id' */
+    );
   }
 
   return inferExpression(ctx, columnAst);

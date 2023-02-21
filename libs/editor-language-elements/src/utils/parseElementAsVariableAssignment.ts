@@ -33,7 +33,7 @@ export function parseElementAsVariableAssignment(
   const statement: AST.Statement | AST.Expression = varName
     ? {
         type: 'assign',
-        args: [{ type: 'def', args: [varName] }, expression],
+        args: [{ type: 'def', args: [varName, blockId] }, expression],
       }
     : expression;
 

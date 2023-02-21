@@ -59,6 +59,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
           getDefined(realm).stack.get(
             getDefined(tableType.indexedBy),
             'global'
+            // 'TODO'
           ),
           Table
         );

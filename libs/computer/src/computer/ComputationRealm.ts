@@ -91,7 +91,10 @@ export class ComputationRealm {
       name,
       type,
     ] of this.inferContext.stack.globalVariables.entries()) {
-      const table = this.interpreterRealm.stack.get(name, 'global');
+      const table = this.interpreterRealm.stack.get(
+        name,
+        'global' /* , 'TODO the ID pls' */
+      );
 
       if (table instanceof Table) {
         addLabels(name, table.columns[0], type.columnTypes?.[0]);
