@@ -90,6 +90,9 @@ export const execute = ({
     case 'data-view':
       insertDataViewBelow(editor, path);
       break;
+    case 'data-set':
+      insertDataSet(editor, path, getAvailableIdentifier);
+      break;
     case 'plot':
       insertPlotBelow(editor, path);
       break;

@@ -49,7 +49,7 @@ const dataItems = () => [
     extraSearchTerms: [],
   },
   {
-    command: 'data_set',
+    command: 'data-set',
     title: 'Data set',
     description: 'A data set',
     icon: <TableSlash />,
