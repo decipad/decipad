@@ -57,9 +57,9 @@ export const PlotBlock = ({
           onChange={onTitleChange}
           placeholder="Chart title"
         />
+        {!readOnly && <PlotParams {...plotParams} />}
       </div>
       <>
-        {!readOnly && <PlotParams {...plotParams} />}
         {errorMessage && <ErrorMessage message={errorMessage} />}
         {result && (
           <output css={plotStyles}>

@@ -1,7 +1,9 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
-import { Label } from '../../atoms';
-import { cssVar, p12Medium } from '../../primitives';
+import { FC, ReactNode, useState } from 'react';
+import { Label, MenuItem, TriggerMenuItem } from '../../atoms';
+import { Brush, List, Plot, Settings, Table } from '../../icons';
+import { MenuList } from '../../molecules';
+import { cssVar, p12Medium, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -53,6 +55,12 @@ interface SelectInputProps {
 
 const selectFontStyles = css(p12Medium);
 
+const rightSlotStyles = css({
+  display: 'grid',
+  alignItems: 'center',
+  width: '16px',
+});
+
 const selectStyles = css({
   backgroundColor: cssVar('highlightColor'),
   width: '100%',
@@ -89,13 +97,6 @@ const wrapperContainerStyles = css({
   marginBottom: '20px',
 });
 
-const containerStyles = css({
-  display: 'flex',
-  flexWrap: 'wrap',
-  gap: '4px',
-  marginBottom: '4px',
-});
-
 const colorSchemes = [
   'deciblues',
   'accent',
@@ -108,18 +109,28 @@ const colorSchemes = [
   'set3',
 ];
 
-const ColorSchemeOptions = () => {
-  return (
-    <>
-      <option key="__none" value=""></option>;
-      {colorSchemes.map((scheme) => (
-        <option key={scheme} value={scheme}>
-          {scheme}
-        </option>
-      ))}
-    </>
-  );
-};
+const buttonStyles = css({
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderColor')}`,
+  backgroundColor: cssVar('tintedBackgroundColor'),
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  padding: '4px',
+});
+
+const iconStyles = css({
+  width: '12px',
+});
+
+const buttonTextStyles = css(p13Medium, {
+  whiteSpace: 'nowrap',
+  padding: '0 4px',
+});
 
 export const PlotParams = ({
   sourceVarName,
@@ -144,126 +155,176 @@ export const PlotParams = ({
   shape,
   setShape,
 }: PlotParamsProps): ReturnType<FC> => {
-  const emptyColumnOption = <option key="__none" value=""></option>;
-  const sourceVarNameOptionsOptions = [emptyColumnOption].concat(
-    sourceVarNameOptions.map((sourceVarNameOption, index) => (
-      <option
-        key={sourceVarNameOption}
-        value={sourceExprRefOptions?.[index] ?? sourceVarNameOption}
-      >
-        {sourceVarNameOption}
-      </option>
-    ))
-  );
-
-  const columnOptions = [emptyColumnOption].concat(
-    columnNameOptions.map((columnNameOption) => (
-      <option key={columnNameOption} value={columnNameOption}>
-        {columnNameOption}
-      </option>
-    ))
-  );
-
-  const markTypeOptions = [emptyColumnOption].concat(
-    markTypes.map((mark) => (
-      <option key={mark} value={mark}>
-        {markTypeNames[mark]}
-      </option>
-    ))
-  );
+  const [open, setOpen] = useState(false);
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
-      <div css={containerStyles}>
-        <SelectInput
-          labelText="Table"
-          setValue={setSourceVarName}
-          value={sourceVarName}
+      <MenuList
+        root
+        dropdown
+        open={open}
+        onChangeOpen={setOpen}
+        trigger={
+          <button css={buttonStyles}>
+            <span css={iconStyles}>{<Settings />}</span>
+            <span css={buttonTextStyles}>Settings</span>
+          </button>
+        }
+      >
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem icon={<Table />}>
+              <div css={{ minWidth: '132px' }}>Source table</div>
+            </TriggerMenuItem>
+          }
         >
-          {sourceVarNameOptionsOptions}
-        </SelectInput>
-        {sourceVarName && (
+          {sourceVarNameOptions.map((sourceVarName, index) => {
+            return (
+              <MenuItem
+                key={sourceVarName}
+                onSelect={() => {
+                  setSourceVarName(
+                    sourceExprRefOptions?.[index] ?? sourceVarName
+                  );
+                }}
+              >
+                {sourceVarName}
+              </MenuItem>
+            );
+          })}
+        </MenuList>
+        <MenuList
+          itemTrigger={
+            <TriggerMenuItem icon={<Plot />}>
+              <div css={{ minWidth: '132px' }}>Chart type</div>
+            </TriggerMenuItem>
+          }
+        >
+          {markTypes.map((mark) => {
+            const type = shapes.includes(mark) ? 'point' : mark;
+
+            return (
+              <MenuItem
+                key={type}
+                onSelect={() => setMarkType(type)}
+                // selected={type.kind === 'number' && type.unit == null}
+              >
+                {markTypeNames[mark]}
+              </MenuItem>
+            );
+          })}
+        </MenuList>
+        {(markType === 'bar' || markType === 'arc') && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem icon={<List />}>
+                <div css={{ minWidth: '132px' }}>Colors</div>
+              </TriggerMenuItem>
+            }
+          >
+            {columnNameOptions.map((columnNameOption) => (
+              <MenuItem
+                key={columnNameOption}
+                onSelect={() => setColorColumnName(columnNameOption)}
+              >
+                {columnNameOption}
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
+
+        {markType === 'arc' && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem icon={<List />}>
+                <div css={{ minWidth: '132px' }}>Slice size</div>
+              </TriggerMenuItem>
+            }
+          >
+            {columnNameOptions.map((columnNameOption) => (
+              <MenuItem
+                key={columnNameOption}
+                onSelect={() => setThetaColumnName(columnNameOption)}
+              >
+                {columnNameOption}
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
+
+        {(markType === 'bar' || markType === 'arc') && colorColumnName && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem icon={<Brush />}>
+                <div css={{ minWidth: '132px' }}>Color scheme</div>
+              </TriggerMenuItem>
+            }
+          >
+            {colorSchemes.map((colorScheme) => (
+              <MenuItem
+                key={colorScheme}
+                onSelect={() => setColorScheme(colorScheme)}
+              >
+                {colorScheme}
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
+        {markType !== 'arc' && (
           <>
-            <SelectInput
-              labelText="Chart"
-              setValue={setMarkType}
-              value={shapes.includes(markType) ? 'point' : markType}
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem>
+                  <div css={{ minWidth: '132px' }}>Label</div>
+                </TriggerMenuItem>
+              }
             >
-              {markTypeOptions}
-            </SelectInput>
-            {shapes.includes(markType) && (
-              <SelectInput labelText="Shape" setValue={setShape} value={shape}>
-                {shapes.map((s) => (
-                  <option key={s} value={s}>
-                    {s}
-                  </option>
-                ))}
-              </SelectInput>
-            )}
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setXColumnName(columnNameOption)}
+                >
+                  {columnNameOption}
+                </MenuItem>
+              ))}
+            </MenuList>
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem>
+                  <div css={{ minWidth: '132px' }}>Value</div>
+                </TriggerMenuItem>
+              }
+            >
+              {columnNameOptions.map((columnNameOption) => (
+                <MenuItem
+                  key={columnNameOption}
+                  onSelect={() => setYColumnName(columnNameOption)}
+                >
+                  {columnNameOption}
+                </MenuItem>
+              ))}
+            </MenuList>
           </>
         )}
-      </div>
-
-      {sourceVarName && (
-        <div css={containerStyles}>
-          {markType !== 'arc' && (
-            <>
-              <SelectInput
-                labelText="Label"
-                setValue={setXColumnName}
-                value={xColumnName}
+        {(shapes.includes(markType) || markType === 'area') && (
+          <MenuList
+            itemTrigger={
+              <TriggerMenuItem>
+                <div css={{ minWidth: '132px' }}>Point size</div>
+              </TriggerMenuItem>
+            }
+          >
+            {columnNameOptions.map((columnNameOption) => (
+              <MenuItem
+                key={columnNameOption}
+                onSelect={() => setSizeColumnName(columnNameOption)}
               >
-                {columnOptions}
-              </SelectInput>
-              <SelectInput
-                labelText="Value"
-                setValue={setYColumnName}
-                value={yColumnName}
-              >
-                {columnOptions}
-              </SelectInput>
-              {(shapes.includes(markType) || markType === 'area') && (
-                <SelectInput
-                  labelText="Sizes"
-                  setValue={setSizeColumnName}
-                  value={sizeColumnName}
-                >
-                  {columnOptions}
-                </SelectInput>
-              )}
-            </>
-          )}
-
-          {markType === 'arc' && (
-            <SelectInput
-              labelText="Slice size"
-              setValue={setThetaColumnName}
-              value={thetaColumnName}
-            >
-              {columnOptions}
-            </SelectInput>
-          )}
-
-          {(markType === 'bar' || markType === 'arc') && (
-            <SelectInput
-              labelText="Colors"
-              setValue={setColorColumnName}
-              value={colorColumnName}
-            >
-              {columnOptions}
-            </SelectInput>
-          )}
-          {(markType === 'bar' || markType === 'arc') && colorColumnName && (
-            <SelectInput
-              labelText="Color Scheme"
-              setValue={setColorScheme}
-              value={colorScheme || ''}
-            >
-              <ColorSchemeOptions />
-            </SelectInput>
-          )}
-        </div>
-      )}
+                {columnNameOption}
+              </MenuItem>
+            ))}
+          </MenuList>
+        )}
+      </MenuList>
     </div>
   );
 };
