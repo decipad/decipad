@@ -20,9 +20,10 @@ export const handler: Handler = async (req) => {
     throw Boom.badRequest('no notebook id');
   }
 
-  const manifest = await loadManifest();
-
-  const session = await sessionFromReq(req);
+  const [manifest, session] = await Promise.all([
+    loadManifest(req),
+    sessionFromReq(req),
+  ]);
   const body = await renderNotebook({
     jsEntryPoint: manifest.files['main.js'],
     baseUrl: baseUrlFromReq(req),

@@ -1,30 +1,22 @@
-import { readFile } from 'node:fs/promises';
-
-const searchPaths = [
-  'asset-manifest.json',
-  'src/http/get-n-000notebookid/asset-manifest.json',
-];
+/* eslint-disable import/no-extraneous-dependencies */
+import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import { fetch } from '@decipad/fetch';
+import { baseUrlFromReq } from './baseUrlFromReq';
 
 export interface Manifest {
   files: { 'main.js': string } & Record<string, string>;
 }
 
-export const loadManifest = async () => {
-  let manifest: string | undefined;
-  for (const path of searchPaths) {
-    try {
-      // eslint-disable-next-line no-await-in-loop
-      manifest = await readFile(path, { encoding: 'utf-8' });
-    } catch (err) {
-      // do nothing
-    }
+export const loadManifest = async (
+  req: APIGatewayProxyEvent
+): Promise<Manifest> => {
+  const base = baseUrlFromReq(req);
+  const manifestUrl = new URL('/asset-manifest.json', base);
+  // eslint-disable-next-line no-console
+  console.log(`fetching manifest from ${manifestUrl.toString()}`);
+  const res = await fetch(manifestUrl);
+  if (!res.ok) {
+    throw new Error(`Error requesting manifest: ${await res.text()}`);
   }
-  if (!manifest) {
-    throw new Error(
-      `could not find manifest in any of these paths: ${JSON.stringify(
-        searchPaths
-      )}`
-    );
-  }
-  return JSON.parse(manifest) as Manifest;
+  return res.json();
 };
