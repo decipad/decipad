@@ -7,6 +7,7 @@ import {
 } from 'aws-lambda';
 import { renderNotebook } from './renderNotebook';
 import { baseUrlFromReq } from './utils/baseUrlFromReq';
+import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
 
 type Handler = (
@@ -19,8 +20,11 @@ export const handler: Handler = async (req) => {
     throw Boom.badRequest('no notebook id');
   }
 
+  const manifest = await loadManifest();
+
   const session = await sessionFromReq(req);
   const body = await renderNotebook({
+    jsEntryPoint: manifest.files['main.js'],
     baseUrl: baseUrlFromReq(req),
     notebookId,
     cookies: req.cookies ?? [],

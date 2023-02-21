@@ -19,7 +19,7 @@ const configureWebpack = (_config) => {
   config.entry = path.resolve(path.join(__dirname, 'src'));
   config.output = {
     ...config.output,
-    filename: 'index.js',
+    // filename: 'index.js',
     libraryTarget: 'commonjs',
   };
 
@@ -52,7 +52,7 @@ const configureWebpack = (_config) => {
   // config.mode = 'development';
   // config.optimization = {};
 
-  // console.log(config);
+  console.log(config);
   return config;
 };
 

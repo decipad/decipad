@@ -16,17 +16,21 @@ import { renderApp, RenderDependencies } from './renderApp';
 import { authCookieHeader } from './utils/authCookieHeader';
 import documentTemplate from '../public/index.html';
 
-const getDependencies = async ({
-  urlBase,
-  location,
-  cookies,
-  session,
-}: {
+interface GetDependenciesProps {
+  jsEntryPoint: string;
   urlBase: string;
   location: string;
   cookies: string[];
   session: Session;
-}): Promise<RenderDependencies> => {
+}
+
+const getDependencies = async ({
+  jsEntryPoint,
+  urlBase,
+  location,
+  cookies,
+  session,
+}: GetDependenciesProps): Promise<RenderDependencies> => {
   // graphql
   const ssrExchange = createSsrExchange({ isClient: false });
   const authHeaders = authCookieHeader(cookies ?? []);
@@ -44,6 +48,7 @@ const getDependencies = async ({
   const emotionCache = createCache({ key: 'deci' });
 
   return {
+    jsEntryPoint,
     urlBase,
     getElement: () => (
       <App
@@ -61,23 +66,28 @@ const getDependencies = async ({
   };
 };
 
-export const renderNotebook = async ({
-  baseUrl,
-  notebookId,
-  cookies,
-  session,
-}: {
+export interface RenderNotebookProps {
+  jsEntryPoint: string;
   baseUrl: string;
   notebookId: string;
   cookies: string[];
   session: Session;
-}): Promise<string> => {
+}
+
+export const renderNotebook = async ({
+  jsEntryPoint,
+  baseUrl,
+  notebookId,
+  cookies,
+  session,
+}: RenderNotebookProps): Promise<string> => {
   const path = `/n/${notebookId}`;
   const location = `${baseUrl}${path}`;
 
   await createDOM({ location, document: documentTemplate });
 
   const dependencies = await getDependencies({
+    jsEntryPoint,
     urlBase: baseUrl,
     location: path,
     cookies,

@@ -287,7 +287,6 @@ test-results
 .obsidian
 
 # SSR
-apps/backend/src/http/get-n-000notebookid
 apps/backend/src/http/*/static
 apps/backend/src/http/*/index.html
 apps/backend/src/http/*/asset-manifest.json

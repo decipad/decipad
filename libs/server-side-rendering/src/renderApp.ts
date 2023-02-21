@@ -10,6 +10,7 @@ import { EmotionCache } from '@emotion/react';
 import { bufferStream } from './utils/bufferStream';
 
 export interface RenderDependencies {
+  jsEntryPoint: string;
   emotionCache: EmotionCache;
   getElement: () => ReactElement;
   renderToPipeableStream: typeof renderToPipeableStream;
@@ -91,6 +92,10 @@ export const renderApp = (dependencies: RenderDependencies) => {
         `<script>window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=JSON.parse(${JSON.stringify(
           data
         )});</script>`
+      )
+      .replace(
+        '<script src="/static/js/bundle.js" async=""></script>',
+        ` src="${dependencies.jsEntryPoint}" async=""`
       )
       .replace('<script defer="defer" src="/index.js"></script>', '');
   });
