@@ -8,28 +8,28 @@ import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import AppLoader from './AppLoader';
 import { GraphqlProvider } from './meta/providers/GraphqlProvider';
+import { requiresHydration } from './utils/requiresHydration';
 
 suppressWarnings();
 
 const cache = createCache({ key: 'deci' });
 
 const container = document.getElementById('root');
-const app = (
-  <StrictMode>
-    <SessionProvider>
-      <CacheProvider value={cache}>
-        <BrowserRouter>
-          <GraphqlProvider>
-            <AppLoader />
-          </GraphqlProvider>
-        </BrowserRouter>
-      </CacheProvider>
-    </SessionProvider>
-  </StrictMode>
-);
 if (container) {
-  // eslint-disable-next-line no-underscore-dangle
-  if ((window as { __REQUIRE_HYDRATION__?: boolean }).__REQUIRE_HYDRATION__) {
+  const app = (
+    <StrictMode>
+      <SessionProvider>
+        <CacheProvider value={cache}>
+          <BrowserRouter>
+            <GraphqlProvider>
+              <AppLoader />
+            </GraphqlProvider>
+          </BrowserRouter>
+        </CacheProvider>
+      </SessionProvider>
+    </StrictMode>
+  );
+  if (requiresHydration()) {
     hydrateRoot(container, app, {
       onRecoverableError: (err) => {
         console.error('Error caught while hydrating:', err);
