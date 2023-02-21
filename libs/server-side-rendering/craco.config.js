@@ -21,6 +21,7 @@ const configureWebpack = (_config) => {
     ...config.output,
     // filename: 'index.js',
     libraryTarget: 'commonjs',
+    compareBeforeEmit: true,
   };
 
   config.target = 'node';

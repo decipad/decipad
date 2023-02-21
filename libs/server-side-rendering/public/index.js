@@ -8,16 +8,17 @@ const searchPaths = [
 let manifest;
 for (const path of searchPaths) {
   try {
-    manifest = JSON.parse(readFileSync(path))
+    manifest = JSON.parse(readFileSync(path));
   } catch {
     // do nothing
   }
 }
 
 if (!manifest) {
-  throw new Error('asset manifest not found in ' + JSON.stringify(searchPaths.map((sp) =>
-    process.cwd() + '/' + sp
-  )))
+  throw new Error(
+    'asset manifest not found in ' +
+      JSON.stringify(searchPaths.map((sp) => process.cwd() + '/' + sp))
+  );
 }
 
 module.exports = require('.' + manifest.files['main.js']);
