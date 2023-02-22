@@ -183,7 +183,7 @@ export const CodeLineV2: PlateComponent = ({
       >
         <CodeLineStructured
           highlight={selected}
-          result={simpleValue != null ? undefined : lineResult?.result}
+          result={lineResult?.result}
           syntaxError={syntaxError}
           onDragStartInlineResult={handleDragStartInlineResult}
           onDragStartCell={handleDragStartCell}
