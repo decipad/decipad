@@ -114,8 +114,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     session,
   ]);
 
-  useSuspenseWhileNotLoaded({ loaded, loadedPromise: notebookLoadedPromise });
-
   const location = useLocation();
 
   useEffect(() => {
@@ -147,6 +145,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
 
   useNotebookWarning();
+
+  useSuspenseWhileNotLoaded({ loaded, loadedPromise: notebookLoadedPromise });
 
   return (
     <ComputerContextProvider computer={computer}>

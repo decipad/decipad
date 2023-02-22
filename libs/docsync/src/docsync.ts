@@ -134,7 +134,11 @@ export function createDocSyncEditor(
         try {
           const update = Buffer.from(initialState, 'base64');
           applyUpdate(doc, update);
-          setTimeout(() => syncEditor.setLoadedRemotely(), 0);
+          setTimeout(() => {
+            if (!destroyed) {
+              syncEditor.setLoadedRemotely();
+            }
+          }, 0);
         } catch (err) {
           // eslint-disable-next-line no-console
           console.error('Error applying initial update', err);
@@ -147,7 +151,11 @@ export function createDocSyncEditor(
   if (store) {
     store.once('synced', onceSynced);
   } else {
-    setTimeout(onceSynced, 0);
+    setTimeout(() => {
+      if (!destroyed) {
+        onceSynced();
+      }
+    }, 0);
   }
 
   // Cursor editor

@@ -124,6 +124,7 @@ const createStore = () =>
       set({ initialFocusDone: true });
     },
     destroy: () => {
+      console.log('DESTROYING DOCSYNC');
       const { syncClientState, editor } = get();
       if (syncClientState === 'created') {
         editor?.disconnect();

@@ -9,10 +9,7 @@ import {
 
 export function ensureInitialDocument(editor: MyEditor): void {
   const { children } = editor;
-  if (children.length > 1) {
-    return;
-  }
-  if (children.length === 0) {
+  if (children.length < 2) {
     withoutNormalizing(editor, () => {
       insertNodes<H1Element>(
         editor,
