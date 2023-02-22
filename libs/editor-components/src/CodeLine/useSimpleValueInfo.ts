@@ -32,10 +32,16 @@ export function useSimpleValueInfo(
     [element.children]
   );
 
+  // We want to show a simple value if the result is empty,
+  // otherwise it would be considered a calculation.
+  const nonEmptySourceCode = sourceCode.length === 0 ? '0' : sourceCode;
+
   const simpleValue = useMemo(
     () =>
-      hasSmartRefs ? undefined : parseSimpleValue(sourceCode, definedVariables),
-    [sourceCode, hasSmartRefs, definedVariables]
+      hasSmartRefs
+        ? undefined
+        : parseSimpleValue(nonEmptySourceCode, definedVariables),
+    [nonEmptySourceCode, hasSmartRefs, definedVariables]
   );
 
   const onChangeUnit = useCallback(

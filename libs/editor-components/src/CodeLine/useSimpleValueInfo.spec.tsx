@@ -19,23 +19,48 @@ import { timeout } from '@decipad/utils';
 import { act } from 'react-dom/test-utils';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 
+const element: CodeLineV2Element = {
+  type: ELEMENT_CODE_LINE_V2,
+  id: 'line',
+  children: [
+    {
+      type: ELEMENT_STRUCTURED_VARNAME,
+      id: 'varname',
+      children: [{ text: '' }],
+    },
+    {
+      type: ELEMENT_CODE_LINE_V2_CODE,
+      id: 'code',
+      children: [{ text: '' }],
+    },
+  ],
+};
+
+it('displays a simple value on empty state', async () => {
+  const { result } = renderHook(
+    ({ element: e, value }) => useSimpleValueInfo(useComputer(), e, value),
+    {
+      wrapper: function Wrapper(props) {
+        const [editor] = useState(() => {
+          const e = createTPlateEditor();
+          e.children = [element as MyElement] as MyValue;
+          return e;
+        });
+
+        return (
+          <Plate<MyValue, MyEditor> editor={editor}>{props.children}</Plate>
+        );
+      },
+      initialProps: { element, value: '' },
+    }
+  );
+
+  expect(result.current.simpleValue?.ast.toString()).toMatchInlineSnapshot(
+    `"0"`
+  );
+});
+
 it('should work', async () => {
-  const element: CodeLineV2Element = {
-    type: ELEMENT_CODE_LINE_V2,
-    id: 'line',
-    children: [
-      {
-        type: ELEMENT_STRUCTURED_VARNAME,
-        id: 'varname',
-        children: [{ text: '' }],
-      },
-      {
-        type: ELEMENT_CODE_LINE_V2_CODE,
-        id: 'code',
-        children: [{ text: '1 meter' }],
-      },
-    ],
-  };
   const { result } = renderHook(
     ({ element: e, value }) => useSimpleValueInfo(useComputer(), e, value),
     {
