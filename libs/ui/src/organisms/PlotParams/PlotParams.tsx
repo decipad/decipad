@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
-import { Label, MenuItem, TriggerMenuItem } from '../../atoms';
+import { FC, useState } from 'react';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Brush, List, Plot, Settings, Table } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p12Medium, p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -45,53 +45,6 @@ export interface PlotParamsProps {
   readonly shape: string;
   readonly setShape: StringSetter;
 }
-
-interface SelectInputProps {
-  readonly labelText: string;
-  readonly children: ReactNode;
-  readonly value: string;
-  readonly setValue: StringSetter;
-}
-
-const selectFontStyles = css(p12Medium);
-
-const rightSlotStyles = css({
-  display: 'grid',
-  alignItems: 'center',
-  width: '16px',
-});
-
-const selectStyles = css({
-  backgroundColor: cssVar('highlightColor'),
-  width: '100%',
-  maxWidth: '140px',
-});
-
-const SelectInput = ({
-  labelText,
-  children,
-  value,
-  setValue,
-}: SelectInputProps): ReturnType<FC> => {
-  return (
-    <Label
-      renderContent={(id) => (
-        <select
-          css={[selectFontStyles, selectStyles]}
-          id={id}
-          onChange={(ev) => {
-            setValue(ev.target.value);
-          }}
-          value={value}
-        >
-          {children}
-        </select>
-      )}
-    >
-      <span css={selectFontStyles}>{labelText}:</span>
-    </Label>
-  );
-};
 
 const wrapperContainerStyles = css({
   marginBottom: '20px',
@@ -155,15 +108,28 @@ export const PlotParams = ({
   shape,
   setShape,
 }: PlotParamsProps): ReturnType<FC> => {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<
+    | 'source-table'
+    | 'chart-type'
+    | 'colors'
+    | 'color-scheme'
+    | 'slice-size'
+    | 'label'
+    | 'value'
+    | 'point-size'
+    | null
+  >(null);
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
         root
         dropdown
-        open={open}
-        onChangeOpen={setOpen}
+        onChangeOpen={(open) => {
+          if (open === false) {
+            setOpen(null);
+          }
+        }}
         trigger={
           <button css={buttonStyles}>
             <span css={iconStyles}>{<Settings />}</span>
@@ -172,6 +138,9 @@ export const PlotParams = ({
         }
       >
         <MenuList
+          key="source-table"
+          open={open === 'source-table'}
+          onChangeOpen={() => setOpen('source-table')}
           itemTrigger={
             <TriggerMenuItem icon={<Table />}>
               <div css={{ minWidth: '132px' }}>Source table</div>
@@ -194,6 +163,9 @@ export const PlotParams = ({
           })}
         </MenuList>
         <MenuList
+          key="chart-type"
+          open={open === 'chart-type'}
+          onChangeOpen={() => setOpen('chart-type')}
           itemTrigger={
             <TriggerMenuItem icon={<Plot />}>
               <div css={{ minWidth: '132px' }}>Chart type</div>
@@ -216,6 +188,9 @@ export const PlotParams = ({
         </MenuList>
         {(markType === 'bar' || markType === 'arc') && (
           <MenuList
+            key="colors"
+            open={open === 'colors'}
+            onChangeOpen={() => setOpen('colors')}
             itemTrigger={
               <TriggerMenuItem icon={<List />}>
                 <div css={{ minWidth: '132px' }}>Colors</div>
@@ -235,6 +210,9 @@ export const PlotParams = ({
 
         {markType === 'arc' && (
           <MenuList
+            key="slice-size"
+            open={open === 'slice-size'}
+            onChangeOpen={() => setOpen('slice-size')}
             itemTrigger={
               <TriggerMenuItem icon={<List />}>
                 <div css={{ minWidth: '132px' }}>Slice size</div>
@@ -254,6 +232,9 @@ export const PlotParams = ({
 
         {(markType === 'bar' || markType === 'arc') && colorColumnName && (
           <MenuList
+            key="color-scheme"
+            open={open === 'color-scheme'}
+            onChangeOpen={() => setOpen('color-scheme')}
             itemTrigger={
               <TriggerMenuItem icon={<Brush />}>
                 <div css={{ minWidth: '132px' }}>Color scheme</div>
@@ -273,6 +254,9 @@ export const PlotParams = ({
         {markType !== 'arc' && (
           <>
             <MenuList
+              key="label"
+              open={open === 'label'}
+              onChangeOpen={() => setOpen('label')}
               itemTrigger={
                 <TriggerMenuItem>
                   <div css={{ minWidth: '132px' }}>Label</div>
@@ -289,6 +273,9 @@ export const PlotParams = ({
               ))}
             </MenuList>
             <MenuList
+              key="value"
+              open={open === 'value'}
+              onChangeOpen={() => setOpen('value')}
               itemTrigger={
                 <TriggerMenuItem>
                   <div css={{ minWidth: '132px' }}>Value</div>
@@ -308,6 +295,9 @@ export const PlotParams = ({
         )}
         {(shapes.includes(markType) || markType === 'area') && (
           <MenuList
+            key="point-size"
+            open={open === 'point-size'}
+            onChangeOpen={() => setOpen('point-size')}
             itemTrigger={
               <TriggerMenuItem>
                 <div css={{ minWidth: '132px' }}>Point size</div>
