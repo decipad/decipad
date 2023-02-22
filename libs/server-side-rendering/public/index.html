@@ -52,18 +52,15 @@
     <noscript>You need to enable JavaScript to run this app.</noscript>
     <div id="root">%DECIPAD_ROOT%</div>
     <script src="/static/js/bundle.js" async=""></script>
-    <script>
-      window.addEventListener('DOMContentLoaded', () => {
-        if ('serviceWorker' in navigator) {
-          console.log('registering service worker...');
-          navigator.serviceWorker
-            .register('/service-worker.js')
-            .catch((err) => {
-              console.error('error registering service worker:', err);
-            });
-        }
+  </div>
+  <script defer>
+    if ('serviceWorker' in navigator) {
+      console.log('registering service worker...');
+      navigator.serviceWorker.register('/service-worker.js').catch((err) => {
+        console.error('error registering service worker:', err);
       });
-    </script>
-    <script data-decipad-bootstrap></script>
+    }
+  </script>
+  <script data-decipad-bootstrap></script>
   </body>
 </html>

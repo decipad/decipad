@@ -9,6 +9,7 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
 import { Editor } from '@decipad/editor';
+import { isServerSideRendering } from '@decipad/support';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { InitialSelection } from './InitialSelection';
@@ -64,7 +65,9 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
-  if (notebookMetaLoaded && plugins) {
+  // notebook initialization: SSR
+  if (notebookMetaLoaded && plugins && isServerSideRendering()) {
+    // we need this for SSR
     initEditor(
       notebookId,
       {
@@ -80,6 +83,36 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       () => session ?? undefined
     );
   }
+
+  // notebook initialization: client-side rendering
+  useEffect(() => {
+    if (notebookMetaLoaded && plugins) {
+      initEditor(
+        notebookId,
+        {
+          plugins,
+          docsync: {
+            readOnly,
+            authSecret: secret,
+            connectionParams,
+            initialState,
+            protocolVersion: 2,
+          },
+        },
+        () => session ?? undefined
+      );
+    }
+  }, [
+    connectionParams,
+    initEditor,
+    initialState,
+    notebookId,
+    notebookMetaLoaded,
+    plugins,
+    readOnly,
+    secret,
+    session,
+  ]);
 
   useSuspenseWhileNotLoaded({ loaded, loadedPromise: notebookLoadedPromise });
 

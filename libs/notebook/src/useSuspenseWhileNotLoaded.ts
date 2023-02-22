@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef } from 'react';
+import { isServerSideRendering } from '@decipad/support';
 
 interface UseSuspenseWhileNotLoadedProps {
   loaded: boolean;
@@ -9,13 +10,16 @@ export const useSuspenseWhileNotLoaded = ({
   loaded,
   loadedPromise,
 }: UseSuspenseWhileNotLoadedProps) => {
-  // console.log('loaded', loaded);
-  const [loadResolved, setLoadResolved] = useState(loaded);
-  if (!loadResolved) {
-    // suspend while loading notebook
-    loadedPromise.then(() => {
-      setLoadResolved(true);
-    });
-    throw loadedPromise;
+  const loadedResolved = useRef(loaded);
+  if (isServerSideRendering()) {
+    if (!loadedResolved.current) {
+      // suspend while loading notebook
+      loadedPromise.then(() => {
+        loadedResolved.current = true;
+      });
+      throw loadedPromise;
+    }
+  } else if (!loadedResolved.current) {
+    loadedResolved.current = true;
   }
 };
