@@ -64,6 +64,10 @@ module.exports = {
   eslint: { enable: false },
   typescript: { enableTypeChecking: false },
   devServer: {
+    port: 2999,
+    devMiddleware: {
+      writeToDisk: true,
+    },
     open: false,
   },
 };
