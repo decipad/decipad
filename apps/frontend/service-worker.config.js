@@ -2,6 +2,7 @@ const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = () =>
   new GenerateSW({
+    inlineWorkboxRuntime: true,
     clientsClaim: true,
     skipWaiting: true,
     chunks: [
