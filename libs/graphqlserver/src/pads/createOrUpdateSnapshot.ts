@@ -20,7 +20,6 @@ export const createOrUpdateSnapshot = async (
   const data = await tables();
   let [existingSnapshot] = (
     await data.docsyncsnapshots.query({
-      // filter condition expressions w/ snapshot name
       IndexName: 'byDocsyncId',
       KeyConditionExpression: 'docsync_id = :docsync_id',
       FilterExpression: 'snapshotName = :name ',
