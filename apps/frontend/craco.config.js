@@ -42,6 +42,21 @@ if (shouldOpen) {
   };
 }
 
+devServer.proxy = {
+  '/api': {
+    target: 'http://localhost:3333',
+    changeOrigin: true,
+  },
+  '/graphql': {
+    target: 'http://localhost:3333',
+    changeOrigin: true,
+  },
+  '/n': {
+    target: 'http://localhost:3333',
+    changeOrigin: true,
+  },
+};
+
 const configureWebpack = (config) => {
   // config.mode = 'development';
   // Remove guard against importing modules outside of \`src\`.
