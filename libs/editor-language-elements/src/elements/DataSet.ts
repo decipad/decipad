@@ -103,7 +103,7 @@ export const DataSet: InteractiveLanguageElement = {
       statementToIdentifiedBlock(
         c.id,
         c.tableColumnAssign,
-        c.tableColumnName,
+        datasetName,
         c.tableColumnName
       )
     );
