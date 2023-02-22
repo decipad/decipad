@@ -1,4 +1,4 @@
-import { FC, Suspense, useEffect, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -9,7 +9,6 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
 import { isServerSideRendering } from '@decipad/support';
-import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
@@ -84,34 +83,34 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }
 
   // notebook initialization: client-side rendering
-  useEffect(() => {
-    if (notebookMetaLoaded && plugins) {
-      initEditor(
-        notebookId,
-        {
-          plugins,
-          docsync: {
-            readOnly,
-            authSecret: secret,
-            connectionParams,
-            initialState,
-            protocolVersion: 2,
-          },
-        },
-        () => session ?? undefined
-      );
-    }
-  }, [
-    connectionParams,
-    initEditor,
-    initialState,
-    notebookId,
-    notebookMetaLoaded,
-    plugins,
-    readOnly,
-    secret,
-    session,
-  ]);
+  // useEffect(() => {
+  //   if (notebookMetaLoaded && plugins) {
+  //     initEditor(
+  //       notebookId,
+  //       {
+  //         plugins,
+  //         docsync: {
+  //           readOnly,
+  //           authSecret: secret,
+  //           connectionParams,
+  //           initialState,
+  //           protocolVersion: 2,
+  //         },
+  //       },
+  //       () => session ?? undefined
+  //     );
+  //   }
+  // }, [
+  //   connectionParams,
+  //   initEditor,
+  //   initialState,
+  //   notebookId,
+  //   notebookMetaLoaded,
+  //   plugins,
+  //   readOnly,
+  //   secret,
+  //   session,
+  // ]);
 
   const location = useLocation();
 
@@ -147,15 +146,13 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   return (
     <ComputerContextProvider computer={computer}>
-      <Suspense fallback={<EditorPlaceholder />}>
-        <SuspendedNotebook
-          notebookId={notebookId}
-          loaded={loaded}
-          loadedPromise={notebookLoadedPromise}
-          editor={editor}
-          readOnly={readOnly}
-        />
-      </Suspense>
+      <SuspendedNotebook
+        notebookId={notebookId}
+        loaded={loaded}
+        loadedPromise={notebookLoadedPromise}
+        editor={editor}
+        readOnly={readOnly}
+      />
     </ComputerContextProvider>
   );
 };
