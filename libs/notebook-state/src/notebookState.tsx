@@ -17,7 +17,7 @@ const LOAD_TIMEOUT_MS = 5000;
 
 const initialState = (): Omit<
   NotebookState,
-  'initEditor' | 'destroy' | 'setInitialFocusDone'
+  'initEditor' | 'destroy' | 'setInitialFocusDone' | 'computer'
 > => {
   let resolveNotebookLoadedPromise: () => void;
   const notebookLoadedPromise = new Promise<void>((r) => {
@@ -26,7 +26,6 @@ const initialState = (): Omit<
   return {
     syncClientState: 'idle',
     editor: undefined,
-    computer: new Computer(),
     loadedFromLocal: false,
     loadedFromRemote: false,
     timedOutLoadingFromRemote: false,
@@ -42,6 +41,7 @@ const initialState = (): Omit<
 const createStore = () =>
   create<NotebookState>((set, get) => ({
     ...initialState(),
+    computer: new Computer(),
     initEditor: (notebookId, { plugins, docsync }, getSession) => {
       if (docsync.initialState == null) {
         // do not accept initializations without initial state

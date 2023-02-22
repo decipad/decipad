@@ -179,7 +179,6 @@ export function withYjs<T extends TEditor>(
   };
 
   e.destroy = () => {
-    console.log('slate-yjs destroy');
     sharedType.unobserveDeep(observer);
     e.apply = apply;
     e.onChange = onChange;

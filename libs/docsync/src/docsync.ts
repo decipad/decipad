@@ -169,7 +169,6 @@ export function createDocSyncEditor(
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
   const { destroy } = syncEditor;
   syncEditor.destroy = () => {
-    console.log('docsync destroy');
     destroyed = true;
     store?.destroy();
     wsp?.destroy();

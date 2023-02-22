@@ -25,7 +25,6 @@ export function applySlateOp(
   sharedType: SharedType,
   op: TOperation
 ): SharedType {
-  console.log('applySlateOp', op);
   const apply = opMappers[op.type] as ApplyFunc<typeof op>;
   if (!apply) {
     throw new Error(`Unknown operation: ${op.type}`);

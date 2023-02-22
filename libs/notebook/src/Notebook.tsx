@@ -1,8 +1,7 @@
-import { FC, Suspense } from 'react';
+import { FC } from 'react';
 import { NotebookStateProvider } from '@decipad/notebook-state';
 import { EditorUserInteractionsProvider } from '@decipad/react-contexts';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
-import { EditorPlaceholder } from '@decipad/ui';
 import type { NotebookProps } from './NotebokProps';
 import { NotebookLoader } from './NotebookLoader';
 
@@ -18,9 +17,7 @@ export const Notebook: FC<NotebookProps> = ({
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
-        <Suspense fallback={<EditorPlaceholder />}>
-          <NotebookLoader {...rest}></NotebookLoader>
-        </Suspense>
+        <NotebookLoader {...rest}></NotebookLoader>
       </EditorUserInteractionsProvider>
     </NotebookStateProvider>
   );
