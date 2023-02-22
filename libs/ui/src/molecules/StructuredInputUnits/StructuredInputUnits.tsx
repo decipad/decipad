@@ -12,6 +12,7 @@ import {
 } from '../../icons';
 import { MenuList } from '../MenuList/MenuList';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
+import { p13Medium } from '../../primitives';
 
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;
@@ -138,7 +139,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               alignItems: 'center',
             }}
           >
-            {stringUnit}
+            <span css={p13Medium}>{stringUnit}</span>
             <button
               css={{
                 width: 18,
