@@ -85,6 +85,8 @@ export function docSyncEditor<E extends MyEditor>(
     destroyed = true;
   });
 
+  const { destroy } = editor;
+
   const useEditor = Object.assign(editor, {
     onLoaded(cb: OnLoadedCallback) {
       events.on('loaded', cb);
@@ -113,6 +115,7 @@ export function docSyncEditor<E extends MyEditor>(
       doc.destroy();
       store?.destroy();
       ws?.destroy();
+      destroy.call(editor);
     },
     connect() {
       ws?.connect();

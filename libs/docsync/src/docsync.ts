@@ -1,7 +1,6 @@
 import { Session } from 'next-auth';
 import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
-import { PlateEditor } from '@udecode/plate';
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
@@ -11,6 +10,7 @@ import {
 } from '@decipad/y-websocket';
 import { MyEditor } from '@decipad/editor-types';
 import { supports } from '@decipad/support';
+import { PlateEditor } from '@udecode/plate';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';
@@ -167,10 +167,13 @@ export function createDocSyncEditor(
 
   // Sync editor
   let syncEditor = docSyncEditor(cursorEditor, doc, store, wsp);
+  const { destroy } = syncEditor;
   syncEditor.destroy = () => {
+    console.log('docsync destroy');
     destroyed = true;
     store?.destroy();
     wsp?.destroy();
+    destroy.call(syncEditor);
   };
 
   syncEditor.isDocSyncEnabled = true;

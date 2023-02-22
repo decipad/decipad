@@ -136,18 +136,20 @@ const configureWebpack = (config) => {
     ),
   };
 
-  if (process.env.SENTRY_DSN) {
-    config.plugins.push(
-      new SentryPlugin({
-        release: process.env.GIT_COMMIT_HASH,
-        dsn: process.env.SENTRY_DSN,
-        include: '../../dist/apps/frontend',
-      })
-    );
-  }
+  if (process.env === 'production') {
+    if (process.env.SENTRY_DSN) {
+      config.plugins.push(
+        new SentryPlugin({
+          release: process.env.GIT_COMMIT_HASH,
+          dsn: process.env.SENTRY_DSN,
+          include: '../../dist/apps/frontend',
+        })
+      );
+    }
 
-  // add service worker plugin
-  config.plugins.push(serviceWorkerConfig());
+    // add service worker plugin
+    config.plugins.push(serviceWorkerConfig());
+  }
 
   return config;
 };

@@ -16,17 +16,28 @@ const shouldIncludePlugin = (plugin) => {
 
 const configureWebpack = (_config) => {
   const config = frontendDefaultConfigureWebpack(_config);
-  config.entry.main = path.resolve(path.join(__dirname, 'src'));
+  config.entry = path.resolve(path.join(__dirname, 'src'));
   config.output = {
     ...config.output,
-    // filename: 'index.js',
+    filename: 'main.js',
     libraryTarget: 'commonjs',
     compareBeforeEmit: true,
+    path: path.join(
+      __dirname,
+      '..',
+      '..',
+      'apps',
+      'backend',
+      'src',
+      'http',
+      'get-n-000notebookid'
+    ),
   };
 
   config.target = 'node';
   config.node = false;
   config.resolve.fallback = {
+    ...config.resolve.fallback,
     canvas: false,
   };
 
@@ -53,7 +64,8 @@ const configureWebpack = (_config) => {
   // config.mode = 'development';
   // config.optimization = {};
 
-  // console.log(config);
+  console.log(config);
+
   return config;
 };
 

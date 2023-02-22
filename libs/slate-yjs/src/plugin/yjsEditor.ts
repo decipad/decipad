@@ -1,3 +1,4 @@
+import { noop } from '@decipad/utils';
 import {
   isHistoryEditor,
   TEditor,
@@ -163,7 +164,7 @@ export function withYjs<T extends TEditor>(
   const observer = (events: Y.YEvent<any>[]) => applyRemoteYjsEvents(e, events);
   sharedType.observeDeep(observer);
 
-  const { apply, onChange, destroy } = e;
+  const { apply, onChange, destroy = noop } = e;
 
   e.apply = (op: TOperation) => {
     trackLocalOperations(e, op);
@@ -178,6 +179,7 @@ export function withYjs<T extends TEditor>(
   };
 
   e.destroy = () => {
+    console.log('slate-yjs destroy');
     sharedType.unobserveDeep(observer);
     e.apply = apply;
     e.onChange = onChange;
