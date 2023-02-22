@@ -4,7 +4,7 @@ const webpack = require('webpack');
 
 const {
   configureWebpack: frontendDefaultConfigureWebpack,
-} = require('../../apps/frontend/craco.config');
+} = require('../../apps/frontend/configureWebpack');
 
 const excludePlugins = ['GenerateSW'];
 
@@ -16,12 +16,11 @@ const shouldIncludePlugin = (plugin) => {
 
 const configureWebpack = (_config) => {
   const config = frontendDefaultConfigureWebpack(_config);
-  config.entry = path.resolve(path.join(__dirname, 'src'));
+  config.entry = path.resolve(path.join(__dirname, 'src/index.ts'));
   config.output = {
     ...config.output,
-    filename: 'main.js',
     libraryTarget: 'commonjs',
-    compareBeforeEmit: true,
+    // compareBeforeEmit: true,
     path: path.join(
       __dirname,
       '..',
@@ -64,7 +63,8 @@ const configureWebpack = (_config) => {
   // config.mode = 'development';
   // config.optimization = {};
 
-  // console.log(config);
+  console.log(config);
+  // config.stats = 'none';
 
   return config;
 };

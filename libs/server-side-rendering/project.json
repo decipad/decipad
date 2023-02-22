@@ -27,14 +27,14 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco build --debug",
+        "command": "BUILD_PATH='../../apps/backend/src/http/get-n-000notebookid' ../../node_modules/.bin/craco build --debug",
         "cwd": "libs/server-side-rendering"
       }
     },
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "../../node_modules/.bin/craco start",
+        "command": "BUILD_PATH='../../apps/backend/src/http/get-n-000notebookid' ../../node_modules/.bin/craco start",
         "cwd": "libs/server-side-rendering"
       }
     }
