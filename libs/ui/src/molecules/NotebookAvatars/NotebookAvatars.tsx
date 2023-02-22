@@ -129,7 +129,7 @@ export const NotebookAvatars = ({
           open={showInvitePopup ? false : undefined}
         >
           <div css={{ textAlign: 'center' }}>
-            <p css={tooltipRoleStyles}>Click to invite others</p>
+            <p css={tooltipNameStyles}>Click to invite others</p>
           </div>
         </Tooltip>
       )}
