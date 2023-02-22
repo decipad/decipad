@@ -122,6 +122,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         alignItems: 'center',
         cursor: 'pointer',
       }}
+      contentEditable={false}
     >
       <MenuList
         root
@@ -180,6 +181,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           .filter((a) => a.category !== 'Currency')
           .map((unitCategory) => (
             <MenuList
+              key={unitCategory.category}
               itemTrigger={
                 <TriggerMenuItem icon={<unitCategory.icon />}>
                   <div css={{ minWidth: '132px' }}>{unitCategory.category}</div>
