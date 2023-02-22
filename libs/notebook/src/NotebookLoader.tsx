@@ -9,10 +9,10 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
 import { isServerSideRendering } from '@decipad/support';
+import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
-import { EditorPlaceholder } from '@decipad/ui';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
