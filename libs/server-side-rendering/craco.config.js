@@ -38,6 +38,8 @@ const configureWebpack = (_config) => {
   config.resolve.fallback = {
     ...config.resolve.fallback,
     canvas: false,
+    bufferutil: false, // needed by ws, not used
+    'utf-8-validate': false,
   };
 
   config.module = {

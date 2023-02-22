@@ -29,10 +29,10 @@ devServer.proxy = {
     target: 'http://localhost:3333',
     changeOrigin: true,
   },
-  // '/n': {
-  //   target: 'http://localhost:3333',
-  //   changeOrigin: true,
-  // },
+  '/n': {
+    target: 'http://localhost:3333',
+    changeOrigin: true,
+  },
 };
 
 module.exports = {
