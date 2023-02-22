@@ -23,26 +23,22 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     return ret;
   }
 
-  const tableType = pushTableContext(ctx, tableName, async () => {
-    ctx.stack.createNamespace(tableName, 'function');
+  ctx.stack.createNamespace(tableName, 'function');
 
-    for (const tableItem of table.args.slice(1)) {
-      if (tableItem.type === 'table-column') {
-        // eslint-disable-next-line no-await-in-loop
-        await inferTableColumn(ctx, {
-          tableName,
-          columnAst: tableItem,
-          columnName: getIdentifierString(tableItem.args[0]),
-        });
-      } else {
-        throw new Error('panic: unreachable');
-      }
+  for (const tableItem of table.args.slice(1)) {
+    if (tableItem.type === 'table-column') {
+      // eslint-disable-next-line no-await-in-loop
+      await inferTableColumn(ctx, {
+        tableName,
+        columnAst: tableItem,
+        columnName: getIdentifierString(tableItem.args[0]),
+      });
+    } else {
+      throw new Error('panic: unreachable');
     }
+  }
 
-    return getDefined(ctx.stack.get(tableName, 'function'));
-  });
-
-  return tableType;
+  return getDefined(ctx.stack.get(tableName, 'function'));
 };
 
 export async function inferTableColumn(
@@ -57,7 +53,6 @@ export async function inferTableColumn(
     columnName: string;
   }
 ): Promise<Type> {
-  ctx.stack.createNamespace(tableName, 'function');
   const otherColumns = getDefined(
     ctx.stack.getNamespace(tableName, 'function')
   );
@@ -65,18 +60,12 @@ export async function inferTableColumn(
   const exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  const type = await pushTableContext(ctx, tableName, async () => {
-    if (refersToOtherColumnsByName(exp, otherColumns)) {
-      return inferTableColumnPerCell(ctx, otherColumns, exp);
-    } else {
-      return coerceTableColumnTypeIndices(
-        await inferExpression(ctx, exp),
-        tableName
-      );
-    }
-  });
+  let type = await inferTableColumnInternal(ctx, otherColumns, exp, tableName);
 
-  linkToAST(ctx, columnAst, type);
+  type = coerceTableColumnTypeIndices(type, tableName);
+  const columnarType = t.column(type, 'unknown', tableName);
+
+  linkToAST(ctx, columnAst, columnarType);
 
   if (type.errorCause) {
     return type;
@@ -92,17 +81,26 @@ export async function inferTableColumn(
   return type;
 }
 
-export async function inferTableColumnPerCell(
+export async function inferTableColumnInternal(
   ctx: Context,
   otherColumns: Map<string, Type>,
-  columnAst: AST.Expression
+  columnAst: AST.Expression,
+  tableName: string
 ) {
-  // Make other cells in this row available
-  for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-    ctx.stack.set(otherColumnName, otherColumn);
-  }
+  ctx.stack.createNamespace(tableName, 'function');
 
-  return inferExpression(ctx, columnAst);
+  return pushTableContext(ctx, tableName, async () => {
+    ctx.inTableBraces = tableName;
+    // Make other cells in this row available
+    for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
+      ctx.stack.set(
+        otherColumnName,
+        t.column(otherColumn, 'unknown', tableName)
+      );
+    }
+
+    return inferExpression(ctx, columnAst);
+  });
 }
 
 export function refersToOtherColumnsByName(

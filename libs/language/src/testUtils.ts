@@ -1,7 +1,8 @@
 import DeciNumber, { N } from '@decipad/number';
 import { AnyMapping, zip } from '@decipad/utils';
-import type { AST } from '.';
+import { AST, prettyPrintAST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
+import { isNode } from './utils';
 import { Realm, run } from './interpreter';
 import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
@@ -240,4 +241,9 @@ export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   serialize: (item: Type) => {
     return snapshotType(item);
   },
+};
+
+export const astSnapshotSerializer: jest.SnapshotSerializerPlugin = {
+  test: (item) => isNode(item),
+  serialize: (item) => prettyPrintAST(item),
 };

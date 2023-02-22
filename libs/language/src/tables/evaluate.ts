@@ -1,15 +1,16 @@
 import { getDefined } from '@decipad/utils';
-import { AST } from '..';
-import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, Table, Value } from '../value';
-import { mapWithPrevious } from '../interpreter/previous';
+import type { AST } from '..';
+import { getCardinality } from '../dimtools/common';
+import { evaluate, Realm } from '../interpreter';
+import { ProgressivePrevious } from '../lazy/ProgressivePrevious';
+import { build } from '../type';
 import {
-  walkAst,
   getIdentifierString,
-  isExpression,
   getInstanceof,
+  isExpression,
+  walkAst,
 } from '../utils';
-import { Realm, evaluate } from '../interpreter';
+import { ColumnLike, Row, Table, Value } from '../value';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';
 
@@ -36,47 +37,55 @@ export const evaluateTableColumn = async (
   indexName: string,
   rowCount?: number
 ): Promise<ColumnLike> => {
-  if (
-    refersToOtherColumnsByName(column, tableColumns) ||
-    usesRecursion(column)
-  ) {
-    return evaluateTableColumnIteratively(
-      realm,
-      tableColumns,
-      column,
-      rowCount ?? 1
-    );
+  let type = realm.getTypeAt(column);
+  if (type.cellType == null) {
+    type = build.column(type, 'unknown', indexName);
   }
 
-  // Evaluate the column as a whole
-  return coerceTableColumnIndices(
-    realm.getTypeAt(column),
-    await evaluate(realm, column),
-    indexName,
-    rowCount
-  );
-};
+  try {
+    const previouses: ProgressivePrevious[] = [];
 
-export const evaluateTableColumnIteratively = async (
-  realm: Realm,
-  otherColumns: Map<string, ColumnLike>,
-  column: AST.Expression,
-  rowCount: number
-): Promise<ColumnLike> =>
-  realm.stack.withPush(async () => {
-    const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = 0; index < rowCount; index++) {
-        // Make other cells available
-        for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.set(otherColName, otherCol.atIndex(index));
-        }
-        // eslint-disable-next-line no-await-in-loop
-        yield evaluate(realm, column);
+    currentProgressivePrevious =
+      getCardinality(type) === 2
+        ? (initialValue: Value) => {
+            const previous = new ProgressivePrevious(
+              initialValue,
+              rowCount ?? 1
+            );
+            previouses.push(previous);
+            return previous;
+          }
+        : undefined;
+
+    const column1 = await realm.stack.withPush(async () => {
+      for (const [otherColName, otherCol] of tableColumns) {
+        realm.stack.set(otherColName, otherCol);
       }
+
+      // Evaluate the column as a whole
+      return coerceTableColumnIndices(
+        type,
+        await evaluate(realm, column),
+        indexName,
+        rowCount
+      );
     });
 
-    return Column.fromValues(cells);
-  });
+    for (const p of previouses) {
+      p.makeReadyToMaterialize(column1);
+    }
+
+    return column1;
+  } finally {
+    currentProgressivePrevious = undefined;
+  }
+};
+
+let currentProgressivePrevious:
+  | undefined
+  | ((initialValue: Value) => ProgressivePrevious);
+export const getProgressivePrevious = (initialValue: Value) =>
+  currentProgressivePrevious?.(initialValue);
 
 export const evaluateTable = async (
   realm: Realm,

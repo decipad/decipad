@@ -1,36 +1,40 @@
 import pSeries from 'p-series';
 import { AST, prettyPrintAST } from '..';
 import { callBuiltin, getConstantByName } from '../builtins';
-import {
-  getOfType,
-  getDefined,
-  getIdentifierString,
-  multiplyMultipliers,
-} from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
-
-import { Realm } from './Realm';
 import {
-  Scalar,
-  Range,
-  DateValue,
+  getDefined,
+  getIdentifierString,
+  getOfType,
+  multiplyMultipliers,
+} from '../utils';
+
+import { RuntimeError } from '.';
+import { evaluateCategories } from '../categories';
+import { getDateSequenceIncrement } from '../infer/sequence';
+import { evaluateMatch } from '../match/evaluateMatch';
+import { evaluateMatrixAssign, evaluateMatrixRef } from '../matrix';
+import { isPreviousRef } from '../previous-ref';
+import { resultToValue } from '../result';
+import { evaluateColumnAssign } from '../tables/column-assign';
+import {
+  evaluateTable,
+  getProgressivePrevious,
+  getProperty,
+} from '../tables/evaluate';
+import { evaluateTiered } from '../tiered/evaluateTiered';
+import {
   Column,
-  Value,
-  UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
+  DateValue,
+  Range,
+  Scalar,
+  UnknownValue,
+  Value,
 } from '../value';
-import { evaluateTable, getProperty } from '../tables/evaluate';
-import { getDateSequenceIncrement } from '../infer/sequence';
-import { isPreviousRef } from '../previous-ref';
-import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
-import { evaluateCategories } from '../categories';
-import { evaluateColumnAssign } from '../tables/column-assign';
-import { evaluateMatch } from '../match/evaluateMatch';
-import { evaluateTiered } from '../tiered/evaluateTiered';
-import { RuntimeError } from '.';
-import { resultToValue } from '../result';
+import { Realm } from './Realm';
 
 // Gets a single value from an expanded AST.
 
@@ -111,7 +115,10 @@ export async function evaluate(
       );
 
       if (funcName === 'previous') {
-        return realm.previousValue ?? args[0];
+        return getDefined(
+          getProgressivePrevious?.(args[0]),
+          'previous() is not available in this context'
+        );
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 

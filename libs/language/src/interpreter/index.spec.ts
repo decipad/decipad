@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import { parseBlockOrThrow } from '..';
 import {
   c,
   l,
@@ -10,7 +11,6 @@ import {
   funcDef,
   tableDef,
   prop,
-  r,
 } from '../utils';
 import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
@@ -336,13 +336,12 @@ describe('Tables', () => {
   });
 
   it('Refers to other columns by name (and gets a cell)', async () => {
-    const block = n(
-      'block',
-      tableDef('Table', {
-        MaybeNegative: col(1, -2, 3),
-        Positive: c('max', col(r('MaybeNegative'), 0)),
-      })
-    );
+    const block = parseBlockOrThrow(`
+      Table = {
+        MaybeNegative = [1, -2, 3]
+        Positive = if MaybeNegative < 0 then 0 else MaybeNegative
+      }
+    `);
 
     expect(await runAST(block)).toMatchObject({
       type: {

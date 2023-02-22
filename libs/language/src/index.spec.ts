@@ -378,7 +378,7 @@ describe('Tables', () => {
       await runCode(`
         Table = {
           Index = [1, 2, 3, 4]
-          Cell = max([Index, 2])
+          Cell = if Index < 2 then 2 else Index
         }
       `)
     ).toMatchObject({

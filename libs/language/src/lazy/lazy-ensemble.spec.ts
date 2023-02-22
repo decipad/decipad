@@ -16,6 +16,7 @@ import { HypercubeAtIndex } from './HypercubeAtIndex';
 import { SwappedHypercube } from './SwappedHypercube';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
+import { ProgressivePrevious } from './ProgressivePrevious';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
@@ -46,6 +47,18 @@ describe.each(
     ),
     ConcatenatedColumn: new ConcatenatedColumn(jsCol([1]), jsCol([2, 3])),
     ColumnSlice: new ColumnSlice(jsCol([0, 1, 2, 3, 4]), 1, 4),
+    ProgressivePrevious: (() => {
+      const p = new ProgressivePrevious(fromJS(1), 3);
+      const v = testLazyOp(addOne, [p], [t.column(t.number(), 3)]);
+      p.makeReadyToMaterialize(v);
+      return p;
+    })(),
+    'ProgressivePrevious in an operation': (() => {
+      const p = new ProgressivePrevious(fromJS(0), 3);
+      const v = testLazyOp(addOne, [p], [t.column(t.number(), 3)]);
+      p.makeReadyToMaterialize(v);
+      return v;
+    })(),
   })
 )('One dimensional tests: %s', (_name, lazyThing: ColumnLike) => {
   it('can getData()', () => {

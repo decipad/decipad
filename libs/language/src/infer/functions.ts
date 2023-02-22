@@ -63,7 +63,7 @@ export async function inferFunctionCall(ctx: Context, expr: AST.FunctionCall) {
   logRetrievedFunctionName(ctx, fName);
 
   if (fName === 'previous') {
-    return givenArguments[0];
+    return t.column(givenArguments[0], 'unknown', ctx.inTableBraces);
   }
 
   const functionDefinition = ctx.functionDefinitions.get(fName);

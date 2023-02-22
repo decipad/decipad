@@ -348,23 +348,11 @@ describe('tooling data', () => {
       program: getIdentifiedBlocks('A = 1', 'f(x) = 1', 'C = 3'),
     });
 
-    const names = await computer.getNamesDefined();
+    const names = computer.getNamesDefined();
     expect(names).toMatchObject([
-      {
-        kind: 'variable',
-        name: 'A',
-        type: { kind: 'number' },
-      },
-      {
-        kind: 'function',
-        name: 'f',
-        type: { kind: 'function' },
-      },
-      {
-        kind: 'variable',
-        name: 'C',
-        type: { kind: 'number' },
-      },
+      { kind: 'variable', name: 'A' },
+      { kind: 'function', name: 'f' },
+      { kind: 'variable', name: 'C' },
     ]);
   });
 

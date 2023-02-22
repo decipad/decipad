@@ -46,7 +46,12 @@ it('finds names', async () => {
         "kind": "column",
         "name": "Hello",
         "type": Object {
-          "kind": "string",
+          "cellType": Object {
+            "kind": "string",
+          },
+          "columnSize": "unknown",
+          "indexedBy": "Table1",
+          "kind": "column",
         },
       },
       Object {
