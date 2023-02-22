@@ -26,7 +26,6 @@ export const handler: Handler = async (req) => {
   ]);
   const body = await renderNotebook({
     jsEntryPoint: manifest.files['main.js'],
-    swEntryPoint: manifest.files['register-service-worker.js'],
     baseUrl: baseUrlFromReq(req),
     notebookId,
     cookies: req.cookies ?? [],

@@ -43,16 +43,6 @@ if (shouldOpen) {
 }
 
 const configureWebpack = (config) => {
-  config.entry = {
-    main: require.resolve('./src/index.tsx'),
-    'register-service-worker': require.resolve('./src/serviceWorker.ts'),
-  };
-
-  config.output = {
-    ...config.output,
-    filename: '[name].[contenthash].bundle.js',
-  };
-
   // config.mode = 'development';
   // Remove guard against importing modules outside of \`src\`.
   // Needed for workspace projects.
