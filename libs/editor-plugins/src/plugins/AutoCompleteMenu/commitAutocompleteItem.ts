@@ -7,7 +7,7 @@ import {
   select,
 } from '@udecode/plate';
 import { BasePoint, Range } from 'slate';
-import { MenuItem } from './AutoCompleteMenu';
+import type { MenuItem } from './AutoCompleteMenu';
 
 export const commitAutocompleteItem = (
   editor: MyEditor,
