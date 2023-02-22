@@ -101,13 +101,15 @@ function applyLocalOperations(editor: YjsEditor): void {
   const ops = localOperations(editor);
   const editorLocalOperations = Array.from(ops).flat();
 
-  applySlateOps(
-    YjsEditor.sharedType(editor),
-    editorLocalOperations,
-    slateYjsSymbol
-  );
-
-  ops.clear();
+  try {
+    applySlateOps(
+      YjsEditor.sharedType(editor),
+      editorLocalOperations,
+      slateYjsSymbol
+    );
+  } finally {
+    ops.clear();
+  }
 }
 
 /**
