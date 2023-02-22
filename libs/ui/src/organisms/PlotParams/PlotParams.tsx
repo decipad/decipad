@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Brush, List, Plot, Settings, Table } from '../../icons';
 import { MenuList } from '../../molecules';
@@ -120,6 +120,26 @@ export const PlotParams = ({
     | null
   >(null);
 
+  const [tempColorScheme, setTempColorScheme] = useState<string | undefined>(
+    undefined
+  );
+  const [cachedColorScheme, setCachedColorScheme] = useState<
+    string | undefined
+  >(colorScheme);
+  useEffect(() => {
+    if (tempColorScheme) {
+      setColorScheme(tempColorScheme);
+    } else if (cachedColorScheme) {
+      setColorScheme(cachedColorScheme);
+    }
+  }, [tempColorScheme, cachedColorScheme]);
+
+  const tableExpressionRefIndex = sourceExprRefOptions?.indexOf(sourceVarName);
+  const tableVarName =
+    tableExpressionRefIndex === undefined
+      ? undefined
+      : sourceVarNameOptions[tableExpressionRefIndex];
+
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
@@ -142,22 +162,24 @@ export const PlotParams = ({
           open={open === 'source-table'}
           onChangeOpen={() => setOpen('source-table')}
           itemTrigger={
-            <TriggerMenuItem icon={<Table />}>
+            <TriggerMenuItem
+              icon={<Table />}
+              selectedPreview={tableVarName?.toString()}
+            >
               <div css={{ minWidth: '132px' }}>Source table</div>
             </TriggerMenuItem>
           }
         >
-          {sourceVarNameOptions.map((sourceVarName, index) => {
+          {sourceVarNameOptions.map((svn, index) => {
             return (
               <MenuItem
-                key={sourceVarName}
+                key={svn}
+                selected={sourceExprRefOptions?.[index] === sourceVarName}
                 onSelect={() => {
-                  setSourceVarName(
-                    sourceExprRefOptions?.[index] ?? sourceVarName
-                  );
+                  setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                 }}
               >
-                {sourceVarName}
+                <div css={{ minWidth: '160px' }}>{svn}</div>
               </MenuItem>
             );
           })}
@@ -167,7 +189,10 @@ export const PlotParams = ({
           open={open === 'chart-type'}
           onChangeOpen={() => setOpen('chart-type')}
           itemTrigger={
-            <TriggerMenuItem icon={<Plot />}>
+            <TriggerMenuItem
+              icon={<Plot />}
+              selectedPreview={markTypeNames[markType]}
+            >
               <div css={{ minWidth: '132px' }}>Chart type</div>
             </TriggerMenuItem>
           }
@@ -178,10 +203,10 @@ export const PlotParams = ({
             return (
               <MenuItem
                 key={type}
+                selected={markType === mark}
                 onSelect={() => setMarkType(type)}
-                // selected={type.kind === 'number' && type.unit == null}
               >
-                {markTypeNames[mark]}
+                <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
               </MenuItem>
             );
           })}
@@ -192,19 +217,25 @@ export const PlotParams = ({
             open={open === 'colors'}
             onChangeOpen={() => setOpen('colors')}
             itemTrigger={
-              <TriggerMenuItem icon={<List />}>
+              <TriggerMenuItem
+                icon={<List />}
+                selectedPreview={colorColumnName}
+              >
                 <div css={{ minWidth: '132px' }}>Colors</div>
               </TriggerMenuItem>
             }
           >
-            {columnNameOptions.map((columnNameOption) => (
-              <MenuItem
-                key={columnNameOption}
-                onSelect={() => setColorColumnName(columnNameOption)}
-              >
-                {columnNameOption}
-              </MenuItem>
-            ))}
+            {columnNameOptions.map((columnNameOption) => {
+              return (
+                <MenuItem
+                  key={columnNameOption}
+                  selected={colorColumnName === columnNameOption}
+                  onSelect={() => setColorColumnName(columnNameOption)}
+                >
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                </MenuItem>
+              );
+            })}
           </MenuList>
         )}
 
@@ -214,7 +245,10 @@ export const PlotParams = ({
             open={open === 'slice-size'}
             onChangeOpen={() => setOpen('slice-size')}
             itemTrigger={
-              <TriggerMenuItem icon={<List />}>
+              <TriggerMenuItem
+                icon={<List />}
+                selectedPreview={thetaColumnName}
+              >
                 <div css={{ minWidth: '132px' }}>Slice size</div>
               </TriggerMenuItem>
             }
@@ -222,9 +256,10 @@ export const PlotParams = ({
             {columnNameOptions.map((columnNameOption) => (
               <MenuItem
                 key={columnNameOption}
+                selected={thetaColumnName === columnNameOption}
                 onSelect={() => setThetaColumnName(columnNameOption)}
               >
-                {columnNameOption}
+                <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
               </MenuItem>
             ))}
           </MenuList>
@@ -236,17 +271,27 @@ export const PlotParams = ({
             open={open === 'color-scheme'}
             onChangeOpen={() => setOpen('color-scheme')}
             itemTrigger={
-              <TriggerMenuItem icon={<Brush />}>
+              <TriggerMenuItem icon={<Brush />} selectedPreview={colorScheme}>
                 <div css={{ minWidth: '132px' }}>Color scheme</div>
               </TriggerMenuItem>
             }
           >
-            {colorSchemes.map((colorScheme) => (
+            {colorSchemes.map((cs) => (
               <MenuItem
-                key={colorScheme}
-                onSelect={() => setColorScheme(colorScheme)}
+                key={cs}
+                selected={cs === colorScheme}
+                onSelect={() => {
+                  setColorScheme(cs);
+                  setCachedColorScheme(cs);
+                }}
+                onMouseEnter={() => {
+                  setTempColorScheme(cs);
+                }}
+                onMouseLeave={() => {
+                  setTempColorScheme(undefined);
+                }}
               >
-                {colorScheme}
+                <div css={{ minWidth: '160px' }}>{cs}</div>
               </MenuItem>
             ))}
           </MenuList>
@@ -268,7 +313,7 @@ export const PlotParams = ({
                   key={columnNameOption}
                   onSelect={() => setXColumnName(columnNameOption)}
                 >
-                  {columnNameOption}
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -287,7 +332,7 @@ export const PlotParams = ({
                   key={columnNameOption}
                   onSelect={() => setYColumnName(columnNameOption)}
                 >
-                  {columnNameOption}
+                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -309,7 +354,7 @@ export const PlotParams = ({
                 key={columnNameOption}
                 onSelect={() => setSizeColumnName(columnNameOption)}
               >
-                {columnNameOption}
+                <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
               </MenuItem>
             ))}
           </MenuList>

@@ -23,12 +23,14 @@ interface TriggerMenuItemProps {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
   readonly selected?: boolean;
+  readonly selectedPreview?: string;
 }
 
 export const TriggerMenuItem: FC<TriggerMenuItemProps> = ({
   children,
   icon,
   selected,
+  selectedPreview,
 }) => {
   const depth = useContext(Depth);
   const DropdownMenuTriggerElement =
@@ -38,6 +40,7 @@ export const TriggerMenuItem: FC<TriggerMenuItemProps> = ({
     <DropdownMenuTriggerElement css={menu.itemStyles} data-selected={selected}>
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span css={childrenWrapperStyles}>{children}</span>
+      {selectedPreview && <span>{selectedPreview}</span>}
       <span css={caretRightWrapper}>
         <Caret variant="right" />
       </span>
