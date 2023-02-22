@@ -145,6 +145,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 width: 18,
                 display: 'grid',
               }}
+              data-testid="unit-picker-button"
             >
               <Caret variant="down" />
             </button>
@@ -152,10 +153,10 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
         }
       >
         <MenuItem icon={<Number />} onSelect={() => onChangeUnit(undefined)}>
-          Number
+          <span>Number</span>
         </MenuItem>
         <MenuItem icon={<Percentage />} onSelect={() => onChangeUnit('%')}>
-          Percentage
+          <span data-testid="unit-picker-percentage">Percentage</span>
         </MenuItem>
         <MenuList
           itemTrigger={
@@ -184,7 +185,12 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               key={unitCategory.category}
               itemTrigger={
                 <TriggerMenuItem icon={<unitCategory.icon />}>
-                  <div css={{ minWidth: '132px' }}>{unitCategory.category}</div>
+                  <div
+                    css={{ minWidth: '132px' }}
+                    data-testid={`unit-picker-${unitCategory.category}`}
+                  >
+                    {unitCategory.category}
+                  </div>
                 </TriggerMenuItem>
               }
               onChangeOpen={() => onColumnExpand(unitCategory.category)}
@@ -192,7 +198,11 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
             >
               {unitCategory.units.map((myUnit) => (
                 <MenuItem key={myUnit} onSelect={() => onChangeUnit(u(myUnit))}>
-                  {myUnit}
+                  <span
+                    data-testid={`unit-picker-${unitCategory.category}-${myUnit}`}
+                  >
+                    {myUnit}
+                  </span>
                 </MenuItem>
               ))}
             </MenuList>
