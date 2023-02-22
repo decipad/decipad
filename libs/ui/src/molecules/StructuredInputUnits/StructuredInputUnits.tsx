@@ -118,7 +118,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   return (
     <div
       css={{
-        minWidth: '36px',
         display: 'flex',
         alignItems: 'center',
         cursor: 'pointer',
