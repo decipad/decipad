@@ -1,5 +1,4 @@
 import { AST, currencyUnits, UnitOfMeasure } from '@decipad/language';
-import { simpleValueUnitToString } from '@decipad/computer';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
@@ -19,11 +18,67 @@ export interface StructuredInputUnitsProps {
   readonly onChangeUnit: (unit?: AST.Expression | '%' | undefined) => void;
 }
 
-type ExpandableColumns = 'distance' | 'currency' | 'weight' | 'time' | null;
+const ExpandableColumnsArr = [
+  ['Distance', Ruler],
+  ['Weight', Scale],
+  ['Time', Timer],
+  ['Currency', DollarCircle],
+] as const;
+type ExpandableColumns = typeof ExpandableColumnsArr[number][0] | null;
 
 const presentableCurrencyUnits = currencyUnits.filter((f) => {
   return !!f.pretty && f.pretty.length <= 3;
 });
+
+const unitCategories: Record<
+  string,
+  Exclude<ExpandableColumns, null> | 'Percentage'
+> = {
+  '%': 'Percentage',
+  mm: 'Distance',
+  cm: 'Distance',
+  m: 'Distance',
+  km: 'Distance',
+  inch: 'Distance',
+  foot: 'Distance',
+  yard: 'Distance',
+  mile: 'Distance',
+
+  microsecond: 'Time',
+  second: 'Time',
+  minutes: 'Time',
+  hour: 'Time',
+  day: 'Time',
+  week: 'Time',
+  month: 'Time',
+  year: 'Time',
+
+  microgram: 'Weight',
+  gram: 'Weight',
+  kilogram: 'Weight',
+  ounce: 'Weight',
+  pound: 'Weight',
+  stone: 'Weight',
+  ton: 'Weight',
+
+  ...presentableCurrencyUnits.reduce(
+    (p, n) => ({
+      ...p,
+      [n.pretty || n.name]: 'Currency',
+    }),
+    {}
+  ),
+};
+
+// We construct an object that we can render on the menu,
+// from a map above so we can always have O(1) read.
+const availableUnits = ExpandableColumnsArr.map(([c, icon]) => ({
+  category: c,
+  icon,
+  units: Object.entries(unitCategories)
+    .filter(([_, v]) => v === c)
+    .map(([unit]) => unit),
+}));
 
 const u = (unit: string | UnitOfMeasure): AST.Expression | '%' | undefined => {
   if (unit === '') {
@@ -53,6 +108,12 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
     [currentOpen]
   );
 
+  const stringUnit = unit
+    ? unit === '%'
+      ? 'Percentage'
+      : unitCategories[unit.args[0]?.toString() || '']
+    : '';
+
   return (
     <div
       css={{
@@ -77,23 +138,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               alignItems: 'center',
             }}
           >
-            {unit ? (
-              typeof unit === 'string' ? (
-                unit
-              ) : (
-                simpleValueUnitToString(unit)
-              )
-            ) : (
-              <div
-                css={{
-                  width: 18,
-                  display: 'grid',
-                  alignItems: 'center',
-                }}
-              >
-                <Number />
-              </div>
-            )}
+            {stringUnit}
             <button
               css={{
                 width: 18,
@@ -117,65 +162,39 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               <div css={{ minWidth: '132px' }}>Currency</div>
             </TriggerMenuItem>
           }
-          onChangeOpen={() => onColumnExpand('currency')}
-          open={currentOpen === 'currency'}
+          onChangeOpen={() => onColumnExpand('Currency')}
+          open={currentOpen === 'Currency'}
         >
-          {presentableCurrencyUnits.map((unitOfMeasure, i) => (
+          {presentableCurrencyUnits.map((currency) => (
             <MenuItem
-              key={i}
-              icon={<span>{unitOfMeasure.pretty ?? unitOfMeasure.name}</span>}
-              onSelect={() => onChangeUnit(u(unitOfMeasure))}
+              key={currency.baseQuantity}
+              icon={<span>{currency.pretty ?? currency.name}</span>}
+              onSelect={() => onChangeUnit(u(currency))}
             >
-              {unitOfMeasure.baseQuantity}
+              {currency.baseQuantity}
             </MenuItem>
           ))}
         </MenuList>
-        <MenuList
-          itemTrigger={
-            <TriggerMenuItem icon={<Ruler />}>Distance</TriggerMenuItem>
-          }
-          onChangeOpen={() => onColumnExpand('distance')}
-          open={currentOpen === 'distance'}
-        >
-          <MenuItem onSelect={() => onChangeUnit(u('km'))}>Kilometers</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('m'))}>Meters</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('cm'))}>
-            Centimeters
-          </MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('miles'))}>Miles</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('yards'))}>Yards</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('inches'))}>Inches</MenuItem>
-        </MenuList>
-        <MenuList
-          itemTrigger={
-            <TriggerMenuItem icon={<Scale />}>Weight</TriggerMenuItem>
-          }
-          onChangeOpen={() => onColumnExpand('weight')}
-          open={currentOpen === 'weight'}
-        >
-          <MenuItem onSelect={() => onChangeUnit(u('g'))}>Grams</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('kg'))}>Kilograms</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('ounces'))}>Ounces</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('pounds'))}>Pounds</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('ton'))}>Ton</MenuItem>
-        </MenuList>
-        <MenuList
-          itemTrigger={<TriggerMenuItem icon={<Timer />}>Time</TriggerMenuItem>}
-          onChangeOpen={() => onColumnExpand('time')}
-          open={currentOpen === 'time'}
-        >
-          <MenuItem onSelect={() => onChangeUnit(u('seconds'))}>
-            Seconds
-          </MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('minutes'))}>
-            Minutes
-          </MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('hours'))}>Hours</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('days'))}>Days</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('weeks'))}>Weeks</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('months'))}>Months</MenuItem>
-          <MenuItem onSelect={() => onChangeUnit(u('years'))}>Years</MenuItem>
-        </MenuList>
+        {/* We show currencies seperately because they have nice icons */}
+        {availableUnits
+          .filter((a) => a.category !== 'Currency')
+          .map((unitCategory) => (
+            <MenuList
+              itemTrigger={
+                <TriggerMenuItem icon={<unitCategory.icon />}>
+                  <div css={{ minWidth: '132px' }}>{unitCategory.category}</div>
+                </TriggerMenuItem>
+              }
+              onChangeOpen={() => onColumnExpand(unitCategory.category)}
+              open={currentOpen === unitCategory.category}
+            >
+              {unitCategory.units.map((myUnit) => (
+                <MenuItem key={myUnit} onSelect={() => onChangeUnit(u(myUnit))}>
+                  {myUnit}
+                </MenuItem>
+              ))}
+            </MenuList>
+          ))}
         <ASTUnitMenuItem placeholder="create custom" onSelect={onChangeUnit} />
       </MenuList>
     </div>
