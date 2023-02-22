@@ -102,5 +102,17 @@
         }
       </style>
     </div>
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        if ('serviceWorker' in navigator) {
+          console.log('registering service worker...');
+          navigator.serviceWorker
+            .register('/service-worker.js')
+            .catch((err) => {
+              console.error('error registering service worker:', err);
+            });
+        }
+      });
+    </script>
   </body>
 </html>

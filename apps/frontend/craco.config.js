@@ -45,16 +45,6 @@ if (shouldOpen) {
 module.exports = {
   webpack: {
     configure: (config) => {
-      config.entry = {
-        main: './src/index.tsx',
-        'register-service-worker': './src/serviceWorker.ts',
-      };
-
-      config.output = {
-        ...config.output,
-        filename: '[name].[contenthash].bundle.js',
-      };
-
       // Remove guard against importing modules outside of \`src\`.
       // Needed for workspace projects.
       config.resolve.plugins = config.resolve.plugins.filter(
@@ -145,8 +135,6 @@ module.exports = {
 
       // add service worker plugin
       config.plugins.push(serviceWorkerConfig());
-
-      console.log(config);
 
       return config;
     },
