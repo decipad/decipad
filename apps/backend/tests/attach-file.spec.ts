@@ -217,7 +217,7 @@ test('attach files', (ctx) => {
             userId: "test user id 2"
             permissionType: READ
             canComment: true)
-        }
+        } { id }
       `,
     });
   });
