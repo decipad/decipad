@@ -60,6 +60,30 @@ it('displays a simple value on empty state', async () => {
   );
 });
 
+it('displays unit when pre-fixed unit', async () => {
+  const { result } = renderHook(
+    ({ element: e, value }) => useSimpleValueInfo(useComputer(), e, value),
+    {
+      wrapper: function Wrapper(props) {
+        const [editor] = useState(() => {
+          const e = createTPlateEditor();
+          e.children = [element as MyElement] as MyValue;
+          return e;
+        });
+
+        return (
+          <Plate<MyValue, MyEditor> editor={editor}>{props.children}</Plate>
+        );
+      },
+      initialProps: { element, value: '$' },
+    }
+  );
+
+  expect(
+    prettyPrintAST(result.current.simpleValue?.unit as AST.Expression)
+  ).toMatchInlineSnapshot(`"(ref $)"`);
+});
+
 it('should work', async () => {
   const { result } = renderHook(
     ({ element: e, value }) => useSimpleValueInfo(useComputer(), e, value),

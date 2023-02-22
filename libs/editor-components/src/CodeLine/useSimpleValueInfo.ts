@@ -34,7 +34,12 @@ export function useSimpleValueInfo(
 
   // We want to show a simple value if the result is empty,
   // otherwise it would be considered a calculation.
-  const nonEmptySourceCode = sourceCode.length === 0 ? '0' : sourceCode;
+  const nonEmptySourceCode =
+    sourceCode.length === 0
+      ? '0'
+      : sourceCode.match(/[0-9]/) === null
+      ? `0${sourceCode}`
+      : sourceCode;
 
   const simpleValue = useMemo(
     () =>
