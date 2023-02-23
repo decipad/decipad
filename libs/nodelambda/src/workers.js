@@ -9,6 +9,13 @@ function createWorkerFor(functionName, env, update) {
   const workQueue = [];
   const replyQueue = [];
 
+  if (functionName.endsWith('.mjs')) {
+    // eslint-disable-next-line no-param-reassign
+    functionName =
+      // eslint-disable-next-line prefer-template
+      functionName.substring(0, functionName.indexOf('.mjs')) + '.js';
+  }
+
   const workerData = {
     functionPath: functionName,
   };
@@ -28,12 +35,20 @@ function createWorkerFor(functionName, env, update) {
     work,
   };
 
-  const w = watch(functionName, () => {
-    update.status(`function ${functionName} changed`);
-    w.close();
-    fn.terminating = true;
-    fn.worker.terminate();
-  });
+  const dir = functionName.slice(0, functionName.lastIndexOf('/'));
+
+  const w = watch(
+    dir,
+    {
+      recursive: true,
+    },
+    () => {
+      update.status(`function ${functionName} changed`);
+      w.close();
+      fn.terminating = true;
+      fn.worker.terminate();
+    }
+  );
 
   fn.worker.on('message', (message) => {
     if (message === 'ready') {
