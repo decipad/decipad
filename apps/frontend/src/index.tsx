@@ -1,8 +1,10 @@
+/* eslint-disable no-underscore-dangle */
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { CacheProvider } from '@emotion/react';
 import { SessionProvider } from 'next-auth/react';
+import type { Session } from 'next-auth';
 import createCache from '@emotion/cache';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
@@ -14,11 +16,15 @@ suppressWarnings();
 
 const cache = createCache({ key: 'deci' });
 
+type WindowWithSession = typeof window & {
+  __SESSION__?: Session;
+};
+
 const container = document.getElementById('root');
 if (container) {
   const app = (
     <StrictMode>
-      <SessionProvider>
+      <SessionProvider session={(window as WindowWithSession).__SESSION__}>
         <CacheProvider value={cache}>
           <BrowserRouter>
             <GraphqlProvider>

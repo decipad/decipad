@@ -32,7 +32,7 @@ const IdentifyUserAnalytics: React.FC<{ children: ReactNode }> = ({
   }, [analytics, session, userId, userEmail]);
 
   useEffect(() => {
-    if (session?.user.id) {
+    if (session?.user?.id) {
       Sentry.setUser({
         id: session.user.id,
         email: session.user.email,

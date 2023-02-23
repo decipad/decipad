@@ -50,6 +50,7 @@ const getDependencies = async ({
   return {
     jsEntryPoint,
     urlBase,
+    session,
     getElement: () => (
       <App
         location={location}

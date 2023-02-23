@@ -7,6 +7,7 @@ import ReactDOM from 'react-dom';
 import createEmotionServer from '@emotion/server/create-instance';
 
 import { EmotionCache } from '@emotion/react';
+import { Session } from 'next-auth';
 import { bufferStream } from './utils/bufferStream';
 
 export interface RenderDependencies {
@@ -17,6 +18,7 @@ export interface RenderDependencies {
   documentTemplate: string;
   extractData: () => unknown;
   urlBase: string;
+  session: Session;
 }
 
 ReactDOM.createPortal = (() => {
@@ -90,7 +92,9 @@ export const renderApp = (dependencies: RenderDependencies) => {
       .replace('%DECIPAD_ROOT%', markup)
       .replace(
         '<script data-decipad-bootstrap></script>',
-        `<script>window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=(${data});</script>`
+        `<script>window.__SESSION__=(${JSON.stringify(
+          dependencies.session
+        )});window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=(${data});</script>`
       )
       .replace(
         '<script src="/static/js/bundle.js" async=""></script>',
