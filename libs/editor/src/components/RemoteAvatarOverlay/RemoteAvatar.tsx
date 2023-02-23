@@ -9,6 +9,7 @@ import {
   isTopLevelBlock,
   isPotentiallyWideElement,
 } from '@decipad/editor-utils';
+import { ErrorBoundary } from '@sentry/react';
 
 const MIN_VERTICAL_DISPLACEMENT = 50;
 
@@ -59,17 +60,19 @@ export const RemoteAvatar: FC<RemoteAvatarProps> = ({
 
   return (
     (user?.name && (
-      <UIRemoteAvatar
-        name={user.name}
-        email={user.email ?? undefined}
-        top={
-          verticallyCenterOnBlock
-            ? y - containerVerticalDisplacement + height / 2
-            : y - containerVerticalDisplacement + MIN_VERTICAL_DISPLACEMENT
-        }
-        left={width}
-        backgroundColor={cursor.data.style?._backgroundColor}
-      />
+      <ErrorBoundary>
+        <UIRemoteAvatar
+          name={user.name}
+          email={user.email ?? undefined}
+          top={
+            verticallyCenterOnBlock
+              ? y - containerVerticalDisplacement + height / 2
+              : y - containerVerticalDisplacement + MIN_VERTICAL_DISPLACEMENT
+          }
+          left={width}
+          backgroundColor={cursor.data.style?._backgroundColor}
+        />
+      </ErrorBoundary>
     )) ||
     null
   );
