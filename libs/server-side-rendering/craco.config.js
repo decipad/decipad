@@ -20,7 +20,7 @@ const configureWebpack = (_config) => {
   config.output = {
     ...config.output,
     libraryTarget: 'commonjs',
-    // compareBeforeEmit: true,
+    compareBeforeEmit: true,
     path: path.join(
       __dirname,
       '..',

@@ -42,7 +42,7 @@ export const createNotebookTitlePlugin = ({
             const [node] = getNodeEntry(editor, [0, 0]);
             const newTitle = getNodeString(node);
 
-            if (newTitle !== lastNotebookTitle) {
+            if (newTitle.trim() !== lastNotebookTitle.trim()) {
               lastNotebookTitle = newTitle;
               onNotebookTitleChangeDebounced(newTitle);
             }
