@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import ptime from 'p-time';
 import { u, U } from './utils';
 import { build as t } from './type';
 import { cleanDate } from './date';
@@ -737,6 +738,127 @@ ${'' /* Get capital needed */}
         },
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
+    });
+  });
+
+  describe('SaaS growth', () => {
+    it('does not hang up converting monthly to yearly rates', async () => {
+      const p = ptime(async () =>
+        runCode(`
+        ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
+        ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR
+        ExpectedYearlyGrowth(1.2)
+        T = {
+          Year = [date(2015), date(2016), date(2017), date(2018)]
+          Revenue = ExpectedYearlyGrowth(previous(1.2)) + previous(1.2)
+        }
+        `)
+      )();
+
+      expect(await p).toMatchInlineSnapshot(`
+        Object {
+          "type": Type {
+            "anythingness": false,
+            "atParentIndex": null,
+            "cellType": null,
+            "columnNames": Array [
+              "Year",
+              "Revenue",
+            ],
+            "columnSize": null,
+            "columnTypes": Array [
+              Type {
+                "anythingness": false,
+                "atParentIndex": null,
+                "cellType": null,
+                "columnNames": null,
+                "columnSize": null,
+                "columnTypes": null,
+                "date": "year",
+                "errorCause": null,
+                "functionArgCount": undefined,
+                "functionName": undefined,
+                "functionness": false,
+                "indexName": null,
+                "indexedBy": null,
+                "node": null,
+                "nothingness": false,
+                "numberError": null,
+                "numberFormat": null,
+                "rangeOf": null,
+                "rowCellNames": null,
+                "rowCellTypes": null,
+                "rowIndexName": null,
+                "symbol": null,
+                "type": null,
+                "unit": null,
+                Symbol(immer-draftable): true,
+              },
+              Type {
+                "anythingness": false,
+                "atParentIndex": null,
+                "cellType": null,
+                "columnNames": null,
+                "columnSize": null,
+                "columnTypes": null,
+                "date": null,
+                "errorCause": null,
+                "functionArgCount": undefined,
+                "functionName": undefined,
+                "functionness": false,
+                "indexName": null,
+                "indexedBy": null,
+                "node": null,
+                "nothingness": false,
+                "numberError": null,
+                "numberFormat": null,
+                "rangeOf": null,
+                "rowCellNames": null,
+                "rowCellTypes": null,
+                "rowIndexName": null,
+                "symbol": null,
+                "type": "number",
+                "unit": null,
+                Symbol(immer-draftable): true,
+              },
+            ],
+            "date": null,
+            "errorCause": null,
+            "functionArgCount": undefined,
+            "functionName": undefined,
+            "functionness": false,
+            "indexName": "T",
+            "indexedBy": null,
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowIndexName": null,
+            "symbol": null,
+            "type": null,
+            "unit": null,
+            Symbol(immer-draftable): true,
+          },
+          "value": Array [
+            Array [
+              1420070400000n,
+              1451606400000n,
+              1483228800000n,
+              1514764800000n,
+            ],
+            Array [
+              DeciNumber(58938.968549213337831),
+              DeciNumber(118635.059927825485312),
+              DeciNumber(238755.321533784046940),
+              DeciNumber(480460.886718440223735),
+            ],
+          ],
+        }
+      `);
+      expect(p.time).toBeLessThan(5_000);
     });
   });
 });
