@@ -31,7 +31,7 @@ describe('InlineCodeError', () => {
 
     await userEvent.hover(screen.getByTitle(/Warning/i));
 
-    act(async () => {
+    await act(async () => {
       const docLink = (await screen.findByText(/docs/i)).closest('a')!;
 
       expect(screen.getByText(/foo/i)).toBeInTheDocument();
