@@ -16,7 +16,11 @@ export function parseSimpleValueUnit(
       : sourceCode;
 
   if (exp && isValue(exp, definedVariables, true) && !findLiteralNumber(exp)) {
-    return getSimpleValueUnit(exp);
+    try {
+      return getSimpleValueUnit(exp);
+    } catch (e) {
+      return undefined;
+    }
   } else {
     return undefined;
   }
