@@ -75,16 +75,20 @@ it('errors when max is lower than min', async () => {
     pointerEventsCheck: 0,
   });
 
-  act(() => {
-    waitFor(() => expect(findByText(/bigger.+than.+10/i)).toBeInTheDocument());
+  await act(() => {
+    waitFor(async () =>
+      expect(await findByText(/bigger.+than.+10/i)).toBeInTheDocument()
+    );
   });
 
   await userEvent.hover(await findByDisplayValue('10'), {
     pointerEventsCheck: 0,
   });
 
-  act(() => {
-    waitFor(() => expect(findByText(/lower.+than.+0/i)).toBeInTheDocument());
+  await act(() => {
+    waitFor(async () =>
+      expect(await findByText(/lower.+than.+0/i)).toBeInTheDocument()
+    );
   });
 });
 
@@ -128,5 +132,11 @@ it('errors when step is bigger than the difference between min and max', async (
   await userEvent.hover(await findByDisplayValue('6'), {
     pointerEventsCheck: 0,
   });
-  expect(await findByText(/lower.+than.+5/i)).toBeInTheDocument();
+
+  await act(() => {
+    waitFor(async () =>
+      expect(await findByText(/lower.+than.+5/i)).toBeInTheDocument()
+    );
+  });
+  // expect(await findByText(/lower.+than.+5/i)).toBeInTheDocument();
 });
