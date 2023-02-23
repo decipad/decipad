@@ -405,10 +405,10 @@ index 0000000..7a99b0f
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js
 new file mode 100644
-index 0000000..565989f
+index 0000000..3f3764b
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/workers.js
-@@ -0,0 +1,119 @@
+@@ -0,0 +1,123 @@
 +const { Worker } = require('worker_threads');
 +const assert = require('assert');
 +const watch = require('node-watch');
@@ -443,7 +443,11 @@ index 0000000..565989f
 +    work,
 +  };
 +
-+  const w = watch(functionName, () => {
++  const dir = functionName.slice(0, functionName.lastIndexOf('/'));
++
++  const w = watch(dir, {
++    recursive: true,
++  }, () => {
 +    update.status(`function ${functionName} changed`);
 +    w.close();
 +    fn.terminating = true;
