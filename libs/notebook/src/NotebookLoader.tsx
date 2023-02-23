@@ -1,4 +1,4 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, Suspense, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -9,6 +9,7 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useToast } from '@decipad/toast';
 import { isServerSideRendering } from '@decipad/support';
+import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
@@ -146,13 +147,15 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   return (
     <ComputerContextProvider computer={computer}>
-      <SuspendedNotebook
-        notebookId={notebookId}
-        loaded={loaded}
-        loadedPromise={notebookLoadedPromise}
-        editor={editor}
-        readOnly={readOnly}
-      />
+      <Suspense fallback={<EditorPlaceholder />}>
+        <SuspendedNotebook
+          notebookId={notebookId}
+          loaded={loaded}
+          loadedPromise={notebookLoadedPromise}
+          editor={editor}
+          readOnly={readOnly}
+        />
+      </Suspense>
     </ComputerContextProvider>
   );
 };

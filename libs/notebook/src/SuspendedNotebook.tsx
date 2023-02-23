@@ -2,6 +2,7 @@ import { FC } from 'react';
 import { Editor } from '@decipad/editor';
 import type { DocSyncEditor } from '@decipad/docsync';
 import { InitialSelection } from './InitialSelection';
+import { useSuspenseWhileNotLoaded } from './useSuspenseWhileNotLoaded';
 
 interface SuspendedNotebookProps {
   notebookId: string;
@@ -18,10 +19,10 @@ export const SuspendedNotebook: FC<SuspendedNotebookProps> = ({
   editor,
   readOnly,
 }) => {
-  // useSuspenseWhileNotLoaded({
-  //   loaded,
-  //   loadedPromise,
-  // });
+  useSuspenseWhileNotLoaded({
+    loaded,
+    loadedPromise,
+  });
   return (
     <Editor
       notebookId={notebookId}
