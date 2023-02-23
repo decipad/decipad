@@ -51,7 +51,12 @@ describe('CodeLine', () => {
 
     it('should not render the result inline', () => {
       const { getByRole, getAllByRole, queryByRole } = render(
-        <SessionProvider>
+        <SessionProvider
+          session={{
+            user: {},
+            expires: new Date(Date.now() + 100000000).toISOString(),
+          }}
+        >
           <CodeLine {...tabularProps} highlight />
         </SessionProvider>
       );
@@ -71,7 +76,12 @@ describe('CodeLine', () => {
   describe('when result is an error', () => {
     it('should render just the inline error', () => {
       const { getAllByRole, queryByTitle } = render(
-        <SessionProvider>
+        <SessionProvider
+          session={{
+            user: {},
+            expires: new Date(Date.now() + 100000000).toISOString(),
+          }}
+        >
           <CodeLine {...typeErrorProps} />
         </SessionProvider>
       );
@@ -83,7 +93,12 @@ describe('CodeLine', () => {
   describe('syntaxError prop', () => {
     it('renders the error inline', () => {
       const { getByTitle } = render(
-        <SessionProvider>
+        <SessionProvider
+          session={{
+            user: {},
+            expires: new Date(Date.now() + 100000000).toISOString(),
+          }}
+        >
           <CodeLine syntaxError={syntaxError}>10</CodeLine>
         </SessionProvider>
       );
