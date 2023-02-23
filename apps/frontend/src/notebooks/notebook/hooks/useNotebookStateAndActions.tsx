@@ -11,6 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
+import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -29,7 +30,6 @@ import {
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
 } from '../../../graphql/generated';
-import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];

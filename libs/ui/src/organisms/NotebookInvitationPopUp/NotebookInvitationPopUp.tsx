@@ -184,7 +184,11 @@ export const NotebookInvitationPopUp = ({
             </span>
           </div>
 
-          <Button size="extraSlim" onClick={handleAddCollaborator}>
+          <Button
+            size="extraSlim"
+            onClick={handleAddCollaborator}
+            testId="send-invitation"
+          >
             <div css={invitationButtonContentStyles}>
               {success && <CheckMark />}
               {loading && <LoadingDots />}
