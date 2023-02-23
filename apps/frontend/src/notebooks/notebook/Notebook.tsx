@@ -116,7 +116,12 @@ const Notebook: FC = () => {
       <Frame
         Heading="h1"
         title={notebook?.name ?? ''}
-        suspenseFallback={<LoadingLogo />}
+        suspenseFallback={
+          <>
+            <h1>NotebookPage</h1>
+            <LoadingLogo />
+          </>
+        }
       >
         <NotebookPage
           notebook={

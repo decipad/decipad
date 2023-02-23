@@ -129,7 +129,14 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
 
   return (
     <ComputerContextProvider computer={computer}>
-      <Suspense fallback={<EditorPlaceholder />}>
+      <Suspense
+        fallback={
+          <>
+            <h1>NotebookLoader</h1>
+            <EditorPlaceholder />
+          </>
+        }
+      >
         <SuspendedNotebook
           notebookId={notebookId}
           loaded={loaded}
