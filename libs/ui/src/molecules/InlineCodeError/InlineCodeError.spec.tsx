@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetch from 'jest-fetch-mock';
 import { SessionProvider } from 'next-auth/react';
@@ -31,9 +31,11 @@ describe('InlineCodeError', () => {
 
     await userEvent.hover(screen.getByTitle(/Warning/i));
 
-    const docLink = (await screen.findByText(/docs/i)).closest('a')!;
+    act(async () => {
+      const docLink = (await screen.findByText(/docs/i)).closest('a')!;
 
-    expect(screen.getByText(/foo/i)).toBeInTheDocument();
-    expect(docLink.href).toContain('missing-variable');
+      expect(screen.getByText(/foo/i)).toBeInTheDocument();
+      expect(docLink.href).toContain('missing-variable');
+    });
   });
 });
