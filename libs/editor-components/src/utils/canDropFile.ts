@@ -3,6 +3,7 @@ import { validateItemAndGetFile } from './validateItemAndGetFile';
 
 export const canDropFile = (data: DataTransfer) => {
   const items = data.items || [];
+
   return Array.from(items).some((item) => {
     try {
       if (validateItemAndGetFile(item)) {
