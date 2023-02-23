@@ -126,6 +126,7 @@ export const PlotParams = ({
   const [cachedColorScheme, setCachedColorScheme] = useState<
     string | undefined
   >(colorScheme);
+
   useEffect(() => {
     if (tempColorScheme) {
       setColorScheme(tempColorScheme);
@@ -139,6 +140,23 @@ export const PlotParams = ({
     tableExpressionRefIndex === undefined
       ? undefined
       : sourceVarNameOptions[tableExpressionRefIndex];
+
+  useEffect(() => {
+    // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
+    switch (markType) {
+      case 'arc': {
+        if (tableVarName && !colorColumnName && !thetaColumnName) {
+          if (columnNameOptions.length >= 2) {
+            setColorColumnName(columnNameOptions[0]);
+            setThetaColumnName(columnNameOptions[1]);
+          }
+        }
+        if (!colorScheme) {
+          setColorScheme('paired');
+        }
+      }
+    }
+  }, [tableVarName, markType]);
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
