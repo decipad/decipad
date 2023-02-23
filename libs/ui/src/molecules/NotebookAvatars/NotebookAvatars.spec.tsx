@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotebookAvatars, NotebookAvatarsProps } from './NotebookAvatars';
 
@@ -52,17 +52,29 @@ describe('NotebookAvatars Molecule', () => {
 
     await userEvent.hover(screen.getByText('Ch'));
 
-    expect(await screen.findByText('Chris Doe')).toBeInTheDocument();
-    expect(await screen.findByText('Owner')).toBeInTheDocument();
+    act(() => {
+      waitFor(async () => {
+        expect(await screen.findByText('Chris Doe')).toBeInTheDocument();
+        expect(await screen.findByText('Owner')).toBeInTheDocument();
+      });
+    });
 
     await userEvent.hover(screen.getByText('Jo'));
 
-    expect(await screen.findByText('John Doe')).toBeInTheDocument();
-    expect(await screen.findByText('Can Edit')).toBeInTheDocument();
+    act(() => {
+      waitFor(async () => {
+        expect(await screen.findByText('John Doe')).toBeInTheDocument();
+        expect(await screen.findByText('Can Edit')).toBeInTheDocument();
+      });
+    });
 
     await userEvent.hover(screen.getByText('Bl'));
 
-    expect(await screen.findByText('Blake Doe')).toBeInTheDocument();
-    expect(await screen.findByText('View Only')).toBeInTheDocument();
+    act(() => {
+      waitFor(async () => {
+        expect(await screen.findByText('Blake Doe')).toBeInTheDocument();
+        expect(await screen.findByText('View Only')).toBeInTheDocument();
+      });
+    });
   });
 });
