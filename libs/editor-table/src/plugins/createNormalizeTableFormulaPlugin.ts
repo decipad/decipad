@@ -18,18 +18,19 @@ import {
   deleteText,
   getNodeChildren,
   isElement,
+  getRange,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useSelected } from 'slate-react';
+import { Range } from 'slate';
 
 export const normalizeTableFormula =
   (computer: Computer) =>
     (editor: MyEditor) =>
       (entry: MyNodeEntry): boolean => {
         const [element, path] = entry;
-        const selected = useSelected();
         assertElementType(element, ELEMENT_TABLE);
 
+        const elRange = getRange(editor, path);
         const [caption, firstRow] = element.children;
         const [, ...formulas] = caption?.children || [];
         const headersWithFormulas =
@@ -83,7 +84,7 @@ export const normalizeTableFormula =
               lineChildNode.type === ELEMENT_SMART_REF
             ) {
               if (
-                editor.selection && selected && normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)
+                editor.selection && !!Range.intersection(elRange, editor.selection) && normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)
               ) {
                 return true;
               }

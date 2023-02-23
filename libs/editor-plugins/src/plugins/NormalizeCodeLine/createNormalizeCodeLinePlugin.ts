@@ -10,6 +10,7 @@ import { assertElementType, normalizeSmartRefs } from '@decipad/editor-utils';
 import {
   deleteText,
   getNodeChildren,
+  getRange,
   insertText,
   isDefined,
   isElement,
@@ -17,9 +18,9 @@ import {
   unwrapNodes,
   withoutNormalizing,
 } from '@udecode/plate';
+import { Range } from 'slate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
-import { useSelected } from 'slate-react'
 
 export const normalizeCodeChildren = (
   computer: Computer,
@@ -28,7 +29,8 @@ export const normalizeCodeChildren = (
 ) => {
   const children = Array.from(getNodeChildren(editor, path));
 
-  const selected = useSelected();
+  const elRange = getRange(editor, path);
+
   for (const lineChild of children) {
     const [lineChildNode, lineChildPath] = lineChild;
 
@@ -110,7 +112,11 @@ export const normalizeCodeChildren = (
     }
 
     // add or extend smart refs
-    if (editor.selection && selected && normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
+    if (
+      editor.selection &&
+      !!Range.intersection(elRange, editor.selection) &&
+      normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)
+    ) {
       return true;
     }
 
