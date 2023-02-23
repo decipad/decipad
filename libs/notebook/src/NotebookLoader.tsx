@@ -118,16 +118,13 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   const readOrSuspendEditor = useMemo(
     () => ({
       read: () => {
-        if (!editor) {
-          if (notebookLoadedPromise.resolved) {
-            return notebookLoadedPromise.resolved;
-          }
-          throw notebookLoadedPromise;
+        if (notebookLoadedPromise.resolved) {
+          return notebookLoadedPromise.resolved;
         }
-        return editor;
+        throw notebookLoadedPromise;
       },
     }),
-    [editor, notebookLoadedPromise]
+    [notebookLoadedPromise]
   );
 
   return (

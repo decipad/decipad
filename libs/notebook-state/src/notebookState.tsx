@@ -27,8 +27,10 @@ const initialState = (): Omit<
   const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
     new Promise<DocSyncEditor>((r) => {
       resolveNotebookLoadedPromise = (e: DocSyncEditor) => {
-        notebookLoadedPromise.resolved = e;
-        r(e);
+        setTimeout(() => {
+          notebookLoadedPromise.resolved = e;
+          r(e);
+        }, 0);
       };
     }) as unknown as EnhancedPromise<DocSyncEditor>;
   return {

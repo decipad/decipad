@@ -90,9 +90,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
       .replace('%DECIPAD_ROOT%', markup)
       .replace(
         '<script data-decipad-bootstrap></script>',
-        `<script>window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=JSON.parse(${JSON.stringify(
-          data
-        )});</script>`
+        `<script>window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=(${data});</script>`
       )
       .replace(
         '<script src="/static/js/bundle.js" async=""></script>',
