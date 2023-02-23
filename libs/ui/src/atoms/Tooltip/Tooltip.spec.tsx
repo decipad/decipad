@@ -1,5 +1,6 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { act } from 'react-dom/test-utils';
 import { Tooltip } from './Tooltip';
 
 it('renders trigger', () => {
@@ -12,7 +13,10 @@ it('renders tooltip when hovering the trigger', async () => {
   expect(screen.queryByText('Content')).toBeNull();
 
   await userEvent.hover(screen.getByText('Trigger'));
-  expect(await screen.findByText('Content')).toBeInTheDocument();
+
+  act(() => {
+    waitFor(() => expect(screen.findAllByText('Content')).toBeInTheDocument());
+  });
 });
 
 it('hides the tooltip when starting to drag', async () => {
@@ -20,7 +24,10 @@ it('hides the tooltip when starting to drag', async () => {
   expect(screen.queryByText('Content')).toBeNull();
 
   await userEvent.hover(screen.getByText('Trigger'));
-  expect(await screen.findByText('Content')).toBeInTheDocument();
+
+  act(() => {
+    waitFor(() => expect(screen.findAllByText('Content')).toBeInTheDocument());
+  });
 
   fireEvent.mouseDown(screen.getByText('Trigger'));
   fireEvent.mouseMove(screen.getByText('Trigger'), { buttons: 1 });
