@@ -19,6 +19,7 @@ import {
 } from '@udecode/plate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
+import { useSelected } from 'slate-react'
 
 export const normalizeCodeChildren = (
   computer: Computer,
@@ -26,6 +27,8 @@ export const normalizeCodeChildren = (
   [_node, path]: MyNodeEntry
 ) => {
   const children = Array.from(getNodeChildren(editor, path));
+
+  const selected = useSelected();
   for (const lineChild of children) {
     const [lineChildNode, lineChildPath] = lineChild;
 
@@ -107,7 +110,7 @@ export const normalizeCodeChildren = (
     }
 
     // add or extend smart refs
-    if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
+    if (editor.selection && selected && normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
       return true;
     }
 
