@@ -1,4 +1,4 @@
-import { FC, Suspense, useEffect, useState } from 'react';
+import { FC, Suspense, useCallback, useEffect, useState } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -64,54 +64,43 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onEditor]);
 
-  // notebook initialization: SSR
-  if (notebookMetaLoaded && plugins && isServerSideRendering()) {
-    // we need this for SSR
-    initEditor(
-      notebookId,
-      {
-        plugins,
-        docsync: {
-          readOnly,
-          authSecret: secret,
-          connectionParams,
-          initialState,
-          protocolVersion: 2,
+  const init = useCallback(() => {
+    if (notebookMetaLoaded && plugins) {
+      initEditor(
+        notebookId,
+        {
+          plugins,
+          docsync: {
+            readOnly,
+            authSecret: secret,
+            connectionParams,
+            initialState,
+            protocolVersion: 2,
+          },
         },
-      },
-      () => session ?? undefined
-    );
+        () => session ?? undefined
+      );
+    }
+  }, [
+    connectionParams,
+    initEditor,
+    initialState,
+    notebookId,
+    notebookMetaLoaded,
+    plugins,
+    readOnly,
+    secret,
+    session,
+  ]);
+
+  // notebook initialization: SSR
+  if (isServerSideRendering()) {
+    // we need this for SSR
+    init();
   }
 
   // notebook initialization: client-side rendering
-  // useEffect(() => {
-  //   if (notebookMetaLoaded && plugins) {
-  //     initEditor(
-  //       notebookId,
-  //       {
-  //         plugins,
-  //         docsync: {
-  //           readOnly,
-  //           authSecret: secret,
-  //           connectionParams,
-  //           initialState,
-  //           protocolVersion: 2,
-  //         },
-  //       },
-  //       () => session ?? undefined
-  //     );
-  //   }
-  // }, [
-  //   connectionParams,
-  //   initEditor,
-  //   initialState,
-  //   notebookId,
-  //   notebookMetaLoaded,
-  //   plugins,
-  //   readOnly,
-  //   secret,
-  //   session,
-  // ]);
+  useEffect(init, [init]);
 
   const location = useLocation();
 

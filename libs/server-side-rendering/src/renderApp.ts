@@ -21,7 +21,7 @@ export interface RenderDependencies {
 
 ReactDOM.createPortal = (() => {
   // eslint-disable-next-line no-console
-  console.error(
+  console.trace(
     'someone created a portal, which is not supported in React SSR'
   );
 }) as unknown as typeof ReactDOM.createPortal;
