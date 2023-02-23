@@ -8,7 +8,8 @@ export const useRequiresOnboarding = () => {
   return (
     isFlagEnabled('ONBOARDING_ACCOUNT_SETUP') &&
     session.status === 'authenticated' &&
-    userResult.data &&
-    !userResult.data.self?.onboarded
+    userResult.data != null &&
+    userResult.data.self != null &&
+    !userResult.data.self.onboarded
   );
 };
