@@ -1,4 +1,8 @@
-import { createDocSyncEditor, OnLoadedCallback } from '@decipad/docsync';
+import {
+  createDocSyncEditor,
+  DocSyncEditor,
+  OnLoadedCallback,
+} from '@decipad/docsync';
 import { FC, ReactNode } from 'react';
 import { create } from 'zustand';
 import createContext from 'zustand/context';
@@ -6,7 +10,7 @@ import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
-import type { NotebookState } from './state';
+import type { EnhancedPromise, NotebookState } from './state';
 
 interface NotebookStateProviderProps {
   children?: ReactNode;
@@ -19,10 +23,14 @@ const initialState = (): Omit<
   NotebookState,
   'initEditor' | 'destroy' | 'setInitialFocusDone' | 'computer'
 > => {
-  let resolveNotebookLoadedPromise: () => void;
-  const notebookLoadedPromise = new Promise<void>((r) => {
-    resolveNotebookLoadedPromise = r;
-  });
+  let resolveNotebookLoadedPromise: (e: DocSyncEditor) => void;
+  const notebookLoadedPromise: EnhancedPromise<DocSyncEditor> =
+    new Promise<DocSyncEditor>((r) => {
+      resolveNotebookLoadedPromise = (e: DocSyncEditor) => {
+        notebookLoadedPromise.resolved = e;
+        r(e);
+      };
+    }) as unknown as EnhancedPromise<DocSyncEditor>;
   return {
     syncClientState: 'idle',
     editor: undefined,
@@ -74,11 +82,6 @@ const createStore = () =>
         disableCorePlugins: { history: true },
       });
 
-      const loadTimeout = setTimeout(() => {
-        set({ timedOutLoadingFromRemote: true });
-        const { resolveNotebookLoadedPromise } = get();
-        resolveNotebookLoadedPromise()();
-      }, LOAD_TIMEOUT_MS);
       const docSyncEditor = createDocSyncEditor(
         notebookId,
         {
@@ -89,6 +92,12 @@ const createStore = () =>
         getSession
       );
 
+      const loadTimeout = setTimeout(() => {
+        set({ timedOutLoadingFromRemote: true });
+        const { resolveNotebookLoadedPromise } = get();
+        resolveNotebookLoadedPromise()(docSyncEditor);
+      }, LOAD_TIMEOUT_MS);
+
       const onDocSyncEditorLoaded: OnLoadedCallback = (source) => {
         if (source === 'local') {
           set({ loadedFromLocal: true });
@@ -97,9 +106,7 @@ const createStore = () =>
           set({ loadedFromRemote: true });
           docSyncEditor.offLoaded(onDocSyncEditorLoaded);
           const { resolveNotebookLoadedPromise } = get();
-          setTimeout(() => {
-            resolveNotebookLoadedPromise()();
-          }, 0);
+          resolveNotebookLoadedPromise()(docSyncEditor);
         }
       };
 

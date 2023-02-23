@@ -1,4 +1,4 @@
-import { FC, Suspense, useCallback, useEffect, useState } from 'react';
+import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -7,7 +7,6 @@ import {
 } from '@decipad/react-contexts';
 import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
-import { useToast } from '@decipad/toast';
 import { isServerSideRendering } from '@decipad/support';
 import { EditorPlaceholder } from '@decipad/ui';
 import { useNotebookWarning } from './useNotebookWarning';
@@ -31,7 +30,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   onEditor,
   onDocsync,
 }) => {
-  const toast = useToast();
   const { data: session } = useSession();
 
   const {
@@ -41,7 +39,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     computer,
     loadedFromRemote,
     timedOutLoadingFromRemote,
-    hasLocalChanges,
     destroy,
   } = useNotebookState();
 
@@ -116,23 +113,22 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onDocsync]);
 
-  const warning: string | false =
-    readOnly &&
-    `Changes to this notebook are not saved${
-      (session?.user &&
-        '. Please duplicate to customize and make it your own.') ||
-      ''
-    }`;
-  const [toastedWarning, setToastedWarning] = useState(false);
-
-  useEffect(() => {
-    if (warning && hasLocalChanges && !toastedWarning) {
-      setToastedWarning(true);
-      toast(warning as string, 'warning', { autoDismiss: false });
-    }
-  }, [editor, hasLocalChanges, toast, toastedWarning, warning]);
-
   useNotebookWarning();
+
+  const readOrSuspendEditor = useMemo(
+    () => ({
+      read: () => {
+        if (!editor) {
+          if (notebookLoadedPromise.resolved) {
+            return notebookLoadedPromise.resolved;
+          }
+          throw notebookLoadedPromise;
+        }
+        return editor;
+      },
+    }),
+    [editor, notebookLoadedPromise]
+  );
 
   return (
     <ComputerContextProvider computer={computer}>
@@ -140,8 +136,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
         <SuspendedNotebook
           notebookId={notebookId}
           loaded={loaded}
-          loadedPromise={notebookLoadedPromise}
-          editor={editor}
+          editor={readOrSuspendEditor}
           readOnly={readOnly}
         />
       </Suspense>

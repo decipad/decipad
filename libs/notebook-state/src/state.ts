@@ -8,9 +8,13 @@ interface InitNotebookStateOptions {
   plugins: MyPlatePlugin[];
 }
 
+export type EnhancedPromise<T> = typeof Promise & {
+  resolved?: T;
+};
+
 export interface NotebookState {
-  notebookLoadedPromise: Promise<void>;
-  resolveNotebookLoadedPromise: () => () => void;
+  notebookLoadedPromise: EnhancedPromise<DocSyncEditor>;
+  resolveNotebookLoadedPromise: () => (e: DocSyncEditor) => void;
   notebookId?: string | undefined;
   syncClientState: 'idle' | 'created';
   editor?: DocSyncEditor | undefined;
