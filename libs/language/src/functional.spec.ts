@@ -747,7 +747,6 @@ ${'' /* Get capital needed */}
         runCode(`
         ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
         ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR
-        ExpectedYearlyGrowth(1.2)
         T = {
           Year = [date(2015), date(2016), date(2017), date(2018)]
           Revenue = ExpectedYearlyGrowth(previous(1.2)) + previous(1.2)
