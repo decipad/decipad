@@ -1,4 +1,4 @@
-import { render } from '@testing-library/react';
+import { act, render, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { VariableEditorMenu } from './VariableEditorMenu';
@@ -74,12 +74,18 @@ it('errors when max is lower than min', async () => {
   await userEvent.hover(await findByDisplayValue('0'), {
     pointerEventsCheck: 0,
   });
-  expect(await findByText(/bigger.+than.+10/i)).toBeInTheDocument();
+
+  act(() => {
+    waitFor(() => expect(findByText(/bigger.+than.+10/i)).toBeInTheDocument());
+  });
 
   await userEvent.hover(await findByDisplayValue('10'), {
     pointerEventsCheck: 0,
   });
-  expect(await findByText(/lower.+than.+0/i)).toBeInTheDocument();
+
+  act(() => {
+    waitFor(() => expect(findByText(/lower.+than.+0/i)).toBeInTheDocument());
+  });
 });
 
 it('errors when step is lower or equal than zero', async () => {
