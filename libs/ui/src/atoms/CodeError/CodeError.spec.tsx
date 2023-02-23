@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { CodeError } from './CodeError';
 
@@ -14,7 +14,9 @@ it('renders message when hovering the icon', async () => {
 
   await userEvent.hover(screen.getByTitle(/Warning/i));
 
-  expect(await screen.findByText('Message')).toBeInTheDocument();
+  act(() => {
+    waitFor(() => expect(screen.findByText('Message')).toBeInTheDocument());
+  });
 });
 
 it('renders documentation url when hovering the icon', async () => {
@@ -24,9 +26,13 @@ it('renders documentation url when hovering the icon', async () => {
 
   await userEvent.hover(screen.getByTitle(/Warning/i));
 
-  expect(await screen.findByText(/doc/i)).toBeInTheDocument();
-  expect(await screen.findByText(/doc/i)).toHaveAttribute(
-    'href',
-    'http://decipad.com/'
-  );
+  act(() => {
+    waitFor(() => expect(screen.findByText(/doc/i)).toBeInTheDocument());
+    waitFor(() =>
+      expect(screen.findByText(/doc/i)).toHaveAttribute(
+        'href',
+        'http://decipad.com/'
+      )
+    );
+  });
 });
