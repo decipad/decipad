@@ -29,11 +29,14 @@ devServer.proxy = {
     target: 'http://localhost:3333',
     changeOrigin: true,
   },
-  '/n': {
+};
+
+if (!process.env.NO_SSR) {
+  devServer.proxy['/n'] = {
     target: 'http://localhost:3333',
     changeOrigin: true,
-  },
-};
+  };
+}
 
 module.exports = {
   webpack: {
