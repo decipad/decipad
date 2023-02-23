@@ -138,5 +138,4 @@ it('errors when step is bigger than the difference between min and max', async (
       expect(await findByText(/lower.+than.+5/i)).toBeInTheDocument()
     );
   });
-  // expect(await findByText(/lower.+than.+5/i)).toBeInTheDocument();
 });
