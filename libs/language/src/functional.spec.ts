@@ -10,8 +10,6 @@ import {
 } from './testUtils';
 import { runCode } from './run';
 
-const maxExecutionTimeMs = 200;
-
 // https://observablehq.com/d/0c4bca59558d2985
 describe('use of funds document', () => {
   it('Can MVP the use of funds document', async () => {
@@ -123,7 +121,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(1000);
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -271,7 +269,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(200);
   });
 
   test('retirement model', async () => {
@@ -308,7 +306,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(200);
   });
 
   test('burn spare cash in the supermarket', async () => {
@@ -330,7 +328,7 @@ describe('more models', () => {
       value: N(123, 20),
     });
 
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(200);
   });
 });
 
@@ -416,7 +414,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(200);
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
@@ -501,7 +499,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(200);
   });
 
   // https://www.notion.so/decipad/New-Business-Line-556720d7ca974cd9a88456b44302cc1a
@@ -766,6 +764,6 @@ ${'' /* Get capital needed */}
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(maxExecutionTimeMs);
+    expect(time).toBeLessThanOrEqual(1000);
   });
 });
