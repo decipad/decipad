@@ -1,12 +1,16 @@
 import {
+  ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   PlateComponent,
+  PlotElement,
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  insertNodes,
+  requirePathBelowBlock,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -17,8 +21,10 @@ import {
   getNodeChild,
   getNodeString,
   isElement,
+  nanoid,
 } from '@udecode/plate';
 import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
+import { markTypes } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { useCallback } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableColumnCount } from '../../hooks';
@@ -63,6 +69,37 @@ export const TableCaption: PlateComponent = ({
     );
   }, [editor, element, parent, path]);
 
+  const onAddChartViewButtonPress = useCallback(
+    (markType: typeof markTypes[number]) => {
+      if (!parent) {
+        return;
+      }
+      const [tableElement, parentPath] = parent;
+
+      if (!path) return;
+
+      const plotElement: PlotElement = {
+        id: nanoid(),
+        type: ELEMENT_PLOT,
+        title: 'Chart',
+        sourceVarName: `exprRef_${tableElement.id}`,
+        xColumnName: '',
+        yColumnName: '',
+        markType,
+        thetaColumnName: '',
+        sizeColumnName: '',
+        colorColumnName: '',
+        children: [{ text: '' }],
+      };
+
+      const newPath = requirePathBelowBlock(editor, parentPath);
+
+      console.log('tableElement', plotElement);
+      insertNodes(editor, plotElement, { at: newPath });
+    },
+    [editor, element, parent, path]
+  );
+
   const caption = (
     <div {...attributes}>
       <EditableTableCaption
@@ -72,6 +109,7 @@ export const TableCaption: PlateComponent = ({
         }
         empty={getNodeString(element.children[0]).length === 0}
         onAddDataViewButtonPress={onAddDataViewButtonPress}
+        onAddChartViewButtonPress={onAddChartViewButtonPress}
         showToggleCollapsedButton={!!parent}
       >
         {children}

@@ -41,7 +41,7 @@ export const TableButton: FC<TableButtonProps> = ({
     : captions[0];
 
   return (
-    <div
+    <button
       css={[showMoreButtonWrapperStyles, hideOnPrint]}
       data-testid={`table-button-${captions
         .map((a) => a.replace(/\W/g, '').toLocaleLowerCase())
@@ -59,6 +59,6 @@ export const TableButton: FC<TableButtonProps> = ({
           <Eye />
         )}
       </TextAndIconButton>
-    </div>
+    </button>
   );
 };

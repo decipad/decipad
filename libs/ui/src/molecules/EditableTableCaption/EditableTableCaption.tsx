@@ -1,11 +1,20 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
+import { MenuList } from '..';
+import { MenuItem } from '../../atoms';
 import * as icons from '../../icons';
+import { Chart } from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
+import {
+  markTypeNames,
+  markTypes,
+  shapes,
+} from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
   display,
+  p13Medium,
   p16Medium,
   placeholderOpacity,
   setCssVar,
@@ -55,9 +64,33 @@ const placeholderStyles = css(p16Medium, {
   },
 });
 
+const buttonStyles = css({
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderColor')}`,
+  backgroundColor: cssVar('tintedBackgroundColor'),
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  padding: '4px',
+});
+
+const iconStyles = css({
+  width: '12px',
+});
+
+const buttonTextStyles = css(p13Medium, {
+  whiteSpace: 'nowrap',
+  padding: '0 4px',
+});
+
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
+  onAddChartViewButtonPress: (type: typeof markTypes[number]) => void;
   isForWideTable?: boolean;
   empty?: boolean;
   readOnly?: boolean;
@@ -71,6 +104,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   isForWideTable = false,
   readOnly = false,
   onAddDataViewButtonPress,
+  onAddChartViewButtonPress,
   children,
   showToggleCollapsedButton = false,
 }) => {
@@ -140,6 +174,33 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               onClick={onAddDataViewButtonPress}
               captions={['Create view']}
             />
+          )}
+          {hideAddDataViewButton || readOnly ? null : (
+            <MenuList
+              root
+              dropdown
+              trigger={
+                <button css={buttonStyles}>
+                  <span css={iconStyles}>{<Chart />}</span>
+                  <span css={buttonTextStyles}>Create chart</span>
+                </button>
+              }
+            >
+              {markTypes.map((mark) => {
+                const type = shapes.includes(mark) ? 'point' : mark;
+
+                return (
+                  <MenuItem
+                    key={type}
+                    onSelect={() => {
+                      onAddChartViewButtonPress(mark);
+                    }}
+                  >
+                    <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
+                  </MenuItem>
+                );
+              })}
+            </MenuList>
           )}
         </div>
       </div>

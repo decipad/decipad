@@ -8,11 +8,11 @@ import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
-const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
+export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
 
 type MarkType = typeof markTypes[number];
 
-const markTypeNames: Record<MarkType, string> = {
+export const markTypeNames: Record<MarkType, string> = {
   bar: 'Bar',
   line: 'Line',
   point: 'Point',
@@ -20,7 +20,7 @@ const markTypeNames: Record<MarkType, string> = {
   arc: 'Pie',
 };
 
-const shapes = ['point', 'circle', 'square', 'tick'];
+export const shapes = ['point', 'circle', 'square', 'tick'];
 
 export interface PlotParamsProps {
   readonly sourceVarName: string;
