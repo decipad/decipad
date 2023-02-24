@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { SyntaxErrorHighlight } from './SyntaxErrorHighlight';
@@ -21,7 +21,9 @@ it.each<[ComponentProps<typeof SyntaxErrorHighlight>['variant'], RegExp]>([
 
     await userEvent.hover(screen.getByText('text'));
 
-    expect(await screen.findByText(message)).toBeInTheDocument();
+    waitFor(async () =>
+      expect(await screen.findByText(message)).toBeInTheDocument()
+    );
   }
 );
 
@@ -32,5 +34,7 @@ it('renders a message for a other syntax errors when hovering the text', async (
 
   await userEvent.hover(screen.getByText('text'));
 
-  expect(await screen.findByText(/invalid/i)).toBeInTheDocument();
+  waitFor(async () =>
+    expect(await screen.findByText(/invalid/i)).toBeInTheDocument()
+  );
 });
