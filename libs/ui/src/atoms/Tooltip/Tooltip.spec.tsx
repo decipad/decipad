@@ -1,10 +1,4 @@
-import {
-  act,
-  fireEvent,
-  render,
-  screen,
-  waitFor,
-} from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Tooltip } from './Tooltip';
 
@@ -19,9 +13,9 @@ it('renders tooltip when hovering the trigger', async () => {
 
   await userEvent.hover(screen.getByText('Trigger'));
 
-  act(() => {
-    waitFor(() => expect(screen.findAllByText('Content')).toBeInTheDocument());
-  });
+  waitFor(async () =>
+    expect(await screen.findAllByText('Content')).toBeInTheDocument()
+  );
 });
 
 it('hides the tooltip when starting to drag', async () => {
@@ -30,9 +24,9 @@ it('hides the tooltip when starting to drag', async () => {
 
   await userEvent.hover(screen.getByText('Trigger'));
 
-  act(() => {
-    waitFor(() => expect(screen.findAllByText('Content')).toBeInTheDocument());
-  });
+  waitFor(async () =>
+    expect(await screen.findAllByText('Content')).toBeInTheDocument()
+  );
 
   fireEvent.mouseDown(screen.getByText('Trigger'));
   fireEvent.mouseMove(screen.getByText('Trigger'), { buttons: 1 });
