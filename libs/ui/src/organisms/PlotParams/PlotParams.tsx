@@ -142,18 +142,31 @@ export const PlotParams = ({
       : sourceVarNameOptions[tableExpressionRefIndex];
 
   useEffect(() => {
+    // We can't set sensible defaults without these two, so we just return
+    if (!tableVarName) return;
+    if (columnNameOptions.length < 2) return;
+
     // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
     switch (markType) {
       case 'arc': {
-        if (tableVarName && !colorColumnName && !thetaColumnName) {
-          if (columnNameOptions.length >= 2) {
-            setColorColumnName(columnNameOptions[0]);
-            setThetaColumnName(columnNameOptions[1]);
-          }
+        if (!colorColumnName && !thetaColumnName) {
+          setColorColumnName(columnNameOptions[0]);
+          setThetaColumnName(columnNameOptions[1]);
         }
         if (!colorScheme) {
           setColorScheme('paired');
         }
+        break;
+      }
+      case 'bar':
+      case 'area':
+      case 'point':
+      case 'line': {
+        if (!xColumnName && !yColumnName) {
+          setXColumnName(columnNameOptions[0]);
+          setYColumnName(columnNameOptions[1]);
+        }
+        break;
       }
     }
   }, [tableVarName, markType]);
@@ -321,7 +334,7 @@ export const PlotParams = ({
               open={open === 'label'}
               onChangeOpen={() => setOpen('label')}
               itemTrigger={
-                <TriggerMenuItem>
+                <TriggerMenuItem selectedPreview={xColumnName}>
                   <div css={{ minWidth: '132px' }}>Label</div>
                 </TriggerMenuItem>
               }
@@ -340,7 +353,7 @@ export const PlotParams = ({
               open={open === 'value'}
               onChangeOpen={() => setOpen('value')}
               itemTrigger={
-                <TriggerMenuItem>
+                <TriggerMenuItem selectedPreview={yColumnName}>
                   <div css={{ minWidth: '132px' }}>Value</div>
                 </TriggerMenuItem>
               }
