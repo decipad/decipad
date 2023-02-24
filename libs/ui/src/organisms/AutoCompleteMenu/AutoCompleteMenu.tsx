@@ -90,6 +90,7 @@ export type Identifier = {
   type: string;
   editing?: boolean;
   focused?: boolean;
+  explanation?: string;
 };
 
 export interface AutoCompleteMenuProps {
@@ -131,6 +132,7 @@ export const AutoCompleteMenu = ({
           .filter((i) => i.kind === 'variable' || i.kind === 'function')
           .map((i) => ({
             identifier: i.identifier,
+            explanation: i.explanation,
             blockId: i.blockId,
             kind: 'variable' as const,
             type: i.type,
@@ -144,10 +146,11 @@ export const AutoCompleteMenu = ({
   const groupsWithItemsFiltered = useMemo(
     () =>
       groups.map(({ items, title, ...group }) => {
-        const matchingItems = items.filter(({ identifier }) =>
-          [identifier].some((term) => {
-            return term.toLowerCase().includes(search.toLowerCase());
-          })
+        const searchFor = search.toLowerCase();
+        const matchingItems = items.filter(({ identifier, explanation }) =>
+          [identifier, explanation].some((term) =>
+            term?.toLowerCase().includes(searchFor)
+          )
         );
         return groups.length === 1
           ? { ...group, matchingItems }
@@ -218,10 +221,20 @@ export const AutoCompleteMenu = ({
     }
   }, [isResult, matchingIdentifiers]);
 
+  const [hovering, setHovering] = useState(false);
+  const onMouseEnter = useCallback(() => {
+    setHovering(true);
+  }, []);
+  const onMouseLeave = useCallback(() => {
+    setHovering(false);
+  }, []);
+
   return allItems.length ? (
     <span
       css={{ position: 'relative', zIndex: 3 }}
       className="test-auto-complete-menu"
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <div
         contentEditable={false}
@@ -245,6 +258,7 @@ export const AutoCompleteMenu = ({
                   <AutoCompleteMenuItem
                     {...item}
                     key={item.blockId ?? item.identifier}
+                    hoveringSome={hovering}
                     focused={
                       matchBlockIdOrIdentifier(item, focusedItem) ||
                       item.focused
