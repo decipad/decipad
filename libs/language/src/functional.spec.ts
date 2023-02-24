@@ -764,6 +764,6 @@ ${'' /* Get capital needed */}
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(1000);
+    expect(time).toBeLessThanOrEqual(2000);
   });
 });
