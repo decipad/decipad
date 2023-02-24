@@ -857,7 +857,7 @@ ${'' /* Get capital needed */}
           ],
         }
       `);
-      expect(p.time).toBeLessThan(5_000);
+      expect(p.time).toBeLessThan(1_000);
     });
   });
 });
