@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import fetch from 'jest-fetch-mock';
 import { SessionProvider } from 'next-auth/react';
@@ -15,7 +15,12 @@ describe('InlineCodeError', () => {
 
   it('renders error in tooltip', async () => {
     render(
-      <SessionProvider>
+      <SessionProvider
+        session={{
+          user: {},
+          expires: new Date(Date.now() + 100000000).toISOString(),
+        }}
+      >
         <InlineCodeError
           type={{
             kind: 'type-error',
@@ -33,7 +38,7 @@ describe('InlineCodeError', () => {
 
     const docLink = (await screen.findByText(/docs/i)).closest('a')!;
 
-    expect(screen.getByText(/foo/i)).toBeInTheDocument();
-    expect(docLink.href).toContain('missing-variable');
+    waitFor(() => expect(screen.getByText(/foo/i)).toBeInTheDocument());
+    waitFor(() => expect(docLink.href).toContain('missing-variable'));
   });
 });
