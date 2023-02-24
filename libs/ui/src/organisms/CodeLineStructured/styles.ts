@@ -56,6 +56,7 @@ export const variableNameContainerStyles = css({
   display: 'flex',
   alignItems: 'center',
   padding: '4px 6px 4px 0',
+  position: 'relative',
 });
 
 export const codeContainerStyles = css(code, {

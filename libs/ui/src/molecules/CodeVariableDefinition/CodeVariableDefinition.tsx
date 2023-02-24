@@ -1,6 +1,6 @@
 import { SerializedType } from '@decipad/computer';
 import { css } from '@emotion/react';
-import { ReactNode, useMemo } from 'react';
+import React, { ReactNode, useMemo, useState } from 'react';
 import { CellValueType } from '@decipad/editor-types';
 import { getTypeIcon } from '../../utils';
 import { codeBlock } from '../../styles';
@@ -26,8 +26,6 @@ const iconStyles = css({
   height: '16px',
   width: '16px',
   marginRight: '4px',
-  pointerEvents: 'none',
-  userSelect: 'none',
 });
 
 const emptyStyles = css({
@@ -37,6 +35,10 @@ const emptyStyles = css({
   },
   // Slate creates a <br> for us. Pls no
   br: { display: 'none' },
+});
+
+const textStyles = css({
+  cursor: 'text',
 });
 
 const formulaIconStyles = css({
@@ -53,6 +55,8 @@ interface NonInteractiveCodeVariableProps {
   readonly empty: boolean;
   readonly type?: SerializedType | CellValueType;
   readonly isValue?: boolean;
+  readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
+  readonly onDragEnd?: (e: React.DragEvent) => void;
 }
 
 export const CodeVariableDefinition = ({
@@ -60,7 +64,10 @@ export const CodeVariableDefinition = ({
   empty,
   children,
   type,
+  onDragStartInlineResult,
+  onDragEnd,
 }: NonInteractiveCodeVariableProps) => {
+  const [grabbing, setGrabbing] = useState(false);
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
   return (
@@ -72,10 +79,30 @@ export const CodeVariableDefinition = ({
           <Formula />
         </span>
       )}
-      <span css={Icon && iconStyles} contentEditable={false}>
+      <span
+        css={
+          Icon && [
+            iconStyles,
+            onDragStartInlineResult && {
+              cursor: 'grab',
+            },
+            grabbing && { cursor: 'grabbing' },
+          ]
+        }
+        contentEditable={false}
+        draggable
+        onDragStart={(e) => {
+          onDragStartInlineResult?.(e);
+          setGrabbing(true);
+        }}
+        onDragEnd={(e) => {
+          onDragEnd?.(e);
+          setGrabbing(false);
+        }}
+      >
         {Icon && <Icon />}
       </span>
-      <span>{children}</span>
+      <span css={textStyles}>{children}</span>
     </span>
   );
 };

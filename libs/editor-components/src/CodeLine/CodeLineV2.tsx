@@ -5,6 +5,7 @@ import type {
   SimpleValue,
 } from '@decipad/computer';
 import {
+  CodeLineV2Element,
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -13,6 +14,7 @@ import {
   MyElement,
   PlateComponent,
   useTEditorRef,
+  useTPlateEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -33,7 +35,12 @@ import {
   StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
-import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  getPreviousNode,
+  useElement,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
   Children,
@@ -221,11 +228,33 @@ export const SimpleValueContext = createContext<SimpleValue | undefined>(
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
+  const element = useElement<CodeLineV2Element>(ELEMENT_CODE_LINE_V2);
+  const editor = useTPlateEditorRef();
+  const computer = useComputer();
   const varResult = useContext(VarResultContext);
   const simpleValue = useContext(SimpleValueContext);
+  const isReadOnly = useIsEditorReadOnly();
+
+  const { id: lineId } = element;
+  const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
+    (line) => [getSyntaxError(line), line] as const,
+    lineId
+  );
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
   const empty = getNodeString(props.element).trim() === '';
+
+  const handleDragStartInlineResult = useMemo(
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as any,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
+  );
 
   return (
     <Tooltip
@@ -247,6 +276,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   : varResult?.result.type
               }
               isValue={simpleValue != null}
+              onDragStartInlineResult={handleDragStartInlineResult}
             >
               {props.children}
             </CodeVariableDefinition>
