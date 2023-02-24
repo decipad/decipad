@@ -37,10 +37,6 @@ const emptyStyles = css({
   br: { display: 'none' },
 });
 
-const textStyles = css({
-  cursor: 'text',
-});
-
 const formulaIconStyles = css({
   position: 'absolute',
   left: '-18px',
@@ -102,7 +98,7 @@ export const CodeVariableDefinition = ({
       >
         {Icon && <Icon />}
       </span>
-      <span css={textStyles}>{children}</span>
+      <span>{children}</span>
     </span>
   );
 };
