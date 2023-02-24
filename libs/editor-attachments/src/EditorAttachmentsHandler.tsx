@@ -2,7 +2,7 @@ import { FC, PropsWithChildren, useCallback, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { produce } from 'immer';
-import axios, { AxiosProgressEvent } from 'axios/dist/browser/axios.cjs';
+import axios, { AxiosProgressEvent } from 'axios';
 import { dndStore } from '@udecode/plate-ui-dnd';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
