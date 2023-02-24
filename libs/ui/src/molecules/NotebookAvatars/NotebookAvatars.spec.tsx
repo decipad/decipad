@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { NotebookAvatars, NotebookAvatarsProps } from './NotebookAvatars';
 
@@ -45,42 +45,36 @@ describe('NotebookAvatars Molecule', () => {
     expect(container).toHaveTextContent('C');
   });
 
-  it("renders Chris Doe's name and role inside tooltip when in writer mode", async () => {
+  it("renders the users' names and role inside tooltip when in writer mode", async () => {
     render(<NotebookAvatars {...props} />);
 
     expect(screen.queryByText('Chris Doe')).toBeNull();
 
     await userEvent.hover(screen.getByText('Ch'));
 
-    act(() => {
-      waitFor(() => expect(screen.findByText('Chris Doe')).toBeInTheDocument());
-      waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
-    });
-  });
-
-  it("renders Joe Doe's name and role inside tooltip when in writer mode", async () => {
-    render(<NotebookAvatars {...props} />);
-
-    expect(screen.queryByText('Joe Doe')).toBeNull();
+    waitFor(async () =>
+      expect(await screen.findByText('Chris Doe')).toBeInTheDocument()
+    );
+    waitFor(async () =>
+      expect(await screen.findByText('Owner')).toBeInTheDocument()
+    );
 
     await userEvent.hover(screen.getByText('Jo'));
 
-    act(() => {
-      waitFor(() => expect(screen.findByText('Jo Doe')).toBeInTheDocument());
-      waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
-    });
-  });
-
-  it("renders Blake Doe's name and role inside tooltip when in writer mode", async () => {
-    render(<NotebookAvatars {...props} />);
-
-    expect(screen.queryByText('Blake Doe')).toBeNull();
+    waitFor(async () =>
+      expect(await screen.findByText('Joe Doe')).toBeInTheDocument()
+    );
+    waitFor(async () =>
+      expect(await screen.findByText('Can Edit')).toBeInTheDocument()
+    );
 
     await userEvent.hover(screen.getByText('Bl'));
 
-    act(() => {
-      waitFor(() => expect(screen.findByText('Blake Doe')).toBeInTheDocument());
-      waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
-    });
+    waitFor(async () =>
+      expect(await screen.findByText('Blake Doe')).toBeInTheDocument()
+    );
+    waitFor(async () =>
+      expect(await screen.findByText('View Only')).toBeInTheDocument()
+    );
   });
 });
