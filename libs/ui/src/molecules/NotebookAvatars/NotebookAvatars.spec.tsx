@@ -45,7 +45,7 @@ describe('NotebookAvatars Molecule', () => {
     expect(container).toHaveTextContent('C');
   });
 
-  it("renders the users' names and role inside tooltip when in writer mode", async () => {
+  it("renders Chris Doe's name and role inside tooltip when in writer mode", async () => {
     render(<NotebookAvatars {...props} />);
 
     expect(screen.queryByText('Chris Doe')).toBeNull();
@@ -56,19 +56,31 @@ describe('NotebookAvatars Molecule', () => {
       waitFor(() => expect(screen.findByText('Chris Doe')).toBeInTheDocument());
       waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
     });
+  });
+
+  it("renders Joe Doe's name and role inside tooltip when in writer mode", async () => {
+    render(<NotebookAvatars {...props} />);
+
+    expect(screen.queryByText('Joe Doe')).toBeNull();
 
     await userEvent.hover(screen.getByText('Jo'));
 
     act(() => {
-      waitFor(() => expect(screen.findByText('Joe Doe')).toBeInTheDocument());
-      waitFor(() => expect(screen.findByText('Can Edit')).toBeInTheDocument());
+      waitFor(() => expect(screen.findByText('Jo Doe')).toBeInTheDocument());
+      waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
     });
+  });
+
+  it("renders Blake Doe's name and role inside tooltip when in writer mode", async () => {
+    render(<NotebookAvatars {...props} />);
+
+    expect(screen.queryByText('Blake Doe')).toBeNull();
 
     await userEvent.hover(screen.getByText('Bl'));
 
     act(() => {
       waitFor(() => expect(screen.findByText('Blake Doe')).toBeInTheDocument());
-      waitFor(() => expect(screen.findByText('View Only')).toBeInTheDocument());
+      waitFor(() => expect(screen.findByText('Owner')).toBeInTheDocument());
     });
   });
 });

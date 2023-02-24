@@ -15,7 +15,9 @@ it('renders message when hovering the icon', async () => {
   await userEvent.hover(screen.getByTitle(/Warning/i));
 
   act(() => {
-    waitFor(() => expect(screen.findByText('Message')).toBeInTheDocument());
+    waitFor(async () =>
+      expect(await screen.findByText('Message')).toBeInTheDocument()
+    );
   });
 });
 
