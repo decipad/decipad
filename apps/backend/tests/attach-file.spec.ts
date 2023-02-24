@@ -216,8 +216,8 @@ test('attach files', (ctx) => {
             id: "${pad.id}"
             userId: "test user id 2"
             permissionType: READ
-            canComment: true)
-        } { id }
+            canComment: true) { id }
+        }
       `,
     });
   });
