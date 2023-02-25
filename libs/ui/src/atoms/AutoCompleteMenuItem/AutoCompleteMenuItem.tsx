@@ -133,6 +133,7 @@ export const AutoCompleteMenuItem = ({
     <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
       <Tooltip
         side="right"
+        theme="light"
         open={(hovering || (focused && !hoveringSome)) && explanation != null}
         trigger={
           <div>
