@@ -71,6 +71,7 @@ const pParaEditStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: 4,
+  minWidth: 350,
 });
 const pFormulaEditStyles = css({
   boxSizing: 'border-box',
