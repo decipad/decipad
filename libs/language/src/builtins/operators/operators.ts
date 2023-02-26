@@ -10,6 +10,7 @@ import { tableGroupingOperators } from './table-grouping-operators';
 import { miscOperators } from './misc-operators';
 import { contractOperators } from './contract-operators';
 import { trignometricOperators } from './trignometric-operators';
+import { compoundOperators } from './compound-operators';
 
 export const operators: { [fname: string]: BuiltinSpec } = {
   ...mathOperators,
@@ -23,4 +24,5 @@ export const operators: { [fname: string]: BuiltinSpec } = {
   ...miscOperators,
   ...contractOperators,
   ...trignometricOperators,
+  ...compoundOperators,
 };

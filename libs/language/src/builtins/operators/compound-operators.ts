@@ -1,4 +1,4 @@
-import DeciNumber, { ONE } from '@decipad/number';
+import DeciNumber, { ONE, ZERO, fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
@@ -17,6 +17,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   },
   futurevalue: {
     argCount: 4,
+    noAutoconvert: true,
     functor: ([initial, rate, repsPerTime, time]) =>
       Type.combine(
         rate.isScalar('number'),
@@ -42,7 +43,29 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   fv: {
     aliasFor: 'futurevalue',
   },
-  netpresentvalue: {},
+  netpresentvalue: {
+    argCount: 2,
+    argCardinalities: [1, 2],
+    functor: ([rate, values]) =>
+      Type.combine(
+        rate.isScalar('number'),
+        Type.either(
+          values.isScalar('number'),
+          values.isColumn().reducedToLowest().isScalar('number')
+        )
+      ),
+    fn: ([_rate, values]) => {
+      const rate = getInstanceof(_rate, DeciNumber);
+      const onePlusRate = ONE.add(rate);
+      return getInstanceof(values, Array).reduce<DeciNumber>(
+        (sum, _value, index) => {
+          const value = getInstanceof(_value, DeciNumber);
+          return sum.add(value.div(onePlusRate.pow(fromNumber(index + 1))));
+        },
+        ZERO
+      );
+    },
+  },
   npv: {
     aliasFor: 'netpresentvalue',
   },

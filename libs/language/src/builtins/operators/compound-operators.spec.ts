@@ -1,0 +1,37 @@
+import { runCode } from '../../run';
+import { typeSnapshotSerializer } from '../../testUtils';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
+
+describe('compound operators', () => {
+  it('compoundrate', async () => {
+    expect(await runCode(`compoundrate(1.5%, 1 year in months)`))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": percentage,
+        "value": DeciNumber(0.195618171461535),
+      }
+    `);
+  });
+
+  it('futurevalue', async () => {
+    expect(await runCode(`futurevalue(100k$, 5%, 1, 3 years)`))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": $,
+        "value": DeciNumber(115762.5),
+      }
+    `);
+  });
+
+  it('netpresentvalue', async () => {
+    expect(
+      await runCode(`netpresentvalue(10%, [-800 usd, 100, 200, 300, 400, 500])`)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": usd,
+        "value": DeciNumber(241.144391866833826),
+      }
+    `);
+  });
+});
