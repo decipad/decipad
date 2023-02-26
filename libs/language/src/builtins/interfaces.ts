@@ -41,4 +41,5 @@ export interface BuiltinSpec {
     context?: Context
   ) => Type;
   operatorKind?: 'infix' | 'prefix';
+  explanation?: string;
 }

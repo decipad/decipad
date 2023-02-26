@@ -14,6 +14,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       const periods = getInstanceof(_periods, DeciNumber);
       return rate.add(ONE).pow(periods).sub(ONE);
     },
+    explanation:
+      'Calculates the compounded rate for aninitial rate after a set of periods.\n\nExample: ```\ncompoundrate(5%, 36 months)\n```',
   },
   futurevalue: {
     argCount: 4,
@@ -68,5 +70,34 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   },
   npv: {
     aliasFor: 'netpresentvalue',
+  },
+  paymentamounts: {
+    argCount: 3,
+    noAutoconvert: true,
+    argCardinalities: [1, 1, 1],
+    functor: ([rate, numberOfPayments, loanAmount]) =>
+      Type.combine(
+        rate.isScalar('number'),
+        numberOfPayments.isScalar('number'),
+        loanAmount.isScalar('number')
+      ),
+    fn: ([_rate, _numberOfPayments, _loanAmount]) => {
+      const rate = getInstanceof(_rate, DeciNumber);
+      const numberOfPayments = getInstanceof(_numberOfPayments, DeciNumber);
+      const loanAmount = getInstanceof(_loanAmount, DeciNumber);
+
+      const compounded = getDefined(
+        compoundOperators.compoundrate.fn?.([
+          rate.div(repsPerTime),
+          repsPerTime.mul(time),
+        ])
+      );
+      return compounded.add(ONE).mul(initial);
+    },
+    explanation:
+      'calculate the payment amount for a loan based on the loan amount, interest rate, and number of payments.\nSyntax:\n```paymentamounts(interestRate, numberOfPayments, loanAmount)\n```',
+  },
+  pmt: {
+    aliasFor: 'paymentamounts',
   },
 };

@@ -34,4 +34,14 @@ describe('compound operators', () => {
       }
     `);
   });
+
+  it('paymentamounts', async () => {
+    expect(await runCode(`paymentamounts(0.25%, 60, 20kusd)`))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": usd,
+        "value": DeciNumber(241.144391866833826),
+      }
+    `);
+  });
 });
