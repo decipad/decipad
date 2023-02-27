@@ -4,7 +4,6 @@ import {
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
-  CellValueType,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
@@ -21,6 +20,7 @@ import {
   useNodePath,
   wrapIntoColumns,
 } from '@decipad/editor-utils';
+import { SerializedType } from '@decipad/computer';
 import {
   useEditorStylesContext,
   useIsEditorReadOnly,
@@ -33,12 +33,13 @@ import {
   moveNodes,
   PlateEditor,
   serializeHtml,
+  withoutNormalizing,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useContext, useState } from 'react';
-import { Editor, Path } from 'slate';
+import { Path } from 'slate';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
@@ -99,7 +100,7 @@ export const VariableDef: PlateComponent = ({
     'coerceToType'
   );
   const onChangeType = useCallback(
-    (type: CellValueType | 'smart-selection' | undefined) => {
+    (type: SerializedType | 'smart-selection' | undefined): void => {
       // Analytics
       userEvents({
         type: 'action',
@@ -124,6 +125,7 @@ export const VariableDef: PlateComponent = ({
         );
         onChangeTypeMutator({
           kind: 'number',
+          unit: null,
         });
       } else {
         // When dropdown widget changes to text ot input, it is no longer a smart selection
@@ -169,7 +171,7 @@ export const VariableDef: PlateComponent = ({
         return defaultMoveNode(editor, item, element.id, direction);
       }
 
-      Editor.withoutNormalizing(editor as Editor, () => {
+      withoutNormalizing(editor, () => {
         const dragPath = findNode(editor, {
           at: [],
           match: { id: item.id },
