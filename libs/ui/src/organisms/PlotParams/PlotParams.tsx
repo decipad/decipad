@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Brush, List, Plot, Settings, Table } from '../../icons';
 import { MenuList } from '../../molecules';
@@ -85,6 +85,16 @@ const buttonTextStyles = css(p13Medium, {
   padding: '0 4px',
 });
 
+type SubMenuKey =
+  | 'source-table'
+  | 'chart-type'
+  | 'colors'
+  | 'color-scheme'
+  | 'slice-size'
+  | 'label'
+  | 'value'
+  | 'point-size';
+
 export const PlotParams = ({
   sourceVarName,
   sourceVarNameOptions,
@@ -108,17 +118,18 @@ export const PlotParams = ({
   shape,
   setShape,
 }: PlotParamsProps): ReturnType<FC> => {
-  const [open, setOpen] = useState<
-    | 'source-table'
-    | 'chart-type'
-    | 'colors'
-    | 'color-scheme'
-    | 'slice-size'
-    | 'label'
-    | 'value'
-    | 'point-size'
-    | null
-  >(null);
+  const [open, setOpen] = useState<SubMenuKey | null>(null);
+
+  const onChangeOpen = useCallback(
+    (key: SubMenuKey) => (open: boolean) => {
+      // Have to check menu is definitely opening or this will be reset to the key when
+      // the main menu closes and reopen the submenu!
+      if (open) {
+        setOpen(key);
+      }
+    },
+    [setOpen]
+  );
 
   const [tempColorScheme, setTempColorScheme] = useState<string | undefined>(
     undefined
@@ -177,7 +188,7 @@ export const PlotParams = ({
         root
         dropdown
         onChangeOpen={(open) => {
-          if (open === false) {
+          if (!open) {
             setOpen(null);
           }
         }}
@@ -191,7 +202,7 @@ export const PlotParams = ({
         <MenuList
           key="source-table"
           open={open === 'source-table'}
-          onChangeOpen={() => setOpen('source-table')}
+          onChangeOpen={onChangeOpen('source-table')}
           itemTrigger={
             <TriggerMenuItem
               icon={<Table />}
@@ -218,7 +229,7 @@ export const PlotParams = ({
         <MenuList
           key="chart-type"
           open={open === 'chart-type'}
-          onChangeOpen={() => setOpen('chart-type')}
+          onChangeOpen={onChangeOpen('chart-type')}
           itemTrigger={
             <TriggerMenuItem
               icon={<Plot />}
@@ -246,7 +257,7 @@ export const PlotParams = ({
           <MenuList
             key="colors"
             open={open === 'colors'}
-            onChangeOpen={() => setOpen('colors')}
+            onChangeOpen={onChangeOpen('colors')}
             itemTrigger={
               <TriggerMenuItem
                 icon={<List />}
@@ -274,7 +285,7 @@ export const PlotParams = ({
           <MenuList
             key="slice-size"
             open={open === 'slice-size'}
-            onChangeOpen={() => setOpen('slice-size')}
+            onChangeOpen={onChangeOpen('slice-size')}
             itemTrigger={
               <TriggerMenuItem
                 icon={<List />}
@@ -300,7 +311,7 @@ export const PlotParams = ({
           <MenuList
             key="color-scheme"
             open={open === 'color-scheme'}
-            onChangeOpen={() => setOpen('color-scheme')}
+            onChangeOpen={onChangeOpen('color-scheme')}
             itemTrigger={
               <TriggerMenuItem icon={<Brush />} selectedPreview={colorScheme}>
                 <div css={{ minWidth: '132px' }}>Color scheme</div>
@@ -332,9 +343,9 @@ export const PlotParams = ({
             <MenuList
               key="label"
               open={open === 'label'}
-              onChangeOpen={() => setOpen('label')}
+              onChangeOpen={onChangeOpen('label')}
               itemTrigger={
-                <TriggerMenuItem selectedPreview={xColumnName}>
+                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
                   <div css={{ minWidth: '132px' }}>Label</div>
                 </TriggerMenuItem>
               }
@@ -351,9 +362,9 @@ export const PlotParams = ({
             <MenuList
               key="value"
               open={open === 'value'}
-              onChangeOpen={() => setOpen('value')}
+              onChangeOpen={onChangeOpen('value')}
               itemTrigger={
-                <TriggerMenuItem selectedPreview={yColumnName}>
+                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
                   <div css={{ minWidth: '132px' }}>Value</div>
                 </TriggerMenuItem>
               }
@@ -373,9 +384,9 @@ export const PlotParams = ({
           <MenuList
             key="point-size"
             open={open === 'point-size'}
-            onChangeOpen={() => setOpen('point-size')}
+            onChangeOpen={onChangeOpen('point-size')}
             itemTrigger={
-              <TriggerMenuItem>
+              <TriggerMenuItem icon={<List />} selectedPreview={sizeColumnName}>
                 <div css={{ minWidth: '132px' }}>Point size</div>
               </TriggerMenuItem>
             }
