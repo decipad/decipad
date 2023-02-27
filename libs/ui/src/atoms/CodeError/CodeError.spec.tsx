@@ -12,13 +12,9 @@ it('renders message when hovering the icon', async () => {
 
   expect(screen.queryByText('Message')).toBeNull();
 
-  await userEvent.hover(screen.getByTitle(/Warning/i));
+  await act(async () => userEvent.hover(screen.getByTitle(/Warning/i)));
 
-  act(() => {
-    waitFor(async () =>
-      expect(await screen.findByText('Message')).toBeInTheDocument()
-    );
-  });
+  waitFor(() => expect(screen.getByText('Message')).toBeInTheDocument());
 });
 
 it('renders documentation url when hovering the icon', async () => {
@@ -26,15 +22,12 @@ it('renders documentation url when hovering the icon', async () => {
 
   expect(screen.queryByText(/doc/i)).toBeNull();
 
-  await userEvent.hover(screen.getByTitle(/Warning/i));
+  await act(async () => userEvent.hover(screen.getByTitle(/Warning/i)));
 
-  act(() => {
-    waitFor(() => expect(screen.findByText(/doc/i)).toBeInTheDocument());
-    waitFor(() =>
-      expect(screen.findByText(/doc/i)).toHaveAttribute(
-        'href',
-        'http://decipad.com/'
-      )
-    );
+  waitFor(() => {
+    const elem = screen.getByText(/doc/i);
+
+    expect(elem).toBeInTheDocument();
+    expect(elem).toHaveAttribute('href', 'http://decipad.com');
   });
 });
