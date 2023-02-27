@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { act } from 'react-dom/test-utils';
 import { NotebookAvatars, NotebookAvatarsProps } from './NotebookAvatars';
 
 const props: NotebookAvatarsProps = {
@@ -50,31 +51,25 @@ describe('NotebookAvatars Molecule', () => {
 
     expect(screen.queryByText('Chris Doe')).toBeNull();
 
-    await userEvent.hover(screen.getByText('Ch'));
+    await act(async () => {
+      userEvent.hover(screen.getByText('Ch'));
+    });
 
-    waitFor(async () =>
-      expect(await screen.findByText('Chris Doe')).toBeInTheDocument()
-    );
-    waitFor(async () =>
-      expect(await screen.findByText('Owner')).toBeInTheDocument()
-    );
+    waitFor(() => expect(screen.getByText('Chris Doe')).toBeInTheDocument());
+    waitFor(() => expect(screen.getByText('Owner')).toBeInTheDocument());
 
-    await userEvent.hover(screen.getByText('Jo'));
+    await act(async () => {
+      userEvent.hover(screen.getByText('Jo'));
+    });
 
-    waitFor(async () =>
-      expect(await screen.findByText('Joe Doe')).toBeInTheDocument()
-    );
-    waitFor(async () =>
-      expect(await screen.findByText('Can Edit')).toBeInTheDocument()
-    );
+    waitFor(() => expect(screen.getByText('Joe Doe')).toBeInTheDocument());
+    waitFor(() => expect(screen.getByText('Can Edit')).toBeInTheDocument());
 
-    await userEvent.hover(screen.getByText('Bl'));
+    await act(async () => {
+      userEvent.hover(screen.getByText('Bl'));
+    });
 
-    waitFor(async () =>
-      expect(await screen.findByText('Blake Doe')).toBeInTheDocument()
-    );
-    waitFor(async () =>
-      expect(await screen.findByText('View Only')).toBeInTheDocument()
-    );
+    waitFor(() => expect(screen.getByText('Blake Doe')).toBeInTheDocument());
+    waitFor(() => expect(screen.getByText('View Only')).toBeInTheDocument());
   });
 });
