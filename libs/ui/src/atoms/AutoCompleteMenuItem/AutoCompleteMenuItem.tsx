@@ -62,8 +62,7 @@ const explanationIdentifierStyles = css(identifierStyles, {
 });
 
 const explanationTextStyles = css({
-  padding: '0.25rem',
-  paddingTop: '0.5rem',
+  padding: '0.5rem 0.25rem 0.25rem',
   code: css(smallCode, {
     marginTop: '0.25rem',
     display: 'block',
@@ -136,32 +135,30 @@ export const AutoCompleteMenuItem = ({
         theme="light"
         open={(hovering || (focused && !hoveringSome)) && explanation != null}
         trigger={
-          <div>
-            <div css={wrapperStyles(focused)}>
-              <button
-                role="menuitem"
-                css={styles}
-                onMouseDown={(event) => {
-                  onExecute();
-                  event.stopPropagation();
-                  event.preventDefault();
-                }}
-                ref={itemRef}
-              >
-                <span css={iconStyles}>
-                  {{
-                    number: <Number />,
-                    string: <Text />,
-                    date: <Calendar />,
-                    table: <Table />,
-                    function: <Formula />,
-                  }[type] || <Number />}
-                </span>
-                <div css={textStyles}>
-                  <strong css={identifierStyles}>{identifier}</strong>
-                </div>
-              </button>
-            </div>
+          <div css={wrapperStyles(focused)}>
+            <button
+              role="menuitem"
+              css={styles}
+              onMouseDown={(event) => {
+                onExecute();
+                event.stopPropagation();
+                event.preventDefault();
+              }}
+              ref={itemRef}
+            >
+              <span css={iconStyles}>
+                {{
+                  number: <Number />,
+                  string: <Text />,
+                  date: <Calendar />,
+                  table: <Table />,
+                  function: <Formula />,
+                }[type] || <Number />}
+              </span>
+              <div css={textStyles}>
+                <strong css={identifierStyles}>{identifier}</strong>
+              </div>
+            </button>
           </div>
         }
       >
