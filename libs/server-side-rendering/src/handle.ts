@@ -15,7 +15,7 @@ export const fallbackHandler = asap(fallbackHandlerParams);
 
 export const handle =
   (handler: Handler): Handler =>
-  async (req) => {
+  async (req, context, callback) => {
     const timeoutHandler = async () => {
       await timeout(RENDER_TIMEOUT_MS);
       // report timeout
@@ -24,5 +24,8 @@ export const handle =
       );
       return fallbackHandler(req);
     };
-    return Promise.race([timeoutHandler(), trace(handler)(req)]);
+    return Promise.race([
+      timeoutHandler(),
+      trace(handler)(req, context, callback),
+    ]);
   };

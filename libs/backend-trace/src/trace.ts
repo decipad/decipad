@@ -27,7 +27,7 @@ const handleErrors = <
   handle: Handler<TReq, TRes>
 ): Handler<TReq, TRes> =>
   SentryAWSLambda.wrapHandler(
-    async (event: TReq, context?: Context): Promise<TRes> => {
+    async (event: TReq, context: Context): Promise<TRes> => {
       try {
         const resp = await new Promise<TRes>((resolve, reject) => {
           const callback = (
