@@ -34,8 +34,6 @@ const imageContainer = css({
   height: '100%',
 });
 
-// const team = ['giulia@n1n.co', 'nuno@n1n.co', 'kelly@n1n.co', 'simao@n1n.co'];
-
 interface AccountSetupFlow1Props {
   next?: () => void;
 }
@@ -77,7 +75,10 @@ export const AccountSetupFlow1 = ({ next = noop }: AccountSetupFlow1Props) => {
         }
         right={
           <div css={imageContainer}>
-            <img src={isDarkMode ? calculationImgDark : calculationImgLight} />
+            <img
+              src={isDarkMode ? calculationImgDark : calculationImgLight}
+              alt="Notebook illustration"
+            />
           </div>
         }
       />

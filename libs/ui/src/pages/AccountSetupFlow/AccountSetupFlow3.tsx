@@ -13,7 +13,6 @@ import {
   p16Regular,
   cssVar,
   setCssVar,
-  blue400,
   p10Regular,
   purple300,
   p14Medium,
@@ -43,10 +42,6 @@ const compactGroupStyles = css(groupStyles, {
 
 const linkStyles = css({
   textDecoration: 'underline',
-});
-
-const blueLinkStyles = css({
-  color: blue400.rgb,
 });
 
 const avatarStyles = css({
