@@ -1,5 +1,6 @@
 export const loadCrucialDependencies = async () => {
   await Promise.all([
+    import(/* webpackChunkName: "app-with-meta" */ './AppWithMeta'),
     import(
       /* webpackChunkName: "workspace" */ './workspaces/workspace/Workspace'
     ),
