@@ -7,17 +7,20 @@ import { codeBlock } from '../../styles';
 import { cssVar } from '../../primitives';
 import { Formula, Number } from '../../icons';
 
-const varStyles = (type: 'simple' | 'formula') =>
-  css(codeBlock.structuredVariableStyles, {
+const varStyles = css(codeBlock.structuredVariableStyles, {
+  display: 'flex',
+  alignItems: 'center',
+});
+
+const backgroundColorStyles = (isValue: boolean) =>
+  css({
     padding: '4px 8px',
     borderRadius: '6px',
-    background:
-      type === 'formula'
-        ? cssVar('structuredCalculationVariableColor')
-        : cssVar('structuredCalculationSimpleColor'),
     display: 'flex',
     alignItems: 'center',
-    width: 'fit-content',
+    background: isValue
+      ? cssVar('structuredCalculationSimpleColor')
+      : cssVar('structuredCalculationVariableColor'),
   });
 
 const iconStyles = css({
@@ -40,8 +43,6 @@ const emptyStyles = css({
 });
 
 const formulaIconStyles = css({
-  position: 'absolute',
-  left: '-18px',
   width: '16px',
   height: '100%',
   display: 'flex',
@@ -64,18 +65,14 @@ export const CodeVariableDefinition = ({
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
   return (
-    <span
-      css={[varStyles(isValue ? 'simple' : 'formula'), empty && emptyStyles]}
-    >
-      {!isValue && (
-        <span css={formulaIconStyles}>
-          <Formula />
+    <span css={[varStyles, empty && emptyStyles]}>
+      <span css={formulaIconStyles}>{!isValue && <Formula />}</span>
+      <span css={backgroundColorStyles(isValue)}>
+        <span css={[Icon && iconStyles]} contentEditable={false}>
+          {Icon && <Icon />}
         </span>
-      )}
-      <span css={Icon && iconStyles} contentEditable={false}>
-        {Icon && <Icon />}
+        <span>{children}</span>
       </span>
-      <span>{children}</span>
     </span>
   );
 };
