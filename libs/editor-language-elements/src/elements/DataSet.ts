@@ -1,9 +1,7 @@
 import { AST, getExprRef, Program } from '@decipad/computer';
 import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
-import DeciNumber from '@decipad/number';
 import { getNodeString } from '@udecode/plate';
-import { unitToAST } from 'libs/parse/src/utils/unitToAST';
 import { InteractiveLanguageElement } from '../types';
 import { statementToIdentifiedBlock } from '../utils/statementToIdentifiedBlock';
 
@@ -56,21 +54,7 @@ export const DataSet: InteractiveLanguageElement = {
               astNode('generic-identifier', '%')
             );
           } else {
-            const newUnit = unitToAST(
-              typeof col.unit === 'string'
-                ? [
-                    {
-                      unit: col.unit,
-                      known: false,
-                      exp: new DeciNumber(1),
-                      multiplier: new DeciNumber(1),
-                    },
-                  ]
-                : col.unit
-            );
-            if (newUnit) {
-              sourceColumn = astNode('directive', 'as', sourceColumn, newUnit);
-            }
+            sourceColumn = astNode('directive', 'as', sourceColumn, col.unit);
           }
         }
 

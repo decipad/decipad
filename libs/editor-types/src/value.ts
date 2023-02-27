@@ -1,5 +1,5 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
-import { Unit } from '@decipad/language';
+import { AST, Unit } from '@decipad/language';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
@@ -222,7 +222,7 @@ export interface DataSetElement extends BaseElement {
 export interface DataSetRowElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET_ROW;
   sourceColumn: string | null;
-  unit?: string | Unit[];
+  unit?: AST.Expression | '%' | undefined;
   children: [StructuredVarnameElement];
 }
 

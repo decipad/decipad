@@ -13,7 +13,7 @@ import { cssVar, MenuItem, MenuList, StructuredInputUnits } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { findNodePath, getParentNode, removeNodes } from '@udecode/plate';
 import { Caret, Number, Trash } from 'libs/ui/src/icons';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
@@ -28,16 +28,6 @@ export const DataSetRow: PlateComponent = ({
   const computer = useComputer();
   const editor = useTEditorRef();
   const onChangeUnit = useElementMutatorCallback(editor, element, 'unit');
-
-  const parseUnit = useMemo(
-    () => computer.getUnitFromText.bind(computer),
-    [computer]
-  );
-
-  const formatUnit = useMemo(
-    () => computer.formatUnit.bind(computer),
-    [computer]
-  );
 
   const path = findNodePath(editor, element);
   const parent = getParentNode<DataSetElement>(editor, path!)![0];
@@ -116,8 +106,7 @@ export const DataSetRow: PlateComponent = ({
         <StructuredInputUnits
           unit={element.unit}
           onChangeUnit={onChangeUnit}
-          onParseUnit={parseUnit}
-          formatUnit={formatUnit}
+          showUnit={true}
         />
       </div>
       <aside

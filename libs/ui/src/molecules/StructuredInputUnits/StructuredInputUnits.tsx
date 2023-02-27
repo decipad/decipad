@@ -17,6 +17,8 @@ import { p13Medium } from '../../primitives';
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;
   readonly onChangeUnit: (unit?: AST.Expression | '%' | undefined) => void;
+  /** Show the actual unit or the category it belongs to */
+  readonly showUnit?: boolean;
 }
 
 const ExpandableColumnsArr = [
@@ -95,6 +97,7 @@ const u = (unit: string | UnitOfMeasure): AST.Expression | '%' | undefined => {
 };
 
 export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
+  showUnit = false,
   unit,
   onChangeUnit,
 }) => {
@@ -112,6 +115,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   const stringUnit = unit
     ? unit === '%'
       ? 'Percentage'
+      : showUnit
+      ? unit.args[0]?.toString() || ''
       : unitCategories[unit.args[0]?.toString() || '']
     : '';
 
