@@ -1,11 +1,14 @@
 import { css } from '@emotion/react';
 import { noop, zip } from 'lodash';
-import { ComponentProps } from 'react';
+import { ComponentProps, ReactNode, useEffect, useState } from 'react';
 import { FC } from 'react';
-import { CellInput, ErrorMessage } from '../../atoms';
+import { CellInput, ErrorMessage, Label, Toast } from '../../atoms';
 import { Plot as PlotIcon } from '../../icons';
+import { cssVar, p12Medium } from '../../primitives';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
+
+type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
 const plotIconSizeStyles = css({
   display: 'grid',
@@ -28,6 +31,47 @@ const plotBlockStyles = css({
 const plotStyles = css({
   alignSelf: 'center',
 });
+
+interface SelectInputProps {
+  readonly labelText: string;
+  readonly children: ReactNode;
+  readonly value: string;
+  readonly setValue: StringSetter;
+}
+
+const selectFontStyles = css(p12Medium);
+
+const selectStyles = css({
+  backgroundColor: cssVar('highlightColor'),
+  width: '100%',
+  maxWidth: '140px',
+});
+
+const SelectInput = ({
+  labelText,
+  children,
+  value,
+  setValue,
+}: SelectInputProps): ReturnType<FC> => {
+  return (
+    <Label
+      renderContent={(id) => (
+        <select
+          css={[selectFontStyles, selectStyles]}
+          id={id}
+          onChange={(ev) => {
+            setValue(ev.target.value);
+          }}
+          value={value}
+        >
+          {children}
+        </select>
+      )}
+    >
+      <span css={selectFontStyles}>{labelText}:</span>
+    </Label>
+  );
+};
 
 interface PlotBlockProps {
   readOnly?: boolean;
@@ -76,7 +120,7 @@ export const PlotBlock = ({
           <TableSearch
             varNames={plotParams.sourceVarNameOptions as readonly string[]}
             exprRefs={plotParams.sourceExprRefOptions as readonly string[]}
-            onSelect={plotParams.setSourceVarName}
+            setTable={plotParams.setSourceVarName}
           />
         )}
       </>
@@ -87,30 +131,39 @@ export const PlotBlock = ({
 const TableSearch = ({
   varNames,
   exprRefs,
-  onSelect,
+  setTable,
 }: {
   varNames: readonly string[];
   exprRefs: readonly string[];
-  onSelect: any;
+  setTable: (s: string) => void;
 }) => {
+  const [value, setValue] = useState('');
   const tables = zip(varNames, exprRefs);
+  useEffect(() => {
+    if (value !== '') {
+      setTable(value);
+    }
+  }, [value]);
+
+  if (exprRefs.length === 0) {
+    return (
+      <Toast appearance="warning">
+        You can't create a chart because this document does not include any
+        tables
+      </Toast>
+    );
+  }
 
   return (
     <div>
-      <label>Select a table</label>
-      <select
-        autoFocus
-        onChange={(e) => {
-          onSelect(e.target.value);
-        }}
-      >
+      <SelectInput labelText="Select a table" value={value} setValue={setValue}>
         <option value=""></option>
         {tables.map(([varName, exprRef]) => {
           if (varName === undefined || exprRef === undefined) return undefined;
 
           return <option value={exprRef}>{varName}</option>;
         })}
-      </select>
+      </SelectInput>
     </div>
   );
 };
