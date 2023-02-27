@@ -11,6 +11,7 @@ import {
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { LoadingFilter } from '@decipad/ui';
+import { isServerSideRendering } from '@decipad/support';
 import { Plate } from '@udecode/plate';
 import { EditorLayout, EditorPlaceholder } from 'libs/ui/src/atoms';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
@@ -105,7 +106,7 @@ export const Editor = (props: EditorProps) => {
                       // Only respect write locks here and not the readOnly prop.
                       // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
                       // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked
+                      isWritingLocked || isServerSideRendering()
                     }
                     disableCorePlugins={{
                       history: true,
