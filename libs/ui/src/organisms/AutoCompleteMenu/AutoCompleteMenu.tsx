@@ -159,6 +159,7 @@ export const AutoCompleteMenu = ({
 
   const searchGroups = useMemo(
     () =>
+      !!search &&
       groups.map(
         (group): SearchGroup => ({
           group,
@@ -169,18 +170,20 @@ export const AutoCompleteMenu = ({
           }),
         })
       ),
-    [groups]
+    [groups, search]
   );
 
   const groupsWithItemsFiltered = useMemo(
     () =>
-      searchGroups.map(
-        (searchGroup): SearchResultGroup => ({
-          group: searchGroup.group,
-          items: searchGroup.index.search(search).map(({ item }) => item),
-        })
-      ),
-    [search, searchGroups]
+      (searchGroups &&
+        searchGroups?.map(
+          (searchGroup): SearchResultGroup => ({
+            group: searchGroup.group,
+            items: searchGroup.index.search(search).map(({ item }) => item),
+          })
+        )) ||
+      groups,
+    [groups, search, searchGroups]
   );
 
   const [matchingIdentifiers, setMathingIdentifiers] = useState(
