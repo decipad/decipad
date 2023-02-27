@@ -79,20 +79,18 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       Type.combine(
         rate.isScalar('number'),
         numberOfPayments.isScalar('number'),
-        loanAmount.isScalar('number')
+        loanAmount.isScalar('number'),
+        loanAmount.divideUnit(numberOfPayments.unit)
       ),
-    fn: ([_rate, _numberOfPayments, _loanAmount]) => {
+    fn: ([_rate, _numberOfPeriods, _loanAmount]) => {
       const rate = getInstanceof(_rate, DeciNumber);
-      const numberOfPayments = getInstanceof(_numberOfPayments, DeciNumber);
+      const numberOfPeriods = getInstanceof(_numberOfPeriods, DeciNumber);
       const loanAmount = getInstanceof(_loanAmount, DeciNumber);
 
-      const compounded = getDefined(
-        compoundOperators.compoundrate.fn?.([
-          rate.div(repsPerTime),
-          repsPerTime.mul(time),
-        ])
-      );
-      return compounded.add(ONE).mul(initial);
+      return loanAmount
+        .mul(rate)
+        .mul(ONE.add(rate).pow(numberOfPeriods))
+        .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
     explanation:
       'calculate the payment amount for a loan based on the loan amount, interest rate, and number of payments.\nSyntax:\n```paymentamounts(interestRate, numberOfPayments, loanAmount)\n```',

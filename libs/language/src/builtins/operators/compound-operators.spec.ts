@@ -36,11 +36,11 @@ describe('compound operators', () => {
   });
 
   it('paymentamounts', async () => {
-    expect(await runCode(`paymentamounts(0.25%, 60, 20kusd)`))
+    expect(await runCode(`paymentamounts(0.25%, 60 months, 20kusd)`))
       .toMatchInlineSnapshot(`
       Object {
-        "type": usd,
-        "value": DeciNumber(241.144391866833826),
+        "type": months^-1.usd,
+        "value": DeciNumber(359.373813281262787),
       }
     `);
   });
