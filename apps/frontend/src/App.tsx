@@ -60,7 +60,16 @@ export const App: FC = () => {
             </RequireSession>
           }
         />
-        <Route path={`${notebooks.template}/*`} element={<Notebooks />} />
+        <Route
+          path={`${notebooks.template}/*`}
+          element={
+            <LazyRoute>
+              <RequireOnboard>
+                <Notebooks />
+              </RequireOnboard>
+            </LazyRoute>
+          }
+        />
 
         <Route
           path={playground.template}
