@@ -88,6 +88,7 @@ const buttonTextStyles = css(p13Medium, {
 type SubMenuKey =
   | 'source-table'
   | 'chart-type'
+  | 'shape'
   | 'colors'
   | 'color-scheme'
   | 'slice-size'
@@ -253,6 +254,34 @@ export const PlotParams = ({
             );
           })}
         </MenuList>
+        {shapes.includes(markType) && (
+          <MenuList
+            key="shape"
+            open={open === 'shape'}
+            onChangeOpen={onChangeOpen('shape')}
+            itemTrigger={
+              <TriggerMenuItem selectedPreview={shape}>
+                <div css={{ minWidth: '132px' }}>Shape</div>
+              </TriggerMenuItem>
+            }
+          >
+            {shapes.map((s) => {
+              // const type = shapes.includes(mark) ? 'point' : mark;
+
+              return (
+                <MenuItem
+                  key={s}
+                  selected={shape === s}
+                  onSelect={() => {
+                    setShape(s);
+                  }}
+                >
+                  <div css={{ minWidth: '160px' }}>{s}</div>
+                </MenuItem>
+              );
+            })}
+          </MenuList>
+        )}
         {(markType === 'bar' || markType === 'arc') && (
           <MenuList
             key="colors"
