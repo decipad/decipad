@@ -27,7 +27,7 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "BUILD_PATH='../../apps/backend/src/http/get-n-000notebookid' ../../node_modules/.bin/craco build --debug",
+        "command": "CI=false BUILD_PATH='../../apps/backend/src/http/get-n-000notebookid' ../../node_modules/.bin/craco build --debug",
         "cwd": "libs/server-side-rendering"
       }
     },
