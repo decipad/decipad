@@ -63,11 +63,9 @@ export const App: FC = () => {
         <Route
           path={`${notebooks.template}/*`}
           element={
-            <LazyRoute>
-              <RequireOnboard>
-                <Notebooks />
-              </RequireOnboard>
-            </LazyRoute>
+            <RequireOnboard>
+              <Notebooks />
+            </RequireOnboard>
           }
         />
 
