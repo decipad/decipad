@@ -14,7 +14,6 @@ import { createPortal } from 'react-dom';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, LazyRoute, RequireSession, RouteEvents } from './meta';
-import Notebooks from './notebooks/Notebooks';
 import { Onboard } from './Onboard/Onboard';
 import { RequireOnboard } from './Onboard/RequireOnboard';
 import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
@@ -22,9 +21,9 @@ import { NotebookRedirect, WorkspaceRedirect } from './url-compat';
 export const loadWorkspaces = () =>
   import(/* webpackChunkName: "workspaces" */ './workspaces/Workspaces');
 const Workspaces = lazy(loadWorkspaces);
-// export const loadNotebooks = () =>
-//   import(/* webpackChunkName: "notebooks" */ './notebooks/Notebooks');
-// const Notebooks = lazy(loadNotebooks);
+export const loadNotebooks = () =>
+  import(/* webpackChunkName: "notebooks" */ './notebooks/Notebooks');
+const Notebooks = lazy(loadNotebooks);
 export const loadPlayground = () =>
   import(/* webpackChunkName: "playground" */ './playground/Playground');
 const Playground = lazy(loadPlayground);

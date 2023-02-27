@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { CacheProvider } from '@emotion/react';
 import { SessionProvider } from 'next-auth/react';
@@ -11,6 +11,7 @@ import suppressWarnings from './suppressWarnings';
 import AppLoader from './AppLoader';
 import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 import { requiresHydration } from './utils/requiresHydration';
+import { loadCrucialDependencies } from './loadCrucialDependencies';
 
 suppressWarnings();
 
@@ -36,11 +37,14 @@ if (container) {
     </StrictMode>
   );
   if (requiresHydration()) {
-    // hydrateRoot(container, app, {
-    //   onRecoverableError: (err) => {
-    //     console.error('Error caught while hydrating:', err);
-    //   },
-    // });
+    (async () => {
+      await loadCrucialDependencies();
+      hydrateRoot(container, app, {
+        onRecoverableError: (err) => {
+          console.error('Error caught while hydrating:', err);
+        },
+      });
+    })();
   } else {
     const root = createRoot(container);
     root.render(app);
