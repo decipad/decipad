@@ -271,7 +271,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fnValues: median,
     functionSignature: 'column<R> -> R',
     explanation:
-      'Gives you the median value of all elements on a list or column of numbers\n\nExample: `average(Table.Column)`',
+      'Gives you the median value of all elements on a list or column of numbers\n\nExample: `median(Table.Column)`',
   },
   sqrt: {
     argCount: 1,
