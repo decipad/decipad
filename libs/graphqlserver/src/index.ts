@@ -1,6 +1,6 @@
 import {
   APIGatewayProxyCallback,
-  APIGatewayProxyEvent,
+  APIGatewayProxyEventV2,
   APIGatewayProxyResult,
   Context as LambdaContext,
   Handler,
@@ -11,7 +11,7 @@ import { debug } from './debug';
 
 type AdditionalContext = {
   additionalHeaders?: Map<string, string>;
-  event?: APIGatewayProxyEvent;
+  event?: APIGatewayProxyEventV2;
 };
 type Context = LambdaContext & AdditionalContext;
 
@@ -25,7 +25,7 @@ export default function createHandler(): Handler {
 
   return trace(
     (
-      event: APIGatewayProxyEvent,
+      event: APIGatewayProxyEventV2,
       context?: Context,
       _callback?: APIGatewayProxyCallback
     ) => {
@@ -61,18 +61,20 @@ export default function createHandler(): Handler {
         context.additionalHeaders = new Map();
       }
 
-      event.httpMethod = event.httpMethod
-        ? event.httpMethod
-        : (event.requestContext as unknown as { http: { method: string } }).http
-            .method;
+      const adaptedEvent = {
+        ...event,
+        httpMethod:
+          'httpMethod' in event && event.httpMethod
+            ? event.httpMethod
+            : (event.requestContext as unknown as { http: { method: string } })
+                .http.method,
+        path: (event.requestContext as unknown as { http: { path: string } })
+          .http.path,
+      };
 
-      event.path = (
-        event.requestContext as unknown as { http: { path: string } }
-      ).http.path;
+      debug('adaptedEvent: %j', adaptedEvent);
 
-      debug('event: %j', event);
-
-      const p = handler(event, context, callback);
+      const p = handler(adaptedEvent, context as Context, callback);
       if (p) {
         p.then((result) => callback(null, result)).catch((err) =>
           callback(err)

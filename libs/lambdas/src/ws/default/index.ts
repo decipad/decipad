@@ -3,13 +3,12 @@ import { onMessage } from '@decipad/sync-connection-lambdas';
 import tables from '@decipad/tables';
 import { trace } from '@decipad/backend-trace';
 import { Buffer } from 'buffer';
-import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import EventEmitter from 'events';
 import { EventType } from '../../types';
 
 EventEmitter.defaultMaxListeners = 1000;
 
-export const handler: APIGatewayProxyHandlerV2 = trace(
+export const handler = trace(
   async (event: EventType) => {
     const connId = event.requestContext.connectionId;
     if (!event.body) {

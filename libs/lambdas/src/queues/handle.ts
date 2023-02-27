@@ -1,8 +1,9 @@
 import { captureException, trace } from '@decipad/backend-trace';
+import { APIGatewayProxyEventV2 } from 'aws-lambda';
 
 type Handler = (payload: any) => Promise<void>;
 
-type Event = {
+type Event = APIGatewayProxyEventV2 & {
   Records: Array<{
     body: string;
   }>;

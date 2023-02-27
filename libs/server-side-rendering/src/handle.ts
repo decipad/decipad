@@ -13,8 +13,6 @@ const fallbackHandlerParams = {
 };
 export const fallbackHandler = asap(fallbackHandlerParams);
 
-const errorHandler = (handler: Handler): Handler => trace(handler);
-
 export const handle =
   (handler: Handler): Handler =>
   async (req) => {
@@ -26,5 +24,5 @@ export const handle =
       );
       return fallbackHandler(req);
     };
-    return Promise.race([timeoutHandler(), errorHandler(handler)(req)]);
+    return Promise.race([timeoutHandler(), trace(handler)(req)]);
   };

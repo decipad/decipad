@@ -5,10 +5,6 @@ import {
 } from 'aws-lambda';
 
 export type Request = APIGatewayProxyEvent;
-export type Response =
-  | APIGatewayProxyStructuredResultV2
-  | string
-  | undefined
-  | void;
+export type Response = APIGatewayProxyStructuredResultV2;
 
 export type Handler = (req: Request) => void | Promise<Response>;

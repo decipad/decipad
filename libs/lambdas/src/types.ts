@@ -1,6 +1,6 @@
 import {
   APIGatewayProxyEventV2WithRequestContext,
-  APIGatewayProxyEventV2 as APIGatewayProxyEvent,
+  APIGatewayProxyEventV2,
 } from 'aws-lambda';
 
 export * from '@decipad/backendtypes';
@@ -8,4 +8,4 @@ export * from '@decipad/backendtypes';
 export type EventType = APIGatewayProxyEventV2WithRequestContext<{
   connectionId: string;
 }> &
-  APIGatewayProxyEvent;
+  APIGatewayProxyEventV2;
