@@ -3,6 +3,7 @@ import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { FC, ReactNode, useContext } from 'react';
 import { Caret } from '../../icons';
 import { Depth } from '../../molecules/MenuList/MenuList';
+import { grey400, p12Medium } from '../../primitives';
 import { menu } from '../../styles';
 
 const iconWrapperStyles = css({
@@ -17,6 +18,13 @@ const childrenWrapperStyles = css({
 const caretRightWrapper = css({
   height: '16px',
   width: '16px',
+});
+
+const selectedPreviewStyles = css({
+  p12Medium,
+  ...{
+    color: grey400.rgb,
+  },
 });
 
 interface TriggerMenuItemProps {
@@ -40,7 +48,9 @@ export const TriggerMenuItem: FC<TriggerMenuItemProps> = ({
     <DropdownMenuTriggerElement css={menu.itemStyles} data-selected={selected}>
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span css={childrenWrapperStyles}>{children}</span>
-      {selectedPreview && <span>{selectedPreview}</span>}
+      {selectedPreview && (
+        <span css={selectedPreviewStyles}>{selectedPreview}</span>
+      )}
       <span css={caretRightWrapper}>
         <Caret variant="right" />
       </span>
