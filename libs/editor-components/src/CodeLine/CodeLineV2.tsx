@@ -247,6 +247,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   : varResult?.result.type
               }
               isValue={simpleValue != null}
+              allowTypeChange={true}
             >
               {props.children}
             </CodeVariableDefinition>

@@ -53,11 +53,15 @@ interface NonInteractiveCodeVariableProps {
   readonly children: ReactNode;
   readonly empty: boolean;
   readonly type?: SerializedType | CellValueType;
+  /** Is this a simple value (just a number), or a calculation(2 + 5) */
   readonly isValue?: boolean;
+  /** Do you want the UI to change if the calculation changes type? */
+  readonly allowTypeChange?: boolean;
 }
 
 export const CodeVariableDefinition = ({
   isValue = true,
+  allowTypeChange = false,
   empty,
   children,
   type,
@@ -67,7 +71,7 @@ export const CodeVariableDefinition = ({
   return (
     <span css={[varStyles, empty && emptyStyles]}>
       <span css={formulaIconStyles}>{!isValue && <Formula />}</span>
-      <span css={backgroundColorStyles(isValue)}>
+      <span css={backgroundColorStyles(!allowTypeChange || isValue)}>
         <span css={[Icon && iconStyles]} contentEditable={false}>
           {Icon && <Icon />}
         </span>
