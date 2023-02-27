@@ -26,8 +26,8 @@ export default function createHandler(): Handler {
   return trace(
     (
       event: APIGatewayProxyEvent,
-      context: Context,
-      _callback: APIGatewayProxyCallback
+      context?: Context,
+      _callback?: APIGatewayProxyCallback
     ) => {
       let calledBack = false;
       const callback = (
@@ -38,26 +38,28 @@ export default function createHandler(): Handler {
           return;
         }
         calledBack = true;
-        if (!context.additionalHeaders) {
+        if (!context?.additionalHeaders) {
           throw new Error('missing additional headers');
         }
         if (!reply) {
           throw new Error('missing reply');
         }
 
-        if (!err && context.additionalHeaders.size > 0) {
+        if (!err && context?.additionalHeaders.size > 0) {
           if (!reply.headers) {
             reply.headers = {};
           }
-          for (const [key, value] of context.additionalHeaders) {
+          for (const [key, value] of context?.additionalHeaders ?? []) {
             reply.headers[key] = value;
           }
         }
-        _callback(err, reply);
+        _callback?.(err, reply);
       };
 
-      context.event = event;
-      context.additionalHeaders = new Map();
+      if (context) {
+        context.event = event;
+        context.additionalHeaders = new Map();
+      }
 
       event.httpMethod = event.httpMethod
         ? event.httpMethod

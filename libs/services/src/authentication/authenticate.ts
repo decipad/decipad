@@ -26,7 +26,7 @@ type SessionTokenResult = {
   gotFromSecProtocolHeader?: boolean;
 };
 
-type Request = APIGatewayProxyEvent & {
+export type Request = APIGatewayProxyEvent & {
   cookies?: string[] | null;
 };
 

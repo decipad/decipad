@@ -11,6 +11,7 @@
     { "path": "../config" },
     { "path": "../utils" },
     { "path": "../backendtypes" },
-    { "path": "../fetch" }
+    { "path": "../fetch" },
+    { "path": "../backend-trace" }
   ]
 }

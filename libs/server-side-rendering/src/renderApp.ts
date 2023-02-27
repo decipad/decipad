@@ -8,7 +8,9 @@ import createEmotionServer from '@emotion/server/create-instance';
 
 import { EmotionCache } from '@emotion/react';
 import { Session } from 'next-auth';
+import { captureException } from '@decipad/backend-trace';
 import { bufferStream } from './utils/bufferStream';
+import { RENDER_TIMEOUT_MS } from './constants';
 
 export interface RenderDependencies {
   jsEntryPoint: string;
@@ -27,8 +29,6 @@ ReactDOM.createPortal = (() => {
     'someone created a portal, which is not supported in React SSR'
   );
 }) as unknown as typeof ReactDOM.createPortal;
-
-const RENDER_TIMEOUT_MS = 5_000;
 
 type WindowWithSSR = typeof window & { __DECI_IS_SSR__?: boolean };
 
@@ -61,7 +61,10 @@ export const renderApp = (dependencies: RenderDependencies) => {
         onError,
       });
 
-      const timeout = setTimeout(() => {
+      const timeout = setTimeout(async () => {
+        await captureException(
+          new Error(`app render timed out after ${RENDER_TIMEOUT_MS} ms`)
+        );
         timedOut = true;
         try {
           render();

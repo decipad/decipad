@@ -19,7 +19,7 @@ function handleErrors(handle: Handler): Handler {
   return SentryAWSLambda.wrapHandler(
     async (
       event: WSRequest,
-      context: Context
+      context?: Context
     ): Promise<APIGatewayProxyResultV2> => {
       try {
         const resp = await new Promise((resolve, reject) => {
@@ -57,7 +57,10 @@ function handleErrors(handle: Handler): Handler {
   );
 }
 
-export const trace = (handle: Handler, options: TraceOptions = {}): Handler => {
+export const trace = <TReq, TRes>(
+  handle: Handler<TReq, TRes>,
+  options: TraceOptions = {}
+): Handler => {
   initTrace(options);
   return handleErrors(handle);
 };

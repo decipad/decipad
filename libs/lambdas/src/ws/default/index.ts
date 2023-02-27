@@ -5,11 +5,12 @@ import { trace } from '@decipad/backend-trace';
 import { Buffer } from 'buffer';
 import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import EventEmitter from 'events';
+import { EventType } from '../../types';
 
 EventEmitter.defaultMaxListeners = 1000;
 
 export const handler: APIGatewayProxyHandlerV2 = trace(
-  async (event) => {
+  async (event: EventType) => {
     const connId = event.requestContext.connectionId;
     if (!event.body) {
       // do nothing
@@ -23,14 +24,14 @@ export const handler: APIGatewayProxyHandlerV2 = trace(
 
     const { body } = event;
     if (
-      !(body instanceof Uint8Array) &&
+      !((body as any) instanceof Uint8Array) &&
       !Buffer.isBuffer(body) &&
       typeof body !== 'string'
     ) {
       throw new Error(`Unsupported body type ${typeof body}`);
     }
     const message =
-      body instanceof Uint8Array || Buffer.isBuffer(body)
+      (body as any) instanceof Uint8Array || Buffer.isBuffer(body)
         ? Buffer.from(body)
         : Buffer.from(body, 'base64');
 

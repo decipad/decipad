@@ -6,6 +6,7 @@ import Boom, { boomify } from '@hapi/boom';
 import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import EventEmitter from 'events';
 import { docIdFromPath } from '../path';
+import { EventType } from '../../types';
 
 EventEmitter.defaultMaxListeners = 1000;
 
@@ -14,7 +15,7 @@ function isValidAuthResult(authResult: AuthResult): boolean {
 }
 
 export const handler: APIGatewayProxyHandlerV2 = trace(async function ws(
-  event
+  event: EventType
 ) {
   try {
     const authResult = (await authenticate(event)).filter(isValidAuthResult);
