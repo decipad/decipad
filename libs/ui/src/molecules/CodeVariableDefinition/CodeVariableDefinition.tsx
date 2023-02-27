@@ -5,7 +5,7 @@ import { CellValueType } from '@decipad/editor-types';
 import { getTypeIcon } from '../../utils';
 import { codeBlock } from '../../styles';
 import { cssVar } from '../../primitives';
-import { Formula } from '../../icons';
+import { Formula, Number } from '../../icons';
 
 const varStyles = (type: 'simple' | 'formula') =>
   css(codeBlock.structuredVariableStyles, {
@@ -44,7 +44,7 @@ const formulaIconStyles = css({
   left: '-18px',
   width: '16px',
   height: '100%',
-  display: 'flex',
+  display: 'grid',
   alignItems: 'center',
 });
 
@@ -61,7 +61,7 @@ export const CodeVariableDefinition = ({
   children,
   type,
 }: NonInteractiveCodeVariableProps) => {
-  const Icon = useMemo(() => type && getTypeIcon(type), [type]);
+  const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
   return (
     <span
