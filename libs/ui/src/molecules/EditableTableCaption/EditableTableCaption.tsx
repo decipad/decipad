@@ -4,7 +4,6 @@ import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuList } from '..';
 import { MenuItem } from '../../atoms';
 import * as icons from '../../icons';
-import { Chart } from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
 import {
   markTypeNames,
@@ -181,7 +180,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               dropdown
               trigger={
                 <button css={buttonStyles}>
-                  <span css={iconStyles}>{<Chart />}</span>
+                  <span css={iconStyles}>{<icons.Plot />}</span>
                   <span css={buttonTextStyles}>Create chart</span>
                 </button>
               }

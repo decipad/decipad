@@ -3,7 +3,7 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Brush, List, Plot, Settings, Table } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, grey400, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -15,7 +15,7 @@ type MarkType = typeof markTypes[number];
 export const markTypeNames: Record<MarkType, string> = {
   bar: 'Bar',
   line: 'Line',
-  point: 'Point',
+  point: 'Scatter',
   area: 'Area',
   arc: 'Pie',
 };
@@ -418,6 +418,13 @@ export const PlotParams = ({
               </TriggerMenuItem>
             }
           >
+            <MenuItem key="" onSelect={() => setSizeColumnName('')}>
+              <div
+                css={{ minWidth: '160px', height: '19px', color: grey400.rgb }}
+              >
+                None
+              </div>
+            </MenuItem>
             {columnNameOptions.map((columnNameOption) => (
               <MenuItem
                 key={columnNameOption}
