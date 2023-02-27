@@ -38,12 +38,15 @@ if (container) {
   );
   if (requiresHydration()) {
     (async () => {
-      await loadCrucialDependencies();
-      hydrateRoot(container, app, {
-        onRecoverableError: (err) => {
-          console.error('Error caught while hydrating:', err);
-        },
-      });
+      try {
+        await loadCrucialDependencies();
+      } finally {
+        hydrateRoot(container, app, {
+          onRecoverableError: (err) => {
+            console.error('Error caught while hydrating:', err);
+          },
+        });
+      }
     })();
   } else {
     const root = createRoot(container);
