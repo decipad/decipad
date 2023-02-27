@@ -1,4 +1,4 @@
-import { AST, getExprRef, Program } from '@decipad/computer';
+import { AST, decilang, getExprRef, Program } from '@decipad/computer';
 import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
 import { getNodeString } from '@udecode/plate';
@@ -54,7 +54,7 @@ export const DataSet: InteractiveLanguageElement = {
               astNode('generic-identifier', '%')
             );
           } else {
-            sourceColumn = astNode('directive', 'as', sourceColumn, col.unit);
+            sourceColumn = decilang<AST.Expression>`${sourceColumn} ${col.unit}`;
           }
         }
 
