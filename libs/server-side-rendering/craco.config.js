@@ -40,6 +40,8 @@ const configureWebpack = (_config) => {
     canvas: false,
     bufferutil: false, // needed by ws, not used
     'utf-8-validate': false,
+    'google-gax': false,
+    '@google-cloud/common': false,
   };
 
   config.module = {
