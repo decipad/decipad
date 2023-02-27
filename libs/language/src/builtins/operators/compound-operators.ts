@@ -18,29 +18,26 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       'Calculates the compounded rate for aninitial rate after a set of periods.\n\nExample: ```\ncompoundrate(5%, 36 months)\n```',
   },
   futurevalue: {
-    argCount: 4,
+    argCount: 3,
     noAutoconvert: true,
-    functor: ([initial, rate, repsPerTime, time]) =>
+    functor: ([periodicInterest, nPer, presentValue]) =>
       Type.combine(
-        rate.isScalar('number'),
-        repsPerTime.isScalar('number'),
-        time.isScalar('number'),
-        initial.isScalar('number')
+        periodicInterest.isScalar('number'),
+        nPer.isScalar('number'),
+        presentValue.isScalar('number')
       ),
-    fn: ([_initial, _rate, _repsPerTime, _time]) => {
-      const initial = getInstanceof(_initial, DeciNumber);
-      const rate = getInstanceof(_rate, DeciNumber);
-      const repsPerTime = getInstanceof(_repsPerTime, DeciNumber);
-      const time = getInstanceof(_time, DeciNumber);
+    fn: ([_periodicInterest, _nPer, _presentValue]) => {
+      const presentValue = getInstanceof(_presentValue, DeciNumber);
+      const periodicInterest = getInstanceof(_periodicInterest, DeciNumber);
+      const nPer = getInstanceof(_nPer, DeciNumber);
 
       const compounded = getDefined(
-        compoundOperators.compoundrate.fn?.([
-          rate.div(repsPerTime),
-          repsPerTime.mul(time),
-        ])
+        compoundOperators.compoundrate.fn?.([periodicInterest.div(nPer), nPer])
       );
-      return compounded.add(ONE).mul(initial);
+      return compounded.add(ONE).mul(presentValue);
     },
+    explanation:
+      'The future value (FV) is one of the key metrics in financial planning that defines the value of a current asset in the future. In other words, FV measures how much a given amount of money will be worth at a specific time in the future.\n\nExample: ```\nfuturevalue(5%, 36 months, 50 kusd)\n```',
   },
   fv: {
     aliasFor: 'futurevalue',

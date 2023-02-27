@@ -15,11 +15,11 @@ describe('compound operators', () => {
   });
 
   it('futurevalue', async () => {
-    expect(await runCode(`futurevalue(100k$, 5%, 1, 3 years)`))
+    expect(await runCode(`futurevalue(5%, 3 years, 100k$)`))
       .toMatchInlineSnapshot(`
       Object {
         "type": $,
-        "value": DeciNumber(115762.5),
+        "value": DeciNumber(105083.7(962)),
       }
     `);
   });
