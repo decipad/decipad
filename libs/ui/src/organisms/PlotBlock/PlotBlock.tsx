@@ -1,6 +1,6 @@
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import type { ComponentProps } from 'react';
+import { noop, zip } from 'lodash';
+import { ComponentProps } from 'react';
 import { FC } from 'react';
 import { CellInput, ErrorMessage } from '../../atoms';
 import { Plot as PlotIcon } from '../../icons';
@@ -66,7 +66,51 @@ export const PlotBlock = ({
             <PlotResult {...result} />
           </output>
         )}
+
+        {/* interface InlineMenuProps {
+          readonly onExecute?: (command: InlineMenuCommand) => void;
+          readonly groups: Array<MenuCommandGroup>;
+          readonly search?: string;
+        } */}
+        {!plotParams.sourceVarName && (
+          <TableSearch
+            varNames={plotParams.sourceVarNameOptions as readonly string[]}
+            exprRefs={plotParams.sourceExprRefOptions as readonly string[]}
+            onSelect={plotParams.setSourceVarName}
+          />
+        )}
       </>
     </section>
+  );
+};
+
+const TableSearch = ({
+  varNames,
+  exprRefs,
+  onSelect,
+}: {
+  varNames: readonly string[];
+  exprRefs: readonly string[];
+  onSelect: any;
+}) => {
+  const tables = zip(varNames, exprRefs);
+
+  return (
+    <div>
+      <label>Select a table</label>
+      <select
+        autoFocus
+        onChange={(e) => {
+          onSelect(e.target.value);
+        }}
+      >
+        <option value=""></option>
+        {tables.map(([varName, exprRef]) => {
+          if (varName === undefined || exprRef === undefined) return undefined;
+
+          return <option value={exprRef}>{varName}</option>;
+        })}
+      </select>
+    </div>
   );
 };
