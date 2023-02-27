@@ -1,4 +1,10 @@
-import { AST, currencyUnits, UnitOfMeasure } from '@decipad/language';
+import {
+  AST,
+  currencyUnits,
+  parseSimpleValueUnit,
+  simpleValueUnitToString,
+  UnitOfMeasure,
+} from '@decipad/language';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
@@ -96,6 +102,21 @@ const u = (unit: string | UnitOfMeasure): AST.Expression | '%' | undefined => {
   return { type: 'ref', args: [unit.pretty || unit.name] };
 };
 
+function formatUnit(
+  unit: StructuredInputUnitsProps['unit'],
+  showUnit: boolean
+): string {
+  if (!unit) return '';
+  if (unit === '%') return 'Percentage';
+
+  if (showUnit) {
+    const formattedUnit = simpleValueUnitToString(parseSimpleValueUnit(unit));
+    return formattedUnit ?? '';
+  }
+
+  return unitCategories[unit.args[0]?.toString() || ''];
+}
+
 export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   showUnit = false,
   unit,
@@ -111,14 +132,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
     },
     [currentOpen]
   );
-
-  const stringUnit = unit
-    ? unit === '%'
-      ? 'Percentage'
-      : showUnit
-      ? unit.args[0]?.toString() || ''
-      : unitCategories[unit.args[0]?.toString() || '']
-    : '';
 
   return (
     <div
@@ -147,7 +160,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
               gap: '4px',
             }}
           >
-            <span css={p13Medium}>{stringUnit}</span>
+            <span css={p13Medium}>{formatUnit(unit, showUnit)}</span>
             <button
               css={{
                 width: 18,
