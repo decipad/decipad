@@ -1,4 +1,5 @@
 import { AST, currencyUnits, UnitOfMeasure } from '@decipad/language';
+import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
@@ -71,6 +72,13 @@ const unitCategories: Record<
     {}
   ),
 };
+const categoryAndCaretStyles = css({
+  width: '100%',
+  borderRadius: '16px',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
 
 // We construct an object that we can render on the menu,
 // from a map above so we can always have O(1) read.
@@ -127,15 +135,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
       contentEditable={false}
     >
       {readOnly ? (
-        <div
-          css={{
-            width: '100%',
-            borderRadius: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
+        <div css={categoryAndCaretStyles}>
           <span css={p13Medium}>{stringUnit}</span>
         </div>
       ) : (
@@ -145,15 +145,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           open={open}
           onChangeOpen={setOpen}
           trigger={
-            <div
-              css={{
-                width: '100%',
-                borderRadius: '16px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
+            <div css={categoryAndCaretStyles}>
               <span css={p13Medium}>{stringUnit}</span>
               <button
                 css={{
