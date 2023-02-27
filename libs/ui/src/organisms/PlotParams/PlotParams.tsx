@@ -266,8 +266,6 @@ export const PlotParams = ({
             }
           >
             {shapes.map((s) => {
-              // const type = shapes.includes(mark) ? 'point' : mark;
-
               return (
                 <MenuItem
                   key={s}
