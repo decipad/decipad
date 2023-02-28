@@ -267,7 +267,13 @@ const resolvers = {
   },
 
   Section: {
-    async pads(section: Section): Promise<PadRecord[]> {
+    async pads(
+      section: Section,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<PadRecord[]> {
+      const resource = `/workspaces/${section.workspace_id}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'READ');
       const data = await tables();
 
       const query = {
