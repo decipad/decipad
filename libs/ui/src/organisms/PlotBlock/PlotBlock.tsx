@@ -1,7 +1,6 @@
 import { css } from '@emotion/react';
 import { noop, zip } from 'lodash';
-import { ComponentProps, ReactNode, useEffect, useState } from 'react';
-import { FC } from 'react';
+import { ComponentProps, ReactNode, useEffect, useState, FC } from 'react';
 import { CellInput, ErrorMessage, Label, Toast } from '../../atoms';
 import { Plot as PlotIcon } from '../../icons';
 import { cssVar, p12Medium } from '../../primitives';
@@ -138,7 +137,7 @@ const TableSearch = ({
     if (value !== '') {
       setTable(value);
     }
-  }, [value]);
+  }, [value, setTable]);
 
   if (exprRefs.length === 0) {
     return (

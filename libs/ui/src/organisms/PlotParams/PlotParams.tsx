@@ -127,10 +127,10 @@ export const PlotParams = ({
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
   const onChangeOpen = useCallback(
-    (key: SubMenuKey) => (open: boolean) => {
+    (key: SubMenuKey) => (isOpen: boolean) => {
       // Have to check menu is definitely opening or this will be reset to the key when
       // the main menu closes and reopen the submenu!
-      if (open) {
+      if (isOpen) {
         setOpen(key);
       }
     },
@@ -150,7 +150,7 @@ export const PlotParams = ({
     } else if (cachedColorScheme) {
       setColorScheme(cachedColorScheme);
     }
-  }, [tempColorScheme, cachedColorScheme]);
+  }, [tempColorScheme, cachedColorScheme, setColorScheme]);
 
   const tableExpressionRefIndex = sourceExprRefOptions?.indexOf(sourceVarName);
   const tableVarName =
@@ -192,15 +192,29 @@ export const PlotParams = ({
         break;
       }
     }
-  }, [tableVarName, markType]);
+  }, [
+    tableVarName,
+    markType,
+    'colorColumnName',
+    'colorScheme',
+    'columnNameOptions',
+    'setColorColumnName',
+    'setColorScheme',
+    'setThetaColumnName',
+    'setXColumnName',
+    'setYColumnName',
+    'thetaColumnName',
+    'xColumnName',
+    'yColumnName',
+  ]);
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
         root
         dropdown
-        onChangeOpen={(open) => {
-          if (!open) {
+        onChangeOpen={(isOpen) => {
+          if (!isOpen) {
             setOpen(null);
           }
         }}
