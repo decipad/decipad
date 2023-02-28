@@ -16,6 +16,7 @@ import {
 import { useWindowListener } from '@decipad/react-utils';
 import {
   CodeLineFloat,
+  cssVar,
   MagicNumber as UIMagicNumber,
   ParagraphFormulaEditor,
   VoidBlock,
@@ -23,7 +24,7 @@ import {
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
-import { Formula } from 'libs/ui/src/icons';
+import { Ellipsis } from 'libs/ui/src/icons';
 import { codeBlock } from 'libs/ui/src/styles';
 import { useCallback, useState } from 'react';
 import { Element } from 'slate';
@@ -48,6 +49,8 @@ export const MagicNumber: PlateComponent = ({
 
   const [inlineExpEditorVisible, setInlineExpEditorVisible] = useState(false);
   const [magicNumberInput, setMagicNumberInput] = useState(exp);
+
+  const [unnamedName, setUnnamedName] = useState('Label this input');
 
   const loadingState =
     result?.type?.kind === 'type-error' ||
@@ -133,17 +136,38 @@ export const MagicNumber: PlateComponent = ({
                         }
                       }
                     }}
-                    onBlur={() => {
-                      setInlineExpEditorVisible(false);
+                    onBlur={(evt) => {
+                      const domNodeRole =
+                        evt.relatedTarget?.getAttribute('data-testid') || '';
+                      if (!domNodeRole.includes('unnamed-label'))
+                        setInlineExpEditorVisible(false);
                     }}
                   />
                 }
                 varName={
-                  <div css={codeBlock.pAdvCalcStyles}>
+                  <div
+                    css={[
+                      { backgroundColor: cssVar('liveDataIconBgColor') },
+                      codeBlock.pAdvCalcStyles,
+                    ]}
+                  >
                     <span css={codeBlock.pIconStyles}>
-                      <Formula />
+                      <Ellipsis />
                     </span>
-                    <span>Inline formula</span>
+                    <input
+                      data-testid="unnamed-label"
+                      css={{
+                        width: '100%',
+                        backgroundColor: 'inherit',
+                      }}
+                      value={unnamedName}
+                      onChange={(ev) => {
+                        const newValue = ev.target.value;
+                        if (newValue) {
+                          setUnnamedName(newValue);
+                        }
+                      }}
+                    />
                   </div>
                 }
               />
