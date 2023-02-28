@@ -64,6 +64,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         ZERO
       );
     },
+    explanation:
+      'netpresentvalue will calculate the the Net Present Value (NPV) for a series of cash flows and a given discount rate.\nExample:\n\n```netpresentvalue(5%, Table.Column)```',
   },
   npv: {
     aliasFor: 'netpresentvalue',
