@@ -7,7 +7,8 @@ import { getInstanceof } from '../../utils';
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   compoundrate: {
     argCount: 2,
-    functionSignature: 'number, number:R -> R',
+    functor: ([rate, periods]) =>
+      Type.combine(periods.isScalar('number'), rate.isScalar('number')),
     fn: ([_rate, _periods]) => {
       const rate = getInstanceof(_rate, DeciNumber);
       const periods = getInstanceof(_periods, DeciNumber);
