@@ -106,7 +106,7 @@ export const MagicNumber: PlateComponent = ({
           }}
         >
           <VoidBlock dontPreventDefault>
-            <CodeLineFloat offsetTop={25} offsetLeft={-25}>
+            <CodeLineFloat offsetTop={25} variant>
               <ParagraphFormulaEditor
                 formula={
                   <input

@@ -3,15 +3,15 @@ import { PropsWithChildren, useEffect, useState } from 'react';
 import { cssVar, mediumShadow, smallestDesktop } from '../../primitives';
 
 export const CodeLineFloat: React.FC<
-  PropsWithChildren<{ offsetTop: number; offsetLeft?: number }>
-> = ({ children, offsetTop, offsetLeft = 0 }) => {
+  PropsWithChildren<{ offsetTop: number; variant?: boolean }>
+> = ({ children, offsetTop, variant = false }) => {
   const [cssAnim, setCssAnim] = useState(appearStyle);
 
   useEffect(() => setCssAnim(css({})), []);
 
   return (
     <div
-      css={[wrapperStyle(offsetTop, offsetLeft), cssAnim]}
+      css={[wrapperStyle(offsetTop, variant), cssAnim]}
       onClick={(ev) => {
         ev.stopPropagation();
       }}
@@ -25,29 +25,39 @@ export const CodeLineFloat: React.FC<
 
 const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
-const wrapperStyle = (offsetTop: number, offsetLeft: number) =>
-  css({
-    position: 'absolute',
-    transform: 'translateX(-50%)',
-    left: offsetLeft,
-    top: offsetTop,
-    zIndex: 10,
-    marginTop: '2px',
-    padding: '8px 8px 0px 8px',
+const wrapperStyle = (offsetTop: number, variant: boolean) =>
+  css([
+    variant
+      ? {
+          transform: 'translateX(-50%)',
+          [mobileQuery]: {
+            transform: 'translateX(0%)',
+          },
+        }
+      : {
+          left: 0,
+          [mobileQuery]: {
+            left: 'unset',
+          },
+        },
+    {
+      position: 'absolute',
+      top: offsetTop,
+      zIndex: 10,
+      marginTop: '2px',
+      padding: '8px 8px 0px 8px',
 
-    cursor: 'initial',
+      cursor: 'initial',
 
-    transition: 'opacity 60ms ease-in, transform 60ms ease-in',
+      transition: 'opacity 60ms ease-in, transform 60ms ease-in',
 
-    borderRadius: '12px',
-    border: `1px solid ${cssVar('borderHighlightColor')}`,
-    backgroundColor: cssVar('highlightColor'),
+      borderRadius: '12px',
+      border: `1px solid ${cssVar('borderHighlightColor')}`,
+      backgroundColor: cssVar('highlightColor'),
 
-    boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-    [mobileQuery]: {
-      transform: 'translateX(0%)',
+      boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     },
-  });
+  ]);
 
 const appearStyle = css({
   opacity: 0,
