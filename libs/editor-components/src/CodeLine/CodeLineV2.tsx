@@ -169,7 +169,11 @@ export const CodeLineV2: PlateComponent = ({
   const isPortalVisible = teleport != null && portal != null;
 
   const unitPicker = simpleValue != null && (
-    <StructuredInputUnits unit={simpleValue.unit} onChangeUnit={onChangeUnit} />
+    <StructuredInputUnits
+      unit={simpleValue.unit}
+      onChangeUnit={onChangeUnit}
+      readOnly={isReadOnly}
+    />
   );
 
   const varNameElem = (
@@ -214,6 +218,7 @@ export const CodeLineV2: PlateComponent = ({
             variableNameChild={varNameElem}
             codeChild={childrenArray[1]}
             unitPicker={unitPicker}
+            readOnly={isReadOnly}
           />
         )}
       </CodeLineTeleport>
