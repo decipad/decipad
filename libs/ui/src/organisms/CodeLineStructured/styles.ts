@@ -64,6 +64,7 @@ export const codeContainerStyles = css(code, {
   lineHeight,
   display: 'flex',
   gap: '16px',
+  overflowWrap: 'anywhere',
 
   [smallScreenQuery]: {
     borderLeft: 'none',
