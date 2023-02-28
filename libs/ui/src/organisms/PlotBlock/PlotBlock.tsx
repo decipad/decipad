@@ -111,11 +111,6 @@ export const PlotBlock = ({
           </output>
         )}
 
-        {/* interface InlineMenuProps {
-          readonly onExecute?: (command: InlineMenuCommand) => void;
-          readonly groups: Array<MenuCommandGroup>;
-          readonly search?: string;
-        } */}
         {!plotParams.sourceVarName && (
           <TableSearch
             varNames={plotParams.sourceVarNameOptions as readonly string[]}
