@@ -1,4 +1,4 @@
-import { AST, Computer, Program, SerializedType } from '@decipad/computer';
+import { Computer, Program } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
@@ -13,13 +13,6 @@ import { InteractiveLanguageElement } from '../types';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
-const disallowNodeTypes: AST.Node['type'][] = [
-  'range',
-  'sequence',
-  'match',
-  'tiered',
-];
-
 const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
   async (_editor, computer, e: CodeLineV2Element): Promise<Program> => {
     const [vname, sourcetext] = e.children;
@@ -27,29 +20,17 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
 
     if (source?.trim()) {
       // First try parsing it as a plain number
-      const typeHint: SerializedType =
-        e.unit === '%'
-          ? {
-              kind: 'number',
-              unit: null,
-              numberFormat: 'percentage',
-            }
-          : {
-              kind: 'number',
-              unit:
-                typeof e.unit === 'string'
-                  ? await computer.getUnitFromText(e.unit ?? '')
-                  : e.unit ?? null,
-            };
-
-      const parsedInput = await parseCell(computer, typeHint, source);
+      const parsedInput = await parseCell(
+        computer,
+        { kind: 'number', unit: null },
+        source
+      );
 
       if (!(parsedInput instanceof Error || parsedInput == null)) {
         return parseElementAsVariableAssignment(
           e.id,
           getNodeString(vname),
-          getCodeLineSource(sourcetext),
-          disallowNodeTypes
+          parsedInput
         );
       }
     }
@@ -72,11 +53,7 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
     const [vname, sourcetext] = block.children;
 
     if (getCodeLineSource(block.children[1])?.trim()) {
-      const asNumber = await tryParseAsNumber(
-        editor,
-        computer,
-        block as CodeLineV2Element
-      );
+      const asNumber = await tryParseAsNumber(editor, computer, block);
 
       if (asNumber.length) {
         return {
@@ -90,8 +67,7 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
         programChunk: parseElementAsVariableAssignment(
           block.id,
           getNodeString(vname),
-          getCodeLineSource(sourcetext),
-          disallowNodeTypes
+          getCodeLineSource(sourcetext)
         ),
       };
     }

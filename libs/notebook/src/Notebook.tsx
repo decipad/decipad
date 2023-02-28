@@ -1,10 +1,7 @@
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useEditorPlugins } from '@decipad/editor';
 import { MyEditor } from '@decipad/editor-types';
-import {
-  NotebookStateProvider,
-  useNotebookState,
-} from '@decipad/notebook-state';
+import { useNotebookState } from '@decipad/notebook-state';
 import {
   ComputerContextProvider,
   StarterChecklistContextProvider,
@@ -39,8 +36,10 @@ export interface NotebookProps {
   initialState?: string;
   onEditor: (editor: MyEditor) => void;
   onDocsync: (docsync: DocSyncEditor) => void;
-  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<{ url: URL }>;
+  getAttachmentForm: (
+    file: File
+  ) => Promise<undefined | [URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<undefined | { url: URL }>;
 }
 
 type NotebookStarterChecklistProps = {
@@ -214,20 +213,18 @@ export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
     ...rest
   } = props;
   return (
-    <NotebookStateProvider>
-      <EditorUserInteractionsProvider>
-        <NotebookWithChecklist
-          checklistState={checklistState}
-          onChecklistStateChange={onChecklistStateChange}
-        >
-          <EditorAttachmentsHandler
-            getAttachmentForm={getAttachmentForm}
-            onAttached={onAttached}
-          />
-          <InsideNotebookState {...rest} />
-        </NotebookWithChecklist>
-      </EditorUserInteractionsProvider>
-    </NotebookStateProvider>
+    <EditorUserInteractionsProvider>
+      <NotebookWithChecklist
+        checklistState={checklistState}
+        onChecklistStateChange={onChecklistStateChange}
+      >
+        <EditorAttachmentsHandler
+          getAttachmentForm={getAttachmentForm}
+          onAttached={onAttached}
+        />
+        <InsideNotebookState {...rest} />
+      </NotebookWithChecklist>
+    </EditorUserInteractionsProvider>
   );
 };
 

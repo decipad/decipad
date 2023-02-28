@@ -39,7 +39,7 @@ import {
   yellow700,
   yellow800,
 } from '../color';
-import { cssVar, CssVariables } from '../var';
+import { CssVariables } from '../CssVariables';
 
 export const theme: CssVariables = {
   theme: 'light',
@@ -84,6 +84,7 @@ export const theme: CssVariables = {
   iconColorLight: offWhite.hex,
 
   tooltipBackground: offBlack.hex,
+  tooltipCodeBackground: grey300.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,
@@ -128,14 +129,12 @@ export const theme: CssVariables = {
 
   mutationAnimationColor: yellow200.hex,
 
-  get currentTextColor() {
-    return cssVar('normalTextColor');
-  },
+  currentTextColor: grey600.hex,
 
   variableHighlightColor: grey200.hex,
   variableHighlightTextColor: teal600.hex,
 
-  structuredCalculationVariableColor: yellow400.hex,
+  structuredCalculationVariableColor: teal200.hex,
   structuredCalculationSimpleColor: brand400.hex,
 
   magicNumberTextColor: teal600.hex,

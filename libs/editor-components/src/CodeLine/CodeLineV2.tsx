@@ -1,10 +1,14 @@
-import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  Result,
+  SimpleValue,
+} from '@decipad/computer';
 import {
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DISPLAY,
-  ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_VARNAME,
   MyElement,
   PlateComponent,
@@ -12,7 +16,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  getAboveNodeSafe,
+  getCodeLineSource,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -26,6 +30,7 @@ import {
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
@@ -47,6 +52,9 @@ import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useSimpleValueInfo } from './useSimpleValueInfo';
+
+export type Variant = 'error' | 'calculation' | 'value';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -54,6 +62,15 @@ export const CodeLineV2: PlateComponent = ({
   element,
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
+
+  const computer = useComputer();
+  const sourceCode = getCodeLineSource(element.children[1]);
+
+  const { simpleValue, onChangeUnit } = useSimpleValueInfo(
+    computer,
+    element,
+    sourceCode
+  );
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
@@ -65,7 +82,6 @@ export const CodeLineV2: PlateComponent = ({
   // transform variable references into smart refs on blur
   useOnBlurNormalize(editor, element);
 
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
@@ -173,11 +189,23 @@ export const CodeLineV2: PlateComponent = ({
           onDragStartCell={handleDragStartCell}
           onClickedResult={isReadOnly ? undefined : onClickedResult}
           variableNameChild={
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
+            <SimpleValueContext.Provider value={simpleValue}>
+              <VarResultContext.Provider value={lineResult}>
+                {childrenArray[0]}
+              </VarResultContext.Provider>
+            </SimpleValueContext.Provider>
           }
           codeChild={childrenArray[1]}
+          unitPicker={
+            simpleValue != null && (
+              <StructuredInputUnits
+                unit={simpleValue.unit}
+                onChangeUnit={onChangeUnit}
+                readOnly={isReadOnly}
+              />
+            )
+          }
+          readOnly={isReadOnly}
         />
       </CodeLineTeleport>
     </DraggableBlock>
@@ -188,20 +216,17 @@ export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
+export const SimpleValueContext = createContext<SimpleValue | undefined>(
+  undefined
+);
+
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
+  const simpleValue = useContext(SimpleValueContext);
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
-
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, props.element);
-  const structuredInputParent = getAboveNodeSafe(editor, {
-    at: path,
-    match: (e) => e.type === ELEMENT_STRUCTURED_IN,
-  });
-
   const empty = getNodeString(props.element).trim() === '';
 
   return (
@@ -219,12 +244,11 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             <CodeVariableDefinition
               empty={empty}
               type={
-                structuredInputParent
-                  ? varResult?.type === 'identified-error'
-                    ? { kind: 'number', unit: null }
-                    : varResult?.result.type
-                  : { kind: 'table-formula' }
+                varResult?.type === 'identified-error'
+                  ? { kind: 'number', unit: null }
+                  : varResult?.result.type
               }
+              isValue={simpleValue != null}
             >
               {props.children}
             </CodeVariableDefinition>

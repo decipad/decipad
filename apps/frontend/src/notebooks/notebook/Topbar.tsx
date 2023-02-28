@@ -1,23 +1,35 @@
 import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { FC } from 'react';
+import { ComponentProps, FC } from 'react';
 import { BehaviorSubject } from 'rxjs';
+import { PermissionType } from 'libs/ui/src/types';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
-type TopbarProps = {
+type TopbarProps = Pick<
+  ComponentProps<typeof NotebookTopbar>,
+  'userWorkspaces'
+> & {
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
   readonly hasUnpublishedChanges: boolean;
   readonly isPublishing?: boolean;
   readonly duplicateNotebook?: () => void;
   readonly removeLocalChanges?: () => void;
-  readonly inviteEditorByEmail?: (email: string) => Promise<void>;
+  readonly inviteEditorByEmail?: (
+    email: string,
+    permission: PermissionType
+  ) => Promise<void>;
+  readonly changeEditorAccess?: (
+    userId: string,
+    permission: PermissionType
+  ) => Promise<void>;
   readonly removeEditorById?: (userId: string) => Promise<void>;
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
 };
 
 const Topbar: FC<TopbarProps> = ({
+  userWorkspaces,
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
@@ -27,6 +39,7 @@ const Topbar: FC<TopbarProps> = ({
   publishNotebook = noop,
   unpublishNotebook = noop,
   inviteEditorByEmail = () => Promise.resolve(),
+  changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
 }) => {
   if (!notebook) {
@@ -36,6 +49,7 @@ const Topbar: FC<TopbarProps> = ({
   return (
     <NotebookTopbar
       notebook={notebook}
+      userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}
@@ -49,6 +63,7 @@ const Topbar: FC<TopbarProps> = ({
       onUnpublish={unpublishNotebook}
       onInvite={inviteEditorByEmail}
       onRemove={removeEditorById}
+      onChange={changeEditorAccess}
     />
   );
 };

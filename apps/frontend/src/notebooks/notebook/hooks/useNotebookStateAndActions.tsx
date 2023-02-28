@@ -11,7 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
-import { getDefined } from '@decipad/utils';
+import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -28,6 +28,7 @@ import EditorIcon from '../EditorIcon';
 import {
   PermissionType,
   useUnsharePadWithUserMutation,
+  useUpdatePadPermissionMutation,
 } from '../../../graphql/generated';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
@@ -65,10 +66,19 @@ interface UseNotebookStateAndActionsResult {
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
   unpublishNotebook: () => void;
-  inviteEditorByEmail: (email: string) => Promise<void>;
+  inviteEditorByEmail: (
+    email: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
+  changeEditorAccess: (
+    editorId: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
   removeEditorById: (id: string) => Promise<void>;
-  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<{ url: URL }>;
+  getAttachmentForm: (
+    file: File
+  ) => Promise<undefined | [URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<undefined | { url: URL }>;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -110,6 +120,7 @@ export const useNotebookStateAndActions = ({
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
+  const [, updatePadPermission] = useUpdatePadPermissionMutation();
   const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
 
   const [, createOrUpdateSnapshot] =
@@ -118,14 +129,17 @@ export const useNotebookStateAndActions = ({
   // ------- attachments -------
   const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
   const getAttachmentForm = useCallback(
-    async (file: File): Promise<[URL, FormData, string]> => {
+    async (file: File): Promise<undefined | [URL, FormData, string]> => {
       const result = await getCreateAttachmentForm({
         notebookId,
         fileName: file.name,
         fileType: file.type,
       });
 
-      const form = getDefined(result.data?.getCreateAttachmentForm);
+      const form = result.data?.getCreateAttachmentForm;
+      if (!form) {
+        return;
+      }
       const url = new URL(form.url);
       const formData = new FormData();
       for (const { key, value } of form.fields) {
@@ -142,7 +156,11 @@ export const useNotebookStateAndActions = ({
       if (resp.error) {
         throw new Error(resp.error.message);
       }
-      const url = new URL(getDefined(resp.data?.attachFileToPad?.url));
+      const urlString = resp.data?.attachFileToPad?.url;
+      if (!urlString) {
+        return;
+      }
+      const url = new URL(urlString);
       return {
         url,
       };
@@ -329,17 +347,31 @@ export const useNotebookStateAndActions = ({
   }, [event, notebookId, setNotebookPublic]);
 
   const inviteEditorByEmail = useCallback(
-    (email: string): Promise<void> => {
+    (email: string, permission: PermissionTypeStr): Promise<void> => {
       // TODO: return a correct type instead of void
       // @ts-ignore
       return shareNotebookWithEmail({
         padId: notebookId,
         email,
         canComment: true,
-        permissionType: PermissionType.Write,
+        permissionType: permission as unknown as PermissionType,
       });
     },
     [notebookId, shareNotebookWithEmail]
+  );
+
+  const changeEditorAccess = useCallback(
+    (userId: string, permission: PermissionTypeStr): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return updatePadPermission({
+        padId: notebookId,
+        userId,
+        canComment: true,
+        permissionType: permission as unknown as PermissionType,
+      });
+    },
+    [notebookId, updatePadPermission]
   );
 
   const removeEditorById = useCallback(
@@ -376,6 +408,7 @@ export const useNotebookStateAndActions = ({
 
     publishNotebook,
     unpublishNotebook,
+    changeEditorAccess,
     inviteEditorByEmail,
     removeEditorById,
     getAttachmentForm,
