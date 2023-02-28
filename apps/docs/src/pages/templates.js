@@ -4,7 +4,6 @@ import '../css/custom.css';
 
 /* Avatars */
 import {
-  avatarFabio,
   avatarGiulia,
   avatarSimao,
   avatarPeyton,
@@ -28,7 +27,7 @@ import {
   IconRocket,
   IconSparkles,
   GridContainer,
-  Card,
+  Card
 } from '@site/src/components/GalleryCards';
 
 export default function Templates() {
@@ -134,7 +133,7 @@ export default function Templates() {
                     margin: '0px 50px',
                   }}
                 >
-                  Explore templates and notebooks from the team and community
+                  Created by experts. Curated by our team. <br/> Free for you to copy and customize.
                 </p>
               </center>
             </div>
@@ -153,54 +152,46 @@ export default function Templates() {
             </GridContainer>
                 */}
             <br></br>
-            <h2>Human Resources</h2>
+            <h2>Business</h2>
             <GridContainer>
               <Card
-                author="Kelly McEttrick"
                 cardColor="--card-yellow"
                 icon={IconLeaf}
-                title="Offer letter template"
+                title="Sales Pipeline Report"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/You-re-hired-Offer-Letter%3Am5plUls5fkWflsneZcJNQ"
                 description="Offer letters at startups most often include stock base compensation. Use this template to explain how these work and next steps."
                 template
-                avatar={avatarKelly}
               />
               <Card
-                author="Kelly McEttrick"
                 cardColor="--card-green"
                 icon={IconLeaf}
-                title="Understanding stock options"
+                title="Quick Business Plan"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Understanding-stock-options-at-an-early-stage-startup%3ArSztWxWyHRz3wp-1sm13M"
                 description="How equity compensation works? How much will your stock options be worth in the future?"
-                avatar={avatarKelly}
               />
               <Card
-                author="Kelly McEttrick"
                 cardColor="--card-blue"
                 icon={IconPercentage}
-                title="Performance summary letter template"
+                title="Pricing a Consulting Project"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/-Template-Performance-summary-letter-%3AjuzNZDn4zNSqn2Rz14pKn"
                 description="Compensation adjustments are often based on performance and a formula. Use this template to communicate adjustments."
                 template
-                avatar={avatarKelly}
               />
               <Card
-                author="Nuno Job"
                 cardColor="--card-pink"
                 icon={IconCoffee}
-                title="Adjusting employee compensation when moving countries"
+                title="Quarterly Budget Report"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Emily-in-Paris%3AmCTaRvBPOskMxCEKeKKxt?secret=Zhm1ToqvarE6ZzXHJU2Cn"
                 description="A notebook that breaks down the calculations behind salary adjustments when moving cities."
-                avatar={avatarNuno}
               />
             </GridContainer>
 
             <br></br>
-            <h2>Sales</h2>
+            <h2>Human Resources</h2>
             <GridContainer>
               <Card
                 author="Kelly McEttrick"
@@ -211,13 +202,12 @@ export default function Templates() {
                 notebook="https://app.decipad.com/n/-Template-Sales-Report-Monthly-Pipeline-Update%3ABxUws8V5ImNdj3feqCevN"
                 description="Build a report to showcase the current and future state of your sales funnel using data views."
                 template
-                avatar={avatarKelly}
                 newNotebook
               />
             </GridContainer>
 
             <br></br>
-            <h2>Software Engineering</h2>
+            <h2>Personal Finance</h2>
             <GridContainer>
               <Card
                 author="Fabio Santos"
@@ -227,7 +217,6 @@ export default function Templates() {
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Should-I-upgrade-to-Github-s-Enterprise-plan-%3AFlwvRkd6oiuePyH7MNzan"
                 description="Explores different plan scenarios depending on your team's GitHub usage."
-                avatar={avatarFabio}
               />
             </GridContainer>
 
