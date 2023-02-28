@@ -9,8 +9,8 @@ import {
   create as createResourcePermission,
   getSecretPermissions,
 } from '@decipad/services/permissions';
-import { UserInputError } from 'apollo-server-lambda';
 import { nanoid } from 'nanoid';
+import boom from '@hapi/boom';
 import { Resource } from '.';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 
@@ -47,7 +47,7 @@ export function shareWithSecret<
     const data = await resourceType.dataTable();
     const record = await data.get({ id: args.id });
     if (!record) {
-      throw new UserInputError(`no such ${resourceType.humanName}`);
+      throw boom.notFound(`no such ${resourceType.humanName}`);
     }
 
     const existingPermissions = await getSecretPermissions({

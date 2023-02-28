@@ -6,7 +6,6 @@ import {
   FileAttachmentRecord,
 } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
-import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { strictEqual as expectEqual } from 'assert';
 import {
   attachmentUrl,
@@ -15,6 +14,7 @@ import {
 } from '@decipad/services/blobs/attachments';
 import tables, { allPages } from '@decipad/tables';
 import { timestamp } from '@decipad/services/utils';
+import boom from '@hapi/boom';
 import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';
 
@@ -73,11 +73,11 @@ export default {
       const data = await tables();
       const attachment = await data.futurefileattachments.get({ id: handle });
       if (!attachment) {
-        throw new UserInputError('No such attachment was found');
+        throw boom.notFound('No such attachment was found');
       }
 
       if (attachment.user_id !== user.id) {
-        throw new ForbiddenError('File was not uploaded by the same user');
+        throw boom.forbidden('File was not uploaded by the same user');
       }
 
       const resource = attachment.resource_uri;
@@ -112,7 +112,7 @@ export default {
       const data = await tables();
       const attachment = await data.fileattachments.get({ id: attachmentId });
       if (!attachment) {
-        throw new UserInputError('No such attachment was found');
+        throw boom.notFound('No such attachment was found');
       }
 
       await isAuthenticatedAndAuthorized(

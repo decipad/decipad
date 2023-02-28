@@ -1,4 +1,3 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -7,6 +6,7 @@ import {
   PermissionType,
 } from '@decipad/backendtypes';
 import { create as createResourcePermission } from '@decipad/services/permissions';
+import boom from '@hapi/boom';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 
@@ -44,7 +44,7 @@ export function shareWithRole<
     const data = await resourceType.dataTable();
     const record = await data.get({ id: args.id });
     if (!record) {
-      throw new UserInputError(`no such ${resourceType.humanName}`);
+      throw boom.notFound(`no such ${resourceType.humanName}`);
     }
 
     const permission: Parameters<typeof createResourcePermission>[0] = {

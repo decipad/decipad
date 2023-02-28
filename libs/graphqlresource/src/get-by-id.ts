@@ -1,10 +1,10 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
   ConcreteRecord,
   GraphqlObjectType,
 } from '@decipad/backendtypes';
+import boom from '@hapi/boom';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
 
@@ -27,7 +27,7 @@ export function getById<
     const data = await resource.dataTable();
     const record = await data.get({ id });
     if (record == null) {
-      throw new UserInputError(`No such ${resource.humanName}`);
+      throw boom.notFound(`No such ${resource.humanName}`);
     }
     if (!resource.isPublic || !resource.isPublic(record)) {
       await expectAuthenticatedAndAuthorized(

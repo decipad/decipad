@@ -1,10 +1,10 @@
 import { ID, GraphqlContext } from '@decipad/backendtypes';
 import assert from 'assert';
-import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { encode, JWTEncodeParams } from 'next-auth/jwt';
 import { tokenize as tokenizeCookies } from 'simple-cookie';
 import tables from '@decipad/tables';
 import { jwt as jwtConf } from '@decipad/services/authentication';
+import boom from '@hapi/boom';
 
 const inTesting = process.env.ARC_ENV === 'testing';
 
@@ -27,14 +27,14 @@ export default {
       context: GraphqlContext
     ) {
       if (!inTesting) {
-        throw new ForbiddenError('Forbidden');
+        throw boom.forbidden('Forbidden');
       }
 
       const data = await tables();
       const user = await data.users.get({ id: userId });
 
       if (!user) {
-        throw new UserInputError('No such user');
+        throw boom.notFound('No such user');
       }
 
       const options = {

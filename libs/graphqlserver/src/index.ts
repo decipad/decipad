@@ -52,6 +52,13 @@ export default function createHandler(): Handler {
             reply.headers[key] = value;
           }
         }
+        if (err) {
+          // eslint-disable-next-line no-console
+          console.error('replying with error', err);
+        } else {
+          // eslint-disable-next-line no-console
+          console.log('reply', reply);
+        }
         _callback(err, reply);
       };
 
