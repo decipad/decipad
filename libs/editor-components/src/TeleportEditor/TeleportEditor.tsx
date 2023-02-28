@@ -85,7 +85,8 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
       // if you click something inside the popover
       // you get a related target, so you probably want
       // to edit a unit, or change a label in a bubble.
-      if (!evt.relatedTarget) closeEditor();
+      const domNodeRole = evt.relatedTarget?.getAttribute('role') || '';
+      if (!domNodeRole.includes('menu')) closeEditor();
     },
     [closeEditor]
   );

@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { PropsWithChildren, useEffect, useState } from 'react';
-import { cssVar, mediumShadow } from '../../primitives';
+import { cssVar, mediumShadow, smallestDesktop } from '../../primitives';
 
 export const CodeLineFloat: React.FC<
   PropsWithChildren<{ offsetTop: number; offsetLeft?: number }>
@@ -23,9 +23,12 @@ export const CodeLineFloat: React.FC<
   );
 };
 
+const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+
 const wrapperStyle = (offsetTop: number, offsetLeft: number) =>
   css({
     position: 'absolute',
+    transform: 'translateX(-50%)',
     left: offsetLeft,
     top: offsetTop,
     zIndex: 10,
@@ -41,6 +44,9 @@ const wrapperStyle = (offsetTop: number, offsetLeft: number) =>
     backgroundColor: cssVar('highlightColor'),
 
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
+    [mobileQuery]: {
+      transform: 'translateX(0%)',
+    },
   });
 
 const appearStyle = css({

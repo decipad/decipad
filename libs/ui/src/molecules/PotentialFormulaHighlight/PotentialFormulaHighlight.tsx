@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { forwardRef, ReactNode } from 'react';
 import { Tooltip } from '../../atoms';
-import { cssVar, grey400, grey500, grey600, p12Medium } from '../../primitives';
+import { cssVar, grey500, p12Medium } from '../../primitives';
 
 const highlightStyles = css({
   color: cssVar('strongTextColor'),
@@ -21,8 +21,8 @@ const tabKeyStyles = css({
   justifyContent: 'center',
   borderRadius: '6px',
   border: `1px solid ${grey500.rgb}`,
-  background: grey600.rgb,
-  color: grey400.rgb,
+  background: cssVar('normalTextColor'),
+  color: cssVar('weakerTextColor'),
   margin: '0 2px',
 });
 

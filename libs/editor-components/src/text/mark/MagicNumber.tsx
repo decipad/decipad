@@ -28,7 +28,6 @@ import { codeBlock } from 'libs/ui/src/styles';
 import { useCallback, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
 
 export const MagicNumber: PlateComponent = ({
   attributes,
@@ -59,7 +58,7 @@ export const MagicNumber: PlateComponent = ({
   useWindowListener(
     'keydown',
     (event) => {
-      if (inlineExpEditorVisible && DISMISS_KEYS.includes(event.key)) {
+      if (inlineExpEditorVisible) {
         event.stopPropagation();
         event.preventDefault();
         setInlineExpEditorVisible(false);
