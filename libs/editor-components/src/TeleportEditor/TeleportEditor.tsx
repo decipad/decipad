@@ -57,15 +57,11 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
       setEditing((old) => {
         const anyCodeLine = codeLineId == null;
         const matchingCodeLine = old?.codeLineId === codeLineId;
-        const isStructuredInput =
-          old?.codeLineNode?.type === 'structured_input';
 
         if (typeof key === 'string' && DISMISS_KEYS.includes(key)) {
           onClose?.();
           return;
         }
-
-        if (isStructuredInput) return old;
 
         const shouldClose = anyCodeLine || matchingCodeLine;
 

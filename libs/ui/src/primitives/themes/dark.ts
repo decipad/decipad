@@ -1,4 +1,5 @@
 import {
+  black,
   blue100,
   blue200,
   blue300,
@@ -8,7 +9,6 @@ import {
   brand600,
   brand700,
   brand800,
-  brand900,
   dark100,
   dark200,
   dark300,
@@ -59,7 +59,7 @@ export const theme: CssVariables = {
 
   cellDateSelected: brand500.hex,
 
-  formulaUnitBackground: brand900.hex,
+  formulaUnitBackground: black.hex,
 
   errorColor: red500.hex,
 

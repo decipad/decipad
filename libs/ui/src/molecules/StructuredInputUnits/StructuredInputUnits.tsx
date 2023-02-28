@@ -150,7 +150,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           onChangeOpen={setOpen}
           trigger={
             <div css={categoryAndCaretStyles}>
-              <span css={p13Medium}>{stringUnit}</span>
+              <span css={p13Medium}>{stringUnit || 'Units'}</span>
               <button
                 css={{
                   width: 18,

@@ -55,6 +55,7 @@ const pUnitsStyle = css({
   height: '40px',
   color: cssVar('currentTextColor'),
   background: cssVar('formulaUnitBackground'),
+  paddingRight: 4,
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '6px',
   overflow: 'hidden',
