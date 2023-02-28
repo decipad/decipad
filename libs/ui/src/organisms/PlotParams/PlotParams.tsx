@@ -204,6 +204,8 @@ export const PlotParams = ({
             setOpen(null);
           }
         }}
+        // Width hard coded to deal with "Monochrome Yellow", the longest color name :(
+        styles={css({ width: '290px' })}
         trigger={
           <button css={buttonStyles}>
             <span css={iconStyles}>{<Settings />}</span>
@@ -220,7 +222,7 @@ export const PlotParams = ({
               icon={<Table />}
               selectedPreview={tableVarName?.toString()}
             >
-              <div css={{ minWidth: '140px' }}>Source table</div>
+              Source table
             </TriggerMenuItem>
           }
         >

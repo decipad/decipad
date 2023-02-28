@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { css, SerializedStyles } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { createContext, FC, ReactElement, ReactNode, useContext } from 'react';
 import { isElement } from 'react-is';
@@ -11,7 +11,7 @@ export const Depth = createContext(0);
 const shadow1 = transparency(grey500, 0.02).rgba;
 const shadow2 = transparency(grey500, 0.08).rgba;
 
-const styles = css({
+const defaultStyles = css({
   padding: '6px',
   backgroundColor: cssVar('backgroundColor'),
   boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
@@ -64,6 +64,7 @@ type MenuListProps = (
   readonly side?: 'top' | 'right' | 'bottom' | 'left';
   readonly sideOffset?: number;
   readonly container?: HTMLElement;
+  readonly styles?: SerializedStyles;
 };
 
 function getSubElementType(isRoot: boolean | undefined) {
@@ -123,6 +124,7 @@ export const MenuList = ({
   side = 'bottom',
   sideOffset = 0,
   container,
+  styles = css({}),
 }: MenuListProps): ReturnType<FC> => {
   const depth = useContext(Depth) + 1;
 
@@ -167,7 +169,7 @@ export const MenuList = ({
             ]}
           >
             <DropdownMenuContentElement
-              css={styles}
+              css={css([defaultStyles, styles])}
               align={align}
               onFocusOutside={(e) => e.preventDefault()}
               onClick={(e) => e.preventDefault()}
