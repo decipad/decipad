@@ -9,12 +9,7 @@ const AppWithMeta: React.FC = () => (
     <Frame
       Heading="h1"
       title="Decipad — Make sense of numbers"
-      suspenseFallback={
-        <>
-          <h1>AppWithMeta</h1>
-          <LoadingLogo />
-        </>
-      }
+      suspenseFallback={<LoadingLogo />}
     >
       <App />
     </Frame>

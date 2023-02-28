@@ -18,14 +18,7 @@ export const LazyRoute: React.FC<FrameProps> = ({
     {...props}
     title={title}
     Heading={'h1'}
-    suspenseFallback={
-      suspenseFallback || (
-        <>
-          <h1>Default Suspense Fallback</h1>
-          <LoadingLogo />
-        </>
-      )
-    }
+    suspenseFallback={suspenseFallback || <LoadingLogo />}
   >
     {props.children}
   </Frame>
