@@ -39,7 +39,6 @@ const onError = (rc: GraphQLRequestContext) => {
           if (!boom.isServer) {
             continue;
           }
-          console.log(rc);
           // eslint-disable-next-line no-console
           console.error('server error detected by graphql monitor', error);
         }
