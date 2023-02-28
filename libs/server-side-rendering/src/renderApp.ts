@@ -4,6 +4,7 @@
 import { ReactElement } from 'react';
 import { renderToPipeableStream, renderToString } from 'react-dom/server';
 import ReactDOM from 'react-dom';
+import htmlescape from 'htmlescape';
 import createEmotionServer from '@emotion/server/create-instance';
 
 import { EmotionCache } from '@emotion/react';
@@ -84,7 +85,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
     });
 
   return prepass(dependencies.getElement()).then((markup) => {
-    const data = JSON.stringify(dependencies.extractData());
+    const data = htmlescape(dependencies.extractData());
     const chunks = extractCriticalToChunks(markup);
     const styles = constructStyleTagsFromChunks(chunks);
 
@@ -95,7 +96,7 @@ export const renderApp = (dependencies: RenderDependencies) => {
       .replace('%DECIPAD_ROOT%', markup)
       .replace(
         '<script data-decipad-bootstrap></script>',
-        `<script>window.__SESSION__=(${JSON.stringify(
+        `<script>window.__SESSION__=(${htmlescape(
           dependencies.session
         )});window.__REQUIRE_HYDRATION__=true;window.__URQL_DATA__=(${data});</script>`
       )
