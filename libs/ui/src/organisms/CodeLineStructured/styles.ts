@@ -22,7 +22,7 @@ export const codeLineStyles = css({
 
 export const inlineStyles = css({
   gridArea: 'inline-res',
-  maxWidth: '140px',
+  maxWidth: 'min(30vw, 174px)',
   display: 'inline-flex',
   justifySelf: 'end',
   alignSelf: 'flex-start',

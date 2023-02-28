@@ -15,7 +15,7 @@ export const varStyles = css(variableStyles, {
   padding: '4px 6px',
   borderRadius: '6px',
   fontSize: '13px',
-  maxWidth: '174px',
+  maxWidth: 'min(30vw, 174px)',
   display: 'inline-block',
 });
 
