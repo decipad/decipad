@@ -32,7 +32,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       const nPer = getInstanceof(_nPer, DeciNumber);
 
       const compounded = getDefined(
-        compoundOperators.compoundrate.fn?.([periodicInterest.div(nPer), nPer])
+        compoundOperators.compoundrate.fn?.([periodicInterest, nPer])
       );
       return compounded.add(ONE).mul(presentValue);
     },

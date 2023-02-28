@@ -19,7 +19,15 @@ describe('compound operators', () => {
       .toMatchInlineSnapshot(`
       Object {
         "type": $,
-        "value": DeciNumber(105083.7(962)),
+        "value": DeciNumber(115762.5),
+      }
+    `);
+
+    expect(await runCode(`futurevalue(5%, 2 years, 10$)`))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": $,
+        "value": DeciNumber(11.025),
       }
     `);
   });
