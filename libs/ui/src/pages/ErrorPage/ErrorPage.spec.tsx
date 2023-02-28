@@ -37,7 +37,7 @@ it('shows explanatory text for a 403 error', () => {
     .toMatchInlineSnapshot(`
     Array [
       "You don't have permissions to access this page",
-      "Ask the owner for access",
+      "Contact the owner for access",
       "Back to our website",
       "Contact support",
     ]
