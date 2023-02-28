@@ -19,12 +19,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   futurevalue: {
     argCount: 3,
     noAutoconvert: true,
-    functor: ([periodicInterest, nPer, presentValue]) =>
-      Type.combine(
-        periodicInterest.isScalar('number'),
-        nPer.isScalar('number'),
-        presentValue.isScalar('number')
-      ),
+    functionSignature: 'number, number, number:R -> R',
     fn: ([_periodicInterest, _nPer, _presentValue]) => {
       const presentValue = getInstanceof(_presentValue, DeciNumber);
       const periodicInterest = getInstanceof(_periodicInterest, DeciNumber);
