@@ -3,8 +3,6 @@ import {
   antiwiggle,
   code,
   cssVar,
-  p12Medium,
-  p13Medium,
   setCssVar,
   smallScreenQuery,
   wiggle,
@@ -53,6 +51,14 @@ export const codeContainerStyles = css(code, {
 
   [smallScreenQuery]: {
     borderLeft: 'none',
+  },
+
+  // Why is this here? Well, when the text is empty, slate seems to add a <br> element.
+  // I'm not sure why the reason, but at this point I am scared to ask.
+  // So we just don't display it. This isn't an issue if you use display: flex, but
+  // in this case this is an inline element.
+  br: {
+    display: 'none',
   },
 });
 

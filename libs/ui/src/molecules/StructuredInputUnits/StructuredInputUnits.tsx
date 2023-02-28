@@ -122,8 +122,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   const stringUnit = unit
     ? unit === '%'
       ? 'Percentage'
-      : unitCategories[unit.args[0]?.toString() || '']
-    : 'No unit';
+      : unitCategories[unit.args[0]?.toString() || 'Advanced Unit']
+    : 'Number';
 
   return (
     <span
