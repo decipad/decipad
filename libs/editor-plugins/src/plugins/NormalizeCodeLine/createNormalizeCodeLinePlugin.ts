@@ -17,6 +17,7 @@ import {
   unwrapNodes,
   withoutNormalizing,
 } from '@udecode/plate';
+import { BaseEditor, BasePoint, Point, Range, Transforms } from 'slate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
@@ -70,12 +71,22 @@ export const normalizeCodeChildren = (
           const charBefore = text[charIndex - 1];
 
           if (isDefined(charBefore) && !['\n', '{'].includes(charBefore)) {
-            insertText(editor, '\n', {
-              at: {
-                offset: charIndex,
-                path: lineChildPath,
-              },
-            });
+            const insertNewlineAt: BasePoint = {
+              offset: charIndex,
+              path: lineChildPath,
+            };
+            const insertedAtCursor =
+              editor.selection &&
+              !Range.isExpanded(editor.selection) &&
+              Point.equals(editor.selection.focus, insertNewlineAt);
+
+            insertText(editor, '\n', { at: insertNewlineAt });
+
+            // Let's make sure the \n we added doesn't move the cursor down
+            if (insertedAtCursor) {
+              Transforms.select(editor as BaseEditor, insertNewlineAt);
+            }
+
             return false;
           }
         }

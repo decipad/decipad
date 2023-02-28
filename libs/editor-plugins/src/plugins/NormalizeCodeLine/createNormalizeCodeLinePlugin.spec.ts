@@ -6,6 +6,7 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { createPlugins, normalizeEditor, PlateEditor } from '@udecode/plate';
+import { BaseEditor, Transforms } from 'slate';
 import { createNormalizeCodeLinePlugin } from './createNormalizeCodeLinePlugin';
 
 function codeLine(code: string): CodeLineElement {
@@ -97,6 +98,34 @@ describe('in a code line', () => {
 
       normalizeEditor(editor, { force: true });
       expect(editor.children).toEqual([codeLine('a = {\n  b\n}')]);
+    });
+  });
+
+  describe('when user inserts text into {}', () => {
+    it('should create newlines around it', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {b}' }],
+        },
+      ];
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {\n  b\n}')]);
+    });
+
+    it('should move selection appropriately', () => {
+      editor.children = [
+        {
+          type: ELEMENT_CODE_LINE,
+          children: [{ text: 'a = {b}' }],
+        },
+      ];
+      Transforms.select(editor as BaseEditor, { offset: 6, path: [0, 0] });
+
+      normalizeEditor(editor, { force: true });
+      expect(editor.children).toEqual([codeLine('a = {\n  b\n}')]);
+      expect(editor.selection?.focus.offset).toEqual('a = {\n  b'.length);
     });
   });
 
