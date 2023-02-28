@@ -163,15 +163,17 @@ export const PlotParams = ({
     if (!tableVarName) return;
     if (columnNameOptions.length < 2) return;
 
+    // Not used for everything, but doesn't hurt to set it anyway
+    if (!colorScheme) {
+      setColorScheme('multicolor_yellow');
+    }
+
     // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
     switch (markType) {
       case 'arc': {
         if (!colorColumnName && !thetaColumnName) {
           setColorColumnName(columnNameOptions[0]);
           setThetaColumnName(columnNameOptions[1]);
-        }
-        if (!colorScheme) {
-          setColorScheme('multicolor_yellow');
         }
         break;
       }
