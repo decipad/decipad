@@ -80,7 +80,15 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
     [setEditing, clientEvent]
   );
 
-  const onBlur = useCallback(() => closeEditor(), [closeEditor]);
+  const onBlur = useCallback(
+    (evt: { relatedTarget: any }) => {
+      // if you click something inside the popover
+      // you get a related target, so you probably want
+      // to edit a unit, or change a label in a bubble.
+      if (!evt.relatedTarget) closeEditor();
+    },
+    [closeEditor]
+  );
   const { useWatchTeleported } = useFocusControl(editing, closeEditor);
 
   const openEditor = useCallback(
