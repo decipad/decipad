@@ -171,8 +171,10 @@ export const PlotParams = ({
     // When a new chart is created, pick some sensible defaults once we kow what type of chart it's meant to be
     switch (markType) {
       case 'arc': {
-        if (!colorColumnName && !thetaColumnName) {
+        if (!colorColumnName) {
           setColorColumnName(columnNameOptions[0]);
+        }
+        if (!thetaColumnName) {
           setThetaColumnName(columnNameOptions[1]);
         }
         break;
@@ -181,8 +183,10 @@ export const PlotParams = ({
       case 'area':
       case 'point':
       case 'line': {
-        if (!xColumnName && !yColumnName) {
+        if (!xColumnName) {
           setXColumnName(columnNameOptions[0]);
+        }
+        if (!yColumnName) {
           setYColumnName(columnNameOptions[1]);
         }
         break;
