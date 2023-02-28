@@ -92,7 +92,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
     explanation:
-      'calculate the payment amount for a loan based on the loan amount, interest rate, and number of payments.\nSyntax:\n```paymentamounts(interestRate, numberOfPayments, loanAmount)\n```',
+      'calculate the payment amount for a loan based on the loan amount, interest rate, and number of payments.\nSyntax:\n\n```paymentamounts(interestRate, numberOfPayments, loanAmount)\n```',
   },
   pmt: {
     aliasFor: 'paymentamounts',
