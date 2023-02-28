@@ -3,7 +3,7 @@ import { FC, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Brush, List, Plot, Settings, Table } from '../../icons';
 import { MenuList } from '../../molecules';
-import { cssVar, grey400, p13Medium } from '../../primitives';
+import { colorSchemes, cssVar, grey400, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
@@ -50,18 +50,6 @@ const wrapperContainerStyles = css({
   marginBottom: '20px',
 });
 
-const colorSchemes = [
-  'deciblues',
-  'accent',
-  'category20',
-  'dark2',
-  'paired',
-  'pastel1',
-  'pastel2',
-  'set2',
-  'set3',
-];
-
 const buttonStyles = css({
   borderRadius: '6px',
   border: `1px solid ${cssVar('borderColor')}`,
@@ -94,7 +82,24 @@ type SubMenuKey =
   | 'slice-size'
   | 'label'
   | 'value'
-  | 'point-size';
+  | 'point-size'
+  | 'color-scheme_monochrome'
+  | 'color-scheme_multicolor';
+
+const monochromeColorSchemes = Object.entries(colorSchemes).filter(
+  ([, cs]) => cs.category === 'Monochrome'
+);
+const multicolorColorSchemes = Object.entries(colorSchemes).filter(
+  ([, cs]) => cs.category === 'Multicolor'
+);
+type ColorSchemeUniqueName = keyof typeof colorSchemes;
+
+const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
+  const cs = colorSchemes[uniqueName];
+  // When this function is called we cheat and coerce a string to `ColorSchemeUniqueName` so we
+  // have to check whether cs exists even though the type system thinks it definitely should!
+  return cs ? `${cs.category} ${cs.name}` : '';
+};
 
 export const PlotParams = ({
   sourceVarName,
@@ -166,7 +171,7 @@ export const PlotParams = ({
           setThetaColumnName(columnNameOptions[1]);
         }
         if (!colorScheme) {
-          setColorScheme('paired');
+          setColorScheme('multicolor_yellow');
         }
         break;
       }
@@ -209,7 +214,7 @@ export const PlotParams = ({
               icon={<Table />}
               selectedPreview={tableVarName?.toString()}
             >
-              <div css={{ minWidth: '132px' }}>Source table</div>
+              <div css={{ minWidth: '140px' }}>Source table</div>
             </TriggerMenuItem>
           }
         >
@@ -337,32 +342,77 @@ export const PlotParams = ({
         {(markType === 'bar' || markType === 'arc') && colorColumnName && (
           <MenuList
             key="color-scheme"
-            open={open === 'color-scheme'}
+            open={open?.startsWith('color-scheme')}
             onChangeOpen={onChangeOpen('color-scheme')}
             itemTrigger={
-              <TriggerMenuItem icon={<Brush />} selectedPreview={colorScheme}>
+              <TriggerMenuItem
+                icon={<Brush />}
+                selectedPreview={getColorSchemePrettyName(
+                  colorScheme as keyof typeof colorSchemes
+                )}
+              >
                 <div css={{ minWidth: '132px' }}>Color scheme</div>
               </TriggerMenuItem>
             }
           >
-            {colorSchemes.map((cs) => (
-              <MenuItem
-                key={cs}
-                selected={cs === colorScheme}
-                onSelect={() => {
-                  setColorScheme(cs);
-                  setCachedColorScheme(cs);
-                }}
-                onMouseEnter={() => {
-                  setTempColorScheme(cs);
-                }}
-                onMouseLeave={() => {
-                  setTempColorScheme(undefined);
-                }}
-              >
-                <div css={{ minWidth: '160px' }}>{cs}</div>
-              </MenuItem>
-            ))}
+            <MenuList
+              key="monochrome-color-scheme"
+              open={open === 'color-scheme_monochrome'}
+              onChangeOpen={onChangeOpen('color-scheme_monochrome')}
+              itemTrigger={
+                <TriggerMenuItem icon={<Brush />}>
+                  <div css={{ minWidth: '132px' }}>Monochrome</div>
+                </TriggerMenuItem>
+              }
+            >
+              {monochromeColorSchemes.map(([uniqueName, cs]) => (
+                <MenuItem
+                  key={uniqueName}
+                  selected={uniqueName === colorScheme}
+                  onSelect={() => {
+                    setColorScheme(uniqueName);
+                    setCachedColorScheme(uniqueName);
+                  }}
+                  onMouseEnter={() => {
+                    setTempColorScheme(uniqueName);
+                  }}
+                  onMouseLeave={() => {
+                    setTempColorScheme(undefined);
+                  }}
+                >
+                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+            <MenuList
+              key="multicolor-color-scheme"
+              open={open === 'color-scheme_multicolor'}
+              onChangeOpen={onChangeOpen('color-scheme_multicolor')}
+              itemTrigger={
+                <TriggerMenuItem icon={<Brush />}>
+                  <div css={{ minWidth: '132px' }}>Multicolor</div>
+                </TriggerMenuItem>
+              }
+            >
+              {multicolorColorSchemes.map(([uniqueName, cs]) => (
+                <MenuItem
+                  key={uniqueName}
+                  selected={uniqueName === colorScheme}
+                  onSelect={() => {
+                    setColorScheme(uniqueName);
+                    setCachedColorScheme(uniqueName);
+                  }}
+                  onMouseEnter={() => {
+                    setTempColorScheme(uniqueName);
+                  }}
+                  onMouseLeave={() => {
+                    setTempColorScheme(undefined);
+                  }}
+                >
+                  <div css={{ minWidth: '160px' }}>{cs.name}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
           </MenuList>
         )}
         {markType !== 'arc' && (
