@@ -247,7 +247,7 @@ export const PlotParams = ({
               icon={<Plot />}
               selectedPreview={markTypeNames[markType]}
             >
-              <div css={{ minWidth: '132px' }}>Chart type</div>
+              Chart type
             </TriggerMenuItem>
           }
         >
@@ -271,9 +271,7 @@ export const PlotParams = ({
             open={open === 'shape'}
             onChangeOpen={onChangeOpen('shape')}
             itemTrigger={
-              <TriggerMenuItem selectedPreview={shape}>
-                <div css={{ minWidth: '132px' }}>Shape</div>
-              </TriggerMenuItem>
+              <TriggerMenuItem selectedPreview={shape}>Shape</TriggerMenuItem>
             }
           >
             {shapes.map((s) => {
@@ -301,7 +299,7 @@ export const PlotParams = ({
                 icon={<List />}
                 selectedPreview={colorColumnName}
               >
-                <div css={{ minWidth: '132px' }}>Colors</div>
+                Colors
               </TriggerMenuItem>
             }
           >
@@ -329,7 +327,7 @@ export const PlotParams = ({
                 icon={<List />}
                 selectedPreview={thetaColumnName}
               >
-                <div css={{ minWidth: '132px' }}>Slice size</div>
+                Slice size
               </TriggerMenuItem>
             }
           >
@@ -357,7 +355,7 @@ export const PlotParams = ({
                   colorScheme as keyof typeof colorSchemes
                 )}
               >
-                <div css={{ minWidth: '132px' }}>Color scheme</div>
+                Color scheme
               </TriggerMenuItem>
             }
           >
@@ -366,9 +364,7 @@ export const PlotParams = ({
               open={open === 'color-scheme_monochrome'}
               onChangeOpen={onChangeOpen('color-scheme_monochrome')}
               itemTrigger={
-                <TriggerMenuItem icon={<Brush />}>
-                  <div css={{ minWidth: '132px' }}>Monochrome</div>
-                </TriggerMenuItem>
+                <TriggerMenuItem icon={<Brush />}>Monochrome</TriggerMenuItem>
               }
             >
               {monochromeColorSchemes.map(([uniqueName, cs]) => (
@@ -395,9 +391,7 @@ export const PlotParams = ({
               open={open === 'color-scheme_multicolor'}
               onChangeOpen={onChangeOpen('color-scheme_multicolor')}
               itemTrigger={
-                <TriggerMenuItem icon={<Brush />}>
-                  <div css={{ minWidth: '132px' }}>Multicolor</div>
-                </TriggerMenuItem>
+                <TriggerMenuItem icon={<Brush />}>Multicolor</TriggerMenuItem>
               }
             >
               {multicolorColorSchemes.map(([uniqueName, cs]) => (
@@ -429,7 +423,7 @@ export const PlotParams = ({
               onChangeOpen={onChangeOpen('label')}
               itemTrigger={
                 <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
-                  <div css={{ minWidth: '132px' }}>Label</div>
+                  Label
                 </TriggerMenuItem>
               }
             >
@@ -448,7 +442,7 @@ export const PlotParams = ({
               onChangeOpen={onChangeOpen('value')}
               itemTrigger={
                 <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
-                  <div css={{ minWidth: '132px' }}>Value</div>
+                  Value
                 </TriggerMenuItem>
               }
             >
@@ -470,7 +464,7 @@ export const PlotParams = ({
             onChangeOpen={onChangeOpen('point-size')}
             itemTrigger={
               <TriggerMenuItem icon={<List />} selectedPreview={sizeColumnName}>
-                <div css={{ minWidth: '132px' }}>Point size</div>
+                Point size
               </TriggerMenuItem>
             }
           >
