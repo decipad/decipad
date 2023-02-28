@@ -9,6 +9,7 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { isServerSideRendering } from '@decipad/support';
 import { EditorPlaceholder } from '@decipad/ui';
+import { lastValueFrom } from 'rxjs';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
@@ -126,6 +127,14 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }),
     [notebookLoadedPromise]
   );
+
+  if (
+    isServerSideRendering() &&
+    computer &&
+    !computer?.results$.get().blockResults
+  ) {
+    throw lastValueFrom(computer.results);
+  }
 
   return (
     <ComputerContextProvider computer={computer}>
