@@ -27,6 +27,7 @@ import { findNodePath, getNodeString, insertText } from '@udecode/plate';
 import { useCallback, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
 
 export const MagicNumber: PlateComponent = ({
   attributes,
@@ -57,7 +58,7 @@ export const MagicNumber: PlateComponent = ({
   useWindowListener(
     'keydown',
     (event) => {
-      if (inlineExpEditorVisible) {
+      if (inlineExpEditorVisible && DISMISS_KEYS.includes(event.key)) {
         event.stopPropagation();
         event.preventDefault();
         setInlineExpEditorVisible(false);
@@ -145,7 +146,7 @@ export const MagicNumber: PlateComponent = ({
                     type="primaryBrand"
                     size="extraSlim"
                     onClick={() => alert('fuck')}
-                    data-testid="unnamed-label"
+                    testId="unnamed-label"
                   >
                     Turn into input
                   </Button>
