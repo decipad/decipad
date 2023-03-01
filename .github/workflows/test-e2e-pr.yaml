@@ -2,13 +2,13 @@ name: Run E2E Tests (PR)
 
 on:
   workflow_run:
-    workflows: ['Deploy PR']
+    workflows: [Deploy PR]
     types:
       - completed
 
 jobs:
   build:
-    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event_name == 'pull_request' }}
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
     timeout-minutes: 45
     runs-on: ubuntu-latest
 
