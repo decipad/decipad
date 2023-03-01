@@ -17,26 +17,31 @@ const RedirectToDefaultWorkspace: FC = () => {
     `,
   });
 
-  let workspaceId;
-
   if (result.data?.workspaces?.[0] == null) {
     createWorkspace({ name: 'Personal' })
       .then((res) => {
         if (res.data) {
-          workspaceId = res.data.createWorkspace.id;
-        } else {
-          console.error(
-            'Failed to create workspace. Received empty response.',
-            res
-          );
-          throw new Error('No workspaces found. Please contact support');
+          const workspaceId = res.data.createWorkspace.id;
+          if (workspaceId) {
+            return (
+              <Navigate
+                replace
+                to={workspaces({}).workspace({ workspaceId }).$}
+              />
+            );
+          }
         }
+        console.error(
+          'Failed to create workspace. Received empty response.',
+          res
+        );
+        throw new Error('No workspaces found. Please contact support');
       })
       .catch(captureException);
-  } else {
-    workspaceId = result.data.workspaces[0].id;
+    return <></>;
   }
-
+  const workspaceId = result.data.workspaces[0].id;
   return <Navigate replace to={workspaces({}).workspace({ workspaceId }).$} />;
 };
+
 export default RedirectToDefaultWorkspace;
