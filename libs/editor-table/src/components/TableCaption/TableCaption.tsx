@@ -1,3 +1,4 @@
+import { getExprRef } from '@decipad/computer';
 import {
   ELEMENT_PLOT,
   ELEMENT_TABLE,
@@ -82,7 +83,7 @@ export const TableCaption: PlateComponent = ({
         id: nanoid(),
         type: ELEMENT_PLOT,
         title: 'Chart',
-        sourceVarName: `exprRef_${tableElement.id}`,
+        sourceVarName: getExprRef(tableElement.id),
         xColumnName: '',
         yColumnName: '',
         markType,
