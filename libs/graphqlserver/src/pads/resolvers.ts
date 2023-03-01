@@ -207,17 +207,25 @@ const resolvers = {
       _: unknown,
       context: GraphqlContext
     ): Promise<WorkspaceRecord | undefined> {
-      const resource = `/workspaces/${pad.workspace_id}`;
-      if (!isAuthorized(resource, context, 'READ')) {
+      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
         return undefined;
       }
       const data = await tables();
       return data.workspaces.get({ id: pad.workspace_id });
     },
 
-    async section(pad: PadRecord): Promise<SectionRecord | undefined> {
+    async section(
+      pad: PadRecord,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<SectionRecord | undefined> {
       if (!pad.section_id) {
         return;
+      }
+      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        return undefined;
       }
       const data = await tables();
       return data.sections.get({ id: pad.section_id });
