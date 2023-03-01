@@ -18,7 +18,7 @@ export default function queueHandler(userHandler: Handler) {
     );
     for (const result of results) {
       if (result.status === 'rejected') {
-        captureException(result.reason);
+        await captureException(result.reason);
       }
     }
     return { statusCode: 200 };

@@ -8,8 +8,8 @@ import { boomify } from '@hapi/boom';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { debug } from './debug';
 
-const onError = (rc: GraphQLRequestContext) => {
-  withScope((scope) => {
+const onError = async (rc: GraphQLRequestContext) => {
+  withScope(async (scope) => {
     scope.clear();
     scope.setTag('kind', rc.operationName);
     scope.setExtra('query', rc.request.query);
@@ -52,7 +52,8 @@ const onError = (rc: GraphQLRequestContext) => {
             id: userId,
           });
         }
-        captureException(error, scope);
+        // eslint-disable-next-line no-await-in-loop
+        await captureException(error, scope);
       }
     }
   });
@@ -65,7 +66,7 @@ export const monitor: ApolloServerPlugin = {
     }
     return {
       async didEncounterErrors(): Promise<void> {
-        onError(rc);
+        await onError(rc);
       },
     };
   },

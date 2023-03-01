@@ -27,10 +27,10 @@ export const handle =
       (...args): void | Promise<Response> => {
         const p = h(...args);
         if (p) {
-          return p.catch((err) => {
+          return p.catch(async (err) => {
             // eslint-disable-next-line no-console
             console.error('Error caught while SSR', err, args[0]);
-            captureException(err);
+            await captureException(err);
             replied = true;
             return fallbackHandler(req);
           });
