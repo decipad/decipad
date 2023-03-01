@@ -1,4 +1,4 @@
-name: Run E2E Tests
+name: Run E2E Tests (PR)
 
 on:
   workflow_run:
@@ -8,6 +8,7 @@ on:
 
 jobs:
   build:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event_name == 'pull_request' }}
     timeout-minutes: 45
     runs-on: ubuntu-latest
 
@@ -41,7 +42,7 @@ jobs:
       - name: Run end-to-end and visual regression tests
         env:
           DEPLOY_NAME: '${{ github.event.pull_request.number }}'
-          DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.dev.decipad.com'
+          DECI_APP_: '${{ github.event.pull_request.number }}.dev.decipad.com'
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
         run: ./scripts/pr-e2e.sh
