@@ -112,7 +112,7 @@ export const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier('Name', 1),
+    varName: computer.getAvailableIdentifier('Unnamed', 1),
     code: getNodeString(leaf as RichText),
   });
 

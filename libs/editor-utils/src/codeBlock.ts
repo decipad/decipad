@@ -38,7 +38,7 @@ export const insertStructuredCodeLineBelow = ({
   const newId = nanoid();
   const elm = createStructuredCodeLine({
     id: newId,
-    varName: getAvailableIdentifier(varName ?? 'Name', 1),
+    varName: getAvailableIdentifier(varName ?? 'Unnamed', 1),
     code,
   });
 
