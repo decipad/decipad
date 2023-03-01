@@ -94,13 +94,13 @@ export const MagicNumber: PlateComponent = ({
     const path = ReactEditor.findPath(editor as ReactEditor, _text);
     if (!path) return;
 
-    const newBlockId = insertStructuredCodeLineBelow(
+    const newBlockId = insertStructuredCodeLineBelow({
       editor,
       path,
-      true,
-      computer.getAvailableIdentifier.bind(computer),
-      magicNumberInput
-    );
+      select: true,
+      getAvailableIdentifier: computer.getAvailableIdentifier.bind(computer),
+      code: magicNumberInput,
+    });
 
     insertText(editor, getExprRef(newBlockId), {
       at: path,
@@ -183,7 +183,7 @@ export const MagicNumber: PlateComponent = ({
                 }
                 varName={
                   <Button
-                    type="primaryBrand"
+                    type="primary"
                     size="extraSlim"
                     onClick={onCreateInput}
                     testId="unnamed-label"
