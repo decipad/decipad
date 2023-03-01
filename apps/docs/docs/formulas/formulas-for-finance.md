@@ -8,23 +8,28 @@ Built-in functions that operate on tables.
 
 ## Compound
 
-**Syntax:** `compound( percent, time)`
+**Syntax:** `compound( Rate,  Number of Periods)`
+
+This formula helps you calculate the compound rate of a given `Number of Periods` based on a constant `Rate`.
 
 ## Future Value
 
-**Syntax:** `futurevalue( percent, time, initial amount )`
+**Syntax:** `futurevalue( Rate, Number of Periods , Initial Amount )` <br/>
+**Alternative Syntax:** `fv( Rate, Number of Periods , Initial Amount )`
 
-**Syntax:** `fv( percent, time, initial amount )`
+This formula helps you calculate the `Future Value` of an investment based on the total `Number of Periods` (periodic payments, or a single lump sum payment) and `Initial Amount` given a constant interest `Rate`.
+
 
 ## Net Present Value
 
+**Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List/Column )` <br/>
+**Alternative Syntax:** `npv( Discount Rate, Future Cashflows List/Column )`
 
-**Syntax:** `futurevalue( percent, contributions list )`
-
-**Syntax:** `netpresentvalue( percent, contributions list )`
+This formula helps you calculate the `Net Present Value` of an investment based on a `List or Column of Periodic Cash Flows` and a `Discount Rate`.
 
 ## Payment Amounts
 
-**Syntax:** `paymentamounts( percent, contributions list )`
+**Syntax:** `paymentamounts( Rate, Number of Periods, Amount )` <br/>
+**Alternative Syntax:** `pmt( Rate, Number of Periods, Amount )`
 
-**Syntax:** `pmt( percent, contributions list )`
+This formula helps you calculate the anual `Payment Amount` of a loan based on the borrowed `Amount`, the `Number of Periods` of repayment and a constant interest `Rate`.
