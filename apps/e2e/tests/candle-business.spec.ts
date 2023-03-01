@@ -1,4 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { app } from '@decipad/config';
 import { setUp } from '../utils/page/Editor';
 import { fetchTable } from '../utils/page/ManyTables';
 import { createWorkspace, importNotebook } from '../utils/src';
@@ -35,7 +36,7 @@ test.describe('Use case: building a candle business', () => {
       page
     );
 
-    await page.goto(`/n/${notebookId}`);
+    await page.goto(`${app().urlBase}/n/${notebookId}`);
 
     await page.waitForSelector('[data-slate-editor] h1');
 

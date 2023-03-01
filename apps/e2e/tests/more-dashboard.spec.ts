@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { app } from '@decipad/config';
 import { setUp } from '../utils/page/Home';
 import { ellipsisSelector } from '../utils/page/Workspace';
 import { withTestUser } from '../utils/src';
@@ -7,7 +8,7 @@ test.describe('Workspace flows', () => {
   test.beforeEach(async ({ page, context }) => {
     await setUp(page);
     await withTestUser({ page, context });
-    await page.goto('/');
+    await page.goto(`${app().urlBase}/`);
     await page.waitForSelector('text=/Workspace/i');
   });
 

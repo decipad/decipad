@@ -1,5 +1,6 @@
 import { Page } from 'playwright';
 import { URL } from 'url';
+import { app } from '@decipad/config';
 
 function isOnPlayground(page: Page | URL): boolean {
   const url = page instanceof URL ? page : new URL(page.url());
@@ -8,7 +9,7 @@ function isOnPlayground(page: Page | URL): boolean {
 
 export async function navigateToPlayground(page: Page) {
   if (!isOnPlayground(page as Page)) {
-    await page.goto('/playground');
+    await page.goto(`${app().urlBase}/playground`);
     if (!isOnPlayground(page as Page)) {
       await page.waitForNavigation({
         url: isOnPlayground,

@@ -1,4 +1,5 @@
 import { expect, Page, test } from '@playwright/test';
+import { app } from '@decipad/config';
 import { setUp } from '../utils/page/Home';
 import { snapshot, withTestUser } from '../utils/src';
 
@@ -8,7 +9,7 @@ test.describe('Authentication flow', () => {
   });
 
   test('Should display welcome message', async ({ page }) => {
-    await page.goto('/');
+    await page.goto(`${app().urlBase}/`);
     await page.waitForSelector('text=/make/i');
     await snapshot(page as Page, 'Auth: Login Window');
   });
@@ -38,7 +39,7 @@ test.describe('Authentication flow', () => {
   }) => {
     await setUp(page);
     await withTestUser({ page, context });
-    await page.goto('/');
+    await page.goto(`${app().urlBase}/`);
     await expect(page.locator('[data-testid="dashboard"]')).toBeVisible();
   });
 });

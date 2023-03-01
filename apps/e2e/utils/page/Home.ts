@@ -9,5 +9,8 @@ export const signOut = async (page: Page) => {
 
 export async function setUp(page: Page) {
   await signOut(page);
-  await Promise.all([page.goto('/'), page.waitForEvent('load')]);
+  await Promise.all([
+    page.goto(`${app().urlBase}/`),
+    page.waitForEvent('load'),
+  ]);
 }

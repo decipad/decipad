@@ -1,5 +1,6 @@
 import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from 'playwright';
+import { app } from '@decipad/config';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
@@ -114,7 +115,7 @@ export async function ControlPlus(page: Page, key: string) {
 }
 
 export async function navigateToNotebook(page: Page, notebookId: string) {
-  await page.goto(`/n/pad-title:${notebookId}`);
+  await page.goto(`${app().urlBase}/n/pad-title:${notebookId}`);
 }
 
 export async function navigateToNotebookWithClassicUrl(

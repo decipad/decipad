@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
 import { BrowserContext, ElementHandle, Page } from 'playwright';
+import { app } from '@decipad/config';
 import { withTestUser } from '../src/with-test-user';
 
 interface Pad {
@@ -20,7 +21,7 @@ function isOnWorkspacePage(page: Page): boolean {
 
 export async function navigateToWorkspacePage(page: Page) {
   if (!isOnWorkspacePage(page)) {
-    await page.goto('/');
+    await page.goto(`${app().urlBase}/`);
   }
   await page.waitForSelector('.notebookList > li');
 }
