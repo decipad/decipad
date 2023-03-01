@@ -9,8 +9,13 @@ import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
 import type { EnhancedPromise, NotebookState } from './state';
+import { isServerSideRendering } from '@decipad/support';
 
 const LOAD_TIMEOUT_MS = 5000;
+
+const computerOptions = () => ({
+  requestDebounceMs: isServerSideRendering() ? 0 : undefined,
+});
 
 const initialState = (): Omit<
   NotebookState,
@@ -43,7 +48,7 @@ const initialState = (): Omit<
 
 const useStore = create<NotebookState>((set, get) => ({
   ...initialState(),
-  computer: new Computer(),
+  computer: new Computer(computerOptions()),
   initEditor: (notebookId, { plugins, docsync }, getSession) => {
     if (docsync.initialState == null) {
       // do not accept initializations without initial state
