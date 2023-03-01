@@ -8,14 +8,7 @@ const AppWithMeta = lazy(
 const AppLoader: React.FC = () => {
   return (
     <GlobalStyles>
-      <Suspense
-        fallback={
-          <>
-            <h1>AppLoader</h1>
-            <LoadingLogo />
-          </>
-        }
-      >
+      <Suspense fallback={<LoadingLogo />}>
         <AppWithMeta />
       </Suspense>
     </GlobalStyles>

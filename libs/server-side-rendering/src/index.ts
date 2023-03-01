@@ -1,5 +1,6 @@
 // eslint-disable-next-line import/no-extraneous-dependencies
 import Boom from '@hapi/boom';
+import { handle } from './handle';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { renderNotebook } from './renderNotebook';
 import { Handler } from './types';
@@ -7,7 +8,7 @@ import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
 
-export const handler: Handler = async (req) => {
+export const handler: Handler = handle(async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
   if (!notebookId) {
     throw Boom.badRequest('no notebook id');
@@ -31,4 +32,4 @@ export const handler: Handler = async (req) => {
       'content-type': 'text/html',
     },
   };
-};
+});
