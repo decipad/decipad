@@ -40,10 +40,10 @@ const highlightStyles = (isReference: boolean, readOnly: boolean) =>
         color: 'unset',
       },
     },
-    isReference && {
+    !isReference && {
       color: cssVar('normalTextColor'),
     },
-    isReference &&
+    !isReference &&
       readOnly && {
         padding: 0,
         border: 'unset',
@@ -64,7 +64,7 @@ const IntrospectMagicNumber: FC<ResultResultProps> = ({
   readOnly,
   children,
 }) => {
-  if (isReference && readOnly) {
+  if (!isReference && readOnly) {
     return <span>{children}</span>;
   }
   return (
