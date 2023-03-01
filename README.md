@@ -280,10 +280,10 @@ Decipad uses some feature flags (that you can find listed in `libs/feature-flags
 
 Within the app, use Cmd+Shift+F to pop up a feature flag switcher with checkboxes.
 
-# Disabling server-side rendering
+# Enabling server-side rendering
 
-In dev mode you can disable server-side rendering by setting the `NO_SSR` environment variable:
+In dev mode you can enable server-side rendering by starting the dev services like this:
 
 ```bash
-NO_SSR=true yarn serve:all
+yarn serve:all:ssr
 ```
