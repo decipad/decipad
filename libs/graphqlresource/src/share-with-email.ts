@@ -10,7 +10,7 @@ import { create as createUser } from '@decipad/services/users';
 import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
@@ -51,7 +51,7 @@ export const shareWithEmail = <
       const data = await resourceType.dataTable();
       const record = await data.get({ id: args.id });
       if (!record) {
-        throw boom.notFound(`no such ${resourceType.humanName}`);
+        throw new UserInputError(`no such ${resourceType.humanName}`);
       }
 
       const email = args.email.toLowerCase();
@@ -72,7 +72,7 @@ export const shareWithEmail = <
 
       if (!user) {
         // Invariant: if we have a registeredUserId, we should have a user
-        throw boom.notFound(`no such user ${registeredUserId}`);
+        throw new UserInputError(`no such user ${registeredUserId}`);
       }
 
       await shareWithUser(

@@ -5,7 +5,7 @@ import {
   GraphqlObjectType,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
 
@@ -43,7 +43,7 @@ export function unshareWithUser<
     const data = await resourceType.dataTable();
     const updatedRecord = await data.get({ id: args.id });
     if (!updatedRecord) {
-      throw boom.notFound(`no such ${resourceType.humanName}`);
+      throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
     return updatedRecord;

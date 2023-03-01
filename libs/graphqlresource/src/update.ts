@@ -6,7 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import { notifyAllWithAccessTo } from '@decipad/services/pubsub';
 import { track } from '@decipad/backend-analytics';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
 
@@ -45,7 +45,7 @@ export function update<
     const data = await resourceType.dataTable();
     const oldRecord = await data.get({ id: input.id });
     if (!oldRecord) {
-      throw boom.notFound(`No such ${resourceType.resourceTypeName}`);
+      throw new UserInputError(`No such ${resourceType.resourceTypeName}`);
     }
 
     const updatedRecord = resourceType.updateRecordFrom(oldRecord, input);

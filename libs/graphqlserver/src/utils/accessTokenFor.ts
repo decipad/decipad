@@ -3,7 +3,7 @@ import {
   AuthResult,
   jwt as jwtConf,
 } from '@decipad/services/authentication';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { encode, JWTEncodeParams } from 'next-auth/jwt';
 
@@ -38,7 +38,7 @@ export const accessTokenFor = async (
   if (firstCompleteCredential) {
     const purpose = purposes[purposeName];
     if (!purpose) {
-      throw boom.badRequest(`Invalid purpose "${purposeName}"`);
+      throw new UserInputError(`Invalid purpose "${purposeName}"`);
     }
     if (firstCompleteCredential.user && firstCompleteCredential.secret) {
       return generateToken(firstCompleteCredential.secret, purpose);

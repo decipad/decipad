@@ -6,7 +6,7 @@ import {
   PermissionType,
 } from '@decipad/backendtypes';
 import { create as createResourcePermission } from '@decipad/services/permissions';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 
@@ -43,7 +43,7 @@ export function shareWithUser<
     const data = await resourceType.dataTable();
     const record = await data.get({ id: args.id });
     if (!record) {
-      throw boom.notFound(`no such ${resourceType.humanName}`);
+      throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
     const permission: Parameters<typeof createResourcePermission>[0] = {

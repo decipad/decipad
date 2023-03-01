@@ -1,7 +1,7 @@
 import { GraphqlContext, ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
 export const setPadPublic = async (
@@ -14,7 +14,7 @@ export const setPadPublic = async (
   const data = await tables();
   const pad = await data.pads.get({ id });
   if (!pad) {
-    throw boom.notFound('No such pad');
+    throw new UserInputError('No such pad');
   }
   pad.isPublic = isPublic;
   await data.pads.put(pad);

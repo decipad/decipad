@@ -5,6 +5,7 @@ import { tokenize as tokenizeCookies } from 'simple-cookie';
 import tables from '@decipad/tables';
 import { jwt as jwtConf } from '@decipad/services/authentication';
 import boom from '@hapi/boom';
+import { ForbiddenError } from 'apollo-server-lambda';
 
 const inTesting = process.env.ARC_ENV === 'testing';
 
@@ -27,7 +28,7 @@ export default {
       context: GraphqlContext
     ) {
       if (!inTesting) {
-        throw boom.forbidden('Forbidden');
+        throw new ForbiddenError('Forbidden');
       }
 
       const data = await tables();

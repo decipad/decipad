@@ -1,6 +1,6 @@
 import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
 export const movePad = async (
@@ -12,7 +12,7 @@ export const movePad = async (
   const pad = await data.pads.get({ id });
 
   if (!pad) {
-    throw boom.notFound('No such pad');
+    throw new UserInputError('No such pad');
   }
 
   const padResource = `/pads/${id}`;

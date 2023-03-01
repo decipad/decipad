@@ -2,7 +2,7 @@ import { nanoid } from 'nanoid';
 import { User } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/services/utils';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 
 export default {
   Mutation: {
@@ -15,7 +15,7 @@ export default {
       const key = `email:${email}`;
       const alreadyExistingKey = await data.userkeys.get({ id: key });
       if (alreadyExistingKey) {
-        throw boom.conflict('The given email address is already in use');
+        throw new UserInputError('The given email address is already in use');
       }
 
       const newUser = {
@@ -47,10 +47,10 @@ export default {
       const key = await data.userkeys.get({ id: keyId });
 
       if (!key) {
-        throw boom.notFound('User key not found');
+        throw new UserInputError('User key not found');
       }
       if (key.validated_at) {
-        throw boom.conflict('User key already validated');
+        throw new UserInputError('User key already validated');
       }
 
       key.validation_msg_sent_at = timestamp();

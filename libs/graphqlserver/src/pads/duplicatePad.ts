@@ -5,7 +5,7 @@ import {
   duplicate as duplicateSharedDoc,
   importDoc,
 } from '@decipad/services/notebooks';
-import boom from '@hapi/boom';
+import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
 export const duplicatePad = async (
@@ -22,7 +22,7 @@ export const duplicatePad = async (
   const previousPad = await data.pads.get({ id });
 
   if (!previousPad) {
-    throw boom.notFound('No such pad');
+    throw new UserInputError('No such pad');
   }
 
   const newName =

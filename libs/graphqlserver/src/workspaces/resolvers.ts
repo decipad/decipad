@@ -17,8 +17,8 @@ import { notifyAllWithAccessTo, subscribe } from '@decipad/services/pubsub';
 import { create as createWorkspace2 } from '@decipad/services/workspaces';
 import tables from '@decipad/tables';
 import { byDesc } from '@decipad/utils';
+import { UserInputError } from 'apollo-server-lambda';
 import assert from 'assert';
-import boom from '@hapi/boom';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
@@ -101,7 +101,7 @@ export default {
       const data = await tables();
       const previousWorkspace = await data.workspaces.get({ id });
       if (!previousWorkspace) {
-        throw boom.notFound('No such workspace');
+        throw new UserInputError('No such workspace');
       }
 
       const newWorkspace = { ...previousWorkspace, ...workspace };

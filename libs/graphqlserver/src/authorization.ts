@@ -1,7 +1,7 @@
 import { PermissionType, User } from '@decipad/backendtypes';
 import { isAuthorized as isAuthorizedBase } from '@decipad/services/authorization';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
-import boom from '@hapi/boom';
+import { ForbiddenError } from 'apollo-server-lambda';
 
 type Context = {
   user?: User;
@@ -14,7 +14,7 @@ export function loadUser(context: Context): User | undefined {
 export function requireUser(context: Context): User {
   const user = loadUser(context);
   if (!user) {
-    throw boom.forbidden('Forbidden');
+    throw new ForbiddenError('Forbidden');
   }
   return user;
 }
@@ -44,7 +44,7 @@ export async function isAuthenticatedAndAuthorized(
 ): Promise<User> {
   const user = requireUser(context);
   if (!(await isAuthorized(resource, context, permissionType))) {
-    throw boom.forbidden('Forbidden');
+    throw new ForbiddenError('Forbidden');
   }
   return user;
 }

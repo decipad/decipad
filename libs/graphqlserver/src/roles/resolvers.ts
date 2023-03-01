@@ -12,7 +12,7 @@ import {
 import tables, { allPages } from '@decipad/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
 import { timestamp } from '@decipad/services/utils';
-import boom from '@hapi/boom';
+import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized, isAuthorized } from '../authorization';
 
 const { urlBase } = appConfig();
@@ -82,7 +82,7 @@ async function checkIfCanRemoveUserFromRole(
   }
 
   if (!hasAnotherAdmin) {
-    throw boom.forbidden('Cannot remove sole admin');
+    throw new ForbiddenError('Cannot remove sole admin');
   }
 }
 
@@ -110,7 +110,7 @@ async function removeUserFromRole(
   ).Items;
 
   if (permissions.length < 1) {
-    throw boom.forbidden('user not in role');
+    throw new ForbiddenError('user not in role');
   }
 
   await checkIfCanRemoveUserFromRole({ role, userId }, context);
@@ -151,11 +151,11 @@ export default {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw boom.notFound('no such user');
+        throw new UserInputError('no such user');
       }
 
       if (role.system) {
-        throw boom.forbidden('cannot remove a system role');
+        throw new ForbiddenError('cannot remove a system role');
       }
 
       const roleResource = `/roles/${role.id}`;
@@ -164,7 +164,7 @@ export default {
         !(await isAuthorized(roleResource, context, 'WRITE')) &&
         !(await isAuthorized(workspaceResource, context, 'ADMIN'))
       ) {
-        throw boom.forbidden('Forbidden');
+        throw new ForbiddenError('Forbidden');
       }
 
       const permissions = (
@@ -178,7 +178,7 @@ export default {
       ).Items;
 
       if (permissions.length > 0) {
-        throw boom.forbidden('Cannot remove role that has users in');
+        throw new ForbiddenError('Cannot remove role that has users in');
       }
 
       await data.workspaceroles.delete({ id: roleId });
@@ -197,7 +197,7 @@ export default {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw boom.forbidden('no such role');
+        throw new ForbiddenError('no such role');
       }
 
       const workspaceResource = `/workspaces/${role.workspace_id}`;
@@ -209,12 +209,12 @@ export default {
 
       const invitedUser = await data.users.get({ id: userId });
       if (!invitedUser) {
-        throw boom.notFound('no such user');
+        throw new UserInputError('no such user');
       }
 
       const workspace = await data.workspaces.get({ id: role.workspace_id });
       if (!workspace) {
-        throw boom.notFound('no such workspace');
+        throw new UserInputError('no such workspace');
       }
 
       const newInviteForRole = {
@@ -272,7 +272,7 @@ export default {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw boom.notFound('no such role');
+        throw new UserInputError('no such role');
       }
 
       const roleResource = `/roles/${role.id}`;
@@ -281,7 +281,7 @@ export default {
         !(await isAuthorized(roleResource, context, 'WRITE')) &&
         !(await isAuthorized(workspaceResource, context, 'ADMIN'))
       ) {
-        throw boom.forbidden('Forbidden');
+        throw new ForbiddenError('Forbidden');
       }
 
       await removeUserFromRole({ role, userId }, context);
@@ -297,7 +297,7 @@ export default {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw boom.notFound('no such user');
+        throw new UserInputError('no such user');
       }
 
       const roleResource = `/roles/${role.id}`;
@@ -328,7 +328,7 @@ export default {
         !(await isAuthorized(roleResource, context, 'READ')) &&
         !(await isAuthorized(workspaceResource, context, 'ADMIN'))
       ) {
-        throw boom.forbidden('Forbidden');
+        throw new ForbiddenError('Forbidden');
       }
       const data = await tables();
       const permissions = (
