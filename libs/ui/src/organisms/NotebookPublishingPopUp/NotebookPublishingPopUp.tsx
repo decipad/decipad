@@ -274,9 +274,6 @@ export const NotebookPublishingPopUp = ({
                       )}
                     </p>
                     <div css={horizontalGroupStyles}>
-                      {/* <Button type="secondary" onClick={onRestore}>
-                        Restore
-                      </Button> */}
                       <Button
                         type="primaryBrand"
                         onClick={onPublish}
