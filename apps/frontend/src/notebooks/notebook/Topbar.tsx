@@ -1,14 +1,11 @@
 import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { ComponentProps, FC } from 'react';
+import { FC } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { PermissionType } from 'libs/ui/src/types';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
-type TopbarProps = Pick<
-  ComponentProps<typeof NotebookTopbar>,
-  'userWorkspaces'
-> & {
+type TopbarProps = {
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
   readonly hasUnpublishedChanges: boolean;
@@ -29,7 +26,6 @@ type TopbarProps = Pick<
 };
 
 const Topbar: FC<TopbarProps> = ({
-  userWorkspaces,
   notebook,
   hasLocalChanges,
   hasUnpublishedChanges,
@@ -49,7 +45,6 @@ const Topbar: FC<TopbarProps> = ({
   return (
     <NotebookTopbar
       notebook={notebook}
-      userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}
       usersWithAccess={notebook.access.users}
       permission={notebook.myPermissionType}
