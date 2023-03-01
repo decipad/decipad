@@ -1,20 +1,43 @@
 import { css } from '@emotion/react';
-import { PropsWithChildren, useEffect, useState } from 'react';
-import { cssVar, mediumShadow, smallestDesktop } from '../../primitives';
+import { PropsWithChildren, useEffect, useRef, useState } from 'react';
+import { cssVar, mediumShadow } from '../../primitives';
 
 export const CodeLineFloat: React.FC<
-  PropsWithChildren<{ offsetTop: number; variant?: boolean }>
-> = ({ children, offsetTop, variant = false }) => {
+  PropsWithChildren<{ offsetTop: number }>
+> = ({ children, offsetTop }) => {
   const [cssAnim, setCssAnim] = useState(appearStyle);
 
   useEffect(() => setCssAnim(css({})), []);
 
+  const popoverRef = useRef(null);
+  const [translateX, setTranslateX] = useState(0);
+
+  useEffect(() => {
+    const updatePosition = () => {
+      const popoverRect = popoverRef?.current.getBoundingClientRect();
+      const popoverMiddle = popoverRect.left + popoverRect.width / 2;
+      const screenWidth = window.innerWidth;
+      const middleScreen = screenWidth / 2;
+
+      const newTranslateX = middleScreen - popoverMiddle;
+      setTranslateX(newTranslateX);
+    };
+
+    updatePosition();
+    window.addEventListener('resize', updatePosition);
+
+    return () => {
+      window.removeEventListener('resize', updatePosition);
+    };
+  }, []);
+
   return (
     <div
-      css={[wrapperStyle(offsetTop, variant), cssAnim]}
+      css={[wrapperStyle(offsetTop, translateX), cssAnim]}
       onClick={(ev) => {
         ev.stopPropagation();
       }}
+      ref={popoverRef}
     >
       <div data-testid="code-line-float" css={codeLineStyle}>
         {children}
@@ -23,23 +46,11 @@ export const CodeLineFloat: React.FC<
   );
 };
 
-const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
-
-const wrapperStyle = (offsetTop: number, variant: boolean) =>
+const wrapperStyle = (offsetTop: number, translateX: number) =>
   css([
-    variant
-      ? {
-          transform: 'translateX(-50%)',
-          [mobileQuery]: {
-            transform: 'translateX(0%)',
-          },
-        }
-      : {
-          left: 0,
-          [mobileQuery]: {
-            left: 'unset',
-          },
-        },
+    {
+      transform: `translateX(${translateX}px)`,
+    },
     {
       position: 'absolute',
       top: offsetTop,
