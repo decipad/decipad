@@ -26,6 +26,8 @@ interface CodeLineStructuredProps {
   readonly onClickedResult?: (arg0: Result.Result) => void;
   readonly variableNameChild: ReactNode;
   readonly codeChild: ReactNode;
+  readonly unitPicker: ReactNode;
+  readonly readOnly?: boolean;
 }
 
 export const CodeLineStructured = ({
@@ -38,6 +40,8 @@ export const CodeLineStructured = ({
   onClickedResult,
   variableNameChild,
   codeChild,
+  unitPicker,
+  readOnly = false,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
 
@@ -75,16 +79,17 @@ export const CodeLineStructured = ({
         css={[codeLineStyles, highlight && highlightedLineStyles]}
         spellCheck={false}
       >
-        <code contentEditable={true} css={variableNameContainerStyles}>
+        <code contentEditable={!readOnly} css={variableNameContainerStyles}>
           {variableNameChild}
         </code>
         <code
           data-testid="codeline-code"
-          contentEditable={true}
+          contentEditable={!readOnly}
           css={codeContainerStyles}
         >
           {getEquals()}
           {codeChild}
+          {unitPicker}
         </code>
         <div
           css={[

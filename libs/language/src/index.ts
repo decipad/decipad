@@ -80,7 +80,7 @@ export {
 } from './utils';
 export { linearizeType } from './dimtools/common';
 export type { Unit };
-export * from './isValue';
+export * from './simpleValues';
 
 export type ExternalDataMap = Map<string, Result>;
 
@@ -88,6 +88,7 @@ export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
+  explanation?: string;
   blockId?: string;
   isLocal?: boolean;
 }
@@ -105,6 +106,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         type: serializeType(t.functionPlaceholder(name, undefined)),
         name,
         blockId: undefined,
+        explanation: operator.explanation,
       };
     });
   }
