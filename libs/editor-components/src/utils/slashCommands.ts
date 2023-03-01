@@ -44,6 +44,7 @@ export interface ExecuteProps {
   deleteFragment?: Location;
   command: SlashCommand;
   getAvailableIdentifier: GetAvailableIdentifier;
+  select?: boolean;
 }
 
 export const execute = ({
@@ -52,6 +53,7 @@ export const execute = ({
   path,
   getAvailableIdentifier,
   deleteFragment,
+  select = true,
 }: ExecuteProps): void => {
   switch (command) {
     case 'structured-input':
@@ -135,9 +137,11 @@ export const execute = ({
     deleteText(editor, { at: newElementPath });
   }
 
-  if (command === 'structured-input' || command === 'structured-code-line') {
-    Transforms.select(editor as BaseEditor, [...newElementPath, 1]);
-  } else {
-    focusAndSetSelection(editor, newElementPath);
+  if (select) {
+    if (command === 'structured-input' || command === 'structured-code-line') {
+      Transforms.select(editor as BaseEditor, [...newElementPath, 1]);
+    } else {
+      focusAndSetSelection(editor, newElementPath);
+    }
   }
 };
