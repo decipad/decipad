@@ -16,7 +16,6 @@ export const varStyles = css(variableStyles, {
   borderRadius: '6px',
   fontSize: '13px',
   maxWidth: 'min(30vw, 174px)',
-  display: 'inline-block',
 });
 
 export const structuredVariableStyles: CSSObject = {
