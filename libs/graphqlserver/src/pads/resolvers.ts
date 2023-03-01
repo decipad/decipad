@@ -9,6 +9,7 @@ import {
   SectionRecord,
   User,
   WorkspaceRecord,
+  PagedResult,
 } from '@decipad/backendtypes';
 import Resource from '@decipad/graphqlresource';
 import { subscribe } from '@decipad/services/pubsub';
@@ -25,6 +26,7 @@ import { nanoid } from 'nanoid';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
+  loadUser,
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
@@ -97,18 +99,20 @@ const resolvers = {
       _: unknown,
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
-    ) {
+    ): Promise<PagedResult<PadRecord>> {
       const resource = `/workspaces/${workspaceId}`;
-      const user = await isAuthenticatedAndAuthorized(
-        resource,
-        context,
-        'READ'
-      );
-      return getWorkspaceNotebooks({
-        user,
-        workspaceId,
-        page,
-      });
+      if (await isAuthorized(resource, context, 'READ')) {
+        return getWorkspaceNotebooks({
+          user: loadUser(context),
+          workspaceId,
+          page,
+        });
+      }
+      return {
+        items: [],
+        count: 0,
+        hasNextPage: false,
+      };
     },
 
     async padsSharedWithMe(
