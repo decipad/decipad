@@ -15,8 +15,8 @@ import {
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import {
+  Button,
   CodeLineFloat,
-  cssVar,
   MagicNumber as UIMagicNumber,
   ParagraphFormulaEditor,
   VoidBlock,
@@ -24,8 +24,6 @@ import {
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
-import { Ellipsis } from 'libs/ui/src/icons';
-import { codeBlock } from 'libs/ui/src/styles';
 import { useCallback, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
@@ -49,8 +47,6 @@ export const MagicNumber: PlateComponent = ({
 
   const [inlineExpEditorVisible, setInlineExpEditorVisible] = useState(false);
   const [magicNumberInput, setMagicNumberInput] = useState(exp);
-
-  const [unnamedName, setUnnamedName] = useState('Label this input');
 
   const loadingState =
     result?.type?.kind === 'type-error' ||
@@ -145,30 +141,14 @@ export const MagicNumber: PlateComponent = ({
                   />
                 }
                 varName={
-                  <div
-                    css={[
-                      { backgroundColor: cssVar('liveDataIconBgColor') },
-                      codeBlock.pAdvCalcStyles,
-                    ]}
+                  <Button
+                    type="primaryBrand"
+                    size="extraSlim"
+                    onClick={() => alert('fuck')}
+                    data-testid="unnamed-label"
                   >
-                    <span css={codeBlock.pIconStyles}>
-                      <Ellipsis />
-                    </span>
-                    <input
-                      data-testid="unnamed-label"
-                      css={{
-                        width: '100%',
-                        backgroundColor: 'inherit',
-                      }}
-                      value={unnamedName}
-                      onChange={(ev) => {
-                        const newValue = ev.target.value;
-                        if (newValue) {
-                          setUnnamedName(newValue);
-                        }
-                      }}
-                    />
-                  </div>
+                    Turn into input
+                  </Button>
                 }
               />
             </CodeLineFloat>
