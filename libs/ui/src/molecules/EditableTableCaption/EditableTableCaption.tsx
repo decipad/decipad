@@ -2,7 +2,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuList } from '..';
-import { MenuItem } from '../../atoms';
+import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
 import {
@@ -13,7 +13,6 @@ import {
 import {
   cssVar,
   display,
-  p13Medium,
   p16Medium,
   placeholderOpacity,
   setCssVar,
@@ -61,29 +60,6 @@ const placeholderStyles = css(p16Medium, {
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
   },
-});
-
-const buttonStyles = css({
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  padding: '4px',
-});
-
-const iconStyles = css({
-  width: '12px',
-});
-
-const buttonTextStyles = css(p13Medium, {
-  whiteSpace: 'nowrap',
-  padding: '0 4px',
 });
 
 const editableTableCaptionStyles = css(p16Medium);
@@ -179,9 +155,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               root
               dropdown
               trigger={
-                <button css={buttonStyles}>
-                  <span css={iconStyles}>{<icons.Plot />}</span>
-                  <span css={buttonTextStyles}>Create chart</span>
+                <button css={css({ padding: '5px' })}>
+                  <TextAndIconButton text="Create chart" iconPosition="left">
+                    <icons.Plot />
+                  </TextAndIconButton>
                 </button>
               }
             >
