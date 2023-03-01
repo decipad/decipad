@@ -5,7 +5,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useCallback, useContext } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Cards } from '../../icons';
@@ -135,29 +135,38 @@ export const NotebookTopbar = ({
   }, [clientEvent]);
 
   const navigate = useNavigate();
-  const location = useLocation();
+
+  const isMyWorkspace = userWorkspaces?.some(
+    (userWorkspace) => userWorkspace.id === workspace?.id
+  );
+
+  const workspaceName = isWriter
+    ? isMyWorkspace
+      ? workspace?.name
+      : 'Shared with me'
+    : undefined;
 
   const onBack = useCallback(() => {
     if (workspace && userWorkspaces && userWorkspaces.length > 0) {
-      // If location.key is default that means it is the first location
-      // of the app (so react router doesn't know where to go back to).
-      if (location.key === 'default') {
-        navigate(
-          workspaces({})
-            .workspace({
-              workspaceId: userWorkspaces[0].id,
-            })
-            .shared({}).$
-        );
-      } else {
-        navigate(-1);
-      }
+      const sharedWithMeRoute = workspaces({})
+        .workspace({
+          workspaceId: userWorkspaces[0].id,
+        })
+        .shared({}).$;
 
-      navigate(workspaces({}).workspace({ workspaceId: workspace.id }).$);
+      const documentWorkspaceRoute = workspaces({}).workspace({
+        workspaceId: workspace.id,
+      }).$;
+
+      if (!isMyWorkspace) {
+        navigate(sharedWithMeRoute);
+      } else {
+        navigate(documentWorkspaceRoute);
+      }
     } else {
       navigate('/');
     }
-  }, [navigate, workspace, location.key, userWorkspaces]);
+  }, [navigate, workspace, userWorkspaces, isMyWorkspace]);
 
   return (
     <div css={wrapperStyles}>
@@ -180,7 +189,7 @@ export const NotebookTopbar = ({
           notebookName={
             isWriter ? notebook.name : 'Decipad — interactive notebook'
           }
-          workspaceName={isWriter ? workspace?.name : undefined}
+          workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
         />
         <BetaBadge />
