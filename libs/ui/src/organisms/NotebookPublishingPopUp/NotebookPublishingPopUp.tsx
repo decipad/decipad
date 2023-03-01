@@ -210,6 +210,7 @@ export const NotebookPublishingPopUp = ({
                     ariaRoleDescription="enable publishing"
                     active={isPublished}
                     onChange={onPublishToggle}
+                    isPublishing={isPublishing}
                   />
                 </div>
                 <p css={descriptionStyles}>
