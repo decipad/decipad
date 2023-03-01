@@ -4,20 +4,28 @@ import { cssVar } from '../../primitives';
 
 interface KeyboardKeyProps {
   readonly children: ReactNode;
+  readonly variant?: boolean;
 }
 
 export const KeyboardKey = ({
   children,
+  variant = false,
 }: KeyboardKeyProps): ReturnType<React.FC> => {
-  return <div css={keyboardKeyStyles}>{children}</div>;
+  return <div css={keyboardKeyStyles(variant)}>{children}</div>;
 };
 
-const keyboardKeyStyles = css({
-  display: 'inline',
-  boxSizing: 'border-box',
-  textAlign: 'center',
-  cursor: 'pointer',
-  padding: 4,
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
-  borderRadius: 10,
-});
+const keyboardKeyStyles = (variant: boolean) => {
+  return css({
+    display: 'inline-flex',
+    padding: '0 4px',
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: '6px',
+    border: `1px solid ${
+      variant ? cssVar('weakTextColor') : cssVar('borderHighlightColor')
+    }`,
+    background: variant ? cssVar('normalTextColor') : cssVar('backgroundColor'),
+    color: variant ? cssVar('weakerTextColor') : cssVar('normalTextColor'),
+    margin: '0 2px',
+  });
+};

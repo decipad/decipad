@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { KeyboardKey } from '..';
 import { cssVar } from '../../primitives';
 
 type ParagraphFormulaEditorProps = {
@@ -34,7 +35,10 @@ export const ParagraphFormulaEditor = ({
       </div>
       <div css={instructionsStyle}>
         <div css={{ width: '150px', cursor: 'default' }}>{varName}</div>
-        <div>ESC or ENTER to dismiss</div>
+        <div>
+          <KeyboardKey>ESC</KeyboardKey> or <KeyboardKey>ENTER</KeyboardKey> to
+          dismiss
+        </div>
       </div>
     </>
   );
