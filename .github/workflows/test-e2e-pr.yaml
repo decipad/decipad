@@ -3,6 +3,7 @@ name: Run E2E Tests (PR)
 on:
   workflow_run:
     workflows: [Deploy PR]
+    branches: [main]
     types:
       - completed
 
