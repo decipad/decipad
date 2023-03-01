@@ -28,29 +28,45 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const highlightStyles = (isReference: boolean) =>
-  css(resultBubbleStyles, {
-    display: 'inline-block',
-    color: isReference
-      ? cssVar('magicNumberTextColor')
-      : cssVar('normalTextColor'),
-    padding: '1px 6px 0px 6px',
-    lineHeight: '1.3',
-    '@media print': {
-      color: 'unset',
+const highlightStyles = (isReference: boolean, readOnly: boolean) =>
+  css([
+    resultBubbleStyles,
+    {
+      display: 'inline-block',
+      color: cssVar('magicNumberTextColor'),
+      padding: '1px 6px 0px 6px',
+      lineHeight: '1.3',
+      '@media print': {
+        color: 'unset',
+      },
     },
-  });
+    isReference && {
+      color: cssVar('normalTextColor'),
+    },
+    isReference &&
+      readOnly && {
+        padding: 0,
+        border: 'unset',
+        filter: 'unset',
+        cursor: 'text',
+      },
+  ]);
 
 interface ResultResultProps {
   children?: ReactNode;
   readOnly: boolean;
+  isReference: boolean;
   expression?: string;
 }
 
 const IntrospectMagicNumber: FC<ResultResultProps> = ({
+  isReference,
   readOnly,
   children,
 }) => {
+  if (isReference && readOnly) {
+    return <span>{children}</span>;
+  }
   return (
     <Tooltip trigger={<span>{children}</span>}>
       {readOnly ? 'Live result' : <p>Click to edit</p>}
@@ -83,9 +99,13 @@ export const MagicNumber = ({
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
+        <IntrospectMagicNumber
+          isReference={isReference}
+          expression={expression}
+          readOnly={readOnly}
+        >
           {hasResult ? (
-            <span css={highlightStyles(isReference)}>
+            <span css={highlightStyles(isReference, readOnly)}>
               <CodeResult
                 tooltip={false}
                 variant="inline"
