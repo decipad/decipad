@@ -14,8 +14,8 @@
   },
   "scripts": {
     "start": "yarn serve:all",
-    "serve:all": "NODE_OPTIONS='--enable-source-maps' run-p serve:backend serve:frontend",
-    "serve:all:e2e": "DECI_E2E=1 run-p serve:backend serve:frontend",
+    "serve:all": "NO_SSR=true NODE_OPTIONS='--enable-source-maps' run-p serve:backend serve:frontend",
+    "serve:all:e2e": "NO_SSR=true DECI_E2E=1 run-p serve:backend serve:frontend",
     "serve:backend": "nx serve backend",
     "serve:frontend": "nx serve frontend",
     "serve:storybook": "nx run ui:storybook",
