@@ -55,13 +55,13 @@ test.describe('Data views', () => {
   test('selects columns on data view', async () => {
     const addButton = page.getByTestId('add-data-view-column-button');
     await addButton.click();
-    await page.getByTestId('data-view-menu-item-Property1').click();
+    await page.getByTestId('data-view-menu-item-Column1').click();
 
     await addButton.click();
-    await page.getByTestId('data-view-menu-item-Property2').click();
+    await page.getByTestId('data-view-menu-item-Column2').click();
 
     await addButton.click();
-    await page.getByTestId('data-view-menu-item-Property3').click();
+    await page.getByTestId('data-view-menu-item-Column3').click();
   });
 
   test('data view configuration', async () => {
@@ -87,13 +87,13 @@ test.describe('Data views', () => {
 
   test('set aggregations', async () => {
     await page.click(
-      'role=cell[name="Drag Handle Property2 Caret down"] >> role=button[name="Caret down"]'
+      'role=cell[name="Drag Handle Column2 Caret down"] >> role=button[name="Caret down"]'
     );
     await page.click('text=Aggregate');
     await page.click('text=Sum');
 
     await page.click(
-      'role=cell[name="Drag Handle Property3 Caret down"] >> role=button[name="Caret down"]'
+      'role=cell[name="Drag Handle Column3 Caret down"] >> role=button[name="Caret down"]'
     );
     await page.click('text=Aggregate');
     await page.click('text=Average');
