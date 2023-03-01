@@ -54,8 +54,7 @@ const pUnitsStyle = css({
   verticalAlign: 'middle',
   whiteSpace: 'nowrap',
   '>span': {
-    height: '100%',
-    padding: '4px 0 4px 6px',
+    padding: '10px 0 10px 2px',
   },
 });
 

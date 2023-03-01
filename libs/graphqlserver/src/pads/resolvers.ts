@@ -13,7 +13,7 @@ import {
 import Resource from '@decipad/graphqlresource';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
-import { getDefined, identity } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { timestamp } from '@decipad/services/utils';
 import assert from 'assert';
 import {
@@ -26,6 +26,7 @@ import {
   isAuthenticatedAndAuthorized,
   loadUser,
   requireUser,
+  isAuthorized,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
 import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
@@ -38,7 +39,10 @@ const padResource = Resource({
   resourceTypeName: 'pads',
   humanName: 'notebook',
   dataTable: async () => (await tables()).pads,
-  toGraphql: identity,
+  toGraphql: (d) => ({
+    ...d,
+    createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
+  }),
   isPublic: (d: PadRecord) => Boolean(d.isPublic),
 
   newRecordFrom: ({
@@ -152,9 +156,13 @@ const resolvers = {
 
     duplicatePad,
     setPadPublic,
-    importPad,
     createOrUpdateSnapshot,
     movePad,
+    importPad: async (
+      parent: unknown,
+      args: { workspaceId: ID; source: string },
+      context: GraphqlContext
+    ) => padResource.toGraphql(await importPad(parent, args, context)),
   },
 
   Subscription: {
@@ -196,14 +204,30 @@ const resolvers = {
       return permissionType;
     },
 
-    async workspace(pad: PadRecord): Promise<WorkspaceRecord | undefined> {
+    async workspace(
+      pad: PadRecord,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<WorkspaceRecord | undefined> {
+      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        return undefined;
+      }
       const data = await tables();
       return data.workspaces.get({ id: pad.workspace_id });
     },
 
-    async section(pad: PadRecord): Promise<SectionRecord | undefined> {
+    async section(
+      pad: PadRecord,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<SectionRecord | undefined> {
       if (!pad.section_id) {
         return;
+      }
+      const workspaceResource = `/workspaces/${pad.workspace_id}`;
+      if (!(await isAuthorized(workspaceResource, context, 'READ'))) {
+        return undefined;
       }
       const data = await tables();
       return data.sections.get({ id: pad.section_id });

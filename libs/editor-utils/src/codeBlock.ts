@@ -1,8 +1,9 @@
-import { MyEditor } from '@decipad/editor-types';
-import { deleteText, getEditorString, nanoid } from '@udecode/plate';
-import { Path } from 'slate';
 import { Computer } from '@decipad/computer';
-import { createStructuredCodeLine, createCodeLine } from './createCodeLine';
+import { ELEMENT_CODE_LINE_V2, MyEditor } from '@decipad/editor-types';
+import { deleteText, getEditorString } from '@udecode/plate';
+import { nanoid } from 'nanoid';
+import { BaseEditor, Path, Transforms } from 'slate';
+import { createCodeLine, createStructuredCodeLine } from './createCodeLine';
 import { insertNodes } from './insertNodes';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
@@ -19,14 +20,21 @@ export const insertCodeLineBelow = (
   });
 };
 
-export const insertStructuredCodeLineBelow = (
-  editor: MyEditor,
-  path: Path,
-  select: boolean,
-  getAvailableIdentifier: Computer['getAvailableIdentifier'],
-  code?: string,
-  varName?: string
-): string => {
+export const insertStructuredCodeLineBelow = ({
+  editor,
+  path,
+  code = '',
+  varName,
+  select = false,
+  getAvailableIdentifier,
+}: {
+  editor: MyEditor;
+  path: Path;
+  select?: boolean;
+  getAvailableIdentifier: Computer['getAvailableIdentifier'];
+  code?: string;
+  varName?: string;
+}): string => {
   const newId = nanoid();
   const elm = createStructuredCodeLine({
     id: newId,
@@ -34,29 +42,42 @@ export const insertStructuredCodeLineBelow = (
     code,
   });
 
-  insertNodes(editor, elm, {
-    at: requirePathBelowBlock(editor, path),
-    select,
-  });
+  const pathBelow = requirePathBelowBlock(editor, path);
+  insertNodes(editor, elm, { at: pathBelow });
 
+  if (select) {
+    if (elm.type === ELEMENT_CODE_LINE_V2) {
+      Transforms.select(editor as BaseEditor, [...pathBelow, 1]);
+    } else {
+      Transforms.select(editor as BaseEditor, [...pathBelow, 0]);
+    }
+  }
   return newId;
 };
 
-export const insertStructuredCodeLineBelowOrReplace = (
-  editor: MyEditor,
-  path: Path,
-  select: boolean,
-  getAvailableIdentifier: Computer['getAvailableIdentifier']
-) => {
+export const insertStructuredCodeLineBelowOrReplace = ({
+  editor,
+  path,
+  code,
+  select = false,
+  getAvailableIdentifier,
+}: {
+  editor: MyEditor;
+  path: Path;
+  code?: string;
+  select?: boolean;
+  getAvailableIdentifier: Computer['getAvailableIdentifier'];
+}) => {
   const blockPath = requireBlockParentPath(editor, path);
   const isBlockEmpty = !getEditorString(editor, blockPath);
 
-  insertStructuredCodeLineBelow(
+  insertStructuredCodeLineBelow({
     editor,
-    blockPath,
+    path: blockPath,
+    code,
     select,
-    getAvailableIdentifier
-  );
+    getAvailableIdentifier,
+  });
   if (isBlockEmpty) {
     deleteText(editor, { at: blockPath });
   }
