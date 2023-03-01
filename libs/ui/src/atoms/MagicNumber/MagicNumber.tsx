@@ -19,6 +19,8 @@ type MagicNumberProps = {
   readonly setPointyStyles?: boolean;
   readonly expression?: string;
   readonly element?: AnyElement;
+  /** Is this magic number pointing to a structured input/codeline? */
+  readonly isReference?: boolean;
 };
 
 const wrapperStyles = css({
@@ -26,15 +28,18 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const highlightStyles = css(resultBubbleStyles, {
-  display: 'inline-block',
-  color: cssVar('magicNumberTextColor'),
-  padding: '1px 6px 0px 6px',
-  lineHeight: '1.3',
-  '@media print': {
-    color: 'unset',
-  },
-});
+const highlightStyles = (isReference: boolean) =>
+  css(resultBubbleStyles, {
+    display: 'inline-block',
+    color: isReference
+      ? cssVar('magicNumberTextColor')
+      : cssVar('normalTextColor'),
+    padding: '1px 6px 0px 6px',
+    lineHeight: '1.3',
+    '@media print': {
+      color: 'unset',
+    },
+  });
 
 interface ResultResultProps {
   children?: ReactNode;
@@ -58,6 +63,7 @@ export const MagicNumber = ({
   result,
   loadingState = false,
   readOnly = false,
+  isReference = true,
   onClick = noop,
   expression,
   element,
@@ -79,7 +85,7 @@ export const MagicNumber = ({
       >
         <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
           {hasResult ? (
-            <span css={highlightStyles}>
+            <span css={highlightStyles(isReference)}>
               <CodeResult
                 tooltip={false}
                 variant="inline"

@@ -1,5 +1,5 @@
 import { MyEditor } from '@decipad/editor-types';
-import { deleteText, getEditorString } from '@udecode/plate';
+import { deleteText, getEditorString, nanoid } from '@udecode/plate';
 import { Path } from 'slate';
 import { Computer } from '@decipad/computer';
 import { createStructuredCodeLine, createCodeLine } from './createCodeLine';
@@ -23,16 +23,23 @@ export const insertStructuredCodeLineBelow = (
   editor: MyEditor,
   path: Path,
   select: boolean,
-  getAvailableIdentifier: Computer['getAvailableIdentifier']
-) => {
+  getAvailableIdentifier: Computer['getAvailableIdentifier'],
+  code?: string,
+  varName?: string
+): string => {
+  const newId = nanoid();
   const elm = createStructuredCodeLine({
-    varName: getAvailableIdentifier('Name', 1),
+    id: newId,
+    varName: getAvailableIdentifier(varName ?? 'Name', 1),
+    code,
   });
 
   insertNodes(editor, elm, {
     at: requirePathBelowBlock(editor, path),
     select,
   });
+
+  return newId;
 };
 
 export const insertStructuredCodeLineBelowOrReplace = (

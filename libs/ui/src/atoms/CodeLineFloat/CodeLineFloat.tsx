@@ -9,12 +9,13 @@ export const CodeLineFloat: React.FC<
 
   useEffect(() => setCssAnim(css({})), []);
 
-  const popoverRef = useRef(null);
+  const popoverRef = useRef<HTMLDivElement | null>(null);
   const [translateX, setTranslateX] = useState(0);
 
   useEffect(() => {
     const updatePosition = () => {
-      const popoverRect = popoverRef?.current.getBoundingClientRect();
+      if (popoverRef.current == null) return;
+      const popoverRect = popoverRef.current.getBoundingClientRect();
       const popoverMiddle = popoverRect.left + popoverRect.width / 2;
       const screenWidth = window.innerWidth;
       const middleScreen = screenWidth / 2;

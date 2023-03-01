@@ -1,10 +1,15 @@
+import { getExprRef } from '@decipad/computer';
 import {
   MyElement,
   PlateComponent,
   RichText,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { getAboveNodeSafe, magicNumberId } from '@decipad/editor-utils';
+import {
+  getAboveNodeSafe,
+  insertStructuredCodeLineBelow,
+  magicNumberId,
+} from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useComputer,
@@ -55,6 +60,8 @@ export const MagicNumber: PlateComponent = ({
 
   const { editSource } = shadow;
 
+  const sourceId = computer.getVarBlockId$.use(exp);
+
   useWindowListener(
     'keydown',
     (event) => {
@@ -67,23 +74,40 @@ export const MagicNumber: PlateComponent = ({
     true
   );
 
-  const onClick = useCallback(() => {
-    const defBlockId = computer.getVarBlockId$.get(exp);
+  const onCreateInput = useCallback(() => {
+    if (!_text) return;
+    const path = ReactEditor.findPath(editor as ReactEditor, _text);
+    if (!path) return;
 
-    // if there's no block it's an inline expression
-    if (typeof defBlockId !== 'string') {
+    const newBlockId = insertStructuredCodeLineBelow(
+      editor,
+      path,
+      true,
+      computer.getAvailableIdentifier.bind(computer),
+      magicNumberInput
+    );
+
+    insertText(editor, getExprRef(newBlockId), {
+      at: path,
+    });
+
+    setInlineExpEditorVisible(false);
+  }, [magicNumberInput, _text, editor, computer]);
+
+  const onClick = useCallback(() => {
+    if (typeof sourceId !== 'string') {
       setInlineExpEditorVisible(true);
       return;
     }
 
     if (isFlagEnabled('SHADOW_CODE_LINES')) {
-      editSource(defBlockId, text);
+      editSource(sourceId, text);
     } else {
-      const el = document.getElementById(defBlockId);
+      const el = document.getElementById(sourceId);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus();
     }
-  }, [computer, exp, text, editSource]);
+  }, [text, editSource, sourceId]);
 
   return (
     <span {...attributes}>
@@ -96,6 +120,7 @@ export const MagicNumber: PlateComponent = ({
           onClick={onClick}
           readOnly={readOnly}
           element={element}
+          isReference={sourceId !== undefined}
         />
         {shadow.portal}
       </span>
@@ -145,7 +170,7 @@ export const MagicNumber: PlateComponent = ({
                   <Button
                     type="primaryBrand"
                     size="extraSlim"
-                    onClick={() => alert('fuck')}
+                    onClick={onCreateInput}
                     testId="unnamed-label"
                   >
                     Turn into input
