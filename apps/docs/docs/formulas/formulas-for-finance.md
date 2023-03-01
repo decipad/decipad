@@ -4,7 +4,7 @@ sidebar_position: 11
 
 # Formulas for Finance
 
-Built-in functions that operate on tables.
+Built-in functions that help you explore investments and loans.
 
 ## Compound
 
@@ -22,8 +22,8 @@ This formula helps you calculate the `Future Value` of an investment based on th
 
 ## Net Present Value
 
-**Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List/Column )` <br/>
-**Alternative Syntax:** `npv( Discount Rate, Future Cashflows List/Column )`
+**Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List or Column )` <br/>
+**Alternative Syntax:** `npv( Discount Rate, Future Cashflows List or Column )`
 
 This formula helps you calculate the `Net Present Value` of an investment based on a `List or Column of Periodic Cash Flows` and a `Discount Rate`.
 
