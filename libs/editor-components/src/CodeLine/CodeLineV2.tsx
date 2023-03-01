@@ -168,7 +168,7 @@ export const CodeLineV2: PlateComponent = ({
 
   const isPortalVisible = teleport != null && portal != null;
 
-  const unitPicker = simpleValue != null && simpleValue.unit && (
+  const unitPicker = simpleValue != null && (
     <StructuredInputUnits
       unit={simpleValue.unit}
       onChangeUnit={onChangeUnit}

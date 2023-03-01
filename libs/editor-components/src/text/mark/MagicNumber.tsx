@@ -29,7 +29,8 @@ import {
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
-import { useCallback, useState } from 'react';
+import { dequal } from 'dequal';
+import { useCallback, useEffect, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
@@ -46,8 +47,22 @@ export const MagicNumber: PlateComponent = ({
   const exp = getNodeString(text);
 
   const blockId = useMagicNumberId(text);
-  const result = useResult(blockId)?.result;
   const shadow = useShadowCodeLine(blockId);
+
+  const [result, setResult] = useState(
+    computer.getBlockIdResult$.get(blockId)?.result
+  );
+  const contextResult = useResult(blockId)?.result;
+
+  useEffect(() => {
+    if (
+      contextResult &&
+      contextResult.type.kind !== 'type-error' &&
+      !dequal(result, contextResult)
+    ) {
+      setResult(contextResult);
+    }
+  }, [contextResult, result]);
 
   const editor = useTEditorRef();
 
@@ -143,19 +158,19 @@ export const MagicNumber: PlateComponent = ({
                     autoFocus
                     onChange={(ev) => {
                       const newValue = ev.target.value;
-                      if (newValue) {
-                        setMagicNumberInput(newValue);
-                        if (_text) {
-                          const getPath = ReactEditor.findPath(
-                            editor as ReactEditor,
-                            _text
-                          );
-                          if (getPath) {
-                            insertText(editor, newValue, { at: getPath });
-                          }
-                        } else {
-                          console.error('could not write');
+                      setMagicNumberInput(newValue);
+                      if (newValue.length <= 0) return;
+
+                      if (_text) {
+                        const getPath = ReactEditor.findPath(
+                          editor as ReactEditor,
+                          _text
+                        );
+                        if (getPath) {
+                          insertText(editor, newValue, { at: getPath });
                         }
+                      } else {
+                        console.error('could not write');
                       }
                     }}
                     onBlur={(evt) => {
