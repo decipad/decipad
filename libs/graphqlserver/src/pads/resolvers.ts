@@ -22,7 +22,11 @@ import {
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { nanoid } from 'nanoid';
-import { isAuthenticatedAndAuthorized, requireUser } from '../authorization';
+import {
+  isAuthenticatedAndAuthorized,
+  isAuthorized,
+  requireUser,
+} from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
 import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
 import { duplicatePad } from './duplicatePad';
@@ -204,7 +208,9 @@ const resolvers = {
       context: GraphqlContext
     ): Promise<WorkspaceRecord | undefined> {
       const resource = `/workspaces/${pad.workspace_id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'READ');
+      if (!isAuthorized(resource, context, 'READ')) {
+        return undefined;
+      }
       const data = await tables();
       return data.workspaces.get({ id: pad.workspace_id });
     },
