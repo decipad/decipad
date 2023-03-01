@@ -75,7 +75,9 @@ test.describe('Data views', () => {
   });
 
   test('expand data view group', async () => {
-    await page.click('role=cell[name="a Folder"] >> span:has-text("Folder")');
+    await page
+      .locator('role=cell[name="a Folder"] >> span:has-text("Folder")')
+      .click();
     // wait for results debounce
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(1000);
@@ -86,17 +88,21 @@ test.describe('Data views', () => {
   });
 
   test('set aggregations', async () => {
-    await page.click(
-      'role=cell[name="Drag Handle Column2 Caret down"] >> role=button[name="Caret down"]'
-    );
-    await page.click('text=Aggregate');
-    await page.click('text=Sum');
+    await page
+      .locator(
+        'role=cell[name="Drag Handle Column2 Caret down"] >> role=button[name="Caret down"]'
+      )
+      .click();
+    await page.locator('text=Aggregate').click();
+    await page.locator('text=Sum').click();
 
-    await page.click(
-      'role=cell[name="Drag Handle Column3 Caret down"] >> role=button[name="Caret down"]'
-    );
-    await page.click('text=Aggregate');
-    await page.click('text=Average');
+    await page
+      .locator(
+        'role=cell[name="Drag Handle Column3 Caret down"] >> role=button[name="Caret down"]'
+      )
+      .click();
+    await page.locator('text=Aggregate').click();
+    await page.locator('text=Average').click();
     // wait for results debounce
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(1000);
