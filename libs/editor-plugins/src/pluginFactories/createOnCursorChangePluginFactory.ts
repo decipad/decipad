@@ -4,7 +4,8 @@ import { createTPluginFactory, MyEditor } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
 
 type OnCursorChangePlugin = (
-  editor: MyEditor, computer?: Computer
+  editor: MyEditor,
+  computer?: Computer
 ) => (selection: Selection) => void;
 
 export const createOnCursorChangePluginFactory = (

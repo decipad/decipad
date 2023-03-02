@@ -19,8 +19,12 @@ import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
 import { insertNodes } from './insertNodes';
 
-export const convertCodeSmartRefs = (editor: MyEditor, path: Path, computer: Computer) => {
-  let keepGoing = true;
+export const convertCodeSmartRefs = (
+  editor: MyEditor,
+  path: Path,
+  computer: Computer
+) => {
+  const keepGoing = true;
   outer: while (keepGoing) {
     const children = Array.from(getNodeChildren(editor, path));
     for (const lineChild of children) {
@@ -32,7 +36,7 @@ export const convertCodeSmartRefs = (editor: MyEditor, path: Path, computer: Com
     }
     return;
   }
-}
+};
 
 export const handleNode = (
   node: MyNode,

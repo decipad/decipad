@@ -11,7 +11,6 @@ import { findNodePath } from '@udecode/plate';
 import { useEffect } from 'react';
 import { useSelected } from 'slate-react';
 
-
 export const useOnBlurNormalize = (
   editor: MyEditor,
   element:
