@@ -7,6 +7,7 @@ import {
 } from '@decipad/editor-types';
 import {
   getNextNode,
+  getNodeChildren,
   getNodeString,
   insertText,
   isElement,
@@ -17,6 +18,21 @@ import {
 import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
 import { insertNodes } from './insertNodes';
+
+export const handleCodeSmartRefs = (editor: MyEditor, path: Path, computer: Computer) => {
+  let keepGoing = true;
+  outer: while (keepGoing) {
+    const children = Array.from(getNodeChildren(editor, path));
+    for (const lineChild of children) {
+      const [lineChildNode, lineChildPath] = lineChild;
+      // add or extend smart refs
+      if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
+        continue outer;
+      }
+    }
+    return;
+  }
+}
 
 export const normalizeSmartRefs = (
   node: MyNode,

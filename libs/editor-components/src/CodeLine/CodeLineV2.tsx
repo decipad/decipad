@@ -17,6 +17,7 @@ import {
 import {
   assertElementType,
   getCodeLineSource,
+  handleCodeSmartRefs,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -40,12 +41,12 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
-import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -80,7 +81,15 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  //useOnBlurNormalize(editor, element);
+  useEffect(() => {
+    if (!selected) {
+      const path = findNodePath(editor, element);
+      if (path) {
+        handleCodeSmartRefs(editor, path, computer);
+      }
+    }
+  }, [selected]);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -131,10 +140,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            computer,
-            result: lineResult as any,
-          }),
+          element,
+          computer,
+          result: lineResult as any,
+        }),
     [computer, editor, element, isReadOnly, lineResult]
   );
 
@@ -270,9 +279,18 @@ export const CodeLineV2Code: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2_CODE);
 
   const editor = useTEditorRef();
+  const selected = useSelected();
+  const computer = useComputer();
 
   // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useEffect(() => {
+    if (!selected) {
+      const path = findNodePath(editor, element);
+      if (path) {
+        handleCodeSmartRefs(editor, path, computer);
+      }
+    }
+  }, [selected]);
 
   return <span {...attributes}>{children}</span>;
 };

@@ -6,11 +6,13 @@ import {
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isElementOfType } from '@decipad/editor-utils';
+import { assertElementType, handleCodeSmartRefs, isElementOfType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { CodeLine, CodeVariable } from '@decipad/ui';
 import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
+import { useEffect } from 'react';
 import { Node } from 'slate';
+import { useSelected } from 'slate-react';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
 
 export const TableColumnFormula: PlateComponent = ({ children, element }) => {
@@ -29,7 +31,17 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   })!;
 
   // transform variable references in column formulas into smart refs on blur
-  useOnBlurNormalize(editor, element, tableEntry[0]);
+  const selected = useSelected();
+  const computer = useComputer();
+  useEffect(() => {
+    if (!selected) {
+      const path = findNodePath(editor, tableEntry[0]);
+      if (path) {
+        handleCodeSmartRefs(editor, path, computer);
+      }
+    }
+  }, [selected]);
+
 
   return (
     <CodeLine variant="table" result={typeErrorResult} element={element}>

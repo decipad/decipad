@@ -8,6 +8,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  handleCodeSmartRefs,
   insertNodes,
   placeholderForCalculationLine,
   useNodeText,
@@ -20,10 +21,9 @@ import {
 import { CodeLine as UICodeLine } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
-import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
@@ -43,13 +43,20 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
+  const computer = useComputer();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useEffect(() => {
+    if (!selected) {
+      const path = findNodePath(editor, element);
+      if (path) {
+        handleCodeSmartRefs(editor, path, computer);
+      }
+    }
+  }, [selected]);
 
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line?.result] as const,
@@ -99,10 +106,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-            element,
-            computer,
-            result: lineResult as Result.Result,
-          }),
+          element,
+          computer,
+          result: lineResult as Result.Result,
+        }),
     [computer, editor, element, isReadOnly, lineResult]
   );
 
