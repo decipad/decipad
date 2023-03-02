@@ -12,6 +12,7 @@ import {
   Timer,
 } from '../../icons';
 import { p13Medium } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { MenuList } from '../MenuList/MenuList';
 
@@ -72,13 +73,16 @@ const unitCategories: Record<
     {}
   ),
 };
-const categoryAndCaretStyles = css({
-  width: '100%',
-  borderRadius: '16px',
-  display: 'inline-flex',
-  justifyContent: 'space-between',
-  paddingLeft: '8px',
-});
+const categoryAndCaretStyles = css([
+  hideOnPrint,
+  {
+    width: '100%',
+    borderRadius: '16px',
+    display: 'inline-flex',
+    justifyContent: 'space-between',
+    paddingLeft: '8px',
+  },
+]);
 
 // We construct an object that we can render on the menu,
 // from a map above so we can always have O(1) read.
