@@ -214,17 +214,17 @@ export const PlotParams = ({
   }, [
     tableVarName,
     markType,
-    'colorColumnName',
-    'colorScheme',
-    'columnNameOptions',
-    'setColorColumnName',
-    'setColorScheme',
-    'setThetaColumnName',
-    'setXColumnName',
-    'setYColumnName',
-    'thetaColumnName',
-    'xColumnName',
-    'yColumnName',
+    colorColumnName,
+    colorScheme,
+    columnNameOptions,
+    setColorColumnName,
+    setColorScheme,
+    setThetaColumnName,
+    setXColumnName,
+    setYColumnName,
+    thetaColumnName,
+    xColumnName,
+    yColumnName,
   ]);
 
   return (
