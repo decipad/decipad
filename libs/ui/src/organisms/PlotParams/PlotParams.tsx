@@ -1,7 +1,18 @@
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { Brush, List, Plot, Settings, Table } from '../../icons';
+import {
+  Brush,
+  List,
+  Plot,
+  Settings,
+  Table,
+  AreaChart,
+  BarChart,
+  LineChart,
+  PieChart,
+  ScatterPlot,
+} from '../../icons';
 import { MenuList } from '../../molecules';
 import { colorSchemes, cssVar, grey400, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -18,6 +29,14 @@ export const markTypeNames: Record<MarkType, string> = {
   point: 'Scatter',
   area: 'Area',
   arc: 'Pie',
+};
+
+export const markTypeIcons: Record<MarkType, ReactNode> = {
+  bar: <BarChart />,
+  line: <LineChart />,
+  point: <ScatterPlot />,
+  arc: <PieChart />,
+  area: <AreaChart />,
 };
 
 export const shapes = ['point', 'circle', 'square', 'tick'];
@@ -275,6 +294,7 @@ export const PlotParams = ({
                 key={type}
                 selected={markType === mark}
                 onSelect={() => setMarkType(type)}
+                icon={markTypeIcons[mark]}
               >
                 <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
               </MenuItem>

@@ -161,6 +161,12 @@ export { Wallet } from './Wallet/Wallet';
 export { Warning } from './Warning/Warning';
 export { World } from './World/World';
 export { Zap } from './Zap/Zap';
+export { AreaChartSlash } from './AreaChartSlash/AreaChartSlash';
+export { BarChartSlash } from './BarChartSlash/BarChartSlash';
+export { LineChartSlash } from './LineChartSlash/LineChartSlash';
+export { PieChartSlash } from './PieChartSlash/PieChartSlash';
+export { ScatterPlotSlash } from './ScatterPlotSlash/ScatterPlotSlash';
+
 export { AreaChart } from './AreaChart/AreaChart';
 export { BarChart } from './BarChart/BarChart';
 export { LineChart } from './LineChart/LineChart';

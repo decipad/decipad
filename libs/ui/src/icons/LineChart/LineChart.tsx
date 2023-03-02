@@ -1,26 +1,19 @@
 import { FC } from 'react';
-import { orange100, orange500 } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 export const LineChart = (): ReturnType<FC> => (
-  <svg
-    width="40"
-    height="40"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <rect width="40" height="40" rx="6" fill={orange100.rgb} />
+  <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <path
-      d="M11.75 11.75V28.25H28.25"
-      stroke={orange500.rgb}
-      strokeWidth="1.3"
+      d="M2 2V14H14"
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
-      d="M27.5625 13.8125L22.9028 22.4327L19.5417 19.0481L15.1875 24.125"
-      stroke={orange500.rgb}
-      strokeWidth="1.3"
+      d="M13.5 3.5L10.1111 9.76923L7.66667 7.30769L4.5 11"
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />

@@ -6,6 +6,7 @@ import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
 import {
+  markTypeIcons,
   markTypeNames,
   markTypes,
   shapes,
@@ -171,6 +172,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                     onSelect={() => {
                       onAddChartViewButtonPress(mark);
                     }}
+                    icon={markTypeIcons[mark]}
                   >
                     <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
                   </MenuItem>

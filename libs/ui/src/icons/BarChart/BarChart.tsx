@@ -1,45 +1,38 @@
 import { FC } from 'react';
-import { orange100, orange200, orange500 } from '../../primitives';
+import { cssVar } from '../../primitives';
 
 export const BarChart = (): ReturnType<FC> => (
-  <svg
-    width="40"
-    height="40"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <rect width="40" height="40" rx="6" fill={orange100.rgb} />
+  <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <title>Bar Chart</title>
     <path
-      d="M13.7 15.5H12.8C11.8059 15.5 11 16.1268 11 16.9V24.6C11 25.3732 11.8059 26 12.8 26H13.7C14.6941 26 15.5 25.3732 15.5 24.6V16.9C15.5 16.1268 14.6941 15.5 13.7 15.5Z"
-      fill={orange200.rgb}
-      stroke={orange500.rgb}
-      strokeWidth="1.3"
+      d="M3.8 5H3.2C2.53726 5 2 5.41787 2 5.93333V11.0667C2 11.5821 2.53726 12 3.2 12H3.8C4.46274 12 5 11.5821 5 11.0667V5.93333C5 5.41787 4.46274 5 3.8 5Z"
+      fill={cssVar('strongerHighlightColor')}
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
-      d="M20.5994 11H19.6994C18.7053 11 17.8994 11.584 17.8994 12.3043V24.6957C17.8994 25.416 18.7053 26 19.6994 26H20.5994C21.5936 26 22.3994 25.416 22.3994 24.6957V12.3043C22.3994 11.584 21.5936 11 20.5994 11Z"
-      fill={orange200.rgb}
-      stroke={orange500.rgb}
-      strokeWidth="1.3"
+      d="M8.39961 2H7.79961C7.13685 2 6.59961 2.38932 6.59961 2.86957V11.1304C6.59961 11.6107 7.13685 12 7.79961 12H8.39961C9.06237 12 9.59961 11.6107 9.59961 11.1304V2.86957C9.59961 2.38932 9.06237 2 8.39961 2Z"
+      fill={cssVar('iconBackgroundColor')}
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
-      d="M11 29H29"
-      stroke={orange500.rgb}
-      strokeWidth="1.3"
+      d="M2 14H14"
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
     />
     <path
-      d="M27.2 15.5H26.3C25.3059 15.5 24.5 16.1268 24.5 16.9V24.6C24.5 25.3732 25.3059 26 26.3 26H27.2C28.1941 26 29 25.3732 29 24.6V16.9C29 16.1268 28.1941 15.5 27.2 15.5Z"
-      fill="white"
-      stroke="#FF8C19"
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      d="M12.8 5H12.2C11.5372 5 11 5.41787 11 5.93333V11.0667C11 11.5821 11.5372 12 12.2 12H12.8C13.4628 12 14 11.5821 14 11.0667V5.93333C14 5.41787 13.4628 5 12.8 5Z"
+      stroke={cssVar('strongTextColor')}
+      strokeWidth="1.2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
