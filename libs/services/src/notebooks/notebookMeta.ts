@@ -1,7 +1,7 @@
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 
-interface NotebookAttachment {
+export interface NotebookAttachment {
   id: string;
   fileName: string;
   fileType: string;
@@ -9,7 +9,7 @@ interface NotebookAttachment {
   createdAt?: string;
 }
 
-interface NotebookMeta {
+export interface NotebookMeta {
   title: string;
   createdAt: string;
   attachments: NotebookAttachment[];

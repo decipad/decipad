@@ -5,19 +5,19 @@ import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
 import { create as createPad } from './create';
 
-export interface ImportDocProps {
+export interface ImportNotebookContentProps {
   workspaceId: string;
-  source: string | MyValue;
+  source: string | Document;
   user: User;
   pad?: PadRecord;
 }
 
-export async function importDoc({
+export const importNotebookContent = async ({
   workspaceId,
   source,
   user,
   pad,
-}: ImportDocProps): Promise<PadRecord> {
+}: ImportNotebookContentProps): Promise<PadRecord> => {
   let doc: MyValue | undefined;
   if (typeof source === 'string') {
     try {
@@ -34,7 +34,7 @@ export async function importDoc({
       );
     }
   } else {
-    doc = source;
+    doc = source.children;
   }
 
   if (!doc) {
@@ -47,4 +47,4 @@ export async function importDoc({
 
   await createContent(pad.id, doc);
   return pad;
-}
+};

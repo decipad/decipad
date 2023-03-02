@@ -1,6 +1,5 @@
 export * from './create';
 export * from './duplicate';
-export * from './import';
 export * from './get-notebooks';
 export * from './snapshot';
 export * from './initialState';
@@ -9,3 +8,5 @@ export * from './storeSnapshotDataAsFile';
 export * from './snapshotFilePath';
 export * from './exportNotebookContent';
 export * from './exportNotebookWithAttachments';
+export * from './importNotebookContents';
+export * from './importNotebook';

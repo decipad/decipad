@@ -3,7 +3,7 @@ import tables from '@decipad/tables';
 import {
   create as createPad2,
   duplicate as duplicateSharedDoc,
-  importDoc,
+  importNotebookContent,
 } from '@decipad/services/notebooks';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
@@ -48,7 +48,7 @@ export const duplicatePad = async (
 
   const clonedPad = await createPad2(workspaceId, previousPad, user);
   if (document) {
-    return importDoc({
+    return importNotebookContent({
       workspaceId,
       source: document,
       user,

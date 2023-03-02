@@ -69,7 +69,7 @@ export const DragAndDropImportNotebook = ({
         // Async fire and forget
         try {
           const file = validateItemAndGetFile(item);
-          onImport(await file.text());
+          onImport(Buffer.from(await file.arrayBuffer()).toString('base64'));
         } catch (err) {
           console.warn('Did not import invalid item', item);
         }
