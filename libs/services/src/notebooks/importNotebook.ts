@@ -18,7 +18,7 @@ const {
   limits: { maxAttachmentSize },
 } = getAppConfig();
 
-export const importNotebook = async (
+export const tryImportNotebook = async (
   options: ImportNotebookProps
 ): Promise<PadRecord> => {
   const zip = new Zip(options.source);
@@ -66,4 +66,17 @@ export const importNotebook = async (
   }
 
   return pad;
+};
+
+export const importNotebook = async (
+  options: ImportNotebookProps
+): Promise<PadRecord> => {
+  try {
+    return await tryImportNotebook(options);
+  } catch (err) {
+    return importNotebookContent({
+      ...options,
+      source: options.source.toString('utf-8'),
+    });
+  }
 };

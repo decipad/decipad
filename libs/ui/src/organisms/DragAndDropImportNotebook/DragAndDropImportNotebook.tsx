@@ -7,7 +7,7 @@ import { GenericTable } from '../../icons';
 import { emptywRapperStyles } from '../../templates/NotebookList/NotebookList';
 import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 
-const acceptableFileTypes = ['application/zip'];
+const acceptableFileTypes = ['application/json', 'application/zip'];
 const maxFileSizeBytes = 10_000_000;
 
 const validateItemAndGetFile = (item: DataTransferItem) => {
