@@ -94,6 +94,8 @@ export type NotebookTopbarProps = Pick<
     permission?: PermissionType | null;
     userWorkspaces?: Array<{ id: string; name: string }>;
     workspace?: { id: string; name: string } | null;
+    workspaceAccess?: PermissionType | null;
+    isSharedNotebook?: boolean;
     onDuplicateNotebook?: () => void;
     onRevertChanges?: () => void;
     onRemove?: (userId: string) => Promise<void>;
@@ -110,6 +112,8 @@ export const NotebookTopbar = ({
   onRevertChanges = noop,
   usersWithAccess,
   permission,
+  isSharedNotebook,
+  workspaceAccess,
   hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -136,14 +140,10 @@ export const NotebookTopbar = ({
 
   const navigate = useNavigate();
 
-  const isMyWorkspace = userWorkspaces?.some(
-    (userWorkspace) => userWorkspace.id === workspace?.id
-  );
-
-  const workspaceName = isWriter
-    ? isMyWorkspace
-      ? workspace?.name
-      : 'Shared with me'
+  const workspaceName = isSharedNotebook
+    ? 'Shared with me'
+    : isWriter && workspace
+    ? workspace?.name
     : undefined;
 
   const onBack = useCallback(() => {
@@ -158,21 +158,23 @@ export const NotebookTopbar = ({
         workspaceId: workspace.id,
       }).$;
 
-      if (!isMyWorkspace) {
+      if (workspaceAccess) {
+        navigate(documentWorkspaceRoute);
+      } else if (isSharedNotebook) {
         navigate(sharedWithMeRoute);
       } else {
-        navigate(documentWorkspaceRoute);
+        navigate('/');
       }
     } else {
       navigate('/');
     }
-  }, [navigate, workspace, userWorkspaces, isMyWorkspace]);
+  }, [navigate, workspace, userWorkspaces, workspaceAccess, isSharedNotebook]);
 
   return (
     <div css={wrapperStyles}>
       {/* Left side */}
       <div css={leftSideStyles}>
-        {isWriter && workspace ? (
+        {workspaceAccess || isSharedNotebook ? (
           <div css={{ width: '32px', display: 'grid' }}>
             <IconButton onClick={onBack}>
               <LeftArrow />
