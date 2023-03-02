@@ -1,6 +1,7 @@
 import Zip from 'adm-zip';
-import { PadRecord, User } from '@decipad/backendtypes';
 import Boom from '@hapi/boom';
+import { PadRecord, User } from '@decipad/backendtypes';
+import { app as getAppConfig } from '@decipad/config';
 import { importNotebookContent } from './importNotebookContents';
 import { NotebookMeta } from './notebookMeta';
 import { parseJSON } from './parseJSON';
@@ -12,6 +13,10 @@ export interface ImportNotebookProps {
   user: User;
   pad?: PadRecord;
 }
+
+const {
+  limits: { maxAttachmentSize },
+} = getAppConfig();
 
 export const importNotebook = async (
   options: ImportNotebookProps
@@ -38,8 +43,26 @@ export const importNotebook = async (
   }
 
   for (const attachment of meta.attachments) {
+    const attPath = `/attachments/${attachment.id}_${attachment.fileName}`;
+    const attEntry = zip.getEntry(attPath);
+    if (!attEntry) {
+      throw Boom.badRequest(
+        `archive does not contain attachment file at ${attPath}`
+      );
+    }
+    const attData = attEntry.getData();
+    if (attData.length > maxAttachmentSize) {
+      throw Boom.forbidden(
+        `attachment file size at ${attPath} exceeds maximum size`
+      );
+    }
     // eslint-disable-next-line no-await-in-loop
-    await importAttachment(attachment, pad, options.user);
+    await importAttachment({
+      meta: attachment,
+      content: attData,
+      targetNotebook: pad,
+      user: options.user,
+    });
   }
 
   return pad;
