@@ -1,42 +1,61 @@
 import { Computer } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_STRUCTURED_VARNAME,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { insertStructuredCodeLineBelow } from '@decipad/editor-utils';
+import {
+  insertStructuredCodeLineBelow,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import {
   getEndPoint,
   getFirstNode,
   getLastNode,
   getNode,
+  getNodeString,
   getStartPoint,
 } from '@udecode/plate';
 import { KeyboardEvent } from 'react';
-import { Path } from 'slate';
+import { BaseEditor, Editor, Path, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
+import { filterStatementSeparator } from '../CodeLine/filterStatementSeparator';
 
 type Shortcuts =
   | 'move-right'
   | 'move-left'
   | 'move-up'
   | 'move-down'
-  | 'new-element';
+  | 'new-element'
+  | 'select-all';
 
 // In the future this function could be used by all elements to get shortcuts.
-function getShortcut(event: KeyboardEvent): Shortcuts | undefined {
+function getShortcut(
+  editor: MyEditor,
+  computer: Computer,
+  event: KeyboardEvent
+): Shortcuts | undefined {
   switch (true) {
-    case (event.key === 'Tab' || event.key === 'Enter') && !event.shiftKey:
+    case event.key === 'Enter' && event.shiftKey:
+      return 'new-element';
+    case event.key === 'Enter':
+      // True when cursor in (), {}, if, etc
+      const shouldSoftBreak = filterStatementSeparator(editor, computer);
+      if (shouldSoftBreak) {
+        return undefined;
+      }
       return 'move-right';
-    case event.key === 'Tab' && event.shiftKey:
-      return 'move-left';
+    case event.key === 'Tab':
+      return event.shiftKey ? 'move-left' : 'move-right';
     case event.key === 'ArrowUp':
       return 'move-up';
     case event.key === 'ArrowDown':
       return 'move-down';
-    case event.key === 'Enter' && event.shiftKey:
-      return 'new-element';
+    case event.key === 'a' && (event.ctrlKey || event.metaKey):
+      return 'select-all';
   }
   return undefined;
 }
@@ -56,9 +75,7 @@ function setSelectionFullText(editor: MyEditor, path: Path) {
 
 const ALLOWED_ELEMENTS = new Set([ELEMENT_CODE_LINE_V2]);
 
-export function createStructuredKeyboard(
-  getAvailableIdentifier: Computer['getAvailableIdentifier']
-) {
+export function createStructuredKeyboard(computer: Computer) {
   return createOnKeyDownPluginFactory({
     name: 'STRUCTURED_KEYBOARD_SHORTCUTS',
     plugin:
@@ -72,7 +89,7 @@ export function createStructuredKeyboard(
         const node = getNode<MyElement>(editor, [anchorPath[0]]);
         if (!node || !ALLOWED_ELEMENTS.has(node.type)) return false;
 
-        const shortcut = getShortcut(event);
+        const shortcut = getShortcut(editor, computer, event);
         switch (shortcut) {
           case 'move-left':
           case 'move-right':
@@ -99,16 +116,19 @@ export function createStructuredKeyboard(
           case 'move-up':
           case 'move-down':
             anchorPath[0] += shortcut === 'move-up' ? -1 : 1;
-            const isNextSame = ALLOWED_ELEMENTS.has(
-              getNode<MyElement>(editor, [anchorPath[0]])?.type || ''
-            );
+            const nextNode = getNode<MyElement>(editor, [anchorPath[0]]);
+            const isNextSame = ALLOWED_ELEMENTS.has(nextNode?.type || '');
 
-            if (!isNextSame) return false;
+            if (!isNextSame || !nextNode) return false;
             event.preventDefault();
             event.stopPropagation();
 
+            // If the destination line is shorter, our offset could be out of range. Trim it
+            const maxOffset = getNodeString(nextNode).length;
+            const offset = Math.min(anchorOffset, maxOffset);
+
             const newRange = {
-              offset: anchorOffset,
+              offset,
               path: anchorPath,
             };
             setSelection(editor, {
@@ -119,12 +139,30 @@ export function createStructuredKeyboard(
           case 'new-element':
             event.preventDefault();
             event.stopPropagation();
-            insertStructuredCodeLineBelow(
+            insertStructuredCodeLineBelow({
               editor,
-              [anchorPath[0]],
-              false,
-              getAvailableIdentifier
-            );
+              path: [anchorPath[0]],
+              code: '$100',
+              getAvailableIdentifier:
+                computer.getAvailableIdentifier.bind(computer),
+            });
+            return true;
+
+          case 'select-all':
+            event.preventDefault();
+            event.stopPropagation();
+
+            const above = Editor.above(editor as BaseEditor, {
+              at: selection,
+              match: (n) =>
+                isElementOfType(n, ELEMENT_CODE_LINE_V2_CODE) ||
+                isElementOfType(n, ELEMENT_STRUCTURED_VARNAME),
+            });
+
+            if (above) {
+              Transforms.select(editor as BaseEditor, above[1]);
+            }
+
             return true;
         }
 
