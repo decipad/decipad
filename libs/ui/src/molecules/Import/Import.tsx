@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { CodeError, Spinner } from '../../atoms';
+import { CodeError } from '../../atoms';
 
 const importWrapperStyles = css({
   paddingTop: '20px',
@@ -8,14 +8,12 @@ const importWrapperStyles = css({
 
 interface ImportProps {
   url: string;
-  fetching: boolean;
   error?: string;
 }
 
-export const Import: FC<ImportProps> = ({ fetching, error }) => {
+export const Import: FC<ImportProps> = ({ error }) => {
   return (
     <div contentEditable={false} css={importWrapperStyles}>
-      {fetching && <Spinner />}
       {error && <CodeError message={error} url="/docs" />}
     </div>
   );
