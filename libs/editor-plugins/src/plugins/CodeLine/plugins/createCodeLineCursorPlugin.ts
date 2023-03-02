@@ -1,9 +1,6 @@
-import {
-  getNodeChildren,
-} from '@udecode/plate';
 import { createOnCursorChangePluginFactory } from '../../../pluginFactories';
 import { isCodeLine } from '../utils/isCodeLine';
-import { getAboveNodeSafe, normalizeSmartRefs } from '@decipad/editor-utils'
+import { convertCodeSmartRefs, getAboveNodeSafe } from '@decipad/editor-utils'
 import { Computer } from '@decipad/computer';
 
 export const createCodeLineCursorPlugin = (computer: Computer) => {
@@ -16,20 +13,7 @@ export const createCodeLineCursorPlugin = (computer: Computer) => {
         match: isCodeLine,
       });
       if (!codeLine) return;
-
-      let keepGoing = true;
-      outer: while (keepGoing) {
-        const children = Array.from(getNodeChildren(editor, codeLine[1]));
-        for (const lineChild of children) {
-          const [lineChildNode, lineChildPath] = lineChild;
-          // add or extend smart refs
-          if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
-            continue outer;
-          }
-        }
-        keepGoing = false;
-      }
-
+      convertCodeSmartRefs(editor, codeLine[1], computer);
     },
     computer
   );

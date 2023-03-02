@@ -33,7 +33,7 @@ export * from './memoizeDecorate';
 export * from './mutateText';
 export * from './noopPromise';
 export * from './normalizeIdentifierElement';
-export * from './normalizeSmartRefs';
+export * from './convertSmartRefs';
 export * from './onDragStartSmartRef';
 export * from './path';
 export * from './placeholders';

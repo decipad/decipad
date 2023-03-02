@@ -17,7 +17,7 @@ import {
 import {
   assertElementType,
   getCodeLineSource,
-  handleCodeSmartRefs,
+  convertCodeSmartRefs,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -86,7 +86,7 @@ export const CodeLineV2: PlateComponent = ({
     if (!selected) {
       const path = findNodePath(editor, element);
       if (path) {
-        handleCodeSmartRefs(editor, path, computer);
+        convertCodeSmartRefs(editor, path, computer);
       }
     }
   }, [selected]);
@@ -287,7 +287,7 @@ export const CodeLineV2Code: PlateComponent = ({
     if (!selected) {
       const path = findNodePath(editor, element);
       if (path) {
-        handleCodeSmartRefs(editor, path, computer);
+        convertCodeSmartRefs(editor, path, computer);
       }
     }
   }, [selected]);

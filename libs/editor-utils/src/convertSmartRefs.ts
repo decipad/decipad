@@ -19,14 +19,14 @@ import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
 import { insertNodes } from './insertNodes';
 
-export const handleCodeSmartRefs = (editor: MyEditor, path: Path, computer: Computer) => {
+export const convertCodeSmartRefs = (editor: MyEditor, path: Path, computer: Computer) => {
   let keepGoing = true;
   outer: while (keepGoing) {
     const children = Array.from(getNodeChildren(editor, path));
     for (const lineChild of children) {
       const [lineChildNode, lineChildPath] = lineChild;
       // add or extend smart refs
-      if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
+      if (handleNode(lineChildNode, lineChildPath, editor, computer)) {
         continue outer;
       }
     }
@@ -34,7 +34,7 @@ export const handleCodeSmartRefs = (editor: MyEditor, path: Path, computer: Comp
   }
 }
 
-export const normalizeSmartRefs = (
+export const handleNode = (
   node: MyNode,
   path: Path,
   editor: MyEditor,

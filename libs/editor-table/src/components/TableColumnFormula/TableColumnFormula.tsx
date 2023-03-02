@@ -1,12 +1,11 @@
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { useOnBlurNormalize } from '@decipad/editor-components';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   PlateComponent,
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, handleCodeSmartRefs, isElementOfType } from '@decipad/editor-utils';
+import { assertElementType, convertCodeSmartRefs, isElementOfType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { CodeLine, CodeVariable } from '@decipad/ui';
 import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
@@ -37,7 +36,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
     if (!selected) {
       const path = findNodePath(editor, tableEntry[0]);
       if (path) {
-        handleCodeSmartRefs(editor, path, computer);
+        convertCodeSmartRefs(editor, path, computer);
       }
     }
   }, [selected]);

@@ -1,7 +1,6 @@
 import { Computer } from '@decipad/computer';
 import { createNormalizerPlugin } from '@decipad/editor-plugins';
 import {
-  ELEMENT_SMART_REF,
   ELEMENT_TABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
   MyEditor,
@@ -11,18 +10,15 @@ import {
 import {
   assertElementType,
   insertNodes,
-  normalizeSmartRefs,
 } from '@decipad/editor-utils';
 import {
   hasNode,
   deleteText,
-  getNodeChildren,
-  isElement,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 
 export const normalizeTableFormula =
-  (computer: Computer) =>
+  (_computer: Computer) =>
     (editor: MyEditor) =>
       (entry: MyNodeEntry): boolean => {
         const [element, path] = entry;

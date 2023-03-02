@@ -6,7 +6,7 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { assertElementType, normalizeSmartRefs } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import {
   deleteText,
   getNodeChildren,
@@ -21,7 +21,7 @@ import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
 export const normalizeCodeChildren = (
-  computer: Computer,
+  _computer: Computer,
   editor: MyEditor,
   [_node, path]: MyNodeEntry
 ) => {

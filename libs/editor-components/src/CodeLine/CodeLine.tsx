@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  handleCodeSmartRefs,
+  convertCodeSmartRefs,
   insertNodes,
   placeholderForCalculationLine,
   useNodeText,
@@ -52,7 +52,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     if (!selected) {
       const path = findNodePath(editor, element);
       if (path) {
-        handleCodeSmartRefs(editor, path, computer);
+        convertCodeSmartRefs(editor, path, computer);
       }
     }
   }, [selected]);
