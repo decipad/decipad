@@ -36,9 +36,9 @@ import { onKeyDownTable } from './onKeyDownTable';
 
 type Attributes =
   | {
-    colspan?: string;
-    rowspan?: string;
-  }
+      colspan?: string;
+      rowspan?: string;
+    }
   | undefined;
 
 export const createTablePlugin = (
