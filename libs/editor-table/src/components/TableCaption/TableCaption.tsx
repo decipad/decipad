@@ -1,17 +1,14 @@
 import { getExprRef } from '@decipad/computer';
+import { insertPlotBelow } from '@decipad/editor-components';
 import {
-  ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_TABLE_CAPTION,
   PlateComponent,
-  PlotElement,
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  insertNodes,
-  requirePathBelowBlock,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
@@ -22,7 +19,6 @@ import {
   getNodeChild,
   getNodeString,
   isElement,
-  nanoid,
 } from '@udecode/plate';
 import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
 import { markTypes } from 'libs/ui/src/organisms/PlotParams/PlotParams';
@@ -75,28 +71,18 @@ export const TableCaption: PlateComponent = ({
       if (!parent) {
         return;
       }
+
       const [tableElement, parentPath] = parent;
 
-      if (!path) return;
-
-      const plotElement: PlotElement = {
-        id: nanoid(),
-        type: ELEMENT_PLOT,
-        title: 'Chart',
-        sourceVarName: getExprRef(tableElement.id),
-        xColumnName: '',
-        yColumnName: '',
-        markType,
-        thetaColumnName: '',
-        sizeColumnName: '',
-        colorColumnName: '',
-        children: [{ text: '' }],
-      };
-
-      const newPath = requirePathBelowBlock(editor, parentPath);
-
-      console.log('tableElement', plotElement);
-      insertNodes(editor, plotElement, { at: newPath });
+      return (
+        path &&
+        insertPlotBelow(
+          editor,
+          parentPath,
+          markType,
+          getExprRef(tableElement.id)
+        )
+      );
     },
     [editor, element, parent, path]
   );
