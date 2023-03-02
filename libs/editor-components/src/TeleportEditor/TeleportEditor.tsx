@@ -86,7 +86,13 @@ export const TeleportEditor: React.FC<TeleportEditorProps> = ({
       // you get a related target, so you probably want
       // to edit a unit, or change a label in a bubble.
       const domNodeRole = evt.relatedTarget?.getAttribute('role') || '';
-      if (!domNodeRole.includes('menu')) closeEditor();
+      const domNodeTestId =
+        evt.relatedTarget?.getAttribute('data-testid') || '';
+      if (
+        !domNodeRole.includes('menu') &&
+        !domNodeTestId.includes('advanced_unit')
+      )
+        closeEditor();
     },
     [closeEditor]
   );

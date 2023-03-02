@@ -69,8 +69,8 @@ export const ASTUnitMenuItem = ({
     >
       <div css={menuItemStyles}>
         <input
+          data-testid="advanced_unit_input"
           css={inputStyles}
-          role="menuitem"
           onClick={(e) => {
             // Prevent propagation to the MenuItem which will try to select itself
             // as an option and close the dropdown
@@ -94,9 +94,9 @@ export const ASTUnitMenuItem = ({
         />
         {unit != null && (
           <button
+            data-testid="advanced_unit_button"
             css={buttonStyles}
             onClick={() => onSelect(unit)}
-            role="menuitem"
           >
             Add new
           </button>
