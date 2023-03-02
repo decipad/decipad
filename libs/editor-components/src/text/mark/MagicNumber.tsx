@@ -116,7 +116,12 @@ export const MagicNumber: PlateComponent = ({
     }
 
     if (isFlagEnabled('SHADOW_CODE_LINES')) {
-      editSource(sourceId, text);
+      const isCodeline = editSource(sourceId, text);
+      if (!isCodeline) {
+        const el = document.getElementById(sourceId);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        el?.focus();
+      }
     } else {
       const el = document.getElementById(sourceId);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });

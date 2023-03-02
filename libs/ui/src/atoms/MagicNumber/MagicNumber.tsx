@@ -19,7 +19,7 @@ type MagicNumberProps = {
   readonly setPointyStyles?: boolean;
   readonly expression?: string;
   readonly element?: AnyElement;
-  /** Is this magic number pointing to a structured input/codeline? */
+  /** Is this magic number pointing to an expression reference? */
   readonly isReference?: boolean;
 };
 

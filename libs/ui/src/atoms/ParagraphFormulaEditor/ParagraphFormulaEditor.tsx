@@ -67,14 +67,15 @@ const pParaEditStyles = css({
   alignItems: 'center',
   gap: 4,
   minWidth: 350,
+  span: {
+    maxWidth: 350,
+  },
 });
 const pFormulaEditStyles = css({
   boxSizing: 'border-box',
   flexDirection: 'row',
-  alignItems: 'center',
-  padding: '8px 12px',
-  height: '40px',
-  maxHeight: '40px',
+  padding: '6px 12px',
+  minHeight: '40px',
   background: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('strongerHighlightColor')}`,
   borderRadius: '6px',
@@ -83,7 +84,7 @@ const pFormulaEditStyles = css({
   flexGrow: 1,
 });
 const instructionsStyle = css({
-  height: '36px',
+  minHeight: '36px',
   fontSize: '12px',
   fontWeight: 500,
 
@@ -91,5 +92,5 @@ const instructionsStyle = css({
   alignItems: 'center',
   justifyContent: 'space-between',
 
-  padding: 0,
+  padding: '4px 0',
 });
