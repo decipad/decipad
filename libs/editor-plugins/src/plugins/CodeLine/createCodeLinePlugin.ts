@@ -7,6 +7,7 @@ import { onDropCodeLine } from './onDropCodeLine';
 import CodeLine from './CodeLine';
 import { withCodeLine } from './withCodeLine';
 import { onKeyDownCodeLine } from './onKeyDownCodeLine';
+import { createCodeLineCursorPlugin } from './plugins/createCodeLineCursorPlugin';
 
 export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
   key: ELEMENT_CODE_LINE,
@@ -20,4 +21,5 @@ export const createCodeLinePlugin = (computer: Computer): MyPlatePlugin => ({
     onDrop: onDropCodeLine,
     onKeyDown: onKeyDownCodeLine(computer),
   },
+  plugins: [createCodeLineCursorPlugin(computer)],
 });

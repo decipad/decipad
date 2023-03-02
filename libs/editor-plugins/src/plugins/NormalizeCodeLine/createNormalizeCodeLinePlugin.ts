@@ -106,11 +106,6 @@ export const normalizeCodeChildren = (
       return true;
     }
 
-    // add or extend smart refs
-    if (normalizeSmartRefs(lineChildNode, lineChildPath, editor, computer)) {
-      return true;
-    }
-
     // Text must be plain
     if (
       !isElement(lineChildNode) &&
