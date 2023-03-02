@@ -7,3 +7,5 @@ export * from './initialState';
 export * from './fetchSnapshotFromFile';
 export * from './storeSnapshotDataAsFile';
 export * from './snapshotFilePath';
+export * from './exportNotebookContent';
+export * from './exportNotebookWithAttachments';

@@ -44,6 +44,27 @@ export const attachmentUrl = (padId: string, attachmentId: string): string => {
   return `${appConfig.urlBase}${appConfig.apiPathBase}/pads/${padId}/attachments/${attachmentId}`;
 };
 
+export const getAttachmentContent = async (
+  padId: string,
+  fileName: string,
+  attachmentId: string
+): Promise<Buffer> => {
+  const Key = attachmentFilePath(padId, fileName, attachmentId);
+  const result = await s3
+    .getObject({
+      Bucket,
+      Key,
+    })
+    .promise();
+
+  const content = result.Body;
+  if (!Buffer.isBuffer(content)) {
+    throw new Error('Expected buffer as response from s3.getObject');
+  }
+
+  return content;
+};
+
 export async function getCreateAttachmentForm(
   padId: string,
   fileName: string,
