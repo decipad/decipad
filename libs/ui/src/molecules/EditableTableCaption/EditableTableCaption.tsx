@@ -66,7 +66,7 @@ const placeholderStyles = css(p16Medium, {
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
-  onAddChartViewButtonPress: (type: typeof markTypes[number]) => void;
+  onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
   isForWideTable?: boolean;
   empty?: boolean;
   readOnly?: boolean;
@@ -151,7 +151,9 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               captions={['Create view']}
             />
           )}
-          {hideAddDataViewButton || readOnly ? null : (
+          {hideAddDataViewButton ||
+          readOnly ||
+          !onAddChartViewButtonPress ? null : (
             <MenuList
               root
               dropdown
