@@ -36,7 +36,6 @@ test.describe('Starter list', () => {
   });
 
   test('gets the edit calculation goal', async () => {
-    await page.pause();
     await page.keyboard.type('InMyPocket = TotalWinnings - 24%');
 
     await page.waitForSelector('text=Edit the calculation');
