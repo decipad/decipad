@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { cssVar, p16Medium, setCssVar, red100, red500 } from '../../primitives';
 import { Warning } from '../../icons/Warning/Warning';
+import { CodeError } from '../CodeError/CodeError';
 
 const errorStyles = css(
   p16Medium,
@@ -23,15 +24,22 @@ const iconWrapperStyles = css({
   },
 });
 
-export const ErrorMessage = ({
-  error,
-}: {
+interface ErrorMessageProps {
   error: string | Error;
-}): ReturnType<FC> => (
-  <p contentEditable={false} css={errorStyles}>
-    <span css={iconWrapperStyles}>
-      <Warning />
-    </span>{' '}
-    {error instanceof Error ? error.message : error}
-  </p>
-);
+  variant?: 'default' | 'icononly';
+}
+
+export const ErrorMessage = ({
+  variant = 'default',
+  error,
+}: ErrorMessageProps): ReturnType<FC> =>
+  variant === 'default' ? (
+    <p contentEditable={false} css={errorStyles}>
+      <span css={iconWrapperStyles}>
+        <Warning />
+      </span>{' '}
+      {error instanceof Error ? error.message : error}
+    </p>
+  ) : (
+    <CodeError message={error instanceof Error ? error.message : error} />
+  );
