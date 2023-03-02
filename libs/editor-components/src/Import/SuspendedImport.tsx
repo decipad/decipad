@@ -5,8 +5,8 @@ import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { ImportResult, tryImport } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
-import { Import as UIImport } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
+import { Spinner } from '@decipad/ui';
 import { importTable } from './importTable';
 
 interface SuspendedImportProps {
@@ -106,5 +106,5 @@ export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
     }
   }, [computer, editor, element, result]);
 
-  return <UIImport url={element.url} error={error} />;
+  return <Spinner />;
 };
