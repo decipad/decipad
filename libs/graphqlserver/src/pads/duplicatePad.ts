@@ -4,6 +4,7 @@ import {
   create as createPad2,
   duplicate as duplicateSharedDoc,
   importNotebookContent,
+  duplicateNotebookAttachments,
 } from '@decipad/services/notebooks';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
@@ -47,12 +48,19 @@ export const duplicatePad = async (
   );
 
   const clonedPad = await createPad2(workspaceId, previousPad, user);
+
+  const replaceList = await duplicateNotebookAttachments(
+    previousPad.id,
+    clonedPad.id
+  );
+
   if (document) {
     return importNotebookContent({
       workspaceId,
       source: document,
       user,
       pad: clonedPad,
+      replaceList,
     });
   }
   await duplicateSharedDoc(id, clonedPad.id, previousPad.name);

@@ -3,6 +3,7 @@ import { Document, MyValue } from '@decipad/editor-types';
 import Boom from '@hapi/boom';
 import { Element as SlateElement } from 'slate';
 import { create as createContent } from '../pad-content';
+import { applyReplaceList } from './applyReplaceList';
 import { create as createPad } from './create';
 
 export interface ImportNotebookContentProps {
@@ -10,6 +11,7 @@ export interface ImportNotebookContentProps {
   source: string | Document;
   user: User;
   pad?: PadRecord;
+  replaceList?: Record<string, string>;
 }
 
 export const importNotebookContent = async ({
@@ -17,6 +19,7 @@ export const importNotebookContent = async ({
   source,
   user,
   pad,
+  replaceList,
 }: ImportNotebookContentProps): Promise<PadRecord> => {
   let doc: MyValue | undefined;
   if (typeof source === 'string') {
@@ -39,6 +42,10 @@ export const importNotebookContent = async ({
 
   if (!doc) {
     throw Boom.notAcceptable('no document to import');
+  }
+
+  if (replaceList) {
+    doc = applyReplaceList(doc, replaceList);
   }
 
   if (!pad) {
