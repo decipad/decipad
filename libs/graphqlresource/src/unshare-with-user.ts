@@ -55,6 +55,7 @@ export function unshareWithUser<
         event: `unshared with user`,
         properties: {
           resourceType: resourceType.humanName,
+          resourceId: args.id,
         },
       },
       context
