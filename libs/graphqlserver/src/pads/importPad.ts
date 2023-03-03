@@ -16,7 +16,7 @@ export const importPad = async (
 
   return importNotebook({
     workspaceId,
-    source: Buffer.from(source, 'base64'),
+    source,
     user,
   });
 };

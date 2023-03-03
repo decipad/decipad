@@ -9,7 +9,7 @@ import { parseJSON } from './parseJSON';
 import { importAttachment } from './importAttachment';
 import { ReplaceList } from './types';
 
-export interface ImportNotebookProps {
+export interface ImportNotebookFromZipProps {
   workspaceId: string;
   source: Buffer;
   user: User;
@@ -20,8 +20,8 @@ const {
   limits: { maxAttachmentSize },
 } = getAppConfig();
 
-export const tryImportNotebook = async (
-  options: ImportNotebookProps
+export const importNotebookFromZip = async (
+  options: ImportNotebookFromZipProps
 ): Promise<PadRecord> => {
   const newNotebookId = nanoid();
   const zip = new Zip(options.source);
@@ -82,15 +82,25 @@ export const tryImportNotebook = async (
   return pad;
 };
 
+export interface ImportNotebookProps {
+  workspaceId: string;
+  source: string;
+  user: User;
+  pad?: PadRecord;
+}
+
 export const importNotebook = async (
-  options: ImportNotebookProps
+  options: ImportNotebookProps & { source: string }
 ): Promise<PadRecord> => {
   try {
-    return await tryImportNotebook(options);
-  } catch (err) {
-    return importNotebookContent({
+    return await importNotebookFromZip({
       ...options,
-      source: options.source.toString('utf-8'),
+      source: Buffer.from(options.source, 'base64'),
     });
+  } catch (err) {
+    if ((err as Error).message.toLocaleLowerCase().includes('zip')) {
+      return importNotebookContent(options);
+    }
+    throw err;
   }
 };
