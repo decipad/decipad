@@ -5,11 +5,16 @@ import {
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, convertCodeSmartRefs, isElementOfType } from '@decipad/editor-utils';
+import { useEffect } from 'react';
+import {
+  convertCodeSmartRefs,
+  assertElementType,
+  getAboveNodeSafe,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { CodeLine, CodeVariable } from '@decipad/ui';
-import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
-import { useEffect } from 'react';
+import { ELEMENT_TABLE, findNodePath } from '@udecode/plate';
 import { Node } from 'slate';
 import { useSelected } from 'slate-react';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
@@ -24,7 +29,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
 
   const editor = useTEditorRef();
   const path = findNodePath(editor, element)!;
-  const tableEntry = getAboveNode<TableElement>(editor, {
+  const tableEntry = getAboveNodeSafe<TableElement>(editor, {
     at: path,
     match: (n) => isElementOfType(n, ELEMENT_TABLE),
   })!;
