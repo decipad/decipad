@@ -21,7 +21,7 @@ import {
   isElement,
 } from '@udecode/plate';
 import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
-import { markTypes } from 'libs/ui/src/organisms/PlotParams/PlotParams';
+import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { useCallback } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableColumnCount } from '../../hooks';
@@ -67,7 +67,7 @@ export const TableCaption: PlateComponent = ({
   }, [editor, element, parent, path]);
 
   const onAddChartViewButtonPress = useCallback(
-    (markType: typeof markTypes[number]) => {
+    (markType: MarkType) => {
       if (!parent) {
         return;
       }

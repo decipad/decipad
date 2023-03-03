@@ -298,3 +298,10 @@ export const colorSchemes = {
     ],
   },
 } as const;
+
+export const monochromeColorSchemes = Object.entries(colorSchemes).filter(
+  ([, cs]) => cs.category === 'Monochrome'
+);
+export const multicolorColorSchemes = Object.entries(colorSchemes).filter(
+  ([, cs]) => cs.category === 'Multicolor'
+);

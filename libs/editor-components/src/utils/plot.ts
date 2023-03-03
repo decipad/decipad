@@ -2,10 +2,8 @@ import { ELEMENT_PLOT, MyEditor, PlotElement } from '@decipad/editor-types';
 import { Path } from 'slate';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
-import { markTypes } from 'libs/ui/src/organisms/PlotParams/PlotParams';
+import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { clone } from 'lodash';
-
-type MarkType = typeof markTypes[number];
 
 const getPlotElement = (
   markType: MarkType = 'bar',

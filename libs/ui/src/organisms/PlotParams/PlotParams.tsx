@@ -14,14 +14,21 @@ import {
   ScatterPlot,
 } from '../../icons';
 import { MenuList } from '../../molecules';
-import { colorSchemes, cssVar, grey400, p13Medium } from '../../primitives';
+import {
+  colorSchemes,
+  monochromeColorSchemes,
+  multicolorColorSchemes,
+  cssVar,
+  grey400,
+  p13Medium,
+} from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
 export const markTypes = ['line', 'bar', 'arc', 'area', 'point'] as const;
 
-type MarkType = typeof markTypes[number];
+export type MarkType = typeof markTypes[number];
 
 export const markTypeNames: Record<MarkType, string> = {
   bar: 'Bar',
@@ -105,12 +112,6 @@ type SubMenuKey =
   | 'color-scheme_monochrome'
   | 'color-scheme_multicolor';
 
-const monochromeColorSchemes = Object.entries(colorSchemes).filter(
-  ([, cs]) => cs.category === 'Monochrome'
-);
-const multicolorColorSchemes = Object.entries(colorSchemes).filter(
-  ([, cs]) => cs.category === 'Multicolor'
-);
 type ColorSchemeUniqueName = keyof typeof colorSchemes;
 
 const getColorSchemePrettyName = (uniqueName: ColorSchemeUniqueName) => {
