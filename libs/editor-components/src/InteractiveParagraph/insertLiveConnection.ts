@@ -52,11 +52,14 @@ const justInsertLiveData = async ({
       throw new Error(error);
     }
   }
-  const selection = getDefined(editor.selection);
+  const { selection } = editor;
+  if (selection == null || url == null) {
+    return;
+  }
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,
-    url: getDefined(url),
+    url,
     source,
     isFirstRowHeaderRow: false,
     columnTypeCoercions: [],
