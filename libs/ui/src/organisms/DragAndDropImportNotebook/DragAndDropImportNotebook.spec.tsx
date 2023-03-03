@@ -1,5 +1,6 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
+import { timeout } from '@decipad/utils';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -68,12 +69,12 @@ const fileDragEventProps = (files: File[]) => {
     },
   };
 };
-const validFile = new File(['42'], 'notebook.json', {
+const validFile = new File(['43'], 'notebook.json', {
   type: 'application/json',
 });
 const textFile = new File(['42'], 'notebook.txt', { type: 'text/plain' });
 const tooLargeFile = new File(
-  [JSON.stringify('x'.repeat(2_000_000))],
+  [JSON.stringify('x'.repeat(20_000_001))],
   'notebook.json',
   { type: 'application/json' }
 );
@@ -179,8 +180,12 @@ it('emits an import event when dropping for only the acceptable file', async () 
   fireEvent.dragOver(dropElement, fileDragEventProps(files));
   fireEvent.drop(dropElement, fileDragEventProps(files));
 
+  await timeout(1000);
+
   await waitFor(() => {
     expect(handleImport).toHaveBeenCalledTimes(1);
-    expect(handleImport).toHaveBeenCalledWith('42');
+    expect(handleImport).toHaveBeenCalledWith(
+      Buffer.from('43').toString('base64')
+    );
   });
 });
