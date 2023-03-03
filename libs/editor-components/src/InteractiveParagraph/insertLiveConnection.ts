@@ -80,7 +80,7 @@ const insertLiveConnectionToGsheets = async ({
   computer,
   editor,
   source,
-  url: _url,
+  url,
   identifyIslands,
 }: InsertLiveConnectionProps): Promise<void> => {
   const selection = getDefined(editor.selection);
@@ -92,7 +92,9 @@ const insertLiveConnectionToGsheets = async ({
     return blockPath;
   };
 
-  const url = getDefined(_url, 'undefined url');
+  if (!url) {
+    return;
+  }
 
   const imports = await tryImport(computer, new URL(url), source, {
     identifyIslands,
