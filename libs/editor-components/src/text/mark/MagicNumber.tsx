@@ -10,7 +10,6 @@ import {
   insertStructuredCodeLineBelow,
   magicNumberId,
 } from '@decipad/editor-utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useComputer,
   useEditorSelector,
@@ -115,14 +114,8 @@ export const MagicNumber: PlateComponent = ({
       return;
     }
 
-    if (isFlagEnabled('SHADOW_CODE_LINES')) {
-      const isCodeline = editSource(sourceId, text);
-      if (!isCodeline) {
-        const el = document.getElementById(sourceId);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el?.focus();
-      }
-    } else {
+    const isCodeline = editSource(sourceId, text);
+    if (!isCodeline) {
       const el = document.getElementById(sourceId);
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus();
