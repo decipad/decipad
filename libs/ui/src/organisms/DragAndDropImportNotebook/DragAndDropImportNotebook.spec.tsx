@@ -1,6 +1,5 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
 import { mockConsoleWarn } from '@decipad/testutils';
-import { timeout } from '@decipad/utils';
 import { fireEvent, render, waitFor } from '@testing-library/react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
@@ -179,8 +178,6 @@ it('emits an import event when dropping for only the acceptable file', async () 
   fireEvent.dragEnter(dropElement, fileDragEventProps(files));
   fireEvent.dragOver(dropElement, fileDragEventProps(files));
   fireEvent.drop(dropElement, fileDragEventProps(files));
-
-  await timeout(1000);
 
   await waitFor(() => {
     expect(handleImport).toHaveBeenCalledTimes(1);
