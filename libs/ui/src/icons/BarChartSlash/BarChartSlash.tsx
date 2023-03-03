@@ -37,9 +37,9 @@ export const BarChartSlash = (): ReturnType<FC> => (
       d="M27.2 15.5H26.3C25.3059 15.5 24.5 16.1268 24.5 16.9V24.6C24.5 25.3732 25.3059 26 26.3 26H27.2C28.1941 26 29 25.3732 29 24.6V16.9C29 16.1268 28.1941 15.5 27.2 15.5Z"
       fill="white"
       stroke="#FF8C19"
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
