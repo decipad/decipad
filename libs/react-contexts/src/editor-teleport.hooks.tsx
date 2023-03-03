@@ -16,7 +16,7 @@ export const useShadowCodeLine = (elementId: string) => {
       if (isEditing) return false;
 
       const codeLine = editor.children.find((ch) => {
-        return ch.id === calcId && ch.type === 'code_line_v2';
+        return ch.id === calcId && ch.type.includes('code_line');
       });
 
       if (!codeLine) return false;
