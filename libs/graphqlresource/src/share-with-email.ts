@@ -104,6 +104,7 @@ export const shareWithEmail = <
           userId: actingUser.id,
           resourceType: resourceType.humanName,
           permissionType: args.permissionType,
+          isRegistered: registeredUserId != null,
         },
       });
 
