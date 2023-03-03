@@ -55,7 +55,7 @@ import {
   yellow50,
   yellow600,
   yellow700,
-} from '@decipad/ui';
+} from './color';
 
 export const colorSchemes = {
   monochrome_purple: {
