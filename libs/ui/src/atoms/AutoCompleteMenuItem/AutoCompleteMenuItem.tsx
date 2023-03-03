@@ -12,6 +12,7 @@ import {
   smallCode,
 } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const wrapperStyles = (focused: boolean) =>
   css({
@@ -135,7 +136,7 @@ export const AutoCompleteMenuItem = ({
       <Tooltip
         side="right"
         theme="light"
-        open={(hovering || (focused && !hoveringSome)) && explanation != null}
+        open={(hovering || (focused && !hoveringSome)) && explanation != null && isFlagEnabled('FORMULAS_TOOLTIP')}
         trigger={
           <div css={wrapperStyles(focused)}>
             <button
