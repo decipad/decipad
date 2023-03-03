@@ -10,6 +10,7 @@ export interface NotebookAttachment {
 }
 
 export interface NotebookMeta {
+  id: string;
   title: string;
   createdAt: string;
   attachments: NotebookAttachment[];
@@ -34,6 +35,7 @@ export const notebookMeta = async (
   ).Items;
 
   return {
+    id: notebookId,
     title: notebook.name,
     createdAt: new Date(notebook.createdAt * 1000).toISOString(),
     attachments: attachments.map((att) => ({

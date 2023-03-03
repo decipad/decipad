@@ -2,10 +2,12 @@ import Zip from 'adm-zip';
 import Boom from '@hapi/boom';
 import { PadRecord, User } from '@decipad/backendtypes';
 import { app as getAppConfig } from '@decipad/config';
+import { nanoid } from 'nanoid';
 import { importNotebookContent } from './importNotebookContents';
 import { NotebookMeta } from './notebookMeta';
 import { parseJSON } from './parseJSON';
 import { importAttachment } from './importAttachment';
+import { ReplaceList } from './types';
 
 export interface ImportNotebookProps {
   workspaceId: string;
@@ -21,17 +23,12 @@ const {
 export const tryImportNotebook = async (
   options: ImportNotebookProps
 ): Promise<PadRecord> => {
+  const newNotebookId = nanoid();
   const zip = new Zip(options.source);
   const docEntry = zip.getEntry('notebook.json');
   if (!docEntry) {
     throw Boom.badRequest('zip file does not contain notebook.json entry');
   }
-  const doc = docEntry.getData().toString('utf-8');
-  const pad = await importNotebookContent({
-    ...options,
-    source: doc,
-  });
-
   const metaEntry = zip.getEntry('meta.json');
   if (!metaEntry) {
     throw Boom.badRequest('zip file does not contain meta.json entry');
@@ -41,6 +38,10 @@ export const tryImportNotebook = async (
   if (!Array.isArray(meta.attachments)) {
     throw new Error('invalid meta.attachments');
   }
+
+  const replaceList: ReplaceList = {
+    [`/pads/${meta.id}`]: `/pads/${newNotebookId}`,
+  };
 
   for (const attachment of meta.attachments) {
     const attPath = `/attachments/${attachment.id}_${attachment.fileName}`;
@@ -57,13 +58,26 @@ export const tryImportNotebook = async (
       );
     }
     // eslint-disable-next-line no-await-in-loop
-    await importAttachment({
+    const newAttachment = await importAttachment({
       meta: attachment,
       content: attData,
-      targetNotebook: pad,
+      targetNotebookId: newNotebookId,
       user: options.user,
     });
+
+    replaceList[
+      `/attachments/${attachment.id}`
+    ] = `/attachments/${newAttachment.id}`;
   }
+
+  const doc = docEntry.getData().toString('utf-8');
+  const pad = await importNotebookContent({
+    ...options,
+    pad: undefined,
+    padId: newNotebookId,
+    source: doc,
+    replaceList,
+  });
 
   return pad;
 };

@@ -11,6 +11,7 @@ export interface ImportNotebookContentProps {
   source: string | Document;
   user: User;
   pad?: PadRecord;
+  padId?: string;
   replaceList?: Record<string, string>;
 }
 
@@ -19,6 +20,7 @@ export const importNotebookContent = async ({
   source,
   user,
   pad,
+  padId,
   replaceList,
 }: ImportNotebookContentProps): Promise<PadRecord> => {
   let doc: MyValue | undefined;
@@ -49,7 +51,12 @@ export const importNotebookContent = async ({
   }
 
   if (!pad) {
-    pad = await createPad(workspaceId, { name: 'Imported notebook' }, user);
+    pad = await createPad(
+      workspaceId,
+      { name: 'Imported notebook' },
+      user,
+      padId
+    );
   }
 
   await createContent(pad.id, doc);
