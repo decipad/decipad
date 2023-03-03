@@ -136,7 +136,10 @@ export const AutoCompleteMenuItem = ({
       <Tooltip
         side="right"
         theme="light"
-        open={(hovering || (focused && !hoveringSome)) && explanation != null && isFlagEnabled('FORMULAS_TOOLTIP')}
+        open={(hovering || (focused && !hoveringSome)) &&
+          explanation != null &&
+          isFlagEnabled('FORMULAS_TOOLTIP')
+        }
         trigger={
           <div css={wrapperStyles(focused)}>
             <button
