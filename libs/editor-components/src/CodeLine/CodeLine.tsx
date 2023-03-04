@@ -57,7 +57,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
         convertCodeSmartRefs(editor, path, computer);
       }
     }
-  }, [selected]);
+  }, [computer, editor, element, selected]);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -108,10 +108,10 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          computer,
-          result: lineResult as Result.Result,
-        }),
+            element,
+            computer,
+            result: lineResult as Result.Result,
+          }),
     [computer, editor, element, isReadOnly, lineResult]
   );
 

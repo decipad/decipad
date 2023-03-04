@@ -82,7 +82,7 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   // transform variable references into smart refs on blur
-  //useOnBlurNormalize(editor, element);
+  // useOnBlurNormalize(editor, element);
   useEffect(() => {
     if (!selected) {
       const path = findNodePath(editor, element);
@@ -90,7 +90,7 @@ export const CodeLineV2: PlateComponent = ({
         convertCodeSmartRefs(editor, path, computer);
       }
     }
-  }, [selected]);
+  }, [computer, editor, element, selected]);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -141,10 +141,10 @@ export const CodeLineV2: PlateComponent = ({
       isReadOnly
         ? undefined
         : onDragStartInlineResult(editor, {
-          element,
-          computer,
-          result: lineResult as any,
-        }),
+            element,
+            computer,
+            result: lineResult as any,
+          }),
     [computer, editor, element, isReadOnly, lineResult]
   );
 
@@ -304,7 +304,7 @@ export const CodeLineV2Code: PlateComponent = ({
         convertCodeSmartRefs(editor, path, computer);
       }
     }
-  }, [selected]);
+  }, [computer, editor, element, selected]);
 
   return <span {...attributes}>{children}</span>;
 };
