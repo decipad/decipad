@@ -5,11 +5,13 @@ import {
   hasNode,
   isCollapsed,
   isText,
-  removeNodes,
   setSelection,
 } from '@udecode/plate';
+import { createRemoveNodes } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
+
+const removeNodes = createRemoveNodes('createMagicCursorKeysPlugin');
 
 export const createMagicCursorKeysPlugin = createOnKeyDownPluginFactory({
   name: 'MAGIC_CURSOR_KEYS_PLUGIN',

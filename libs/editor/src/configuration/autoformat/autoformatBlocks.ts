@@ -7,7 +7,6 @@ import {
   ELEMENT_HR,
   MyAutoformatRule,
 } from '@decipad/editor-types';
-import { deleteText } from '@udecode/plate';
 import {
   insertStructuredCodeLineBelowOrReplace,
   insertDividerBelow,
@@ -15,7 +14,10 @@ import {
 } from '@decipad/editor-utils';
 import { Path } from 'slate';
 import { Computer } from '@decipad/computer';
+import { createDeleteText } from '@decipad/editor-ops';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
+
+const deleteText = createDeleteText('autoformatBlocks');
 
 export const autoformatBlocks = (computer: Computer): MyAutoformatRule[] => [
   {

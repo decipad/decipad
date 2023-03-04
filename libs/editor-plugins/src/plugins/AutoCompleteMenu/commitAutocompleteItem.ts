@@ -1,15 +1,11 @@
 import { MyEditor } from '@decipad/editor-types';
-import {
-  deleteText,
-  getEditorString,
-  getStartPoint,
-  select,
-} from '@udecode/plate';
+import { getEditorString, getStartPoint, select } from '@udecode/plate';
 import { BasePoint, Range } from 'slate';
-import { createInsertText } from '@decipad/editor-ops';
+import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 import type { MenuItem } from './AutoCompleteMenu';
 
 const insertText = createInsertText('commitAutocompleteItem');
+const deleteText = createDeleteText('commitAutocompleteItem');
 
 export const commitAutocompleteItem = (
   editor: MyEditor,

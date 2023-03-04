@@ -15,10 +15,13 @@ import {
   insertNodes,
   selectEventRange,
 } from '@decipad/editor-utils';
-import { getBlockAbove, isElementEmpty, removeNodes } from '@udecode/plate';
+import { getBlockAbove, isElementEmpty } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { dndStore } from '@udecode/plate-ui-dnd';
+import { createRemoveNodes } from '@decipad/editor-ops';
 import { DRAG_SMART_CELL_RESULT } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
+
+const removeNodes = createRemoveNodes('onDropSmartCellResult');
 
 type DragCellData = string;
 

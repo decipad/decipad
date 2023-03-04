@@ -13,8 +13,12 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { isElement, removeNodes, setNodes } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
+import { createRemoveNodes, createSetNodes } from '@decipad/editor-ops';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
+
+const setNodes = createSetNodes('createMigrateStructuredIn');
+const removeNodes = createRemoveNodes('createMigrateStructuredIn');
 
 export const createMigrateStructuredInputs = createNormalizerPluginFactory({
   name: 'MIGRATE_STRUCTURED_IN_TO_CODELINE_V2',

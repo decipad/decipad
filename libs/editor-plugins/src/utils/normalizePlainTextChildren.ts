@@ -1,12 +1,10 @@
 import { MyEditor, MyNodeEntry } from '@decipad/editor-types';
-import {
-  getNodeString,
-  unwrapNodes,
-  isElement,
-  isText,
-  removeNodes,
-} from '@udecode/plate';
+import { getNodeString, isElement, isText } from '@udecode/plate';
+import { createRemoveNodes, createUnwrapNodes } from '@decipad/editor-ops';
 import { normalizeExcessProperties } from './normalize';
+
+const removeNodes = createRemoveNodes('normalizePlainTextChildren');
+const unwrapNodes = createUnwrapNodes('normalizePlainTextChildren');
 
 export const normalizePlainTextChildren = (
   editor: MyEditor,

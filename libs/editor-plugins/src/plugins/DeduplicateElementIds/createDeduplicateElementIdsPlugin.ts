@@ -1,8 +1,11 @@
 import { AnyElement, createTPluginFactory } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
 import { Element } from 'slate';
-import { findNode, isElement, nanoid, setNodes } from '@udecode/plate';
+import { findNode, isElement, nanoid } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('createDeduplicateElementIdsPlugin');
 
 const key = 'DEDUPLICATE_ELEMENT_IDS_PLUGIN';
 

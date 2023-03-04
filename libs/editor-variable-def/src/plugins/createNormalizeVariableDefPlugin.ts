@@ -14,8 +14,11 @@ import {
   SliderElement,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { removeNodes, setNodes } from '@udecode/plate';
 import { insertNodes, isElementOfType } from '@decipad/editor-utils';
+import { createSetNodes, createRemoveNodes } from '@decipad/editor-ops';
+
+const removeNodes = createRemoveNodes('createNormalizeVariableDefPlugin');
+const setNodes = createSetNodes('createNormalizeVariableDefPlugin');
 
 const allowableVariant = new Set([
   'expression',

@@ -1,5 +1,5 @@
 import { FC, useEffect, useRef, useState } from 'react';
-import { removeNodes, withoutNormalizing, findNodePath } from '@udecode/plate';
+import { withoutNormalizing, findNodePath } from '@udecode/plate';
 import { ImportElement, useTEditorRef } from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { ImportResult, tryImport } from '@decipad/import';
@@ -7,7 +7,10 @@ import { useComputer } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { useSession } from 'next-auth/react';
 import { Spinner } from '@decipad/ui';
+import { createRemoveNodes } from '@decipad/editor-ops';
 import { importTable } from './importTable';
+
+const removeNodes = createRemoveNodes('SuspendedImport');
 
 interface SuspendedImportProps {
   element: ImportElement;

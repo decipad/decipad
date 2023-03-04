@@ -4,12 +4,14 @@ import {
   findNodePath,
   focusEditor,
   PlateButtonProps,
-  removeNodes,
   TElement,
   useEditorRef,
 } from '@udecode/plate';
 import { css } from '@emotion/react';
+import { createRemoveNodes } from '@decipad/editor-ops';
 import { plateButtonCss } from '../../styles/floating';
+
+const removeNodes = createRemoveNodes('RemoveNodeButton');
 
 export const RemoveNodeButton = ({
   element,

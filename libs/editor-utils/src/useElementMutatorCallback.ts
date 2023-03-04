@@ -1,6 +1,9 @@
 import { MyElement, MyReactEditor } from '@decipad/editor-types';
 import { useCallback } from 'react';
-import { findNodePath, setNodes } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('useElementMutatorCallback');
 
 export const useElementMutatorCallback = <
   E extends MyElement,

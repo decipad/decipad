@@ -16,9 +16,9 @@ import {
   requireBlockParentPath,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
+import { createDeleteText } from '@decipad/editor-ops';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -29,6 +29,8 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
+
+const deleteText = createDeleteText('slashCommands');
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],

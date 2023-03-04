@@ -1,6 +1,10 @@
 import { ELEMENT_SLIDER, MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
-import { isElement, setNodes, unwrapNodes } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
+import { createSetNodes, createUnwrapNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('createNormalizeSliderPlugin');
+const unwrapNodes = createUnwrapNodes('createNormalizeSliderPlugin');
 
 const normalize =
   (editor: MyEditor) =>

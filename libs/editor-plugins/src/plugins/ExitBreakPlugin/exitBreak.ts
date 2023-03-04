@@ -2,14 +2,16 @@ import { ELEMENT_PARAGRAPH } from '@decipad/editor-types';
 import {
   getPath,
   getPluginType,
-  insertElements,
   PlateEditor,
   Value,
   ExitBreakRule,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { createInsertElements } from '@decipad/editor-ops';
 import { exitBreakAtEdges } from './exitBreakAtEdges';
+
+const insertElements = createInsertElements('useTurnIntoProps');
 
 export const exitBreak = <V extends Value>(
   editor: PlateEditor<V>,

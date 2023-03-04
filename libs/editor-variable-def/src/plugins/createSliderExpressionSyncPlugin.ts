@@ -15,12 +15,14 @@ import {
   getPreviousNode,
   isElement,
   isText,
-  setNodes,
   TNode,
 } from '@udecode/plate';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { Path } from 'slate';
 import { mutateText } from '@decipad/editor-utils';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('createSliderExpressionSyncPlugin');
 
 const isExpression = (n: TNode) =>
   isElement(n) && n.type === ELEMENT_EXPRESSION;

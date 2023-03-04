@@ -8,10 +8,14 @@ import {
 import { isElementOfType, insertNodes } from '@decipad/editor-utils';
 import { Computer } from '@decipad/computer';
 import { nanoid } from 'nanoid';
-import { getNodeChildren, removeNodes, setNodes } from '@udecode/plate';
+import { getNodeChildren } from '@udecode/plate';
+import { createRemoveNodes, createSetNodes } from '@decipad/editor-ops';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
+
+const removeNodes = createRemoveNodes('normalization');
+const setNodes = createSetNodes('normalization');
 
 export const createNormalizeCodeLineV2Plugin = () =>
   createNormalizerPlugin({

@@ -13,21 +13,28 @@ import {
 } from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
 import {
-  deleteText,
   findNodePath,
   getNode,
   isText,
-  setNodes,
   withoutNormalizing,
   hasNode,
-  moveNodes,
-  removeNodes,
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
+import {
+  createDeleteText,
+  createMoveNodes,
+  createRemoveNodes,
+  createSetNodes,
+} from '@decipad/editor-ops';
 import { Column } from '../types';
+
+const deleteText = createDeleteText('useDataViewActions');
+const setNodes = createSetNodes('useDataViewActions');
+const moveNodes = createMoveNodes('useDataViewActions');
+const removeNodes = createRemoveNodes('useDataViewActions');
 
 export interface TableActions {
   onDelete: () => void;
@@ -88,7 +95,7 @@ export const useDataViewActions = (
                 matchingDataColumn.type.kind !== 'type-error' &&
                 existingColumn.cellType.kind !== matchingDataColumn.type.kind
               ) {
-                setNodes<DataViewHeader>(
+                setNodes(
                   editor,
                   {
                     cellType: matchingDataColumn.type,

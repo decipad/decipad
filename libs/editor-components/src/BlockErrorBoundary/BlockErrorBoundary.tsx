@@ -1,9 +1,11 @@
 import { FC, ReactNode } from 'react';
 import { ErrorBoundary } from '@sentry/react';
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
-import { removeNodes } from '@udecode/plate';
 import { ErrorBlock } from '@decipad/ui';
-import { useNodePath } from '@decipad/editor-utils';
+import { createRemoveNodes } from '@decipad/editor-ops';
+import { findNodePath } from '@udecode/plate';
+
+const removeNodes = createRemoveNodes('BlockErrorBoundary');
 
 interface FallbackProps {
   error: Error;
@@ -20,17 +22,17 @@ const Fallback: FC<FallbackProps> = ({
   console.error(error);
   const editor = useTEditorRef();
 
-  const delPath = useNodePath(element);
-  if (delPath === undefined) return <ErrorBlock type="complete-error" />;
-
   return (
     <ErrorBlock
       type={editor.undoManager?.canUndo?.() ? 'warning' : 'error'}
       onDelete={() => {
-        removeNodes(editor, {
-          at: [delPath[0]],
-        });
-        resetError();
+        const path = findNodePath(editor, element);
+        if (path) {
+          removeNodes(editor, {
+            at: [path[0]],
+          });
+          resetError();
+        }
       }}
       onUndo={() => {
         editor.undo();

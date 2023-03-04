@@ -6,15 +6,17 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
+import { getNodeChildren, isElement, isText } from '@udecode/plate';
 import {
-  getNodeChildren,
-  isElement,
-  isText,
-  liftNodes,
-  removeNodes,
-  unwrapNodes,
-} from '@udecode/plate';
+  createLiftNodes,
+  createRemoveNodes,
+  createUnwrapNodes,
+} from '@decipad/editor-ops';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
+
+const removeNodes = createRemoveNodes('createNormalizeColumnsPlugin');
+const unwrapNodes = createUnwrapNodes('createNormalizeColumnsPlugin');
+const liftNodes = createLiftNodes('createNormalizeColumnsPlugin');
 
 const normalizeColumns = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;

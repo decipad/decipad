@@ -6,16 +6,15 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
-import {
-  deleteText,
-  findNode,
-  setNodes,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { findNode, withoutNormalizing } from '@udecode/plate';
 import { NodeEntry } from 'slate';
+import { createDeleteText, createSetNodes } from '@decipad/editor-ops';
 import { drawDummyElement } from './drawDummyElement';
 import { fixElement } from './fixElement';
 import { DrawElementsDiff } from './types';
+
+const deleteText = createDeleteText('applyElementsDiffToEditor');
+const setNodes = createSetNodes('applyElementsDiffToEditor');
 
 const removeRemoved = (
   editor: MyEditor,

@@ -7,17 +7,16 @@ import {
 import { Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import {
-  setNodes,
   findNodePath,
   getNodeEntry,
   getNodeString,
-  removeNodes,
   focusEditor,
 } from '@udecode/plate';
 import { textify } from '@decipad/parse';
 import { Path } from 'slate';
 import { useMemo } from 'react';
 import { createStructuredCodeLine, insertNodes } from '@decipad/editor-utils';
+import { createRemoveNodes, createSetNodes } from '@decipad/editor-ops';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },
@@ -26,6 +25,9 @@ export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Slider', value: 'slider' },
   { title: 'Dropdown', value: 'dropdown' },
 ];
+
+const setNodes = createSetNodes('useTurnIntoProps');
+const removeNodes = createRemoveNodes('useTurnIntoProps');
 
 export const defaultConvertInto =
   (editor: MyEditor, at?: Path, result?: Result.Result) => (value: string) => {

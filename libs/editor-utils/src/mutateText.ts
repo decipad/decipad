@@ -1,6 +1,5 @@
 import { MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import {
-  deleteText,
   getChildren,
   getNode,
   getNodeString,
@@ -9,9 +8,10 @@ import {
 } from '@udecode/plate';
 import diff from 'fast-diff';
 import { Path, Point } from 'slate';
-import { createInsertText } from '@decipad/editor-ops';
+import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 
 const insertText = createInsertText('mutateText');
+const deleteText = createDeleteText('mutateText');
 
 const getPoint = (entry: MyNodeEntry, offset: number): Point | undefined => {
   let currentOffset = 0;

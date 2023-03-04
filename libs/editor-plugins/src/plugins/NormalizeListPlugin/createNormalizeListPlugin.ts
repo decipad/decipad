@@ -1,5 +1,10 @@
 /* eslint-disable no-param-reassign */
 import {
+  createDeleteText,
+  createUnwrapNodes,
+  createWrapNodes,
+} from '@decipad/editor-ops';
+import {
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_OL,
@@ -10,18 +15,14 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
-import {
-  ChildOf,
-  deleteText,
-  getNodeChildren,
-  isElement,
-  isText,
-  unwrapNodes,
-  wrapNodes,
-} from '@udecode/plate';
+import { ChildOf, getNodeChildren, isElement, isText } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
+
+const deleteText = createDeleteText('createNormalizeListPlugin');
+const wrapNodes = createWrapNodes('createNormalizeListPlugin');
+const unwrapNodes = createUnwrapNodes('createNormalizeListPlugin');
 
 const normalizeList = (editor: MyEditor) => (entry: MyNodeEntry) => {
   const [node, path] = entry;

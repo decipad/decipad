@@ -1,11 +1,5 @@
 import { createOnCursorChangePluginFactory } from '@decipad/editor-plugins';
-import {
-  getNodeEntry,
-  hasNode,
-  isCollapsed,
-  isElement,
-  removeNodes,
-} from '@udecode/plate';
+import { getNodeEntry, hasNode, isCollapsed, isElement } from '@udecode/plate';
 import { Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
@@ -17,9 +11,12 @@ import {
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
 import { getAboveNodeSafe, insertNodes } from '@decipad/editor-utils';
+import { createRemoveNodes } from '@decipad/editor-ops';
 import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { getTableRowCount } from '../utils/getTableRowCount';
 import { isTableRowEmpty } from '../utils/isTableRowEmpty';
+
+const removeNodes = createRemoveNodes('createExtraRowPlaceholderPlugin');
 
 const isInsideTableCell = (node: MyNode): boolean => {
   return (

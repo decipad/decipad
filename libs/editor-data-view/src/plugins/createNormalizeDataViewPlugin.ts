@@ -15,16 +15,19 @@ import {
   DataViewNameElement,
 } from '@decipad/editor-types';
 import { assertElementType, insertNodes } from '@decipad/editor-utils';
-import {
-  findNode,
-  getChildren,
-  isText,
-  removeNodes,
-  setNodes,
-  wrapNodes,
-} from '@udecode/plate';
+import { findNode, getChildren, isText } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
+
+import {
+  createRemoveNodes,
+  createSetNodes,
+  createWrapNodes,
+} from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('createNormalizeDataViewPlugin');
+const removeNodes = createRemoveNodes('createNormalizeDataViewPlugin');
+const wrapNodes = createWrapNodes('createNormalizeDataViewPlugin');
 
 const normalizeDataViewElement = (
   editor: MyEditor,
@@ -120,7 +123,7 @@ const normalizeDataViewHeaders = (
 ): boolean => {
   const [node, path] = entry;
   if (!node.children[1].children) {
-    setNodes<DataViewHeaderRowElement>(editor, { children: [] }, { at: path });
+    setNodes(editor, { children: [] }, { at: path });
     return true;
   }
 

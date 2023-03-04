@@ -1,4 +1,4 @@
-import { deleteText, isElement, unsetNodes } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
 import {
   createTPluginFactory,
   getMyEditor,
@@ -10,6 +10,10 @@ import {
   MyWithOverride,
 } from '@decipad/editor-types';
 import { captureException } from '@sentry/browser';
+import { createDeleteText, createUnsetNodes } from '@decipad/editor-ops';
+
+const deleteText = createDeleteText('normalizerPlugin');
+const unsetNodes = createUnsetNodes('normalizerPlugin');
 
 type NormalizerPlugin = (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
 
@@ -62,7 +66,7 @@ const withRemoveUnacceptableElementProperties = (
       }
     }
     if (propertiesToRemove.length > 0) {
-      unsetNodes<MyElement>(editor, propertiesToRemove, { at: path });
+      unsetNodes(editor, propertiesToRemove, { at: path });
       return true;
     }
     if (isElement(node)) {

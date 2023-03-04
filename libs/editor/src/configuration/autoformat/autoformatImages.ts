@@ -8,11 +8,15 @@ import {
   insertImageBelow,
   requireCollapsedSelection,
 } from '@decipad/editor-utils';
-import { deleteText, getEditorString, isText, wrapNodes } from '@udecode/plate';
+import { getEditorString, isText } from '@udecode/plate';
 import { allPass } from 'ramda';
 import { BasePoint } from 'slate';
+import { createDeleteText, createWrapNodes } from '@decipad/editor-ops';
 import { getTrailingImage } from '../../utils/image';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
+
+const wrapNodes = createWrapNodes('autoformatImages');
+const deleteText = createDeleteText('autoformatImages');
 
 const TRIGGER = ')';
 

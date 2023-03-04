@@ -10,13 +10,16 @@ import {
   MyNodeEntry,
   MyText,
 } from '@decipad/editor-types';
-import { deleteText, getNodeChildren, isElement, isText } from '@udecode/plate';
+import { getNodeChildren, isElement, isText } from '@udecode/plate';
+import { createDeleteText } from '@decipad/editor-ops';
 import { Path } from 'slate';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
 import {
   normalizeExcessProperties,
   normalizeMissingProperties,
 } from '../../utils/normalize';
+
+const deleteText = createDeleteText('createNormalizeVoidPlugin');
 
 const VOID_TYPE_PROPERTIES = {
   [DEPRECATED_ELEMENT_TABLE_INPUT]: ['tableData'],

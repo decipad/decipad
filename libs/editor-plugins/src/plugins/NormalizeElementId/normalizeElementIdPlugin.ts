@@ -1,6 +1,9 @@
-import { isElement, setNodes } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { MyEditor, MyElement, MyNodeEntry } from '@decipad/editor-types';
+import { MyEditor, MyNodeEntry } from '@decipad/editor-types';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('normalizeElementIdPlugin');
 
 export const normalizeElementIdPlugin =
   (editor: MyEditor) =>
@@ -9,7 +12,7 @@ export const normalizeElementIdPlugin =
       const newId = nanoid();
       // eslint-disable-next-line no-console
       console.log('assigning a missing id to', newId, path);
-      setNodes<MyElement>(editor, { id: newId }, { at: path });
+      setNodes(editor, { id: newId }, { at: path });
       return true;
     }
 

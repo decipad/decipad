@@ -1,6 +1,6 @@
+import { createDeleteText } from '@decipad/editor-ops';
 import { MyEditor } from '@decipad/editor-types';
 import {
-  deleteText,
   getEditorString,
   getEndPoint,
   getPointAfter,
@@ -10,6 +10,8 @@ import {
   TNodeEntry,
 } from '@udecode/plate';
 import { Point, Range } from 'slate';
+
+const deleteText = createDeleteText('normalizeCodeLineSpace');
 
 export const normalizeCodeLineSpace = (editor: MyEditor, entry: TNodeEntry) => {
   // const firstLine =

@@ -8,8 +8,11 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { assertElementType, insertNodes } from '@decipad/editor-utils';
-import { hasNode, deleteText } from '@udecode/plate';
+import { hasNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
+import { createDeleteText } from '@decipad/editor-ops';
+
+const deleteText = createDeleteText('createNormalizeTableFormulaPlugin');
 
 export const normalizeTableFormula =
   (_computer: Computer) =>

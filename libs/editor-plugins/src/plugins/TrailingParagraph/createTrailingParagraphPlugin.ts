@@ -3,10 +3,12 @@ import {
   createPluginFactory,
   getLastNodeByLevel,
   getNodeString,
-  insertElements,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { createInsertElements } from '@decipad/editor-ops';
+
+const insertElements = createInsertElements('createTrailingParagraphPlugin');
 
 export const createTrailingParagraphPlugin = createPluginFactory({
   key: 'PLUGIN_TRAILING_PARAGRAPH',

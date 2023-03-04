@@ -1,9 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 import { produce } from 'immer';
 import { useLocation } from 'react-router-dom';
-import { setNodes } from '@udecode/plate';
+
 import { MyEditor } from '@decipad/editor-types';
+import { createSetNodes } from '@decipad/editor-ops';
 import * as externalData from './external-data';
+
+const setNodes = createSetNodes('useExternalDataPlugin');
 
 interface Identifiable {
   id: string;

@@ -1,9 +1,12 @@
 /* eslint-disable no-param-reassign */
 import { MyEditor } from '@decipad/editor-types';
-import { setNodes, getChildren, TDescendant } from '@udecode/plate';
+import { getChildren, TDescendant } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { pluginStore } from '@decipad/editor-utils';
 import { Node, NodeEntry } from 'slate';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('NormalizeElementId.withOverrides');
 
 type Store = Set<string>;
 type NodeWithId = Node & { id?: string };

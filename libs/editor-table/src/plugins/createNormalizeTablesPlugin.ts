@@ -6,10 +6,13 @@ import {
   MyNodeEntry,
   DeprecatedTableInputElement,
 } from '@decipad/editor-types';
-import { deleteText, isElement, TNodeEntry } from '@udecode/plate';
+import { isElement, TNodeEntry } from '@udecode/plate';
 import { insertNodes } from '@decipad/editor-utils';
+import { createDeleteText } from '@decipad/editor-ops';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
+
+const deleteText = createDeleteText('createNormalizeTablesPlugin');
 
 const normalizeTableInput = (
   editor: MyEditor,

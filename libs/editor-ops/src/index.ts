@@ -10,6 +10,9 @@ import {
   deleteText,
   insertElements,
   setNodes,
+  moveNodes,
+  unsetNodes,
+  liftNodes,
 } from '@udecode/plate';
 
 const logsColor = `
@@ -42,3 +45,6 @@ export const createUnwrapNodes = wrapOp('unwrapNodes', unwrapNodes);
 export const createDeleteText = wrapOp('deleteText', deleteText);
 export const createInsertElements = wrapOp('insertElements', insertElements);
 export const createSetNodes = wrapOp('setNodes', setNodes);
+export const createUnsetNodes = wrapOp('unsetNodes', unsetNodes);
+export const createMoveNodes = wrapOp('moveNodes', moveNodes);
+export const createLiftNodes = wrapOp('liftNodes', liftNodes);

@@ -6,8 +6,12 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
-import { deleteText } from '@udecode/plate';
+import { createDeleteText } from '@decipad/editor-ops';
 import { inputElementToVariableDef } from '../utils/inputElementToVariableDef';
+
+const deleteText = createDeleteText(
+  'createMigrateElementInputToVariableDefPlugin'
+);
 
 const normalize =
   (editor: MyEditor) =>

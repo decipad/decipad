@@ -8,7 +8,6 @@ import {
   MyEditor,
   TableCaptionElement,
   TableCellElement,
-  TableColumnFormulaElement,
   TableElement,
   TableHeaderElement,
   TableRowElement,
@@ -21,22 +20,29 @@ import {
 } from '@decipad/editor-utils';
 import {
   ChildOf,
-  deleteText,
   getChildren,
   getNodeChildren,
   hasNode,
   isElement,
   isText,
-  setNodes,
   TNodeEntry,
-  unwrapNodes,
-  wrapNodes,
 } from '@udecode/plate';
 import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import {
+  createDeleteText,
+  createSetNodes,
+  createUnwrapNodes,
+  createWrapNodes,
+} from '@decipad/editor-ops';
 import { createTableCaption } from './createTableCaption';
 import { convertLegacyType } from './convertLegacyType';
+
+const deleteText = createDeleteText('normalizeTable');
+const setNodes = createSetNodes('normalizeTable');
+const wrapNodes = createWrapNodes('normalizeTable');
+const unwrapNodes = createUnwrapNodes('normalizeTable');
 
 const normalizeTableStructure = (
   editor: MyEditor,
@@ -125,7 +131,7 @@ const normalizeTableCaption = (
     }
 
     if (isText(captionChildNode)) {
-      wrapNodes<TableVariableNameElement | TableColumnFormulaElement>(
+      wrapNodes(
         editor,
         {
           id: nanoid(),
@@ -152,7 +158,7 @@ const normalizeTableHeaderCell = (
   th: TableHeaderElement
 ): boolean => {
   if (isText(th)) {
-    wrapNodes<TableHeaderElement>(
+    wrapNodes(
       editor,
       {
         id: th.id,

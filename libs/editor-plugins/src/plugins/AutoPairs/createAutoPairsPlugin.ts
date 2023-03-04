@@ -6,17 +6,17 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import {
-  deleteText,
   getChildren,
   getNodeString,
   getParentNode,
   moveSelection,
 } from '@udecode/plate';
 import { Path, Range } from 'slate';
-import { createInsertText } from '@decipad/editor-ops';
+import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 
 const insertText = createInsertText('createAutoPairsPlugin');
+const deleteText = createDeleteText('createAutoPairsPlugin');
 
 const pairs = [
   { start: '{', end: '}' },

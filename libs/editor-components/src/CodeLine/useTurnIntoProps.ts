@@ -13,10 +13,12 @@ import {
   findNodePath,
   focusEditor,
   getNodeString,
-  removeNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { useCallback, useMemo } from 'react';
+import { createRemoveNodes } from '@decipad/editor-ops';
+
+const removeNodes = createRemoveNodes('useTurnIntoProps');
 
 const getElementExpression = (element: MyElement): string => {
   if (element.type === ELEMENT_CODE_LINE_V2) {

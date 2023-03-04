@@ -7,8 +7,11 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
-import { focusEditor, setNodes } from '@udecode/plate';
+import { focusEditor } from '@udecode/plate';
 import { Path } from 'slate';
+import { createSetNodes } from '@decipad/editor-ops';
+
+const setNodes = createSetNodes('turnInto');
 
 export const defaultTextConversions: { title: string; value: string }[] = [
   { title: 'Calculation', value: ELEMENT_CODE_LINE },
