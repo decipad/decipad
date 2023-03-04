@@ -3,6 +3,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { FC, useCallback, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Remark } from 'react-remark';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
 import {
   setCssVar,
@@ -12,7 +13,6 @@ import {
   smallCode,
 } from '../../primitives';
 import { Tooltip } from '../Tooltip/Tooltip';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const wrapperStyles = (focused: boolean) =>
   css({
