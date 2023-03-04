@@ -1,11 +1,12 @@
 import { SerializedType } from '@decipad/computer';
-import { css } from '@emotion/react';
-import React, { ReactNode, useMemo, useState } from 'react';
 import { CellValueType } from '@decipad/editor-types';
-import { getTypeIcon } from '../../utils';
-import { codeBlock } from '../../styles';
-import { cssVar } from '../../primitives';
+import { css } from '@emotion/react';
+import { ReactNode, useMemo } from 'react';
 import { Formula, Number } from '../../icons';
+import { cssVar } from '../../primitives';
+import { codeBlock } from '../../styles';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { getTypeIcon } from '../../utils';
 
 const varStyles = (type: 'simple' | 'formula') =>
   css(codeBlock.structuredVariableStyles, {
@@ -17,7 +18,12 @@ const varStyles = (type: 'simple' | 'formula') =>
         : cssVar('structuredCalculationSimpleColor'),
     display: 'flex',
     alignItems: 'center',
-    width: 'fit-content',
+    overflowWrap: 'anywhere',
+    maxWidth: '174px',
+    whiteSpace: 'normal',
+    '@media print': {
+      background: 'unset',
+    },
   });
 
 const iconStyles = css({
@@ -37,14 +43,17 @@ const emptyStyles = css({
   br: { display: 'none' },
 });
 
-const formulaIconStyles = css({
-  position: 'absolute',
-  left: '-18px',
-  width: '16px',
-  height: '100%',
-  display: 'flex',
-  alignItems: 'center',
-});
+const formulaIconStyles = css([
+  hideOnPrint,
+  {
+    position: 'absolute',
+    left: '-18px',
+    width: '16px',
+    height: '100%',
+    display: 'grid',
+    alignItems: 'center',
+  },
+]);
 
 interface NonInteractiveCodeVariableProps {
   readonly children: ReactNode;
@@ -71,13 +80,14 @@ export const CodeVariableDefinition = ({
       css={[varStyles(isValue ? 'simple' : 'formula'), empty && emptyStyles]}
     >
       {!isValue && (
-        <span css={formulaIconStyles}>
+        <span css={[formulaIconStyles]}>
           <Formula />
         </span>
       )}
       <span
         css={
           Icon && [
+            hideOnPrint,
             iconStyles,
             onDragStartInlineResult && {
               cursor: 'grab',

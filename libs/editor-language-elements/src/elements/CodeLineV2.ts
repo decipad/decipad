@@ -1,24 +1,22 @@
-import { AST, Computer, Program } from '@decipad/computer';
+import { Computer, Program } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_SMART_REF,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  getCodeLineSource,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import { N } from '@decipad/number';
 import { parseCell } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
 import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
-
-const disallowNodeTypes: AST.Node['type'][] = [
-  'range',
-  'sequence',
-  'match',
-  'tiered',
-];
 
 const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
   async (_editor, computer, e: CodeLineV2Element): Promise<Program> => {
@@ -37,8 +35,7 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
         return parseElementAsVariableAssignment(
           e.id,
           getNodeString(vname),
-          parsedInput,
-          disallowNodeTypes
+          parsedInput
         );
       }
     }
@@ -61,7 +58,12 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
     const [vname, sourcetext] = block.children;
 
     if (getCodeLineSource(block.children[1])?.trim()) {
-      const asNumber = await tryParseAsNumber(editor, computer, block);
+      const hasAnySmartRefs = block.children[1].children.some((elm) =>
+        isElementOfType(elm, ELEMENT_SMART_REF)
+      );
+      const asNumber = hasAnySmartRefs
+        ? []
+        : await tryParseAsNumber(editor, computer, block);
 
       if (asNumber.length) {
         return {
@@ -75,8 +77,7 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
         programChunk: parseElementAsVariableAssignment(
           block.id,
           getNodeString(vname),
-          getCodeLineSource(sourcetext),
-          disallowNodeTypes
+          getCodeLineSource(sourcetext)
         ),
       };
     }

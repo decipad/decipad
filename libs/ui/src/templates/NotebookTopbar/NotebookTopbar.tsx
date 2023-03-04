@@ -96,8 +96,9 @@ export type NotebookTopbarProps = Pick<
     workspace?: { id: string; name: string } | null;
     onDuplicateNotebook?: () => void;
     onRevertChanges?: () => void;
-    onInvite?: (email: string) => Promise<void>;
     onRemove?: (userId: string) => Promise<void>;
+    onInvite?: (email: string, permission: PermissionType) => Promise<void>;
+    onChange?: (userId: string, permission: PermissionType) => Promise<void>;
     hasLocalChanges?: BehaviorSubject<boolean>;
   };
 
@@ -113,6 +114,7 @@ export const NotebookTopbar = ({
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
+  const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const allowInvitation =
     permission === 'ADMIN' && isFlagEnabled('SHARE_PAD_WITH_EMAIL');
@@ -229,7 +231,7 @@ export const NotebookTopbar = ({
         />
 
         {sessionStatus === 'authenticated' ? (
-          isWriter ? (
+          isAdmin ? (
             <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
             <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>

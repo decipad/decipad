@@ -49,6 +49,8 @@ export const theme: CssVariables = {
 
   cellDateSelected: brand300.hex,
 
+  formulaUnitBackground: white.hex,
+
   errorColor: red500.hex,
 
   borderColor: grey200.hex,
@@ -84,6 +86,7 @@ export const theme: CssVariables = {
   iconColorLight: offWhite.hex,
 
   tooltipBackground: offBlack.hex,
+  tooltipCodeBackground: grey300.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,
