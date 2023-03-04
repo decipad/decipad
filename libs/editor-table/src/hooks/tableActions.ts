@@ -25,16 +25,22 @@ import {
   getNodeEntry,
   hasNode,
   InsertNodesOptions,
-  insertText,
   moveNodes,
-  removeNodes,
-  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { useComputer } from '@decipad/react-contexts';
+import {
+  createInsertText,
+  createRemoveNodes,
+  createSetNodes,
+} from '@decipad/editor-ops';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
+
+const insertText = createInsertText('tableActions');
+const removeNodes = createRemoveNodes('tableActions');
+const setNodes = createSetNodes('tableActions');
 
 export interface TableActions {
   onDelete: () => void;
@@ -205,7 +211,7 @@ export const useTableActions = (
         const columnHeaderPath = [...path, 1, columnIndex];
         if (hasNode(editor, columnHeaderPath)) {
           withoutNormalizing(editor, () => {
-            setNodes<TableHeaderElement>(
+            setNodes(
               editor,
               { aggregation },
               {

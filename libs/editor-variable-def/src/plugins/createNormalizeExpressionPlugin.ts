@@ -5,14 +5,16 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
+import { hasNode, isElement, isText } from '@udecode/plate';
 import {
-  hasNode,
-  insertText,
-  isElement,
-  isText,
-  removeNodes,
-  unwrapNodes,
-} from '@udecode/plate';
+  createInsertText,
+  createRemoveNodes,
+  createUnwrapNodes,
+} from '@decipad/editor-ops';
+
+const insertText = createInsertText('createNormalizeExpressionPlugin');
+const removeNodes = createRemoveNodes('createNormalizeExpressionPlugin');
+const unwrapNodes = createUnwrapNodes('createNormalizeExpressionPlugin');
 
 const normalize =
   (editor: MyEditor) =>

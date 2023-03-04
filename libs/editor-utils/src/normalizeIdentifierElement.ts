@@ -1,6 +1,9 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import { getNodeString, TNodeEntry } from '@udecode/plate';
 import { MyEditor } from '@decipad/editor-types';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('normalizeIdentifierElement');
 
 export const normalizeIdentifierElement = (
   editor: MyEditor,

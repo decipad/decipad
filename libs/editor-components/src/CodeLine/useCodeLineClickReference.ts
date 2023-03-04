@@ -2,7 +2,9 @@ import { useEffect } from 'react';
 import { Computer, parseBlock } from '@decipad/computer';
 import { MyEditor } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
+import { createInsertText } from '@decipad/editor-ops';
 
+const insertText = createInsertText('useCodeLineClickReference');
 const ENABLE_CLICK_REFERENCING = false;
 
 export const useCodeLineClickReference = (
@@ -25,7 +27,7 @@ export const useCodeLineClickReference = (
       const insertName = getInsertableValue(editor, computer, elementId, code);
       if (!insertName) return;
 
-      editor.insertText(insertName);
+      insertText(editor, insertName);
     };
 
     document.addEventListener('mousedown', onClick);

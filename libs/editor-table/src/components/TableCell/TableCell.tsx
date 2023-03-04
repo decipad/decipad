@@ -30,12 +30,12 @@ import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementL
 import {
   findNodePath,
   getNodeString,
-  insertText,
   isCollapsed,
   useElement,
 } from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
+import { createInsertText } from '@decipad/editor-ops';
 import { useTableRowStore, useTableStore } from '../../contexts/tableStore';
 import {
   addRowFromCell,
@@ -46,6 +46,8 @@ import {
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
+
+const insertText = createInsertText('TableCell');
 
 export const TableCell: PlateComponent = ({
   attributes,

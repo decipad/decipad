@@ -8,17 +8,23 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
-  deleteText,
   getNodeChildren,
-  insertText,
   isDefined,
   isElement,
   isText,
-  unwrapNodes,
   withoutNormalizing,
 } from '@udecode/plate';
+import {
+  createDeleteText,
+  createInsertText,
+  createUnwrapNodes,
+} from '@decipad/editor-ops';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
+
+const insertText = createInsertText('createNormalizeCodeLinePlugin');
+const deleteText = createDeleteText('createNormalizeCodeLinePlugin');
+const unwrapNodes = createUnwrapNodes('createNormalizeCodeLinePlugin');
 
 export const normalizeCodeChildren = (
   _computer: Computer,

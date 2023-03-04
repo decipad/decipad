@@ -3,14 +3,16 @@ import { getAboveNodeSafe } from '@decipad/editor-utils';
 import {
   getNodeChildren,
   getPointAfter,
-  insertText,
   isElement,
   isText,
   someNode,
   TNodeEntry,
   TOperation,
 } from '@udecode/plate';
+import { createInsertText } from '@decipad/editor-ops';
 import { normalizeCodeLineSpace } from './normalizeCodeLineSpace';
+
+const insertText = createInsertText('applyCodeLineSelection');
 
 export const applyCodeLineSelection = (editor: MyEditor, op: TOperation) => {
   if (op.type !== 'set_selection' || !op.properties) return;

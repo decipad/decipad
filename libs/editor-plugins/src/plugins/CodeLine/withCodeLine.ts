@@ -12,11 +12,14 @@ import {
   moveSelection,
   someNode,
 } from '@udecode/plate';
+import { createInsertText } from '@decipad/editor-ops';
 import { normalizeInsertNodeText } from './normalizeInsertNodeText';
 import { applyCodeLineSelection } from './applyCodeLineSelection';
 
+const insertText = createInsertText('withCodeLine');
+
 export const withCodeLine: MyWithOverride = (editor) => {
-  const { insertText, apply } = editor;
+  const { apply } = editor;
 
   // eslint-disable-next-line no-param-reassign
   editor.insertText = (text) => {
@@ -41,14 +44,14 @@ export const withCodeLine: MyWithOverride = (editor) => {
       );
 
       if (previousChar === '{') {
-        insertText('\n  \n');
+        insertText(editor, '\n  \n');
         moveSelection(editor, { reverse: true });
 
         return;
       }
     }
 
-    insertText(text);
+    insertText(editor, text);
   };
 
   // eslint-disable-next-line no-param-reassign

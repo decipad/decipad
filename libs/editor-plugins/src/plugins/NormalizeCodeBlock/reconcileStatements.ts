@@ -5,11 +5,15 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
-import { getNode, insertText, mergeNodes } from '@udecode/plate';
+import { getNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { createInsertText, createMergeNodes } from '@decipad/editor-ops';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
+
+const insertText = createInsertText('reconcileStatements');
+const mergeNodes = createMergeNodes('reconcileStatements');
 
 function reconcileCodeLineByMergingWithNext(
   editor: MyEditor,

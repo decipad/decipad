@@ -17,8 +17,12 @@ import { useLiveConnection } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { CodeError, LiveConnectionResult, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
-import { getNodeString, insertText, setNodes } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { createInsertText, createSetNodes } from '@decipad/editor-ops';
+
+const insertText = createInsertText('LiveConnection');
+const setNodes = createSetNodes('LiveConnection');
 
 const MAX_CELL_COUNT = 3000;
 
@@ -56,7 +60,7 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
   const onChangeColumnType = useCallback(
     (columnIndex: number, type: TableCellType) => {
       if (path) {
-        setNodes<LiveConnectionElement>(
+        setNodes(
           editor,
           {
             columnTypeCoercions: {

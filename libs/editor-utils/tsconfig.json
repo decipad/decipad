@@ -32,6 +32,9 @@
     },
     {
       "path": "../react-utils"
+    },
+    {
+      "path": "../editor-ops"
     }
   ]
 }

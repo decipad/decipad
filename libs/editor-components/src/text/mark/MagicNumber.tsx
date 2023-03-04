@@ -27,12 +27,15 @@ import {
 } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { findNodePath, getNodeString, insertText } from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
+import { createInsertText } from '@decipad/editor-ops';
 import { dequal } from 'dequal';
 import { useCallback, useEffect, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
+
+const insertText = createInsertText('MagicNumber');
 
 export const MagicNumber: PlateComponent = ({
   attributes,

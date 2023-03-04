@@ -24,16 +24,18 @@ import {
   getBlockAbove,
   getEndPoint,
   getNodeString,
-  insertText,
   isCollapsed,
   isElement,
   select,
-  setNodes,
   toDOMNode,
 } from '@udecode/plate';
 import { BaseRange, Point } from 'slate';
+import { createInsertText, createSetNodes } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { getTextBeforeCursor } from './utils';
+
+const insertText = createInsertText('createAutoFormatCodeLinePlugin');
+const setNodes = createSetNodes('createAutoFormatCodeLinePlugin');
 
 type LastFormattedBlock = null | {
   readonly id: string;

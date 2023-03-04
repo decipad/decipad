@@ -3,11 +3,13 @@ import {
   deleteText,
   getEditorString,
   getStartPoint,
-  insertText,
   select,
 } from '@udecode/plate';
 import { BasePoint, Range } from 'slate';
+import { createInsertText } from '@decipad/editor-ops';
 import type { MenuItem } from './AutoCompleteMenu';
+
+const insertText = createInsertText('commitAutocompleteItem');
 
 export const commitAutocompleteItem = (
   editor: MyEditor,

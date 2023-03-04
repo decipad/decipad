@@ -1,14 +1,11 @@
 import { ELEMENT_CAPTION, MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { normalizeIdentifierElement } from '@decipad/editor-utils';
-import {
-  deleteText,
-  getChildren,
-  insertText,
-  isElement,
-  isText,
-  unwrapNodes,
-} from '@udecode/plate';
+import { getChildren, isElement, isText, unwrapNodes } from '@udecode/plate';
+import { createDeleteText, createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('createNormalizeCaptionPlugin');
+const deleteText = createDeleteText('createNormalizeCaptionPlugin');
 
 const normalize =
   (editor: MyEditor) =>

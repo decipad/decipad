@@ -16,14 +16,16 @@ import {
   getNode,
   getNodeEntry,
   hasNode,
-  insertText,
-  setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { createInsertText, createSetNodes } from '@decipad/editor-ops';
 import { focusCursorOnPath } from '../plugins/createCursorFocusPlugin';
 import { findTableFormulaPath } from './findTableFormulaPath';
+
+const insertText = createInsertText('changeColumnType');
+const setNodes = createSetNodes('changeColumnType');
 
 export const changeColumnType = (
   editor: MyEditor,
@@ -45,7 +47,7 @@ export const changeColumnType = (
       const [node] = getNodeEntry(editor, columnHeaderPath);
       assertElementType(node, ELEMENT_TH);
 
-      setNodes<TableHeaderElement>(
+      setNodes(
         editor,
         { cellType },
         {

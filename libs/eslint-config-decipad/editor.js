@@ -18,7 +18,7 @@ module.exports = {
             name: '@udecode/plate',
             importNames: ['useEditorState'],
             message:
-              'useEditorState updates the calling component everytime anything changes anywhere else in the editor.',
+              'useEditorState updates the calling component every time anything changes anywhere else in the editor.',
           },
           {
             name: '@decipad/language',
@@ -32,9 +32,19 @@ module.exports = {
           },
           {
             name: '@udecode/plate',
-            importNames: ['insertNodes'],
+            importNames: [
+              'insertText',
+              'mergeNodes',
+              'splitNodes',
+              'removeNodes',
+              'insertNode',
+              'insertNodes',
+              'wrapNodes',
+              'unwrapNodes',
+              'deleteText',
+            ],
             message:
-              'Node insertion should be done through @decipad/editor-utils',
+              'Editor mutations should be done through @decipad/editor-ops',
           },
           {
             name: '@udecode/plate',

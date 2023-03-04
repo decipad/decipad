@@ -12,7 +12,10 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
-import { findNodePath, insertText } from '@udecode/plate';
+import { findNodePath } from '@udecode/plate';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('useSimpleValueInfo');
 
 export function useSimpleValueInfo(
   computer: Computer,

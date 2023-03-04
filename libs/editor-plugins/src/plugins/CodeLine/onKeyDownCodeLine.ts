@@ -13,7 +13,10 @@ import {
   focusAndSetSelection,
   insertCodeLineBelow,
 } from '@decipad/editor-utils';
+import { createInsertText } from '@decipad/editor-ops';
 import { filterStatementSeparator } from './filterStatementSeparator';
+
+const insertText = createInsertText('onKeyDownCodeLine');
 
 const jumpToCodeLineEnd = (editor: MyEditor, nodeEntry: MyNodeEntry) => {
   const loc = editor.selection?.focus;
@@ -64,7 +67,7 @@ export const onKeyDownCodeLine =
 
     if (shouldSoftBreak) {
       event.preventDefault();
-      editor.insertText('\n');
+      insertText(editor, '\n');
     } else {
       event.preventDefault();
       jumpToCodeLineEnd(editor, codeLine);

@@ -12,20 +12,17 @@ import {
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { useToast } from '@decipad/toast';
-import {
-  findNode,
-  findNodePath,
-  getNodeString,
-  insertText,
-  isText,
-  removeNodes,
-} from '@udecode/plate';
+import { findNode, findNodePath, getNodeString, isText } from '@udecode/plate';
+import { createInsertText, createRemoveNodes } from '@decipad/editor-ops';
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
 import { useSelected } from 'slate-react';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
+
+const insertText = createInsertText('useInteractiveMenu');
+const removeNodes = createRemoveNodes('useInteractiveMenu');
 
 interface UseInteractiveMenuResult {
   showInteractionMenu: boolean;

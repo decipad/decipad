@@ -36,9 +36,6 @@ import {
   getPreviousNode,
   getStartPoint,
   hasNode,
-  insertElements,
-  insertText,
-  removeNodes,
   select,
   setSelection,
 } from '@udecode/plate';
@@ -56,6 +53,11 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
+import {
+  createInsertElements,
+  createInsertText,
+  createRemoveNodes,
+} from '@decipad/editor-ops';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
@@ -79,6 +81,10 @@ type DraggableBlockProps = {
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
 type OnDelete = (() => void) | 'none' | undefined;
+
+const removeNodes = createRemoveNodes('DraggableBlock');
+const insertElements = createInsertElements('DraggableBlock');
+const insertText = createInsertText('DraggableBlock');
 
 const defaultOnDelete = (
   editor: MyReactEditor,

@@ -9,15 +9,17 @@ import {
   getNextNode,
   getNodeChildren,
   getNodeString,
-  insertText,
   isElement,
-  removeNodes,
   setSelection,
   withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
+import { createInsertText, createRemoveNodes } from '@decipad/editor-ops';
 import { insertNodes } from './insertNodes';
+
+const insertText = createInsertText('convertSmartRefs');
+const removeNodes = createRemoveNodes('convertSmartRefs');
 
 export const convertCodeSmartRefs = (
   editor: MyEditor,

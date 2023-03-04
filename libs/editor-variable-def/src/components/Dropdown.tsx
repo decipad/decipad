@@ -22,11 +22,14 @@ import {
   SelectItemTypes,
   WidgetDisplay,
 } from '@decipad/ui';
-import { getNodeString, insertText, nanoid } from '@udecode/plate';
+import { getNodeString, nanoid } from '@udecode/plate';
 import { dequal } from 'dequal';
 import { Table } from 'libs/ui/src/icons';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('Dropdown');
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);

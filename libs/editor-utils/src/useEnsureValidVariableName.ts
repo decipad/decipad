@@ -3,10 +3,13 @@ import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { useBehaviorSubject } from '@decipad/react-utils';
 import { timeout } from '@decipad/utils';
-import { findNodePath, getNodeString, insertText } from '@udecode/plate';
+import { findNodePath, getNodeString } from '@udecode/plate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { useSelected } from 'slate-react';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('ensureValidVariableName');
 
 /**
  * Makes sure a variable name is not empty or duplicate

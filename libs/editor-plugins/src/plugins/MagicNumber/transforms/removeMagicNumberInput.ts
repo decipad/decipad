@@ -1,12 +1,14 @@
 import {
   getNode,
-  insertText,
   TElement,
   unwrapNodes,
   withoutNormalizing,
 } from '@udecode/plate';
 import { Path } from 'slate';
 import { MyEditor } from '@decipad/editor-types';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText('removeMagicNumberInput');
 
 export const removeMagicNumberInput = (editor: MyEditor, path: Path) =>
   withoutNormalizing(editor, () => {

@@ -15,10 +15,14 @@ export const createOperationsBlackboxPlugin = createOverrideApplyPluginFactory({
 
     // eslint-disable-next-line no-param-reassign
     return (operation) => {
-      const { type } = operation;
+      try {
+        const { type } = operation;
 
-      // eslint-disable-next-line no-console
-      console.debug(`%c${type}`, logsColor, operation);
+        // eslint-disable-next-line no-console
+        console.debug(`%c${type}`, logsColor, JSON.stringify(operation));
+      } catch (err) {
+        console.error(err);
+      }
 
       return apply(operation);
     };

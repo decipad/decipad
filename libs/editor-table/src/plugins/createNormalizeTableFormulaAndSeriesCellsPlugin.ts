@@ -2,7 +2,6 @@ import {
   getChildren,
   getNodeString,
   hasNode,
-  insertText,
   isElement,
   setSelection,
   TNodeEntry,
@@ -28,6 +27,11 @@ import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
 import { insertNodes } from '@decipad/editor-utils';
+import { createInsertText } from '@decipad/editor-ops';
+
+const insertText = createInsertText(
+  'createNormalizeTableFormulaAndSeriesCellsPlugin'
+);
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],

@@ -6,18 +6,15 @@ import {
   MyNode,
 } from '@decipad/editor-types';
 import { requireCollapsedSelection } from '@decipad/editor-utils';
-import {
-  getEditorString,
-  getNode,
-  insertText,
-  isElement,
-  isText,
-  wrapNodes,
-} from '@udecode/plate';
+import { getEditorString, getNode, isElement, isText } from '@udecode/plate';
+import { createInsertText, createWrapNodes } from '@decipad/editor-ops';
 import { allPass } from 'ramda';
 import { BasePoint, Path } from 'slate';
 import { getTrailingLink } from '../../utils/link';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
+
+const insertText = createInsertText('autoformatLinks');
+const wrapNodes = createWrapNodes('autoformatLinks');
 
 const TRIGGER = ')';
 

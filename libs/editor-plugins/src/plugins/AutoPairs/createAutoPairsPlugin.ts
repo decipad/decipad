@@ -13,7 +13,10 @@ import {
   moveSelection,
 } from '@udecode/plate';
 import { Path, Range } from 'slate';
+import { createInsertText } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+
+const insertText = createInsertText('createAutoPairsPlugin');
 
 const pairs = [
   { start: '{', end: '}' },
@@ -68,7 +71,7 @@ export const createAutoPairsPlugin = (computer: Computer) =>
 
             if (activePair && isAtEndOfLine(nodeText, cursorOffset)) {
               event.preventDefault();
-              editor.insertText(activePair.start + activePair.end);
+              insertText(editor, activePair.start + activePair.end);
               moveSelection(editor, {
                 distance: 1,
                 unit: 'offset',
