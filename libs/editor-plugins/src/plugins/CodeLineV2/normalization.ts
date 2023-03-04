@@ -14,9 +14,6 @@ import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeL
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
 
-const removeNodes = createRemoveNodes('normalization');
-const setNodes = createSetNodes('normalization');
-
 export const createNormalizeCodeLineV2Plugin = () =>
   createNormalizerPlugin({
     name: 'NORMALIZE_CODE_LINE_V2',
@@ -25,9 +22,11 @@ export const createNormalizeCodeLineV2Plugin = () =>
       ELEMENT_STRUCTURED_VARNAME,
       ELEMENT_CODE_LINE_V2_CODE,
     ],
-    plugin:
-      (editor) =>
-      ([node, path]) => {
+    plugin: (editor) => {
+      const removeNodes = createRemoveNodes('normalization');
+      const setNodes = createSetNodes('normalization');
+
+      return ([node, path]) => {
         if (isElementOfType(node, ELEMENT_CODE_LINE_V2)) {
           if (!node.children) {
             setNodes(editor, { children: [{ text: '' }] }, { at: path });
@@ -94,7 +93,8 @@ export const createNormalizeCodeLineV2Plugin = () =>
         }
 
         return false;
-      },
+      };
+    },
   });
 
 export const createNormalizeCodeLineCodePlugin = (computer: Computer) =>

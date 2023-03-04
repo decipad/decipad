@@ -4,14 +4,14 @@ import { BasePoint, Range } from 'slate';
 import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 import type { MenuItem } from './AutoCompleteMenu';
 
-const insertText = createInsertText('commitAutocompleteItem');
-const deleteText = createDeleteText('commitAutocompleteItem');
-
 export const commitAutocompleteItem = (
   editor: MyEditor,
   at: Range,
   item: MenuItem
 ) => {
+  const insertText = createInsertText('commitAutocompleteItem');
+  const deleteText = createDeleteText('commitAutocompleteItem');
+
   const characterBefore = getCharacterBeforeCursor(editor, Range.start(at));
 
   select(editor, at);

@@ -4,12 +4,11 @@ import { normalizeIdentifierElement } from '@decipad/editor-utils';
 import { getChildren, isElement, isText, unwrapNodes } from '@udecode/plate';
 import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('createNormalizeCaptionPlugin');
-const deleteText = createDeleteText('createNormalizeCaptionPlugin');
+const normalize = (editor: MyEditor) => {
+  const insertText = createInsertText('createNormalizeCaptionPlugin');
+  const deleteText = createDeleteText('createNormalizeCaptionPlugin');
 
-const normalize =
-  (editor: MyEditor) =>
-  (entry: MyNodeEntry): boolean => {
+  return (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
     if (isElement(node) && node.type !== ELEMENT_CAPTION) {
       return false;
@@ -38,6 +37,7 @@ const normalize =
     const [text] = getChildren(entry);
     return normalizeIdentifierElement(editor, text);
   };
+};
 
 export const createNormalizeCaptionPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_CAPTION_PLUGIN',

@@ -6,8 +6,6 @@ import { pluginStore } from '@decipad/editor-utils';
 import { Node, NodeEntry } from 'slate';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('NormalizeElementId.withOverrides');
-
 type Store = Set<string>;
 type NodeWithId = Node & { id?: string };
 
@@ -22,6 +20,7 @@ const scanIds = (
     if (id) {
       if (store.has(id)) {
         // duplicate found
+        const setNodes = createSetNodes('NormalizeElementId.withOverrides');
         setNodes(editor, { id: nanoid() }, { at: path });
       }
       store.add(id);

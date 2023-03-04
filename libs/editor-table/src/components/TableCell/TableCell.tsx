@@ -47,8 +47,6 @@ import {
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 
-const insertText = createInsertText('TableCell');
-
 export const TableCell: PlateComponent = ({
   attributes,
   children,
@@ -132,6 +130,7 @@ export const TableCell: PlateComponent = ({
 
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {
+      const insertText = createInsertText('TableCell');
       const path = findNodePath(editor, element);
       if (path && newValue) {
         insertText(editor, newValue, { at: path });

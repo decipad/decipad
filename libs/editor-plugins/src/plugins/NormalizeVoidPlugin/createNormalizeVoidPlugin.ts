@@ -19,8 +19,6 @@ import {
   normalizeMissingProperties,
 } from '../../utils/normalize';
 
-const deleteText = createDeleteText('createNormalizeVoidPlugin');
-
 const VOID_TYPE_PROPERTIES = {
   [DEPRECATED_ELEMENT_TABLE_INPUT]: ['tableData'],
   [ELEMENT_FETCH]: [
@@ -93,6 +91,8 @@ const removeExcessProperties = (
 };
 
 const removeBadChildren = (editor: MyEditor, path: Path): boolean => {
+  const deleteText = createDeleteText('createNormalizeVoidPlugin');
+
   for (const childEntry of getNodeChildren(editor, path)) {
     const [childNode, childPath] = childEntry;
 

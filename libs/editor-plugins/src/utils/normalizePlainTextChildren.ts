@@ -3,13 +3,13 @@ import { getNodeString, isElement, isText } from '@udecode/plate';
 import { createRemoveNodes, createUnwrapNodes } from '@decipad/editor-ops';
 import { normalizeExcessProperties } from './normalize';
 
-const removeNodes = createRemoveNodes('normalizePlainTextChildren');
-const unwrapNodes = createUnwrapNodes('normalizePlainTextChildren');
-
 export const normalizePlainTextChildren = (
   editor: MyEditor,
   children: Iterable<MyNodeEntry>
 ) => {
+  const removeNodes = createRemoveNodes('normalizePlainTextChildren');
+  const unwrapNodes = createUnwrapNodes('normalizePlainTextChildren');
+
   for (const childEntry of children) {
     const [childNode, childPath] = childEntry;
 

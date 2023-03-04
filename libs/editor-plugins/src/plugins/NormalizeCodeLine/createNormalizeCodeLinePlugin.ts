@@ -22,15 +22,15 @@ import {
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const insertText = createInsertText('createNormalizeCodeLinePlugin');
-const deleteText = createDeleteText('createNormalizeCodeLinePlugin');
-const unwrapNodes = createUnwrapNodes('createNormalizeCodeLinePlugin');
-
 export const normalizeCodeChildren = (
   _computer: Computer,
   editor: MyEditor,
   [_node, path]: MyNodeEntry
 ) => {
+  const insertText = createInsertText('createNormalizeCodeLinePlugin');
+  const deleteText = createDeleteText('createNormalizeCodeLinePlugin');
+  const unwrapNodes = createUnwrapNodes('createNormalizeCodeLinePlugin');
+
   const children = Array.from(getNodeChildren(editor, path));
   for (const lineChild of children) {
     const [lineChildNode, lineChildPath] = lineChild;

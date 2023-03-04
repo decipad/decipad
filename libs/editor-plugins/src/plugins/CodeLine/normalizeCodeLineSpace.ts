@@ -11,8 +11,6 @@ import {
 } from '@udecode/plate';
 import { Point, Range } from 'slate';
 
-const deleteText = createDeleteText('normalizeCodeLineSpace');
-
 export const normalizeCodeLineSpace = (editor: MyEditor, entry: TNodeEntry) => {
   // const firstLine =
   const [, path] = entry;
@@ -30,6 +28,8 @@ export const normalizeCodeLineSpace = (editor: MyEditor, entry: TNodeEntry) => {
         at: range,
       })
     ) {
+      const deleteText = createDeleteText('normalizeCodeLineSpace');
+
       const char = getEditorString(editor, {
         anchor: firstPoint,
         focus: secondPoint,

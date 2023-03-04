@@ -14,26 +14,28 @@ import {
   DataViewHeaderRowElement,
   DataViewNameElement,
 } from '@decipad/editor-types';
-import { assertElementType, insertNodes } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { findNode, getChildren, isText } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 
 import {
+  createInsertNodes,
   createRemoveNodes,
   createSetNodes,
   createWrapNodes,
 } from '@decipad/editor-ops';
-
-const setNodes = createSetNodes('createNormalizeDataViewPlugin');
-const removeNodes = createRemoveNodes('createNormalizeDataViewPlugin');
-const wrapNodes = createWrapNodes('createNormalizeDataViewPlugin');
 
 const normalizeDataViewElement = (
   editor: MyEditor,
   entry: NodeEntry<DataViewElement>
 ): boolean => {
   const [node, path] = entry;
+
+  const setNodes = createSetNodes('createNormalizeDataViewPlugin');
+  const removeNodes = createRemoveNodes('createNormalizeDataViewPlugin');
+  const wrapNodes = createWrapNodes('createNormalizeDataViewPlugin');
+  const insertNodes = createInsertNodes('createNormalizeDataViewPlugin');
 
   if (!node.children) {
     setNodes(editor, { children: [{ text: '' }] }, { at: path });
@@ -121,6 +123,7 @@ const normalizeDataViewHeaders = (
   editor: MyEditor,
   entry: NodeEntry<DataViewElement>
 ): boolean => {
+  const setNodes = createSetNodes('createNormalizeDataViewPlugin');
   const [node, path] = entry;
   if (!node.children[1].children) {
     setNodes(editor, { children: [] }, { at: path });

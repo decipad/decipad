@@ -10,8 +10,6 @@ import { Spinner } from '@decipad/ui';
 import { createRemoveNodes } from '@decipad/editor-ops';
 import { importTable } from './importTable';
 
-const removeNodes = createRemoveNodes('SuspendedImport');
-
 interface SuspendedImportProps {
   element: ImportElement;
 }
@@ -99,6 +97,7 @@ export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
               insertPath,
               result,
             });
+            const removeNodes = createRemoveNodes('SuspendedImport');
             removeNodes(editor, { at: path });
           });
         } catch (err) {

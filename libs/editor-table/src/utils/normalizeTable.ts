@@ -39,15 +39,12 @@ import {
 import { createTableCaption } from './createTableCaption';
 import { convertLegacyType } from './convertLegacyType';
 
-const deleteText = createDeleteText('normalizeTable');
-const setNodes = createSetNodes('normalizeTable');
-const wrapNodes = createWrapNodes('normalizeTable');
-const unwrapNodes = createUnwrapNodes('normalizeTable');
-
 const normalizeTableStructure = (
   editor: MyEditor,
   [node, path]: TNodeEntry<TableElement>
 ): boolean => {
+  const deleteText = createDeleteText('normalizeTable');
+
   const [caption, header, ...body] = node.children;
 
   // caption
@@ -108,6 +105,8 @@ const normalizeTableCaption = (
   editor: MyEditor,
   entry: TNodeEntry<TableElement>
 ): boolean => {
+  const wrapNodes = createWrapNodes('normalizeTable.normalizeTableCaption');
+
   const [caption] = getChildren(entry);
   for (const [captionChildIndex, captionChild] of enumerate(
     getChildren(caption)
@@ -158,6 +157,8 @@ const normalizeTableHeaderCell = (
   th: TableHeaderElement
 ): boolean => {
   if (isText(th)) {
+    const wrapNodes = createWrapNodes('normalizeTable');
+
     wrapNodes(
       editor,
       {
@@ -179,6 +180,7 @@ const normalizeTableHeaderCell = (
     const replaceWith: Partial<TableHeaderElement> = {
       type: ELEMENT_TH,
     };
+    const setNodes = createSetNodes('normalizeTable.normalizeTableHeaderCell');
     setNodes(editor, replaceWith, {
       at: path,
     });
@@ -189,6 +191,9 @@ const normalizeTableHeaderCell = (
     const insert: Partial<TableHeaderElement> = {
       cellType: { kind: 'string' },
     };
+    const setNodes = createSetNodes(
+      'normalizeTable.normalizeTableHeaderCell 1'
+    );
     setNodes(editor, insert, {
       at: path,
     });
@@ -199,6 +204,9 @@ const normalizeTableHeaderCell = (
     const insert: Partial<TableHeaderElement> = {
       cellType: { kind: th.cellType },
     };
+    const setNodes = createSetNodes(
+      'normalizeTable.normalizeTableHeaderCell 2'
+    );
     setNodes(editor, insert, {
       at: path,
     });
@@ -208,6 +216,9 @@ const normalizeTableHeaderCell = (
   if (th.cellType.kind === 'number') {
     const newCellType = convertLegacyType(th.cellType);
     if (newCellType) {
+      const setNodes = createSetNodes(
+        'normalizeTable.normalizeTableHeaderCell 3'
+      );
       setNodes(editor, { cellType: newCellType }, { at: path });
       return true;
     }
@@ -220,6 +231,7 @@ const normalizeTableHeaderCell = (
       break;
     }
     if (!isText(el)) {
+      const unwrapNodes = createUnwrapNodes('normalizeTable');
       unwrapNodes(editor, { at: [...path, childIndex] });
       return true;
     }
@@ -236,6 +248,7 @@ const normalizeTableHeaderRow = (
   const headerRow = node.children[1];
   const headerRowPath = [...path, 1];
   if (headerRow.type !== ELEMENT_TR) {
+    const setNodes = createSetNodes('normalizeTable.normalizeTableHeaderRow');
     setNodes(
       editor,
       { type: ELEMENT_TR },
@@ -263,6 +276,7 @@ const normalizeTableDataCell = (
   [node, path]: TNodeEntry<TableCellElement>
 ): boolean => {
   if (isText(node)) {
+    const wrapNodes = createWrapNodes('normalizeTable.normalizeTableDataCell');
     wrapNodes(
       editor,
       {
@@ -278,6 +292,7 @@ const normalizeTableDataCell = (
   }
 
   if (node.type !== ELEMENT_TD) {
+    const setNodes = createSetNodes('normalizeTable.normalizeTableDataCell');
     setNodes(
       editor,
       { type: ELEMENT_TD },
@@ -292,6 +307,9 @@ const normalizeTableDataCell = (
   for (const el of node.children || []) {
     childIndex += 1;
     if (!isText(el)) {
+      const unwrapNodes = createUnwrapNodes(
+        'normalizeTable.normalizeTableDataCell 2'
+      );
       unwrapNodes(editor, { at: [...path, childIndex] });
       return true;
     }
@@ -323,6 +341,7 @@ const normalizeTableDataRows = (
     getNodeChildren<ChildOf<TableElement, 2>>(editor, path)
   ).slice(2)) {
     if (row.type !== ELEMENT_TR) {
+      const setNodes = createSetNodes('normalizeTable.normalizeTableDataRows');
       setNodes(
         editor,
         { type: ELEMENT_TR },
@@ -358,6 +377,9 @@ const normalizeTableRowColumnCount = (
     } else if (columnCount >= 0) {
       if (rowChildCount > columnCount) {
         const deleteAt = [...rowPath, columnCount];
+        const deleteText = createDeleteText(
+          'normalizeTable.normalizeTableRowColumnCount'
+        );
         deleteText(editor, { at: deleteAt });
         return true;
       }

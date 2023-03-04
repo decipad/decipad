@@ -9,13 +9,12 @@ import { insertNodes } from '@decipad/editor-utils';
 import { createDeleteText } from '@decipad/editor-ops';
 import { inputElementToVariableDef } from '../utils/inputElementToVariableDef';
 
-const deleteText = createDeleteText(
-  'createMigrateElementInputToVariableDefPlugin'
-);
+const normalize = (editor: MyEditor) => {
+  const deleteText = createDeleteText(
+    'createMigrateElementInputToVariableDefPlugin'
+  );
 
-const normalize =
-  (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry): boolean => {
+  return ([node, path]: MyNodeEntry): boolean => {
     const replacement = inputElementToVariableDef(
       node as DeprecatedInputElement
     );
@@ -23,6 +22,7 @@ const normalize =
     insertNodes(editor, replacement, { at: path });
     return true;
   };
+};
 
 export const createMigrateElementInputToVariableDefPlugin =
   createNormalizerPluginFactory({

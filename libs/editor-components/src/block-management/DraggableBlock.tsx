@@ -82,10 +82,6 @@ type DraggableBlockProps = {
 
 type OnDelete = (() => void) | 'none' | undefined;
 
-const removeNodes = createRemoveNodes('DraggableBlock');
-const insertElements = createInsertElements('DraggableBlock');
-const insertText = createInsertText('DraggableBlock');
-
 const defaultOnDelete = (
   editor: MyReactEditor,
   element: MyElement,
@@ -93,6 +89,8 @@ const defaultOnDelete = (
 ): void => {
   const path = findNodePath(editor, element);
   const onDelete = () => {
+    const removeNodes = createRemoveNodes('DraggableBlock');
+
     if (path) {
       removeNodes(editor, {
         at: path,
@@ -182,6 +180,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }, [editor, element, parentOnDelete, event, onceDeleted]);
 
     const onDuplicate = useCallback(() => {
+      const insertElements = createInsertElements('DraggableBlock');
+      const insertText = createInsertText('DraggableBlock');
       const path = findNodePath(editor, element);
       if (path) {
         const newEl = clone(computer)(element);

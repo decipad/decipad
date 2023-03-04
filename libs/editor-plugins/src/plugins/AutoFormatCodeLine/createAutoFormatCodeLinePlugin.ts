@@ -34,9 +34,6 @@ import { createInsertText, createSetNodes } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { getTextBeforeCursor } from './utils';
 
-const insertText = createInsertText('createAutoFormatCodeLinePlugin');
-const setNodes = createSetNodes('createAutoFormatCodeLinePlugin');
-
 type LastFormattedBlock = null | {
   readonly id: string;
   readonly oldText: string;
@@ -52,6 +49,9 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
   createOnKeyDownPluginFactory({
     name: pluginName,
     plugin: (editor) => {
+      const insertText = createInsertText('createAutoFormatCodeLinePlugin');
+      const setNodes = createSetNodes('createAutoFormatCodeLinePlugin');
+
       return (event) => {
         const store = pluginStore<AutoFormatCodeLinePluginStore>(
           editor,

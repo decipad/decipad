@@ -17,9 +17,6 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { insertNodes, isElementOfType } from '@decipad/editor-utils';
 import { createSetNodes, createRemoveNodes } from '@decipad/editor-ops';
 
-const removeNodes = createRemoveNodes('createNormalizeVariableDefPlugin');
-const setNodes = createSetNodes('createNormalizeVariableDefPlugin');
-
 const allowableVariant = new Set([
   'expression',
   'slider',
@@ -28,9 +25,11 @@ const allowableVariant = new Set([
   'dropdown',
 ]);
 
-const normalize =
-  (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry): boolean => {
+const normalize = (editor: MyEditor) => {
+  const removeNodes = createRemoveNodes('createNormalizeVariableDefPlugin');
+  const setNodes = createSetNodes('createNormalizeVariableDefPlugin');
+
+  return ([node, path]: MyNodeEntry): boolean => {
     if (!isElementOfType(node, ELEMENT_VARIABLE_DEF)) {
       return false;
     }
@@ -170,6 +169,7 @@ const normalize =
 
     return false;
   };
+};
 
 export const createNormalizeVariableDefPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_VARIABLE_DEF_PLUGIN',

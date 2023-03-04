@@ -11,8 +11,6 @@ import { createRemoveNodes } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
 
-const removeNodes = createRemoveNodes('createMagicCursorKeysPlugin');
-
 export const createMagicCursorKeysPlugin = createOnKeyDownPluginFactory({
   name: 'MAGIC_CURSOR_KEYS_PLUGIN',
   plugin: (editor) => (event) => {
@@ -60,6 +58,8 @@ export const createMagicCursorKeysPlugin = createOnKeyDownPluginFactory({
     }
 
     if (event.key === 'Delete') {
+      const removeNodes = createRemoveNodes('createMagicCursorKeysPlugin');
+
       const focus = editor.selection?.focus;
       if (focus) {
         const after = getPointAfter(editor, focus);

@@ -17,8 +17,6 @@ import { Computer } from '@decipad/computer';
 import { createDeleteText } from '@decipad/editor-ops';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-const deleteText = createDeleteText('autoformatBlocks');
-
 export const autoformatBlocks = (computer: Computer): MyAutoformatRule[] => [
   {
     mode: 'block',
@@ -46,6 +44,7 @@ export const autoformatBlocks = (computer: Computer): MyAutoformatRule[] => [
     format: (editor): void => {
       const { path } = requireCollapsedSelection(editor);
       insertDividerBelow(editor, path, ELEMENT_HR);
+      const deleteText = createDeleteText('autoformatBlocks.ELEMENT_HR');
       deleteText(editor, { at: Path.parent(path), unit: 'block' });
     },
   },

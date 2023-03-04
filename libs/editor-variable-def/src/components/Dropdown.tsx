@@ -29,8 +29,6 @@ import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
 import { createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('Dropdown');
-
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);
 
@@ -114,6 +112,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
 
   const changeOptions = useCallback(
     (newOption: string) => {
+      const insertText = createInsertText('Dropdown.changeOptions');
       insertText(editor, newOption, {
         at: path,
       });
@@ -127,6 +126,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         element.options.filter((n) => n.value !== removeOptionn)
       );
       if (removeOptionn === selected) {
+        const insertText = createInsertText('Dropdown.removeOption');
         insertText(editor, 'Select', {
           at: path,
         });

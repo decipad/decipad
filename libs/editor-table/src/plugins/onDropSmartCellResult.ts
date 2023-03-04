@@ -21,12 +21,12 @@ import { dndStore } from '@udecode/plate-ui-dnd';
 import { createRemoveNodes } from '@decipad/editor-ops';
 import { DRAG_SMART_CELL_RESULT } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
 
-const removeNodes = createRemoveNodes('onDropSmartCellResult');
-
 type DragCellData = string;
 
 export const onDropSmartCellResult =
   (editor: MyEditor) => (event: DragEvent) => {
+    const removeNodes = createRemoveNodes('onDropSmartCellResult');
+
     if (editor.dragging === DRAG_SMART_CELL_RESULT) {
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;

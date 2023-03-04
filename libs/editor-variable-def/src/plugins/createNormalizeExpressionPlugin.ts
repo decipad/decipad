@@ -12,13 +12,12 @@ import {
   createUnwrapNodes,
 } from '@decipad/editor-ops';
 
-const insertText = createInsertText('createNormalizeExpressionPlugin');
-const removeNodes = createRemoveNodes('createNormalizeExpressionPlugin');
-const unwrapNodes = createUnwrapNodes('createNormalizeExpressionPlugin');
+const normalize = (editor: MyEditor) => {
+  const insertText = createInsertText('createNormalizeExpressionPlugin');
+  const removeNodes = createRemoveNodes('createNormalizeExpressionPlugin');
+  const unwrapNodes = createUnwrapNodes('createNormalizeExpressionPlugin');
 
-const normalize =
-  (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry): boolean => {
+  return ([node, path]: MyNodeEntry): boolean => {
     if ((node as MyElement)?.type !== ELEMENT_EXPRESSION) {
       return false;
     }
@@ -55,6 +54,7 @@ const normalize =
 
     return false;
   };
+};
 
 export const createNormalizeExpressionPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_EXPRESSION_PLUGIN',

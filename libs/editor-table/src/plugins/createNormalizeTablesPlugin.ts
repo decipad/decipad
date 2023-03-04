@@ -12,21 +12,20 @@ import { createDeleteText } from '@decipad/editor-ops';
 import { tableFromLegacyTableInputElement } from '../utils/tableFromLegacyTableInputElement';
 import { normalizeTable } from '../utils/normalizeTable';
 
-const deleteText = createDeleteText('createNormalizeTablesPlugin');
-
 const normalizeTableInput = (
   editor: MyEditor,
   entry: TNodeEntry<DeprecatedTableInputElement>
 ) => {
   const [element, path] = entry;
   const table = tableFromLegacyTableInputElement(element);
+  const deleteText = createDeleteText('createNormalizeTablesPlugin');
+
   deleteText(editor, { at: path });
   insertNodes(editor, table, { at: path });
 };
 
-export const normalizeTables =
-  (editor: MyEditor) =>
-  (entry: MyNodeEntry): boolean => {
+export const normalizeTables = (editor: MyEditor) => {
+  return (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
     if (
       !isElement(node) ||
@@ -44,6 +43,7 @@ export const normalizeTables =
     }
     return false;
   };
+};
 
 export const createNormalizeTablesPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_TABLES_PLUGIN',

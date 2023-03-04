@@ -10,9 +10,6 @@ import diff from 'fast-diff';
 import { Path, Point } from 'slate';
 import { createDeleteText, createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('mutateText');
-const deleteText = createDeleteText('mutateText');
-
 const getPoint = (entry: MyNodeEntry, offset: number): Point | undefined => {
   let currentOffset = 0;
   for (const child of getChildren(entry)) {
@@ -46,6 +43,8 @@ export const mutateText = (editor: MyEditor, path: Path) => {
             break;
           }
           case diff.DELETE: {
+            const deleteText = createDeleteText('mutateText');
+
             deleteText(editor, {
               at: getPoint([element, path], offset),
               distance: difference[1].length,
@@ -53,6 +52,7 @@ export const mutateText = (editor: MyEditor, path: Path) => {
             return converge(newText);
           }
           case diff.INSERT: {
+            const insertText = createInsertText('mutateText');
             insertText(editor, difference[1], {
               at: getPoint([element, path], offset),
             });

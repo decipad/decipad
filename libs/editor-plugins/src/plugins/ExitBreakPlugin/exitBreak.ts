@@ -11,8 +11,6 @@ import { Path } from 'slate';
 import { createInsertElements } from '@decipad/editor-ops';
 import { exitBreakAtEdges } from './exitBreakAtEdges';
 
-const insertElements = createInsertElements('useTurnIntoProps');
-
 export const exitBreak = <V extends Value>(
   editor: PlateEditor<V>,
   {
@@ -38,6 +36,8 @@ export const exitBreak = <V extends Value>(
   } else {
     insertPath = Path.next(selectionPath.slice(0, level + 1));
   }
+
+  const insertElements = createInsertElements('exitBreak');
 
   insertElements(
     editor,

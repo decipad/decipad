@@ -24,9 +24,6 @@ import { createInsertText, createSetNodes } from '@decipad/editor-ops';
 import { focusCursorOnPath } from '../plugins/createCursorFocusPlugin';
 import { findTableFormulaPath } from './findTableFormulaPath';
 
-const insertText = createInsertText('changeColumnType');
-const setNodes = createSetNodes('changeColumnType');
-
 export const changeColumnType = (
   editor: MyEditor,
   path: Path,
@@ -34,6 +31,9 @@ export const changeColumnType = (
   columnIndex: number,
   computer?: Computer // Needed when changing from dropdown to other types
 ) => {
+  const insertText = createInsertText('changeColumnType');
+  const setNodes = createSetNodes('changeColumnType');
+
   withoutNormalizing(editor, () => {
     if (cellType.kind === 'table-formula') {
       focusCursorOnPath(editor, () => {

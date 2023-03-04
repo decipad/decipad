@@ -12,14 +12,14 @@ import { createInsertText, createMergeNodes } from '@decipad/editor-ops';
 import { getCodeBlockOffsets, reinstateCursorOffsets } from './offsets';
 import { getCodeLineText, incrementLastElementOfPath } from './utils';
 
-const insertText = createInsertText('reconcileStatements');
-const mergeNodes = createMergeNodes('reconcileStatements');
-
 function reconcileCodeLineByMergingWithNext(
   editor: MyEditor,
   line: CodeLineElement,
   codeLinePath: Path
 ): boolean {
+  const insertText = createInsertText('reconcileStatements');
+  const mergeNodes = createMergeNodes('reconcileStatements');
+
   const nextCodeLinePath = incrementLastElementOfPath(codeLinePath);
   const next = getNode<CodeLineElement>(editor, nextCodeLinePath);
   if (next) {
@@ -59,6 +59,8 @@ function reconcileBySplitting(
   childText: string,
   codeLinePath: Path
 ): boolean {
+  const insertText = createInsertText('reconcileStatements');
+
   const expectedStatement = _expectedStatement;
   // insert one new code line after current one with the rest of the statement
   let nextLineText = childText.slice(expectedStatement.length);

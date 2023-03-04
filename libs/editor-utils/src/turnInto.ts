@@ -11,8 +11,6 @@ import { focusEditor } from '@udecode/plate';
 import { Path } from 'slate';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('turnInto');
-
 export const defaultTextConversions: { title: string; value: string }[] = [
   { title: 'Calculation', value: ELEMENT_CODE_LINE },
   { title: 'Callout', value: ELEMENT_CALLOUT },
@@ -24,6 +22,7 @@ export const defaultTextConversions: { title: string; value: string }[] = [
 
 export const defaultConvertInto =
   (editor: MyEditor, at?: Path) => (value: string) => {
+    const setNodes = createSetNodes('turnInto');
     setNodes(editor, { type: value }, { at });
     focusEditor(editor);
   };

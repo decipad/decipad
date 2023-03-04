@@ -8,10 +8,10 @@ import { Path } from 'slate';
 import { MyEditor } from '@decipad/editor-types';
 import { createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('removeMagicNumberInput');
-
 export const removeMagicNumberInput = (editor: MyEditor, path: Path) =>
   withoutNormalizing(editor, () => {
+    const insertText = createInsertText('removeMagicNumberInput');
+
     // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
     const { trigger } = getNode<TElement>(editor, path)!;
 

@@ -26,9 +26,6 @@ export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Dropdown', value: 'dropdown' },
 ];
 
-const setNodes = createSetNodes('useTurnIntoProps');
-const removeNodes = createRemoveNodes('useTurnIntoProps');
-
 export const defaultConvertInto =
   (editor: MyEditor, at?: Path, result?: Result.Result) => (value: string) => {
     if (!at) {
@@ -50,6 +47,8 @@ export const defaultConvertInto =
       } = node;
       const varName = getNodeString(caption);
 
+      const removeNodes = createRemoveNodes('useTurnIntoProps');
+
       removeNodes(editor, { at });
       insertNodes(editor, createStructuredCodeLine({ id, varName, code }), {
         at,
@@ -65,6 +64,7 @@ export const defaultConvertInto =
         ? 'string'
         : 'number';
 
+    const setNodes = createSetNodes('useTurnIntoProps');
     setNodes(
       editor,
       { variant: value, coerceToType: { kind: coercedKind, date: 'day' } },

@@ -6,8 +6,6 @@ import { MyEditor } from '@decipad/editor-types';
 import { createSetNodes } from '@decipad/editor-ops';
 import * as externalData from './external-data';
 
-const setNodes = createSetNodes('useExternalDataPlugin');
-
 interface Identifiable {
   id: string;
 }
@@ -183,6 +181,7 @@ function saveToDocState(
   props: Record<string, string>
 ) {
   if (editor) {
+    const setNodes = createSetNodes('useExternalDataPlugin');
     const blockIndex = blockIdToBlockIndex(editor, blockId);
     setNodes(editor, props, {
       at: [blockIndex],

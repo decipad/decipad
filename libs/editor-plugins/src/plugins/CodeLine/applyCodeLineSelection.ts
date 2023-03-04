@@ -12,10 +12,10 @@ import {
 import { createInsertText } from '@decipad/editor-ops';
 import { normalizeCodeLineSpace } from './normalizeCodeLineSpace';
 
-const insertText = createInsertText('applyCodeLineSelection');
-
 export const applyCodeLineSelection = (editor: MyEditor, op: TOperation) => {
   if (op.type !== 'set_selection' || !op.properties) return;
+
+  const insertText = createInsertText('applyCodeLineSelection');
 
   let entry: TNodeEntry | undefined;
 

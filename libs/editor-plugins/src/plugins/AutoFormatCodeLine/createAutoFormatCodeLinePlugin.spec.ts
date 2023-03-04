@@ -9,11 +9,8 @@ import {
   MyPlatePlugin,
 } from '@decipad/editor-types';
 import React from 'react';
-import { createInsertText } from '@decipad/editor-ops';
 import { createAutoFormatCodeLinePlugin } from './createAutoFormatCodeLinePlugin';
 import { createNormalizeCodeLinePlugin } from '../NormalizeCodeLine';
-
-const insertText = createInsertText('createAutoFormatCodeLinePlugin');
 
 let editor: MyEditor;
 let plugin: MyPlatePlugin;
@@ -70,13 +67,13 @@ const pressKey = (
   if (!event.defaultPrevented && !modifierKeys.altKey) {
     switch (key) {
       case '=':
-        insertText(editor, '=');
+        editor.insertText('=');
         break;
       case 'Backspace':
         editor.deleteBackward('character');
         break;
       case 'w':
-        insertText(editor, 'w');
+        editor.insertText('w');
         break;
       default:
         throw new Error(`Do not know what to do with key ${key}`);

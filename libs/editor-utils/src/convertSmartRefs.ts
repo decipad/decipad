@@ -18,9 +18,6 @@ import { Location, Path, Point, Range } from 'slate';
 import { createInsertText, createRemoveNodes } from '@decipad/editor-ops';
 import { insertNodes } from './insertNodes';
 
-const insertText = createInsertText('convertSmartRefs');
-const removeNodes = createRemoveNodes('convertSmartRefs');
-
 export const convertCodeSmartRefs = (
   editor: MyEditor,
   path: Path,
@@ -87,6 +84,13 @@ const handleSmartRefNode = (
 
     // turn smart ref into text if it's in the LHS of a declaration
     if (nextTokens[0]?.type === 'equalSign') {
+      const insertText = createInsertText(
+        'convertSmartRefs.handleSmartRefNode'
+      );
+      const removeNodes = createRemoveNodes(
+        'convertSmartRefs.handleSmartRefNode'
+      );
+
       withoutNormalizing(editor, () => {
         insertText(editor, curName, {
           at: { path: nextPath, offset: 0 },
@@ -135,6 +139,9 @@ export const smartRefToText = (
   text: string,
   textPoint: Point
 ) => {
+  const insertText = createInsertText('convertSmartRefs.smartRefToText');
+  const removeNodes = createRemoveNodes('convertSmartRefs.smartRefToText');
+
   removeNodes(editor, { at: smartRefLocation });
   insertText(editor, text, {
     at: textPoint,

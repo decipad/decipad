@@ -38,10 +38,6 @@ import {
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
 
-const insertText = createInsertText('tableActions');
-const removeNodes = createRemoveNodes('tableActions');
-const setNodes = createSetNodes('tableActions');
-
 export interface TableActions {
   onDelete: () => void;
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
@@ -172,6 +168,7 @@ export const useTableActions = (
   element: TableElement | null | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
+    const removeNodes = createRemoveNodes('tableActions');
     withPath(editor, element, (path) => {
       withoutNormalizing(editor, () => {
         removeNodes(editor, { at: path });
@@ -181,6 +178,8 @@ export const useTableActions = (
 
   const onChangeColumnName = useCallback(
     (columnIndex: number, newColumnName: string) => {
+      const insertText = createInsertText('tableActions');
+
       withPath(editor, element, (path) => {
         const columnHeaderPath = [...path, 1, columnIndex];
         if (hasNode(editor, columnHeaderPath)) {
@@ -207,6 +206,8 @@ export const useTableActions = (
 
   const onChangeColumnAggregation = useCallback(
     (columnIndex: number, aggregation: string | undefined) => {
+      const setNodes = createSetNodes('tableActions');
+
       withPath(editor, element, (path) => {
         const columnHeaderPath = [...path, 1, columnIndex];
         if (hasNode(editor, columnHeaderPath)) {
@@ -252,6 +253,8 @@ export const useTableActions = (
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
+      const removeNodes = createRemoveNodes('tableActions');
+
       withPath(editor, element, (path) => {
         const headerRowPath = [...path, 1];
 
@@ -290,6 +293,8 @@ export const useTableActions = (
 
   const onRemoveRow = useCallback(
     (id: string) => {
+      const removeNodes = createRemoveNodes('tableActions');
+
       withPath(editor, element, (path) => {
         const [table] = getNodeEntry(editor, path);
         const rows = (table as TableElement).children;

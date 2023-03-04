@@ -9,8 +9,6 @@ import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { useSelected } from 'slate-react';
 import { createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('ensureValidVariableName');
-
 /**
  * Makes sure a variable name is not empty or duplicate
  *
@@ -58,7 +56,7 @@ export function useEnsureValidVariableName(
             ''
           ) || defaultVarName;
         const newName = computer.getAvailableIdentifier(tentativeNewName, 2);
-
+        const insertText = createInsertText('ensureValidVariableName');
         insertText(editor, newName, { at: path });
       }
     }, [editor, element, blockId, validationMessage$, defaultVarName, computer])

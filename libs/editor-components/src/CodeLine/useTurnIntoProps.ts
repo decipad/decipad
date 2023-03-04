@@ -18,8 +18,6 @@ import {
 import { useCallback, useMemo } from 'react';
 import { createRemoveNodes } from '@decipad/editor-ops';
 
-const removeNodes = createRemoveNodes('useTurnIntoProps');
-
 const getElementExpression = (element: MyElement): string => {
   if (element.type === ELEMENT_CODE_LINE_V2) {
     return getNodeString(element.children[1]);
@@ -39,6 +37,8 @@ export const useTurnIntoProps = (
 
   const onTurnInto = useCallback(
     (variant: string) => {
+      const removeNodes = createRemoveNodes('useTurnIntoProps');
+
       const path = findNodePath(editor, element);
 
       if (!path || !symbol || !parseableType) {

@@ -5,8 +5,6 @@ import { findNode, isElement, nanoid } from '@udecode/plate';
 import { getDefined } from '@decipad/utils';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('createDeduplicateElementIdsPlugin');
-
 const key = 'DEDUPLICATE_ELEMENT_IDS_PLUGIN';
 
 interface DeduplicateElementIdsPluginStore {
@@ -74,6 +72,8 @@ export const createDeduplicateElementIdsPlugin = createTPluginFactory({
         }
       }
     };
+
+    const setNodes = createSetNodes('createDeduplicateElementIdsPlugin');
 
     // eslint-disable-next-line no-param-reassign
     editor.normalizeNode = (entry) => {

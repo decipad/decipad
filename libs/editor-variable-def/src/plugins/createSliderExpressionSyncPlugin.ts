@@ -22,8 +22,6 @@ import { Path } from 'slate';
 import { mutateText } from '@decipad/editor-utils';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('createSliderExpressionSyncPlugin');
-
 const isExpression = (n: TNode) =>
   isElement(n) && n.type === ELEMENT_EXPRESSION;
 const isSlider = (n: TNode) => isElement(n) && n.type === ELEMENT_SLIDER;
@@ -32,6 +30,8 @@ export const createSliderExpressionSyncPlugin =
   createOverrideApplyPluginFactory({
     name: 'SLIDER_EXPRESSION_SYNC_PLUGIN',
     plugin: (editor, apply) => {
+      const setNodes = createSetNodes('createSliderExpressionSyncPlugin');
+
       return (op) => {
         apply(op);
         if (

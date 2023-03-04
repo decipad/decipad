@@ -13,14 +13,12 @@ import { drawDummyElement } from './drawDummyElement';
 import { fixElement } from './fixElement';
 import { DrawElementsDiff } from './types';
 
-const deleteText = createDeleteText('applyElementsDiffToEditor');
-const setNodes = createSetNodes('applyElementsDiffToEditor');
-
 const removeRemoved = (
   editor: MyEditor,
   parent: NodeEntry<DrawElement>,
   removed: Array<string>
 ): void => {
+  const deleteText = createDeleteText('applyElementsDiffToEditor');
   let childrenCountAfter = parent[0].children.length;
   for (const r of [...removed].reverse()) {
     const entry = findNode(editor, {
@@ -59,6 +57,8 @@ const modifyModified = (
   editor: MyEditor,
   modified: Array<Partial<DrawElementDescendant>>
 ): void => {
+  const setNodes = createSetNodes('applyElementsDiffToEditor');
+
   for (const m of modified) {
     if (Object.keys(m).length === 0 || m.__dummy) {
       continue;

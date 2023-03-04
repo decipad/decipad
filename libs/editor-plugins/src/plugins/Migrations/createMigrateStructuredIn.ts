@@ -4,6 +4,7 @@
  * to normalize them anyways.
  */
 
+import { createRemoveNodes, createSetNodes } from '@decipad/editor-ops';
 import {
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
@@ -14,18 +15,16 @@ import {
   MyNodeEntry,
 } from '@decipad/editor-types';
 import { isElement } from '@udecode/plate';
-import { createRemoveNodes, createSetNodes } from '@decipad/editor-ops';
 import { createNormalizerPluginFactory } from '../../pluginFactories';
-
-const setNodes = createSetNodes('createMigrateStructuredIn');
-const removeNodes = createRemoveNodes('createMigrateStructuredIn');
 
 export const createMigrateStructuredInputs = createNormalizerPluginFactory({
   name: 'MIGRATE_STRUCTURED_IN_TO_CODELINE_V2',
   elementType: ELEMENT_STRUCTURED_IN,
-  plugin:
-    (editor: MyEditor) =>
-    (entry: MyNodeEntry): boolean => {
+  plugin: (editor: MyEditor) => {
+    const setNodes = createSetNodes('createMigrateStructuredIn');
+    const removeNodes = createRemoveNodes('createMigrateStructuredIn');
+
+    return (entry: MyNodeEntry): boolean => {
       const [node, path] = entry;
       if (isElement(node) && node.type === ELEMENT_STRUCTURED_IN) {
         if (
@@ -56,5 +55,6 @@ export const createMigrateStructuredInputs = createNormalizerPluginFactory({
         return true;
       }
       return false;
-    },
+    };
+  },
 });

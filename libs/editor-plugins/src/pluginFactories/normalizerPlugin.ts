@@ -12,9 +12,6 @@ import {
 import { captureException } from '@sentry/browser';
 import { createDeleteText, createUnsetNodes } from '@decipad/editor-ops';
 
-const deleteText = createDeleteText('normalizerPlugin');
-const unsetNodes = createUnsetNodes('normalizerPlugin');
-
 type NormalizerPlugin = (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
 
 interface NormalizerPluginProps {
@@ -40,6 +37,9 @@ const withRemoveUnacceptableElementProperties = (
   acceptableElementProperties?: NormalizerPluginProps['acceptableElementProperties'],
   acceptableSubElements?: NormalizerPluginProps['acceptableSubElements']
 ) => {
+  const deleteText = createDeleteText('normalizerPlugin');
+  const unsetNodes = createUnsetNodes('normalizerPlugin');
+
   const acceptable =
     acceptableElementProperties &&
     new Set(

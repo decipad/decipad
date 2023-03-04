@@ -3,12 +3,11 @@ import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import { isElement } from '@udecode/plate';
 import { createSetNodes, createUnwrapNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('createNormalizeSliderPlugin');
-const unwrapNodes = createUnwrapNodes('createNormalizeSliderPlugin');
+const normalize = (editor: MyEditor) => {
+  const setNodes = createSetNodes('createNormalizeSliderPlugin');
+  const unwrapNodes = createUnwrapNodes('createNormalizeSliderPlugin');
 
-const normalize =
-  (editor: MyEditor) =>
-  (entry: MyNodeEntry): boolean => {
+  return (entry: MyNodeEntry): boolean => {
     const [node, path] = entry;
     if (isElement(node) && node.type !== ELEMENT_SLIDER) {
       return false;
@@ -40,6 +39,7 @@ const normalize =
 
     return false;
   };
+};
 
 export const createNormalizeSliderPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_SLIDER_PLUGIN',

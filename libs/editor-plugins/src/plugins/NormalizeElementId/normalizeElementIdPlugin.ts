@@ -3,11 +3,10 @@ import { nanoid } from 'nanoid';
 import { MyEditor, MyNodeEntry } from '@decipad/editor-types';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('normalizeElementIdPlugin');
+export const normalizeElementIdPlugin = (editor: MyEditor) => {
+  const setNodes = createSetNodes('normalizeElementIdPlugin');
 
-export const normalizeElementIdPlugin =
-  (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry) => {
+  return ([node, path]: MyNodeEntry) => {
     if (isElement(node) && !node.id) {
       const newId = nanoid();
       // eslint-disable-next-line no-console
@@ -18,3 +17,4 @@ export const normalizeElementIdPlugin =
 
     return false;
   };
+};

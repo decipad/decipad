@@ -30,8 +30,6 @@ import {
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
 
-const deleteText = createDeleteText('slashCommands');
-
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
   undefined
@@ -125,6 +123,8 @@ export const execute = ({
       insertDrawBelow(editor, path);
       break;
   }
+
+  const deleteText = createDeleteText('slashCommands');
 
   let newElementPath: Path;
   if (deleteFragment) {

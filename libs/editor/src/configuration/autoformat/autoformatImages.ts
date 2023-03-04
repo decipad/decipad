@@ -15,9 +15,6 @@ import { createDeleteText, createWrapNodes } from '@decipad/editor-ops';
 import { getTrailingImage } from '../../utils/image';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-const wrapNodes = createWrapNodes('autoformatImages');
-const deleteText = createDeleteText('autoformatImages');
-
 const TRIGGER = ')';
 
 const getTextBeforeCursorWithTrigger = (
@@ -41,6 +38,9 @@ const doesTriggerCompleteImage = (editor: MyEditor) => {
 };
 
 const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
+  const wrapNodes = createWrapNodes('autoformatImages');
+  const deleteText = createDeleteText('autoformatImages');
+
   const cursor = requireCollapsedSelection(editor);
   const image = getTrailingImage(
     getTextBeforeCursorWithTrigger(editor, cursor)

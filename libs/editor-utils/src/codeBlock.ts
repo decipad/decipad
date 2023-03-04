@@ -8,8 +8,6 @@ import { createCodeLine, createStructuredCodeLine } from './createCodeLine';
 import { insertNodes } from './insertNodes';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
-const deleteText = createDeleteText('codeBlock');
-
 export const insertCodeLineBelow = (
   editor: MyEditor,
   path: Path,
@@ -82,6 +80,7 @@ export const insertStructuredCodeLineBelowOrReplace = ({
     getAvailableIdentifier,
   });
   if (isBlockEmpty) {
+    const deleteText = createDeleteText('codeBlock');
     deleteText(editor, { at: blockPath });
   }
 };

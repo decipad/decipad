@@ -15,10 +15,7 @@ import {
 } from '@udecode/plate';
 import { getAboveNodeSafe, isElementOfType } from '@decipad/editor-utils';
 import { Range } from 'slate';
-import { createInsertText } from '@decipad/editor-ops';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
-
-const insertText = createInsertText('createNavigationPlugin');
 
 /**
  * This plugin handles navigation keys, such as
@@ -44,7 +41,7 @@ export const createNavigationPlugin = createOnKeyDownPluginFactory({
     if (isElementOfType(node, ELEMENT_CODE_LINE) && event.key === 'Tab') {
       event.preventDefault();
       // add 2 spaces instead of tab, tabs are just too big by default.
-      insertText(editor, '  ');
+      editor.insertText('  ');
     } else if (
       isElementOfType(node, ELEMENT_TD) ||
       isElementOfType(node, ELEMENT_TH) ||

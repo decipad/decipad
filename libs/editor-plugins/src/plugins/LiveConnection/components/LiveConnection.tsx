@@ -21,9 +21,6 @@ import { getNodeString } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { createInsertText, createSetNodes } from '@decipad/editor-ops';
 
-const insertText = createInsertText('LiveConnection');
-const setNodes = createSetNodes('LiveConnection');
-
 const MAX_CELL_COUNT = 3000;
 
 interface LiveConnectionInnerProps {
@@ -60,6 +57,8 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
   const onChangeColumnType = useCallback(
     (columnIndex: number, type: TableCellType) => {
       if (path) {
+        const setNodes = createSetNodes('LiveConnection');
+
         setNodes(
           editor,
           {
@@ -87,6 +86,8 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
       const caption = element.children[0];
       const currentTitle = getNodeString(caption);
       if (!currentTitle) {
+        const insertText = createInsertText('LiveConnection');
+
         const newTitle = result.meta?.title || 'LiveConnection';
         insertText(
           editor,

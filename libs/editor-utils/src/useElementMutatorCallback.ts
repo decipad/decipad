@@ -3,8 +3,6 @@ import { useCallback } from 'react';
 import { findNodePath } from '@udecode/plate';
 import { createSetNodes } from '@decipad/editor-ops';
 
-const setNodes = createSetNodes('useElementMutatorCallback');
-
 export const useElementMutatorCallback = <
   E extends MyElement,
   PropName extends keyof E
@@ -23,6 +21,8 @@ export const useElementMutatorCallback = <
       const mutation = {
         [propName]: newValue,
       };
+      const setNodes = createSetNodes('useElementMutatorCallback');
+
       try {
         setNodes(editor, mutation, { at });
         sideEffects?.();

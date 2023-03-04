@@ -13,9 +13,6 @@ import { BasePoint, Path } from 'slate';
 import { getTrailingLink } from '../../utils/link';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-const insertText = createInsertText('autoformatLinks');
-const wrapNodes = createWrapNodes('autoformatLinks');
-
 const TRIGGER = ')';
 
 const getTextBeforeCursorWithTrigger = (
@@ -46,6 +43,9 @@ const convertPrecedingTextWithTriggerToLink = (editor: MyEditor): void => {
       'Trigger does not complete a link given the preceding text. Check doesTriggerCompleteLink first.'
     );
   }
+
+  const insertText = createInsertText('autoformatLinks');
+  const wrapNodes = createWrapNodes('autoformatLinks');
 
   let { path } = cursor;
   wrapNodes(

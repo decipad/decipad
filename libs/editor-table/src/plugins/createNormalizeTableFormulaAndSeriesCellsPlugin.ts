@@ -29,10 +29,6 @@ import { parseSeriesStart, seriesIterator } from '@decipad/parse';
 import { insertNodes } from '@decipad/editor-utils';
 import { createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText(
-  'createNormalizeTableFormulaAndSeriesCellsPlugin'
-);
-
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
 }: TableElement) =>
@@ -91,6 +87,10 @@ const normalizeFormulaColumns = (
 
     if (didTransform) return true;
   }
+
+  const insertText = createInsertText(
+    'createNormalizeTableFormulaAndSeriesCellsPlugin 1'
+  );
 
   // Empty formula cells. They must have no text (results come from off-document)
   for (const [rowIndex, row] of enumerate(table.children)) {
@@ -155,6 +155,11 @@ const normalizeSeriesColumn = (
     getDefined(granularity),
     firstCellContent
   );
+
+  const insertText = createInsertText(
+    'createNormalizeTableFormulaAndSeriesCellsPlugin 2'
+  );
+
   for (const row of restRows) {
     const cell = getChildren(row)[columnIndex];
     if (cell) {

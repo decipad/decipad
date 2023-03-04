@@ -31,11 +31,6 @@ import {
 } from '@decipad/editor-ops';
 import { Column } from '../types';
 
-const deleteText = createDeleteText('useDataViewActions');
-const setNodes = createSetNodes('useDataViewActions');
-const moveNodes = createMoveNodes('useDataViewActions');
-const removeNodes = createRemoveNodes('useDataViewActions');
-
 export interface TableActions {
   onDelete: () => void;
   onVariableNameChange: (newName: string) => void;
@@ -51,6 +46,8 @@ export const useDataViewActions = (
   element: DataViewElement | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
+    const deleteText = createDeleteText('useDataViewActions');
+
     withPath(editor, element, (path) => {
       deleteText(editor, { at: path });
     });
@@ -64,6 +61,7 @@ export const useDataViewActions = (
 
   const setDataColumns = useCallback(
     (columns: Column[]) => {
+      const setNodes = createSetNodes('useDataViewActions');
       const headerRow: DataViewHeaderRowElement | undefined =
         element?.children[1];
       const headerRowPath = headerRow && findNodePath(editor, headerRow);
@@ -123,6 +121,9 @@ export const useDataViewActions = (
     if (!editor.withoutCapturingUndo) {
       return;
     }
+    const moveNodes = createMoveNodes('useDataViewActions');
+    const removeNodes = createRemoveNodes('useDataViewActions');
+
     editor.withoutCapturingUndo(() => {
       withoutNormalizing(editor, () => {
         const headerRow = element?.children[1];
@@ -160,6 +161,8 @@ export const useDataViewActions = (
       if (fromColIndex === toColIndex) {
         return;
       }
+      const moveNodes = createMoveNodes('useDataViewActions');
+
       const headerRow = element?.children[1];
       const headerRowPath = headerRow && findNodePath(editor, headerRow);
       if (headerRowPath) {
@@ -217,6 +220,7 @@ export const useDataViewActions = (
 
   const onDeleteColumn = useCallback(
     (dataViewHeaderPath: Path) => {
+      const removeNodes = createRemoveNodes('useDataViewActions');
       removeNodes(editor, { at: dataViewHeaderPath });
     },
     [editor]

@@ -15,8 +15,6 @@ import { createRemoveNodes } from '@decipad/editor-ops';
 import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { isTableColumnEmpty } from '../utils/isTableColumnEmpty';
 
-const removeNodes = createRemoveNodes('createExtraColumnPlaceholderPlugin');
-
 const isInsideTableCell = (node: MyNode): boolean => {
   return (
     isElement(node) && (node.type === ELEMENT_TD || node.type === ELEMENT_TH)
@@ -36,8 +34,10 @@ const withAtLastColumn =
     insertNodes(editor, newTh, { at: newThPath });
   };
 
-const withNotAtLastColumn =
-  (editor: MyEditor) => (tablePath: Path, tableColumnCount: number) => {
+const withNotAtLastColumn = (editor: MyEditor) => {
+  const removeNodes = createRemoveNodes('createExtraColumnPlaceholderPlugin');
+
+  return (tablePath: Path, tableColumnCount: number) => {
     const tableColumnIndex = tableColumnCount - 1;
     const lastHeaderPath = [...tablePath, 1, tableColumnIndex];
     if (!hasNode(editor, lastHeaderPath)) {
@@ -54,6 +54,7 @@ const withNotAtLastColumn =
       removeNodes(editor, { at: lastHeaderPath });
     }
   };
+};
 
 const onCursorChange = (editor: MyEditor) => {
   const atLastColumn = withAtLastColumn(editor);

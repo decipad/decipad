@@ -15,8 +15,6 @@ import { isElementOfType } from '@decipad/editor-utils';
 import { findNodePath } from '@udecode/plate';
 import { createInsertText } from '@decipad/editor-ops';
 
-const insertText = createInsertText('useSimpleValueInfo');
-
 export function useSimpleValueInfo(
   computer: Computer,
   element: CodeLineV2Element,
@@ -63,6 +61,7 @@ export function useSimpleValueInfo(
       const pathForChanging = findNodePath(editor, element);
 
       if (pathForChanging && newCode) {
+        const insertText = createInsertText('useSimpleValueInfo.onChangeUnit');
         insertText(editor, newCode, { at: [...pathForChanging, 1, 0] });
       }
     },

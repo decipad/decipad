@@ -11,9 +11,6 @@ import {
 } from '@udecode/plate';
 import { createDeleteText, createSetNodes } from '@decipad/editor-ops';
 
-const deleteText = createDeleteText('normalize');
-const setNodes = createSetNodes('normalize');
-
 const baseProps = {
   element: ['type', 'children', 'id', 'isHidden'],
   text: ['text'],
@@ -94,6 +91,8 @@ export const normalizeMissingProperties = (
       continue;
     }
 
+    const deleteText = createDeleteText('normalize');
+
     console.error(
       'Element',
       node,
@@ -106,6 +105,7 @@ export const normalizeMissingProperties = (
     deleteText(editor, { at: path });
     return true;
   }
+  const setNodes = createSetNodes('normalize');
 
   setNodes(editor, newProps, { at: path });
   return !!Object.keys(newProps).length;

@@ -21,9 +21,6 @@ import { useSelected } from 'slate-react';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
-const insertText = createInsertText('useInteractiveMenu');
-const removeNodes = createRemoveNodes('useInteractiveMenu');
-
 interface UseInteractiveMenuResult {
   showInteractionMenu: boolean;
   source?: ImportElementSource;
@@ -61,6 +58,9 @@ export const useInteractiveMenu = (
 
   const cleanupAfterCommand = useCallback(
     (inter: UserInteraction | undefined) => {
+      const insertText = createInsertText('useInteractiveMenu');
+      const removeNodes = createRemoveNodes('useInteractiveMenu');
+
       if (inter && inter.type === 'pasted-link') {
         const path = findNodePath(editor, element);
         if (path) {

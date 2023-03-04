@@ -35,8 +35,6 @@ import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
 
-const insertText = createInsertText('MagicNumber');
-
 export const MagicNumber: PlateComponent = ({
   attributes,
   element,
@@ -104,6 +102,8 @@ export const MagicNumber: PlateComponent = ({
       code: magicNumberInput,
     });
 
+    const insertText = createInsertText('MagicNumber');
+
     insertText(editor, getExprRef(newBlockId), {
       at: path,
     });
@@ -158,6 +158,8 @@ export const MagicNumber: PlateComponent = ({
                     value={magicNumberInput}
                     autoFocus
                     onChange={(ev) => {
+                      const insertText = createInsertText('MagicNumber');
+
                       const newValue = ev.target.value;
                       setMagicNumberInput(newValue);
                       if (newValue.length <= 0) return;

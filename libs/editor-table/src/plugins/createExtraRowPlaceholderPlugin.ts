@@ -16,8 +16,6 @@ import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { getTableRowCount } from '../utils/getTableRowCount';
 import { isTableRowEmpty } from '../utils/isTableRowEmpty';
 
-const removeNodes = createRemoveNodes('createExtraRowPlaceholderPlugin');
-
 const isInsideTableCell = (node: MyNode): boolean => {
   return (
     isElement(node) && (node.type === ELEMENT_TD || node.type === ELEMENT_TH)
@@ -42,8 +40,10 @@ const withAtLastRow =
     insertNodes(editor, newTr, { at: newTrPath });
   };
 
-const withNotAtLastRow =
-  (editor: MyEditor) => (tablePath: Path, tableRowCount: number) => {
+const withNotAtLastRow = (editor: MyEditor) => {
+  const removeNodes = createRemoveNodes('createExtraRowPlaceholderPlugin');
+
+  return (tablePath: Path, tableRowCount: number) => {
     const lastRowPath = [...tablePath, tableRowCount + 2];
     if (!hasNode(editor, lastRowPath)) {
       return;
@@ -56,6 +56,7 @@ const withNotAtLastRow =
       removeNodes(editor, { at: lastRowPath });
     }
   };
+};
 
 const onCursorChange = (editor: MyEditor) => {
   const atLastRow = withAtLastRow(editor);

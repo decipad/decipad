@@ -6,9 +6,6 @@ import {
   MyKeyboardHandler,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { createInsertText } from '@decipad/editor-ops';
-
-const insertText = createInsertText('getSoftBreakOnKeyDown');
 
 export interface MyQueryNodeOptions {
   /**
@@ -61,7 +58,7 @@ export const getSoftBreakOnKeyDown =
       ) {
         event.preventDefault();
 
-        insertText(editor, '\n');
+        editor.insertText('\n');
       }
     });
   };

@@ -11,8 +11,6 @@ import { css } from '@emotion/react';
 import { createRemoveNodes } from '@decipad/editor-ops';
 import { plateButtonCss } from '../../styles/floating';
 
-const removeNodes = createRemoveNodes('RemoveNodeButton');
-
 export const RemoveNodeButton = ({
   element,
   ...props
@@ -30,6 +28,8 @@ export const RemoveNodeButton = ({
         `,
       ])}
       onClick={() => {
+        const removeNodes = createRemoveNodes('RemoveNodeButton');
+
         const path = findNodePath(editor, element);
 
         removeNodes(editor, { at: path });
