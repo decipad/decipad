@@ -1,3 +1,4 @@
+import stringify from 'json-stringify-safe';
 import { createOverrideApplyPluginFactory } from '../../pluginFactories';
 
 const logsColor = `
@@ -19,7 +20,7 @@ export const createOperationsBlackboxPlugin = createOverrideApplyPluginFactory({
         const { type } = operation;
 
         // eslint-disable-next-line no-console
-        console.debug(`%c${type}`, logsColor, JSON.stringify(operation));
+        console.debug(`%c${type}`, logsColor, stringify(operation));
       } catch (err) {
         console.error(err);
       }

@@ -14,6 +14,7 @@ import {
   unsetNodes,
   liftNodes,
 } from '@udecode/plate';
+import stringify from 'json-stringify-safe';
 
 const logsColor = `
   color: blue;
@@ -25,7 +26,7 @@ const wrapOp =
     return (...args: T) => {
       try {
         // eslint-disable-next-line no-console
-        console.debug(`%c[${module}] ${name}`, logsColor, JSON.stringify(args));
+        console.debug(`%c[${module}] ${name}`, logsColor, stringify(args));
       } catch (err) {
         console.error(err);
       }

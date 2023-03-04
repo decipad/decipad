@@ -5,11 +5,11 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import { Awareness } from 'y-protocols/awareness';
+import type { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
-import { MyEditor } from '@decipad/editor-types';
-import { PlateEditor } from '@udecode/plate';
-import { Session } from 'next-auth';
+import type { MyEditor } from '@decipad/editor-types';
+import type { PlateEditor } from '@udecode/plate';
+import type { Session } from 'next-auth';
 import { docSyncEditor } from './docSyncEditor';
 import { ensureInitialDocument } from './utils/ensureInitialDocument';
 import { setupUndo } from './setupUndo';

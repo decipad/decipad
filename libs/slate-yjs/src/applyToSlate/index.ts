@@ -7,6 +7,7 @@ import {
 } from '@udecode/plate';
 import * as Y from 'yjs';
 import { YjsEditor } from '@decipad/slate-yjs';
+import stringify from 'json-stringify-safe';
 import translateArrayEvent from './arrayEvent';
 import translateMapEvent from './mapEvent';
 import translateTextEvent from './textEvent';
@@ -42,7 +43,7 @@ const logsColor = `
 const debugOp = (op: TOperation) => {
   try {
     // eslint-disable-next-line no-console
-    console.debug(`%c[sync] ${op.type}`, logsColor, JSON.stringify(op));
+    console.debug(`%c[sync] ${op.type}`, logsColor, stringify(op));
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
