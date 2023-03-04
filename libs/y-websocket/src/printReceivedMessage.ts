@@ -1,7 +1,7 @@
 import { Buffer } from 'buffer';
 
 const logsColor = `
-  color: green;
+  color: gray;
 `;
 
 export const printReceivedMessage = (m: string | Uint8Array) => {

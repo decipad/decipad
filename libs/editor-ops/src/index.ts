@@ -16,7 +16,7 @@ import {
 } from '@udecode/plate';
 
 const logsColor = `
-  color: green;
+  color: blue;
 `;
 
 const wrapOp =

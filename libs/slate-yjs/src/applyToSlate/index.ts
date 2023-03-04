@@ -35,6 +35,20 @@ export function translateYjsEvent(
   throw new Error('Unsupported yjs event');
 }
 
+const logsColor = `
+  color: blue;
+`;
+
+const debugOp = (op: TOperation) => {
+  try {
+    // eslint-disable-next-line no-console
+    console.debug(`%c[sync] ${op.type}`, logsColor, JSON.stringify(op));
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error(err);
+  }
+};
+
 /**
  * Applies multiple yjs events to a slate editor.
  */
@@ -45,7 +59,10 @@ export function applyYjsEvents(
   const { selection } = editor;
   withoutNormalizing(editor, () => {
     events.forEach((event) =>
-      translateYjsEvent(editor, event).forEach(editor.apply)
+      translateYjsEvent(editor, event).forEach((op) => {
+        debugOp(op);
+        editor.apply(op);
+      })
     );
     if (selection) {
       const { anchor, focus } = selection;
