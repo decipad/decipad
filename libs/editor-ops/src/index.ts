@@ -1,3 +1,4 @@
+import stringify from 'json-stringify-safe';
 import {
   insertText,
   mergeNodes,
@@ -14,7 +15,6 @@ import {
   unsetNodes,
   liftNodes,
 } from '@udecode/plate';
-import stringify from 'json-stringify-safe';
 
 const logsColor = `
   color: blue;

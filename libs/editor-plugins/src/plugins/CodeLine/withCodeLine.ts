@@ -16,7 +16,7 @@ import { normalizeInsertNodeText } from './normalizeInsertNodeText';
 import { applyCodeLineSelection } from './applyCodeLineSelection';
 
 export const withCodeLine: MyWithOverride = (editor) => {
-  const { apply } = editor;
+  const { apply, insertText } = editor;
 
   // eslint-disable-next-line no-param-reassign
   editor.insertText = (text) => {
@@ -48,7 +48,7 @@ export const withCodeLine: MyWithOverride = (editor) => {
       }
     }
 
-    editor.insertText(text);
+    insertText(text);
   };
 
   // eslint-disable-next-line no-param-reassign

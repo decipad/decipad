@@ -5,8 +5,6 @@ import { ErrorBlock } from '@decipad/ui';
 import { createRemoveNodes } from '@decipad/editor-ops';
 import { findNodePath } from '@udecode/plate';
 
-const removeNodes = createRemoveNodes('BlockErrorBoundary');
-
 interface FallbackProps {
   error: Error;
   componentStack: string | null;
@@ -26,6 +24,8 @@ const Fallback: FC<FallbackProps> = ({
     <ErrorBlock
       type={editor.undoManager?.canUndo?.() ? 'warning' : 'error'}
       onDelete={() => {
+        const removeNodes = createRemoveNodes('BlockErrorBoundary');
+
         const path = findNodePath(editor, element);
         if (path) {
           removeNodes(editor, {

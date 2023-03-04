@@ -5,7 +5,7 @@ import {
   TWebSocketProvider,
   createWebsocketProvider,
 } from '@decipad/y-websocket';
-import type { Awareness } from 'y-protocols/awareness';
+import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
 import type { MyEditor } from '@decipad/editor-types';
 import type { PlateEditor } from '@udecode/plate';
