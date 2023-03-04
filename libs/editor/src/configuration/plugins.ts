@@ -20,7 +20,6 @@ import {
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createEvalPlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
@@ -200,7 +199,6 @@ export const plugins = ({
       ]),
 
       // language
-      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),
