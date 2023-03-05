@@ -511,7 +511,7 @@ describe('inferProgram', () => {
         'block',
         assign('A', l(1)),
         assign('Error', errorNode),
-        assign('B', l(2))
+        assign('C', l(2))
       ),
     ];
 
@@ -524,7 +524,7 @@ describe('inferProgram', () => {
           errorCause: expect.anything(),
           node: errorNode,
         }),
-        B: t.number(),
+        C: t.number(),
       })
     );
   });
