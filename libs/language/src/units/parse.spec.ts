@@ -186,7 +186,6 @@ describe('parses units', () => {
   });
 
   it('parses ambiguous units', () => {
-    expect(parseUnit('k')).toMatchObject(u('k'));
     expect(parseUnit('°c')).toMatchObject(u('°c'));
   });
 });

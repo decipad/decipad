@@ -13,6 +13,14 @@ const builtinConstants = once((): Record<string, Constant> => {
     type: t.number(),
     value: fromJS(N(3141592653589793, 10 ** 15)),
   };
+  const thousand = {
+    type: t.number(),
+    value: fromJS(N(1_000)),
+  };
+  const million = {
+    type: t.number(),
+    value: fromJS(N(1_000_000)),
+  };
   return {
     e: {
       type: t.number(),
@@ -20,6 +28,10 @@ const builtinConstants = once((): Record<string, Constant> => {
     },
     pi,
     π: pi,
+    thousand,
+    k: thousand,
+    million,
+    m: million,
   };
 });
 
