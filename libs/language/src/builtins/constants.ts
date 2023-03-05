@@ -29,8 +29,10 @@ const builtinConstants = once((): Record<string, Constant> => {
     pi,
     π: pi,
     thousand,
+    thousands: thousand,
     k: thousand,
     million,
+    millions: million,
     m: million,
   };
 });
