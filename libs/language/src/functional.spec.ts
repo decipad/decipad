@@ -134,7 +134,7 @@ describe('use of funds document', () => {
 
           Salaries = {
             Title = ["Exec", "Product", "Tech"]
-            Salary = [120000, 80000, 80000]
+            Salary = [0.12 millions, 80 thousands, 80k]
             Department = ["G&A", "R&D", "R&D"]
             StartDate = [date(2021-02), date(2021-01), date(2021-03)]
             Bonus = [false, true, false]
@@ -280,7 +280,7 @@ describe('more models', () => {
     const [result, time] = await runAndMeasure(() =>
       runCode(
         `
-          InitialInvestment = 5000eur
+          InitialInvestment = 5 thousand eur
           YearlyReinforcement = 100eur
           ExpectedYearlyGrowth = 2%
 
@@ -365,7 +365,7 @@ ${'' /* Get capital needed */}
 
         CapitalNeeded = CumulativeMonthlyRevenue - CumulativeMonthlyExpenses
 
-        IPOTargetMonthlyRevenue = 10000000 eur
+        IPOTargetMonthlyRevenue = 10 million eur
 
         TimeToIPO = ln(IPOTargetMonthlyRevenue / InitialMonthlyRevenue) / ln(1 + MonthlyRevenueGrowthRate)
       `,
