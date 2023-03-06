@@ -5,7 +5,7 @@ sidebar_class_name: new
 
 # Create a Formula
 
-Create inline calculations on your notebook with Formula Blocks, they help you:
+Create inline calculations on your notebook with **Formula Blocks**, they help you:
 
 * Define the base values of your model that you then build from in order to avoid accidentally overwriting your input data.
 * Clearly label your input data - Instead of $A$1 you can read formulas like a story.
@@ -16,7 +16,7 @@ Create inline calculations on your notebook with Formula Blocks, they help you:
 To **add a new formula** to your notebook:
 
 1.  Click the `+` button next to an empty line,
-2.  Select **formula** from the menu.
+2.  Select `Formula` from the menu.
 
 Alternatively, use the shorcut by typing `=` on an empty paragraph.
 
@@ -48,11 +48,11 @@ Percentages are supported on calculations.
 
 ![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
 
-## Create Numbers Inpus to Reuse
+## Create Numbers Inputs to Reuse
 
 Add Number Inputs to define numbers to reuse with your formulas. This helps you add context to that number and make it easier to reause across your model.
 
-## Define Units for your Numbers
+### Define Units for your Numbers
 
 Specify the units of any number to add extra context to your calculations.
 

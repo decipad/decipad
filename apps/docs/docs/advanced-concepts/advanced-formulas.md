@@ -8,18 +8,14 @@ Create calculations on your notebook with calculation blocks.
 
 ## Add an Advanced Formula
 
-To **add a new calculation block** to your notebook:
-
-![Calculation](https://user-images.githubusercontent.com/12210180/198014154-40d0b051-a0a1-4f98-8c92-a4f996bef3ba.gif)
+To **add ad Advanced Formula block** to your notebook:
 
 1.  Click the `+` button next to an empty line,
-2.  Select **Calculation** from the menu.
+2.  Select **Advanced Formula** from the menu.
 
-Alternatively, to add a new calculation block with the keyboard, type `=` on an empty paragraph.
+## Advanced Formula Anatomy
 
-## Create a Calculation
-
-Calculation blocks let you add calculations on the left and get the result on the right.
+Advanced formulas let you add calculations on the left and get the result on the right.
 
 ![Explainer](https://user-images.githubusercontent.com/12210180/198010628-9aa8bda8-d1f9-4b41-b6a6-ccc43b19e9e3.png)
 
