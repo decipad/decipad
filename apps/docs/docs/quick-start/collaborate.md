@@ -5,36 +5,45 @@ sidebar_class_name: new
 
 # Share your Notebooks 
 
-Invite teammates to collaborate on your notebooks.
+**Invite teammates to collaborate** on your notebooks by following these steps:
 
-## Invite Users
-
-**To invite someone to your notebook,** click the `+` button on the top bar of your notebook, select a role, and add their emails.
+1. Click the + button on the top bar of your notebook.
+2. Select a role for the person you want to invite.
+2. Add their email address.
 
 Notebook access roles:
-- **Collaborator** can make changes to your notebook.
-- **Reader** has access to read your notebook and is able make copies by duplicating the notebook.
 
+* `Collaborator`: can make changes to your notebook.
+* `Reader`: has access to read your notebook and duplicate it to make a copy.
 
 ## Change Access Permissions
 
-**To change access permissions on your notebook,** click the `+` button near your avatar on the top bar of your notebook, and use the dropdown menu to update the permission for each user. 
+**To change access permissions on your notebook**, follow these steps:
 
-## Remove Access to your Notebook
-**To remove access to your notebook,** click the `+` button near your avatar on the top bar of your notebooks, and use the dropdown to remove access. 
+1. Click the `+` button near your avatar on the top bar of your notebook.
+2. Use the role dropdown to update the permissions.
 
-**Note**: If your notebook has been published, users with the link will still be able to access your notebook as a reader with the link. [Learn more about publishing Notebooks](/docs/quick-start/publish)
 
-## Find Notebooks Shared with You
+## Remove Access to Your Notebook
 
-**To find notebooks shared with you**, go to your workspace and select **Shared with me** on the left**.** Alternatively**, you can also click the link we send to your email.
+**To remove access to your notebook**, follow these steps:
+
+1. Click the `+` button near your avatar on the top bar of your notebook.
+2. Press the role dropdown and choose `Remove`. 
+
+**Note**: If your notebook has been published, users with the link will still be able to access your notebook as a reader. [Learn more about publishing Notebooks →](/docs/quick-start/publish)
+
+
+## Find Notebooks You Have Access To
+
+**To find notebooks shared with you**, go to your workspace and select `Shared with me` on the left **Alternatively**, you can click the link we send to your email each time someone shares a notebook with you.
 
 
 ---
 
 # Continue Exploring:
 
-- Check our [Templates](/docs/gallery) of published notebooks
+- Check out our gallery of [Templates](/docs/gallery)
 - [Publish your Notebooks](/docs/quick-start/publish)
 - [Hide notebook blocks from readers](/docs/quick-start/blocks#hide-a-block-from-a-reader)
 - [Add widgets readers can explore](/docs/quick-start/widgets#create-a-new-widget)
