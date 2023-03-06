@@ -1,7 +1,6 @@
 import { useCallback, useContext } from 'react';
 import type { Context } from 'react';
 import { useToast } from '@decipad/toast';
-import { useNavigate } from 'react-router-dom';
 import { useTEditorRef } from '@decipad/editor-types';
 import type { ImportElementSource } from '@decipad/editor-types';
 import type {
@@ -11,6 +10,7 @@ import type {
 
 interface UseLiveConnectionAuthProps {
   source?: ImportElementSource;
+  externalId: string;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
   context: Context<ExternalDataSourcesContextValue>;
 }
@@ -21,34 +21,45 @@ interface LiveConnectionAuthResult {
 
 export const useLiveConnectionAuth = ({
   source,
+  externalId,
   beforeAuthenticate,
   context,
 }: UseLiveConnectionAuthProps): LiveConnectionAuthResult => {
-  const externalData = useContext(context);
+  const { externalDataSources, createExternalDataSource } = useContext(context);
   const editor = useTEditorRef();
 
   const toast = useToast();
-  const navigate = useNavigate();
   const authenticate = useCallback(async () => {
     try {
       if (!source) {
         return;
       }
-      const sources = externalData.externalDataSources;
+      const sources = externalDataSources;
       const sourceWithKey = sources.find(
         (s) => s.provider === source && s.keys.length > 0
       );
       if (!sourceWithKey) {
-        const newSource = await externalData.createExternalDataSource(
-          editor.id
-        );
+        const newSource = await createExternalDataSource({
+          name: `${source} for notebook ${editor.id}`,
+          padId: editor.id,
+          provider: source,
+          externalId,
+        });
         await beforeAuthenticate(newSource);
-        navigate(newSource.authUrl);
+        window.location.replace(new URL(newSource.authUrl));
       }
     } catch (err) {
       toast((err as Error).message, 'error');
     }
-  }, [beforeAuthenticate, editor.id, externalData, navigate, source, toast]);
+  }, [
+    beforeAuthenticate,
+    createExternalDataSource,
+    editor.id,
+    externalDataSources,
+    externalId,
+    source,
+    toast,
+  ]);
 
   return { authenticate };
 };

@@ -40,13 +40,12 @@ export const useExternalDataSources = (
         });
         if (results.error) {
           captureException(results.error);
-          toast(results.error.message, 'error');
         }
         return getDefined(
           results.data?.createExternalDataSource
         ) as ExternalDataSource;
       },
-      [createExternalDataSource, toast]
+      [createExternalDataSource]
     ),
   };
 };
