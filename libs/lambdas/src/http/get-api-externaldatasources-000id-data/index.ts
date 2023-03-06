@@ -3,7 +3,6 @@ import {
   ExternalKeyRecord,
   User,
 } from '@decipad/backendtypes';
-import { encodeTable, provider as getProvider } from '@decipad/externaldata';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { expectAuthorized } from '@decipad/services/authorization';
 import tables from '@decipad/tables';
@@ -52,27 +51,6 @@ async function getAccessKey(
   return keys[0] || null;
 }
 
-async function fetchData(
-  event: APIGatewayProxyEvent,
-  source: ExternalDataSourceRecord,
-  key: ExternalKeyRecord
-): Promise<APIGatewayProxyResultV2> {
-  const options = {
-    useThirdPartyUrl: event.headers['x-use-third-party-test-server'],
-  };
-
-  const provider = getProvider(source.provider);
-  const table = await provider.fetch(source.externalId, key, provider, options);
-  return {
-    statusCode: 200,
-    body: encodeTable(table),
-    isBase64Encoded: true,
-    headers: {
-      'Content-Type': 'application/x-apache-arrow-stream',
-    },
-  };
-}
-
 export const handler = handle(
   async (event: APIGatewayProxyEvent): Promise<APIGatewayProxyResultV2> => {
     const externalDataSourceId = getDefined(
@@ -97,6 +75,9 @@ export const handler = handle(
       throw Boom.forbidden('Needs authentication');
     }
 
-    return fetchData(event, externalDataSource, key);
+    return {
+      statusCode: 200,
+      body: 'Hey!',
+    };
   }
 );
