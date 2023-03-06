@@ -27,8 +27,10 @@ const builtinConstants = once((): Record<string, Constant> => {
     value: fromJS(N(1_000_000_000)),
   };
   const km = {
-    type: t.number([u('meter', { known: true, baseQuantity: 'length' })]),
-    value: fromJS(N(1_000)),
+    type: t.number([
+      u('meter', { known: true, baseQuantity: 'length', multiplier: N(1000) }),
+    ]),
+    value: fromJS(N(1000)),
   };
   return {
     e: {
