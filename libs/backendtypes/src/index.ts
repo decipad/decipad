@@ -199,7 +199,12 @@ export interface ExternalDataSource extends ExternalDataSourceCreateInput {
   authUrl: string;
 }
 
-type ExternalDataSourceProvider = 'testdatasource' | 'googlesheets' | 'other';
+type ExternalDataSourceProvider =
+  | 'decipad'
+  | 'gsheets'
+  | 'csv'
+  | 'json'
+  | 'arrow';
 
 /* Pagination */
 

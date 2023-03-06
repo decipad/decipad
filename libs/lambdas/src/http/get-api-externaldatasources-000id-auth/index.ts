@@ -31,10 +31,13 @@ export const handler = handle(
       throw Boom.notFound();
     }
 
-    const provider = getDefined(
-      externalDataProvider(externalDataSource.provider),
-      'no such provider'
-    );
+    const provider = externalDataProvider(externalDataSource.provider);
+
+    if (!provider) {
+      throw Boom.expectationFailed(
+        `no such provider: ${externalDataSource.provider}`
+      );
+    }
 
     const authorizationUrl = new URL(provider.authorizationUrl);
     const getThirdPartyBaseUrlFromHeaders =
