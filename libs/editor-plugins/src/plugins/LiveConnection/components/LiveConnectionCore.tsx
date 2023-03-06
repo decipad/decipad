@@ -13,7 +13,10 @@ import {
   useNodePath,
 } from '@decipad/editor-utils';
 import { useLiveConnection } from '@decipad/live-connect';
-import { useComputer } from '@decipad/react-contexts';
+import {
+  useComputer,
+  ExternalDataSourceContext,
+} from '@decipad/react-contexts';
 import { LiveConnectionResult, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
 import { Result } from '@decipad/computer';
@@ -61,6 +64,7 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
     maxCellCount: MAX_CELL_COUNT,
     deleted,
     beforeAuthenticate,
+    externalDataSourceContext: ExternalDataSourceContext,
   });
 
   const onChangeColumnType = useCallback(

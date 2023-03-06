@@ -1,17 +1,15 @@
+import { FC, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useSession } from 'next-auth/react';
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useEditorPlugins } from '@decipad/editor';
 import { MyEditor } from '@decipad/editor-types';
 import { useNotebookState } from '@decipad/notebook-state';
-import {
-  ComputerContextProvider,
-  ExternalDataSourcesContextValue,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
-import { useSession } from 'next-auth/react';
-import { FC, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,

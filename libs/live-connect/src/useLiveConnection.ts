@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, Context } from 'react';
 import { Computer } from '@decipad/computer';
 import {
   ColIndex,
@@ -7,7 +7,10 @@ import {
 } from '@decipad/editor-types';
 import { ImportResult } from '@decipad/import';
 import { useCache } from '@decipad/editor-utils';
-import { ExternalDataSource } from '@decipad/interfaces';
+import {
+  ExternalDataSource,
+  ExternalDataSourcesContextValue,
+} from '@decipad/interfaces';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
 
@@ -27,6 +30,7 @@ export interface LiveConnectionProps {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   maxCellCount: number;
   deleted: boolean;
+  externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
 }
 
@@ -42,6 +46,7 @@ export const useLiveConnection = (
     maxCellCount,
     deleted,
     beforeAuthenticate,
+    externalDataSourceContext,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const {
@@ -89,6 +94,7 @@ export const useLiveConnection = (
   // Authentication
   const { authenticate } = useLiveConnectionAuth({
     source,
+    context: externalDataSourceContext,
     beforeAuthenticate,
   });
 

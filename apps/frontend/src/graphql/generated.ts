@@ -77,8 +77,11 @@ export type ExternalKey = {
 };
 
 export enum ExternalProvider {
-  Googlesheets = 'googlesheets',
-  Testdatasource = 'testdatasource'
+  Arrow = 'arrow',
+  Csv = 'csv',
+  Decipad = 'decipad',
+  Gsheets = 'gsheets',
+  Json = 'json'
 }
 
 export type GoalFulfilmentInput = {
@@ -784,6 +787,13 @@ export type AttachFileToNotebookMutationVariables = Exact<{
 
 export type AttachFileToNotebookMutation = { __typename?: 'Mutation', attachFileToPad?: { __typename?: 'Attachment', url: string } | null };
 
+export type CreateExternalDataSourceMutationVariables = Exact<{
+  dataSource: ExternalDataSourceCreateInput;
+}>;
+
+
+export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, name: string, padId: string, provider: ExternalProvider, externalId: string, dataUrl: string, authUrl: string, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> } | null };
+
 export type CreateNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   name: Scalars['String'];
@@ -1182,6 +1192,17 @@ export const AttachFileToNotebookDocument = gql`
 
 export function useAttachFileToNotebookMutation() {
   return Urql.useMutation<AttachFileToNotebookMutation, AttachFileToNotebookMutationVariables>(AttachFileToNotebookDocument);
+};
+export const CreateExternalDataSourceDocument = gql`
+    mutation CreateExternalDataSource($dataSource: ExternalDataSourceCreateInput!) {
+  createExternalDataSource(dataSource: $dataSource) {
+    ...ExternalDataSourceFragment
+  }
+}
+    ${ExternalDataSourceFragmentFragmentDoc}`;
+
+export function useCreateExternalDataSourceMutation() {
+  return Urql.useMutation<CreateExternalDataSourceMutation, CreateExternalDataSourceMutationVariables>(CreateExternalDataSourceDocument);
 };
 export const CreateNotebookDocument = gql`
     mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {

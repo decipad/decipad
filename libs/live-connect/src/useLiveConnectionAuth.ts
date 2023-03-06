@@ -1,13 +1,18 @@
 import { useCallback, useContext } from 'react';
+import type { Context } from 'react';
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
-import { ImportElementSource, useTEditorRef } from '@decipad/editor-types';
-import { ExternalDataSource } from '@decipad/interfaces';
-import { ExternalDataSourceContext } from '@decipad/react-contexts';
+import { useTEditorRef } from '@decipad/editor-types';
+import type { ImportElementSource } from '@decipad/editor-types';
+import type {
+  ExternalDataSource,
+  ExternalDataSourcesContextValue,
+} from '@decipad/interfaces';
 
 interface UseLiveConnectionAuthProps {
   source?: ImportElementSource;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
+  context: Context<ExternalDataSourcesContextValue>;
 }
 
 interface LiveConnectionAuthResult {
@@ -17,8 +22,9 @@ interface LiveConnectionAuthResult {
 export const useLiveConnectionAuth = ({
   source,
   beforeAuthenticate,
+  context,
 }: UseLiveConnectionAuthProps): LiveConnectionAuthResult => {
-  const externalData = useContext(ExternalDataSourceContext);
+  const externalData = useContext(context);
   const editor = useTEditorRef();
 
   const toast = useToast();

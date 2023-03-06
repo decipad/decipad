@@ -14,6 +14,7 @@
     { "path": "../editor-language-elements" },
     { "path": "../fetch" },
     { "path": "../editor-utils" },
-    { "path": "../toast" }
+    { "path": "../toast" },
+    { "path": "../interfaces" }
   ]
 }

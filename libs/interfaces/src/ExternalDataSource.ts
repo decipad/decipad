@@ -1,10 +1,9 @@
 import { ImportElementSource } from '@decipad/editor-types';
 
 export interface ExternalDataSourceKey {
-  resource_uri: string;
-  lastError?: string;
-  createdAt: number;
-  expiresAt: number;
+  lastError?: string | null;
+  createdAt?: number;
+  expiresAt?: number;
   lastUsedAt?: number;
 }
 
@@ -16,4 +15,18 @@ export interface ExternalDataSource {
   dataUrl: string;
   authUrl: string;
   keys: ExternalDataSourceKey[];
+}
+
+export interface CreateExternalDataSourceParams {
+  name: string;
+  padId: string;
+  provider: ImportElementSource;
+  externalId: string;
+}
+
+export interface ExternalDataSourcesContextValue {
+  externalDataSources: ExternalDataSource[];
+  createExternalDataSource: (
+    params: CreateExternalDataSourceParams
+  ) => Promise<ExternalDataSource>;
 }
