@@ -24,7 +24,7 @@ Alternatively, use the shorcut by typing `=` on an empty paragraph.
 
 Assign variable names to your formulas to reuse on other calculations. Variables make formulas easier to read and recall. On spreadsheets, these are coordinates, for example, A1, B2, etc.
 
-**Here are some rules when picking Variable Names**:
+**Here are the rules when picking variable names**:
 
 - Emojis can be used as variable names 😎
 - Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
@@ -42,15 +42,15 @@ Decipad supports all the operations you would except.
 * Division
 * Exponents
 
-### Percentages work out-of-the-box 
+### Percentages Work out-of-the-box 
 
 Percentages are supported on calculations.
 
 ![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
 
-## Define Numbers to reuse
+## Create Numbers Inpus to Reuse
 
-Create numbers to reuse with your formulas. <br/> 
+Add Number Inputs to define numbers to reuse with your formulas. This helps you add context to that number and make it easier to reause across your model.
 
 ## Define Units for your Numbers
 
