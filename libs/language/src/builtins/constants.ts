@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 import { once } from 'ramda';
 import { fromJS, Value } from '../value';
 import { Type, build as t } from '../type';
+import { u } from '../utils';
 
 export interface Constant {
   type: Type;
@@ -25,6 +26,10 @@ const builtinConstants = once((): Record<string, Constant> => {
     type: t.number(),
     value: fromJS(N(1_000_000_000)),
   };
+  const km = {
+    type: t.number([u('meter', { known: true, baseQuantity: 'length' })]),
+    value: fromJS(N(1_000)),
+  };
   return {
     e: {
       type: t.number(),
@@ -41,6 +46,7 @@ const builtinConstants = once((): Record<string, Constant> => {
     billion,
     billions: billion,
     b: billion,
+    km,
   };
 });
 
