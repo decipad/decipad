@@ -3,7 +3,7 @@ import { ComponentProps } from 'react';
 import { PlotBlock } from './PlotBlock';
 
 let props: Record<string, string>;
-afterEach(() => {
+beforeEach(() => {
   props = {};
 });
 
