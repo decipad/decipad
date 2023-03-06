@@ -141,7 +141,7 @@ export const CodeLineV2: PlateComponent = ({
         : onDragStartInlineResult(editor, {
             element,
             computer,
-            result: lineResult as any,
+            result: lineResult?.result as any,
           }),
     [computer, editor, element, isReadOnly, lineResult]
   );
@@ -267,7 +267,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
         : onDragStartInlineResult(editor, {
             element,
             computer,
-            result: lineResult as any,
+            result: lineResult?.result as any,
           }),
     [computer, editor, element, isReadOnly, lineResult]
   );

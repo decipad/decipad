@@ -18,6 +18,7 @@ import {
 import { getBlockAbove, isElementEmpty, removeNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { dndStore } from '@udecode/plate-ui-dnd';
+import { cursorStore } from '@decipad/editor-plugins';
 import { DRAG_SMART_CELL_RESULT } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
 
 type DragCellData = string;
@@ -28,6 +29,7 @@ export const onDropSmartCellResult =
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
 
+      cursorStore.set.reset();
       dndStore.set.isDragging(false);
       event.preventDefault();
       event.stopPropagation();

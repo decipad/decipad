@@ -1,7 +1,7 @@
 import { SerializedType } from '@decipad/computer';
 import { CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { Formula, Number } from '../../icons';
 import { cssVar } from '../../primitives';
 import { codeBlock } from '../../styles';
