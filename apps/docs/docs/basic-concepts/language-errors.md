@@ -341,7 +341,7 @@ So we require you to use descriptive names for your variables, to make your note
 Cash = 100 $
 Coffee = 5 $
 Cash = Cash - Coffee
-==> This name is already being used. You cannot have duplicated names
+==> The "Cash" name is already taken. It has been either defined elsewhere or is a language constant.
 ```
 
 You can fix it by providing descriptive variable names:
