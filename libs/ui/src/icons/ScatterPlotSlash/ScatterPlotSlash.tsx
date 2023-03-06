@@ -2,13 +2,7 @@ import { FC } from 'react';
 import { orange100, orange200, orange500 } from '../../primitives';
 
 export const ScatterPlotSlash = (): ReturnType<FC> => (
-  <svg
-    width="40"
-    height="40"
-    viewBox="0 0 40 40"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
+  <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
     <rect width="40" height="40" rx="6" fill={orange100.rgb} />
     <path
       d="M11.75 11.75V28.25H28.25"

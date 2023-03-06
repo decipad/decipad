@@ -88,6 +88,6 @@ it('shows a given error message', () => {
 });
 
 it('renders a plot with the given result', async () => {
-  const { findAllByText } = render(<PlotBlock {...plotProps} />);
-  expect(await findAllByText(firstDataLabel)).not.toHaveLength(0);
+  const { findAllByDisplayValue } = render(<PlotBlock {...plotProps} />);
+  expect(await findAllByDisplayValue(firstDataLabel)).not.toHaveLength(0);
 });
