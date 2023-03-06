@@ -27,7 +27,7 @@ Calculation blocks let you add calculations on the left and get the result on th
 
 Variables are labels for your numbers. They make your calculations easy to follow and let you reference the results of previous calculations.
 
-- To **create a new variable**, start by [creating a calculation block](/docs/quick-start/calculations#add-a-calculation-block) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
+- To **create a new variable**, start by [adding a formula](/docs/quick-start/formulas) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
 
 Take a look at this example:
 
