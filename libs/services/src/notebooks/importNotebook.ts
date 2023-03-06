@@ -44,7 +44,7 @@ export const importNotebookFromZip = async (
   };
 
   for (const attachment of meta.attachments) {
-    const attPath = `/attachments/${attachment.id}_${attachment.fileName}`;
+    const attPath = `/attachments/${attachment.id}_${attachment.userFileName}`;
     const attEntry = zip.getEntry(attPath);
     if (!attEntry) {
       throw Boom.badRequest(

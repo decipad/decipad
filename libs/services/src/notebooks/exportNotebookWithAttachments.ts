@@ -35,13 +35,9 @@ export const exportNotebookWithAttachments = async (
 
   for (const attachment of meta.attachments) {
     // eslint-disable-next-line no-await-in-loop
-    const attachmentContent = await getAttachmentContent(
-      notebookId,
-      attachment.fileName,
-      attachment.id
-    );
+    const attachmentContent = await getAttachmentContent(attachment.fileName);
     zip.addFile(
-      `/attachments/${attachment.id}_${attachment.fileName}`,
+      `/attachments/${attachment.id}_${attachment.userFileName}`,
       attachmentContent
     );
   }

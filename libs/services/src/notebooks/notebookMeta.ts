@@ -4,6 +4,7 @@ import Boom from '@hapi/boom';
 export interface NotebookAttachment {
   id: string;
   fileName: string;
+  userFileName: string;
   fileType: string;
   fileSize: number;
   createdAt?: string;
@@ -40,7 +41,8 @@ export const notebookMeta = async (
     createdAt: new Date(notebook.createdAt * 1000).toISOString(),
     attachments: attachments.map((att) => ({
       id: att.id,
-      fileName: att.user_filename,
+      fileName: att.filename,
+      userFileName: att.user_filename,
       fileType: att.filetype,
       fileSize: att.filesize,
       createdAt: new Date((att.createdAt ?? 0) * 1000).toISOString(),

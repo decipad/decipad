@@ -45,15 +45,12 @@ export const attachmentUrl = (padId: string, attachmentId: string): string => {
 };
 
 export const getAttachmentContent = async (
-  padId: string,
-  fileName: string,
-  attachmentId: string
+  fileName: string
 ): Promise<Buffer> => {
-  const Key = attachmentFilePath(padId, fileName, attachmentId);
   const result = await s3
     .getObject({
       Bucket,
-      Key,
+      Key: fileName,
     })
     .promise();
 
