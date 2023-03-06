@@ -1,5 +1,5 @@
 import { Result } from '@decipad/computer';
-import { BlockErrorBoundary, DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_LIVE_CONNECTION,
   LiveConnectionElement,
@@ -15,10 +15,11 @@ import {
 } from '@decipad/editor-utils';
 import { useLiveConnection } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
-import { CodeError, LiveConnectionResult, Spinner } from '@decipad/ui';
+import { LiveConnectionResult, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
 import { getNodeString, insertText, setNodes } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { LiveConnectionError } from './LiveConnectionError';
 
 const MAX_CELL_COUNT = 3000;
 
@@ -43,7 +44,7 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
   const computer = useComputer();
   const path = useNodePath(element);
 
-  const { error, result } = useLiveConnection(computer, {
+  const { error, result, retry } = useLiveConnection(computer, {
     blockId: element.id,
     url: element.url,
     source: element.source,
@@ -118,6 +119,12 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
     error: persistedError = error,
   } = store.get(element) ?? {};
 
+  const clearCacheAndRetry = useCallback(() => {
+    store.set(element, { result: undefined, error: undefined });
+    setVersion((v) => v + 1);
+    retry();
+  }, [element, retry, store]);
+
   return (
     <div contentEditable={false}>
       {persistedResult && (
@@ -130,21 +137,11 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
         ></LiveConnectionResult>
       )}
       {persistedError ? (
-        persistedError.message?.includes('Could not find the result') ? (
-          <CodeError
-            message={"We don't support importing this block type yet"}
-            url={'/docs/'}
-          />
-        ) : (
-          <CodeError
-            message={
-              persistedError?.message ||
-              "There's an error in the source document"
-            }
-            defaultDocsMessage={'Go to source'}
-            url={element.url || '/docs/'}
-          />
-        )
+        <LiveConnectionError
+          error={persistedError}
+          errorURL={element.url || '/docs/'}
+          onRetry={clearCacheAndRetry}
+        />
       ) : null}
       {!persistedError && !persistedResult && (
         <div>
@@ -168,10 +165,8 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       onceDeleted={onceDeleted}
       dependencyId={element.id}
     >
-      <BlockErrorBoundary element={element}>
-        {children}
-        <LiveConnectionInner element={element} deleted={deleted} />
-      </BlockErrorBoundary>
+      {children}
+      <LiveConnectionInner element={element} deleted={deleted} />
     </DraggableBlock>
   );
 };

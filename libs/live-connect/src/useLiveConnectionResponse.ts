@@ -5,7 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import { ImportResult } from '@decipad/import';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
@@ -13,6 +13,7 @@ import { isFatalError } from './utils/isFatalError';
 export interface LiveConnectionResponseResult {
   error?: Error;
   result?: ImportResult;
+  retry: () => void;
 }
 
 export interface LiveConnectionProps {
@@ -34,7 +35,8 @@ export const useLiveConnectionResponse = ({
   timeoutMs = 5000,
   maxCellCount,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const worker = useLiveConnectionWorker();
+  const [workerGen, setWorkerGen] = useState(0);
+  const worker = useLiveConnectionWorker(workerGen);
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
 
@@ -118,5 +120,11 @@ export const useLiveConnectionResponse = ({
     return () => clearTimeout(timeout);
   }, [error, result, timeoutMs]);
 
-  return { error, result };
+  const retry = useCallback(() => {
+    setError(undefined);
+    setResult(undefined);
+    setWorkerGen((gen) => gen + 1);
+  }, []);
+
+  return { error, result, retry };
 };

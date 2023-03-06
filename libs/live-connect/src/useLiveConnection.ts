@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Computer } from '@decipad/computer';
 import {
   ColIndex,
@@ -12,6 +12,7 @@ import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 export interface LiveConnectionResult {
   error?: Error;
   result?: ImportResult;
+  retry: () => void;
 }
 
 export interface LiveConnectionProps {
@@ -38,7 +39,11 @@ export const useLiveConnection = (
     deleted,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
-  const { error, result: liveConnectionResult } = useLiveConnectionResponse({
+  const {
+    error,
+    result: liveConnectionResult,
+    retry,
+  } = useLiveConnectionResponse({
     url,
     options,
     source,
@@ -47,7 +52,7 @@ export const useLiveConnection = (
     maxCellCount,
   });
 
-  const result = useCache({
+  const [result, clearCache] = useCache({
     blockId,
     deleted,
     value: liveConnectionResult,
@@ -71,5 +76,10 @@ export const useLiveConnection = (
     };
   }, [computer, blockId]);
 
-  return { error, result };
+  const clearCacheAndRetry = useCallback(() => {
+    clearCache();
+    retry();
+  }, [clearCache, retry]);
+
+  return { error, result, retry: clearCacheAndRetry };
 };
