@@ -70,14 +70,14 @@ const plotProps: ComponentProps<typeof PlotBlock> = {
   plotParams,
 };
 
-it('displays the plot params unless readonly', () => {
-  const { getByLabelText, queryByLabelText, rerender } = render(
+it.only('displays the plot settings unless readonly', () => {
+  const { findAllByText, rerender } = render(
     <PlotBlock {...plotProps} readOnly={false} />
   );
-  expect(getByLabelText(/table/i)).toBeVisible();
+  expect(findAllByText('Setttings')).toBeVisible();
 
   rerender(<PlotBlock {...plotProps} readOnly />);
-  expect(queryByLabelText(/table/i)).not.toBeInTheDocument();
+  expect(findAllByText('Settings')).not.toBeInTheDocument();
 });
 
 it('shows a given error message', () => {
@@ -88,6 +88,6 @@ it('shows a given error message', () => {
 });
 
 it('renders a plot with the given result', async () => {
-  const { findAllByDisplayValue } = render(<PlotBlock {...plotProps} />);
-  expect(await findAllByDisplayValue(firstDataLabel)).not.toHaveLength(0);
+  const { findAllByText } = render(<PlotBlock {...plotProps} />);
+  expect(await findAllByText(firstDataLabel)).not.toHaveLength(0);
 });

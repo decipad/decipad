@@ -31,7 +31,7 @@ export const PlotResult = ({
   return (
     <VegaLite
       css={styles}
-      renderer="canvas"
+      renderer="svg"
       spec={spec}
       data={data}
       width={width}
