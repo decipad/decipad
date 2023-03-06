@@ -12,12 +12,14 @@ interface LiveConnectionErrorProps {
   error: Error;
   errorURL: string;
   onRetry: () => void;
+  onAuthenticate: () => void;
 }
 
 export const LiveConnectionError: FC<LiveConnectionErrorProps> = ({
   error,
   errorURL,
   onRetry,
+  onAuthenticate,
 }) => {
   return (
     <div css={liveConnectionErrorWrapperStyles}>
@@ -36,7 +38,7 @@ export const LiveConnectionError: FC<LiveConnectionErrorProps> = ({
         </>
       )}
       <Button onClick={onRetry}>Retry</Button>
-      <Button>Authenticate</Button>
+      <Button onClick={onAuthenticate}>Authenticate</Button>
     </div>
   );
 };

@@ -539,6 +539,7 @@ export type QueryGetExternalDataSourceArgs = {
 
 
 export type QueryGetExternalDataSourcesArgs = {
+  notebookId: Scalars['ID'];
   page: PageInput;
 };
 
@@ -1009,6 +1010,15 @@ export type UpdateUserMutationVariables = Exact<{
 
 export type UpdateUserMutation = { __typename?: 'Mutation', updateSelf: { __typename?: 'User', name: string, description?: string | null, hideChecklist?: boolean | null, onboarded?: boolean | null } };
 
+export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, name: string, padId: string, provider: ExternalProvider, externalId: string, dataUrl: string, authUrl: string };
+
+export type GetExternalDataSourcesQueryVariables = Exact<{
+  notebookId: Scalars['ID'];
+}>;
+
+
+export type GetExternalDataSourcesQuery = { __typename?: 'Query', getExternalDataSources: { __typename?: 'PagedResult', items: Array<{ __typename?: 'ExternalDataSource', id: string, name: string, padId: string, provider: ExternalProvider, externalId: string, dataUrl: string, authUrl: string } | { __typename?: 'SharedResource' }> } };
+
 export type NotebookSnapshotFragment = { __typename?: 'PadSnapshot', snapshotName: string, createdAt?: any | null, updatedAt?: any | null, data?: string | null, version?: string | null };
 
 export type CollaboratorFragment = { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null };
@@ -1046,6 +1056,17 @@ export type GetWorkspacesQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type GetWorkspacesQuery = { __typename?: 'Query', workspaces: Array<{ __typename?: 'Workspace', id: string, name: string, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }> }>, padsSharedWithMe: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> } };
 
+export const ExternalDataSourceFragmentFragmentDoc = gql`
+    fragment ExternalDataSourceFragment on ExternalDataSource {
+  id
+  name
+  padId
+  provider
+  externalId
+  dataUrl
+  authUrl
+}
+    `;
 export const CollaboratorFragmentDoc = gql`
     fragment Collaborator on User {
   id
@@ -1529,6 +1550,19 @@ export const UpdateUserDocument = gql`
 
 export function useUpdateUserMutation() {
   return Urql.useMutation<UpdateUserMutation, UpdateUserMutationVariables>(UpdateUserDocument);
+};
+export const GetExternalDataSourcesDocument = gql`
+    query GetExternalDataSources($notebookId: ID!) {
+  getExternalDataSources(notebookId: $notebookId, page: {maxItems: 10000}) {
+    items {
+      ...ExternalDataSourceFragment
+    }
+  }
+}
+    ${ExternalDataSourceFragmentFragmentDoc}`;
+
+export function useGetExternalDataSourcesQuery(options: Omit<Urql.UseQueryArgs<GetExternalDataSourcesQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetExternalDataSourcesQuery, GetExternalDataSourcesQueryVariables>({ query: GetExternalDataSourcesDocument, ...options });
 };
 export const GetNotebookByIdDocument = gql`
     query GetNotebookById($id: ID!, $snapshotName: String) {

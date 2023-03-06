@@ -7,12 +7,15 @@ import {
 } from '@decipad/editor-types';
 import { ImportResult } from '@decipad/import';
 import { useCache } from '@decipad/editor-utils';
+import { ExternalDataSource } from '@decipad/interfaces';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
+import { useLiveConnectionAuth } from './useLiveConnectionAuth';
 
 export interface LiveConnectionResult {
   error?: Error;
   result?: ImportResult;
   retry: () => void;
+  authenticate: () => void;
 }
 
 export interface LiveConnectionProps {
@@ -24,6 +27,7 @@ export interface LiveConnectionProps {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   maxCellCount: number;
   deleted: boolean;
+  beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
 }
 
 export const useLiveConnection = (
@@ -37,6 +41,7 @@ export const useLiveConnection = (
     columnTypeCoercions,
     maxCellCount,
     deleted,
+    beforeAuthenticate,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const {
@@ -81,5 +86,11 @@ export const useLiveConnection = (
     retry();
   }, [clearCache, retry]);
 
-  return { error, result, retry: clearCacheAndRetry };
+  // Authentication
+  const { authenticate } = useLiveConnectionAuth({
+    source,
+    beforeAuthenticate,
+  });
+
+  return { error, result, retry: clearCacheAndRetry, authenticate };
 };

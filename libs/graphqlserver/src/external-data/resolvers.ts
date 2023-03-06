@@ -3,10 +3,14 @@ import {
   ExternalDataSourceCreateInput,
   ExternalDataSourceUpdateInput,
   ExternalDataSourceRecord,
+  GraphqlContext,
+  PageInput,
+  PagedResult,
 } from '@decipad/backendtypes';
-import tables from '@decipad/tables';
+import tables, { paginate } from '@decipad/tables';
 import Resource from '@decipad/graphqlresource';
 import { app } from '@decipad/config';
+import { isAuthenticatedAndAuthorized } from '../authorization';
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
   const { urlBase, apiPathBase } = app();
@@ -55,6 +59,26 @@ const externalDataResource = Resource({
 const resolvers = {
   Query: {
     getExternalDataSource: externalDataResource.getById,
+    getExternalDataSources: async (
+      _: unknown,
+      { notebookId, page }: { notebookId: string; page: PageInput },
+      context: GraphqlContext
+    ): Promise<PagedResult<ExternalDataSourceRecord>> => {
+      const data = await tables();
+      const notebookResource = `/pads/${notebookId}`;
+      await isAuthenticatedAndAuthorized(notebookResource, context, 'READ');
+      return paginate(
+        data.externaldatasources,
+        {
+          IndexName: 'byPadId',
+          KeyConditionExpression: 'padId = :padId',
+          ExpressionAttributeValues: {
+            ':padId': notebookId,
+          },
+        },
+        page
+      );
+    },
   },
 
   Mutation: {

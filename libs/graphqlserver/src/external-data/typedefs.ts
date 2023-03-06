@@ -43,7 +43,7 @@ export default gql`
 
   extend type Query {
     getExternalDataSource(id: ID!): ExternalDataSource!
-    getExternalDataSources(page: PageInput!): PagedResult!
+    getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
   }
 
   extend type Mutation {
