@@ -70,14 +70,14 @@ const plotProps: ComponentProps<typeof PlotBlock> = {
   plotParams,
 };
 
-it.only('displays the plot settings unless readonly', () => {
-  const { findAllByText, rerender } = render(
+it('displays the plot settings unless readonly', async () => {
+  const { queryAllByText, rerender } = render(
     <PlotBlock {...plotProps} readOnly={false} />
   );
-  expect(findAllByText('Setttings')).toBeVisible();
+  expect(await queryAllByText('Settings')).not.toHaveLength(0);
 
   rerender(<PlotBlock {...plotProps} readOnly />);
-  expect(findAllByText('Settings')).not.toBeInTheDocument();
+  expect(await queryAllByText('Settings')).toHaveLength(0);
 });
 
 it('shows a given error message', () => {
