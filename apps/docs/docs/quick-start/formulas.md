@@ -1,0 +1,78 @@
+---
+sidebar_position: 3
+---
+
+# Create a Formula
+
+Create inline calculations on your notebook with formulas.
+
+## Add a Formula
+
+To **add a new formula** to your notebook:
+
+1.  Click the `+` button next to an empty line,
+2.  Select **formula** from the menu.
+
+Alternatively, type `=` on an empty paragraph.
+
+
+## Pick a Variable Name
+
+### Variable Name Rules
+
+- Emojis can be used as variable names 😎
+- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
+- Variable names can’t include spaces
+- Variable names can’t start with a number
+- Variables names are unique, you can’t assign the same one to different values
+
+<br />
+
+## Supported Operations
+
+Decipad supports all the operations you except.
+
+#### Addition
+
+![Addition](https://user-images.githubusercontent.com/12210180/197986787-cb99ca09-4a2a-48cf-b20b-2f09311edf3f.png)
+
+#### Subtraction
+
+![Subtraction](https://user-images.githubusercontent.com/12210180/197986807-467c764a-cbc7-4ce1-bf34-3e5f57bf23fc.png)
+
+#### Multiplication
+
+![Multiplication](https://user-images.githubusercontent.com/12210180/197986825-b9848e16-c283-4fbe-9b4c-7fe9072890c8.png)
+
+#### Division
+
+![Division](https://user-images.githubusercontent.com/12210180/197986846-8163fa75-4c0c-461c-81bb-2d3b516dfe36.png)
+
+#### Exponents
+
+![Exponent](https://user-images.githubusercontent.com/12210180/197986883-f4f67a89-a718-4bf9-8c90-eabc6f2cac3d.png)
+
+## Percentages
+
+Percentages are supported on calculations.
+
+![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
+
+## Create Numbers
+
+## Number Units
+
+Specify the units of any number to add extra context to your calculations.
+
+- To **add units to a number**, write the unit after any number and Decipad will understand it.
+
+![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
+
+Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
+
+---
+
+# Continue Exploring:
+
+- For more complex calculations, check out Decipad’s [Built-in Formulas](/docs/formulas)
+- [Create Calculations on Tables](/docs/quick-start/table-calculations)
