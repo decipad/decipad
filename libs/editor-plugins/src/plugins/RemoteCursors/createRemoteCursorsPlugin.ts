@@ -17,8 +17,18 @@ const schedule = (_editor: MyEditor) => {
     editor.awareness.on(
       'update',
       debounce(() => {
+        const allKeys: Record<string, boolean> = {};
+
         const newCursorData = Array.from(editor.awareness.getStates())
-          .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
+          .filter(([clientId]) => {
+            if (allKeys[clientId]) {
+              return false;
+            }
+
+            allKeys[clientId] = true;
+
+            return clientId !== editor.sharedType.doc?.clientID;
+          })
           .map(([clientID, awareness]) => {
             const { anchor, focus } = awareness;
             const color = cursorColor(clientID);
