@@ -252,10 +252,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   const isReadOnly = useIsEditorReadOnly();
 
   const { id: lineId } = element;
-  const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
-    (line) => [getSyntaxError(line), line] as const,
-    lineId
-  );
+  const lineResult = computer.getBlockIdResult$.use(lineId);
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
   const empty = getNodeString(props.element).trim() === '';
