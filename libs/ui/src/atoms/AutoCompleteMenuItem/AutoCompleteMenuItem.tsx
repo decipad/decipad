@@ -136,7 +136,8 @@ export const AutoCompleteMenuItem = ({
       <Tooltip
         side="right"
         theme="light"
-        open={(hovering || (focused && !hoveringSome)) &&
+        open={
+          (hovering || (focused && !hoveringSome)) &&
           explanation != null &&
           isFlagEnabled('FORMULAS_TOOLTIP')
         }
