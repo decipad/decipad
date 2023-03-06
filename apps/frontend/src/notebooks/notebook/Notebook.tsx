@@ -140,6 +140,7 @@ const Notebook: FC = () => {
                 onDocsync={setDocsync}
                 getAttachmentForm={getAttachmentForm}
                 onAttached={onAttached}
+                useExternalDataSources={useExternalDataSources}
               />
             </Frame>
           }

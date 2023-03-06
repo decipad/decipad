@@ -358,8 +358,8 @@ fileattachments
   name byResource
 
 externaldatasources
-  padId: *String
-  byPadId
+  padId *String
+  name byPadId
 
 externaldatasourcekeys
   resource_uri *String

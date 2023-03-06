@@ -2,7 +2,6 @@ import { ImportElementSource } from '@decipad/editor-types';
 
 export interface ExternalDataSourceKey {
   resource_uri: string;
-  hasToken: boolean;
   lastError?: string;
   createdAt: number;
   expiresAt: number;

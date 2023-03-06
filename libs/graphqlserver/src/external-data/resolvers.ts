@@ -94,6 +94,18 @@ const resolvers = {
 
   ExternalDataSource: {
     access: externalDataResource.access,
+    keys: async (externalDataSource: ExternalDataSourceRecord) => {
+      const data = await tables();
+      return (
+        await data.externaldatasourcekeys.query({
+          IndexName: 'byResource',
+          KeyConditionExpression: 'resource_uri = :resource_uri',
+          ExpressionAttributeValues: {
+            ':resource_uri': `/pads/${externalDataSource.padId}`,
+          },
+        })
+      ).Items;
+    },
   },
 };
 

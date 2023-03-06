@@ -1,8 +1,6 @@
 import { FC, PropsWithChildren } from 'react';
-import {
-  ExternalDataSourcesContextProvider,
-  ExternalDataSourcesContextValue,
-} from '@decipad/react-contexts';
+import { ExternalDataSourcesContextProvider } from '@decipad/react-contexts';
+import type { ExternalDataSourcesContextValue } from '@decipad/react-contexts';
 
 interface ExternalDataSourcesProviderProps {
   notebookId: string;

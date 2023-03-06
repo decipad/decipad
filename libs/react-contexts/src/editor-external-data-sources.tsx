@@ -1,8 +1,8 @@
-import { createContext, FC, PropsWithChildren, useContext } from 'react';
+import { createContext, FC, PropsWithChildren } from 'react';
 import { ExternalDataSource } from '@decipad/interfaces';
 
 export interface ExternalDataSourcesContextValue {
-  getExternalDataSources: (notebookId: string) => ExternalDataSource[];
+  externalDataSources: ExternalDataSource[];
   createExternalDataSource: (notebookId: string) => Promise<ExternalDataSource>;
   authenticateExternalDataSource: (
     notebookId: string,
@@ -13,16 +13,14 @@ export interface ExternalDataSourcesContextValue {
 const NO_CONTEXT_ERROR_MESSAGE = 'No external data sources context';
 
 const NullExternalDataSourcesContextValue: ExternalDataSourcesContextValue = {
-  getExternalDataSources: () => {
-    throw new Error(NO_CONTEXT_ERROR_MESSAGE);
-  },
+  externalDataSources: [],
   createExternalDataSource: () =>
     Promise.reject(new Error(NO_CONTEXT_ERROR_MESSAGE)),
   authenticateExternalDataSource: () =>
     Promise.reject(new Error(NO_CONTEXT_ERROR_MESSAGE)),
 };
 
-const ExternalDataSourceContext =
+export const ExternalDataSourceContext =
   createContext<ExternalDataSourcesContextValue>(
     NullExternalDataSourcesContextValue
   );
@@ -40,6 +38,3 @@ export const ExternalDataSourcesContextProvider: FC<
     </ExternalDataSourceContext.Provider>
   );
 };
-
-export const useExternalDataSources = (): ExternalDataSourcesContextValue =>
-  useContext(ExternalDataSourceContext);

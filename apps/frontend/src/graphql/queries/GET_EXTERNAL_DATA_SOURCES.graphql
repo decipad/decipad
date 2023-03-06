@@ -6,6 +6,12 @@ fragment ExternalDataSourceFragment on ExternalDataSource {
   externalId
   dataUrl
   authUrl
+  keys {
+    lastError
+    createdAt
+    expiresAt
+    lastUsedAt
+  }
 }
 
 query GetExternalDataSources($notebookId: ID!) {

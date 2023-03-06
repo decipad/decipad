@@ -1,9 +1,9 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
-import { useExternalDataSources } from '@decipad/react-contexts';
 import { ImportElementSource, useTEditorRef } from '@decipad/editor-types';
 import { ExternalDataSource } from '@decipad/interfaces';
+import { ExternalDataSourceContext } from '@decipad/react-contexts';
 
 interface UseLiveConnectionAuthProps {
   source?: ImportElementSource;
@@ -18,7 +18,7 @@ export const useLiveConnectionAuth = ({
   source,
   beforeAuthenticate,
 }: UseLiveConnectionAuthProps): LiveConnectionAuthResult => {
-  const externalData = useExternalDataSources();
+  const externalData = useContext(ExternalDataSourceContext);
   const editor = useTEditorRef();
 
   const toast = useToast();
@@ -28,9 +28,9 @@ export const useLiveConnectionAuth = ({
       if (!source) {
         return;
       }
-      const sources = await externalData.getExternalDataSources(editor.id);
+      const sources = externalData.externalDataSources;
       const sourceWithKey = sources.find(
-        (s) => s.provider === source && s.keys.find((key) => key.hasToken)
+        (s) => s.provider === source && s.keys.length > 0
       );
       if (!sourceWithKey) {
         const newSource = await externalData.createExternalDataSource(
