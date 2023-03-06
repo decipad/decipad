@@ -321,16 +321,15 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 );
 
 const insertSameNodeType = (
-  prevNode: any,
+  prevNode: MyElement | undefined,
   computer: Computer
 ): MyElementOrText => {
   const id = nanoid();
-  const { type, children } = prevNode || {};
   const { input, formula } = placeHolders;
 
-  switch (type) {
+  switch (prevNode?.type) {
     case ELEMENT_CODE_LINE_V2: {
-      const prevNodeText = getCodeLineSource(children[1]);
+      const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
       const autoVarName = computer.getAvailableIdentifier('Unnamed', 1);
 
