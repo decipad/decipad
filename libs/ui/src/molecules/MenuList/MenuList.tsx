@@ -69,6 +69,7 @@ type MenuListProps = (
   readonly sideOffset?: number;
   readonly container?: HTMLElement;
   readonly styles?: SerializedStyles;
+  readonly dataTestid?: string;
 };
 
 function getSubElementType(isRoot: boolean | undefined) {
@@ -129,6 +130,7 @@ export const MenuList = ({
   sideOffset = 0,
   container,
   styles = css({}),
+  dataTestid,
 }: MenuListProps): ReturnType<FC> => {
   const depth = useContext(Depth) + 1;
 
@@ -179,6 +181,7 @@ export const MenuList = ({
               onClick={(e) => e.preventDefault()}
               side={side}
               sideOffset={sideOffset}
+              data-testid={dataTestid}
             >
               {children}
             </DropdownMenuContentElement>

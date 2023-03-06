@@ -240,8 +240,9 @@ export const PlotParams = ({
         }}
         // Width hard coded to deal with "Monochrome Yellow", the longest color name :(
         styles={css({ width: '290px' })}
+        dataTestid="chart-settings-menu"
         trigger={
-          <button css={buttonStyles}>
+          <button css={buttonStyles} data-testid="chart-settings-button">
             <span css={iconStyles}>{<Settings />}</span>
             <span css={buttonTextStyles}>Settings</span>
           </button>
@@ -296,6 +297,7 @@ export const PlotParams = ({
                 selected={markType === mark}
                 onSelect={() => setMarkType(type)}
                 icon={markTypeIcons[mark]}
+                data-testid={`chart__settings__chart-type__${mark}`}
               >
                 <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
               </MenuItem>
@@ -468,6 +470,7 @@ export const PlotParams = ({
                 <MenuItem
                   key={columnNameOption}
                   onSelect={() => setXColumnName(columnNameOption)}
+                  data-testid={`chart__settings__label__${columnNameOption}`}
                 >
                   <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>
@@ -487,6 +490,7 @@ export const PlotParams = ({
                 <MenuItem
                   key={columnNameOption}
                   onSelect={() => setYColumnName(columnNameOption)}
+                  data-testid={`chart__settings__value__${columnNameOption}`}
                 >
                   <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
                 </MenuItem>

@@ -176,7 +176,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                     }}
                     icon={markTypeIcons[mark]}
                   >
-                    <div css={{ minWidth: '160px' }}>{markTypeNames[mark]}</div>
+                    <div
+                      css={{ minWidth: '160px' }}
+                      data-test-id={`create-chart__${mark}`}
+                    >
+                      {markTypeNames[mark]}
+                    </div>
                   </MenuItem>
                 );
               })}
