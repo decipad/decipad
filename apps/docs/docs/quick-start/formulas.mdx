@@ -62,11 +62,12 @@ import {
 
 # Create a Formula
 
-Create inline calculations on your notebook with **Formula Blocks**, they help you:
+Create inline calculations in your notebook with `Formula Blocks`, they can help you:
 
-* Define the base values of your model that you then build from in order to avoid accidentally overwriting your input data.
-* Clearly label your input data - Instead of $A$1 you can read formulas like a story.
-* Rearrange as you please - either in a compact list, or placed where they make the most sense contextually, like cells but unchained.
+
+* Label your data clearly - instead of using "$A$1", you can use formulas that read like a story
+* Define the base values of your model so you can build from them and avoid accidentally overwriting your input data.
+* Rearrange your formulas as you please - either in a compact list or placed where they make the most sense contextually, like cells but unchained.
 
 ## Add a Formula Block to you Notebook
 
@@ -83,11 +84,11 @@ Assign variable names to your formulas to reuse on other calculations. Variables
 
 **Here are the rules when picking variable names**:
 
-- Emojis can be used as variable names 😎
-- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
-- Variable names can’t include spaces
-- Variable names can’t start with a number
-- Variables names are unique, you can’t assign the same one to different values
+- Emojis can be used as variable names 😎.
+- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`.
+- Variable names can’t include spaces.
+- Variable names can’t start with a number.
+- Variables names are unique, you can’t assign the same one to different values.
 
 ### Supported Operations for Formulas
 
@@ -96,15 +97,15 @@ Decipad supports all the operations you would except. `Addition`, `Subtraction`,
 
 ![Formula Block](./img/SI_EXAMPLES5.png)
 
-### Percentages Work out-of-the-box
+### Percentages Work Out-of-the-Box
 
-Percentages are supported on formulas. Just use them as normal numbers.
+Percentages are supported in formulas. Just use them as you would with normal numbers.
 
 ![Formula Block](./img/SI_EXAMPLES3.png)
 
 ## Create Numbers Inputs to Reuse
 
-Add `Number Inputs` to define numbers to reuse with your formulas. These numbers have variable names that help you add context and make them easier to reause across your model.
+Add `Number Inputs` to define numbers that you can reuse with your formulas. These numbers have variable names that help you add context and make them easier to reause across your model.
 
 ![Formula Block](./img/SI_EXAMPLES2.png)
 
@@ -114,36 +115,18 @@ Take a look at this example:
 
 Your `FinalSalary` is your `Salary` plus your `Bonus`.
 
-### Pick a Unit for your Numbers
+### Pick a Unit for Your Numbers
 
 Specify the units of any number to add extra context to your calculations.
 
-- To **add units to a number**, click the dropdown picker to select a new unit.
-- To **add custom units to a number**, click the dropdown picker and add it to the `create custom` field.
+To add units to a number:
+
+1. Click the dropdown picker to select a new unit.
+2. To **add custom units to a number**, click the dropdown picker and add them to the `create custom` field.
 
 ![Formula Block](./img/SI_EXAMPLES4.png)
 
 Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
-
-
-## Notebook Examples
-
-Explore Notebooks that showcase how formulas help anyone understand the context behind the numbers.
-
-<GridContainer>
-              <Card
-                author="Giulia Camargo"
-                cardColor="--card-yellow"
-                icon={IconWallet}
-                title="Client Proposal"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/-Template-Sales-Report-Monthly-Pipeline-Update%3ABxUws8V5ImNdj3feqCevN"
-                description="Build a client proposal to walk your clients thought the costs of your project."
-                template
-                avatar={avatarGiulia}
-              />
-            </GridContainer>
-
 
 <br/>
 

@@ -4,26 +4,36 @@ sidebar_position: 4
 
 # Create an Advanced Formula
 
-Create calculations on your notebook with calculation blocks.
+Use `Advanced Formulas` to explore the advanced features of the Decipad Language. <br/> 
+These blocks also allow you create all calculations that normal [formula blocks]((/docs/getting-started/formulas)) support.
 
-## Add an Advanced Formula
+Advanced Formulas enable you to:
+* [Define custom formulas to reause](/docs/formulas/formulas).
+* [Create `Language Tables`](/docs/advances-concepts/language-tables).
+* [Define conditions with `match()` and `tiers()`](/docs/advances-concepts/decision-tables).
 
-To **add ad Advanced Formula block** to your notebook:
+## Add an Advanced Formula Block
+
+To **add ad Advanced Formula block** to your notebook, follow these steps:
 
 1.  Click the `+` button next to an empty line,
 2.  Select **Advanced Formula** from the menu.
 
 ## Advanced Formula Anatomy
 
-Advanced formulas let you add calculations on the left and get the result on the right.
+Advanced formulas allow you add calculations on the left and get the result on the right.
 
 ![Explainer](https://user-images.githubusercontent.com/12210180/198010628-9aa8bda8-d1f9-4b41-b6a6-ccc43b19e9e3.png)
 
-## Create Variables
+## Create Variables in Advanced Formulas
 
 Variables are labels for your numbers. They make your calculations easy to follow and let you reference the results of previous calculations.
 
-- To **create a new variable**, start by [adding a formula](/docs/quick-start/formulas) and write the variable name for your number. Then add an `=` sign next to your name and write your number.
+To **create a new variable on an Advanced Formula**, follow these steps:
+
+1. Add an Advanced Formula block from the menu.
+2. Write the variable name for your number. 
+3. Add an `=` sign next to your name and write your number.
 
 Take a look at this example:
 
@@ -33,11 +43,11 @@ Take a look at this example:
 
 ### Variable Name Rules
 
-- Emojis can be used as variable names 😎
-- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`
-- Variable names can’t include spaces
-- Variable names can’t start with a number
-- Variables names are unique, you can’t assign the same one to different values
+- Emojis can be used as variable names 😎.
+- Variable names are case-sensitive. For Instance, `Discount` is a different variable from `discount`.
+- Variable names can’t include spaces.
+- Variable names can’t start with a number.
+- Variables names are unique, you can’t assign the same one to different values.
 
 <br />
 
