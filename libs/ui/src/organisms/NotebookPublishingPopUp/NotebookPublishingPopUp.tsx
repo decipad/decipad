@@ -129,6 +129,7 @@ interface NotebookSharingPopUpProps {
     name: string;
     snapshots?: {
       createdAt?: string;
+      updatedAt?: string;
     }[];
   };
   hasUnpublishedChanges?: boolean;
@@ -274,7 +275,7 @@ export const NotebookPublishingPopUp = ({
                     <p css={descriptionStyles}>
                       Previous version from{' '}
                       {format(
-                        new Date(notebook.snapshots?.[0].createdAt ?? ''),
+                        new Date(notebook.snapshots?.[0].updatedAt ?? ''),
                         'LLL do, HH:mm'
                       )}
                     </p>
