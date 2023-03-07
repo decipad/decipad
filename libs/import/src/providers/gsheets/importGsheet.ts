@@ -135,9 +135,8 @@ const importOneGsheet = async (
 export const importGsheet = async (
   params: ImportParams,
   options: ImportOptions
-): Promise<ImportResult[]> => {
-  return (options.identifyIslands ? importGsheetIslands : importOneGsheet)(
+): Promise<ImportResult[]> =>
+  (options.identifyIslands ? importGsheetIslands : importOneGsheet)(
     params,
     options
   );
-};

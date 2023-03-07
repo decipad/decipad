@@ -49,11 +49,7 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   const beforeAuthenticate = useCallback(
     async (source: ExternalDataSource) => {
       if (path) {
-        setNodes(
-          editor,
-          { url: source.dataUrl, externalDataSourceId: source.id },
-          { at: path }
-        );
+        setNodes(editor, { proxy: source.dataUrl }, { at: path });
       }
     },
     [editor, path]
@@ -62,6 +58,7 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   const { error, result, retry, authenticate } = useLiveConnection(computer, {
     blockId: element.id,
     url: element.url,
+    proxy: element.proxy,
     source: element.source,
     useFirstRowAsHeader: element.isFirstRowHeaderRow,
     columnTypeCoercions: element.columnTypeCoercions,

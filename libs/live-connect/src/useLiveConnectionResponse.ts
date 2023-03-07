@@ -98,6 +98,7 @@ export const useLiveConnectionResponse = ({
     columnTypeCoercions,
     maxCellCount,
     options,
+    proxy,
     source,
     url,
     useFirstRowAsHeader,
