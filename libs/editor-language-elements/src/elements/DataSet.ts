@@ -21,7 +21,18 @@ export const DataSet: InteractiveLanguageElement = {
   ): Promise<Program> => {
     assertElementType(element, ELEMENT_DATA_SET);
 
+    if (!element.source) return [];
+
     const datasetName = getNodeString(element.children[0]);
+
+    if (element.sourceType === 'notebook-var') {
+      const newVar = decilang`${{ name: datasetName }} = ${{
+        name: getExprRef(element.source),
+      }}`;
+
+      const block = statementToIdentifiedBlock(element.id, newVar, datasetName);
+      return [block];
+    }
 
     const columnReassign = element.children
       .slice(1)

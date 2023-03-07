@@ -212,7 +212,7 @@ export interface ColumnsElement extends BaseElement {
 // -- Data set elements -- //
 export interface DataSetElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET;
-  sourceType?: 'notebook-table' | 'live-connection';
+  sourceType?: 'notebook-table' | 'live-connection' | 'notebook-var';
   source?: string;
   children: [StructuredVarnameElement, ...Array<DataSetRowElement>];
 }

@@ -1,4 +1,5 @@
 import {
+  DataSetElement,
   DataSetRowElement,
   ELEMENT_DATA_SET,
   ELEMENT_DATA_SET_ROW,
@@ -12,7 +13,7 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { parseSimpleValue } from '@decipad/computer';
+import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
 import {
   Button,
   grey100,
@@ -49,6 +50,26 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     editor,
     element,
     'sourceType'
+  );
+
+  const results = computer.results$.useWithSelector(({ blockResults }) =>
+    Object.values(blockResults)
+      .map((blockResult) => {
+        const kind = blockResult.result?.type.kind;
+        if (blockResult.type === 'identified-error') return undefined;
+        if (
+          !(
+            kind === 'string' ||
+            kind === 'number' ||
+            kind === 'boolean' ||
+            kind === 'type-error'
+          )
+        ) {
+          return undefined;
+        }
+        return blockResult;
+      })
+      .filter((n): n is IdentifiedResult => n !== undefined)
   );
 
   const tables = computer.getAllTables$.use();
@@ -93,14 +114,13 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   }, [editor, element]);
 
   const onSelectSource = useCallback(
-    (sourceId: string, sourceType: 'notebook-table' | 'live-connection') => {
+    (sourceId: string, sourceType: DataSetElement['sourceType']) => {
       changeSourceType(sourceType);
       changeSource(sourceId);
 
       const path = findNodePath(editor, element);
       if (!path) return;
 
-      // Not working right now
       if (element.children.length > 1) {
         for (let i = 1; i < element.children.length; i += 1) {
           removeNodes(editor, {
@@ -108,6 +128,8 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
           });
         }
       }
+
+      if (sourceType === 'notebook-var') return;
 
       const availableColumns = computer.getAllColumns$.get(sourceId);
 
@@ -145,6 +167,8 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       ? deciTables.find((t) => t.id === element.source)?.tableName
       : element.sourceType === 'live-connection'
       ? liveTables.find((t) => t.id === element.source)?.tableName
+      : element.sourceType === 'notebook-var'
+      ? element.source
       : '----';
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
@@ -196,13 +220,28 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                     {table.tableName}
                   </MenuItem>
                 ))}
+                {results.map((res) => (
+                  <MenuItem
+                    icon={<Number />}
+                    key={nanoid()}
+                    onSelect={() => {
+                      onSelectSource(res.id, 'notebook-var');
+                    }}
+                  >
+                    {res.id}
+                  </MenuItem>
+                ))}
               </MenuList>
-              <div css={{ width: 16, height: 16 }}>
-                <FolderOpen />
-              </div>
-              <span css={p13Bold}>
-                {element.source && <>{tableColumns.length} Columns</>}
-              </span>
+              {element.sourceType && element.sourceType !== 'notebook-var' && (
+                <>
+                  <div css={{ width: 16, height: 16 }}>
+                    <FolderOpen />
+                  </div>
+                  <span css={p13Bold}>
+                    {element.source && <>{tableColumns.length} Columns</>}
+                  </span>
+                </>
+              )}
             </div>
             {childrenArray.slice(1)}
             <div contentEditable={false} css={{ marginTop: '4px' }}>
