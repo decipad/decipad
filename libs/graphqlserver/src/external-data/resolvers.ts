@@ -10,6 +10,7 @@ import {
 import tables, { paginate } from '@decipad/tables';
 import Resource from '@decipad/graphqlresource';
 import { app } from '@decipad/config';
+import { identity } from 'ramda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
@@ -29,22 +30,21 @@ const externalDataResource = Resource({
   resourceTypeName: 'externaldatasources',
   humanName: 'external data source',
   dataTable: async () => (await tables()).externaldatasources,
-  toGraphql: (d: ExternalDataSourceRecord) => ({
-    ...d,
-    dataUrl: dataUrlFor(d),
-    authUrl: authUrlFor(d),
-  }),
+  toGraphql: identity,
   newRecordFrom: ({
     dataSource,
   }: {
     dataSource: ExternalDataSourceCreateInput;
-  }) => ({
-    id: nanoid(),
-    name: dataSource.name,
-    padId: dataSource.padId,
-    provider: dataSource.provider,
-    externalId: dataSource.externalId,
-  }),
+  }) => {
+    const eds = {
+      id: nanoid(),
+      name: dataSource.name,
+      padId: dataSource.padId,
+      provider: dataSource.provider,
+      externalId: dataSource.externalId,
+    };
+    return eds;
+  },
   updateRecordFrom: (
     record: ExternalDataSourceRecord,
     { dataSource }: { dataSource: ExternalDataSourceUpdateInput }
@@ -108,6 +108,8 @@ const resolvers = {
         })
       ).Items;
     },
+    dataUrl: (d: ExternalDataSourceRecord) => dataUrlFor(d),
+    authUrl: (d: ExternalDataSourceRecord) => authUrlFor(d),
   },
 };
 

@@ -53,6 +53,7 @@ export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
   source?: ImportElementSource;
+  externalDataSourceId?: string;
   isFirstRowHeaderRow: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   children: [LiveConnectionVarNameElement];

@@ -9,7 +9,7 @@ import type {
 } from '@decipad/interfaces';
 
 interface UseLiveConnectionAuthProps {
-  source?: ImportElementSource;
+  provider?: ImportElementSource;
   externalId: string;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
   context: Context<ExternalDataSourcesContextValue>;
@@ -19,8 +19,14 @@ interface LiveConnectionAuthResult {
   authenticate: () => void;
 }
 
+const authUrl = (source: ExternalDataSource): URL => {
+  const url = new URL(source.authUrl);
+  url.searchParams.set('redirect_uri', window.location.href);
+  return url;
+};
+
 export const useLiveConnectionAuth = ({
-  source,
+  provider,
   externalId,
   beforeAuthenticate,
   context,
@@ -31,23 +37,23 @@ export const useLiveConnectionAuth = ({
   const toast = useToast();
   const authenticate = useCallback(async () => {
     try {
-      if (!source) {
+      if (!provider) {
         return;
       }
       const sources = externalDataSources;
-      const sourceWithKey = sources.find(
-        (s) => s.provider === source && s.keys.length > 0
+      let source: ExternalDataSource | undefined = sources.find(
+        (s) => s.provider === provider && s.keys.length > 0
       );
-      if (!sourceWithKey) {
-        const newSource = await createExternalDataSource({
+      if (!source) {
+        source = await createExternalDataSource({
           name: `${source} for notebook ${editor.id}`,
           padId: editor.id,
-          provider: source,
+          provider,
           externalId,
         });
-        await beforeAuthenticate(newSource);
-        window.location.replace(new URL(newSource.authUrl));
       }
+      await beforeAuthenticate(source);
+      window.location.replace(authUrl(source));
     } catch (err) {
       toast((err as Error).message, 'error');
     }
@@ -57,7 +63,7 @@ export const useLiveConnectionAuth = ({
     editor.id,
     externalDataSources,
     externalId,
-    source,
+    provider,
     toast,
   ]);
 

@@ -49,7 +49,11 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   const beforeAuthenticate = useCallback(
     async (source: ExternalDataSource) => {
       if (path) {
-        setNodes(editor, { externalDataSourceId: source.id }, { at: path });
+        setNodes(
+          editor,
+          { url: source.dataUrl, externalDataSourceId: source.id },
+          { at: path }
+        );
       }
     },
     [editor, path]

@@ -93,7 +93,7 @@ export const useLiveConnection = (
 
   // Authentication
   const { authenticate } = useLiveConnectionAuth({
-    source,
+    provider: source,
     externalId: url,
     context: externalDataSourceContext,
     beforeAuthenticate,
