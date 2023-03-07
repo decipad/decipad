@@ -1,16 +1,9 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import { MenuList } from '..';
-import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
-import {
-  markTypeIcons,
-  markTypeNames,
-  markTypes,
-  shapes,
-} from '../../organisms/PlotParams/PlotParams';
+import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
   display,
@@ -151,7 +144,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               captions={['Create view']}
             />
           )}
-          {hideAddDataViewButton ||
+          {/* {hideAddDataViewButton ||
           readOnly ||
           !onAddChartViewButtonPress ? null : (
             <MenuList
@@ -186,7 +179,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 );
               })}
             </MenuList>
-          )}
+          )} */}
         </div>
       </div>
 
