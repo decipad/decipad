@@ -92,6 +92,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const Icon = icons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
+  return <></>;
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
