@@ -1,0 +1,115 @@
+import { css } from '@emotion/react';
+import { DataSetElement } from '@decipad/editor-types';
+import { FC, ReactNode, useState } from 'react';
+import { MenuList } from '../../molecules';
+import { grey100, p12Medium, p13Bold } from '../../primitives';
+import { Button, MenuItem } from '../../atoms';
+import { FolderOpen, Number } from '../../icons';
+
+interface DataSetProps {
+  readonly sourceName: string;
+  readonly sourceType: DataSetElement['sourceType'];
+  readonly results: Array<{
+    id: string;
+    name: string;
+    type: NonNullable<DataSetElement['sourceType']>;
+  }>;
+  readonly columnLength: number;
+  readonly nameChild: ReactNode;
+  readonly rowChildren: ReactNode;
+  readonly onSelectSource: (
+    sourceId: string,
+    sourceType: NonNullable<DataSetElement['sourceType']>
+  ) => void;
+  readonly onAddMapping: () => void;
+}
+
+export const DataSet: FC<DataSetProps> = ({
+  sourceName,
+  sourceType,
+  results,
+  columnLength,
+  nameChild,
+  rowChildren,
+  onSelectSource,
+  onAddMapping,
+}) => {
+  const [open, setOpen] = useState(false);
+  const isTable = sourceType && sourceType !== 'notebook-var';
+
+  return (
+    <div css={parentStyles}>
+      {nameChild}
+      <div css={contentStyles}>
+        <div css={topRowStyles} contentEditable={false}>
+          <MenuList
+            root
+            dropdown
+            open={open}
+            onChangeOpen={setOpen}
+            trigger={<div css={[p12Medium, triggerStyles]}>{sourceName}</div>}
+          >
+            {results.map((res) => (
+              <MenuItem
+                icon={<Number />}
+                key={res.id}
+                onSelect={() => {
+                  onSelectSource(res.id, res.type);
+                }}
+              >
+                {res.name}
+              </MenuItem>
+            ))}
+          </MenuList>
+          {isTable && (
+            <>
+              <div css={{ width: 16, height: 16 }}>
+                <FolderOpen />
+              </div>
+              <span css={p13Bold}>{columnLength} Columns</span>
+            </>
+          )}
+        </div>
+        {rowChildren}
+        {isTable && (
+          <div contentEditable={false} css={{ marginTop: '4px' }}>
+            <Button type="secondary" onClick={onAddMapping}>
+              + Add Mapping
+            </Button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const triggerStyles = css({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  padding: '6px',
+  borderRadius: '4px',
+  minWidth: '80px',
+  width: 'min-content',
+  height: '100%',
+  backgroundColor: grey100.rgb,
+});
+
+const parentStyles = css({
+  display: 'flex',
+  paddingTop: '4px',
+  paddingBottom: '4px',
+});
+
+const topRowStyles = css({
+  display: 'flex',
+  justifyContent: 'start',
+  alignItems: 'center',
+  gap: '4px',
+});
+
+const contentStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+});

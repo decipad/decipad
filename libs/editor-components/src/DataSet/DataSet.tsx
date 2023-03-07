@@ -1,5 +1,4 @@
 import {
-  DataSetElement,
   DataSetRowElement,
   ELEMENT_DATA_SET,
   ELEMENT_DATA_SET_ROW,
@@ -14,32 +13,15 @@ import {
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
-import {
-  Button,
-  grey100,
-  MenuItem,
-  MenuList,
-  p12Medium,
-  p13Bold,
-  StructuredInputLines,
-} from '@decipad/ui';
-import { css } from '@emotion/react';
-import { Children, useCallback, useMemo, useState } from 'react';
-import {
-  findNodePath,
-  getNodeString,
-  nanoid,
-  removeNodes,
-} from '@udecode/plate';
-import { FolderOpen, Number } from 'libs/ui/src/icons';
+import { DataSet as UIDataSet, StructuredInputLines } from '@decipad/ui';
+import { Children, ComponentProps, useCallback, useMemo } from 'react';
+import { findNodePath, nanoid, removeNodes } from '@udecode/plate';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 import { SimpleValueContext, VarResultContext } from '../CodeLine';
 
 export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_DATA_SET);
-
-  const [open, setOpen] = useState(false);
 
   const childrenArray = Children.toArray(children);
   const editor = useTEditorRef();
@@ -71,18 +53,30 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       })
       .filter((n): n is IdentifiedResult => n !== undefined)
   );
+  const bareResults: ComponentProps<typeof UIDataSet>['results'] = results.map(
+    (res) => ({
+      id: res.id,
+      name: computer.getSymbolDefinedInBlock(res.id) ?? '',
+      type: 'notebook-var',
+    })
+  );
 
-  const tables = computer.getAllTables$.use();
-  const deciTables = tables.filter((t) => t.tableName.length > 0);
-  const liveTables = tables
-    .filter((t) => t.tableName.length === 0)
-    .map((t) => ({
-      id: t.id,
-      tableName: computer.getSymbolDefinedInBlock(t.id),
+  const tables: ComponentProps<typeof UIDataSet>['results'] =
+    computer.getAllTables$.use().map((table) => ({
+      id: table.id,
+      name:
+        table.tableName.length === 0
+          ? computer.getSymbolDefinedInBlock(table.id) ?? ''
+          : table.tableName,
+      type: table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
     }));
 
+  const allResults = useMemo(
+    () => [...bareResults, ...tables].filter((r) => r.name.length > 0),
+    [bareResults, tables]
+  );
+
   const tableColumns = computer.getAllColumns$.use(element.source);
-  const datasetName = getNodeString(element.children[0]);
 
   const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
@@ -114,9 +108,12 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   }, [editor, element]);
 
   const onSelectSource = useCallback(
-    (sourceId: string, sourceType: DataSetElement['sourceType']) => {
-      changeSourceType(sourceType);
+    (
+      sourceId: string,
+      sourceType: ComponentProps<typeof UIDataSet>['sourceType']
+    ) => {
       changeSource(sourceId);
+      changeSourceType(sourceType);
 
       const path = findNodePath(editor, element);
       if (!path) return;
@@ -162,135 +159,36 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     [editor, computer.getAllColumns$, element, changeSource, changeSourceType]
   );
 
+  const isTable = element.sourceType && element.sourceType !== 'notebook-var';
+
   const sourceName =
-    element.sourceType === 'notebook-table'
-      ? deciTables.find((t) => t.id === element.source)?.tableName
-      : element.sourceType === 'live-connection'
-      ? liveTables.find((t) => t.id === element.source)?.tableName
-      : element.sourceType === 'notebook-var'
-      ? computer.getSymbolDefinedInBlock(element.source || '') ?? 'No name'
-      : '----';
+    element.sourceType === 'notebook-var'
+      ? bareResults.find((res) => res.id === element.source)?.name
+      : tables.find((res) => res.name === element.source)?.name;
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
   const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
 
   return (
-    <DraggableBlock element={element} blockKind="structured">
+    <DraggableBlock element={element} blockKind="structured" {...attributes}>
       <StructuredInputLines>
-        <div css={parentStyles} {...attributes}>
-          <SimpleValueContext.Provider value={dummySimpleValue}>
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
-          </SimpleValueContext.Provider>
-          <div css={contentStyles}>
-            <div contentEditable={false} css={topRowStyles}>
-              <MenuList
-                root
-                dropdown
-                open={open}
-                onChangeOpen={setOpen}
-                trigger={
-                  <div css={[triggerStyles, p12Medium]}>{sourceName}</div>
-                }
-              >
-                {deciTables
-                  .filter((table) => table.tableName !== datasetName)
-                  .map((table) => (
-                    <MenuItem
-                      icon={<Number />}
-                      key={nanoid()}
-                      onSelect={() => {
-                        changeSourceType('notebook-table');
-                        changeSource(table.id);
-                        onSelectSource(table.id, 'notebook-table');
-                      }}
-                    >
-                      {table.tableName}
-                    </MenuItem>
-                  ))}
-                {liveTables.map((table) => (
-                  <MenuItem
-                    icon={<Number />}
-                    key={nanoid()}
-                    onSelect={() => {
-                      onSelectSource(table.id, 'live-connection');
-                    }}
-                  >
-                    {table.tableName}
-                  </MenuItem>
-                ))}
-                {results
-                  .filter((r) => r.id !== element.id)
-                  .map((res) => (
-                    <MenuItem
-                      icon={<Number />}
-                      key={nanoid()}
-                      onSelect={() => {
-                        onSelectSource(res.id, 'notebook-var');
-                      }}
-                    >
-                      {computer.getSymbolDefinedInBlock(res.id) ?? 'No name'}
-                    </MenuItem>
-                  ))}
-              </MenuList>
-              {element.sourceType && element.sourceType !== 'notebook-var' && (
-                <>
-                  <div css={{ width: 16, height: 16 }}>
-                    <FolderOpen />
-                  </div>
-                  <span css={p13Bold}>
-                    {element.source && <>{tableColumns.length} Columns</>}
-                  </span>
-                </>
-              )}
-            </div>
-            {childrenArray.slice(1)}
-            <div contentEditable={false} css={{ marginTop: '4px' }}>
-              <Button type="secondary" onClick={addMapping}>
-                + Add Mapping
-              </Button>
-            </div>
-          </div>
-        </div>
+        <UIDataSet
+          sourceName={sourceName ?? '-----'}
+          sourceType={element.sourceType}
+          results={allResults}
+          columnLength={isTable ? tableColumns.length : 0}
+          nameChild={
+            <SimpleValueContext.Provider value={dummySimpleValue}>
+              <VarResultContext.Provider value={lineResult}>
+                {childrenArray[0]}
+              </VarResultContext.Provider>
+            </SimpleValueContext.Provider>
+          }
+          rowChildren={childrenArray.slice(1)}
+          onSelectSource={onSelectSource}
+          onAddMapping={addMapping}
+        />
       </StructuredInputLines>
     </DraggableBlock>
   );
 };
-
-const triggerStyles = css({
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-  padding: '6px',
-  borderRadius: '4px',
-  minWidth: '80px',
-  width: 'min-content',
-  height: '100%',
-  backgroundColor: grey100.rgb,
-});
-
-const parentStyles = css({
-  display: 'flex',
-  paddingTop: '4px',
-  paddingBottom: '4px',
-});
-
-const nameStyles = css({
-  display: 'flex',
-  width: 'min-content',
-  marginRight: '12px',
-});
-
-const topRowStyles = css({
-  display: 'flex',
-  justifyContent: 'start',
-  alignItems: 'center',
-  gap: '4px',
-});
-
-const contentStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-});
