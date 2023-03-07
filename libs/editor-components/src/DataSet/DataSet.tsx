@@ -12,6 +12,7 @@ import {
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
+import { parseSimpleValue } from '@decipad/computer';
 import {
   Button,
   grey100,
@@ -22,7 +23,7 @@ import {
   StructuredInputLines,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { Children, useCallback, useState } from 'react';
+import { Children, useCallback, useMemo, useState } from 'react';
 import {
   findNodePath,
   getNodeString,
@@ -32,7 +33,7 @@ import {
 import { FolderOpen, Number } from 'libs/ui/src/icons';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
-import { VarResultContext } from '../CodeLine';
+import { SimpleValueContext, VarResultContext } from '../CodeLine';
 
 export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_DATA_SET);
@@ -146,13 +147,18 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       ? liveTables.find((t) => t.id === element.source)?.tableName
       : '----';
 
+  // HACK: To display the right colour on the varname, we give it a dummy simple value.
+  const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
+
   return (
     <DraggableBlock element={element} blockKind="structured">
       <StructuredInputLines>
         <div css={parentStyles} {...attributes}>
-          <VarResultContext.Provider value={lineResult}>
-            <div css={nameStyles}>{childrenArray[0]}</div>
-          </VarResultContext.Provider>
+          <SimpleValueContext.Provider value={dummySimpleValue}>
+            <VarResultContext.Provider value={lineResult}>
+              <div css={nameStyles}>{childrenArray[0]}</div>
+            </VarResultContext.Provider>
+          </SimpleValueContext.Provider>
           <div css={contentStyles}>
             <div contentEditable={false} css={topRowStyles}>
               <MenuList

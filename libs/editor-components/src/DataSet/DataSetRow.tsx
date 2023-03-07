@@ -8,13 +8,14 @@ import {
   assertElementType,
   useElementMutatorCallback,
 } from '@decipad/editor-utils';
+import { parseSimpleValue } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { cssVar, MenuItem, MenuList, StructuredInputUnits } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { findNodePath, getParentNode, removeNodes } from '@udecode/plate';
 import { Caret, Number, Trash } from 'libs/ui/src/icons';
-import { useCallback, useState } from 'react';
-import { VarResultContext } from '../CodeLine';
+import { useCallback, useMemo, useState } from 'react';
+import { SimpleValueContext, VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
 export const DataSetRow: PlateComponent = ({
@@ -53,6 +54,9 @@ export const DataSetRow: PlateComponent = ({
       : c.columnName === element.sourceColumn
   );
 
+  // HACK: To display the right colour on the varname, we give it a dummy simple value.
+  const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
+
   return (
     <div {...attributes} css={styles}>
       <div
@@ -63,9 +67,11 @@ export const DataSetRow: PlateComponent = ({
           minWidth: '120px',
         }}
       >
-        <VarResultContext.Provider value={lineResult}>
-          {children}
-        </VarResultContext.Provider>
+        <SimpleValueContext.Provider value={dummySimpleValue}>
+          <VarResultContext.Provider value={lineResult}>
+            {children}
+          </VarResultContext.Provider>
+        </SimpleValueContext.Provider>
       </div>
       <div
         contentEditable={false}
@@ -103,11 +109,7 @@ export const DataSetRow: PlateComponent = ({
         </MenuList>
       </div>
       <div css={typeStyles} contentEditable={false}>
-        <StructuredInputUnits
-          unit={element.unit}
-          onChangeUnit={onChangeUnit}
-          showUnit={true}
-        />
+        <StructuredInputUnits unit={element.unit} onChangeUnit={onChangeUnit} />
       </div>
       <aside
         contentEditable={false}
