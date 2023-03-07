@@ -2,7 +2,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
-import { FormulasDrawer, TableButton } from '../../organisms';
+import { FormulasDrawer } from '../../organisms';
 import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
@@ -92,7 +92,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   const Icon = icons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
-  return <></>;
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
@@ -122,7 +121,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        <div css={css({ display: 'inline-flex' })}>
+        {/* <div css={css({ display: 'inline-flex' })}>
           {showToggleCollapsedButton && setCollapsed ? (
             <TableButton
               setState={setCollapsed}
@@ -145,7 +144,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               captions={['Create view']}
             />
           )}
-          {/* {hideAddDataViewButton ||
+          {hideAddDataViewButton ||
           readOnly ||
           !onAddChartViewButtonPress ? null : (
             <MenuList
@@ -180,8 +179,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 );
               })}
             </MenuList>
-          )} */}
-        </div>
+          )}
+        </div> */}
       </div>
 
       {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
