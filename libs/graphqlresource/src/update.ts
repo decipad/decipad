@@ -41,7 +41,9 @@ export function update<
     context: GraphqlContext
   ) {
     const resource = `/${resourceType.resourceTypeName}/${input.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'WRITE');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'WRITE');
+    }
     const data = await resourceType.dataTable();
     const oldRecord = await data.get({ id: input.id });
     if (!oldRecord) {

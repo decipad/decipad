@@ -41,7 +41,9 @@ export function shareWithSecret<
   ) {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
 
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const actorUser = requireUser(context);
 
     const data = await resourceType.dataTable();

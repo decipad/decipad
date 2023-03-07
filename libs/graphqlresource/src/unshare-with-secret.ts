@@ -33,7 +33,9 @@ export function unshareWithSecret<
     context: GraphqlContext
   ) {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const data = await tables();
     const permissions = await data.permissions.query({
       IndexName: 'byResourceAndSecret',

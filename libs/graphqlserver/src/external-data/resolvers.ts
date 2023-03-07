@@ -54,6 +54,7 @@ const externalDataResource = Resource({
       ...dataSource,
     };
   },
+  skipPermissions: true,
 });
 
 const resolvers = {

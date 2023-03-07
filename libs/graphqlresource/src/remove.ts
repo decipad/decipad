@@ -29,7 +29,9 @@ export function remove<
     context: GraphqlContext
   ) {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const data = await resourceType.dataTable();
     await Promise.all([
       data.delete({ id: args.id }),

@@ -37,7 +37,9 @@ export function shareWithUser<
     context: GraphqlContext
   ) => {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const actorUser = requireUser(context);
 
     const data = await resourceType.dataTable();
@@ -46,19 +48,21 @@ export function shareWithUser<
       throw new UserInputError(`no such ${resourceType.humanName}`);
     }
 
-    const permission: Parameters<typeof createResourcePermission>[0] = {
-      userId: args.userId,
-      givenByUserId: actorUser.id,
-      resourceUri: resource,
-      type: args.permissionType,
-      canComment: !!args.canComment,
-    };
-    if (resourceType.parentResourceUriFromRecord) {
-      permission.parentResourceUri =
-        resourceType.parentResourceUriFromRecord(record);
-    }
+    if (!resourceType.skipPermissions) {
+      const permission: Parameters<typeof createResourcePermission>[0] = {
+        userId: args.userId,
+        givenByUserId: actorUser.id,
+        resourceUri: resource,
+        type: args.permissionType,
+        canComment: !!args.canComment,
+      };
+      if (resourceType.parentResourceUriFromRecord) {
+        permission.parentResourceUri =
+          resourceType.parentResourceUriFromRecord(record);
+      }
 
-    await createResourcePermission(permission);
+      await createResourcePermission(permission);
+    }
 
     return record;
   };

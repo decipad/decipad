@@ -22,14 +22,15 @@ export const handler = handle(
     if (!id) {
       throw Boom.badRequest('missing parameters');
     }
-    const resource = `/externaldatasources/${id}`;
-    await expectAuthorized({ resource, user, permissionType: 'READ' });
 
     const data = await tables();
     const externalDataSource = await data.externaldatasources.get({ id });
     if (!externalDataSource) {
       throw Boom.notFound();
     }
+
+    const resource = `/pads/${externalDataSource.padId}`;
+    await expectAuthorized({ resource, user, permissionType: 'READ' });
 
     const provider = externalDataProvider(externalDataSource.provider);
 

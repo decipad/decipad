@@ -38,7 +38,9 @@ export function shareWithRole<
   ) => {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
 
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const actingUser = requireUser(context);
 
     const data = await resourceType.dataTable();

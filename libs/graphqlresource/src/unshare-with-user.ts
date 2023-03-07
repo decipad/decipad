@@ -35,7 +35,9 @@ export function unshareWithUser<
     context: GraphqlContext
   ) {
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    }
     const { permissions } = await tables();
     await permissions.delete({
       id: `/users/${args.userId}/roles/null${resource}`,

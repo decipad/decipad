@@ -6,7 +6,7 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized } from './authorization';
-import { Resource } from './';
+import { Resource } from '.';
 
 export type UnshareWithRoleArgs = {
   id: ID;
@@ -28,10 +28,13 @@ export function unshareWithRole<
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): UnshareWithRoleFunction {
   return async function (
-    _: any,
+    _: unknown,
     args: UnshareWithRoleArgs,
     context: GraphqlContext
   ) {
+    if (!resourceType.skipPermissions) {
+      return;
+    }
     const resource = `/${resourceType.resourceTypeName}/${args.id}`;
     await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
     const data = await tables();
