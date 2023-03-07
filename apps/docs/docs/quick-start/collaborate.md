@@ -7,6 +7,8 @@ sidebar_class_name: new
 
 **Invite teammates to collaborate** on your notebooks by following these steps:
 
+![Invites](./img/Invites.png)
+
 1. Click the + button on the top bar of your notebook.
 2. Select a role for the person you want to invite.
 2. Add their email address.
