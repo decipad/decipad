@@ -130,6 +130,7 @@ interface NotebookSharingPopUpProps {
     snapshots?: {
       createdAt?: string;
       updatedAt?: string;
+      snapshotName?: string;
     }[];
   };
   hasUnpublishedChanges?: boolean;
@@ -139,6 +140,8 @@ interface NotebookSharingPopUpProps {
   onRestore?: () => void;
   onUnpublish?: () => void;
 }
+
+const SNAPSHOT_NAME = 'Published 1';
 
 /**
  * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
@@ -177,6 +180,10 @@ export const NotebookPublishingPopUp = ({
       newIsPublished ? onPublish() : onUnpublish();
     },
     [onPublish, onUnpublish]
+  );
+
+  const currentSnapshot = notebook.snapshots?.find(
+    (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
   return (
@@ -272,13 +279,20 @@ export const NotebookPublishingPopUp = ({
                 hasUnpublishedChanges &&
                 !isEmpty(notebook.snapshots) && (
                   <div css={groupStyles}>
-                    <p css={descriptionStyles}>
-                      Previous version from{' '}
-                      {format(
-                        new Date(notebook.snapshots?.[0].updatedAt ?? ''),
-                        'LLL do, HH:mm'
-                      )}
-                    </p>
+                    {(currentSnapshot?.createdAt ||
+                      currentSnapshot?.updatedAt) && (
+                      <p css={descriptionStyles} data-testid="version-date">
+                        Previous version from{' '}
+                        {format(
+                          new Date(
+                            currentSnapshot.updatedAt ??
+                              currentSnapshot.createdAt ??
+                              ''
+                          ),
+                          'LLL do, HH:mm'
+                        )}
+                      </p>
+                    )}
                     <div css={horizontalGroupStyles}>
                       <Button
                         type="primaryBrand"

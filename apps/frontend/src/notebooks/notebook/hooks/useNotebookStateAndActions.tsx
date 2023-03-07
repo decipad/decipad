@@ -276,9 +276,9 @@ export const useNotebookStateAndActions = ({
 
   // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
   // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
-  const snapshot = notebook?.snapshots.filter(
+  const snapshot = notebook?.snapshots.find(
     (s) => s.snapshotName === SNAPSHOT_NAME
-  )[0];
+  );
   useEffect(() => {
     if (!docsync || !snapshot || !isPublic) {
       return;
