@@ -145,7 +145,7 @@ const resolvers = {
         data.permissions,
         q,
         page,
-        resourcePermissionToSharedResource
+        { map: resourcePermissionToSharedResource }
       );
     },
   },

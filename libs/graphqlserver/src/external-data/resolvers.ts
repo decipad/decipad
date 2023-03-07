@@ -77,7 +77,8 @@ const resolvers = {
             ':padId': notebookId,
           },
         },
-        page
+        page,
+        { gqlType: 'ExternalDataSource' }
       );
     },
   },

@@ -70,10 +70,12 @@ const resolvers = {
         data.usertaggedresources,
         query,
         page,
-        async (userTaggedResource: UserTaggedResourceRecord) => {
-          const resource = parseResourceUri(userTaggedResource.resource_uri);
-          assert.strictEqual(resource.type, 'pads');
-          return data.pads.get({ id: resource.id });
+        {
+          map: async (userTaggedResource: UserTaggedResourceRecord) => {
+            const resource = parseResourceUri(userTaggedResource.resource_uri);
+            assert.strictEqual(resource.type, 'pads');
+            return data.pads.get({ id: resource.id });
+          },
         }
       );
     },
