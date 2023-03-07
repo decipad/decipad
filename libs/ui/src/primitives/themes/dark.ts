@@ -1,4 +1,5 @@
 import {
+  black,
   blue100,
   blue200,
   blue300,
@@ -58,6 +59,8 @@ export const theme: CssVariables = {
 
   cellDateSelected: brand500.hex,
 
+  formulaUnitBackground: black.hex,
+
   errorColor: red500.hex,
 
   borderColor: dark500.hex,
@@ -96,6 +99,7 @@ export const theme: CssVariables = {
   iconColorLight: offWhite.hex,
 
   tooltipBackground: dark300.hex,
+  tooltipCodeBackground: offBlack.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,

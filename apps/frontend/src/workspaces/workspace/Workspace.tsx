@@ -201,7 +201,7 @@ const Workspace: FC = () => {
     setCtaDismissed(true);
   }, []);
 
-  const { data: workspaceData } = result;
+  const { data: workspaceData, fetching } = result;
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
@@ -278,6 +278,16 @@ const Workspace: FC = () => {
     ]
   );
 
+  if (fetching) {
+    return (
+      <Dashboard
+        sidebar={<DashboardSidebarPlaceholder />}
+        topbar={<TopbarPlaceholder />}
+        notebookList={<NotebookListPlaceholder />}
+      />
+    );
+  }
+
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
@@ -318,7 +328,7 @@ const Workspace: FC = () => {
         showFeedback={showFeedback}
         Heading="h1"
         name={user?.self?.name || 'Me'}
-        email={session.user.email || 'me@example.com'}
+        email={session.user?.email || 'me@example.com'}
         onLogout={signoutCallback}
         activeWorkspace={{
           ...currentWorkspace,
