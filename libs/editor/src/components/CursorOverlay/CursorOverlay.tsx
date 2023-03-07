@@ -3,7 +3,7 @@ import {
   CursorOverlay as PlateCursorOverlay,
   CursorOverlayProps,
 } from '@udecode/plate';
-import { cursorStore } from '@decipad/editor-plugins';
+import { cursorStore } from '@decipad/react-contexts';
 
 // TODO: styling once plate decouples SC
 export const CursorOverlay = (props: CursorOverlayProps<CursorData>) => {

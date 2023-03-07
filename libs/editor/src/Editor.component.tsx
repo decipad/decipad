@@ -72,9 +72,6 @@ const InsidePlate = ({
 export const Editor = (props: EditorProps) => {
   const { loaded, isSavedRemotely, editor, readOnly } = props;
 
-  // Cursor remote presence
-  // useCursors(editor);
-
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
   const onChange = useCallback(() => {

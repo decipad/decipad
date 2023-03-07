@@ -1,5 +1,5 @@
-import { cursorStore } from '@decipad/editor-plugins';
 import { ComponentProps, FC, RefObject } from 'react';
+import { cursorStore } from '@decipad/react-contexts';
 import { RemoteAvatarOverlay as UIRemoteAvatarOverlay } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { RemoteAvatar } from './RemoteAvatar';

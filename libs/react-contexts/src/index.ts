@@ -11,3 +11,5 @@ export * from './editor-block-parent-ref';
 export * from './editor-user-interactions';
 export * from './editor-styles';
 export * from './theme';
+
+export * from './stores/cursorStore';

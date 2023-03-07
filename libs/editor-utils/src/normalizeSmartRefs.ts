@@ -5,6 +5,7 @@ import {
   MyNode,
   SmartRefElement,
 } from '@decipad/editor-types';
+import { cursorStore } from '@decipad/react-contexts';
 import {
   getNextNode,
   getNodeString,
@@ -92,6 +93,22 @@ const handleTextNode = (
         const start = { path, offset: token.start };
         const end = { path, offset: token.end };
         const textRange = { anchor: start, focus: end };
+
+        const cursors = cursorStore.get.cursors();
+        if (Array.isArray(cursors)) {
+          // TODO Sometimes an array, sometimes not
+          for (const cursor of cursors) {
+            if (
+              Range.isRange(cursor.selection) &&
+              Range.intersection(cursor, textRange)
+            ) {
+              // Someone else is here! Leave it alone
+              // Otherwise we're sending them a smartref they don't want
+              return false;
+            }
+          }
+        }
+
         const inside =
           editor.selection && !!Range.intersection(editor.selection, textRange);
 
