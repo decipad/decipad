@@ -6,17 +6,20 @@ import { exportNotebookWithAttachments } from '@decipad/services/notebooks';
 import handle from '../handle';
 
 export const handler = handle(async (event) => {
-  const padId = getDefined(getDefined(event.pathParameters).padid);
+  const notebookId = getDefined(getDefined(event.pathParameters).padid);
 
   const [{ user }] = await expectAuthenticated(event);
   if (!user) {
     throw Boom.forbidden('Needs authentication');
   }
 
-  const resource = `/pads/${padId}`;
+  const resource = `/pads/${notebookId}`;
   await expectAuthorized({ resource, user, permissionType: 'READ' });
 
-  const response = await exportNotebookWithAttachments(padId, event.body);
+  const response = await exportNotebookWithAttachments({
+    notebookId,
+    remoteUpdates: event.body,
+  });
   return {
     statusCode: 200,
     headers: {
