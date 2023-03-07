@@ -11,6 +11,8 @@ Create inline calculations on your notebook with **Formula Blocks**, they help y
 * Clearly label your input data - Instead of $A$1 you can read formulas like a story.
 * Rearrange as you please - either in a compact list, or placed where they make the most sense contextually, like cells but unchained.
 
+![Formula Block](./img/SI_EXAMPLES.png)
+
 ## Add a Formula Block to you Notebook
 
 To **add a new formula** to your notebook:
@@ -36,23 +38,32 @@ Assign variable names to your formulas to reuse on other calculations. Variables
 
 Decipad supports all the operations you would except.
 
-* Addition
-* Subtraction
-* Multiplication
-* Division
-* Exponents
+
+![Formula Block](./img/SI_EXAMPLES5.png)
 
 ### Percentages Work out-of-the-box 
 
 Percentages are supported on calculations.
 
-![Percentage](https://user-images.githubusercontent.com/12210180/197986934-266c9c20-9162-40bb-b2c1-84d80aa820b0.png)
+![Formula Block](./img/SI_EXAMPLES3.png)
 
 ## Create Numbers Inputs to Reuse
 
 Add Number Inputs to define numbers to reuse with your formulas. This helps you add context to that number and make it easier to reause across your model.
 
-### Define Units for your Numbers
+![Formula Block](./img/SI_EXAMPLES2.png)
+
+### Pick a Unit for your Numbers
+
+Specify the units of any number to add extra context to your calculations.
+
+- To **add units to a number**, write the unit after any number and Decipad will understand it.
+
+![Formula Block](./img/SI_EXAMPLES4.png)
+
+Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
+
+### Define Custom Units for your Numbers
 
 Specify the units of any number to add extra context to your calculations.
 
