@@ -68,7 +68,6 @@ const exportPadBackups = async (notebookId: string): Promise<string> => {
     },
   })) {
     const s = snapshot && (await snapshotFromDbSnapshot(snapshot));
-    console.log('S:', s);
     if (!s) {
       continue;
     }
