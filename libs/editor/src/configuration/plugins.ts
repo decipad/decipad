@@ -3,6 +3,7 @@ import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { noopPromise } from '@decipad/editor-utils';
 import {
+  createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
@@ -17,7 +18,6 @@ import {
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createEvalPlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
@@ -158,6 +158,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
+      createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
 
@@ -192,7 +193,6 @@ export const plugins = ({
       createSmartRefPlugin(),
 
       // language
-      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),
