@@ -180,7 +180,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
         <div css={parentStyles} {...attributes}>
           <SimpleValueContext.Provider value={dummySimpleValue}>
             <VarResultContext.Provider value={lineResult}>
-              <div css={nameStyles}>{childrenArray[0]}</div>
+              {childrenArray[0]}
             </VarResultContext.Provider>
           </SimpleValueContext.Provider>
           <div css={contentStyles}>
