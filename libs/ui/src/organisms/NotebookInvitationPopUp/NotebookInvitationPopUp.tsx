@@ -95,7 +95,7 @@ const invitationFormStyles = css({
   },
 });
 
-const disclaimerStyles = css(p14Medium, {
+const disclaimerStyles = css(p13Regular, {
   display: 'flex',
   alignItems: 'flex-start',
   padding: '8px',
