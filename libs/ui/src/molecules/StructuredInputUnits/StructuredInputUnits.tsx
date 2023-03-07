@@ -107,23 +107,7 @@ const u = (unit: string | UnitOfMeasure): AST.Expression | '%' | undefined => {
   return { type: 'ref', args: [unit.pretty || unit.name] };
 };
 
-function formatUnit(
-  unit: StructuredInputUnitsProps['unit'],
-  showUnit: boolean
-): string {
-  if (!unit) return '';
-  if (unit === '%') return 'Percentage';
-
-  if (showUnit) {
-    const formattedUnit = simpleValueUnitToString(parseSimpleValueUnit(unit));
-    return formattedUnit ?? '';
-  }
-
-  return unitCategories[unit.args[0]?.toString() || ''];
-}
-
 export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
-  showUnit = false,
   unit,
   onChangeUnit,
   readOnly = false,
