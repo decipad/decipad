@@ -21,6 +21,7 @@ export interface LiveConnectionWorker {
   subscribe: (
     props: {
       url: string;
+      proxy?: string;
       source?: ImportElementSource;
       options: RequestInit | undefined;
       useFirstRowAsHeader?: boolean;
@@ -35,6 +36,7 @@ export interface LiveConnectionWorker {
 
 export interface SubscribeParams {
   url: string;
+  proxy?: string;
   source?: ImportElementSource;
   options?: RequestInit;
   pollIntervalSeconds?: number;

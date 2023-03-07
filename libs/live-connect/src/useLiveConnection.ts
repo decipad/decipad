@@ -24,6 +24,7 @@ export interface LiveConnectionResult {
 export interface LiveConnectionProps {
   blockId: string;
   url: string;
+  proxy?: string;
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
@@ -39,6 +40,7 @@ export const useLiveConnection = (
   {
     blockId,
     url,
+    proxy,
     options,
     source,
     useFirstRowAsHeader,
@@ -55,6 +57,7 @@ export const useLiveConnection = (
     retry,
   } = useLiveConnectionResponse({
     url,
+    proxy,
     options,
     source,
     useFirstRowAsHeader,

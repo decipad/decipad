@@ -96,9 +96,16 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
     return;
   }
 
-  const imports = await tryImport(computer, new URL(url), source, {
-    identifyIslands,
-  });
+  const imports = await tryImport(
+    {
+      computer,
+      url: new URL(url),
+      provider: source,
+    },
+    {
+      identifyIslands,
+    }
+  );
 
   return Promise.all(
     imports.map(async (imp) => {

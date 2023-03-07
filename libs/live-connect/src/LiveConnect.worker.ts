@@ -46,9 +46,12 @@ const tryImportHere = async (
   if (sub) {
     try {
       const results = await tryImport(
-        computer,
-        new URL(sub.params.url),
-        sub.params.source,
+        {
+          computer,
+          url: new URL(sub.params.url),
+          proxy: sub.params.proxy ? new URL(sub.params.proxy) : undefined,
+          provider: sub.params.source,
+        },
         {
           useFirstRowAsHeader: sub.params.useFirstRowAsHeader,
           columnTypeCoercions: sub.params.columnTypeCoercions,
@@ -109,7 +112,8 @@ const hasCircularDependency = (subscriptionRequest: Subscription): boolean => {
   for (const subscription of subscriptions.values()) {
     if (
       subscription.params.source === subscriptionRequest.params.source &&
-      subscription.params.url === subscriptionRequest.params.url
+      subscription.params.url === subscriptionRequest.params.url &&
+      subscription.params.proxy === subscriptionRequest.params.proxy
     ) {
       return true;
     }

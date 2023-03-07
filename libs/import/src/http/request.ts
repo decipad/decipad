@@ -17,7 +17,8 @@ interface RequestResponse {
 
 export async function request(
   url: URL,
-  json = false
+  json = false,
+  { proxy }: { proxy?: URL } = {}
 ): Promise<RequestResponse> {
   const fetchOptions = {
     method: 'GET',
@@ -25,7 +26,10 @@ export async function request(
       Referer: global.location.toString(),
     },
   };
-  const response = await fetch(url.toString(), fetchOptions);
+  const fetchUrl = proxy
+    ? `${proxy.toString()}?url=${encodeURIComponent(url.toString())}`
+    : url.toString();
+  const response = await fetch(fetchUrl, fetchOptions);
 
   if (!response.ok) {
     await handleResponseError(response);

@@ -18,6 +18,7 @@ export interface LiveConnectionResponseResult {
 
 export interface LiveConnectionProps {
   url: string;
+  proxy?: string;
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
@@ -28,6 +29,7 @@ export interface LiveConnectionProps {
 
 export const useLiveConnectionResponse = ({
   url,
+  proxy,
   source,
   options,
   useFirstRowAsHeader,
@@ -49,6 +51,7 @@ export const useLiveConnectionResponse = ({
           unsubscribe = await worker.subscribe(
             {
               url,
+              proxy,
               options,
               source,
               useFirstRowAsHeader,
