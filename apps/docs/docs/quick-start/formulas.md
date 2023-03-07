@@ -36,20 +36,20 @@ Assign variable names to your formulas to reuse on other calculations. Variables
 
 ### Supported Operations for Formulas
 
-Decipad supports all the operations you would except.
+Decipad supports all the operations you would except. `Addition`, `Subtraction`, `Multiplication`, `Division` and `Exponents`.
 
 
 ![Formula Block](./img/SI_EXAMPLES5.png)
 
 ### Percentages Work out-of-the-box 
 
-Percentages are supported on calculations.
+Percentages are supported on formulas. Just use them as normal numbers.
 
 ![Formula Block](./img/SI_EXAMPLES3.png)
 
 ## Create Numbers Inputs to Reuse
 
-Add Number Inputs to define numbers to reuse with your formulas. This helps you add context to that number and make it easier to reause across your model.
+Add `Number Inputs` to define numbers to reuse with your formulas. This helps you add context to that number and make it easier to reause across your model.
 
 ![Formula Block](./img/SI_EXAMPLES2.png)
 
@@ -57,21 +57,14 @@ Add Number Inputs to define numbers to reuse with your formulas. This helps you 
 
 Specify the units of any number to add extra context to your calculations.
 
-- To **add units to a number**, write the unit after any number and Decipad will understand it.
+- To **add units to a number**, click the dropdown picker to select a new unit.
+- To **add custom units to a number**, click the dropdown picker and add it to the `create custom` field.
 
 ![Formula Block](./img/SI_EXAMPLES4.png)
 
 Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
 
-### Define Custom Units for your Numbers
-
-Specify the units of any number to add extra context to your calculations.
-
-- To **add units to a number**, write the unit after any number and Decipad will understand it.
-
-![Units](https://user-images.githubusercontent.com/12210180/197987100-ac541d8b-26e6-41c9-8c02-708936e28f2e.png)
-
-Check the [list of units Decipad supports by default](/docs/basic-concepts/supported-units).
+<br/>
 
 ---
 
