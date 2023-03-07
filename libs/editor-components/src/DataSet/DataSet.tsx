@@ -168,7 +168,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       : element.sourceType === 'live-connection'
       ? liveTables.find((t) => t.id === element.source)?.tableName
       : element.sourceType === 'notebook-var'
-      ? element.source
+      ? computer.getSymbolDefinedInBlock(element.source || '') ?? 'No name'
       : '----';
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
@@ -220,17 +220,19 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
                     {table.tableName}
                   </MenuItem>
                 ))}
-                {results.map((res) => (
-                  <MenuItem
-                    icon={<Number />}
-                    key={nanoid()}
-                    onSelect={() => {
-                      onSelectSource(res.id, 'notebook-var');
-                    }}
-                  >
-                    {res.id}
-                  </MenuItem>
-                ))}
+                {results
+                  .filter((r) => r.id !== element.id)
+                  .map((res) => (
+                    <MenuItem
+                      icon={<Number />}
+                      key={nanoid()}
+                      onSelect={() => {
+                        onSelectSource(res.id, 'notebook-var');
+                      }}
+                    >
+                      {computer.getSymbolDefinedInBlock(res.id) ?? 'No name'}
+                    </MenuItem>
+                  ))}
               </MenuList>
               {element.sourceType && element.sourceType !== 'notebook-var' && (
                 <>
