@@ -40,6 +40,7 @@ Notebook access roles:
 
 **To find notebooks shared with you**, go to your workspace and select `Shared with me` on the left **Alternatively**, you can click the link we send to your email each time someone shares a notebook with you.
 
+<br/>
 
 ---
 
