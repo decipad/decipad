@@ -153,7 +153,8 @@ const importOneGsheet = async (
     };
     return [importResult];
   } catch (err) {
-    console.error(err);
+    // eslint-disable-next-line no-console
+    console.error('Error importing one Gsheet', err);
     captureException(err as Error);
     return [errorResult((err as Error).message)];
   }
