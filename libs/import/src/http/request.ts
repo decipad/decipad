@@ -44,6 +44,8 @@ export async function request(
 
 async function handleResponseError(response: Response) {
   const responseBodyString = await response.text();
+  // eslint-disable-next-line no-console
+  console.error('Error response', responseBodyString);
   let responseBodyJson: ErrorResponseBody | undefined;
   try {
     responseBodyJson = JSON.parse(responseBodyString as string);

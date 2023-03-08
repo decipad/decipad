@@ -1,7 +1,5 @@
 import { app } from '@decipad/config';
 import { provider as externalDataProvider } from '@decipad/externaldata';
-import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
@@ -12,12 +10,11 @@ import {
 import { nanoid } from 'nanoid';
 import { OAuth2 } from 'oauth';
 import { stringify as encodeCookie } from 'simple-cookie';
+import { checkNotebookAccess } from './checkNotebookAccess';
 
 export const auth = async (
   event: APIGatewayProxyEvent
 ): Promise<APIGatewayProxyResultV2> => {
-  const [credentials] = await expectAuthenticated(event);
-  const { user } = credentials;
   const { id } = event.pathParameters || {};
   if (!id) {
     throw Boom.badRequest('missing parameters');
@@ -29,8 +26,7 @@ export const auth = async (
     throw Boom.notFound();
   }
 
-  const resource = `/pads/${externalDataSource.padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  await checkNotebookAccess(externalDataSource.padId, event);
 
   const provider = externalDataProvider(externalDataSource.provider);
 

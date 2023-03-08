@@ -1,8 +1,6 @@
 import { ExternalKeyRecord } from '@decipad/backendtypes';
 import { app, thirdParty as thirdPartyConfig } from '@decipad/config';
 import { provider as externalDataProvider } from '@decipad/externaldata';
-import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import {
@@ -15,12 +13,11 @@ import { OAuth2 } from 'oauth';
 import { parse as decodeCookie } from 'simple-cookie';
 import { getDefined } from '@decipad/utils';
 import { HttpError, timestamp } from '@decipad/backend-utils';
+import { checkNotebookAccess } from './checkNotebookAccess';
 
 export const callback = async (
   event: APIGatewayProxyEvent
 ): Promise<HttpResponse> => {
-  const [{ user }] = await expectAuthenticated(event);
-
   const cookies = event.cookies?.map((c) => decodeCookie(c));
   const id = cookies?.find((c) => c.name === 'externaldatasourceid')?.value;
   const { code } =
@@ -38,8 +35,7 @@ export const callback = async (
     throw Boom.notFound();
   }
 
-  const resource = `/pads/${externalDataSource.padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  await checkNotebookAccess(externalDataSource.padId, event);
 
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),

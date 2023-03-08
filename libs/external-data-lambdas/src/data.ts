@@ -2,28 +2,14 @@ import {
   ExternalDataSourceRecord,
   ExternalKeyRecord,
   Handler,
-  User,
 } from '@decipad/backendtypes';
-import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
 import { APIGatewayProxyResultV2 } from 'aws-lambda';
 import fetch from 'isomorphic-fetch';
+import { checkNotebookAccess } from './checkNotebookAccess';
 import { debug } from './debug';
-
-const checkAccess = async (
-  user: User | undefined,
-  externalDataSource: ExternalDataSourceRecord
-): Promise<void> => {
-  if (!user) {
-    throw Boom.forbidden('Needs authentication');
-  }
-
-  const resource = `/pads/${externalDataSource.padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
-};
 
 const fetchExternalDataSource = async (
   id: string
@@ -101,8 +87,7 @@ export const data: Handler = async (event) => {
     };
   }
 
-  const [{ user }] = await expectAuthenticated(event);
-  await checkAccess(user, externalDataSource);
+  await checkNotebookAccess(externalDataSource.padId, event);
 
   const key = await getAccessKey(externalDataSource);
   if (!key) {
