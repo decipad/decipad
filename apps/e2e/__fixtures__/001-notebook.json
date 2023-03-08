@@ -1759,7 +1759,7 @@
                 "kind": "number",
                 "unit": null
               },
-              "name": "MJ5IrxKydDa7mtZtasGOv",
+              "name": "0m2gN-9JtZM2d72NsLSdw",
               "aggregation": "Sum"
             }
           ],
@@ -1842,60 +1842,6 @@
       ],
       "type": "code_line",
       "id": "iaAgG1VfYpJgTAWD-89Hz"
-    },
-    {
-      "children": [
-        {
-          "text": ""
-        }
-      ],
-      "type": "plot",
-      "title": "Chart",
-      "sourceVarName": "Table3",
-      "xColumnName": "Column1",
-      "yColumnName": "Column2",
-      "markType": "circle",
-      "thetaColumnName": "",
-      "sizeColumnName": "",
-      "colorColumnName": "",
-      "colorScheme": "",
-      "id": "BkdP6ax4Xb5HC-UckjBBP"
-    },
-    {
-      "children": [
-        {
-          "text": ""
-        }
-      ],
-      "type": "plot",
-      "title": "Chart",
-      "sourceVarName": "Table3",
-      "xColumnName": "Column1",
-      "yColumnName": "Column1",
-      "markType": "line",
-      "thetaColumnName": "",
-      "sizeColumnName": "",
-      "colorColumnName": "",
-      "colorScheme": "",
-      "id": "DPOLaTugBjV6LeF4U2VnD"
-    },
-    {
-      "children": [
-        {
-          "text": ""
-        }
-      ],
-      "type": "plot",
-      "title": "Chart",
-      "sourceVarName": "Table2",
-      "xColumnName": "Column1",
-      "yColumnName": "Column1",
-      "markType": "bar",
-      "thetaColumnName": "",
-      "sizeColumnName": "",
-      "colorColumnName": "",
-      "colorScheme": "",
-      "id": "AvEUTqU-D8KH_foOTkAEO"
     },
     {
       "children": [
