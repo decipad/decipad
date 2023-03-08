@@ -35,17 +35,24 @@ export function removeLegacyTableColumnReferences(program: Program) {
     })
   );
 
+  let inTableColumnAssign: string | undefined;
   return program.map(
     produce((block: ProgramBlock) => {
-      if (idsToTableColumns.has(getExprRef(block.id))) {
-        return;
-      }
       if (block.type === 'identified-block') {
+        if (block.block.args[0].type === 'table-column-assign') {
+          const tableRef = tableRefsToIds.get(
+            block.block.args[0].args[0].args[0]
+          );
+          inTableColumnAssign = tableRef && getExprRef(tableRef);
+        } else {
+          inTableColumnAssign = undefined;
+        }
+
         mutateAst(block.block, (node) => {
           if (node.type === 'ref' && isExprRef(node.args[0])) {
             const columnId = node.args[0];
             const tableColumn = idsToTableColumns.get(columnId);
-            if (tableColumn) {
+            if (tableColumn && tableColumn[0] !== inTableColumnAssign) {
               return decilang<AST.PropertyAccess>`${{
                 name: tableColumn[0],
               }}.${{ name: tableColumn[1] }}`;

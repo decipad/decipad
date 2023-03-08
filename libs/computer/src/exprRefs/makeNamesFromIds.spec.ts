@@ -182,6 +182,25 @@ it('supports references to table-column-assign (ID based)', () => {
   `);
 });
 
+it('supports references to table-column-assign (ID based) in a table column assign', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Table1.Column1 = 2',
+      'Table1.Column3 = exprRef_block_1'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column3) (ref Column1))",
+    ]
+  `);
+});
+
 it('naming conflicts', () => {
   const [result] = replaceExprRefsWithPrettyRefs(
     getIdentifiedBlocks(
