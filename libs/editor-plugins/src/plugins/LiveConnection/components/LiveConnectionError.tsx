@@ -16,7 +16,7 @@ interface LiveConnectionErrorProps {
   onAuthenticate: () => void;
 }
 
-const permissionDeniedMessageMatchers = ['permission', 'auth'];
+const permissionDeniedMessageMatchers = ['permission', 'auth', 'forbidden'];
 
 const isPermissionError = (err: Error): boolean => {
   const message = err.message.toLocaleLowerCase();
