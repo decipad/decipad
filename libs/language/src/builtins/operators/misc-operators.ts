@@ -59,4 +59,10 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         Type.combine(range.isRange(), date.isDate(), t.boolean()),
     },
   ]),
+  unitless: {
+    argCount: 1,
+    fnValues: ([expression]) => expression,
+    functor: ([expression]) =>
+      expression.isScalar('number').mapType(() => t.number()),
+  },
 };
