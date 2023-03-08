@@ -1,5 +1,5 @@
+import { Boom } from '@hapi/boom';
 import fetch from 'isomorphic-fetch';
-import { HttpError } from '../utils/HttpError';
 
 interface ErrorResponseBody {
   error: {
@@ -52,8 +52,7 @@ async function handleResponseError(response: Response) {
   } catch (err) {
     // do nothing
   }
-  const error = responseBodyJson?.error
-    ? HttpError.fromResponse(responseBodyJson?.error)
-    : new Error(responseBodyString);
-  throw error;
+  throw new Boom(responseBodyJson?.error.message ?? responseBodyString, {
+    statusCode: response.status,
+  });
 }
