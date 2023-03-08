@@ -51,6 +51,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   // transform variable references into smart refs on blur
   useEffect(() => {
+    console.log('hey 2');
     if (!selected) {
       const path = findNodePath(editor, element);
       if (path) {

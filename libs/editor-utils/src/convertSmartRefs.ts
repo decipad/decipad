@@ -17,6 +17,7 @@ import {
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Location, Path, Point, Range } from 'slate';
+import { captureException } from '@sentry/react';
 import { insertNodes } from './insertNodes';
 
 export const convertCodeSmartRefs = (
@@ -24,17 +25,22 @@ export const convertCodeSmartRefs = (
   path: Path,
   computer: Computer
 ) => {
-  const keepGoing = true;
-  outer: while (keepGoing) {
-    const children = Array.from(getNodeChildren(editor, path));
-    for (const lineChild of children) {
-      const [lineChildNode, lineChildPath] = lineChild;
-      // add or extend smart refs
-      if (handleNode(lineChildNode, lineChildPath, editor, computer)) {
-        continue outer;
+  try {
+    const keepGoing = true;
+    outer: while (keepGoing) {
+      const children = Array.from(getNodeChildren(editor, path));
+      for (const lineChild of children) {
+        const [lineChildNode, lineChildPath] = lineChild;
+        // add or extend smart refs
+        if (handleNode(lineChildNode, lineChildPath, editor, computer)) {
+          continue outer;
+        }
       }
+      return;
     }
-    return;
+  } catch (err) {
+    console.error('Error caught trying to convert to smart ref', err);
+    captureException(err);
   }
 };
 
