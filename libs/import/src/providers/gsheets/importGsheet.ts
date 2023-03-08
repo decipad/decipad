@@ -1,4 +1,4 @@
-import { Computer, Result } from '@decipad/computer';
+import { captureException, Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
 import { ImportResult, Sheet } from '../../types';
@@ -29,13 +29,38 @@ const errorResult = (err: string): ImportResult => {
   };
 };
 
+const getSheet = (response: unknown): Sheet => {
+  try {
+    if (
+      typeof response !== 'object' ||
+      response == null ||
+      !('body' in response)
+    ) {
+      throw new TypeError('response does not have a body');
+    }
+    const { body } = response;
+    if (typeof body !== 'object' || body == null || !('values' in body)) {
+      throw new TypeError('body is not an object');
+    }
+    if (!Array.isArray(body.values)) {
+      throw new TypeError('body.values is not an array');
+    }
+  } catch (err) {
+    // eslint-disable-next-line no-console
+    console.error('Error caught while parsing gsheet return value', response);
+    captureException(err as Error);
+    throw err;
+  }
+  return response.body as Sheet;
+};
+
 const handleGsheetsResponse = async (
   computer: Computer,
   resp: unknown,
   options: ImportOptions
 ): Promise<Result.Result> => {
   const { identifyIslands = false, maxCellCount } = options;
-  const body = resp as Sheet;
+  const body = getSheet(resp);
   if (maxCellCount) {
     const cellCount = body.values.reduce(sumLength, 0);
     if (cellCount > maxCellCount) {
@@ -128,6 +153,8 @@ const importOneGsheet = async (
     };
     return [importResult];
   } catch (err) {
+    console.error(err);
+    captureException(err as Error);
     return [errorResult((err as Error).message)];
   }
 };

@@ -15,7 +15,7 @@ import Resource from '@decipad/graphqlresource';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
 import { getDefined } from '@decipad/utils';
-import { timestamp } from '@decipad/services/utils';
+import { timestamp } from '@decipad/backend-utils';
 import assert from 'assert';
 import {
   getNotebookInitialState,

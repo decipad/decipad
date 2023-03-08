@@ -5,10 +5,7 @@ import {
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
 import { trace } from '@decipad/backend-trace';
-
-type Handler = (
-  req: APIGatewayProxyEvent
-) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
+import { Handler } from '@decipad/backendtypes';
 
 export default (handler: Handler) => {
   return trace(

@@ -19,7 +19,6 @@ const getNotebooksById = async (
   }
   for (let i = 0; i < notebookIds.length; i += 99) {
     const notebookIdsSlice = notebookIds.slice(i, i + 99);
-    console.log('notebookIdsSlice', notebookIdsSlice);
     // eslint-disable-next-line no-await-in-loop
     const sliceItems = await data.pads.batchGet(notebookIdsSlice);
     items = items.concat(sliceItems);

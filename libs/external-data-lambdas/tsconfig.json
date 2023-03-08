@@ -1,0 +1,17 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom"],
+    "types": ["node", "jest"]
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../../libs/backendtypes" },
+    { "path": "../../libs/backend-utils" },
+    { "path": "../../libs/config" },
+    { "path": "../../libs/services" },
+    { "path": "../../libs/tables" },
+    { "path": "../../libs/utils" },
+    { "path": "../../libs/externaldata" }
+  ]
+}

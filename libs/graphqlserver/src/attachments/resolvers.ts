@@ -13,7 +13,7 @@ import {
   getSize,
 } from '@decipad/services/blobs/attachments';
 import tables, { allPages } from '@decipad/tables';
-import { timestamp } from '@decipad/services/utils';
+import { timestamp } from '@decipad/backend-utils';
 import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import { requireUser, isAuthenticatedAndAuthorized } from '../authorization';
 import parseResourceUri from '../utils/resource/parse-uri';

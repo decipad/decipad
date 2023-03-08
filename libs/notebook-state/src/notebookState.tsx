@@ -7,7 +7,10 @@ import { createTPlateEditor } from '@decipad/editor-types';
 import { NotebookState } from './state';
 
 // set the computer's error reporter
-setErrorReporter(captureException);
+setErrorReporter((err) => {
+  console.error('Error caught on computer:', err);
+  captureException(err);
+});
 
 const LOAD_TIMEOUT_MS = 5000;
 
