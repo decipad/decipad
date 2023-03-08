@@ -1,15 +1,9 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
-import { FormulasDrawer, TableButton } from '../../organisms';
-import {
-  markTypeIcons,
-  markTypeNames,
-  markTypes,
-  shapes,
-} from '../../organisms/PlotParams/PlotParams';
+import { FormulasDrawer } from '../../organisms';
+import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
   display,
@@ -20,7 +14,6 @@ import {
 import { slimBlockWidth, wideBlockWidth } from '../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
-import { MenuList } from '../MenuList/MenuList';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -139,69 +132,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           css={css({
             display: 'inline-flex',
             border: 'solid 1px red',
-            overflow: 'hidden',
-            width: '100px',
           })}
-        >
-          {showToggleCollapsedButton && setCollapsed ? (
-            <TableButton
-              setState={setCollapsed}
-              isInState={isCollapsed}
-              captions={['Show table', 'Hide table']}
-              isExpandButton
-            />
-          ) : null}
-          {!hideAddDataViewButton && setHideFormulas ? (
-            <TableButton
-              setState={setHideFormulas}
-              isInState={hideFormulas}
-              captions={['Show formulas', 'Hide formulas']}
-              isExpandButton
-            />
-          ) : null}
-          {hideAddDataViewButton || readOnly ? null : (
-            <TableButton
-              onClick={onAddDataViewButtonPress}
-              captions={['Create view']}
-            />
-          )}
-          {hideAddDataViewButton ||
-          readOnly ||
-          !onAddChartViewButtonPress ? null : (
-            <MenuList
-              root
-              dropdown
-              trigger={
-                <button css={css({ padding: '5px' })}>
-                  <TextAndIconButton text="Create chart" iconPosition="left">
-                    <icons.Plot />
-                  </TextAndIconButton>
-                </button>
-              }
-            >
-              {markTypes.map((mark) => {
-                const type = shapes.includes(mark) ? 'point' : mark;
-
-                return (
-                  <MenuItem
-                    key={type}
-                    onSelect={() => {
-                      onAddChartViewButtonPress(mark);
-                    }}
-                    icon={markTypeIcons[mark]}
-                  >
-                    <div
-                      css={{ minWidth: '160px' }}
-                      data-test-id={`create-chart__${mark}`}
-                    >
-                      {markTypeNames[mark]}
-                    </div>
-                  </MenuItem>
-                );
-              })}
-            </MenuList>
-          )}
-        </div>
+        ></div>
       </div>
 
       {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
