@@ -55,4 +55,5 @@ export * from './useNodePath';
 export * from './useNodeText';
 export * from './useSelection';
 export * from './useTableColumnFormulaResultForColumn';
+export * from './useWasSelected';
 export * from './withPath';

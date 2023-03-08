@@ -12,7 +12,6 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
-  createConvertSmartRefsCursorPlugin,
   createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
@@ -62,11 +61,9 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
-  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
-  ELEMENT_TABLE_COLUMN_FORMULA,
   MyEditor,
   MyValue,
 } from '@decipad/editor-types';
@@ -81,7 +78,6 @@ import {
   createPlugins,
   createResetNodePlugin,
   createSelectOnBackspacePlugin,
-  ELEMENT_CODE_LINE,
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
@@ -192,11 +188,11 @@ export const plugins = ({
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
-      createConvertSmartRefsCursorPlugin(computer, [
-        ELEMENT_CODE_LINE,
-        ELEMENT_CODE_LINE_V2_CODE,
-        ELEMENT_TABLE_COLUMN_FORMULA,
-      ]),
+      // createConvertSmartRefsCursorPlugin(computer, [
+      //   ELEMENT_CODE_LINE,
+      //   ELEMENT_CODE_LINE_V2_CODE,
+      //   ELEMENT_TABLE_COLUMN_FORMULA,
+      // ]),
 
       // language
       createCodeLinePlugin(computer),

@@ -8,7 +8,6 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  convertCodeSmartRefs,
   insertNodes,
   placeholderForCalculationLine,
   useNodeText,
@@ -23,7 +22,7 @@ import { findNodePath } from '@udecode/plate';
 import { Formula } from 'libs/ui/src/icons';
 import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { useOnDragEnd } from '../utils/useDnd';
@@ -34,6 +33,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -49,16 +49,7 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
-  // transform variable references into smart refs on blur
-  useEffect(() => {
-    console.log('hey 2');
-    if (!selected) {
-      const path = findNodePath(editor, element);
-      if (path) {
-        convertCodeSmartRefs(editor, path, computer);
-      }
-    }
-  }, [computer, editor, element, selected]);
+  useAutoConvertToSmartRef(element);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(

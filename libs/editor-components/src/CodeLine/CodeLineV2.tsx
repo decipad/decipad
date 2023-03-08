@@ -17,7 +17,6 @@ import {
 import {
   assertElementType,
   getCodeLineSource,
-  convertCodeSmartRefs,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -43,7 +42,6 @@ import {
   createContext,
   useCallback,
   useContext,
-  useEffect,
   useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
@@ -56,6 +54,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -67,7 +66,10 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
+  const editor = useTEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
+
+  useAutoConvertToSmartRef(element);
 
   const { simpleValue, onChangeUnit } = useSimpleValueInfo(
     computer,
@@ -77,21 +79,7 @@ export const CodeLineV2: PlateComponent = ({
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-
-  const editor = useTEditorRef();
-
   useCodeLineClickReference(editor, selected, codeLineContent);
-
-  // transform variable references into smart refs on blur
-  // useOnBlurNormalize(editor, element);
-  useEffect(() => {
-    if (!selected) {
-      const path = findNodePath(editor, element);
-      if (path) {
-        convertCodeSmartRefs(editor, path, computer);
-      }
-    }
-  }, [computer, editor, element, selected]);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -295,19 +283,8 @@ export const CodeLineV2Code: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2_CODE);
 
-  const editor = useTEditorRef();
-  const selected = useSelected();
-  const computer = useComputer();
-
   // transform variable references into smart refs on blur
-  useEffect(() => {
-    if (!selected) {
-      const path = findNodePath(editor, element);
-      if (path) {
-        convertCodeSmartRefs(editor, path, computer);
-      }
-    }
-  }, [computer, editor, element, selected]);
+  useAutoConvertToSmartRef(element);
 
   const isEmpty = getCodeLineSource(element) === '';
 
