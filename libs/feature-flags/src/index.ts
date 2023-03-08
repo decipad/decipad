@@ -59,7 +59,11 @@ export const getQueryStringOverrides = (): Flags => {
   return flags;
 };
 
-let overrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
+let overrides: Flags = {
+  ONBOARDING_ACCOUNT_SETUP: true,
+  SHARE_PAD_WITH_EMAIL: true,
+  CODE_LINE_NAME_SEPARATED: true,
+};
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
