@@ -97,6 +97,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
+
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
   return (
