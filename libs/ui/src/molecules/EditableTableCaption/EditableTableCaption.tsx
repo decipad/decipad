@@ -2,7 +2,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
-import { FormulasDrawer, TableButton } from '../../organisms';
+import { FormulasDrawer } from '../../organisms';
 import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
@@ -122,14 +122,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
         </div>
         <div css={css({ display: 'inline-flex' })}>
-          {showToggleCollapsedButton && setCollapsed ? (
+          {/* {showToggleCollapsedButton && setCollapsed ? (
             <TableButton
               setState={setCollapsed}
               isInState={isCollapsed}
               captions={['Show table', 'Hide table']}
               isExpandButton
             />
-          ) : null}
+          ) : null} */}
           {/* {!hideAddDataViewButton && setHideFormulas ? (
             <TableButton
               setState={setHideFormulas}
