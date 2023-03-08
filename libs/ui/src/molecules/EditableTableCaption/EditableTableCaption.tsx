@@ -130,14 +130,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           </div>
         </div>
         <div css={css({ display: 'inline-flex' })}>
-          {/* {showToggleCollapsedButton && setCollapsed ? (
+          {showToggleCollapsedButton && setCollapsed ? (
             <TableButton
               setState={setCollapsed}
               isInState={isCollapsed}
               captions={['Show table', 'Hide table']}
               isExpandButton
             />
-          ) : null} */}
+          ) : null}
           {!hideAddDataViewButton && setHideFormulas ? (
             <TableButton
               setState={setHideFormulas}
