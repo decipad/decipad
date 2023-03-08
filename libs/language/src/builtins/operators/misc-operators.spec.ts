@@ -84,3 +84,12 @@ it('can un-unit stuff', async () => {
     }
   `);
 });
+
+it('should throw error when un-uniting non numbers', async () => {
+  expect(await runCode('unitless("not a number")')).toMatchInlineSnapshot(`
+    Object {
+      "type": InferError expected-but-got,
+      "value": "not a number",
+    }
+  `);
+});
