@@ -1,9 +1,15 @@
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
+import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
-import { markTypes } from '../../organisms/PlotParams/PlotParams';
+import {
+  markTypeIcons,
+  markTypeNames,
+  markTypes,
+  shapes,
+} from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
   display,
@@ -14,6 +20,7 @@ import {
 import { slimBlockWidth, wideBlockWidth } from '../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
+import { MenuList } from '../MenuList/MenuList';
 
 const tableCaptionWideStyles = css({
   maxWidth: `${wideBlockWidth}px`,
@@ -144,7 +151,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               captions={['Create view']}
             />
           )}
-          {/* {hideAddDataViewButton ||
+          {hideAddDataViewButton ||
           readOnly ||
           !onAddChartViewButtonPress ? null : (
             <MenuList
@@ -179,7 +186,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                 );
               })}
             </MenuList>
-          )} */}
+          )}
         </div>
       </div>
 
