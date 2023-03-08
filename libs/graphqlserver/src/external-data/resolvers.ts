@@ -11,6 +11,7 @@ import tables, { paginate } from '@decipad/tables';
 import Resource from '@decipad/graphqlresource';
 import { app } from '@decipad/config';
 import { identity } from 'ramda';
+import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
@@ -66,8 +67,14 @@ const resolvers = {
       context: GraphqlContext
     ): Promise<PagedResult<ExternalDataSourceRecord>> => {
       const data = await tables();
-      const notebookResource = `/pads/${notebookId}`;
-      await isAuthenticatedAndAuthorized(notebookResource, context, 'READ');
+      const notebook = await data.pads.get({ id: notebookId });
+      if (!notebook) {
+        throw new UserInputError(`No such notebook`);
+      }
+      if (!notebook.isPublic) {
+        const notebookResource = `/pads/${notebookId}`;
+        await isAuthenticatedAndAuthorized(notebookResource, context, 'READ');
+      }
       return paginate(
         data.externaldatasources,
         {
