@@ -3,7 +3,6 @@ import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import * as icons from '../../icons';
 import { FormulasDrawer, TableButton } from '../../organisms';
-import { markTypes } from '../../organisms/PlotParams/PlotParams';
 import {
   cssVar,
   display,
@@ -59,7 +58,6 @@ const placeholderStyles = css(p16Medium, {
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
-  onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
   isForWideTable?: boolean;
   empty?: boolean;
   readOnly?: boolean;
@@ -73,7 +71,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   isForWideTable = false,
   readOnly = false,
   onAddDataViewButtonPress,
-  onAddChartViewButtonPress,
   children,
   showToggleCollapsedButton = false,
 }) => {
@@ -138,48 +135,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               isExpandButton
             />
           ) : null}
-          {/* {hideAddDataViewButton || readOnly ? null : (
+          {hideAddDataViewButton || readOnly ? null : (
             <TableButton
               onClick={onAddDataViewButtonPress}
               captions={['Create view']}
             />
-          )} */}
-          {/* {hideAddDataViewButton ||
-          readOnly ||
-          !onAddChartViewButtonPress ? null : (
-            <MenuList
-              root
-              dropdown
-              trigger={
-                <button css={css({ padding: '5px' })}>
-                  <TextAndIconButton text="Create chart" iconPosition="left">
-                    <icons.Plot />
-                  </TextAndIconButton>
-                </button>
-              }
-            >
-              {markTypes.map((mark) => {
-                const type = shapes.includes(mark) ? 'point' : mark;
-
-                return (
-                  <MenuItem
-                    key={type}
-                    onSelect={() => {
-                      onAddChartViewButtonPress(mark);
-                    }}
-                    icon={markTypeIcons[mark]}
-                  >
-                    <div
-                      css={{ minWidth: '160px' }}
-                      data-test-id={`create-chart__${mark}`}
-                    >
-                      {markTypeNames[mark]}
-                    </div>
-                  </MenuItem>
-                );
-              })}
-            </MenuList>
-          )} */}
+          )}
         </div>
       </div>
 
