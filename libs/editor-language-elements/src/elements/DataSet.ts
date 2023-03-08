@@ -12,6 +12,27 @@ interface ColumnDefWithId {
   tableColumn: AST.TableColumn;
 }
 
+function addUnitToAst(
+  node: AST.Expression,
+  unit: AST.Expression | '%' | undefined
+): AST.Expression {
+  if (unit) {
+    if (unit === '%') {
+      // eslint-disable-next-line no-param-reassign
+      node = astNode(
+        'directive',
+        'as',
+        node,
+        astNode('generic-identifier', '%')
+      );
+    } else {
+      // eslint-disable-next-line no-param-reassign
+      node = decilang<AST.Expression>`${node} ${unit}`;
+    }
+  }
+  return node;
+}
+
 export const DataSet: InteractiveLanguageElement = {
   type: ELEMENT_DATA_SET,
   getParsedBlockFromElement: async (
@@ -26,9 +47,11 @@ export const DataSet: InteractiveLanguageElement = {
     const datasetName = getNodeString(element.children[0]);
 
     if (element.sourceType === 'notebook-var') {
-      const newVar = decilang`${{ name: datasetName }} = ${{
+      const varContent = decilang<AST.Expression>`${{
         name: getExprRef(element.source),
       }}`;
+      const unit = addUnitToAst(varContent, element.unit);
+      const newVar = decilang`${{ name: datasetName }} = ${unit}`;
 
       const block = statementToIdentifiedBlock(element.id, newVar, datasetName);
       return [block];
@@ -56,18 +79,7 @@ export const DataSet: InteractiveLanguageElement = {
         }
         if (!sourceColumn) return undefined;
 
-        if (col.unit) {
-          if (col.unit === '%') {
-            sourceColumn = astNode(
-              'directive',
-              'as',
-              sourceColumn,
-              astNode('generic-identifier', '%')
-            );
-          } else {
-            sourceColumn = decilang<AST.Expression>`${sourceColumn} ${col.unit}`;
-          }
-        }
+        sourceColumn = addUnitToAst(sourceColumn, col.unit);
 
         return {
           id: col.id,

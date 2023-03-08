@@ -33,6 +33,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
     element,
     'sourceType'
   );
+  const changeUnit = useElementMutatorCallback(editor, element, 'unit');
 
   const results = computer.results$.useWithSelector(({ blockResults }) =>
     Object.values(blockResults)
@@ -175,6 +176,8 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
         <UIDataSet
           sourceName={sourceName ?? '-----'}
           sourceType={element.sourceType}
+          unit={element.unit}
+          onChangeUnit={changeUnit}
           results={allResults}
           columnLength={isTable ? tableColumns.length : 0}
           nameChild={

@@ -214,6 +214,7 @@ export interface DataSetElement extends BaseElement {
   type: typeof ELEMENT_DATA_SET;
   sourceType?: 'notebook-table' | 'live-connection' | 'notebook-var';
   source?: string;
+  unit?: AST.Expression | '%' | undefined;
   children: [StructuredVarnameElement, ...Array<DataSetRowElement>];
 }
 

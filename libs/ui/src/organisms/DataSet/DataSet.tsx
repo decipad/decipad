@@ -1,14 +1,15 @@
 import { css } from '@emotion/react';
 import { DataSetElement } from '@decipad/editor-types';
 import { FC, ReactNode, useState } from 'react';
-import { MenuList } from '../../molecules';
-import { grey100, p12Medium, p13Bold } from '../../primitives';
+import { MenuList, StructuredInputUnits } from '../../molecules';
+import { cssVar, grey100, p12Medium, p13Bold } from '../../primitives';
 import { Button, MenuItem } from '../../atoms';
 import { FolderOpen, Number, Table } from '../../icons';
 
 interface DataSetProps {
   readonly sourceName: string;
   readonly sourceType: DataSetElement['sourceType'];
+  readonly unit?: DataSetElement['unit'];
   readonly results: Array<{
     id: string;
     name: string;
@@ -22,11 +23,14 @@ interface DataSetProps {
     sourceType: NonNullable<DataSetElement['sourceType']>
   ) => void;
   readonly onAddMapping: () => void;
+  readonly onChangeUnit: (newUnit: DataSetElement['unit']) => void;
 }
 
 export const DataSet: FC<DataSetProps> = ({
   sourceName,
   sourceType,
+  unit,
+  onChangeUnit,
   results,
   columnLength,
   nameChild,
@@ -68,6 +72,11 @@ export const DataSet: FC<DataSetProps> = ({
               </div>
               <span css={p13Bold}>{columnLength} Columns</span>
             </>
+          )}
+          {!isTable && (
+            <div css={typeStyles} contentEditable={false}>
+              <StructuredInputUnits unit={unit} onChangeUnit={onChangeUnit} />
+            </div>
           )}
         </div>
         {rowChildren}
@@ -111,4 +120,13 @@ const topRowStyles = css({
 const contentStyles = css({
   display: 'flex',
   flexDirection: 'column',
+});
+
+const typeStyles = css({
+  flex: 1,
+  width: '100%',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'end',
+  border: `1px solid ${cssVar('borderColor')}`,
 });
