@@ -5,9 +5,9 @@ sidebar_class_name: new
 
 # Share your Notebooks 
 
-**Invite teammates to collaborate** on your notebooks by following these steps:
+![Invites](./img/image_collab.png)
 
-![Invites](./img/Invites.png)
+**Invite teammates to collaborate** on your notebooks by following these steps:
 
 1. Click the + button on the top bar of your notebook.
 2. Select a role for the person you want to invite.
