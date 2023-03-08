@@ -4,7 +4,7 @@ import { FC, ReactNode, useState } from 'react';
 import { MenuList } from '../../molecules';
 import { grey100, p12Medium, p13Bold } from '../../primitives';
 import { Button, MenuItem } from '../../atoms';
-import { FolderOpen, Number } from '../../icons';
+import { FolderOpen, Number, Table } from '../../icons';
 
 interface DataSetProps {
   readonly sourceName: string;
@@ -51,7 +51,7 @@ export const DataSet: FC<DataSetProps> = ({
           >
             {results.map((res) => (
               <MenuItem
-                icon={<Number />}
+                icon={res.type === 'notebook-var' ? <Number /> : <Table />}
                 key={res.id}
                 onSelect={() => {
                   onSelectSource(res.id, res.type);
@@ -111,5 +111,4 @@ const topRowStyles = css({
 const contentStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  width: '100%',
 });
