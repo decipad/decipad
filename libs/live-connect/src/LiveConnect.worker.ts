@@ -39,10 +39,10 @@ const rpc = new RPC({
 const reply = async (
   subscriptionId: string,
   error?: Error,
-  newResult?: ImportResult
+  newResponse?: ImportResult
 ) => {
   // eslint-disable-next-line no-console
-  console.debug('Worker replying', { error, newResult });
+  console.debug('Live connect worker replying', { error, newResponse });
   if (error) {
     await rpc.call('notify', {
       subscriptionId,
@@ -51,7 +51,7 @@ const reply = async (
   } else {
     await rpc.call('notify', {
       subscriptionId,
-      newResult,
+      newResponse,
     });
   }
 };

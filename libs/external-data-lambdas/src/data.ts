@@ -32,6 +32,10 @@ const fetchExternalDataSource = async (
   return data.externaldatasources.get({ id });
 };
 
+const byLastError = (a: ExternalKeyRecord, b: ExternalKeyRecord) => {
+  return (a.lastError ? 1 : 0) - (b.lastError ? 1 : 0);
+};
+
 const getAccessKey = async (
   externalDataSource: ExternalDataSourceRecord
 ): Promise<ExternalKeyRecord | undefined> => {
@@ -47,9 +51,14 @@ const getAccessKey = async (
     })
   ).Items;
 
-  debug('keys:', keys);
+  return keys.sort(byLastError)[0];
+};
 
-  return keys[0];
+const markKeyAsErrored = async (key: ExternalKeyRecord, error: string) => {
+  const data = await tables();
+  // eslint-disable-next-line no-param-reassign
+  key.lastError = error;
+  await data.externaldatasourcekeys.put(key);
 };
 
 const proxy = async (
@@ -67,6 +76,11 @@ const proxy = async (
   const resp = await fetch(reqUrl, req);
   const body = Buffer.from(await resp.arrayBuffer());
   debug('response from %s: %s', reqUrl, body.toString('utf-8'));
+
+  if (resp.status >= 300) {
+    await markKeyAsErrored(key, body.toString('utf-8'));
+  }
+
   return {
     statusCode: resp.status,
     body: body.toString('base64'),
