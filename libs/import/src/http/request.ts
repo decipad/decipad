@@ -52,7 +52,7 @@ async function handleResponseError(response: Response) {
   } catch (err) {
     // do nothing
   }
-  throw new Boom(responseBodyJson?.error.message ?? responseBodyString, {
+  throw new Boom(responseBodyJson?.error?.message ?? responseBodyString, {
     statusCode: response.status,
   });
 }
