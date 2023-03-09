@@ -12,6 +12,7 @@ export const availableFlags = [
   'DROPDOWN_TABLES',
   'FEATURE_REQUEST',
   'ONBOARDING_ACCOUNT_SETUP',
+  'FORMULAS_TOOLTIP',
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
 ] as const;
@@ -58,11 +59,15 @@ export const getQueryStringOverrides = (): Flags => {
   return flags;
 };
 
-let overrides: Flags = {};
+let overrides: Flags = {
+  ONBOARDING_ACCOUNT_SETUP: true,
+  SHARE_PAD_WITH_EMAIL: true,
+  CODE_LINE_NAME_SEPARATED: true,
+};
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: false };
+const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

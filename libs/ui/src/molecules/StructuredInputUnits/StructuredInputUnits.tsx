@@ -39,10 +39,10 @@ const unitCategories: Record<
   Exclude<ExpandableColumns, null> | 'Percentage'
 > = {
   '%': 'Percentage',
-  mm: 'Distance',
-  cm: 'Distance',
-  m: 'Distance',
-  km: 'Distance',
+  millimeter: 'Distance',
+  centimeter: 'Distance',
+  meter: 'Distance',
+  kilometer: 'Distance',
   inch: 'Distance',
   foot: 'Distance',
   yard: 'Distance',
@@ -134,6 +134,7 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
       css={{
         display: 'inline-flex',
         cursor: readOnly ? 'default' : 'pointer',
+        userSelect: 'none',
       }}
       contentEditable={false}
     >

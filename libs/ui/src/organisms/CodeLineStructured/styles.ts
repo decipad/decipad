@@ -3,6 +3,7 @@ import {
   antiwiggle,
   code,
   cssVar,
+  mobileQuery,
   setCssVar,
   smallScreenQuery,
   wiggle,
@@ -18,6 +19,9 @@ export const highlightedLineStyles = {
 export const codeLineStyles = css({
   ':hover': highlightedLineStyles,
   display: 'flex',
+  [mobileQuery]: {
+    flexDirection: 'column',
+  },
 });
 
 export const inlineStyles = css({
@@ -31,13 +35,14 @@ export const inlineStyles = css({
   float: 'right',
   whiteSpace: 'normal',
 
-  userSelect: 'all',
+  userSelect: 'none',
 });
 
 export const variableNameContainerStyles = css({
   gridArea: 'varname',
   display: 'inline-flex',
   padding: '4px 6px 4px 0',
+  flexShrink: '0',
 });
 
 export const codeContainerStyles = css(code, {
