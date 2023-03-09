@@ -101,7 +101,10 @@ export const importNotebook = async (
     });
   } catch (err) {
     if ((err as Error).message.toLocaleLowerCase().includes('zip')) {
-      return importNotebookContent(options);
+      return importNotebookContent({
+        ...options,
+        source: Buffer.from(options.source, 'base64').toString('utf-8'),
+      });
     }
     throw err;
   }
