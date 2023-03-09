@@ -7,11 +7,11 @@ import {
   useState,
 } from 'react';
 import { BehaviorSubject } from 'rxjs';
-import { DocSyncEditor } from '@decipad/docsync';
+import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
-import { isEmpty } from 'lodash';
 import { ClientEventsContext } from '@decipad/client-events';
+import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -19,9 +19,17 @@ import {
   useGetNotebookByIdQuery,
   useSetNotebookPublicMutation,
   useUpdateNotebookIconMutation,
+  useAttachFileToNotebookMutation,
+  useGetCreateAttachmentFormMutation,
+  useSharePadWithEmailMutation,
 } from '../../../graphql';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
+import {
+  PermissionType,
+  useUnsharePadWithUserMutation,
+  useUpdatePadPermissionMutation,
+} from '../../../graphql/generated';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -42,6 +50,7 @@ interface UseNotebookStateAndActionsResult {
   notebook: Notebook | undefined;
   isReadOnly: boolean;
   isPublic: boolean;
+  isPublishing?: boolean;
   icon: Icon | undefined;
   iconColor: IconColor;
   hasLocalChanges: BehaviorSubject<boolean> | undefined;
@@ -57,6 +66,19 @@ interface UseNotebookStateAndActionsResult {
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
   unpublishNotebook: () => void;
+  inviteEditorByEmail: (
+    email: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
+  changeEditorAccess: (
+    editorId: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
+  removeEditorById: (id: string) => Promise<void>;
+  getAttachmentForm: (
+    file: File
+  ) => Promise<undefined | [URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<undefined | { url: URL }>;
 }
 
 const SNAPSHOT_NAME = 'Published 1';
@@ -77,7 +99,7 @@ export const useNotebookStateAndActions = ({
   const hasLocalChanges = useMemo(() => docsync?.hasLocalChanges(), [docsync]);
   const isSavedRemotely = useMemo(() => docsync?.isSavedRemotely(), [docsync]);
   const isReadOnly = useMemo(
-    () => (notebook ? notebook.myPermissionType === 'READ' : true),
+    () => (notebook ? notebook.myPermissionType === 'READ' : false),
     [notebook]
   );
   const isPublic = useMemo(
@@ -89,7 +111,6 @@ export const useNotebookStateAndActions = ({
   const [getNotebookResult] = useGetNotebookByIdQuery({
     variables: {
       id: notebookId,
-      snapshotName: isReadOnly ? SNAPSHOT_NAME : undefined,
     },
   });
   const [remoteDuplicateNotebook] = useDuplicateNotebook({
@@ -98,9 +119,54 @@ export const useNotebookStateAndActions = ({
   });
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
+  const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
+  const [, updatePadPermission] = useUpdatePadPermissionMutation();
+  const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
 
   const [, createOrUpdateSnapshot] =
     useCreateOrUpdateNotebookSnapshotMutation();
+
+  // ------- attachments -------
+  const [, getCreateAttachmentForm] = useGetCreateAttachmentFormMutation();
+  const getAttachmentForm = useCallback(
+    async (file: File): Promise<undefined | [URL, FormData, string]> => {
+      const result = await getCreateAttachmentForm({
+        notebookId,
+        fileName: file.name,
+        fileType: file.type,
+      });
+
+      const form = result.data?.getCreateAttachmentForm;
+      if (!form) {
+        return;
+      }
+      const url = new URL(form.url);
+      const formData = new FormData();
+      for (const { key, value } of form.fields) {
+        formData.set(key, value);
+      }
+      return [url, formData, form.handle];
+    },
+    [getCreateAttachmentForm, notebookId]
+  );
+  const [, attachFileToNotebook] = useAttachFileToNotebookMutation();
+  const onAttached = useCallback(
+    async (handle: string) => {
+      const resp = await attachFileToNotebook({ handle });
+      if (resp.error) {
+        throw new Error(resp.error.message);
+      }
+      const urlString = resp.data?.attachFileToPad?.url;
+      if (!urlString) {
+        return;
+      }
+      const url = new URL(urlString);
+      return {
+        url,
+      };
+    },
+    [attachFileToNotebook]
+  );
 
   // ------- analytics -------
   const event = useContext(ClientEventsContext);
@@ -210,24 +276,25 @@ export const useNotebookStateAndActions = ({
 
   // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
   // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
-  const snapshot = notebook?.snapshots[0];
+  const snapshot = notebook?.snapshots.filter(
+    (s) => s.snapshotName === SNAPSHOT_NAME
+  )[0];
   useEffect(() => {
     if (!docsync || !snapshot || !isPublic) {
       return;
     }
 
-    const listener = () =>
-      setHasUnpublishedChanges(
-        !(snapshot?.version && docsync.equals(snapshot?.version))
-      );
+    const onSavedChanges = (source: SyncSource) => {
+      if (source === 'remote') {
+        setHasUnpublishedChanges(
+          !(snapshot?.version && docsync.equals(snapshot?.version))
+        );
+      }
+    };
 
-    // Trigger one initial run for good measure.
-    if (!isEmpty(docsync.children)) {
-      listener();
-    }
-
-    docsync.onSaved(listener);
-    return () => docsync?.offSaved(listener);
+    docsync.onSaved(onSavedChanges);
+    onSavedChanges('remote');
+    return () => docsync?.offSaved(onSavedChanges);
   }, [docsync, isPublic, snapshot, setHasUnpublishedChanges]);
 
   const setNotebookPublic = useCallback(
@@ -240,7 +307,10 @@ export const useNotebookStateAndActions = ({
     [notebookId, remoteUpdateNotebookIsPublic]
   );
 
+  const [isPublishing, setIsPublishing] = useState(false);
+
   const publishNotebook = useCallback(() => {
+    setIsPublishing(true);
     // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
     // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
     // programatically invalidate/update cache, either here or in the urql config.
@@ -262,7 +332,8 @@ export const useNotebookStateAndActions = ({
       .catch((err) => {
         console.error(err);
         toast('Error publishing notebook', 'error');
-      });
+      })
+      .finally(() => setIsPublishing(false));
   }, [createOrUpdateSnapshot, event, notebookId, setNotebookPublic, toast]);
 
   const unpublishNotebook = useCallback(() => {
@@ -275,11 +346,52 @@ export const useNotebookStateAndActions = ({
     });
   }, [event, notebookId, setNotebookPublic]);
 
+  const inviteEditorByEmail = useCallback(
+    (email: string, permission: PermissionTypeStr): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return shareNotebookWithEmail({
+        padId: notebookId,
+        email,
+        canComment: true,
+        permissionType: permission as unknown as PermissionType,
+      });
+    },
+    [notebookId, shareNotebookWithEmail]
+  );
+
+  const changeEditorAccess = useCallback(
+    (userId: string, permission: PermissionTypeStr): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return updatePadPermission({
+        padId: notebookId,
+        userId,
+        canComment: true,
+        permissionType: permission as unknown as PermissionType,
+      });
+    },
+    [notebookId, updatePadPermission]
+  );
+
+  const removeEditorById = useCallback(
+    (userId: string): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return unsharePadWithUser({
+        userId,
+        padId: notebookId,
+      });
+    },
+    [notebookId, unsharePadWithUser]
+  );
+
   return {
     error,
     notebook,
     isReadOnly,
     isPublic,
+    isPublishing,
     icon,
     iconColor,
     hasLocalChanges,
@@ -296,5 +408,10 @@ export const useNotebookStateAndActions = ({
 
     publishNotebook,
     unpublishNotebook,
+    changeEditorAccess,
+    inviteEditorByEmail,
+    removeEditorById,
+    getAttachmentForm,
+    onAttached,
   };
 };

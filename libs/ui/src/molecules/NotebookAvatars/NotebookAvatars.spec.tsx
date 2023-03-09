@@ -3,12 +3,14 @@ import userEvent from '@testing-library/user-event';
 import { NotebookAvatars, NotebookAvatarsProps } from './NotebookAvatars';
 
 const props: NotebookAvatarsProps = {
+  notebook: {} as any,
   usersWithAccess: [
     {
       user: {
         id: '0',
         name: 'John Doe',
         email: 'foo@nar.com',
+        onboarded: true,
       },
       permission: 'WRITE',
     },
@@ -17,6 +19,7 @@ const props: NotebookAvatarsProps = {
         id: '1',
         name: 'Blake Doe',
         email: 'blake@nar.com',
+        onboarded: true,
       },
       permission: 'READ',
     },
@@ -30,6 +33,7 @@ const props: NotebookAvatarsProps = {
     },
   ],
   isWriter: true,
+  allowInvitation: false,
 };
 
 describe('NotebookAvatars Molecule', () => {
@@ -46,17 +50,17 @@ describe('NotebookAvatars Molecule', () => {
 
     expect(screen.queryByText('Chris Doe')).toBeNull();
 
-    await userEvent.hover(screen.getByText('C'));
+    await userEvent.hover(screen.getByText('Ch'));
 
     expect(await screen.findByText('Chris Doe')).toBeInTheDocument();
     expect(await screen.findByText('Owner')).toBeInTheDocument();
 
-    await userEvent.hover(screen.getByText('J'));
+    await userEvent.hover(screen.getByText('Jo'));
 
     expect(await screen.findByText('John Doe')).toBeInTheDocument();
     expect(await screen.findByText('Can Edit')).toBeInTheDocument();
 
-    await userEvent.hover(screen.getByText('B'));
+    await userEvent.hover(screen.getByText('Bl'));
 
     expect(await screen.findByText('Blake Doe')).toBeInTheDocument();
     expect(await screen.findByText('View Only')).toBeInTheDocument();

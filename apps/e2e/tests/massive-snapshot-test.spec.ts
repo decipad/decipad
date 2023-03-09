@@ -11,7 +11,7 @@ import {
   snapshot,
   withTestUser,
 } from '../utils/src';
-import notebookSource from '../__fixtures__/001-notebook';
+import notebookSource from '../__fixtures__/001-notebook.json';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -54,6 +54,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
 
     expect(
+      // eslint-disable-next-line playwright/no-element-handle
       await page.$(
         'text=You can change the participation and multiplier above, and it will be reflected in the calculation below'
       )
@@ -70,6 +71,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await snapshot(page as Page, 'Notebook: Publish Popover');
   });
 
+  // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link', async () => {
     await page.waitForSelector('role=button[name="Link Copy"]');
 
@@ -84,6 +86,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     expect(publishedNotebookPage).toBeDefined();
   });
 
+  // eslint-disable-next-line playwright/no-skipped-test
   test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
@@ -92,11 +95,14 @@ test.describe('Loading and snapshot of big notebook', () => {
       'text="Everything, everywhere, all at once"'
     );
 
-    expect(
-      await publishedNotebookPage.$$('[data-slate-editor] p')
-    ).toHaveLength(28);
+    await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
+      21
+    );
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(7);
   });
 
+  // TODO: ENG-1891 fix this test
+  // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link incognito', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 

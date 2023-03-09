@@ -17,7 +17,7 @@ const addNotebookToItsWorkspace = (cache: Cache, notebook: Pad) => {
     (data) => {
       data?.workspaces
         .find(({ id }) => notebook.workspace?.id === id)
-        ?.pads.items.push(notebook as Pad);
+        ?.pads.items.unshift(notebook as Pad);
       return data;
     }
   );
@@ -89,7 +89,13 @@ export const graphCacheConfig: GraphCacheConfig = {
       updatePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
+      setPadPublic: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.id });
+      },
       removePad: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.id });
+      },
+      movePad: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Pad', id: args.id });
       },
       addSectionToWorkspace: (result, args, cache) => {
@@ -98,6 +104,9 @@ export const graphCacheConfig: GraphCacheConfig = {
           result.addSectionToWorkspace as Section,
           args.workspaceId
         );
+      },
+      createOrUpdateSnapshot: (_result, args, cache) => {
+        cache.invalidate({ __typename: 'Pad', id: args.notebookId });
       },
       updateSectionInWorkspace: (_result, args, cache) => {
         cache.invalidate({ __typename: 'Section', id: args.sectionId });
@@ -149,11 +158,32 @@ export const graphCacheConfig: GraphCacheConfig = {
           return data;
         });
       },
+      setUsername: (_result, args, cache) => {
+        cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
+          if (args.props.username && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.username = args.props.username;
+          }
+          return data;
+        });
+      },
       updateSelf: (_result, args, cache) => {
         cache.updateQuery<UserQuery>({ query: UserDocument }, (data) => {
           if (args.props.hideChecklist && data?.self) {
             /* eslint-disable no-param-reassign */
             data.self.hideChecklist = true;
+          }
+          if (args.props.onboarded && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.onboarded = args.props.onboarded;
+          }
+          if (args.props.name && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.name = args.props.name;
+          }
+          if (args.props.description && data?.self) {
+            /* eslint-disable no-param-reassign */
+            data.self.description = args.props.description;
           }
           return data;
         });

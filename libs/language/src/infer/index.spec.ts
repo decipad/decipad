@@ -1,37 +1,45 @@
 import { dequal } from 'dequal';
 
-import { AST, inferBlock, Unit } from '..';
-import { InferError, build as t } from '../type';
+import { ONE } from '@decipad/number';
+import { getDefined } from '@decipad/utils';
 import {
-  F,
-  l,
-  c,
-  n,
-  r,
-  ne,
-  as,
-  col,
-  range,
-  date,
-  tableDef,
-  prop,
-  assign,
-  block,
-} from '../utils';
+  AST,
+  inferBlock,
+  parseBlockOrThrow,
+  parseExpressionOrThrow,
+  Unit,
+} from '..';
 import {
   objectToMap,
   objectToTableType,
   typeSnapshotSerializer,
 } from '../testUtils';
+import { build as t, InferError } from '../type';
+import {
+  as,
+  assign,
+  block,
+  c,
+  col,
+  date,
+  l,
+  n,
+  ne,
+  prop,
+  r,
+  range,
+  tableColAssign,
+  tableDef,
+} from '../utils';
 
-import { inferStatement, inferExpression, inferProgram } from './index';
 import { makeContext } from './context';
+import { inferExpression, inferProgram, inferStatement } from './index';
 
 let nilCtx = makeContext();
 const degC: Unit = {
   unit: 'celsius',
-  exp: F(1),
-  multiplier: F(1),
+  exp: ONE,
+  multiplier: ONE,
   known: true,
 };
 expect.addSnapshotSerializer(typeSnapshotSerializer);
@@ -313,17 +321,37 @@ describe('tables', () => {
     );
   });
 
-  it('Propagates errors in its items', async () => {
+  it('Errors cause the column to not be present', async () => {
     expect(
-      (
-        await inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: prop(r('MissingVar'), 'nosuchprop'),
-          })
-        )
-      ).errorCause?.spec.errType
-    ).toBe('expected-but-got');
+      getDefined(
+        (
+          await inferStatement(
+            makeContext(),
+            tableDef('Table', {
+              Col1: prop(r('MissingVar'), 'nosuchprop'),
+            })
+          )
+        ).columnTypes
+      )[0]
+    ).toBe(undefined);
+
+    expect(
+      getDefined(
+        (
+          await inferBlock(
+            block(
+              tableDef('Table', {}),
+              tableColAssign(
+                'Table',
+                'NoColumnHere',
+                parseExpressionOrThrow('1 meter + 1 second')
+              ),
+              r('Table')
+            )
+          )
+        ).columnTypes
+      )[0]
+    ).toBe(undefined);
   });
 
   it('tracks the index through columns', async () => {
@@ -399,9 +427,12 @@ describe('Property access', () => {
     expect(
       (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
         .errorCause?.spec
-    ).toMatchInlineSnapshot(
-      `ErrSpec:expected-but-got("expectedButGot" => ["table or row",{"node":null,"errorCause":null,"type":"number","unit":[{"unit":"MissingVar","exp":{"s":"1","n":"1","d":"1"},"multiplier":{"s":"1","n":"1","d":"1"},"known":false}],"numberFormat":null,"numberError":null,"date":null,"rangeOf":null,"indexName":null,"indexedBy":null,"cellType":null,"columnSize":null,"atParentIndex":null,"columnTypes":null,"columnNames":null,"rowCellTypes":null,"rowCellNames":null,"functionness":false,"nothingness":false,"anythingness":false,"symbol":null}])`
-    );
+    ).toMatchInlineSnapshot(`
+      ErrSpec:expected-but-got("expectedButGot" => Array [
+        "table or row",
+        MissingVar,
+      ])
+    `);
   });
 });
 
@@ -503,4 +534,126 @@ it('expands directives such as `as`', async () => {
   expect(
     await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))
   ).toMatchObject(t.number([degC]));
+});
+
+describe('name usage tracking', () => {
+  const track = async (source: string) => {
+    const ctx = makeContext();
+    ctx.usedNames = [];
+
+    const program = parseBlockOrThrow(source);
+    await inferBlock(program, ctx);
+
+    return ctx.usedNames.map(([ns, name]) => (ns ? `${ns}.${name}` : name));
+  };
+
+  it('tracks usage of names', async () => {
+    expect(
+      await track(`
+        Unused = 1
+        A = 123
+        A + 1
+      `)
+    ).toMatchInlineSnapshot(`
+      Array [
+        "A",
+      ]
+    `);
+  });
+
+  it('does not track usage if errors occurred', async () => {
+    expect(
+      await track(`
+        A = 1
+        A + "hi"
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+  });
+
+  it('tracks columns used indirectly', async () => {
+    expect(
+      await track(`
+        Table = {}
+        Table.Col1 = 1
+        lookup(Table, 1).Col1
+      `)
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table",
+        "Table.Col1",
+      ]
+    `);
+  });
+
+  it('understands tables', async () => {
+    expect(
+      await track(`
+        Table = {}
+        Table.Col1 = 1
+        Table.Col2 = Table.Col1 + 1
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+  });
+
+  it('does not mix up function args and local scopes with global scope', async () => {
+    expect(
+      await track(`
+        X = 1
+        F(X) = X + 1
+        F(1)
+      `)
+    ).toMatchInlineSnapshot(`
+      Array [
+        "F",
+      ]
+    `);
+
+    expect(
+      await track(`
+        X = 1
+        Table = {
+          X = 2
+          Xx = X + 1
+        }
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+  });
+
+  it('does not find self-references', async () => {
+    expect(
+      await track(`
+        A = A + 1
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+
+    expect(
+      await track(`
+        F(X) = F(X + 1)
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+
+    expect(
+      await track(`
+        Table = {
+          X = X + 1
+        }
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+
+    expect(
+      await track(`
+        Table = {
+          X = 1
+          Y = Table.X + 1
+        }
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+
+    expect(
+      await track(`
+        Table = {}
+        Table.X = Table.X
+      `)
+    ).toMatchInlineSnapshot(`Array []`);
+  });
 });

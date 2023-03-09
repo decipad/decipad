@@ -1,4 +1,4 @@
-import Fraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 import { Time } from '..';
 
 export interface Pos {
@@ -16,6 +16,13 @@ export interface Noop {
 
 export interface Def {
   type: 'def';
+  args: [varName: string];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface TableDef {
+  type: 'tabledef';
   args: [varName: string];
   start?: Pos;
   end?: Pos;
@@ -77,6 +84,7 @@ export type Identifier =
   | ExternalRef
   | GenericIdentifier
   | Def
+  | TableDef
   | TablePartialDef
   | CatDef
   | FuncDef
@@ -86,7 +94,7 @@ export type Identifier =
 
 export type NumberFormat = undefined | 'percentage';
 type LitArgs =
-  | ['number', Fraction, NumberFormat?]
+  | ['number', DeciNumber, NumberFormat?]
   | ['boolean', boolean]
   | ['string', string];
 
@@ -129,6 +137,35 @@ export interface Date {
 
 // Directives
 
+export interface AsDirective {
+  type: 'directive';
+  args: ['as', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OfDirective {
+  type: 'directive';
+  args: ['of', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OverDirective {
+  type: 'directive';
+  args: ['over', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+/** @deprecated */
+export interface SelectDirective {
+  type: 'directive';
+  args: ['select', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface Directive {
   type: 'directive';
   args: [string, ...Node[]];
@@ -158,6 +195,7 @@ export interface TableColumn {
   end?: Pos;
 }
 
+/** @deprecated */
 export interface TableSpread {
   type: 'table-spread';
   args: [spreadTableRef: Ref];
@@ -167,7 +205,7 @@ export interface TableSpread {
 
 export interface Table {
   type: 'table';
-  args: (TableColumn | TableSpread)[];
+  args: [TableDef, ...(TableColumn | TableSpread)[]];
   start?: Pos;
   end?: Pos;
 }
@@ -313,6 +351,7 @@ export interface Block {
 
 export type GenericAssignment =
   | Assign
+  | Table
   | MatrixAssign
   | FunctionDefinition
   | TableColumnAssign;
@@ -328,8 +367,11 @@ export type Expression =
   | Range
   | Sequence
   | Date
-  | Table
   | Directive
+  | AsDirective
+  | OfDirective
+  | OverDirective
+  | SelectDirective
   | MatrixRef
   | Match
   | Tiered;
@@ -338,6 +380,7 @@ export type Statement =
   | FunctionDefinition
   | Assign
   | TableColumnAssign
+  | Table
   | MatrixAssign
   | Categories
   | Expression;
@@ -358,43 +401,3 @@ export type Node =
   | TableSpread
   | MatchDef
   | TieredDef;
-
-export interface TypeToNode {
-  noop: Noop;
-  directive: Directive;
-  def: Def;
-  tablepartialdef: TablePartialDef;
-  catdef: CatDef;
-  ref: Ref;
-  externalref: ExternalRef;
-  'generic-identifier': GenericIdentifier;
-  funcref: FuncRef;
-  funcdef: FuncDef;
-  coldef: ColDef;
-  literal: Literal;
-  'argument-list': ArgList;
-  'function-call': FunctionCall;
-  range: Range;
-  sequence: Sequence;
-  date: Date;
-  'column-items': ColumnItems;
-  column: Column;
-  'generic-list': GenericList;
-  'table-column': TableColumn;
-  'table-spread': TableSpread;
-  table: Table;
-  'property-access': PropertyAccess;
-  'table-column-assign': TableColumnAssign;
-  'matrix-ref': MatrixRef;
-  'matrix-assign': MatrixAssign;
-  'matrix-matchers': MatrixMatchers;
-  categories: Categories;
-  assign: Assign;
-  'argument-names': FunctionArgumentNames;
-  'function-definition': FunctionDefinition;
-  block: Block;
-  match: Match;
-  matchdef: MatchDef;
-  tiered: Tiered;
-  'tiered-def': TieredDef;
-}

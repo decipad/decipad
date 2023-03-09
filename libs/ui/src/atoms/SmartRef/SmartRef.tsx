@@ -25,7 +25,6 @@ const smartRefWrapperStyles = (hasPrevious: boolean, hasNext: boolean) =>
           marginRight: '1px',
         }
       : {}),
-    display: 'inline-flex',
     cursor: 'pointer',
     color: cssVar('variableHighlightTextColor'),
   });
@@ -42,6 +41,7 @@ export const SmartRef: FC<SmartRefProps> = ({
     <span
       css={smartRefWrapperStyles(!!hasPreviousContent, !!hasNextContent)}
       contentEditable={false}
+      data-testid="smart-ref"
     >
       {symbolName && (
         <CodeVariable

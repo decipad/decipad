@@ -1,18 +1,30 @@
 import { SerializedType } from '@decipad/computer';
+import { CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { ReactNode, useMemo } from 'react';
-import { CellValueType } from '@decipad/editor-types';
-import { getTypeIcon } from '../../utils';
-import { codeBlock } from '../../styles';
+import { Formula, Number } from '../../icons';
 import { cssVar } from '../../primitives';
+import { codeBlock } from '../../styles';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { getTypeIcon } from '../../utils';
 
-const varStyles = css(codeBlock.structuredVariableStyles, {
-  padding: '4px 8px',
-  borderRadius: '6px',
-  background: cssVar('structuredCalculationVariableColor'),
-  display: 'flex',
-  alignItems: 'center',
-});
+const varStyles = (type: 'simple' | 'formula') =>
+  css(codeBlock.structuredVariableStyles, {
+    padding: '4px 8px',
+    borderRadius: '6px',
+    background:
+      type === 'formula'
+        ? cssVar('structuredCalculationVariableColor')
+        : cssVar('structuredCalculationSimpleColor'),
+    display: 'flex',
+    alignItems: 'center',
+    overflowWrap: 'anywhere',
+    maxWidth: '174px',
+    whiteSpace: 'normal',
+    '@media print': {
+      background: 'unset',
+    },
+  });
 
 const iconStyles = css({
   display: 'inline-flex',
@@ -33,22 +45,43 @@ const emptyStyles = css({
   br: { display: 'none' },
 });
 
+const formulaIconStyles = css([
+  hideOnPrint,
+  {
+    position: 'absolute',
+    left: '-18px',
+    width: '16px',
+    height: '100%',
+    display: 'grid',
+    alignItems: 'center',
+  },
+]);
+
 interface NonInteractiveCodeVariableProps {
   readonly children: ReactNode;
   readonly empty: boolean;
   readonly type?: SerializedType | CellValueType;
+  readonly isValue?: boolean;
 }
 
 export const CodeVariableDefinition = ({
+  isValue = true,
   empty,
   children,
   type,
 }: NonInteractiveCodeVariableProps) => {
-  const Icon = useMemo(() => type && getTypeIcon(type), [type]);
+  const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
   return (
-    <span css={[varStyles, empty && emptyStyles]}>
-      <span css={Icon && iconStyles} contentEditable={false}>
+    <span
+      css={[varStyles(isValue ? 'simple' : 'formula'), empty && emptyStyles]}
+    >
+      {!isValue && (
+        <span css={[formulaIconStyles]}>
+          <Formula />
+        </span>
+      )}
+      <span css={Icon && [hideOnPrint, iconStyles]} contentEditable={false}>
         {Icon && <Icon />}
       </span>
       <span>{children}</span>

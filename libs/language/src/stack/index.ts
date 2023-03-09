@@ -1,4 +1,4 @@
-import { getDefined, AnyMapping, anyMappingToMap } from '@decipad/utils';
+import { AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
 
 export type VarGroup =
   // Global variables
@@ -7,6 +7,26 @@ export type VarGroup =
   | 'function'
   // The temporary scope (and if not found, function and global)
   | 'lexical';
+
+/** Take a mapping of keys to values and join it. Used to join tables */
+export type StackNamespaceJoiner<T> = (
+  x: ReadonlyMap<string, T>,
+  nsName: string
+) => T;
+
+/** Take a stack item and split it. Used to split tables ondemand */
+export type StackNamespaceSplitter<T> = (
+  x: T
+) => Iterable<[string, T]> | undefined;
+
+/**
+ * MASSIVE HACK
+ * Language tables contain the types of "CELLS", not the types of the columns. So we need a callback to raise the dimension of the cells to the column-level.
+ */
+export type StackNamespaceRetrieverHackForTypesystemTables<T> = (
+  x: T,
+  container: T
+) => T;
 
 /**
  * Holds scopes, which are maps of variable names to things like Type,
@@ -20,15 +40,32 @@ export type VarGroup =
  * temporary scopes and leave only the global variables and a local scope available.
  */
 export class Stack<T> {
-  readonly globalVariables: Map<string, T>;
+  private globalScope: Map<string, Map<string, T>>;
 
   /** Current function scope. Cannot be lexically nested */
-  private functionScope: Map<string, T> | undefined = undefined;
+  private functionScope: Map<string, Map<string, T>> | undefined = undefined;
   /** Non-call scopes that can be pushed and popped. Used within tables for storing column names */
-  private temporaryScopes: Map<string, T>[] = [];
+  private temporaryScopes: Map<string, Map<string, T>>[] = [];
+  private namespaceJoiner: StackNamespaceJoiner<T>;
+  private namespaceSplitter: StackNamespaceSplitter<T>;
+  private namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T>;
 
-  constructor(initialGlobalScope: AnyMapping<T> = new Map()) {
-    this.globalVariables = anyMappingToMap(initialGlobalScope);
+  private idMap = new Map<string, readonly [string, string]>();
+
+  constructor(
+    initialGlobalScope: AnyMapping<T> | undefined,
+    namespaceJoiner: StackNamespaceJoiner<T>,
+    namespaceSplitter: StackNamespaceSplitter<T>,
+    namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T> = (
+      x
+    ) => x
+  ) {
+    this.globalScope = new Map([
+      ['', anyMappingToMap(initialGlobalScope ?? new Map())],
+    ]);
+    this.namespaceJoiner = namespaceJoiner;
+    this.namespaceSplitter = namespaceSplitter;
+    this.namespaceRetriever = namespaceRetriever;
   }
 
   private *getVisibleScopes(varGroup: VarGroup = 'lexical') {
@@ -43,7 +80,7 @@ export class Stack<T> {
     ) {
       yield this.functionScope;
     }
-    yield this.globalVariables;
+    yield this.globalScope;
   }
 
   private getAssignmentScope(varGroup: VarGroup = 'lexical') {
@@ -56,15 +93,110 @@ export class Stack<T> {
     ) {
       return this.functionScope;
     }
-    return this.globalVariables;
+    return this.globalScope;
   }
 
   get isInGlobalScope() {
     return !this.functionScope;
   }
 
-  set(varName: string, value: T, varGroup: VarGroup = 'lexical') {
-    this.getAssignmentScope(varGroup).set(varName, value);
+  isNameGlobal(
+    [ns, name]: readonly [string, string],
+    varGroup: VarGroup = 'lexical'
+  ) {
+    for (const scope of this.getVisibleScopes(varGroup)) {
+      if ((ns === '' && scope.has(name)) || scope.get(ns)?.has(name)) {
+        return scope === this.globalScope;
+      }
+    }
+    return false;
+  }
+
+  get globalVariables(): ReadonlyMap<string, T> {
+    const out = new Map<string, T>();
+
+    for (const [ns, scope] of this.globalScope.entries()) {
+      if (ns !== '') out.set(ns, this.namespaceJoiner(scope, ns));
+      else {
+        for (const [key, val] of scope.entries()) {
+          out.set(key, val);
+        }
+      }
+    }
+
+    return out;
+  }
+
+  get namespaces(): Iterable<[string, ReadonlyMap<string, T>]> {
+    return (function* getNs(globals) {
+      for (const [ns, items] of globals.entries()) {
+        if (ns !== '') yield [ns, items];
+      }
+    })(this.globalScope);
+  }
+
+  getNamespace(ns: string, varGroup: VarGroup) {
+    for (const scope of this.getVisibleScopes(varGroup)) {
+      const namespace = scope.get(ns);
+      if (namespace) return namespace;
+    }
+
+    return undefined;
+  }
+
+  getNsNameFromId(id: string) {
+    return this.idMap.get(id);
+  }
+
+  createNamespace(ns: string, varGroup: VarGroup = 'lexical') {
+    const scope = this.getAssignmentScope(varGroup);
+    if (scope.get('')?.get(ns)) {
+      throw new Error(`panic: cannot create the namespace ${ns}`);
+    }
+    if (!scope.has(ns)) scope.set(ns, new Map());
+  }
+
+  set(
+    varName: string,
+    value: T,
+    varGroup: VarGroup = 'lexical',
+    id: string | undefined = undefined
+  ) {
+    return this.setNamespaced(['', varName], value, varGroup, id);
+  }
+
+  setNamespaced(
+    [ns, name]: readonly [namespace: string, name: string],
+    value: T,
+    varGroup: VarGroup,
+    id: string | undefined = undefined
+  ) {
+    let asSplitNs;
+    if (ns === '' && (asSplitNs = this.namespaceSplitter(value))) {
+      this.createNamespace(name);
+      for (const [colName, value] of asSplitNs) {
+        this.setNamespaced([name, colName], value, varGroup, id);
+      }
+      return;
+    }
+
+    if (id && this.isInGlobalScope && !this.temporaryScopes.length) {
+      // Only set the ID if we're not in a global scope
+      this.idMap.set(id, [ns, name]);
+    }
+
+    const map = this.getAssignmentScope(varGroup);
+
+    if (ns === '' && map.has(name)) {
+      throw new Error(
+        `panic: assigning a value to an existing namespace ${name}`
+      );
+    }
+    let subMap = map.get(ns);
+    if (!subMap) {
+      map.set(ns, (subMap = new Map()));
+    }
+    subMap.set(name, value);
   }
 
   setMulti(variables: AnyMapping<T>, varGroup: VarGroup = 'lexical') {
@@ -74,24 +206,68 @@ export class Stack<T> {
   }
 
   has(varName: string, varGroup: VarGroup = 'lexical') {
+    return this.hasNamespaced(['', varName], varGroup);
+  }
+
+  hasNamespaced(
+    [ns, name]: [namespace: string, name: string],
+    varGroup: VarGroup
+  ) {
     for (const scope of this.getVisibleScopes(varGroup)) {
-      if (scope.has(varName)) return true;
+      if (ns === '' && scope.has(name)) return true;
+      if (scope.get(ns)?.has(name)) return true;
     }
     return false;
   }
 
   get(varName: string, varGroup: VarGroup = 'lexical') {
+    return this.getNamespaced(['', varName], varGroup);
+  }
+
+  getNamespaced(
+    [ns, name]: readonly [namespace: string, name: string],
+    varGroup: VarGroup
+  ): T | null {
+    const foundWithId = ns === '' && this.idMap.get(name);
+    if (foundWithId) {
+      return this.getNamespaced(foundWithId, varGroup);
+    }
+
     for (const scope of this.getVisibleScopes(varGroup)) {
-      if (scope.has(varName)) return scope.get(varName);
+      if (ns === '' && scope.has(name)) {
+        return this.namespaceJoiner(getDefined(scope.get(name)), name);
+      }
+
+      if (scope.get(ns)?.has(name)) {
+        let value = getDefined(scope.get(ns)?.get(name));
+        if (ns !== '') {
+          value = this.namespaceRetriever(
+            value,
+            getDefined(this.get(ns, varGroup))
+          );
+        }
+        return getDefined(value);
+      }
     }
 
     return null;
   }
 
   delete(varName: string, varGroup: VarGroup = 'lexical') {
+    return this.deleteNamespaced(['', varName], varGroup);
+  }
+
+  deleteNamespaced(
+    [ns, name]: readonly [namespace: string, name: string],
+    varGroup: VarGroup
+  ) {
     for (const scope of this.getVisibleScopes(varGroup)) {
-      if (scope.has(varName)) {
-        scope.delete(varName);
+      if (ns === '' && scope.has(name)) {
+        scope.delete(name);
+      }
+
+      if (scope.get(ns)?.has(name)) {
+        scope.get(ns)?.delete(name);
         return;
       }
     }
@@ -108,7 +284,7 @@ export class Stack<T> {
   }
 
   async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
-    const preCallTemporaryScopes = this.temporaryScopes;
+    const preCallTemporaryScope = this.temporaryScopes;
     const preCallFunctionScope = this.functionScope;
 
     this.temporaryScopes = [];
@@ -117,7 +293,7 @@ export class Stack<T> {
     try {
       return await wrapper();
     } finally {
-      this.temporaryScopes = preCallTemporaryScopes;
+      this.temporaryScopes = preCallTemporaryScope;
       this.functionScope = preCallFunctionScope;
     }
   }

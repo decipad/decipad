@@ -1,12 +1,36 @@
+import { ClientEventsContext } from '@decipad/client-events';
+import { Computer, parseSimpleValue } from '@decipad/computer';
 import {
   alwaysWritableElementTypes,
   ELEMENT_PARAGRAPH,
+  ELEMENT_TABLE,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
   MyEditor,
   MyElement,
   MyReactEditor,
   useTEditorRef,
+  MyElementOrText,
 } from '@decipad/editor-types';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import {
+  clone,
+  insertNodes,
+  requirePathBelowBlock,
+  useElementMutatorCallback,
+  createStructuredCodeLine,
+  getCodeLineSource,
+} from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  dndPreviewActions,
+  useComputer,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import {
+  DraggableBlock as UIDraggableBlock,
+  EditorBlock,
+  useMergedRef,
+} from '@decipad/ui';
 import {
   findNodePath,
   focusEditor,
@@ -14,6 +38,7 @@ import {
   getNextNode,
   getNode,
   getNodeString,
+  getPreviousNode,
   getStartPoint,
   hasNode,
   insertElements,
@@ -22,48 +47,48 @@ import {
   select,
   setSelection,
 } from '@udecode/plate';
+import copyToClipboard from 'copy-to-clipboard';
+import { noop } from 'lodash';
+import { nanoid } from 'nanoid';
 import {
   ComponentProps,
   forwardRef,
   ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useRef,
   useState,
 } from 'react';
-import copyToClipboard from 'copy-to-clipboard';
-import {
-  clone,
-  requirePathBelowBlock,
-  useElementMutatorCallback,
-  insertNodes,
-} from '@decipad/editor-utils';
 import { useSelected } from 'slate-react';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  DraggableBlock as UIDraggableBlock,
-  EditorBlock,
-  useMergedRef,
-} from '@decipad/ui';
-import { nanoid } from 'nanoid';
-import { noop } from 'lodash';
-import { ClientEventsContext } from '@decipad/client-events';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
-import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
+import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
   readonly children: ReactNode;
+  readonly dependencyId?: string | string[]; // block id
   readonly [key: string]: unknown; // For organisms.DraggableBlock
   readonly onceDeleted?: () => void;
+  readonly hasPreviousSibling?: boolean; // used for code line blocks
 } & Pick<
   ComponentProps<typeof UIDraggableBlock>,
-  'blockKind' | 'disableDrag' | 'onDelete' | 'onTurnInto' | 'turnInto'
+  | 'blockKind'
+  | 'disableDrag'
+  | 'onDelete'
+  | 'onTurnInto'
+  | 'turnInto'
+  | 'isCentered'
 > &
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
-type OnDelete = (() => void) | 'name-used' | 'none' | undefined;
+type OnDelete = (() => void) | 'none' | undefined;
+
+const placeHolders = {
+  input: '100$',
+  formula: '14 * 3',
+};
 
 const defaultOnDelete = (
   editor: MyReactEditor,
@@ -104,6 +129,9 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       accept,
       getAxis,
       onDrop,
+      hasPreviousSibling,
+      isCentered,
+      dependencyId,
       ...props
     },
     forwardedRef
@@ -113,6 +141,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const readOnly = useIsEditorReadOnly();
     const computer = useComputer();
 
+    const dependencyArray = Array.isArray(dependencyId)
+      ? dependencyId
+      : typeof dependencyId === 'string'
+      ? [dependencyId]
+      : [];
+
+    const dependenciesForBlock = computer.blocksInUse$.use(...dependencyArray);
     const selected = useSelected();
     const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
 
@@ -126,6 +161,13 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       previewRef,
       nodeRef: blockRef,
     });
+
+    useEffect(() => {
+      if (!isDragging) {
+        dndPreviewActions.draggingId('');
+      }
+    }, [isDragging]);
+
     const draggingIds = dndStore.use.draggingIds();
 
     const ref = useMergedRef(blockRef, forwardedRef);
@@ -161,19 +203,15 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     const onAdd = useCallback(() => {
       const path = findNodePath(editor, element);
       if (path === undefined) return;
-      insertNodes(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_PARAGRAPH,
-          children: [{ text: '' }],
-        },
-        {
-          at: path,
-        }
-      );
+      const entry = getPreviousNode(editor, {
+        at: path,
+      });
+      const [prevNode] = entry || [];
+      insertNodes(editor, insertSameNodeType(prevNode as MyElement, computer), {
+        at: path,
+      });
       select(editor, path);
-    }, [editor, element]);
+    }, [editor, element, computer]);
 
     const onPlus = useCallback(() => {
       openSlashMenu(editor, element);
@@ -216,6 +254,12 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
       [element.type, event, setIsHidden]
     );
 
+    const onMouseDown = useCallback(() => {
+      if (element.type === ELEMENT_TABLE) {
+        dndPreviewActions.draggingId(element.id);
+      }
+    }, [element.id, element.type]);
+
     // Only show the Blue line to add element on these conditions.
     // If its a nested element (Such as a list, don't show it in between).
     const nodePath = findNodePath(editor, element);
@@ -227,13 +271,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         editor.children[1].children[0].text === ''
       );
 
-    if (deleted || (readOnly && element.isHidden)) {
+    if (deleted) {
       return null;
     }
     if (readOnly) {
       return (
         <EditorBlock
           {...props}
+          isHidden={element.isHidden}
           ref={ref}
           contentEditable={
             !readOnly || alwaysWritableElementTypes.includes(element.type)
@@ -255,15 +300,17 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         previewRef={previewRef}
         dropLine={dropLine || undefined}
         isBeingDragged={isDragging || draggingIds.has(element.id)}
-        onDelete={
-          typeof parentOnDelete === 'string' ? parentOnDelete : onDelete
-        }
+        onMouseDown={onMouseDown}
+        onDelete={onDelete}
+        dependenciesForBlock={dependenciesForBlock}
         onDuplicate={onDuplicate}
         onShowHide={onShowHide}
         onAdd={onAdd}
         onPlus={onPlus}
         onCopyHref={isFlagEnabled('COPY_HREF') ? onCopyHref : undefined}
         showLine={showLine}
+        isCentered={isCentered}
+        hasPreviousSibling={hasPreviousSibling}
       >
         <BlockSelectable element={element}>
           <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
@@ -272,6 +319,40 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     );
   }
 );
+
+const insertSameNodeType = (
+  prevNode: MyElement | undefined,
+  computer: Computer
+): MyElementOrText => {
+  const id = nanoid();
+  const { input, formula } = placeHolders;
+
+  switch (prevNode?.type) {
+    case ELEMENT_CODE_LINE_V2: {
+      const prevNodeText = getCodeLineSource(prevNode.children[1]);
+      const isSimpleValue = !!parseSimpleValue(prevNodeText);
+      const autoVarName = computer.getAvailableIdentifier('Unnamed', 1);
+
+      return createStructuredCodeLine({
+        id,
+        varName: autoVarName,
+        code: isSimpleValue ? input : formula,
+      });
+    }
+    case ELEMENT_CODE_LINE:
+      return {
+        id,
+        type: ELEMENT_CODE_LINE,
+        children: [{ text: '' }],
+      };
+    default:
+      return {
+        id,
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '' }],
+      };
+  }
+};
 
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const selectedBlock = editor.selection?.anchor.path[0];

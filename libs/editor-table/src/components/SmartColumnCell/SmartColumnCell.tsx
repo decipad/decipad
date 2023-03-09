@@ -1,5 +1,5 @@
 import { Result } from '@decipad/computer';
-import { useTEditorRef } from '@decipad/editor-types';
+import { AnyElement, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { Select, SmartColumnCell as UISmartColumnCell } from '@decipad/ui';
 import {
@@ -15,6 +15,7 @@ import { Path } from 'slate';
 import { TableColumn, useColumnAggregationTypes } from '../../hooks';
 import { AggregationType } from '../../utils';
 import { onDragSmartCellResultStarted } from './onDragSmartCellResultStarted';
+import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
 
 interface SmartColumnCellProps {
   tableName: string;
@@ -25,6 +26,7 @@ interface SmartColumnCellProps {
   readonly onAggregationTypeNameChange: (
     aggTypeName: string | undefined
   ) => void;
+  readonly element: AnyElement;
 }
 
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({
@@ -34,6 +36,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   columnIndex,
   selectedAggregationTypeName,
   onAggregationTypeNameChange,
+  element,
 }) => {
   const editor = useTEditorRef();
   const [selectedAggregationType, setSelectedAggregationType] = useState<
@@ -64,9 +67,11 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   }, [selectedAggregationType]);
 
   const expression = useMemo(() => {
-    if (column.name) {
+    if (column.name && tableName) {
       const columnRef = `${tableName}.${column.name}`;
-      return selectedAggregationType?.expression(columnRef);
+      return selectedAggregationType?.expression(columnRef, {
+        sum: `sum(${columnRef})`,
+      });
     }
     return undefined;
   }, [column.name, selectedAggregationType, tableName]);
@@ -88,16 +93,25 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
 
   const onDragExpressionStart = useCallback(
     (ev: DragEvent) => {
-      expression && onDragSmartCellResultStarted(editor)(expression)(ev);
+      expression &&
+        result &&
+        onDragSmartCellResultStarted(editor)({
+          computer,
+          result,
+          expression,
+        })(ev);
     },
-    [editor, expression]
+    [computer, editor, expression, result]
   );
+
+  const onDragEnd = useOnDragEnd();
 
   const showMenu = availableAggregationTypes?.length > 0;
 
   return (
     <UISmartColumnCell
       onDragStart={onDragExpressionStart}
+      onDragEnd={onDragEnd}
       result={result || undefined}
       aggregationTypeMenu={
         showMenu && (
@@ -120,6 +134,7 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
           ></Select>
         )
       }
+      element={element}
     />
   );
 };

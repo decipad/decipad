@@ -1,13 +1,14 @@
 import { Result } from '@decipad/computer';
-import { useComputer } from '@decipad/react-contexts';
+import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, MouseEvent, ReactNode, useCallback } from 'react';
+import { FC, ReactNode } from 'react';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { resultBubbleStyles } from '../../styles/results';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 type MagicNumberProps = {
   readonly tempId?: string;
@@ -17,6 +18,9 @@ type MagicNumberProps = {
   readonly onClick?: () => void;
   readonly setPointyStyles?: boolean;
   readonly expression?: string;
+  readonly element?: AnyElement;
+  /** Is this magic number pointing to an expression reference? */
+  readonly isReference?: boolean;
 };
 
 const wrapperStyles = css({
@@ -24,68 +28,48 @@ const wrapperStyles = css({
   cursor: 'pointer',
 });
 
-const highlightStyles = css({
-  color: cssVar('magicNumberTextColor'),
-  borderBottom: `1px dashed ${cssVar('magicNumberTextColor')}`,
-});
-
-interface ExprRefLinkProps {
-  expression: string;
-}
-
-const ExprRefLink: FC<ExprRefLinkProps> = ({ expression }) => {
-  const computer = useComputer();
-  const blockId = computer.getVarBlockId$.use(expression);
-
-  const onClick = useCallback(
-    (ev: MouseEvent) => {
-      if (typeof blockId === 'string') {
-        const el = document.getElementById(blockId);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        el?.focus();
-        ev.preventDefault();
-        ev.stopPropagation();
-      }
+const highlightStyles = (isReference: boolean, readOnly: boolean) =>
+  css([
+    resultBubbleStyles,
+    {
+      display: 'inline-block',
+      color: cssVar('magicNumberTextColor'),
+      padding: '1px 6px 0px 6px',
+      lineHeight: '1.3',
+      '@media print': {
+        color: 'unset',
+      },
     },
-    [blockId]
-  );
-
-  return (
-    (blockId && (
-      <a href={`#${blockId}`} onClick={onClick}>
-        Go to definition &rarr;
-      </a>
-    )) ||
-    null
-  );
-};
+    !isReference && {
+      color: cssVar('normalTextColor'),
+    },
+    !isReference &&
+      readOnly && {
+        padding: 0,
+        border: 'unset',
+        filter: 'unset',
+        cursor: 'text',
+      },
+  ]);
 
 interface ResultResultProps {
   children?: ReactNode;
   readOnly: boolean;
+  isReference: boolean;
   expression?: string;
 }
 
 const IntrospectMagicNumber: FC<ResultResultProps> = ({
-  expression,
+  isReference,
   readOnly,
   children,
 }) => {
-  if (expression?.startsWith('exprRef_')) {
+  if (!isReference && readOnly) {
     return <span>{children}</span>;
   }
-
   return (
     <Tooltip trigger={<span>{children}</span>}>
-      {expression?.startsWith('exprRef_') && !readOnly ? (
-        <ExprRefLink expression={expression} />
-      ) : readOnly ? (
-        `Live Result`
-      ) : (
-        <span>
-          Formula: <pre>{expression}</pre>
-        </span>
-      )}
+      {readOnly ? 'Live result' : <p>Click to edit</p>}
     </Tooltip>
   );
 };
@@ -95,26 +79,39 @@ export const MagicNumber = ({
   result,
   loadingState = false,
   readOnly = false,
+  isReference = true,
   onClick = noop,
   expression,
+  element,
 }: MagicNumberProps): ReturnType<React.FC> => {
   const hasResult = !!result && !loadingState;
+  const noEffectOnClick = useEventNoEffect(onClick);
 
   return (
     <span
-      onClick={useEventNoEffect(onClick)}
+      onClick={readOnly ? noop : noEffectOnClick}
       css={[wrapperStyles]}
       data-number-id={tempId}
+      id={tempId}
       data-testid="magic-number"
     >
       <span
         title={result ? result.value?.toString() : 'Loading'}
         contentEditable={false}
       >
-        <IntrospectMagicNumber expression={expression} readOnly={readOnly}>
+        <IntrospectMagicNumber
+          isReference={isReference}
+          expression={expression}
+          readOnly={readOnly}
+        >
           {hasResult ? (
-            <span css={!readOnly && highlightStyles}>
-              <CodeResult tooltip={false} variant="inline" {...result} />
+            <span css={highlightStyles(isReference, readOnly)}>
+              <CodeResult
+                tooltip={false}
+                variant="inline"
+                {...result}
+                element={element}
+              />
             </span>
           ) : (
             <span

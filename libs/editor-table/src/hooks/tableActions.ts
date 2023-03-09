@@ -54,8 +54,8 @@ export interface TableActions {
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
-  onSaveIcon: (icon: unknown) => void;
-  onSaveColor: (color: unknown) => void;
+  onSaveIcon: (icon?: string) => void;
+  onSaveColor: (color?: string) => void;
 }
 
 export const addColumn = (
@@ -163,7 +163,7 @@ export const addRowFromCell = (
 
 export const useTableActions = (
   editor: MyEditor,
-  element: TableElement
+  element: TableElement | null | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {

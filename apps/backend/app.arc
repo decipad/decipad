@@ -32,11 +32,14 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 get /api/pads/:padid/attachments/:attachmentid
+post /api/pads/:padid/images
 any /api/pads/:padid/export
+get /api/pads/:padid/backups/export
 get /api/pads/:padid
 post /api/discord
 get /api/ws
 get /api/import/url
+get /api/clear
 
 @static
 folder public
@@ -54,6 +57,7 @@ users
   secret String
   encrypt true
   hide_checklist Boolean
+  onboarded Boolean
 
 userprofiles
   user_id *String
@@ -78,6 +82,7 @@ connections
   room String
   user_id String
   encrypt true
+  expires_at TTL
 
 collabs
   id *String
@@ -387,5 +392,5 @@ custom-domain
 
 @aws
 region eu-west-2
-timeout 30
+timeout 60
 runtime nodejs16.x

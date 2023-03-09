@@ -3,12 +3,11 @@ import {
   blue200,
   blue300,
   blue500,
-  brand100,
   brand200,
   brand300,
+  brand400,
   brand500,
   brand600,
-  gleb700,
   grey100,
   grey200,
   grey300,
@@ -40,7 +39,7 @@ import {
   yellow700,
   yellow800,
 } from '../color';
-import { cssVar, CssVariables } from '../var';
+import { CssVariables } from '../CssVariables';
 
 export const theme: CssVariables = {
   theme: 'light',
@@ -49,6 +48,8 @@ export const theme: CssVariables = {
   toastWarning: yellow600.hex,
 
   cellDateSelected: brand300.hex,
+
+  formulaUnitBackground: white.hex,
 
   errorColor: red500.hex,
 
@@ -59,8 +60,8 @@ export const theme: CssVariables = {
   notebookStateDangerLight: red100.hex,
   notebookStateDangerHeavy: red300.hex,
   notebookStateWarningLight: orange100.hex,
-  notebookStateWarningHeavy: orange300.hex,
-  notebookStateOkLight: brand100.hex,
+  notebookStateWarningHeavy: orange500.hex,
+  notebookStateOkLight: brand200.hex,
   notebookStateOkHeavy: brand600.hex,
   notebookStateDisabledLight: grey100.hex,
   notebookStateDisabledHeavy: grey600.hex,
@@ -85,6 +86,7 @@ export const theme: CssVariables = {
   iconColorLight: offWhite.hex,
 
   tooltipBackground: offBlack.hex,
+  tooltipCodeBackground: grey300.hex,
 
   // slash icons
   weakerSlashIconColor: blue100.hex,
@@ -110,8 +112,13 @@ export const theme: CssVariables = {
   buttonSecondaryDisabledText: grey500.hex,
   buttonSecondaryDisabledBackground: grey200.hex,
 
+  // hover ui buttons
+  buttonHoverBackground: grey200.hex,
+  buttonHoverBackgroundHover: grey300.hex,
+
   // dropline
   droplineColor: blue300.hex,
+  droplineGreyColor: grey300.hex,
 
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
@@ -124,16 +131,15 @@ export const theme: CssVariables = {
 
   mutationAnimationColor: yellow200.hex,
 
-  get currentTextColor() {
-    return cssVar('normalTextColor');
-  },
+  currentTextColor: grey600.hex,
 
   variableHighlightColor: grey200.hex,
   variableHighlightTextColor: teal600.hex,
 
-  structuredCalculationVariableColor: yellow400.hex,
+  structuredCalculationVariableColor: teal200.hex,
+  structuredCalculationSimpleColor: brand400.hex,
 
-  magicNumberTextColor: gleb700.hex,
+  magicNumberTextColor: teal600.hex,
 
   tableSelectionBackgroundColor: blue100.hex,
   tableFocusColor: blue300.hex,

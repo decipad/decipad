@@ -17,93 +17,49 @@ export const highlightedLineStyles = {
 
 export const codeLineStyles = css({
   ':hover': highlightedLineStyles,
-  position: 'relative',
-
-  display: 'grid',
-  // `minmax(0, X)` prevents a grid blowout when code line is made out of huge consecutive text.
-  gridTemplate: `
-    "fadeline-top-left top-border                top-border      top-border     fadeline-top-right" 0
-    ".                 varname                   code            inline-res     .                 " 1fr
-    ".                 mobile-varname            mobile-varname  mobile-varname .                 " auto
-    ".                 mobile-code               mobile-code     mobile-code    .                 " auto
-    ".                 expanded-res              expanded-res    expanded-res   .                 " auto
-    "fadeline-bot-left bot-border                bot-border      bot-border     fadeline-bot-right" 0
-    /0                 minmax(max-content, auto) minmax(0, 66%)  1fr            0
-  `,
-
-  [smallScreenQuery]: {
-    // Layout per-line on mobile
-    gridTemplate: `
-      "fadeline-top-left top-border      fadeline-top-right" 0
-      ".                 varname         .                 " auto
-      ".                 code            .                 " auto
-      ".                 inline-res      .                 " auto
-      ".                 expanded-res    .                 " auto
-      "fadeline-bot-left bot-border      fadeline-bot-right" 0
-      /0                 1fr             0
-    `,
-  },
+  display: 'flex',
 });
-
-export const borderStyles = (pos: 'top' | 'bot') =>
-  css({
-    gridArea: `${pos}-border`,
-    pointerEvents: 'none',
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    borderTop: `1px solid ${cssVar('borderColor')}`,
-  });
-
-export const fadeLineStyles = (pos: 'top' | 'bot', side: 'left' | 'right') =>
-  css({
-    gridArea: `fadeline-${pos}-${side}`,
-    pointerEvents: 'none',
-    position: 'absolute',
-    left: side === 'right' ? 0 : undefined,
-    right: side === 'left' ? 0 : undefined,
-    width: 64,
-    borderTop: `1px solid ${cssVar('borderColor')}`,
-    // Fade out the fadeline borders using a mask
-    maskImage:
-      side === 'right'
-        ? `linear-gradient(to right, fuchsia, transparent)`
-        : `linear-gradient(to left, fuchsia, transparent)`,
-  });
 
 export const inlineStyles = css({
   gridArea: 'inline-res',
-  maxWidth: '100%',
-  display: 'flex',
+  maxWidth: 'min(30vw, 174px)',
+  display: 'inline-flex',
   justifySelf: 'end',
   alignSelf: 'flex-start',
   padding: '5px 0',
 
-  userSelect: 'all',
+  float: 'right',
+  whiteSpace: 'normal',
+
+  userSelect: 'none',
 });
 
 export const variableNameContainerStyles = css({
   gridArea: 'varname',
-  display: 'flex',
-  alignItems: 'center',
-  padding: '4px 14px 4px 0',
+  display: 'inline-flex',
+  padding: '4px 6px 4px 0',
+  flexShrink: '0',
 });
 
 export const codeContainerStyles = css(code, {
   gridArea: 'code',
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   lineHeight,
-  whiteSpace: 'pre-wrap',
-});
-
-// TODO never used I think
-export const placeholderStyles = css(codeContainerStyles, {
-  opacity: 0.4,
-  pointerEvents: 'none',
+  display: 'block',
+  flexGrow: 1,
+  gap: '16px',
+  overflowWrap: 'anywhere',
 
   [smallScreenQuery]: {
-    position: 'absolute',
-    left: '12px',
+    borderLeft: 'none',
+  },
+
+  // Why is this here? Well, when the text is empty, slate seems to add a <br> element.
+  // I'm not sure why the reason, but at this point I am scared to ask.
+  // So we just don't display it. This isn't an issue if you use display: flex, but
+  // in this case this is an inline element.
+  br: {
+    display: 'none',
   },
 });
 

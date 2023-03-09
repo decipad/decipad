@@ -9,24 +9,27 @@ import {
   createPathRef,
   createStore,
   findNode,
+  findNodePath,
   focusEditor,
   getNode,
   getNodeEntries,
   isElement,
   moveNodes,
-  useDragNode,
-  UseDropNodeOptions,
   withoutNormalizing,
 } from '@udecode/plate';
-import { useRef, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DropTargetMonitor, useDrop, XYCoord } from 'react-dnd';
 import { Path, PathRef } from 'slate';
 import {
   blockSelectionActions,
   blockSelectionSelectors,
 } from '@udecode/plate-selection';
-import { ReactEditor } from 'slate-react';
 import { getAnalytics } from '@decipad/client-events';
+import {
+  dndStore as plateDndStore,
+  useDragNode,
+  UseDropNodeOptions,
+} from '@udecode/plate-ui-dnd';
 
 export declare type DropDirection =
   | 'top'
@@ -68,6 +71,7 @@ const DEFAULT_AXIS: Axis = { horizontal: false, vertical: true };
 
 export const dndStore = createStore('dnd')({
   draggingIds: new Set<string>(),
+  canDrop: false,
 });
 
 export const useDnd = ({
@@ -102,8 +106,7 @@ export const useDnd = ({
         selectedIds,
         // The `item` object is set only once when the component renders so we need `getPath` to be
         // a function to account for path changes.
-        getPath: () =>
-          ReactEditor.findPath(editor as ReactEditor, elementRef.current),
+        getPath: () => findNodePath(editor, elementRef.current),
       };
     },
   });
@@ -416,4 +419,8 @@ export const getDirection = ({
   }
 
   return undefined;
+};
+
+export const useOnDragEnd = () => {
+  return useCallback(() => plateDndStore.set.isDragging(false), []);
 };

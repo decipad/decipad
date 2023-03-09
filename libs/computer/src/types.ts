@@ -1,5 +1,5 @@
+import type { AST, Parser, Result } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
-import type { AST, Result, Parser } from '@decipad/language';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
 export interface IdentifiedBlock {
@@ -17,6 +17,7 @@ type BaseParseError = {
   // So we can use it interchangeably with IdentifiedResult
   result?: undefined;
   visibleVariables?: undefined;
+  usedNames?: undefined;
   // So we can use it interchangeably with IdentifiedBlock
   block?: undefined;
   definesVariable?: string;
@@ -40,6 +41,8 @@ export interface IdentifiedResult {
   id: string;
   result: Result.Result;
   visibleVariables?: VisibleVariables;
+  /** What names were retrieved while evaluating this result? */
+  usedNames?: (readonly [string, string])[];
   // So we can use it interchangeably with IdentifiedError
   error?: undefined;
 }
@@ -54,24 +57,17 @@ export interface UserParseError {
 export interface ComputeRequest {
   program: Program;
 }
+export interface BlocksInUseInformation {
+  varName: string;
+  usedInBlockId: string[];
+  inBlockId?: string;
+}
 
 export type ComputeRequestWithExternalData = ComputeRequest & {
   externalData?: AnyMapping<Result.Result>;
 };
 
 // User facing
-export interface ComputePanic {
-  type: 'compute-panic';
-  message?: string;
-}
-
-// User facing
-export interface ComputeResponse {
-  type: 'compute-response';
-  updates: (IdentifiedResult | IdentifiedError)[];
-  indexLabels: Map<string, string[]>;
-}
-
 export interface NotebookResults {
   readonly blockResults: {
     readonly [blockId: string]: Readonly<IdentifiedResult | IdentifiedError>;

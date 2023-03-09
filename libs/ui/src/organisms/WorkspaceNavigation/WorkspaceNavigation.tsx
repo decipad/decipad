@@ -1,12 +1,19 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { ClientEventsContext } from '@decipad/client-events';
-import { Divider, Dot, MenuItem, NavigationItem, Tooltip } from '../../atoms';
-import { Archive, Chat, Docs, Home, Plus, Sparkles } from '../../icons';
+import {
+  Divider,
+  Dot,
+  ExternalHrefIcon,
+  MenuItem,
+  NavigationItem,
+  Tooltip,
+} from '../../atoms';
+import { Archive, Chat, Docs, Home, People, Plus, Sparkles } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
@@ -29,6 +36,7 @@ const workspaceNavContainerStyles = (flagEnabled: boolean) =>
     gridTemplateRows: `auto ${
       flagEnabled ? 'auto auto' : ''
     } auto 1fr auto auto auto`,
+    gap: '2px',
   });
 
 const itemTextStyles = css({ padding: '8px 0' });
@@ -42,34 +50,6 @@ const hrStyles = css({
   },
 });
 
-const iconLink = (
-  <svg
-    css={{
-      float: 'right',
-      marginTop: '1px',
-      marginLeft: '1px',
-      '&:hover': {
-        visibility: 'hidden',
-      },
-    }}
-    width="15"
-    height="15"
-    viewBox="0 0 15 15"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-  >
-    <path
-      d="M3.58057 12.6694L10.2981 5.95192"
-      stroke={cssVar('weakerTextColor')}
-      stroke-width="1.4"
-      stroke-linecap="round"
-    />
-    <path
-      d="M12.4194 4.43079V9.45333C12.4194 9.98787 11.7731 10.2556 11.3952 9.87759L6.37263 4.85505C5.99465 4.47707 6.26235 3.83079 6.79689 3.83079L11.8194 3.83079C12.1508 3.83079 12.4194 4.09942 12.4194 4.43079Z"
-      fill={cssVar('weakerTextColor')}
-    />
-  </svg>
-);
 export interface Section {
   id: string;
   color: string;
@@ -92,12 +72,14 @@ interface WorkspaceNavigationProps {
     id: string;
     sections: Section[];
   };
+  readonly showFeedback?: () => void;
 }
 export const WorkspaceNavigation = ({
   activeWorkspace,
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
+  showFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -107,6 +89,9 @@ export const WorkspaceNavigation = ({
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
   const isArchivePage = maybeWorkspaceFolder === 'archived';
+  const isSharedPage = maybeWorkspaceFolder === 'shared';
+
+  const isHomePage = !isArchivePage && !isSharedPage;
 
   const sectionsEnabled = !isArchivePage && isFlagEnabled('COLOR_SIDEBAR');
 
@@ -125,13 +110,15 @@ export const WorkspaceNavigation = ({
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
 
+  const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+
   return (
     <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
           href={activeWorkspaceRoute.$}
-          isActive={!isArchivePage}
+          isActive={isHomePage}
           icon={<Home />}
         >
           <span css={itemTextStyles}>My Notebooks</span>
@@ -301,6 +288,19 @@ export const WorkspaceNavigation = ({
           ]
         : null}
 
+      {isSharedSectionEnabled && (
+        <NavigationList key={'workspace-nav-S'}>
+          <NavigationItem
+            key={'folder-0'}
+            href={activeWorkspaceRoute.shared({}).$}
+            isActive={isSharedPage}
+            icon={<People />}
+          >
+            <span css={itemTextStyles}>Shared with me</span>
+          </NavigationItem>
+        </NavigationList>
+      )}
+
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
           key={'archive-3'}
@@ -319,7 +319,9 @@ export const WorkspaceNavigation = ({
           key={'navfoot-docs-0'}
           icon={<Sparkles />}
         >
-          <span css={itemTextStyles}>Templates</span>
+          <span css={itemTextStyles}>
+            Templates <ExternalHrefIcon />
+          </span>
         </NavigationItem>
       </NavigationList>
       <div key="div-1" role="presentation" css={hrStyles}>
@@ -331,17 +333,20 @@ export const WorkspaceNavigation = ({
           key={'navfoot-docs-0'}
           icon={<Docs />}
         >
-          <span css={itemTextStyles}>Documentation {iconLink}</span>
+          <span css={itemTextStyles}>
+            Docs & Examples <ExternalHrefIcon />
+          </span>
         </NavigationItem>
         <NavigationItem
           key={'navfoot-feedback-1'}
           icon={<Chat />}
-          onClick={() =>
+          onClick={() => {
             clientEvent({
               type: 'action',
               action: 'send feedback',
-            })
-          }
+            });
+            showFeedback?.();
+          }}
         >
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>

@@ -1,13 +1,14 @@
+/* eslint-disable playwright/no-force-option */
 import { Page } from 'playwright';
 
 export async function createTable(page: Page) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/table');
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.click('text=tableslashTableA table to structure your data');
+  await page.click('[data-testid="menu-item-table"]');
   await page.waitForSelector('[data-slate-editor] table');
 }
 
@@ -72,6 +73,7 @@ export function addRow(page: Page) {
 }
 
 export async function addColumn(page: Page) {
+  // eslint-disable-next-line playwright/no-force-option
   await page.locator('button[title="Add Column"]').click({ force: true });
 }
 

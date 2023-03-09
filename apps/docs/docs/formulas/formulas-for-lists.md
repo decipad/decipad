@@ -1,34 +1,31 @@
 ---
-sidebar_position: 160
+sidebar_position: 14
 ---
 
 # Formulas for Lists
 
 When you have a list, you can apply some formulas that are specific to working with lists. Here are some:
 
-## abs
+## len()
 
-Can calculate all the absolute numbers of the numbers contained in a list:
+You can know the number of elements a list has by using the `len` operator.
 
-```deci live
-abs([-1, 2, -3])
-==> [ 1, 2, 3 ]
-```
-
-## len
-
-You can know the number of elements a list has by using the `len` operator:
+**Syntax:** `len( List )`
 
 ```deci live
 len([1, 2, 3])
 ==> 3
 ```
 
-## cat
+## cat()
 
 Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
 
 > (`cat` is an abbreviation of `concatenate`).
+
+**Syntax:** `cat( List, List )`
+
+**Alternative Syntax:** `cat( Item, List )`
 
 ```deci live
 cat([1, 2, 3], [4, 5, 6])
@@ -51,83 +48,68 @@ cat([1], [2, 3, 4])
 ==> [ 1, 2, 3, 4 ]
 ```
 
-## first
+## first()
 
 If you have a list and want to extract the first element, you can use the `first` formula:
+
+**Syntax:** `first( List )`
 
 ```deci live
 first([1 apples, 2 apples, 3 apples])
 ==> 1 apples
 ```
 
-## last
+## last()
 
 Conversely, if you want to extract the last element of a list, you can use the `last` formula:
+
+**Syntax:** `last( List )`
 
 ```deci live
 last([1 apples, 2 apples, 3 apples])
 ==> 3 apples
 ```
 
-## total
-
-You can reduce a list to the sum of all the elements in it:
-
-```deci live
-total([1 apples, 2 apples, 3 apples])
-==> 6 apples
-```
-
-## sort
+## sort()
 
 You can generate a new list that contains all the elements in the source list sorted:
+
+**Syntax:** `sort( List )`
 
 ```deci live
 sort([date(2021-03), date(2020-12), date(2023-01)])
 ==> [ month 2020-12, month 2021-03, month 2023-01 ]
 ```
 
-## unique
+## unique()
 
 You can generate a new list that contains all the unique elements in the source list sorted:
+
+**Syntax:** `unique( List )`
 
 ```deci live
 unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
 ==> [ 1 $, 3 $, 4 $ ]
 ```
 
-## reverse
+## reverse()
 
 You can generate a new list that contains all the elements in the source list in reverse order:
+
+**Syntax:** `reverse( List )`
 
 ```deci live
 reverse([1 duck, 2 ducks, 3 ducks])
 ==> [ 3 ducks, 2 ducks, 1 ducks ]
 ```
 
-## Transpose
+## transpose()
 
 Transpose a list:
+
+**Syntax:** `transpose( List )`
 
 ```deci live
 transpose([[5$],[10$],[15$]])
 ==> [ [ 5 $, 10 $, 15 $ ] ]
-```
-
-## grow
-
-This function compounds an initial value by a specific rate over any sequence or list of values.
-
-```deci live
-grow(100, 10%, [1, 2, 3, 4, 5])
-==> [ 100, 110, 121, 133.1, 146.41 ]
-```
-
-## stepgrowth
-
-If you have a list of numbers, like a profit per month, you might want a list that shows how each item compares to the previous one:
-
-```deci live
-stepgrowth([10 USD, 11 USD, 9 USD, 14 USD])
-==> [ 10 $, 1 $, -2 $, 5 $ ]
 ```

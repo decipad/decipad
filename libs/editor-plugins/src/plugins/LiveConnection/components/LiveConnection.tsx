@@ -126,6 +126,7 @@ const LiveConnectionInner: FC<LiveConnectionInnerProps> = ({
           isFirstRowHeaderRow={element.isFirstRowHeaderRow}
           setIsFirstRowHeader={setIsFirstRowHeader}
           onChangeColumnType={onChangeColumnType}
+          element={element}
         ></LiveConnectionResult>
       )}
       {persistedError ? (
@@ -158,12 +159,14 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
+
   return (
     <DraggableBlock
       blockKind="editorTable"
       element={element}
       {...attributes}
       onceDeleted={onceDeleted}
+      dependencyId={element.id}
     >
       <BlockErrorBoundary element={element}>
         {children}

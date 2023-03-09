@@ -1,5 +1,6 @@
 {
-  "root": "libs/computer",
+  "name": "computer",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/computer/src",
   "projectType": "library",
   "targets": {
@@ -12,15 +13,22 @@
     },
     "test": {
       "executor": "@nrwl/jest:jest",
-      "outputs": ["coverage/libs/computer"],
+      "outputs": ["{workspaceRoot}/coverage/libs/computer"],
       "options": {
         "jestConfig": "libs/computer/jest.config.js"
       }
     },
     "typecheck": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "yarn tsc -b libs/computer"
+      }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/madge --circular src",
+        "cwd": "libs/computer"
       }
     }
   }

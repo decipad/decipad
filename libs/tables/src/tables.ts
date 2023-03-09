@@ -16,9 +16,11 @@ import {
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
+import { awsRetry, retry } from '@decipad/retry';
 import assert from 'assert';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { timestamp } from './timestamp';
+import { debug } from './debug';
 
 interface ArcServices {
   tables: Record<TableName, string>;
@@ -112,7 +114,7 @@ function observe(
 }
 
 function randomPublish(eventProbability: number): boolean {
-  return Math.random() >= eventProbability;
+  return Math.random() <= eventProbability;
 }
 
 function putReplacer<T extends ConcreteRecord>(
@@ -122,7 +124,15 @@ function putReplacer<T extends ConcreteRecord>(
   userId?: string
 ): (doc: T, eventProbability?: boolean | number) => Promise<void> {
   return async function replacePut(args: T, eventProbability = false) {
-    const ret = await method.call(table, args);
+    debug(
+      'tables.%s.put(%j, eventProbability=%j)',
+      tableName,
+      args,
+      eventProbability
+    );
+    const ret = await retry(() => method.call(table, args), awsRetry, {
+      maxTimeout: 5000,
+    });
 
     const publishEvent =
       typeof eventProbability === 'boolean'
@@ -130,7 +140,7 @@ function putReplacer<T extends ConcreteRecord>(
         : randomPublish(eventProbability);
 
     if (publishEvent) {
-      await arc.queues.publish({
+      const event = {
         name: `${tableName}-changes`,
         payload: {
           table: tableName,
@@ -138,7 +148,13 @@ function putReplacer<T extends ConcreteRecord>(
           args,
           user_id: userId,
         },
+      };
+      debug('tables.%s: publishing event `%j`', event);
+      await retry(() => arc.queues.publish(event), awsRetry, {
+        maxTimeout: 5000,
       });
+    } else {
+      debug('tables.%s: NOT publishing event', tableName);
     }
 
     return ret;
@@ -159,16 +175,21 @@ function deleteReplacer<T extends ConcreteRecord>(
     await method.call(table, args);
 
     if (!noEvents) {
-      await arc.queues.publish({
-        name: `${tableName}-changes`,
-        payload: {
-          table: tableName,
-          action: 'delete',
-          args,
-          recordBeforeDelete,
-          user_id: userId,
-        },
-      });
+      await retry(
+        () =>
+          arc.queues.publish({
+            name: `${tableName}-changes`,
+            payload: {
+              table: tableName,
+              action: 'delete',
+              args,
+              recordBeforeDelete,
+              user_id: userId,
+            },
+          }),
+        awsRetry,
+        { maxTimeout: 5000 }
+      );
     }
   };
 }

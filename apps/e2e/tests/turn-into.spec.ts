@@ -5,6 +5,7 @@ import {
   createToggleBelow,
 } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
+import { Timeouts } from '../utils/src';
 
 test.describe('Turn Into', () => {
   test.describe.configure({ mode: 'serial' });
@@ -27,8 +28,8 @@ test.describe('Turn Into', () => {
     await keyPress(page, 'ArrowDown');
     await createInputBelow(page, 'Input1', 'true');
 
-    await expect(await page.getByRole('slider')).not.toBeVisible();
-    await expect(await page.getByRole('checkbox')).not.toBeVisible();
+    await expect(await page.getByRole('slider')).toBeHidden();
+    await expect(await page.getByRole('checkbox')).toBeHidden();
 
     await page.click('[data-testid=drag-handle]');
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
@@ -47,15 +48,16 @@ test.describe('Turn Into', () => {
     await keyPress(page, 'ArrowDown');
     await createToggleBelow(page, 'Input2');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
     await expect(await page.getByText('Off', { exact: true })).toBeVisible();
 
     await page.click('[data-testid=drag-handle] >> nth=1');
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
 
-    await expect(
-      await page.getByText('Off', { exact: true })
-    ).not.toBeVisible();
+    await expect(await page.getByText('Off', { exact: true })).toBeHidden();
     await expect(await page.getByText('Input2 = false')).toBeVisible();
   });
 

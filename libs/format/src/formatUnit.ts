@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import Fraction, { F, ONE, toFraction } from '@decipad/fraction';
+import DeciNumber, { N, ONE, TWO } from '@decipad/number';
 import {
   getUnitByName,
   pluralizeUnit,
@@ -10,9 +10,7 @@ import {
   unitIsSymbol,
 } from '@decipad/language';
 import produce from 'immer';
-import { DeciNumberPart } from './formatNumber';
-
-const TWO = toFraction(2);
+import type { DeciNumberPart } from './formatNumber';
 
 const numberToSubOrSuperscript: Record<string, string[]> = {
   '0': ['₀', '⁰'], // subscript not used for now
@@ -31,28 +29,11 @@ const numberToSubOrSuperscript: Record<string, string[]> = {
   '/': ['/', 'ᐟ'], // slash
 };
 
-export type AvailablePrefixes =
-  | 1e24
-  | 1e21
-  | 1_000_000_000_000_000_000
-  | 1_000_000_000_000_000
-  | 1_000_000_000_000
-  | 1_000_000_000
-  | 1_000_000
-  | 1_000
-  | 100
-  | 10
-  | 1
-  | 0.1
-  | 0.01
-  | 0.001
-  | 0.000001
-  | 1e-9
-  | 1e-12
-  | 1e-15
-  | 1e-18;
-
-const multipliersToPrefixes: Record<AvailablePrefixes, string[]> = {
+const multipliersToPrefixes = {
+  1e-30: ['q', 'quecto'],
+  1e-27: ['r', 'ronto'],
+  1e-24: ['y', 'yocto'],
+  1e-21: ['z', 'zepto'],
   1e-18: ['a', 'atto'],
   1e-15: ['f', 'femto'],
   1e-12: ['p', 'pico'],
@@ -72,25 +53,29 @@ const multipliersToPrefixes: Record<AvailablePrefixes, string[]> = {
   1000000000000000000: ['E', 'exa'], // 1e18
   1e21: ['Z', 'zetta'],
   1e24: ['Y', 'yotta'],
-};
+  1e27: ['R', 'ronna'],
+  1e30: ['Q', 'quetta'],
+} as const;
+
+type AvailablePrefixes = keyof typeof multipliersToPrefixes;
 
 function scriptFromNumber(n: string): string {
   return numberToSubOrSuperscript[n]?.[1] || n;
 }
 
-const byExp = (u1: Unit, u2: Unit): number => Number(F(u2.exp).sub(u1.exp));
+const byExp = (u1: Unit, u2: Unit): number => Number(N(u2.exp).sub(u1.exp));
 
 const produceExp = (unit: Unit, makePositive = false): Unit => {
   return produce(unit, (u) => {
     u.unit = singular(u.unit);
     if (makePositive) {
-      u.exp = F(u.exp).abs();
+      u.exp = N(u.exp).abs();
     }
   });
 };
 
-const isInteger = (f: Fraction): boolean => {
-  return Number(f.d) === 1;
+const isInteger = (f: DeciNumber): boolean => {
+  return f.d === 1n;
 };
 
 export function prettyENumbers(
@@ -128,7 +113,7 @@ const stringifyUnit = (
       ? 'currency'
       : fullUnit?.baseQuantity || 'user-defined-unit';
   const isSymbol = unitIsSymbol(symbol);
-  const multiPrefix = unit.multiplier ? F(unit.multiplier).valueOf() : 1;
+  const multiPrefix = unit.multiplier ? N(unit.multiplier).valueOf() : 1;
   const prefix = multipliersToPrefixes[multiPrefix as AvailablePrefixes];
 
   const result: UnitPart[] = [];
@@ -178,15 +163,15 @@ const stringifyUnit = (
     });
   }
 
-  const { exp: _exp } = unit;
-  const exp = F(_exp);
+  const exp = N(unit.exp);
 
-  if (exp.compare(ONE) !== 0) {
+  if (!exp.equals(ONE)) {
     const strExp = isInteger(exp)
       ? exp.toString()
       : `${[Math.sign(Number(exp.s)) === -1 && '-', exp.n, '/', exp.d]
           .filter(Boolean)
           .join('')}`;
+
     const prettyExp = prettyENumbers(strExp);
 
     //
@@ -226,7 +211,7 @@ const stringifyUnit = (
 
 export const formatUnitArgs = (
   units: Unit[] | null,
-  value?: Fraction,
+  value?: DeciNumber,
   prettify = true,
   previousLength = 0
 ) => {
@@ -240,7 +225,7 @@ export const formatUnitArgs = (
       // but when you have more previousLength = 0
       // you use international system like `m.s-1`
       //
-      if (unitsLength === 2 && F(unit.exp).compare(F(-1)) === 0) {
+      if (unitsLength === 2 && N(unit.exp).compare(N(-1)) === 0) {
         if (prettify) {
           if (unitIsSymbol(unit.unit)) {
             parts.push({
@@ -267,7 +252,7 @@ export const formatUnitArgs = (
         });
         stringifyUnit(produceExp(unit), prettify).forEach((x) => parts.push(x));
       }
-    } else if (unitsLength === 1 && F(unit.exp).compare(F(-1)) === 0) {
+    } else if (unitsLength === 1 && N(unit.exp).compare(N(-1)) === 0) {
       parts.push({ type: 'unit-literal', value: ' ' });
       parts.push({
         type: 'unit-group',
@@ -316,7 +301,7 @@ function fixSpaces(partsOfUnit: UnitPart[]) {
 export function formatUnitAsParts(
   _locale: string,
   units: Unit[],
-  value: Fraction = TWO,
+  value: DeciNumber = TWO,
   prettify = true,
   previousLength = 0
 ): DeciNumberPart {
@@ -338,7 +323,7 @@ export function formatUnitAsParts(
 export function formatUnit(
   locale: string,
   units: Unit[],
-  value: Fraction = TWO,
+  value: DeciNumber = TWO,
   prettify = true,
   previousLength = 0
 ): string {
@@ -363,8 +348,8 @@ function isUserDefinedUnit(unit: Unit | null): boolean {
   return (
     unit != null &&
     !fullUnit?.baseQuantity &&
-    toFraction(unit.exp).equals(ONE) &&
-    toFraction(unit.multiplier).equals(ONE)
+    N(unit.exp).equals(ONE) &&
+    N(unit.multiplier).equals(ONE)
   );
 }
 
@@ -376,12 +361,12 @@ export function isUserDefined(unit: Unit[] | null): boolean {
 }
 
 function simpleFormatUnitPart(unit: Unit): string {
-  const multiplier = toFraction(unit.multiplier).valueOf();
+  const multiplier = N(unit.multiplier).valueOf();
   const multiplierStr =
     multipliersToPrefixes[
       multiplier as keyof typeof multipliersToPrefixes
     ]?.[0] ?? `${multiplier} * `;
-  const exp = toFraction(unit.exp).valueOf();
+  const exp = N(unit.exp).valueOf();
   const expStr = exp === 1 ? '' : `^${exp}`;
   const value = `${multiplierStr}${unit.unit}${expStr}`;
   return value;

@@ -1,5 +1,5 @@
 import { MyValue } from '@decipad/editor-types';
-import { toFraction } from '@decipad/fraction';
+import { N } from '@decipad/number';
 import { nanoid } from 'nanoid';
 
 export const emptyNotebook = (): MyValue => [
@@ -267,7 +267,7 @@ export const introNotebook = (): MyValue => [
                 ],
                 type: 'a',
                 id: nanoid(),
-                url: 'https://discord.com/invite/HwDMqwbGmc',
+                url: 'https://discord.gg/CUtKEd3rBn',
               },
               {
                 text: '',
@@ -426,8 +426,8 @@ export const introNotebook = (): MyValue => [
             unit: [
               {
                 unit: 'miles',
-                exp: toFraction(1),
-                multiplier: toFraction(1),
+                exp: N(1),
+                multiplier: N(1),
                 known: true,
               },
             ],

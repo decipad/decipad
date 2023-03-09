@@ -1,32 +1,42 @@
-import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  Result,
+  SimpleValue,
+} from '@decipad/computer';
 import {
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
   ELEMENT_DISPLAY,
+  ELEMENT_STRUCTURED_VARNAME,
+  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useNodeText,
+  getCodeLineSource,
   insertNodes,
+  isStructuredElement,
   useEnsureValidVariableName,
+  useNodeText,
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useIsEditorReadOnly,
   useEditorTeleportContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  ParagraphFormulaEditor,
+  StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
-import { findNodePath, getNodeString } from '@udecode/plate';
+import { css } from '@emotion/react';
+import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useSelected } from 'slate-react';
 import {
   Children,
   createContext,
@@ -34,15 +44,19 @@ import {
   useContext,
   useMemo,
 } from 'react';
+import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
+import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
+import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useSiblingCodeLines } from './useSiblingCodeLines';
-import { useOnBlurNormalize } from '../hooks';
+import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
+
+export type Variant = 'error' | 'calculation' | 'value';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -51,11 +65,17 @@ export const CodeLineV2: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
+  const computer = useComputer();
+  const sourceCode = getCodeLineSource(element.children[1]);
+
+  const { simpleValue, onChangeUnit } = useSimpleValueInfo(
+    computer,
+    element,
+    sourceCode
+  );
+
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-  const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
-
-  const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
 
@@ -64,7 +84,6 @@ export const CodeLineV2: PlateComponent = ({
   // transform variable references into smart refs on blur
   useOnBlurNormalize(editor, element);
 
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
@@ -104,14 +123,21 @@ export const CodeLineV2: PlateComponent = ({
   const isReadOnly = useIsEditorReadOnly();
 
   const handleDragStartCell = useMemo(
-    () => (isReadOnly ? undefined : onDragStartTableCellResult(editor)),
-    [editor, isReadOnly]
+    () =>
+      isReadOnly ? undefined : onDragStartTableCellResult(editor, { computer }),
+    [computer, editor, isReadOnly]
   );
 
   const handleDragStartInlineResult = useMemo(
     () =>
-      isReadOnly ? undefined : onDragStartInlineResult(editor, { element }),
-    [editor, element, isReadOnly]
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as any,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
   );
 
   const {
@@ -138,70 +164,110 @@ export const CodeLineV2: PlateComponent = ({
     throw new Error('panic: expected only 2 children');
   }
 
-  const isNameUsed = computer.getIsVariableUsed$.use(
-    element.id,
-    getNodeString(element.children[0])
+  const path = findNodePath(editor, element);
+  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
+
+  const isPortalVisible = teleport != null && portal != null;
+
+  const unitPicker = simpleValue != null && (
+    <StructuredInputUnits
+      unit={simpleValue.unit}
+      onChangeUnit={onChangeUnit}
+      readOnly={isReadOnly}
+    />
+  );
+
+  const varNameElem = (
+    <SimpleValueContext.Provider value={simpleValue}>
+      <VarResultContext.Provider value={lineResult}>
+        {childrenArray[0]}
+      </VarResultContext.Provider>
+    </SimpleValueContext.Provider>
   );
 
   return (
     <DraggableBlock
-      blockKind="codeLine"
+      blockKind="structured"
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? 'name-used' : undefined}
+      dependencyId={lineId}
       id={lineId}
+      isCentered={true}
+      hasPreviousSibling={isStructuredElement(prevElement?.[0])}
     >
       <CodeLineTeleport
         codeLine={teleport}
         onDismiss={onTeleportDismiss}
         onBringBack={focusCodeLine}
       >
-        <CodeLineStructured
-          highlight={selected}
-          result={lineResult?.result}
-          placeholder="Distance = 60 km/h * Time"
-          syntaxError={syntaxError}
-          isEmpty={isEmpty}
-          onDragStartInlineResult={handleDragStartInlineResult}
-          onDragStartCell={handleDragStartCell}
-          onClickedResult={isReadOnly ? undefined : onClickedResult}
-          hasNextSibling={!teleport && siblingCodeLines?.hasNext}
-          variableNameChild={
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
-          }
-          codeChild={childrenArray[1]}
-        />
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor
+            type={simpleValue ? 'input' : 'formula'}
+            varName={varNameElem}
+            formula={childrenArray[1]}
+            units={unitPicker}
+          />
+        ) : (
+          <CodeLineStructured
+            highlight={selected}
+            result={lineResult?.result}
+            syntaxError={syntaxError}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onDragStartCell={handleDragStartCell}
+            onClickedResult={isReadOnly ? undefined : onClickedResult}
+            variableNameChild={varNameElem}
+            codeChild={childrenArray[1]}
+            unitPicker={unitPicker}
+            readOnly={isReadOnly}
+          />
+        )}
       </CodeLineTeleport>
     </DraggableBlock>
   );
 };
 
-const VarResultContext = createContext<
+export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
+export const SimpleValueContext = createContext<SimpleValue | undefined>(
+  undefined
+);
+
 export const CodeLineV2Varname: PlateComponent = (props) => {
-  assertElementType(props.element, ELEMENT_CODE_LINE_V2_VARNAME);
+  assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
   const varResult = useContext(VarResultContext);
+  const simpleValue = useContext(SimpleValueContext);
 
   const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
-
   const empty = getNodeString(props.element).trim() === '';
 
   return (
     <Tooltip
       trigger={
-        <span {...props.attributes} data-testid="codeline-varname">
-          <CodeVariableDefinition
-            empty={empty}
-            type={{ kind: 'table-formula' }}
+        <span
+          {...props.attributes}
+          data-testid="codeline-varname"
+          spellCheck={false}
+        >
+          <BlockLengthSynchronizationReceiver
+            syncGroupName="variableNameColumn"
+            topLevelBlockId={varResult?.id}
           >
-            {props.children}
-          </CodeVariableDefinition>
+            <CodeVariableDefinition
+              empty={empty}
+              type={
+                varResult?.type === 'identified-error'
+                  ? { kind: 'number', unit: null }
+                  : varResult?.result.type
+              }
+              isValue={simpleValue != null}
+            >
+              {props.children}
+            </CodeVariableDefinition>
+          </BlockLengthSynchronizationReceiver>
         </span>
       }
       open={errorMessage != null}
@@ -210,6 +276,8 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     </Tooltip>
   );
 };
+
+const avoidUnclickableZeroWidth = css({ paddingRight: '20px' });
 
 export const CodeLineV2Code: PlateComponent = ({
   element,
@@ -223,5 +291,11 @@ export const CodeLineV2Code: PlateComponent = ({
   // transform variable references into smart refs on blur
   useOnBlurNormalize(editor, element);
 
-  return <span {...attributes}>{children}</span>;
+  const isEmpty = getCodeLineSource(element) === '';
+
+  return (
+    <span {...attributes} css={isEmpty && avoidUnclickableZeroWidth}>
+      {children}
+    </span>
+  );
 };

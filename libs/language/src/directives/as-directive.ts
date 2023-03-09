@@ -1,10 +1,9 @@
-import Fraction, { pow } from '@decipad/fraction';
-
+import DeciNumber, { N } from '@decipad/number';
 import produce from 'immer';
 import { getDefined } from '@decipad/utils';
-import { RuntimeError } from '../interpreter';
+import { evaluate, RuntimeError } from '../interpreter';
 import { automapTypes, automapValues } from '../dimtools';
-import { FractionValue, fromJS, Value } from '../value';
+import { NumberValue, fromJS, Value } from '../value';
 import { AST } from '../parser';
 import {
   build as t,
@@ -15,8 +14,9 @@ import {
 } from '../type';
 import { matchUnitArrays } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
-import type { GetTypeCtx, GetValueCtx, Directive } from './types';
-import { F, getIdentifierString, getInstanceof, U } from '../utils';
+import type { DirectiveImpl } from './types';
+import { getIdentifierString, getInstanceof, U } from '../utils';
+import { inferExpression } from '../infer';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   if (exp.type !== 'ref') {
@@ -26,29 +26,28 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   return !matchUnitArrays(unit, targetUnit);
 }
 
-function multiplyUnitMultipliers(units: Unit[] | null | undefined): Fraction {
+function multiplyUnitMultipliers(units: Unit[] | null | undefined): DeciNumber {
   return (units || []).reduce(
-    (acc, unit) => acc.mul(pow(unit.multiplier, unit.exp)),
-    F(1)
+    (acc, unit) => acc.mul(unit.multiplier.pow(unit.exp)),
+    N(1)
   );
 }
 
 function multiplyUnitMultipliersIfNeedsEnforcing(
   units: Unit[] | null | undefined
-): Fraction {
+): DeciNumber {
   return (units || []).reduce(
     (acc, unit) =>
-      unit.enforceMultiplier ? acc.mul(pow(unit.multiplier, unit.exp)) : acc,
-    F(1)
+      unit.enforceMultiplier ? acc.mul(unit.multiplier.pow(unit.exp)) : acc,
+    N(1)
   );
 }
 
-export async function getType(
-  _: AST.Expression,
-  { infer }: GetTypeCtx,
-  [expr, unitExpr]: [AST.Expression, AST.Expression]
-): Promise<Type> {
-  const expressionType = await infer(expr);
+export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
+  ctx,
+  { args: [, expr, unitExpr] }
+): Promise<Type> => {
+  const expressionType = await inferExpression(ctx, expr);
   if (expressionType.errorCause) {
     return expressionType;
   }
@@ -59,7 +58,9 @@ export async function getType(
     });
   }
 
-  const unitExpressionType = (await infer(unitExpr)).isScalar('number');
+  const unitExpressionType = (await inferExpression(ctx, unitExpr)).isScalar(
+    'number'
+  );
   if (unitExpressionType.errorCause) {
     return unitExpressionType;
   }
@@ -95,7 +96,7 @@ export async function getType(
     }
   );
   return ret;
-}
+};
 
 function inlineUnitAliases(units: Unit[] | null): Unit[] | null {
   if (!units) {
@@ -118,13 +119,13 @@ function inlineUnitAliases(units: Unit[] | null): Unit[] | null {
   }, []);
 }
 
-export async function getValue(
-  root: AST.Expression,
-  { evaluate, getNodeType }: GetValueCtx,
-  [expression, unitsExpression]: [AST.Expression, AST.Expression]
-): Promise<Value> {
-  const expressionType = await getNodeType(expression);
-  const expressionValue = await evaluate(expression);
+export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
+  realm,
+  root
+): Promise<Value> => {
+  const [, expression, unitsExpression] = root.args;
+  const expressionType = realm.getTypeAt(expression);
+  const expressionValue = await evaluate(realm, expression);
   const sourceUnits = inlineUnitAliases(expressionType.reducedToLowest().unit);
 
   if (representsPercentage(unitsExpression)) {
@@ -133,27 +134,27 @@ export async function getValue(
       [expressionValue],
       ([value], [type]) => {
         const noMultiplier = convertToMultiplierUnit(
-          getInstanceof(value, FractionValue).value,
+          getInstanceof(value, NumberValue).value,
           type.unit
         );
-        return FractionValue.fromValue(noMultiplier);
+        return NumberValue.fromValue(noMultiplier);
       }
     );
   }
 
-  const targetUnitsEvalResult = await evaluate(unitsExpression);
+  const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
   const targetUnitsData = getInstanceof(
     targetUnitsEvalResult.getData(),
-    Fraction,
+    DeciNumber,
     `units needs to be a number`
   );
 
-  const returnExpressionType = await getNodeType(root);
+  const returnExpressionType = realm.getTypeAt(root);
   const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
     inlineUnitAliases(returnExpressionType.unit)
   );
 
-  const targetUnitsExpressionType = await getNodeType(unitsExpression);
+  const targetUnitsExpressionType = realm.getTypeAt(unitsExpression);
   const targetUnits = inlineUnitAliases(targetUnitsExpressionType.unit);
 
   const targetUnitsMultiplier = multiplyUnitMultipliers(targetUnits);
@@ -164,7 +165,7 @@ export async function getValue(
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
   return automapValues([expressionType], [expressionValue], ([value]) => {
-    if (value instanceof FractionValue) {
+    if (value instanceof NumberValue) {
       if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
         return fromJS(value.getData().div(conversionRate));
       }
@@ -185,10 +186,9 @@ export async function getValue(
           `Don't know how to convert value to ${value.getData().toString()}`
         );
   });
-}
+};
 
-export const as: Directive = {
-  argCount: 2,
+export const as: DirectiveImpl<AST.AsDirective> = {
   getType,
   getValue,
 };

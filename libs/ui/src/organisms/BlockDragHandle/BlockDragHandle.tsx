@@ -1,7 +1,8 @@
+import { BlocksInUseInformation } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
-import { FC, ReactNode, useCallback, useState } from 'react';
+import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -12,7 +13,7 @@ import {
   Plus,
   Show,
 } from '../../icons';
-import { MenuList } from '../../molecules';
+import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -70,12 +71,14 @@ const plusStyle = css(handleButtonStyle, {
 interface BlockDragHandleProps {
   readonly children?: ReactNode;
   readonly menuOpen?: boolean;
+  readonly dependenciesForBlock?: BlocksInUseInformation[];
+  readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onDelete?: (() => void) | 'none' | 'name-used';
+  readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
@@ -87,12 +90,14 @@ export const BlockDragHandle = ({
   isHidden = false,
   onShowHide = noop,
   showEyeLabel = false,
+  onMouseDown,
   showAddBlock = true,
   onChangeMenuOpen = noop,
   onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
   onCopyHref,
+  dependenciesForBlock,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -105,9 +110,12 @@ export const BlockDragHandle = ({
     onDelete !== 'none' && onChangeMenuOpen(!menuOpen);
   }, [menuOpen, onChangeMenuOpen, onDelete]);
 
+  const isThisBlockUsedInCalculations =
+    Array.isArray(dependenciesForBlock) && dependenciesForBlock.length !== 0;
+
   const showHidden = showEyeLabel && !isHovered;
   const menuButton = (
-    <button
+    <div
       data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
@@ -115,7 +123,7 @@ export const BlockDragHandle = ({
       css={[handleStyle, !showHidden && css({ padding: '5px' })]}
     >
       {showHidden ? <EyeLabel /> : <DragHandle />}
-    </button>
+    </div>
   );
 
   const showHideButton = isHidden ? (
@@ -135,7 +143,7 @@ export const BlockDragHandle = ({
   );
 
   return (
-    <div css={[gridStyles(), hideOnPrint]}>
+    <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>
       {showAddBlock && (
         <Tooltip trigger={plusButton} side="bottom" hoverOnly>
           <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
@@ -154,37 +162,27 @@ export const BlockDragHandle = ({
           side="left"
         >
           {showHideButton}
-
           <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
             Duplicate
           </MenuItem>
-
           {onCopyHref && (
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
           )}
-
           {children}
-
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
-
           {/* onDelete can be disabled by the parent component */}
-          {typeof onDelete === 'function' ? (
+          {isThisBlockUsedInCalculations ? (
+            <DeleteWithDepsMenuItem
+              blockInfo={dependenciesForBlock[0]}
+              onSelect={typeof onDelete === 'function' ? onDelete : noop}
+            />
+          ) : typeof onDelete === 'function' ? ( // dependency graph
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
-            </MenuItem>
-          ) : onDelete === 'name-used' ? (
-            <MenuItem icon={<Delete />} disabled onSelect={noop}>
-              <Tooltip
-                trigger={
-                  <div css={{ color: cssVar('weakTextColor') }}>Delete</div>
-                }
-              >
-                Cannot delete because this name is used elsewhere
-              </Tooltip>
             </MenuItem>
           ) : null}
         </MenuList>

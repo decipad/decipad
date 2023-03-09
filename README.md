@@ -6,14 +6,20 @@
 
 > All the things Deci.
 
+[![Run Tests](https://github.com/decipad/decipad/actions/workflows/test.yml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/test.yml)
+[![Run E2E Tests](https://github.com/decipad/decipad/actions/workflows/test-e2e.yaml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/test-e2e.yaml)
+[![Lint & Typecheck](https://github.com/decipad/decipad/actions/workflows/lint-and-typecheck.yml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/lint-and-typecheck.yml)
+[![Deploy dev](https://github.com/decipad/decipad/actions/workflows/deploy-dev.yml/badge.svg)](https://github.com/decipad/decipad/actions/workflows/deploy-dev.yml)
+
 # TOC
 
 - [Setup](#set-up)
 - [Development cycle](docs/DEVELOPMENT.md)
+- [Feature flags](#feature-flags)
 
 ## Set up
 
-For you to be able to run Deci locally, you need to have Node.js version 16.x installed.
+For you to be able to run Deci locally, you need to have Node.js version 16 installed, at least v16.14.
 
 If you don't already, you can go to [the Node.js official website](https://nodejs.org/en/) to download and run the installer.
 
@@ -174,6 +180,22 @@ npx playwright test <<test-name-pattern>>  [--debug]
 
 Interesting options are `--headless` (don't show a window) and `--watch` (don't close after running).
 
+## If your deployment failed
+
+You will see a message like this:
+
+```json
+{ "message": "Not Found" }
+```
+
+1. Just run the following command to delete the stack:
+
+   ```bash
+   scripts/aws-delete-stack.sh DecipadBackendStagingXXXX
+   ```
+
+2. Then re-run the deployment github action.
+
 ## Private deploys and fast client updates
 
 You can deploy your own private instance by following these instructions:
@@ -264,3 +286,12 @@ There is also documentation available for larger areas of the codebase that span
 
 - [Code structure](docs/CODE_STRUCTURE.md)
 - [Frontend](docs/FRONTEND.md)
+- [Backend](docs/BACKEND.md)
+- [Auth](docs/AUTH.md)
+- [Sync](docs/SYNC.md)
+
+# Feature flags
+
+Decipad uses some feature flags (that you can find listed in `libs/feature-flags`) that you can turn on and off to test multiple features. Most are enabled by default in localhost, dev and PR environments.
+
+Within the app, use Cmd+Shift+F to pop up a feature flag switcher with checkboxes.

@@ -1,12 +1,13 @@
 import {
-  astNode,
-  walkAst,
+  mutateAst,
   isIdentifier,
   isExpression,
+  AST,
+  decilang,
 } from '@decipad/language';
 import { memoizePrimitive } from '@decipad/utils';
 import produce from 'immer';
-import type { Program } from '../types';
+import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { assertIsExprRef, getExprRef, isExprRef } from '.';
 
@@ -21,7 +22,11 @@ export const replaceExprRefsWithPrettyRefs = (
 
   // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
   // exprRef_1234 = 1  --->  Value_1 = 1
-  const [renamed, generatedNames] = replaceAllBlockIdReferences(autoAssigned);
+  // exprRef_Table_Column_ID  --->  Table.Column
+  const [renamed, generatedNames] = replaceAllBlockIdReferences(
+    autoAssigned,
+    mapExprRefsToColumnAccess(program)
+  );
 
   return [renamed, generatedNames];
 };
@@ -29,17 +34,15 @@ export const replaceExprRefsWithPrettyRefs = (
 /** Make sure every non-assignment is an assignment to a block ID */
 function plainExpressionsToAssignments(program: Program) {
   return program.map(
-    produce((block) => {
+    produce<ProgramBlock>((block) => {
       if (block.type === 'identified-block') {
         const stats = block.block.args;
 
         if (isExpression(stats[0])) {
           // 1 + 1 --> Value_1 = 1 + 1
-          stats[0] = astNode(
-            'assign',
-            astNode('def', getExprRef(block.id)),
+          stats[0] = decilang<AST.Assign>`${{ name: getExprRef(block.id) }} = ${
             stats[0]
-          );
+          }`;
         } else if (
           stats[0].type === 'assign' &&
           !getIdentifierString(stats[0].args[0]).trim()
@@ -52,24 +55,57 @@ function plainExpressionsToAssignments(program: Program) {
   );
 }
 
-function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
+/**
+ * Helper function to map exprRef_tableColumnId to Table.Column
+ */
+function mapExprRefsToColumnAccess(
+  program: Program
+): Map<string, AST.PropertyAccess> {
+  return new Map(
+    program.flatMap((block) => {
+      const columnAssign = block.block?.args[0];
+      if (columnAssign?.type === 'table-column-assign') {
+        const [table, column] = columnAssign.args;
+        const asPropertyAccess = decilang<AST.PropertyAccess>`${{
+          name: table.args[0],
+        }}.${{ name: column.args[0] }}`;
+        return [[getExprRef(block.id), asPropertyAccess]];
+      }
+
+      return [];
+    })
+  );
+}
+
+function replaceAllBlockIdReferences(
+  program: Program,
+  tableColumnsBySmartRef: Map<string, AST.PropertyAccess>
+): [Program, Set<string>] {
   const genVarName = makeVarNameLookup(program);
 
   const generatedNames = new Set<string>();
   const newProgram = program.map(
     produce((block) => {
       if (block.type === 'identified-block') {
-        walkAst(block.block, (thing) => {
+        mutateAst(block.block, (thing) => {
           if (isIdentifier(thing)) {
             const varName = getIdentifierString(thing);
             if (isExprRef(varName)) {
-              const { newName, wasGenerated } = genVarName(varName);
-              thing.args[0] = newName;
-              if (wasGenerated) {
-                generatedNames.add(thing.args[0]);
+              /** Is this a ref to a Table.Column? */
+              const asTableDotColumn = tableColumnsBySmartRef.get(varName);
+              if (asTableDotColumn) {
+                return asTableDotColumn;
+              } else {
+                const { newName, wasGenerated } = genVarName(varName);
+                thing.args[0] = newName;
+                if (wasGenerated) {
+                  generatedNames.add(thing.args[0]);
+                }
               }
             }
           }
+
+          return thing;
         });
       }
     })

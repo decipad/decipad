@@ -13,10 +13,12 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { FC, lazy, useCallback, useMemo, useState } from 'react';
-import { useRenameNotebookMutation } from '../../graphql';
-import { ErrorPage, Frame } from '../../meta';
+import {
+  useGetWorkspacesIDsQuery,
+  useRenameNotebookMutation,
+} from '../../graphql';
+import { ErrorPage, Frame, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { useChecklist } from './hooks/useChecklist';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -49,7 +51,7 @@ const Notebook: FC = () => {
     hasLocalChanges,
     hasUnpublishedChanges,
     isReadOnly,
-    isPublic,
+    isPublishing,
     icon,
     iconColor,
     updateIcon,
@@ -58,42 +60,37 @@ const Notebook: FC = () => {
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
+    inviteEditorByEmail,
+    removeEditorById,
+    changeEditorAccess,
+    getAttachmentForm,
+    onAttached,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
     docsync,
   });
 
+  const [userWorkspaces] = useGetWorkspacesIDsQuery();
+
   const [, renameNotebook] = useRenameNotebookMutation();
-
-  const { checklistState, handleChecklistStateChange } = useChecklist({
-    isPublic,
-  });
-
-  const duplicateNotebook = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Duplicate this notebook',
-    });
-    duplicate();
-  }, [handleChecklistStateChange, duplicate]);
-
-  const publishNotebookWithMetrics = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Share this notebook',
-    });
-    publishNotebook();
-  }, [handleChecklistStateChange, publishNotebook]);
 
   useAnimateMutations();
 
   const onNotebookTitleChange = useCallback(
     (newName: string) => {
+      const nameTrimmed = newName.trim();
       renameNotebook({
         id: notebookId,
-        name: newName,
+        name: nameTrimmed,
       });
+      window.history.replaceState(
+        {},
+        nameTrimmed,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: nameTrimmed },
+        }).$
+      );
     },
     [notebookId, renameNotebook]
   );
@@ -107,7 +104,11 @@ const Notebook: FC = () => {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
     if (/forbidden/i.test(error?.message)) {
-      return <ErrorPage Heading="h1" wellKnown="403" />;
+      return (
+        <RequireSession>
+          <ErrorPage Heading="h1" wellKnown="403" />
+        </RequireSession>
+      );
     }
     throw error;
   }
@@ -127,6 +128,7 @@ const Notebook: FC = () => {
               suspenseFallback={<EditorPlaceholder />}
             >
               <Editor
+                notebookMetaLoaded={notebook != null}
                 notebookTitle={notebook?.name ?? ''}
                 onNotebookTitleChange={onNotebookTitleChange}
                 notebookId={notebookId}
@@ -136,8 +138,8 @@ const Notebook: FC = () => {
                 initialState={initialState}
                 onEditor={setEditor}
                 onDocsync={setDocsync}
-                checklistState={checklistState}
-                onChecklistStateChange={handleChecklistStateChange}
+                getAttachmentForm={getAttachmentForm}
+                onAttached={onAttached}
               />
             </Frame>
           }
@@ -163,13 +165,18 @@ const Notebook: FC = () => {
               suspenseFallback={<TopbarPlaceholder />}
             >
               <Topbar
+                userWorkspaces={userWorkspaces.data?.workspaces}
                 notebook={notebook}
                 hasLocalChanges={hasLocalChanges}
                 hasUnpublishedChanges={hasUnpublishedChanges}
-                duplicateNotebook={duplicateNotebook}
+                isPublishing={isPublishing}
+                duplicateNotebook={duplicate}
                 removeLocalChanges={removeLocalChanges}
-                publishNotebook={publishNotebookWithMetrics}
+                publishNotebook={publishNotebook}
                 unpublishNotebook={unpublishNotebook}
+                inviteEditorByEmail={inviteEditorByEmail}
+                removeEditorById={removeEditorById}
+                changeEditorAccess={changeEditorAccess}
               />
             </Frame>
           }

@@ -10,6 +10,7 @@ fragment WorkspaceNotebook on Pad {
     id
     name
   }
+  myPermissionType
 }
 
 fragment WorkspaceSection on Section {
@@ -38,5 +39,11 @@ fragment DashboardWorkspace on Workspace {
 query GetWorkspaces {
   workspaces {
     ...DashboardWorkspace
+  }
+
+  padsSharedWithMe(page: { maxItems: 10000 }) {
+    items {
+      ...WorkspaceNotebook
+    }
   }
 }

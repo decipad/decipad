@@ -1,5 +1,5 @@
-import { BrowserContext, Page, test, expect } from '@playwright/test';
-import { setUp, focusOnBody, keyPress } from '../utils/page/Editor';
+import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { focusOnBody, keyPress, setUp } from '../utils/page/Editor';
 import { createTable, writeInTable } from '../utils/page/Table';
 
 test.describe('Data views', () => {
@@ -53,24 +53,20 @@ test.describe('Data views', () => {
   });
 
   test('selects columns on data view', async () => {
-    await page.locator('role=button[name="Add"]').click();
-    await page
-      .locator('role=menuitem[name="Property1"] >> text=Property1')
-      .click();
+    const addButton = page.getByTestId('add-data-view-column-button');
+    await addButton.click();
+    await page.getByTestId('data-view-menu-item-Column1').click();
 
-    await page.locator('role=button[name="Add"]').click();
-    await page
-      .locator('role=menuitem[name="Property2"] >> text=Property2')
-      .click();
+    await addButton.click();
+    await page.getByTestId('data-view-menu-item-Column2').click();
 
-    await page.locator('role=button[name="Add"]').click();
-    await page
-      .locator('role=menuitem[name="Property3"] >> text=Property3')
-      .click();
+    await addButton.click();
+    await page.getByTestId('data-view-menu-item-Column3').click();
   });
 
   test('data view configuration', async () => {
     // wait for results debounce
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(1000);
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
@@ -79,8 +75,11 @@ test.describe('Data views', () => {
   });
 
   test('expand data view group', async () => {
-    await page.click('role=cell[name="a Folder"] >> span:has-text("Folder")');
+    await page
+      .locator('role=cell[name="a Folder"] >> span:has-text("Folder")')
+      .click();
     // wait for results debounce
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(1000);
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
@@ -89,22 +88,28 @@ test.describe('Data views', () => {
   });
 
   test('set aggregations', async () => {
-    await page.click(
-      'role=cell[name="Property2 Caret down"] >> role=button[name="Caret down"]'
-    );
-    await page.click('text=Aggregate');
-    await page.click('text=Sum');
+    await page
+      .locator(
+        'role=cell[name="Drag Handle Column2 Caret down"] >> role=button[name="Caret down"]'
+      )
+      .click();
+    await page.locator('text=Aggregate').click();
+    await page.locator('text=Sum').click();
 
-    await page.click(
-      'role=cell[name="Property3 Caret down"] >> role=button[name="Caret down"]'
-    );
-    await page.click('text=Aggregate');
-    await page.click('text=Average');
+    await page
+      .locator(
+        'role=cell[name="Drag Handle Column3 Caret down"] >> role=button[name="Caret down"]'
+      )
+      .click();
+    await page.locator('text=Aggregate').click();
+    await page.locator('text=Average').click();
     // wait for results debounce
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(1000);
     const dataViewContent = await page
       .locator('[aria-roledescription="data view data"]')
       .screenshot();
+
     expect(dataViewContent).toMatchSnapshot(
       'data-view-after-setting-aggregations.png'
     );

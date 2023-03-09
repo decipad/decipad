@@ -1,9 +1,9 @@
 import { DeepReadonly } from 'utility-types';
 import { Interpreter } from '..';
 import { Dimension } from '../lazy';
-import {
+import type {
   UnknownValue,
-  FractionValue,
+  NumberValue,
   StringValue,
   BooleanValue,
   DateValue,
@@ -46,7 +46,7 @@ export const getColumnLike = (
 
 export type NonColumn =
   | typeof UnknownValue
-  | FractionValue
+  | NumberValue
   | StringValue
   | BooleanValue
   | Range

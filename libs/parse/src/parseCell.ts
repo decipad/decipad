@@ -1,5 +1,5 @@
 import { CellValueType, TableCellType } from '@decipad/editor-types';
-import Fraction, { ZERO, from as toFraction } from '@decipad/fraction';
+import DeciNumber, { N, ZERO } from '@decipad/number';
 import {
   AST,
   Computer,
@@ -44,6 +44,23 @@ const parsing = async (
   if (!parseResult.solution || !isExpression(parseResult.solution)) {
     return new Error('is not a valid expression');
   }
+
+  /** This comes from the need to get a percentage number.
+   * If we have `10` as a percentage,previously we had `1000%`.
+   * However,we would prefer to have 10%
+   * Hence the division
+   */
+  if (
+    parseResult.solution.type === 'literal' &&
+    type.kind === 'number' &&
+    type.numberFormat === 'percentage' &&
+    parseResult.solution.args[0] === 'number' &&
+    parseResult.solution.args[2] !== 'percentage'
+  ) {
+    parseResult.solution.args[2] = 'percentage';
+    parseResult.solution.args[1] = parseResult.solution.args[1].div(N('100'));
+  }
+
   let result = await computer.expressionResult(parseResult.solution);
   if (result.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, result.type.errorCause));
@@ -57,6 +74,7 @@ const parsing = async (
       value: text,
     };
   }
+
   try {
     return afterParse(result);
   } catch (err) {
@@ -68,8 +86,8 @@ const fixCellUnit = (unit: Unit[]): Unit[] => {
   return unit.map((u): Unit => {
     return {
       ...u,
-      multiplier: toFraction(u.multiplier),
-      exp: toFraction(u.exp),
+      multiplier: N(u.multiplier),
+      exp: N(u.exp),
     };
   });
 };
@@ -123,7 +141,7 @@ export const parseCell = memoize(
                 // eslint-disable-next-line no-param-reassign
                 result.value = convertToMultiplierUnit(
                   convertBetweenUnits(
-                    result.value as Fraction,
+                    result.value as DeciNumber,
                     type.unit,
                     cellUnit
                   ),
@@ -135,7 +153,7 @@ export const parseCell = memoize(
                 return astNode(
                   'literal',
                   'number' as const,
-                  toFraction(result.value as Fraction),
+                  N(result.value as DeciNumber),
                   type.numberFormat
                 );
               }
@@ -143,7 +161,7 @@ export const parseCell = memoize(
               const literal = astNode(
                 'literal',
                 'number' as const,
-                toFraction(result.value as Fraction)
+                N(result.value as DeciNumber)
               );
               const unit = unitToAST(cellUnit);
 

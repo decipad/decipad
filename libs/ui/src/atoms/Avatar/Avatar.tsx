@@ -68,7 +68,6 @@ const initialBackgroundStyles = ({
 const initialTextStyles = css({
   dominantBaseline: 'central',
   textAnchor: 'middle',
-  textTransform: 'uppercase',
   fontSize: '1.2em',
 });
 
@@ -81,7 +80,18 @@ interface AvatarProps {
   readonly backgroundColor?: OpaqueColor;
   readonly variant?: boolean;
   readonly title?: string;
+  readonly onClick?: () => void;
 }
+
+const DEFAULT_LETTER = '?';
+
+const getAvatarColor = (name = '?') => {
+  const hashString = name
+    .split('')
+    .map((c: string) => c.charCodeAt(0))
+    .reduce((a: number, b: number) => a + b, 0);
+  return baseColors[hashString % baseColors.length];
+};
 
 export const Avatar = ({
   name,
@@ -91,19 +101,19 @@ export const Avatar = ({
   greyedOut = false,
   backgroundColor,
   variant = false,
+  onClick,
   title,
 }: AvatarProps): ReturnType<FC> => {
-  const hashString = name
-    .split('')
-    .map((c: string) => c.charCodeAt(0))
-    .reduce((a: number, b: number) => a + b, 0);
-  const avatarColor =
-    backgroundColor ?? baseColors[hashString % baseColors.length];
+  const firstLetter = name?.[0]?.toUpperCase() || DEFAULT_LETTER;
+  const secondLetter = name?.[1]?.toLocaleLowerCase() || '';
+  const avatarColor = backgroundColor ?? getAvatarColor(name);
+
   return (
     <div
       role="img"
-      aria-label={title ?? `Avatar of user ${name[0]}`}
+      aria-label={title ?? `Avatar of user ${name}`}
       css={containerStyles(variant)}
+      onClick={onClick}
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
         <div
@@ -143,7 +153,8 @@ export const Avatar = ({
                   : { fill: cssVar('iconColorDark') },
               ])}
             >
-              {name[0]}
+              {firstLetter}
+              {secondLetter}
             </text>
           </svg>
         </div>

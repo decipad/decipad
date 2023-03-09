@@ -1,4 +1,5 @@
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
+import { ColumnDesc } from '@decipad/computer';
 import {
   ELEMENT_DROPDOWN,
   PlateComponent,
@@ -9,6 +10,12 @@ import {
   useElementMutatorCallback,
   useNodePath,
 } from '@decipad/editor-utils';
+import { formatResultPreview } from '@decipad/format';
+import {
+  EditorChangeContext,
+  useComputer,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
 import {
   DropdownMenu,
   SelectItems,
@@ -16,31 +23,17 @@ import {
   WidgetDisplay,
 } from '@decipad/ui';
 import { getNodeString, insertText, nanoid } from '@udecode/plate';
-import {
-  EditorChangeContext,
-  useComputer,
-  useIsEditorReadOnly,
-} from '@decipad/react-contexts';
-import { formatResultPreview } from '@decipad/format';
-import { Table } from 'libs/ui/src/icons';
-import { concat, of, combineLatestWith, map, distinctUntilChanged } from 'rxjs';
 import { dequal } from 'dequal';
-import { Result } from '@decipad/computer';
-import { ClientEventsContext } from '@decipad/client-events';
+import { Table } from 'libs/ui/src/icons';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { combineLatestWith, concat, distinctUntilChanged, map, of } from 'rxjs';
 
 export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_DROPDOWN);
 
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
-  const [columns, setColumns] = useState<
-    Array<{
-      blockId: string;
-      columnName: string;
-      tableName: string;
-      result: Result.Result<'column'>;
-    }>
-  >([]);
+  const [columns, setColumns] = useState<ColumnDesc[]>([]);
 
   const selected = getNodeString(element);
   const computer = useComputer();
@@ -48,22 +41,22 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const editorChanges = useContext(EditorChangeContext);
 
   useEffect(() => {
+    if (!dropdownOpen || !element.smartSelection) {
+      setColumns([]);
+      return;
+    }
+
     const editorChanges$ = concat(of(undefined), editorChanges);
+    const allColumn$ = concat(of([]), computer.getAllColumns$.observe());
+
     const sub = editorChanges$
       .pipe(
-        combineLatestWith(
-          concat(
-            of(undefined),
-            computer.getAllColumns$.observeWithSelector((cols) => {
-              if (!dropdownOpen || !element.smartSelection) return [];
-              return cols;
-            })
-          )
-        ),
-        map(([, c]) => Array.isArray(c) && c),
-        distinctUntilChanged(dequal)
+        combineLatestWith(allColumn$),
+        map(([, c]) => c),
+        distinctUntilChanged((cur, next) => dequal(cur, next))
       )
       .subscribe(setColumns);
+
     return () => {
       sub.unsubscribe();
     };
@@ -80,7 +73,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         item: n.value,
         focused: n.value === selected,
       })),
-    [element.options, selected]
+    [element, selected]
   );
 
   const editor = useTPlateEditorRef();
@@ -167,7 +160,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
   const onExecute = useCallback(
     (item: string, type?: SelectItemTypes) => {
       if (type === 'column') {
-        elementChangeColumn(element.selectedColumn === item ? null : item);
+        elementChangeColumn(element.selectedColumn === item ? undefined : item);
       } else {
         if (selected === item) {
           changeOptions('Select');

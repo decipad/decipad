@@ -1,34 +1,105 @@
+import { Computer, Program } from '@decipad/computer';
 import {
+  CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_SMART_REF,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { Computer } from '@decipad/computer';
-import { getCodeLineSource } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  getCodeLineSource,
+  isElementOfType,
+} from '@decipad/editor-utils';
+import { N } from '@decipad/number';
+import { parseCell } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
-import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 import { parseElementAsVariableAssignment } from '../utils/parseElementAsVariableAssignment';
+import { weakMapMemoizeInteractiveElementOutput } from '../utils/weakMapMemoizeInteractiveElementOutput';
 
-export const getUnparsedBlockFromCodeLineV2 = async (
-  _editor: MyEditor,
-  _computer: Computer,
-  block: MyElement
-) => {
-  if (block.type === ELEMENT_CODE_LINE_V2) {
-    const [vname, sourcetext] = block.children;
-    return parseElementAsVariableAssignment(
-      block.id,
-      getNodeString(vname),
-      getCodeLineSource(sourcetext)
-    );
+const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
+  async (_editor, computer, e: CodeLineV2Element): Promise<Program> => {
+    const [vname, sourcetext] = e.children;
+    const source = getNodeString(sourcetext);
+
+    if (source?.trim()) {
+      // First try parsing it as a plain number
+      const parsedInput = await parseCell(
+        computer,
+        { kind: 'number', unit: null },
+        source
+      );
+
+      if (!(parsedInput instanceof Error || parsedInput == null)) {
+        return parseElementAsVariableAssignment(
+          e.id,
+          getNodeString(vname),
+          parsedInput
+        );
+      }
+    }
+
+    return [];
   }
-  return [];
-};
+);
+
+export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
+  async (
+    editor: MyEditor,
+    computer: Computer,
+    block: MyElement
+  ): Promise<{
+    interpretedAs: 'code' | 'literal' | 'empty';
+    programChunk: Program;
+  }> => {
+    assertElementType(block, ELEMENT_CODE_LINE_V2);
+
+    const [vname, sourcetext] = block.children;
+
+    if (getCodeLineSource(block.children[1])?.trim()) {
+      const hasAnySmartRefs = block.children[1].children.some((elm) =>
+        isElementOfType(elm, ELEMENT_SMART_REF)
+      );
+      const asNumber = hasAnySmartRefs
+        ? []
+        : await tryParseAsNumber(editor, computer, block);
+
+      if (asNumber.length) {
+        return {
+          interpretedAs: 'literal',
+          programChunk: asNumber,
+        };
+      }
+
+      return {
+        interpretedAs: 'code',
+        programChunk: parseElementAsVariableAssignment(
+          block.id,
+          getNodeString(vname),
+          getCodeLineSource(sourcetext)
+        ),
+      };
+    }
+    // empty line
+    return {
+      interpretedAs: 'empty',
+      programChunk: parseElementAsVariableAssignment(
+        block.id,
+        getNodeString(vname),
+        { type: 'literal', args: ['number', N(0)] }
+      ),
+    };
+  }
+);
 
 export const CodeLineV2: InteractiveLanguageElement = {
   type: ELEMENT_CODE_LINE_V2,
-  getParsedBlockFromElement: weakMapMemoizeInteractiveElementOutput(
-    getUnparsedBlockFromCodeLineV2
-  ),
+  getParsedBlockFromElement: async (editor, computer, e) => {
+    assertElementType(e, ELEMENT_CODE_LINE_V2);
+
+    const { programChunk } = await parseStructuredCodeLine(editor, computer, e);
+
+    return programChunk;
+  },
 };

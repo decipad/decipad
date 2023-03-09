@@ -6,6 +6,7 @@ import {
   ID,
   PermissionType,
 } from '@decipad/backendtypes';
+import { identity } from 'ramda';
 import { access, Access } from './access';
 import { create } from './create';
 import { getById } from './get-by-id';
@@ -22,6 +23,8 @@ import {
 } from './unshare-with-secret';
 import { unshareWithUser, UnshareWithUserArgs } from './unshare-with-user';
 import { update } from './update';
+
+export { maximumPermissionType } from './maximumPermissionType';
 
 export interface Resource<
   DataTableType extends ConcreteRecord,
@@ -73,12 +76,12 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     args: ShareWithUserArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<DataT>;
   unshareWithUser: (
     _: unknown,
     args: UnshareWithUserArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<DataT>;
   shareWithRole: (
     _: unknown,
     args: ShareWithRoleArgs,
@@ -93,7 +96,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     args: ShareWithEmailArgs,
     context: GraphqlContext
-  ) => Promise<void>;
+  ) => Promise<DataT>;
   shareWithSecret: (
     _: unknown,
     args: ShareWithSecretArgs,
@@ -114,6 +117,7 @@ export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {
     _: unknown,
     context: GraphqlContext
   ) => Promise<PermissionType | undefined>;
+  toGraphql: (d: DataT) => GraphqlT;
 }
 
 export default function createGraphqlResource<
@@ -139,5 +143,6 @@ export default function createGraphqlResource<
     access: access(resourceType),
     myPermissionType: myPermissionType(resourceType),
     unshareWithSecret: unshareWithSecret(resourceType),
+    toGraphql: resourceType.toGraphql ?? identity,
   };
 }

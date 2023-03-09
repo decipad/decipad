@@ -1,20 +1,16 @@
-import { FC, ReactNode, useState } from 'react';
-import { css } from '@emotion/react';
-import { CellValueType } from '@decipad/editor-types';
 import { getExprRef, Result } from '@decipad/computer';
+import { AnyElement, CellValueType } from '@decipad/editor-types';
+import { css } from '@emotion/react';
+import { FC, ReactNode, useState } from 'react';
+import { Caret } from '../../icons';
 import { CodeResult, DropdownMenu } from '../../organisms';
-import { purple700 } from '../../primitives';
 
 const dropdownPill = css({
-  borderRadius: '16px',
-  borderWidth: '2px',
-  borderStyle: 'solid',
-  borderColor: purple700.rgb,
   display: 'flex',
   alignItems: 'center',
 });
 
-export interface DropdownEditorPros {
+export interface DropdownEditorProps {
   children?: ReactNode;
   value?: string;
   type?: CellValueType;
@@ -22,13 +18,15 @@ export interface DropdownEditorPros {
   onChangeValue: (value: string | undefined) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
+  element?: AnyElement;
 }
 
-export const DropdownEditor: FC<DropdownEditorPros> = ({
+export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
   dropdownResult,
   dropdownOptions,
+  element,
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -50,16 +48,17 @@ export const DropdownEditor: FC<DropdownEditorPros> = ({
           setOpen(false);
         }}
       >
-        <div
-          onClick={() => setOpen(!open)}
-          css={[
-            { minHeight: '20px', paddingLeft: '8px' },
-            dropdownResult && dropdownPill,
-          ]}
-        >
+        <div onClick={() => setOpen(!open)} css={dropdownPill}>
           {dropdownResult && (
-            <CodeResult {...dropdownResult} variant="inline" />
+            <CodeResult
+              {...dropdownResult}
+              variant="inline"
+              element={element}
+            />
           )}
+          <div css={{ width: 16, height: 16, marginLeft: 'auto' }}>
+            <Caret variant={open ? 'up' : 'down'} />
+          </div>
           <div css={{ display: 'none' }}>{children}</div>
         </div>
       </DropdownMenu>

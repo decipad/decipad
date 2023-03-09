@@ -33,7 +33,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
   });
 
   test('creates a table', async () => {
-    expect(await page.$('[data-slate-editor] table')).toBe(null);
+    await expect(page.locator('[data-slate-editor] table')).toBeHidden();
 
     await focusOnBody(page);
     await page.keyboard.insertText('This is some text.');
@@ -67,7 +67,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
   test('can add a new column', async () => {
     await focusOnTable(page);
     await addColumn(page);
-    await page.waitForSelector('text="Property4"');
+    await page.waitForSelector('text="Column4"');
   });
 
   test('can write spaces in a table cell', async () => {
@@ -84,12 +84,12 @@ test.describe('Adding tables with keyboard (and more)', () => {
 
   test('can change column type to a formula', async () => {
     await openColumnMenu(page, 2);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Formula")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Formula")');
 
     const codeBlock = await page.waitForSelector('section:has-text("=")');
 
-    await codeBlock.waitForSelector('role=code >> text=FormulaProperty3');
+    await codeBlock.waitForSelector('role=code >> text=FormulaColumn3');
   });
 
   test('formula produced desired output', async () => {
@@ -98,16 +98,17 @@ test.describe('Adding tables with keyboard (and more)', () => {
     const codeBlock = await page.waitForSelector('section:has-text("=")');
     const codeBlockText = await codeBlock.innerText();
     // splitting on new line removes the text from auto-complete menu
-    expect(codeBlockText.split('\n')[0]).toBe('Property3 =  1 + 1');
+    expect(codeBlockText.split('\n')[0]).toBe('Column3 =  1 + 1');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
     expect((await getFromTable(page, 1, 2, true))?.trim()).toBe('2');
   });
 
   test('add some numbers', async () => {
     await openColumnMenu(page, 3);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Number")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Number")');
 
     await writeInTable(page, '1', 1, 3);
     await writeInTable(page, '2', 2, 3);
@@ -121,20 +122,38 @@ test.describe('Adding tables with keyboard (and more)', () => {
   test('can add a formula on those numbers', async () => {
     await addColumn(page);
     await openColumnMenu(page, 4);
-    await page.press('[role="menuitem"]:has-text("Change type")', 'Enter');
-    await page.press('[role="menuitem"]:has-text("Formula")', 'Enter');
+    await page.click('[role="menuitem"]:has-text("Change type")');
+    await page.click('[role="menuitem"]:has-text("Formula")');
     const codeBlock = await page.waitForSelector(
-      'section:has-text("Property5 =")'
+      'section:has-text("Column5 =")'
     );
     const codeBlockText = await codeBlock.innerText();
 
-    expect(codeBlockText).toContain('Property5 =');
+    expect(codeBlockText).toContain('Column5 =');
 
-    await page.keyboard.type('2 / Property4');
+    await page.keyboard.type('2 / Column4');
   });
 
   test('get any value from the table, to make sure it has not crashed', async () => {
     await addRow(page);
     expect(await getFromTable(page, 1, 3)).toEqual('1');
+  });
+
+  test('doesnt add multiple formula blocks for same column', async () => {
+    await addColumn(page);
+    await page.click('[data-testid="table-button-showformulas-hideformulas"]');
+    await writeInTable(page, '=', 1, 5);
+    await writeInTable(page, '=', 1, 5);
+    await page.click('[data-testid="table-button-showformulas-hideformulas"]');
+    expect(await getFromTable(page, 1, 3)).toEqual('1');
+    await writeInTable(page, '=', 1, 5);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
+    await page.keyboard.type('5 + 4');
+    const codeBlock = await page.waitForSelector('section:has-text("=")');
+    const codeBlockText = await codeBlock.innerText();
+    expect(codeBlockText).toBe(`Column3 =  1 + 1
+Column5 =  2 / Column4
+Column6 =  5 + 4`);
   });
 });

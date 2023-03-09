@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'editor-data-view',
   coverageThreshold: {
     global: {
-      statements: 24,
-      branches: 22,
-      functions: 18,
-      lines: 24,
+      statements: 61,
+      branches: 42,
+      functions: 56,
+      lines: 61,
     },
   },
 };

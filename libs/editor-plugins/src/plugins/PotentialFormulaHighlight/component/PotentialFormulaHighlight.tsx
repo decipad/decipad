@@ -1,24 +1,26 @@
+import { ClientEventsContext } from '@decipad/client-events';
+import { Computer, getExprRef } from '@decipad/computer';
 import {
-  CodeLineElement,
   ELEMENT_INLINE_NUMBER,
-  ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
+  InlineNumberElement,
+  MARK_MAGICNUMBER,
+  MyEditor,
   PlateComponent,
   RichText,
   useTEditorRef,
-  InlineNumberElement,
-  MyEditor,
-  MARK_MAGICNUMBER,
-  CodeLineV2Element,
-  ELEMENT_CODE_LINE_V2_VARNAME,
-  ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE_V2,
 } from '@decipad/editor-types';
 import {
+  createStructuredCodeLine,
   getAboveNodeSafe,
-  isElementOfType,
   insertNodes,
+  isElementOfType,
 } from '@decipad/editor-utils';
+import {
+  ShadowCalcReference,
+  useComputer,
+  useEditorTeleportContext,
+} from '@decipad/react-contexts';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import {
@@ -28,15 +30,8 @@ import {
   toDOMNode,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect, useContext } from 'react';
+import { useCallback, useContext, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
-import { getExprRef } from '@decipad/computer';
-import { ClientEventsContext } from '@decipad/client-events';
-import {
-  useEditorTeleportContext,
-  ShadowCalcReference,
-} from '@decipad/react-contexts';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -44,6 +39,7 @@ export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
 }> = ({ attributes, children, text, leaf }) => {
   const editor = useTEditorRef();
+  const computer = useComputer();
   const selected = useIsPotentialFormulaSelected(editor, leaf);
 
   const { openEditor } = useEditorTeleportContext();
@@ -56,16 +52,16 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    const afterCommit = isFlagEnabled('SHADOW_CODE_LINES') ? openEditor : noop;
+    const afterCommit = openEditor;
 
     // FIXME: Opt out to use inline numbers in ENG-1401
-    commitPotentialFormula(editor, path, leaf, 'magic', afterCommit);
+    commitPotentialFormula(editor, computer, path, leaf, 'magic', afterCommit);
 
     clientEvent({
       type: 'action',
       action: 'number converted to code line',
     });
-  }, [editor, text, leaf, clientEvent, openEditor]);
+  }, [editor, text, leaf, clientEvent, computer, openEditor]);
 
   useEffect(() => {
     if (!selected) {
@@ -99,11 +95,12 @@ export const PotentialFormulaHighlight: PlateComponent<{
 
 export const commitPotentialFormula = (
   editor: MyEditor,
+  computer: Computer,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   mode: 'magic' | 'inline',
   onCommit: (ref: ShadowCalcReference) => void,
-  id = nanoid()
+  id?: string
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
     at: path,
@@ -112,40 +109,21 @@ export const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  const codeLineBelow: CodeLineElement | CodeLineV2Element = isFlagEnabled(
-    'CODE_LINE_NAME_SEPARATED'
-  )
-    ? {
-        type: ELEMENT_CODE_LINE_V2,
-        id,
-        children: [
-          {
-            type: ELEMENT_CODE_LINE_V2_VARNAME,
-            id: nanoid(),
-            children: [{ text: '' }],
-          },
-          {
-            type: ELEMENT_CODE_LINE_V2_CODE,
-            id: nanoid(),
-            children: [{ text: getNodeString(leaf as RichText) }],
-          },
-        ],
-      }
-    : {
-        type: ELEMENT_CODE_LINE,
-        id,
-        children: [{ text: getNodeString(leaf as RichText) }],
-      };
+  const codeLineBelow = createStructuredCodeLine({
+    id,
+    varName: computer.getAvailableIdentifier('Unnamed', 1),
+    code: getNodeString(leaf as RichText),
+  });
 
   const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
-    text: getExprRef(id),
+    text: getExprRef(codeLineBelow.id),
   };
 
   const inlineNumberInstead: InlineNumberElement = {
     type: ELEMENT_INLINE_NUMBER,
     id: nanoid(),
-    blockId: id,
+    blockId: codeLineBelow.id,
     children: [{ text: '' }],
   };
 

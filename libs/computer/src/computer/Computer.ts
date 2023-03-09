@@ -1,31 +1,31 @@
 import {
-  DeciNumber,
+  DeciNumberRep,
   formatError,
   formatNumber,
   formatUnit,
 } from '@decipad/format';
-import Queue from 'queue';
-import FFraction from '@decipad/fraction';
 import {
   AST,
   AutocompleteName,
+  deserializeType,
   ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
+  linearizeType,
+  parseExpression,
   parseExpressionOrThrow,
   Result,
+  SerializedType,
   SerializedTypes,
   serializeType,
   Unit,
-  SerializedType,
-  parseExpression,
-  deserializeType,
-  linearizeType,
 } from '@decipad/language';
+import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
+import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -33,39 +33,40 @@ import {
   distinctUntilChanged,
   map,
   shareReplay,
+  switchMap,
   throttleTime,
 } from 'rxjs/operators';
-import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
+import {
+  blocksInUse,
+  isInUse,
+  programDependencies,
+} from '../dependencies/dependencies';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
+import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
-  ComputePanic,
   ComputeRequest,
   ComputeRequestWithExternalData,
-  ComputeResponse,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
-  UserParseError,
+  Program,
   ProgramBlock,
+  UserParseError,
 } from '../types';
-import {
-  getDefinedSymbol,
-  getGoodBlocks,
-  getIdentifierString,
-  findSymbolsUsed,
-} from '../utils';
+import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
+import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import { dropWhileComputing } from './dropWhileComputing';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
+export type { TokenPos } from './getUsedIdentifiers';
 
 export interface ColumnDesc {
   tableName: string;
@@ -111,6 +112,11 @@ export class Computer {
     this.computeRequests.next(req);
   }
 
+  /**
+   * Wire our computeRequests stream to the "results" stream.
+   * Timing is handled here too (debouncing, throttling)
+   * And the externalData stream (containing imports) is integrated here.
+   */
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
@@ -124,21 +130,8 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing(async (req): Promise<NotebookResults> => {
-          const res = await this.computeRequest(req);
-
-          if (res.type === 'compute-panic') {
-            captureException(new Error(res.message));
-            return defaultComputerResults;
-          }
-
-          return {
-            blockResults: Object.fromEntries(
-              res.updates.map((result) => [result.id, result])
-            ),
-            indexLabels: res.indexLabels,
-          };
-        }),
+        dropWhileComputing((req) => this.computeRequest(req)),
+        switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
       .subscribe(this.results);
@@ -208,24 +201,49 @@ export class Computer {
           }
         }
       }
+    } else if (parsed?.type === 'identified-error') {
+      return parsed.definesVariable;
     }
     return undefined;
   }
 
-  getIsVariableUsed$ = listenerHelper(
+  getSymbolOrColumnName$ = listenerHelper(
     this.results,
-    (_, blockId: string, varName: string) =>
-      this.getIsVariableUsed(blockId, varName)
+    (_, blockId: string) => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+      return (
+        programBlock?.definesTableColumn?.join('.') ||
+        programBlock?.definesVariable ||
+        this.getSymbolDefinedInBlock(blockId)
+      );
+    }
   );
 
-  getIsVariableUsed(blockId: string, varName: string) {
-    const varNames = [getExprRef(blockId), varName];
-    return this.latestProgram.some((p) => {
-      const stat = p.block?.args.at(0);
-      return stat
-        ? findSymbolsUsed(stat).some((sym) => varNames.includes(sym))
-        : false;
-    });
+  isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.isInUse(...blockIds)
+  );
+
+  /** Is this blockId used in some expression elsewhere? */
+  isInUse(...blockIds: string[]) {
+    return isInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  /** Information about block usage */
+  blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.blocksInUse(...blockIds)
+  );
+
+  blocksInUse(...blockIds: string[]) {
+    return blocksInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  programDependencies$ = listenerHelper(
+    this.results,
+    (_, ...blockIds: string[]) => this.programDependencies(...blockIds)
+  );
+
+  programDependencies(...blockIds: string[]) {
+    return programDependencies(this, this.latestProgram, ...blockIds);
   }
 
   getSymbolDefinedInBlock$ = listenerHelper(
@@ -249,20 +267,16 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefined(blockId?: string): AutocompleteName[] {
+  getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
-    const inSymbol = blockId && this.getSymbolDefinedInBlock(blockId);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
-    if (inSymbol) {
-      toIgnore.add(inSymbol);
-    }
     return Array.from(
-      findNames(this.computationRealm, program, toIgnore, inSymbol)
+      findNames(this.computationRealm, program, toIgnore, inBlockId)
     );
   }
 
-  getNamesDefined$ = listenerHelper(this.results, (_, blockId?: string) =>
-    this.getNamesDefined(blockId)
+  getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
+    this.getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
@@ -325,7 +339,7 @@ export class Computer {
     }
   );
 
-  public getAllTables$ = listenerHelper(this.results, (results) => {
+  getAllTables$ = listenerHelper(this.results, (results) => {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
@@ -375,7 +389,7 @@ export class Computer {
               const statement = this.latestProgram.find((p) => p.id === b.id)
                 ?.block?.args[0];
               if (
-                statement?.type !== 'assign' ||
+                (statement?.type !== 'table' && statement?.type !== 'assign') ||
                 !b.result?.value ||
                 !b.result?.type
               ) {
@@ -449,12 +463,22 @@ export class Computer {
     }
   );
 
+  getSetOfNamesDefined$ = listenerHelper(this.results, (): Set<string> => {
+    const names = new Set<string>();
+    for (const block of this.latestProgram) {
+      if (block.definesVariable) {
+        names.add(block.definesVariable);
+      }
+    }
+    return names;
+  });
+
   expressionResultFromText$(decilang: string) {
     const exp = parseExpressionOrThrow(decilang);
 
     return this.results.pipe(
       concatMap(async () => this.expressionResult(exp)),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
@@ -546,7 +570,7 @@ export class Computer {
 
   public async computeRequest(
     req: ComputeRequestWithExternalData
-  ): Promise<ComputeResponse | ComputePanic> {
+  ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       /* istanbul ignore catch */
       try {
@@ -578,17 +602,16 @@ export class Computer {
         updates.push(...computeResults);
 
         return {
-          type: 'compute-response',
-          updates,
+          blockResults: Object.fromEntries(
+            updates.map((result) => [result.id, result])
+          ),
           indexLabels: this.computationRealm.getIndexLabels(),
         };
       } catch (error) {
         console.error(error);
         this.reset();
-        return {
-          type: 'compute-panic',
-          message: (error as Error).message,
-        };
+        captureException(error as Error);
+        return null;
       }
     }, true);
   }
@@ -658,7 +681,15 @@ export class Computer {
     return proposal;
   }
 
+  /**
+   * Parses a unit from text.
+   * NOTE: Don't use with '%', percentages are NOT units. I will crash
+   */
   async getUnitFromText(text: string): Promise<Unit[] | null> {
+    if (text.trim() === '%') {
+      throw new Error('% is not a unit!');
+    }
+
     const ast = parseExpression(text).solution;
     if (!ast) {
       return null;
@@ -667,6 +698,10 @@ export class Computer {
       inferExpression(this.computationRealm.inferContext, ast)
     );
     return expr.unit;
+  }
+
+  getLatestProgram(): Readonly<Program> {
+    return this.latestProgram;
   }
 
   /** @deprecated */
@@ -708,7 +743,7 @@ export class Computer {
     this.locale = locale;
   }
 
-  formatNumber(type: SerializedTypes.Number, value: FFraction): DeciNumber {
+  formatNumber(type: SerializedTypes.Number, value: DeciNumber): DeciNumberRep {
     return formatNumber(
       this.locale,
       type.unit,
@@ -718,7 +753,7 @@ export class Computer {
     );
   }
 
-  formatUnit(unit: Unit[], value?: FFraction): string {
+  formatUnit(unit: Unit[], value?: DeciNumber): string {
     return formatUnit(this.locale, unit, value);
   }
 

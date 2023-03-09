@@ -1,42 +1,39 @@
-import { BaseEditor, BaseRange, Point, Transforms } from 'slate';
+import { getAnalytics } from '@decipad/client-events';
+import { Computer, getExprRef } from '@decipad/computer';
+import { editorAnalytics$, openEditor$ } from '@decipad/editor-components';
 import {
   BlockElement,
   CodeLineElement,
   ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
+  MARK_MAGICNUMBER,
+  MyEditor,
   ParagraphElement,
   RichText,
-  MyEditor,
-  MARK_MAGICNUMBER,
-  ELEMENT_CODE_LINE_V2,
-  CodeLineV2Element,
-  ELEMENT_CODE_LINE_V2_VARNAME,
-  ELEMENT_CODE_LINE_V2_CODE,
 } from '@decipad/editor-types';
 import {
-  pluginStore,
+  createStructuredCodeLine,
   getAboveNodeSafe,
-  isElementOfType,
   insertNodes,
+  isElementOfType,
+  pluginStore,
 } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { ShadowCalcReference } from '@decipad/react-contexts';
 import {
   getBlockAbove,
+  getEndPoint,
   getNodeString,
+  insertText,
   isCollapsed,
   isElement,
+  select,
   setNodes,
-  getEndPoint,
   toDOMNode,
-  insertText,
 } from '@udecode/plate';
-import { nanoid } from 'nanoid';
-import { Computer, getExprRef } from '@decipad/computer';
-import { ShadowCalcReference } from '@decipad/react-contexts';
-import { editorAnalytics$, openEditor$ } from '@decipad/editor-components';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { getAnalytics } from '@decipad/client-events';
-import { getTextBeforeCursor } from './utils';
+import { BaseRange, Point } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
+import { getTextBeforeCursor } from './utils';
 
 type LastFormattedBlock = null | {
   readonly id: string;
@@ -91,27 +88,15 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
             }
 
             if (isFlagEnabled('CODE_LINE_NAME_SEPARATED')) {
-              const autoVarName = computer.getAvailableIdentifier('Name', 1);
-              // Normalizer will do the rest
-              const newCodeLine: CodeLineV2Element = {
-                type: ELEMENT_CODE_LINE_V2,
-                id: nanoid(),
-                children: [
-                  {
-                    type: ELEMENT_CODE_LINE_V2_VARNAME,
-                    id: nanoid(),
-                    children: [{ text: autoVarName }],
-                  },
-                  {
-                    type: ELEMENT_CODE_LINE_V2_CODE,
-                    id: nanoid(),
-                    children: [{ text: '' }],
-                  },
-                ],
-              };
+              const autoVarName = computer.getAvailableIdentifier('Unnamed', 1);
+              const newCodeLine = createStructuredCodeLine({
+                varName: autoVarName,
+                code: '100$',
+              });
+
               insertNodes(editor, newCodeLine, { at: paragraphPath });
               const codeTextPath = [...paragraphPath, 1];
-              Transforms.select(editor as BaseEditor, codeTextPath);
+              select(editor, codeTextPath);
               return;
             }
 
@@ -132,7 +117,7 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
               focus: { path, offset },
             };
 
-            commitPotentialFormula(editor, expressionRange, (ref) => {
+            commitPotentialFormula(editor, computer, expressionRange, (ref) => {
               openEditor$.next(ref);
               editorAnalytics$.next({
                 type: 'action',
@@ -179,9 +164,10 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
 
 const commitPotentialFormula = (
   editor: MyEditor,
+  computer: Computer,
   expressionRange: BaseRange,
   onCommit: (ref: ShadowCalcReference) => void,
-  id = nanoid()
+  id?: string
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
     at: expressionRange,
@@ -190,15 +176,15 @@ const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  const codeLineBelow: CodeLineElement = {
-    type: ELEMENT_CODE_LINE,
+  const codeLineBelow = createStructuredCodeLine({
     id,
-    children: [{ text: '' }],
-  };
+    varName: computer.getAvailableIdentifier('Unnamed', 1),
+    code: '100$',
+  });
 
   const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
-    text: getExprRef(id),
+    text: getExprRef(codeLineBelow.id),
   };
 
   const viewInstead = magicNumberInstead;

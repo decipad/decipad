@@ -18,6 +18,7 @@ export type User = {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
+  onboarded?: boolean;
 };
 
 export interface UserInput {
@@ -30,6 +31,7 @@ export interface UserInput {
   last_login?: number;
   first_login?: number;
   hideChecklist?: boolean;
+  onboarded?: boolean;
 }
 
 export interface GithubUser extends UserInput {
@@ -401,6 +403,7 @@ export interface VerificationRequestRecord extends TableRecordBase {
   identifier: string;
   token: string;
   expires: number;
+  resourceLink?: string;
 }
 
 interface SubscriptionRecord extends TableRecordBase {
@@ -416,7 +419,7 @@ interface CollabRecord extends TableRecordBase {
   conn: string;
 }
 
-interface ConnectionRecord extends TableRecordBase {
+export interface ConnectionRecord extends TableRecordBase {
   user_id?: ID;
   client_id?: number;
   room?: string;
@@ -424,6 +427,8 @@ interface ConnectionRecord extends TableRecordBase {
   authorizationType?: string;
   gqlstate?: string;
   versionName?: string;
+  protocol?: number;
+  expiresAt?: number;
 }
 
 export interface ExternalDataSourceRecord extends TableRecordBase {
@@ -593,6 +598,7 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
   data_file_path?: string;
   updatedAt: number;
   version: string;
+  isBackup?: boolean;
 }
 
 export type AllowListRecord = TableRecordBase;

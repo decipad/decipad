@@ -11,7 +11,9 @@ export function parseElementAsVariableAssignment(
 ): Program {
   const { solution: expression, error } =
     typeof source === 'string'
-      ? parseExpression(source)
+      ? source.trim() === ''
+        ? parseExpression('0')
+        : parseExpression(source)
       : { solution: source, error: undefined };
 
   if (error) {

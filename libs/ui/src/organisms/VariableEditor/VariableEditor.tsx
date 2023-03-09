@@ -1,4 +1,5 @@
-import { CellValueType } from '@decipad/editor-types';
+import { AnyElement } from '@decipad/editor-types';
+import { SerializedType } from '@decipad/computer';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
@@ -132,13 +133,14 @@ interface VariableEditorProps
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
-  type?: CellValueType;
-  onChangeType?: (type: CellValueType | 'smart-selection' | undefined) => void;
+  type?: SerializedType;
+  onChangeType?: (type: SerializedType | 'smart-selection' | undefined) => void;
   value?: string;
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
   smartSelection?: boolean;
+  element?: AnyElement;
 }
 
 export const VariableEditor = ({
@@ -149,6 +151,7 @@ export const VariableEditor = ({
   onChangeType = noop,
   value,
   onChangeValue = noop,
+  element,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
@@ -225,6 +228,7 @@ export const VariableEditor = ({
             value={value}
             onChangeValue={onChangeValue}
             focused={selected}
+            element={element}
           >
             <div css={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {childrenArray.slice(1)}

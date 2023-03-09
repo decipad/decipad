@@ -34,6 +34,7 @@ export type { SliceRange, SlicesMap } from './value';
 export {
   AST,
   parse,
+  decilang,
   parseBlock,
   parseStatement,
   parseExpression,
@@ -41,7 +42,7 @@ export {
   SyntaxError,
 } from './parser';
 export { prettyPrintAST } from './parser/utils';
-export * from './pluralize';
+export * from './langPluralize';
 export { previousRefSymbols } from './previous-ref';
 export { serializeResult, validateResult } from './result';
 export * as Result from './result';
@@ -74,10 +75,12 @@ export {
   n as astNode,
   safeNumberForPrecision,
   walkAst,
+  mutateAst,
   isStatement,
 } from './utils';
 export { linearizeType } from './dimtools/common';
 export type { Unit };
+export * from './simpleValues';
 
 export type ExternalDataMap = Map<string, Result>;
 
@@ -85,6 +88,7 @@ export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
+  explanation?: string;
   blockId?: string;
   isLocal?: boolean;
 }
@@ -102,6 +106,7 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         type: serializeType(t.functionPlaceholder(name, undefined)),
         name,
         blockId: undefined,
+        explanation: operator.explanation,
       };
     });
   }

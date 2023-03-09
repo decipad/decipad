@@ -3,6 +3,7 @@ import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { noopPromise } from '@decipad/editor-utils';
 import {
+  createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
@@ -11,13 +12,13 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
+  createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
   createDndSmartRefPlugin,
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createEvalPlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
@@ -27,6 +28,7 @@ import {
   createLiveConnectionPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
+  createMigrateStructuredInputs,
   createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -70,7 +72,6 @@ import type { UserInteraction } from '@decipad/react-contexts';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
-  createDndPlugin,
   createHeadingPlugin,
   createListPlugin,
   createParagraphPlugin,
@@ -80,6 +81,7 @@ import {
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
+import { createDndPlugin } from '@udecode/plate-ui-dnd';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -135,6 +137,7 @@ export const plugins = ({
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
+      createDeduplicateElementIdsPlugin(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
@@ -152,6 +155,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
+      createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
 
@@ -186,7 +190,6 @@ export const plugins = ({
       createSmartRefPlugin(),
 
       // language
-      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),
@@ -212,7 +215,6 @@ export const plugins = ({
       createWithDocSyncHistoryPlugin(),
 
       createUserEventPlugin(events),
-      createTrailingParagraphPlugin(),
 
       // shortcuts
       createSelectionShortcutPlugin(),
@@ -229,6 +231,9 @@ export const plugins = ({
 
       // event interception
       createEventInterceptionSuperHandlerPlugin(),
+
+      // Migrations
+      createMigrateStructuredInputs(),
     ],
     {
       components: components(computer),

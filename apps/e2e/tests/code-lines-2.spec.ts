@@ -7,6 +7,7 @@ import {
 } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
 
+// eslint-disable-next-line playwright/no-skipped-test
 test.describe.skip('Calculation Blocks v2', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -22,7 +23,6 @@ test.describe.skip('Calculation Blocks v2', () => {
     await setUp(
       { page, context },
       {
-        showChecklist: false,
         featureFlags: { CODE_LINE_NAME_SEPARATED: true },
       }
     );

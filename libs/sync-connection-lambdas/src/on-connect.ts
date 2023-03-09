@@ -6,7 +6,10 @@ import {
   maximumPermissionIn,
 } from '@decipad/services/authorization';
 import tables from '@decipad/tables';
+import { timestamp } from '@decipad/services/utils';
 import Boom from '@hapi/boom';
+
+const CONNECTION_EXPIRATION_TIME_SECONDS = 60 * 60 * 24;
 
 const authorizedForResource =
   (resource: string) =>
@@ -32,12 +35,21 @@ function secretFromAny(authResults: AuthResult[]): string | undefined {
   return authResults.find((result) => !!result.secret)?.secret;
 }
 
-export async function onConnect(
-  connId: string,
-  resource: string,
-  versionName: string,
-  auth: AuthResult[]
-): Promise<void> {
+interface ConnectParams {
+  connId: string;
+  resource: string;
+  versionName: string;
+  auth: AuthResult[];
+  protocol: number;
+}
+
+export async function onConnect({
+  connId,
+  resource,
+  versionName,
+  auth,
+  protocol,
+}: ConnectParams): Promise<void> {
   let permissionTypes: PermissionType[];
   if (
     !auth.length &&
@@ -59,14 +71,17 @@ export async function onConnect(
   }
 
   const data = await tables();
-  await data.connections.put({
+  const conn = {
     id: connId,
     user_id: userFromAny(auth)?.id,
     room: resource,
     authorizationType: maximumPermissionIn(permissionTypes),
     secret: secretFromAny(auth),
     versionName,
-  });
+    protocol,
+    expiresAt: timestamp() + CONNECTION_EXPIRATION_TIME_SECONDS,
+  };
+  await data.connections.put(conn);
 
   await queues.publish({
     name: 'sync-after-connect',

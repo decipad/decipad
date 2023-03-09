@@ -1,5 +1,6 @@
-import FFraction, { toFraction } from '@decipad/fraction';
-import { AnyMapping, zip } from '@decipad/utils';
+import DeciNumber, { N } from '@decipad/number';
+import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
@@ -63,7 +64,7 @@ export const runCodeForVariables = async (
 };
 
 const userValue = (type: Type, value: OneResult): OneResult => {
-  if (value instanceof FFraction) {
+  if (value instanceof DeciNumber) {
     const units = normalizeUnits(type.unit);
     return convertToMultiplierUnit(value, units);
   }
@@ -160,7 +161,7 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 export const snapshotUnit = (unit: Unit[]) => {
   return unit
     .map((u) => {
-      const exp = toFraction(u.exp).valueOf();
+      const exp = N(u.exp).valueOf();
 
       if (exp !== 1) {
         return `${u.unit}^${exp}`;
@@ -240,4 +241,11 @@ export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   serialize: (item: Type) => {
     return snapshotType(item);
   },
+};
+
+export const runAndMeasure = async <T>(
+  fn: () => Promise<T>
+): Promise<[T, number]> => {
+  const p = pTime(fn)();
+  return [await p, getDefined(p.time)];
 };

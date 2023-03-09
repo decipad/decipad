@@ -1,10 +1,11 @@
-import { DragEvent, FC, useCallback } from 'react';
-import { css } from '@emotion/react';
 import type { Result } from '@decipad/computer';
+import { AnyElement } from '@decipad/editor-types';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
-import { ErrorMessage } from '../../atoms';
-import { cssVar, p12Medium, p14Medium } from '../../primitives';
+import { css } from '@emotion/react';
+import { DragEvent, FC, useCallback } from 'react';
 import { CodeResult } from '../../organisms';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 
 const smartCellStyles = css(p14Medium, {
   position: 'relative',
@@ -19,7 +20,6 @@ const hoverCellStyles = css({
 
 const labelStyles = css(p12Medium, {
   color: cssVar('weakerTextColor'),
-  textTransform: 'capitalize',
 });
 
 const alignRightStyles = css({
@@ -52,38 +52,35 @@ export interface SmartRowProps {
   colSpan?: number;
   onHover?: (hover: boolean) => void;
   onDragStart?: (e: DragEvent) => void;
+  onDragEnd?: (e: DragEvent) => void;
   hover?: boolean;
   alignRight?: boolean;
   global?: boolean;
+  element?: AnyElement;
 }
 
 export function SmartCell({
   result,
   aggregationType,
   onDragStart,
+  onDragEnd,
   rowSpan = 1,
   colSpan = 1,
   onHover = noop,
   hover = false,
   alignRight = false,
   global = false,
+  element,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
-
-  if (result instanceof Error) {
-    return (
-      <td rowSpan={rowSpan} colSpan={colSpan}>
-        <ErrorMessage message={result.message}></ErrorMessage>
-      </td>
-    );
-  }
+  const readOnly = useIsEditorReadOnly();
 
   return (
     <td
       css={[
         smartCellStyles,
-        onDragStart && draggableStyles,
+        !readOnly && onDragStart && draggableStyles,
         hover && hoverCellStyles,
         alignRight && alignRightStyles,
         global && globalStyles,
@@ -92,13 +89,16 @@ export function SmartCell({
       colSpan={colSpan}
       draggable
       onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
     >
       <span css={labelStyles}>
         {(aggregationType && `${aggregationType}: `) || null}
       </span>
-      {result ? <CodeResult variant="inline" {...result} /> : null}
+      {result ? (
+        <CodeResult variant="inline" {...result} element={element} />
+      ) : null}
     </td>
   );
 }

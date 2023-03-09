@@ -1,5 +1,5 @@
 import { Locator, Page } from 'playwright';
-import { cleanText } from '../src';
+import { cleanText, Timeouts } from '../src';
 import { keyPress } from './Editor';
 
 export async function createInputBelow(
@@ -7,13 +7,13 @@ export async function createInputBelow(
   identifier: string,
   value: number | string
 ) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/input');
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.click('text=InputInputA value that others can interact with');
+  await page.click('[data-testid="menu-item-input"]');
 
   await (await page.waitForSelector('text=/Input[0-9]+/ >> nth=-1')).dblclick();
   await keyPress(page, 'Backspace');
@@ -21,6 +21,7 @@ export async function createInputBelow(
   await page.keyboard.type(identifier);
 
   await page.click('div [data-testid="input-widget-name"]');
+  await keyPress(page, 'ArrowDown');
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -33,7 +34,7 @@ export async function createInputBelow(
 }
 
 export async function createToggleBelow(page: Page, identifier: string) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/toggle');
 
@@ -48,7 +49,7 @@ export async function createToggleBelow(page: Page, identifier: string) {
 }
 
 export async function createDateBelow(page: Page, identifier: string) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/date');
 
@@ -66,13 +67,15 @@ export async function createCalculationBlockBelow(
   page: Page,
   decilang: string
 ) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.typing);
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.waitForSelector(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
   await page.click(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
 
   await keyPress(page, '=');
@@ -89,13 +92,13 @@ export async function createCodeLineV2Below(
   variableName: string,
   decilang: string
 ) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.waitForSelector(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
   await page.click(
-    'p:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
 
   await keyPress(page, '=');
@@ -105,13 +108,15 @@ export async function createCodeLineV2Below(
   );
 
   // Click the varname (we default to the code itself)
-  await page.click(
+  await page.dblclick(
     '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
   );
 
   await page.keyboard.type(variableName);
 
   await page.keyboard.press('ArrowRight');
+
+  await page.keyboard.press('Control+a');
 
   await page.keyboard.type(decilang);
 
@@ -132,6 +137,10 @@ export function getCodeV2VarNames(page: Page) {
   );
 }
 
+export function getCodeV2CodeContainers(page: Page) {
+  return getCodeLineBlockLocator(page).locator('[data-testid=codeline-code]');
+}
+
 export function getResults(page: Page) {
   return getCodeLineBlockLocator(page).locator('output');
 }
@@ -143,11 +152,8 @@ export async function getCodeLineContent(page: Page, n: number) {
   return cleanText(lineContent);
 }
 
-export async function getCodeLineV2VarName(page: Page, n: number) {
-  const lineContent = (
-    await getCodeV2VarNames(page).nth(n).allTextContents()
-  ).join();
-  return cleanText(lineContent);
+export function getCodeLineV2VarName(page: Page, n: number) {
+  return getCodeV2VarNames(page).nth(n);
 }
 
 export async function getResult(page: Page, n: number) {

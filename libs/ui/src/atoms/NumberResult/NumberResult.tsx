@@ -25,7 +25,11 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const fullResult = <span css={numberResultStyles}>{formatted.asString}</span>;
 
   const trigger = (
-    <span data-highlight-changes css={numberResultStyles}>
+    <span
+      data-testid={`number-result:${formatted.asString}`}
+      data-highlight-changes
+      css={numberResultStyles}
+    >
       {fullResult}
     </span>
   );
@@ -34,5 +38,9 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     return trigger;
   }
 
-  return <Tooltip trigger={trigger}>{formatted.asStringPrecise}</Tooltip>;
+  return (
+    <Tooltip trigger={trigger} stopClickPropagation>
+      {formatted.asStringPrecise}
+    </Tooltip>
+  );
 };

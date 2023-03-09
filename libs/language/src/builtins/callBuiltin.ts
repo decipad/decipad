@@ -1,4 +1,4 @@
-import FFraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
 import { getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
@@ -100,7 +100,7 @@ export function callBuiltin(
         const type = argTypes[index];
         if (type.type === 'number') {
           const data = value.getData();
-          if (data instanceof FFraction) {
+          if (data instanceof DeciNumber) {
             return fromJS(convertToMultiplierUnit(data, type.unit));
           }
         }
@@ -121,7 +121,9 @@ export function callBuiltin(
       ? autoconvertResult(resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
   } catch (err) {
-    console.error(`Error at stage ${stages[stage]}`, err);
+    if (process.env.NODE_ENV !== 'test' && typeof jest === 'undefined') {
+      console.error(`Error at stage ${stages[stage]}`, err);
+    }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
 }

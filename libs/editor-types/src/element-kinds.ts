@@ -30,17 +30,18 @@ export const ELEMENT_IMPORT = 'import';
 export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_VARIABLE_DEF = 'def';
 export const ELEMENT_CODE_LINE_V2 = 'code_line_v2';
-export const ELEMENT_CODE_LINE_V2_VARNAME = 'code_line_v2_varname';
+export const ELEMENT_STRUCTURED_VARNAME = 'structured_varname';
 export const ELEMENT_CODE_LINE_V2_CODE = 'code_line_v2_code';
 export const ELEMENT_EXPRESSION = 'exp';
 export const ELEMENT_DROPDOWN = 'dropdown';
 export const ELEMENT_SLIDER = 'slider';
+export const ELEMENT_STRUCTURED_IN = 'structured_input';
+export const ELEMENT_STRUCTURED_IN_CHILD = 'structured_input_child';
 
 export const ELEMENT_DISPLAY = 'display';
 
 // Interactive
 export const DEPRECATED_ELEMENT_INPUT = 'input';
-export const ELEMENT_EVAL = 'eval';
 
 // Inlines
 export const ELEMENT_INLINE_NUMBER = 'inline-number';

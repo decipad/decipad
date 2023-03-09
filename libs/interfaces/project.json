@@ -1,5 +1,6 @@
 {
-  "root": "libs/interfaces",
+  "name": "interfaces",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/interfaces/src",
   "projectType": "library",
   "targets": {
@@ -11,10 +12,18 @@
       }
     },
     "typecheck": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "yarn tsc -b libs/interfaces"
       }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/madge --circular src",
+        "cwd": "libs/interfaces"
+      }
     }
-  }
+  },
+  "tags": []
 }

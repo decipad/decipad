@@ -1,13 +1,16 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useMemo } from 'react';
 import {
   Blockquote,
   Calculations,
   Callout,
   Chart,
-  CodeBlock,
+  DataView,
   DatePicker,
   Divider,
+  Dropdown,
+  FormulaSlash,
+  Value,
   Heading1,
   Heading2,
   Input,
@@ -16,54 +19,79 @@ import {
   Slider,
   TableSlash,
   Toggle,
-  Dropdown,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
-const dataItems = [
+const dataItems = () => [
+  {
+    command: 'structured-input',
+    title: 'Number Input',
+    description: 'Create a number',
+    icon: <Value />,
+    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+    extraSearchTerms: ['john', 'number', 'input'],
+  },
+  {
+    command: 'structured-code-line',
+    title: 'Formula',
+    description: 'Establish relationships between numbers using basic formulas',
+    icon: <FormulaSlash />,
+    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+    extraSearchTerms: ['formula', 'calculation'],
+  },
   {
     command: 'calculation-block',
-    title: 'Calculations',
-    description: 'Use formulas to derive insight',
+    title: 'Advanced formula',
+    description: "Derive insights using Decipad's full language capabilities",
     icon: <Calculations />,
     enabled: true,
-    extraSearchTerms: [
-      'deci language',
-      'calculation block',
-      'language block',
-      'model block',
-    ],
+    extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
   },
   {
     command: 'table',
     title: 'Table',
-    description: 'A table to structure your data',
+    description:
+      'Organize data in a table. Input data into models using table format',
     icon: <TableSlash />,
-    enabled: true,
-    extraSearchTerms: [],
-  },
-  {
-    command: 'data-view',
-    title: 'Data View',
-    description: 'Analyze, sort and group data using a table',
-    icon: <TableSlash />,
-    enabled: isFlagEnabled('DATA_VIEW'),
-    extraSearchTerms: ['group', 'sort', 'analyze'],
-  },
-  {
-    command: 'plot',
-    title: 'Chart',
-    description: 'Chart some of your data',
-    icon: <Chart />,
     enabled: true,
     extraSearchTerms: [],
   },
 ];
 
-const groups = [
+const groups = () => [
   {
-    title: 'Numbers',
-    items: dataItems,
+    title: 'Insert Data',
+    items: dataItems(),
+  },
+  {
+    title: 'Visualizations',
+    items: [
+      {
+        command: 'data-view',
+        title: 'Data view',
+        description: 'Pivot table for data analysis, filtering, and grouping',
+        icon: <DataView />,
+        enabled: true,
+        extraSearchTerms: [
+          'group',
+          'sort',
+          'analyze',
+          'pivot',
+          'data',
+          'view',
+          'filter',
+          'analytic',
+        ],
+      },
+      {
+        command: 'plot',
+        title: 'Chart',
+        description: 'Visualize data with charts, plot data using charts',
+        icon: <Chart />,
+        enabled: true,
+        extraSearchTerms: ['chart', 'visualisation', 'plot'],
+      },
+    ],
   },
   {
     title: 'Widgets',
@@ -71,39 +99,39 @@ const groups = [
       {
         command: 'input',
         title: 'Input',
-        description: 'A value that others can interact with',
+        description: 'Enter a value that others can interact with',
         icon: <Input />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'publish'],
+        extraSearchTerms: ['input', 'number', 'units', 'string'],
       },
       {
         command: 'toggle',
         title: 'Toggle',
-        description: 'A yes/no value you can interact with',
+        description: 'Choose between yes/no options using a switch',
         icon: <Toggle />,
         enabled: true,
-        extraSearchTerms: ['switch', 'toggle', 'boolean'],
+        extraSearchTerms: ['switch', 'toggle', 'boolean', 'yes', 'no'],
       },
       {
         command: 'datepicker',
         title: 'Date',
-        description: 'An interactive date',
+        description: 'Pick a date from a calendar',
         icon: <DatePicker />,
         enabled: true,
-        extraSearchTerms: ['input', 'date', 'calendar', 'publish'],
+        extraSearchTerms: ['input', 'date', 'calendar', 'pick'],
       },
       {
         command: 'slider',
         title: 'Slider',
-        description: 'A number attached to a slider that others can adjust',
+        description: 'Slide to adjust a number and share it with others',
         icon: <Slider />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'slider', 'publish'],
+        extraSearchTerms: ['input', 'number', 'slider', 'adjust'],
       },
       {
         command: 'display',
         title: 'Result',
-        description: 'Highlight result in a story',
+        description: 'Highlight important results in a story',
         icon: <Result />,
         enabled: true,
         extraSearchTerms: ['display', 'result', 'show'],
@@ -111,18 +139,10 @@ const groups = [
       {
         command: 'dropdown',
         title: 'Dropdown',
-        description: 'Specify and select from a set of values',
+        description: 'Choose from a list of specified options',
         icon: <Dropdown />,
         enabled: true,
-        extraSearchTerms: ['dropdown', 'droppy', 'select'],
-      },
-      {
-        command: 'eval',
-        title: 'Javascript',
-        icon: <CodeBlock />,
-        description: 'Let users to run javascript code',
-        enabled: isFlagEnabled('UNSAFE_JS_EVAL'),
-        extraSearchTerms: ['eval', 'javascript', 'js'],
+        extraSearchTerms: ['dropdown', 'list', 'select', 'options'],
       },
     ],
   },
@@ -187,5 +207,7 @@ type SlashCommandsMenuProps = Pick<
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
-  return <InlineMenu {...props} groups={groups} />;
+  // It's a function because feature flags can change for each test.
+  const menuGroups = useMemo(() => groups(), []);
+  return <InlineMenu {...props} groups={menuGroups} />;
 };
