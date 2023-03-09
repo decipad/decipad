@@ -54,7 +54,7 @@ export const importNotebookFromZip = async (
     const attData = attEntry.getData();
     if (attData.length > maxAttachmentSize) {
       throw Boom.forbidden(
-        `attachment file size at ${attPath} exceeds maximum size`
+        `attachment file size at ${attPath} has ${attData.length} bytes, which exceeds maximum size of ${maxAttachmentSize} bytes`
       );
     }
     // eslint-disable-next-line no-await-in-loop
