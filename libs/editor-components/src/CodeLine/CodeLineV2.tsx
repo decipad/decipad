@@ -30,9 +30,11 @@ import {
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  ParagraphFormulaEditor,
   StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
+import { css } from '@emotion/react';
 import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
@@ -45,14 +47,14 @@ import {
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
-import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useTurnIntoProps } from './useTurnIntoProps';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
+import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -64,7 +66,10 @@ export const CodeLineV2: PlateComponent = ({
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
   const computer = useComputer();
+  const editor = useTEditorRef();
   const sourceCode = getCodeLineSource(element.children[1]);
+
+  useAutoConvertToSmartRef(element);
 
   const { simpleValue, onChangeUnit } = useSimpleValueInfo(
     computer,
@@ -74,13 +79,7 @@ export const CodeLineV2: PlateComponent = ({
 
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-
-  const editor = useTEditorRef();
-
   useCodeLineClickReference(editor, selected, codeLineContent);
-
-  // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
 
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
@@ -165,6 +164,24 @@ export const CodeLineV2: PlateComponent = ({
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
 
+  const isPortalVisible = teleport != null && portal != null;
+
+  const unitPicker = simpleValue != null && (
+    <StructuredInputUnits
+      unit={simpleValue.unit}
+      onChangeUnit={onChangeUnit}
+      readOnly={isReadOnly}
+    />
+  );
+
+  const varNameElem = (
+    <SimpleValueContext.Provider value={simpleValue}>
+      <VarResultContext.Provider value={lineResult}>
+        {childrenArray[0]}
+      </VarResultContext.Provider>
+    </SimpleValueContext.Provider>
+  );
+
   return (
     <DraggableBlock
       blockKind="structured"
@@ -181,32 +198,27 @@ export const CodeLineV2: PlateComponent = ({
         onDismiss={onTeleportDismiss}
         onBringBack={focusCodeLine}
       >
-        <CodeLineStructured
-          highlight={selected}
-          result={lineResult?.result}
-          syntaxError={syntaxError}
-          onDragStartInlineResult={handleDragStartInlineResult}
-          onDragStartCell={handleDragStartCell}
-          onClickedResult={isReadOnly ? undefined : onClickedResult}
-          variableNameChild={
-            <SimpleValueContext.Provider value={simpleValue}>
-              <VarResultContext.Provider value={lineResult}>
-                {childrenArray[0]}
-              </VarResultContext.Provider>
-            </SimpleValueContext.Provider>
-          }
-          codeChild={childrenArray[1]}
-          unitPicker={
-            simpleValue != null && (
-              <StructuredInputUnits
-                unit={simpleValue.unit}
-                onChangeUnit={onChangeUnit}
-                readOnly={isReadOnly}
-              />
-            )
-          }
-          readOnly={isReadOnly}
-        />
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor
+            type={simpleValue ? 'input' : 'formula'}
+            varName={varNameElem}
+            formula={childrenArray[1]}
+            units={unitPicker}
+          />
+        ) : (
+          <CodeLineStructured
+            highlight={selected}
+            result={lineResult?.result}
+            syntaxError={syntaxError}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onDragStartCell={handleDragStartCell}
+            onClickedResult={isReadOnly ? undefined : onClickedResult}
+            variableNameChild={varNameElem}
+            codeChild={childrenArray[1]}
+            unitPicker={unitPicker}
+            readOnly={isReadOnly}
+          />
+        )}
       </CodeLineTeleport>
     </DraggableBlock>
   );
@@ -262,6 +274,8 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 };
 
+const avoidUnclickableZeroWidth = css({ paddingRight: '20px' });
+
 export const CodeLineV2Code: PlateComponent = ({
   element,
   attributes,
@@ -269,10 +283,14 @@ export const CodeLineV2Code: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2_CODE);
 
-  const editor = useTEditorRef();
-
   // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useAutoConvertToSmartRef(element);
 
-  return <span {...attributes}>{children}</span>;
+  const isEmpty = getCodeLineSource(element) === '';
+
+  return (
+    <span {...attributes} css={isEmpty && avoidUnclickableZeroWidth}>
+      {children}
+    </span>
+  );
 };

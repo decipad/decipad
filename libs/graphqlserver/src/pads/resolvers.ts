@@ -9,11 +9,12 @@ import {
   SectionRecord,
   User,
   WorkspaceRecord,
+  PagedResult,
 } from '@decipad/backendtypes';
 import Resource from '@decipad/graphqlresource';
 import { subscribe } from '@decipad/services/pubsub';
 import tables from '@decipad/tables';
-import { getDefined, identity } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { timestamp } from '@decipad/services/utils';
 import assert from 'assert';
 import {
@@ -24,9 +25,9 @@ import {
 import { nanoid } from 'nanoid';
 import {
   isAuthenticatedAndAuthorized,
+  isAuthorized,
   loadUser,
   requireUser,
-  isAuthorized,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
 import { createOrUpdateSnapshot, getSnapshots } from './createOrUpdateSnapshot';
@@ -39,7 +40,10 @@ const padResource = Resource({
   resourceTypeName: 'pads',
   humanName: 'notebook',
   dataTable: async () => (await tables()).pads,
-  toGraphql: identity,
+  toGraphql: (d) => ({
+    ...d,
+    createdAt: d.createdAt != null ? d.createdAt * 1000 : undefined,
+  }),
   isPublic: (d: PadRecord) => Boolean(d.isPublic),
 
   newRecordFrom: ({
@@ -98,12 +102,20 @@ const resolvers = {
       _: unknown,
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
-    ) {
-      return getWorkspaceNotebooks({
-        user: loadUser(context),
-        workspaceId,
-        page,
-      });
+    ): Promise<PagedResult<PadRecord>> {
+      const resource = `/workspaces/${workspaceId}`;
+      if (await isAuthorized(resource, context, 'READ')) {
+        return getWorkspaceNotebooks({
+          user: loadUser(context),
+          workspaceId,
+          page,
+        });
+      }
+      return {
+        items: [],
+        count: 0,
+        hasNextPage: false,
+      };
     },
 
     async padsSharedWithMe(
@@ -153,9 +165,13 @@ const resolvers = {
 
     duplicatePad,
     setPadPublic,
-    importPad,
     createOrUpdateSnapshot,
     movePad,
+    importPad: async (
+      parent: unknown,
+      args: { workspaceId: ID; source: string },
+      context: GraphqlContext
+    ) => padResource.toGraphql(await importPad(parent, args, context)),
   },
 
   Subscription: {
@@ -276,7 +292,13 @@ const resolvers = {
   },
 
   Section: {
-    async pads(section: Section): Promise<PadRecord[]> {
+    async pads(
+      section: Section,
+      _: unknown,
+      context: GraphqlContext
+    ): Promise<PadRecord[]> {
+      const resource = `/workspaces/${section.workspace_id}`;
+      await isAuthenticatedAndAuthorized(resource, context, 'READ');
       const data = await tables();
 
       const query = {
