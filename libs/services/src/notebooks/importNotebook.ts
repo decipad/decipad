@@ -51,10 +51,12 @@ export const importNotebookFromZip = async (
         `archive does not contain attachment file at ${attPath}`
       );
     }
+    // higher max size limit on import because sometimes images can get bigger because of resize
+    const higherLimit = maxAttachmentSize * 1.5;
     const attData = attEntry.getData();
-    if (attData.length > maxAttachmentSize) {
+    if (attData.length > higherLimit) {
       throw Boom.forbidden(
-        `attachment file size at ${attPath} has ${attData.length} bytes, which exceeds maximum size of ${maxAttachmentSize} bytes`
+        `attachment file size at ${attPath} has ${attData.length} bytes, which exceeds maximum size of ${higherLimit} bytes`
       );
     }
     // eslint-disable-next-line no-await-in-loop
