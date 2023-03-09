@@ -201,10 +201,12 @@ const Workspace: FC = () => {
     setCtaDismissed(true);
   }, []);
 
-  const { data: workspaceData, fetching } = result;
+  const { data: workspaceData, fetching: isFetching } = result;
+  const fetching = isFetching || !workspaceData;
 
-  const currentWorkspace = workspaceData?.workspaces.find(
-    (w) => w.id === workspaceId
+  const currentWorkspace = useMemo(
+    () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
+    [workspaceData?.workspaces, workspaceId]
   );
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
@@ -276,14 +278,6 @@ const Workspace: FC = () => {
       sectionId,
     ]
   );
-
-  console.log({
-    fetching,
-    currentWorkspace,
-    session,
-    workspaceData,
-    workspaceId,
-  });
 
   if (fetching) {
     return (
