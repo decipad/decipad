@@ -8,11 +8,13 @@ import {
   MARK_MAGICNUMBER,
   MyEditor,
 } from '@decipad/editor-types';
-import * as plate from '@udecode/plate-core';
+import { findEventRange, focusEditor, isEditorFocused } from '@udecode/plate';
 import { DragEvent } from 'react';
 import { onDragStartInlineResult } from '@decipad/editor-components';
 import { disable, reset } from '@decipad/feature-flags';
 import { onDropInlineResult } from './onDropInlineResult';
+
+const plate = { isEditorFocused, findEventRange, focusEditor };
 
 const testStorage = new Map();
 
@@ -61,6 +63,7 @@ describe('onDropInlineResult', () => {
     } as unknown as DragEvent;
 
     jest.spyOn(plate, 'isEditorFocused').mockReturnValue(true);
+    jest.spyOn(plate, 'focusEditor').mockImplementation(jest.fn());
   });
 
   afterEach(() => {
