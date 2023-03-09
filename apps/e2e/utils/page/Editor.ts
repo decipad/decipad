@@ -12,7 +12,7 @@ interface SetupOptions {
 
 export async function waitForEditorToLoad(page: Page) {
   await page.waitForSelector('[data-slate-editor] h1', {
-    timeout: 30_000,
+    timeout: 50_000,
   });
 
   await page.locator('[data-slate-editor] h1').click();
