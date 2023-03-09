@@ -26,7 +26,7 @@ export const auth = async (
     throw Boom.notFound();
   }
 
-  await checkNotebookAccess(externalDataSource.padId, event);
+  await checkNotebookAccess(externalDataSource.padId, event, 'WRITE');
 
   const provider = externalDataProvider(externalDataSource.provider);
 

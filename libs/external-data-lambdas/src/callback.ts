@@ -35,7 +35,14 @@ export const callback = async (
     throw Boom.notFound();
   }
 
-  await checkNotebookAccess(externalDataSource.padId, event);
+  const user = await checkNotebookAccess(
+    externalDataSource.padId,
+    event,
+    'WRITE'
+  );
+  if (!user) {
+    throw Boom.forbidden();
+  }
 
   const provider = getDefined(
     externalDataProvider(externalDataSource.provider),
@@ -94,8 +101,10 @@ export const callback = async (
           const keyRecord: ExternalKeyRecord = {
             id: nanoid(),
             resource_uri: `/pads/${externalDataSource.padId}`,
+            provider: externalDataSource.provider,
             // eslint-disable-next-line camelcase
             token_type,
+            createdBy: user.id,
             scope,
             access_token: accessToken,
             refresh_token: refreshToken,

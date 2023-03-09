@@ -469,6 +469,8 @@ export interface ExternalKeyRecord extends TableRecordBase {
   createdAt: number;
   expiresAt: number;
   lastUsedAt?: number;
+  createdBy: ID;
+  provider: ExternalDataSourceProvider;
 }
 
 export interface DataTable<T extends TableRecordBase> {
