@@ -1,5 +1,6 @@
 import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from 'playwright';
+import { expect } from '@playwright/test';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
 import { navigateToPlayground } from './Playground';
@@ -11,11 +12,8 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.waitForSelector('[data-slate-editor] h1', {
-    timeout: 50_000,
-  });
-
-  await page.locator('[data-slate-editor] h1').click();
+  await expect(page.locator('[data-testid="notebook-title"]')).toBeVisible();
+  await page.locator('[data-testid="notebook-title"]').click();
 }
 
 interface SetupProps {
