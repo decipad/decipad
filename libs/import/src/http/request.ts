@@ -1,4 +1,3 @@
-import { Boom } from '@hapi/boom';
 import fetch from 'isomorphic-fetch';
 
 interface ErrorResponseBody {
@@ -52,7 +51,8 @@ async function handleResponseError(response: Response) {
   } catch (err) {
     // do nothing
   }
-  throw new Boom(responseBodyJson?.error?.message ?? responseBodyString, {
-    statusCode: response.status,
-  });
+  const message =
+    (response.status === 403 ? 'Forbidden: ' : '') +
+    (responseBodyJson?.error?.message ?? responseBodyString);
+  throw new Error(message);
 }
