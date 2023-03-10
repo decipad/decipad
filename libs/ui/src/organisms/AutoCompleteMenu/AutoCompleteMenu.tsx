@@ -15,6 +15,7 @@ import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
 import { ArrowDiagonalTopRight } from '../../icons';
+import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuItem';
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -306,31 +307,7 @@ export const AutoCompleteMenu = ({
             )}
           </div>
           {(hovering || keybardNavigation) && (
-            <div
-              style={{
-                width: '245px',
-                backgroundColor: '#F5F7FA',
-                height: 'auto',
-                display: 'flex',
-                flexDirection: 'column',
-                margin: '5px 5px 5px 0px',
-                borderRadius: '8px',
-                padding: '3px 10px',
-              }}
-            >
-              <span
-                style={{
-                  height: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                }}
-              >
-                <span>Syntax:</span>
-                <span>
-                  futurevalue( Rate, Number of Periods , Initial Amount )
-                </span>
-              </span>
-            </div>
+            <AutoCompleteMenuFormulaTooltip></AutoCompleteMenuFormulaTooltip>
           )}
         </div>
         <div css={footerStyles} data-testid="autocomplete-tooltip">
