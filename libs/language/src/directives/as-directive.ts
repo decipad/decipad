@@ -177,8 +177,7 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
         { tolerateImprecision: true }
       );
 
-      const afterConversion = converted.div(conversionRate);
-      return fromJS(afterConversion);
+      return fromJS(converted.div(conversionRate));
     }
 
     throw targetUnits
