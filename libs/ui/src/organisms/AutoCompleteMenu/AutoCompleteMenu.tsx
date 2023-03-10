@@ -10,7 +10,8 @@ import {
   useState,
 } from 'react';
 import Fuse from 'fuse.js';
-import { AutoCompleteMenuItem } from '../../atoms';
+import { docs } from '@decipad/routing';
+import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
@@ -345,27 +346,29 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovering && (
-            <span style={{ cursor: 'pointer' }}>
-              Explore Docs{' '}
-              <span
-                css={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  float: 'right',
-                  borderRadius: '4px',
-                  height: '20px',
-                  width: '20px',
-                  padding: '8px 5px 5px 0px',
-                  marginLeft: 'auto',
-                  svg: {
-                    width: '10px',
-                    height: '10px',
-                  },
-                }}
-              >
-                <ArrowDiagonalTopRight />
+            <Link href={docs({}).$}>
+              <span style={{ cursor: 'pointer' }}>
+                Explore Docs{' '}
+                <span
+                  css={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    float: 'right',
+                    borderRadius: '4px',
+                    height: '20px',
+                    width: '20px',
+                    padding: '8px 5px 5px 0px',
+                    marginLeft: 'auto',
+                    svg: {
+                      width: '10px',
+                      height: '10px',
+                    },
+                  }}
+                >
+                  <ArrowDiagonalTopRight />
+                </span>
               </span>
-            </span>
+            </Link>
           )}
         </div>
       </div>
