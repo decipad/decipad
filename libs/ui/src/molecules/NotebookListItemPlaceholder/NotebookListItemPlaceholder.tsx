@@ -53,7 +53,8 @@ const seedRandom = (seed = 1) => {
 export const NotebookListItemPlaceholder: React.FC<{ pos?: number }> = ({
   pos,
 }) => {
-  const randomWidth = seedRandom(pos ?? 1) * 142 + 32;
+  const randomWidth = Math.floor(seedRandom(pos ?? 1) * 142 + 32);
+  const tagsCount = Math.floor(seedRandom((pos ?? 1) + 10) * 2 + 1);
 
   return (
     <div role="presentation" css={styles}>
@@ -73,8 +74,11 @@ export const NotebookListItemPlaceholder: React.FC<{ pos?: number }> = ({
         <Placeholder />
       </div>
       <div css={[middleAndRightStyles, { gridArea: 'tags' }]}>
-        <span css={tagStyle} />
-        <span css={tagStyle} />
+        {Array(tagsCount)
+          .fill(null)
+          .map((_, i) => (
+            <span css={tagStyle} key={i} />
+          ))}
       </div>
     </div>
   );
