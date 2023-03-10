@@ -1,3 +1,3 @@
 export function timestamp(): number {
-  return Date.now();
+  return Math.round(Date.now() / 1000);
 }
