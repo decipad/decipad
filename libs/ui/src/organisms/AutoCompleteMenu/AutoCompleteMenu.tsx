@@ -217,7 +217,7 @@ export const AutoCompleteMenu = ({
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
           setkeybardNavigation(true);
-          const newFocusedItem =
+          const newFocusedItemUp =
             matchingIdentifiers[
               (focusedItem
                 ? matchingIdentifiers.findIndex((elem) =>
@@ -225,29 +225,31 @@ export const AutoCompleteMenu = ({
                   )
                 : -1) + 1
             ] ?? matchingIdentifiers[0];
-          setFocusedItem(newFocusedItem);
+          setFocusedItem(newFocusedItemUp);
           setHoveredItem(
             groupsWithItemsFiltered
               .flatMap(groupItems)
-              .find((item) => item.identifier === newFocusedItem?.identifier)
+              .find((item) => item.identifier === newFocusedItemUp?.identifier)
           );
           event.stopPropagation();
           event.preventDefault();
           break;
         case event.key === 'ArrowUp' && !event.shiftKey:
-          setHoveredItem(
-            groupsWithItemsFiltered
-              .flatMap(groupItems)
-              .find((item) => item.identifier === newFocusedItem?.identifier)
-          );
-          setFocusedItem(
+          const newFocusedItemDown =
             matchingIdentifiers[
               (focusedItem
                 ? matchingIdentifiers.findIndex((elem) =>
                     matchBlockIdOrIdentifier(elem, focusedItem)
                   )
                 : matchingIdentifiers.length) - 1
-            ] ?? matchingIdentifiers.slice(-1)[0]
+            ] ?? matchingIdentifiers.slice(-1)[0];
+          setFocusedItem(newFocusedItemDown);
+          setHoveredItem(
+            groupsWithItemsFiltered
+              .flatMap(groupItems)
+              .find(
+                (item) => item.identifier === newFocusedItemDown?.identifier
+              )
           );
           event.stopPropagation();
           event.preventDefault();

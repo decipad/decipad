@@ -1,5 +1,21 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
+import { cssVar, smallCode } from '../../primitives';
+
+const explanationTextStyles = css({
+  backgroundColor: 'pink',
+  lineHeight: '16px',
+  padding: '0.5rem 0.25rem 0.25rem',
+  code: css(smallCode, {
+    marginTop: '0.25rem',
+    display: 'block',
+    borderRadius: '3px',
+    padding: '0.25rem',
+    backgroundColor: cssVar('tooltipCodeBackground'),
+    color: cssVar('strongTextColor'),
+    overflow: 'scroll',
+  }),
+});
 
 const FormulaTooltipBoxStyles = css({
   width: '245px',
@@ -29,10 +45,13 @@ export const AutoCompleteMenuFormulaTooltip = ({
     <div css={FormulaTooltipBoxStyles}>
       <span css={FormulaTooltipContentStyles}>
         <span
-          style={{
-            maxHeight: '200px',
-            overflowY: 'auto',
-          }}
+          css={[
+            explanationTextStyles,
+            {
+              maxHeight: '200px',
+              overflowY: 'auto',
+            },
+          ]}
         >
           {explanation}
         </span>
