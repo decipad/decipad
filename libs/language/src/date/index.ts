@@ -33,6 +33,17 @@ export const toLuxonUTC = (date: bigint | number | DateValue | DateTime) => {
   return DateTime.fromMillis(date).toUTC();
 };
 
+const allSpecificities = new Set([
+  'year',
+  'quarter',
+  'month',
+  'day',
+  'hour',
+  'minute',
+  'second',
+  'millisecond',
+]);
+
 const specificities: Time.Specificity[] = [
   'year',
   'month',
@@ -130,13 +141,16 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
 };
 
-export const getTimeUnit = (thing: string) => {
+export const getTimeUnit = (thing: string): Time.Unit => {
   if (thing in timeUnitToJSDateUnit) {
     return thing as Time.Unit;
   } else {
     throw new Error(`panic: Expected Time.Unit, got ${thing}`);
   }
 };
+
+export const isTimeSpecificity = (thing: string): thing is Time.Specificity =>
+  allSpecificities.has(thing);
 
 export const cmpSpecificities = (left: string, right: string): number => {
   const leftIdx = specificities.indexOf(getSpecificity(left));

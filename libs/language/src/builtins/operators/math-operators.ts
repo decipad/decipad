@@ -2,6 +2,7 @@
 import produce from 'immer';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, zip } from '@decipad/utils';
+import { singular } from 'pluralize';
 import { RuntimeError, Realm } from '../../interpreter';
 import { getInstanceof, multiplyMultipliers } from '../../utils';
 import { InferError, Type, build as t } from '../../type';
@@ -20,6 +21,7 @@ import { BuiltinSpec } from '../interfaces';
 import { Context } from '../../infer';
 
 import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
+import { isTimeSpecificity } from '../../date/index';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -60,10 +62,27 @@ const exponentiationFunctor = (
   }
 };
 
-const roundFunctor: BuiltinSpec['functor'] = ([
-  n,
-  decimalPrecision = t.number(),
-]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
+const roundNumberFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
+  Type.combine(precision.isScalar('number'), n.isScalar('number'));
+
+const roundDateFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
+  Type.combine(precision.isScalar('number'), n.isDate()).mapType((t) => {
+    if (!precision.unit || precision.unit.length !== 1) {
+      return t.withErrorCause(`round: invalid time unit`);
+    }
+    const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
+    if (!isTimeSpecificity(unitName)) {
+      return t.withErrorCause(`round: invalid time unit ${unitName}`);
+    }
+
+    return produce(t, (time) => {
+      time.date = unitName;
+      return time;
+    });
+  });
+
+const roundFunctor: BuiltinSpec['functor'] = (...args) =>
+  Type.either(roundDateFunctor(...args), roundNumberFunctor(...args));
 
 const roundWrap = (
   round: (f: DeciNumber, decimalPrecisionValue: number) => DeciNumber
@@ -173,9 +192,19 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: [1, 2],
     noAutoconvert: true,
     functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.round(decimalPlaces)
-    ),
+    fn: ([n, decimalPlaces]) => {
+      if (n instanceof DeciNumber) {
+        if (typeof decimalPlaces !== 'number') {
+          throw new RuntimeError(
+            'round: expecied decimalPlaces to be a number'
+          );
+        }
+        return roundWrap((n: unknown, decimalPlaces: number) =>
+          getInstanceof(n, DeciNumber).round(decimalPlaces)
+        );
+      }
+      return n;
+    },
     explanation:
       'Gives you a rounded version of a number. Optionally, you can specify the number of decimal places as the second argument.',
   },
