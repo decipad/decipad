@@ -8,13 +8,16 @@ import {
   MARK_MAGICNUMBER,
   MyEditor,
 } from '@decipad/editor-types';
-import { findEventRange, focusEditor, isEditorFocused } from '@udecode/plate';
 import { DragEvent } from 'react';
 import { onDragStartInlineResult } from '@decipad/editor-components';
 import { disable, reset } from '@decipad/feature-flags';
+import * as plate from '@udecode/plate';
 import { onDropInlineResult } from './onDropInlineResult';
 
-const plate = { isEditorFocused, findEventRange, focusEditor };
+jest.mock('@udecode/plate', () => ({
+  __esModule: true,
+  ...jest.requireActual('@udecode/plate'),
+}));
 
 const testStorage = new Map();
 
