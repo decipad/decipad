@@ -20,6 +20,7 @@ export type Unit =
  */
 export type JSDateUnit =
   | 'year'
+  | 'quarter'
   | 'month'
   | 'day'
   | 'hour'
@@ -32,6 +33,7 @@ export type JSDateUnit =
  */
 export type Specificity =
   | 'year'
+  | 'quarter'
   | 'month'
   | 'day'
   | 'hour'

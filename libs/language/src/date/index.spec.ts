@@ -23,12 +23,9 @@ it('can turn any kind of time unit into date specificities', () => {
 });
 
 it('can sort specificities', () => {
-  expect(sortSpecificities(['second', 'month', 'hour', 'day'])).toEqual([
-    'month',
-    'day',
-    'hour',
-    'second',
-  ]);
+  expect(
+    sortSpecificities(['second', 'month', 'hour', 'day', 'quarter'])
+  ).toEqual(['month', 'day', 'hour', 'second']);
 
   expect(
     sortSpecificities(['second', 'month', 'quarter', 'day', 'week', 'second'])

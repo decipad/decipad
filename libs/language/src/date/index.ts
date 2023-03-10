@@ -68,6 +68,7 @@ export const getJSDateUnitAndMultiplier = (unit: Time.Unit) =>
 
 export const jsUnitToIndex: Record<Time.JSDateUnit, number> = {
   year: 0,
+  quarter: 1,
   month: 1,
   day: 2,
   hour: 3,
@@ -117,7 +118,6 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
     if (unit === 'millennium') return 'year';
     if (unit === 'century') return 'year';
     if (unit === 'decade') return 'year';
-
     if (unit === 'quarter') return 'month';
 
     if (unit === 'week') return 'day';
