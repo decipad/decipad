@@ -95,6 +95,7 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
       return t.number(targetUnit);
     }
   );
+  console.log('getType returns', ret);
   return ret;
 };
 
@@ -154,6 +155,8 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     inlineUnitAliases(returnExpressionType.unit)
   );
 
+  console.log('returnTypeDivider', returnTypeDivider.toString());
+
   const targetUnitsExpressionType = realm.getTypeAt(unitsExpression);
   const targetUnits = inlineUnitAliases(targetUnitsExpressionType.unit);
 
@@ -164,11 +167,14 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
 
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
+  console.log('conversionRate', conversionRate.toString());
   return automapValues([expressionType], [expressionValue], ([value]) => {
     if (value instanceof NumberValue) {
       if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
         return fromJS(value.getData().div(conversionRate));
       }
+
+      console.log('value is', value.getData().toString());
 
       const converted = convertBetweenUnits(
         value.getData(),
@@ -176,8 +182,11 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
         targetUnits,
         { tolerateImprecision: true }
       );
+      console.log('converted is', converted.toString());
 
-      return fromJS(converted.div(conversionRate));
+      const afterConversion = converted.div(conversionRate);
+      console.log('toValue returns', afterConversion.toString());
+      return fromJS(afterConversion);
     }
 
     throw targetUnits
