@@ -14,6 +14,8 @@ import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
+import { ArrowDiagonalTopRight } from '../../icons';
+
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
@@ -47,6 +49,7 @@ const footerStyles = css(
     margin: '0px 0px',
     display: 'flex',
     alignItems: 'center',
+    justifyContent: 'space-between',
     gap: '4px',
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
@@ -74,14 +77,13 @@ const styles = (top: boolean) =>
     borderRadius: '12px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
-    width: '280px',
     boxSizing: 'border-box',
     zIndex: 2,
   });
 
 const mainStyles = css({
   padding: '6px',
-  width: '100%',
+  width: '250px',
 });
 
 export type Identifier = {
@@ -270,36 +272,94 @@ export const AutoCompleteMenu = ({
         css={[styles(top), isResult && resultStyles]}
       >
         <div
-          css={[
-            mainStyles,
-            allItems.length > 5 && {
-              height: '200px',
-              overflowY: 'scroll',
-            },
-          ]}
+          style={{
+            display: 'flex',
+          }}
         >
-          {groupsWithItemsFiltered.map(({ items, ...group }, i) =>
-            items.length ? (
-              <AutoCompleteMenuGroup key={i} {...group}>
-                {items.map(({ ...item }) => (
-                  <AutoCompleteMenuItem
-                    {...item}
-                    key={item.blockId ?? item.identifier}
-                    hoveringSome={hovering}
-                    focused={
-                      matchBlockIdOrIdentifier(item, focusedItem) ||
-                      item.focused
-                    }
-                    onExecute={() => onExecuteItem?.(item)}
-                  />
-                ))}
-              </AutoCompleteMenuGroup>
-            ) : null
+          <div
+            css={[
+              mainStyles,
+              allItems.length > 5 && {
+                height: '200px',
+                overflowY: 'scroll',
+              },
+            ]}
+          >
+            {groupsWithItemsFiltered.map(({ items, ...group }, i) =>
+              items.length ? (
+                <AutoCompleteMenuGroup key={i} {...group}>
+                  {items.map(({ ...item }) => (
+                    <AutoCompleteMenuItem
+                      {...item}
+                      key={item.blockId ?? item.identifier}
+                      hoveringSome={hovering}
+                      focused={
+                        matchBlockIdOrIdentifier(item, focusedItem) ||
+                        item.focused
+                      }
+                      onExecute={() => onExecuteItem?.(item)}
+                    />
+                  ))}
+                </AutoCompleteMenuGroup>
+              ) : null
+            )}
+          </div>
+          {hovering && (
+            <div
+              style={{
+                width: '245px',
+                backgroundColor: '#F5F7FA',
+                height: 'auto',
+                display: 'flex',
+                flexDirection: 'column',
+                margin: '5px 5px 5px 0px',
+                borderRadius: '8px',
+                padding: '3px 10px',
+              }}
+            >
+              <span
+                style={{
+                  height: '100%',
+                  display: 'flex',
+                  flexDirection: 'column',
+                }}
+              >
+                <span>Syntax:</span>
+                <span>
+                  futurevalue( Rate, Number of Periods , Initial Amount )
+                </span>
+              </span>
+            </div>
           )}
         </div>
         <div css={footerStyles} data-testid="autocomplete-tooltip">
-          Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
-          {isResult ? ' select' : ' dismiss'}
+          <span>
+            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+            {isResult ? ' select' : ' dismiss'}
+          </span>
+          {hovering && (
+            <span>
+              Explore Docs{' '}
+              <span
+                css={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  float: 'right',
+                  borderRadius: '4px',
+                  height: '20px',
+                  width: '20px',
+                  padding: '8px 5px 5px 0px',
+                  marginLeft: 'auto',
+                  svg: {
+                    width: '10px',
+                    height: '10px',
+                  },
+                }}
+              >
+                <ArrowDiagonalTopRight />
+              </span>
+            </span>
+          )}
         </div>
       </div>
     </span>
