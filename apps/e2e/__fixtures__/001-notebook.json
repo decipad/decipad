@@ -2771,7 +2771,7 @@
           "text": " "
         },
         {
-          "text": "exprRef_sTyUI7bAdmn0_OyxJz_Oj",
+          "text": "exprRef_uqKFbC_Q62uYo03FMSdpiexprRef_sTyUI7bAdmn0_OyxJz_Oj",
           "magicnumberz": true
         },
         {
@@ -2780,6 +2780,144 @@
       ],
       "type": "p",
       "id": "gHyhFOtcIO7nJAqy5Dbfw"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "LoanRate"
+            }
+          ],
+          "type": "structured_varname",
+          "id": "_5lycc3HgVvOy7PawWMlI"
+        },
+        {
+          "children": [
+            {
+              "text": "(pmt( "
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "yn8jz8_uaKB9E67yUqGCo",
+              "type": "smart-ref",
+              "blockId": "H8pUJwl_QaM0ZDfIfewVx",
+              "lastSeenVariableName": "LoanInterest"
+            },
+            {
+              "text": " , 5, "
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "JRY8V6U1sE2ckpe6uvagG",
+              "type": "smart-ref",
+              "blockId": "aifEokkFbAtqQqZERoezP",
+              "lastSeenVariableName": "FundsLoan"
+            },
+            {
+              "text": " )/12) per month"
+            }
+          ],
+          "type": "code_line_v2_code",
+          "id": "zRR2Rz-6YQwPKUBNXg91g"
+        }
+      ],
+      "id": "uqKFbC_Q62uYo03FMSdpi",
+      "type": "code_line_v2"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "LoanRepay"
+            }
+          ],
+          "type": "structured_varname",
+          "id": "0E5ghfwIFxXmr2F8-G72Q"
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "oJyZa6PLvNwzIhFZg0x6z",
+              "type": "smart-ref",
+              "blockId": "uqKFbC_Q62uYo03FMSdpi",
+              "lastSeenVariableName": "LoanRate"
+            },
+            {
+              "text": " * 5 years"
+            }
+          ],
+          "type": "code_line_v2_code",
+          "id": "yk5wVFDCmULaMXJkeX3Fr"
+        }
+      ],
+      "id": "BKgxEQ7kipryEmc7VrM2f",
+      "type": "code_line_v2"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "LoanInterest"
+            }
+          ],
+          "type": "structured_varname",
+          "id": "KszDL0YvhALVF6G1117r4"
+        },
+        {
+          "children": [
+            {
+              "text": "100$"
+            }
+          ],
+          "type": "code_line_v2_code",
+          "id": "m-m2w-mmSK110jmY69vqx"
+        }
+      ],
+      "id": "H8pUJwl_QaM0ZDfIfewVx",
+      "type": "code_line_v2"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "FundsLoan"
+            }
+          ],
+          "type": "structured_varname",
+          "id": "YUjIchUVZMBhHYSSEMOvy"
+        },
+        {
+          "children": [
+            {
+              "text": "100$"
+            }
+          ],
+          "type": "code_line_v2_code",
+          "id": "Q8yqQoaIQ90C6u3G-tcgJ"
+        }
+      ],
+      "id": "aifEokkFbAtqQqZERoezP",
+      "type": "code_line_v2"
     },
     {
       "children": [
@@ -2798,6 +2936,15 @@
       ],
       "type": "h3",
       "id": "zcUD-uah_mjYqbFPw7nmZ"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "id": "Tx2aQGCG0XH_6OV7vmywt",
+      "type": "p"
     },
     {
       "children": [
