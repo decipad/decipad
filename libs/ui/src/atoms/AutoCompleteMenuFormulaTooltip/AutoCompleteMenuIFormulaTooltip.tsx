@@ -19,18 +19,23 @@ const FormulaTooltipContentStyles = css({
 });
 
 interface AutoCompleteMenuFormulaTooltipProps {
-  readonly a?: boolean;
+  readonly explanation?: string;
 }
 
 export const AutoCompleteMenuFormulaTooltip = ({
-  a,
+  explanation,
 }: AutoCompleteMenuFormulaTooltipProps): ReturnType<FC> => {
   return (
     <div css={FormulaTooltipBoxStyles}>
       <span css={FormulaTooltipContentStyles}>
-        {a && <span>Syntax:</span>}
-        <span>Syntax:</span>
-        <span>futurevalue( Rate, Number of Periods , Initial Amount )</span>
+        <span
+          style={{
+            maxHeight: '200px',
+            overflowY: 'auto',
+          }}
+        >
+          {explanation}
+        </span>
       </span>
     </div>
   );

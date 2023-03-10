@@ -207,6 +207,7 @@ export const AutoCompleteMenu = ({
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
+  const [hovoredItem, setHoveredItem] = useState<Identifier>();
 
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
   const [keybardNavigation, setkeybardNavigation] = useState(false);
@@ -224,10 +225,20 @@ export const AutoCompleteMenu = ({
                 : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItem);
+          setHoveredItem(
+            groupsWithItemsFiltered
+              .flatMap(groupItems)
+              .find((item) => item.identifier === newFocusedItem?.identifier)
+          );
           event.stopPropagation();
           event.preventDefault();
           break;
         case event.key === 'ArrowUp' && !event.shiftKey:
+          setHoveredItem(
+            groupsWithItemsFiltered
+              .flatMap(groupItems)
+              .find((item) => item.identifier === newFocusedItem?.identifier)
+          );
           setFocusedItem(
             matchingIdentifiers[
               (focusedItem
@@ -255,6 +266,16 @@ export const AutoCompleteMenu = ({
   const [hovering, setHovering] = useState(false);
   const onMouseEnter = useCallback(() => {
     setHovering(true);
+    console.log(groupsWithItemsFiltered.flatMap(groupItems)[0]);
+    /*
+    console.log(focusedItem?.identifier);
+    console.log(
+      // eslint-disable-next-line eqeqeq
+      groupsWithItemsFiltered
+        .flatMap(groupItems)
+        .find((item) => item.identifier === focusedItem?.identifier)
+    );
+    */
   }, []);
   const onMouseLeave = useCallback(() => {
     setHovering(false);
@@ -276,6 +297,7 @@ export const AutoCompleteMenu = ({
         <div
           style={{
             display: 'flex',
+            height: '200px',
           }}
         >
           <div
@@ -290,25 +312,32 @@ export const AutoCompleteMenu = ({
             {groupsWithItemsFiltered.map(({ items, ...group }, i) =>
               items.length ? (
                 <AutoCompleteMenuGroup key={i} {...group}>
-                  {items.map(({ ...item }) => (
-                    <AutoCompleteMenuItem
-                      {...item}
-                      key={item.blockId ?? item.identifier}
-                      hoveringSome={hovering}
-                      focused={
-                        matchBlockIdOrIdentifier(item, focusedItem) ||
-                        item.focused
-                      }
-                      onExecute={() => onExecuteItem?.(item)}
-                    />
-                  ))}
+                  {items.map(({ ...item }) => {
+                    return (
+                      <AutoCompleteMenuItem
+                        {...item}
+                        key={item.blockId ?? item.identifier}
+                        hoveringSome={hovering}
+                        focused={
+                          matchBlockIdOrIdentifier(item, focusedItem) ||
+                          item.focused
+                        }
+                        onExecute={() => {
+                          onExecuteItem?.(item);
+                        }}
+                      />
+                    );
+                  })}
                 </AutoCompleteMenuGroup>
               ) : null
             )}
           </div>
-          {(hovering || keybardNavigation) && (
-            <AutoCompleteMenuFormulaTooltip></AutoCompleteMenuFormulaTooltip>
-          )}
+          {(hovering || keybardNavigation) &&
+            hovoredItem?.explanation != undefined && (
+              <AutoCompleteMenuFormulaTooltip
+                explanation={hovoredItem?.explanation}
+              ></AutoCompleteMenuFormulaTooltip>
+            )}
         </div>
         <div css={footerStyles} data-testid="autocomplete-tooltip">
           <span>
