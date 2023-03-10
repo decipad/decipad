@@ -40,7 +40,7 @@ const hotKeyStyle = css({
 const footerStyles = css(
   p13Medium,
   {
-    padding: '6px 0px 8px 16px',
+    padding: '6px 0px 8px 6px',
     width: '100%',
     bottom: '0px',
     height: '32px',
