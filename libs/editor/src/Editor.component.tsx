@@ -10,10 +10,11 @@ import {
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
-import { LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { ErrorBoundary } from '@sentry/react';
 import { isServerSideRendering } from '@decipad/support';
 import { Plate } from '@udecode/plate';
-import { EditorLayout, EditorPlaceholder } from 'libs/ui/src/atoms';
+import { EditorLayout } from 'libs/ui/src/atoms';
 import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
@@ -46,10 +47,20 @@ const InsidePlate = ({
   return (
     <>
       <Tooltip />
-      <CursorOverlay containerRef={containerRef} />
-      <RemoteAvatarOverlay containerRef={containerRef} />
-      {readOnly ? null : <NumberCatalog />}
-      <DndPreview />
+      <ErrorBoundary fallback={<></>}>
+        <CursorOverlay containerRef={containerRef} />
+      </ErrorBoundary>
+      <ErrorBoundary fallback={<></>}>
+        <RemoteAvatarOverlay containerRef={containerRef} />
+      </ErrorBoundary>
+      {readOnly ? null : (
+        <ErrorBoundary fallback={<></>}>
+          <NumberCatalog />
+        </ErrorBoundary>
+      )}
+      <ErrorBoundary fallback={<></>}>
+        <DndPreview />
+      </ErrorBoundary>
       {children}
     </>
   );

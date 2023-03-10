@@ -26,8 +26,8 @@ export default function createHandler(): Handler {
   return trace(
     (
       event: APIGatewayProxyEventV2,
-      context?: Context,
-      _callback?: APIGatewayProxyCallback
+      context: Context,
+      _callback: APIGatewayProxyCallback
     ) => {
       let calledBack = false;
       const callback = (
@@ -53,7 +53,11 @@ export default function createHandler(): Handler {
             reply.headers[key] = value;
           }
         }
-        _callback?.(err, reply);
+        if (err) {
+          // eslint-disable-next-line no-console
+          console.error('replying with error', err);
+        }
+        _callback(err, reply);
       };
 
       if (context) {

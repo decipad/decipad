@@ -3,6 +3,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { FC, useCallback, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Remark } from 'react-remark';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
 import {
   setCssVar,
@@ -55,6 +56,7 @@ const identifierStyles = css(p14Medium);
 const explanationWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
+  maxWidth: '100%',
 });
 
 const explanationIdentifierStyles = css(identifierStyles, {
@@ -70,6 +72,7 @@ const explanationTextStyles = css({
     padding: '0.25rem',
     backgroundColor: cssVar('tooltipCodeBackground'),
     color: cssVar('strongTextColor'),
+    overflow: 'scroll',
   }),
 });
 
@@ -133,7 +136,11 @@ export const AutoCompleteMenuItem = ({
       <Tooltip
         side="right"
         theme="light"
-        open={(hovering || (focused && !hoveringSome)) && explanation != null}
+        open={
+          (hovering || (focused && !hoveringSome)) &&
+          explanation != null &&
+          isFlagEnabled('FORMULAS_TOOLTIP')
+        }
         trigger={
           <div css={wrapperStyles(focused)}>
             <button

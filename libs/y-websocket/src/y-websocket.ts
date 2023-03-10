@@ -19,6 +19,8 @@ import {
   MessageType,
   TWebSocketProvider,
 } from './types';
+import { printReceivedMessage } from './printReceivedMessage';
+import { isValidMessage } from './isValidMessage';
 
 export type { TWebSocketProvider };
 
@@ -170,7 +172,10 @@ const setupWS = async (provider: TWebSocketProvider) => {
           return;
         }
         provider.wsLastMessageReceived = time.getUnixTime();
-        receive(decodeMessage(event.data));
+        printReceivedMessage(event.data);
+        if (isValidMessage(event.data)) {
+          receive(decodeMessage(event.data));
+        }
       };
 
       websocket.onclose = (ev) => {
