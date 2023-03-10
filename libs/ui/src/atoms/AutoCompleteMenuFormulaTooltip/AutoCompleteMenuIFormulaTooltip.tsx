@@ -29,6 +29,7 @@ export const AutoCompleteMenuFormulaTooltip = ({
     <div css={FormulaTooltipBoxStyles}>
       <span css={FormulaTooltipContentStyles}>
         {a && <span>Syntax:</span>}
+        <span>Syntax:</span>
         <span>futurevalue( Rate, Number of Periods , Initial Amount )</span>
       </span>
     </div>

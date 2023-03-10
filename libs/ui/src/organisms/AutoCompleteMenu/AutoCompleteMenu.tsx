@@ -14,8 +14,8 @@ import { AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 
-import { ArrowDiagonalTopRight } from '../../icons';
-import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuItem';
+import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuIFormulaTooltip';
+import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 
 type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
@@ -40,7 +40,7 @@ const hotKeyStyle = css({
 const footerStyles = css(
   p13Medium,
   {
-    padding: '6px 0px 8px 6px',
+    padding: '6px 0px 8px 16px',
     width: '100%',
     bottom: '0px',
     height: '32px',
