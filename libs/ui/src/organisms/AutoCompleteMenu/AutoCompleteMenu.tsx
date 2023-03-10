@@ -339,7 +339,7 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovering && (
-            <span>
+            <span style={{ cursor: 'pointer' }}>
               Explore Docs{' '}
               <span
                 css={{
