@@ -208,11 +208,12 @@ export const AutoCompleteMenu = ({
   const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
 
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
-
+  const [keybardNavigation, setkeybardNavigation] = useState(false);
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
+          setkeybardNavigation(true);
           const newFocusedItem =
             matchingIdentifiers[
               (focusedItem
@@ -304,7 +305,7 @@ export const AutoCompleteMenu = ({
               ) : null
             )}
           </div>
-          {hovering && (
+          {(hovering || keybardNavigation) && (
             <div
               style={{
                 width: '245px',
@@ -334,7 +335,7 @@ export const AutoCompleteMenu = ({
         </div>
         <div css={footerStyles} data-testid="autocomplete-tooltip">
           <span>
-            Press <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
+            <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovering && (
