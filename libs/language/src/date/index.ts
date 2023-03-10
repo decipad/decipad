@@ -129,11 +129,10 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
     if (unit === 'millennium') return 'year';
     if (unit === 'century') return 'year';
     if (unit === 'decade') return 'year';
-    if (unit === 'quarter') return 'month';
 
     if (unit === 'week') return 'day';
 
-    if (specificities.includes(unit as Time.Specificity)) {
+    if (allSpecificities.has(unit as Time.Specificity)) {
       return unit as Time.Specificity;
     }
   }
@@ -301,7 +300,6 @@ export function stringifyDate(
   specificity: Time.Specificity
 ): string {
   const segments = dateToArray(date);
-
   let out = String(segments[0]);
   if (specificity === 'year') return out;
 

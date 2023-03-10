@@ -19,6 +19,10 @@ export const DateResult = ({
       format = 'yyyy';
       break;
     }
+    case 'quarter': {
+      format = "yyyy'Q'q";
+      break;
+    }
     case 'month': {
       format = 'MMM yyyy';
       break;
