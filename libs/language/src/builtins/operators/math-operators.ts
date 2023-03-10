@@ -192,21 +192,26 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: [1, 2],
     noAutoconvert: true,
     functor: roundFunctor,
-    fn: ([n, decimalPlaces]) => {
+    fn: ([n, decimalPlaces], ...rest) => {
       if (n instanceof DeciNumber) {
-        if (typeof decimalPlaces !== 'number') {
+        if (!(decimalPlaces instanceof DeciNumber)) {
           throw new RuntimeError(
-            'round: expecied decimalPlaces to be a number'
+            'round: expected decimalPlaces to be a number'
           );
         }
-        return roundWrap((n: unknown, decimalPlaces: number) =>
-          getInstanceof(n, DeciNumber).round(decimalPlaces)
-        );
+        return getDefined(
+          roundWrap((n: unknown, decimalPlaces: number) =>
+            getInstanceof(n, DeciNumber).round(decimalPlaces)
+          )
+        )([n, decimalPlaces], ...rest);
       }
       return n;
     },
     explanation:
       'Gives you a rounded version of a number. Optionally, you can specify the number of decimal places as the second argument.',
+  },
+  precision: {
+    aliasFor: 'round',
   },
   roundup: {
     argCount: [1, 2],

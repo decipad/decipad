@@ -779,8 +779,9 @@ ${'' /* Get capital needed */}
           Month = round(Date, month)
           Quarter = round(Date, quarter)
           Year = round(Date, year)
+          Year2 = Year + 2 years
           `,
-        ['Second', 'Minute', 'Hour', 'Day', 'Quarter', 'Month', 'Year']
+        ['Second', 'Minute', 'Hour', 'Day', 'Quarter', 'Month', 'Year', 'Year2']
       )
     ).toMatchInlineSnapshot(`
       Object {
