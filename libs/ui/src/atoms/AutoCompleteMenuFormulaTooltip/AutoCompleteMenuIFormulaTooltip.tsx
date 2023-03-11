@@ -25,17 +25,16 @@ const maxSpace = css({
 const FormulaTooltipBoxStyles = css(p12Medium, {
   width: '220px',
   backgroundColor: cssVar('notebookStateDisabledLight'),
-  height: 'auto',
+  height: '100%',
   display: 'flex',
   flexDirection: 'column',
   margin: '3px 3px 3px 0px',
   borderRadius: '8px',
-  padding: '0px 0px 0px 2px',
+  padding: '2px 0px 0px 2px',
   color: cssVar('normalTextColor'),
 });
 
 const FormulaTooltipContentStyles = css({
-  height: '100%',
   display: 'flex',
   flexDirection: 'column',
   minHeight: '163px',
@@ -55,26 +54,28 @@ export const AutoCompleteMenuFormulaTooltip = ({
   formulaGroup,
 }: AutoCompleteMenuFormulaTooltipProps): ReturnType<FC> => {
   return (
-    <div css={FormulaTooltipBoxStyles}>
-      <span>
-        <span css={[explanationTextStyles, maxSpace]}>
-          Formula for Numbers {formulaGroup}
+    <div css={FormulaTooltipContentStyles}>
+      <div css={FormulaTooltipBoxStyles}>
+        <span>
+          <span css={[explanationTextStyles, maxSpace]}>
+            Formula for Numbers {formulaGroup}
+          </span>
         </span>
-      </span>
-      <span>
-        <p css={[explanationTextStyles, maxSpace]}>
-          <code>round(Number) {syntax} </code>
-        </p>
-      </span>
-      <span>
-        <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
-      </span>
-      <span>
-        <span  css={[explanationTextStyles, maxSpace]} >Example</span>
-        <p css={[explanationTextStyles, maxSpace]}>
-          <code>{example} </code>
-        </p>
-      </span>
+        <span>
+          <p css={[explanationTextStyles, maxSpace]}>
+            <code>round(Number) {syntax} </code>
+          </p>
+        </span>
+        <span>
+          <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
+        </span>
+        <span>
+          <span css={[explanationTextStyles, maxSpace]}>Example</span>
+          <p css={[explanationTextStyles, maxSpace]}>
+            <code>{example} </code>
+          </p>
+        </span>
+      </div>
     </div>
   );
 };
