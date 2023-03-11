@@ -49,6 +49,7 @@ type SimplerUnit = 'month' | 'day' | 'millisecond';
 
 const toSimpleTimeUnit: Record<string, [SimplerUnit, number]> = {
   year: ['month', 12],
+  quarter: ['month', 4],
   hour: ['millisecond', 60 * 60 * 1000],
   minute: ['millisecond', 60 * 1000],
   second: ['millisecond', 1000],
