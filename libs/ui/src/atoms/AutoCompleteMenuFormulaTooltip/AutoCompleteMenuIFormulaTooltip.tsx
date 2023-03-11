@@ -1,8 +1,8 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, smallCode } from '../../primitives';
+import { cssVar, smallCode, p12Medium } from '../../primitives';
 
-const explanationTextStyles = css({
+const explanationTextStyles = css(p12Medium,{
   //backgroundColor: 'lightblue',
   lineHeight: '16px',
   padding: '4px',
@@ -20,7 +20,7 @@ const explanationTextStyles = css({
 
 const FormulaTooltipBoxStyles = css({
   width: '220px',
-  backgroundColor: '#F5F7FA',
+  backgroundColor: cssVar('notebookStateDisabledLight'),
   height: 'auto',
   display: 'flex',
   flexDirection: 'column',
