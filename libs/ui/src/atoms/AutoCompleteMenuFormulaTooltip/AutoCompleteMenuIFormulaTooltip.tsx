@@ -3,17 +3,16 @@ import { css } from '@emotion/react';
 import { cssVar, smallCode, p12Medium } from '../../primitives';
 
 const explanationTextStyles = css({
-  // backgroundColor: 'lightblue',
   lineHeight: '16px',
   padding: '4px',
   fontSize: '8pt',
+  color: cssVar('weakTextColor'),
   code: css(smallCode, {
-    marginTop: '0.25rem',
     display: 'block',
     borderRadius: '3px',
     padding: '0.25rem',
     backgroundColor: cssVar('tooltipCodeBackground'),
-    color: cssVar('strongTextColor'),
+    color: cssVar('weakTextColor'),
     overflow: 'scroll',
   }),
 });
@@ -32,6 +31,7 @@ const FormulaTooltipBoxStyles = css(p12Medium, {
   margin: '3px 3px 3px 0px',
   borderRadius: '8px',
   padding: '0px 0px 0px 2px',
+  color: cssVar('normalTextColor'),
 });
 
 const FormulaTooltipContentStyles = css({
@@ -57,18 +57,23 @@ export const AutoCompleteMenuFormulaTooltip = ({
   return (
     <div css={FormulaTooltipBoxStyles}>
       <span>
-        formulaGroup:{' '}
-        <span css={[explanationTextStyles, maxSpace]}>{formulaGroup}</span>
+        <span css={[explanationTextStyles, maxSpace]}>
+          Numbers {formulaGroup}
+        </span>
       </span>
       <span>
-        syntax: <span css={[explanationTextStyles, maxSpace]}>{syntax}</span>
+        <p css={[explanationTextStyles, maxSpace]}>
+          <code>round(Number) {syntax} </code>
+        </p>
       </span>
       <span>
-        explanation
-        <span css={[explanationTextStyles, maxSpace]}>{explanation}</span>
+        <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
       </span>
       <span>
-        example: <span css={[explanationTextStyles, maxSpace]}>{example}</span>
+        <span  css={[explanationTextStyles, maxSpace]} >Example</span>
+        <p css={[explanationTextStyles, maxSpace]}>
+          <code>{example} </code>
+        </p>
       </span>
     </div>
   );
