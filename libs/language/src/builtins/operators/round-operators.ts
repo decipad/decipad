@@ -5,9 +5,9 @@ import { RuntimeError } from '../../interpreter';
 import { getInstanceof, multiplyMultipliers } from '../../utils';
 import { Type } from '../../type';
 import { BuiltinSpec } from '../interfaces';
-import { cleanDate, isTimeSpecificity } from '../../date/index';
+import { isTimeSpecificity } from '../../date/index';
 import { overloadBuiltin } from '../overloadBuiltin';
-import { fromJS } from '../../value';
+import { DateValue, Scalar } from '../../value';
 
 const roundNumberFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));
@@ -42,7 +42,9 @@ const roundWrap = (
     }
     // in order for the round function to round at the correct precision, we need to first divide by
     // the unit multiplier, do the rouding, and *then* multiply by it at the end.
-    return fromJS(round(n.div(multiplier), decimalPrecision).mul(multiplier));
+    return Scalar.fromValue(
+      round(n.div(multiplier), decimalPrecision).mul(multiplier)
+    );
   };
 };
 
@@ -85,7 +87,7 @@ export const roundOperators: Record<string, BuiltinSpec> = {
                 `Expected unit name to be time precision and was ${unitName}`
               );
             }
-            return fromJS(cleanDate(d, unitName));
+            return DateValue.fromDateAndSpecificity(d, unitName);
           },
         },
       ],
