@@ -152,10 +152,6 @@ export const inferSequence = async (
       return t.impossible('Invalid increment clause in date sequence');
     }
 
-    // if (cmpSpecificities(specificity, boundsSpecificity) < 0) {
-    //   return t.impossible(`An increment clause of ${increment} is too broad`);
-    // }
-
     const countOrError = getDateSequenceError(
       start,
       end,
