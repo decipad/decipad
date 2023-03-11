@@ -11,6 +11,7 @@ import {
 import { DragEvent } from 'react';
 import { onDragStartInlineResult } from '@decipad/editor-components';
 import { disable, reset } from '@decipad/feature-flags';
+// eslint-disable-next-line no-restricted-imports
 import * as plate from '@udecode/plate';
 import { onDropInlineResult } from './onDropInlineResult';
 
