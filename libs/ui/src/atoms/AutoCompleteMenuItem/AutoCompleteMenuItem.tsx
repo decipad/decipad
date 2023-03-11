@@ -50,7 +50,12 @@ const textStyles = css({
   textAlign: 'start',
 });
 
-const identifierStyles = css(p14Medium);
+const identifierStyles = css(p14Medium, {
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  position: 'relative',
+  overflow: 'hidden',
+});
 
 const explanationWrapperStyles = css({
   display: 'flex',
