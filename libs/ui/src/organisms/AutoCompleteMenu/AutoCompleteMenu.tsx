@@ -76,7 +76,7 @@ const styles = (top: boolean) =>
 
     backgroundColor: cssVar('backgroundColor'),
     border: `1px solid ${cssVar('borderColor')}`,
-    borderRadius: '12px',
+    borderRadius: '10px',
     boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     position: 'absolute',
     boxSizing: 'border-box',
@@ -84,7 +84,7 @@ const styles = (top: boolean) =>
   });
 
 const mainStyles = css({
-  padding: '6px',
+  padding: '3px',
   width: '250px',
 });
 
