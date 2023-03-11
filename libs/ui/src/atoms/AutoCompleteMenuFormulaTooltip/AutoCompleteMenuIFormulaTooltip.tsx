@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { cssVar, smallCode } from '../../primitives';
 
 const explanationTextStyles = css({
-  backgroundColor: 'pink',
+  //backgroundColor: 'lightblue',
   lineHeight: '16px',
   padding: '0.5rem 0.25rem 0.25rem',
   code: css(smallCode, {
@@ -23,9 +23,9 @@ const FormulaTooltipBoxStyles = css({
   height: 'auto',
   display: 'flex',
   flexDirection: 'column',
-  margin: '5px 5px 5px 0px',
+  margin: '3px 3px 3px 0px',
   borderRadius: '8px',
-  padding: '3px 10px',
+  padding: '0px 0px 0px 2px',
 });
 
 const FormulaTooltipContentStyles = css({

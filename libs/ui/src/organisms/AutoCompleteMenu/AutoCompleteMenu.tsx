@@ -29,10 +29,10 @@ const hotKeyStyle = css({
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-
+  lineHeight: '1.5',
   boxSizing: 'border-box',
   borderRadius: '6px',
-  padding: '0 6px',
+  padding: '0 4px',
   border: `1px ${cssVar('strongerHighlightColor')} solid`,
   backgroundColor: cssVar('backgroundColor'),
   color: cssVar('weakTextColor'),
@@ -41,7 +41,7 @@ const hotKeyStyle = css({
 const footerStyles = css(
   p13Medium,
   {
-    padding: '6px 0px 8px 16px',
+    padding: '6px 0px 8px 6px',
     width: '100%',
     bottom: '0px',
     height: '32px',
