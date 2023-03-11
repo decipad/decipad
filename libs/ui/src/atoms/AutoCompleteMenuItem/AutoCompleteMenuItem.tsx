@@ -7,7 +7,7 @@ import { Calendar, Formula, Number, Table, Text } from '../../icons';
 import {
   setCssVar,
   cssVar,
-  p14Medium,
+  p12Medium,
   teal600,
   smallCode,
 } from '../../primitives';
@@ -50,7 +50,7 @@ const textStyles = css({
   textAlign: 'start',
 });
 
-const identifierStyles = css(p14Medium, {
+const identifierStyles = css(p12Medium, {
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   position: 'relative',

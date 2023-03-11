@@ -85,7 +85,7 @@ const styles = (top: boolean) =>
 
 const mainStyles = css({
   padding: '3px',
-  width: '250px',
+  width: '200px',
 });
 
 export type Identifier = {
@@ -300,14 +300,14 @@ export const AutoCompleteMenu = ({
         <div
           style={{
             display: 'flex',
-            maxHeight: '183px',
+            maxHeight: '166px',
           }}
         >
           <div
             css={[
               mainStyles,
               allItems.length > 5 && {
-                maxHeight: '183px',
+                maxHeight: '166px',
                 overflowY: 'scroll',
               },
             ]}
@@ -347,7 +347,8 @@ export const AutoCompleteMenu = ({
             <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
             {isResult ? ' select' : ' dismiss'}
           </span>
-          {hovering && (
+          {(hovering || keybardNavigation) &&
+            hovoredItem?.explanation != undefined && (
             <Link href={docs({}).$}>
               <span style={{ cursor: 'pointer' }}>
                 Explore Docs{' '}

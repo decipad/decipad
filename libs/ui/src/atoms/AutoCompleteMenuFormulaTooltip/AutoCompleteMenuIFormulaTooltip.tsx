@@ -5,7 +5,8 @@ import { cssVar, smallCode } from '../../primitives';
 const explanationTextStyles = css({
   //backgroundColor: 'lightblue',
   lineHeight: '16px',
-  padding: '0.5rem 0.25rem 0.25rem',
+  padding: '4px',
+  fontSize: '8pt',
   code: css(smallCode, {
     marginTop: '0.25rem',
     display: 'block',
@@ -18,7 +19,7 @@ const explanationTextStyles = css({
 });
 
 const FormulaTooltipBoxStyles = css({
-  width: '245px',
+  width: '220px',
   backgroundColor: '#F5F7FA',
   height: 'auto',
   display: 'flex',
@@ -32,7 +33,7 @@ const FormulaTooltipContentStyles = css({
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
-  minHeight: '183px',
+  minHeight: '163px',
 });
 
 interface AutoCompleteMenuFormulaTooltipProps {
