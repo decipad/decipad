@@ -56,18 +56,19 @@ export const AutoCompleteMenuFormulaTooltip = ({
 }: AutoCompleteMenuFormulaTooltipProps): ReturnType<FC> => {
   return (
     <div css={FormulaTooltipBoxStyles}>
-      <span css={FormulaTooltipContentStyles}>
+      <span>
+        formulaGroup:{' '}
+        <span css={[explanationTextStyles, maxSpace]}>{formulaGroup}</span>
+      </span>
+      <span>
+        syntax: <span css={[explanationTextStyles, maxSpace]}>{syntax}</span>
+      </span>
+      <span>
         explanation
         <span css={[explanationTextStyles, maxSpace]}>{explanation}</span>
-        <span>
-          syntax: <span css={[explanationTextStyles, maxSpace]}>{syntax}</span>
-        </span>
-        <span>
-          example: <span css={[explanationTextStyles, maxSpace]}>{example}</span>
-        </span>
-        <span>
-          formulaGroup: <span css={[explanationTextStyles, maxSpace]}>{formulaGroup}</span>
-        </span>
+      </span>
+      <span>
+        example: <span css={[explanationTextStyles, maxSpace]}>{example}</span>
       </span>
     </div>
   );
