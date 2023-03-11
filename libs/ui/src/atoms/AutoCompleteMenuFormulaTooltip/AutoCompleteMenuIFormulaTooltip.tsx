@@ -56,25 +56,35 @@ export const AutoCompleteMenuFormulaTooltip = ({
   return (
     <div css={FormulaTooltipContentStyles}>
       <div css={FormulaTooltipBoxStyles}>
-        <span>
-          <span css={[explanationTextStyles, maxSpace]}>
-            Formula for Numbers {formulaGroup}
+        {formulaGroup && (
+          <span>
+            <span css={[explanationTextStyles, maxSpace]}>
+              Formula for {formulaGroup}
+            </span>
           </span>
-        </span>
-        <span>
-          <p css={[explanationTextStyles, maxSpace]}>
-            <code>round(Number) {syntax} </code>
-          </p>
-        </span>
-        <span>
-          <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
-        </span>
-        <span>
-          <span css={[explanationTextStyles, maxSpace]}>Example</span>
-          <p css={[explanationTextStyles, maxSpace]}>
-            <code>{example} </code>
-          </p>
-        </span>
+        )}
+        {syntax && (
+          <span>
+            <p css={[explanationTextStyles, maxSpace]}>
+              <code>round(Number) {syntax} </code>
+            </p>
+          </span>
+        )}
+
+        {explanation && (
+          <span>
+            <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
+          </span>
+        )}
+
+        {example && (
+          <span>
+            <span css={[explanationTextStyles, maxSpace]}>Example</span>
+            <p css={[explanationTextStyles, maxSpace]}>
+              <code>{example} </code>
+            </p>
+          </span>
+        )}
       </div>
     </div>
   );

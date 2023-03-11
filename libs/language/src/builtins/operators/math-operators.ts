@@ -168,6 +168,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'number:R -> R',
     explanation:
       "Gives you the absolute value of a number. It is useful when you need to remove the negative sign from a number. If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.",
+    formulaGroup: 'Numbers',
   },
   round: {
     argCount: [1, 2],
@@ -178,6 +179,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     ),
     explanation:
       'Gives you a rounded version of a number. Optionally, you can specify the number of decimal places as the second argument.',
+    formulaGroup: 'Numbers',
   },
   roundup: {
     argCount: [1, 2],
@@ -188,6 +190,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     ),
     explanation:
       'Rounds the number to the nearest largest integer or number with the given decimal places.',
+    formulaGroup: 'Numbers',
   },
   ceil: {
     aliasFor: 'roundup',
@@ -201,6 +204,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     ),
     explanation:
       'Rounds a number to the nearest smaller integer or number with the given decimal places',
+    formulaGroup: 'Numbers',
   },
   floor: {
     aliasFor: 'rounddown',
@@ -212,7 +216,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     functor: firstArgumentReducedFunctor,
     fnValues: max,
     explanation: 'Gives you the maximum value of a list or column',
-    example: 'Example: `max(Table.Column)',
+    example: 'max(Table.Column)',
+    formulaGroup: 'Columns',
   },
   min: {
     argCount: 1,
@@ -222,6 +227,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fnValues: min,
     explanation: 'Gives you the minimum value of a list or column',
     example: 'min(Table.Column)',
+    formulaGroup: 'Columns',
   },
   average: {
     argCount: 1,
@@ -232,6 +238,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     explanation:
       'Gives you the arithmetical average of all elements on a list or column of numbers',
     example: 'average(Table.Column)',
+    formulaGroup: 'Columns',
   },
   avg: { aliasFor: 'average' },
   mean: { aliasFor: 'average' },
@@ -277,6 +284,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     explanation:
       'Gives you the median value of all elements on a list or column of numbers',
     example: 'median(Table.Column)',
+    formulaGroup: 'Columns',
   },
   sqrt: {
     argCount: 1,
@@ -302,6 +310,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
     explanation: 'Gives you the square root of your number',
+    formulaGroup: 'Numbers',
   },
   ln: {
     argCount: 1,
@@ -309,6 +318,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([n]) => Math.log(n),
     functionSignature: 'number:R -> R',
     explanation: 'Gives you the natural logarithmic of a number.',
+    formulaGroup: 'Numbers',
   },
   factorial: {
     argCount: 1,

@@ -93,6 +93,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     },
     explanation:
       'Lets you access rows and values from a table to inspect or reuse.',
+    formulaGroup: 'Tables',
   },
 
   concatenate: {
@@ -132,6 +133,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     },
     explanation: 'Lets you reorder table rows based on any column',
     syntax: 'sortby( Table, Table.Column )',
+    formulaGroup: 'Tables',
   },
 
   filter: {
@@ -153,6 +155,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     },
     explanation: 'Lets you filter the values from a table.',
     syntax: 'filter( Table, Table Column Condition )',
+    formulaGroup: 'Tables',
   },
   grab: {
     aliasFor: 'filter',

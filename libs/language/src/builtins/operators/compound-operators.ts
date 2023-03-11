@@ -17,6 +17,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     explanation:
       'Calculates the compounded rate for aninitial rate after a set of periods.',
     example: 'compoundrate(5%, 36 months)',
+    formulaGroup: 'Finance',
   },
   futurevalue: {
     argCount: 3,
@@ -40,6 +41,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     explanation:
       'The future value (FV) is one of the key metrics in financial planning that defines the value of a current asset in the future. In other words, FV measures how much a given amount of money will be worth at a specific time in the future.',
     example: 'fv(5%, 36 months, 50 kusd)',
+    formulaGroup: 'Finance',
   },
   fv: {
     aliasFor: 'futurevalue',
@@ -69,6 +71,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     explanation:
       'netpresentvalue will calculate the the Net Present Value (NPV) for a series of cash flows and a given discount rate.',
     example: 'npv(5%, Table.Column)',
+    formulaGroup: 'Finance',
   },
   npv: {
     aliasFor: 'netpresentvalue',
@@ -97,6 +100,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     explanation:
       'Calculates the payment amount for a loan based on the loan amount, interest rate, and number of payments.',
     syntax: 'pmt(rate, nrOfPayments, loanAmount)',
+    formulaGroup: 'Finance',
   },
   pmt: {
     aliasFor: 'paymentamounts',

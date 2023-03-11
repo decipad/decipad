@@ -26,6 +26,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<A> -> number',
     explanation: 'Counts the number of entries on a list or column',
     example: 'len(Table.Column)',
+    formulaGroup: 'Columns',
   },
   cat: {
     argCount: 2,
@@ -43,6 +44,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
       }),
     explanation: 'Joins two lists or columns into one.',
     example: 'cat(List1, Table.Column)',
+    formulaGroup: 'Columns',
   },
   first: {
     argCount: 1,
@@ -52,6 +54,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<A> -> A',
     explanation: 'Grabs the first element of a list or column.',
     example: 'first(Table.Column)',
+    formulaGroup: 'Columns',
   },
   last: {
     argCount: 1,
@@ -64,6 +67,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<A> -> A',
     explanation: 'Grabs the last element of a list or column.',
     example: 'last(Table.Column)',
+    formulaGroup: 'Columns',
   },
   count: {
     aliasFor: 'len',
@@ -82,6 +86,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     explanation:
       'Counts the number of entries on a list or column that respect a certain condition.',
     example: 'countif(Flights.PassengerCount > 100)',
+    formulaGroup: 'Columns',
   },
   stepgrowth: {
     argCount: 1,
@@ -95,6 +100,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     explanation:
       'This formula gives you the increments (or decrements) between values in a list os column.',
     example: 'stepgrowth(Table.Column)',
+    formulaGroup: 'Columns',
   },
   grow: {
     argCount: 3,
@@ -113,6 +119,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     explanation:
       'Compounds an initial value by a specific rate over a list or column.',
     example: 'grow(30, 5%, Table.Column)',
+    formulaGroup: 'Columns',
   },
   transpose: {
     argCount: 1,
@@ -136,6 +143,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<A>:R -> R',
     explanation: 'Sorts a list or column.',
     example: 'sort(Table.Column)',
+    formulaGroup: 'Columns',
   },
 
   unique: {
@@ -145,6 +153,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<A> -> column<A>',
     explanation: 'Gives you the unique values of a list or column.',
     example: 'unique(Table.Column)',
+    formulaGroup: 'Columns',
   },
 
   reverse: {
@@ -160,6 +169,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     },
     explanation: 'Reverses the order of a list or table.',
     syntax: 'reverse(Table)` or `reverse(Table.Column)',
+    formulaGroup: 'Columns',
   },
 
   // Table stuff

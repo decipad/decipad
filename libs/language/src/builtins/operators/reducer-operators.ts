@@ -11,10 +11,12 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     fn: ([nums]: DeciNumber[][]) => nums.reduce((a, b) => a.add(b), ZERO),
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a list or column`',
+    formulaGroup: 'Columns',
   },
   sum: {
     aliasFor: 'total',
     explanation: 'Adds all the elements of a list or column`',
+    formulaGroup: 'Columns',
   },
   sumif: {
     argCount: 2,
@@ -36,5 +38,6 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     explanation:
       'Adds all the elements of a list or column that pass a certain condition.',
     example: 'sumif(Table.Column, Table.Column > 10)',
+    formulaGroup: 'Columns',
   },
 };
