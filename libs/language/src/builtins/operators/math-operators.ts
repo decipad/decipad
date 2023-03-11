@@ -2,9 +2,8 @@
 import produce from 'immer';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, zip } from '@decipad/utils';
-import { singular } from 'pluralize';
 import { RuntimeError, Realm } from '../../interpreter';
-import { getInstanceof, multiplyMultipliers } from '../../utils';
+import { getInstanceof } from '../../utils';
 import { InferError, Type, build as t } from '../../type';
 import {
   fromJS,
@@ -21,7 +20,6 @@ import { BuiltinSpec } from '../interfaces';
 import { Context } from '../../infer';
 
 import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
-import { isTimeSpecificity } from '../../date/index';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -60,46 +58,6 @@ const exponentiationFunctor = (
   } else {
     return binopFunctor([a, removeUnit(b)]);
   }
-};
-
-const roundNumberFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
-  Type.combine(precision.isScalar('number'), n.isScalar('number'));
-
-const roundDateFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
-  Type.combine(precision.isScalar('number'), n.isDate()).mapType((t) => {
-    if (!precision.unit || precision.unit.length !== 1) {
-      return t.withErrorCause(`round: invalid time unit`);
-    }
-    const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
-    if (!isTimeSpecificity(unitName)) {
-      return t.withErrorCause(`round: invalid time unit ${unitName}`);
-    }
-
-    return produce(t, (time) => {
-      time.date = unitName;
-      return time;
-    });
-  });
-
-const roundFunctor: BuiltinSpec['functor'] = (...args) =>
-  Type.either(roundDateFunctor(...args), roundNumberFunctor(...args));
-
-const roundWrap = (
-  round: (f: DeciNumber, decimalPrecisionValue: number) => DeciNumber
-): BuiltinSpec['fn'] => {
-  return ([nValue, decimalPrecisionValue], [type] = []) => {
-    const n = getInstanceof(nValue, DeciNumber);
-    const multiplier = multiplyMultipliers(type.unit);
-    const decimalPrecision = decimalPrecisionValue
-      ? getInstanceof(decimalPrecisionValue, DeciNumber)
-      : ZERO;
-    if (decimalPrecision.compare(N(100)) > 0) {
-      throw new RuntimeError('round: decimal precision must be < 100');
-    }
-    // in order for the round function to round at the correct precision, we need to first divide by
-    // the unit multiplier, do the rouding, and *then* multiply by it at the end.
-    return round(n.div(multiplier), decimalPrecision.valueOf()).mul(multiplier);
-  };
 };
 
 const firstArgumentReducedFunctor = ([t]: Type[]) => t.reduced();
@@ -188,57 +146,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     explanation:
       "Gives you the absolute value of a number. It is useful when you need to remove the negative sign from a number. If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.",
   },
-  round: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: ([n, decimalPlaces], ...rest) => {
-      if (n instanceof DeciNumber) {
-        if (!(decimalPlaces instanceof DeciNumber)) {
-          throw new RuntimeError(
-            'round: expected decimalPlaces to be a number'
-          );
-        }
-        return getDefined(
-          roundWrap((n: unknown, decimalPlaces: number) =>
-            getInstanceof(n, DeciNumber).round(decimalPlaces)
-          )
-        )([n, decimalPlaces], ...rest);
-      }
-      return n;
-    },
-    explanation:
-      'Gives you a rounded version of a number. Optionally, you can specify the number of decimal places as the second argument.',
-  },
-  precision: {
-    aliasFor: 'round',
-  },
-  roundup: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.ceil(decimalPlaces)
-    ),
-    explanation:
-      'Rounds the number to the nearest largest integer or number with the given decimal places.',
-  },
-  ceil: {
-    aliasFor: 'roundup',
-  },
-  rounddown: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.floor(decimalPlaces)
-    ),
-    explanation:
-      'Rounds a number to the nearest smaller integer or number with the given decimal places',
-  },
-  floor: {
-    aliasFor: 'rounddown',
-  },
+
   max: {
     argCount: 1,
     argCardinalities: [2],

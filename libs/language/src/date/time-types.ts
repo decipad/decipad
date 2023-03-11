@@ -20,7 +20,6 @@ export type Unit =
  */
 export type JSDateUnit =
   | 'year'
-  | 'quarter'
   | 'month'
   | 'day'
   | 'hour'

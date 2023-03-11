@@ -79,7 +79,6 @@ export const getJSDateUnitAndMultiplier = (unit: Time.Unit) =>
 
 export const jsUnitToIndex: Record<Time.JSDateUnit, number> = {
   year: 0,
-  quarter: 1,
   month: 1,
   day: 2,
   hour: 3,
@@ -111,6 +110,21 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   minute: 9,
   second: 10,
   millisecond: 11,
+};
+
+const timeUnitToJSTimeIndex: Record<Time.Unit, number> = {
+  millennium: 0,
+  century: 0,
+  decade: 0,
+  year: 0,
+  quarter: 1,
+  month: 1,
+  week: 2,
+  day: 2,
+  hour: 3,
+  minute: 4,
+  second: 5,
+  millisecond: 6,
 };
 
 export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
@@ -193,7 +207,7 @@ export const cleanDate = (
 ): bigint => {
   const necessarySegments = dateToArray(date).slice(
     0,
-    jsUnitToIndex[specificity] + 1
+    timeUnitToJSTimeIndex[specificity] + 1
   );
 
   return arrayToDate(necessarySegments);
