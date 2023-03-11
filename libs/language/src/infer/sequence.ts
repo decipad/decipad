@@ -6,7 +6,6 @@ import { InferError, build as t, Type } from '../type';
 import {
   dateToArray,
   getJSDateUnitAndMultiplier,
-  cmpSpecificities,
   getSpecificity,
   getTimeUnit,
   getDateFromAstForm,
@@ -153,9 +152,9 @@ export const inferSequence = async (
       return t.impossible('Invalid increment clause in date sequence');
     }
 
-    if (cmpSpecificities(specificity, boundsSpecificity) < 0) {
-      return t.impossible(`An increment clause of ${increment} is too broad`);
-    }
+    // if (cmpSpecificities(specificity, boundsSpecificity) < 0) {
+    //   return t.impossible(`An increment clause of ${increment} is too broad`);
+    // }
 
     const countOrError = getDateSequenceError(
       start,

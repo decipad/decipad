@@ -33,7 +33,7 @@ export const toLuxonUTC = (date: bigint | number | DateValue | DateTime) => {
   return DateTime.fromMillis(date).toUTC();
 };
 
-const allSpecificities = new Set([
+const allSpecificities = [
   'year',
   'quarter',
   'month',
@@ -42,7 +42,7 @@ const allSpecificities = new Set([
   'minute',
   'second',
   'millisecond',
-]);
+];
 
 const specificities: Time.Specificity[] = [
   'year',
@@ -146,7 +146,7 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
 
     if (unit === 'week') return 'day';
 
-    if (allSpecificities.has(unit as Time.Specificity)) {
+    if (allSpecificities.includes(unit as Time.Specificity)) {
       return unit as Time.Specificity;
     }
   }
@@ -163,11 +163,11 @@ export const getTimeUnit = (thing: string): Time.Unit => {
 };
 
 export const isTimeSpecificity = (thing: string): thing is Time.Specificity =>
-  allSpecificities.has(thing);
+  allSpecificities.includes(thing);
 
 export const cmpSpecificities = (left: string, right: string): number => {
-  const leftIdx = specificities.indexOf(getSpecificity(left));
-  const rightIdx = specificities.indexOf(getSpecificity(right));
+  const leftIdx = allSpecificities.indexOf(getSpecificity(left));
+  const rightIdx = allSpecificities.indexOf(getSpecificity(right));
 
   return Math.sign(leftIdx - rightIdx);
 };
