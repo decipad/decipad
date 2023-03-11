@@ -54,6 +54,7 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
+  createTypeErrorHighlightPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
@@ -185,9 +186,15 @@ export const plugins = ({
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
+      createTypeErrorHighlightPlugin(),
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+      // createConvertSmartRefsCursorPlugin(computer, [
+      //   ELEMENT_CODE_LINE,
+      //   ELEMENT_CODE_LINE_V2_CODE,
+      //   ELEMENT_TABLE_COLUMN_FORMULA,
+      // ]),
 
       // language
       createCodeLinePlugin(computer),
