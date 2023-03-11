@@ -300,14 +300,14 @@ export const AutoCompleteMenu = ({
         <div
           style={{
             display: 'flex',
-            height: '200px',
+            maxHeight: '183px',
           }}
         >
           <div
             css={[
               mainStyles,
               allItems.length > 5 && {
-                height: '200px',
+                maxHeight: '183px',
                 overflowY: 'scroll',
               },
             ]}

@@ -19,7 +19,7 @@ const wrapperStyles = (focused: boolean) =>
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '6px',
+    padding: '4px',
     ':hover': {
       backgroundColor: cssVar('tintedBackgroundColor'),
       borderRadius: '6px',

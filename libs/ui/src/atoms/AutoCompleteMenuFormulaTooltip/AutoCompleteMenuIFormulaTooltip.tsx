@@ -32,6 +32,7 @@ const FormulaTooltipContentStyles = css({
   height: '100%',
   display: 'flex',
   flexDirection: 'column',
+  minHeight: '183px',
 });
 
 interface AutoCompleteMenuFormulaTooltipProps {
