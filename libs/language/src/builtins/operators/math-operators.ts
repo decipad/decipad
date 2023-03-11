@@ -211,8 +211,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: max,
-    explanation:
-      'Gives you the maximum value of a list or column\n\nExample: `max(Table.Column)`',
+    explanation: 'Gives you the maximum value of a list or column',
+    example: 'Example: `max(Table.Column)',
   },
   min: {
     argCount: 1,
@@ -220,8 +220,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: min,
-    explanation:
-      'Gives you the minimum value of a list or column\n\nExample: `min(Table.Column)`',
+    explanation: 'Gives you the minimum value of a list or column',
+    example: 'min(Table.Column)',
   },
   average: {
     argCount: 1,
@@ -230,7 +230,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fnValues: average,
     functionSignature: 'column<R> -> R',
     explanation:
-      'Gives you the arithmetical average of all elements on a list or column of numbers\n\nExample: `average(Table.Column)`',
+      'Gives you the arithmetical average of all elements on a list or column of numbers',
+    example: 'average(Table.Column)',
   },
   avg: { aliasFor: 'average' },
   mean: { aliasFor: 'average' },
@@ -274,7 +275,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fnValues: median,
     functionSignature: 'column<R> -> R',
     explanation:
-      'Gives you the median value of all elements on a list or column of numbers\n\nExample: `median(Table.Column)`',
+      'Gives you the median value of all elements on a list or column of numbers',
+    example: 'median(Table.Column)',
   },
   sqrt: {
     argCount: 1,

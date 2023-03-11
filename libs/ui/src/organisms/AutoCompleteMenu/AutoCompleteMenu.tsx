@@ -96,6 +96,9 @@ export type Identifier = {
   editing?: boolean;
   focused?: boolean;
   explanation?: string;
+  syntax?: string;
+  example?: string;
+  formulaGroup?: string;
 };
 
 export interface AutoCompleteMenuProps {
@@ -150,6 +153,9 @@ export const AutoCompleteMenu = ({
           .map((i) => ({
             identifier: i.identifier,
             explanation: i.explanation,
+            syntax: i.syntax,
+            example: i.example,
+            formulaGroup: i.formulaGroup,
             blockId: i.blockId,
             kind: 'variable' as const,
             type: i.type,
@@ -168,7 +174,13 @@ export const AutoCompleteMenu = ({
         (group): SearchGroup => ({
           group,
           index: new Fuse(group.items, {
-            keys: ['identifier', 'explanation'],
+            keys: [
+              'identifier',
+              'explanation',
+              'syntax',
+              'example',
+              'formulaGroup',
+            ],
             isCaseSensitive: false,
             shouldSort: true,
           }),
@@ -339,6 +351,9 @@ export const AutoCompleteMenu = ({
             hovoredItem?.explanation != undefined && (
               <AutoCompleteMenuFormulaTooltip
                 explanation={hovoredItem?.explanation}
+                syntax={hovoredItem?.syntax}
+                example={hovoredItem?.example}
+                formulaGroup={hovoredItem?.formulaGroup}
               ></AutoCompleteMenuFormulaTooltip>
             )}
         </div>
@@ -349,30 +364,30 @@ export const AutoCompleteMenu = ({
           </span>
           {(hovering || keybardNavigation) &&
             hovoredItem?.explanation != undefined && (
-            <Link href={docs({}).$}>
-              <span style={{ cursor: 'pointer' }}>
-                Explore Docs{' '}
-                <span
-                  css={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    float: 'right',
-                    borderRadius: '4px',
-                    height: '20px',
-                    width: '20px',
-                    padding: '8px 5px 5px 0px',
-                    marginLeft: 'auto',
-                    svg: {
-                      width: '10px',
-                      height: '10px',
-                    },
-                  }}
-                >
-                  <ArrowDiagonalTopRight />
+              <Link href={docs({}).$}>
+                <span style={{ cursor: 'pointer' }}>
+                  Explore Docs{' '}
+                  <span
+                    css={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      float: 'right',
+                      borderRadius: '4px',
+                      height: '20px',
+                      width: '20px',
+                      padding: '8px 5px 5px 0px',
+                      marginLeft: 'auto',
+                      svg: {
+                        width: '10px',
+                        height: '10px',
+                      },
+                    }}
+                  >
+                    <ArrowDiagonalTopRight />
+                  </span>
                 </span>
-              </span>
-            </Link>
-          )}
+              </Link>
+            )}
         </div>
       </div>
     </span>

@@ -15,7 +15,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       return rate.add(ONE).pow(periods).sub(ONE);
     },
     explanation:
-      'Calculates the compounded rate for aninitial rate after a set of periods.\n\nExample: `compoundrate(5%, 36 months)`',
+      'Calculates the compounded rate for aninitial rate after a set of periods.',
+    example: 'compoundrate(5%, 36 months)',
   },
   futurevalue: {
     argCount: 3,
@@ -37,7 +38,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       return compounded.add(ONE).mul(presentValue);
     },
     explanation:
-      'The future value (FV) is one of the key metrics in financial planning that defines the value of a current asset in the future. In other words, FV measures how much a given amount of money will be worth at a specific time in the future.\nExample: `fv(5%, 36 months, 50 kusd)`',
+      'The future value (FV) is one of the key metrics in financial planning that defines the value of a current asset in the future. In other words, FV measures how much a given amount of money will be worth at a specific time in the future.',
+    example: 'fv(5%, 36 months, 50 kusd)',
   },
   fv: {
     aliasFor: 'futurevalue',
@@ -65,7 +67,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       );
     },
     explanation:
-      'netpresentvalue will calculate the the Net Present Value (NPV) for a series of cash flows and a given discount rate.\nExample: `npv(5%, Table.Column)`',
+      'netpresentvalue will calculate the the Net Present Value (NPV) for a series of cash flows and a given discount rate.',
+    example: 'npv(5%, Table.Column)',
   },
   npv: {
     aliasFor: 'netpresentvalue',
@@ -92,7 +95,8 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
     explanation:
-      'calculates the payment amount for a loan based on the loan amount, interest rate, and number of payments.\nSyntax: `pmt(rate, nrOfPayments, loanAmount)`',
+      'Calculates the payment amount for a loan based on the loan amount, interest rate, and number of payments.',
+    syntax: 'pmt(rate, nrOfPayments, loanAmount)',
   },
   pmt: {
     aliasFor: 'paymentamounts',

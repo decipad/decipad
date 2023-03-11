@@ -2,8 +2,8 @@ import { FC } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, smallCode, p12Medium } from '../../primitives';
 
-const explanationTextStyles = css(p12Medium,{
-  //backgroundColor: 'lightblue',
+const explanationTextStyles = css({
+  // backgroundColor: 'lightblue',
   lineHeight: '16px',
   padding: '4px',
   fontSize: '8pt',
@@ -18,7 +18,12 @@ const explanationTextStyles = css(p12Medium,{
   }),
 });
 
-const FormulaTooltipBoxStyles = css({
+const maxSpace = css({
+  maxHeight: '200px',
+  overflowY: 'auto',
+});
+
+const FormulaTooltipBoxStyles = css(p12Medium, {
   width: '220px',
   backgroundColor: cssVar('notebookStateDisabledLight'),
   height: 'auto',
@@ -38,24 +43,30 @@ const FormulaTooltipContentStyles = css({
 
 interface AutoCompleteMenuFormulaTooltipProps {
   readonly explanation?: string;
+  readonly syntax?: string;
+  readonly example?: string;
+  readonly formulaGroup?: string;
 }
 
 export const AutoCompleteMenuFormulaTooltip = ({
   explanation,
+  syntax,
+  example,
+  formulaGroup,
 }: AutoCompleteMenuFormulaTooltipProps): ReturnType<FC> => {
   return (
     <div css={FormulaTooltipBoxStyles}>
       <span css={FormulaTooltipContentStyles}>
-        <span
-          css={[
-            explanationTextStyles,
-            {
-              maxHeight: '200px',
-              overflowY: 'auto',
-            },
-          ]}
-        >
-          {explanation}
+        explanation
+        <span css={[explanationTextStyles, maxSpace]}>{explanation}</span>
+        <span>
+          syntax: <span css={[explanationTextStyles, maxSpace]}>{syntax}</span>
+        </span>
+        <span>
+          example: <span css={[explanationTextStyles, maxSpace]}>{example}</span>
+        </span>
+        <span>
+          formulaGroup: <span css={[explanationTextStyles, maxSpace]}>{formulaGroup}</span>
         </span>
       </span>
     </div>

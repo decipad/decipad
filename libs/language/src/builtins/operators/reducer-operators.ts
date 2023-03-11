@@ -34,6 +34,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     },
     functionSignature: 'column<number:R>, column<boolean> -> R',
     explanation:
-      'Adds all the elements of a list or column that pass a certain condition.\n\nExample: `sumif(Table.Column, Table.Column > 10)`',
+      'Adds all the elements of a list or column that pass a certain condition.',
+    example: 'sumif(Table.Column, Table.Column > 10)',
   },
 };

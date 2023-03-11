@@ -85,6 +85,9 @@ export * from './simpleValues';
 export type ExternalDataMap = Map<string, Result>;
 
 export interface AutocompleteName {
+  syntax: any;
+  example: any;
+  formulaGroup: any;
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
@@ -107,6 +110,9 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         name,
         blockId: undefined,
         explanation: operator.explanation,
+        example: operator.example,
+        syntax: operator.syntax,
+        formulaGroup: operator.formulaGroup,
       };
     });
   }

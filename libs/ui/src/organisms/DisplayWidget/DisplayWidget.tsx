@@ -59,6 +59,9 @@ interface DropdownWidgetOptions {
   id: string;
   text: string;
   explanation?: string;
+  example: string | undefined;
+  syntax: string | undefined;
+  formulaGroup: string | undefined;
 }
 
 interface DisplayWidgetDropdownProps {
@@ -128,6 +131,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
             kind: 'variable',
             identifier: item.text,
             explanation: item.explanation,
+            example: item.example,
+            syntax: item.syntax,
+            formulaGroup: item.formulaGroup,
             type: item.id,
           }))}
           onExecuteItem={(i) => {

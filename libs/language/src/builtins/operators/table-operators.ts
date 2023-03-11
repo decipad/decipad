@@ -130,8 +130,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => ValueTransforms.applyMap(col, sortMap));
     },
-    explanation:
-      'Lets you reorder table rows based on any column\nSyntax: `sortby( Table, Table.Column )`',
+    explanation: 'Lets you reorder table rows based on any column',
+    syntax: 'sortby( Table, Table.Column )',
   },
 
   filter: {
@@ -151,8 +151,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         ValueTransforms.applyFilterMap(col, filterMap)
       );
     },
-    explanation:
-      'Lets you filter the values from a table.\nSyntax: `filter( Table, Table Column Condition )`',
+    explanation: 'Lets you filter the values from a table.',
+    syntax: 'filter( Table, Table Column Condition )',
   },
   grab: {
     aliasFor: 'filter',
