@@ -40,12 +40,17 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     },
     explanation:
       'Future value from periodic payments given an initial amount and fixed rate.',
-    example: 'fv(5%, 36 months, $50k)',
+    example: 'futurevalue(5%, 36 months, $50k)',
     formulaGroup: 'Finance',
     syntax: 'futurevalue(Rate, Nº of Periods, Initial Amount)',
   },
   fv: {
     aliasFor: 'futurevalue',
+    explanation:
+      'Future value from periodic payments given an initial amount and fixed rate.',
+    example: 'fv(5%, 36 months, $50k)',
+    formulaGroup: 'Finance',
+    syntax: 'fv(Rate, Nº of Periods, Initial Amount)',
   },
   netpresentvalue: {
     argCount: 2,
@@ -71,12 +76,17 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     },
     explanation:
       'Net present value of investment given cash flows and a discount rate.',
-    example: 'npv(5%, Table.Column)',
+    example: 'netpresentvalue(5%, Table.Column)',
     formulaGroup: 'Finance',
-    syntax: 'npv(Discount Rate, Future Cashflows Column)',
+    syntax: 'netpresentvalue(Discount Rate, Future Cashflows Column)',
   },
   npv: {
     aliasFor: 'netpresentvalue',
+    explanation:
+      'Net present value of investment given cash flows and a discount rate.',
+    example: 'npv(5%, Table.Column)',
+    formulaGroup: 'Finance',
+    syntax: 'npv(Discount Rate, Future Cashflows Column)',
   },
   paymentamounts: {
     argCount: 3,
@@ -100,11 +110,15 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
     explanation: 'Loan payment amount.',
-    syntax: 'pmt(Rate, Nº Payments, Loan)',
-    example: 'pmt(3%, 36 months, $10k)',
+    syntax: 'paymentamounts(Rate, Nº Payments, Loan)',
+    example: 'paymentamounts(3%, 36 months, $10k)',
     formulaGroup: 'Finance',
   },
   pmt: {
     aliasFor: 'paymentamounts',
+    explanation: 'Loan payment amount.',
+    syntax: 'pmt(Rate, Nº Payments, Loan)',
+    example: 'pmt(3%, 36 months, $10k)',
+    formulaGroup: 'Finance',
   },
 };

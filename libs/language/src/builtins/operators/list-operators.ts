@@ -43,10 +43,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
             : (a.columnSize || 1) + (b.columnSize || 1);
         return t.column(a.reduced(), resultColumnSize);
       }),
-    explanation: 'Joins two columns into one.',
-    syntax: 'cat(Table1.Column1, Table2.Column2)',
-    example: 'cat(Day1.Sales, Day2.Sales)',
-    formulaGroup: 'Columns',
+    explanation: 'Joins two tables or columns into one.',
+    syntax: 'cat(Table1.Col1, Table2.Col2)\ncat(Column1, Column2)\n',
+    example: 'cat(Day1.Sales, Day2.Sales)\ncat(Sales1, Sales2)',
+    formulaGroup: 'Tables or Columns',
   },
   first: {
     argCount: 1,
@@ -75,6 +75,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
   },
   count: {
     aliasFor: 'len',
+    explanation: 'Size of a column.',
+    syntax: 'count(Table.Column)',
+    example: 'count(Sales.Entries)',
+    formulaGroup: 'Columns',
   },
   countif: {
     argCount: 1,
@@ -89,7 +93,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<boolean> -> number',
     explanation: 'Number of entries on a column that match a condition.',
     example: 'countif(Table.Column > 100)',
-    syntax: 'countif(Flights.PassengerCount > 100)',
+    syntax: 'countif(Flights.Passengers > 100)',
     formulaGroup: 'Columns',
   },
   stepgrowth: {

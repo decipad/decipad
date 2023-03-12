@@ -119,6 +119,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         getDefined(columnNames)
       );
     },
+    explanation: 'Joins two tables or columns into one.',
+    syntax: 'concatenate(Table1.Col1, Table2.Col2)\ncat(Column1, Column2)\n',
+    example: 'concatenate(Day1.Sales, Day2.Sales)\ncat(Sales1, Sales2)',
+    formulaGroup: 'Tables or Columns',
   },
 
   sortby: {
