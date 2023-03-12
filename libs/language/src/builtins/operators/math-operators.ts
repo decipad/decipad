@@ -278,6 +278,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         booleans.reduced().isScalar('boolean'),
         numbers.reduced().isScalar('number')
       ),
+    explanation: 'test',
+    formulaGroup: 'Columns',
   },
   avgif: { aliasFor: 'averageif' },
   meanif: { aliasFor: 'averageif' },
