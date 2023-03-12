@@ -35,11 +35,8 @@ const cloneAndReplaceElementIds = <T extends MyElement>(
   return transform(JSON.parse(text));
 };
 
-const cloneElement = <T extends MyElement>(computer: Computer, el: T): T => {
-  return cloneAndReplaceElementIds(el, (e) =>
-    deduplicateVarNameInBlock(computer, e)
-  );
-};
+const cloneElement = <T extends MyElement>(computer: Computer, el: T): T =>
+  cloneAndReplaceElementIds(el, (e) => deduplicateVarNameInBlock(computer, e));
 
 export const clone = <T extends MyNode>(computer: Computer, node: T): T => {
   if (isElement(node)) {
