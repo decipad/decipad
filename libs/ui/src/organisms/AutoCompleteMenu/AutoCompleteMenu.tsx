@@ -38,6 +38,21 @@ const hotKeyStyle = css({
   color: cssVar('weakTextColor'),
 });
 
+const exploreDocsLinkIconStyles = css({
+  display: 'flex',
+  alignItems: 'center',
+  float: 'right',
+  borderRadius: '4px',
+  height: '20px',
+  width: '20px',
+  padding: '8px 5px 5px 0px',
+  marginLeft: 'auto',
+  svg: {
+    width: '10px',
+    height: '10px',
+  },
+});
+
 const footerStyles = css(
   p13Medium,
   {
@@ -363,26 +378,11 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {(hovering || keybardNavigation) &&
-            hovoredItem?.explanation != undefined && (
+            hovoredItem?.explanation !== undefined && (
               <Link href={docs({}).page({ name: 'formulas' }).$}>
                 <span style={{ cursor: 'pointer' }}>
                   Explore Docs{' '}
-                  <span
-                    css={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      float: 'right',
-                      borderRadius: '4px',
-                      height: '20px',
-                      width: '20px',
-                      padding: '8px 5px 5px 0px',
-                      marginLeft: 'auto',
-                      svg: {
-                        width: '10px',
-                        height: '10px',
-                      },
-                    }}
-                  >
+                  <span css={exploreDocsLinkIconStyles}>
                     <ArrowDiagonalTopRight />
                   </span>
                 </span>
