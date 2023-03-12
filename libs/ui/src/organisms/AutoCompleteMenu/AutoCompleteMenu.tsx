@@ -364,7 +364,7 @@ export const AutoCompleteMenu = ({
           </span>
           {(hovering || keybardNavigation) &&
             hovoredItem?.explanation != undefined && (
-              <Link href={docs({}).$}>
+              <Link href={docs({}).page({ name: 'formulas' }).$}>
                 <span style={{ cursor: 'pointer' }}>
                   Explore Docs{' '}
                   <span
