@@ -14,8 +14,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       const periods = getInstanceof(_periods, DeciNumber);
       return rate.add(ONE).pow(periods).sub(ONE);
     },
-    explanation:
-      'Calculates the compound rate of a given number of periods based on a constant rate.',
+    explanation: 'Compound rate of a given period based on a constant rate.',
     example: 'compoundrate(5%, 36 months)',
     syntax: 'compoundrate(Rate, Nº of Periods)',
     formulaGroup: 'Finance',
@@ -40,7 +39,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       return compounded.add(ONE).mul(presentValue);
     },
     explanation:
-      'Future value based on periodic payments and initial amount given an interest rate.',
+      'Future value from periodic payments given an initial amount and fixed rate.',
     example: 'fv(5%, 36 months, $50k)',
     formulaGroup: 'Finance',
     syntax: 'futurevalue(Rate, Nº of Periods, Initial Amount)',
@@ -100,7 +99,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         .mul(ONE.add(rate).pow(numberOfPeriods))
         .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
-    explanation: 'Loan payment amount',
+    explanation: 'Loan payment amount.',
     syntax: 'pmt(Rate, Nº Payments, Loan)',
     example: 'pmt(3%, 36 months, $10k)',
     formulaGroup: 'Finance',
