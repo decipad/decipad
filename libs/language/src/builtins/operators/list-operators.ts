@@ -142,8 +142,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
           return t.column(t.column(cell, horizontal), vertical);
         }
       ),
-    explanation: 'test',
-    formulaGroup: 'Tables',
+    explanation: 'Matrix',
+    syntax: 'transpose(Matrix)',
+    example: 'transpose(Years)',
+    formulaGroup: 'Algebra',
   },
 
   sort: {

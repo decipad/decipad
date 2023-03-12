@@ -11,8 +11,10 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     fnValues: ([cond, then, otherwise]) => (cond.getData() ? then : otherwise),
     functor: ([cond, then, otherwise]) =>
       Type.combine(cond.isScalar('boolean'), otherwise.sameAs(then)),
-    explanation: 'test',
+    explanation: 'Select a result based on a condition.',
     formulaGroup: 'Conditions',
+    syntax: 'if ...Condition then ...ResultTrue else ...ResultFalse',
+    example: 'if Sales > $5000 then 5% else 10%',
   },
 
   // Range stuff
