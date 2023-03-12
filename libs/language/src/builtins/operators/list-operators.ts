@@ -124,7 +124,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
         growthRate.isScalar('number'),
         period.isColumn()
       ).mapType(() => t.column(initial, getDefined(period.columnSize))),
-    explanation: 'Compounds a value by a specific rate',
+    explanation: 'Compounds a value by a specific rate.',
     syntax: 'grow(Initial, Rate, Table.Column)',
     example: 'grow($10k, 5%, Investment.Years)',
     formulaGroup: 'Columns',
