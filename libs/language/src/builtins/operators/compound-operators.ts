@@ -15,8 +15,9 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       return rate.add(ONE).pow(periods).sub(ONE);
     },
     explanation:
-      'Calculates the compounded rate for aninitial rate after a set of periods.',
+      'Calculates the compound rate of a given number of periods based on a constant rate.',
     example: 'compoundrate(5%, 36 months)',
+    syntax: 'compoundrate(Rate, Nº of Periods)',
     formulaGroup: 'Finance',
   },
   futurevalue: {
@@ -39,9 +40,10 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       return compounded.add(ONE).mul(presentValue);
     },
     explanation:
-      'The future value (FV) is one of the key metrics in financial planning that defines the value of a current asset in the future. In other words, FV measures how much a given amount of money will be worth at a specific time in the future.',
-    example: 'fv(5%, 36 months, 50 kusd)',
+      'Future value based on periodic payments and initial amount given an interest rate.',
+    example: 'fv(5%, 36 months, $50k)',
     formulaGroup: 'Finance',
+    syntax: 'futurevalue(Rate, Nº of Periods, Initial Amount)',
   },
   fv: {
     aliasFor: 'futurevalue',
@@ -69,9 +71,10 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
       );
     },
     explanation:
-      'netpresentvalue will calculate the the Net Present Value (NPV) for a series of cash flows and a given discount rate.',
+      'Net present value of investment given cash flows and a discount rate.',
     example: 'npv(5%, Table.Column)',
     formulaGroup: 'Finance',
+    syntax: 'npv(Discount Rate, Future Cashflows Column)',
   },
   npv: {
     aliasFor: 'netpresentvalue',
@@ -97,9 +100,9 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
         .mul(ONE.add(rate).pow(numberOfPeriods))
         .div(ONE.add(rate).pow(numberOfPeriods).sub(ONE));
     },
-    explanation:
-      'Calculates the payment amount for a loan based on the loan amount, interest rate, and number of payments.',
-    syntax: 'pmt(rate, nrOfPayments, loanAmount)',
+    explanation: 'Loan payment amount',
+    syntax: 'pmt(Rate, Nº Payments, Loan)',
+    example: 'pmt(3%, 36 months, $10k)',
     formulaGroup: 'Finance',
   },
   pmt: {
