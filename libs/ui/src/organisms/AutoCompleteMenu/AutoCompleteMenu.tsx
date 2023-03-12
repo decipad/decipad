@@ -363,7 +363,7 @@ export const AutoCompleteMenu = ({
             )}
           </div>
           {(hovering || keybardNavigation) &&
-            hovoredItem?.explanation != undefined && (
+            hovoredItem?.explanation !== undefined && (
               <AutoCompleteMenuFormulaTooltip
                 explanation={hovoredItem?.explanation}
                 syntax={hovoredItem?.syntax}
