@@ -482,10 +482,14 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([a, b]) => a.mod(b),
     functor: binopFunctor,
     operatorKind: 'infix',
+    explanation: 'test',
+    formulaGroup: 'Numbers',
   },
   modulo: {
     aliasFor: 'mod',
     operatorKind: 'infix',
+    explanation: 'test',
+    formulaGroup: 'Numbers',
   },
   '**': {
     argCount: 2,
@@ -499,6 +503,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     aliasFor: '**',
   },
   smooth: {
+    hidden: true,
     argCount: 2,
     fn: () => 69,
     functor: () => t.number(),

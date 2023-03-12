@@ -218,5 +218,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
           columnTypes: getDefined(table.columnTypes),
         })
       ),
+    hidden: true,
   },
 };
