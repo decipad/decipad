@@ -241,7 +241,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: average,
     functionSignature: 'column<R> -> R',
-    explanation: 'Average of of a column.',
+    explanation: 'Average of a column.',
     syntax: 'average(Table.Column)',
     example: 'average(Prices.Discount)',
     formulaGroup: 'Columns',
