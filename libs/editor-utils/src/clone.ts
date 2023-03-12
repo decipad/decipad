@@ -1,5 +1,5 @@
 import { cloneDeep } from 'lodash';
-import { isElement, isText } from '@udecode/plate';
+import { isElement } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { MyElement, MyNode } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
@@ -17,7 +17,7 @@ const traverseElements = <T extends MyElement>(
   }
 };
 
-const replaceElementIds = <T extends MyElement>(el: T): T => {
+const cloneAndReplaceElementIds = <T extends MyElement>(el: T): T => {
   const idReplacement: Array<[string, string]> = [];
   traverseElements(el, (e) => {
     idReplacement.push([e.id, nanoid()]);
@@ -30,13 +30,10 @@ const replaceElementIds = <T extends MyElement>(el: T): T => {
 };
 
 const cloneElement = <T extends MyElement>(computer: Computer, el: T): T => {
-  return deduplicateVarNameInBlock(computer, replaceElementIds(cloneDeep(el)));
+  return deduplicateVarNameInBlock(computer, cloneAndReplaceElementIds(el));
 };
 
 export const clone = <T extends MyNode>(computer: Computer, node: T): T => {
-  if (isText(node)) {
-    return cloneDeep(node);
-  }
   if (isElement(node)) {
     return cloneElement(computer, node) as T;
   }
