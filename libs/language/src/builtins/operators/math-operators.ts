@@ -246,8 +246,20 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     example: 'average(Prices.Discount)',
     formulaGroup: 'Columns',
   },
-  avg: { aliasFor: 'average' },
-  mean: { aliasFor: 'average' },
+  avg: {
+    aliasFor: 'average',
+    explanation: 'Average of a column.',
+    syntax: 'avg(Table.Column)',
+    example: 'avg(Prices.Discount)',
+    formulaGroup: 'Columns',
+  },
+  mean: {
+    aliasFor: 'average',
+    explanation: 'Average of a column.',
+    syntax: 'mean(Table.Column)',
+    example: 'mean(Prices.Discount)',
+    formulaGroup: 'Columns',
+  },
   averageif: {
     argCount: 2,
     noAutoconvert: true,
