@@ -121,7 +121,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(1000);
+    expect(time).toBeLessThanOrEqual(1000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -269,7 +269,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('retirement model', async () => {
@@ -306,7 +306,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('burn spare cash in the supermarket', async () => {
@@ -328,7 +328,7 @@ describe('more models', () => {
       value: N(123, 20),
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 });
 
@@ -414,7 +414,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
@@ -499,7 +499,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/New-Business-Line-556720d7ca974cd9a88456b44302cc1a
@@ -764,7 +764,7 @@ ${'' /* Get capital needed */}
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(2000);
+    expect(time).toBeLessThanOrEqual(2000 * (process.env.CI ? 2 : 1));
   });
 
   test('rounds dates', async () => {
