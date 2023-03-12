@@ -17,7 +17,7 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
   },
   sum: {
     aliasFor: 'total',
-    explanation: 'Adds all the elements of acolumn.`',
+    explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',
     syntax: 'sum(Column)',
     example: 'sum(Prices)',
