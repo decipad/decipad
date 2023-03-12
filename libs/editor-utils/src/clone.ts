@@ -20,7 +20,9 @@ const traverseElements = <T extends MyElement>(
 const cloneAndReplaceElementIds = <T extends MyElement>(el: T): T => {
   const idReplacement: Array<[string, string]> = [];
   traverseElements(el, (e) => {
-    idReplacement.push([e.id, nanoid()]);
+    if (e.id) {
+      idReplacement.push([e.id, nanoid()]);
+    }
   });
   let text = JSON.stringify(el);
   for (const [from, to] of idReplacement) {
