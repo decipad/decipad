@@ -13,7 +13,7 @@ import Fuse from 'fuse.js';
 import { docs } from '@decipad/routing';
 import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow, p10Medium, setCssVar } from '../../primitives';
 
 import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuIFormulaTooltip';
 import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
@@ -43,9 +43,9 @@ const exploreDocsLinkIconStyles = css({
   alignItems: 'center',
   float: 'right',
   borderRadius: '4px',
-  height: '20px',
+  height: '15px',
   width: '20px',
-  padding: '8px 5px 5px 0px',
+  padding: '12px 0px 5px 3px',
   marginLeft: 'auto',
   svg: {
     width: '10px',
@@ -54,12 +54,12 @@ const exploreDocsLinkIconStyles = css({
 });
 
 const footerStyles = css(
-  p13Medium,
+  p10Medium,
   {
-    padding: '6px 0px 8px 6px',
+    padding: '2px 0px 4px 6px',
     width: '100%',
     bottom: '0px',
-    height: '32px',
+    height: '26px',
     lineHeight: '24px',
     background: cssVar('highlightColor'),
     boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
