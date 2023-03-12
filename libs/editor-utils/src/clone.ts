@@ -3,6 +3,7 @@ import { isElement } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { MyElement, MyNode } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
+import { identity } from 'ramda';
 import { deduplicateVarNameInBlock } from './deduplicateVarNameInBlock';
 
 const traverseElements = <T extends MyElement>(
@@ -17,7 +18,10 @@ const traverseElements = <T extends MyElement>(
   }
 };
 
-const cloneAndReplaceElementIds = <T extends MyElement>(el: T): T => {
+const cloneAndReplaceElementIds = <T extends MyElement>(
+  el: T,
+  transform: (e: T) => T = identity
+): T => {
   const idReplacement: Array<[string, string]> = [];
   traverseElements(el, (e) => {
     if (e.id) {
@@ -28,11 +32,13 @@ const cloneAndReplaceElementIds = <T extends MyElement>(el: T): T => {
   for (const [from, to] of idReplacement) {
     text = text.replaceAll(from, to);
   }
-  return JSON.parse(text);
+  return transform(JSON.parse(text));
 };
 
 const cloneElement = <T extends MyElement>(computer: Computer, el: T): T => {
-  return deduplicateVarNameInBlock(computer, cloneAndReplaceElementIds(el));
+  return cloneAndReplaceElementIds(el, (e) =>
+    deduplicateVarNameInBlock(computer, e)
+  );
 };
 
 export const clone = <T extends MyNode>(computer: Computer, node: T): T => {
