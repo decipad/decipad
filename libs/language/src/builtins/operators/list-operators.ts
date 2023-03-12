@@ -24,8 +24,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([col]: Value[]) => fromJS(getColumnLike(col).rowCount),
     functionSignature: 'column<A> -> number',
-    explanation: 'Counts the number of entries on a list or column',
-    example: 'len(Table.Column)',
+    explanation: 'Size of a column.',
+    syntax: 'len(Table.Column)',
+    example: 'len(Sales.Entries)',
     formulaGroup: 'Columns',
   },
   cat: {
@@ -42,8 +43,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
             : (a.columnSize || 1) + (b.columnSize || 1);
         return t.column(a.reduced(), resultColumnSize);
       }),
-    explanation: 'Joins two lists or columns into one.',
-    example: 'cat(List1, Table.Column)',
+    explanation: 'Joins two columns into one.',
+    syntax: 'cat(Table1.Column1, Table2.Column2)',
+    example: 'cat(Day1.Sales, Day2.Sales)',
     formulaGroup: 'Columns',
   },
   first: {
@@ -52,8 +54,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: ([arg]: Value[]) => getColumnLike(arg).atIndex(0),
     functionSignature: 'column<A> -> A',
-    explanation: 'Grabs the first element of a list or column.',
+    explanation: 'First element of a column.',
     example: 'first(Table.Column)',
+    syntax: 'first(Flights.Seats)',
     formulaGroup: 'Columns',
   },
   last: {
@@ -65,8 +68,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
       return col.atIndex(col.rowCount - 1);
     },
     functionSignature: 'column<A> -> A',
-    explanation: 'Grabs the last element of a list or column.',
+    explanation: 'Last element of a column.',
     example: 'last(Table.Column)',
+    syntax: 'last(Flights.Seats)',
     formulaGroup: 'Columns',
   },
   count: {
@@ -83,9 +87,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
       );
     },
     functionSignature: 'column<boolean> -> number',
-    explanation:
-      'Counts the number of entries on a list or column that respect a certain condition.',
-    example: 'countif(Flights.PassengerCount > 100)',
+    explanation: 'Number of entries on a column that match a condition.',
+    example: 'countif(Table.Column > 100)',
+    syntax: 'countif(Flights.PassengerCount > 100)',
     formulaGroup: 'Columns',
   },
   stepgrowth: {
@@ -97,9 +101,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return item - previous;
       }),
     functionSignature: 'column<number>:A -> A',
-    explanation:
-      'This formula gives you the increments (or decrements) between values in a list os column.',
-    example: 'stepgrowth(Table.Column)',
+    explanation: 'Increments between values in a column.',
+    syntax: 'stepgrowth(Table.Column)',
+    example: 'stepgrowth(SalaryOverYears.Amount)',
     formulaGroup: 'Columns',
   },
   grow: {
@@ -116,9 +120,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
         growthRate.isScalar('number'),
         period.isColumn()
       ).mapType(() => t.column(initial, getDefined(period.columnSize))),
-    explanation:
-      'Compounds an initial value by a specific rate over a list or column.',
-    example: 'grow(30, 5%, Table.Column)',
+    explanation: 'Compounds a value by a specific rate',
+    syntax: 'grow(Initial, Rate, Table.Column)',
+    example: 'grow($10k, 5%, Investment.Years)',
     formulaGroup: 'Columns',
   },
   transpose: {
@@ -141,8 +145,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([column]) => ValueTransforms.sort(getColumnLike(column)),
     functionSignature: 'column<A>:R -> R',
-    explanation: 'Sorts a list or column.',
-    example: 'sort(Table.Column)',
+    explanation: 'Sorts a column.',
+    syntax: 'sort(Table.Column)',
+    example: 'sort(Flight.Prices)',
     formulaGroup: 'Columns',
   },
 
@@ -151,8 +156,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([column]) => ValueTransforms.unique(getColumnLike(column)),
     functionSignature: 'column<A> -> column<A>',
-    explanation: 'Gives you the unique values of a list or column.',
-    example: 'unique(Table.Column)',
+    explanation: 'Extracts the unique values of a column.',
+    syntax: 'unique(Table.Column)',
+    example: 'unique(Sales.ClientsID)',
     formulaGroup: 'Columns',
   },
 
@@ -167,9 +173,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return ValueTransforms.reverse(getColumnLike(column));
       }
     },
-    explanation: 'Reverses the order of a list or table.',
-    syntax: 'reverse(Table)` or `reverse(Table.Column)',
-    formulaGroup: 'Columns',
+    explanation: 'Reverses the order of a column or table.',
+    syntax: 'reverse(Table)\nreverse(Table.Column)',
+    example: 'reverse(Purchases)\nreverse(Purchases.Dates)',
+    formulaGroup: 'Tables or Columns',
   },
 
   // Table stuff
