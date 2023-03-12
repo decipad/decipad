@@ -246,11 +246,11 @@ export const AutoCompleteMenu = ({
           setkeybardNavigation(true);
           const newFocusedItemUp =
             matchingIdentifiers[
-              (focusedItem
-                ? matchingIdentifiers.findIndex((elem) =>
-                    matchBlockIdOrIdentifier(elem, focusedItem)
-                  )
-                : -1) + 1
+            (focusedItem
+              ? matchingIdentifiers.findIndex((elem) =>
+                matchBlockIdOrIdentifier(elem, focusedItem)
+              )
+              : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItemUp);
           setHoveredItem(
@@ -264,11 +264,11 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowUp' && !event.shiftKey:
           const newFocusedItemDown =
             matchingIdentifiers[
-              (focusedItem
-                ? matchingIdentifiers.findIndex((elem) =>
-                    matchBlockIdOrIdentifier(elem, focusedItem)
-                  )
-                : matchingIdentifiers.length) - 1
+            (focusedItem
+              ? matchingIdentifiers.findIndex((elem) =>
+                matchBlockIdOrIdentifier(elem, focusedItem)
+              )
+              : matchingIdentifiers.length) - 1
             ] ?? matchingIdentifiers.slice(-1)[0];
           setFocusedItem(newFocusedItemDown);
           setHoveredItem(
@@ -343,6 +343,11 @@ export const AutoCompleteMenu = ({
               items.length ? (
                 <AutoCompleteMenuGroup key={i} {...group}>
                   {items.map(({ ...item }) => {
+                    if (hovering) {
+                      console.log(item.focused);
+                    } else {
+                      console.log('b');
+                    }
                     return (
                       <AutoCompleteMenuItem
                         {...item}
