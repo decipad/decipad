@@ -1,6 +1,6 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, smallCode, p12Medium } from '../../primitives';
+import { cssVar, smallCode, p12Medium, p12Regular } from '../../primitives';
 
 const explanationTextStyles = css({
   lineHeight: '16px',
@@ -17,12 +17,14 @@ const explanationTextStyles = css({
   }),
 });
 
+const titleTextStyles = css(p12Medium);
+
 const maxSpace = css({
   maxHeight: '200px',
   overflowY: 'auto',
 });
 
-const FormulaTooltipBoxStyles = css(p12Medium, {
+const FormulaTooltipBoxStyles = css(p12Regular, {
   width: '220px',
   backgroundColor: cssVar('notebookStateDisabledLight'),
   height: '100%',
@@ -30,7 +32,7 @@ const FormulaTooltipBoxStyles = css(p12Medium, {
   flexDirection: 'column',
   margin: '3px 3px 3px 0px',
   borderRadius: '8px',
-  padding: '2px 0px 0px 2px',
+  padding: '4px 0px 0px 2px',
   color: cssVar('normalTextColor'),
 });
 
@@ -58,23 +60,20 @@ export const AutoCompleteMenuFormulaTooltip = ({
       <div css={FormulaTooltipBoxStyles}>
         {formulaGroup && (
           <span>
-            <span css={[explanationTextStyles, maxSpace]}>{formulaGroup}</span>
+            <span css={[explanationTextStyles, titleTextStyles, maxSpace]}>
+              {formulaGroup}
+            </span>
           </span>
+        )}
+        {explanation && (
+          <span css={[explanationTextStyles, maxSpace]}>{explanation}</span>
         )}
         {syntax && (
-          <span>
-            <p css={[explanationTextStyles, maxSpace]}>
-              <code>{syntax}</code>
-            </p>
+          <span css={[explanationTextStyles, maxSpace]}>
+            <code>{syntax}</code>
           </span>
         )}
-
-        {explanation && (
-          <span>
-            <p css={[explanationTextStyles, maxSpace]}>{explanation}</p>
-          </span>
-        )}
-
+        <br/>
         {example && (
           <span>
             <span css={[explanationTextStyles, maxSpace]}>Example</span>
