@@ -22,16 +22,12 @@ const cloneAndReplaceElementIds = <T extends MyElement>(
   el: T,
   transform: (e: T) => T = identity
 ): T => {
-  const idReplacement: Array<[string, string]> = [];
+  let text = JSON.stringify(el);
   traverseElements(el, (e) => {
     if (e.id) {
-      idReplacement.push([e.id, nanoid()]);
+      text = text.replaceAll(e.id, nanoid());
     }
   });
-  let text = JSON.stringify(el);
-  for (const [from, to] of idReplacement) {
-    text = text.replaceAll(from, to);
-  }
   return transform(JSON.parse(text));
 };
 
