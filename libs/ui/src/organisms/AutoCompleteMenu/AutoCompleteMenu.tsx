@@ -237,6 +237,14 @@ export const AutoCompleteMenu = ({
   const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
   const [hovoredItem, setHoveredItem] = useState<Identifier>();
 
+  const onMouseLeave = useCallback(() => {
+    setHoveredItem(
+      groupsWithItemsFiltered
+        .flatMap(groupItems)
+        .find((item) => item.identifier === focusedItem?.identifier)
+    );
+  }, []);
+
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -279,6 +287,15 @@ export const AutoCompleteMenu = ({
           event.stopPropagation();
           event.preventDefault();
           break;
+        default:
+          if (hovoredItem?.explanation) {
+            setHoveredItem(
+              groupsWithItemsFiltered
+                .flatMap(groupItems)
+                .find((item) => item.identifier === focusedItem?.identifier)
+            );
+          }
+          break;
       }
     },
     [focusedItem, matchingIdentifiers, groupsWithItemsFiltered]
@@ -288,6 +305,15 @@ export const AutoCompleteMenu = ({
   useEffect(() => {
     if (matchingIdentifiers.length > 0 && !isResult) {
       setFocusedItem(matchingIdentifiers[0]);
+      if (hovoredItem?.explanation) {
+        setHoveredItem(
+          groupsWithItemsFiltered
+            .flatMap(groupItems)
+            .find(
+              (item) => item.identifier === matchingIdentifiers[0]?.identifier
+            )
+        );
+      }
     }
   }, [isResult, matchingIdentifiers]);
 
@@ -299,6 +325,7 @@ export const AutoCompleteMenu = ({
     <span
       css={{ position: 'relative', zIndex: 3 }}
       className="test-auto-complete-menu"
+      onMouseLeave={onMouseLeave}
     >
       <div
         contentEditable={false}
