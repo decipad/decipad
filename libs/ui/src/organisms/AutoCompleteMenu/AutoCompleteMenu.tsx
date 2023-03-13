@@ -243,7 +243,7 @@ export const AutoCompleteMenu = ({
         .flatMap(groupItems)
         .find((item) => item.identifier === focusedItem?.identifier)
     );
-  }, []);
+  }, [focusedItem?.identifier, groupsWithItemsFiltered]);
 
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
   const onKeyDown = useCallback(
@@ -298,7 +298,12 @@ export const AutoCompleteMenu = ({
           break;
       }
     },
-    [focusedItem, matchingIdentifiers, groupsWithItemsFiltered]
+    [
+      matchingIdentifiers,
+      focusedItem,
+      groupsWithItemsFiltered,
+      hovoredItem?.explanation,
+    ]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -315,7 +320,12 @@ export const AutoCompleteMenu = ({
         );
       }
     }
-  }, [isResult, matchingIdentifiers]);
+  }, [
+    groupsWithItemsFiltered,
+    hovoredItem?.explanation,
+    isResult,
+    matchingIdentifiers,
+  ]);
 
   if (allItems.length === 0) {
     return null;
