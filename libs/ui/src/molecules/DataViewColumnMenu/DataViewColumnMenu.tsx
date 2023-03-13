@@ -1,7 +1,7 @@
 import type { SerializedType } from '@decipad/computer';
 import { css } from '@emotion/react';
 import { capitalize } from 'lodash';
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Caret, Code, Trash } from '../../icons';
 import { MenuList } from '../MenuList/MenuList';
@@ -31,6 +31,8 @@ const triggerStyles = css({
   width: '16px',
 });
 
+type SubMenu = 'aggregate' | 'round';
+
 export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,
   selectedAggregation,
@@ -40,19 +42,28 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   onRoundingChange,
   onDeleteColumn,
 }) => {
-  const [menuListOpened, setMenuListOpened] = useState(false);
+  const [rootMenuListOpened, setRootMenuListOpened] = useState(false);
 
   const onTriggerClick = useEventNoEffect(
     useCallback(() => {
-      setMenuListOpened(!menuListOpened);
-    }, [menuListOpened])
+      setRootMenuListOpened(!rootMenuListOpened);
+    }, [rootMenuListOpened])
   );
+
+  const [subMenuOpened, setSubMenuOpened] = useState<SubMenu | false>(false);
+
+  useEffect(() => {
+    if (!rootMenuListOpened && subMenuOpened) {
+      setSubMenuOpened(false);
+    }
+  }, [rootMenuListOpened, subMenuOpened]);
+
   return (
     <MenuList
       root
       dropdown
-      open={menuListOpened}
-      onChangeOpen={setMenuListOpened}
+      open={rootMenuListOpened}
+      onChangeOpen={setRootMenuListOpened}
       trigger={
         <button css={triggerStyles} onClick={onTriggerClick}>
           <Caret color="normal" variant="down" />
@@ -64,7 +75,13 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       </MenuItem>
       {availableAggregations.length > 0 ? (
         <MenuList
-          key="aggregations"
+          key="aggregate"
+          open={subMenuOpened === 'aggregate'}
+          onChangeOpen={(open) => {
+            if (open) {
+              setSubMenuOpened('aggregate');
+            }
+          }}
           itemTrigger={
             <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
           }
@@ -90,7 +107,13 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       ) : null}
       {availableRoundings.length > 0 ? (
         <MenuList
-          key="roundings"
+          key="round"
+          open={subMenuOpened === 'round'}
+          onChangeOpen={(open) => {
+            if (open) {
+              setSubMenuOpened('round');
+            }
+          }}
           itemTrigger={<TriggerMenuItem icon={<Code />}>Round</TriggerMenuItem>}
         >
           <MenuItem
