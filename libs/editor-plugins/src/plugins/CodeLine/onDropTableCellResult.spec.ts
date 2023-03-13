@@ -6,6 +6,7 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
+// eslint-disable-next-line no-restricted-imports
 import * as plate from '@udecode/plate';
 import { DragEvent } from 'react';
 import { onDragStartTableCellResult } from '@decipad/editor-components';
