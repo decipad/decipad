@@ -1,6 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { getInstanceof } from '../../utils';
-import { DateValue, Range, fromJS, compare } from '../../value';
+import { DateValue, Range, fromJS, compare, NumberValue } from '../../value';
 import { Type, build as t } from '../../type';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
@@ -59,10 +59,15 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         Type.combine(range.isRange(), date.isDate(), t.boolean()),
     },
   ]),
-  unitless: {
+  value: {
     argCount: 1,
     fnValues: ([expression]) => expression,
     functor: ([expression]) =>
       expression.isScalar('number').mapType(() => t.number()),
+  },
+  unit: {
+    argCount: 1,
+    fnValues: () => new NumberValue(1),
+    functor: ([expression]) => expression,
   },
 };

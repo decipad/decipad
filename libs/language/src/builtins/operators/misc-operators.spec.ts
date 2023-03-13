@@ -53,20 +53,20 @@ it('knows whether a range contains a value', () => {
 });
 
 it('can un-unit stuff', async () => {
-  expect(await runCode('unitless(10 kilometers)')).toMatchInlineSnapshot(`
+  expect(await runCode('value(10 kilometers)')).toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(10000),
     }
   `);
-  expect(await runCode('unitless(32891 bananas per johns miles)'))
+  expect(await runCode('value(32891 bananas per johns miles)'))
     .toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(32891),
     }
   `);
-  expect(await runCode('unitless(420 bruhs)')).toMatchInlineSnapshot(`
+  expect(await runCode('value(420 bruhs)')).toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(420),
@@ -75,7 +75,7 @@ it('can un-unit stuff', async () => {
   expect(
     await runCode(`
       x = 420 hours
-      unitless(x)
+      value(x)
     `)
   ).toMatchInlineSnapshot(`
     Object {
@@ -86,10 +86,43 @@ it('can un-unit stuff', async () => {
 });
 
 it('should throw error when un-uniting non numbers', async () => {
-  expect(await runCode('unitless("not a number")')).toMatchInlineSnapshot(`
+  expect(await runCode('value("not a number")')).toMatchInlineSnapshot(`
     Object {
       "type": InferError expected-but-got,
       "value": "not a number",
+    }
+  `);
+});
+
+it('removes the value and shows only the units', async () => {
+  expect(await runCode('unit(10 kilometers)')).toMatchInlineSnapshot(`
+    Object {
+      "type": meters,
+      "value": DeciNumber(1),
+    }
+  `);
+  expect(await runCode('unit(32891 bananas per johns miles)'))
+    .toMatchInlineSnapshot(`
+    Object {
+      "type": bananas.johns^-1.miles,
+      "value": DeciNumber(1),
+    }
+  `);
+  expect(await runCode('unit(420 bruhs)')).toMatchInlineSnapshot(`
+    Object {
+      "type": bruhs,
+      "value": DeciNumber(1),
+    }
+  `);
+  expect(
+    await runCode(`
+      x = 420 hours
+      unit(x)
+    `)
+  ).toMatchInlineSnapshot(`
+    Object {
+      "type": hours,
+      "value": DeciNumber(1),
     }
   `);
 });
