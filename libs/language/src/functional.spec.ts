@@ -786,8 +786,19 @@ ${'' /* Get capital needed */}
           Quarter = round(Date, quarter)
           Year = round(Date, year)
           Year2 = Year + 2 years
+          QuarterMatches = round(Date, quarter) == date(2023Q2)
           `,
-        ['Second', 'Minute', 'Hour', 'Day', 'Quarter', 'Month', 'Year', 'Year2']
+        [
+          'Second',
+          'Minute',
+          'Hour',
+          'Day',
+          'Quarter',
+          'Month',
+          'Year',
+          'Year2',
+          'QuarterMatches',
+        ]
       )
     ).toMatchObject({
       types: {
@@ -824,10 +835,11 @@ ${'' /* Get capital needed */}
         Hour: 1684062000000n,
         Minute: 1684065180000n,
         Month: 1682899200000n,
-        Quarter: 1682899200000n,
+        Quarter: 1680307200000n,
         Second: 1684065212000n,
         Year: 1672531200000n,
         Year2: 1735689600000n,
+        QuarterMatches: true,
       },
     });
   });

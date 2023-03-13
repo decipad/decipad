@@ -210,7 +210,16 @@ export const cleanDate = (
     timeUnitToJSTimeIndex[specificity] + 1
   );
 
-  return arrayToDate(necessarySegments);
+  if (specificity === 'quarter') {
+    // we must treat quarters specially because
+    // they must end on the beginning of the first month
+    // otherwise, comparisons with roundings will fail.
+    const dateTime = DateTime.fromMillis(Number(date)).toUTC();
+    const startOfQuarter = dateTime.startOf('quarter');
+    return BigInt(startOfQuarter.toMillis());
+  }
+  const result = arrayToDate(necessarySegments);
+  return result;
 };
 
 export const dateToArray = (date: Date | number | bigint) => {
@@ -345,6 +354,16 @@ export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
 export const getDateFromAstForm = (
   segments: AST.Date['args']
 ): [bigint, Time.Specificity] => {
+  if (segments[2] === 'quarter') {
+    const quarter = (Number(segments[3]) - 1) * 4 + 1;
+    const [dateNum] = getDateFromAstForm([
+      'year',
+      segments[1],
+      'month',
+      BigInt(quarter),
+    ]);
+    return [dateNum, 'quarter'];
+  }
   const dateNum = arrayToDate([
     segments[1],
     segments[3],
