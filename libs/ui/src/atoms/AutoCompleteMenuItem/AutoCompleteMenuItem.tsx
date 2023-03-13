@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
 import { FC, useCallback, useRef, useState } from 'react';
-import { noop } from '@decipad/utils';
+import { noop, trimLines } from '@decipad/utils';
 import { Remark } from 'react-remark';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
@@ -172,7 +172,7 @@ export const AutoCompleteMenuItem = ({
         <div css={explanationWrapperStyles}>
           <h2 css={explanationIdentifierStyles}>{identifier}</h2>
           <div css={explanationTextStyles}>
-            <Remark>{explanation || ''}</Remark>
+            <Remark>{trimLines(explanation || '')}</Remark>
           </div>
         </div>
       </Tooltip>

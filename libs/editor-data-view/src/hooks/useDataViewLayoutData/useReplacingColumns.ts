@@ -25,9 +25,8 @@ export const useReplacingColumns = ({
         if (!column) {
           return;
         }
-        return computer.expressionResultFromText$(
-          `round(${tableName}.${column.name}, ${rounding})`
-        );
+        const observeExpression = `round(${tableName}.${column.name}, ${rounding})`;
+        return computer.expressionResultFromText$(observeExpression);
       }),
     [columns, computer, roundings, tableName]
   );
@@ -44,7 +43,10 @@ export const useReplacingColumns = ({
         if (originalColumn) {
           replaceBy[colIndex] = {
             ...originalColumn,
-            type: result.type,
+            type:
+              result.type.kind === 'column'
+                ? result.type.cellType
+                : result.type,
             value: result.value as Column['value'],
           };
           setReplacingColumns(replaceBy);
@@ -59,7 +61,12 @@ export const useReplacingColumns = ({
     };
   }, [columns, replacingColumnObservables]);
 
-  return columns.map(
-    (originalColumn, colIndex) => replacingColumns[colIndex] ?? originalColumn
+  return useMemo(
+    () =>
+      columns.map(
+        (originalColumn, colIndex) =>
+          replacingColumns[colIndex] ?? originalColumn
+      ),
+    [columns, replacingColumns]
   );
 };
