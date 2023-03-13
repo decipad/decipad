@@ -64,6 +64,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     fnValues: ([expression]) => expression,
     functor: ([expression]) =>
       expression.isScalar('number').mapType(() => t.number()),
+    explanation: 'Removes the unit from an expression and returns just the number'
   },
   unit: {
     argCount: 1,
