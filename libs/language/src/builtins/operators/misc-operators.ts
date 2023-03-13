@@ -76,7 +76,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       expression.isScalar('number').mapType(() => t.number()),
     explanation: 'Removes the unit from an expression.',
     example: 'stripunit(5 minutes)',
-    syntax: 'stripunit(Number Unit)',
+    syntax: 'stripunit(Number with unit)',
     formulaGroup: 'Units',
   },
   getunit: {
@@ -85,7 +85,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     functor: ([expression]) => expression,
     explanation: 'Returns the unit from an expression',
     example: 'getunit(5 minutes)',
-    syntax: 'getunit(Number Unit)',
+    syntax: 'getunit(Number with unit)',
     formulaGroup: 'Units',
   },
 };
