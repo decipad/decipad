@@ -79,8 +79,11 @@ export const DataMapping: PlateComponent = ({
     }));
 
   const allResults = useMemo(
-    () => [...bareResults, ...tables].filter((r) => r.name.length > 0),
-    [bareResults, tables]
+    () =>
+      [...bareResults, ...tables]
+        .filter((r) => r.name.length > 0)
+        .filter((r) => r.id !== element.id),
+    [bareResults, tables, element.id]
   );
 
   const tableColumns = computer.getAllColumns$.use(element.source);
