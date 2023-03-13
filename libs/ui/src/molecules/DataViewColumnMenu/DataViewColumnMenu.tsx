@@ -7,11 +7,19 @@ import { Caret, Code, Trash } from '../../icons';
 import { MenuList } from '../MenuList/MenuList';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
+interface Rounding {
+  id: string;
+  name: string;
+}
+
 export interface DataViewColumnMenuProps {
   type: SerializedType;
   selectedAggregation?: string;
   availableAggregations: Array<string>;
+  availableRoundings: Array<Rounding>;
+  selectedRounding?: string;
   onAggregationChange: (aggregation: string | undefined) => void;
+  onRoundingChange: (aggregation: string | undefined) => void;
   onDeleteColumn: () => void;
 }
 
@@ -27,6 +35,9 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,
   selectedAggregation,
   onAggregationChange,
+  availableRoundings,
+  selectedRounding,
+  onRoundingChange,
   onDeleteColumn,
 }) => {
   const [menuListOpened, setMenuListOpened] = useState(false);
@@ -53,13 +64,14 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       </MenuItem>
       {availableAggregations.length > 0 ? (
         <MenuList
+          key="aggregations"
           itemTrigger={
             <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
           }
         >
           <MenuItem
             onSelect={() => onAggregationChange(undefined)}
-            selected={selectedAggregation === undefined}
+            selected={selectedAggregation == null}
           >
             None
           </MenuItem>
@@ -71,6 +83,30 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
                 key={index}
               >
                 {capitalize(availableAggregation)}
+              </MenuItem>
+            );
+          })}
+        </MenuList>
+      ) : null}
+      {availableRoundings.length > 0 ? (
+        <MenuList
+          key="roundings"
+          itemTrigger={<TriggerMenuItem icon={<Code />}>Round</TriggerMenuItem>}
+        >
+          <MenuItem
+            onSelect={() => onRoundingChange(undefined)}
+            selected={selectedRounding == null}
+          >
+            None
+          </MenuItem>
+          {availableRoundings.map((availableRounding) => {
+            return (
+              <MenuItem
+                onSelect={() => onRoundingChange(availableRounding.id)}
+                selected={availableRounding.id === selectedRounding}
+                key={availableRounding.id}
+              >
+                {availableRounding.name}
               </MenuItem>
             );
           })}

@@ -1,4 +1,3 @@
-import type { SerializedType } from '@decipad/computer';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -11,6 +10,7 @@ import {
 import { useMergedRef } from '../../hooks';
 import { DragHandle as DragHandleIcon } from '../../icons';
 import { DataViewColumnMenu } from '../../molecules';
+import { DataViewColumnMenuProps } from '../../molecules/DataViewColumnMenu/DataViewColumnMenu';
 import { cssVar } from '../../primitives';
 
 const dragHandleStyles = css({
@@ -36,15 +36,10 @@ const DragHandle = () => {
   );
 };
 
-export interface DataViewColumnHeaderProps {
+export interface DataViewColumnHeaderProps extends DataViewColumnMenuProps {
   name: string;
-  type: SerializedType;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
-  selectedAggregation?: string;
-  availableAggregations: Array<string>;
-  onAggregationChange: (aggregation: string | undefined) => void;
-  onDeleteColumn: () => void;
   connectDragSource?: ConnectDragSource;
   connectDragPreview?: ConnectDragPreview;
   connectDropTarget?: ConnectDropTarget;
