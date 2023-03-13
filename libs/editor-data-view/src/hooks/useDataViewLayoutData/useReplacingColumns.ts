@@ -58,6 +58,7 @@ export const useReplacingColumns = ({
       for (const subscription of subscriptions) {
         subscription?.unsubscribe();
       }
+      setReplacingColumns([]);
     };
   }, [columns, replacingColumnObservables]);
 
