@@ -151,6 +151,10 @@ const matchBlockIdOrIdentifier = (
   return a.identifier === b?.identifier;
 };
 
+/**
+ * Currently disabling react exaustive deps because this logic needs to be refactored,
+ * into smaller hooks.
+ */
 export const AutoCompleteMenu = ({
   search = '',
   identifiers,
@@ -243,6 +247,7 @@ export const AutoCompleteMenu = ({
         .flatMap(groupItems)
         .find((item) => item.identifier === focusedItem?.identifier)
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
@@ -298,6 +303,7 @@ export const AutoCompleteMenu = ({
           break;
       }
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [focusedItem, matchingIdentifiers, groupsWithItemsFiltered]
   );
   useWindowListener('keydown', onKeyDown, true);
@@ -315,6 +321,7 @@ export const AutoCompleteMenu = ({
         );
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isResult, matchingIdentifiers]);
 
   if (allItems.length === 0) {
