@@ -73,6 +73,7 @@ export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
   const fractionSecondsFormats = ['S', 'SS', 'SSS', 'SSSS'];
   return {
     year: ['yy', 'yyyy'],
+    quarter: ["yyyy'q'q", "yyyy'Q'q", "yyyy'q'qq", "yyyy'Q'qq"],
     month: [
       'yyyy-MM',
       'MM-yyyy',
