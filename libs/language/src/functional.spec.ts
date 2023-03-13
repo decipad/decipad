@@ -831,4 +831,63 @@ ${'' /* Get capital needed */}
       },
     });
   });
+
+  test('rounds dates', async () => {
+    expect(
+      await runCodeForVariables(
+        `
+          Date = date(2023-05-14 11:53:32)
+          Second = round(Date, second)
+          Minute = round(Date, minute)
+          Hour = round(Date, hour)
+          Day = round(Date, day)
+          Month = round(Date, month)
+          Quarter = round(Date, quarter)
+          Year = round(Date, year)
+          Year2 = Year + 2 years
+          `,
+        ['Second', 'Minute', 'Hour', 'Day', 'Quarter', 'Month', 'Year', 'Year2']
+      )
+    ).toMatchObject({
+      types: {
+        Date: {
+          date: 'second',
+        },
+        Day: {
+          date: 'day',
+        },
+        Hour: {
+          date: 'hour',
+        },
+        Minute: {
+          date: 'minute',
+        },
+        Month: {
+          date: 'month',
+        },
+        Quarter: {
+          date: 'quarter',
+        },
+        Second: {
+          date: 'second',
+        },
+        Year: {
+          date: 'year',
+        },
+        Year2: {
+          date: 'year',
+        },
+      },
+      variables: {
+        Day: 1684022400000n,
+        Hour: 1684062000000n,
+        Minute: 1684065180000n,
+        Month: 1682899200000n,
+        Quarter: 1682899200000n,
+        Second: 1684065212000n,
+        Year: 1672531200000n,
+        Year2: 1735689600000n,
+      },
+    });
+  });
 });
