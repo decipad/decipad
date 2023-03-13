@@ -1,12 +1,7 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-<<<<<<< HEAD
-import { FC, useCallback, useRef, useState } from 'react';
-import { noop } from '@decipad/utils';
-=======
 import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
->>>>>>> main
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
 import { setCssVar, cssVar, p12Medium, teal600 } from '../../primitives';
 
