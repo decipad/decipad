@@ -13,7 +13,6 @@ const explanationTextStyles = css({
     padding: '0.25rem',
     backgroundColor: cssVar('tooltipCodeBackground'),
     color: cssVar('weakTextColor'),
-    overflow: 'scroll',
   }),
 });
 
@@ -74,7 +73,6 @@ export const AutoCompleteMenuFormulaTooltip = ({
             <code>{syntax}</code>
           </span>
         )}
-        <br />
         {example && (
           <span>
             <span css={[explanationTextStyles, maxSpace]}>Example</span>

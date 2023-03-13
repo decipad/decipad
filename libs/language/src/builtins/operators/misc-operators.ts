@@ -64,5 +64,9 @@ export const miscOperators: Record<string, BuiltinSpec> = {
           Type.combine(range.isRange(), date.isDate(), t.boolean()),
       },
     ]),
+    explanation: 'Check whether a range contains a value.',
+    syntax: '[Range] contains [Value]',
+    example: 'Runway contains NextYear',
+    formulaGroup: 'Ranges',
   },
 };
