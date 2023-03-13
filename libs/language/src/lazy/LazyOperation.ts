@@ -71,8 +71,8 @@ export const LazyOperation = implementColumnLike(
 );
 
 /**
- * Hypercubes can be 0-dimensional, but when using as a Value we don't want
- * this flexibility.
+ * Create a (maybe lazy) value from an operation and its arguments.
+ * Useful for representing large lists without copying memory.
  */
 export const createLazyOperation = (
   op: OperationFunction,
@@ -83,6 +83,8 @@ export const createLazyOperation = (
   if (lazyOperation.dimensions.length) {
     return lazyOperation;
   } else {
+    /* Hypercubes can be 0-dimensional, but when using as a Value we don't want
+     * this flexibility. */
     return lazyOperation.lowLevelGet();
   }
 };

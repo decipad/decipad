@@ -65,21 +65,36 @@ function plainExpressionsToAssignments(program: Program) {
 
 function uniqueifyDefs(program: Program): [Program, Set<string>] {
   const names = new Set<string>();
+  const colNames = new Set<string>();
   const renamed = new Set<string>();
 
   program = program.map(
     produce((block: ProgramBlock) => {
       if (block.type === 'identified-block') {
         const stat = block.block.args[0];
-        const currentColumnOrSymbol =
-          getDefinedColumn(stat) ?? getDefinedSymbol(stat);
 
-        if (currentColumnOrSymbol) {
+        const currentColumn = getDefinedColumn(stat);
+        if (currentColumn) {
           const newName = tryVarNames(
-            currentColumnOrSymbol,
+            currentColumn,
             (name) => !names.has(name)
           );
-          if (currentColumnOrSymbol !== newName) {
+          if (currentColumn !== newName) {
+            renamed.add(newName);
+          }
+          colNames.add(newName);
+          setDefinedSymbolOrColumn(stat, newName);
+
+          return;
+        }
+
+        const currentSymbol = getDefinedSymbol(stat);
+        if (currentSymbol) {
+          const newName = tryVarNames(
+            currentSymbol,
+            (name) => !names.has(name)
+          );
+          if (currentSymbol !== newName) {
             renamed.add(newName);
           }
           names.add(newName);

@@ -219,13 +219,13 @@ it('naming conflicts', () => {
       "(table Table1)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1) 2)",
       "(assign
       (def Value_1)
       (prop (ref Table1).Column1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_1))",
+      (prop (ref Table2).Column1))",
     ]
   `);
 });
@@ -256,15 +256,38 @@ it('naming conflicts (2)', () => {
       "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_2) 2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column2_1) (ref Column1))",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
       "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table2).Column1))",
       "(assign
       (def Value_1)
       (prop (ref Table1).Column1_1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_2))",
+      (prop (ref Table2).Column1_1))",
+    ]
+  `);
+});
+
+it('naming conflicts (in columns)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Table1.Year = 1',
+      'Table2 = {}',
+      'Table2.Year = 2',
+      'Table2.Column2 = Table2.Year'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Year) 1)",
+      "(table Table2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Year) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column2) (prop (ref Table2).Year))",
     ]
   `);
 });
@@ -295,15 +318,15 @@ it('naming conflicts (using IDs to refer)', () => {
       "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1_1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_2) 2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column2_1) (ref Column1))",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
       "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1_1))",
       "(assign
       (def Value_1)
       (prop (ref Table1).Column1_1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_2))",
+      (prop (ref Table2).Column1_1))",
     ]
   `);
 });
@@ -334,15 +357,15 @@ it('naming conflicts (using IDs to refer) (2)', () => {
       "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1_1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_2) 2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column2_1) (ref Column1))",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
       "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1_1))",
       "(assign
       (def Value_1)
       (prop (ref Table1).Column1_1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_2))",
+      (prop (ref Table2).Column1_1))",
     ]
   `);
 });
