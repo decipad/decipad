@@ -14,7 +14,7 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
-  insertDataSet,
+  insertDataMapping,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -99,8 +99,8 @@ export const execute = ({
     case 'data-view':
       insertDataViewBelow(editor, path);
       break;
-    case 'data-set':
-      insertDataSet(editor, path, getAvailableIdentifier);
+    case 'data-mapping':
+      insertDataMapping(editor, path, getAvailableIdentifier);
       break;
     case 'plot':
       insertPlotBelow(editor, path);

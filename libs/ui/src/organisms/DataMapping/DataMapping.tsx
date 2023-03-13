@@ -1,32 +1,32 @@
 import { css } from '@emotion/react';
-import { DataSetElement } from '@decipad/editor-types';
+import { DataMappingElement } from '@decipad/editor-types';
 import { FC, ReactNode, useState } from 'react';
 import { MenuList, StructuredInputUnits } from '../../molecules';
 import { cssVar, grey100, p12Medium, p13Bold } from '../../primitives';
 import { Button, MenuItem } from '../../atoms';
 import { FolderOpen, Number, Table } from '../../icons';
 
-interface DataSetProps {
+interface DataMappingProps {
   readonly sourceName: string;
-  readonly sourceType: DataSetElement['sourceType'];
-  readonly unit?: DataSetElement['unit'];
+  readonly sourceType: DataMappingElement['sourceType'];
+  readonly unit?: DataMappingElement['unit'];
   readonly results: Array<{
     id: string;
     name: string;
-    type: NonNullable<DataSetElement['sourceType']>;
+    type: NonNullable<DataMappingElement['sourceType']>;
   }>;
   readonly columnLength: number;
   readonly nameChild: ReactNode;
   readonly rowChildren: ReactNode;
   readonly onSelectSource: (
     sourceId: string,
-    sourceType: NonNullable<DataSetElement['sourceType']>
+    sourceType: NonNullable<DataMappingElement['sourceType']>
   ) => void;
   readonly onAddMapping: () => void;
-  readonly onChangeUnit: (newUnit: DataSetElement['unit']) => void;
+  readonly onChangeUnit: (newUnit: DataMappingElement['unit']) => void;
 }
 
-export const DataSet: FC<DataSetProps> = ({
+export const DataMapping: FC<DataMappingProps> = ({
   sourceName,
   sourceType,
   unit,

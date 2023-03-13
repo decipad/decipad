@@ -46,8 +46,8 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_VARIABLE_DEF,
-  ELEMENT_DATA_SET,
-  ELEMENT_DATA_SET_ROW,
+  ELEMENT_DATA_MAPPING_ROW,
+  ELEMENT_DATA_MAPPING,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -210,16 +210,16 @@ export interface ColumnsElement extends BaseElement {
 }
 
 // -- Data set elements -- //
-export interface DataSetElement extends BaseElement {
-  type: typeof ELEMENT_DATA_SET;
+export interface DataMappingElement extends BaseElement {
+  type: typeof ELEMENT_DATA_MAPPING;
   sourceType?: 'notebook-table' | 'live-connection' | 'notebook-var';
   source?: string;
   unit?: AST.Expression | '%' | undefined;
-  children: [StructuredVarnameElement, ...Array<DataSetRowElement>];
+  children: [StructuredVarnameElement, ...Array<DataMappingRowElement>];
 }
 
-export interface DataSetRowElement extends BaseElement {
-  type: typeof ELEMENT_DATA_SET_ROW;
+export interface DataMappingRowElement extends BaseElement {
+  type: typeof ELEMENT_DATA_MAPPING_ROW;
   sourceColumn: string | null;
   unit?: AST.Expression | '%' | undefined;
   children: [StructuredVarnameElement];
@@ -284,8 +284,8 @@ export type BlockElement =
   | TableColumnFormulaElement
   // Draw Elements
   | DrawElementDescendant
-  | DataSetElement
-  | DataSetRowElement;
+  | DataMappingElement
+  | DataMappingRowElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -313,7 +313,7 @@ export type MyValue = [
     | ColumnsElement
     | InteractiveElement
     | DataViewElement
-    | DataSetElement
+    | DataMappingElement
   >
 ];
 
@@ -359,5 +359,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
-  ELEMENT_DATA_SET,
+  ELEMENT_DATA_MAPPING,
 ];

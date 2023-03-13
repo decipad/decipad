@@ -1,10 +1,10 @@
 import { Computer } from '@decipad/computer';
 import {
-  DataSetElement,
+  DataMappingElement,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_DATA_SET,
+  ELEMENT_DATA_MAPPING,
   ELEMENT_IMAGE,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
@@ -141,7 +141,7 @@ export const insertBlockOfTypeBelow = (
   );
 };
 
-export const insertDataSet = (
+export const insertDataMapping = (
   editor: MyEditor,
   path: Path,
   getAvailableIdentifier: Computer['getAvailableIdentifier']
@@ -151,15 +151,15 @@ export const insertDataSet = (
     editor,
     {
       id: nanoid(),
-      type: ELEMENT_DATA_SET,
+      type: ELEMENT_DATA_MAPPING,
       children: [
         {
           type: ELEMENT_STRUCTURED_VARNAME,
           id: nanoid(),
-          children: [{ text: getAvailableIdentifier('DataSet', 1) }],
+          children: [{ text: getAvailableIdentifier('DataMapping', 1) }],
         },
       ],
-    } as DataSetElement,
+    } as DataMappingElement,
     { at: insertPath }
   );
 };

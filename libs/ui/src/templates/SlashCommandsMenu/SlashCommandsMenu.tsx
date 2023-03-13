@@ -57,9 +57,9 @@ const dataItems = () => [
     extraSearchTerms: [],
   },
   {
-    command: 'data-set',
-    title: 'Data set',
-    description: 'A data set',
+    command: 'data-mapping',
+    title: 'Data Mapping',
+    description: 'Turns a source of data into a transformed version',
     icon: <TableSlash />,
     enabled: true,
     extraSearchTerms: [],

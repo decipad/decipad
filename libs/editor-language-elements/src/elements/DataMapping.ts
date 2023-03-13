@@ -1,5 +1,8 @@
 import { AST, decilang, getExprRef, Program } from '@decipad/computer';
-import { ELEMENT_DATA_SET, ELEMENT_DATA_SET_ROW } from '@decipad/editor-types';
+import {
+  ELEMENT_DATA_MAPPING,
+  ELEMENT_DATA_MAPPING_ROW,
+} from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
 import { getNodeString } from '@udecode/plate';
 import { InteractiveLanguageElement } from '../types';
@@ -33,14 +36,14 @@ function addUnitToAst(
   return node;
 }
 
-export const DataSet: InteractiveLanguageElement = {
-  type: ELEMENT_DATA_SET,
+export const DataMapping: InteractiveLanguageElement = {
+  type: ELEMENT_DATA_MAPPING,
   getParsedBlockFromElement: async (
     _editor,
     _computer,
     element
   ): Promise<Program> => {
-    assertElementType(element, ELEMENT_DATA_SET);
+    assertElementType(element, ELEMENT_DATA_MAPPING);
 
     if (!element.source) return [];
 
@@ -60,7 +63,7 @@ export const DataSet: InteractiveLanguageElement = {
     const columnReassign = element.children
       .slice(1)
       .map((col): ColumnDefWithId | undefined => {
-        assertElementType(col, ELEMENT_DATA_SET_ROW);
+        assertElementType(col, ELEMENT_DATA_MAPPING_ROW);
         if (!col.sourceColumn || !element.source) return undefined;
 
         let sourceColumn: AST.Expression | undefined;

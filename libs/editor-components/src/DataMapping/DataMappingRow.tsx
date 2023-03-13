@@ -1,6 +1,6 @@
 import {
-  DataSetElement,
-  ELEMENT_DATA_SET_ROW,
+  DataMappingElement,
+  ELEMENT_DATA_MAPPING_ROW,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -18,12 +18,12 @@ import { useCallback, useMemo, useState } from 'react';
 import { SimpleValueContext, VarResultContext } from '../CodeLine';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 
-export const DataSetRow: PlateComponent = ({
+export const DataMappingRow: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
-  assertElementType(element, ELEMENT_DATA_SET_ROW);
+  assertElementType(element, ELEMENT_DATA_MAPPING_ROW);
   const [open, setOpen] = useState(false);
 
   const computer = useComputer();
@@ -31,7 +31,7 @@ export const DataSetRow: PlateComponent = ({
   const onChangeUnit = useElementMutatorCallback(editor, element, 'unit');
 
   const path = findNodePath(editor, element);
-  const parent = getParentNode<DataSetElement>(editor, path!)![0];
+  const parent = getParentNode<DataMappingElement>(editor, path!)![0];
   const changeSourceColumn = useElementMutatorCallback(
     editor,
     element,

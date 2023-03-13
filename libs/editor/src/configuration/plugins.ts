@@ -57,7 +57,7 @@ import {
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
-  createDataSetPlugin,
+  createDataMappingPlugin,
   createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -119,7 +119,7 @@ export const plugins = ({
 
       createDisplayPlugin(),
 
-      createDataSetPlugin(),
+      createDataMappingPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,

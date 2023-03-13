@@ -1,7 +1,7 @@
 import {
-  DataSetRowElement,
-  ELEMENT_DATA_SET,
-  ELEMENT_DATA_SET_ROW,
+  DataMappingRowElement,
+  ELEMENT_DATA_MAPPING,
+  ELEMENT_DATA_MAPPING_ROW,
   ELEMENT_STRUCTURED_VARNAME,
   PlateComponent,
   useTEditorRef,
@@ -13,15 +13,22 @@ import {
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
-import { DataSet as UIDataSet, StructuredInputLines } from '@decipad/ui';
+import {
+  DataMapping as UIDataMapping,
+  StructuredInputLines,
+} from '@decipad/ui';
 import { Children, ComponentProps, useCallback, useMemo } from 'react';
 import { findNodePath, nanoid, removeNodes } from '@udecode/plate';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 import { SimpleValueContext, VarResultContext } from '../CodeLine';
 
-export const DataSet: PlateComponent = ({ attributes, children, element }) => {
-  assertElementType(element, ELEMENT_DATA_SET);
+export const DataMapping: PlateComponent = ({
+  attributes,
+  children,
+  element,
+}) => {
+  assertElementType(element, ELEMENT_DATA_MAPPING);
 
   const childrenArray = Children.toArray(children);
   const editor = useTEditorRef();
@@ -54,15 +61,14 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       })
       .filter((n): n is IdentifiedResult => n !== undefined)
   );
-  const bareResults: ComponentProps<typeof UIDataSet>['results'] = results.map(
-    (res) => ({
+  const bareResults: ComponentProps<typeof UIDataMapping>['results'] =
+    results.map((res) => ({
       id: res.id,
       name: computer.getSymbolDefinedInBlock(res.id) ?? '',
       type: 'notebook-var',
-    })
-  );
+    }));
 
-  const tables: ComponentProps<typeof UIDataSet>['results'] =
+  const tables: ComponentProps<typeof UIDataMapping>['results'] =
     computer.getAllTables$.use().map((table) => ({
       id: table.id,
       name:
@@ -92,7 +98,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
       editor,
       {
         id: nanoid(),
-        type: ELEMENT_DATA_SET_ROW,
+        type: ELEMENT_DATA_MAPPING_ROW,
         sourceColumn: null,
         children: [
           {
@@ -111,7 +117,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   const onSelectSource = useCallback(
     (
       sourceId: string,
-      sourceType: ComponentProps<typeof UIDataSet>['sourceType']
+      sourceType: ComponentProps<typeof UIDataMapping>['sourceType']
     ) => {
       changeSource(sourceId);
       changeSourceType(sourceType);
@@ -133,11 +139,11 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
 
       let counter = 1;
       for (const column of availableColumns) {
-        insertNodes<DataSetRowElement>(
+        insertNodes<DataMappingRowElement>(
           editor,
           {
             id: nanoid(),
-            type: ELEMENT_DATA_SET_ROW,
+            type: ELEMENT_DATA_MAPPING_ROW,
             sourceColumn:
               sourceType === 'notebook-table'
                 ? column.blockId!
@@ -173,7 +179,7 @@ export const DataSet: PlateComponent = ({ attributes, children, element }) => {
   return (
     <DraggableBlock element={element} blockKind="structured" {...attributes}>
       <StructuredInputLines>
-        <UIDataSet
+        <UIDataMapping
           sourceName={sourceName ?? '-----'}
           sourceType={element.sourceType}
           unit={element.unit}
