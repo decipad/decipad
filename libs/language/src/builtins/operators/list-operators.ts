@@ -44,8 +44,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return t.column(a.reduced(), resultColumnSize);
       }),
     explanation: 'Joins two tables or columns into one.',
-    syntax: 'cat(Table1.Col1, Table2.Col2)\ncat(Column1, Column2)\n',
-    example: 'cat(Day1.Sales, Day2.Sales)\ncat(Sales1, Sales2)',
+    syntax: 'cat(Table1.Col1, Table2.Col2)',
+    example: 'cat(Day1.Sales, Day2.Sales)',
     formulaGroup: 'Tables or Columns',
   },
   first: {
