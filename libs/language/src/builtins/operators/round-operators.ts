@@ -93,18 +93,10 @@ export const roundOperators: Record<string, BuiltinSpec> = {
       ],
       'prefix'
     ),
-    explanation: `Gives you a rounded version of a number. Optionally, you can specify the number of decimal places as the second argument.
-      Example:
-
-      \`round(Number, 2)\`
-
-      Can also be used with dates:
-
-      \`\`\`
-      round(Date, month)
-      round(Date, quarter)
-      round(Date, day)
-      \`\`\``,
+    explanation: 'Rounds a number.',
+    formulaGroup: 'Numbers',
+    syntax: 'round(Number, [Precision])',
+    example: 'round(3.145) \nround(3.145, 2)',
   },
   precision: {
     aliasFor: 'round',
@@ -116,8 +108,10 @@ export const roundOperators: Record<string, BuiltinSpec> = {
     fnValues: roundWrap((n: DeciNumber, decimalPlaces: DeciNumber) =>
       n.ceil(decimalPlaces)
     ),
-    explanation:
-      'Rounds the number to the nearest largest integer or number with the given decimal places.',
+    explanation: 'Rounds a number up.',
+    formulaGroup: 'Numbers',
+    syntax: 'roundup(Number, [Precision])',
+    example: 'roundup(3.145) \nroundup(3.145, 2)',
   },
   ceil: {
     aliasFor: 'roundup',
@@ -129,8 +123,10 @@ export const roundOperators: Record<string, BuiltinSpec> = {
     fnValues: roundWrap((n: DeciNumber, decimalPlaces: DeciNumber) =>
       n.floor(decimalPlaces)
     ),
-    explanation:
-      'Rounds a number to the nearest smaller integer or number with the given decimal places',
+    explanation: 'Rounds a number down.',
+    formulaGroup: 'Numbers',
+    syntax: 'roundown(Number, [Precision])',
+    example: 'roundown(3.145) \nroundown(3.145, 2)',
   },
   floor: {
     aliasFor: 'rounddown',
