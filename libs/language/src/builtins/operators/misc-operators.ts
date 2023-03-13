@@ -18,49 +18,51 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   },
 
   // Range stuff
-  contains: overloadBuiltin('contains', 2, [
-    {
-      argTypes: ['range', 'number'],
-      fnValues: ([a, b]) => {
-        const [aStart, aEnd] = a.getData() as DeciNumber[];
-        const bNumber = b.getData() as DeciNumber;
-        return fromJS(
-          compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
-        );
+  contains: {
+    ...overloadBuiltin('contains', 2, [
+      {
+        argTypes: ['range', 'number'],
+        fnValues: ([a, b]) => {
+          const [aStart, aEnd] = a.getData() as DeciNumber[];
+          const bNumber = b.getData() as DeciNumber;
+          return fromJS(
+            compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
+          );
+        },
+        functor: ([a, b]): Type =>
+          Type.combine(
+            a.isRange(),
+            b.isScalar('number').sameAs(a.getRangeOf()),
+            t.boolean()
+          ),
       },
-      functor: ([a, b]): Type =>
-        Type.combine(
-          a.isRange(),
-          b.isScalar('number').sameAs(a.getRangeOf()),
-          t.boolean()
-        ),
-    },
-    {
-      argTypes: ['date', 'date'],
-      fnValues: ([a, b]) => {
-        const aVal = getInstanceof(a, DateValue);
-        const bVal = getInstanceof(b, DateValue);
-        return fromJS(
-          aVal.getData() <= bVal.getData() && aVal.getEnd() >= bVal.getEnd()
-        );
+      {
+        argTypes: ['date', 'date'],
+        fnValues: ([a, b]) => {
+          const aVal = getInstanceof(a, DateValue);
+          const bVal = getInstanceof(b, DateValue);
+          return fromJS(
+            aVal.getData() <= bVal.getData() && aVal.getEnd() >= bVal.getEnd()
+          );
+        },
+        functor: ([a, b]) => Type.combine(a.isDate(), b.isDate(), t.boolean()),
       },
-      functor: ([a, b]) => Type.combine(a.isDate(), b.isDate(), t.boolean()),
-    },
-    {
-      argTypes: ['range', 'date'],
-      fnValues: ([rangeV, dateD]) => {
-        const { start, end } = getInstanceof(rangeV, Range);
-        const startDate = getInstanceof(start, DateValue);
-        const endDate = getInstanceof(end, DateValue);
-        const date = getInstanceof(dateD, DateValue);
+      {
+        argTypes: ['range', 'date'],
+        fnValues: ([rangeV, dateD]) => {
+          const { start, end } = getInstanceof(rangeV, Range);
+          const startDate = getInstanceof(start, DateValue);
+          const endDate = getInstanceof(end, DateValue);
+          const date = getInstanceof(dateD, DateValue);
 
-        return fromJS(
-          startDate.getData() <= date.getData() &&
-            endDate.getData() >= date.getEnd()
-        );
+          return fromJS(
+            startDate.getData() <= date.getData() &&
+              endDate.getData() >= date.getEnd()
+          );
+        },
+        functor: ([range, date]) =>
+          Type.combine(range.isRange(), date.isDate(), t.boolean()),
       },
-      functor: ([range, date]) =>
-        Type.combine(range.isRange(), date.isDate(), t.boolean()),
-    },
-  ]),
+    ]),
+  },
 };

@@ -238,19 +238,17 @@ export const AutoCompleteMenu = ({
   const [hovoredItem, setHoveredItem] = useState<Identifier>();
 
   const allItems = groupsWithItemsFiltered.flatMap(groupItems);
-  const [keybardNavigation, setkeybardNavigation] = useState(false);
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
-          setkeybardNavigation(true);
           const newFocusedItemUp =
             matchingIdentifiers[
-            (focusedItem
-              ? matchingIdentifiers.findIndex((elem) =>
-                matchBlockIdOrIdentifier(elem, focusedItem)
-              )
-              : -1) + 1
+              (focusedItem
+                ? matchingIdentifiers.findIndex((elem) =>
+                    matchBlockIdOrIdentifier(elem, focusedItem)
+                  )
+                : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItemUp);
           setHoveredItem(
@@ -264,11 +262,11 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowUp' && !event.shiftKey:
           const newFocusedItemDown =
             matchingIdentifiers[
-            (focusedItem
-              ? matchingIdentifiers.findIndex((elem) =>
-                matchBlockIdOrIdentifier(elem, focusedItem)
-              )
-              : matchingIdentifiers.length) - 1
+              (focusedItem
+                ? matchingIdentifiers.findIndex((elem) =>
+                    matchBlockIdOrIdentifier(elem, focusedItem)
+                  )
+                : matchingIdentifiers.length) - 1
             ] ?? matchingIdentifiers.slice(-1)[0];
           setFocusedItem(newFocusedItemDown);
           setHoveredItem(
@@ -283,7 +281,7 @@ export const AutoCompleteMenu = ({
           break;
       }
     },
-    [focusedItem, matchingIdentifiers]
+    [focusedItem, matchingIdentifiers, groupsWithItemsFiltered]
   );
   useWindowListener('keydown', onKeyDown, true);
 
@@ -293,30 +291,14 @@ export const AutoCompleteMenu = ({
     }
   }, [isResult, matchingIdentifiers]);
 
-  const [hovering, setHovering] = useState(false);
-  const onMouseEnter = useCallback(() => {
-    setHovering(true);
-    console.log(groupsWithItemsFiltered.flatMap(groupItems)[0]);
-    /*
-    console.log(focusedItem?.identifier);
-    console.log(
-      // eslint-disable-next-line eqeqeq
-      groupsWithItemsFiltered
-        .flatMap(groupItems)
-        .find((item) => item.identifier === focusedItem?.identifier)
-    );
-    */
-  }, []);
-  const onMouseLeave = useCallback(() => {
-    setHovering(false);
-  }, []);
+  if (allItems.length === 0) {
+    return null;
+  }
 
-  return allItems.length ? (
+  return (
     <span
       css={{ position: 'relative', zIndex: 3 }}
       className="test-auto-complete-menu"
-      onMouseEnter={onMouseEnter}
-      onMouseLeave={onMouseLeave}
     >
       <div
         contentEditable={false}
@@ -339,20 +321,14 @@ export const AutoCompleteMenu = ({
               },
             ]}
           >
-            {groupsWithItemsFiltered.map(({ items, ...group }, i) =>
-              items.length ? (
-                <AutoCompleteMenuGroup key={i} {...group}>
-                  {items.map(({ ...item }) => {
-                    if (hovering) {
-                      console.log(item.focused);
-                    } else {
-                      console.log('b');
-                    }
-                    return (
+            {groupsWithItemsFiltered.map(
+              ({ items, ...group }, i) =>
+                items.length && (
+                  <AutoCompleteMenuGroup key={i} {...group}>
+                    {items.map(({ ...item }) => (
                       <AutoCompleteMenuItem
                         {...item}
                         key={item.blockId ?? item.identifier}
-                        hoveringSome={hovering}
                         focused={
                           matchBlockIdOrIdentifier(item, focusedItem) ||
                           item.focused
@@ -360,41 +336,39 @@ export const AutoCompleteMenu = ({
                         onExecute={() => {
                           onExecuteItem?.(item);
                         }}
+                        onHover={() => setHoveredItem(item)}
                       />
-                    );
-                  })}
-                </AutoCompleteMenuGroup>
-              ) : null
+                    ))}
+                  </AutoCompleteMenuGroup>
+                )
             )}
           </div>
-          {(hovering || keybardNavigation) &&
-            hovoredItem?.explanation !== undefined && (
-              <AutoCompleteMenuFormulaTooltip
-                explanation={hovoredItem?.explanation}
-                syntax={hovoredItem?.syntax}
-                example={hovoredItem?.example}
-                formulaGroup={hovoredItem?.formulaGroup}
-              ></AutoCompleteMenuFormulaTooltip>
-            )}
+          {hovoredItem?.explanation && (
+            <AutoCompleteMenuFormulaTooltip
+              explanation={hovoredItem?.explanation}
+              syntax={hovoredItem?.syntax}
+              example={hovoredItem?.example}
+              formulaGroup={hovoredItem?.formulaGroup}
+            />
+          )}
         </div>
         <div css={footerStyles} data-testid="autocomplete-tooltip">
           <span>
             <span css={hotKeyStyle}>{isResult ? 'Enter' : 'Esc'}</span> to
             {isResult ? ' select' : ' dismiss'}
           </span>
-          {(hovering || keybardNavigation) &&
-            hovoredItem?.explanation !== undefined && (
-              <Link href={docs({}).page({ name: 'formulas' }).$}>
-                <span style={{ cursor: 'pointer' }}>
-                  Explore Docs{' '}
-                  <span css={exploreDocsLinkIconStyles}>
-                    <ArrowDiagonalTopRight />
-                  </span>
+          {hovoredItem?.explanation !== undefined && (
+            <Link href={docs({}).page({ name: 'formulas' }).$}>
+              <span style={{ cursor: 'pointer' }}>
+                Explore Docs{' '}
+                <span css={exploreDocsLinkIconStyles}>
+                  <ArrowDiagonalTopRight />
                 </span>
-              </Link>
-            )}
+              </span>
+            </Link>
+          )}
         </div>
       </div>
     </span>
-  ) : null;
+  );
 };
