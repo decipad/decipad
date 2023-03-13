@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, useCallback, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Remark } from 'react-remark';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
@@ -93,6 +93,8 @@ interface AutoCompleteMenuItemProps {
   readonly focused?: boolean;
   readonly hoveringSome?: boolean;
   readonly onExecute?: () => void;
+
+  readonly onHover?: () => void;
 }
 
 export const AutoCompleteMenuItem = ({
@@ -102,13 +104,15 @@ export const AutoCompleteMenuItem = ({
   focused = false,
   hoveringSome = false,
   onExecute = noop,
+  onHover = noop,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
 
   const [hovering, setHovering] = useState(false);
   const onMouseEnter = useCallback(() => {
     setHovering(true);
-  }, []);
+    onHover();
+  }, [onHover]);
   const onMouseLeave = useCallback(() => {
     setHovering(false);
   }, []);
@@ -127,13 +131,14 @@ export const AutoCompleteMenuItem = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  if (focused) {
-    itemRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }
+  useEffect(() => {
+    if (focused) {
+      itemRef.current?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
+  }, [focused]);
 
   return (
     <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
