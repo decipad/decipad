@@ -15,6 +15,11 @@ interface ColumnDefWithId {
   tableColumn: AST.TableColumn;
 }
 
+/**
+ * Uses `stripunit`, which is a language function that removes the
+ * unit from an AST node.
+ * @see misc-buildins.ts
+ */
 function addUnitToAst(
   node: AST.Expression,
   unit: AST.Expression | '%' | undefined
@@ -30,7 +35,7 @@ function addUnitToAst(
       );
     } else {
       // eslint-disable-next-line no-param-reassign
-      node = decilang<AST.Expression>`${node} ${unit}`;
+      node = decilang<AST.Expression>`stripunit(${node}) ${unit}`;
     }
   }
   return node;
@@ -53,8 +58,8 @@ export const DataMapping: InteractiveLanguageElement = {
       const varContent = decilang<AST.Expression>`${{
         name: getExprRef(element.source),
       }}`;
-      const unit = addUnitToAst(varContent, element.unit);
-      const newVar = decilang`${{ name: datasetName }} = ${unit}`;
+      const astMaybeUnit = addUnitToAst(varContent, element.unit);
+      const newVar = decilang`${{ name: datasetName }} = ${astMaybeUnit}`;
 
       const block = statementToIdentifiedBlock(element.id, newVar, datasetName);
       return [block];
