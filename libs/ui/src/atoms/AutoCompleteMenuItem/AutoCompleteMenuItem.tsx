@@ -141,7 +141,11 @@ export const AutoCompleteMenuItem = ({
   }, [focused]);
 
   return (
-    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
+    <div
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      spellCheck={false}
+    >
       <Tooltip
         side="right"
         theme="light"
