@@ -354,7 +354,6 @@ export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
 export const getDateFromAstForm = (
   segments: AST.Date['args']
 ): [bigint, Time.Specificity] => {
-  console.log('segments:', segments);
   if (segments[2] === 'quarter') {
     const quarter = (Number(segments[3]) - 1) * 4;
     const [dateNum] = getDateFromAstForm([
