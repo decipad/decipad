@@ -1,7 +1,6 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
 import DeciNumber, { N } from '@decipad/number';
-import { format, parse } from 'date-fns';
 import { AST, Unit } from '..';
 import { n, pairwise, getDefined } from '../utils';
 import { DateValue } from '../value';
@@ -211,15 +210,15 @@ export const cleanDate = (
     timeUnitToJSTimeIndex[specificity] + 1
   );
 
-  const result = arrayToDate(necessarySegments);
   if (specificity === 'quarter') {
     // we must treat quarters specially because
     // they must end on the beginning of the first month
     // otherwise, comparisons with roundings will fail.
-    const f = format(Number(date), "yyyy'Q'q");
-    return BigInt(parse(f, "yyyy'Q'q", new Date()).getTime());
+    const dateTime = DateTime.fromMillis(Number(date)).toUTC();
+    const startOfQuarter = dateTime.startOf('quarter');
+    return BigInt(startOfQuarter.toMillis());
   }
-
+  const result = arrayToDate(necessarySegments);
   return result;
 };
 
@@ -355,6 +354,17 @@ export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
 export const getDateFromAstForm = (
   segments: AST.Date['args']
 ): [bigint, Time.Specificity] => {
+  console.log('segments:', segments);
+  if (segments[2] === 'quarter') {
+    const quarter = (Number(segments[3]) - 1) * 4;
+    const [dateNum] = getDateFromAstForm([
+      'year',
+      segments[1],
+      'month',
+      BigInt(quarter),
+    ]);
+    return [dateNum, 'quarter'];
+  }
   const dateNum = arrayToDate([
     segments[1],
     segments[3],
