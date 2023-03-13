@@ -67,7 +67,7 @@ it('creates names for the computer to use (2)', () => {
 
   expect(stringified[1]).toMatchInlineSnapshot(`
     "(assign
-      (def Var1_1)
+      (def Var1)
       (noop))"
   `);
 });
@@ -97,34 +97,6 @@ it('tolerates empty var names', () => {
     "(assign
       (def Value_1)
       (noop))"
-  `);
-});
-
-it('tolerates repeated names', () => {
-  const [result] = replaceExprRefsWithPrettyRefs(
-    getIdentifiedBlocks(
-      'one = 1',
-      'one = 2',
-      'exprRef_block_0',
-      'exprRef_block_1'
-    )
-  );
-  const stringified = result.map(prettyPrintProgramBlock);
-  expect(stringified).toMatchInlineSnapshot(`
-    Array [
-      "(assign
-      (def one)
-      1)",
-      "(assign
-      (def one_1)
-      2)",
-      "(assign
-      (def Value_1)
-      (ref one))",
-      "(assign
-      (def Value_2)
-      (ref one_1))",
-    ]
   `);
 });
 
@@ -253,18 +225,18 @@ it('naming conflicts (2)', () => {
       "(assign
       (def Column1)
       2)",
-      "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
       "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table2).Column1))",
       "(assign
       (def Value_1)
-      (prop (ref Table1).Column1_1))",
+      (prop (ref Table1).Column1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_1))",
+      (prop (ref Table2).Column1))",
     ]
   `);
 });
@@ -315,18 +287,18 @@ it('naming conflicts (using IDs to refer)', () => {
       "(assign
       (def Column1)
       2)",
-      "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
-      "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1_1))",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1_1))",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1))",
       "(assign
       (def Value_1)
-      (prop (ref Table1).Column1_1))",
+      (prop (ref Table1).Column1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_1))",
+      (prop (ref Table2).Column1))",
     ]
   `);
 });
@@ -354,18 +326,18 @@ it('naming conflicts (using IDs to refer) (2)', () => {
       "(assign
       (def Column1)
       2)",
-      "(table-column-assign (tablepartialdef Table1) (coldef Column1_1) 2)",
-      "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1_1))",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
       "(table Table2)",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column1_1) 2)",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table2) (coldef Column2) (ref Column1))",
-      "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1_1))",
+      "(table-column-assign (tablepartialdef Table2) (coldef Column3) (prop (ref Table1).Column1))",
       "(assign
       (def Value_1)
-      (prop (ref Table1).Column1_1))",
+      (prop (ref Table1).Column1))",
       "(assign
       (def Value_2)
-      (prop (ref Table2).Column1_1))",
+      (prop (ref Table2).Column1))",
     ]
   `);
 });

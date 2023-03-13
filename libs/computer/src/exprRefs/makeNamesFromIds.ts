@@ -26,17 +26,14 @@ export const replaceExprRefsWithPrettyRefs = (
   const noLegacyTableColumnReferences =
     removeLegacyTableColumnReferences(autoAssigned);
 
-  // A = 1; A = 2  --->  A = 1; A_1 = 2
-  const [uniqueDefs, generatedDefs] = uniqueifyDefs(
-    noLegacyTableColumnReferences
-  );
-
   // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
   // exprRef_1234 = 1  --->  Value_1 = 1
   // exprRef_Table_Column_ID  --->  Table.Column
-  const [renamed, generatedNames] = replaceAllBlockIdReferences(uniqueDefs);
+  const [renamed, generatedNames] = replaceAllBlockIdReferences(
+    noLegacyTableColumnReferences
+  );
 
-  return [renamed, new Set([...generatedNames, ...generatedDefs])];
+  return [renamed, new Set(generatedNames)];
 };
 
 /** Make sure every non-assignment is an assignment to a block ID */
@@ -61,50 +58,6 @@ function plainExpressionsToAssignments(program: Program) {
       }
     })
   );
-}
-
-function uniqueifyDefs(program: Program): [Program, Set<string>] {
-  const names = new Set<string>();
-  const colNames = new Set<string>();
-  const renamed = new Set<string>();
-
-  program = program.map(
-    produce((block: ProgramBlock) => {
-      if (block.type === 'identified-block') {
-        const stat = block.block.args[0];
-
-        const currentColumn = getDefinedColumn(stat);
-        if (currentColumn) {
-          const newName = tryVarNames(
-            currentColumn,
-            (name) => !names.has(name)
-          );
-          if (currentColumn !== newName) {
-            renamed.add(newName);
-          }
-          colNames.add(newName);
-          setDefinedSymbolOrColumn(stat, newName);
-
-          return;
-        }
-
-        const currentSymbol = getDefinedSymbol(stat);
-        if (currentSymbol) {
-          const newName = tryVarNames(
-            currentSymbol,
-            (name) => !names.has(name)
-          );
-          if (currentSymbol !== newName) {
-            renamed.add(newName);
-          }
-          names.add(newName);
-          setDefinedSymbolOrColumn(stat, newName);
-        }
-      }
-    })
-  );
-
-  return [program, renamed];
 }
 
 function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
@@ -222,24 +175,4 @@ function getDefinedColumn(arg0: AST.Statement) {
       return arg0.args[1].args[0];
   }
   return undefined;
-}
-
-function setDefinedSymbolOrColumn(arg0: AST.Statement, newSymbol: string) {
-  switch (arg0.type) {
-    case 'table-column-assign':
-      arg0.args[1].args[0] = newSymbol;
-      break;
-    case 'assign':
-    case 'matrix-assign':
-    case 'categories':
-    case 'function-definition':
-    case 'table':
-      arg0.args[0].args[0] = newSymbol;
-      break;
-    default: {
-      if (!isExpression(arg0)) {
-        throw new Error('panic');
-      }
-    }
-  }
 }
