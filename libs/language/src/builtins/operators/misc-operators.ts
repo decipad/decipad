@@ -59,7 +59,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         Type.combine(range.isRange(), date.isDate(), t.boolean()),
     },
   ]),
-  value: {
+  stripunit: {
     argCount: 1,
     fnValues: ([expression]) => expression,
     functor: ([expression]) =>
@@ -67,7 +67,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     explanation:
       'Removes the unit from an expression and returns just the number. \n\nExample: `value(5 minutes)`',
   },
-  unit: {
+  getunit: {
     argCount: 1,
     fnValues: () => new NumberValue(1),
     functor: ([expression]) => expression,

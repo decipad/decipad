@@ -53,20 +53,20 @@ it('knows whether a range contains a value', () => {
 });
 
 it('can un-unit stuff', async () => {
-  expect(await runCode('value(10 kilometers)')).toMatchInlineSnapshot(`
+  expect(await runCode('stripunit(10 kilometers)')).toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(10000),
     }
   `);
-  expect(await runCode('value(32891 bananas per johns miles)'))
+  expect(await runCode('stripunit(32891 bananas per johns miles)'))
     .toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(32891),
     }
   `);
-  expect(await runCode('value(420 bruhs)')).toMatchInlineSnapshot(`
+  expect(await runCode('stripunit(420 bruhs)')).toMatchInlineSnapshot(`
     Object {
       "type": number,
       "value": DeciNumber(420),
@@ -75,7 +75,7 @@ it('can un-unit stuff', async () => {
   expect(
     await runCode(`
       x = 420 hours
-      value(x)
+      stripunit(x)
     `)
   ).toMatchInlineSnapshot(`
     Object {
@@ -86,7 +86,7 @@ it('can un-unit stuff', async () => {
 });
 
 it('should throw error when un-uniting non numbers', async () => {
-  expect(await runCode('value("not a number")')).toMatchInlineSnapshot(`
+  expect(await runCode('stripunit("not a number")')).toMatchInlineSnapshot(`
     Object {
       "type": InferError expected-but-got,
       "value": "not a number",
@@ -95,20 +95,20 @@ it('should throw error when un-uniting non numbers', async () => {
 });
 
 it('removes the value and shows only the units', async () => {
-  expect(await runCode('unit(10 kilometers)')).toMatchInlineSnapshot(`
+  expect(await runCode('getunit(10 kilometers)')).toMatchInlineSnapshot(`
     Object {
       "type": meters,
       "value": DeciNumber(1),
     }
   `);
-  expect(await runCode('unit(32891 bananas per johns miles)'))
+  expect(await runCode('getunit(32891 bananas per johns miles)'))
     .toMatchInlineSnapshot(`
     Object {
       "type": bananas.johns^-1.miles,
       "value": DeciNumber(1),
     }
   `);
-  expect(await runCode('unit(420 bruhs)')).toMatchInlineSnapshot(`
+  expect(await runCode('getunit(420 bruhs)')).toMatchInlineSnapshot(`
     Object {
       "type": bruhs,
       "value": DeciNumber(1),
@@ -117,7 +117,7 @@ it('removes the value and shows only the units', async () => {
   expect(
     await runCode(`
       x = 420 hours
-      unit(x)
+      getunit(x)
     `)
   ).toMatchInlineSnapshot(`
     Object {
