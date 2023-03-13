@@ -51,7 +51,7 @@ const combineFormats = (
   return formats;
 };
 
-const timeZoneFormats = ['X', 'XX', 'XXX', 'XXXX', 'XXXXX'];
+const timeZoneFormats = ['', 'X', 'XX', 'XXX', 'XXXX', 'XXXXX'];
 
 const combineWithAndWithoutTimezone = (formats: string[]) =>
   combineFormats(formats, timeZoneFormats, '');
@@ -114,11 +114,9 @@ export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
 
 const dateFormatsForSpecificity = (
   specificity: Time.Specificity
-): Record<Time.Specificity, string[]> => {
-  return Object.fromEntries(
-    Object.entries(dateFormats()).filter(([s]) => specificity === s)
-  ) as Record<Time.Specificity, DateFormat[]>;
-};
+): Partial<Record<Time.Specificity, string[]>> => ({
+  [specificity]: dateFormats()[specificity],
+});
 
 interface ParseDateResult {
   format: string;
@@ -140,7 +138,7 @@ export const parseDate = (
       ? dateFormatsForSpecificity(specificity)
       : dateFormats();
   for (const spec of Object.keys(formats) as Array<Time.Specificity>) {
-    const formatStrings = formats[spec];
+    const formatStrings = formats[spec] ?? [];
     for (const format of formatStrings) {
       const date = parse(value, format, new Date());
       if (isValidDate(date)) {
