@@ -53,6 +53,7 @@ export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
 }
@@ -61,14 +62,17 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   tableName,
   columns,
   aggregationTypes,
+  roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
 }: DataViewLayoutProps) => {
-  const groups = useDataViewLayoutData(
+  const groups = useDataViewLayoutData({
+    tableName,
     columns,
     aggregationTypes,
-    expandedGroups
-  );
+    roundings,
+    expandedGroups,
+  });
 
   const table = useMemo(
     () =>
