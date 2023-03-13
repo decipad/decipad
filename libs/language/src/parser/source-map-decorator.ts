@@ -20,6 +20,7 @@ const typesWithArgs = new Set<AST.Node['type']>([
   'generic-list',
   'range',
   'sequence',
+  'property-access',
 ]);
 
 export function sourceMapDecorator(

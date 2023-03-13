@@ -190,7 +190,7 @@ export async function evaluate(
     }
     case 'property-access': {
       const tableOrRow = await evaluate(realm, node.args[0]);
-      return getProperty(tableOrRow, node.args[1]);
+      return getProperty(tableOrRow, getIdentifierString(node.args[1]));
     }
     case 'table-column-assign': {
       return evaluateColumnAssign(realm, node);

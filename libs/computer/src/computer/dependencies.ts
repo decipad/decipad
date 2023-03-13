@@ -66,8 +66,12 @@ export const dependencies = (
       case 'sequence': {
         return findRefs(node.args[0]);
       }
+      case 'colref': {
+        return []; // handled below
+      }
       case 'property-access': {
-        const [table, column] = node.args;
+        const [table, colAst] = node.args;
+        const column = getIdentifierString(colAst);
         if (table.type === 'ref') {
           return unique([...findRefs(table), `${table.args[0]}::${column}`]);
         }

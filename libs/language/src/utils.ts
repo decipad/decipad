@@ -224,7 +224,7 @@ export function funcDef(
 
 export function prop(thing: string | AST.Expression, propName: string) {
   const asExp = typeof thing === 'string' ? n('ref', thing) : thing;
-  return n('property-access', asExp, propName);
+  return n('property-access', asExp, n('colref', propName));
 }
 
 export function getOfType<
@@ -302,6 +302,7 @@ const identifierTypesSet = new Set([
   'generic-identifier',
   'funcref',
   'coldef',
+  'colref',
   'externalref',
 ]);
 

@@ -50,6 +50,13 @@ export interface Ref {
   end?: Pos;
 }
 
+export interface ColRef {
+  type: 'colref';
+  args: [colName: string];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface ExternalRef {
   type: 'externalref';
   args: [randomId: string];
@@ -82,6 +89,7 @@ export type Identifier =
   | Ref
   | FuncRef
   | ExternalRef
+  | ColRef
   | GenericIdentifier
   | Def
   | TableDef
@@ -240,7 +248,7 @@ export interface Tiered {
 
 export interface PropertyAccess {
   type: 'property-access';
-  args: [Expression, string];
+  args: [Expression, ColRef];
   start?: Pos;
   end?: Pos;
 }
