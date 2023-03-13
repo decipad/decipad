@@ -6,10 +6,15 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
-import * as plate from '@udecode/plate-common';
+import * as plate from '@udecode/plate';
 import { DragEvent } from 'react';
 import { onDragStartTableCellResult } from '@decipad/editor-components';
 import { onDropTableCellResult } from './onDropTableCellResult';
+
+jest.mock('@udecode/plate', () => ({
+  __esModule: true,
+  ...jest.requireActual('@udecode/plate'),
+}));
 
 const testStorage = new Map();
 
