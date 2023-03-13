@@ -61,7 +61,7 @@ const dataItems = () => [
     title: 'Data Mapping',
     description: 'Turns a source of data into a transformed version',
     icon: <TableSlash />,
-    enabled: true,
+    enabled: isFlagEnabled('DATA_MAPPINGS'),
     extraSearchTerms: [],
   },
 ];
