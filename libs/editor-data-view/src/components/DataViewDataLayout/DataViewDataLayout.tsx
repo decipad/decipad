@@ -38,6 +38,7 @@ export interface SmartProps {
     value: Result.ColumnLike<Result.Comparable>;
     name: string;
   };
+  roundings: Array<string | undefined>;
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
   rowSpan?: number;
@@ -115,6 +116,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 index={index}
                 tableName={tableName}
                 element={element}
+                roundings={roundings}
                 aggregationType={aggregationTypes[element.columnIndex]}
                 Header={DataViewHeader}
                 SmartCell={SmartCell}

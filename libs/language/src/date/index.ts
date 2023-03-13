@@ -1,6 +1,7 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
 import DeciNumber, { N } from '@decipad/number';
+import { format, parse } from 'date-fns';
 import { AST, Unit } from '..';
 import { n, pairwise, getDefined } from '../utils';
 import { DateValue } from '../value';
@@ -210,7 +211,16 @@ export const cleanDate = (
     timeUnitToJSTimeIndex[specificity] + 1
   );
 
-  return arrayToDate(necessarySegments);
+  const result = arrayToDate(necessarySegments);
+  if (specificity === 'quarter') {
+    // we must treat quarters specially because
+    // they must end on the beginning of the first month
+    // otherwise, comparisons with roundings will fail.
+    const f = format(Number(date), "yyyy'Q'q");
+    return BigInt(parse(f, "yyyy'Q'q", new Date()).getTime());
+  }
+
+  return result;
 };
 
 export const dateToArray = (date: Date | number | bigint) => {
