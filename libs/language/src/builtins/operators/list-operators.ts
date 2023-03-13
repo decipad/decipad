@@ -107,7 +107,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     functionSignature: 'column<number>:A -> A',
     explanation: 'Increments between values in a column.',
     syntax: 'stepgrowth(Table.Column)',
-    example: 'stepgrowth(SalaryOverYears.Amount)',
+    example: 'stepgrowth(SalaryYears.Amount)',
     formulaGroup: 'Columns',
   },
   grow: {
@@ -146,6 +146,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     syntax: 'transpose(Matrix)',
     example: 'transpose(Years)',
     formulaGroup: 'Algebra',
+    hidden: true,
   },
 
   sort: {
