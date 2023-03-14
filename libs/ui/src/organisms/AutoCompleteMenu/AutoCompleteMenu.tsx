@@ -1,5 +1,6 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
-import { css } from '@emotion/react';
+import { css, useContext } from '@emotion/react';
 import { dequal } from 'dequal';
 import {
   ComponentProps,
@@ -162,6 +163,7 @@ export const AutoCompleteMenu = ({
   top = true,
   result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
+  const clientEvent = useContext(ClientEventsContext);
   const isResult = result !== '';
   const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
     () => [
@@ -392,7 +394,18 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovoredItem?.explanation !== undefined && (
-            <Link href={docs({}).page({ name: 'formulas' }).$}>
+            <Link
+              href={docs({}).page({ name: 'formulas' }).$}
+              onClick={() =>
+                clientEvent({
+                  type: 'action',
+                  action: 'visit docs',
+                  props: {
+                    source: 'Autocomplete Menu',
+                  },
+                })
+              }
+            >
               <span style={{ cursor: 'pointer' }}>
                 Explore Docs{' '}
                 <span css={exploreDocsLinkIconStyles}>
