@@ -37,7 +37,6 @@ import {
   useState,
 } from 'react';
 import { Path } from 'slate';
-import { useFocused, useSelected } from 'slate-react';
 import { defaultMoveNode } from '../utils/useDnd';
 
 interface DropdownWidgetOptions {
@@ -58,19 +57,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // the name of the variable/result.
   const [loaded, setLoaded] = useState(false);
 
-  const selected = useSelected();
-  const focused = useFocused();
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
-
-  // Avoids flickers, if the user clicked away when menu is open,
-  // the state still thinks it is open, so if the user clicked again,
-  // the menu would open and instanly close.
-  useEffect(() => {
-    if (!(selected && focused)) {
-      setOpenMenu(false);
-    }
-  }, [selected, focused]);
 
   const editor = useTEditorRef();
   const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
@@ -240,7 +228,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         <VariableEditor variant="display" readOnly={readOnly} element={element}>
           <DisplayWidget
             dropdownContent={allResults}
-            openMenu={openMenu && focused && selected}
+            openMenu={openMenu}
             onChangeOpen={setOpenMenu}
             selectedId={element.blockId}
             setSelectedId={changeResult}

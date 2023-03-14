@@ -50,10 +50,10 @@ const iconStyles = css({
 export type SelectItemTypes = 'column';
 export interface SelectItems {
   item: string;
+  group?: string;
   blockId?: string;
   type?: SelectItemTypes;
   focused?: boolean;
-  itemValue?: Result.Result;
   icon?: ReactNode;
 }
 

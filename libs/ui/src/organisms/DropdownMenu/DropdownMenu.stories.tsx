@@ -7,7 +7,7 @@ const args: Omit<DropdownMenuProps, 'children'> = {
   open: true,
   setOpen: noop,
   isReadOnly: false,
-  items: [
+  groups: [
     {
       item: 'Hello',
       focused: true,

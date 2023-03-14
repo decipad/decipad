@@ -67,7 +67,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     element.smartSelection,
   ]);
 
-  const dropdownIds: SelectItems[] = useMemo(
+  const dropdownIds: Array<SelectItems> = useMemo(
     () =>
       element.options.map((n) => ({
         item: n.value,
@@ -232,8 +232,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         setOpen={setDropdownOpen}
         isReadOnly={readOnly}
-        items={!element.smartSelection ? dropdownIds : []}
-        otherItems={element.smartSelection ? otherItems : []}
+        groups={dropdownIds}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={onEditOption}
