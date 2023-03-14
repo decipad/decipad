@@ -120,7 +120,7 @@ it('displays the "Select a table" component if no table selected', async () => {
 });
 
 it('displays a warning if no tables exist', async () => {
-  const plotParams: ComponentProps<typeof PlotBlock> = {
+  const plotPropsNoSources: ComponentProps<typeof PlotBlock> = {
     title: 'Title',
     readOnly: false,
     result,
@@ -128,7 +128,7 @@ it('displays a warning if no tables exist', async () => {
   };
 
   const { queryByText } = render(
-    <PlotBlock {...plotParams} readOnly={false} />
+    <PlotBlock {...plotPropsNoSources} readOnly={false} />
   );
 
   const text =
