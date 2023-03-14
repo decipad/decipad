@@ -11,7 +11,6 @@ import {
 import {
   assertElementType,
   hasLayoutAncestor,
-  safeDelete,
   useElementMutatorCallback,
   useNodePath,
   wrapIntoColumns,
@@ -24,14 +23,10 @@ import {
 import {
   ELEMENT_CODE_LINE,
   findNode,
-  findNodePath,
   getNodeString,
   moveNodes,
-  PlateEditor,
-  serializeHtml,
   withoutNormalizing,
 } from '@udecode/plate';
-import copy from 'copy-to-clipboard';
 import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
 import {
   ComponentProps,
@@ -56,7 +51,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [openMenu, setOpenMenu] = useState(false);
-  const [deleted, setDeleted] = useState(false);
 
   // Because we only calculate results when the dropdown is open,
   // we must have the exception for this when the component hasn't yet rendered.
@@ -84,20 +78,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const res = useResult(element.blockId);
   const computer = useComputer();
-
-  const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
-    if (path) {
-      setDeleted(true);
-      safeDelete(editor, path);
-    }
-  }, [editor, element]);
-
-  const onCopy = useCallback(() => {
-    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
-      format: 'text/html',
-    });
-  }, [editor, element]);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy
@@ -167,7 +147,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   );
 
   const path = useNodePath(element);
-  const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
+  const isHorizontal = path && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
@@ -246,8 +226,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [changeResult, element.blockId, allResults.length, loaded]);
 
-  if (deleted) return <></>;
-
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock
@@ -259,13 +237,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         getAxis={getAxis}
         onDrop={onDrop}
       >
-        <VariableEditor
-          variant="display"
-          onCopy={onCopy}
-          onDelete={onDelete}
-          readOnly={readOnly}
-          element={element}
-        >
+        <VariableEditor variant="display" readOnly={readOnly} element={element}>
           <DisplayWidget
             dropdownContent={allResults}
             openMenu={openMenu && focused && selected}
