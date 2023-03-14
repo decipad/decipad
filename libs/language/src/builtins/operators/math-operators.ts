@@ -212,6 +212,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   floor: {
     aliasFor: 'rounddown',
+    explanation: 'Rounds a number down.',
+    formulaGroup: 'Numbers',
+    syntax: 'floor(Number, [Precision])',
+    example: 'floor(3.145) \nfloor(3.145, 2)',
   },
   max: {
     argCount: 1,
