@@ -11,7 +11,7 @@ export const rotate = <TElement>(
   const result = [];
   while (colIndex < cellsPerRow) {
     const newRow: Array<Element<TElement>> = [];
-    for (const row of table.reverse()) {
+    for (const row of table) {
       const cell = row[colIndex];
       if (cell) {
         newRow.push({

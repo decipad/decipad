@@ -77,6 +77,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     aggregationTypes,
     roundings,
     expandedGroups,
+    includeTotal: true,
   });
 
   const table = useMemo(

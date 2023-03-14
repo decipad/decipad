@@ -6,12 +6,14 @@ interface LayoutPowerDataProps {
   columns: VirtualColumn[];
   aggregationTypes: Array<AggregationKind | undefined>;
   expandedGroups: string[] | undefined;
+  includeTotal?: boolean;
 }
 
 export const layoutPowerData = async ({
   columns,
   aggregationTypes,
   expandedGroups,
+  includeTotal = true,
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
   const rootGroups = await generateGroups({
     columns,
@@ -21,13 +23,12 @@ export const layoutPowerData = async ({
     previousColumns: [],
   });
 
-  const totalGroup = generateTotalGroup({
-    columns,
-    aggregationTypes,
-  });
+  const totalGroup =
+    includeTotal &&
+    generateTotalGroup({
+      columns,
+      aggregationTypes,
+    });
 
-  return Promise.all([
-    ...rootGroups,
-    ...(totalGroup != null ? [totalGroup] : []),
-  ]);
+  return Promise.all([...rootGroups, ...(totalGroup ? [totalGroup] : [])]);
 };
