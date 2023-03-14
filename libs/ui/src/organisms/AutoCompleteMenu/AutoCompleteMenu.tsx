@@ -12,6 +12,7 @@ import {
   useContext,
 } from 'react';
 import Fuse from 'fuse.js';
+import { once } from 'ramda';
 import { docs } from '@decipad/routing';
 import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
@@ -143,6 +144,15 @@ type ItemBlockId = {
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
 
+const searchOptions = once(
+  (): Fuse.IFuseOptions<AutoCompleteGroup['items'][0]> => ({
+    keys: ['identifier'],
+    isCaseSensitive: false,
+    shouldSort: true,
+    threshold: 0.0,
+  })
+);
+
 const matchBlockIdOrIdentifier = (
   a: ItemBlockId,
   b: ItemBlockId | undefined
@@ -195,12 +205,7 @@ export const AutoCompleteMenu = ({
       groups.map(
         (group): SearchGroup => ({
           group,
-          index: new Fuse(group.items, {
-            keys: ['identifier'],
-            isCaseSensitive: false,
-            shouldSort: true,
-            threshold: 0.0,
-          }),
+          index: new Fuse(group.items, searchOptions()),
         })
       ),
     [groups, search]
