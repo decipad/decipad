@@ -37,7 +37,7 @@ export const testGetValue = async (
 export const testGetType = (
   getType: DirectiveImpl['getType'],
   ...args: [Context | AST.Node, ...AST.Node[]]
-): Promise<Type> => {
+): Type => {
   // Allow passing a context along with the args, it's useful for testing
   const [firstArg, ...restArgs] = args;
   const ctx = isNode(firstArg) ? makeContext() : firstArg;
