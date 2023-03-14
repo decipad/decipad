@@ -196,15 +196,10 @@ export const AutoCompleteMenu = ({
         (group): SearchGroup => ({
           group,
           index: new Fuse(group.items, {
-            keys: [
-              'identifier',
-              'explanation',
-              'syntax',
-              'example',
-              'formulaGroup',
-            ],
+            keys: ['identifier'],
             isCaseSensitive: false,
             shouldSort: true,
+            threshold: 0.0,
           }),
         })
       ),
