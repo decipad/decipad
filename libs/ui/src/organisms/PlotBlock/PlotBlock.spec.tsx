@@ -56,7 +56,7 @@ const plotParams: (
     'source var name option 2',
   ],
   columnNameOptions: ['column name option 1', 'column name option 2'],
-  markType: markType,
+  markType,
   xColumnName: 'x column name',
   yColumnName: 'y column name',
   sizeColumnName: 'size column name',
