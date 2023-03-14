@@ -33,7 +33,7 @@ const dataItems = () => [
     description: 'Create a number',
     icon: <Value />,
     enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
-    extraSearchTerms: ['john', 'number', 'input'],
+    extraSearchTerms: ['number', 'input'],
   },
   {
     command: 'structured-code-line',
