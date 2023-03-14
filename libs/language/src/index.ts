@@ -80,15 +80,19 @@ export {
 } from './utils';
 export { linearizeType } from './dimtools/common';
 export type { Unit };
-export * from './isValue';
+export * from './simpleValues';
 
 export type ExternalDataMap = Map<string, Result>;
 
 export interface AutocompleteName {
+  syntax?: string;
+  example?: string;
+  formulaGroup?: string;
   kind: 'function' | 'variable' | 'column';
   type: SerializedType;
   name: string;
   inTable?: string;
+  explanation?: string;
   blockId?: string;
   isLocal?: boolean;
 }
@@ -98,7 +102,7 @@ let cachedBuiltins: AutocompleteName[] | null = null;
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
     cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
-      if (operator.operatorKind) {
+      if (operator.operatorKind || operator.hidden) {
         return [];
       }
       return {
@@ -106,6 +110,10 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         type: serializeType(t.functionPlaceholder(name, undefined)),
         name,
         blockId: undefined,
+        explanation: operator.explanation,
+        example: operator.example,
+        syntax: operator.syntax,
+        formulaGroup: operator.formulaGroup,
       };
     });
   }

@@ -22,8 +22,10 @@ export const createOrUpdateSnapshot = async (
     await data.docsyncsnapshots.query({
       IndexName: 'byDocsyncId',
       KeyConditionExpression: 'docsync_id = :docsync_id',
+      FilterExpression: 'snapshotName = :name ',
       ExpressionAttributeValues: {
         ':docsync_id': notebookId,
+        ':name': snapshotName,
       },
     })
   ).Items;
@@ -66,13 +68,21 @@ export const createOrUpdateSnapshot = async (
 
 export const getSnapshots = async ({ notebookId }: { notebookId: ID }) => {
   const data = await tables();
-  return (
+  const snapshots = (
     await data.docsyncsnapshots.query({
       IndexName: 'byDocsyncId',
       KeyConditionExpression: 'docsync_id = :docsync_id',
+      FilterExpression: 'isBackup <> :backup ',
       ExpressionAttributeValues: {
         ':docsync_id': notebookId,
+        ':backup': true,
       },
     })
   ).Items;
+
+  // we need to convert dates into ms again
+  return snapshots.map((ss) => ({
+    ...ss,
+    updatedAt: ss.updatedAt * 1000,
+  }));
 };

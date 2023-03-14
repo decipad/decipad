@@ -19,7 +19,7 @@
 
 ## Set up
 
-For you to be able to run Deci locally, you need to have Node.js version 16.x installed.
+For you to be able to run Deci locally, you need to have Node.js version 16 installed, at least v16.14.
 
 If you don't already, you can go to [the Node.js official website](https://nodejs.org/en/) to download and run the installer.
 
@@ -179,6 +179,22 @@ npx playwright test <<test-name-pattern>>  [--debug]
 > To run the E2E tests individually you will need the local sandbox server running (which you can start with `yarn serve:all` on a different terminal).
 
 Interesting options are `--headless` (don't show a window) and `--watch` (don't close after running).
+
+## If your deployment failed
+
+You will see a message like this:
+
+```json
+{ "message": "Not Found" }
+```
+
+1. Just run the following command to delete the stack:
+
+   ```bash
+   scripts/aws-delete-stack.sh DecipadBackendStagingXXXX
+   ```
+
+2. Then re-run the deployment github action.
 
 ## Private deploys and fast client updates
 

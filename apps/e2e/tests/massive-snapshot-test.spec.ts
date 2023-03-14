@@ -38,7 +38,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
-      JSON.stringify(notebookSource),
+      Buffer.from(JSON.stringify(notebookSource), 'utf-8').toString('base64'),
       page
     );
   });
@@ -72,7 +72,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   // eslint-disable-next-line playwright/no-skipped-test
-  test.skip('navigates to published notebook link', async () => {
+  test('navigates to published notebook link', async () => {
     await page.waitForSelector('role=button[name="Link Copy"]');
 
     publishedNotebookPage = await randomUser.newPage();
@@ -87,7 +87,7 @@ test.describe('Loading and snapshot of big notebook', () => {
   });
 
   // eslint-disable-next-line playwright/no-skipped-test
-  test.skip('a random user can duplicate', async () => {
+  test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
     await waitForEditorToLoad(publishedNotebookPage);
@@ -96,14 +96,14 @@ test.describe('Loading and snapshot of big notebook', () => {
     );
 
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
-      21
+      24
     );
     await expect(page.locator('[data-slate-editor] p')).toHaveCount(7);
   });
 
   // TODO: ENG-1891 fix this test
   // eslint-disable-next-line playwright/no-skipped-test
-  test.skip('navigates to published notebook link incognito', async () => {
+  test('navigates to published notebook link incognito', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
     await navigateToNotebook(publishedNotebookPage, notebookId);

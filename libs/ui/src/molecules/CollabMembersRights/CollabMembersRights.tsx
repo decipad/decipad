@@ -2,13 +2,15 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { noop } from 'lodash';
 import { Avatar } from '../../atoms';
-import { p12Medium, p14Medium } from '../../primitives';
+import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { CollabAccessDropdown } from '..';
 import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
+import { PermissionType } from '../../types';
 
 type CollabMembersRightsProps = {
   usersWithAccess?: NotebookAvatar[] | null;
   onRemoveCollaborator?: (userId: string) => void;
+  onChangePermission?: (userId: string, permission: PermissionType) => void;
 };
 
 const collaboratorStyles = css({
@@ -21,6 +23,11 @@ const collaboratorStyles = css({
 const avatarStyles = css({
   width: '28px',
   height: '28px',
+});
+
+const userDetailsStyles = css({
+  flex: 1,
+  minWidth: 0,
 });
 
 const groupStyles = css({
@@ -38,10 +45,15 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
   onRemoveCollaborator = noop,
+  onChangePermission = noop,
 }) => {
   if (!usersWithAccess?.length) {
     return null;
   }
+
+  const sortedUsersWithAccess = usersWithAccess.sort((a, b) => {
+    return a.user.name.localeCompare(b.user.name);
+  });
 
   return (
     <>
@@ -50,19 +62,31 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
       </div>
 
       <div css={groupStyles}>
-        {usersWithAccess.map(({ user, permission }) => (
+        {sortedUsersWithAccess.map(({ user, permission }) => (
           <div css={collaboratorStyles} key={user.id}>
             <div css={avatarStyles}>
               <Avatar name={user.name} email={user.email || ''} />
             </div>
             {user.email === user.name ? (
-              <div css={{ flex: 1 }}>
-                <div css={css(p12Medium)}>{user.email}</div>
+              <div css={userDetailsStyles}>
+                <div
+                  css={css(p12Medium, ellipsis)}
+                  title={user.email ?? undefined}
+                >
+                  {user.email}
+                </div>
               </div>
             ) : (
-              <div css={{ flex: 1 }}>
-                <div css={css(p14Medium)}>{user.name}</div>
-                <div css={css(p12Medium)}>{user.email}</div>
+              <div css={userDetailsStyles}>
+                <div css={css(p14Medium, ellipsis)} title={user.name}>
+                  {user.name}
+                </div>
+                <div
+                  css={css(p12Medium, ellipsis)}
+                  title={user.email ?? undefined}
+                >
+                  {user.email}
+                </div>
               </div>
             )}
 
@@ -70,6 +94,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
               currentPermission={permission}
               isActivatedAccount={!!user.onboarded}
               onRemove={() => onRemoveCollaborator(user.id)}
+              onChange={(newPerm) => onChangePermission(user.id, newPerm)}
             />
           </div>
         ))}

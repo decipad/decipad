@@ -44,6 +44,24 @@ export const attachmentUrl = (padId: string, attachmentId: string): string => {
   return `${appConfig.urlBase}${appConfig.apiPathBase}/pads/${padId}/attachments/${attachmentId}`;
 };
 
+export const getAttachmentContent = async (
+  fileName: string
+): Promise<Buffer> => {
+  const result = await s3
+    .getObject({
+      Bucket,
+      Key: fileName,
+    })
+    .promise();
+
+  const content = result.Body;
+  if (!Buffer.isBuffer(content)) {
+    throw new Error('Expected buffer as response from s3.getObject');
+  }
+
+  return content;
+};
+
 export async function getCreateAttachmentForm(
   padId: string,
   fileName: string,
@@ -81,7 +99,7 @@ export async function getCreateAttachmentForm(
   });
 }
 
-export async function getSize(fileName: string): Promise<number> {
+export const getSize = async (fileName: string): Promise<number> => {
   return new Promise((resolve, reject) => {
     try {
       s3.headObject(
@@ -105,9 +123,9 @@ export async function getSize(fileName: string): Promise<number> {
       reject(err);
     }
   });
-}
+};
 
-export async function getURL(fileName: string): Promise<string> {
+export const getURL = async (fileName: string): Promise<string> => {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
@@ -118,9 +136,9 @@ export async function getURL(fileName: string): Promise<string> {
       Expires: maxAttachmentDownloadTokenExpirationSeconds,
     })
     .then(fixURL);
-}
+};
 
-export async function remove(fileName: string) {
+export const remove = async (fileName: string) => {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
@@ -129,4 +147,14 @@ export async function remove(fileName: string) {
     Bucket,
     Key: fileName,
   });
-}
+};
+
+export const duplicate = async (from: string, to: string) => {
+  return s3
+    .copyObject({
+      Bucket,
+      CopySource: `${Bucket}/${from}`,
+      Key: to,
+    })
+    .promise();
+};

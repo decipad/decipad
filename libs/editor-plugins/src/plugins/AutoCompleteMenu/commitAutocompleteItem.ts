@@ -1,11 +1,14 @@
 import { MyEditor } from '@decipad/editor-types';
 import {
-  insertText,
+  deleteText,
   getEditorString,
-  setSelection,
   getPointBefore,
+  getStartPoint,
+  insertText,
+  select,
+  setSelection,
 } from '@udecode/plate';
-import { BaseEditor, Range, Transforms, BasePoint, Editor } from 'slate';
+import { BasePoint, Range } from 'slate';
 import type { MenuItem } from './AutoCompleteMenu';
 
 export const commitAutocompleteItem = (
@@ -16,8 +19,8 @@ export const commitAutocompleteItem = (
   const pointBefore = Range.start(at);
   const characterBefore = getCharacterBeforeCursor(editor, pointBefore);
 
-  Transforms.select(editor as BaseEditor, at);
-  Transforms.delete(editor as BaseEditor);
+  select(editor, at);
+  deleteText(editor);
 
   let toInsert = '';
 
@@ -53,6 +56,6 @@ const needsSpaceAfter = (character: string) =>
 
 const getCharacterBeforeCursor = (editor: MyEditor, cursor: BasePoint) =>
   getEditorString(editor, {
-    anchor: Editor.start(editor as BaseEditor, cursor.path),
+    anchor: getStartPoint(editor, cursor.path),
     focus: { path: cursor.path, offset: cursor.offset },
   }).slice(-1);

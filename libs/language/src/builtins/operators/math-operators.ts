@@ -3,7 +3,7 @@ import produce from 'immer';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
 import { getDefined, zip } from '@decipad/utils';
 import { RuntimeError, Realm } from '../../interpreter';
-import { getInstanceof, multiplyMultipliers } from '../../utils';
+import { getInstanceof } from '../../utils';
 import { InferError, Type, build as t } from '../../type';
 import {
   fromJS,
@@ -58,26 +58,6 @@ const exponentiationFunctor = (
   } else {
     return binopFunctor([a, removeUnit(b)]);
   }
-};
-
-const roundFunctor: BuiltinSpec['functor'] = ([
-  n,
-  decimalPrecision = t.number(),
-]) => Type.combine(decimalPrecision.isScalar('number'), n.isScalar('number'));
-
-const roundWrap = (
-  round: (f: DeciNumber, decimalPrecisionValue: number) => DeciNumber
-): BuiltinSpec['fn'] => {
-  return ([nValue, decimalPrecisionValue], [type] = []) => {
-    const n = getInstanceof(nValue, DeciNumber);
-    const multiplier = multiplyMultipliers(type.unit);
-    const decimalPrecision = decimalPrecisionValue
-      ? getInstanceof(decimalPrecisionValue, DeciNumber)
-      : ZERO;
-    // in order for the round function to round at the correct precision, we need to first divide by
-    // the unit multiplier, do the rouding, and *then* multiply by it at the end.
-    return round(n.div(multiplier), decimalPrecision.valueOf()).mul(multiplier);
-  };
 };
 
 const firstArgumentReducedFunctor = ([t]: Type[]) => t.reduced();
@@ -163,36 +143,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     fn: ([n]) => Math.abs(n as number),
     functionSignature: 'number:R -> R',
-  },
-  round: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.round(decimalPlaces)
-    ),
-  },
-  roundup: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.ceil(decimalPlaces)
-    ),
-  },
-  ceil: {
-    aliasFor: 'roundup',
-  },
-  rounddown: {
-    argCount: [1, 2],
-    noAutoconvert: true,
-    functor: roundFunctor,
-    fn: roundWrap((n: DeciNumber, decimalPlaces: number) =>
-      n.floor(decimalPlaces)
-    ),
-  },
-  floor: {
-    aliasFor: 'rounddown',
+    explanation: 'Absolute value of a number.',
+    formulaGroup: 'Numbers',
+    syntax: 'abs(Number)',
+    example: 'abs(-$300)',
   },
   max: {
     argCount: 1,
@@ -200,6 +154,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: max,
+    explanation: 'Maximum value of a column.',
+    syntax: 'max(Table.Column)',
+    formulaGroup: 'Columns',
+    example: 'max(Prices.Discount)',
   },
   min: {
     argCount: 1,
@@ -207,6 +165,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     functor: firstArgumentReducedFunctor,
     fnValues: min,
+    explanation: 'Minimum value of a column.',
+    syntax: 'min(Table.Column)',
+    example: 'min(Prices.Discount)',
+    formulaGroup: 'Columns',
   },
   average: {
     argCount: 1,
@@ -214,9 +176,25 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: average,
     functionSignature: 'column<R> -> R',
+    explanation: 'Average of a column.',
+    syntax: 'average(Table.Column)',
+    example: 'average(Prices.Discount)',
+    formulaGroup: 'Columns',
   },
-  avg: { aliasFor: 'average' },
-  mean: { aliasFor: 'average' },
+  avg: {
+    aliasFor: 'average',
+    explanation: 'Average of a column.',
+    syntax: 'avg(Table.Column)',
+    example: 'avg(Prices.Discount)',
+    formulaGroup: 'Columns',
+  },
+  mean: {
+    aliasFor: 'average',
+    explanation: 'Average of a column.',
+    syntax: 'mean(Table.Column)',
+    example: 'mean(Prices.Discount)',
+    formulaGroup: 'Columns',
+  },
   averageif: {
     argCount: 2,
     noAutoconvert: true,
@@ -247,6 +225,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
         booleans.reduced().isScalar('boolean'),
         numbers.reduced().isScalar('number')
       ),
+    explanation: 'Averages all the elements of a column that match condition.',
+    formulaGroup: 'Columns',
+    syntax: 'avgif(Column)',
+    example: 'avgif(Sales.Prices >= $100)',
   },
   avgif: { aliasFor: 'averageif' },
   meanif: { aliasFor: 'averageif' },
@@ -256,6 +238,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: median,
     functionSignature: 'column<R> -> R',
+    explanation: 'Median of a column.',
+    syntax: 'median(Table.Column)',
+    formulaGroup: 'Columns',
+    example: 'median(Prices.Discount)',
   },
   sqrt: {
     argCount: 1,
@@ -280,12 +266,20 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       return result;
     },
     functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
+    explanation: 'Square root of your number.',
+    formulaGroup: 'Numbers',
+    syntax: 'sqrt(Number)',
+    example: 'sqrt(9ft)',
   },
   ln: {
     argCount: 1,
     noAutoconvert: true,
     fn: ([n]) => Math.log(n),
     functionSignature: 'number:R -> R',
+    explanation: 'Natural logarithmic of a number.',
+    formulaGroup: 'Numbers',
+    syntax: 'ln(Number)',
+    example: 'ln(1)',
   },
   factorial: {
     argCount: 1,
@@ -329,6 +323,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       };
     })(),
     functor: ([n]) => n,
+    explanation: 'Factorial of a number.',
+    syntax: 'factorial(Number)',
+    example: 'factorial(5)',
+    formulaGroup: 'Numbers',
   },
   '+': overloadBuiltin(
     '+',
@@ -413,7 +411,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   },
   for: {
     aliasFor: '*',
-    operatorKind: 'prefix',
+    operatorKind: 'infix',
   },
   '/': {
     argCount: 2,
@@ -435,10 +433,18 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fn: ([a, b]) => a.mod(b),
     functor: binopFunctor,
     operatorKind: 'infix',
+    explanation: 'Remainder when dividing.',
+    formulaGroup: 'Numbers',
+    syntax: 'Number mod Number',
+    example: '5 mod 2',
   },
   modulo: {
     aliasFor: 'mod',
     operatorKind: 'infix',
+    explanation: 'Remainder when dividing.',
+    formulaGroup: 'Numbers',
+    syntax: 'Number modulo Number',
+    example: '5 modulo 2',
   },
   '**': {
     argCount: 2,
@@ -452,6 +458,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     aliasFor: '**',
   },
   smooth: {
+    hidden: true,
     argCount: 2,
     fn: () => 69,
     functor: () => t.number(),

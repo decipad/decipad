@@ -14,17 +14,17 @@ import { commitAutocompleteItem } from './commitAutocompleteItem';
 const selectNames = (
   names: AutocompleteName[]
 ): ComponentProps<typeof UIAutoCompleteMenu>['identifiers'] => {
-  return [...names, ...getBuiltinsForAutocomplete()].flatMap(
-    (n) => (n.type.kind === 'table'
-      ? []
-      : {
-          kind: n.kind,
-          identifier: n.name,
-          inTable: n.inTable,
-          type: n.type.kind,
-          blockId: n.blockId,
-        })
-  );
+  return [...names, ...getBuiltinsForAutocomplete()].flatMap((n) => ({
+    kind: n.kind,
+    identifier: n.name,
+    inTable: n.inTable,
+    type: n.type.kind,
+    blockId: n.blockId,
+    explanation: n.explanation,
+    syntax: n.syntax,
+    example: n.example,
+    formulaGroup: n.formulaGroup,
+  }));
 };
 
 export type MenuItem = Parameters<

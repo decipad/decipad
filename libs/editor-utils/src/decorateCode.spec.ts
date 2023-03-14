@@ -1,21 +1,22 @@
+import { Computer } from '@decipad/computer';
 import {
   CodeLineElement,
   DECORATE_AUTO_COMPLETE_MENU,
   DECORATE_CODE_VARIABLE,
+  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
-  ELEMENT_CODE_LINE,
   ELEMENT_H1,
-  MyEditor,
-  MyValue,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_TABLE_CAPTION,
-  ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TABLE_COLUMN_FORMULA,
-  ELEMENT_TR,
+  ELEMENT_TABLE_VARIABLE_NAME,
   ELEMENT_TD,
   ELEMENT_TH,
+  ELEMENT_TR,
+  MyEditor,
   MyElementEntry,
+  MyValue,
 } from '@decipad/editor-types';
 import { getDefined, getOnly } from '@decipad/utils';
 import {
@@ -24,17 +25,18 @@ import {
   findNode,
   getSelectionText,
 } from '@udecode/plate';
-import { BaseEditor, NodeEntry, Path } from 'slate';
+import { NodeEntry, Path } from 'slate';
 import { decorateCode, getRootNodeId } from './decorateCode';
 import { insertNodes } from './insertNodes';
 
 let editor: MyEditor = createPlateEditor({});
+const computer = new Computer();
 let codeLine: CodeLineElement;
 beforeEach(() => {
   editor = createPlateEditor();
 });
 
-const testDecorate = (text: string, override: Partial<BaseEditor> = {}) => {
+const testDecorate = (text: string, override: Partial<MyEditor> = {}) => {
   codeLine = {
     type: ELEMENT_CODE_LINE,
     id: 'codeline',
@@ -48,7 +50,7 @@ const testDecorate = (text: string, override: Partial<BaseEditor> = {}) => {
   Object.assign(editor, override);
 
   const e: NodeEntry<CodeLineElement> = [codeLine, [1]];
-  return decorateCode('code_line')(editor, null as never)(e);
+  return decorateCode(computer, ELEMENT_CODE_LINE)(editor, null as never)(e);
 };
 
 const mkCursor = (path: Path, offset = 0) => ({

@@ -1,4 +1,3 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -11,6 +10,7 @@ import { create as createUser } from '@decipad/services/users';
 import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
@@ -36,9 +36,9 @@ export const shareWithEmail = <
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): ((
-  shareWithUser: ShareWithUserFunction
+  shareWithUser: ShareWithUserFunction<RecordT>
 ) => ShareWithEmailFunction<RecordT>) => {
-  return (shareWithUser: ShareWithUserFunction) =>
+  return (shareWithUser: ShareWithUserFunction<RecordT>) =>
     async (
       _: unknown,
       args: ShareWithEmailArgs,
@@ -54,7 +54,8 @@ export const shareWithEmail = <
         throw new UserInputError(`no such ${resourceType.humanName}`);
       }
 
-      const emailKeyId = `email:${args.email}`;
+      const email = args.email.toLowerCase();
+      const emailKeyId = `email:${email}`;
       const { userkeys, users } = await tables();
       const emailKey = await userkeys.get({ id: emailKeyId });
 
@@ -64,8 +65,8 @@ export const shareWithEmail = <
         ? await users.get({ id: registeredUserId })
         : (
             await createUser({
-              name: args.email,
-              email: args.email,
+              email,
+              name: email,
             })
           ).user;
 
@@ -87,7 +88,7 @@ export const shareWithEmail = <
 
       await notifyInvitee({
         user,
-        email: args.email,
+        email,
         invitedByUser: actingUser,
         isRegistered: registeredUserId != null,
         resourceType,
@@ -99,10 +100,12 @@ export const shareWithEmail = <
       await track({
         event: 'share with email',
         properties: {
+          email,
           userId: actingUser.id,
           resourceType: resourceType.humanName,
-          email: args.email,
+          resourceId: args.id,
           permissionType: args.permissionType,
+          isRegistered: registeredUserId != null,
         },
       });
 

@@ -1,18 +1,15 @@
 import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
-import { useOnBlurNormalize } from '@decipad/editor-components';
+import { useAutoConvertToSmartRef } from '@decipad/editor-components';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   PlateComponent,
-  TableElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isElementOfType } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import {
-  TableColumnFormula as UITableColumnFormula,
   CodeVariable,
+  TableColumnFormula as UITableColumnFormula,
 } from '@decipad/ui';
-import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
 import { Node } from 'slate';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
 
@@ -24,15 +21,7 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
     element.columnId
   );
 
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, element)!;
-  const tableEntry = getAboveNode<TableElement>(editor, {
-    at: path,
-    match: (n) => isElementOfType(n, ELEMENT_TABLE),
-  })!;
-
-  // transform variable references in column formulas into smart refs on blur
-  useOnBlurNormalize(editor, element, tableEntry[0]);
+  useAutoConvertToSmartRef(element);
 
   return (
     <UITableColumnFormula result={typeErrorResult} element={element}>

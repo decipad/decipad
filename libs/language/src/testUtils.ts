@@ -1,5 +1,6 @@
 import DeciNumber, { N } from '@decipad/number';
-import { AnyMapping, zip } from '@decipad/utils';
+import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
@@ -50,7 +51,11 @@ export const runCodeForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -114,7 +119,11 @@ export const evaluateForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -235,9 +244,25 @@ export const snapshotType = (type: Type | SerializedType): string => {
   }
 };
 
+export const fromDate = (s: string): bigint => {
+  try {
+    return BigInt(new Date(s).getTime());
+  } catch (err) {
+    console.error(err);
+    throw new Error(`Error caught converting "${s}" to date`);
+  }
+};
+
 export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   test: (item) => item instanceof Type || isSerializedType(item),
   serialize: (item: Type) => {
     return snapshotType(item);
   },
+};
+
+export const runAndMeasure = async <T>(
+  fn: () => Promise<T>
+): Promise<[T, number]> => {
+  const p = pTime(fn)();
+  return [await p, getDefined(p.time)];
 };

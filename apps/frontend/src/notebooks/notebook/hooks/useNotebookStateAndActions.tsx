@@ -11,6 +11,7 @@ import { DocSyncEditor, SyncSource } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
+import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
@@ -27,6 +28,7 @@ import EditorIcon from '../EditorIcon';
 import {
   PermissionType,
   useUnsharePadWithUserMutation,
+  useUpdatePadPermissionMutation,
 } from '../../../graphql/generated';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
@@ -64,7 +66,14 @@ interface UseNotebookStateAndActionsResult {
   setNotebookPublic: (isPublic: boolean) => void;
   publishNotebook: () => void;
   unpublishNotebook: () => void;
-  inviteEditorByEmail: (email: string) => Promise<void>;
+  inviteEditorByEmail: (
+    email: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
+  changeEditorAccess: (
+    editorId: string,
+    permission: PermissionTypeStr
+  ) => Promise<void>;
   removeEditorById: (id: string) => Promise<void>;
   getAttachmentForm: (
     file: File
@@ -111,6 +120,7 @@ export const useNotebookStateAndActions = ({
   const [, remoteUpdateNotebookIcon] = useUpdateNotebookIconMutation();
   const [, remoteUpdateNotebookIsPublic] = useSetNotebookPublicMutation();
   const [, shareNotebookWithEmail] = useSharePadWithEmailMutation();
+  const [, updatePadPermission] = useUpdatePadPermissionMutation();
   const [, unsharePadWithUser] = useUnsharePadWithUserMutation();
 
   const [, createOrUpdateSnapshot] =
@@ -266,9 +276,9 @@ export const useNotebookStateAndActions = ({
 
   // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
   // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
-  const snapshot = notebook?.snapshots.filter(
+  const snapshot = notebook?.snapshots.find(
     (s) => s.snapshotName === SNAPSHOT_NAME
-  )[0];
+  );
   useEffect(() => {
     if (!docsync || !snapshot || !isPublic) {
       return;
@@ -303,7 +313,7 @@ export const useNotebookStateAndActions = ({
     setIsPublishing(true);
     // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
     // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
-    // programatically invalidate/update cache, either here or in the urql config.
+    // programmatically invalidate/update cache, either here or in the urql config.
     createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME })
       .then((ret) => {
         if (ret.error) {
@@ -337,17 +347,31 @@ export const useNotebookStateAndActions = ({
   }, [event, notebookId, setNotebookPublic]);
 
   const inviteEditorByEmail = useCallback(
-    (email: string): Promise<void> => {
+    (email: string, permission: PermissionTypeStr): Promise<void> => {
       // TODO: return a correct type instead of void
       // @ts-ignore
       return shareNotebookWithEmail({
         padId: notebookId,
         email,
         canComment: true,
-        permissionType: PermissionType.Write,
+        permissionType: permission as unknown as PermissionType,
       });
     },
     [notebookId, shareNotebookWithEmail]
+  );
+
+  const changeEditorAccess = useCallback(
+    (userId: string, permission: PermissionTypeStr): Promise<void> => {
+      // TODO: return a correct type instead of void
+      // @ts-ignore
+      return updatePadPermission({
+        padId: notebookId,
+        userId,
+        canComment: true,
+        permissionType: permission as unknown as PermissionType,
+      });
+    },
+    [notebookId, updatePadPermission]
   );
 
   const removeEditorById = useCallback(
@@ -384,6 +408,7 @@ export const useNotebookStateAndActions = ({
 
     publishNotebook,
     unpublishNotebook,
+    changeEditorAccess,
     inviteEditorByEmail,
     removeEditorById,
     getAttachmentForm,
