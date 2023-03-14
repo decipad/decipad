@@ -11,6 +11,7 @@ interface UseDataViewLayoutDataProps {
   roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
+  preventExpansion: boolean;
 }
 
 export const useDataViewLayoutData = ({
@@ -20,6 +21,7 @@ export const useDataViewLayoutData = ({
   roundings,
   expandedGroups,
   includeTotal = true,
+  preventExpansion = false,
 }: UseDataViewLayoutDataProps): DataGroup[] => {
   const columns = useReplacingColumns({
     tableName,
@@ -37,8 +39,9 @@ export const useDataViewLayoutData = ({
         aggregationTypes,
         expandedGroups,
         includeTotal,
+        preventExpansion,
       }),
-    [aggregationTypes, columns, expandedGroups, includeTotal]
+    [aggregationTypes, columns, expandedGroups, includeTotal, preventExpansion]
   );
 
   const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);

@@ -18,6 +18,7 @@ export interface GenerateGroupsProps {
   previousColumns: PreviousColumns;
   parentGroupId?: string;
   parentHighlight$?: BehaviorSubject<boolean>;
+  preventExpansion: boolean;
 }
 
 export type GenerateSubSmartRowProps = Omit<
@@ -41,6 +42,7 @@ export const generateGroups = async ({
   previousColumns,
   parentHighlight$,
   parentGroupId,
+  preventExpansion,
 }: GenerateGroupsProps & {
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups?: string[];
@@ -101,6 +103,7 @@ export const generateGroups = async ({
       previousColumns: slicePreviousColumns,
       generateGroups: subGenerateGroups,
       generateSmartRow: subGenerateSmartRow,
+      preventExpansion,
     });
   });
 

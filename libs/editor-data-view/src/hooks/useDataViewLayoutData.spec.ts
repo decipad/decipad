@@ -10,6 +10,7 @@ describe('layoutPowerData', () => {
         columns: [],
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toEqual([]);
   });
@@ -29,6 +30,7 @@ describe('layoutPowerData', () => {
         columns,
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toMatchObject([
       {
@@ -60,6 +62,7 @@ describe('layoutPowerData', () => {
         columns,
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toMatchObject([
       {
@@ -112,6 +115,7 @@ describe('layoutPowerData', () => {
         columns,
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toMatchObject([
       {
@@ -160,6 +164,7 @@ describe('layoutPowerData', () => {
         columns,
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toMatchObject([
       {
@@ -255,6 +260,7 @@ describe('layoutPowerData', () => {
         columns,
         aggregationTypes: [],
         expandedGroups: [],
+        preventExpansion: false,
       })
     ).toMatchObject([
       {

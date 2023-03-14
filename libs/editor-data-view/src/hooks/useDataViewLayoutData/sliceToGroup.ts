@@ -15,6 +15,7 @@ interface SliceToGroupProps {
   previousColumns: PreviousColumns;
   generateGroups: GenerateGroups;
   generateSmartRow: GenerateSubSmartRow;
+  preventExpansion: boolean;
 }
 
 export const sliceToGroup = async ({
@@ -29,6 +30,7 @@ export const sliceToGroup = async ({
   previousColumns,
   generateGroups,
   generateSmartRow,
+  preventExpansion,
 }: SliceToGroupProps): Promise<DataGroup> => {
   const selfHighlight$ = new BehaviorSubject<boolean>(false);
 
@@ -38,6 +40,7 @@ export const sliceToGroup = async ({
     previousColumns,
     parentHighlight$: selfHighlight$,
     parentGroupId: groupId,
+    preventExpansion,
   });
 
   const expandable = newGroups.length > 1;
