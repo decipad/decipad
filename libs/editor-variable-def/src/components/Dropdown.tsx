@@ -195,27 +195,23 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         : `${c.tableName}.${c.columnName}` === element.selectedColumn
     );
     return [
-      {
-        title: 'Table category',
-        items: columns.map((c) => ({
-          item: `${c.tableName}.${c.columnName}`,
-          blockId: c.blockId,
-          type: 'column',
-          focused: element.selectedColumn === c.columnName,
-          icon: <Table />,
-        })),
-      },
+      ...columns.map((c) => ({
+        group: 'Table category',
+        item: `${c.tableName}.${c.columnName}`,
+        blockId: c.blockId,
+        type: 'column',
+        focused: element.selectedColumn === c.columnName,
+        icon: <Table />,
+      })),
       ...(colValues
         ? [
-            {
-              title: 'Values',
-              items: colValues.result.value.map((v) => ({
-                item: formatResultPreview({
-                  value: v,
-                  type: colValues.result.type.cellType,
-                }),
-              })),
-            },
+            ...colValues.result.value.map((v) => ({
+              group: 'Values',
+              item: formatResultPreview({
+                value: v,
+                type: colValues.result.type.cellType,
+              }),
+            })),
           ]
         : []),
     ];
@@ -232,7 +228,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         setOpen={setDropdownOpen}
         isReadOnly={readOnly}
-        groups={dropdownIds}
+        groups={[...dropdownIds, ...otherItems]}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={onEditOption}
