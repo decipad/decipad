@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 import { assertDefined } from '@decipad/utils';
+import { rotate } from './rotate';
 
 /* eslint-disable no-param-reassign */
 type BaseNode = {
@@ -95,8 +96,14 @@ function traversalToTable<TElement>(
   return res;
 }
 
+interface TreeToTableOptions {
+  rotate?: boolean;
+}
+
 export function treeToTable<TElement>(
-  root: Element<TElement>
+  root: Element<TElement>,
+  { rotate: doRotate }: TreeToTableOptions = {}
 ): Array<Element<TElement>>[] {
-  return traversalToTable(traversalColSpan(traversalRowSpan(root)));
+  const table = traversalToTable(traversalColSpan(traversalRowSpan(root)));
+  return doRotate ? rotate(table) : table;
 }

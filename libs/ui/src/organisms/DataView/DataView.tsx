@@ -3,6 +3,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
+import { Invisible } from '../../atoms';
 import { VariableNameSelector } from '../../molecules';
 import { cssVar, p14Regular, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -136,6 +137,7 @@ interface DataViewProps {
   readonly onChangeVariableName?: (varName: string) => void;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
+  readonly rotate: boolean;
   children: ReactNode;
   data: ReactNode;
 }
@@ -150,6 +152,7 @@ export const DataView: FC<DataViewProps> = ({
   onChangeColor = noop,
   data,
   children,
+  rotate,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
@@ -180,7 +183,7 @@ export const DataView: FC<DataViewProps> = ({
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
           <div css={tableScroll}>
             <table css={dataViewTableStyles} contentEditable={false}>
-              <thead>{thead}</thead>
+              <thead>{rotate ? <Invisible>{thead}</Invisible> : thead}</thead>
               <tbody aria-roledescription="data view data">{data}</tbody>
             </table>
             {variableName && addNewColumnComponent}

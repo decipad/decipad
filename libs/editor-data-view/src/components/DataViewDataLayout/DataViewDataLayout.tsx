@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC, ReactNode, useMemo } from 'react';
 import { Result, SerializedType } from '@decipad/computer';
 import { DataViewRow } from '@decipad/ui';
 import {
@@ -57,6 +57,8 @@ export interface DataViewLayoutProps {
   roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  rotate: boolean;
+  headers: ReactNode[];
 }
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
@@ -66,6 +68,8 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
+  rotate,
+  headers,
 }: DataViewLayoutProps) => {
   const groups = useDataViewLayoutData({
     tableName,
@@ -77,12 +81,17 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
 
   const table = useMemo(
     () =>
-      treeToTable({
-        elementType: 'group',
-        children: groups,
-        columnIndex: -1,
-      }),
-    [groups]
+      treeToTable(
+        {
+          elementType: 'group',
+          children: groups,
+          columnIndex: -1,
+        },
+        {
+          rotate,
+        }
+      ),
+    [groups, rotate]
   );
 
   const cols = useMemo(
@@ -110,6 +119,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
             }
             global={row.some((r) => r.global)}
           >
+            {rotate && headers[index]}
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
                 key={`${table.indexOf(row)}-${index}-${elementIndex}}`}
