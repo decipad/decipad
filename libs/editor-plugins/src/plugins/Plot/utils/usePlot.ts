@@ -2,7 +2,7 @@ import { PlotElement, useTEditorRef } from '@decipad/editor-types';
 import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
 import { useElementMutatorCallback } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import type { PlotData, PlotSpec } from './plotUtils';
 import {
   enhanceSpecFromWideData,
@@ -11,6 +11,7 @@ import {
 } from './plotUtils';
 import { defaultPlotSpec } from './defaultPlotSpec';
 import { normalizePlotSpec } from './normalizePlotSpec';
+import { colorSchemes } from '@decipad/ui';
 
 type StringSetter = (value: string) => void;
 
@@ -119,6 +120,14 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     setShape: setMarkType,
     shape,
   };
+
+  // Notebooks with charts that do not have a current color scheme need to be updated or they won't render.
+  useEffect(() => {
+    const colorScheme = plotParams.colorScheme as string;
+    if (colorScheme && !Object.keys(colorSchemes).includes(colorScheme)) {
+      plotParams.setColorScheme(Object.keys(colorSchemes)[0]);
+    }
+  }, [plotParams]);
 
   return { spec, data, plotParams };
 };
