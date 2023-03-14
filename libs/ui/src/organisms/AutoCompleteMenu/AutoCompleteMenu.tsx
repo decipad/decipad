@@ -1,6 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
-import { css, useContext } from '@emotion/react';
+import { css } from '@emotion/react';
 import { dequal } from 'dequal';
 import {
   ComponentProps,
@@ -9,6 +9,7 @@ import {
   useEffect,
   useMemo,
   useState,
+  useContext,
 } from 'react';
 import Fuse from 'fuse.js';
 import { docs } from '@decipad/routing';
