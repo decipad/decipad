@@ -39,6 +39,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     element,
     'expandedGroups'
   );
+  const saveRotated = useElementMutatorCallback(editor, element, 'rotate');
 
   const {
     variableNames,
@@ -64,10 +65,9 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onDelete();
   }, [onDelete]);
 
-  const rotate = element.rotate ?? true;
-
   const path = useNodePath(element);
 
+  const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
     // optimization: these headers are only used on rotated data views
     if (!rotate || !path) {
@@ -101,6 +101,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        onRotated={saveRotated}
         rotate={rotate}
         data={
           (sortedColumns && tableName && (

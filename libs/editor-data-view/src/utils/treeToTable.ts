@@ -1,20 +1,10 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 import { assertDefined } from '@decipad/utils';
-import { rotate } from './rotate';
+import { treeToRotatedTable2 } from './treeToRotatedTable2';
+import type { Element } from './types';
 
 /* eslint-disable no-param-reassign */
-type BaseNode = {
-  rowspan?: number;
-  colspan?: number;
-  depth?: number;
-};
-
-export type Element<TElement> = BaseNode &
-  TElement & {
-    children: Array<Element<TElement>>;
-    tempChildren?: Array<Element<TElement>>;
-  };
 
 function hasChildren<TElement>(n: Element<TElement>): boolean {
   return n.children.length > 0;
@@ -100,10 +90,10 @@ interface TreeToTableOptions {
   rotate?: boolean;
 }
 
-export function treeToTable<TElement>(
+export const treeToTable = <TElement>(
   root: Element<TElement>,
-  { rotate: doRotate }: TreeToTableOptions = {}
-): Array<Element<TElement>>[] {
-  const table = traversalToTable(traversalColSpan(traversalRowSpan(root)));
-  return doRotate ? rotate(table) : table;
-}
+  { rotate }: TreeToTableOptions = {}
+): Array<Element<TElement>>[] =>
+  rotate
+    ? treeToRotatedTable2(root)
+    : traversalToTable(traversalColSpan(traversalRowSpan(root)));

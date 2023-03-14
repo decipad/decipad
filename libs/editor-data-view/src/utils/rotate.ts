@@ -1,4 +1,4 @@
-import type { Element } from './treeToTable';
+import type { Element } from './types';
 
 const maxCellsPerRow = <TElement>(table: Array<Element<TElement>>[]): number =>
   table.reduce((count, row) => Math.max(count, row.length), 0);
@@ -14,11 +14,7 @@ export const rotate = <TElement>(
     for (const row of table) {
       const cell = row[colIndex];
       if (cell) {
-        newRow.push({
-          ...cell,
-          colspan: cell.rowspan,
-          rowspan: cell.colspan,
-        });
+        newRow.push(cell);
       }
     }
     result.push(newRow);

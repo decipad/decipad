@@ -10,7 +10,7 @@ import {
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
-import { DataViewHeader } from '..';
+import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
 
 export interface HeaderProps {
@@ -29,6 +29,7 @@ export interface HeaderProps {
   groupLength: number;
   index: number;
   global?: boolean;
+  rotate: boolean;
 }
 
 export interface SmartProps {
@@ -129,12 +130,13 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 element={element}
                 roundings={roundings}
                 aggregationType={aggregationTypes[element.columnIndex]}
-                Header={DataViewHeader}
+                Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}
                 expandedGroups={expandedGroups}
                 onChangeExpandedGroups={onChangeExpandedGroups}
                 groupLength={row.length}
+                rotate={rotate}
               />
             ))}
           </DataViewRow>

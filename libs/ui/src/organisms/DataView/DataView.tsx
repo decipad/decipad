@@ -138,6 +138,7 @@ interface DataViewProps {
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
   readonly rotate: boolean;
+  readonly onRotated: (rotated: boolean) => void;
   children: ReactNode;
   data: ReactNode;
 }
@@ -153,6 +154,7 @@ export const DataView: FC<DataViewProps> = ({
   data,
   children,
   rotate,
+  onRotated,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
@@ -167,7 +169,11 @@ export const DataView: FC<DataViewProps> = ({
         hideAddDataViewButton: true,
       }}
     >
-      <div css={dataViewWrapperStyles} aria-roledescription="data view">
+      <div
+        contentEditable={false}
+        css={dataViewWrapperStyles}
+        aria-roledescription="data view"
+      >
         <div css={dataViewControlsStyles}>
           <div css={tableCaptionWrapperStyles}>{caption}</div>
           {!readOnly && (
@@ -178,6 +184,7 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
           )}
+          <button onClick={() => onRotated(!rotate)}>rotate</button>
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />

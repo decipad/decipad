@@ -32,7 +32,7 @@ interface DataViewTableHeaderProps {
   element?: AnyElement;
 }
 
-export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
+export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   type,
   value,
   rowSpan = 1,
