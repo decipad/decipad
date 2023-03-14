@@ -159,7 +159,10 @@ const matchBlockIdOrIdentifier = (
   b: ItemBlockId | undefined
 ) => {
   if (a.blockId && b?.blockId) {
-    return a.blockId === b.blockId;
+    return (
+      a.blockId === b.blockId &&
+      (!a?.identifier || !b?.identifier ? true : a.identifier === b.identifier)
+    );
   }
   return a.identifier === b?.identifier;
 };

@@ -25,31 +25,52 @@ export function groupIdentifiers(
   // Shouldn't happen, but just in case
   delete tableGroups[''];
 
-  const toGroup = (
-    idents: Identifier[],
-    title: string,
-    tableName?: string
-  ) => ({
+  const isFocused = (i: Identifier) =>
+    isResult && i.kind === 'variable' && i.identifier === result;
+
+  const toGroup = (idents: Identifier[], title: string) => ({
     title,
-    items: idents.map((i) => ({
-      identifier: i.identifier,
-      explanation: i.explanation,
-      syntax: i.syntax,
-      example: i.example,
-      formulaGroup: i.formulaGroup,
-      kind: i.kind,
-      type: i.type,
-      focused: isResult && i.kind === 'variable' && i.identifier === result,
-      blockId: i.blockId,
-    })),
+    items: idents,
+    tableName: undefined,
+  });
+
+  const toTableGroup = (idents: Identifier[], tableName: string) => ({
+    title: tableName,
     tableName,
+    items: idents.flatMap((ident) => {
+      const { identifier } = ident;
+
+      if (ident.kind === 'column' && isInTable === tableName) {
+        // In a table, we can call our columns "Column1" or "TableName.Column1".
+        const wholeColumn = `${tableName}.${identifier}`;
+
+        return [
+          {
+            ...ident,
+            explanation: `The cell ${identifier}`,
+            inTable: tableName,
+          },
+          {
+            ...ident,
+            identifier: wholeColumn,
+            explanation: `The column ${wholeColumn} as a list`,
+            inTable: tableName,
+          },
+        ];
+      }
+
+      return {
+        ...ident,
+        inTable: tableName,
+      };
+    }),
   });
 
   return sortBy(
     [
       toGroup(variables, 'Variables'),
       ...Object.entries(tableGroups).map(([tbl, idents]) =>
-        toGroup(idents, tbl, tbl)
+        toTableGroup(idents, tbl)
       ),
       toGroup(functions, 'Functions'),
     ],
@@ -59,5 +80,16 @@ export function groupIdentifiers(
       }
       return 1;
     }
-  ).filter((g) => g.items.length > 0);
+  ).flatMap((g) => {
+    if (g.items.length > 0) {
+      return {
+        ...g,
+        items: g.items.map((i) => ({
+          ...i,
+          focused: isFocused(i),
+        })),
+      };
+    }
+    return [];
+  });
 }
