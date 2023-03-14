@@ -27,7 +27,7 @@ export const testGetValue = async (
   for (const passedArg of args) {
     if (isExpression(passedArg)) {
       // eslint-disable-next-line no-await-in-loop
-      await inferExpression(ctx, passedArg);
+      inferExpression(ctx, passedArg);
     }
   }
 

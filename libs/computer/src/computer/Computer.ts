@@ -505,7 +505,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async () => {
-      const type = await inferExpression(
+      const type = inferExpression(
         this.computationRealm.inferContext,
         expression
       );
