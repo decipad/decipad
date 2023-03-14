@@ -1,12 +1,13 @@
 import { N } from '@decipad/number';
 import { u, U } from './utils';
-import { build as t } from './type';
+import { buildType as t } from './type';
 import { cleanDate } from './date';
 import {
   runCodeForVariables,
   objectToTableType,
   evaluateForVariables,
   runAndMeasure,
+  fromDate,
 } from './testUtils';
 import { runCode } from './run';
 
@@ -121,7 +122,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(1000);
+    expect(time).toBeLessThanOrEqual(1000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -269,7 +270,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('retirement model', async () => {
@@ -306,7 +307,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('burn spare cash in the supermarket', async () => {
@@ -328,7 +329,7 @@ describe('more models', () => {
       value: N(123, 20),
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 });
 
@@ -414,7 +415,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
@@ -499,7 +500,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200);
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/New-Business-Line-556720d7ca974cd9a88456b44302cc1a
@@ -770,6 +771,83 @@ ${'' /* Get capital needed */}
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(2000);
+    expect(time).toBeLessThanOrEqual(2000 * (process.env.CI ? 2 : 1));
+  });
+
+  test('rounds dates', async () => {
+    expect(
+      await runCodeForVariables(
+        `
+          Date = date(2023-05-14 11:53:32)
+          Second = round(Date, second)
+          Minute = round(Date, minute)
+          Hour = round(Date, hour)
+          Day = round(Date, day)
+          Month = round(Date, month)
+          Quarter = round(Date, quarter)
+          Year = round(Date, year)
+          Year2 = Year + 2 years
+          Quarter2 = date(2023Q2)
+          QuarterMatches = round(Date, quarter) == Quarter2
+          `,
+        [
+          'Second',
+          'Minute',
+          'Hour',
+          'Day',
+          'Quarter',
+          'Month',
+          'Year',
+          'Year2',
+          'Quarter2',
+          'QuarterMatches',
+        ]
+      )
+    ).toMatchObject({
+      types: {
+        Date: {
+          date: 'second',
+        },
+        Day: {
+          date: 'day',
+        },
+        Hour: {
+          date: 'hour',
+        },
+        Minute: {
+          date: 'minute',
+        },
+        Month: {
+          date: 'month',
+        },
+        Quarter: {
+          date: 'quarter',
+        },
+        Quarter2: {
+          date: 'quarter',
+        },
+        Second: {
+          date: 'second',
+        },
+        Year: {
+          date: 'year',
+        },
+        Year2: {
+          date: 'year',
+        },
+      },
+      variables: {
+        Second: fromDate('2023-05-14T11:53:32.000Z'),
+        Minute: fromDate('2023-05-14T11:53:00.000Z'),
+        Hour: fromDate('2023-05-14T11:00:00.000Z'),
+        Day: fromDate('2023-05-14T00:00:00.000Z'),
+        Month: fromDate('2023-05-01T00:00:00.000Z'),
+        Quarter: fromDate('2023-04-01T00:00:00.000Z'),
+        Quarter2: fromDate('2023-04-01T00:00:00.000Z'),
+        Year: fromDate('2023-01-01T00:00:00.000Z'),
+        Year2: fromDate('2025-01-01T00:00:00.000Z'),
+        QuarterMatches: true,
+      },
+    });
   });
 });

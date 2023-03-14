@@ -8,7 +8,7 @@ import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
 import { parseBlockOrThrow } from './run';
 import {
-  build as t,
+  buildType as t,
   convertToMultiplierUnit,
   getErrSpec,
   normalizeUnits,
@@ -51,7 +51,11 @@ export const runCodeForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.errorCause?.message}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -237,6 +241,15 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'type-error': {
       return `InferError ${type.errorCause.errType}`;
     }
+  }
+};
+
+export const fromDate = (s: string): bigint => {
+  try {
+    return BigInt(new Date(s).getTime());
+  } catch (err) {
+    console.error(err);
+    throw new Error(`Error caught converting "${s}" to date`);
   }
 };
 
