@@ -46,7 +46,7 @@ const dataItems = () => [
   {
     command: 'calculation-block',
     title: 'Advanced formula',
-    description: 'Combine formulas with the Decipad Language',
+    description: 'Combine formulas',
     icon: <Calculations />,
     enabled: true,
     extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
@@ -145,7 +145,7 @@ const groups = () => [
         description: 'Define values others can update',
         icon: <Input />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'units', 'string'],
+        extraSearchTerms: ['input'],
       },
       {
         command: 'toggle',
@@ -153,7 +153,7 @@ const groups = () => [
         description: 'Define a switcher for booleans',
         icon: <Toggle />,
         enabled: true,
-        extraSearchTerms: ['switch', 'toggle', 'boolean', 'yes', 'no'],
+        extraSearchTerms: ['switch', 'toggle', 'boolean'],
       },
       {
         command: 'datepicker',
@@ -169,7 +169,7 @@ const groups = () => [
         description: 'Define a slider others can update',
         icon: <Slider />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'slider', 'adjust'],
+        extraSearchTerms: ['input', 'slider'],
       },
       {
         command: 'display',
@@ -198,7 +198,7 @@ const groups = () => [
         description: 'Main text heading',
         icon: <Heading1 />,
         enabled: true,
-        extraSearchTerms: ['h1'],
+        extraSearchTerms: ['h1', '#'],
       },
       {
         command: 'heading2',
@@ -206,7 +206,7 @@ const groups = () => [
         description: 'Secondary text heading',
         icon: <Heading2 />,
         enabled: true,
-        extraSearchTerms: ['h2'],
+        extraSearchTerms: ['h2', '##'],
       },
       {
         command: 'callout',
@@ -214,7 +214,7 @@ const groups = () => [
         description: 'Grabs the readers attention',
         icon: <Callout />,
         enabled: true,
-        extraSearchTerms: ['highlight', 'pop', 'hero'],
+        extraSearchTerms: ['highlight', 'hero'],
       },
       {
         command: 'blockquote',
