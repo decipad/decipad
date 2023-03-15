@@ -270,7 +270,7 @@ it('executes a command on click', async () => {
       path: findDomNodePath(editor, getByText('/'))!,
       offset: '/'.length,
     });
-    insertText(editor, 'a');
+    insertText(editor, 'h');
     await timeout(500);
   });
 
@@ -294,7 +294,7 @@ it('uses the text after the slash to search for commands', async () => {
       path: findDomNodePath(editor, getByText('/'))!,
       offset: '/'.length,
     });
-    insertText(editor, 'secondary');
+    insertText(editor, 'sub');
     await timeout(500);
   });
 
