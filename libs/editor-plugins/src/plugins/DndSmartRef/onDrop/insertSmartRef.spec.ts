@@ -23,6 +23,7 @@ it('can insert a smart ref', () => {
             "text": "",
           },
         ],
+        "columnId": null,
         "id": "randomId",
         "type": "smart-ref",
       },
@@ -48,6 +49,7 @@ it('can insert a smart ref into table formula', () => {
             "text": "",
           },
         ],
+        "columnId": null,
         "id": "randomId",
         "type": "smart-ref",
       },
@@ -72,7 +74,7 @@ it('can insert a magic number into a paragraph', () => {
 });
 
 it('adds + if it will parse to something good', () => {
-  const newNodes = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', '1');
+  const newNodes = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', null, '1');
 
   expect(newNodes).toMatchInlineSnapshot(`
     Array [
@@ -86,6 +88,7 @@ it('adds + if it will parse to something good', () => {
             "text": "",
           },
         ],
+        "columnId": null,
         "id": "randomId",
         "type": "smart-ref",
       },
@@ -100,6 +103,7 @@ it('eliminates spurious spaces', () => {
   const [before, , after] = insertSmartRef(
     ELEMENT_CODE_LINE,
     'block-id',
+    null,
     'hello ',
     ' world'
   ) as Text[];

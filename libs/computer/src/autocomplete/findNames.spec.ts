@@ -42,6 +42,8 @@ it('finds names', async () => {
         },
       },
       Object {
+        "blockId": undefined,
+        "columnId": undefined,
         "isLocal": true,
         "kind": "column",
         "name": "Hello",
@@ -50,7 +52,8 @@ it('finds names', async () => {
         },
       },
       Object {
-        "blockId": "block-2",
+        "blockId": "block-1",
+        "columnId": "block-2",
         "isLocal": true,
         "kind": "column",
         "name": "Column2",
