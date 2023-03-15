@@ -18,7 +18,7 @@ import { onDragStartSmartCell } from './onDragStartSmartCell';
 import { AggregationKind, PreviousColumns } from '../../types';
 import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
 
-const DEBOUNCE_RESULT_MS = 500;
+const DEBOUNCE_RESULT_MS = 100;
 
 const emptyCellStyles = css({
   borderBottom: 0,
