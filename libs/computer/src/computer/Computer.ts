@@ -244,12 +244,16 @@ export class Computer {
     this.results,
     (_, blockId: string): [string, string | null] | undefined => {
       const programBlock = this.latestProgram.find((p) => p.id === blockId);
-      return (
-        programBlock?.definesTableColumn ??
-        (programBlock?.definesVariable
-          ? [programBlock.definesVariable, null]
-          : undefined)
-      );
+
+      if (programBlock?.definesTableColumn) {
+        const [tableName] = programBlock.definesTableColumn;
+        const tableId = this.getVarBlockId(tableName);
+        if (!tableId) return undefined;
+
+        return [tableId, blockId];
+      }
+
+      return [blockId, null];
     }
   );
 
