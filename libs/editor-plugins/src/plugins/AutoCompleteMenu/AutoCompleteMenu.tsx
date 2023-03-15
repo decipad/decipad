@@ -7,24 +7,30 @@ import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
+import sortBy from 'lodash/sortBy';
 import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
 
+const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
+  sortBy(names, (name) => (name.isLocal ? 0 : 1));
+
 const selectNames = (
   names: AutocompleteName[]
 ): ComponentProps<typeof UIAutoCompleteMenu>['identifiers'] => {
-  return [...names, ...getBuiltinsForAutocomplete()].flatMap((n) => ({
-    kind: n.kind,
-    identifier: n.name,
-    inTable: n.inTable,
-    type: n.type.kind,
-    blockId: n.blockId,
-    explanation: n.explanation,
-    syntax: n.syntax,
-    example: n.example,
-    formulaGroup: n.formulaGroup,
-  }));
+  return [...localNamesFirst(names), ...getBuiltinsForAutocomplete()].flatMap(
+    (n) => ({
+      kind: n.kind,
+      identifier: n.name,
+      inTable: n.inTable,
+      type: n.type.kind,
+      blockId: n.blockId,
+      explanation: n.explanation,
+      syntax: n.syntax,
+      example: n.example,
+      formulaGroup: n.formulaGroup,
+    })
+  );
 };
 
 export type MenuItem = Parameters<

@@ -356,14 +356,14 @@ describe('tooling data', () => {
         type: { kind: 'number' },
       },
       {
-        kind: 'variable',
-        name: 'C',
-        type: { kind: 'number' },
-      },
-      {
         kind: 'function',
         name: 'f',
         type: { kind: 'function' },
+      },
+      {
+        kind: 'variable',
+        name: 'C',
+        type: { kind: 'number' },
       },
     ]);
   });

@@ -1,11 +1,10 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
-import sortBy from 'lodash/sortBy';
 import { getDefinedSymbol } from '../utils';
 import { ComputationRealm } from '../computer/ComputationRealm';
 import { getExprRef } from '../exprRefs';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
-export function findNames(
+export function* findNames(
   realm: ComputationRealm,
   program: AST.Block[],
   ignoreNames: Set<string>,
@@ -16,8 +15,6 @@ export function findNames(
 
   const [ownTableName, ownVariableName] =
     realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
-
-  const names: AutocompleteName[] = [];
 
   for (const block of program) {
     for (const statement of block.args) {
@@ -35,23 +32,23 @@ export function findNames(
       }
 
       if (statement.type === 'assign') {
-        names.push({
+        yield {
           kind: 'variable',
           type: serializeType(type),
           name: statement.args[0].args[0],
           blockId: block.id,
-        });
+        };
       }
 
       if (statement.type === 'table') {
         const [tName, ...colItems] = statement.args;
 
-        names.push({
+        yield {
           kind: 'variable',
           type: serializeType(type),
           name: tName.args[0],
           blockId: block.id,
-        });
+        };
 
         for (const col of colItems) {
           const colType = nodeTypes.get(col);
@@ -61,14 +58,14 @@ export function findNames(
             const columnName = col.args[0].args[0];
             const isLocal = ownTableName === tableName;
             const name = isLocal ? columnName : `${tableName}.${columnName}`;
-            names.push({
+            yield {
               kind: 'column',
               type: serializeType(colType),
               name,
               inTable: tableName,
               isLocal,
               // No blockId because the table (which has the blockid) has n columns
-            });
+            };
           }
         }
       }
@@ -84,32 +81,26 @@ export function findNames(
 
         const name = isLocal ? columnName : `${tableName}.${columnName}`;
 
-        names.push({
+        yield {
           kind: 'column',
           type: serializeType(type),
           name,
           inTable: tableName,
           isLocal,
           blockId: block.id,
-        });
+        };
       }
 
       if (statement.type === 'function-definition') {
-        names.push({
+        yield {
           kind: 'function',
           type: serializeType(type),
           name: statement.args[0].args[0],
           blockId: block.id,
-        });
+        };
       }
     }
   }
-
-  return sortBy(
-    names,
-    (name) => (name.isLocal ? 0 : 1),
-    (name) => name.name.toLocaleLowerCase()
-  );
 }
 
 const getSymbolOrColumn = (stat: AST.Statement) => {
