@@ -225,6 +225,7 @@ const WithLayoutDataHook: FC<WithLayoutDataHookProps> = ({
     roundings,
     expandedGroups,
     preventExpansion,
+    rotate: false,
   });
   useEffect(() => {
     onLayoutDataResultChange(results);

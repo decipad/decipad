@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { Invisible } from '../../atoms';
+import { CircularArrow } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
 import { cssVar, p14Regular, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -21,6 +22,7 @@ const dataViewWrapperStyles = css({
 const dataViewControlsStyles = css({
   display: 'flex',
   flexFlow: 'row wrap',
+  gap: '4px',
 });
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -129,6 +131,18 @@ const dataViewTableOverflowStyles = css({
   minWidth: `calc((100vw - 700px) / 2)`,
 });
 
+const iconWrapperStyles = css({
+  display: 'inline-flex',
+  //
+  // strange safari bug makes errors not show
+  // if this is replaced with simply height and width
+  //
+  '> svg': {
+    height: '16px',
+    width: '16px',
+  },
+});
+
 interface DataViewProps {
   readonly availableVariableNames: AutocompleteName[];
   readonly variableName: string;
@@ -184,7 +198,11 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
           )}
-          <button onClick={() => onRotated(!rotate)}>rotate</button>
+          <button onClick={() => onRotated(!rotate)} title="Rotate data view">
+            <span css={iconWrapperStyles}>
+              <CircularArrow />
+            </span>
+          </button>
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />

@@ -1,5 +1,5 @@
 import { stripChildren } from './testUtils';
-import { treeToRotatedTable2 } from './treeToRotatedTable2';
+import { treeToRotatedTable } from './treeToRotatedTable';
 
 describe('treeToRotatedTable', () => {
   it('transforms complete', () => {
@@ -35,76 +35,67 @@ describe('treeToRotatedTable', () => {
       ],
     };
 
-    expect(treeToRotatedTable2(schema).map(stripChildren))
+    expect(treeToRotatedTable(schema).map(stripChildren))
       .toMatchInlineSnapshot(`
       Array [
         Array [
           Object {
             "colspan": 1,
-            "depth": 1,
             "key": "name",
             "rowspan": 3,
           },
           Object {
             "colspan": 5,
-            "depth": 3,
             "key": "personal",
             "rowspan": 1,
           },
           Object {
-            "colspan": 1,
-            "depth": 1,
-            "key": "gender",
-            "rowspan": 2,
-          },
-          Object {
-            "colspan": 3,
-            "depth": 2,
-            "key": "contact",
-            "rowspan": 1,
-          },
-          Object {
-            "colspan": 1,
-            "depth": 1,
-            "key": "zipcode",
-            "rowspan": 1,
-          },
-          Object {
-            "colspan": 1,
-            "depth": 1,
-            "key": "mobile",
-            "rowspan": 1,
-          },
-          Object {
             "colspan": 2,
-            "depth": 2,
             "key": "education",
-            "rowspan": 2,
-          },
-          Object {
-            "colspan": 1,
-            "depth": 1,
-            "key": "CA",
             "rowspan": 1,
           },
         ],
         Array [
           Object {
             "colspan": 1,
-            "depth": 1,
             "key": "birthsday",
             "rowspan": 2,
           },
           Object {
             "colspan": 1,
-            "depth": 1,
+            "key": "gender",
+            "rowspan": 2,
+          },
+          Object {
+            "colspan": 3,
+            "key": "contact",
+            "rowspan": 1,
+          },
+          Object {
+            "colspan": 1,
+            "key": "degree",
+            "rowspan": 2,
+          },
+          Object {
+            "colspan": 1,
+            "key": "CA",
+            "rowspan": 2,
+          },
+        ],
+        Array [
+          Object {
+            "colspan": 1,
             "key": "address",
             "rowspan": 1,
           },
           Object {
             "colspan": 1,
-            "depth": 1,
-            "key": "degree",
+            "key": "zipcode",
+            "rowspan": 1,
+          },
+          Object {
+            "colspan": 1,
+            "key": "mobile",
             "rowspan": 1,
           },
         ],

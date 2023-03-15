@@ -1,42 +1,55 @@
+import { getDefined } from '@decipad/utils';
 import type { Element } from './types';
 
-const colSpan = <TElement>(elements: Element<TElement>[]): number =>
-  elements.reduce((span, child) => (child.colspan ?? 1) + span, 0) || 1;
+const calculateHeight = <TElement>(node: Element<TElement>): number => {
+  if (!node.children.length) {
+    return 1;
+  }
+  return 1 + Math.max(...node.children.map(calculateHeight));
+};
 
-const traverseColSpan = <TElement>(
-  element: Element<TElement>
-): Element<TElement> => {
-  const children = element.children.map(traverseColSpan);
-  const result = {
-    ...element,
+const fillColSpans = <TElement>(node: Element<TElement>): Element<TElement> => {
+  const children = node.children.map(fillColSpans);
+  const colSpan =
+    children.length < 1
+      ? 1
+      : children.reduce((cSpan, child) => getDefined(child.colspan) + cSpan, 0);
+  return {
+    ...node,
+    colspan: colSpan,
     children,
-    colspan: colSpan(children),
-    rowspan: 1,
   };
-  return result;
+};
+
+const fillRowSpans = <TElement>(
+  node: Element<TElement>,
+  height: number
+): Element<TElement> => {
+  const rowSpan = node.children.length < 1 ? height : 1;
+  return {
+    ...node,
+    rowspan: rowSpan,
+    children: node.children.map((child) => fillRowSpans(child, height - 1)),
+  };
 };
 
 const toTable = <TElement>(
-  children: Element<TElement>[]
+  _row: Element<TElement>[]
 ): Array<Element<TElement>>[] => {
-  // const row = children;
-  const next = children
-    .map((child) =>
-      child.children.length ? toTable(child.children) : undefined
-    )
-    .filter(Boolean)
-    .flat() as Array<Element<TElement>>[];
-  return next.length ? [children, ...next] : [children];
+  let row = _row;
+  const rows = [row];
+  while (row.some((cell) => cell.children.length > 0)) {
+    row = row.map((cell) => cell.children).flat();
+    rows.push(row);
+  }
+  return rows;
 };
 
 export const treeToRotatedTable = <TElement>(
   root: Element<TElement>
 ): Array<Element<TElement>>[] => {
-  const newRoot = {
-    ...root,
-    children: root.children.map(traverseColSpan),
-  };
-
-  const table = toTable(newRoot.children);
-  return table;
+  const height = calculateHeight(root);
+  return toTable(fillRowSpans(fillColSpans(root), height).children).filter(
+    (row) => row.length > 0
+  );
 };

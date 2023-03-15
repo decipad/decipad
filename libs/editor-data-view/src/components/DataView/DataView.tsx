@@ -18,7 +18,6 @@ import {
   VoidBlock,
 } from '@decipad/ui';
 import { useEditorStylesContext } from '@decipad/react-contexts';
-import { withoutNormalizing } from '@udecode/plate';
 import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
@@ -41,17 +40,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     'expandedGroups'
   );
   const saveRotated = useElementMutatorCallback(editor, element, 'rotate');
-  const saveRotatedAndCollapseGroups = useCallback(
-    (rotate: boolean) => {
-      withoutNormalizing(editor, () => {
-        saveRotated(rotate);
-        if (rotate) {
-          saveExpandedGroups([]);
-        }
-      });
-    },
-    [editor, saveExpandedGroups, saveRotated]
-  );
 
   const {
     variableNames,
@@ -113,7 +101,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
-        onRotated={saveRotatedAndCollapseGroups}
+        onRotated={saveRotated}
         rotate={rotate}
         data={
           (sortedColumns && tableName && (

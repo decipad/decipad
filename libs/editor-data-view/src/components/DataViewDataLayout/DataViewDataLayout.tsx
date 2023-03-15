@@ -80,6 +80,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     expandedGroups,
     includeTotal: true,
     preventExpansion: rotate,
+    rotate,
   });
 
   const table = useMemo(

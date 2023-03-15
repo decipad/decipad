@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 
 import { assertDefined } from '@decipad/utils';
-import { treeToRotatedTable2 } from './treeToRotatedTable2';
+import { treeToRotatedTable } from './treeToRotatedTable';
 import type { Element } from './types';
 
 /* eslint-disable no-param-reassign */
@@ -92,8 +92,8 @@ interface TreeToTableOptions {
 
 export const treeToTable = <TElement>(
   root: Element<TElement>,
-  { rotate }: TreeToTableOptions = {}
+  { rotate: doRotate }: TreeToTableOptions = {}
 ): Array<Element<TElement>>[] =>
-  rotate
-    ? treeToRotatedTable2(root)
+  doRotate
+    ? treeToRotatedTable(root)
     : traversalToTable(traversalColSpan(traversalRowSpan(root)));

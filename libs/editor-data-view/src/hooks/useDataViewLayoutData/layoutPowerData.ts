@@ -8,6 +8,7 @@ interface LayoutPowerDataProps {
   expandedGroups: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
+  rotate: boolean;
 }
 
 export const layoutPowerData = async ({
@@ -16,6 +17,7 @@ export const layoutPowerData = async ({
   expandedGroups,
   includeTotal = true,
   preventExpansion = false,
+  rotate,
 }: LayoutPowerDataProps): Promise<DataGroup[]> => {
   const rootGroups = await generateGroups({
     columns,
@@ -24,6 +26,7 @@ export const layoutPowerData = async ({
     columnIndex: 0,
     previousColumns: [],
     preventExpansion,
+    rotate,
   });
 
   const totalGroup =
