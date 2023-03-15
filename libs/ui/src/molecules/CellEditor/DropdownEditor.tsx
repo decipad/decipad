@@ -35,7 +35,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
         open={open}
         isReadOnly={true}
         setOpen={setOpen}
-        items={
+        groups={
           dropdownOptions?.map((v) => ({
             item: v.value,
             focused: v.focused,

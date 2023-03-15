@@ -2,7 +2,6 @@ import { FC, ReactNode, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
-import { Result } from '@decipad/computer';
 import { cssVar, p14Medium } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
@@ -69,9 +68,11 @@ type SelectItemProps = EditItemsOptions & {
 };
 
 /*
- * SelectItem is a component used in SelectMenu to display a "Select" menu of options
+ * SelectItem is a component used in the DropdownMenu to display a menu of options
  * This is used through parts of the application that need a dropdown in order to be
- * consist in design everywhere
+ * consist in design everywhere.
+ *
+ * You can extend the `SelectItems` interface to add extra functionality here.
  */
 export const SelectItem: FC<SelectItemProps> = ({
   item,

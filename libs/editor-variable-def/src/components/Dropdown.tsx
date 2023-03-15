@@ -233,12 +233,13 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         onRemoveOption={removeOption}
         onEditOption={onEditOption}
         onExecute={onExecute}
+        isEditingAllowed
       >
         <WidgetDisplay
-          allowOpen={true}
           openMenu={dropdownOpen}
           setOpenMenu={setDropdownOpen}
           readOnly={readOnly}
+          allowOpen
         >
           {children}
         </WidgetDisplay>

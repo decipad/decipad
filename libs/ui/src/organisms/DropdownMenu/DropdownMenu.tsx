@@ -87,7 +87,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   onExecute,
   onEditOption,
   onRemoveOption,
-  // isEditingAllowed = false,
+  isEditingAllowed = false,
   children,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
@@ -97,8 +97,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [error, setError] = useState(false);
   const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
-  const showInput = addingNew;
+  const showInput = isEditingAllowed && (addingNew || groups.length === 0);
 
+  /**
+   * Splits the given content into various groups.
+   */
   const splitGroups = useMemo(
     () =>
       groups.reduce((prev, next) => {
