@@ -2,7 +2,7 @@ import { FC, ReactNode, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
 import { useWindowListener } from '@decipad/react-utils';
-import { cssVar, p14Medium } from '../../primitives';
+import { cssVar, p14Medium, setCssVar, teal600 } from '../../primitives';
 import { Edit, Trash } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
@@ -44,6 +44,13 @@ const iconStyles = css({
   cursor: 'pointer',
   width: 24,
   height: 24,
+});
+
+const itemIconStyles = css(setCssVar('currentTextColor', teal600.rgb), {
+  width: '16px',
+  height: '16px',
+  display: 'grid',
+  borderRadius: '6px',
 });
 
 export type SelectItemTypes = 'column';
@@ -137,8 +144,15 @@ export const SelectItem: FC<SelectItemProps> = ({
       onClick={() => onExecute(item)}
       aria-roledescription="dropdownOption"
     >
-      <div css={{ display: 'flex', gap: '4px', maxWidth: '100%' }}>
-        {item.icon && <div css={{ width: 16, height: 16 }}>{item.icon}</div>}
+      <div
+        css={{
+          display: 'flex',
+          gap: '4px',
+          maxWidth: '100%',
+          alignItems: 'center',
+        }}
+      >
+        {item.icon && <div css={itemIconStyles}>{item.icon}</div>}
         <span css={textStyles}>{item.item}</span>
       </div>
       {isEditAllowed && (

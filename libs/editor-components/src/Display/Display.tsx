@@ -28,6 +28,7 @@ import {
   moveNodes,
   withoutNormalizing,
 } from '@udecode/plate';
+import { Number } from 'libs/ui/src/icons';
 import {
   DisplayWidget,
   DropdownMenu,
@@ -43,13 +44,6 @@ import {
 } from 'react';
 import { Path } from 'slate';
 import { defaultMoveNode } from '../utils/useDnd';
-
-interface DropdownWidgetOptions {
-  item: string;
-  blockId: string;
-  group?: string;
-  focused?: boolean;
-}
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DISPLAY) {
@@ -78,7 +72,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // doing other work.
   const namesDefined = computer.getNamesDefined$
     .useWithSelector((names) =>
-      Object.values(names).map((name): DropdownWidgetOptions | undefined => {
+      Object.values(names).map((name): SelectItems | undefined => {
         if (!openMenu && loaded) return undefined;
         const { kind } = name.type;
         if (
@@ -95,10 +89,11 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         return {
           item: name.name,
           blockId: name.blockId || '',
+          icon: <Number />,
         };
       })
     )
-    .filter((n): n is DropdownWidgetOptions => n !== undefined);
+    .filter((n): n is SelectItems => n !== undefined);
 
   // Decilang codelines do not need to have a name defining them.
   // But we still want to add them.
@@ -114,7 +109,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         codelineResult?.type !== 'identified-error'
       );
     })
-    .map((codeline): DropdownWidgetOptions | undefined => {
+    .map((codeline): SelectItems | undefined => {
       assertElementType(codeline, ELEMENT_CODE_LINE);
       let text = '';
       for (const c of codeline.children) {
@@ -129,9 +124,10 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       return {
         item: text,
         blockId: codeline.id,
+        icon: <Number />,
       };
     })
-    .filter((n): n is DropdownWidgetOptions => n !== undefined);
+    .filter((n): n is SelectItems => n !== undefined);
 
   const allResults = useMemo(
     () => [...namesDefined, ...resultsWithNoName],
@@ -241,8 +237,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
             open={openMenu}
             setOpen={setOpenMenu}
             onExecute={onExecute}
-            groups={[...namesDefined]}
-            isReadOnly={false}
+            groups={allResults}
+            isReadOnly={readOnly}
           >
             <DisplayWidget
               openMenu={openMenu}
