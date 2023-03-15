@@ -223,6 +223,36 @@ export class Computer {
     }
   );
 
+  getSymbolOrTableDotColumn$ = listenerHelper(
+    this.results,
+    (_, blockId: string, columnId: string | null) => {
+      if (columnId) {
+        const column = this.latestProgram.find((p) => p.id === columnId);
+        if (column?.definesTableColumn) {
+          return column.definesTableColumn.join('.');
+        }
+      }
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+      return (
+        programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
+      );
+    }
+  );
+
+  /** Used for smart refs, which use [string, string | null] to identify a variable or column. May return undefined if definesVariable is unknown for the block in question */
+  getBlockIdAndColumnId$ = listenerHelper(
+    this.results,
+    (_, blockId: string): [string, string | null] | undefined => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+      return (
+        programBlock?.definesTableColumn ??
+        (programBlock?.definesVariable
+          ? [programBlock.definesVariable, null]
+          : undefined)
+      );
+    }
+  );
+
   isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
     this.isInUse(...blockIds)
   );

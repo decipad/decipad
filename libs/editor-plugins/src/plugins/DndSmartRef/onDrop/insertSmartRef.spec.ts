@@ -9,7 +9,7 @@ import { insertSmartRef } from './insertSmartRef';
 jest.mock('nanoid', () => ({ nanoid: () => 'randomId' }));
 
 it('can insert a smart ref', () => {
-  const ref = insertSmartRef(ELEMENT_CODE_LINE, 'block-id');
+  const ref = insertSmartRef(ELEMENT_CODE_LINE, 'block-id', null);
 
   expect(ref).toMatchInlineSnapshot(`
     Array [
@@ -34,7 +34,7 @@ it('can insert a smart ref', () => {
 });
 
 it('can insert a smart ref into table formula', () => {
-  const ref = insertSmartRef(ELEMENT_TABLE_COLUMN_FORMULA, 'block-id');
+  const ref = insertSmartRef(ELEMENT_TABLE_COLUMN_FORMULA, 'block-id', null);
 
   expect(ref).toMatchInlineSnapshot(`
     Array [
@@ -59,7 +59,7 @@ it('can insert a smart ref into table formula', () => {
 });
 
 it('can insert a magic number into a paragraph', () => {
-  const newNodes = insertSmartRef(ELEMENT_PARAGRAPH, 'block-id');
+  const newNodes = insertSmartRef(ELEMENT_PARAGRAPH, 'block-id', null);
 
   expect(newNodes).toMatchInlineSnapshot(`
     Array [
