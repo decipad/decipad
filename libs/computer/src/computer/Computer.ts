@@ -226,12 +226,22 @@ export class Computer {
   getSymbolOrTableDotColumn$ = listenerHelper(
     this.results,
     (_, blockId: string, columnId: string | null) => {
+      // Find "Table.Column"
       if (columnId) {
         const column = this.latestProgram.find((p) => p.id === columnId);
         if (column?.definesTableColumn) {
           return column.definesTableColumn.join('.');
         }
       }
+
+      // Find just "Column" (or "Table.Column" when referred outside)
+      const column = this.latestProgram.find((p) => p.id === blockId);
+      if (column?.definesTableColumn) {
+        return columnId
+          ? column.definesTableColumn.join('.')
+          : column.definesTableColumn[1];
+      }
+
       const programBlock = this.latestProgram.find((p) => p.id === blockId);
       return (
         programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
