@@ -99,7 +99,7 @@ it('does not render the menu when the paragraph is not selected', async () => {
 
   await act(async () => {
     focusEditor(editor);
-    insertText(editor, 'a', {
+    insertText(editor, 'h', {
       at: {
         path: findDomNodePath(editor, getByText('/'))!,
         offset: '/'.length,
