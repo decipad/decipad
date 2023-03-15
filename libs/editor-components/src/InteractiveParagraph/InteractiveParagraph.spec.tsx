@@ -66,7 +66,7 @@ it('renders the menu when typing in the selected paragraph starting with a /', a
       path: findDomNodePath(editor, getByText('/'))!,
       offset: '/'.length,
     });
-    insertText(editor, 'a');
+    insertText(editor, 's');
     await timeout(500);
   });
 
