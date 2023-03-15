@@ -35,7 +35,6 @@ export { SmartColumnCell } from './SmartColumnCell/SmartColumnCell';
 export { SmartRow } from './SmartRow/SmartRow';
 export { Table } from './Table/Table';
 export { TableButton } from './TableButton/TableButton';
-export { TableColumnFormula } from './TableColumnFormula/TableColumnFormula';
 export { TableColumnHeader } from './TableColumnHeader/TableColumnHeader';
 export { TableColumnMenu } from './TableColumnMenu/TableColumnMenu';
 export { TableResult } from './TableResult/TableResult';
