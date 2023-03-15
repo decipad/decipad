@@ -1,15 +1,12 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { DraggableBlock } from '@decipad/editor-components';
+import { DraggableBlock, useUnnamedResults } from '@decipad/editor-components';
 import {
   ELEMENT_DISPLAY,
-  ELEMENT_SMART_REF,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
-  assertElementType,
   hasLayoutAncestor,
   useElementMutatorCallback,
   useNodePath,
@@ -26,13 +23,7 @@ import {
   DropdownMenu,
   VariableEditor,
 } from '@decipad/ui';
-import {
-  ELEMENT_CODE_LINE,
-  findNode,
-  getNodeString,
-  moveNodes,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { findNode, moveNodes, withoutNormalizing } from '@udecode/plate';
 import { Number } from 'libs/ui/src/icons';
 import {
   ComponentProps,
@@ -98,42 +89,19 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   // Decilang codelines do not need to have a name defining them.
   // But we still want to add them.
-  const resultsWithNoName = editor.children
-    .filter((n) => n.type === ELEMENT_CODE_LINE)
-    .filter((n) => !computer.getSymbolDefinedInBlock(n.id))
-    .filter((n) => {
-      assertElementType(n, ELEMENT_CODE_LINE);
-      const codelineResult = computer.getBlockIdResult$.get(n.id);
-      const kind = codelineResult?.result?.type.kind;
-      return (
-        (kind === 'string' || kind === 'number' || kind === 'boolean') &&
-        codelineResult?.type !== 'identified-error'
-      );
-    })
-    .map((codeline): SelectItems | undefined => {
-      assertElementType(codeline, ELEMENT_CODE_LINE);
-      let text = '';
-      for (const c of codeline.children) {
-        if ((c as SmartRefElement)?.type === 'smart-ref') {
-          assertElementType(c, ELEMENT_SMART_REF);
-          const varName = computer.getSymbolDefinedInBlock(c.blockId);
-          if (!varName) return undefined;
-          text += varName;
-        }
-        text += getNodeString(c);
-      }
-      return {
-        item: text,
-        blockId: codeline.id,
-        group: 'Calculations',
-        icon: <Number />,
-      };
-    })
-    .filter((n): n is SelectItems => n !== undefined);
+  const unnamedResults = useUnnamedResults();
 
   const allResults = useMemo(
-    () => [...namesDefined, ...resultsWithNoName],
-    [namesDefined, resultsWithNoName]
+    (): SelectItems[] => [
+      ...namesDefined,
+      ...unnamedResults.map((r) => ({
+        item: r.sourceCode,
+        blockId: r.blockId,
+        group: 'Calculations',
+        icon: <Number />,
+      })),
+    ],
+    [namesDefined, unnamedResults]
   );
 
   const path = useNodePath(element);
