@@ -20,6 +20,7 @@ import {
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
+import { SelectItems } from '@decipad/ui';
 import {
   ELEMENT_CODE_LINE,
   findNode,
@@ -27,7 +28,11 @@ import {
   moveNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
+import {
+  DisplayWidget,
+  DropdownMenu,
+  VariableEditor,
+} from 'libs/ui/src/organisms';
 import {
   ComponentProps,
   useCallback,
@@ -40,9 +45,10 @@ import { Path } from 'slate';
 import { defaultMoveNode } from '../utils/useDnd';
 
 interface DropdownWidgetOptions {
-  type: 'var' | 'calc';
-  id: string;
-  text: string;
+  item: string;
+  blockId: string;
+  group?: string;
+  focused?: boolean;
 }
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
@@ -87,9 +93,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           return undefined;
         }
         return {
-          type: 'var',
-          text: name.name,
-          id: name.blockId || '',
+          item: name.name,
+          blockId: name.blockId || '',
         };
       })
     )
@@ -122,9 +127,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         text += getNodeString(c);
       }
       return {
-        type: 'calc',
-        text,
-        id: codeline.id,
+        item: text,
+        blockId: codeline.id,
       };
     })
     .filter((n): n is DropdownWidgetOptions => n !== undefined);
@@ -187,8 +191,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // need to store a bit more information about it.
   const changeResult = useCallback(
     (blockId: string) => {
-      const newRes = allResults.find((i) => i.id === blockId);
-      changeVarName(newRes?.text || '');
+      const newRes = allResults.find((i) => i.blockId === blockId);
+      changeVarName(newRes?.item || '');
       changeBlockId(blockId);
       setOpenMenu(false);
 
@@ -203,6 +207,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       });
     },
     [changeBlockId, changeVarName, allResults, readOnly, userEvents]
+  );
+
+  const onExecute = useCallback(
+    (option: SelectItems) => {
+      changeResult(option.blockId || '');
+    },
+    [changeResult]
   );
 
   // When the component is mounted, and the result has not yet been loaded,
@@ -226,18 +237,23 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         onDrop={onDrop}
       >
         <VariableEditor variant="display" readOnly={readOnly} element={element}>
-          <DisplayWidget
-            dropdownContent={allResults}
-            openMenu={openMenu}
-            onChangeOpen={setOpenMenu}
-            selectedId={element.blockId}
-            setSelectedId={changeResult}
-            lineResult={res}
-            result={element.varName || 'Unnamed'}
-            readOnly={readOnly}
+          <DropdownMenu
+            open={openMenu}
+            setOpen={setOpenMenu}
+            onExecute={onExecute}
+            groups={[...namesDefined]}
+            isReadOnly={false}
           >
-            {children}
-          </DisplayWidget>
+            <DisplayWidget
+              openMenu={openMenu}
+              onChangeOpen={setOpenMenu}
+              lineResult={res}
+              result={element.varName || 'Unnamed'}
+              readOnly={readOnly}
+            >
+              {children}
+            </DisplayWidget>
+          </DropdownMenu>
         </VariableEditor>
       </DraggableBlock>
     </div>

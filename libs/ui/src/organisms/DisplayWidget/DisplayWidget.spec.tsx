@@ -5,22 +5,8 @@ import { runCode } from '../../test-utils';
 import { DisplayWidget } from './DisplayWidget';
 
 const props: ComponentProps<typeof DisplayWidget> = {
-  dropdownContent: [
-    {
-      type: 'var',
-      id: '1',
-      text: 'Variable #1',
-    },
-    {
-      type: 'var',
-      id: '2',
-      text: 'Variable #2',
-    },
-  ],
   openMenu: false,
   onChangeOpen: noop,
-  selectedId: '1',
-  setSelectedId: noop,
   result: 'Result',
   readOnly: false,
   children: [],

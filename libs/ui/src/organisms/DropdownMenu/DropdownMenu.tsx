@@ -9,6 +9,8 @@ import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
 import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
 
+export type { SelectItems } from '../../atoms';
+
 const styles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -95,7 +97,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
   const [error, setError] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
 
   const showInput = isEditingAllowed && (addingNew || groups.length === 0);
 
@@ -131,16 +132,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     (event: KeyboardEvent) => {
       if (!open) return;
       switch (true) {
-        case event.key === 'ArrowDown' && !event.shiftKey:
-          setFocusedIndex(
-            focusedIndex === groups.length - 1 ? 0 : focusedIndex + 1
-          );
-          break;
-        case event.key === 'ArrowUp' && !event.shiftKey:
-          setFocusedIndex(
-            focusedIndex === 0 ? groups.length - 1 : focusedIndex - 1
-          );
-          break;
         case event.key === 'Enter' && inputValue.length > 0 && showInput:
           if (groups.some((i) => i.item === inputValue)) {
             setError(true);
@@ -152,27 +143,11 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             event.stopPropagation();
           }
           break;
-        case event.key === 'Enter' && !showInput: {
-          const item = groups[focusedIndex];
-          if (item) {
-            onExecute(item.item);
-          }
-          break;
-        }
         case event.key === 'Escape':
           setOpen(false);
       }
     },
-    [
-      open,
-      addOption,
-      inputValue,
-      groups,
-      focusedIndex,
-      showInput,
-      setOpen,
-      onExecute,
-    ]
+    [open, addOption, inputValue, groups, showInput, setOpen]
   );
 
   useWindowListener('keydown', onKeyDown);
@@ -196,7 +171,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                 onExecute={onExecute}
                 onEditOption={onEditOption}
                 onRemoveOption={onRemoveOption}
-                isEditingAllowed={!isReadOnly}
+                isEditingAllowed={!isReadOnly && isEditingAllowed}
               />
             ))}
             {!isReadOnly && showInput && (
@@ -208,7 +183,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             )}
           </div>
 
-          {!isReadOnly && (
+          {!isReadOnly && isEditingAllowed && (
             <div
               css={footerStyles}
               onClick={() => {

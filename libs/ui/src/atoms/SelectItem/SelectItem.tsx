@@ -47,6 +47,7 @@ const iconStyles = css({
 });
 
 export type SelectItemTypes = 'column';
+
 export interface SelectItems {
   item: string;
   group?: string;
@@ -57,9 +58,9 @@ export interface SelectItems {
 }
 
 export type EditItemsOptions = {
-  readonly onRemoveOption?: (a: string) => void;
-  readonly onEditOption?: (a: string, b: string) => boolean;
-  readonly onExecute: (a: string, t?: SelectItemTypes) => void;
+  readonly onRemoveOption?: (a: SelectItems) => void;
+  readonly onEditOption?: (a: SelectItems, newText: string) => boolean;
+  readonly onExecute: (a: SelectItems) => void;
 };
 
 type SelectItemProps = EditItemsOptions & {
@@ -90,7 +91,7 @@ export const SelectItem: FC<SelectItemProps> = ({
       if ((event.key === 'Enter' || event.key === 'Escape') && editing) {
         event.preventDefault();
         event.stopPropagation();
-        const changed = onEditOption(item.item, newValue);
+        const changed = onEditOption(item, newValue);
         if (changed) {
           setEditing(false);
         } else {
@@ -102,14 +103,6 @@ export const SelectItem: FC<SelectItemProps> = ({
   );
   useWindowListener('keydown', keydown, true);
 
-  const onExecuteItem = useCallback(() => {
-    if (item.type === 'column') {
-      onExecute(item.blockId || item.item, 'column');
-    } else {
-      onExecute(item.item);
-    }
-  }, [onExecute, item.item, item.type, item.blockId]);
-
   const onEdit = useEventNoEffect(
     useCallback(() => {
       setEditing(true);
@@ -118,8 +111,8 @@ export const SelectItem: FC<SelectItemProps> = ({
 
   const onRemove = useEventNoEffect(
     useCallback(() => {
-      onRemoveOption(item.item);
-    }, [item.item, onRemoveOption])
+      onRemoveOption(item);
+    }, [item, onRemoveOption])
   );
 
   if (editing) {
@@ -141,7 +134,7 @@ export const SelectItem: FC<SelectItemProps> = ({
           borderRadius: '6px',
         },
       ]}
-      onClick={onExecuteItem}
+      onClick={() => onExecute(item)}
       aria-roledescription="dropdownOption"
     >
       <div css={{ display: 'flex', gap: '4px', maxWidth: '100%' }}>
