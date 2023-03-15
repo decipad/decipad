@@ -140,6 +140,7 @@ interface SearchResultGroup {
 type ItemBlockId = {
   identifier: string;
   blockId?: string;
+  explanation?: string;
 };
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
@@ -161,7 +162,12 @@ const matchBlockIdOrIdentifier = (
   if (a.blockId && b?.blockId) {
     return (
       a.blockId === b.blockId &&
-      (!a?.identifier || !b?.identifier ? true : a.identifier === b.identifier)
+      (!a?.identifier || !b?.identifier
+        ? true
+        : a.identifier === b.identifier) &&
+      (!a?.explanation || !b?.explanation
+        ? true
+        : a.explanation === b.explanation)
     );
   }
   return a.identifier === b?.identifier;
