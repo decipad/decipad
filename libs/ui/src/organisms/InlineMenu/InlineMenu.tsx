@@ -61,9 +61,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const matchingItems = items.filter(({ title }) =>
-      [title].some((term) =>
-        term.toLowerCase().match(`\\b${search.toLowerCase()}\\w*`)
-      )
+      title.toLowerCase().match(`\\b${search.toLowerCase()}\\w*`)
     );
     return { ...group, matchingItems };
   });
