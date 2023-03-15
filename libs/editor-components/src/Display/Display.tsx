@@ -20,7 +20,12 @@ import {
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
-import { SelectItems } from '@decipad/ui';
+import {
+  SelectItems,
+  DisplayWidget,
+  DropdownMenu,
+  VariableEditor,
+} from '@decipad/ui';
 import {
   ELEMENT_CODE_LINE,
   findNode,
@@ -29,11 +34,6 @@ import {
   withoutNormalizing,
 } from '@udecode/plate';
 import { Number } from 'libs/ui/src/icons';
-import {
-  DisplayWidget,
-  DropdownMenu,
-  VariableEditor,
-} from 'libs/ui/src/organisms';
 import {
   ComponentProps,
   useCallback,
@@ -89,6 +89,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         return {
           item: name.name,
           blockId: name.blockId || '',
+          group: 'Variables',
           icon: <Number />,
         };
       })
@@ -124,6 +125,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       return {
         item: text,
         blockId: codeline.id,
+        group: 'Calculations',
         icon: <Number />,
       };
     })

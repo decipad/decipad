@@ -167,6 +167,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
             {Object.entries(splitGroups).map(([key, items]) => (
               <DropdownMenuGroup
                 key={key}
+                title={key.length === 0 ? undefined : key}
                 items={items}
                 onExecute={onExecute}
                 onEditOption={onEditOption}
