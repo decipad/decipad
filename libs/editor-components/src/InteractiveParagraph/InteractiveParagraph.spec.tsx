@@ -170,7 +170,7 @@ describe('the menu', () => {
         path: findDomNodePath(editor, getByText('/'))!,
         offset: '/'.length,
       });
-      insertText(editor, 'a');
+      insertText(editor, 'h');
       await timeout(500);
     });
 
@@ -194,10 +194,10 @@ describe('the menu', () => {
         path: findDomNodePath(editor, getByText('/'))!,
         offset: '/'.length,
       });
-      insertText(editor, 'a');
+      insertText(editor, 'h');
       await timeout(500);
     });
-    await findByText('/a');
+    await findByText('/h');
 
     const menuElement = findParentWithStyle(
       getByText(/sub-head/i),
@@ -228,14 +228,14 @@ describe('the escape key', () => {
         path: findDomNodePath(editor, getByText('/'))!,
         offset: '/'.length,
       });
-      insertText(editor, 'a');
+      insertText(editor, 'h');
       await timeout(500);
     });
 
     await act(() => userEvent.keyboard('{Escape}'));
     expect(queryByText(/sub-head/i)).not.toBeInTheDocument();
 
-    insertText(editor, 'd');
+    insertText(editor, 'e');
     expect(await findByText(/sub-head/i)).toBeVisible();
   });
 
@@ -250,7 +250,7 @@ describe('the escape key', () => {
         path: findDomNodePath(editor, getByText('/'))!,
         offset: '/'.length,
       });
-      insertText(editor, 'a');
+      insertText(editor, 'h');
       await timeout(500);
     });
 
