@@ -65,7 +65,7 @@ describe('search', () => {
 
   it('updates pre-selected first option', async () => {
     const handleExecute = jest.fn();
-    const { rerender, getAllByRole } = render(
+    const { queryAllByRole, rerender, getAllByRole } = render(
       <AutoCompleteMenu
         identifiers={identifiers}
         search="O"
@@ -96,7 +96,7 @@ describe('search', () => {
         onExecuteItem={handleExecute}
       />
     );
-    expect(getAllByRole('menuitem')).toHaveLength(0);
+    expect(queryAllByRole('menuitem')).toHaveLength(0);
   });
 
   it('affects arrow key selection', async () => {
