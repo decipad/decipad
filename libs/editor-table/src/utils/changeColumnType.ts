@@ -3,6 +3,7 @@ import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   ELEMENT_TH,
   MyEditor,
+  MyElement,
   TableCaptionElement,
   TableCellType,
   TableColumnFormulaElement,
@@ -13,6 +14,7 @@ import { assertElementType, insertNodes } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import {
   ELEMENT_TD,
+  findNodePath,
   getNode,
   getNodeEntry,
   hasNode,
@@ -27,6 +29,7 @@ import { findTableFormulaPath } from './findTableFormulaPath';
 
 export const changeColumnType = (
   editor: MyEditor,
+  element: MyElement | null | undefined,
   path: Path,
   cellType: TableCellType,
   columnIndex: number,
@@ -34,6 +37,29 @@ export const changeColumnType = (
 ) => {
   withoutNormalizing(editor, () => {
     if (cellType.kind === 'table-formula') {
+      const at = element && findNodePath(editor, element);
+      if (!at) {
+        return;
+      }
+      const mutation = {
+        hideFormulas: true,
+      };
+      try {
+        console.log('changeColumnType', editor, mutation, at);
+        setNodes(editor, mutation, { at: [1] });
+      } catch (err) {
+        console.error(err);
+        // WTF: preventing https://linear.app/decipad/issue/ENG-1841/typeerror-converting-circular-structure-to-json]
+        if (
+          !(err as Error).message.includes(
+            'Converting circular structure to JSON'
+          )
+        ) {
+          throw err;
+        }
+      }
+      console.log('it should have happened by now');
+
       focusCursorOnPath(editor, () => {
         const table = getNode<TableElement>(editor, path);
         return table && findTableFormulaPath(table, path, columnIndex);

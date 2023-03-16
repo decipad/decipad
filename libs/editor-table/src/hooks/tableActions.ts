@@ -175,7 +175,16 @@ export const useTableActions = (
     (columnIndex: number, cellType: TableCellType) => {
       withPath(editor, element, (path) => {
         withoutNormalizing(editor, () => {
-          changeColumnType(editor, path, cellType, columnIndex, computer);
+          console.log('about to call it');
+          onSetHideFormulas(false);
+          changeColumnType(
+            editor,
+            element,
+            path,
+            cellType,
+            columnIndex,
+            computer
+          );
         });
       });
     },
