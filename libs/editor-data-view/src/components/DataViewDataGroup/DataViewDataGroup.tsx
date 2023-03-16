@@ -95,6 +95,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       alignRight={isCellAlignRight(element.column?.type)}
       previousColumns={element.previousColumns}
       global={element.global}
+      rotate={rotate}
     />
   );
 };

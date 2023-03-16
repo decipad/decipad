@@ -29,6 +29,7 @@ interface DataViewTableHeaderProps {
   onChangeExpandedGroups: (collapsedGroups: string[]) => void;
   groupId: string;
   global?: boolean;
+  rotate: boolean;
   element?: AnyElement;
 }
 
@@ -46,6 +47,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   collapsible,
   global,
   element,
+  rotate,
 }) => {
   const editor = useTEditorRef();
   const handleCollapseGroupButtonPress = useEventNoEffect(
@@ -92,6 +94,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       onHover={onHover}
       alignRight={alignRight}
       global={global}
+      rotate={rotate}
     >
       {collapsible ? (
         <div onClick={handleCollapseGroupButtonPress} css={resultWrapperStyles}>

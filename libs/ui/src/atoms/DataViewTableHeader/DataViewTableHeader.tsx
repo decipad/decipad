@@ -11,17 +11,18 @@ interface DataViewTableHeaderProps {
   onHover?: (hover: boolean) => void;
   alignRight?: boolean;
   global?: boolean;
+  rotate: boolean;
 }
 
 const dataViewTableHeaderStyles = css({
   textAlign: 'left',
 });
 
-const alignRightStyles = css({
+const dataViewTableHeaderAlignRightStyles = css({
   textAlign: 'right',
 });
 
-const globalStyles = css({
+const dataViewTableHeaderGlobalStyles = css({
   color: cssVar('weakTextColor'),
   backgroundColor: cssVar('highlightColor'),
 });
@@ -33,6 +34,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   onHover = noop,
   alignRight = false,
   global = false,
+  rotate,
 }) => {
   const onMouseOver = useCallback(
     (ev: MouseEvent) => {
@@ -58,8 +60,8 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       onMouseOut={onMouseOut}
       css={[
         dataViewTableHeaderStyles,
-        alignRight && alignRightStyles,
-        global && globalStyles,
+        alignRight && dataViewTableHeaderAlignRightStyles,
+        !rotate && global && dataViewTableHeaderGlobalStyles,
       ]}
     >
       {children}

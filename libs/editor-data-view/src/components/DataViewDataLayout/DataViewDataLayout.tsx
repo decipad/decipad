@@ -49,6 +49,7 @@ export interface SmartProps {
   previousColumns: PreviousColumns;
   alignRight?: boolean;
   global?: boolean;
+  rotate: boolean;
 }
 
 export interface DataViewLayoutProps {
@@ -122,6 +123,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
               table[index + 1] && table[index + 1].length === maxCols
             }
             global={row.some((r) => r.global)}
+            rotate={rotate}
           >
             {rotate && headers[index]}
             {row.map((element, elementIndex) => (
