@@ -47,6 +47,7 @@ export interface DataViewColumnHeaderProps extends DataViewColumnMenuProps {
   isOverCurrent?: boolean;
   alignRight?: boolean;
   global?: boolean;
+  rotate: boolean;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -87,6 +88,10 @@ const dataViewColumnHeaderGlobalStyles = {
   backgroundColor: cssVar('highlightColor'),
 };
 
+const dataViewColumnHeaderRotateStyles = css({
+  borderColor: cssVar('strongerHighlightColor'),
+});
+
 export const DataViewColumnHeader = forwardRef<
   HTMLTableCellElement,
   DataViewColumnHeaderProps
@@ -101,6 +106,7 @@ export const DataViewColumnHeader = forwardRef<
     isOverCurrent,
     alignRight = false,
     global = false,
+    rotate,
     ...rest
   }: DataViewColumnHeaderProps,
   ref
@@ -133,6 +139,7 @@ export const DataViewColumnHeader = forwardRef<
           dataViewColumnHeaderBorderLeftStyles,
         isOverCurrent && hoverDirection === 'right' && borderRightStyles,
         global && dataViewColumnHeaderGlobalStyles,
+        rotate && dataViewColumnHeaderRotateStyles,
       ]}
       contentEditable={false}
       ref={refs}

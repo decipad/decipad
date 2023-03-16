@@ -12,6 +12,7 @@ interface DataViewTableHeaderProps {
   alignRight?: boolean;
   global?: boolean;
   rotate: boolean;
+  isFirstLevelHeader: boolean;
 }
 
 const dataViewTableHeaderStyles = css({
@@ -27,6 +28,10 @@ const dataViewTableHeaderGlobalStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
+const dataViewTableHeaderRotatedStyles = css({
+  borderRight: `1px solid ${cssVar('borderColor')}`,
+});
+
 export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   rowSpan,
   colSpan,
@@ -35,6 +40,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   alignRight = false,
   global = false,
   rotate,
+  isFirstLevelHeader,
 }) => {
   const onMouseOver = useCallback(
     (ev: MouseEvent) => {
@@ -62,6 +68,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
         dataViewTableHeaderStyles,
         alignRight && dataViewTableHeaderAlignRightStyles,
         !rotate && global && dataViewTableHeaderGlobalStyles,
+        rotate && isFirstLevelHeader && dataViewTableHeaderRotatedStyles,
       ]}
     >
       {children}

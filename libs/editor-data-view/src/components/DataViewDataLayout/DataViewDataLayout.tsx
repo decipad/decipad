@@ -30,6 +30,7 @@ export interface HeaderProps {
   index: number;
   global?: boolean;
   rotate: boolean;
+  isFirstLevelHeader: boolean;
 }
 
 export interface SmartProps {
@@ -141,6 +142,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 onChangeExpandedGroups={onChangeExpandedGroups}
                 groupLength={row.length}
                 rotate={rotate}
+                isFirstLevel={index === 0}
               />
             ))}
           </DataViewRow>

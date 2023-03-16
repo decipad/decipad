@@ -18,6 +18,7 @@ interface DataViewDataGroupElementProps {
   groupLength: number;
   index: number;
   rotate: boolean;
+  isFirstLevel: boolean;
 }
 
 export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
@@ -33,6 +34,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   groupLength,
   index,
   rotate,
+  isFirstLevel,
 }) => {
   const [parentHover, setParentHover] = useState(false);
   const [selfHover, setSelfHover] = useState(false);
@@ -81,6 +83,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       index={index}
       global={element.global}
       rotate={rotate}
+      isFirstLevelHeader={isFirstLevel}
     />
   ) : (
     <SmartCell

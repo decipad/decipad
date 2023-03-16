@@ -115,6 +115,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       isOverCurrent={isOverCurrent}
       alignRight={isCellAlignRight(element.cellType)}
       ref={columnHeaderRef}
+      rotate={dataView?.rotate ?? false}
     >
       {children}
     </UIDataViewColumnHeader>
