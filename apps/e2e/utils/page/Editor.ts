@@ -11,10 +11,9 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.waitForSelector('[data-testid="notebook-title"]', {
+  await page.waitForSelector('[data-testid="notebook-state"]', {
     timeout: 50_000,
   });
-  await page.locator('[data-testid="notebook-title"]').click();
 }
 
 interface SetupProps {
