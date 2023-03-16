@@ -16,7 +16,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
     throw Boom.notAcceptable('missing parameter padid');
   }
   const resource = `/pads/${padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  await expectAuthorized({ resource, user, minimumPermissionType: 'READ' });
 
   const data = await tables();
   const notebook = await data.pads.get({ id: padId });

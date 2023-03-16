@@ -565,7 +565,7 @@ export type TableName = keyof ConcreteDataTable;
 export interface DynamoDbQuery {
   IndexName?: string;
   KeyConditionExpression?: string;
-  ExpressionAttributeValues?: Record<string, string | boolean>;
+  ExpressionAttributeValues?: Record<string, string | boolean | string[]>;
   ExpressionAttributeNames?: Record<string, string>;
   ExclusiveStartKey?: string;
   FilterExpression?: string;

@@ -65,7 +65,7 @@ async function notifyMany<T extends TableRecord>(
 }
 
 async function notifyAllWithAccessTo<T extends TableRecord>(
-  resource: URI,
+  resources: URI[],
   type: string,
   _changes: Changes<T>
 ) {
@@ -76,9 +76,9 @@ async function notifyAllWithAccessTo<T extends TableRecord>(
   do {
     const q: DynamoDbQuery = {
       IndexName: 'byResource',
-      KeyConditionExpression: 'resource_uri = :resource_uri',
+      KeyConditionExpression: 'includes(:resources, resource_uri)',
       ExpressionAttributeValues: {
-        ':resource_uri': resource,
+        ':resources': resources,
       },
     };
 

@@ -9,6 +9,7 @@ import { create as createResourcePermission } from '@decipad/services/permission
 import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
+import { getResources } from './utils/getResources';
 
 export type ShareWithUserArgs = {
   id: ID;
@@ -36,8 +37,8 @@ export function shareWithUser<
     args: ShareWithUserArgs,
     context: GraphqlContext
   ) => {
-    const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    const resources = await getResources(resourceType, args.id);
+    await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
     const actorUser = requireUser(context);
 
     const data = await resourceType.dataTable();
@@ -49,7 +50,8 @@ export function shareWithUser<
     const permission: Parameters<typeof createResourcePermission>[0] = {
       userId: args.userId,
       givenByUserId: actorUser.id,
-      resourceUri: resource,
+      resourceUri: resources[0],
+      parentResourceUri: resources[1],
       type: args.permissionType,
       canComment: !!args.canComment,
     };

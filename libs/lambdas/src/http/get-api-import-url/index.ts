@@ -18,7 +18,7 @@ async function checkAccess(
   }
 
   const resource = `/pads/${padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'WRITE' });
+  await expectAuthorized({ resource, user, minimumPermissionType: 'WRITE' });
 }
 
 export const handler = handle(async (event): Promise<HttpResponse> => {

@@ -16,7 +16,7 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   }
   const padId = getDefined(event.pathParameters.padid);
   const resource = `/pads/${padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'WRITE' });
+  await expectAuthorized({ resource, user, minimumPermissionType: 'WRITE' });
 
   if (!event.body) {
     throw Boom.badRequest('no image uploaded');

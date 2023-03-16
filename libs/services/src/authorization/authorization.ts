@@ -16,27 +16,34 @@ function notEmpty(str: string): boolean {
   return str.length > 0;
 }
 
-export async function isAuthorized({
-  resource,
-  user,
-  secret,
-  minimumPermissionType,
-}: {
-  resource: string;
+export type IsAuthorizedParams = {
   user: TableRecordIdentifier | undefined;
   secret?: string | undefined;
   minimumPermissionType: PermissionType;
-}): Promise<PermissionType | null> {
+  resource?: string;
+  resources?: string[];
+};
+
+export const isAuthorized = async ({
+  resource: _resource,
+  resources: _resources = [],
+  user,
+  secret,
+  minimumPermissionType,
+}: IsAuthorizedParams): Promise<PermissionType | null> => {
+  const resources = (
+    typeof _resource === 'string' ? [_resource, ..._resources] : _resources
+  ).map(canonizeResource);
   const data = await tables();
   const userPermissions: PermissionRecord[] = user
     ? (
         await data.permissions.query({
           IndexName: 'byResourceAndUser',
           KeyConditionExpression:
-            'user_id = :user_id and resource_uri = :resource_uri',
+            'user_id = :user_id and contains(:resources, resource_uri)',
           ExpressionAttributeValues: {
             ':user_id': user.id,
-            ':resource_uri': canonizeResource(resource),
+            ':resources': resources,
           },
         })
       ).Items
@@ -46,52 +53,52 @@ export async function isAuthorized({
         await data.permissions.query({
           IndexName: 'byResourceAndSecret',
           KeyConditionExpression:
-            'secret = :secret and resource_uri = :resource_uri',
+            'secret = :secret and contains(:resources, resource_uri)',
           ExpressionAttributeValues: {
             ':secret': secret,
-            ':resource_uri': canonizeResource(resource),
+            ':resources': resources,
           },
         })
       ).Items
     : [];
 
-  if (
-    !userPermissions.length &&
-    !secretPermissions.length &&
-    resource.match(/^\/pads\/.*/)
-  ) {
-    // shortcut for when pad is public
-    const padId = resource.split('/')[2];
-    const pad = await data.pads.get({ id: padId });
-    if (pad?.isPublic && minimumPermissionType === 'READ') {
-      return 'READ';
+  for (const resource of resources) {
+    if (
+      !userPermissions.length &&
+      !secretPermissions.length &&
+      resource.match(/^\/pads\/.*/)
+    ) {
+      // shortcut for when pad is public
+      const padId = resource.split('/')[2];
+      // eslint-disable-next-line no-await-in-loop
+      const pad = await data.pads.get({ id: padId });
+      if (pad?.isPublic && minimumPermissionType === 'READ') {
+        return 'READ';
+      }
     }
   }
 
   const verify = hasMinimumPermission(minimumPermissionType);
   const allUserPermissions = [...userPermissions, ...secretPermissions];
   return verify(allUserPermissions);
-}
+};
 
-export async function expectAuthorized({
+export const expectAuthorized = async ({
   resource,
+  resources,
   user,
   secret,
-  permissionType,
-}: {
-  resource: string;
-  user: TableRecordIdentifier | undefined;
-  secret?: string | undefined;
-  permissionType: PermissionType;
-}): Promise<void> {
+  minimumPermissionType,
+}: IsAuthorizedParams): Promise<void> => {
   if (
     !(await isAuthorized({
       resource,
+      resources,
       user,
       secret,
-      minimumPermissionType: permissionType,
+      minimumPermissionType,
     }))
   ) {
     throw Boom.unauthorized('Forbidden');
   }
-}
+};

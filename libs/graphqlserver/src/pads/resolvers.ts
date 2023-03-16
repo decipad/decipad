@@ -84,6 +84,7 @@ const padResource = Resource({
   parentResourceUriFromRecord: ({ workspace_id }: { workspace_id: ID }) =>
     /* eslint-disable camelcase */
     `/workspaces/${workspace_id}`,
+  delegateAccessToParentResource: true,
 });
 
 const resolvers = {

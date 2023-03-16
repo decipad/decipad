@@ -14,7 +14,7 @@ export const handler = handle(async (event) => {
   }
 
   const resource = `/pads/${notebookId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  await expectAuthorized({ resource, user, minimumPermissionType: 'READ' });
 
   const response = await exportNotebookWithAttachments({
     notebookId,

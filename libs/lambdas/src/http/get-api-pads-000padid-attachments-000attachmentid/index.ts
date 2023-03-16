@@ -20,7 +20,7 @@ export const handler = handle(async (event: APIGatewayProxyEvent) => {
   }
   if (!notebook.isPublic) {
     const [{ user }] = await expectAuthenticated(event);
-    await expectAuthorized({ resource, user, permissionType: 'READ' });
+    await expectAuthorized({ resource, user, minimumPermissionType: 'READ' });
   }
 
   const attachmentId = event.pathParameters?.attachmentid;

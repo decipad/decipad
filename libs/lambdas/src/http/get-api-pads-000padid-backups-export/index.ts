@@ -25,7 +25,7 @@ async function checkAccess(
   }
 
   const resource = `/pads/${padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  await expectAuthorized({ resource, user, minimumPermissionType: 'READ' });
 }
 
 const DATE_FORMAT = 'yyyy-MM-dd_HHmm';

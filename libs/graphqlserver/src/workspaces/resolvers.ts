@@ -110,7 +110,7 @@ export default {
       await data.workspaces.put(newWorkspace);
 
       await notifyAllWithAccessTo<WorkspaceRecord>(
-        resource,
+        [resource],
         'workspacesChanged',
         {
           updated: [
