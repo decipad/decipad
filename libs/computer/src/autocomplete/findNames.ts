@@ -74,6 +74,7 @@ export function* findNames(
               kind: 'column',
               type: serializeType(colType),
               name,
+              inTable: tableName,
               isLocal,
               blockId: undefined, // don't want to get into smart refs with text code tables
               columnId: undefined, // unknown because in text form not all columns have ids
@@ -102,6 +103,7 @@ export function* findNames(
           name,
           blockId: getDefined(tableIdsByName.get(tableName)),
           columnId: block.id,
+          inTable: tableName,
           isLocal,
         };
       }

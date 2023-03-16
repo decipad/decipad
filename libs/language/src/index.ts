@@ -91,6 +91,7 @@ export interface AutocompleteName {
   formulaGroup?: string;
   type: SerializedType;
   name: string;
+  inTable?: string;
   explanation?: string;
   blockId?: string;
   columnId?: string;
