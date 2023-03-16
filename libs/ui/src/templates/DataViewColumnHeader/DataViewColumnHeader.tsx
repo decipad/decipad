@@ -7,7 +7,6 @@ import {
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
-import { VoidBlock } from '../../atoms';
 import { useMergedRef } from '../../hooks';
 import { DragHandle as DragHandleIcon } from '../../icons';
 import { DataViewColumnMenu } from '../../molecules';
@@ -138,23 +137,21 @@ export const DataViewColumnHeader = forwardRef<
       contentEditable={false}
       ref={refs}
     >
-      <VoidBlock>
-        <div
-          // eslint-disable-next-line no-sparse-arrays
-          css={[
-            dataViewColumnHeaderSelectWrapperStyles,
-            alignRight ? dataViewColumnHeaderAlignRightStyles : null,
-          ]}
-          contentEditable={false}
-        >
-          {!readOnly && <DragHandle />}
-          <span>{name}</span>
+      <div
+        // eslint-disable-next-line no-sparse-arrays
+        css={[
+          dataViewColumnHeaderSelectWrapperStyles,
+          alignRight ? dataViewColumnHeaderAlignRightStyles : null,
+        ]}
+        contentEditable={false}
+      >
+        {!readOnly && <DragHandle />}
+        <span>{name}</span>
 
-          {!readOnly && <DataViewColumnMenu {...rest} />}
+        {!readOnly && <DataViewColumnMenu {...rest} />}
 
-          <div contentEditable={false}>{children}</div>
-        </div>
-      </VoidBlock>
+        <div contentEditable={false}>{children}</div>
+      </div>
     </th>
   );
 });
