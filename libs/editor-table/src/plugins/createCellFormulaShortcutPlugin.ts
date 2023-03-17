@@ -35,7 +35,7 @@ export const createCellFormulaShortcutPlugin = createOnKeyDownPluginFactory({
     const tablePath = getTablePathFromCell(path);
     const cellType: TableCellType = { kind: 'table-formula' };
 
-    changeColumnType(editor, element, tablePath, cellType, columnIndex);
+    changeColumnType(editor, tablePath, cellType, columnIndex);
 
     return false;
   },
