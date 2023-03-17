@@ -36,18 +36,27 @@ export function unshareWithSecret<
     const resources = await getResources(resourceType, args.id);
     await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
     const data = await tables();
-    const permissions = await data.permissions.query({
-      IndexName: 'byResourceAndSecret',
-      KeyConditionExpression:
-        'resource_uri IN (:resources) AND secret = :secret',
-      ExpressionAttributeValues: {
-        ':resources': resources,
-        ':secret': args.secret,
-      },
-    });
+    const permissions = (
+      await Promise.all(
+        resources.map(
+          async (resource) =>
+            (
+              await data.permissions.query({
+                IndexName: 'byResourceAndSecret',
+                KeyConditionExpression:
+                  'resource_uri = :resource AND secret = :secret',
+                ExpressionAttributeValues: {
+                  ':resource': resource,
+                  ':secret': args.secret,
+                },
+              })
+            ).Items
+        )
+      )
+    ).flat(1);
 
     await Promise.all(
-      permissions.Items.map(async (permission) => {
+      permissions.map(async (permission) => {
         await data.permissions.delete({ id: permission.id });
       })
     );
