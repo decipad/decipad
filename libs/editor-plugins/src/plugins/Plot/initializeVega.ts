@@ -1,11 +1,17 @@
 import { scheme } from 'vega';
-import { colorSchemes, cssVar } from '@decipad/ui';
+import { colorSchemes } from '@decipad/ui';
 
 export const initializeVega = () => {
   Object.entries(colorSchemes).forEach(([uniqueName, cs]) => {
     scheme(
-      uniqueName,
-      cs.colors.map((c) => cssVar(c))
+      `${uniqueName}_dark`,
+      cs.dark_mode_colors.map((c) => c.hex)
     );
+    scheme(
+      `${uniqueName}_light`,
+      cs.light_mode_colors.map((c) => c.hex)
+    );
+    console.log(`${uniqueName}_dark`);
+    console.log(`${uniqueName}_light`);
   });
 };
