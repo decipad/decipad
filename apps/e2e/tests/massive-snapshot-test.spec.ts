@@ -4,6 +4,7 @@ import {
   navigateToNotebook,
   setUp,
   waitForEditorToLoad,
+  waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import {
   createWorkspace,
@@ -38,7 +39,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
-      JSON.stringify(notebookSource),
+      Buffer.from(JSON.stringify(notebookSource), 'utf-8').toString('base64'),
       page
     );
   });
@@ -81,7 +82,7 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     await navigateToNotebook(publishedNotebookPage, notebookId);
 
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
   });
@@ -90,13 +91,13 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     await publishedNotebookPage.waitForSelector(
       'text="Everything, everywhere, all at once"'
     );
 
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
-      21
+      24
     );
     await expect(page.locator('[data-slate-editor] p')).toHaveCount(7);
   });
@@ -107,12 +108,13 @@ test.describe('Loading and snapshot of big notebook', () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
     await navigateToNotebook(publishedNotebookPage, notebookId);
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
 
     // Magic numbers are delayed
     await page.waitForSelector('text="This is a string"');
+    await page.waitForSelector('text="ם עוד. על בקר"');
 
     await snapshot(
       publishedNotebookPage,

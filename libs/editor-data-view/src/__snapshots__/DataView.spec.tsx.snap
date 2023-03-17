@@ -1184382,6 +1184382,10 @@ Object {
     "sum",
     "max",
   ],
+  "selectedRoundings": Array [
+    undefined,
+    undefined,
+  ],
   "sortedColumns": Array [
     Object {
       "blockId": undefined,
@@ -2977420,6 +2977424,10 @@ Object {
   "selectedAggregationTypes": Array [
     "sum",
     "max",
+  ],
+  "selectedRoundings": Array [
+    undefined,
+    undefined,
   ],
   "sortedColumns": Array [
     Object {

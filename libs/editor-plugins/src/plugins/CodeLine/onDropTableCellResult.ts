@@ -15,8 +15,8 @@ import { DRAG_TABLE_CELL_RESULT } from '@decipad/editor-components';
 import { getBlockAbove, isElementEmpty, removeNodes } from '@udecode/plate';
 import { CodeResult } from '@decipad/ui';
 import { nanoid } from 'nanoid';
-import { dndStore } from '@udecode/plate-ui-dnd';
 import { cursorStore } from '../../stores/cursorStore';
+import { dndStore } from '@udecode/plate-dnd';
 
 type DragCellData = Parameters<
   NonNullable<ComponentProps<typeof CodeResult>['onDragStartCell']>

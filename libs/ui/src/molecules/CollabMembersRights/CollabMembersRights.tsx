@@ -1,11 +1,20 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 import { noop } from 'lodash';
+import { useIntercom } from 'react-use-intercom';
 import { Avatar } from '../../atoms';
-import { p12Medium, p14Medium } from '../../primitives';
+import {
+  cssVar,
+  ellipsis,
+  p12Medium,
+  p13Regular,
+  p14Medium,
+  setCssVar,
+} from '../../primitives';
 import { CollabAccessDropdown } from '..';
 import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
 import { PermissionType } from '../../types';
+import { Sparkles } from '../../icons';
 
 type CollabMembersRightsProps = {
   usersWithAccess?: NotebookAvatar[] | null;
@@ -25,6 +34,11 @@ const avatarStyles = css({
   height: '28px',
 });
 
+const userDetailsStyles = css({
+  flex: 1,
+  minWidth: 0,
+});
+
 const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -36,6 +50,46 @@ const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
 });
+
+const disclaimerStyles = css(p13Regular, {
+  display: 'flex',
+  alignItems: 'flex-start',
+  padding: '8px',
+  gap: '8px',
+
+  backgroundColor: cssVar('strongHighlightColor'),
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+
+  borderRadius: '8px',
+});
+
+const Disclaimer = () => {
+  const { show, showNewMessage } = useIntercom();
+
+  const showFeedback = useCallback(
+    (ev: React.MouseEvent) => {
+      ev.preventDefault();
+      show();
+      showNewMessage();
+    },
+    [show, showNewMessage]
+  );
+
+  return (
+    <p css={disclaimerStyles}>
+      <div css={{ height: '18px', width: '18px', flexShrink: 0 }}>
+        <Sparkles />
+      </div>
+      <span>
+        We're testing collaboration!{' '}
+        <button onClick={showFeedback} css={{ textDecoration: 'underline' }}>
+          Let us know
+        </button>
+        , if something doesn't work as expected.
+      </span>
+    </p>
+  );
+};
 
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
@@ -63,13 +117,25 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
               <Avatar name={user.name} email={user.email || ''} />
             </div>
             {user.email === user.name ? (
-              <div css={{ flex: 1 }}>
-                <div css={css(p12Medium)}>{user.email}</div>
+              <div css={userDetailsStyles}>
+                <div
+                  css={css(p12Medium, ellipsis)}
+                  title={user.email ?? undefined}
+                >
+                  {user.email}
+                </div>
               </div>
             ) : (
-              <div css={{ flex: 1 }}>
-                <div css={css(p14Medium)}>{user.name}</div>
-                <div css={css(p12Medium)}>{user.email}</div>
+              <div css={userDetailsStyles}>
+                <div css={css(p14Medium, ellipsis)} title={user.name}>
+                  {user.name}
+                </div>
+                <div
+                  css={css(p12Medium, ellipsis)}
+                  title={user.email ?? undefined}
+                >
+                  {user.email}
+                </div>
               </div>
             )}
 
@@ -82,6 +148,8 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
           </div>
         ))}
       </div>
+
+      <Disclaimer />
     </>
   );
 };
