@@ -1,7 +1,10 @@
 import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
+import { resource } from '@decipad/backend-resources';
 import { isAuthenticatedAndAuthorized } from '../authorization';
+
+const notebooks = resource('notebook');
 
 export const movePad = async (
   _: unknown,
@@ -15,8 +18,12 @@ export const movePad = async (
     throw new UserInputError('No such pad');
   }
 
-  const padResource = `/pads/${id}`;
-  await isAuthenticatedAndAuthorized(padResource, context, 'ADMIN');
+  const { resources } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: id,
+    minimumPermissionType: 'ADMIN',
+  });
+
   const workspaceResource = `/workspaces/${workspaceId}`;
   await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
@@ -27,7 +34,7 @@ export const movePad = async (
     IndexName: 'byResource',
     KeyConditionExpression: 'resource_uri = :resource',
     ExpressionAttributeValues: {
-      ':resource': padResource,
+      ':resource': resources[0],
     },
   };
 

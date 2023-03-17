@@ -7,7 +7,10 @@ import {
   duplicateNotebookAttachments,
 } from '@decipad/services/notebooks';
 import { UserInputError } from 'apollo-server-lambda';
+import { resource } from '@decipad/backend-resources';
 import { isAuthenticatedAndAuthorized } from '../authorization';
+
+const notebooks = resource('notebook');
 
 export const duplicatePad = async (
   _: unknown,
@@ -18,7 +21,6 @@ export const duplicatePad = async (
   }: { id: ID; targetWorkspace?: string; document?: string },
   context: GraphqlContext
 ): Promise<Pad> => {
-  const resource = `/pads/${id}`;
   const data = await tables();
   const previousPad = await data.pads.get({ id });
 
@@ -26,14 +28,16 @@ export const duplicatePad = async (
     throw new UserInputError('No such pad');
   }
 
+  await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: id,
+    minimumPermissionType: 'READ',
+  });
+
   const newName =
     targetWorkspace === previousPad.workspace_id
       ? `Copy of ${previousPad.name}`
       : previousPad.name;
-
-  if (!previousPad.isPublic) {
-    await isAuthenticatedAndAuthorized(resource, context, 'READ');
-  }
 
   previousPad.name = newName;
   previousPad.isPublic = false;

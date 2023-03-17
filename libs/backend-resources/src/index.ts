@@ -2,6 +2,7 @@ import { ConcreteRecord } from '@decipad/backendtypes';
 import { expectAuthorized } from '@decipad/services/authorization';
 import { getDefined } from '@decipad/utils';
 import Boom from '@hapi/boom';
+import { isAuthenticatedAndAuthorizedGraphql } from './graphql';
 import * as resources from './resources';
 import { BackendResource, BackendResourceDef } from './types';
 
@@ -25,18 +26,26 @@ export const resource = <TData extends ConcreteRecord>(
     async expectAuthorized({ user, recordId, minimumPermissionType }) {
       let rec: TData;
 
+      const resourceIds = [resourceId(recordId)];
       if (minimumPermissionType === 'READ' && def.isPublic) {
         rec = await load(recordId);
         if (def.isPublic(rec)) {
-          return minimumPermissionType;
+          return {
+            permissionType: minimumPermissionType,
+            resources: resourceIds,
+          };
         }
       }
       try {
-        return await expectAuthorized({
+        return {
+          permissionType: await expectAuthorized({
+            user,
+            resources: resourceIds,
+            minimumPermissionType,
+          }),
+          resources: resourceIds,
           user,
-          resource: resourceId(recordId),
-          minimumPermissionType,
-        });
+        };
       } catch (err) {
         if (!def.delegateAccessToParentResource) {
           throw err;
@@ -45,11 +54,15 @@ export const resource = <TData extends ConcreteRecord>(
         const parentResourceId = getDefined(def.parentResourceUriFromRecord)(
           rec
         );
-        return expectAuthorized({
+        return {
+          permissionType: await expectAuthorized({
+            user,
+            resource: parentResourceId,
+            minimumPermissionType,
+          }),
+          resources: [...resourceIds, parentResourceId],
           user,
-          resource: parentResourceId,
-          minimumPermissionType,
-        });
+        };
       }
     },
 
@@ -61,6 +74,30 @@ export const resource = <TData extends ConcreteRecord>(
       const rec = await load(recordId);
       resourceIds.push(getDefined(def.parentResourceUriFromRecord)(rec));
       return resourceIds;
+    },
+
+    async expectAuthorizedForGraphql({
+      context,
+      recordId,
+      resourceIds: _resourceIds = [],
+      minimumPermissionType,
+    }) {
+      const resourceIds = [..._resourceIds];
+      if (recordId) {
+        resourceIds.push(resourceId(recordId));
+      }
+      if (def.parentResourceUriFromRecord && recordId) {
+        const rec = await load(recordId);
+        resourceIds.push(await def.parentResourceUriFromRecord(rec));
+      }
+      return {
+        ...(await isAuthenticatedAndAuthorizedGraphql({
+          resources: resourceIds,
+          context,
+          minimumPermissionType,
+        })),
+        resources: resourceIds,
+      };
     },
   };
 };

@@ -3,6 +3,7 @@ import {
   PermissionType,
   User,
   DataTable,
+  GraphqlContext,
 } from '@decipad/backendtypes';
 
 export type BackendResourceDef<DataTableType extends ConcreteRecord> = {
@@ -13,11 +14,23 @@ export type BackendResourceDef<DataTableType extends ConcreteRecord> = {
   isPublic?: (record: DataTableType) => boolean | undefined;
 };
 
+export interface AuthorizedResult {
+  permissionType: PermissionType;
+  resources: string[];
+  user?: User;
+}
+
 export type BackendResource = {
   expectAuthorized: (params: {
     recordId: string;
     minimumPermissionType: PermissionType;
     user?: User;
-  }) => Promise<PermissionType>;
+  }) => Promise<AuthorizedResult>;
+  expectAuthorizedForGraphql: (params: {
+    context: GraphqlContext;
+    recordId?: string;
+    resourceIds?: string[];
+    minimumPermissionType: PermissionType;
+  }) => Promise<AuthorizedResult>;
   getResourceIds: (recordId: string) => Promise<string[]>;
 };
