@@ -17,8 +17,8 @@ function notEmpty(str: string): boolean {
 }
 
 export type IsAuthorizedParams = {
-  user: TableRecordIdentifier | undefined;
-  secret?: string | undefined;
+  user?: TableRecordIdentifier;
+  secret?: string;
   minimumPermissionType: PermissionType;
   resource?: string;
   resources?: string[];
@@ -89,16 +89,16 @@ export const expectAuthorized = async ({
   user,
   secret,
   minimumPermissionType,
-}: IsAuthorizedParams): Promise<void> => {
-  if (
-    !(await isAuthorized({
-      resource,
-      resources,
-      user,
-      secret,
-      minimumPermissionType,
-    }))
-  ) {
+}: IsAuthorizedParams): Promise<PermissionType> => {
+  const permissionType = await isAuthorized({
+    resource,
+    resources,
+    user,
+    secret,
+    minimumPermissionType,
+  });
+  if (!permissionType) {
     throw Boom.unauthorized('Forbidden');
   }
+  return permissionType;
 };
