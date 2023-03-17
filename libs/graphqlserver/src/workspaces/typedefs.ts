@@ -37,6 +37,12 @@ export default gql`
     createWorkspace(workspace: WorkspaceInput!): Workspace!
     updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
     removeWorkspace(id: ID!): Boolean
+    shareWorkspaceWithEmail(
+      id: ID!
+      email: String!
+      permissionType: PermissionType!
+      canComment: Boolean!
+    ): Workspace!
   }
 
   extend type Subscription {

@@ -44,6 +44,7 @@ export const shareWithEmail = <
       args: ShareWithEmailArgs,
       context: GraphqlContext
     ): Promise<RecordT> => {
+      console.log('share with email', args);
       const resource = `/${resourceType.resourceTypeName}/${args.id}`;
       await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
       const actingUser = requireUser(context);
@@ -114,12 +115,13 @@ export const shareWithEmail = <
 };
 
 function getResourceUrl(resourceTypeName: string, resourceId: string) {
-  if (resourceTypeName === 'pads') {
-    return `${app().urlBase}/n/${resourceId}`;
-  }
-
-  if (resourceTypeName === 'externaldatasources') {
-    return `${app().urlBase}/d/${resourceId}`;
+  switch (resourceTypeName) {
+    case 'workspaces':
+      return `${app().urlBase}/w/${resourceId}`;
+    case 'pads':
+      return `${app().urlBase}/n/${resourceId}`;
+    case 'externaldatasources':
+      return `${app().urlBase}/d/${resourceId}`;
   }
 
   throw new Error(

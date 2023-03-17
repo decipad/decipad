@@ -66,6 +66,14 @@ export const monitor: ApolloServerPlugin = {
       async didEncounterErrors(): Promise<void> {
         onError(rc);
       },
+      async parsingDidStart() {
+        return async (err: Error | undefined) => {
+          if (err) {
+            // eslint-disable-next-line no-console
+            console.error(err);
+          }
+        };
+      },
     };
   },
 };
