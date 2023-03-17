@@ -11,7 +11,7 @@ export const resource = <TData extends ConcreteRecord>(
 ): BackendResource => {
   const def = resources[name] as unknown as BackendResourceDef<TData>;
 
-  const resourceId = (recordId: string) => `${def.name}/${recordId}`;
+  const resourceId = (recordId: string) => `/${def.name}/${recordId}`;
 
   const load = async (recordId: string): Promise<TData> => {
     const data = await def.dataTable();
