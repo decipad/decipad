@@ -43,6 +43,7 @@ export default gql`
       permissionType: PermissionType!
       canComment: Boolean!
     ): Workspace!
+    unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
   }
 
   extend type Subscription {

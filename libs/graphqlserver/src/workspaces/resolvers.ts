@@ -85,6 +85,7 @@ export default {
 
   Mutation: {
     shareWorkspaceWithEmail: workspaceResource.shareWithEmail,
+    unshareWorkspaceWithUser: workspaceResource.unshareWithUser,
     async createWorkspace(
       _: unknown,
       { workspace }: { workspace: WorkspaceInput },
