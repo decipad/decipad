@@ -1,9 +1,4 @@
-import {
-  ID,
-  PadInput,
-  WorkspaceInput,
-  WorkspaceRecord,
-} from '@decipad/backendtypes';
+import { WorkspaceInput, WorkspaceRecord } from '@decipad/backendtypes';
 import Resource from '@decipad/graphqlresource';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/services/utils';
@@ -19,20 +14,9 @@ export const workspaceResource = Resource({
   }),
   isPublic: (d) => Boolean(d.isPublic),
 
-  newRecordFrom: ({
-    workspaceId,
-    pad,
-  }: {
-    workspaceId: ID;
-    pad: PadInput;
-  }) => ({
+  newRecordFrom: (workspace: WorkspaceInput) => ({
+    ...workspace,
     id: nanoid(),
-    name: pad.name,
-    icon: pad.icon,
-    status: pad.status,
-    archived: pad.archived,
-    workspace_id: workspaceId,
-    section_id: pad.section_id,
     createdAt: timestamp(),
   }),
 
