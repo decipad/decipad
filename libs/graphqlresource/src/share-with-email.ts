@@ -44,7 +44,6 @@ export const shareWithEmail = <
       args: ShareWithEmailArgs,
       context: GraphqlContext
     ): Promise<RecordT> => {
-      console.log('share with email', args);
       const resource = `/${resourceType.resourceTypeName}/${args.id}`;
       await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
       const actingUser = requireUser(context);
