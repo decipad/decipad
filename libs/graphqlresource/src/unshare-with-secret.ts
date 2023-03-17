@@ -39,7 +39,7 @@ export function unshareWithSecret<
     const permissions = await data.permissions.query({
       IndexName: 'byResourceAndSecret',
       KeyConditionExpression:
-        'contains(:resources, resource_uri) AND secret = :secret',
+        'resource_uri IN (:resources) AND secret = :secret',
       ExpressionAttributeValues: {
         ':resources': resources,
         ':secret': args.secret,

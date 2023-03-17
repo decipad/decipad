@@ -37,29 +37,43 @@ export const isAuthorized = async ({
   const data = await tables();
   const userPermissions: PermissionRecord[] = user
     ? (
-        await data.permissions.query({
-          IndexName: 'byResourceAndUser',
-          KeyConditionExpression:
-            'user_id = :user_id and contains(:resources, resource_uri)',
-          ExpressionAttributeValues: {
-            ':user_id': user.id,
-            ':resources': resources,
-          },
-        })
-      ).Items
+        await Promise.all(
+          resources.map(
+            async (resource) =>
+              (
+                await data.permissions.query({
+                  IndexName: 'byResourceAndUser',
+                  KeyConditionExpression:
+                    'user_id = :user_id and resource_uri = :resource',
+                  ExpressionAttributeValues: {
+                    ':user_id': user.id,
+                    ':resource': resource,
+                  },
+                })
+              ).Items
+          )
+        )
+      ).flat(1)
     : [];
   const secretPermissions = secret
     ? (
-        await data.permissions.query({
-          IndexName: 'byResourceAndSecret',
-          KeyConditionExpression:
-            'secret = :secret and contains(:resources, resource_uri)',
-          ExpressionAttributeValues: {
-            ':secret': secret,
-            ':resources': resources,
-          },
-        })
-      ).Items
+        await Promise.all(
+          resources.map(
+            async (resource) =>
+              (
+                await data.permissions.query({
+                  IndexName: 'byResourceAndSecret',
+                  KeyConditionExpression:
+                    'secret = :secret and resource_uri = :resource',
+                  ExpressionAttributeValues: {
+                    ':secret': secret,
+                    ':resource': resource,
+                  },
+                })
+              ).Items
+          )
+        )
+      ).flat(1)
     : [];
 
   for (const resource of resources) {
