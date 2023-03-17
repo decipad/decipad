@@ -6,11 +6,11 @@ import {
   importNotebookContent,
   duplicateNotebookAttachments,
 } from '@decipad/services/notebooks';
-import { UserInputError } from 'apollo-server-lambda';
+import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
-import { isAuthenticatedAndAuthorized } from '../authorization';
 
 const notebooks = resource('notebook');
+const workspaces = resource('workspace');
 
 export const duplicatePad = async (
   _: unknown,
@@ -44,12 +44,14 @@ export const duplicatePad = async (
 
   const workspaceId = targetWorkspace || previousPad.workspace_id;
 
-  const workspaceResource = `/workspaces/${workspaceId}`;
-  const user = await isAuthenticatedAndAuthorized(
-    workspaceResource,
+  const { user } = await workspaces.expectAuthorizedForGraphql({
     context,
-    'WRITE'
-  );
+    recordId: workspaceId,
+    minimumPermissionType: 'WRITE',
+  });
+  if (!user) {
+    throw new ForbiddenError('not authenticated');
+  }
 
   const clonedPad = await createPad2(workspaceId, previousPad, user);
 

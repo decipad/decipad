@@ -23,6 +23,7 @@ import {
   getWorkspaceNotebooks,
 } from '@decipad/services/notebooks';
 import { nanoid } from 'nanoid';
+import { resource } from '@decipad/backend-resources';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
@@ -35,6 +36,8 @@ import { duplicatePad } from './duplicatePad';
 import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
+
+const workspaces = resource('workspace');
 
 const padResource = Resource({
   resourceTypeName: 'pads',
@@ -74,8 +77,11 @@ const padResource = Resource({
     { workspaceId }: { workspaceId: ID },
     context: GraphqlContext
   ) => {
-    const workspaceResource = `/workspaces/${workspaceId}`;
-    await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
+    await workspaces.expectAuthorizedForGraphql({
+      context,
+      recordId: workspaceId,
+      minimumPermissionType: 'WRITE',
+    });
   },
 
   parentResourceUriFromCreateInput: ({ workspaceId }: { workspaceId: ID }) =>
@@ -104,8 +110,8 @@ const resolvers = {
       { page, workspaceId }: { page: PageInput; workspaceId: ID },
       context: GraphqlContext
     ): Promise<PagedResult<PadRecord>> {
-      const resource = `/workspaces/${workspaceId}`;
-      if (await isAuthorized(resource, context, 'READ')) {
+      const workspaceResource = `/workspaces/${workspaceId}`;
+      if (await isAuthorized(workspaceResource, context, 'READ')) {
         return getWorkspaceNotebooks({
           user: loadUser(context),
           workspaceId,
@@ -137,8 +143,8 @@ const resolvers = {
       opts: { workspaceId: ID; pad: PadInput; sectionId: ID },
       context: GraphqlContext
     ) {
-      const resource = `/workspaces/${opts.workspaceId}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+      const workspaceResource = `/workspaces/${opts.workspaceId}`;
+      await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
       const notebook = opts.pad;
 
@@ -298,8 +304,11 @@ const resolvers = {
       _: unknown,
       context: GraphqlContext
     ): Promise<PadRecord[]> {
-      const resource = `/workspaces/${section.workspace_id}`;
-      await isAuthenticatedAndAuthorized(resource, context, 'READ');
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        recordId: section.workspace_id,
+        minimumPermissionType: 'READ',
+      });
       const data = await tables();
 
       const query = {

@@ -2,9 +2,9 @@ import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
-import { isAuthenticatedAndAuthorized } from '../authorization';
 
 const notebooks = resource('notebook');
+const workspaces = resource('workspace');
 
 export const movePad = async (
   _: unknown,
@@ -24,9 +24,12 @@ export const movePad = async (
     minimumPermissionType: 'ADMIN',
   });
 
-  const workspaceResource = `/workspaces/${workspaceId}`;
-  await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
-
+  const { resources: workspaceResources } =
+    await workspaces.expectAuthorizedForGraphql({
+      context,
+      recordId: workspaceId,
+      minimumPermissionType: 'WRITE',
+    });
   pad.workspace_id = workspaceId;
   await data.pads.put(pad);
 
@@ -44,8 +47,8 @@ export const movePad = async (
     if (!permission) {
       continue;
     }
-    if (permission.parent_resource_uri !== workspaceResource) {
-      permission.parent_resource_uri = workspaceResource;
+    if (permission.parent_resource_uri !== workspaceResources[0]) {
+      [permission.parent_resource_uri] = workspaceResources;
       await data.permissions.put(permission);
     }
   }
