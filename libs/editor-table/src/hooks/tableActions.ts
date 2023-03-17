@@ -175,7 +175,6 @@ export const useTableActions = (
     (columnIndex: number, cellType: TableCellType) => {
       withPath(editor, element, (path) => {
         withoutNormalizing(editor, () => {
-          console.log('about to call it');
           onSetHideFormulas(false);
           changeColumnType(editor, path, cellType, columnIndex, computer);
         });
