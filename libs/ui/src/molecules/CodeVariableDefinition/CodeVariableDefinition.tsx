@@ -114,7 +114,7 @@ export const CodeVariableDefinition = ({
     if (inElement) return;
 
     setContentEditable(false);
-  }, [contentEditable, element.id]);
+  }, [contentEditable, editor, element.id]);
 
   return (
     <span
