@@ -61,6 +61,7 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
+import { css } from '@emotion/react';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
