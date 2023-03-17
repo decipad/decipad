@@ -25,8 +25,8 @@ import {
 } from '@decipad/editor-utils';
 import { DRAG_INLINE_RESULT } from '@decipad/editor-components';
 import { getExprRef } from '@decipad/computer';
-import { cursorStore } from '../../stores/cursorStore';
 import { dndStore } from '@udecode/plate-dnd';
+import { cursorStore } from '../../stores/cursorStore';
 
 export const onDropInlineResult =
   (editor: MyEditor) => (event: React.DragEvent) => {

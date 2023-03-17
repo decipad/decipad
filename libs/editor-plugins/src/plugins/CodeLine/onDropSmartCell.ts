@@ -10,8 +10,8 @@ import {
 import React from 'react';
 import { getBlockAbove } from '@udecode/plate';
 import { getSlateFragment, selectEventRange } from '@decipad/editor-utils';
-import { cursorStore } from '../../stores/cursorStore';
 import { dndStore } from '@udecode/plate-dnd';
+import { cursorStore } from '../../stores/cursorStore';
 
 export const DRAG_SMART_CELL = 'smart-cell';
 

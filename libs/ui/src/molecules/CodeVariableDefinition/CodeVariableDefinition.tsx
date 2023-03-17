@@ -2,11 +2,6 @@ import { SerializedType } from '@decipad/computer';
 import { CellValueType, useTPlateSelectors } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
-import { Formula, Number } from '../../icons';
-import { cssVar } from '../../primitives';
-import { codeBlock } from '../../styles';
-import { hideOnPrint } from '../../styles/editor-layout';
-import { getTypeIcon } from '../../utils';
 import {
   findEventRange,
   findNodePath,
@@ -17,6 +12,11 @@ import {
   usePlateEditorRef,
 } from '@udecode/plate';
 import { Location } from 'slate';
+import { Formula, Number } from '../../icons';
+import { cssVar } from '../../primitives';
+import { codeBlock } from '../../styles';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { getTypeIcon } from '../../utils';
 
 const varStyles = (type: 'simple' | 'formula') =>
   css(codeBlock.structuredVariableStyles, {
@@ -83,7 +83,7 @@ const CodeVariableDefinitionEffects = ({
 
   useEffect(() => {
     onEditorChange();
-  }, [keyEditor]);
+  }, [keyEditor, onEditorChange]);
 
   return null;
 };
