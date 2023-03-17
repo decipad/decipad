@@ -51,6 +51,7 @@ import {
   useMemo,
 } from 'react';
 import { useSelected } from 'slate-react';
+import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -61,7 +62,6 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
-import { css } from '@emotion/react';
 
 export type Variant = 'error' | 'calculation' | 'value';
 

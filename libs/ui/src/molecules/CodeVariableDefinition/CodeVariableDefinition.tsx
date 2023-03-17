@@ -1,15 +1,28 @@
 import { SerializedType } from '@decipad/computer';
-import { CellValueType, useTPlateSelectors } from '@decipad/editor-types';
+import {
+  CellValueType,
+  MyEditor,
+  useTPlateEditorRef,
+  useTPlateSelectors,
+} from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  HTMLAttributes,
+  MouseEvent,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import {
   findEventRange,
   findNodePath,
   focusEditor,
   getStartPoint,
   someNode,
+  TElement,
   useElement,
-  usePlateEditorRef,
 } from '@udecode/plate';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
@@ -88,6 +101,80 @@ const CodeVariableDefinitionEffects = ({
   return null;
 };
 
+export const shouldResetContentEditable = (
+  editor: MyEditor,
+  id: string,
+  contentEditable: boolean
+) => {
+  if (!contentEditable) return false;
+
+  return !someNode(editor, {
+    match: {
+      id,
+    },
+  });
+};
+
+export const focusMouseEventLocation = (
+  editor: MyEditor,
+  element: TElement,
+  event: MouseEvent<HTMLSpanElement>
+) => {
+  let target: Location | undefined = findEventRange(editor, event);
+  if (!target) {
+    const at = findNodePath(editor, element);
+    if (!at) return;
+
+    target = getStartPoint(editor, at);
+    if (!target) return;
+  }
+
+  focusEditor(editor, target);
+};
+
+export const getCodeVariableDefinitionRootProps = (
+  editor: MyEditor,
+  {
+    contentEditable,
+    element,
+    onDragEnd,
+    onDragStartInlineResult,
+    setContentEditable,
+    setGrabbing,
+  }: {
+    contentEditable: boolean;
+    element: TElement;
+    setGrabbing: (grabbing: boolean) => void;
+    setContentEditable: (editable: boolean) => void;
+    onDragStartInlineResult?: (e: React.DragEvent<HTMLSpanElement>) => void;
+    onDragEnd?: (e: React.DragEvent<HTMLSpanElement>) => void;
+  }
+): HTMLAttributes<HTMLSpanElement> => {
+  if (contentEditable) {
+    return {};
+  }
+
+  return {
+    draggable: true,
+    onDragStart: (e: React.DragEvent<HTMLSpanElement>) => {
+      onDragStartInlineResult?.(e);
+      setGrabbing(true);
+    },
+    onDragEnd: (e: React.DragEvent<HTMLSpanElement>) => {
+      onDragEnd?.(e);
+      setGrabbing(false);
+    },
+    onClick: (event: React.MouseEvent<HTMLSpanElement>) => {
+      setContentEditable(true);
+      focusMouseEventLocation(
+        editor,
+        element,
+        event as MouseEvent<HTMLSpanElement>
+      );
+    },
+  };
+};
+
 export const CodeVariableDefinition = ({
   isValue = true,
   empty,
@@ -96,7 +183,7 @@ export const CodeVariableDefinition = ({
   onDragStartInlineResult,
   onDragEnd,
 }: NonInteractiveCodeVariableProps) => {
-  const editor = usePlateEditorRef();
+  const editor = useTPlateEditorRef();
   const [contentEditable, setContentEditable] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
@@ -104,17 +191,25 @@ export const CodeVariableDefinition = ({
   const element = useElement();
 
   const onEditorChange = useCallback(() => {
-    if (!contentEditable) return;
-
-    const inElement = someNode(editor, {
-      match: {
-        id: element.id,
-      },
-    });
-    if (inElement) return;
-
-    setContentEditable(false);
+    if (
+      shouldResetContentEditable(editor, element.id as string, contentEditable)
+    ) {
+      setContentEditable(false);
+    }
   }, [contentEditable, editor, element.id]);
+
+  const rootProps: HTMLAttributes<HTMLSpanElement> = useMemo(
+    () =>
+      getCodeVariableDefinitionRootProps(editor, {
+        contentEditable,
+        element,
+        onDragEnd,
+        onDragStartInlineResult,
+        setContentEditable,
+        setGrabbing,
+      }),
+    [contentEditable, editor, element, onDragEnd, onDragStartInlineResult]
+  );
 
   return (
     <span
@@ -128,40 +223,7 @@ export const CodeVariableDefinition = ({
         !contentEditable && grabbing && { cursor: 'grabbing' },
       ]}
       contentEditable={contentEditable}
-      draggable={!contentEditable}
-      onDragStart={
-        !contentEditable
-          ? (e) => {
-              onDragStartInlineResult?.(e);
-              setGrabbing(true);
-            }
-          : undefined
-      }
-      onDragEnd={
-        !contentEditable
-          ? (e) => {
-              onDragEnd?.(e);
-              setGrabbing(false);
-            }
-          : undefined
-      }
-      onClick={
-        !contentEditable
-          ? (event) => {
-              setContentEditable(true);
-              let target: Location | undefined = findEventRange(editor, event);
-              if (!target) {
-                const at = findNodePath(editor, element);
-                if (!at) return;
-
-                target = getStartPoint(editor, at);
-                if (!target) return;
-              }
-
-              focusEditor(editor, target);
-            }
-          : undefined
-      }
+      {...rootProps}
     >
       <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
       {!isValue && (
