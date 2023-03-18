@@ -2,16 +2,16 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Bold } from '../../primitives';
 
 const styles = css({
   display: 'grid',
   gap: '4px',
 });
 
-const titleStyles = css(p13Medium, {
-  padding: '8px 8px 0px',
-  color: cssVar('weakerTextColor'),
+const titleStyles = css(p13Bold, {
+  padding: '8px 4px 0px',
+  color: cssVar('weakTextColor'),
 });
 
 const itemsStyles = css({

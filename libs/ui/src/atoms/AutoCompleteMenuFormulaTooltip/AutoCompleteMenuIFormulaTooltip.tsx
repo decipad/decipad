@@ -61,7 +61,7 @@ export const AutoCompleteMenuFormulaTooltip = ({
         {formulaGroup && (
           <span>
             <span css={[explanationTextStyles, titleTextStyles, maxSpace]}>
-              {formulaGroup}
+              Formula for {formulaGroup}
             </span>
           </span>
         )}
