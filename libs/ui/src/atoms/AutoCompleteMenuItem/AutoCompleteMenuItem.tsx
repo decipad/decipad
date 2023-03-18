@@ -130,8 +130,10 @@ export const AutoCompleteMenuItem = ({
             number: <Number />,
             string: <Text />,
             date: <Calendar />,
-            table: <Table />,
-            function: <Formula />,
+            table: (
+              <Table strokeColor={cssVar('weakerTextColor')} noBackground />
+            ),
+            function: <Formula strokeColor={cssVar('weakerTextColor')} />,
           }[type] || <Number />}
         </span>
         <div css={textStyles}>

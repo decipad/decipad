@@ -10,7 +10,7 @@ const styles = css({
 });
 
 const titleStyles = css(p13Bold, {
-  padding: '8px 4px 0px',
+  padding: '6px 5px 2px',
   color: cssVar('weakTextColor'),
 });
 
