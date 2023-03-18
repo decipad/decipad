@@ -71,6 +71,7 @@ const footerStyles = css(
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '4px',
+    zIndex: '4',
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
@@ -104,6 +105,8 @@ const styles = (top: boolean) =>
 const mainStyles = css({
   padding: '3px 3px 8px 3px',
   width: '200px',
+  height: '166px',
+  overflowY: 'auto',
 });
 
 export type Identifier = {

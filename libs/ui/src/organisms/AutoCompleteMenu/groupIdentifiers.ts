@@ -35,7 +35,7 @@ export function groupIdentifiers(
   });
 
   const toTableGroup = (idents: Identifier[], tableName: string) => ({
-    title: `Table ${tableName}`,
+    title: `${tableName} Table`,
     tableName,
     items: idents.flatMap((ident) => {
       const { identifier } = ident;

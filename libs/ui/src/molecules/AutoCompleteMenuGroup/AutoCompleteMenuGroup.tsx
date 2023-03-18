@@ -7,11 +7,16 @@ import { cssVar, p13Bold } from '../../primitives';
 const styles = css({
   display: 'grid',
   gap: '4px',
+  maxWidth: '200px',
 });
 
 const titleStyles = css(p13Bold, {
-  padding: '6px 5px 2px 8px',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  padding: '6px 5px 2px 5px',
   color: cssVar('weakTextColor'),
+  maxWidth: '200px',
+  overflowX: 'auto',
 });
 
 const itemsStyles = css({
