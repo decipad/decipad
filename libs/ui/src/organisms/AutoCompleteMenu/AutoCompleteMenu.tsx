@@ -105,7 +105,7 @@ const styles = (top: boolean) =>
 const mainStyles = css({
   padding: '3px 3px 8px 3px',
   width: '200px',
-  height: '166px',
+  maxHeight: '166px',
   overflowY: 'auto',
 });
 
