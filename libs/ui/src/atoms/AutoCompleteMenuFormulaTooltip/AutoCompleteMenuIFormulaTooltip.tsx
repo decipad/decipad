@@ -1,16 +1,16 @@
 import { FC } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, p12Medium, p12Regular } from '../../primitives';
+import { cssVar, p13Bold, p12Regular, p12Medium } from '../../primitives';
 import { Formula } from '../../icons';
 
-const explanationTextStyles = css({
-  padding: '4px',
-  fontSize: '9.2pt',
-  color: cssVar('weakTextColor'),
+const explanationTextStyles = css(p12Medium, {
+  padding: '4px 2px',
+  color: cssVar('weakerTextColor'),
   code: css({
     display: 'block',
+    height: '100%',
     borderRadius: '3px',
-    padding: '0.25rem',
+    padding: '1px 2px',
     backgroundColor: cssVar('tooltipCodeBackground'),
     color: cssVar('weakTextColor'),
   }),
@@ -24,12 +24,13 @@ const iconStyles = css({
   marginLeft: '3px',
 });
 
-const titleTextStyles = css(p12Medium);
+const titleTextStyles = css(p13Bold, {
+  color: cssVar('weakTextColor'),
+});
 
 const sectionStyles = css({
   marginTop: '5px',
-  paddingLeft: '4px',
-  paddingRight: '4px',
+  paddingLeft: '1px',
 });
 
 const maxSpace = css({
@@ -80,7 +81,7 @@ export const AutoCompleteMenuFormulaTooltip = ({
             }}
           >
             <span css={iconStyles}>
-              <Formula strokeColor={cssVar('weakerTextColor')} />
+              <Formula strokeColor={cssVar('weakTextColor')} />
             </span>
             <span css={[explanationTextStyles, titleTextStyles, maxSpace]}>
               Formula for {formulaGroup}
@@ -92,15 +93,15 @@ export const AutoCompleteMenuFormulaTooltip = ({
             <span css={[explanationTextStyles, maxSpace]}>{explanation}</span>
           )}
           {syntax && (
-            <span css={[explanationTextStyles, maxSpace]}>
+            <p css={[explanationTextStyles]}>
               <code>{syntax}</code>
-            </span>
+            </p>
           )}
         </span>
         {example && (
           <span css={sectionStyles}>
             <span css={[explanationTextStyles, maxSpace]}>Example</span>
-            <p css={[explanationTextStyles, maxSpace]}>
+            <p css={[explanationTextStyles]}>
               <code>{example} </code>
             </p>
           </span>
