@@ -15,6 +15,15 @@ const deserializeResult = (
       if (type.cellType.kind === 'number') {
         replaceValue = (value as OneResult[]).map(fromNumber);
       }
+      break;
+    case 'table':
+      replaceValue = type.columnTypes.map((colType, colIndex) => {
+        const colValue = (value as OneResult[][])[colIndex];
+        if (colType.kind === 'number' && colValue) {
+          return colValue.map(fromNumber);
+        }
+        return colValue;
+      });
   }
   if (replaceValue != null && replaceValue !== value) {
     return { type, value: replaceValue };
