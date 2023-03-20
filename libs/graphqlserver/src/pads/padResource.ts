@@ -3,6 +3,9 @@ import Resource from '@decipad/graphqlresource';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/services/utils';
 import { nanoid } from 'nanoid';
+import { resource } from '@decipad/backend-resources';
+
+const workspaces = resource('workspace');
 
 export const padResource = Resource({
   resourceTypeName: 'pads',
