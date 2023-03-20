@@ -11,7 +11,5 @@ export const initializeVega = () => {
       `${uniqueName}_light`,
       cs.light_mode_colors.map((c) => c.hex)
     );
-    console.log(`${uniqueName}_dark`);
-    console.log(`${uniqueName}_light`);
   });
 };

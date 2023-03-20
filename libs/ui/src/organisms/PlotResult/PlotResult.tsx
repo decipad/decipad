@@ -6,6 +6,7 @@ import { VegaLite } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { usePlotTheme } from './usePlotTheme';
+import _ from 'lodash';
 
 const styles = css({
   // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
@@ -37,23 +38,19 @@ export const PlotResult = ({
   const width = slimBlockWidth - 10;
   const [isDarkMode] = useThemeFromStore();
 
+  const specWithDarkMode = _.cloneDeep(spec);
   // config.encoding.color.scheme
-  const specWithDarkMode = {
-    ...spec,
-    config: {
-      ...spec.config,
-      encoding: {
-        color: {
-          scheme: `${(spec?.config as any)?.encoding?.color?.scheme}_${
-            isDarkMode ? 'dark' : 'light'
-          }`,
-        },
-      },
-    },
-  } as any as Spec; // I have no idea why
-  console.log('color scheme', specWithDarkMode.config.encoding.color.scheme);
-  console.log('data', data);
-  console.log('spec', specWithDarkMode);
+  _.update(
+    specWithDarkMode,
+    'config.encoding.color.scheme',
+    (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+  );
+  // encoding.color.scale.scheme
+  _.update(
+    specWithDarkMode,
+    'encoding.color.scale.scheme',
+    (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+  );
 
   return (
     <VegaLite
