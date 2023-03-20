@@ -15,6 +15,7 @@ export const availableFlags = [
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
   'DATA_MAPPINGS',
+  'NEW_NEW_NOTEBOOK',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
