@@ -42,6 +42,8 @@ export const DataMapping: PlateComponent = ({
   );
   const changeUnit = useElementMutatorCallback(editor, element, 'unit');
 
+  const definedResult = computer.getBlockIdResult$.use(element.id);
+
   const results = computer.results$.useWithSelector(({ blockResults }) =>
     Object.values(blockResults)
       .map((blockResult) => {
@@ -185,6 +187,7 @@ export const DataMapping: PlateComponent = ({
         <UIDataMapping
           sourceName={sourceName ?? '-----'}
           sourceType={element.sourceType}
+          result={definedResult?.result}
           unit={element.unit}
           onChangeUnit={changeUnit}
           results={allResults}
