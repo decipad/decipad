@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState, useCallback } from 'react';
 import { Tooltip } from '../../atoms';
-import { CircularArrow, CurvedArrow } from '../../icons';
+import { CircularArrow, CurvedArrow, Sparkles } from '../../icons';
 import { cssVar, grey500, mediumShadow, p13Bold } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -197,6 +197,14 @@ export const NotebookState: FC<NotebookStateProps> = ({
     : readOnly || !saved
     ? 'unsaved'
     : 'saved';
+
+  const onMouseLeave = useCallback(() => {
+    setshowClearAllDirection(false);
+  }, []);
+
+  const [showClearAllDirection, setshowClearAllDirection] =
+    useState<boolean>(true);
+
   return (
     <div
       css={[
@@ -208,32 +216,68 @@ export const NotebookState: FC<NotebookStateProps> = ({
         !canUndo && readOnly && { display: 'none' },
       ]}
     >
-      <div css={[buttonStyles, canUndo && activeButtonStyles]}>
-        <button
-          css={[
-            { width: 24, height: 24 },
-            inactiveStyles,
-            canUndo && activeStyles,
-          ]}
-          onClick={undo}
-          title={canUndo ? 'Undo ⌘ + Z' : ''}
-        >
-          <CurvedArrow direction="left" active={canUndo} />
-        </button>
-      </div>
-      <div css={[buttonStyles, canRedo && activeButtonStyles]}>
-        <button
-          css={[
-            { width: 24, height: 24 },
-            inactiveStyles,
-            canRedo && activeStyles,
-          ]}
-          onClick={redo}
-          title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
-        >
-          <CurvedArrow direction="right" active={canRedo} />
-        </button>
-      </div>
+      {!readOnly && canUndo && (
+        <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
+          <Tooltip
+            open={showClearAllDirection}
+            trigger={
+              <button
+                onClick={undo}
+                css={[
+                  revertChangesStyles,
+                  activeStyles,
+                  activeRevertChangesStyles,
+                ]}
+              >
+                <div css={{ width: 16, height: 16 }}>
+                  <Sparkles />
+                </div>
+                Clear All
+              </button>
+            }
+            align="center"
+          >
+            <>
+              <p>Explore Decipad</p>
+              <p>
+                <span css={{ color: grey500.rgb }}>
+                  Click <b>Clear All</b> to start with a new notebook.
+                </span>
+              </p>
+            </>
+          </Tooltip>
+        </span>
+      )}
+      {(canRedo || canUndo) && (
+        <>
+          <div css={[buttonStyles, canUndo && activeButtonStyles]}>
+            <button
+              css={[
+                { width: 24, height: 24 },
+                inactiveStyles,
+                canUndo && activeStyles,
+              ]}
+              onClick={undo}
+              title={canUndo ? 'Undo ⌘ + Z' : ''}
+            >
+              <CurvedArrow direction="left" active={canUndo} />
+            </button>
+          </div>
+          <div css={[buttonStyles, canRedo && activeButtonStyles]}>
+            <button
+              css={[
+                { width: 24, height: 24 },
+                inactiveStyles,
+                canRedo && activeStyles,
+              ]}
+              onClick={redo}
+              title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
+            >
+              <CurvedArrow direction="right" active={canRedo} />
+            </button>
+          </div>
+        </>
+      )}
       {readOnly && (
         <button
           css={[
