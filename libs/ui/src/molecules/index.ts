@@ -53,6 +53,7 @@ export { SyntaxErrorHighlight } from './SyntaxErrorHighlight/SyntaxErrorHighligh
 export { TableCellControls } from './TableCellControls/TableCellControls';
 export { TableHeaderRow } from './TableHeaderRow/TableHeaderRow';
 export { TableRow } from './TableRow/TableRow';
+export { TimelineMenu } from './TimelineMenu/TimelineMenu';
 export { UnitMenuItem } from './UnitMenuItem/UnitMenuItem';
 export { ASTUnitMenuItem } from './ASTUnitMenuItem/ASTUnitMenuItem';
 export { UnorderedList } from './UnorderedList/UnorderedList';

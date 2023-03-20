@@ -9,8 +9,8 @@ import {
   AvailableSwatchColor,
   UserIconKey,
   DataView as UIDataView,
-  DataViewMenu,
   VoidBlock,
+  TimelineMenu,
 } from '@decipad/ui';
 import {
   assertElementType,
@@ -19,6 +19,7 @@ import {
 import { DataViewData } from '@decipad/editor-data-view';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { getExprRef } from '../../../computer/src/exprRefs/index';
+import { useAvailableIdentifiers, useTimelineActions } from '../hooks';
 
 export const Timeline: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TIMELINE);
@@ -30,6 +31,9 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
   const { color: defaultColor } = useEditorStylesContext();
 
   const exprRef = useMemo(() => getExprRef(element.id), [element.id]);
+
+  const availableIdentifiers = useAvailableIdentifiers();
+  const { onInsertColumn } = useTimelineActions(element);
 
   return (
     <DraggableBlock element={element} blockKind={'editorTable'} {...attributes}>
@@ -51,8 +55,8 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
       >
         {children}
         <VoidBlock>
-          <DataViewMenu
-            availableColumns={availableColumns}
+          <TimelineMenu
+            availableIdentifiers={availableIdentifiers}
             onInsertColumn={onInsertColumn}
           />
         </VoidBlock>
