@@ -223,14 +223,14 @@ export default {
     },
 
     access: async (workspace: Workspace) => {
-      const workspaceResource = `/workspaces/${workspace.id}`;
+      const workspaceResourceName = `/workspaces/${workspace.id}`;
       const data = await tables();
       const permissions = (
         await data.permissions.query({
           IndexName: 'byResource',
           KeyConditionExpression: 'resource_uri = :resource_uri',
           ExpressionAttributeValues: {
-            ':resource_uri': workspaceResource,
+            ':resource_uri': workspaceResourceName,
           },
         })
       ).Items;
@@ -266,7 +266,7 @@ export default {
       _: unknown,
       context: GraphqlContext
     ) => {
-      const workspaceResource = `/workspaces/${parent.id}`;
+      const workspaceResourceName = `/workspaces/${parent.id}`;
       const data = await tables();
       const { user } = context;
       const secret =
@@ -278,7 +278,7 @@ export default {
         .filter(Boolean)
         .join(' OR ');
       const ExpressionAttributeValues: Record<string, string> = {
-        ':resource_uri': workspaceResource,
+        ':resource_uri': workspaceResourceName,
       };
       if (user) {
         ExpressionAttributeValues[':user_id'] = user.id;
