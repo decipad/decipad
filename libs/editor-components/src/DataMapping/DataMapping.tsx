@@ -176,7 +176,9 @@ export const DataMapping: PlateComponent = ({
   const sourceName =
     element.sourceType === 'notebook-var'
       ? bareResults.find((res) => res.id === element.source)?.name
-      : tables.find((res) => res.name === element.source)?.name;
+      : element.sourceType === 'live-connection'
+      ? tables.find((res) => res.name === element.source)?.name
+      : tables.find((res) => res.id === element.source)?.name;
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
   const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
