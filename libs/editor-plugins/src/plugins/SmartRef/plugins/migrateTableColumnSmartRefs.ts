@@ -20,10 +20,15 @@ export const migrateTableColumnSmartRefs = createNormalizerPluginFactory({
       assertElementType(node, ELEMENT_SMART_REF);
 
       if (node.columnId === undefined) {
-        // Old version, let's migrate it
         const blockAndColId = findColumnIdFor(editor, node);
 
-        if (blockAndColId) {
+        // Do we have something to update?
+        const shouldUpdate =
+          blockAndColId &&
+          (blockAndColId[0] !== node.blockId ||
+            (blockAndColId[1] ?? null) !== (node.columnId ?? null));
+
+        if (shouldUpdate) {
           const [blockId, columnId] = blockAndColId;
           Transforms.setNodes<SmartRefElement>(
             editor as BaseEditor,
