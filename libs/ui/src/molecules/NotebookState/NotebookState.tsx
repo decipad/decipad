@@ -238,10 +238,10 @@ export const NotebookState: FC<NotebookStateProps> = ({
             align="center"
           >
             <>
-              <p>Explore Decipad</p>
+              <p>Blank Notebook</p>
               <p>
                 <span css={{ color: grey500.rgb }}>
-                  Click <b>Clear All</b> to start with a new notebook.
+                  Click <b>Clear All</b> to start with a blank notebook.
                 </span>
               </p>
             </>
