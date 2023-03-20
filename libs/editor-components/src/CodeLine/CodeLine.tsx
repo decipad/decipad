@@ -58,12 +58,12 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   );
 
   useEffect(() => {
-    // refresh decorations when text or selection changes
+    // refresh decorations when text or result type changes
     const path = findNodePath(editor, element);
     if (path) {
       editor.normalizeNode([element, path]);
     }
-  }, [editor, element, selected]);
+  }, [editor, element, lineResult?.type]);
 
   const onClickedResult = useCallback(
     (result: Result.Result) => {
