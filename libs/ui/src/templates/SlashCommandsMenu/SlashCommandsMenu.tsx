@@ -113,7 +113,7 @@ const groups = () => [
       {
         command: 'bar-chart',
         title: 'Bar Chart',
-        description: 'Visualise dta on a bar chart',
+        description: 'Visualise data on a bar chart',
         icon: <BarChartSlash />,
         enabled: true,
         extraSearchTerms: ['chart', 'visualisation', 'plot', 'bar plot'],
@@ -133,6 +133,14 @@ const groups = () => [
         icon: <ScatterPlotSlash />,
         enabled: true,
         extraSearchTerms: ['point plot', 'chart', 'visualisation', 'plot'],
+      },
+      {
+        command: 'timeline',
+        title: 'Time-line',
+        description: 'Create a time-line from data',
+        icon: <TableSlash />,
+        enabled: isFlagEnabled('TIMELINE'),
+        extraSearchTerms: [],
       },
     ],
   },

@@ -48,6 +48,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_DATA_MAPPING_ROW,
   ELEMENT_DATA_MAPPING,
+  ELEMENT_TIMELINE,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -374,4 +375,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
   ELEMENT_DATA_MAPPING,
+  ELEMENT_TIMELINE,
 ];

@@ -1,6 +1,7 @@
 import { ClientEventContextType } from '@decipad/client-events';
 import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
+import { createTimelinePlugin } from '@decipad/editor-timeline';
 import { noopPromise } from '@decipad/editor-utils';
 import {
   createAttachmentPlugin,
@@ -209,6 +210,7 @@ export const plugins = ({
       // tables
       createTablePlugin(computer),
       createDataViewPlugin(),
+      createTimelinePlugin(),
 
       // plots
       createPlotPlugin(),

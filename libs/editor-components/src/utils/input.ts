@@ -13,12 +13,16 @@ import {
   VariableDefinitionElement,
   VariableDropdownElement,
   VariableSliderElement,
+  ELEMENT_TIMELINE,
+  ELEMENT_TIMELINE_CAPTION,
+  ELEMENT_TIMELINE_TR,
 } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import type { SerializedTypeKind } from '@decipad/computer';
 import { getEndPoint, getStartPoint, setSelection } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { TimelineElement } from 'libs/editor-types/src/timeline';
 
 const DEFAULT_INPUT_VALUE = '100$';
 const getInitialInputElement = ({
@@ -184,6 +188,30 @@ export const insertDropdownBelow = (
   const dropdown = getDropdownElement();
   dropdown.children[0].children[0].text = getAvailableIdentifier('Dropdown', 1);
   insertNodes(editor, dropdown, {
+    at: requirePathBelowBlock(editor, path),
+  });
+};
+
+const getTimelineElement = (): TimelineElement => ({
+  id: nanoid(),
+  type: ELEMENT_TIMELINE,
+  children: [
+    {
+      id: nanoid(),
+      type: ELEMENT_TIMELINE_CAPTION,
+      children: [{ text: 'Time Line' }],
+    },
+    {
+      id: nanoid(),
+      type: ELEMENT_TIMELINE_TR,
+      children: [],
+    },
+  ],
+});
+
+export const insertTimelineBelow = (editor: MyEditor, path: Path): void => {
+  const timeline = getTimelineElement();
+  insertNodes(editor, timeline, {
     at: requirePathBelowBlock(editor, path),
   });
 };
