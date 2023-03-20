@@ -70,7 +70,12 @@ import {
   TableVariableNameElement,
 } from './table';
 import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
-import { TimelineElement } from './timeline';
+import {
+  TimelineCaptionElement,
+  TimelineElement,
+  TimelineHeaderElement,
+  TimelineHeaderRowElement,
+} from './timeline';
 
 export type { DrawElement, DrawElements, DrawElementDescendant };
 
@@ -290,7 +295,10 @@ export type BlockElement =
   | DataMappingElement
   | DataMappingRowElement
   // Timeline Elements
-  | TimelineElement;
+  | TimelineElement
+  | TimelineCaptionElement
+  | TimelineHeaderRowElement
+  | TimelineHeaderElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 

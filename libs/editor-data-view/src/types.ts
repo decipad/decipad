@@ -54,7 +54,7 @@ export interface Column {
   name: string;
   blockId?: string;
   type: SerializedType;
-  value: Result.OneResult[];
+  value?: Result.OneResult[];
 }
 
 export interface VirtualColumn {

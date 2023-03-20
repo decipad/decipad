@@ -7,7 +7,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { EditableTableCaption } from '@decipad/ui';
 import { getNodeString } from '@udecode/plate';
 
-export const DataViewCaption: PlateComponent = ({
+export const TimelineCaption: PlateComponent = ({
   element,
   attributes,
   children,

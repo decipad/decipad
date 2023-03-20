@@ -4,7 +4,7 @@ import { AggregationKind, Column } from '../../types';
 
 interface DataViewDataProps {
   tableName: string;
-  columns: Column[];
+  columns: Array<Column | undefined>;
   aggregationTypes?: Array<AggregationKind | undefined>;
   roundings?: Array<string | undefined>;
   expandedGroups?: string[];

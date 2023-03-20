@@ -99,7 +99,6 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   return (
     <UIDataViewColumnHeader
       name={columnName}
-      type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}
       availableAggregations={availableAggregations}

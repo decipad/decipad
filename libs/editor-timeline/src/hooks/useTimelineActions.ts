@@ -1,6 +1,6 @@
 import {
   TimelineElement,
-  TimelineHeader,
+  TimelineHeaderElement,
 } from 'libs/editor-types/src/timeline';
 import { useCallback } from 'react';
 import { findNodePath, insertNodes, nanoid } from '@udecode/plate';
@@ -21,7 +21,7 @@ export const useTimelineActions = (
         const path = findNodePath(editor, element);
         if (path) {
           const nextColumnIndex = element.children[1].children.length + 1;
-          insertNodes<TimelineHeader>(
+          insertNodes<TimelineHeaderElement>(
             editor,
             {
               id: nanoid(),

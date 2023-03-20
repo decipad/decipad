@@ -9,10 +9,10 @@ import type { BaseElement } from '.';
 
 export interface TimelineHeaderRowElement extends BaseElement {
   type: typeof ELEMENT_TIMELINE_TR;
-  children: Array<TimelineHeader>;
+  children: Array<TimelineHeaderElement>;
 }
 
-export interface TimelineHeader extends BaseElement {
+export interface TimelineHeaderElement extends BaseElement {
   type: typeof ELEMENT_TIMELINE_TH;
   sourceBlockId: string;
   children: [EmptyText];

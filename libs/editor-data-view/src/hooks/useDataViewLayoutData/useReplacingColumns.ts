@@ -4,7 +4,7 @@ import { Column } from '../../types';
 
 interface UserReplacingColumnsProps {
   tableName: string;
-  columns: Column[];
+  columns: Array<Column | undefined>;
   roundings?: Array<string | undefined>;
 }
 
