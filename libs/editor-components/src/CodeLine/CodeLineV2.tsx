@@ -291,7 +291,11 @@ export const CodeLineV2Code: PlateComponent = ({
   const isEmpty = getCodeLineSource(element) === '';
 
   return (
-    <span {...attributes} css={isEmpty && avoidUnclickableZeroWidth}>
+    <span
+      {...attributes}
+      css={isEmpty && avoidUnclickableZeroWidth}
+      data-testid="structured-input-code"
+    >
       {children}
     </span>
   );
