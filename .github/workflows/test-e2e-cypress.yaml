@@ -1,0 +1,54 @@
+name: Run Cypress Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, reopened, synchronize]
+
+jobs:
+  cypress-test:
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - uses: nrwl/nx-set-shas@v3
+
+      - name: Use Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v3
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: yarn
+
+      - name: Install
+        run: yarn install --ignore-engines
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: eu-west-2
+
+      - name: Start and wait for server
+        run: |
+          yarn serve:all:e2e &
+          # https://gist.github.com/rgl/f90ff293d56dbb0a1e0f7e7e89a81f42
+          timeout 300  bash -c 'while [[ "$(curl -s -o /dev/null -w ''%{http_code}'' localhost:3000)" != "200" ]]; do sleep 5; done'
+
+      - name: Cypress run
+        uses: cypress-io/github-action@v5
+        with:
+          build: 'true' # We can run yarn build here, and run the real app if we want.
+          start: 'true' # already started this
+
+      - name: 'Upload Artifact'
+        if: failure()
+        uses: actions/upload-artifact@v2
+        with:
+          name: cypress-result-artifact
+          path: cypress
+          retention-days: 5
