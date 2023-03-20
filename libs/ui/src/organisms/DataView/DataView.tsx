@@ -1,4 +1,5 @@
 import { AutocompleteName } from '@decipad/computer';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -198,11 +199,13 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
           )}
-          <button onClick={() => onRotated(!rotate)} title="Rotate data view">
-            <span css={iconWrapperStyles}>
-              <CircularArrow />
-            </span>
-          </button>
+          {isFlagEnabled('ROTATED_DATA_VIEW') && (
+            <button onClick={() => onRotated(!rotate)} title="Rotate data view">
+              <span css={iconWrapperStyles}>
+                <CircularArrow />
+              </span>
+            </button>
+          )}
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
