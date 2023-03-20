@@ -113,17 +113,20 @@ export const shareWithEmail = <
     };
 };
 
-function getResourceUrl(resourceTypeName: string, resourceId: string) {
-  switch (resourceTypeName) {
-    case 'workspaces':
-      return `${app().urlBase}/w/${resourceId}`;
-    case 'pads':
-      return `${app().urlBase}/n/${resourceId}`;
-    case 'externaldatasources':
-      return `${app().urlBase}/d/${resourceId}`;
+const resourceTypeNameRootPathComponent: Record<string, string> = {
+  workspaces: 'w',
+  pads: 'n',
+  externaldatasources: 'd',
+};
+
+const getResourceUrl = (resourceTypeName: string, resourceId: string) => {
+  const rootPathComponent = resourceTypeNameRootPathComponent[resourceTypeName];
+
+  if (!rootPathComponent) {
+    throw new Error(
+      `getResourceUrl got unknown resource type ${resourceTypeName}`
+    );
   }
 
-  throw new Error(
-    `getResourceUrl got unknown resource type ${resourceTypeName}`
-  );
-}
+  return `${app().urlBase}/${rootPathComponent}/${resourceId}`;
+};
