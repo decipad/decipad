@@ -1,0 +1,23 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "lib": ["esnext", "dom", "dom.iterable"],
+    "jsx": "react-jsx",
+    "jsxImportSource": "@emotion/react"
+  },
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../editor-types"
+    },
+    {
+      "path": "../editor-data-view"
+    },
+    {
+      "path": "../react-contexts"
+    },
+    {
+      "path": "../ui"
+    }
+  ]
+}

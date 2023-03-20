@@ -86,5 +86,11 @@ export const ELEMENT_LINE = 'line';
 export const ELEMENT_FREEDRAW = 'freedraw';
 export const ELEMENT_DRAW_IMAGE = 'image';
 
+// timeline
+export const ELEMENT_TIMELINE = 'timeline';
+export const ELEMENT_TIMELINE_CAPTION = 'timeline-caption';
+export const ELEMENT_TIMELINE_TR = 'timeline-tr';
+export const ELEMENT_TIMELINE_TH = 'timeline-th';
+
 // others
 export const ELEMENT_CAPTION = 'caption';

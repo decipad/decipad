@@ -23,6 +23,7 @@
     "editor-plugins": "libs/editor-plugins",
     "editor-table": "libs/editor-table",
     "editor-tests": "libs/editor-tests",
+    "editor-timeline": "libs/editor-timeline",
     "editor-types": "libs/editor-types",
     "editor-utils": "libs/editor-utils",
     "editor-variable-def": "libs/editor-variable-def",

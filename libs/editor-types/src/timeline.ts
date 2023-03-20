@@ -1,0 +1,30 @@
+import { Text } from '.';
+import {
+  ELEMENT_TIMELINE,
+  ELEMENT_TIMELINE_CAPTION,
+  ELEMENT_TIMELINE_TH,
+  ELEMENT_TIMELINE_TR,
+} from './element-kinds';
+import type { BaseElement } from '.';
+
+export interface TimelineHeaderRowElement extends BaseElement {
+  type: typeof ELEMENT_TIMELINE_TR;
+  children: Array<TimelineHeader>;
+}
+
+export interface TimelineHeader extends BaseElement {
+  type: typeof ELEMENT_TIMELINE_TH;
+  children: [Text];
+}
+
+export interface TimelineCaptionElement extends BaseElement {
+  type: typeof ELEMENT_TIMELINE_CAPTION;
+  children: [Text];
+}
+
+export interface TimelineElement extends BaseElement {
+  type: typeof ELEMENT_TIMELINE;
+  children: [TimelineCaptionElement, TimelineHeaderRowElement];
+  color?: string;
+  icon?: string;
+}
