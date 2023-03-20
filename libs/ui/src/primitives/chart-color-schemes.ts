@@ -33,6 +33,9 @@ import {
   purple600,
   purple700,
   purple800,
+  red100,
+  red200,
+  red50,
   red300,
   red400,
   red500,
@@ -72,7 +75,6 @@ import {
   teal200,
   teal300,
 } from './color';
-import { red100, red200, red50 } from './color';
 
 type ColorScheme = {
   name: string;
