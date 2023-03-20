@@ -211,18 +211,6 @@ export class Computer {
     return undefined;
   }
 
-  getSymbolOrColumnName$ = listenerHelper(
-    this.results,
-    (_, blockId: string) => {
-      const programBlock = this.latestProgram.find((p) => p.id === blockId);
-      return (
-        programBlock?.definesTableColumn?.join('.') ||
-        programBlock?.definesVariable ||
-        this.getSymbolDefinedInBlock(blockId)
-      );
-    }
-  );
-
   getSymbolOrTableDotColumn$ = listenerHelper(
     this.results,
     (_, blockId: string, columnId: string | null) => {
