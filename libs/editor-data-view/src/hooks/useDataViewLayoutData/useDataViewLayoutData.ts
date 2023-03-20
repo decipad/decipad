@@ -1,7 +1,8 @@
 import { Result } from '@decipad/computer';
 import { useEffect, useMemo, useState } from 'react';
+import { isDefined } from '@decipad/utils';
 import { AggregationKind, Column, DataGroup } from '../../types';
-import { layoutPowerData } from './layoutPowerData';
+import { LayoutPowerDataProps, layoutPowerData } from './layoutPowerData';
 import { useReplacingColumns } from './useReplacingColumns';
 
 interface UseDataViewLayoutDataProps {
@@ -33,11 +34,14 @@ export const useDataViewLayoutData = ({
 
   const dataGroups = useMemo(
     () =>
+      columns.every(isDefined) &&
       layoutPowerData({
         columns: columns.map((column) => ({
           ...column,
-          value: Result.Column.fromValues(column.value as Result.Comparable[]),
-        })),
+          value:
+            column.value &&
+            Result.Column.fromValues(column.value as Result.Comparable[]),
+        })) as LayoutPowerDataProps['columns'],
         aggregationTypes,
         expandedGroups,
         includeTotal,
@@ -58,7 +62,7 @@ export const useDataViewLayoutData = ({
 
   useEffect(() => {
     (async () => {
-      setResolvedDataGroups(await dataGroups);
+      dataGroups && setResolvedDataGroups(await dataGroups);
     })();
   }, [dataGroups]);
 

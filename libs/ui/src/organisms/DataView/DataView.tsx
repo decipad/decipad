@@ -146,12 +146,13 @@ const iconWrapperStyles = css({
 
 interface DataViewProps {
   readonly availableVariableNames?: AutocompleteName[];
-  readonly variableName: string;
+  readonly variableName?: string;
   readonly icon: UserIconKey;
   readonly color?: AvailableSwatchColor;
   readonly onChangeVariableName?: (varName: string) => void;
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
+  readonly allowRotate?: boolean;
   readonly rotate: boolean;
   readonly onRotated?: (rotated: boolean) => void;
   children: ReactNode;
@@ -168,10 +169,12 @@ export const DataView: FC<DataViewProps> = ({
   onChangeColor = noop,
   data,
   children,
+  allowRotate = true,
   rotate,
   onRotated = noop,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
+  console.log(Children.toArray(children));
   const readOnly = useIsEditorReadOnly();
 
   return (
@@ -199,7 +202,7 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
           )}
-          {isFlagEnabled('ROTATED_DATA_VIEW') && (
+          {isFlagEnabled('ROTATED_DATA_VIEW') && allowRotate && (
             <button onClick={() => onRotated(!rotate)} title="Rotate data view">
               <span css={iconWrapperStyles}>
                 <CircularArrow />
@@ -214,7 +217,7 @@ export const DataView: FC<DataViewProps> = ({
               <thead>{rotate ? <Invisible>{thead}</Invisible> : thead}</thead>
               <tbody aria-roledescription="data view data">{data}</tbody>
             </table>
-            {variableName && addNewColumnComponent}
+            {addNewColumnComponent}
           </div>
         </div>
       </div>

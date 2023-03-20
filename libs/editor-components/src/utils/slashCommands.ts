@@ -141,6 +141,7 @@ export const execute = ({
       break;
     case 'timeline':
       insertTimelineBelow(editor, path);
+      break;
   }
 
   let newElementPath: Path;

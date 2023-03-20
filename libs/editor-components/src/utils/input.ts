@@ -204,7 +204,7 @@ const getTimelineElement = (): TimelineElement => ({
     {
       id: nanoid(),
       type: ELEMENT_TIMELINE_TR,
-      children: [],
+      children: [{ text: '' }],
     },
   ],
 });

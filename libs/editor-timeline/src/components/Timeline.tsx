@@ -9,8 +9,8 @@ import {
   AvailableSwatchColor,
   UserIconKey,
   DataView as UIDataView,
-  VoidBlock,
   TimelineMenu,
+  VoidBlock,
 } from '@decipad/ui';
 import {
   assertElementType,
@@ -63,11 +63,11 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
   return (
     <DraggableBlock element={element} blockKind={'editorTable'} {...attributes}>
       <UIDataView
-        variableName={exprRef}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        allowRotate={false}
         rotate={true}
         data={
           <DataViewData

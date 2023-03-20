@@ -22,6 +22,7 @@ export const TimelineCaption: PlateComponent = ({
         readOnly={readOnly}
         empty={getNodeString(element.children[0]).length === 0}
         showToggleCollapsedButton={false}
+        formulaEditor={false}
       >
         {children}
       </EditableTableCaption>

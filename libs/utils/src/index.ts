@@ -7,6 +7,7 @@ export * from './get-defined';
 export * from './get-defined-promise';
 export * from './get-only';
 export * from './identity';
+export * from './isDefined';
 export * from './last';
 export * from './lenient-zip';
 export * from './memoize';
