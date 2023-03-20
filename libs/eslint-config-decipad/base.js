@@ -16,7 +16,6 @@ module.exports = {
   extends: [
     'eslint:recommended',
     'eslint-config-airbnb-base',
-    'plugin:jest/recommended',
     'plugin:playwright/jest-playwright',
     'eslint-config-prettier',
     'plugin:prettier/recommended',
@@ -77,6 +76,13 @@ module.exports = {
       files: testFiles,
       rules: {
         '@typescript-eslint/no-non-null-assertion': 'off',
+      },
+      extends: ['plugin:jest/recommended'],
+    },
+    {
+      files: '**/*.cy.ts',
+      rules: {
+        '': 'off',
       },
     },
   ],

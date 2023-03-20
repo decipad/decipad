@@ -16,9 +16,9 @@ describe('Creates a notebook', () => {
 
     cy.get('[data-testid="number-result:420"]').should('have.length', 2);
 
-    cy.get('[data-testid="structured-input-code"] [data-slate-leaf="true"] > span').eq(-1).slowType('+ 5');
+    cy.get('[data-testid="structured-input-code"] [data-slate-leaf="true"] > span').eq(-1).slowType('+ 6');
 
     cy.get('[data-testid="number-result:420"]').should('have.length', 1);
-    cy.get('[data-testid="number-result:425"]').should('have.length', 1);
+    cy.get('[data-testid="number-result:426"]').should('have.length', 1)
   });
 });
