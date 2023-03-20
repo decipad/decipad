@@ -8,6 +8,7 @@ import { cssVar, grey100, p12Medium, p13Bold } from '../../primitives';
 import { Button, MenuItem } from '../../atoms';
 import { FolderOpen, Number, Table } from '../../icons';
 import { useResultInfo } from '../CodeLine/CodeLine';
+import { TableButton } from '../TableButton/TableButton';
 
 interface DataMappingProps {
   readonly sourceName: string;
@@ -44,6 +45,8 @@ export const DataMapping: FC<DataMappingProps> = ({
   onAddMapping,
 }) => {
   const [open, setOpen] = useState(false);
+  const [isResultHidden, setIsResultHidden] = useState(false);
+
   const isTable = sourceType && sourceType !== 'notebook-var';
 
   const freshResult = useResultInfo({
@@ -94,7 +97,11 @@ export const DataMapping: FC<DataMappingProps> = ({
                 <StructuredInputUnits unit={unit} onChangeUnit={onChangeUnit} />
               </div>
             )}
-            <div>{inline}</div>
+            <TableButton
+              captions={['Hide Preview']}
+              onClick={() => setIsResultHidden(!isResultHidden)}
+            />
+            {!isResultHidden && <div>{inline}</div>}
           </div>
           {rowChildren}
           {isTable && (
@@ -106,7 +113,7 @@ export const DataMapping: FC<DataMappingProps> = ({
           )}
         </div>
       </div>
-      <div>{expanded}</div>
+      {!isResultHidden && <div>{expanded}</div>}
     </div>
   );
 };
@@ -119,7 +126,7 @@ const triggerStyles = css({
   borderRadius: '4px',
   minWidth: '80px',
   width: 'min-content',
-  height: '100%',
+  marginLeft: '4px',
   backgroundColor: grey100.rgb,
 });
 
