@@ -1,6 +1,6 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { dequal } from 'dequal';
 import {
   ComponentProps,
   FC,
@@ -8,18 +8,20 @@ import {
   useEffect,
   useMemo,
   useState,
+  useContext,
 } from 'react';
 import Fuse from 'fuse.js';
 import { once } from 'ramda';
 import { docs } from '@decipad/routing';
 import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
-import { cssVar, mediumShadow, p10Medium, setCssVar } from '../../primitives';
+import { cssVar, mediumShadow, p12Medium, setCssVar } from '../../primitives';
+import { groupIdentifiers } from './groupIdentifiers';
 
 import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuIFormulaTooltip';
 import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 
-type AutoCompleteGroup = Omit<
+export type AutoCompleteGroup = Omit<
   ComponentProps<typeof AutoCompleteMenuGroup>,
   'children'
 > & {
@@ -55,7 +57,7 @@ const exploreDocsLinkIconStyles = css({
 });
 
 const footerStyles = css(
-  p10Medium,
+  p12Medium,
   {
     padding: '2px 0px 4px 6px',
     width: '100%',
@@ -69,6 +71,7 @@ const footerStyles = css(
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: '4px',
+    zIndex: '4',
   },
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
@@ -100,15 +103,18 @@ const styles = (top: boolean) =>
   });
 
 const mainStyles = css({
-  padding: '3px',
+  padding: '3px 3px 8px 3px',
   width: '200px',
+  maxHeight: '166px',
+  overflowY: 'auto',
 });
 
 export type Identifier = {
-  kind: 'variable' | 'function';
+  kind: 'variable' | 'function' | 'column';
   identifier: string;
   blockId?: string;
   type: string;
+  inTable?: string;
   editing?: boolean;
   focused?: boolean;
   explanation?: string;
@@ -118,6 +124,7 @@ export type Identifier = {
 };
 
 export interface AutoCompleteMenuProps {
+  readonly isInTable?: string;
   readonly identifiers: Identifier[];
   readonly search?: string;
   readonly onExecuteItem?: (identifier: Identifier) => void;
@@ -138,17 +145,17 @@ interface SearchResultGroup {
 type ItemBlockId = {
   identifier: string;
   blockId?: string;
+  explanation?: string;
 };
 
 const groupItems = (g: AutoCompleteGroup) => g.items;
 
 const searchOptions = once(
   (): Fuse.IFuseOptions<AutoCompleteGroup['items'][0]> => ({
-    keys: ['identifier', { name: 'explanation', weight: 0.5 }],
+    keys: ['identifier'],
     isCaseSensitive: false,
     shouldSort: true,
-    threshold: 0.3,
-    fieldNormWeight: 2,
+    threshold: 0.0,
   })
 );
 
@@ -157,7 +164,15 @@ const matchBlockIdOrIdentifier = (
   b: ItemBlockId | undefined
 ) => {
   if (a.blockId && b?.blockId) {
-    return a.blockId === b.blockId;
+    return (
+      a.blockId === b.blockId &&
+      (!a?.identifier || !b?.identifier
+        ? true
+        : a.identifier === b.identifier) &&
+      (!a?.explanation || !b?.explanation
+        ? true
+        : a.explanation === b.explanation)
+    );
   }
   return a.identifier === b?.identifier;
 };
@@ -167,35 +182,18 @@ const matchBlockIdOrIdentifier = (
  * into smaller hooks.
  */
 export const AutoCompleteMenu = ({
+  isInTable = '',
   search = '',
   identifiers,
   onExecuteItem,
   top = true,
   result = '',
 }: AutoCompleteMenuProps): ReturnType<FC> => {
+  const clientEvent = useContext(ClientEventsContext);
   const isResult = result !== '';
-  const groups: ReadonlyArray<AutoCompleteGroup> = useMemo(
-    () => [
-      {
-        title: 'Variables',
-        items: identifiers
-          .filter((i) => i.kind === 'variable' || i.kind === 'function')
-          .map((i) => ({
-            identifier: i.identifier,
-            explanation: i.explanation,
-            syntax: i.syntax,
-            example: i.example,
-            formulaGroup: i.formulaGroup,
-            blockId: i.blockId,
-            kind: 'variable' as const,
-            type: i.type,
-            focused:
-              isResult && i.kind === 'variable' && i.identifier === result,
-          })),
-      },
-    ],
-    [identifiers, isResult, result]
-  );
+  const groups = useMemo(() => {
+    return groupIdentifiers(identifiers, isResult, result, isInTable);
+  }, [identifiers, isResult, result, isInTable]);
 
   const searchGroups = useMemo(
     () =>
@@ -218,25 +216,17 @@ export const AutoCompleteMenu = ({
             items: searchGroup.index.search(search).map(({ item }) => item),
           })
         )) ||
-      groups,
+      groups.map(({ items, ...group }) => ({ group, items })),
     [groups, search, searchGroups]
   );
 
-  const [matchingIdentifiers, setMathingIdentifiers] = useState(
-    groupsWithItemsFiltered
-      .flatMap(groupItems)
-      .map(({ identifier, blockId }) => ({ identifier, blockId }))
-  );
-
-  useEffect(() => {
-    setMathingIdentifiers((old) => {
-      const newMatching = groupsWithItemsFiltered
+  const matchingIdentifiers = useMemo(
+    () =>
+      groupsWithItemsFiltered
         .flatMap(groupItems)
-        .map(({ identifier, blockId }) => ({ identifier, blockId }));
-      if (dequal(old, newMatching)) return old;
-      return newMatching;
-    });
-  }, [search, groupsWithItemsFiltered]);
+        .map(({ identifier, blockId }) => ({ identifier, blockId })),
+    [groupsWithItemsFiltered]
+  );
 
   // AutoCompleteMenuItems do not use real browser focus, see their docs
   const [focusedItem, setFocusedItem] = useState<ItemBlockId>();
@@ -356,26 +346,27 @@ export const AutoCompleteMenu = ({
               },
             ]}
           >
-            {groupsWithItemsFiltered.map(
-              ({ items, ...group }, i) =>
-                items.length && (
-                  <AutoCompleteMenuGroup key={i} {...group}>
-                    {items.map(({ ...item }) => (
-                      <AutoCompleteMenuItem
-                        {...item}
-                        key={item.blockId ?? item.identifier}
-                        focused={
-                          matchBlockIdOrIdentifier(item, focusedItem) ||
-                          item.focused
-                        }
-                        onExecute={() => {
-                          onExecuteItem?.(item);
-                        }}
-                        onHover={() => setHoveredItem(item)}
-                      />
-                    ))}
-                  </AutoCompleteMenuGroup>
-                )
+            {groupsWithItemsFiltered.map(({ items, group }, i) =>
+              items.length ? (
+                <AutoCompleteMenuGroup
+                  key={i}
+                  {...group}
+                  isOnlyGroup={groupsWithItemsFiltered.length === 1}
+                >
+                  {items.map(({ ...item }) => (
+                    <AutoCompleteMenuItem
+                      {...item}
+                      key={item.blockId ?? item.identifier}
+                      focused={
+                        matchBlockIdOrIdentifier(item, focusedItem) ||
+                        item.focused
+                      }
+                      onExecute={() => onExecuteItem?.(item)}
+                      onHover={() => setHoveredItem(item)}
+                    />
+                  ))}
+                </AutoCompleteMenuGroup>
+              ) : null
             )}
           </div>
           {hovoredItem?.explanation && (
@@ -393,7 +384,18 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovoredItem?.explanation !== undefined && (
-            <Link href={docs({}).page({ name: 'formulas' }).$}>
+            <Link
+              href={docs({}).page({ name: 'formulas' }).$}
+              onClick={() =>
+                clientEvent({
+                  type: 'action',
+                  action: 'visit docs',
+                  props: {
+                    source: 'Autocomplete Menu',
+                  },
+                })
+              }
+            >
               <span style={{ cursor: 'pointer' }}>
                 Explore Docs{' '}
                 <span css={exploreDocsLinkIconStyles}>
