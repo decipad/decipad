@@ -2,7 +2,6 @@ import { getExprRef } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 
 const profitId = nanoid();
-const taxId = nanoid();
 
 export default {
   children: [
@@ -14,21 +13,6 @@ export default {
       ],
       type: 'h1',
       id: '5ZAKkX2AIKRbpz09IdghY',
-    },
-    {
-      children: [
-        {
-          text: 'Want to start with an empty notebook instead? ',
-        },
-        {
-          text: 'Click here to erase all blocks.',
-          underline: true,
-        },
-      ],
-      id: 'iySDfXds48onXrvss2sdA',
-      type: 'callout',
-      color: 'Catskill',
-      icon: 'Sparkles',
     },
     {
       children: [
@@ -66,7 +50,7 @@ export default {
         {
           children: [
             {
-              text: 'Amount',
+              text: 'Number1',
             },
           ],
           type: 'structured_varname',
@@ -75,7 +59,7 @@ export default {
         {
           children: [
             {
-              text: '10',
+              text: '5',
             },
           ],
           type: 'code_line_v2_code',
@@ -90,7 +74,7 @@ export default {
         {
           children: [
             {
-              text: 'Price',
+              text: 'Number2',
             },
           ],
           type: 'structured_varname',
@@ -99,7 +83,7 @@ export default {
         {
           children: [
             {
-              text: '5$',
+              text: '$10',
             },
           ],
           type: 'code_line_v2_code',
@@ -114,7 +98,7 @@ export default {
         {
           children: [
             {
-              text: 'Tax',
+              text: 'Number3',
             },
           ],
           type: 'structured_varname',
@@ -123,7 +107,7 @@ export default {
         {
           children: [
             {
-              text: '20%',
+              text: '25%',
             },
           ],
           type: 'code_line_v2_code',
@@ -147,7 +131,7 @@ export default {
         {
           children: [
             {
-              text: 'Days',
+              text: 'Number4',
             },
           ],
           id: 'wiTmV1jSBFXBudqPD3CLn',
@@ -157,7 +141,7 @@ export default {
         {
           children: [
             {
-              text: '26',
+              text: '30',
             },
           ],
           id: '6MbWEtyr4ZjwEfQOnF8S6',
@@ -174,7 +158,7 @@ export default {
           max: '30',
           min: '1',
           step: '1',
-          value: '26',
+          value: '30',
         },
       ],
       id: 'nHLoeAb9CPIPk88Q0j5ej',
@@ -195,7 +179,7 @@ export default {
         {
           children: [
             {
-              text: 'ProfitPerDay',
+              text: 'Number5',
             },
           ],
           type: 'structured_varname',
@@ -215,7 +199,7 @@ export default {
               id: 'G7pyH_Ho4UQ8j61zIDYSO',
               type: 'smart-ref',
               blockId: 'omIaWA334TMJEBQO40n_L',
-              lastSeenVariableName: 'Amount',
+              lastSeenVariableName: 'Number1',
             },
             {
               text: ' * ',
@@ -229,7 +213,7 @@ export default {
               id: 'aaAduP-sMsymkr1GDlvmQ',
               type: 'smart-ref',
               blockId: '9hrcT2k50CLhjHskb216q',
-              lastSeenVariableName: 'Price',
+              lastSeenVariableName: 'Number2',
             },
             {
               text: '',
@@ -247,7 +231,7 @@ export default {
         {
           children: [
             {
-              text: 'TotalProfit',
+              text: 'Number6',
             },
           ],
           type: 'structured_varname',
@@ -267,7 +251,7 @@ export default {
               id: '1CuNVZx3jh2vzb8SnG4WJ',
               type: 'smart-ref',
               blockId: 'jfVtZs_dNc0jRwmCWOREk',
-              lastSeenVariableName: 'ProfitPerDay',
+              lastSeenVariableName: 'Number5',
             },
             {
               text: ' * ',
@@ -281,7 +265,7 @@ export default {
               id: 'H53_gu3c6KqkAdBzzTiMK',
               type: 'smart-ref',
               blockId: 'nHLoeAb9CPIPk88Q0j5ej',
-              lastSeenVariableName: 'Days',
+              lastSeenVariableName: 'Number4',
             },
             {
               text: ' ',
@@ -297,58 +281,6 @@ export default {
     {
       children: [
         {
-          children: [
-            {
-              text: 'TotalTax',
-            },
-          ],
-          type: 'structured_varname',
-          id: '8TdTPbuUddsRLvf1zBAvc',
-        },
-        {
-          children: [
-            {
-              text: '',
-            },
-            {
-              children: [
-                {
-                  text: '',
-                },
-              ],
-              id: 'deY4wyPnKFRYG1_afN-dF',
-              type: 'smart-ref',
-              blockId: profitId,
-              lastSeenVariableName: 'TotalProfit',
-            },
-            {
-              text: ' * ',
-            },
-            {
-              children: [
-                {
-                  text: '',
-                },
-              ],
-              id: 'GDcfdYwSPA_lAs-BZ69Am',
-              type: 'smart-ref',
-              blockId: '_tafEp_qXU80ovvuKgDtr',
-              lastSeenVariableName: 'Tax',
-            },
-            {
-              text: ' ',
-            },
-          ],
-          type: 'code_line_v2_code',
-          id: '3aCg9WsyG5yntn2eElgjb',
-        },
-      ],
-      id: taxId,
-      type: 'code_line_v2',
-    },
-    {
-      children: [
-        {
           text: 'Write a dynamic conclusion. Just drag numbers in text!',
         },
       ],
@@ -358,34 +290,18 @@ export default {
     {
       children: [
         {
-          text: 'Total profit of cupcake sales is ',
+          text: 'Total is ',
         },
         {
           text: getExprRef(profitId),
           magicnumberz: true,
         },
         {
-          text: ' from which ',
-        },
-        {
-          text: getExprRef(taxId),
-          magicnumberz: true,
-        },
-        {
-          text: ' are going into taxes.',
+          text: '.',
         },
       ],
       type: 'p',
       id: 'ghac3cy59iREYPgfyPgLM',
-    },
-    {
-      children: [
-        {
-          text: '',
-        },
-      ],
-      type: 'p',
-      id: 'Y7qXWqkGjAKP9mVBk-ePt',
     },
   ],
 };
