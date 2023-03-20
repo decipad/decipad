@@ -1,6 +1,7 @@
 import { FC, ReactNode, useMemo } from 'react';
 import { Result, SerializedType } from '@decipad/computer';
 import { DataViewRow } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import {
   AggregationKind,
   Column,
@@ -12,7 +13,6 @@ import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
-import { noop } from '@decipad/utils';
 
 export interface HeaderProps {
   type?: SerializedType;
@@ -41,7 +41,7 @@ export interface SmartProps {
     value: Result.ColumnLike<Result.Comparable>;
     name: string;
   };
-  roundings: Array<string | undefined>;
+  roundings?: Array<string | undefined>;
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
   rowSpan?: number;
@@ -57,9 +57,9 @@ export interface SmartProps {
 export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
-  aggregationTypes: Array<AggregationKind | undefined>;
-  roundings: Array<string | undefined>;
-  expandedGroups: string[] | undefined;
+  aggregationTypes?: Array<AggregationKind | undefined>;
+  roundings?: Array<string | undefined>;
+  expandedGroups?: string[];
   onChangeExpandedGroups?: (expandedGroups: string[]) => void;
   rotate: boolean;
   headers: ReactNode[];
@@ -135,7 +135,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
                 tableName={tableName}
                 element={element}
                 roundings={roundings}
-                aggregationType={aggregationTypes[element.columnIndex]}
+                aggregationType={aggregationTypes?.[element.columnIndex]}
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}

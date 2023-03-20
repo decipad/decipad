@@ -11,7 +11,7 @@ interface DataViewDataGroupElementProps {
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
-  roundings: Array<string | undefined>;
+  roundings?: Array<string | undefined>;
   isFullWidthRow: boolean;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;

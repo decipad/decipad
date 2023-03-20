@@ -9,7 +9,7 @@ import {
 export interface GenerateSmartRowProps {
   columns: VirtualColumn[];
   columnIndex: number;
-  aggregationTypes: (AggregationKind | undefined)[];
+  aggregationTypes?: (AggregationKind | undefined)[];
   previousColumns: PreviousColumns;
   parentHighlight$?: BehaviorSubject<boolean>;
   global?: boolean;

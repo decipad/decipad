@@ -7,9 +7,9 @@ import { useReplacingColumns } from './useReplacingColumns';
 interface UseDataViewLayoutDataProps {
   tableName: string;
   columns: Column[];
-  aggregationTypes: Array<AggregationKind | undefined>;
-  roundings: Array<string | undefined>;
-  expandedGroups: string[] | undefined;
+  aggregationTypes?: Array<AggregationKind | undefined>;
+  roundings?: Array<string | undefined>;
+  expandedGroups?: string[] | undefined;
   includeTotal?: boolean;
   preventExpansion: boolean;
   rotate: boolean;

@@ -32,8 +32,8 @@ interface SmartProps {
     name: string;
   };
   columnIndex?: number;
-  aggregationType: AggregationKind | undefined;
-  roundings: Array<string | undefined>;
+  aggregationType?: AggregationKind;
+  roundings?: Array<string | undefined>;
   rowSpan?: number;
   colSpan?: number;
   onHover: (hover: boolean) => void;
@@ -66,7 +66,7 @@ export const SmartCell: FC<SmartProps> = ({
     return (
       (column &&
         previousColumns.reduce((previous, current, index) => {
-          const rounding = roundings[index];
+          const rounding = roundings?.[index];
           const filterSubject = previous
             ? `${previous}.${current.name}`
             : `${tableName}.${current.name}`;

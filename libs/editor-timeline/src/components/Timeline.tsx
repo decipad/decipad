@@ -44,9 +44,6 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
           <DataViewData
             tableName={exprRef}
             columns={sortedColumns}
-            aggregationTypes={[]}
-            roundings={[]}
-            expandedGroups={[]}
             rotate={true}
             headers={headers}
           />

@@ -46,7 +46,7 @@ export const generateGroups = async ({
   preventExpansion,
   rotate,
 }: GenerateGroupsProps & {
-  aggregationTypes: (AggregationKind | undefined)[];
+  aggregationTypes?: (AggregationKind | undefined)[];
   expandedGroups?: string[];
 }): Promise<DataGroup[]> => {
   if (columns.length < 1) {

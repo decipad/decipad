@@ -5,7 +5,7 @@ import { Column } from '../../types';
 interface UserReplacingColumnsProps {
   tableName: string;
   columns: Column[];
-  roundings: Array<string | undefined>;
+  roundings?: Array<string | undefined>;
 }
 
 export const useReplacingColumns = ({
@@ -17,7 +17,7 @@ export const useReplacingColumns = ({
 
   const replacingColumnObservables = useMemo(
     () =>
-      roundings.map((rounding, columnIndex) => {
+      roundings?.map((rounding, columnIndex) => {
         if (!rounding) {
           return undefined;
         }
@@ -27,7 +27,7 @@ export const useReplacingColumns = ({
         }
         const observeExpression = `round(${tableName}.${column.name}, ${rounding})`;
         return computer.expressionResultFromText$(observeExpression);
-      }),
+      }) ?? [],
     [columns, computer, roundings, tableName]
   );
 

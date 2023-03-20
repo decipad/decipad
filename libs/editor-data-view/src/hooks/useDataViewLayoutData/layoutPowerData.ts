@@ -4,8 +4,8 @@ import { generateTotalGroup } from './generateTotalGroup';
 
 interface LayoutPowerDataProps {
   columns: VirtualColumn[];
-  aggregationTypes: Array<AggregationKind | undefined>;
-  expandedGroups: string[] | undefined;
+  aggregationTypes?: Array<AggregationKind | undefined>;
+  expandedGroups?: string[];
   includeTotal?: boolean;
   preventExpansion: boolean;
   rotate: boolean;

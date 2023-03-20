@@ -5,9 +5,9 @@ import { AggregationKind, Column } from '../../types';
 interface DataViewDataProps {
   tableName: string;
   columns: Column[];
-  aggregationTypes: Array<AggregationKind | undefined>;
-  roundings: Array<string | undefined>;
-  expandedGroups: string[] | undefined;
+  aggregationTypes?: Array<AggregationKind | undefined>;
+  roundings?: Array<string | undefined>;
+  expandedGroups?: string[];
   onChangeExpandedGroups?: (expandedGroups: string[]) => void;
   rotate: boolean;
   headers: ReactNode[];

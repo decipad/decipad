@@ -1,7 +1,7 @@
-import type { SerializedType } from '@decipad/computer';
+import { FC, useCallback, useEffect, useState } from 'react';
 import { css } from '@emotion/react';
 import { capitalize } from 'lodash';
-import { FC, useCallback, useEffect, useState } from 'react';
+import { noop } from '@decipad/utils';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import { Caret, Code, Trash } from '../../icons';
 import { MenuList } from '../MenuList/MenuList';
@@ -13,13 +13,12 @@ interface Rounding {
 }
 
 export interface DataViewColumnMenuProps {
-  type: SerializedType;
   selectedAggregation?: string;
-  availableAggregations: Array<string>;
-  availableRoundings: Array<Rounding>;
+  availableAggregations?: Array<string>;
+  availableRoundings?: Array<Rounding>;
   selectedRounding?: string;
-  onAggregationChange: (aggregation: string | undefined) => void;
-  onRoundingChange: (aggregation: string | undefined) => void;
+  onAggregationChange?: (aggregation: string | undefined) => void;
+  onRoundingChange?: (aggregation: string | undefined) => void;
   onDeleteColumn: () => void;
 }
 
@@ -36,10 +35,10 @@ type SubMenu = 'aggregate' | 'round';
 export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
   availableAggregations,
   selectedAggregation,
-  onAggregationChange,
+  onAggregationChange = noop,
   availableRoundings,
   selectedRounding,
-  onRoundingChange,
+  onRoundingChange = noop,
   onDeleteColumn,
 }) => {
   const [rootMenuListOpened, setRootMenuListOpened] = useState(false);
@@ -73,7 +72,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
       <MenuItem onSelect={() => onDeleteColumn()} icon={<Trash />}>
         Remove column
       </MenuItem>
-      {availableAggregations.length > 0 ? (
+      {availableAggregations && availableAggregations.length > 0 ? (
         <MenuList
           key="aggregate"
           open={subMenuOpened === 'aggregate'}
@@ -105,7 +104,7 @@ export const DataViewColumnMenu: FC<DataViewColumnMenuProps> = ({
           })}
         </MenuList>
       ) : null}
-      {availableRoundings.length > 0 ? (
+      {availableRoundings && availableRoundings.length > 0 ? (
         <MenuList
           key="round"
           open={subMenuOpened === 'round'}

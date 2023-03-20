@@ -4,14 +4,14 @@ import { generateSmartRow } from './generateSmartRow';
 
 interface GenerateTotalGroupProps {
   columns: VirtualColumn[];
-  aggregationTypes: (AggregationKind | undefined)[];
+  aggregationTypes?: (AggregationKind | undefined)[];
 }
 
 export const generateTotalGroup = ({
   columns,
   aggregationTypes,
 }: GenerateTotalGroupProps): DataGroupElement | undefined => {
-  if (!aggregationTypes.slice(1).some(Boolean)) {
+  if (!aggregationTypes?.slice(1).some(Boolean)) {
     return undefined;
   }
   return {
