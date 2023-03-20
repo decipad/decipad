@@ -16,6 +16,7 @@ export const availableFlags = [
   'FEATURE_FLAG_SWITCHER',
   'DATA_MAPPINGS',
   'NEW_NEW_NOTEBOOK',
+  'ROTATED_DATA_VIEW',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
