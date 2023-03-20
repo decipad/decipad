@@ -41,9 +41,6 @@
       "path": "../editor-utils"
     },
     {
-      "path": "../editor-plugins"
-    },
-    {
       "path": "../toast"
     },
     {
