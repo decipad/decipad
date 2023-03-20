@@ -2,8 +2,6 @@ import { createTPluginFactory, ELEMENT_PLOT } from '@decipad/editor-types';
 import { createEventInterceptorPluginFactory } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
 
-export type { PlotSpec } from './utils/plotUtils';
-
 const LazyPlot = lazyElementComponent(
   () => import(/* webpackChunkName: "editor-plot" */ './Plot')
 );
