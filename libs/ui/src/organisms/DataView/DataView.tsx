@@ -145,7 +145,7 @@ const iconWrapperStyles = css({
 });
 
 interface DataViewProps {
-  readonly availableVariableNames: AutocompleteName[];
+  readonly availableVariableNames?: AutocompleteName[];
   readonly variableName: string;
   readonly icon: UserIconKey;
   readonly color?: AvailableSwatchColor;
@@ -153,7 +153,7 @@ interface DataViewProps {
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
   readonly rotate: boolean;
-  readonly onRotated: (rotated: boolean) => void;
+  readonly onRotated?: (rotated: boolean) => void;
   children: ReactNode;
   data: ReactNode;
 }
@@ -169,7 +169,7 @@ export const DataView: FC<DataViewProps> = ({
   data,
   children,
   rotate,
-  onRotated,
+  onRotated = noop,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
@@ -191,7 +191,7 @@ export const DataView: FC<DataViewProps> = ({
       >
         <div css={dataViewControlsStyles}>
           <div css={tableCaptionWrapperStyles}>{caption}</div>
-          {!readOnly && (
+          {!readOnly && availableVariableNames && (
             <VariableNameSelector
               label="Source"
               variableNames={availableVariableNames}

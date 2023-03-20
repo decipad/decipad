@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import {
   PlateComponent,
   ELEMENT_TIMELINE,
@@ -17,6 +18,7 @@ import {
 } from '@decipad/editor-utils';
 import { DataViewData } from '@decipad/editor-data-view';
 import { useEditorStylesContext } from '@decipad/react-contexts';
+import { getExprRef } from '../../../computer/src/exprRefs/index';
 
 export const Timeline: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TIMELINE);
@@ -27,28 +29,27 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const exprRef = useMemo(() => getExprRef(element.id), [element.id]);
+
   return (
     <DraggableBlock element={element} blockKind={'editorTable'} {...attributes}>
       <UIDataView
-        availableVariableNames={variableNames}
-        variableName={element.varName || ''}
-        onChangeVariableName={onVariableNameChange}
+        variableName={exprRef}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        rotate={true}
         data={
-          (sortedColumns && tableName && (
-            <DataViewData
-              tableName={tableName}
-              columns={sortedColumns}
-              aggregationTypes={selectedAggregationTypes}
-              roundings={selectedRoundings}
-              expandedGroups={element.expandedGroups}
-              onChangeExpandedGroups={saveExpandedGroups}
-            />
-          )) ||
-          null
+          <DataViewData
+            tableName={exprRef}
+            columns={sortedColumns}
+            aggregationTypes={[]}
+            roundings={[]}
+            expandedGroups={[]}
+            rotate={true}
+            headers={headers}
+          />
         }
       >
         {children}

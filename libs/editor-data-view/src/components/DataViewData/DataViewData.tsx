@@ -8,7 +8,7 @@ interface DataViewDataProps {
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
-  onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  onChangeExpandedGroups?: (expandedGroups: string[]) => void;
   rotate: boolean;
   headers: ReactNode[];
 }

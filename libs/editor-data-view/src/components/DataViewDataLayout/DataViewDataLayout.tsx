@@ -12,6 +12,7 @@ import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
 import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
+import { noop } from '@decipad/utils';
 
 export interface HeaderProps {
   type?: SerializedType;
@@ -59,7 +60,7 @@ export interface DataViewLayoutProps {
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
-  onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  onChangeExpandedGroups?: (expandedGroups: string[]) => void;
   rotate: boolean;
   headers: ReactNode[];
 }
@@ -70,7 +71,7 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   aggregationTypes,
   roundings,
   expandedGroups = [],
-  onChangeExpandedGroups,
+  onChangeExpandedGroups = noop,
   rotate,
   headers,
 }: DataViewLayoutProps) => {

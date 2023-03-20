@@ -65,7 +65,7 @@ const placeholderStyles = css(p16Medium, {
 
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
-  onAddDataViewButtonPress: () => void;
+  onAddDataViewButtonPress?: () => void;
   onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
   isForWideTable?: boolean;
   empty?: boolean;
