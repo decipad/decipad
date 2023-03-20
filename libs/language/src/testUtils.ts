@@ -8,7 +8,7 @@ import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
 import { parseBlockOrThrow } from './run';
 import {
-  build as t,
+  buildType as t,
   convertToMultiplierUnit,
   getErrSpec,
   normalizeUnits,
@@ -25,7 +25,7 @@ export const runAST = async (
 ) => {
   const ctx = makeContext({ externalData });
 
-  const inferResult = await inferBlock(block, ctx);
+  const inferResult = inferBlock(block, ctx);
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
@@ -44,7 +44,7 @@ export const runCodeForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const inferResult = inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
@@ -112,7 +112,7 @@ export const evaluateForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const inferResult = inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
@@ -241,6 +241,15 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'type-error': {
       return `InferError ${type.errorCause.errType}`;
     }
+  }
+};
+
+export const fromDate = (s: string): bigint => {
+  try {
+    return BigInt(new Date(s).getTime());
+  } catch (err) {
+    console.error(err);
+    throw new Error(`Error caught converting "${s}" to date`);
   }
 };
 
