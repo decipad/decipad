@@ -36,7 +36,6 @@ import {
   focusEditor,
   getEndPoint,
   getNextNode,
-  getNode,
   getNodeString,
   getPreviousNode,
   getStartPoint,
@@ -356,10 +355,8 @@ const insertSameNodeType = (
 
 const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const selectedBlock = editor.selection?.anchor.path[0];
-  const selectedNode = selectedBlock ? getNode(editor, [selectedBlock]) : null;
-  const selectedLine = selectedNode ? getNodeString(selectedNode) : null;
+  const selectedLine = element ? getNodeString(element) : null;
   const slashAlreadyCreated = selectedLine === '/' && selectedBlock;
-
   if (slashAlreadyCreated) {
     select(editor, getEndPoint(editor, [selectedBlock]));
     focusEditor(editor);
