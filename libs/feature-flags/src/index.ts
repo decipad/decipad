@@ -17,6 +17,7 @@ export const availableFlags = [
   'DATA_MAPPINGS',
   'NEW_NEW_NOTEBOOK',
   'ROTATED_DATA_VIEW',
+  'INTEGRATIONS_AUTH',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
