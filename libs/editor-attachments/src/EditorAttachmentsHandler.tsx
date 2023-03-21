@@ -1,12 +1,16 @@
-import { FC, PropsWithChildren, useCallback, useState } from 'react';
+import { FC, PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { produce } from 'immer';
-import axios from 'axios';
-import { dndStore } from '@udecode/plate-ui-dnd';
+import axios, { AxiosProgressEvent } from 'axios';
 import { useToast } from '@decipad/toast';
 import { UploadProgressModal } from '@decipad/ui';
-import { insertLiveConnection } from '@decipad/editor-components';
+import {
+  canDropFile,
+  dndStore,
+  insertLiveConnection,
+  validateItemAndGetFile,
+} from '@decipad/editor-components';
 import { useComputer } from '@decipad/react-contexts';
 import { useNotebookState } from '@decipad/notebook-state';
 import {
@@ -17,7 +21,9 @@ import {
 } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useDelayedTrue } from '@decipad/react-utils';
-import { validateItemAndGetFile } from './validateItemAndGetFile';
+import { insertImageBelow } from '@decipad/editor-utils';
+import { Path } from 'slate';
+import { dndStore as plateDndStore } from '@udecode/plate-dnd';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { DropZoneDetector } from './DropZoneDetector';
 
@@ -26,26 +32,105 @@ const uploadProgressWrapperStyles = css({
 });
 
 type EditorAttachmentsHandlerProps = PropsWithChildren<{
-  getAttachmentForm: (file: File) => Promise<[URL, FormData, string]>;
-  onAttached: (handle: string) => Promise<{ url: URL }>;
+  notebookId: string;
+  getAttachmentForm: (
+    file: File
+  ) => Promise<undefined | [URL, FormData, string]>;
+  onAttached: (handle: string) => Promise<undefined | { url: URL }>;
 }>;
 
 export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
+  notebookId,
   getAttachmentForm,
   onAttached,
   children,
 }) => {
   const toast = useToast();
   const computer = useComputer();
-  const { editor } = useNotebookState();
+  const { editor } = useNotebookState(notebookId);
 
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
   );
+  const canDropState = dndStore.use.canDrop();
+
+  const onUploadProgress = useCallback(
+    (file: File) => (progressEvent: AxiosProgressEvent) => {
+      setAttachments(
+        produce(attachments, (att) => {
+          const desc = att.uploading.find((f) => f.file === file);
+          if (desc) {
+            desc.progress =
+              (progressEvent.loaded / (progressEvent.total ?? file.size)) * 100;
+          }
+        })
+      );
+    },
+    [attachments]
+  );
+
+  const attachGeneric = useCallback(
+    async (file: File): Promise<undefined | { url: string }> => {
+      const attForm = await getAttachmentForm(file);
+      if (!attForm) {
+        return;
+      }
+      const [target, form, handle] = attForm;
+      form.append('file', file);
+      await axios.post(target.toString(), form, {
+        onUploadProgress: onUploadProgress(file),
+      });
+      const onAttachedResponse = await onAttached(handle);
+      if (!onAttachedResponse) {
+        return;
+      }
+      return {
+        url: onAttachedResponse.url.toString(),
+      };
+    },
+    [getAttachmentForm, onAttached, onUploadProgress]
+  );
+
+  const attachImage = useCallback(
+    async (file: File): Promise<{ url: string }> => {
+      const targetURL = `/api/pads/${editor?.id}/images`;
+      const response = await axios.post(targetURL, file, {
+        onUploadProgress: onUploadProgress(file),
+      });
+      const url = response.data;
+      return { url };
+    },
+    [editor?.id, onUploadProgress]
+  );
+
+  const insertAttachment = useCallback(
+    (file: File, url: string) => {
+      if (!editor) {
+        return;
+      }
+      withoutNormalizing(editor, () => {
+        let insertAt: Path;
+        if (!editor.selection || !isCollapsed(editor.selection)) {
+          const point = getStartPoint(editor, [editor.children.length - 1]);
+          focusEditor(editor, point);
+          insertAt = point.path;
+        } else {
+          insertAt = editor.selection.anchor.path;
+        }
+
+        if (file.type.startsWith('image/')) {
+          insertImageBelow(editor, insertAt, url, file.name);
+        } else {
+          insertLiveConnection({ computer, editor, url });
+        }
+      });
+    },
+    [computer, editor]
+  );
 
   const onAttach = useCallback(
     async (file: File) => {
-      if (!editor) {
+      if (!editor?.id) {
         return;
       }
       setAttachments(
@@ -57,24 +142,13 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         })
       );
       try {
-        const [target, form, handle] = await getAttachmentForm(file);
-        form.append('file', file);
-        await axios.post(target.toString(), form, {
-          onUploadProgress: (progressEvent) => {
-            setAttachments(
-              produce(attachments, (att) => {
-                const desc = att.uploading.find((f) => f.file === file);
-                if (desc) {
-                  desc.progress =
-                    (progressEvent.loaded /
-                      (progressEvent.total ?? file.size)) *
-                    100;
-                }
-              })
-            );
-          },
-        });
-        const { url } = await onAttached(handle);
+        const attachResult = await (file.type.startsWith('image/')
+          ? attachImage(file)
+          : attachGeneric(file));
+        if (attachResult == null) {
+          return;
+        }
+        const { url } = attachResult;
 
         setAttachments(
           produce(attachments, (att) => {
@@ -84,15 +158,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
             }
           })
         );
-
-        withoutNormalizing(editor, () => {
-          if (!editor.selection || !isCollapsed(editor.selection)) {
-            const point = getStartPoint(editor, [editor.children.length - 1]);
-            focusEditor(editor, point);
-          }
-
-          insertLiveConnection({ computer, editor, url: url.toString() });
-        });
+        insertAttachment(file, url);
       } catch (err) {
         console.error(err);
         toast('Error uploading file', 'error');
@@ -106,13 +172,20 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         );
       }
     },
-    [attachments, computer, editor, getAttachmentForm, onAttached, toast]
+    [
+      attachGeneric,
+      attachImage,
+      attachments,
+      editor?.id,
+      insertAttachment,
+      toast,
+    ]
   );
 
-  const [{ isOver }, connectDropTarget] = useDrop({
+  const [{ canDrop, isOver }, connectDropTarget] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
-      dndStore.set.isDragging(false);
+      plateDndStore.set.isDragging(false);
       const items = data?.items || [];
       Array.from(items).forEach(async (item) => {
         // Async fire and forget
@@ -126,35 +199,33 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         }
       });
     },
-    canDrop: (data: DataTransfer) => {
-      const items = data?.items || [];
-      return Array.from(items).some((item) => {
-        try {
-          if (validateItemAndGetFile(item)) {
-            return true;
-          }
-        } catch {
-          // do nothing
-        }
-        return false;
-      });
-    },
+    canDrop: canDropFile,
     collect: (monitor: DropTargetMonitor) => {
       return {
+        canDrop: monitor.canDrop(),
         isOver: monitor.isOver(),
       };
     },
   });
 
+  useEffect(() => {
+    if (!isOver) {
+      dndStore.set.canDrop(false);
+    }
+  }, [canDrop, isOver]);
+
   const showUploading = useDelayedTrue(attachments.uploading.length > 0);
 
-  if (process.env.REACT_APP_E2E) {
+  if (!editor || editor.isReadOnly || process.env.REACT_APP_E2E) {
     return <>{children}</>;
   }
 
   return (
     <>
-      <DropZoneDetector connectDropTarget={connectDropTarget} isOver={isOver} />
+      <DropZoneDetector
+        connectDropTarget={connectDropTarget}
+        isOver={canDropState}
+      />
       {children}
       {showUploading ? (
         <div css={uploadProgressWrapperStyles}>

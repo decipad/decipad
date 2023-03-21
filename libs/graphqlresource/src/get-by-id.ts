@@ -1,12 +1,13 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
   ConcreteRecord,
   GraphqlObjectType,
 } from '@decipad/backendtypes';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
+import { getResources } from './utils/getResources';
 
 export type GetByIdFunction<GraphqlT extends GraphqlObjectType> = (
   _: unknown,
@@ -29,12 +30,12 @@ export function getById<
     if (record == null) {
       throw new UserInputError(`No such ${resource.humanName}`);
     }
-    if (!resource.isPublic || !resource.isPublic(record)) {
-      await expectAuthenticatedAndAuthorized(
-        `/${resource.resourceTypeName}/${id}`,
-        context,
-        'READ'
-      );
+    if (
+      !resource.skipPermissions &&
+      (!resource.isPublic || !resource.isPublic(record))
+    ) {
+      const resources = await getResources(resource, id);
+      await expectAuthenticatedAndAuthorized(resources, context, 'READ');
     }
 
     return resource.toGraphql(record);

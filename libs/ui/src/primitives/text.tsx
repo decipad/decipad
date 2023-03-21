@@ -1,4 +1,4 @@
-import { CSSObject, Global } from '@emotion/react';
+import { css, CSSObject, Global } from '@emotion/react';
 import { abcDiatype, abcDiatypeMono } from '../fonts';
 import { cssVar, setCssVar } from './var';
 
@@ -127,6 +127,12 @@ export const p13Medium: TypographyStyles = {
   ...p13Regular,
   fontWeight: 500,
 };
+
+export const p12Bold: TypographyStyles = {
+  ...p12Regular,
+  fontWeight: 700,
+};
+
 export const p13Bold: TypographyStyles = {
   ...p13Regular,
   fontWeight: 700,
@@ -214,6 +220,19 @@ export const code: TypographyStyles = {
   letterSpacing: 'unset',
   fontFeatureSettings: 'unset',
 };
+
+export const smallCode: TypographyStyles = {
+  ...code,
+  fontSize: `${10 / usualRemPxs}rem`,
+  lineHeight: 1,
+};
+
+export const ellipsis = css({
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  minWidth: 0,
+});
 
 // global
 

@@ -1,18 +1,19 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, useCallback, useRef } from 'react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
-import { setCssVar, cssVar, p14Medium, teal600 } from '../../primitives';
+import { setCssVar, cssVar, grey400, p12Medium } from '../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
   css({
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '6px',
+    padding: '4px',
     ':hover': {
-      backgroundColor: cssVar('highlightColor'),
+      backgroundColor: cssVar('tintedBackgroundColor'),
       borderRadius: '6px',
     },
     ...(focused && {
@@ -29,28 +30,41 @@ const styles = css({
   columnGap: '4px',
 });
 
-const iconStyles = css(setCssVar('currentTextColor', teal600.rgb), {
+const iconStyles = css(setCssVar('currentTextColor', grey400.rgb), {
   width: '16px',
   height: '16px',
   display: 'grid',
   borderRadius: '6px',
 });
+
 const textStyles = css({
   display: 'grid',
   textAlign: 'start',
+});
+
+const identifierStyles = css(p12Medium, {
+  color: cssVar('weakTextColor'),
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  position: 'relative',
+  overflow: 'hidden',
 });
 
 interface AutoCompleteMenuItemProps {
   readonly kind: string;
   readonly identifier: string;
   readonly type: string;
+  readonly explanation?: string;
 
   /**
    * Unfortunately, we cannot use real browser focus for this menu since we need the editor to stay focused.
    * Even a "switching focus back and forth on key presses" does not work well enough because Slate tends to lose selection state on blur.
    */
   readonly focused?: boolean;
+  readonly hoveringSome?: boolean;
   readonly onExecute?: () => void;
+
+  readonly onHover?: () => void;
 }
 
 export const AutoCompleteMenuItem = ({
@@ -58,8 +72,18 @@ export const AutoCompleteMenuItem = ({
   type,
   focused = false,
   onExecute = noop,
+  onHover = noop,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
+
+  const [, setHovering] = useState(false);
+  const onMouseEnter = useCallback(() => {
+    setHovering(true);
+    onHover();
+  }, [onHover]);
+  const onMouseLeave = useCallback(() => {
+    setHovering(false);
+  }, []);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
@@ -75,16 +99,22 @@ export const AutoCompleteMenuItem = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  if (focused) {
-    itemRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }
+  useEffect(() => {
+    if (focused) {
+      itemRef.current?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
+  }, [focused]);
 
   return (
-    <div css={wrapperStyles(focused)}>
+    <div
+      css={wrapperStyles(focused)}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      spellCheck={false}
+    >
       <button
         role="menuitem"
         css={styles}
@@ -100,12 +130,14 @@ export const AutoCompleteMenuItem = ({
             number: <Number />,
             string: <Text />,
             date: <Calendar />,
-            table: <Table />,
-            function: <Formula />,
+            table: (
+              <Table strokeColor={cssVar('weakerTextColor')} noBackground />
+            ),
+            function: <Formula strokeColor={cssVar('weakerTextColor')} />,
           }[type] || <Number />}
         </span>
         <div css={textStyles}>
-          <strong css={css(p14Medium)}>{identifier}</strong>
+          <strong css={identifierStyles}>{identifier}</strong>
         </div>
       </button>
     </div>

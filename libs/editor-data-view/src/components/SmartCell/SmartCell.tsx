@@ -16,8 +16,9 @@ import { useTEditorRef } from '@decipad/editor-types';
 import { maybeAggregate } from '../../utils/maybeAggregate';
 import { onDragStartSmartCell } from './onDragStartSmartCell';
 import { AggregationKind, PreviousColumns } from '../../types';
+import { useOnDragEnd } from '../../../../editor-components/src/utils/useDnd';
 
-const DEBOUNCE_RESULT_MS = 500;
+const DEBOUNCE_RESULT_MS = 100;
 
 const emptyCellStyles = css({
   borderBottom: 0,
@@ -32,6 +33,7 @@ interface SmartProps {
   };
   columnIndex?: number;
   aggregationType: AggregationKind | undefined;
+  roundings: Array<string | undefined>;
   rowSpan?: number;
   colSpan?: number;
   onHover: (hover: boolean) => void;
@@ -39,12 +41,14 @@ interface SmartProps {
   previousColumns: PreviousColumns;
   alignRight?: boolean;
   global?: boolean;
+  rotate: boolean;
 }
 
 export const SmartCell: FC<SmartProps> = ({
   column,
   tableName,
   aggregationType,
+  roundings,
   rowSpan,
   colSpan,
   onHover,
@@ -52,6 +56,7 @@ export const SmartCell: FC<SmartProps> = ({
   alignRight,
   previousColumns,
   global = false,
+  rotate,
 }: SmartProps) => {
   const computer = useComputer();
   const editor = useTEditorRef();
@@ -60,18 +65,25 @@ export const SmartCell: FC<SmartProps> = ({
   const expressionFilter = useMemo(() => {
     return (
       (column &&
-        previousColumns.reduce((previous, current) => {
+        previousColumns.reduce((previous, current, index) => {
+          const rounding = roundings[index];
+          const filterSubject = previous
+            ? `${previous}.${current.name}`
+            : `${tableName}.${current.name}`;
+          const roundedFilterSubject = rounding
+            ? `round(${filterSubject}, ${rounding})`
+            : filterSubject;
           const escapedValue = textify({
             type: current.type,
             value: current.value as Result.Result['value'],
           });
-          return previous === ``
-            ? `filter(${tableName}, ${tableName}.${current.name} == ${escapedValue})`
-            : `filter(${previous}, ${previous}.${current.name} == ${escapedValue})`;
+          return previous === ''
+            ? `filter(${tableName}, ${roundedFilterSubject} == ${escapedValue})`
+            : `filter(${previous}, ${roundedFilterSubject} == ${escapedValue})`;
         }, '')) ||
       tableName
     );
-  }, [column, previousColumns, tableName]);
+  }, [column, previousColumns, roundings, tableName]);
 
   const expression = useMemo(() => {
     return (
@@ -110,6 +122,8 @@ export const SmartCell: FC<SmartProps> = ({
     [computer, editor, expression, result]
   );
 
+  const onDragEnd = useOnDragEnd();
+
   return result == null || aggregationType == null ? (
     <td css={emptyCellStyles} />
   ) : (
@@ -122,7 +136,9 @@ export const SmartCell: FC<SmartProps> = ({
       hover={hover}
       alignRight={alignRight}
       global={global}
+      rotate={rotate}
       onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     />
   );
 };

@@ -5,6 +5,7 @@ import {
   ELEMENT_PARAGRAPH,
   ELEMENT_SMART_REF,
   ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_LIC,
   MARK_MAGICNUMBER,
   MyElement,
   RichText,
@@ -51,6 +52,7 @@ const surroundWithPlusSigns = (
 export function insertSmartRef(
   blockType: MyElement['type'],
   blockId: string,
+  columnId: string | null,
   precedingText = '',
   followingText = ''
 ): (MyElement | Text)[] | undefined {
@@ -67,12 +69,14 @@ export function insertSmartRef(
         id: nanoid(),
         type: ELEMENT_SMART_REF,
         blockId,
+        columnId,
         children: [{ text: '' }],
       };
 
       return [{ text: textBefore }, smartRef, { text: textAfter }];
     }
 
+    case ELEMENT_LIC:
     case ELEMENT_PARAGRAPH: {
       const magicNum: RichText = {
         text: getExprRef(blockId),

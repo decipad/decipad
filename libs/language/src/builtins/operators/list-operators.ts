@@ -10,8 +10,8 @@ import {
   getColumnLike,
   ValueTransforms,
 } from '../../value';
-import { SwappedHypercube, ConcatenatedColumn } from '../../lazy';
-import { Type, build as t } from '../../type';
+import { SwappedDimensions, ConcatenatedColumn } from '../../lazy';
+import { Type, buildType as t } from '../../type';
 import { getInstanceof } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { approximateSubsetSumIndices } from '../table';
@@ -24,6 +24,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([col]: Value[]) => fromJS(getColumnLike(col).rowCount),
     functionSignature: 'column<A> -> number',
+    explanation: 'Size of a column.',
+    syntax: 'len(Table.Column)',
+    example: 'len(Sales.Entries)',
+    formulaGroup: 'Columns',
   },
   cat: {
     argCount: 2,
@@ -39,6 +43,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
             : (a.columnSize || 1) + (b.columnSize || 1);
         return t.column(a.reduced(), resultColumnSize);
       }),
+    explanation: 'Joins two tables or columns into one.',
+    syntax: 'cat(Table1.Col1, Table2.Col2)',
+    example: 'cat(Day1.Sales, Day2.Sales)',
+    formulaGroup: 'Tables or Columns',
   },
   first: {
     argCount: 1,
@@ -46,6 +54,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: ([arg]: Value[]) => getColumnLike(arg).atIndex(0),
     functionSignature: 'column<A> -> A',
+    explanation: 'First element of a column.',
+    example: 'first(Table.Column)',
+    syntax: 'first(Flights.Seats)',
+    formulaGroup: 'Columns',
   },
   last: {
     argCount: 1,
@@ -56,9 +68,17 @@ export const listOperators: Record<string, BuiltinSpec> = {
       return col.atIndex(col.rowCount - 1);
     },
     functionSignature: 'column<A> -> A',
+    explanation: 'Last element of a column.',
+    example: 'last(Table.Column)',
+    syntax: 'last(Flights.Seats)',
+    formulaGroup: 'Columns',
   },
   count: {
     aliasFor: 'len',
+    explanation: 'Size of a column.',
+    syntax: 'count(Table.Column)',
+    example: 'count(Sales.Entries)',
+    formulaGroup: 'Columns',
   },
   countif: {
     argCount: 1,
@@ -71,6 +91,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
       );
     },
     functionSignature: 'column<boolean> -> number',
+    explanation: 'Number of entries on a column that match a condition.',
+    example: 'countif(Table.Column > 100)',
+    syntax: 'countif(Flights.Passengers > 100)',
+    formulaGroup: 'Columns',
   },
   stepgrowth: {
     argCount: 1,
@@ -81,6 +105,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return item - previous;
       }),
     functionSignature: 'column<number>:A -> A',
+    explanation: 'Increments between values in a column.',
+    syntax: 'stepgrowth(Table.Column)',
+    example: 'stepgrowth(SalaryYears.Amount)',
+    formulaGroup: 'Columns',
   },
   grow: {
     argCount: 3,
@@ -96,11 +124,15 @@ export const listOperators: Record<string, BuiltinSpec> = {
         growthRate.isScalar('number'),
         period.isColumn()
       ).mapType(() => t.column(initial, getDefined(period.columnSize))),
+    explanation: 'Compounds a value by a specific rate.',
+    syntax: 'grow(Initial, Rate, Table.Column)',
+    example: 'grow($10k, 5%, Investment.Years)',
+    formulaGroup: 'Columns',
   },
   transpose: {
     argCount: 1,
     argCardinalities: [3],
-    fnValues: ([matrix]) => new SwappedHypercube(getColumnLike(matrix), 1),
+    fnValues: ([matrix]) => new SwappedDimensions(getColumnLike(matrix), 1),
     functor: ([matrix]) =>
       Type.combine(matrix.isColumn().reduced().isColumn().reduced()).mapType(
         (cell) => {
@@ -110,6 +142,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
           return t.column(t.column(cell, horizontal), vertical);
         }
       ),
+    explanation: 'Matrix',
+    syntax: 'transpose(Matrix)',
+    example: 'transpose(Years)',
+    formulaGroup: 'Algebra',
+    hidden: true,
   },
 
   sort: {
@@ -117,6 +154,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([column]) => ValueTransforms.sort(getColumnLike(column)),
     functionSignature: 'column<A>:R -> R',
+    explanation: 'Sorts a column.',
+    syntax: 'sort(Table.Column)',
+    example: 'sort(Flight.Prices)',
+    formulaGroup: 'Columns',
   },
 
   unique: {
@@ -124,6 +165,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2],
     fnValues: ([column]) => ValueTransforms.unique(getColumnLike(column)),
     functionSignature: 'column<A> -> column<A>',
+    explanation: 'Extracts the unique values of a column.',
+    syntax: 'unique(Table.Column)',
+    example: 'unique(Sales.ClientsID)',
+    formulaGroup: 'Columns',
   },
 
   reverse: {
@@ -137,6 +182,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
         return ValueTransforms.reverse(getColumnLike(column));
       }
     },
+    explanation: 'Reverses the order of a column or table.',
+    syntax: 'reverse(Table)\nreverse(Table.Column)',
+    example: 'reverse(Purchases)\nreverse(Purchases.Dates)',
+    formulaGroup: 'Tables or Columns',
   },
 
   // Table stuff
@@ -174,5 +223,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
           columnTypes: getDefined(table.columnTypes),
         })
       ),
+    hidden: true,
   },
 };

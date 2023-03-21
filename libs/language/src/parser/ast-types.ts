@@ -137,6 +137,35 @@ export interface Date {
 
 // Directives
 
+export interface AsDirective {
+  type: 'directive';
+  args: ['as', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OfDirective {
+  type: 'directive';
+  args: ['of', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+export interface OverDirective {
+  type: 'directive';
+  args: ['over', Expression, GenericIdentifier];
+  start?: Pos;
+  end?: Pos;
+}
+
+/** @deprecated */
+export interface SelectDirective {
+  type: 'directive';
+  args: ['select', Expression, Expression];
+  start?: Pos;
+  end?: Pos;
+}
+
 export interface Directive {
   type: 'directive';
   args: [string, ...Node[]];
@@ -166,6 +195,7 @@ export interface TableColumn {
   end?: Pos;
 }
 
+/** @deprecated */
 export interface TableSpread {
   type: 'table-spread';
   args: [spreadTableRef: Ref];
@@ -338,6 +368,10 @@ export type Expression =
   | Sequence
   | Date
   | Directive
+  | AsDirective
+  | OfDirective
+  | OverDirective
+  | SelectDirective
   | MatrixRef
   | Match
   | Tiered;
@@ -367,85 +401,3 @@ export type Node =
   | TableSpread
   | MatchDef
   | TieredDef;
-
-export interface TypeToNode {
-  noop: Noop;
-  directive: Directive;
-  def: Def;
-  tabledef: TableDef;
-  tablepartialdef: TablePartialDef;
-  catdef: CatDef;
-  ref: Ref;
-  externalref: ExternalRef;
-  'generic-identifier': GenericIdentifier;
-  funcref: FuncRef;
-  funcdef: FuncDef;
-  coldef: ColDef;
-  literal: Literal;
-  'argument-list': ArgList;
-  'function-call': FunctionCall;
-  range: Range;
-  sequence: Sequence;
-  date: Date;
-  'column-items': ColumnItems;
-  column: Column;
-  'generic-list': GenericList;
-  'table-column': TableColumn;
-  'table-spread': TableSpread;
-  table: Table;
-  'property-access': PropertyAccess;
-  'table-column-assign': TableColumnAssign;
-  'matrix-ref': MatrixRef;
-  'matrix-assign': MatrixAssign;
-  'matrix-matchers': MatrixMatchers;
-  categories: Categories;
-  assign: Assign;
-  'argument-names': FunctionArgumentNames;
-  'function-definition': FunctionDefinition;
-  block: Block;
-  match: Match;
-  matchdef: MatchDef;
-  tiered: Tiered;
-  'tiered-def': TieredDef;
-}
-
-export const nodeTypes: Record<Node['type'], true> = {
-  noop: true,
-  directive: true,
-  def: true,
-  tabledef: true,
-  tablepartialdef: true,
-  catdef: true,
-  ref: true,
-  externalref: true,
-  'generic-identifier': true,
-  funcref: true,
-  funcdef: true,
-  coldef: true,
-  literal: true,
-  'argument-list': true,
-  'function-call': true,
-  range: true,
-  sequence: true,
-  date: true,
-  'column-items': true,
-  column: true,
-  'generic-list': true,
-  'table-column': true,
-  'table-spread': true,
-  table: true,
-  'property-access': true,
-  'table-column-assign': true,
-  'matrix-ref': true,
-  'matrix-assign': true,
-  'matrix-matchers': true,
-  categories: true,
-  assign: true,
-  'argument-names': true,
-  'function-definition': true,
-  block: true,
-  match: true,
-  matchdef: true,
-  tiered: true,
-  'tiered-def': true,
-};

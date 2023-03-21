@@ -27,7 +27,6 @@ import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
-import { getDefined } from '@decipad/utils';
 import { Column } from '../types';
 
 export interface TableActions {
@@ -42,7 +41,7 @@ export interface TableActions {
 
 export const useDataViewActions = (
   editor: MyEditor,
-  element: DataViewElement
+  element: DataViewElement | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
@@ -58,8 +57,9 @@ export const useDataViewActions = (
 
   const setDataColumns = useCallback(
     (columns: Column[]) => {
-      const headerRow: DataViewHeaderRowElement | null = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow: DataViewHeaderRowElement | undefined =
+        element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
       if (!headerRowPath) {
         return;
       }
@@ -93,6 +93,7 @@ export const useDataViewActions = (
                   {
                     cellType: matchingDataColumn.type,
                     aggregation: undefined,
+                    rounding: undefined,
                   },
                   { at: columnPath }
                 );
@@ -107,16 +108,19 @@ export const useDataViewActions = (
         }
       });
     },
-    [editor, element.children]
+    [editor, element?.children]
   );
 
   const setVarName = useElementMutatorCallback(editor, element, 'varName');
 
   const clearColumns = useCallback(() => {
-    getDefined(editor.withoutCapturingUndo)(() => {
+    if (!editor.withoutCapturingUndo) {
+      return;
+    }
+    editor.withoutCapturingUndo(() => {
       withoutNormalizing(editor, () => {
-        const headerRow: DataViewHeaderRowElement | null = element.children[1];
-        const headerRowPath = findNodePath(editor, headerRow);
+        const headerRow = element?.children[1];
+        const headerRowPath = headerRow && findNodePath(editor, headerRow);
         if (!headerRowPath) {
           return;
         }
@@ -133,7 +137,7 @@ export const useDataViewActions = (
         }
       });
     });
-  }, [editor, element.children]);
+  }, [editor, element?.children]);
 
   const onVariableNameChange = useCallback(
     (varName: string) => {
@@ -150,8 +154,8 @@ export const useDataViewActions = (
       if (fromColIndex === toColIndex) {
         return;
       }
-      const headerRow = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow = element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
       if (headerRowPath) {
         const fromPath = [...headerRowPath, fromColIndex];
         const toPath = [...headerRowPath, toColIndex];
@@ -163,13 +167,13 @@ export const useDataViewActions = (
         }
       }
     },
-    [columnChanges$, editor, element.children]
+    [columnChanges$, editor, element?.children]
   );
 
   const onInsertColumn = useCallback(
     (columnName: string, serializedType: SerializedType) => {
-      const headerRow = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow = element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
 
       if (headerRowPath) {
         const maybeRemoveFirstText = () => {
@@ -202,7 +206,7 @@ export const useDataViewActions = (
         });
       }
     },
-    [editor, element.children]
+    [editor, element?.children]
   );
 
   const onDeleteColumn = useCallback(

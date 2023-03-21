@@ -236,7 +236,7 @@ test('pads', (ctx) => {
     expect(pad2.createdAt).toBeDefined();
   });
 
-  it('invited user cannot get the pad', async () => {
+  it('invited user can get the pad', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
     await expect(
       client.query({
@@ -249,7 +249,7 @@ test('pads', (ctx) => {
         }
       `,
       })
-    ).rejects.toThrow('Forbidden');
+    ).resolves.not.toThrow();
   });
 
   it('the creator can share a notebook with secret', async () => {
@@ -403,13 +403,37 @@ test('pads', (ctx) => {
             id: "${pad.id}"
             userId: "test user id 2"
             permissionType: READ
-            canComment: true)
+            canComment: true) { id }
         }
       `,
     });
   });
 
-  it('target can access pad', async () => {
+  it('target can access pad 1', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
+
+    const { padsSharedWithMe } = (
+      await client.query({
+        query: ctx.gql`
+          query {
+            padsSharedWithMe(page: { maxItems: 10 }) {
+              items { id name }
+              count
+              hasNextPage
+            }
+          }
+        `,
+      })
+    ).data;
+
+    expect(padsSharedWithMe).toMatchObject({
+      items: [{ name: 'Pad 1 renamed' }],
+      count: 1,
+      hasNextPage: false,
+    });
+  });
+
+  it('target can access pad 2', async () => {
     const client = ctx.graphql.withAuth(await ctx.auth('test user id 2'));
 
     const { pads } = (
@@ -442,7 +466,7 @@ test('pads', (ctx) => {
           unsharePadWithUser (
             id: "${pad.id}"
             userId: "test user id 2"
-          )
+          ) { id }
         }
       `,
     });
@@ -521,7 +545,7 @@ test('pads', (ctx) => {
           unsharePadWithUser (
             id: "${pad.id}"
             userId: "test user id 2"
-          )
+          ) { id }
         }
       `,
     });

@@ -3,7 +3,7 @@ import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { pivot } from './utils/pivot';
 import { Sheet, SpreadsheetValue } from './types';
-import { ImportOptions } from './import';
+import type { ImportOptions } from './import';
 import { trimSheet } from './utils/trimSheet';
 
 const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
@@ -37,12 +37,12 @@ export const importFromCsv = async (
         }
       }
     });
-    parser.once('end', async () => {
+    parser.once('end', () => {
       isDone = true;
       try {
         const sheet = trimSheet(toColumnOriented(data));
         resolve(
-          await inferTable(computer, sheet, {
+          inferTable(computer, sheet, {
             ...options,
             doNotTryExpressionNumbersParse: true,
           })

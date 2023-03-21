@@ -1,25 +1,23 @@
 import { Computer } from '@decipad/computer';
 import {
+  DataMappingElement,
   ElementKind,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
+  ELEMENT_DATA_MAPPING,
   ELEMENT_IMAGE,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
-  ELEMENT_STRUCTURED_IN,
-  ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_STRUCTURED_VARNAME,
   InlineNumberElement,
   MyEditor,
   MyElement,
-  StructuredInputElement,
 } from '@decipad/editor-types';
 import {
   getEndPoint,
   getNextNode,
   getNode,
-  getStartPoint,
   setSelection,
   TDescendant,
   TElement,
@@ -143,36 +141,27 @@ export const insertBlockOfTypeBelow = (
   );
 };
 
-export const insertStructuredInput = (
+export const insertDataMapping = (
   editor: MyEditor,
   path: Path,
   getAvailableIdentifier: Computer['getAvailableIdentifier']
-): void => {
+) => {
   const insertPath = requirePathBelowBlock(editor, path);
   insertNodes<TElement>(
     editor,
     {
       id: nanoid(),
-      type: ELEMENT_STRUCTURED_IN,
+      type: ELEMENT_DATA_MAPPING,
       children: [
         {
           type: ELEMENT_STRUCTURED_VARNAME,
           id: nanoid(),
-          children: [{ text: getAvailableIdentifier('Name', 1) }],
-        },
-        {
-          type: ELEMENT_STRUCTURED_IN_CHILD,
-          id: nanoid(),
-          children: [{ text: '100' }],
+          children: [{ text: getAvailableIdentifier('DataMapping', 1) }],
         },
       ],
-    } as StructuredInputElement,
+    } as DataMappingElement,
     { at: insertPath }
   );
-  const valuePath = [...insertPath, 1];
-  const valueEnd = getEndPoint(editor, valuePath);
-  const valueStart = getStartPoint(editor, valuePath);
-  setSelection(editor, { anchor: valueStart, focus: valueEnd });
 };
 
 export const insertImageBelow = (

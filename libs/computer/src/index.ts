@@ -11,6 +11,8 @@ export type {
   Token,
   UnitOfMeasure,
   ColumnLike,
+  SimpleValue,
+  SimpleValueAST,
 } from '@decipad/language';
 
 export {
@@ -35,13 +37,17 @@ export {
   getBuiltinsForAutocomplete,
   deserializeType,
   Table,
+  decilang,
   Column,
   areUnitsConvertible,
   convertBetweenUnits,
   getUnitByName,
   currencyUnits,
   isStatement,
-  nodeTypes,
+  parseSimpleValue,
+  parseSimpleValueUnit,
+  simpleValueUnitToString,
+  simpleValueToString,
 } from '@decipad/language';
 
 export {
@@ -50,6 +56,7 @@ export {
   hasBracketError,
   identifiedErrorToMessage,
   isTypeError,
+  getDefinedSymbol,
 } from './utils';
 
 export { unnestTableRows } from './tools';

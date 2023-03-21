@@ -9,6 +9,9 @@
       "path": "../backendtypes"
     },
     {
+      "path": "../backend-utils"
+    },
+    {
       "path": "../tables"
     },
     {
@@ -24,9 +27,6 @@
       "path": "../utils"
     },
     {
-      "path": "../dynamodb-lock"
-    },
-    {
       "path": "../initial-workspace"
     },
     {
@@ -40,6 +40,9 @@
     },
     {
       "path": "../backend-analytics"
+    },
+    {
+      "path": "../backend-trace"
     }
   ]
 }

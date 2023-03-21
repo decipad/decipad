@@ -4,7 +4,6 @@ import {
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
-  CellValueType,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
@@ -13,16 +12,16 @@ import {
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
-  hasLayoutAncestor,
   assertElementType,
+  hasLayoutAncestor,
+  mutateText,
   safeDelete,
   useElementMutatorCallback,
-  wrapIntoColumns,
-  mutateText,
   useNodePath,
+  wrapIntoColumns,
 } from '@decipad/editor-utils';
+import { SerializedType } from '@decipad/computer';
 import {
-  useComputer,
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
@@ -30,16 +29,17 @@ import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
-  moveNodes,
   getNodeString,
+  moveNodes,
   PlateEditor,
   serializeHtml,
+  withoutNormalizing,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
 import { ComponentProps, useCallback, useContext, useState } from 'react';
-import { Editor, Path } from 'slate';
+import { Path } from 'slate';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
@@ -52,7 +52,6 @@ export const VariableDef: PlateComponent = ({
   const [deleted, setDeleted] = useState(false);
 
   const editor = useTEditorRef();
-  const computer = useComputer();
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
 
@@ -101,7 +100,7 @@ export const VariableDef: PlateComponent = ({
     'coerceToType'
   );
   const onChangeType = useCallback(
-    (type: CellValueType | 'smart-selection' | undefined) => {
+    (type: SerializedType | 'smart-selection' | undefined): void => {
       // Analytics
       userEvents({
         type: 'action',
@@ -126,6 +125,7 @@ export const VariableDef: PlateComponent = ({
         );
         onChangeTypeMutator({
           kind: 'number',
+          unit: null,
         });
       } else {
         // When dropdown widget changes to text ot input, it is no longer a smart selection
@@ -171,7 +171,7 @@ export const VariableDef: PlateComponent = ({
         return defaultMoveNode(editor, item, element.id, direction);
       }
 
-      Editor.withoutNormalizing(editor as Editor, () => {
+      withoutNormalizing(editor, () => {
         const dragPath = findNode(editor, {
           at: [],
           match: { id: item.id },
@@ -198,7 +198,6 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const inUse = computer.isInUse$.use(element.id);
   const turnIntoProps = useTurnIntoProps(element);
 
   if (deleted) {
@@ -210,7 +209,6 @@ export const VariableDef: PlateComponent = ({
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      onDelete={inUse ? 'name-used' : onDelete}
       accept={
         isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
       }
@@ -219,6 +217,7 @@ export const VariableDef: PlateComponent = ({
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      dependencyId={element.id}
       {...turnIntoProps}
       {...attributes}
     >
