@@ -4,8 +4,12 @@ import {
   APIGatewayProxyResultV2,
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
-import { trace } from '@decipad/backend-trace';
 import { Handler } from '@decipad/backendtypes';
+import { captureException, trace } from '@decipad/backend-trace';
+
+type Handler = (
+  req: APIGatewayProxyEvent
+) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
 
 export default (handler: Handler) => {
   return trace(
@@ -38,6 +42,7 @@ export default (handler: Handler) => {
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
+          await captureException(err);
           throw err; // throw error for wrapper to log and handle
         }
         return {

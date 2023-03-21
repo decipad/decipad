@@ -155,6 +155,10 @@ export class Computer {
 
   results$ = listenerHelper(this.results, identity);
 
+  getBlockIdResult(blockId: string) {
+    return this.results.value.blockResults[blockId ?? ''];
+  }
+
   getBlockIdResult$ = listenerHelper(
     this.results,
     (
@@ -207,15 +211,47 @@ export class Computer {
     return undefined;
   }
 
-  getSymbolOrColumnName$ = listenerHelper(
+  getSymbolOrTableDotColumn$ = listenerHelper(
     this.results,
-    (_, blockId: string) => {
+    (_, blockId: string, columnId: string | null) => {
+      // Find "Table.Column"
+      if (columnId) {
+        const column = this.latestProgram.find((p) => p.id === columnId);
+        if (column?.definesTableColumn) {
+          return column.definesTableColumn.join('.');
+        }
+      }
+
+      // Find just "Column" (or "Table.Column" when referred outside)
+      const column = this.latestProgram.find((p) => p.id === blockId);
+      if (column?.definesTableColumn) {
+        return columnId
+          ? column.definesTableColumn.join('.')
+          : column.definesTableColumn[1];
+      }
+
       const programBlock = this.latestProgram.find((p) => p.id === blockId);
       return (
-        programBlock?.definesTableColumn?.join('.') ||
-        programBlock?.definesVariable ||
-        this.getSymbolDefinedInBlock(blockId)
+        programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
       );
+    }
+  );
+
+  /** Used for smart refs, which use [string, string | null] to identify a variable or column. May return undefined if definesVariable is unknown for the block in question */
+  getBlockIdAndColumnId$ = listenerHelper(
+    this.results,
+    (_, blockId: string): [string, string | null] | undefined => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+
+      if (programBlock?.definesTableColumn) {
+        const [tableName] = programBlock.definesTableColumn;
+        const tableId = this.getVarBlockId(tableName);
+        if (!tableId) return undefined;
+
+        return [tableId, blockId];
+      }
+
+      return [blockId, null];
     }
   );
 
@@ -288,10 +324,10 @@ export class Computer {
   );
 
   /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  variableExists(name: string, inBlockId?: string) {
+  variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.some((p) => {
       // Skip own block
-      if (p.id === inBlockId) {
+      if (inBlockIds?.includes(p.id)) {
         return false;
       }
 
@@ -501,7 +537,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async () => {
-      const type = await inferExpression(
+      const type = inferExpression(
         this.computationRealm.inferContext,
         expression
       );
@@ -535,14 +571,12 @@ export class Computer {
     });
   }
 
-  async expressionType(expression: AST.Expression): Promise<SerializedType> {
-    return this.enqueueComputation(async () => {
-      const type = await inferExpression(
-        this.computationRealm.inferContext,
-        expression
-      );
-      return serializeType(type);
-    });
+  expressionType(expression: AST.Expression): SerializedType {
+    const type = inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
   }
 
   /** Take stock of new program (came from editorToProgram) and update caching */
@@ -660,21 +694,26 @@ export class Computer {
   getAvailableIdentifier(
     prefix: string,
     start: number,
-    attemptNumberless = false
+    attemptNumberless = false,
+    forbiddenNames: string[] = []
   ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),
       ...this.computationRealm.inferContext.externalData.keys(),
       ...this.latestProgram.map((block) => block.definesVariable),
     ]);
+
+    const exists = (name: string) =>
+      existingVars.has(name) || forbiddenNames.includes(name);
+
     let num = start;
     const firstProposal = prefix;
-    if (attemptNumberless && !existingVars.has(firstProposal)) {
+    if (attemptNumberless && !exists(firstProposal)) {
       return firstProposal;
     }
     const nextProposal = () => `${prefix}${num}`;
     let proposal = nextProposal();
-    while (existingVars.has(proposal)) {
+    while (exists(proposal)) {
       num += 1;
       proposal = nextProposal();
     }
@@ -685,7 +724,7 @@ export class Computer {
    * Parses a unit from text.
    * NOTE: Don't use with '%', percentages are NOT units. I will crash
    */
-  async getUnitFromText(text: string): Promise<Unit[] | null> {
+  getUnitFromText(text: string): Unit[] | null {
     if (text.trim() === '%') {
       throw new Error('% is not a unit!');
     }
@@ -694,9 +733,7 @@ export class Computer {
     if (!ast) {
       return null;
     }
-    const expr = await this.enqueueComputation(() =>
-      inferExpression(this.computationRealm.inferContext, ast)
-    );
+    const expr = inferExpression(this.computationRealm.inferContext, ast);
     return expr.unit;
   }
 

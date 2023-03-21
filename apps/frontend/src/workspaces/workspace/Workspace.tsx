@@ -8,6 +8,7 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
+  DashboardPlaceholder,
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
@@ -201,7 +202,8 @@ const Workspace: FC = () => {
     setCtaDismissed(true);
   }, []);
 
-  const { data: workspaceData, fetching } = result;
+  const { data: workspaceData, fetching: isFetching } = result;
+  const fetching = isFetching || !workspaceData;
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
@@ -279,13 +281,7 @@ const Workspace: FC = () => {
   );
 
   if (fetching) {
-    return (
-      <Dashboard
-        sidebar={<DashboardSidebarPlaceholder />}
-        topbar={<TopbarPlaceholder />}
-        notebookList={<NotebookListPlaceholder />}
-      />
-    );
+    return <DashboardPlaceholder />;
   }
 
   if (!currentWorkspace || !session) {

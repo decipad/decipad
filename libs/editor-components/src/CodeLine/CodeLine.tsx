@@ -22,10 +22,9 @@ import { findNodePath } from '@udecode/plate';
 import { Formula } from 'libs/ui/src/icons';
 import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
-import { useOnBlurNormalize } from '../hooks';
 import { useOnDragEnd } from '../utils/useDnd';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
@@ -34,6 +33,7 @@ import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSiblingCodeLines } from './useSiblingCodeLines';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -45,18 +45,25 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
+  const computer = useComputer();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
-  // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useAutoConvertToSmartRef(element);
 
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line?.result] as const,
     lineId
   );
+
+  useEffect(() => {
+    // refresh decorations when text or result type changes
+    const path = findNodePath(editor, element);
+    if (path) {
+      editor.normalizeNode([element, path]);
+    }
+  }, [editor, element, lineResult?.type]);
 
   const onClickedResult = useCallback(
     (result: Result.Result) => {

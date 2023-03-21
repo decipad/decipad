@@ -13,6 +13,7 @@ import {
 } from '@decipad/interfaces';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
+import { deserializeImportResult } from './utils/deserializeImportResult';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -69,6 +70,7 @@ export const useLiveConnection = (
     blockId,
     deleted,
     value: liveConnectionResult,
+    deserialize: deserializeImportResult,
   });
 
   useEffect(() => {
