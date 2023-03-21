@@ -37,6 +37,9 @@ Cypress.Commands.add('waitForEditor', () => {
   cy.get('[data-testid="paragraph-content"]', { timeout: 50_000 }).should(
     'exist'
   );
+
+  // Wait for the editor to be ready. If we go too fast, slate will crash.
+  cy.wait(500);
 });
 
 // TODO: Select the text in content editable and clear.
