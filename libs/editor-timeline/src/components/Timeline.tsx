@@ -9,8 +9,8 @@ import {
   AvailableSwatchColor,
   UserIconKey,
   DataView as UIDataView,
-  TimelineMenu,
   VoidBlock,
+  TimelineInsertIdentifierMenu,
 } from '@decipad/ui';
 import {
   assertElementType,
@@ -39,7 +39,7 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
   const exprRef = useMemo(() => getExprRef(element.id), [element.id]);
 
   const availableIdentifiers = useAvailableIdentifiers();
-  const { onInsertColumn } = useTimelineActions(element);
+  const { onInsertIdentifier } = useTimelineActions(element);
   const { columnResults } = useTimelineColumns(element);
 
   const path = useNodePath(element);
@@ -80,9 +80,9 @@ export const Timeline: PlateComponent = ({ attributes, children, element }) => {
       >
         {children}
         <VoidBlock>
-          <TimelineMenu
+          <TimelineInsertIdentifierMenu
             availableIdentifiers={availableIdentifiers}
-            onInsertColumn={onInsertColumn}
+            onInsertIdentifier={onInsertIdentifier}
           />
         </VoidBlock>
       </UIDataView>

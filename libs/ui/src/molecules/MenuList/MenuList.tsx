@@ -48,7 +48,7 @@ interface DropdownRootMenuListProps {
 }
 
 interface MenuItemMenuListProps {
-  readonly root?: undefined;
+  readonly root?: false;
   readonly trigger?: undefined;
   readonly dropdown?: undefined;
 

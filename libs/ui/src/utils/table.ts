@@ -23,10 +23,10 @@ const isCurrencyUnit = (unit: Unit[] | null | undefined): boolean =>
   unit?.length === 1 && unit[0].baseSuperQuantity === 'currency';
 
 export function getTypeIcon(
-  type: CellValueType,
+  type: CellValueType | undefined,
   onExpressionEditor = false
 ): FunctionComponent | ElementType {
-  switch (type.kind) {
+  switch (type?.kind) {
     case 'date':
       return Calendar;
     case 'boolean':

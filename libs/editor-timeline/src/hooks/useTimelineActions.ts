@@ -8,7 +8,7 @@ import { ELEMENT_TIMELINE_TH, useTEditorRef } from '@decipad/editor-types';
 import { Identifier } from '../types';
 
 interface UseTimelineActionsReturn {
-  onInsertColumn: (identifier: Identifier) => void;
+  onInsertIdentifier: (identifier: Identifier) => void;
 }
 
 export const useTimelineActions = (
@@ -16,7 +16,7 @@ export const useTimelineActions = (
 ): UseTimelineActionsReturn => {
   const editor = useTEditorRef();
   return {
-    onInsertColumn: useCallback(
+    onInsertIdentifier: useCallback(
       (identifier) => {
         const path = findNodePath(editor, element);
         if (path) {
