@@ -7,6 +7,8 @@ describe('Creates a notebook', () => {
   it('Creates a structured input', () => {
     cy.get('[data-testid="paragraph-content"]').click().type('=');
 
+    cy.wait(500); // Wait for the paragraph below to be created
+
     cy.get('[data-testid="paragraph-content"]').eq(-1).click().type('=');
 
     cy.get('[data-testid="structured-input-code"]')
