@@ -1,21 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { identity } from 'ramda';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 interface UseCacheProps<V> {
   blockId: string;
   value: V | undefined;
   deleted: boolean;
   cacheKey?: string;
+  deserialize: (v: V) => V;
 }
 
-const fetchValue = (key: string) => {
+const fetchValue = <V>(key: string): V | undefined => {
   try {
     const serializedValue = localStorage.getItem(key);
     if (serializedValue) {
-      return JSON.parse(serializedValue);
+      return JSON.parse(serializedValue) as V;
     }
   } catch (err) {
     console.error('Error fetching value:', err);
   }
+  return undefined;
 };
 
 const saveValue = <V>(key: string, value: V): void => {
@@ -27,13 +30,16 @@ const saveValue = <V>(key: string, value: V): void => {
   }
 };
 
+export type ClearCacheFn = () => void;
+
 export const useCache = <V>({
   blockId,
   value,
   deleted,
   cacheKey = 'cache',
-}: UseCacheProps<V>): V | undefined => {
-  const [cachedValue, setCachedValue] = useState(() => value);
+  deserialize = identity,
+}: UseCacheProps<V>): [V | undefined, ClearCacheFn] => {
+  const [cachedValue, setCachedValue] = useState<V | undefined>(() => value);
 
   const fullCacheKey = useMemo(
     () => `${blockId}:${cacheKey}`,
@@ -48,9 +54,12 @@ export const useCache = <V>({
   useEffect(() => {
     // fetch the value
     if (!cachedValue) {
-      setCachedValue(fetchValue(fullCacheKey));
+      const fetchedValue = fetchValue<V>(fullCacheKey);
+      if (fetchedValue != null) {
+        setCachedValue(deserialize(fetchedValue));
+      }
     }
-  }, [cachedValue, fullCacheKey]);
+  }, [cachedValue, deserialize, fullCacheKey]);
 
   useEffect(() => {
     if (value) {
@@ -67,5 +76,9 @@ export const useCache = <V>({
     }
   });
 
-  return cachedValue;
+  const clearCache = useCallback(() => {
+    setCachedValue(undefined);
+  }, []);
+
+  return [cachedValue, clearCache];
 };
