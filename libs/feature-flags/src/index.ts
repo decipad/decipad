@@ -67,6 +67,7 @@ let overrides: Flags = {
   SHARE_PAD_WITH_EMAIL: true,
   CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
+  POPULATED_NEW_NOTEBOOK: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
