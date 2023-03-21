@@ -17,6 +17,7 @@ export const availableFlags = [
   'DATA_MAPPINGS',
   'ROTATED_DATA_VIEW',
   'TIMELINE',
+  'INTEGRATIONS_AUTH',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
