@@ -1750,6 +1750,7 @@ let ParserRules = [
   { name: 'primary', symbols: ['select'], postprocess: id },
   { name: 'primary', symbols: ['matrixRef'], postprocess: id },
   { name: 'primary', symbols: ['ref'], postprocess: id },
+  { name: 'primary', symbols: ['pseudoLambdaParameter'], postprocess: id },
   { name: 'primary', symbols: ['currency'], postprocess: id },
   { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
@@ -1933,6 +1934,23 @@ let ParserRules = [
     name: 'rangeParcelSeparator',
     symbols: ['_', 'rangeParcelSeparator$subexpression$1', '_'],
     postprocess: () => null,
+  },
+  {
+    name: 'pseudoLambdaParameter',
+    symbols: [
+      tokenizer.has('pseudoLambdaParameter')
+        ? { type: 'pseudoLambdaParameter' }
+        : pseudoLambdaParameter,
+    ],
+    postprocess: ([param]) => {
+      return addLoc(
+        {
+          type: 'pseudoLambdaParameter',
+          args: ['pseudoLambdaParameter', Number(param.value)],
+        },
+        param
+      );
+    },
   },
   {
     name: 'sequence',

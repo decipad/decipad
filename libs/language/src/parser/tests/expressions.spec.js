@@ -29,6 +29,46 @@ runTests({
     ast: [as(r('Var'), r('$'))],
   },
 
+  'pseudo lambda parameter with one digit': {
+    source: '#1',
+    ast: [
+      {
+        args: ['pseudoLambdaParameter', 1],
+        end: {
+          char: 1,
+          column: 2,
+          line: 1,
+        },
+        start: {
+          char: 0,
+          column: 1,
+          line: 1,
+        },
+        type: 'pseudoLambdaParameter',
+      },
+    ],
+  },
+
+  'pseudo lambda parameter with two digits': {
+    source: '#12',
+    ast: [
+      {
+        args: ['pseudoLambdaParameter', 12],
+        end: {
+          char: 2,
+          column: 3,
+          line: 1,
+        },
+        start: {
+          char: 0,
+          column: 1,
+          line: 1,
+        },
+        type: 'pseudoLambdaParameter',
+      },
+    ],
+  },
+
   'unary operation': {
     source: '-something',
     ast: [

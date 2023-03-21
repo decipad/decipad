@@ -87,6 +87,10 @@ export const tokenRules = {
       match: regexHack('date *\\('),
       push: 'date',
     },
+    pseudoLambdaParameter: {
+      match: regexHack('#\\d+'),
+      value: (s: string) => s.replace(/#/, ''),
+    },
     numberWithScientificNotation: {
       // This regular expression matches a numeric string in the following format:
       // • [0-9]+ matches one or more digits from 0 to 9.

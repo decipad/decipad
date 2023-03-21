@@ -167,3 +167,8 @@ it('can find `-` after the regex hack', () => {
     `"minus(-) ws( ) number(1)"`
   );
 });
+
+it('can find `#1` or `#22`', () => {
+  expect(testTokenizer('#1')).toEqual('pseudoLambdaParameter(1)');
+  expect(testTokenizer('#22')).toEqual('pseudoLambdaParameter(22)');
+});

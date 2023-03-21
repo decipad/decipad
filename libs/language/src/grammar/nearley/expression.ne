@@ -189,6 +189,7 @@ primary            -> functionCall                      {% id %}
 primary            -> select                            {% id %}
 primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
+primary            -> pseudoLambdaParameter             {% id %}
 primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
 
