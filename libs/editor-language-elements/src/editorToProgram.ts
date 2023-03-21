@@ -18,10 +18,7 @@ export const editorToProgram = async (
       editor,
       computer,
       element
-    );
-    if (!blockResult) {
-      continue;
-    }
+    ) ?? [];
 
     program.push(...blockResult);
   }

@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSelected } from 'slate-react';
 
-const wasSelectedDelayMs = 500;
-
 export const useWasSelected = (): boolean => {
   const selected = useSelected();
   const beforeSelected = useRef(selected);
@@ -11,7 +9,7 @@ export const useWasSelected = (): boolean => {
 
   useEffect(() => {
     if (beforeSelected.current && !selected) {
-      setTimeout(() => setWasSelected(true), wasSelectedDelayMs);
+      setTimeout(() => setWasSelected(true));
     } else if (wasSelected && selected) {
       setWasSelected(false);
     }
