@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { FC, useState, useCallback } from 'react';
 import { Tooltip } from '../../atoms';
-import { CircularArrow, CurvedArrow, Sparkles } from '../../icons';
+import { CircularArrow, CurvedArrow } from '../../icons';
 import { cssVar, grey500, mediumShadow, p13Bold } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -240,9 +240,6 @@ export const NotebookState: FC<NotebookStateProps> = ({
                     activeRevertChangesStyles,
                   ]}
                 >
-                  <div css={{ width: 16, height: 16 }}>
-                    <Sparkles />
-                  </div>
                   Clear All
                 </button>
               }
