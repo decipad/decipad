@@ -43,12 +43,6 @@ Cypress.Commands.add('waitForEditor', () => {
   cy.wait(500);
 });
 
-Cypress.Commands.overwrite('get', (originalFn, selector, options) => {
-  cy.window({ log: false }).its('editorReadyForTests').should('equal', true);
-
-  return originalFn(selector, options);
-});
-
 // TODO: Select the text in content editable and clear.
 // Cypress.Commands.overwrite('clear')
 
