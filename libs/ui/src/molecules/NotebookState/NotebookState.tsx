@@ -226,7 +226,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         isFlagEnabled('NEW_NEW_NOTEBOOK') && (
           <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
             {/*
-            We want to temporarily control the tooltip, but after the user 
+            We want to temporarily control the tooltip, but after the user
             hovered it, we want to hand the control back to Radix.
           */}
             <Tooltip
@@ -249,10 +249,10 @@ export const NotebookState: FC<NotebookStateProps> = ({
               align="center"
             >
               <>
-                <p>Blank Notebook</p>
+                <p>Clear All Content</p>
                 <p>
                   <span css={{ color: grey500.rgb }}>
-                    Click <b>Clear All</b> to start with a blank notebook.
+                    Click to start from an empty notebook.
                   </span>
                 </p>
               </>
