@@ -29,6 +29,7 @@ Cypress.Commands.add(
   'slowType',
   { prevSubject: 'element' },
   (subject, text) => {
+    cy.wait(100);
     cy.wrap(subject).type(text, { delay: 100 });
   }
 );
