@@ -34,11 +34,7 @@ export const setupUndo = (editor: DocSyncEditor): DocSyncEditor => {
 
   editor.withoutCapturingUndo = (cb: () => void) => {
     captureTransaction = false;
-    try {
-      cb();
-    } catch {
-      // Do nothing
-    }
+    cb();
   };
 
   editor.undoManager = undoManager;
