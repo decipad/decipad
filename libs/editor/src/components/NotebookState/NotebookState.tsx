@@ -45,7 +45,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
       createDefaultNotebook(editor);
       clientEvent({
         type: 'action',
-        action: 'help button clicked',
+        action: 'clear all',
       });
     });
   }, [editor, clientEvent]);
