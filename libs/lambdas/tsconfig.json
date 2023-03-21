@@ -25,6 +25,7 @@
     { "path": "../docsync-maintenance" },
     { "path": "../slate-yjs" },
     { "path": "../retry" },
-    { "path": "../external-data-lambdas" }
+    { "path": "../external-data-lambdas" },
+    { "path": "../backend-resources" }
   ]
 }

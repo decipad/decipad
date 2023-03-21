@@ -12,6 +12,7 @@
     { "path": "../../libs/services" },
     { "path": "../../libs/tables" },
     { "path": "../../libs/utils" },
-    { "path": "../../libs/externaldata" }
+    { "path": "../../libs/externaldata" },
+    { "path": "../../libs/backend-resources" }
   ]
 }

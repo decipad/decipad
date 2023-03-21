@@ -1,9 +1,11 @@
 import tables from '@decipad/tables';
-import { expectAuthorized } from '@decipad/services/authorization';
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { expectAuthenticated } from '@decipad/services/authentication';
 import { PermissionType, User } from '@decipad/backendtypes';
+import { resource } from '@decipad/backend-resources';
+
+const notebooks = resource('notebook');
 
 export const checkNotebookAccess = async (
   notebookId: string,
@@ -24,8 +26,11 @@ export const checkNotebookAccess = async (
     if (!user) {
       throw Boom.forbidden();
     }
-    const resource = `/pads/${notebookId}`;
-    await expectAuthorized({ resource, user, permissionType });
+    notebooks.expectAuthorized({
+      recordId: notebookId,
+      minimumPermissionType: permissionType,
+      user,
+    });
     return user;
   }
   return undefined;

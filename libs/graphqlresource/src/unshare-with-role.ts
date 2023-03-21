@@ -7,6 +7,7 @@ import {
 import tables from '@decipad/tables';
 import { expectAuthenticatedAndAuthorized } from './authorization';
 import { Resource } from '.';
+import { getResources } from './utils/getResources';
 
 export type UnshareWithRoleArgs = {
   id: ID;
@@ -14,7 +15,7 @@ export type UnshareWithRoleArgs = {
 };
 
 export type UnshareWithRoleFunction = (
-  _: any,
+  _: unknown,
   args: UnshareWithRoleArgs,
   context: GraphqlContext
 ) => Promise<void>;
@@ -27,19 +28,18 @@ export function unshareWithRole<
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): UnshareWithRoleFunction {
-  return async function (
+  return async (
     _: unknown,
     args: UnshareWithRoleArgs,
     context: GraphqlContext
-  ) {
+  ) => {
+    const resources = await getResources(resourceType, args.id);
     if (!resourceType.skipPermissions) {
-      return;
+      await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
     }
-    const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
     const data = await tables();
     await data.permissions.delete({
-      id: `/users/null/roles/${args.roleId}${resource}`,
+      id: `/users/null/roles/${args.roleId}${resources[0]}`,
     });
   };
 }
