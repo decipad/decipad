@@ -6,7 +6,12 @@ import {
 } from '@decipad/editor-types';
 import { createPluginFactory } from '@udecode/plate';
 import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
-import { Timeline, TimelineCaption, TimelineHeaderRow } from '../components';
+import {
+  Timeline,
+  TimelineCaption,
+  TimelineHeader,
+  TimelineHeaderRow,
+} from '../components';
 
 export const createTimelinePlugin = createPluginFactory({
   key: ELEMENT_TIMELINE,

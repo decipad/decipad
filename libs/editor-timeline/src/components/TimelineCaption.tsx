@@ -7,7 +7,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { EditableTableCaption } from '@decipad/ui';
 import { getNodeString } from '@udecode/plate';
 
-export const DataViewCaption: PlateComponent = ({
+export const TimelineCaption: PlateComponent = ({
   element,
   attributes,
   children,
@@ -22,6 +22,7 @@ export const DataViewCaption: PlateComponent = ({
         readOnly={readOnly}
         empty={getNodeString(element.children[0]).length === 0}
         showToggleCollapsedButton={false}
+        formulaEditor={false}
       >
         {children}
       </EditableTableCaption>

@@ -56,7 +56,7 @@ export interface SmartProps {
 
 export interface DataViewLayoutProps {
   tableName: string;
-  columns: Column[];
+  columns: Array<Column | undefined>;
   aggregationTypes?: Array<AggregationKind | undefined>;
   roundings?: Array<string | undefined>;
   expandedGroups?: string[];

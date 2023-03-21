@@ -1,4 +1,4 @@
-import { Text } from '.';
+import { EmptyText, Text } from '.';
 import {
   ELEMENT_TIMELINE,
   ELEMENT_TIMELINE_CAPTION,
@@ -9,12 +9,13 @@ import type { BaseElement } from '.';
 
 export interface TimelineHeaderRowElement extends BaseElement {
   type: typeof ELEMENT_TIMELINE_TR;
-  children: Array<TimelineHeader>;
+  children: Array<TimelineHeaderElement>;
 }
 
-export interface TimelineHeader extends BaseElement {
+export interface TimelineHeaderElement extends BaseElement {
   type: typeof ELEMENT_TIMELINE_TH;
-  children: [Text];
+  sourceBlockId: string;
+  children: [EmptyText];
 }
 
 export interface TimelineCaptionElement extends BaseElement {

@@ -2,8 +2,8 @@ import { AggregationKind, DataGroup, VirtualColumn } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateTotalGroup } from './generateTotalGroup';
 
-interface LayoutPowerDataProps {
-  columns: VirtualColumn[];
+export interface LayoutPowerDataProps {
+  columns: Array<VirtualColumn>;
   aggregationTypes?: Array<AggregationKind | undefined>;
   expandedGroups?: string[];
   includeTotal?: boolean;

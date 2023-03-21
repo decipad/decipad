@@ -8,6 +8,13 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../utils"
+    },
+    {
+      "path": "../editor-utils"
+    },
+
+    {
       "path": "../editor-types"
     },
     {

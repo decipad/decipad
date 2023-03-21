@@ -27,6 +27,7 @@ import {
   insertDropdownBelow,
   insertInputBelow,
   insertSliderInputBelow,
+  insertTimelineBelow,
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
@@ -137,6 +138,9 @@ export const execute = ({
       break;
     case 'sketch':
       insertDrawBelow(editor, path);
+      break;
+    case 'timeline':
+      insertTimelineBelow(editor, path);
       break;
   }
 

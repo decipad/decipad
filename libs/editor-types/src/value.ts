@@ -48,6 +48,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   ELEMENT_DATA_MAPPING_ROW,
   ELEMENT_DATA_MAPPING,
+  ELEMENT_TIMELINE,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -70,7 +71,12 @@ import {
   TableVariableNameElement,
 } from './table';
 import { DrawElement, DrawElements, DrawElementDescendant } from './draw';
-import { TimelineElement } from './timeline';
+import {
+  TimelineCaptionElement,
+  TimelineElement,
+  TimelineHeaderElement,
+  TimelineHeaderRowElement,
+} from './timeline';
 
 export type { DrawElement, DrawElements, DrawElementDescendant };
 
@@ -290,7 +296,10 @@ export type BlockElement =
   | DataMappingElement
   | DataMappingRowElement
   // Timeline Elements
-  | TimelineElement;
+  | TimelineElement
+  | TimelineCaptionElement
+  | TimelineHeaderRowElement
+  | TimelineHeaderElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -366,4 +375,5 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
   ELEMENT_DATA_MAPPING,
+  ELEMENT_TIMELINE,
 ];
