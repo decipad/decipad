@@ -16,7 +16,7 @@ export const Notebook: FC<NotebookProps> = ({
         getAttachmentForm={getAttachmentForm}
         onAttached={onAttached}
       />
-      <NotebookLoader {...rest}></NotebookLoader>
+      <NotebookLoader key={rest.notebookId} {...rest}></NotebookLoader>
     </EditorUserInteractionsProvider>
   );
 };

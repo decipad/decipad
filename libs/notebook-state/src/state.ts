@@ -32,4 +32,5 @@ export interface NotebookState {
   notebookHref?: string;
   setInitialFocusDone: () => void;
   initialFocusDone: boolean;
+  destroyed?: boolean;
 }

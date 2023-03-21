@@ -17,9 +17,13 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
   let store = notebooks.get(notebookId);
   if (!store) {
     const onDestroy = () => {
-      // eslint-disable-next-line no-console
-      console.log(`notebook ${notebookId} destroyed`);
-      notebooks.delete(notebookId);
+      setTimeout(() => {
+        if (store?.getState().destroyed) {
+          // eslint-disable-next-line no-console
+          console.log(`notebook ${notebookId} destroyed`);
+          notebooks.delete(notebookId);
+        }
+      }, 5000);
     };
     store = createNotebookStore(onDestroy);
     notebooks.set(notebookId, store);

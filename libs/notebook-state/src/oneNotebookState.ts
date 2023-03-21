@@ -125,6 +125,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
         loadedFromRemote: false,
         timedOutLoadingFromRemote: false,
         hasLocalChanges: false,
+        destroyed: false,
       });
     },
     setInitialFocusDone: () => {
@@ -135,7 +136,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
       if (syncClientState === 'created') {
         editor?.disconnect();
         editor?.destroy();
-        set(initialState());
+        set({ ...initialState(), destroyed: true });
         onDestroy();
       }
     },
