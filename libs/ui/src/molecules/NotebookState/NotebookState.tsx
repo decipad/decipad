@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { FC, useState, useCallback } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
-import { cssVar, grey500, mediumShadow, p13Bold } from '../../primitives';
+import { cssVar, grey500, red100, red200, red500, mediumShadow, p13Bold } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const wrapperStyles = css({
@@ -238,6 +238,13 @@ export const NotebookState: FC<NotebookStateProps> = ({
                     revertChangesStyles,
                     activeStyles,
                     activeRevertChangesStyles,
+                    {
+                      backgroundColor: red100.rgb,
+                      color: red500.rgb,
+                      ':hover': {
+                        backgroundColor: red200.rgb,
+                      },
+                    },
                   ]}
                 >
                   Clear All
