@@ -1,6 +1,7 @@
 import { FC } from 'react';
 import { Button, CodeError } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const liveConnectionErrorWrapperStyles = css({
   display: 'flex',
@@ -49,7 +50,7 @@ export const LiveConnectionError: FC<LiveConnectionErrorProps> = ({
       <Button size="extraSlim" onClick={onRetry}>
         Retry
       </Button>
-      {isPermissionError(error) && (
+      {isFlagEnabled('INTEGRATIONS_AUTH') && isPermissionError(error) && (
         <Button size="extraSlim" onClick={onAuthenticate}>
           Authenticate
         </Button>

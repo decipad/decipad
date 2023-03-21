@@ -7,10 +7,6 @@ import {
 import { Handler } from '@decipad/backendtypes';
 import { captureException, trace } from '@decipad/backend-trace';
 
-type Handler = (
-  req: APIGatewayProxyEvent
-) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
-
 export default (handler: Handler) => {
   return trace(
     async (req: APIGatewayProxyEvent): Promise<APIGatewayProxyResultV2> => {
