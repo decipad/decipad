@@ -1,5 +1,6 @@
-import { DocSyncEditor } from '@decipad/docsync';
-import { MyEditor } from '@decipad/editor-types';
+import type { DocSyncEditor } from '@decipad/docsync';
+import type { MyEditor } from '@decipad/editor-types';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -21,4 +22,7 @@ export interface NotebookProps {
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;
   onAttached: (handle: string) => Promise<undefined | { url: URL }>;
+  useExternalDataSources: (
+    notebookId: string
+  ) => ExternalDataSourcesContextValue;
 }

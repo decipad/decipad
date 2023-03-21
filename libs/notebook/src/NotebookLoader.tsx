@@ -13,6 +13,7 @@ import { lastValueFrom } from 'rxjs';
 import { useNotebookWarning } from './useNotebookWarning';
 import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
+import { ExternalDataSourcesProvider } from './ExternalDataSourcesProvider';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -30,6 +31,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   initialState,
   onEditor,
   onDocsync,
+  useExternalDataSources,
 }) => {
   const { data: session } = useSession();
 
@@ -137,15 +139,20 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   }
 
   return (
-    <ComputerContextProvider computer={computer}>
-      <Suspense fallback={<EditorPlaceholder />}>
-        <SuspendedNotebook
-          notebookId={notebookId}
-          loaded={loaded}
-          editor={readOrSuspendEditor}
-          readOnly={readOnly}
-        />
-      </Suspense>
-    </ComputerContextProvider>
+    <ExternalDataSourcesProvider
+      notebookId={notebookId}
+      useExternalDataSources={useExternalDataSources}
+    >
+      <ComputerContextProvider computer={computer}>
+        <Suspense fallback={<EditorPlaceholder />}>
+          <SuspendedNotebook
+            notebookId={notebookId}
+            loaded={loaded}
+            editor={readOrSuspendEditor}
+            readOnly={readOnly}
+          />
+        </Suspense>
+      </ComputerContextProvider>
+    </ExternalDataSourcesProvider>
   );
 };

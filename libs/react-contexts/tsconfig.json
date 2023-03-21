@@ -9,7 +9,8 @@
     { "path": "../computer" },
     { "path": "../editor-types" },
     { "path": "../utils" },
-    { "path": "../client-events" },
-    { "path": "../feature-flags" }
+    { "path": "../client-events/" },
+    { "path": "../feature-flags" },
+    { "path": "../interfaces" }
   ]
 }
