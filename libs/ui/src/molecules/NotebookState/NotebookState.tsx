@@ -131,12 +131,14 @@ export interface NotebookStateProps {
   undo: () => void;
   redo: () => void;
   revertChanges: () => void;
+  clearNotebook: () => void;
   canUndo: boolean;
   canRedo: boolean;
   readOnly: boolean;
   saved: boolean;
   isOffline: boolean;
   authed: boolean;
+  isNewNotebook: boolean;
 }
 
 const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
@@ -185,12 +187,14 @@ export const NotebookState: FC<NotebookStateProps> = ({
   undo,
   redo,
   revertChanges,
+  clearNotebook,
   canUndo,
   canRedo,
   readOnly,
   saved,
   isOffline,
   authed,
+  isNewNotebook,
 }) => {
   const state = isOffline
     ? 'offline'
@@ -202,8 +206,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
     setshowClearAllDirection(false);
   }, []);
 
-  const [showClearAllDirection, setshowClearAllDirection] =
-    useState<boolean>(true);
+  const [showClearAllDirection, setshowClearAllDirection] = useState(true);
 
   return (
     <div
@@ -216,7 +219,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         !canUndo && readOnly && { display: 'none' },
       ]}
     >
-      {!readOnly && canUndo && (
+      {!readOnly && isNewNotebook && !canUndo && (
         <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
           {/*
             We want to temporarily control the tooltip, but after the user 
@@ -226,7 +229,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
             {...(showClearAllDirection && { open: true })}
             trigger={
               <button
-                onClick={revertChanges}
+                onClick={clearNotebook}
                 css={[
                   revertChangesStyles,
                   activeStyles,

@@ -1,19 +1,24 @@
 import { FC, useState, useEffect, useCallback } from 'react';
 import { BehaviorSubject, debounceTime } from 'rxjs';
 import { useTPlateEditorState } from '@decipad/editor-types';
-import { useIsOffline } from '@decipad/editor-utils';
+import { createDefaultNotebook, useIsOffline } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { NotebookState as UINotebookState } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
+import { removeNodes, withoutNormalizing } from '@udecode/plate';
 
 interface NotebookStateProps {
   isSavedRemotely: BehaviorSubject<boolean>;
+  isNewNotebook: boolean;
 }
 
 // In milliseconds
 const DEBOUNCE_TIME = 2000;
 
-export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
+export const NotebookState: FC<NotebookStateProps> = ({
+  isSavedRemotely,
+  isNewNotebook,
+}) => {
   const [saved, setSaved] = useState(true);
   const session = useSession();
 
@@ -27,6 +32,17 @@ export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
   // State editor because this component needs to re-render on state changes.
   const editor = useTPlateEditorState();
   const readOnly = useIsEditorReadOnly();
+
+  const clearNotebook = useCallback(() => {
+    withoutNormalizing(editor, () => {
+      editor.children.forEach((_i) => {
+        removeNodes(editor, {
+          at: [0],
+        });
+      });
+      createDefaultNotebook(editor);
+    });
+  }, [editor]);
 
   const canUndo = !!editor.undoManager?.canUndo?.();
   const canRedo = !!editor.undoManager?.canRedo?.();
@@ -44,11 +60,13 @@ export const NotebookState: FC<NotebookStateProps> = ({ isSavedRemotely }) => {
       undo={editor.undo}
       redo={editor.redo}
       revertChanges={revertChanges}
+      clearNotebook={clearNotebook}
       canUndo={canUndo}
       canRedo={canRedo}
       readOnly={readOnly}
       saved={saved}
       isOffline={isOffline}
+      isNewNotebook={isNewNotebook}
       authed={session.status === 'authenticated'}
     />
   );
