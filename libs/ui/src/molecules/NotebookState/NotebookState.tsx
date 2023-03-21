@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { FC, useState, useCallback } from 'react';
 import { Tooltip } from '../../atoms';
@@ -219,42 +220,45 @@ export const NotebookState: FC<NotebookStateProps> = ({
         !canUndo && readOnly && { display: 'none' },
       ]}
     >
-      {!readOnly && isNewNotebook && !canUndo && (
-        <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
-          {/*
+      {!readOnly &&
+        isNewNotebook &&
+        !canUndo &&
+        isFlagEnabled('NEW_NEW_NOTEBOOK') && (
+          <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
+            {/*
             We want to temporarily control the tooltip, but after the user 
             hovered it, we want to hand the control back to Radix.
           */}
-          <Tooltip
-            {...(showClearAllDirection && { open: true })}
-            trigger={
-              <button
-                onClick={clearNotebook}
-                css={[
-                  revertChangesStyles,
-                  activeStyles,
-                  activeRevertChangesStyles,
-                ]}
-              >
-                <div css={{ width: 16, height: 16 }}>
-                  <Sparkles />
-                </div>
-                Clear All
-              </button>
-            }
-            align="center"
-          >
-            <>
-              <p>Blank Notebook</p>
-              <p>
-                <span css={{ color: grey500.rgb }}>
-                  Click <b>Clear All</b> to start with a blank notebook.
-                </span>
-              </p>
-            </>
-          </Tooltip>
-        </span>
-      )}
+            <Tooltip
+              {...(showClearAllDirection && { open: true })}
+              trigger={
+                <button
+                  onClick={clearNotebook}
+                  css={[
+                    revertChangesStyles,
+                    activeStyles,
+                    activeRevertChangesStyles,
+                  ]}
+                >
+                  <div css={{ width: 16, height: 16 }}>
+                    <Sparkles />
+                  </div>
+                  Clear All
+                </button>
+              }
+              align="center"
+            >
+              <>
+                <p>Blank Notebook</p>
+                <p>
+                  <span css={{ color: grey500.rgb }}>
+                    Click <b>Clear All</b> to start with a blank notebook.
+                  </span>
+                </p>
+              </>
+            </Tooltip>
+          </span>
+        )}
       {(canRedo || canUndo) && (
         <>
           <div css={[buttonStyles, canUndo && activeButtonStyles]}>
