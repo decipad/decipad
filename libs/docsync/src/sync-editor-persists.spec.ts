@@ -31,7 +31,7 @@ describe('pad editor persistence', () => {
   });
 
   beforeEach(() => {
-    disable('NEW_NEW_NOTEBOOK');
+    disable('POPULATED_NEW_NOTEBOOK');
   });
 
   afterEach(() => {

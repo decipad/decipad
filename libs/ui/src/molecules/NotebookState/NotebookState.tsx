@@ -204,10 +204,10 @@ export const NotebookState: FC<NotebookStateProps> = ({
     : 'saved';
 
   const onMouseLeave = useCallback(() => {
-    setshowClearAllDirection(false);
+    setShowClearAllDirection(false);
   }, []);
 
-  const [showClearAllDirection, setshowClearAllDirection] = useState(true);
+  const [showClearAllDirection, setShowClearAllDirection] = useState(true);
 
   return (
     <div
@@ -223,7 +223,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
       {!readOnly &&
         isNewNotebook &&
         !canUndo &&
-        isFlagEnabled('NEW_NEW_NOTEBOOK') && (
+        isFlagEnabled('POPULATED_NEW_NOTEBOOK') && (
           <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
             {/*
             We want to temporarily control the tooltip, but after the user

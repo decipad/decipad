@@ -8,7 +8,7 @@ export function ensureInitialDocument(editor: MyEditor): void {
   const { children, withoutCapturingUndo } = editor;
 
   function createInitNotebook() {
-    if (isFlagEnabled('NEW_NEW_NOTEBOOK')) {
+    if (isFlagEnabled('POPULATED_NEW_NOTEBOOK')) {
       createPopulatedNotebook(editor);
     } else {
       createDefaultNotebook(editor);
