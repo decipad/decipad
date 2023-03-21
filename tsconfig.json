@@ -33,6 +33,7 @@
     "paths": {
       "@decipad/frontend": ["apps/frontend/src/index.tsx"],
       "@decipad/backend-analytics": ["libs/backend-analytics/src/index.ts"],
+      "@decipad/backend-resources": ["libs/backend-resources/src/index.ts"],
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],
