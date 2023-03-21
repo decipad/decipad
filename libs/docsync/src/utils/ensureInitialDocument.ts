@@ -10,12 +10,22 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import InitialNotebook from '../initial-notebook';
 
 export function ensureInitialDocument(editor: MyEditor): void {
-  const { children } = editor;
+  const { children, withoutCapturingUndo } = editor;
   if (children.length > 1) {
     return;
   }
   if (children.length === 0) {
     withoutNormalizing(editor, () => {
+      if (withoutCapturingUndo) {
+        withoutCapturingUndo(() => {
+          if (isFlagEnabled('NEW_NEW_NOTEBOOK')) {
+            createPopulatedNotebook(editor);
+          } else {
+            createDefaultNotebook(editor);
+          }
+        });
+        return;
+      }
       if (isFlagEnabled('NEW_NEW_NOTEBOOK')) {
         createPopulatedNotebook(editor);
       } else {
