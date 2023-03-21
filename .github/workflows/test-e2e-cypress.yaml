@@ -49,6 +49,7 @@ jobs:
         with:
           build: 'true' # We can run yarn build here, and run the real app if we want.
           start: 'true' # already started this
+          install-command: true
 
       - name: 'Upload Artifact'
         if: failure()
