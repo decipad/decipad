@@ -63,6 +63,7 @@ import {
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
+  createTPluginFactory,
   ELEMENT_DRAW,
   ELEMENT_IMAGE,
   ELEMENT_MEDIA_EMBED,
@@ -84,6 +85,7 @@ import {
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
 import { createDndPlugin } from '@udecode/plate-dnd';
+import { debounce } from 'lodash';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -244,8 +246,38 @@ export const plugins = ({
 
       // Migrations
       createMigrateStructuredInputs(),
+
+      // e2e
+      ...createE2eSyncPlugin(),
     ],
     {
       components: components(computer),
     }
   );
+
+function createE2eSyncPlugin() {
+  if (!('Cypress' in window)) {
+    return [];
+  }
+  const setReady = (isReady: boolean) => {
+    (window as any).editorReadyForTests = isReady;
+  };
+  const laterReady = debounce(
+    () => {
+      setReady(true);
+    },
+    300,
+    { leading: false, trailing: true }
+  );
+  return [
+    createTPluginFactory({
+      key: 'e2e-sync',
+      handlers: {
+        onChange: () => () => {
+          setReady(false);
+          laterReady();
+        },
+      },
+    })(),
+  ];
+}
