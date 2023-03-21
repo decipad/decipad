@@ -1,6 +1,7 @@
 describe('Creates a notebook', () => {
   beforeEach(() => {
     cy.visit('http://localhost:3000/playground');
+    cy.waitForEditor();
   });
 
   it('Creates a structured input', () => {

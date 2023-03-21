@@ -33,15 +33,24 @@ Cypress.Commands.add(
   }
 );
 
+Cypress.Commands.add('waitForEditor', () => {
+  cy.get('[data-testid="paragraph-content"]', { timeout: 50_000 }).should(
+    'exist'
+  );
+});
+
 // TODO: Select the text in content editable and clear.
 // Cypress.Commands.overwrite('clear')
 
 export {};
+
+/* eslint-disable @typescript-eslint/no-namespace */
 declare global {
   namespace Cypress {
     interface Chainable {
       // drag(subject: string, options?: Partial<TypeOptions>): Chainable<Element>
       slowType(subject: string): Chainable<Element>;
+      waitForEditor(): Chainable;
     }
   }
 }
