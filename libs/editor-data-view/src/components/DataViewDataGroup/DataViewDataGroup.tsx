@@ -1,9 +1,13 @@
 import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { FC, useCallback, useEffect, useState } from 'react';
 import type { Subscription } from 'rxjs';
-import type { AggregationKind, DataGroup } from '../../types';
+import type {
+  AggregationKind,
+  DataGroup,
+  HeaderProps,
+  SmartProps,
+} from '../../types';
 import type { Element as GroupElement } from '../../utils/types';
-import type { HeaderProps, SmartProps } from '../DataViewDataLayout';
 
 interface DataViewDataGroupElementProps {
   tableName: string;

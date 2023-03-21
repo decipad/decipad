@@ -154,6 +154,8 @@ interface DataViewProps {
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
   readonly rotate: boolean;
   readonly onRotated: (rotated: boolean) => void;
+  readonly alternateRotation: boolean;
+  readonly onChangeAlternateRotation: (alternateRotation: boolean) => void;
   children: ReactNode;
   data: ReactNode;
 }
@@ -170,6 +172,8 @@ export const DataView: FC<DataViewProps> = ({
   children,
   rotate,
   onRotated,
+  alternateRotation,
+  onChangeAlternateRotation,
 }): ReturnType<FC> => {
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
@@ -201,6 +205,16 @@ export const DataView: FC<DataViewProps> = ({
           )}
           {isFlagEnabled('ROTATED_DATA_VIEW') && (
             <button onClick={() => onRotated(!rotate)} title="Rotate data view">
+              <span css={iconWrapperStyles}>
+                <CircularArrow />
+              </span>
+            </button>
+          )}
+          {isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+            <button
+              onClick={() => onChangeAlternateRotation(!alternateRotation)}
+              title="Alternate rotation"
+            >
               <span css={iconWrapperStyles}>
                 <CircularArrow />
               </span>
