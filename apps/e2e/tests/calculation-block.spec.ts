@@ -20,6 +20,7 @@ test.describe('Calculation Blocks', () => {
     context = await page.context();
     await setUp({ page, context });
     await waitForEditorToLoad(page);
+    await page.click('text=/clear all/i');
   });
 
   test.afterAll(async () => {
