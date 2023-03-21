@@ -12,6 +12,7 @@ export const Notebook: FC<NotebookProps> = ({
   return (
     <EditorUserInteractionsProvider>
       <EditorAttachmentsHandler
+        notebookId={rest.notebookId}
         getAttachmentForm={getAttachmentForm}
         onAttached={onAttached}
       />

@@ -3,11 +3,15 @@ import { useEffect, useState } from 'react';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useSession } from 'next-auth/react';
 
-export const useNotebookWarning = () => {
+interface UseNotebookWarningProps {
+  notebookId: string;
+}
+
+export const useNotebookWarning = ({ notebookId }: UseNotebookWarningProps) => {
   const toast = useToast();
   const { data: session } = useSession();
 
-  const { editor, hasLocalChanges } = useNotebookState();
+  const { editor, hasLocalChanges } = useNotebookState(notebookId);
 
   const warning: string | false =
     editor != null &&

@@ -4,7 +4,7 @@ import {
   TableCellElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { useDragNode } from '@udecode/plate-ui-dnd';
+import { useDragNode } from '@udecode/plate-dnd';
 import { getEmptyImage } from '@decipad/editor-utils';
 import { DRAG_ITEM_COLUMN, TableDndContext } from '../contexts/TableDndContext';
 

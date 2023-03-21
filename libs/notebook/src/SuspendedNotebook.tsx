@@ -25,7 +25,11 @@ export const SuspendedNotebook: FC<SuspendedNotebookProps> = ({
       editor={editor.read()}
       readOnly={readOnly}
     >
-      <InitialSelection loaded={loaded} editor={editor.read()} />
+      <InitialSelection
+        loaded={loaded}
+        editor={editor.read()}
+        notebookId={notebookId}
+      />
     </Editor>
   );
 };

@@ -41,7 +41,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     destroy,
-  } = useNotebookState();
+  } = useNotebookState(notebookId);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
 
@@ -114,7 +114,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     }
   }, [editor, onDocsync]);
 
-  useNotebookWarning();
+  useNotebookWarning({ notebookId });
 
   const readOrSuspendEditor = useMemo(
     () => ({
