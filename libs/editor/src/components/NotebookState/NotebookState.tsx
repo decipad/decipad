@@ -1,4 +1,5 @@
-import { FC, useState, useEffect, useCallback } from 'react';
+import { FC, useState, useEffect, useCallback, useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { BehaviorSubject, debounceTime } from 'rxjs';
 import { useTPlateEditorState } from '@decipad/editor-types';
 import { createDefaultNotebook, useIsOffline } from '@decipad/editor-utils';
@@ -32,6 +33,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
   // State editor because this component needs to re-render on state changes.
   const editor = useTPlateEditorState();
   const readOnly = useIsEditorReadOnly();
+  const clientEvent = useContext(ClientEventsContext);
 
   const clearNotebook = useCallback(() => {
     withoutNormalizing(editor, () => {
@@ -41,8 +43,12 @@ export const NotebookState: FC<NotebookStateProps> = ({
         });
       });
       createDefaultNotebook(editor);
+      clientEvent({
+        type: 'action',
+        action: 'help button clicked',
+      });
     });
-  }, [editor]);
+  }, [editor, clientEvent]);
 
   const canUndo = !!editor.undoManager?.canUndo?.();
   const canRedo = !!editor.undoManager?.canRedo?.();

@@ -17,7 +17,7 @@ export default {
     {
       children: [
         {
-          text: 'Customize inputs, rename numbers, and play with widgets to make your own story! Watch a ',
+          text: 'Start building interactive plans, reports, and scenarios. \nYou can customize inputs, rename numbers, and play with widgets to make your own story! Watch a ',
         },
         {
           children: [
@@ -27,14 +27,14 @@ export default {
           ],
           type: 'a',
           url: 'https://www.loom.com/share/7d796cd2c42a4230ac7e5bbf225f40f0',
-          id: '-QIaihi5_NW3Q9jxMppYp',
+          id: '4xGneTwy2o8u0kMnc-al3',
         },
         {
           text: ' on how to get started!',
         },
       ],
-      id: 'HT8NQiwhwr4AjQNGIMrJ6',
       type: 'p',
+      id: 'gBbflXueKcsURlmwDm1Ll',
     },
     {
       children: [
