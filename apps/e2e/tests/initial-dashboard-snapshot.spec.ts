@@ -90,7 +90,7 @@ test.describe('Dashboard operations', () => {
 
     let pads = await getPadList(page);
 
-    expect(pads).toHaveLength(4);
+    expect(pads).toHaveLength(3);
 
     pads = await getPadList(page);
     const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));
