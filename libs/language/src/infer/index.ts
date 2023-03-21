@@ -206,7 +206,13 @@ export const inferExpression = wrap(
       case 'matrix-ref': {
         return inferMatrixRef(ctx, expr);
       }
+      case 'pseudoLambdaParameter': {
+        return inferPseudoLambdaParamater(ctx, expr);
+      }
       case 'function-call': {
+        if (expr.args[0].args[0] === 'series') {
+          return inferSeries(ctx, expr);
+        }
         return inferFunctionCall(ctx, expr);
       }
       case 'directive': {
@@ -219,6 +225,39 @@ export const inferExpression = wrap(
     }
   }
 );
+
+const inferPseudoLambdaParamater = (
+  ctx: Context,
+  _expr: AST.PseudoLambdaParameter
+): Type => {
+  return (
+    ctx.previousSeriesValues ||
+    t.impossible(
+      'PseudoLambdaParameter needs to be used inside of a series function'
+    )
+  );
+};
+
+const inferSeries = (ctx: Context, expr: AST.FunctionCall): Type => {
+  const [initialValues, iterationBody, enumeration] = expr.args[1].args;
+  const initialValuesType = inferExpression(ctx, initialValues).isColumn();
+  const enumerationType = inferExpression(ctx, enumeration).isColumn();
+
+  return Type.combine(enumerationType, initialValuesType.reduced()).mapType(
+    (initialValues) => {
+      ctx.previousSeriesValues = initialValues;
+      const bodyType = inferExpression(ctx, iterationBody);
+
+      try {
+        return t
+          .column(bodyType, undefined, enumerationType.indexedBy)
+          .sameAs(initialValuesType);
+      } finally {
+        ctx.previousSeriesValues = undefined;
+      }
+    }
+  );
+};
 
 const inferStatementInternal = wrap(
   (/* Mutable! */ ctx: Context, statement: AST.Statement): Type => {

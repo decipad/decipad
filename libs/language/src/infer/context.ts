@@ -15,6 +15,7 @@ export interface Context {
   stack: Stack<Type>;
   functionDefinitions: Map<string, AST.FunctionDefinition>;
   previous?: Type;
+  previousSeriesValues?: Type;
   inTableBraces?: string | null;
   nodeTypes: Map<AST.Node, Type>;
   externalData: ExternalDataMap;

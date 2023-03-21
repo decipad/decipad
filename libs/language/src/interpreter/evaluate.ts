@@ -20,6 +20,7 @@ import {
   UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
+  getColumnLike,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -103,9 +104,35 @@ export async function evaluate(
       }
       return UnknownValue;
     }
+    case 'pseudoLambdaParameter': {
+      const number = node.args[1];
+      return getDefined(realm?.previousSeriesValues?.at(-number));
+    }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
+
+      if (funcName === 'series') {
+        // implement series
+        const initialValues = [
+          ...getColumnLike(await evaluate(realm, funcArgs[0])).values,
+        ];
+        const iterationBody = funcArgs[1];
+        const enumeration = getColumnLike(await evaluate(realm, funcArgs[2]));
+
+        realm.previousSeriesValues = initialValues;
+
+        // series([1, 1], #1 + #2, [1..10])
+        for (let i = initialValues.length; i < enumeration.values.length; i++) {
+          const nextValue = await evaluate(realm, iterationBody);
+          initialValues.push(nextValue);
+        }
+
+        realm.previousSeriesValues = null;
+
+        return new Column(initialValues);
+      }
+
       const args = await pSeries(
         funcArgs.map((arg) => () => evaluate(realm, arg))
       );

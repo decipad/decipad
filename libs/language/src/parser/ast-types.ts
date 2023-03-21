@@ -368,6 +368,7 @@ export type Expression =
   | Noop
   | FunctionCall
   | Ref
+  | PseudoLambdaParameter
   | ExternalRef
   | PropertyAccess
   | Literal
