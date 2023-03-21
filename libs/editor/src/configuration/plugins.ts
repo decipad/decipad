@@ -269,6 +269,8 @@ function createE2eSyncPlugin() {
     300,
     { leading: false, trailing: true }
   );
+
+  setReady(true);
   return [
     createTPluginFactory({
       key: 'e2e-sync',
