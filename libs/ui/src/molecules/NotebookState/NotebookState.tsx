@@ -218,11 +218,15 @@ export const NotebookState: FC<NotebookStateProps> = ({
     >
       {!readOnly && canUndo && (
         <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
+          {/*
+            We want to temporarily control the tooltip, but after the user 
+            hovered it, we want to hand the control back to Radix.
+          */}
           <Tooltip
-            open={showClearAllDirection}
+            {...(showClearAllDirection && { open: true })}
             trigger={
               <button
-                onClick={undo}
+                onClick={revertChanges}
                 css={[
                   revertChangesStyles,
                   activeStyles,
