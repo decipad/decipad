@@ -60,16 +60,14 @@ export const NestedGroup: FC<NestedGroupProps> = ({
 
   return rotate ? (
     <>
-      <tr>
-        <th>{th}</th>
-      </tr>
+      <tr>{th}</tr>
       <tr>
         <td>{children}</td>
       </tr>
     </>
   ) : (
     <tr>
-      <th>{th}</th>
+      {th}
       <td>{children}</td>
     </tr>
   );

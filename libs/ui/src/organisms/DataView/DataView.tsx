@@ -52,6 +52,13 @@ const dataViewTableStyles = css(p14Regular, {
   },
 });
 
+const dataViewAlternateRotationTableStyles = css({
+  'th, td': {
+    paddingTop: '2px',
+    paddingBottom: '2px',
+  },
+});
+
 const dataViewTableWrapperStyles = css({
   transform: `translateX(calc((((100vw - 580px) / 2)) * -1 ))`,
   width: '100vw',
@@ -224,8 +231,20 @@ export const DataView: FC<DataViewProps> = ({
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
           <div css={tableScroll}>
-            <table css={dataViewTableStyles} contentEditable={false}>
-              <thead>{rotate ? <Invisible>{thead}</Invisible> : thead}</thead>
+            <table
+              css={[
+                dataViewTableStyles,
+                alternateRotation && dataViewAlternateRotationTableStyles,
+              ]}
+              contentEditable={false}
+            >
+              <thead>
+                {rotate && !alternateRotation ? (
+                  <Invisible>{thead}</Invisible>
+                ) : (
+                  thead
+                )}
+              </thead>
               <tbody aria-roledescription="data view data">{data}</tbody>
             </table>
             {variableName && addNewColumnComponent}
