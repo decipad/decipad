@@ -249,11 +249,11 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowDown' && !event.shiftKey:
           const newFocusedItemUp =
             matchingIdentifiers[
-            (focusedItem
-              ? matchingIdentifiers.findIndex((elem) =>
-                matchBlockIdOrIdentifier(elem, focusedItem)
-              )
-              : -1) + 1
+              (focusedItem
+                ? matchingIdentifiers.findIndex((elem) =>
+                    matchBlockIdOrIdentifier(elem, focusedItem)
+                  )
+                : -1) + 1
             ] ?? matchingIdentifiers[0];
           setFocusedItem(newFocusedItemUp);
           setHoveredItem(
@@ -267,11 +267,11 @@ export const AutoCompleteMenu = ({
         case event.key === 'ArrowUp' && !event.shiftKey:
           const newFocusedItemDown =
             matchingIdentifiers[
-            (focusedItem
-              ? matchingIdentifiers.findIndex((elem) =>
-                matchBlockIdOrIdentifier(elem, focusedItem)
-              )
-              : matchingIdentifiers.length) - 1
+              (focusedItem
+                ? matchingIdentifiers.findIndex((elem) =>
+                    matchBlockIdOrIdentifier(elem, focusedItem)
+                  )
+                : matchingIdentifiers.length) - 1
             ] ?? matchingIdentifiers.slice(-1)[0];
           setFocusedItem(newFocusedItemDown);
           setHoveredItem(
