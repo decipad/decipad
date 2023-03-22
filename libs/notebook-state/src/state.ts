@@ -33,4 +33,5 @@ export interface NotebookState {
   setInitialFocusDone: () => void;
   initialFocusDone: boolean;
   destroyed?: boolean;
+  isNewNotebook: boolean;
 }

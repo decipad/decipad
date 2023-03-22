@@ -31,6 +31,7 @@ export interface EditorProps {
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
+  isNewNotebook?: boolean;
 }
 
 const InsidePlate = ({
@@ -70,7 +71,10 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { isSavedRemotely, editor, readOnly } = props;
+  const { isSavedRemotely, editor, readOnly, isNewNotebook } = props;
+
+  // Cursor remote presence
+  // useCursors(editor);
 
   const containerRef = useRef<HTMLDivElement>(null);
   const [changeSubject] = useState(() => new Subject<undefined>());
@@ -124,7 +128,10 @@ export const Editor = (props: EditorProps) => {
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
-                    <NotebookState isSavedRemotely={isSavedRemotely} />
+                    <NotebookState
+                      isSavedRemotely={isSavedRemotely}
+                      isNewNotebook={!!isNewNotebook}
+                    />
                   </Plate>
                 </TeleportEditor>
               </BlockLengthSynchronizationProvider>

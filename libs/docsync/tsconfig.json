@@ -34,6 +34,12 @@
     },
     {
       "path": "../support"
+    },
+    {
+      "path": "../editor-utils"
+    },
+    {
+      "path": "../feature-flags"
     }
   ]
 }

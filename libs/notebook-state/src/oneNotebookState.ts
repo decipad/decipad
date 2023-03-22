@@ -10,6 +10,7 @@ import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
 import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
+import { isNewNotebook } from './isNewNotebook';
 
 const LOAD_TIMEOUT_MS = 5000;
 
@@ -39,6 +40,7 @@ const initialState = (): Omit<
     timedOutLoadingFromRemote: false,
     hasLocalChanges: false,
     initialFocusDone: false,
+    isNewNotebook: true,
     notebookLoadedPromise,
     resolveNotebookLoadedPromise: () => {
       return resolveNotebookLoadedPromise;
@@ -82,6 +84,8 @@ export const createNotebookStore = (onDestroy: () => void) =>
         disableCorePlugins: { history: true },
       });
 
+      const newNotebook = isNewNotebook(docsync.initialState);
+
       const docSyncEditor = createDocSyncEditor(
         notebookId,
         {
@@ -117,6 +121,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
         .subscribe(() => {
           set({ hasLocalChanges: true });
         });
+
       set({
         editor: docSyncEditor,
         notebookHref: window.location.pathname,
@@ -126,6 +131,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
         timedOutLoadingFromRemote: false,
         hasLocalChanges: false,
         destroyed: false,
+        isNewNotebook: newNotebook,
       });
     },
     setInitialFocusDone: () => {
