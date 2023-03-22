@@ -1,6 +1,12 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import {
+  getNodeString,
+  insertText,
+  isCollapsed,
+  TNodeEntry,
+} from '@udecode/plate';
 import { MyEditor } from '@decipad/editor-types';
+import { Path } from 'slate';
 
 export const normalizeIdentifierElement = (
   editor: MyEditor,
@@ -15,7 +21,12 @@ export const normalizeIdentifierElement = (
     return true;
   }
 
-  if (getUniqueName && text.length === 0) {
+  if (
+    getUniqueName &&
+    text.length === 0 &&
+    isCollapsed(editor.selection) &&
+    !Path.isDescendant(editor.selection?.anchor.path || [], path)
+  ) {
     insertText(editor, getUniqueName(), { at: path });
     return true;
   }
