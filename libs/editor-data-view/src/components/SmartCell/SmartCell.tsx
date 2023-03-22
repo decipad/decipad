@@ -22,6 +22,8 @@ const DEBOUNCE_RESULT_MS = 100;
 
 const emptyCellStyles = css({
   borderBottom: 0,
+  padding: 0,
+  margin: 0,
 });
 
 export const SmartCell: FC<SmartProps> = ({
@@ -105,7 +107,7 @@ export const SmartCell: FC<SmartProps> = ({
   const onDragEnd = useOnDragEnd();
 
   return result == null || aggregationType == null ? (
-    <td css={emptyCellStyles} />
+    <td data-empty css={emptyCellStyles} />
   ) : (
     <UISmartCell
       aggregationType={aggregationType}

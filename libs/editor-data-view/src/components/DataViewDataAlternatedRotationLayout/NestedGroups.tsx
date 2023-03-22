@@ -31,24 +31,22 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
         <>
           <tr>
             {groups.map((group) => (
-              <th>
-                <DataViewDataGroupElement
-                  tableName={tableName}
-                  element={group}
-                  rotate={rotate}
-                  expandedGroups={expandedGroups}
-                  aggregationType={aggregationTypes[columnIndex]}
-                  roundings={roundings}
-                  isFullWidthRow={false}
-                  groupLength={1}
-                  onChangeExpandedGroups={onChangeExpandedGroups}
-                  index={0}
-                  isFirstLevel
-                  Header={DataViewTableHeader}
-                  SmartCell={SmartCell}
-                  alignRight={false}
-                />
-              </th>
+              <DataViewDataGroupElement
+                tableName={tableName}
+                element={group}
+                rotate={rotate}
+                expandedGroups={expandedGroups}
+                aggregationType={aggregationTypes[columnIndex]}
+                roundings={roundings}
+                isFullWidthRow={false}
+                groupLength={1}
+                onChangeExpandedGroups={onChangeExpandedGroups}
+                index={0}
+                isFirstLevel
+                Header={DataViewTableHeader}
+                SmartCell={SmartCell}
+                alignRight={false}
+              />
             ))}
           </tr>
           <tr>
@@ -71,36 +69,32 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
       ) : (
         groups.map((group) => (
           <tr>
+            <DataViewDataGroupElement
+              tableName={tableName}
+              element={group}
+              rotate={rotate}
+              expandedGroups={expandedGroups}
+              aggregationType={aggregationTypes[columnIndex]}
+              roundings={roundings}
+              isFullWidthRow={false}
+              groupLength={1}
+              onChangeExpandedGroups={onChangeExpandedGroups}
+              index={0}
+              isFirstLevel
+              Header={DataViewTableHeader}
+              SmartCell={SmartCell}
+            />
             <th>
-              <DataViewDataGroupElement
+              <NestedGroups
+                groups={group.children}
                 tableName={tableName}
-                element={group}
-                rotate={rotate}
                 expandedGroups={expandedGroups}
-                aggregationType={aggregationTypes[columnIndex]}
-                roundings={roundings}
-                isFullWidthRow={false}
-                groupLength={1}
+                rotate={!rotate}
                 onChangeExpandedGroups={onChangeExpandedGroups}
-                index={0}
-                isFirstLevel
-                Header={DataViewTableHeader}
-                SmartCell={SmartCell}
+                aggregationTypes={aggregationTypes}
+                roundings={roundings}
+                columnIndex={columnIndex + 1}
               />
-            </th>
-            <th>
-              <th>
-                <NestedGroups
-                  groups={group.children}
-                  tableName={tableName}
-                  expandedGroups={expandedGroups}
-                  rotate={!rotate}
-                  onChangeExpandedGroups={onChangeExpandedGroups}
-                  aggregationTypes={aggregationTypes}
-                  roundings={roundings}
-                  columnIndex={columnIndex + 1}
-                />
-              </th>
             </th>
           </tr>
         ))

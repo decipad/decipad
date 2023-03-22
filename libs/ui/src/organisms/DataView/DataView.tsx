@@ -58,6 +58,9 @@ const dataViewAlternateRotationTableStyles = css({
     paddingTop: '2px',
     paddingBottom: '2px',
   },
+  'td[data-empty]': {
+    padding: 0,
+  },
 });
 
 const dataViewTableWrapperStyles = css({
