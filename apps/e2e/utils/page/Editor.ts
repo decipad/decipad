@@ -1,7 +1,6 @@
 import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from 'playwright';
 import { Timeouts, withTestUser } from '../src';
-import { signOut } from './Home';
 import { navigateToPlayground, isOnPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
@@ -47,7 +46,6 @@ export async function setUp(
   { page, context }: SetupProps,
   options: SetupOptions = {}
 ) {
-  await signOut(page);
   const { createAndNavigateToNewPad = true, featureFlags } = options;
   const newUser = await withTestUser({ page, context });
   await navigateToWorkspacePage(page);
