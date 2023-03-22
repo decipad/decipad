@@ -53,7 +53,7 @@ export const commitAutocompleteItem = (
       id: nanoid(),
       type: ELEMENT_SMART_REF,
       blockId: item.blockId,
-      columnId: null,
+      columnId: item.columnId || null,
       children: [{ text: '' }],
     };
     insertNodes(editor, smartRef);
