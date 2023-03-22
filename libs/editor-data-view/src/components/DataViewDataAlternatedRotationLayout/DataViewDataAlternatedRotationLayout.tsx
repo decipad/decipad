@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { AggregationKind, Column } from '../../types';
 import { useDataViewLayoutData } from '../../hooks';
-import { NestedGroup } from './NestedGroup';
+import { NestedGroups } from './NestedGroups';
 
 export interface DataViewDataAlternatedRotationLayoutProps {
   tableName: string;
@@ -25,7 +25,6 @@ export const DataViewDataAlternatedRotationLayout: FC<
   onChangeExpandedGroups,
   rotate,
 }) => {
-  console.log('columns', columns);
   const groups = useDataViewLayoutData({
     tableName,
     columns,
@@ -37,22 +36,20 @@ export const DataViewDataAlternatedRotationLayout: FC<
     rotate,
   });
 
-  console.log('groups', groups);
-
   return (
-    <>
-      {groups.map((group, index) => (
-        <NestedGroup
-          key={index}
+    <tr>
+      <td>
+        <NestedGroups
           tableName={tableName}
           aggregationTypes={aggregationTypes}
-          group={group}
+          groups={groups}
           expandedGroups={expandedGroups}
           onChangeExpandedGroups={onChangeExpandedGroups}
           rotate={rotate}
           roundings={roundings}
+          columnIndex={0}
         />
-      ))}
-    </>
+      </td>
+    </tr>
   );
 };

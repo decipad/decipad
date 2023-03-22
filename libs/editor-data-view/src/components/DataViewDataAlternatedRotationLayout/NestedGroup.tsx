@@ -12,6 +12,7 @@ interface NestedGroupProps {
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   aggregationTypes: Array<AggregationKind | undefined>;
   roundings: Array<string | undefined>;
+  columnIndex: number;
 }
 
 export const NestedGroup: FC<NestedGroupProps> = ({
@@ -22,6 +23,7 @@ export const NestedGroup: FC<NestedGroupProps> = ({
   onChangeExpandedGroups,
   aggregationTypes,
   roundings,
+  columnIndex,
 }) => {
   const th = (
     <DataViewDataGroupElement
@@ -29,7 +31,7 @@ export const NestedGroup: FC<NestedGroupProps> = ({
       element={group}
       rotate={rotate}
       expandedGroups={expandedGroups}
-      aggregationType={aggregationTypes[0]}
+      aggregationType={aggregationTypes[columnIndex]}
       roundings={roundings}
       isFullWidthRow={false}
       groupLength={1}
@@ -53,6 +55,7 @@ export const NestedGroup: FC<NestedGroupProps> = ({
           onChangeExpandedGroups={onChangeExpandedGroups}
           aggregationTypes={aggregationTypes}
           roundings={roundings}
+          columnIndex={columnIndex + 1}
         />
       ))}
     </table>
