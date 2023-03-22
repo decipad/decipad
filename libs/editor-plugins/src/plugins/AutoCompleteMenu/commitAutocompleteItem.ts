@@ -1,4 +1,8 @@
-import { ELEMENT_SMART_REF, MyEditor, SmartRefElement } from '@decipad/editor-types';
+import {
+  ELEMENT_SMART_REF,
+  MyEditor,
+  SmartRefElement,
+} from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
