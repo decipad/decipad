@@ -1,17 +1,11 @@
 import { SerializedType } from '@decipad/computer';
-import {
-  CellValueType,
-  MyEditor,
-  useTPlateEditorRef,
-  useTPlateSelectors,
-} from '@decipad/editor-types';
+import { CellValueType, MyEditor } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import {
   HTMLAttributes,
   MouseEvent,
+  MouseEventHandler,
   ReactNode,
-  useCallback,
-  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -22,7 +16,6 @@ import {
   getStartPoint,
   someNode,
   TElement,
-  useElement,
 } from '@udecode/plate';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
@@ -81,25 +74,13 @@ const formulaIconStyles = css([
 interface NonInteractiveCodeVariableProps {
   readonly children: ReactNode;
   readonly empty: boolean;
+  readonly contentEditable: boolean;
   readonly type?: SerializedType | CellValueType;
   readonly isValue?: boolean;
+  readonly onClick?: MouseEventHandler<HTMLSpanElement>;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragEnd?: (e: React.DragEvent) => void;
 }
-
-const CodeVariableDefinitionEffects = ({
-  onEditorChange,
-}: {
-  onEditorChange: () => void;
-}) => {
-  const keyEditor = useTPlateSelectors().keyEditor();
-
-  useEffect(() => {
-    onEditorChange();
-  }, [keyEditor, onEditorChange]);
-
-  return null;
-};
 
 export const shouldResetContentEditable = (
   editor: MyEditor,
@@ -132,24 +113,19 @@ export const focusMouseEventLocation = (
   focusEditor(editor, target);
 };
 
-export const getCodeVariableDefinitionRootProps = (
-  editor: MyEditor,
-  {
-    contentEditable,
-    element,
-    onDragEnd,
-    onDragStartInlineResult,
-    setContentEditable,
-    setGrabbing,
-  }: {
-    contentEditable: boolean;
-    element: TElement;
-    setGrabbing: (grabbing: boolean) => void;
-    setContentEditable: (editable: boolean) => void;
-    onDragStartInlineResult?: (e: React.DragEvent<HTMLSpanElement>) => void;
-    onDragEnd?: (e: React.DragEvent<HTMLSpanElement>) => void;
-  }
-): HTMLAttributes<HTMLSpanElement> => {
+export const getCodeVariableDefinitionRootProps = ({
+  contentEditable,
+  onDragEnd,
+  onDragStartInlineResult,
+  onClick,
+  setGrabbing,
+}: {
+  contentEditable: boolean;
+  setGrabbing: (grabbing: boolean) => void;
+  onClick?: MouseEventHandler<HTMLSpanElement>;
+  onDragStartInlineResult?: (e: React.DragEvent<HTMLSpanElement>) => void;
+  onDragEnd?: (e: React.DragEvent<HTMLSpanElement>) => void;
+}): HTMLAttributes<HTMLSpanElement> => {
   if (contentEditable) {
     return {};
   }
@@ -164,14 +140,7 @@ export const getCodeVariableDefinitionRootProps = (
       onDragEnd?.(e);
       setGrabbing(false);
     },
-    onClick: (event: React.MouseEvent<HTMLSpanElement>) => {
-      setContentEditable(true);
-      focusMouseEventLocation(
-        editor,
-        element,
-        event as MouseEvent<HTMLSpanElement>
-      );
-    },
+    onClick,
   };
 };
 
@@ -180,35 +149,24 @@ export const CodeVariableDefinition = ({
   empty,
   children,
   type,
+  contentEditable,
+  onClick,
   onDragStartInlineResult,
   onDragEnd,
 }: NonInteractiveCodeVariableProps) => {
-  const editor = useTPlateEditorRef();
-  const [contentEditable, setContentEditable] = useState(false);
   const [grabbing, setGrabbing] = useState(false);
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
-  const element = useElement();
-
-  const onEditorChange = useCallback(() => {
-    if (
-      shouldResetContentEditable(editor, element.id as string, contentEditable)
-    ) {
-      setContentEditable(false);
-    }
-  }, [contentEditable, editor, element.id]);
-
   const rootProps: HTMLAttributes<HTMLSpanElement> = useMemo(
     () =>
-      getCodeVariableDefinitionRootProps(editor, {
+      getCodeVariableDefinitionRootProps({
         contentEditable,
-        element,
         onDragEnd,
         onDragStartInlineResult,
-        setContentEditable,
+        onClick,
         setGrabbing,
       }),
-    [contentEditable, editor, element, onDragEnd, onDragStartInlineResult]
+    [onClick, contentEditable, onDragEnd, onDragStartInlineResult]
   );
 
   return (
@@ -225,7 +183,6 @@ export const CodeVariableDefinition = ({
       contentEditable={contentEditable}
       {...rootProps}
     >
-      <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
       {!isValue && (
         <span css={[formulaIconStyles]}>
           <Formula />

@@ -46,12 +46,18 @@ import { nanoid } from 'nanoid';
 import {
   Children,
   createContext,
+  MouseEvent,
   useCallback,
   useContext,
   useMemo,
+  useState,
 } from 'react';
 import { useSelected } from 'slate-react';
 import { css } from '@emotion/react';
+import {
+  focusMouseEventLocation,
+  shouldResetContentEditable,
+} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -62,6 +68,7 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
+import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -242,6 +249,7 @@ export const SimpleValueContext = createContext<SimpleValue | undefined>(
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
+  const [contentEditable, setContentEditable] = useState(false);
   const element = useElement<CodeLineV2Element>(ELEMENT_CODE_LINE_V2);
   const editor = useTPlateEditorRef();
   const computer = useComputer();
@@ -269,6 +277,22 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     [computer, editor, element, isReadOnly, lineResult]
   );
 
+  const onEditorChange = useCallback(() => {
+    if (
+      shouldResetContentEditable(editor, element.id as string, contentEditable)
+    ) {
+      setContentEditable(false);
+    }
+  }, [contentEditable, editor, element.id, setContentEditable]);
+
+  const handleCodeVariableDefinitionClick = useCallback(
+    (event: MouseEvent<HTMLSpanElement>) => {
+      setContentEditable(true);
+      focusMouseEventLocation(editor, element, event);
+    },
+    [editor, element]
+  );
+
   return (
     <Tooltip
       trigger={
@@ -289,8 +313,11 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
                   : varResult?.result.type
               }
               isValue={simpleValue != null}
+              contentEditable={contentEditable}
+              onClick={handleCodeVariableDefinitionClick}
               onDragStartInlineResult={handleDragStartInlineResult}
             >
+              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
               {props.children}
             </CodeVariableDefinition>
           </BlockLengthSynchronizationReceiver>
