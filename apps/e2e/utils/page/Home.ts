@@ -2,9 +2,8 @@ import { app } from '@decipad/config';
 import { Page } from 'playwright';
 
 export const signOut = async (page: Page) => {
-  await page.goto(`${app().urlBase}/api/auth/signout`);
-  await page.waitForSelector('button[type="submit"]');
-  await page.click('button[type="submit"]');
+  await page.goto(`${app().urlBase}/api/clear`);
+  await page.waitForSelector('text=cleared');
 };
 
 export async function setUp(page: Page) {
