@@ -43,6 +43,7 @@ import {
   useMoveNotebookMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
+  useShareWorkspaceWithEmailMutation,
   useUnarchiveNotebookMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
@@ -261,6 +262,8 @@ const Workspace: FC = () => {
       ).map(makeIcons),
     [workspaceData?.padsSharedWithMe?.items]
   );
+
+  const [, shareWorkspace] = useShareWorkspaceWithEmailMutation();
 
   const showNotebooks = useMemo(
     () =>
@@ -517,6 +520,21 @@ const Workspace: FC = () => {
             element={
               <EditWorkspaceModal
                 Heading="h1"
+                workspaceMembers={{
+                  workspaceId: currentWorkspace.id,
+                  workspaceMembers: currentWorkspace.access?.users || [],
+                  onInvite: async (id, email, permissionType) => {
+                    shareWorkspace({
+                      workspaceId: id,
+                      email,
+                      permissionType: permissionType as any,
+                      canComment: true,
+                    }).catch((err) => {
+                      console.error('Failed to share workspace. Error:', err);
+                      toast('Failed to share workspace.', 'error');
+                    });
+                  },
+                }}
                 name={currentWorkspace.name}
                 allowDelete={
                   workspaceData?.workspaces &&

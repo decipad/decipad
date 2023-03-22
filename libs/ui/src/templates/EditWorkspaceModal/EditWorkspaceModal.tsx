@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, useState } from 'react';
 import { Button, InputField } from '../../atoms';
-import { ClosableModal } from '../../organisms';
+import { ClosableModal, WorkspaceMembers } from '../../organisms';
 import { cssVar, p13Medium, p13Regular, setCssVar } from '../../primitives';
 
 type EditWorkspaceModalProps = {
@@ -14,6 +14,8 @@ type EditWorkspaceModalProps = {
   readonly closeHref: string;
   readonly onRename?: (newName: string) => void | Promise<void>;
   readonly onDelete?: () => void | Promise<void>;
+
+  readonly workspaceMembers: ComponentProps<typeof WorkspaceMembers>;
 } & Pick<ComponentProps<typeof ClosableModal>, 'Heading'>;
 
 export const EditWorkspaceModal = ({
@@ -24,6 +26,8 @@ export const EditWorkspaceModal = ({
   closeHref,
   onRename = noop,
   onDelete = noop,
+
+  workspaceMembers,
 
   ...props
 }: EditWorkspaceModalProps): ReturnType<React.FC> => {
@@ -38,6 +42,8 @@ export const EditWorkspaceModal = ({
       title="Workspace settings"
       closeAction={closeHref}
     >
+      <WorkspaceMembers {...workspaceMembers} />
+
       <div css={{ display: 'grid', rowGap: '24px' }}>
         <form
           css={{ display: 'grid', rowGap: '12px' }}
