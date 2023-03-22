@@ -49,6 +49,8 @@ export interface Resource<
   parentResourceUriFromCreateInput?: (args: CreateInputType) => string;
   parentResourceUriFromRecord?: (args: DataTableType) => string;
   pubSubChangeTopic?: string;
+  skipPermissions?: boolean;
+  delegateAccessToParentResource?: boolean;
 }
 
 export interface ResourceResolvers<DataT, GraphqlT, CreateT, UpdateT> {

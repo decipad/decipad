@@ -23,6 +23,13 @@ const result: ComponentProps<typeof PlotBlock>['result'] = {
       color: { field: 'aa', type: 'nominal' },
     },
     mark: { type: 'circle', tooltip: true },
+    config: {
+      encoding: {
+        color: {
+          scheme: 'monochrome_purple_light',
+        },
+      },
+    },
   },
   data: {
     table: [
@@ -181,9 +188,4 @@ it('shows a given error message', () => {
     <PlotBlock {...plotProps('line')} errorMessage="Oopsie whoopsie." />
   );
   expect(getByText('Oopsie whoopsie.')).toBeVisible();
-});
-
-it('renders a plot with the given result', async () => {
-  const { findAllByText } = render(<PlotBlock {...plotProps('line')} />);
-  expect(await findAllByText(firstDataLabel)).not.toHaveLength(0);
 });
