@@ -63,7 +63,7 @@ export const Onboard = () => {
       type: 'action',
       action: 'onboarding screen',
       props: {
-        source: `Screen${Number(step)}finished`,
+        screen: `Screen ${Number(step)} finished`,
       },
     });
   }, [navigate, step, clientEvent]);
