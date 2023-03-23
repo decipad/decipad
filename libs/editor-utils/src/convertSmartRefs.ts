@@ -104,7 +104,7 @@ const handleSmartRefNode = (
   if (
     !curName ||
     node.columnId ===
-    undefined /* legacy, handled in migrateTableColumnSmartRefs */
+      undefined /* legacy, handled in migrateTableColumnSmartRefs */
   ) {
     return false;
   }
@@ -151,8 +151,8 @@ const handleTextNode = (
         find(namesToIds, token.text, null) ??
         namesToIds.flatMap(([[, columnName], [tableId, columnId]]) =>
           inTableId != null &&
-            tableId === inTableId &&
-            columnName === token.text
+          tableId === inTableId &&
+          columnName === token.text
             ? [[columnId, null] as VarAndCol]
             : []
         )?.[0];
