@@ -180,6 +180,50 @@ npx playwright test <<test-name-pattern>>  [--debug]
 
 Interesting options are `--headless` (don't show a window) and `--watch` (don't close after running).
 
+### [WIP] Generating e2e snapshots for CI on MacOS
+
+#### Install & Setup Docker from Scratch
+1. Install Docker Locally
+- On you cmd run `brew install --cask docker`
+
+2. Open Docker App
+- Go to your applications folder
+- Open docker
+
+3. Pull the Playwright docker image
+- On your cmd run `docker pull [mcr.microsoft.com/playwright:v1.31.0-focal](http://mcr.microsoft.com/playwright:v1.31.0-focal)`
+
+4. Run Docker Image
+- On your cmd run `docker run --rm --network host -v $(pwd):/work/ -w /work/ -it [mcr.microsoft.com/playwright:v1.31.0-focal](http://mcr.microsoft.com/playwright:v1.31.0-focal) /bin/bash`
+
+5. Update + add missing packages
+- On your cmd run `apt-get update && apt-get install build-essential -y`
+
+6. Install Packages
+- On your cmd run `yarn`
+
+7. Install Missing Browsers
+- On your cmd run `npx playwright install`
+
+#### Generate Snapshots
+1. Open Docker APP
+
+2. Run Docker Image
+```bash
+yarn dockersnapshots
+```
+
+3. Run the server 
+```bash
+yarn serve:all &
+```
+
+4. Update the snapshots
+```bash
+cd apps/e2e 
+npx playwright test --update-snapshots
+```
+
 ## If your deployment failed
 
 You will see a message like this:
