@@ -2,6 +2,10 @@
 sidebar_position: 9
 ---
 
+
+* stripunits
+* getunit
+
 # Define a Unit
 
 ## Understanding units
