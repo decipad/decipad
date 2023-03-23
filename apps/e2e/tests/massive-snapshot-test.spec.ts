@@ -74,7 +74,7 @@ test.describe('Loading and snapshot of big notebook', () => {
 
   // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link', async () => {
-    await page.waitForSelector('role=button[name="Link Copy"]');
+    await page.waitForSelector('[data-test-id="copy-published-link"]');
 
     publishedNotebookPage = await randomUser.newPage();
 
