@@ -57,6 +57,7 @@ import {
   LiveConnectionVarNameElement,
   SliderElement,
   VariableDefinitionElement,
+  LiveConnectionPathElement,
 } from './interactive-elements';
 import {
   DeprecatedTableInputElement,
@@ -264,6 +265,7 @@ export type BlockElement =
   // Special elements
   | InteractiveElement
   | LiveConnectionVarNameElement
+  | LiveConnectionPathElement
   // Table elements
   | DeprecatedTableInputElement
   | TableElement

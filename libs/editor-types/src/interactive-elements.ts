@@ -18,6 +18,7 @@ import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_LIVE_CONNECTION_PATH,
 } from './element-kinds';
 import type {
   TableCellType,
@@ -46,6 +47,11 @@ export interface LiveConnectionVarNameElement extends BaseElement {
   children: [PlainText];
 }
 
+export interface LiveConnectionPathElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_PATH;
+  children: [PlainText];
+}
+
 // live connection
 
 export type ColIndex = number;
@@ -57,7 +63,7 @@ export interface LiveConnectionElement extends BaseElement {
   externalDataSourceId?: string;
   isFirstRowHeaderRow: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
-  children: [LiveConnectionVarNameElement];
+  children: [LiveConnectionVarNameElement, LiveConnectionPathElement];
 }
 
 // legacy FetchElement
