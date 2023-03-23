@@ -1,35 +1,46 @@
 ---
 sidebar_position: 20
 ---
-
 # Formulas for Dates
 
-Built-in formulas that operate on dates:
+These are built-in formulas that can help you operate on dates.
 
-## max()
+## Find the Youngest Date from a Column - max()
 
-Gets you the maximum date from a list of dates:
+**Syntax:** `max(Column)`
 
-```deci live
-max([date(2050-Jan-01), date(2025-Jun-01)])
-==> day 2050-01-01
-```
+**Example:** 
 
-## min()
+`max([date(2050-Jan-01), date(2025-Jun-01)])`
 
-You can get the maximum date from a list of dates:
+`max(Sales.Dates)`
 
-```deci live
-min([date(2050-Jan-01), date(2025-Jun-01)])
-==> day 2025-06-01
-```
+## Find the Oldest Date from a Column - min()
 
-## contains()
+**Syntax:** `min(Column)`
 
-This operator gives you the ability to check whether a certain range contains a specific date:
+**Example:** 
 
-```deci live
-Range = range(date(2050-Jan-01) through date(2050-Dec-31))
-Range contains date(2050-Feb-02 15:30)
-==> true
-```
+`min([date(2050-Jan-01), date(2025-Jun-01)])`
+
+`min(Sales.Dates)`
+
+## Check if a Range Contains a Date - contains()
+
+This operator allows you to check whether a certain range contains a specific date:
+
+**Syntax:** `[Range] contains [Date]`
+
+**Example:** 
+
+`Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
+
+`Range contains date(2050-Feb-02 15:30)`
+
+## Extract the Year, Month, or Day from a Date - round()
+
+Use the `round()` formula to find the year, month, or day from a given date.
+
+**Syntax:** `round(Date, [year/month/day])`
+
+**Example:** `round(date(2050-Jan-01), year)`
