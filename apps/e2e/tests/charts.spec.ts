@@ -57,6 +57,12 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('initial-pie-chart.png');
   });
 
+  /*
+  test('updates chart name', async () => {
+
+  });
+*/
+
   test('test pie chart menu', async () => {
     await page.getByTestId('chart-settings-button').click();
     const pieChartMenu = await page
