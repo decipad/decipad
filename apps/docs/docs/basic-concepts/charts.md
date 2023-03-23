@@ -5,10 +5,6 @@ draft: true
 
 # Create a Chart
 
-:::caution `Experimental Feature`
-Charts are still in development and are available to everyone to experiment with.
-:::
-
 ## Add a Chart
 
 1.  Type `/` on any paragraph and select **Chart**.
@@ -16,3 +12,9 @@ Charts are still in development and are available to everyone to experiment with
 3.  Connect you chart block to your table data by selecting the table name and by choosing one of the columns for the horizontal values and another for the vertical's.
 
 Each time your table is updated, the chart will be automatically refreshed.
+
+* add a chart from a table
+* add a chart
+* types of charts
+* colors
+* editing labels
