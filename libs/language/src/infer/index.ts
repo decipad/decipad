@@ -239,24 +239,19 @@ const inferPseudoLambdaParamater = (
 };
 
 const inferSeries = (ctx: Context, expr: AST.FunctionCall): Type => {
-  const [initialValues, iterationBody, enumeration] = expr.args[1].args;
+  const [initialValues, iterationBody] = expr.args[1].args;
   const initialValuesType = inferExpression(ctx, initialValues).isColumn();
-  const enumerationType = inferExpression(ctx, enumeration).isColumn();
 
-  return Type.combine(enumerationType, initialValuesType.reduced()).mapType(
-    (initialValues) => {
-      ctx.previousSeriesValues = initialValues;
-      const bodyType = inferExpression(ctx, iterationBody);
+  return Type.combine(initialValuesType.reduced()).mapType((initialValues) => {
+    ctx.previousSeriesValues = initialValues;
+    const bodyType = inferExpression(ctx, iterationBody);
 
-      try {
-        return t
-          .column(bodyType, undefined, enumerationType.indexedBy)
-          .sameAs(initialValuesType);
-      } finally {
-        ctx.previousSeriesValues = undefined;
-      }
+    try {
+      return t.column(bodyType, undefined).sameAs(initialValuesType);
+    } finally {
+      ctx.previousSeriesValues = undefined;
     }
-  );
+  });
 };
 
 const inferStatementInternal = wrap(

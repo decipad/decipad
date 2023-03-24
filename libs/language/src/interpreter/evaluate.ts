@@ -6,6 +6,7 @@ import {
   getDefined,
   getIdentifierString,
   multiplyMultipliers,
+  getInstanceof,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
@@ -21,6 +22,7 @@ import {
   columnFromDateSequence,
   columnFromSequence,
   getColumnLike,
+  Table,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -113,17 +115,28 @@ export async function evaluate(
       const funcArgs = getOfType('argument-list', node.args[1]).args;
 
       if (funcName === 'series') {
+        let tableRowCount: number | undefined;
+        if (realm.assigningTableColumn) {
+          const table = getInstanceof(
+            getDefined(realm.stack.get(realm.assigningTableColumn)),
+            Table
+          );
+          tableRowCount = table.tableRowCount;
+        }
+        console.log('tableRowCount', tableRowCount);
         // implement series
         const initialValues = [
           ...getColumnLike(await evaluate(realm, funcArgs[0])).values,
         ];
         const iterationBody = funcArgs[1];
-        const enumeration = getColumnLike(await evaluate(realm, funcArgs[2]));
+        // const enumeration = getColumnLike(await evaluate(realm, funcArgs[2]));
 
         realm.previousSeriesValues = initialValues;
 
+        const len = tableRowCount as number;
+
         // series([1, 1], #1 + #2, [1..10])
-        for (let i = initialValues.length; i < enumeration.values.length; i++) {
+        for (let i = initialValues.length; i < len; i++) {
           const nextValue = await evaluate(realm, iterationBody);
           initialValues.push(nextValue);
         }
@@ -220,7 +233,14 @@ export async function evaluate(
       return getProperty(tableOrRow, node.args[1]);
     }
     case 'table-column-assign': {
-      return evaluateColumnAssign(realm, node);
+      const tableName = getIdentifierString(node.args[0]);
+      realm.assigningTableColumn = tableName;
+
+      try {
+        return await evaluateColumnAssign(realm, node);
+      } finally {
+        realm.assigningTableColumn = undefined;
+      }
     }
     case 'matrix-assign': {
       return evaluateMatrixAssign(realm, node);

@@ -105,6 +105,7 @@ export const TableCaption: PlateComponent = ({
         onAddChartViewButtonPress={onAddChartViewButtonPress}
         showToggleCollapsedButton={!!parent}
       >
+        {tableBlockId && getExprRef(tableBlockId)}
         {children}
       </EditableTableCaption>
     </div>
