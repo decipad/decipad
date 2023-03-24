@@ -12,8 +12,8 @@ export const LiveConnectionPath: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_PATH);
   return (
-    <span {...attributes}>
-      <LiveConnectionPathUI>{children}</LiveConnectionPathUI>
-    </span>
+    <LiveConnectionPathUI>
+      <div {...attributes}>{children}</div>
+    </LiveConnectionPathUI>
   );
 };

@@ -27,7 +27,6 @@ const importFromArray = (
   options: ImportOptions
 ): Result.Result => {
   if (arr.length === 0) {
-    console.log('importFromArray A');
     return {
       type: {
         kind: 'anything',
@@ -36,14 +35,12 @@ const importFromArray = (
     };
   }
   if (arr.some((elem) => Array.isArray(elem))) {
-    console.log('importFromArray B', arr);
     return importTableFromArray(arr, options);
   }
   const results = arr.map((cell) => importFromUnknownJson(cell, options));
   if (!sameType(results.map(({ type }) => type))) {
     return errorResult('not all elements of array are of same type');
   }
-  console.log('importFromArray C', arr, results[0].type);
   return {
     type: {
       kind: 'column',
@@ -120,7 +117,6 @@ export const importFromUnknownJson = (
     return importFromArray(json, options);
   }
   const tof = typeof json;
-  console.log('importFromUnknownJson', _json, tof);
   if (cohersion?.kind === 'string') {
     return {
       type: {
@@ -144,7 +140,6 @@ export const importFromUnknownJson = (
     tof === 'bigint' ||
     (tof === 'string' && cohersion?.kind === 'number')
   ) {
-    console.log('BANANAS');
     return {
       type: {
         kind: 'number',

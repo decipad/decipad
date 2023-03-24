@@ -79,8 +79,6 @@ export const useLiveConnection = (
     deserialize: deserializeImportResult,
   });
 
-  console.log('result is', result);
-
   useEffect(() => {
     const computerResult = result?.result;
     if (

@@ -4,12 +4,11 @@ export const selectUsingJsonPath = (
   json: unknown,
   jsonPath: string
 ): unknown[] => {
-  console.log('selectUsingJsonPath', json, jsonPath);
   try {
     const result = jp.query(json, jsonPath);
-    // if (result.length === 1) {
-    //   return result[0];
-    // }
+    if (result.length === 1) {
+      return result[0];
+    }
     return result;
   } catch (err) {
     // eslint-disable-next-line no-console

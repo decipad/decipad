@@ -20,7 +20,6 @@ const importFromUnknownResponse = async (
   let result: Result.Result | undefined;
   if (contentType?.startsWith('application/json')) {
     result = importFromUnknownJson(await resp.json(), options);
-    console.log('importFromUnknownJson result =', result);
   } else if (contentType?.startsWith('text/csv')) {
     result = (await importFromCsv(computer, resp, options)) as Result.Result;
   } else if (contentType?.startsWith('application/vnd.apache.arrow')) {

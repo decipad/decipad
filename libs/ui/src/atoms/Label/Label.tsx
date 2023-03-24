@@ -58,10 +58,10 @@ export const Label: React.FC<LabelProps> = ({
       onMouseEnter={useCallback(() => setHovered(true), [])}
       onMouseLeave={useCallback(() => setHovered(false), [])}
     >
-      <label contentEditable={false} css={baseLabelStyles} htmlFor={id}>
+      <label css={baseLabelStyles} htmlFor={id}>
         {children}
       </label>
-      <div contentEditable css={[bubbleStyles, hovered && hoveredBubbleStyles]}>
+      <div css={[bubbleStyles, hovered && hoveredBubbleStyles]}>
         {renderContent(id)}
       </div>
     </div>
