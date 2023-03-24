@@ -5,6 +5,7 @@ import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
+import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
 
 const importTableFromArray = (
   arr: Array<unknown>,
@@ -26,6 +27,7 @@ const importFromArray = (
   options: ImportOptions
 ): Result.Result => {
   if (arr.length === 0) {
+    console.log('importFromArray A');
     return {
       type: {
         kind: 'anything',
@@ -34,12 +36,14 @@ const importFromArray = (
     };
   }
   if (arr.some((elem) => Array.isArray(elem))) {
+    console.log('importFromArray B', arr);
     return importTableFromArray(arr, options);
   }
   const results = arr.map((cell) => importFromUnknownJson(cell, options));
   if (!sameType(results.map(({ type }) => type))) {
     return errorResult('not all elements of array are of same type');
   }
+  console.log('importFromArray C', arr, results[0].type);
   return {
     type: {
       kind: 'column',
@@ -107,14 +111,16 @@ interface ToStringable {
 }
 
 export const importFromUnknownJson = (
-  json: unknown,
-  options: ImportOptions,
+  _json: unknown,
+  { jsonPath, ...options }: ImportOptions,
   cohersion?: TableCellType
 ): Result.Result => {
+  const json = jsonPath ? selectUsingJsonPath(_json, jsonPath) : _json;
   if (Array.isArray(json)) {
     return importFromArray(json, options);
   }
   const tof = typeof json;
+  console.log('importFromUnknownJson', _json, tof);
   if (cohersion?.kind === 'string') {
     return {
       type: {
@@ -138,6 +144,7 @@ export const importFromUnknownJson = (
     tof === 'bigint' ||
     (tof === 'string' && cohersion?.kind === 'number')
   ) {
+    console.log('BANANAS');
     return {
       type: {
         kind: 'number',

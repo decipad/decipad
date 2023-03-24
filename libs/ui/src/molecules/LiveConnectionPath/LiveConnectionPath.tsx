@@ -8,7 +8,7 @@ export const LiveConnectionPath: FC<PropsWithChildren> = ({ children }) => {
         display: 'grid',
       }}
     >
-      <Label renderContent={() => children}>JSON Path:</Label>
+      <Label renderContent={() => children}>Path:</Label>
     </div>
   );
 };
