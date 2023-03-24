@@ -278,12 +278,15 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 
   const onEditorChange = useCallback(() => {
-    if (
-      shouldResetContentEditable(editor, element.id as string, contentEditable)
-    ) {
-      setContentEditable(false);
+    const shouldReset = shouldResetContentEditable(
+      editor,
+      props.element.id as string,
+      contentEditable
+    );
+    if (shouldReset !== null) {
+      setContentEditable(shouldReset);
     }
-  }, [contentEditable, editor, element.id, setContentEditable]);
+  }, [contentEditable, editor, props.element.id, setContentEditable]);
 
   const handleCodeVariableDefinitionClick = useCallback(
     (event: MouseEvent<HTMLSpanElement>) => {

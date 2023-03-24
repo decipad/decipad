@@ -10,22 +10,31 @@ jest.mock('@udecode/plate', () => ({
 describe('shouldResetContentEditable', () => {
   const editor = createTPlateEditor();
 
-  it('returns undefined if contentEditable is false', () => {
+  it('returns true if contentEditable is false and someNode is true', () => {
+    jest.spyOn(plate, 'someNode').mockReturnValue(true);
+
     const result = shouldResetContentEditable(editor, 'node-id', false);
-    expect(result).toBeFalsy();
+    expect(result).toBe(true);
   });
 
-  it('returns false if id matches and contentEditable is true', () => {
+  it('returns null if contentEditable is false and someNode is false', () => {
+    jest.spyOn(plate, 'someNode').mockReturnValue(false);
+
+    const result = shouldResetContentEditable(editor, 'node-id', false);
+    expect(result).toBe(null);
+  });
+
+  it('returns null if contentEditable is true and someNode is true', () => {
     jest.spyOn(plate, 'someNode').mockReturnValue(true);
 
     const result = shouldResetContentEditable(editor, 'node-id', true);
-    expect(result).toBe(false);
+    expect(result).toBe(null);
   });
 
-  it('returns true if id does not match and contentEditable is true', () => {
+  it('returns false if contentEditable is true and someNode is false', () => {
     jest.spyOn(plate, 'someNode').mockReturnValue(false);
 
     const result = shouldResetContentEditable(editor, 'node-id', true);
-    expect(result).toBe(true);
+    expect(result).toBe(false);
   });
 });

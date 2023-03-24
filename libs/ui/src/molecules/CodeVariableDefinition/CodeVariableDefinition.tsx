@@ -87,13 +87,21 @@ export const shouldResetContentEditable = (
   id: string,
   contentEditable: boolean
 ) => {
-  if (!contentEditable) return false;
-
-  return !someNode(editor, {
+  const hasNode = someNode(editor, {
     match: {
       id,
     },
   });
+
+  if (!contentEditable) {
+    if (hasNode) {
+      return true;
+    }
+  } else if (!hasNode) {
+    return false;
+  }
+
+  return null;
 };
 
 export const focusMouseEventLocation = (
