@@ -7,7 +7,7 @@ import {
   LiveConnectionPathElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { insertNodes } from '@udecode/plate';
+import { insertNodes, removeNodes } from '@udecode/plate';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveConnectionPath } from './components/LiveConnectionPath';
@@ -42,7 +42,7 @@ export const createLiveConnectionPlugin = createTPluginFactory({
         (editor) =>
         ([element, path]) => {
           assertElementType(element, ELEMENT_LIVE_CONNECTION);
-          const [, liveConnPath] = element.children;
+          const [, liveConnPath, ...rest] = element.children;
           if (!liveConnPath) {
             insertNodes<LiveConnectionPathElement>(
               editor,
@@ -54,6 +54,9 @@ export const createLiveConnectionPlugin = createTPluginFactory({
               { at: [...path, 1] }
             );
             return true;
+          }
+          if (rest.length > 0) {
+            removeNodes(editor, { at: [...path, 2] });
           }
           return false;
         },
