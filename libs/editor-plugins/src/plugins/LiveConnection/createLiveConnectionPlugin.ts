@@ -5,6 +5,7 @@ import {
   ELEMENT_LIVE_CONNECTION_PATH,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   LiveConnectionPathElement,
+  LiveConnectionVarNameElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { insertNodes, removeNodes } from '@udecode/plate';
@@ -42,7 +43,19 @@ export const createLiveConnectionPlugin = createTPluginFactory({
         (editor) =>
         ([element, path]) => {
           assertElementType(element, ELEMENT_LIVE_CONNECTION);
-          const [, liveConnPath, ...rest] = element.children;
+          const [liveConnVarName, liveConnPath, ...rest] = element.children;
+          if (!liveConnVarName) {
+            insertNodes<LiveConnectionVarNameElement>(
+              editor,
+              {
+                id: nanoid(),
+                type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+                children: [{ text: '' }],
+              },
+              { at: [...path, 1] }
+            );
+            return true;
+          }
           if (!liveConnPath) {
             insertNodes<LiveConnectionPathElement>(
               editor,
