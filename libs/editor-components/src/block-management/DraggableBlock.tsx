@@ -359,14 +359,13 @@ const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const nextNode = getNextNode(editor, { at: currentPath });
   const [nextElement, nextPath] = nextNode || [];
 
-  if (!nextPath) return;
   if (currentLine === '/') return;
   if (!currentPath) return;
 
   const slashAlreadyCreated =
     currentLine !== '' && nextElement && getNodeString(nextElement) === '/';
 
-  if (slashAlreadyCreated) {
+  if (slashAlreadyCreated && nextPath) {
     select(editor, getEndPoint(editor, nextPath));
     focusEditor(editor);
     return;
@@ -375,7 +374,7 @@ const openSlashMenu = (editor: MyEditor, element: MyElement) => {
   const isParagraph = element.type === ELEMENT_PARAGRAPH;
   const createNewParagraph = currentLine || !isParagraph;
 
-  if (createNewParagraph) {
+  if (createNewParagraph && nextPath) {
     insertNodes(
       editor,
       {
