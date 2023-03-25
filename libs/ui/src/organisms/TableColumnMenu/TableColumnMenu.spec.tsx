@@ -2,7 +2,7 @@ import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import type { TableCellType } from '@decipad/editor-types';
 import { ONE } from '@decipad/number';
 import { mockConsoleWarn } from '@decipad/testutils';
-import { render, act } from '@testing-library/react';
+import { render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { getDateType, getNumberType, getStringType } from '../../utils';
@@ -55,7 +55,7 @@ it('shows the sub menu', async () => {
   );
   expect(getByText('trigger')).toBeInTheDocument();
 
-  await act(() => userEvent.click(getByText('trigger')));
+  await userEvent.click(getByText('trigger'));
   expect(handleChangeOpen.mock.calls).toHaveLength(1);
   expect(handleChangeOpen.mock.calls[0][0]).toBe(true);
   rerender(
