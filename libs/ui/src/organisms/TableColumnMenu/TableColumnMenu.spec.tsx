@@ -2,7 +2,7 @@ import { applyCssVars, findParentWithStyle } from '@decipad/dom-test-utils';
 import type { TableCellType } from '@decipad/editor-types';
 import { ONE } from '@decipad/number';
 import { mockConsoleWarn } from '@decipad/testutils';
-import { render } from '@testing-library/react';
+import { render, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ComponentProps } from 'react';
 import { getDateType, getNumberType, getStringType } from '../../utils';
@@ -46,7 +46,7 @@ it('renders the menu only when open', async () => {
 
 it('shows the sub menu', async () => {
   const handleChangeOpen = jest.fn();
-  const { findByText, getByText } = render(
+  const { findByText, getByText, rerender } = render(
     <TableColumnMenu
       {...props}
       trigger={<button>trigger</button>}
@@ -55,7 +55,17 @@ it('shows the sub menu', async () => {
   );
   expect(getByText('trigger')).toBeInTheDocument();
 
-  await userEvent.click(getByText('trigger'));
+  await act(() => userEvent.click(getByText('trigger')));
+  expect(handleChangeOpen.mock.calls).toHaveLength(1);
+  expect(handleChangeOpen.mock.calls[0][0]).toBe(true);
+  rerender(
+    <TableColumnMenu
+      {...props}
+      trigger={<button>trigger</button>}
+      onChangeOpen={handleChangeOpen}
+      open
+    />
+  );
   await userEvent.click(await findByText(/change type/i), {
     pointerEventsCheck: 0,
   });
