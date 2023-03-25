@@ -237,6 +237,23 @@ describe('a list item', () => {
         ],
       },
     ];
+    normalizeEditor(editor, { force: true });
+    expect(editor.children).toMatchObject([
+      {
+        type: ELEMENT_UL,
+        children: [
+          {
+            type: ELEMENT_LI,
+            children: [
+              {
+                type: ELEMENT_LIC,
+                children: [{ text: 'text' }],
+              },
+            ],
+          },
+        ],
+      },
+    ]);
   });
   it('should wrap many texts', () => {
     editor.children = [
