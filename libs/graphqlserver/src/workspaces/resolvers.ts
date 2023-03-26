@@ -306,12 +306,10 @@ export default {
       workspace: Workspace,
       { page }: { page: PageInput }
     ): Promise<PagedResult<PadRecord>> {
-      const notebooks = await pads.getWorkspaceNotebooks({
+      return pads.getWorkspaceNotebooks({
         workspaceId: workspace.id,
         page,
       });
-      console.log('NOTEBOOKS:', notebooks);
-      return notebooks;
     },
   },
 };

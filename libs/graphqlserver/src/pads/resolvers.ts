@@ -85,7 +85,6 @@ const resolvers = {
       opts: { workspaceId: ID; pad: PadInput; sectionId: ID },
       context: GraphqlContext
     ) {
-      console.log('CREATE PAD!');
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
@@ -95,15 +94,11 @@ const resolvers = {
         notebook.section_id = opts.sectionId;
       }
 
-      const newPad = await padResource.create(
+      return padResource.create(
         _,
         { workspaceId: opts.workspaceId, pad: notebook },
         context
       );
-
-      console.log('new pad', newPad);
-
-      return newPad;
     },
     updatePad: padResource.update,
     removePad: padResource.remove,
