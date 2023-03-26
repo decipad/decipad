@@ -23,8 +23,7 @@ const shouldIncludePlugin = (plugin) => {
   );
 };
 
-const shouldOpen =
-  !process.env.DECI_E2E && !process.env.DOCKER_ENV_FOR_SNAPSHOTS;
+const shouldOpen = !process.env.DECI_E2E;
 let devServer;
 if (shouldOpen) {
   devServer = {
