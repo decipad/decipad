@@ -1,11 +1,4 @@
-import {
-  FC,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { getNodeString, insertText, setNodes } from '@udecode/plate';
 import {
   ELEMENT_LIVE_CONNECTION,
@@ -29,7 +22,7 @@ import { varNamify } from '@decipad/utils';
 import { Result } from '@decipad/computer';
 import { ExternalDataSource } from '@decipad/interfaces';
 import { LiveConnectionError } from './LiveConnectionError';
-import { LiveConnectionResultContext } from '../contexts/LiveConnectionResultContext';
+import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
 
 const MAX_CELL_COUNT = 3000;
 
@@ -148,14 +141,14 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
     rawResult: persistedRawResult,
   } = store.get(element) ?? {};
 
-  const resultInContext = useContext(LiveConnectionResultContext);
+  const resultInContext = useLiveConnectionResult();
   useEffect(() => {
     console.log('Hey', {
       result: persistedResult,
       rawResult: persistedRawResult,
     });
     if (resultInContext) {
-      console.log('setting');
+      console.log('setting', persistedRawResult);
       resultInContext.next({
         result: persistedResult,
         rawResult: persistedRawResult,

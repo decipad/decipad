@@ -1,16 +1,19 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { ImportResult } from '@decipad/import';
-import { LiveConnectionResultContext } from '../contexts/LiveConnectionResultContext';
+import { getDefined } from '@decipad/utils';
 import { jsonPathsFromObject } from '../utils/jsonPathsFromObject';
+import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
 
 export const useLiveConnectionPossibleJsonPaths = (): string[] => {
-  const resultInContext = useContext(LiveConnectionResultContext);
+  const result$ = useLiveConnectionResult();
   const [result, setResult] = useState<ImportResult | undefined>();
 
   useEffect(() => {
-    const sub = resultInContext.subscribe(setResult);
+    const sub = getDefined(result$).subscribe(setResult);
     return () => sub.unsubscribe();
-  }, [resultInContext]);
+  }, [result$]);
+
+  console.log('result', result);
 
   return useMemo(
     () =>
