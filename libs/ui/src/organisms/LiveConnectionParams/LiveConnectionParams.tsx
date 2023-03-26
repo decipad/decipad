@@ -4,6 +4,7 @@ import { Settings } from '../../icons';
 import { MenuList, TextInputMenuItem } from '../../molecules';
 import { cssVar, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
 
 const wrapperContainerStyles = css({
   marginBottom: '20px',
@@ -36,11 +37,13 @@ type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
 export interface LiveConnectionParamsProps {
   jsonPath: string;
+  possibleJsonPaths: string[];
   setJsonPath: StringSetter;
 }
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
   jsonPath,
+  possibleJsonPaths,
   setJsonPath,
 }) => {
   const [open, setOpen] = useState<boolean>(false);
@@ -64,6 +67,15 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
         <TextInputMenuItem value={jsonPath ?? ''} onChange={setJsonPath}>
           JSON Path:
         </TextInputMenuItem>
+        {possibleJsonPaths.length > 0 && (
+          <MenuItem>
+            <MenuList itemTrigger={<TriggerMenuItem>Choose</TriggerMenuItem>}>
+              {possibleJsonPaths.map((possibleJsonPath) => (
+                <MenuItem>{possibleJsonPath}</MenuItem>
+              ))}
+            </MenuList>
+          </MenuItem>
+        )}
       </MenuList>
     </div>
   );

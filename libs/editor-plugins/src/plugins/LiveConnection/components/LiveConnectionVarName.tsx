@@ -20,6 +20,7 @@ import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { useCallback, useMemo, useState } from 'react';
 import { NodeEntry } from 'slate';
+import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -74,7 +75,7 @@ export const LiveConnectionVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
-  console.log('parent:', parent);
+  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
 
   const caption = (
     <div {...attributes}>
@@ -89,6 +90,7 @@ export const LiveConnectionVarName: PlateComponent = ({
       <div contentEditable={false}>
         <LiveConnectionParams
           jsonPath={parent?.[0].jsonPath ?? ''}
+          possibleJsonPaths={possibleJsonPaths}
           setJsonPath={useElementMutatorCallback(
             editor,
             parent?.[0],

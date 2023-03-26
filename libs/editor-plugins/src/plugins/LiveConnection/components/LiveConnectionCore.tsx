@@ -1,4 +1,11 @@
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { getNodeString, insertText, setNodes } from '@udecode/plate';
 import {
   ELEMENT_LIVE_CONNECTION,
@@ -22,6 +29,7 @@ import { varNamify } from '@decipad/utils';
 import { Result } from '@decipad/computer';
 import { ExternalDataSource } from '@decipad/interfaces';
 import { LiveConnectionError } from './LiveConnectionError';
+import { LiveConnectionResultContext } from '../contexts/LiveConnectionResultContext';
 
 const MAX_CELL_COUNT = 3000;
 
@@ -32,6 +40,7 @@ export interface LiveConnectionCoreProps {
 
 export interface StoreResult {
   result?: Result.Result;
+  rawResult?: Record<string, unknown> | string;
   error?: Error;
 }
 
@@ -121,10 +130,14 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   useEffect(() => {
     const persistedResult = store.get(element);
     if (result && persistedResult?.result !== result.result) {
-      store.set(element, { result: result.result, error: undefined });
+      store.set(element, result);
       setVersion((v) => v + 1);
     } else if (error && persistedResult?.error !== error) {
-      store.set(element, { result: undefined, error });
+      store.set(element, {
+        result: undefined,
+        error,
+        rawResult: result?.rawResult,
+      });
       setVersion((v) => v + 1);
     }
   }, [element, error, result, store]);
@@ -132,7 +145,23 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   const {
     result: persistedResult = result?.result,
     error: persistedError = error,
+    rawResult: persistedRawResult,
   } = store.get(element) ?? {};
+
+  const resultInContext = useContext(LiveConnectionResultContext);
+  useEffect(() => {
+    console.log('Hey', {
+      result: persistedResult,
+      rawResult: persistedRawResult,
+    });
+    if (resultInContext) {
+      console.log('setting');
+      resultInContext.next({
+        result: persistedResult,
+        rawResult: persistedRawResult,
+      });
+    }
+  }, [persistedRawResult, persistedResult, result, resultInContext]);
 
   const clearCacheAndRetry = useCallback(() => {
     store.set(element, { result: undefined, error: undefined });
