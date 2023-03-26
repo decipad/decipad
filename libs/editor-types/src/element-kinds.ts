@@ -70,7 +70,6 @@ export const ELEMENT_DATA_VIEW_TH = 'data-view-th';
 // live connection
 export const ELEMENT_LIVE_CONNECTION = 'live-conn';
 export const ELEMENT_LIVE_CONNECTION_VARIABLE_NAME = 'live-var-name';
-export const ELEMENT_LIVE_CONNECTION_PATH = 'live-path';
 
 // smart refs
 export const ELEMENT_SMART_REF = 'smart-ref';

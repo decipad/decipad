@@ -6,14 +6,20 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  useElementMutatorCallback,
   useEnsureValidVariableName,
-  useNodePath,
 } from '@decipad/editor-utils';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { EditableLiveDataCaption, Tooltip } from '@decipad/ui';
-import { getNodeString, getParentNode } from '@udecode/plate';
+import { useEditorChange } from '@decipad/react-contexts';
+import {
+  EditableLiveDataCaption,
+  LiveConnectionParams,
+  Tooltip,
+} from '@decipad/ui';
+import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
-import { useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
+import { NodeEntry } from 'slate';
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -21,11 +27,23 @@ export const LiveConnectionVarName: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
-  const path = useNodePath(element);
   const editor = useTEditorRef();
-  const parent = useMemo(
-    () => path && getParentNode<LiveConnectionElement>(editor, path),
-    [editor, path]
+  const [parent, setParent] = useState<
+    NodeEntry<LiveConnectionElement> | undefined
+  >();
+  useEditorChange(
+    setParent,
+    useCallback(
+      (ed) => {
+        const path = findNodePath(ed, element);
+        console.log('CHANGE', path);
+        if (path) {
+          return getParentNode<LiveConnectionElement>(editor, path);
+        }
+        return undefined;
+      },
+      [editor, element]
+    )
   );
 
   const { sourceName, url, returnRange } = useMemo(() => {
@@ -56,6 +74,8 @@ export const LiveConnectionVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
+  console.log('parent:', parent);
+
   const caption = (
     <div {...attributes}>
       <EditableLiveDataCaption
@@ -66,6 +86,16 @@ export const LiveConnectionVarName: PlateComponent = ({
       >
         {children}
       </EditableLiveDataCaption>
+      <div contentEditable={false}>
+        <LiveConnectionParams
+          jsonPath={parent?.[0].jsonPath ?? ''}
+          setJsonPath={useElementMutatorCallback(
+            editor,
+            parent?.[0],
+            'jsonPath'
+          )}
+        />
+      </div>
     </div>
   );
 

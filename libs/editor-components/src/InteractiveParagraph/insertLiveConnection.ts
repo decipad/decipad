@@ -1,7 +1,6 @@
 import { Computer } from '@decipad/computer';
 import {
   ELEMENT_LIVE_CONNECTION,
-  ELEMENT_LIVE_CONNECTION_PATH,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_PARAGRAPH,
   ImportElementSource,
@@ -70,11 +69,6 @@ const justInsertLiveConnection = async ({
         type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
         children: [{ text: '' }],
       },
-      {
-        id: nanoid(),
-        type: ELEMENT_LIVE_CONNECTION_PATH,
-        children: [{ text: '' }],
-      },
     ],
   };
   insertNodes(editor, liveConnEl, {
@@ -126,11 +120,6 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
           {
             id: nanoid(),
             type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-            children: [{ text: '' }],
-          },
-          {
-            id: nanoid(),
-            type: ELEMENT_LIVE_CONNECTION_PATH,
             children: [{ text: '' }],
           },
         ],

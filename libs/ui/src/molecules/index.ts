@@ -60,3 +60,4 @@ export { UnorderedList } from './UnorderedList/UnorderedList';
 export { VariableNameSelector } from './VariableNameSelector/VariableNameSelector';
 export { WidgetDisplay } from './WidgetDisplay/WidgetDisplay';
 export { WorkspaceItem } from './WorkspaceItem/WorkspaceItem';
+export { TextInputMenuItem } from './TextInputMenuItem/TextInputMenuItem';

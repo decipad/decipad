@@ -62,7 +62,7 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
     source: element.source,
     useFirstRowAsHeader: element.isFirstRowHeaderRow,
     columnTypeCoercions: element.columnTypeCoercions,
-    jsonPath: getNodeString(element.children[1]),
+    jsonPath: element.jsonPath,
     maxCellCount: MAX_CELL_COUNT,
     deleted,
     beforeAuthenticate,
