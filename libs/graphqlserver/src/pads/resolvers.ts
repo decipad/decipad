@@ -24,7 +24,6 @@ import { resource } from '@decipad/backend-resources';
 import {
   isAuthenticatedAndAuthorized,
   isAuthorized,
-  loadUser,
   requireUser,
 } from '../authorization';
 import { accessTokenFor } from '../utils/accessTokenFor';
@@ -57,7 +56,6 @@ const resolvers = {
       const workspaceResource = `/workspaces/${workspaceId}`;
       if (await isAuthorized(workspaceResource, context, 'READ')) {
         return getWorkspaceNotebooks({
-          user: loadUser(context),
           workspaceId,
           page,
         });
@@ -87,6 +85,7 @@ const resolvers = {
       opts: { workspaceId: ID; pad: PadInput; sectionId: ID },
       context: GraphqlContext
     ) {
+      console.log('CREATE PAD!');
       const workspaceResource = `/workspaces/${opts.workspaceId}`;
       await isAuthenticatedAndAuthorized(workspaceResource, context, 'WRITE');
 
@@ -101,6 +100,8 @@ const resolvers = {
         { workspaceId: opts.workspaceId, pad: notebook },
         context
       );
+
+      console.log('new pad', newPad);
 
       return newPad;
     },
