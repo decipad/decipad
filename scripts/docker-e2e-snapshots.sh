@@ -11,6 +11,9 @@ trap 'ERROR_CODE=$?; FAILED_COMMAND=$LAST_COMMAND; tput setaf 1; echo "ERROR: co
 
 echo "Starting e2e snapshots script ..."
 
+echo "Running yarn to update node packages ..."
+yarn
+
 if [[ "$OSTYPE" == "darwin"* ]]; then
 
   echo "MacOS detected, using docker to generate snapshots ..."
@@ -34,9 +37,6 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
   echo "Local(MacOS): Pulling Docker Image mcr.microsoft.com/playwright:v${version}-focal ..."
   docker run --rm --network host -v $(pwd):/work/ -w /work/ -it mcr.microsoft.com/playwright:v${version}-focal /bin/bash -c "./scripts/docker-e2e-snapshots-docker.sh"
 fi
-
-echo "Running yarn to update node packages ..."
-yarn
 
 echo "Generating snapshots for CI ..."
 
