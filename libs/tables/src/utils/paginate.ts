@@ -25,12 +25,7 @@ export async function paginate<T1 extends ConcreteRecord, T2>(
   if (cursor) {
     query.ExclusiveStartKey = cursor;
   }
-  console.log('query', query);
-
   const result = await table.query(query);
-
-  console.log('result', result);
-
   const items = result.Items;
   let retItems: T2[];
   if (options.map) {
