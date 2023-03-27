@@ -122,10 +122,9 @@ function stripOffInvalidIdentifierCharacters(varName: string) {
 function useSlateOnBlur(computer: Computer, onBlur: () => void) {
   const selected = useSelected();
   const previouslySelected = useRef(selected);
-  const [firstRun, setFirstRun] = useState(true);
 
   useEffect(() => {
-    if (selected === previouslySelected.current && !firstRun) {
+    if (selected === previouslySelected.current) {
       return;
     }
 
@@ -135,6 +134,5 @@ function useSlateOnBlur(computer: Computer, onBlur: () => void) {
       // Invoke later to make sure to have Computer's latest state
       setTimeout(onBlur, computer.requestDebounceMs);
     }
-    setFirstRun(false);
-  }, [selected, onBlur, computer, firstRun]);
+  }, [selected, onBlur, computer]);
 }
