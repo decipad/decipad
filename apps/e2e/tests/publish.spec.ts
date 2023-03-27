@@ -1,11 +1,10 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
-  ControlPlus,
   focusOnBody,
   keyPress,
   setUp,
   waitForEditorToLoad,
-  waitForNotebookToLoad,
+  waitForNotebookToLoad
 } from '../utils/page/Editor';
 import { Timeouts, withTestUser } from '../utils/src';
 
@@ -63,6 +62,8 @@ test.describe('Simple does publish work test', () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
     await page.locator('[data-test-id="copy-published-link"]').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.typing);
   });
 
   test('it can copy paste the url from the shared notebook', async ({
@@ -70,8 +71,11 @@ test.describe('Simple does publish work test', () => {
   }) => {
     const locatorOfUrl = '[data-testid="paragraph-wrapper"] >> nth=2';
     const fourthParagraph = await page.waitForSelector(locatorOfUrl);
-    await ControlPlus(page, 'v');
-    await focusOnBody(page);
+    fourthParagraph.click();
+    const clipboardText: string = await page.evaluate(
+      'navigator.clipboard.readText()'
+    );
+    await page.keyboard.type(clipboardText);
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.typing);
     sharedPageLocation = await fourthParagraph.textContent();

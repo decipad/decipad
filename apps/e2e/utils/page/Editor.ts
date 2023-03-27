@@ -105,14 +105,9 @@ export async function keyPress(page: Page, k: string) {
 }
 
 export async function ControlPlus(page: Page, key: string) {
-  const platform = await page.evaluate(() => navigator.platform);
-  const isMac = platform.indexOf('Mac') === 0 || platform === 'iPhone';
+  const isMac = process.platform === 'darwin';
   const modifier = isMac ? 'Meta' : 'Control';
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
   await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
 }
 
 export async function navigateToNotebook(page: Page, notebookId: string) {
