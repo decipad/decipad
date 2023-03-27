@@ -1,4 +1,5 @@
 import { onboard } from '@decipad/routing';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   AccountSetupFlow1,
   AccountSetupFlow2,
@@ -6,7 +7,7 @@ import {
   ErrorPage,
 } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useContext } from 'react';
 import {
   Navigate,
   Route,
@@ -47,9 +48,7 @@ export const Onboard = () => {
     return hasValidName ? fullName : '';
   });
 
-  const [username, setUsername] = useState(
-    session?.data?.user?.username ?? '@'
-  );
+  const [username, setUsername] = useState(session?.data?.user?.username ?? '');
 
   const [description, setDescription] = useState(
     userResult.data?.self?.description ?? ''
@@ -57,17 +56,20 @@ export const Onboard = () => {
 
   // Browser navigation between steps.
   const step = useParams()['*'];
+  const clientEvent = useContext(ClientEventsContext);
   const next = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) + 1 }).$);
-  }, [navigate, step]);
+    clientEvent({
+      type: 'action',
+      action: 'onboarding screen',
+      props: {
+        screen: `Screen ${Number(step)} finished`,
+      },
+    });
+  }, [navigate, step, clientEvent]);
   const previous = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) - 1 }).$);
   }, [navigate, step]);
-
-  const handleUsernameChange = (newUsername: string) => {
-    if (username === '@' && newUsername === '') return setUsername('@');
-    setUsername(newUsername);
-  };
 
   const requiresOnboarding = useRequiresOnboarding();
   const redirectPath = PreOnboardingPath.value;
@@ -102,7 +104,7 @@ export const Onboard = () => {
               name={name}
               username={username}
               onChangeName={setName}
-              onChangeUsername={handleUsernameChange}
+              onChangeUsername={setUsername}
               isSubmitting={isSubmitting}
               next={() => {
                 setIsSubmitting(true);
@@ -189,6 +191,13 @@ export const Onboard = () => {
                       );
                     } else {
                       navigate(redirectPath);
+                      clientEvent({
+                        type: 'action',
+                        action: 'onboarding screen',
+                        props: {
+                          screen: `Screen 3 finished`,
+                        },
+                      });
                     }
                   })
                   .finally(() => {

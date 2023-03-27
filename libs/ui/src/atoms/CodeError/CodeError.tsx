@@ -35,7 +35,7 @@ const urlStyles = css({
 
 interface CodeErrorProps {
   message: string;
-  url: string;
+  url?: string;
   detailMessage?: string;
   bracketError?: BracketError;
   defaultDocsMessage?: string;
@@ -53,13 +53,13 @@ const bracketErrorMessage = (err: BracketError) => {
   }
 };
 
-export const CodeError = ({
+export const CodeError: FC<CodeErrorProps> = ({
   message,
   detailMessage,
-  url,
+  url = '/docs',
   bracketError,
   defaultDocsMessage = 'Check our docs',
-}: CodeErrorProps): ReturnType<FC> => {
+}) => {
   const clientEvent = useContext(ClientEventsContext);
   return (
     <Tooltip

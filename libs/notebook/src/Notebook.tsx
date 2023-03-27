@@ -1,24 +1,21 @@
+import { FC, useEffect, useMemo, useState } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useSession } from 'next-auth/react';
 import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useEditorPlugins } from '@decipad/editor';
 import { MyEditor } from '@decipad/editor-types';
 import { useNotebookState } from '@decipad/notebook-state';
-import {
-  ComputerContextProvider,
-  StarterChecklistContextProvider,
-  StarterChecklistInitialState,
-  StarterChecklistStateChange,
-} from '@decipad/react-contexts';
+import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
-import { useSession } from 'next-auth/react';
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import {
   EditorUserInteractionsProvider,
   useEditorUserInteractionsContext,
 } from '../../react-contexts/src/editor-user-interactions';
 import { InitialSelection } from './InitialSelection';
+import { ExternalDataSourcesProvider } from './ExternalDataSourcesProvider';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -40,12 +37,10 @@ export interface NotebookProps {
     file: File
   ) => Promise<undefined | [URL, FormData, string]>;
   onAttached: (handle: string) => Promise<undefined | { url: URL }>;
+  useExternalDataSources: (
+    notebookId: string
+  ) => ExternalDataSourcesContextValue;
 }
-
-type NotebookStarterChecklistProps = {
-  checklistState: StarterChecklistInitialState;
-  onChecklistStateChange: (props: StarterChecklistStateChange) => void;
-};
 
 type InsideNodebookStateProps = Omit<
   NotebookProps,
@@ -63,6 +58,7 @@ const InsideNotebookState = ({
   initialState,
   onEditor,
   onDocsync,
+  useExternalDataSources,
 }: InsideNodebookStateProps) => {
   // User warning
   const toast = useToast();
@@ -77,7 +73,8 @@ const InsideNotebookState = ({
     timedOutLoadingFromRemote,
     hasLocalChanges,
     destroy,
-  } = useNotebookState();
+    isNewNotebook,
+  } = useNotebookState(notebookId);
 
   const interactions = useEditorUserInteractionsContext();
 
@@ -186,63 +183,44 @@ const InsideNotebookState = ({
 
   if (editor) {
     return (
-      <ComputerContextProvider computer={computer}>
-        <Editor
-          notebookId={notebookId}
-          loaded={loaded}
-          isSavedRemotely={editor.isSavedRemotely()}
-          editor={editor}
-          readOnly={readOnly}
-        >
-          <InitialSelection loaded={loaded} editor={editor} />
-        </Editor>
-      </ComputerContextProvider>
+      <ExternalDataSourcesProvider
+        notebookId={notebookId}
+        useExternalDataSources={useExternalDataSources}
+      >
+        <ComputerContextProvider computer={computer}>
+          <Editor
+            notebookId={notebookId}
+            loaded={loaded}
+            isSavedRemotely={editor.isSavedRemotely()}
+            editor={editor}
+            readOnly={readOnly}
+            isNewNotebook={isNewNotebook}
+          >
+            <InitialSelection
+              notebookId={notebookId}
+              loaded={loaded}
+              editor={editor}
+            />
+          </Editor>
+        </ComputerContextProvider>
+      </ExternalDataSourcesProvider>
     );
   }
   return null;
 };
 
-export const Notebook: FC<NotebookStarterChecklistProps & NotebookProps> = (
-  props
-) => {
-  const {
-    checklistState,
-    onChecklistStateChange,
-    getAttachmentForm,
-    onAttached,
-    ...rest
-  } = props;
+export const Notebook: FC<NotebookProps> = (props) => {
+  const { getAttachmentForm, onAttached, ...rest } = props;
   return (
     <EditorUserInteractionsProvider>
-      <NotebookWithChecklist
-        checklistState={checklistState}
-        onChecklistStateChange={onChecklistStateChange}
-      >
+      <>
         <EditorAttachmentsHandler
+          notebookId={rest.notebookId}
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
         <InsideNotebookState {...rest} />
-      </NotebookWithChecklist>
+      </>
     </EditorUserInteractionsProvider>
-  );
-};
-
-const NotebookWithChecklist: FC<
-  NotebookStarterChecklistProps & { children: ReactNode }
-> = ({ checklistState, onChecklistStateChange, children }) => {
-  const { loadedFromLocal, loadedFromRemote, timedOutLoadingFromRemote } =
-    useNotebookState();
-
-  return (
-    <StarterChecklistContextProvider
-      loaded={
-        loadedFromLocal && (loadedFromRemote || timedOutLoadingFromRemote)
-      }
-      initialState={checklistState}
-      onStateChange={onChecklistStateChange}
-    >
-      {children}
-    </StarterChecklistContextProvider>
   );
 };

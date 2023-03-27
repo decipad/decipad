@@ -1,43 +1,13 @@
-import { getDefined } from '@decipad/utils';
 import { N } from '@decipad/number';
-import { fromJS } from '../../value';
-import { InferError, build as t } from '../../type';
-import { col, c, n, l, U } from '../../utils';
-import { mathOperators, mathOperators as operators } from './math-operators';
-import { makeContext, inferExpression } from '../../infer';
+import { getDefined } from '@decipad/utils';
+import { inferExpression, makeContext } from '../../infer';
 import { AST } from '../../parser';
+import { buildType as t, InferError } from '../../type';
+import { c, col, l, n, U } from '../../utils';
+import { fromJS } from '../../value';
+import { mathOperators, mathOperators as operators } from './math-operators';
 
 describe('math operators', () => {
-  it('rounds a number', () => {
-    expect(operators.round.functor?.([t.number(U('bananas'))])).toEqual(
-      t.number(U('bananas'))
-    );
-    expect(
-      operators.round.fn?.([N(1127, 1000), N(2)], [t.number()]).valueOf()
-    ).toBe(1.13);
-    expect(
-      operators.round.fn?.([N(1127, 10), N(0)], [t.number()]).valueOf()
-    ).toBe(113);
-  });
-
-  it('rounds a number and decimal units default to 0', () => {
-    expect(operators.round.fn?.([N(1127, 10)], [t.number()]).valueOf()).toBe(
-      113
-    );
-  });
-
-  it('rounds down a number with decimal units', () => {
-    expect(
-      operators.rounddown.fn?.([N(112799, 1000), N(1)], [t.number()]).valueOf()
-    ).toBe(112.7);
-  });
-
-  it('rounds down a number', () => {
-    expect(
-      operators.rounddown.fn?.([N(1127, 10)], [t.number()]).valueOf()
-    ).toBe(112);
-  });
-
   it('max of a list of numbers', () => {
     expect(operators.max.fnValues?.([fromJS([2, 4, 3])])).toEqual(fromJS(4));
   });
@@ -55,8 +25,8 @@ describe('math operators', () => {
   it('averageif: averages the elements against boolean elements in a second list', () => {
     expect(
       operators.averageif.functor!([
-        t.column(t.number(), 3),
-        t.column(t.boolean(), 3),
+        t.column(t.number()),
+        t.column(t.boolean()),
       ])
     ).toMatchObject(t.number());
 
@@ -91,14 +61,14 @@ describe('math operators', () => {
     expect(operators.ln.fn?.([Math.E])).toBe(1);
   });
 
-  const exponentTestHelper = async (expArg: AST.Expression) => {
+  const exponentTestHelper = (expArg: AST.Expression) => {
     const ctx = makeContext();
-    await inferExpression(ctx, expArg);
+    inferExpression(ctx, expArg);
     return { ctx, expArg };
   };
 
-  it('exponentiates number with unit (1)', async () => {
-    const { ctx, expArg } = await exponentTestHelper(l(2));
+  it('exponentiates number with unit (1)', () => {
+    const { ctx, expArg } = exponentTestHelper(l(2));
     expect(
       operators['**'].functor?.(
         [
@@ -120,8 +90,8 @@ describe('math operators', () => {
     );
   });
 
-  it('exponentiates number with unit (2)', async () => {
-    const { ctx, expArg } = await exponentTestHelper(l('hey'));
+  it('exponentiates number with unit (2)', () => {
+    const { ctx, expArg } = exponentTestHelper(l('hey'));
     expect(
       operators['**'].functor?.(
         [
@@ -143,8 +113,8 @@ describe('math operators', () => {
     );
   });
 
-  it('exponentiates number with unit (3)', async () => {
-    const { ctx, expArg } = await exponentTestHelper(
+  it('exponentiates number with unit (3)', () => {
+    const { ctx, expArg } = exponentTestHelper(
       n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2)))
     );
     expect(
@@ -175,8 +145,8 @@ describe('math operators', () => {
     );
   });
 
-  it('exponentiation allows simple expressions as exponents of unit-ed values', async () => {
-    const { ctx, expArg } = await exponentTestHelper(c('/', l(1), l(2)));
+  it('exponentiation allows simple expressions as exponents of unit-ed values', () => {
+    const { ctx, expArg } = exponentTestHelper(c('/', l(1), l(2)));
     expect(
       operators['**'].functor?.(
         [
@@ -205,10 +175,8 @@ describe('math operators', () => {
     );
   });
 
-  it('exponentiation does not allow >0 dimensioned functions as exponents of unit-ed values', async () => {
-    const { ctx, expArg } = await exponentTestHelper(
-      c('*', col(1, 2, 3), l(2))
-    );
+  it('exponentiation does not allow >0 dimensioned functions as exponents of unit-ed values', () => {
+    const { ctx, expArg } = exponentTestHelper(c('*', col(1, 2, 3), l(2)));
     expect(
       operators['**'].functor?.(
         [
@@ -220,7 +188,7 @@ describe('math operators', () => {
               known: false,
             },
           ]),
-          t.column(t.number(), 3),
+          t.column(t.number()),
         ],
         [l(30), expArg],
         ctx

@@ -16,6 +16,7 @@ import {
 } from '@decipad/backendtypes';
 import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
+import { awsRetry, retry } from '@decipad/retry';
 import assert from 'assert';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { timestamp } from './timestamp';
@@ -59,8 +60,8 @@ const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];
 
 let tablesPromise: Promise<DataTables>;
 
-export default async function tables(userId?: string): Promise<DataTables> {
-  if (tablesPromise && !userId) {
+export const tables = (): Promise<DataTables> => {
+  if (tablesPromise) {
     return tablesPromise;
   }
 
@@ -77,7 +78,7 @@ export default async function tables(userId?: string): Promise<DataTables> {
           );
         }
         for (const observedTable of observedTables) {
-          observe(tables, observedTable, userId);
+          observe(tables, observedTable);
         }
         for (const versionedTable of versionedTables) {
           withWithVersion(tables, tables._doc, versionedTable);
@@ -87,18 +88,12 @@ export default async function tables(userId?: string): Promise<DataTables> {
       .catch(reject);
   });
 
-  if (!userId) {
-    tablesPromise = p;
-  }
+  tablesPromise = p;
 
   return p;
-}
+};
 
-function observe(
-  dataTables: DataTables,
-  tableName: keyof DataTables,
-  userId?: string
-) {
+function observe(dataTables: DataTables, tableName: keyof DataTables) {
   const table = dataTables[tableName] as ConcreteDataTable;
   if (!table) {
     throw new Error(`No table named ${tableName}`);
@@ -108,8 +103,8 @@ function observe(
   }
   table.__deci_observed__ = true;
 
-  table.put = putReplacer(table, tableName, table.put, userId);
-  table.delete = deleteReplacer(table, tableName, table.delete, userId);
+  table.put = putReplacer(table, tableName, table.put);
+  table.delete = deleteReplacer(table, tableName, table.delete);
 }
 
 function randomPublish(eventProbability: number): boolean {
@@ -119,8 +114,7 @@ function randomPublish(eventProbability: number): boolean {
 function putReplacer<T extends ConcreteRecord>(
   table: DataTable<T>,
   tableName: keyof DataTables,
-  method: (doc: T) => Promise<void>,
-  userId?: string
+  method: (doc: T) => Promise<void>
 ): (doc: T, eventProbability?: boolean | number) => Promise<void> {
   return async function replacePut(args: T, eventProbability = false) {
     debug(
@@ -129,7 +123,9 @@ function putReplacer<T extends ConcreteRecord>(
       args,
       eventProbability
     );
-    const ret = await method.call(table, args);
+    const ret = await retry(() => method.call(table, args), awsRetry, {
+      maxTimeout: 5000,
+    });
 
     const publishEvent =
       typeof eventProbability === 'boolean'
@@ -143,11 +139,12 @@ function putReplacer<T extends ConcreteRecord>(
           table: tableName,
           action: 'put',
           args,
-          user_id: userId,
         },
       };
       debug('tables.%s: publishing event `%j`', event);
-      await arc.queues.publish(event);
+      await retry(() => arc.queues.publish(event), awsRetry, {
+        maxTimeout: 5000,
+      });
     } else {
       debug('tables.%s: NOT publishing event', tableName);
     }
@@ -159,8 +156,7 @@ function putReplacer<T extends ConcreteRecord>(
 function deleteReplacer<T extends ConcreteRecord>(
   table: DataTable<T>,
   tableName: keyof DataTables,
-  method: (id: TableRecordIdentifier) => Promise<void>,
-  userId?: string
+  method: (id: TableRecordIdentifier) => Promise<void>
 ): (id: TableRecordIdentifier, noEvents: boolean) => Promise<void> {
   return async function replaceDelete(
     args: TableRecordIdentifier,
@@ -170,16 +166,20 @@ function deleteReplacer<T extends ConcreteRecord>(
     await method.call(table, args);
 
     if (!noEvents) {
-      await arc.queues.publish({
-        name: `${tableName}-changes`,
-        payload: {
-          table: tableName,
-          action: 'delete',
-          args,
-          recordBeforeDelete,
-          user_id: userId,
-        },
-      });
+      await retry(
+        () =>
+          arc.queues.publish({
+            name: `${tableName}-changes`,
+            payload: {
+              table: tableName,
+              action: 'delete',
+              args,
+              recordBeforeDelete,
+            },
+          }),
+        awsRetry,
+        { maxTimeout: 5000 }
+      );
     }
   };
 }
@@ -216,6 +216,7 @@ function enhance(
   };
 
   table.batchGet = async function batchGet(ids: string[]) {
+    debug(tableName + ':batchGet', ids);
     const uniqueIds = unique(ids);
     if (uniqueIds.length < 1) {
       return [];

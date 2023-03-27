@@ -3,6 +3,7 @@ import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
 import { noopPromise } from '@decipad/editor-utils';
 import {
+  createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
@@ -17,7 +18,6 @@ import {
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createEvalPlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
@@ -52,10 +52,12 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
+  createTypeErrorHighlightPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
   createDeduplicateElementIdsPlugin,
+  createDataMappingPlugin,
   createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -81,7 +83,7 @@ import {
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
-import { createDndPlugin } from '@udecode/plate-ui-dnd';
+import { createDndPlugin } from '@udecode/plate-dnd';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -116,6 +118,8 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
+
+      createDataMappingPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,
@@ -155,6 +159,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
+      createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
 
@@ -184,12 +189,17 @@ export const plugins = ({
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
+      createTypeErrorHighlightPlugin(),
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+      // createConvertSmartRefsCursorPlugin(computer, [
+      //   ELEMENT_CODE_LINE,
+      //   ELEMENT_CODE_LINE_V2_CODE,
+      //   ELEMENT_TABLE_COLUMN_FORMULA,
+      // ]),
 
       // language
-      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
       createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),

@@ -1,11 +1,16 @@
-import { Computer, Program } from '@decipad/computer';
+import { AST, Computer, Program } from '@decipad/computer';
 import {
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_SMART_REF,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { assertElementType, getCodeLineSource } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  getCodeLineSource,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import { N } from '@decipad/number';
 import { parseCell } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate';
@@ -19,13 +24,17 @@ const tryParseAsNumber = weakMapMemoizeInteractiveElementOutput(
     const source = getNodeString(sourcetext);
 
     if (source?.trim()) {
-      // First try parsing it as a plain number
-      const parsedInput = await parseCell(
-        computer,
-        { kind: 'number', unit: null },
-        source
-      );
-
+      let parsedInput: AST.Expression | Error | null = null;
+      try {
+        // First try parsing it as a plain number
+        parsedInput = await parseCell(
+          computer,
+          { kind: 'number', unit: null },
+          source
+        );
+      } catch (err) {
+        // do nothing
+      }
       if (!(parsedInput instanceof Error || parsedInput == null)) {
         return parseElementAsVariableAssignment(
           e.id,
@@ -53,7 +62,12 @@ export const parseStructuredCodeLine = weakMapMemoizeInteractiveElementOutput(
     const [vname, sourcetext] = block.children;
 
     if (getCodeLineSource(block.children[1])?.trim()) {
-      const asNumber = await tryParseAsNumber(editor, computer, block);
+      const hasAnySmartRefs = block.children[1].children.some((elm) =>
+        isElementOfType(elm, ELEMENT_SMART_REF)
+      );
+      const asNumber = hasAnySmartRefs
+        ? []
+        : await tryParseAsNumber(editor, computer, block);
 
       if (asNumber.length) {
         return {

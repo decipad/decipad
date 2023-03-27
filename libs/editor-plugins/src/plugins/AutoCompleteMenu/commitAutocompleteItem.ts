@@ -1,10 +1,19 @@
-import { MyEditor } from '@decipad/editor-types';
+import {
+  ELEMENT_SMART_REF,
+  MyEditor,
+  SmartRefElement,
+} from '@decipad/editor-types';
+import { insertNodes } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   deleteText,
   getEditorString,
+  getPointBefore,
   getStartPoint,
   insertText,
+  nanoid,
   select,
+  setSelection,
 } from '@udecode/plate';
 import { BasePoint, Range } from 'slate';
 import type { MenuItem } from './AutoCompleteMenu';
@@ -14,19 +23,49 @@ export const commitAutocompleteItem = (
   at: Range,
   item: MenuItem
 ) => {
-  const characterBefore = getCharacterBeforeCursor(editor, Range.start(at));
+  const pointBefore = Range.start(at);
+  const characterBefore = getCharacterBeforeCursor(editor, pointBefore);
 
   select(editor, at);
   deleteText(editor);
 
+  let toInsert = '';
+
   if (needsSpaceAfter(characterBefore)) {
-    insertText(editor, ' ');
+    toInsert += ' ';
   }
 
-  insertText(editor, item.identifier);
+  toInsert += item.identifier;
 
+  let moveCursorBack;
   if (item.kind !== 'function') {
-    insertText(editor, ' ');
+    toInsert += ' ';
+    moveCursorBack = false;
+  } else {
+    toInsert += '()';
+    moveCursorBack = true;
+  }
+
+  if (!isFlagEnabled('AC_MENU_INSERT_SMART_REF') || !item.blockId) {
+    insertText(editor, toInsert);
+  } else {
+    const smartRef: SmartRefElement = {
+      id: nanoid(),
+      type: ELEMENT_SMART_REF,
+      blockId: item.blockId,
+      columnId: item.columnId || null,
+      children: [{ text: '' }],
+    };
+    insertNodes(editor, smartRef);
+  }
+
+  // Move cursor to before the closing parenthesis
+  if (editor.selection?.focus && moveCursorBack) {
+    const pointToMoveTo = getPointBefore(editor, editor.selection.focus, {
+      distance: 1,
+      unit: 'character',
+    });
+    setSelection(editor, { anchor: pointToMoveTo, focus: pointToMoveTo });
   }
 };
 

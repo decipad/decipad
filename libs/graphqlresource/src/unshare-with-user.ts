@@ -6,8 +6,10 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { UserInputError } from 'apollo-server-lambda';
-import { expectAuthenticatedAndAuthorized } from './authorization';
-import { Resource } from './';
+import { track } from '@decipad/backend-analytics';
+import { expectAuthenticatedAndAuthorized, loadUser } from './authorization';
+import { Resource } from '.';
+import { getResources } from './utils/getResources';
 
 export type UnshareWithUserArgs = {
   id: ID;
@@ -33,11 +35,13 @@ export function unshareWithUser<
     args: UnshareWithUserArgs,
     context: GraphqlContext
   ) {
-    const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+    const resources = await getResources(resourceType, args.id);
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
+    }
     const { permissions } = await tables();
     await permissions.delete({
-      id: `/users/${args.userId}/roles/null${resource}`,
+      id: `/users/${args.userId}/roles/null${resources[0]}`,
     });
 
     const data = await resourceType.dataTable();
@@ -45,6 +49,20 @@ export function unshareWithUser<
     if (!updatedRecord) {
       throw new UserInputError(`no such ${resourceType.humanName}`);
     }
+
+    const user = loadUser(context);
+
+    await track(
+      {
+        userId: user?.id,
+        event: `unshared with user`,
+        properties: {
+          resourceType: resourceType.humanName,
+          resourceId: args.id,
+        },
+      },
+      context
+    );
 
     return updatedRecord;
   };

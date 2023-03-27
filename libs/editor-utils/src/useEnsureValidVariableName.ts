@@ -1,12 +1,12 @@
+import { Computer, identifierRegExpGlobal } from '@decipad/computer';
 import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { findNodePath, getNodeString, insertText } from '@udecode/plate';
-import { useSelected } from 'slate-react';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { BehaviorSubject, Observable, switchMap } from 'rxjs';
 import { useBehaviorSubject } from '@decipad/react-utils';
 import { timeout } from '@decipad/utils';
-import { Computer, identifierRegExpGlobal } from '@decipad/computer';
+import { findNodePath, getNodeString, insertText } from '@udecode/plate';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BehaviorSubject, Observable, switchMap } from 'rxjs';
+import { useSelected } from 'slate-react';
 
 /**
  * Makes sure a variable name is not empty or duplicate
@@ -21,8 +21,8 @@ import { Computer, identifierRegExpGlobal } from '@decipad/computer';
  */
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
-  blockId?: string,
-  defaultVarName = 'Name'
+  blockIds: Array<string | undefined> = [],
+  defaultVarName = 'Unnamed'
 ): string | undefined {
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -37,7 +37,10 @@ export function useEnsureValidVariableName(
       const path = findNodePath(editor, element);
       const currentVarName = getNodeString(element);
 
-      const varExists = computer.variableExists(currentVarName, blockId);
+      const varExists = computer.variableExists(
+        currentVarName,
+        blockIds.filter(Boolean) as string[]
+      );
 
       const message = getVariableValidationErrorMessage({
         varName: currentVarName,
@@ -58,7 +61,14 @@ export function useEnsureValidVariableName(
 
         insertText(editor, newName, { at: path });
       }
-    }, [editor, element, blockId, validationMessage$, defaultVarName, computer])
+    }, [
+      editor,
+      element,
+      blockIds,
+      computer,
+      validationMessage$,
+      defaultVarName,
+    ])
   );
 
   return useBehaviorSubject(validationMessage$, hideMessageLater);

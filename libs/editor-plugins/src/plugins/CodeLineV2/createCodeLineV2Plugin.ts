@@ -20,7 +20,6 @@ import {
   createNormalizeCodeLineV2Plugin,
   createNormalizeCodeLineVarnamePlugin,
 } from './normalization';
-import { createSelectionContainmentPlugin } from './selectionContainmentPlugin';
 
 const createCodeLineRootPlugin = (_computer: Computer) => ({
   key: ELEMENT_CODE_LINE_V2,
@@ -32,11 +31,11 @@ const createCodeLineVarnamePlugin = (_computer: Computer) => ({
   isElement: true,
   component: CodeLineV2Varname,
 });
-const createCodeLineCodeTextPlugin = (_computer: Computer) => ({
+const createCodeLineCodeTextPlugin = (computer: Computer) => ({
   key: ELEMENT_CODE_LINE_V2_CODE,
   isElement: true,
   component: CodeLineV2Code,
-  decorate: decorateCode(ELEMENT_CODE_LINE_V2_CODE),
+  decorate: decorateCode(computer, ELEMENT_CODE_LINE_V2_CODE),
 });
 
 export const createCodeLineV2Plugin = (computer: Computer): MyPlatePlugin => ({
@@ -48,8 +47,6 @@ export const createCodeLineV2Plugin = (computer: Computer): MyPlatePlugin => ({
     createNormalizeCodeLineV2Plugin(),
     createNormalizeCodeLineCodePlugin(computer),
     createNormalizeCodeLineVarnamePlugin(),
-    createSelectionContainmentPlugin(ELEMENT_CODE_LINE_V2_CODE),
-    createSelectionContainmentPlugin(ELEMENT_STRUCTURED_VARNAME),
     createStructuredKeyboard(computer),
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_CODE_LINE_V2',

@@ -1,14 +1,11 @@
 export const availableFlags = [
   'INPUT_COPY',
   'INLINE_BUBBLES',
-  'SHADOW_CODE_LINES',
   'CODE_LINE_NAME_SEPARATED',
-  'UNSAFE_JS_EVAL',
   'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
   'EXPR_REFS',
-  'ONBOARDING_CHECKLIST',
   'COLOR_SIDEBAR',
   'DASHBOARD_STATUS',
   'DASHBOARD_SEARCH',
@@ -17,6 +14,11 @@ export const availableFlags = [
   'ONBOARDING_ACCOUNT_SETUP',
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
+  'DATA_MAPPINGS',
+  'POPULATED_NEW_NOTEBOOK',
+  'ROTATED_DATA_VIEW',
+  'INTEGRATIONS_AUTH',
+  'AC_MENU_INSERT_SMART_REF',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -61,11 +63,17 @@ export const getQueryStringOverrides = (): Flags => {
   return flags;
 };
 
-let overrides: Flags = {};
+let overrides: Flags = {
+  ONBOARDING_ACCOUNT_SETUP: true,
+  SHARE_PAD_WITH_EMAIL: true,
+  CODE_LINE_NAME_SEPARATED: true,
+  EXPR_REFS: true,
+  POPULATED_NEW_NOTEBOOK: true,
+};
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: false };
+const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

@@ -17,9 +17,9 @@ import {
   useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
 } from '../../graphql';
-import { ErrorPage, Frame } from '../../meta';
+import { ErrorPage, Frame, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { useChecklist } from './hooks/useChecklist';
+import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -52,7 +52,6 @@ const Notebook: FC = () => {
     hasLocalChanges,
     hasUnpublishedChanges,
     isReadOnly,
-    isPublic,
     isPublishing,
     icon,
     iconColor,
@@ -76,26 +75,6 @@ const Notebook: FC = () => {
   const [userWorkspaces] = useGetWorkspacesIDsQuery();
 
   const [, renameNotebook] = useRenameNotebookMutation();
-
-  const { checklistState, handleChecklistStateChange } = useChecklist({
-    isPublic,
-  });
-
-  const duplicateNotebook = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Duplicate this notebook',
-    });
-    duplicate();
-  }, [handleChecklistStateChange, duplicate]);
-
-  const publishNotebookWithMetrics = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Share this notebook',
-    });
-    publishNotebook();
-  }, [handleChecklistStateChange, publishNotebook]);
 
   useAnimateMutations();
 
@@ -126,7 +105,11 @@ const Notebook: FC = () => {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
     if (/forbidden/i.test(error?.message)) {
-      return <ErrorPage Heading="h1" wellKnown="403" />;
+      return (
+        <RequireSession>
+          <ErrorPage Heading="h1" wellKnown="403" />
+        </RequireSession>
+      );
     }
     throw error;
   }
@@ -156,10 +139,9 @@ const Notebook: FC = () => {
                 initialState={initialState}
                 onEditor={setEditor}
                 onDocsync={setDocsync}
-                checklistState={checklistState}
-                onChecklistStateChange={handleChecklistStateChange}
                 getAttachmentForm={getAttachmentForm}
                 onAttached={onAttached}
+                useExternalDataSources={useExternalDataSources}
               />
             </Frame>
           }
@@ -190,9 +172,9 @@ const Notebook: FC = () => {
                 hasLocalChanges={hasLocalChanges}
                 hasUnpublishedChanges={hasUnpublishedChanges}
                 isPublishing={isPublishing}
-                duplicateNotebook={duplicateNotebook}
+                duplicateNotebook={duplicate}
                 removeLocalChanges={removeLocalChanges}
-                publishNotebook={publishNotebookWithMetrics}
+                publishNotebook={publishNotebook}
                 unpublishNotebook={unpublishNotebook}
                 inviteEditorByEmail={inviteEditorByEmail}
                 removeEditorById={removeEditorById}

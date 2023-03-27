@@ -33,7 +33,10 @@ export const LiveConnectionVarName: PlateComponent = ({
     const parentUrl = parent?.[0].url;
 
     const sourceParams: SourceUrlParseResponse | undefined =
-      (source && parentUrl != null && parseSourceUrl(source, parentUrl)) ||
+      (source &&
+        parentUrl != null &&
+        !parent?.[0].externalDataSourceId &&
+        parseSourceUrl(source, parentUrl)) ||
       (parentUrl != null && { userUrl: parentUrl }) ||
       undefined;
 
@@ -51,7 +54,7 @@ export const LiveConnectionVarName: PlateComponent = ({
   }, [parent]);
 
   // ensure var name is unique
-  const tooltip = useEnsureValidVariableName(element, parent?.[0].id);
+  const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
   const caption = (
     <div {...attributes}>

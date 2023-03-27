@@ -10,10 +10,10 @@ import {
   isColumnLike,
   Value,
 } from '../value';
-import { build as t } from '../type';
+import { buildType as t } from '../type';
 import { ColumnSlice } from './ColumnSlice';
-import { HypercubeAtIndex } from './HypercubeAtIndex';
-import { SwappedHypercube } from './SwappedHypercube';
+import { LazyAtIndex } from './LazyAtIndex';
+import { SwappedDimensions } from './SwappedDimensions';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 
@@ -27,22 +27,22 @@ const toAdd = jsCol([0, 1, 2]);
 describe.each(
   Object.entries({
     Column: jsCol([1, 2, 3]),
-    HypercubeAtIndex: new HypercubeAtIndex(
+    LazyAtIndex: new LazyAtIndex(
       jsCol([
         [0n, 0n, 0n],
         [1n, 2n, 3n],
       ]),
       1
     ),
-    'SwappedHypercube (doing nothing because 1D)': new SwappedHypercube(
+    'SwappedDimensions (doing nothing because 1D)': new SwappedDimensions(
       jsCol([1, 2, 3]),
       0
     ),
-    createLazyOperation: testLazyOp(addOne, [toAdd], [t.column(t.number(), 3)]),
+    createLazyOperation: testLazyOp(addOne, [toAdd], [t.column(t.number())]),
     'createLazyOperation with named dims': testLazyOp(
       addOne,
       [toAdd],
-      [t.column(t.number(), 3, 'X')]
+      [t.column(t.number(), 'X')]
     ),
     ConcatenatedColumn: new ConcatenatedColumn(jsCol([1]), jsCol([2, 3])),
     ColumnSlice: new ColumnSlice(jsCol([0, 1, 2, 3, 4]), 1, 4),
@@ -119,7 +119,7 @@ describe.each(
       [1n, 2n, 3n],
       [4n, 5n, 6n],
     ]),
-    HypercubeAtIndex: new HypercubeAtIndex(
+    LazyAtIndex: new LazyAtIndex(
       jsCol([
         [
           [0n, 0n, 0n],
@@ -132,7 +132,7 @@ describe.each(
       ]),
       1
     ),
-    SwappedHypercube: new SwappedHypercube(
+    SwappedDimensions: new SwappedDimensions(
       jsCol([
         [1n, 4n],
         [2n, 5n],
@@ -143,22 +143,22 @@ describe.each(
     createLazyOperation: testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3), 2)]
+      [t.column(t.column(t.number()))]
     ),
     'createLazyOperation with named dims': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3, 'X'), 2, 'Y')]
+      [t.column(t.column(t.number(), 'X'), 'Y')]
     ),
     'createLazyOperation with named dims (one unnamed)': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3, 'X'), 2)]
+      [t.column(t.column(t.number(), 'X'))]
     ),
     'createLazyOperation with named dims (other unnamed)': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3), 2, 'X')]
+      [t.column(t.column(t.number()), 'X')]
     ),
   })
 )('Two dimensional tests: %s', (_name, lazyThing: ColumnLike) => {

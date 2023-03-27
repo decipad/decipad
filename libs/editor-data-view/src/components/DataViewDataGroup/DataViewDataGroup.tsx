@@ -1,9 +1,9 @@
 import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { FC, useCallback, useEffect, useState } from 'react';
-import { Subscription } from 'rxjs';
-import { AggregationKind, DataGroup } from '../../types';
-import { Element as GroupElement } from '../../utils/treeToTable';
-import { HeaderProps, SmartProps } from '../DataViewDataLayout';
+import type { Subscription } from 'rxjs';
+import type { AggregationKind, DataGroup } from '../../types';
+import type { Element as GroupElement } from '../../utils/types';
+import type { HeaderProps, SmartProps } from '../DataViewDataLayout';
 
 interface DataViewDataGroupElementProps {
   tableName: string;
@@ -11,11 +11,14 @@ interface DataViewDataGroupElementProps {
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
+  roundings: Array<string | undefined>;
   isFullWidthRow: boolean;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
   groupLength: number;
   index: number;
+  rotate: boolean;
+  isFirstLevel: boolean;
 }
 
 export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
@@ -24,11 +27,14 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   Header,
   SmartCell,
   aggregationType,
+  roundings,
   isFullWidthRow,
   expandedGroups,
   onChangeExpandedGroups,
   groupLength,
   index,
+  rotate,
+  isFirstLevel,
 }) => {
   const [parentHover, setParentHover] = useState(false);
   const [selfHover, setSelfHover] = useState(false);
@@ -76,6 +82,8 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       groupLength={groupLength}
       index={index}
       global={element.global}
+      rotate={rotate}
+      isFirstLevelHeader={isFirstLevel}
     />
   ) : (
     <SmartCell
@@ -83,12 +91,14 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       rowSpan={element.rowspan}
       colSpan={element.colspan}
       column={element.column}
+      roundings={roundings}
       aggregationType={aggregationType}
       onHover={onHover}
       hover={parentHover || selfHover}
       alignRight={isCellAlignRight(element.column?.type)}
       previousColumns={element.previousColumns}
       global={element.global}
+      rotate={rotate}
     />
   );
 };
