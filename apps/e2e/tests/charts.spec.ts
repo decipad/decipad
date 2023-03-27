@@ -63,11 +63,17 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('initial-pie-chart.png');
   });
 
-  /*
   test('updates chart name', async () => {
-
+    await page.getByPlaceholder('Chart title').dblclick();
+    await page.keyboard.type('NewChartName');
+    await page.isVisible("text='NewChartName'");
   });
-*/
+
+  test('puts old chart name back', async () => {
+    await page.getByPlaceholder('Chart title').dblclick();
+    await page.keyboard.type('Chart');
+    await page.isVisible("text='Chart'");
+  });
 
   test('test pie chart menu', async () => {
     await page.getByTestId('chart-settings-button').click();
