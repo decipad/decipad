@@ -261,7 +261,12 @@ invites
 
 pads
   workspace_id *String
+  sequence **Number
   name byWorkspace
+
+pads
+  workspace_id *String
+  name byWorkspaceOnly
 
 sections
   workspace_id *String

@@ -24,7 +24,7 @@ import { ExternalDataSource } from '@decipad/interfaces';
 import { LiveConnectionError } from './LiveConnectionError';
 import { useLiveConnectionResult } from '../contexts/LiveConnectionResultContext';
 
-const MAX_CELL_COUNT = 3000;
+const MAX_CELL_COUNT = 50_000;
 
 export interface LiveConnectionCoreProps {
   element: LiveConnectionElement;
