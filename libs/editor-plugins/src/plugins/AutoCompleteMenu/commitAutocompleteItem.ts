@@ -62,7 +62,7 @@ export const commitAutocompleteItem = (
       columnId,
       children: [{ text: '' }],
     };
-    insertNodes(editor, smartRef);
+    insertNodes(editor, [smartRef, { text: ' ' }]);
   }
 
   // Move cursor to before the closing parenthesis
