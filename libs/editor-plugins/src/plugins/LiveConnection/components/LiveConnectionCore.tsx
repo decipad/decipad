@@ -176,11 +176,12 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
           onAuthenticate={authenticate}
         />
       ) : null}
-      {!persistedError && !persistedResult && (
-        <div>
-          <Spinner />
-        </div>
-      )}
+      {result?.loading ||
+        (!persistedError && !persistedResult && (
+          <div>
+            <Spinner />
+          </div>
+        ))}
     </div>
   );
 };
