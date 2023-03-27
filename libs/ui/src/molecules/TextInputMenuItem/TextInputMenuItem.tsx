@@ -1,9 +1,9 @@
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, PropsWithChildren, useCallback, useRef } from 'react';
+import { justStopPropagation } from '@decipad/react-utils';
 import { Label, MenuItem } from '../../atoms';
 import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
-import { justStopPropagation } from '@decipad/react-utils';
 
 const menuItemStyles = css({
   background: cssVar('backgroundColor'),

@@ -1,8 +1,8 @@
 import { css } from '@emotion/react';
-import { Label, VoidBlock } from '../../atoms';
-import { cssVar, p12Medium } from '../../primitives';
 import { ChangeEvent, useCallback } from 'react';
 import { justStopPropagation } from '@decipad/react-utils';
+import { Label, VoidBlock } from '../../atoms';
+import { cssVar, p12Medium } from '../../primitives';
 
 const selectFontStyles = css(p12Medium);
 
