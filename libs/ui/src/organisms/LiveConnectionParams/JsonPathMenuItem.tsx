@@ -38,7 +38,7 @@ export const JsonPathMenuItem: FC<JsonPathMenuItemProps> = ({
             <JsonPathMenuItem
               selectedJsonPath={selectedJsonPath}
               jsonPaths={jsonPath.children}
-              onSelect={onSelect}
+              onSelect={() => onSelect(jsonPath.fullPathFromRoot)}
               itemTrigger={<TriggerMenuItem>{jsonPath.label}</TriggerMenuItem>}
             />
           ) : (
