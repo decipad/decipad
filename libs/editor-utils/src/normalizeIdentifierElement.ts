@@ -1,6 +1,12 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import {
+  getNodeString,
+  insertText,
+  isCollapsed,
+  TNodeEntry,
+} from '@udecode/plate';
 import { MyEditor } from '@decipad/editor-types';
+import { Path } from 'slate';
 
 export const normalizeIdentifierElement = (
   editor: MyEditor,
@@ -8,6 +14,8 @@ export const normalizeIdentifierElement = (
   getUniqueName?: () => string
 ): boolean => {
   const text = getNodeString(node);
+  const { selection } = editor;
+
   const replacement =
     text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
   if (replacement !== text) {
@@ -15,7 +23,12 @@ export const normalizeIdentifierElement = (
     return true;
   }
 
-  if (getUniqueName && text.length === 0) {
+  if (
+    getUniqueName &&
+    text.length === 0 &&
+    isCollapsed(selection) &&
+    !Path.isCommon(selection?.anchor.path || [], path)
+  ) {
     insertText(editor, getUniqueName(), { at: path });
     return true;
   }
