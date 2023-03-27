@@ -123,7 +123,11 @@ export const TableHeaderCell: PlateComponent = ({
   const { type: inferredType } = useColumnInferredType(element);
 
   const columnResult = computer.getBlockIdResult$.use(element.id);
-  const errorMessage = useEnsureValidVariableName(element, [columnResult?.id]);
+  const errorMessage = useEnsureValidVariableName(
+    element,
+    [columnResult?.id],
+    'Column'
+  );
 
   return (
     <Tooltip
