@@ -11,8 +11,6 @@ trap 'ERROR_CODE=$?; FAILED_COMMAND=$LAST_COMMAND; tput setaf 1; echo "ERROR: co
 
 echo "Starting e2e snapshots script ..."
 
-echo "Running yarn to update node packages ..."
-yarn
 
 if [[ "$OSTYPE" == "darwin"* ]]; then
 
@@ -39,6 +37,9 @@ if [[ "$OSTYPE" == "darwin"* ]]; then
 fi
 
 echo "Generating snapshots for CI ..."
+
+echo "Running yarn to update node packages ..."
+yarn
 
 # Don't open playwright html report
 PWTEST_SKIP_TEST_OUTPUT=1
