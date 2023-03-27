@@ -4,7 +4,7 @@ import {
   keyPress,
   setUp,
   waitForEditorToLoad,
-  waitForNotebookToLoad
+  waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import { Timeouts, withTestUser } from '../utils/src';
 
