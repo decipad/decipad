@@ -111,18 +111,22 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
             ))}
           </MenuList>
         </MenuItem>
-        <TextInputMenuItem value={jsonPath ?? ''} onChange={setJsonPath}>
-          <span css={labelStyles}>JSON Path:</span>
-        </TextInputMenuItem>
-        {possibleJsonPaths.length > 0 && (
-          <JsonPathMenuItem
-            onChangeOpen={() => setSubmenuOpen('jsonPath')}
-            open={subMenuOpen === 'jsonPath'}
-            selectedJsonPath={jsonPath}
-            itemTrigger={<TriggerMenuItem>Select</TriggerMenuItem>}
-            jsonPaths={possibleJsonPaths}
-            onSelect={setJsonPath}
-          />
+        {(!source || source === 'json') && (
+          <>
+            <TextInputMenuItem value={jsonPath ?? ''} onChange={setJsonPath}>
+              <span css={labelStyles}>JSON Path:</span>
+            </TextInputMenuItem>
+            {possibleJsonPaths.length > 0 && (
+              <JsonPathMenuItem
+                onChangeOpen={() => setSubmenuOpen('jsonPath')}
+                open={subMenuOpen === 'jsonPath'}
+                selectedJsonPath={jsonPath}
+                itemTrigger={<TriggerMenuItem>Select</TriggerMenuItem>}
+                jsonPaths={possibleJsonPaths}
+                onSelect={setJsonPath}
+              />
+            )}
+          </>
         )}
       </MenuList>
     </div>
