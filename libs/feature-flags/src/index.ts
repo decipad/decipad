@@ -79,7 +79,6 @@ const queryStringOverrides: Flags = getQueryStringOverrides();
 
 const envDefaults: Record<string, boolean> = {
   test: true,
-  development: true,
 };
 
 const inJest = typeof jest !== 'undefined' || process.env.NODE_ENV === 'test';
