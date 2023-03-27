@@ -25,7 +25,7 @@ function createPadContent(path: string, content: MyElement[]): Promise<void> {
         });
       });
 
-      provider.once('saved', () => {
+      provider.once('flushed', () => {
         resolve();
       });
     } catch (err) {
