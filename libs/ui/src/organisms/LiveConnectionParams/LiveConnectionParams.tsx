@@ -4,7 +4,8 @@ import { Settings } from '../../icons';
 import { MenuList, TextInputMenuItem } from '../../molecules';
 import { cssVar, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { JsonPath, JsonPathMenuItem } from './JsonPathMenuItem';
+import { TriggerMenuItem } from '../../atoms';
 
 const wrapperContainerStyles = css({
   marginBottom: '20px',
@@ -33,15 +34,22 @@ const buttonTextStyles = css(p13Medium, {
   padding: '0 4px',
 });
 
-type StringSetter<T extends string | undefined = string> = (str: T) => void;
+const labelStyles = css({
+  display: 'flex',
+  minWidth: '80px',
+});
 
 export interface LiveConnectionParamsProps {
   jsonPath: string;
-  possibleJsonPaths: string[];
-  setJsonPath: StringSetter;
+  possibleJsonPaths: JsonPath[];
+  setJsonPath: (jsonPath: string) => void;
+  url: string;
+  setUrl: (url: string) => void;
 }
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
+  url,
+  setUrl,
   jsonPath,
   possibleJsonPaths,
   setJsonPath,
@@ -64,17 +72,18 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
           </button>
         }
       >
+        <TextInputMenuItem value={url} onChange={setUrl}>
+          <span css={labelStyles}>URL:</span>
+        </TextInputMenuItem>
         <TextInputMenuItem value={jsonPath ?? ''} onChange={setJsonPath}>
-          JSON Path:
+          <span css={labelStyles}>JSON Path:</span>
         </TextInputMenuItem>
         {possibleJsonPaths.length > 0 && (
-          <MenuItem>
-            <MenuList itemTrigger={<TriggerMenuItem>Choose</TriggerMenuItem>}>
-              {possibleJsonPaths.map((possibleJsonPath) => (
-                <MenuItem>{possibleJsonPath}</MenuItem>
-              ))}
-            </MenuList>
-          </MenuItem>
+          <JsonPathMenuItem
+            itemTrigger={<TriggerMenuItem>Select</TriggerMenuItem>}
+            jsonPaths={possibleJsonPaths}
+            onSelect={setJsonPath}
+          />
         )}
       </MenuList>
     </div>

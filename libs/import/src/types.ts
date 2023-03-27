@@ -47,6 +47,10 @@ export interface ImportResult {
   rawResult?: string | JSON;
 }
 
+export type ImportResultWithMandatoryResult = ImportResult & {
+  result: Result.Result;
+};
+
 export interface SourceUrlParseResponse {
   subsheetName?: string;
   isRange?: boolean;

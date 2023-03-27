@@ -143,12 +143,7 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
 
   const resultInContext = useLiveConnectionResult();
   useEffect(() => {
-    console.log('Hey', {
-      result: persistedResult,
-      rawResult: persistedRawResult,
-    });
     if (resultInContext) {
-      console.log('setting', persistedRawResult);
       resultInContext.next({
         result: persistedResult,
         rawResult: persistedRawResult,

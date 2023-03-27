@@ -80,9 +80,7 @@ export const ColumnResult = ({
   ) : (
     <Table
       isReadOnly={true}
-      columnCount={
-        typeof type.columnSize === 'number' ? type.columnSize : value.length
-      }
+      columnCount={value.length}
       body={
         <>
           {value.map((oneValue, index) => {

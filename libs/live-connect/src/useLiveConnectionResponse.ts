@@ -69,7 +69,7 @@ export const useLiveConnectionResponse = ({
                 }
                 setError(err);
                 if (res) {
-                  if (res.result.type.kind === 'type-error') {
+                  if (res.result?.type.kind === 'type-error') {
                     setError(
                       new Error(
                         formatError('en-US', res.result.type.errorCause)

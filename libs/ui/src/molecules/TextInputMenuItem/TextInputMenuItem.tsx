@@ -3,6 +3,7 @@ import { ChangeEvent, FC, PropsWithChildren, useCallback, useRef } from 'react';
 import { Label, MenuItem } from '../../atoms';
 import { cssVar, p13Medium, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
+import { justStopPropagation } from '@decipad/react-utils';
 
 const menuItemStyles = css({
   background: cssVar('backgroundColor'),
@@ -55,12 +56,9 @@ export const TextInputMenuItem: FC<
             <input
               css={inputStyles}
               defaultValue={value}
-              onClick={(e) => {
-                // Prevent propagation to the MenuItem which will try to select itself
-                // as an option and close the dropdown
-
-                e.stopPropagation();
-              }}
+              // Prevent propagation to the MenuItem which will try to select itself
+              // as an option and close the dropdown
+              onClick={justStopPropagation}
               ref={inputRef}
               onChange={onInternalChange}
               onMouseLeave={() => inputRef.current?.focus()}

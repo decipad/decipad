@@ -1,28 +1,43 @@
-const jsonPathsFromUnknown = (u: unknown): string[] => {
-  if (u == null) {
+export interface JsonPath {
+  label: string;
+  fullPathFromRoot: string;
+  children: JsonPath[];
+}
+
+const jsonPathsFromUnknown = (u: unknown, parentPath = ''): JsonPath[] => {
+  if (u == null || typeof u !== 'object') {
     return [];
   }
-  if (typeof u !== 'object') {
-    return ['']; // self
-  }
   if (Array.isArray(u)) {
-    return ['', ...u.map((_, index) => `[${index}]`)];
+    return [
+      ...u.map((value, index) => {
+        const relativeSelector = `[${index}]`;
+        const fullPathFromRoot = `${parentPath}${relativeSelector}`;
+        return {
+          label: relativeSelector,
+          fullPathFromRoot,
+          children: jsonPathsFromUnknown(value),
+        };
+      }),
+    ];
   }
-  return jsonPathsFromObject(u as Record<string, unknown>, false);
+  return jsonPathsFromObject(u as Record<string, unknown>, parentPath);
 };
 
 export const jsonPathsFromObject = (
   object: Record<string, unknown>,
-  root = true
-): string[] => {
-  const paths = Object.keys(object)
-    .map((key) => {
-      const valuePaths = jsonPathsFromUnknown(object[key]);
-      return valuePaths.map((valuePath) => `.${key}${valuePath}`);
-    })
-    .flat(1);
-  if (root) {
-    return paths.map((p) => p.substring(1));
-  }
+  parentPath = ''
+): JsonPath[] => {
+  const isRoot = parentPath === '';
+  const paths = Object.keys(object).map((key) => {
+    const label = key;
+    const relativeSelector = `${isRoot ? '' : '.'}${label}`;
+    const fullPathFromRoot = `${parentPath}${relativeSelector}`;
+    return {
+      label,
+      fullPathFromRoot,
+      children: jsonPathsFromUnknown(object[key], fullPathFromRoot),
+    };
+  });
   return paths;
 };

@@ -37,7 +37,6 @@ export const LiveConnectionVarName: PlateComponent = ({
     useCallback(
       (ed) => {
         const path = findNodePath(ed, element);
-        console.log('CHANGE', path);
         if (path) {
           return getParentNode<LiveConnectionElement>(editor, path);
         }
@@ -75,8 +74,6 @@ export const LiveConnectionVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
-  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
-
   const caption = (
     <div {...attributes}>
       <EditableLiveDataCaption
@@ -90,12 +87,14 @@ export const LiveConnectionVarName: PlateComponent = ({
       <div contentEditable={false}>
         <LiveConnectionParams
           jsonPath={parent?.[0].jsonPath ?? ''}
-          possibleJsonPaths={possibleJsonPaths}
+          possibleJsonPaths={useLiveConnectionPossibleJsonPaths()}
           setJsonPath={useElementMutatorCallback(
             editor,
             parent?.[0],
             'jsonPath'
           )}
+          url={parent?.[0].url ?? ''}
+          setUrl={useElementMutatorCallback(editor, parent?.[0], 'url')}
         />
       </div>
     </div>

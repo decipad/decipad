@@ -14,13 +14,8 @@ export const LiveConnectionResultContext = createContext<
   LiveConnectionResult$ | undefined
 >(undefined);
 
-export const useLiveConnectionResult = (): LiveConnectionResult$ => {
-  const context = useContext(LiveConnectionResultContext);
-  if (context == null) {
-    throw new Error('LiveConnectionResultContext: No provider with a context');
-  }
-  return context;
-};
+export const useLiveConnectionResult = (): LiveConnectionResult$ | undefined =>
+  useContext(LiveConnectionResultContext);
 
 export const LiveConnectionResultContextProvider: FC<PropsWithChildren> = ({
   children,
