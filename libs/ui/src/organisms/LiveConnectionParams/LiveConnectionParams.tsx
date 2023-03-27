@@ -71,13 +71,17 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
   const [subMenuOpen, setSubmenuOpen] = useState<
     'source' | 'jsonPath' | undefined
   >();
+  const onChangeOpen = useCallback((newOpen: boolean) => {
+    setSubmenuOpen(undefined);
+    setOpen(newOpen);
+  }, []);
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
       <MenuList
         root
         dropdown
-        onChangeOpen={setOpen}
+        onChangeOpen={onChangeOpen}
         open={open}
         // Width hard coded to deal with "Monochrome Yellow", the longest color name :(
         styles={css({ width: '290px' })}
@@ -94,7 +98,7 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
         <MenuItem>
           <MenuList
             onChangeOpen={useCallback(() => setSubmenuOpen('source'), [])}
-            open={subMenuOpen === 'source'}
+            open={open && subMenuOpen === 'source'}
             itemTrigger={
               <TriggerMenuItem>
                 <span css={labelStyles}>Source</span>
@@ -119,7 +123,7 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
             {possibleJsonPaths.length > 0 && (
               <JsonPathMenuItem
                 onChangeOpen={() => setSubmenuOpen('jsonPath')}
-                open={subMenuOpen === 'jsonPath'}
+                open={open && subMenuOpen === 'jsonPath'}
                 selectedJsonPath={jsonPath}
                 itemTrigger={<TriggerMenuItem>Select</TriggerMenuItem>}
                 jsonPaths={possibleJsonPaths}
