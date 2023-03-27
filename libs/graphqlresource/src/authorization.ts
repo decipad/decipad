@@ -23,7 +23,7 @@ export function loadSecret(context: Context): string | undefined {
 }
 
 export async function isAuthorized(
-  resource: string,
+  resources: string[],
   context: Context,
   permissionType: PermissionType = 'READ'
 ): Promise<PermissionType | null> {
@@ -31,7 +31,7 @@ export async function isAuthorized(
   const secret = loadSecret(context);
 
   return isAuthorizedBase({
-    resource,
+    resources,
     user,
     secret,
     minimumPermissionType: permissionType,
@@ -39,11 +39,11 @@ export async function isAuthorized(
 }
 
 export async function expectAuthenticatedAndAuthorized(
-  resource: string,
+  resources: string[],
   context: Context,
   permissionType: PermissionType
 ): Promise<void> {
-  if (!(await isAuthorized(resource, context, permissionType))) {
+  if (!(await isAuthorized(resources, context, permissionType))) {
     throw new ForbiddenError('Forbidden');
   }
 }
