@@ -20,7 +20,15 @@ import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { useCallback, useMemo, useState } from 'react';
 import { NodeEntry } from 'slate';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { css } from '@emotion/react';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
+
+const captionWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '4px',
+});
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -74,8 +82,17 @@ export const LiveConnectionVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
+  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
+  const setJsonPath = useElementMutatorCallback(
+    editor,
+    parent?.[0],
+    'jsonPath'
+  );
+  const setUrl = useElementMutatorCallback(editor, parent?.[0], 'url');
+  const setSource = useElementMutatorCallback(editor, parent?.[0], 'source');
+
   const caption = (
-    <div {...attributes}>
+    <div {...attributes} css={captionWrapperStyles}>
       <EditableLiveDataCaption
         source={sourceName}
         url={url}
@@ -84,19 +101,19 @@ export const LiveConnectionVarName: PlateComponent = ({
       >
         {children}
       </EditableLiveDataCaption>
-      <div contentEditable={false}>
-        <LiveConnectionParams
-          jsonPath={parent?.[0].jsonPath ?? ''}
-          possibleJsonPaths={useLiveConnectionPossibleJsonPaths()}
-          setJsonPath={useElementMutatorCallback(
-            editor,
-            parent?.[0],
-            'jsonPath'
-          )}
-          url={parent?.[0].url ?? ''}
-          setUrl={useElementMutatorCallback(editor, parent?.[0], 'url')}
-        />
-      </div>
+      {isFlagEnabled('LIVE_CONN_OPTIONS') && (
+        <div contentEditable={false}>
+          <LiveConnectionParams
+            jsonPath={parent?.[0].jsonPath ?? ''}
+            possibleJsonPaths={possibleJsonPaths}
+            setJsonPath={setJsonPath}
+            url={parent?.[0].url ?? ''}
+            setUrl={setUrl}
+            source={parent?.[0].source}
+            setSource={setSource}
+          />
+        </div>
+      )}
     </div>
   );
 

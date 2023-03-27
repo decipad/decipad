@@ -1,11 +1,12 @@
 import { css } from '@emotion/react';
-import { FC, useState } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { Settings } from '../../icons';
 import { MenuList, TextInputMenuItem } from '../../molecules';
 import { cssVar, p13Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { JsonPath, JsonPathMenuItem } from './JsonPathMenuItem';
-import { TriggerMenuItem } from '../../atoms';
+import { MenuItem, TriggerMenuItem } from '../../atoms';
+import { ImportElementSource } from '@decipad/editor-types';
 
 const wrapperContainerStyles = css({
   marginBottom: '20px',
@@ -45,16 +46,31 @@ export interface LiveConnectionParamsProps {
   setJsonPath: (jsonPath: string) => void;
   url: string;
   setUrl: (url: string) => void;
+  source?: ImportElementSource;
+  setSource: (source: ImportElementSource) => void;
 }
+
+const sourceTypes: ImportElementSource[] = [
+  'decipad',
+  'gsheets',
+  'csv',
+  'json',
+  'arrow',
+];
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
   url,
   setUrl,
+  source,
+  setSource,
   jsonPath,
   possibleJsonPaths,
   setJsonPath,
 }) => {
   const [open, setOpen] = useState<boolean>(false);
+  const [subMenuOpen, setSubmenuOpen] = useState<
+    'source' | 'jsonPath' | undefined
+  >();
 
   return (
     <div css={[wrapperContainerStyles, hideOnPrint]}>
@@ -75,11 +91,34 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
         <TextInputMenuItem value={url} onChange={setUrl}>
           <span css={labelStyles}>URL:</span>
         </TextInputMenuItem>
+        <MenuItem>
+          <MenuList
+            onChangeOpen={useCallback(() => setSubmenuOpen('source'), [])}
+            open={subMenuOpen === 'source'}
+            itemTrigger={
+              <TriggerMenuItem>
+                <span css={labelStyles}>Source</span>
+              </TriggerMenuItem>
+            }
+          >
+            {sourceTypes.map((sourceType) => (
+              <MenuItem
+                selected={sourceType === source}
+                onSelect={() => setSource(sourceType)}
+              >
+                {sourceType}
+              </MenuItem>
+            ))}
+          </MenuList>
+        </MenuItem>
         <TextInputMenuItem value={jsonPath ?? ''} onChange={setJsonPath}>
           <span css={labelStyles}>JSON Path:</span>
         </TextInputMenuItem>
         {possibleJsonPaths.length > 0 && (
           <JsonPathMenuItem
+            onChangeOpen={() => setSubmenuOpen('jsonPath')}
+            open={subMenuOpen === 'jsonPath'}
+            selectedJsonPath={jsonPath}
             itemTrigger={<TriggerMenuItem>Select</TriggerMenuItem>}
             jsonPaths={possibleJsonPaths}
             onSelect={setJsonPath}

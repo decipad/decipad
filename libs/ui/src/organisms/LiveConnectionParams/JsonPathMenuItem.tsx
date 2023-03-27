@@ -10,25 +10,33 @@ export interface JsonPath {
 }
 
 export interface JsonPathMenuItemProps {
+  onChangeOpen?: (open: boolean) => void;
+  open?: boolean;
+  selectedJsonPath: string;
   jsonPaths: JsonPath[];
   onSelect?: (selected: string) => void;
   itemTrigger: ReactNode;
 }
 
 export const JsonPathMenuItem: FC<JsonPathMenuItemProps> = ({
+  onChangeOpen,
+  open,
+  selectedJsonPath,
   jsonPaths,
   onSelect = noop,
   itemTrigger,
 }) => {
   return (
-    <MenuList itemTrigger={itemTrigger}>
+    <MenuList itemTrigger={itemTrigger} onChangeOpen={onChangeOpen} open={open}>
       {jsonPaths.map((jsonPath, index) => (
         <MenuItem
           key={index}
+          selected={selectedJsonPath === jsonPath.fullPathFromRoot}
           onSelect={() => onSelect(jsonPath.fullPathFromRoot)}
         >
           {jsonPath.children.length ? (
             <JsonPathMenuItem
+              selectedJsonPath={selectedJsonPath}
               jsonPaths={jsonPath.children}
               onSelect={onSelect}
               itemTrigger={<TriggerMenuItem>{jsonPath.label}</TriggerMenuItem>}
