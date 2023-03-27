@@ -1,5 +1,10 @@
 import { identifierRegExpGlobal } from '@decipad/computer';
-import { getNodeString, insertText, TNodeEntry } from '@udecode/plate';
+import {
+  getNodeString,
+  insertText,
+  isCollapsed,
+  TNodeEntry,
+} from '@udecode/plate';
 import { MyEditor } from '@decipad/editor-types';
 import { Path } from 'slate';
 
@@ -23,10 +28,12 @@ export const normalizeIdentifierElement = (
    * We already have a hook that handles this but on copy the table can come
    * unnamed.
    */
+
   if (
     getUniqueName &&
     text.length === 0 &&
-    !Path.isDescendant(selection?.anchor.path || [-1], path)
+    isCollapsed(selection) &&
+    !Path.equals(selection?.anchor.path || [-1], path)
   ) {
     insertText(editor, getUniqueName(), { at: path });
     return true;
