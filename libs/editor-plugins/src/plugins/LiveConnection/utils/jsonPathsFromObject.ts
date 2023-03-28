@@ -16,7 +16,7 @@ const jsonPathsFromUnknown = (u: unknown, parentPath = ''): JsonPath[] => {
         return {
           label: relativeSelector,
           fullPathFromRoot,
-          children: jsonPathsFromUnknown(value),
+          children: jsonPathsFromUnknown(value, fullPathFromRoot),
         };
       }),
     ];
