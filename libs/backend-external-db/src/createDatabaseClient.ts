@@ -27,11 +27,11 @@ export const createDatabaseClient = (_url: string) => {
     client: driverForClient[client] ?? client,
     debug: true,
     connection: {
-      port: Number(url.port),
       user: url.username,
       password: url.password,
+      port: client !== 'sqlite' ? undefined : Number(url.port),
       database: client !== 'sqlite' ? url.pathname : undefined,
-      filename: client === 'sqlite' ? url.pathname : undefined,
+      filename: client === 'sqlite' ? `/${url.pathname}` : undefined,
     },
   };
   console.log('knex client config', clientConfig);
