@@ -2,38 +2,45 @@ import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from 'playwright';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
-import { navigateToPlayground } from './Playground';
+import { navigateToPlayground, isOnPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
-  showChecklist?: boolean;
   featureFlags?: Record<Flag, boolean>;
 }
 
-export async function waitForEditorToLoad(
-  page: Page,
-  options: SetupOptions = { showChecklist: false }
-) {
-  await page.waitForSelector('[data-slate-editor] h1', {
-    timeout: 30_000,
+export async function waitForEditorToLoad(page: Page) {
+  await page.waitForSelector('[data-testid="notebook-title"]', {
+    timeout: 50_000,
   });
-
-  if (!options.showChecklist) {
-    const checklist = page.locator('text=Hide this forever');
-    if ((await checklist.count()) > 0) {
-      await page.waitForSelector('text="Hide this forever"');
-      const starterChecklist = page.locator('text="Hide this forever"');
-      await starterChecklist.click();
+  await page.locator('[data-testid="notebook-title"]').click({
+    timeout: 50_000,
+  });
+  if (!isOnPlayground(page)) {
+    if (await page.isVisible('text=/clear all/i')) {
+      await page.click('text=/clear all/i');
+      await page.locator('[data-testid="notebook-title"]').click({
+        timeout: 50_000,
+      });
     }
   }
+}
 
-  await page.locator('[data-slate-editor] h1').click();
+export async function waitForNotebookToLoad(page: Page) {
+  await page.waitForSelector('[data-testid="notebook-title"]', {
+    timeout: 50_000,
+  });
 }
 
 interface SetupProps {
   page: Page;
   context: BrowserContext;
+}
+
+function isOnNotebook(page: Page | URL): boolean {
+  const url = page instanceof URL ? page : new URL(page.url());
+  return url.pathname.match(/\/n\//) !== null;
 }
 
 export async function setUp(
@@ -46,10 +53,10 @@ export async function setUp(
   await navigateToWorkspacePage(page);
   if (createAndNavigateToNewPad) {
     await Promise.all([
-      page.waitForNavigation({ url: '/n/*' }),
+      page.waitForNavigation({ url: isOnNotebook }),
       clickNewPadButton(page),
     ]);
-    await waitForEditorToLoad(page, options);
+    await waitForEditorToLoad(page);
   }
   if (featureFlags) {
     const url = new URL(page.url());
@@ -57,7 +64,7 @@ export async function setUp(
       url.searchParams.set(flagName, value.toString());
     }
     page.goto(url.toString());
-    await waitForEditorToLoad(page, options);
+    await waitForEditorToLoad(page);
   }
   if (createAndNavigateToNewPad) {
     await page.waitForSelector('[data-slate-editor] h1');
@@ -83,7 +90,9 @@ export async function getPadName(page: Page) {
 }
 
 export async function focusOnBody(page: Page) {
-  const firstP = await page.waitForSelector('[data-slate-editor] p >> nth=0');
+  const firstP = await page.waitForSelector(
+    '[data-testid="paragraph-wrapper"] >> nth=0'
+  );
   await firstP.click();
 }
 

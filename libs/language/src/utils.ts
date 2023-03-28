@@ -1,10 +1,11 @@
 import DeciNumber, { N, ONE } from '@decipad/number';
 import { Class } from 'utility-types';
-import type { AST, Unit } from '.';
+import { AST, Unit } from '.';
 
 export { date } from './date';
 
 type WalkFn = (node: AST.Node, path: number[]) => void;
+type MutateFn = (node: AST.Node, path: number[]) => AST.Node;
 
 export const DEFAULT_PRECISION = 10;
 export const MAX_PRECISION = 15;
@@ -20,14 +21,35 @@ export const walkAst = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
   }
 };
 
-export function n<K extends AST.Node['type'], N extends AST.TypeToNode[K]>(
-  type: K,
-  ...args: N['args']
-): N {
-  const node: N = {
+export const mutateAst = (
+  node: AST.Node,
+  fn: MutateFn,
+  path: number[] = []
+): AST.Node => {
+  const newNode = fn(node, path);
+  if (newNode !== node) {
+    return newNode;
+  }
+
+  for (let index = 0; index < node.args.length; index++) {
+    const arg = node.args[index];
+    if (isNode(arg)) {
+      const newNode = mutateAst(arg, fn, [...path, index]);
+      node.args[index] = newNode;
+    }
+  }
+
+  return node;
+};
+
+export function n<
+  NodeType extends AST.Node['type'],
+  Node extends Extract<AST.Node, { type: NodeType }>
+>(type: NodeType, ...args: Node['args']): Node {
+  const node = {
     type,
     args,
-  } as unknown as N;
+  } as unknown as Node;
 
   return node;
 }
@@ -207,7 +229,7 @@ export function prop(thing: string | AST.Expression, propName: string) {
 
 export function getOfType<
   K extends AST.Node['type'],
-  N extends AST.TypeToNode[K]
+  N extends Extract<AST.Node, { type: K }>
 >(desiredType: K, node: AST.Node): N {
   if (getDefined(node).type !== desiredType) {
     throw new Error(`getOfType: expected ${desiredType}, found ${node.type}`);
@@ -322,14 +344,21 @@ export const getDefined = <T>(
 export const getInstanceof = <T>(
   thing: T | unknown,
   cls: Class<T>,
-  message = `getInstanceof expected an instance of ${
-    cls?.name ?? 'a specific class'
-  } and got ${(thing as { constructor: { name: string } })?.constructor?.name}`
+  message?: string
 ): T => {
   if (thing instanceof cls) {
     return thing as T;
   } else {
-    throw new Error(`panic: ${message}`);
+    throw new Error(
+      `panic: ${
+        message ??
+        `getInstanceof expected an instance of ${
+          cls?.name ?? 'a specific class'
+        } and got ${
+          (thing as { constructor: { name: string } })?.constructor?.name
+        }`
+      }`
+    );
   }
 };
 

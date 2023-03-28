@@ -8,6 +8,7 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
+  DashboardPlaceholder,
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
@@ -16,6 +17,7 @@ import {
   FC,
   lazy,
   useCallback,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -28,7 +30,6 @@ import {
   useParams,
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
-import { loadNotebooks } from '../../App';
 import {
   useCreateNotebookMutation,
   useCreateSectionMutation,
@@ -39,6 +40,7 @@ import {
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
+  useMoveNotebookMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
   useUnarchiveNotebookMutation,
@@ -48,9 +50,10 @@ import {
   useUpdateSectionMutation,
   useUpdateUserMutation,
   useUserQuery,
-} from '../../graphql';
+} from '@decipad/graphql-client';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
+import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -72,16 +75,19 @@ const loadEditUserModal = () =>
   import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
 const EditUserModal = lazy(loadEditUserModal);
 
+export const loadNotebooks = () =>
+  import(/* webpackChunkName: "notebooks" */ '../../notebooks/Notebooks');
+
 // prefetch
 loadTopbar().then(loadNotebookList).then(loadSidebar);
 
 const Workspace: FC = () => {
-  const { show, showNewMessages } = useIntercom();
+  const { show, showNewMessage } = useIntercom();
 
   const showFeedback = useCallback(() => {
     show();
-    showNewMessages();
-  }, [show, showNewMessages]);
+    showNewMessage();
+  }, [show, showNewMessage]);
 
   const { workspaceId } = useRouteParams(workspaces({}).workspace);
   const currentWorkspaceRoute = workspaces({}).workspace({
@@ -96,6 +102,8 @@ const Workspace: FC = () => {
     )) || { params: { sectionId: null } };
   const sectionId = params?.sectionId;
   const isArchivePage = maybeWorkspaceFolder === 'archived';
+  const isSharedPage = maybeWorkspaceFolder === 'shared';
+
   const { data: session } = useSession();
   const { data: user } = useUserQuery()[0];
 
@@ -106,24 +114,76 @@ const Workspace: FC = () => {
   const [name, setName] = useState(user?.self?.name || '');
   const [username, setUsername] = useState(user?.self?.username || '');
   const [description, setDescription] = useState(user?.self?.description || '');
-  const [result] = useGetWorkspacesQuery();
+  const [result, refetch] = useGetWorkspacesQuery({
+    requestPolicy: 'network-only',
+  });
 
-  const createNotebook = useCreateNotebookMutation()[1];
-  const deleteNotebook = useUpdateNotebookArchiveMutation()[1]; // soft delete
-  const finalDeleteNotebook = useDeleteNotebookMutation()[1];
-  const duplicateNotebook = useDuplicateNotebookMutation()[1];
-  const importNotebook = useImportNotebookMutation()[1];
-  const createWorkspace = useCreateWorkspaceMutation()[1];
-  const renameWorkspace = useRenameWorkspaceMutation()[1];
-  const deleteWorkspace = useDeleteWorkspaceMutation()[1];
-  const changeNotebookStatus = useUpdateNotebookStatusMutation()[1];
-  const updateUser = useUpdateUserMutation()[1];
-  const setUsernameMutation = useSetUsernameMutation()[1];
-  const unarchiveNotebook = useUnarchiveNotebookMutation()[1];
-  const createSection = useCreateSectionMutation()[1];
-  const deleteSection = useDeleteSectionMutation()[1];
-  const editSection = useUpdateSectionMutation()[1];
-  const movePadToSection = useUpdateSectionAddNotebookMutation()[1];
+  const createNotebook = useMutationResultHandler(
+    useCreateNotebookMutation()[1],
+    'Failed to create notebook'
+  );
+  const deleteNotebook = useMutationResultHandler(
+    useUpdateNotebookArchiveMutation()[1],
+    'Failed to remove notebook'
+  ); // soft delete
+  const finalDeleteNotebook = useMutationResultHandler(
+    useDeleteNotebookMutation()[1],
+    'Failed to remove notebook'
+  );
+  const duplicateNotebook = useMutationResultHandler(
+    useDuplicateNotebookMutation()[1],
+    'Failed to duplicate notebook'
+  );
+  const moveNotebook = useMutationResultHandler(
+    useMoveNotebookMutation()[1],
+    'Failed to move notebook to workspace.'
+  );
+  const importNotebook = useMutationResultHandler(
+    useImportNotebookMutation()[1],
+    'Failed to import notebook.'
+  );
+  const createWorkspace = useMutationResultHandler(
+    useCreateWorkspaceMutation()[1],
+    'Failed to create workspace'
+  );
+  const renameWorkspace = useMutationResultHandler(
+    useRenameWorkspaceMutation()[1],
+    'Failed to rename workspace'
+  );
+  const deleteWorkspace = useMutationResultHandler(
+    useDeleteWorkspaceMutation()[1],
+    'Failed to remove workspace'
+  );
+  const changeNotebookStatus = useMutationResultHandler(
+    useUpdateNotebookStatusMutation()[1]
+  );
+  const updateUser = useMutationResultHandler(
+    useUpdateUserMutation()[1],
+    'Failed to save user'
+  );
+  const setUsernameMutation = useMutationResultHandler(
+    useSetUsernameMutation()[1],
+    'Could not change your username'
+  );
+  const unarchiveNotebook = useMutationResultHandler(
+    useUnarchiveNotebookMutation()[1]
+  );
+  const createSection = useMutationResultHandler(
+    useCreateSectionMutation()[1],
+    'Failed to create section'
+  );
+  const deleteSection = useMutationResultHandler(
+    useDeleteSectionMutation()[1],
+    'Failed to remove section'
+  );
+  const editSection = useMutationResultHandler(
+    useUpdateSectionMutation()[1],
+    'Failed to save section'
+  );
+  const movePadToSection = useMutationResultHandler(
+    useUpdateSectionAddNotebookMutation()[1],
+    'Failed to move notebook to section'
+  );
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
@@ -142,7 +202,8 @@ const Workspace: FC = () => {
     setCtaDismissed(true);
   }, []);
 
-  const { data: workspaceData } = result;
+  const { data: workspaceData, fetching: isFetching } = result;
+  const fetching = isFetching || !workspaceData;
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
@@ -151,15 +212,26 @@ const Workspace: FC = () => {
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
     useMemo(() => {
+      const sections = currentWorkspace?.sections || [];
+
+      if (isArchivePage) return { type: 'archived', sections };
+      if (isSharedPage) return { type: 'shared', sections };
+
       return {
-        type: isArchivePage ? 'archived' : sectionId ? 'section' : 'workspace',
-        sections: currentWorkspace?.sections || [],
+        type: sectionId ? 'section' : 'workspace',
+        sections,
       };
-    }, [isArchivePage, sectionId, currentWorkspace]);
+    }, [isArchivePage, isSharedPage, sectionId, currentWorkspace]);
 
   const filterNotebooks = useMemo(() => {
     return filterPads({ page: pageInfo.type });
   }, [pageInfo]);
+
+  useEffect(() => {
+    if (!isSharedPage) return;
+
+    refetch();
+  }, [refetch, isSharedPage]);
 
   const allSectionNotebooks = useMemo(
     () =>
@@ -181,45 +253,55 @@ const Workspace: FC = () => {
     [currentWorkspace?.pads?.items, filterNotebooks]
   );
 
+  const sharedNotebooks = useMemo(
+    () =>
+      sortBy(
+        workspaceData?.padsSharedWithMe?.items,
+        (item) => -Date.parse(item.createdAt)
+      ).map(makeIcons),
+    [workspaceData?.padsSharedWithMe?.items]
+  );
+
   const showNotebooks = useMemo(
     () =>
-      sectionId
+      isSharedPage
+        ? sharedNotebooks
+        : sectionId
         ? allSectionNotebooks && allSectionNotebooks.length > 0
           ? allSectionNotebooks
           : []
         : allNotebooks,
-    [allNotebooks, allSectionNotebooks, sectionId]
+    [
+      allNotebooks,
+      allSectionNotebooks,
+      sharedNotebooks,
+      isSharedPage,
+      sectionId,
+    ]
   );
+
+  if (fetching) {
+    return <DashboardPlaceholder />;
+  }
 
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
   const handleCreateNotebook = async () => {
-    try {
-      const args = {
-        workspaceId,
-        sectionId,
-        name: 'My notebook title',
-      };
+    const args = {
+      workspaceId,
+      sectionId,
+      name: 'My notebook title',
+    };
 
-      const { data: createdNotebookData, error } = await createNotebook(args);
-      if (error) {
-        console.error('Failed to create notebook. Error:', error);
-        toast('Failed to create notebook.', 'error');
-      } else if (!createdNotebookData) {
-        console.error('Failed to create notebook. Received empty response.');
-        toast('Failed to create notebook.', 'error');
-      } else {
-        navigate(
-          notebooks({}).notebook({
-            notebook: createdNotebookData.createPad,
-          }).$
-        );
-      }
-    } catch (err) {
-      console.error('Failed to create notebook. Error:', err);
-      toast('Failed to create notebook.', 'error');
+    const createdNotebookData = await createNotebook(args);
+    if (createdNotebookData != null) {
+      navigate(
+        notebooks({}).notebook({
+          notebook: createdNotebookData.createPad,
+        }).$
+      );
     }
   };
 
@@ -242,7 +324,7 @@ const Workspace: FC = () => {
         showFeedback={showFeedback}
         Heading="h1"
         name={user?.self?.name || 'Me'}
-        email={session.user.email || 'me@example.com'}
+        email={session.user?.email || 'me@example.com'}
         onLogout={signoutCallback}
         activeWorkspace={{
           ...currentWorkspace,
@@ -266,13 +348,8 @@ const Workspace: FC = () => {
             sectionId: sId,
           })
             .then((res) => {
-              if (res.data) {
-                if (res.data.removeSectionFromWorkspace) {
-                  toast('Section removed', 'success');
-                }
-              } else {
-                console.error('Failed to remove section.', res);
-                toast('Failed to remove section.', 'error');
+              if (res) {
+                toast('Section removed', 'success');
               }
             })
             .catch((err) => {
@@ -347,21 +424,8 @@ const Workspace: FC = () => {
             toast('Failed to duplicate notebook.', 'error');
           })
         }
-        onMoveToWorkspace={(id, targetWorkspaceId) => {
-          duplicateNotebook({
-            id,
-            targetWorkspace: targetWorkspaceId,
-          })
-            .catch((err) => {
-              console.error('Failed to duplicate notebook. Error:', err);
-              toast('Failed to move notebook to workspace.', 'error');
-            })
-            .then(() => {
-              finalDeleteNotebook({ id }).catch((err) => {
-                console.error('Failed to delete notebook. Error:', err);
-                toast('Failed to move notebook to workspace.', 'error');
-              });
-            });
+        onMoveToWorkspace={async (id, targetWorkspaceId) => {
+          await moveNotebook({ id, workspaceId: targetWorkspaceId });
         }}
         onChangeStatus={(id, st: TColorStatus) => {
           if (TColorKeys.includes(st)) {
@@ -428,33 +492,22 @@ const Workspace: FC = () => {
             path={currentWorkspaceRoute.archived.template}
             element={<></>}
           />
+          <Route path={currentWorkspaceRoute.shared.template} element={<></>} />
           <Route
             path={currentWorkspaceRoute.createNew.template}
             element={
               <CreateWorkspaceModal
                 Heading="h2"
                 closeHref={currentWorkspaceRoute.$}
-                onCreate={(workspaceName) => {
-                  createWorkspace({ name: workspaceName })
-                    .then((res) => {
-                      if (res.data) {
-                        navigate(
-                          workspaces({}).workspace({
-                            workspaceId: res.data.createWorkspace.id,
-                          }).$
-                        );
-                      } else {
-                        console.error(
-                          'Failed to create workspace. Received empty response.',
-                          res
-                        );
-                        toast('Failed to create workspace.', 'error');
-                      }
-                    })
-                    .catch((err) => {
-                      console.error('Failed to create workspace. Error:', err);
-                      toast('Failed to create workspace.', 'error');
-                    });
+                onCreate={async (workspaceName) => {
+                  const data = await createWorkspace({ name: workspaceName });
+                  if (data) {
+                    navigate(
+                      workspaces({}).workspace({
+                        workspaceId: data.createWorkspace.id,
+                      }).$
+                    );
+                  }
                 }}
               />
             }
@@ -470,26 +523,24 @@ const Workspace: FC = () => {
                   workspaceData?.workspaces?.length > 1
                 }
                 closeHref={currentWorkspaceRoute.$}
-                onRename={(newName) =>
-                  renameWorkspace({ id: currentWorkspace.id, name: newName })
-                    .then(() => {
-                      navigate(currentWorkspaceRoute.$);
-                    })
-                    .catch((err) => {
-                      console.error('Failed to rename workspace. Error:', err);
-                      toast('Failed to rename workspace.', 'error');
-                    })
-                }
-                onDelete={() => {
+                onRename={async (newName) => {
+                  const success = await renameWorkspace({
+                    id: currentWorkspace.id,
+                    name: newName,
+                  });
+                  if (success) {
+                    navigate(currentWorkspaceRoute.$);
+                  }
+                }}
+                onDelete={async () => {
                   navigate(workspaces({}).$);
-                  return deleteWorkspace({ id: currentWorkspace.id })
-                    .then(() => {
-                      toast('Workspace deleted.', 'success');
-                    })
-                    .catch((err) => {
-                      console.error('Failed to delete workspace. Error:', err);
-                      toast('Failed to delete workspace.', 'error');
-                    });
+                  const success = await deleteWorkspace({
+                    id: currentWorkspace.id,
+                  });
+                  if (success) {
+                    toast('Workspace deleted.', 'success');
+                    navigate('/');
+                  }
                 }}
               />
             }
@@ -515,56 +566,31 @@ const Workspace: FC = () => {
               toast('Could not change your name', 'error');
             });
           }}
-          onChangeUsername={(newUsername) => {
-            setUsernameMutation({
+          onChangeUsername={async (newUsername) => {
+            const data = await setUsernameMutation({
               props: {
                 username: newUsername,
               },
-            })
-              .then((res) => {
-                const dta = res.data;
-                const err = res.error;
-
-                if (dta) {
-                  const { setUsername: usenameChangeSuccessful } = dta;
-                  if (usenameChangeSuccessful) {
-                    toast(`You are now ${newUsername}`, 'success');
-                    setUsername(newUsername);
-                  } else {
-                    toast(`Username ${newUsername} is already taken`, 'error');
-                  }
-                } else if (err) {
-                  console.error('Failed change username. Error:', err);
-                  // this are created by us, not generic error messages.
-                  toast(err.graphQLErrors.toString(), 'error');
-                }
-              })
-              .catch((err) => {
-                console.error('Failed change username. Error:', err);
-                toast('Could not change your username', 'error');
-              });
+            });
+            if (data) {
+              const { setUsername: usenameChangeSuccessful } = data;
+              if (usenameChangeSuccessful) {
+                toast(`You are now ${newUsername}`, 'success');
+                setUsername(newUsername);
+              } else {
+                toast(`Username ${newUsername} is already taken`, 'error');
+              }
+            }
           }}
-          onChangeDescription={(newDescription) => {
-            updateUser({
+          onChangeDescription={async (newDescription) => {
+            const data = await updateUser({
               props: {
                 description: newDescription,
               },
-            })
-              .then((r) => {
-                if (r.error) {
-                  console.error(
-                    'Failed to update user description. Error:',
-                    r.error
-                  );
-                  toast('Could not change your description', 'error');
-                } else {
-                  setDescription(newDescription);
-                }
-              })
-              .catch((err) => {
-                console.error('Failed to update user description. Error:', err);
-                toast('Could not change your description', 'error');
-              });
+            });
+            if (data) {
+              setDescription(newDescription);
+            }
           }}
         />
       </div>

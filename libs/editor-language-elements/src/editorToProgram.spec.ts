@@ -12,13 +12,19 @@ import {
   ELEMENT_TH,
   ELEMENT_TD,
   ELEMENT_CODE_LINE,
-  ELEMENT_CODE_LINE_V2_VARNAME,
+  ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
   VariableDefinitionElement,
   CodeLineElement,
   CodeLineV2Element,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  StructuredInputElement,
+  ELEMENT_STRUCTURED_IN,
+  ELEMENT_STRUCTURED_IN_CHILD,
+  DataMappingElement,
+  ELEMENT_DATA_MAPPING,
+  ELEMENT_DATA_MAPPING_ROW,
 } from '@decipad/editor-types';
 import { Computer, prettyPrintAST, Program } from '@decipad/computer';
 import { createPlateEditor } from '@udecode/plate';
@@ -40,7 +46,7 @@ describe('editorToProgram', () => {
         id: 'line-v2',
         children: [
           {
-            type: ELEMENT_CODE_LINE_V2_VARNAME,
+            type: ELEMENT_STRUCTURED_VARNAME,
             id: 'line-v2-var',
             children: [{ text: 'SeparateVarName' }],
           },
@@ -51,6 +57,22 @@ describe('editorToProgram', () => {
           },
         ],
       } as CodeLineV2Element,
+      {
+        type: ELEMENT_STRUCTURED_IN,
+        id: 'struct-in',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: 'struct-in-name',
+            children: [{ text: 'MyVar' }],
+          },
+          {
+            type: ELEMENT_STRUCTURED_IN_CHILD,
+            id: 'struct-in-child',
+            children: [{ text: '250' }],
+          },
+        ],
+      } as StructuredInputElement,
       mkVariableDef('input', 'varName', '123'),
       {
         type: 'columns',
@@ -101,13 +123,63 @@ describe('editorToProgram', () => {
           },
         ],
       } as TableElement,
+      {
+        type: ELEMENT_DATA_MAPPING,
+        id: 'data-mapping',
+        sourceType: 'notebook-var',
+        source: 'struct-in',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: 'data-mapping-name',
+            children: [{ text: 'DataMapping1' }],
+          },
+        ],
+      } as DataMappingElement,
+      {
+        type: ELEMENT_DATA_MAPPING,
+        id: 'data-mapping-table',
+        sourceType: 'notebook-table',
+        source: 'table',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: 'data-mapping-name',
+            children: [{ text: 'DataMapping1' }],
+          },
+          {
+            type: ELEMENT_DATA_MAPPING_ROW,
+            sourceColumn: 'th',
+            id: 'data-mapping-table-col-1',
+            children: [
+              {
+                type: ELEMENT_STRUCTURED_VARNAME,
+                id: 'data-mapping-table-col-1-name',
+                children: [{ text: 'Column1' }],
+              },
+            ],
+          },
+        ],
+      } as DataMappingElement,
     ];
     const { program } = await editorToProgram(editor, new Computer());
 
-    expect(program.length).toBe(8);
+    expect(program.length).toBe(12);
 
-    const [block, blockV2, input, col1, col2, magicNum, table, tableCol] =
-      prettyPrintAll(program);
+    const [
+      block,
+      blockV2,
+      structInput,
+      input,
+      col1,
+      col2,
+      magicNum,
+      table,
+      tableCol,
+      dataMapping,
+      dataMapTable,
+      dataMapColumn,
+    ] = prettyPrintAll(program);
 
     expect(block).toMatchInlineSnapshot(`"(+ 1 1)"`);
 
@@ -115,6 +187,12 @@ describe('editorToProgram', () => {
       "(assign
         (def SeparateVarName)
         1)"
+    `);
+
+    expect(structInput).toMatchInlineSnapshot(`
+      "(assign
+        (def MyVar)
+        250)"
     `);
 
     expect(input).toMatchInlineSnapshot(`
@@ -141,6 +219,18 @@ describe('editorToProgram', () => {
 
     expect(tableCol).toMatchInlineSnapshot(
       `"(table-column-assign (tablepartialdef TableName) (coldef ColName) (column \\"CellData\\"))"`
+    );
+
+    expect(dataMapping).toMatchInlineSnapshot(`
+      "(assign
+        (def DataMapping1)
+        (ref exprRef_struct_in))"
+    `);
+
+    expect(dataMapTable).toMatchInlineSnapshot(`"(table DataMapping1)"`);
+
+    expect(dataMapColumn).toMatchInlineSnapshot(
+      `"(table-column-assign (tablepartialdef DataMapping1) (coldef Column1) (ref exprRef_th))"`
     );
   });
 });

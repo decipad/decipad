@@ -5,10 +5,13 @@ import {
   MyEditor,
   ELEMENT_CODE_LINE,
   MyNodeEntry,
-  ELEMENT_CODE_LINE_V2_CODE,
 } from '@decipad/editor-types';
 import { focusEditor, getBlockAbove, getEndPoint } from '@udecode/plate';
 import { Computer } from '@decipad/computer';
+import {
+  focusAndSetSelection,
+  insertCodeLineBelow,
+} from '@decipad/editor-utils';
 import { filterStatementSeparator } from './filterStatementSeparator';
 
 const jumpToCodeLineEnd = (editor: MyEditor, nodeEntry: MyNodeEntry) => {
@@ -28,10 +31,7 @@ const findCodeLineParentEntry = (editor: MyEditor) => {
   if (!entry) return;
 
   const [node] = entry;
-  if (
-    node.type !== ELEMENT_CODE_LINE &&
-    node.type !== ELEMENT_CODE_LINE_V2_CODE
-  ) {
+  if (node.type !== ELEMENT_CODE_LINE) {
     return;
   }
 
@@ -46,11 +46,17 @@ export const onKeyDownCodeLine =
 
     const codeLine = findCodeLineParentEntry(editor);
     if (!codeLine) return;
+    const path = codeLine[1];
 
-    const shouldSoftBreak = filterStatementSeparator(editor)(
-      codeLine,
-      computer
-    );
+    if (event.shiftKey) {
+      event.preventDefault();
+      insertCodeLineBelow(editor, path, true);
+      const nextBlock = [path[0] + 1, 0];
+      focusAndSetSelection(editor, nextBlock);
+      return;
+    }
+
+    const shouldSoftBreak = filterStatementSeparator(editor, computer);
 
     if (shouldSoftBreak) {
       event.preventDefault();

@@ -5,6 +5,7 @@ import {
   createToggleBelow,
 } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
+import { Timeouts } from '../utils/src';
 
 test.describe('Turn Into', () => {
   test.describe.configure({ mode: 'serial' });
@@ -43,9 +44,12 @@ test.describe('Turn Into', () => {
     await expect(await page.getByRole('checkbox')).toBeVisible();
   });
 
-  test('Converts a Widget into a Code Line', async () => {
+  test('Converts a Widget into a structured input', async () => {
     await keyPress(page, 'ArrowDown');
     await createToggleBelow(page, 'Input2');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
 
     await expect(await page.getByText('Off', { exact: true })).toBeVisible();
 
@@ -54,7 +58,12 @@ test.describe('Turn Into', () => {
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
 
     await expect(await page.getByText('Off', { exact: true })).toBeHidden();
-    await expect(await page.getByText('Input2 = false')).toBeVisible();
+    await expect(
+      page.locator('[data-testid="codeline-varname"] >> nth=-1')
+    ).toContainText('Input2');
+    await expect(
+      page.locator('[data-testid="codeline-code"] >> nth=-1')
+    ).toContainText('false');
   });
 
   test('Converts a Date Widget into a Code Line with proper syntax', async () => {
@@ -65,6 +74,11 @@ test.describe('Turn Into', () => {
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
 
-    await expect(await page.getByText(`Input3 = date(`)).toBeVisible();
+    await expect(
+      page.locator('[data-testid="codeline-varname"] >> nth=-1')
+    ).toContainText('Input3');
+    await expect(
+      page.locator('[data-testid="codeline-code"] >> nth=-1')
+    ).toContainText('date(');
   });
 });

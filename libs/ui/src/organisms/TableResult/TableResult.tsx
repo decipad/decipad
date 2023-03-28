@@ -1,7 +1,7 @@
+import { useState, useMemo, FC, useRef } from 'react';
 import { Result, SerializedTypes } from '@decipad/computer';
 import { zip } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useMemo, useRef, useState } from 'react';
 import { CodeResult, Table } from '..';
 import { TableData, TableHeader } from '../../atoms';
 import { DragHandle } from '../../icons/index';
@@ -21,15 +21,20 @@ import {
 } from '../EditorTable/EditorTable';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 
+const MAX_COLS = 10;
+
 const recursiveRowCount = (r: Result.Result): number => {
   if (r.type.kind === 'table') {
     const { type, value } = r as Result.Result<'table'>;
+    if (value == null) {
+      return 0;
+    }
 
-    const tableLength = Math.max(...value.map((v) => v.length));
+    const tableLength = Math.max(...value.map((v) => v?.length ?? 0));
     return (
       Math.max(
         ...zip(type.columnTypes, value).map(([ct, cv]) =>
-          recursiveRowCount({ type: ct, value: cv[0] })
+          cv == null ? 0 : recursiveRowCount({ type: ct, value: cv[0] })
         )
       ) * tableLength
     );
@@ -41,6 +46,22 @@ const recursiveRowCount = (r: Result.Result): number => {
     );
   }
   return 1;
+};
+
+const trimMaxCols = <T extends Result.Result>(result: T): T => {
+  if (result.type.kind !== 'table') {
+    return result;
+  }
+  return {
+    type: {
+      ...result.type,
+      columnNames: result.type.columnNames.slice(0, MAX_COLS),
+      columnTypes: result.type.columnTypes.slice(0, MAX_COLS),
+    },
+    value: Array.isArray(result.value)
+      ? result.value.slice(0, MAX_COLS)
+      : result.value,
+  } as T;
 };
 
 const liveTableWrapperStyles = css({
@@ -57,9 +78,10 @@ const liveTableEmptyCellStyles = css({
 
 export const TableResult = ({
   parentType,
-  type,
-  value,
+  type: _type,
+  value: _value,
   onDragStartCell,
+  onDragEnd,
   tooltip = true,
   isLiveResult = false,
   firstTableRowControls,
@@ -67,12 +89,32 @@ export const TableResult = ({
   element,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
   const [showAllRows, setShowAllRows] = useState(false);
+  const result = useMemo(
+    () => ({ type: _type, value: _value }),
+    [_type, _value]
+  );
+  const trimmedResult = useMemo(
+    () => isLiveResult && trimMaxCols(result),
+    [isLiveResult, result]
+  );
+
+  const { type, value } = trimmedResult || result;
+
   const { columnNames, columnTypes } = type;
+
+  const allowsForLookup = columnTypes && columnTypes[0]?.kind === 'string';
+
   if (value.length !== columnNames.length) {
     throw new Error(
       `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
     );
   }
+
+  const warnAboutTrimmedColumns =
+    trimmedResult &&
+    Array.isArray(value) &&
+    Array.isArray(trimmedResult.value) &&
+    trimmedResult.value.length !== value.length;
 
   const handleSetShowALlRowsButtonPress = () => {
     setShowAllRows(true);
@@ -131,7 +173,7 @@ export const TableResult = ({
           hiddenRowsCount > 0 && rowIndex === showRowLength - 1
         }
         css={{ ...tableParentStyles }}
-        draggable={!!onDragStartCell}
+        draggable={!!onDragStartCell && allowsForLookup}
         firstChildren={
           <div
             draggable
@@ -143,9 +185,16 @@ export const TableResult = ({
                   columnName: columnNames[colIndex],
                   cellValue: value[0][rowIndex] as string,
                 },
-                { previewRef }
+                {
+                  previewRef,
+                  result: {
+                    type: columnTypes[colIndex],
+                    value: cellValue,
+                  },
+                }
               )(e);
             }}
+            onDragEnd={onDragEnd}
             className={onDragStartCell && 'drag-handle'}
             css={{
               display: 'none',
@@ -238,7 +287,7 @@ export const TableResult = ({
                 <TableHeader
                   type={toTableHeaderType(columnTypes[index])}
                   key={index}
-                  isEditable={!isLiveResult}
+                  isEditable={false}
                   showIcon={isLiveResult}
                 >
                   {columnName}
@@ -264,6 +313,7 @@ export const TableResult = ({
                 )}
                 {value.map((column, colIndex) => (
                   <Cell
+                    key={colIndex}
                     cellValue={column[rowIndex]}
                     rowIndex={rowIndex}
                     colIndex={colIndex}
@@ -274,6 +324,7 @@ export const TableResult = ({
           </>
         }
       ></Table>
+      {warnAboutTrimmedColumns && <span>(Columns were trimmed)</span>}
     </div>
   );
 };

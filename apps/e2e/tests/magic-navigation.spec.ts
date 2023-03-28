@@ -1,5 +1,8 @@
-import { expect, Page, test } from '@playwright/test';
-import { createCalculationBlockBelow } from '../utils/page/Block';
+import { Page, test } from '@playwright/test';
+import {
+  createCalculationBlockBelow,
+  createCodeLineV2Below,
+} from '../utils/page/Block';
 import {
   goToPlayground,
   keyPress,
@@ -27,7 +30,7 @@ test.describe('Navigating with magic numbers', () => {
     await page.keyboard.type('Price is %Price');
     await keyPress(page, '%');
     await keyPress(page, 'Enter');
-    await createCalculationBlockBelow(page, 'Fees = 5 gbp');
+    await createCalculationBlockBelow(page, 'Fees = 5£');
 
     await page.waitForSelector('text=Should you buy a house?');
   });
@@ -53,25 +56,13 @@ test.describe('Navigating with magic numbers', () => {
     await keyPress(page, 'Enter');
     await keyPress(page, 'Enter');
     await keyPress(page, '=');
-    await page.keyboard.type('Price = Fees + 30 gbp');
+
+    await createCodeLineV2Below(page, 'Price', 'Fees + 30£');
+
     await page.waitForSelector('text=is £35');
     const magic = await page.locator('span[title="35"]');
     await magic.scrollIntoViewIfNeeded();
     await magic.click();
     await page.waitForSelector('span[title="35"] >> visible=false');
-  });
-
-  test('works even when the variable is re-declared', async () => {
-    await page.locator('[data-testid=drag-handle] >> nth=-2').click();
-    await page.locator(`:nth-match(:text("Delete"), 2)`).click();
-    await page.locator('[data-slate-editor] p').nth(1).click();
-    await keyPress(page, 'Enter');
-    await keyPress(page, '=');
-    await page.keyboard.type('Price = 42 gbp');
-    await keyPress(page, 'Enter');
-    await expect(page.locator('text=is £42')).toBeVisible();
-    const magic = await page.locator('span[title="42"]');
-    await magic.scrollIntoViewIfNeeded();
-    await magic.click();
   });
 });

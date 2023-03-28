@@ -4,6 +4,7 @@ import {
   navigateToNotebook,
   setUp,
   waitForEditorToLoad,
+  waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import {
   createWorkspace,
@@ -11,7 +12,7 @@ import {
   snapshot,
   withTestUser,
 } from '../utils/src';
-import notebookSource from '../__fixtures__/001-notebook';
+import notebookSource from '../__fixtures__/001-notebook.json';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -38,7 +39,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
-      JSON.stringify(notebookSource),
+      Buffer.from(JSON.stringify(notebookSource), 'utf-8').toString('base64'),
       page
     );
   });
@@ -68,11 +69,13 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('click publish button and extract text', async () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
+    await page.waitForSelector('[data-test-id="copy-published-link"]');
     await snapshot(page as Page, 'Notebook: Publish Popover');
   });
 
+  // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link', async () => {
-    await page.waitForSelector('role=button[name="Link Copy"]');
+    await page.waitForSelector('[data-test-id="copy-published-link"]');
 
     publishedNotebookPage = await randomUser.newPage();
 
@@ -80,33 +83,42 @@ test.describe('Loading and snapshot of big notebook', () => {
 
     await navigateToNotebook(publishedNotebookPage, notebookId);
 
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
   });
 
+  // eslint-disable-next-line playwright/no-skipped-test
   test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     await publishedNotebookPage.waitForSelector(
       'text="Everything, everywhere, all at once"'
     );
 
-    await expect(page.locator('[data-slate-editor] p')).toHaveCount(28);
+    await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
+      24
+    );
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(7);
   });
 
+  // TODO: ENG-1891 fix this test
+  // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link incognito', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
 
     await navigateToNotebook(publishedNotebookPage, notebookId);
-    await waitForEditorToLoad(publishedNotebookPage);
+    await waitForNotebookToLoad(publishedNotebookPage);
     // make sure screenshot is captured
     expect(publishedNotebookPage).toBeDefined();
 
     // Magic numbers are delayed
     await page.waitForSelector('text="This is a string"');
+    await page.waitForSelector('text="ם עוד. על בקר"');
 
+    // wait for charts to load before snapshot
+    await page.isVisible('[data-testid="chart-styles"]');
     await snapshot(
       publishedNotebookPage,
       'Notebook: Published mode (incognito)',

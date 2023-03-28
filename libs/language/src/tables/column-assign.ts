@@ -1,7 +1,7 @@
 import { zip } from '@decipad/utils';
 import { AST } from '..';
 import { Context } from '../infer';
-import { build as t, InferError } from '../type';
+import { buildType as t, InferError } from '../type';
 import { getDefined, getIdentifierString, getInstanceof } from '../utils';
 import { Realm } from '../interpreter';
 import { Table, UnknownValue, Value } from '../value';
@@ -9,7 +9,7 @@ import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
 
-export const inferColumnAssign = async (
+export const inferColumnAssign = (
   ctx: Context,
   assign: AST.TableColumnAssign
 ) => {
@@ -33,7 +33,7 @@ export const inferColumnAssign = async (
 
   const newColumnAtParentIndex = getDefined(table.columnNames).length;
 
-  const newColumn = await inferTableColumn(ctx, {
+  const newColumn = inferTableColumn(ctx, {
     columnAst: assign,
     tableName,
     columnName,
@@ -43,7 +43,7 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  return t.column(newColumn, 'unknown', tableName, newColumnAtParentIndex);
+  return t.column(newColumn, tableName, newColumnAtParentIndex);
 };
 
 export async function evaluateColumnAssign(
@@ -71,7 +71,12 @@ export async function evaluateColumnAssign(
     table.tableRowCount
   );
 
-  realm.stack.setNamespaced([tableName, columnName], newColumn, 'function');
+  realm.stack.setNamespaced(
+    [tableName, columnName],
+    newColumn,
+    'function',
+    realm.statementId
+  );
 
   return getDefined(
     realm.stack.getNamespaced([tableName, columnName], 'function')

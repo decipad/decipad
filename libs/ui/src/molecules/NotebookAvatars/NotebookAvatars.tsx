@@ -1,16 +1,20 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, useState } from 'react';
+import { noop } from 'lodash';
+import { FC, useCallback, useState } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
+import { PermissionType } from '../../types';
 import { NotebookInvitationPopUp } from '../../organisms';
 import { cssVar, p12Regular, p13Medium, setCssVar } from '../../primitives';
-import { PermissionType } from '../../types';
 
-interface NotebookAvatar {
+export interface NotebookAvatar {
   user: {
     id: string;
     name: string;
     email?: string | null;
+    image?: string | null;
+    username?: string | null;
+    onboarded?: boolean | null;
   };
   permission: PermissionType;
   onClick?: () => void;
@@ -32,6 +36,7 @@ const avatarsWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   marginLeft: '6px',
+  zIndex: 2,
 });
 
 const popupWrapperStyles = css({
@@ -61,12 +66,15 @@ const tooltipRoleStyles = css({
   ...setCssVar('currentTextColor', cssVar('highlightColor')),
 });
 
-export type NotebookAvatarsProps = ComponentProps<
-  typeof NotebookInvitationPopUp
-> & {
+export type NotebookAvatarsProps = {
   isWriter?: boolean;
   usersWithAccess?: NotebookAvatar[] | null;
   allowInvitation?: boolean;
+
+  notebook: { id: string; name: string; snapshots?: { createdAt?: string }[] };
+  onInvite?: (email: string, permission: PermissionType) => Promise<void>;
+  onChange?: (userId: string, permission: PermissionType) => Promise<void>;
+  onRemove?: (userId: string) => Promise<void>;
 };
 
 export const NotebookAvatars = ({
@@ -77,24 +85,62 @@ export const NotebookAvatars = ({
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const [showInvitePopup, setShowInvitePopup] = useState<boolean>(false);
 
-  const handleClickOutside = () => {
-    setShowInvitePopup(false);
-  };
-  useWindowListener('click', handleClickOutside);
+  const toggleInvitePopup = useCallback(() => {
+    setShowInvitePopup((show) => !show);
+  }, [setShowInvitePopup]);
+
+  const handleClickOutside = useCallback(
+    (ev: MouseEvent) => {
+      const target = ev.target as HTMLElement;
+      const isAvatarClick = target.closest('.notebook-avatars');
+      const isPopupClick = target.closest('.notebook-invitation-popup');
+
+      const isHtmlClick = target.tagName === 'HTML';
+      const isPopoverClick = target.closest(
+        '[data-radix-popper-content-wrapper]'
+      );
+
+      if (!isAvatarClick && !isPopupClick && !isPopoverClick && !isHtmlClick) {
+        setShowInvitePopup(false);
+      }
+    },
+    [setShowInvitePopup]
+  );
+
+  useWindowListener('click', showInvitePopup ? handleClickOutside : noop);
+
+  const nonAdminUsers = usersWithAccess?.filter(
+    (user) => user.permission !== 'ADMIN'
+  );
 
   return (
-    <div css={avatarsWrapperStyles} onClick={(e) => e.stopPropagation()}>
+    <div css={avatarsWrapperStyles} className="notebook-avatars">
       {allowInvitation && (
-        <div
-          key="invite"
-          css={plusAvatarStyles}
-          onClick={() => setShowInvitePopup((show) => !show)}
+        <Tooltip
+          trigger={
+            <div
+              key="invite"
+              css={plusAvatarStyles}
+              onClick={toggleInvitePopup}
+              data-testid="avatar-invite"
+            >
+              <Avatar name={showInvitePopup ? '×' : '+'} greyedOut={true} />
+            </div>
+          }
+          open={showInvitePopup ? false : undefined}
         >
-          <Avatar name={showInvitePopup ? '×' : '+'} greyedOut={true} />
-        </div>
+          <div css={{ textAlign: 'center' }}>
+            <p css={tooltipNameStyles}>Click to invite others</p>
+          </div>
+        </Tooltip>
       )}
       {usersWithAccess?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
+        const isActiveUser = avatar.user.onboarded;
+        const isOwner = avatar.permission === 'ADMIN';
+
+        if (!isActiveUser && !isOwner) return null;
+
         return isWriter ? (
           <Tooltip
             key={index}
@@ -125,8 +171,11 @@ export const NotebookAvatars = ({
         );
       })}
       {showInvitePopup && (
-        <div css={popupWrapperStyles}>
-          <NotebookInvitationPopUp {...sharingProps} />
+        <div className="notebook-invitation-popup" css={popupWrapperStyles}>
+          <NotebookInvitationPopUp
+            usersWithAccess={nonAdminUsers}
+            {...sharingProps}
+          />
         </div>
       )}
     </div>

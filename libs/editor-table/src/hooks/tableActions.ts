@@ -20,7 +20,6 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
-  findNodePath,
   getNodeChildren,
   getNodeEntry,
   hasNode,
@@ -31,7 +30,7 @@ import {
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { Path } from 'slate';
+import { BaseEditor, Path, Transforms } from 'slate';
 import { useComputer } from '@decipad/react-contexts';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
@@ -51,11 +50,12 @@ export interface TableActions {
   ) => void;
   onAddColumn: () => void;
   onRemoveColumn: (columnId: string) => void;
+  onAddRowHere: (rowNumber: number, below?: boolean) => void;
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
-  onSaveIcon: (icon: unknown) => void;
-  onSaveColor: (color: unknown) => void;
+  onSaveIcon: (icon?: string) => void;
+  onSaveColor: (color?: string) => void;
 }
 
 export const addColumn = (
@@ -121,6 +121,7 @@ export const addRow = (
   const headerRowEntry = getNodeEntry(editor, headerRowPath);
   const headerRow = headerRowEntry[0] as TableHeaderRowElement;
   const columnCount = headerRow.children.length;
+
   const emptyCells: TableCellElement[] = Array.from(
     { length: columnCount },
     (): TableCellElement => ({
@@ -129,11 +130,13 @@ export const addRow = (
       children: [{ text: '' }],
     })
   );
+
   const newRow: TableRowElement = {
     id: nanoid(),
     type: ELEMENT_TR,
     children: emptyCells,
   };
+
   // @ts-ignore
   insertNodes<TableRowElement>(editor, newRow, {
     at: [...tablePath, elementCount],
@@ -141,29 +144,9 @@ export const addRow = (
   });
 };
 
-export const addRowFromCell = (
-  editor: MyEditor,
-  {
-    cellElement,
-    offset = 0,
-  }: { cellElement: TableCellElement; offset?: number }
-) => {
-  const cellPath = findNodePath(editor, cellElement);
-  if (!cellPath) return;
-
-  const rowPath = cellPath.slice(0, cellPath.length - 1);
-  const rowIndex = rowPath[rowPath.length - 1];
-  const tablePath = rowPath.slice(0, rowPath.length - 1);
-
-  addRow(editor, tablePath, {
-    at: [...tablePath, rowIndex + offset],
-    select: true,
-  });
-};
-
 export const useTableActions = (
   editor: MyEditor,
-  element: TableElement
+  element: TableElement | null | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
@@ -188,15 +171,23 @@ export const useTableActions = (
   );
 
   const computer = useComputer();
+
+  const onSetHideFormulas = useElementMutatorCallback(
+    editor,
+    element,
+    'hideFormulas'
+  );
+
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
       withPath(editor, element, (path) => {
         withoutNormalizing(editor, () => {
+          onSetHideFormulas(false);
           changeColumnType(editor, path, cellType, columnIndex, computer);
         });
       });
     },
-    [editor, element, computer]
+    [editor, element, computer, onSetHideFormulas]
   );
 
   const onChangeColumnAggregation = useCallback(
@@ -229,16 +220,21 @@ export const useTableActions = (
     });
   }, [editor, element]);
 
-  const onSetCollapsed = useElementMutatorCallback(
+  // here is the crash i think
+  const mutateIsCollapsed = useElementMutatorCallback(
     editor,
     element,
     'isCollapsed'
   );
-
-  const onSetHideFormulas = useElementMutatorCallback(
-    editor,
-    element,
-    'hideFormulas'
+  const onSetCollapsed = useCallback(
+    (newValue: boolean | undefined) => {
+      if (newValue === true) {
+        // Prevent a crash caused by the cursor being in a table cell
+        Transforms.deselect(editor as BaseEditor);
+      }
+      mutateIsCollapsed(newValue);
+    },
+    [mutateIsCollapsed, editor]
   );
 
   const onSaveIcon = useElementMutatorCallback(editor, element, 'icon');
@@ -269,6 +265,24 @@ export const useTableActions = (
             });
           });
         }
+      });
+    },
+    [editor, element]
+  );
+
+  /**
+   * Action for adding row above or below the current row.
+   * @param above, if you want to add below send true, otherwise
+   * it will default to adding above.
+   */
+  const onAddRowHere = useCallback(
+    (rowNumber: number, below?: boolean) => {
+      withPath(editor, element, (path) => {
+        withoutNormalizing(editor, () => {
+          addRow(editor, path, {
+            at: [...path, below ? rowNumber + 1 : rowNumber],
+          });
+        });
       });
     },
     [editor, element]
@@ -330,6 +344,7 @@ export const useTableActions = (
     onChangeColumnAggregation,
     onAddColumn,
     onRemoveColumn,
+    onAddRowHere,
     onAddRow,
     onRemoveRow,
     onMoveColumn,

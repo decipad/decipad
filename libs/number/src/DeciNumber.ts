@@ -1,12 +1,12 @@
 // eslint-disable-next-line no-restricted-imports
-import Fraction, { isFractionLike, F, pow } from '@decipad/fraction';
+import Fraction, { F, isFractionLike, pow } from '../../fraction/src';
 import {
+  DeciNumberInput,
+  DeciNumberInputWithNumerator,
   FiniteNumber,
   InfiniteNumber,
-  UndefinedNumber,
   UndefinableOrInfiniteOrFractionLike,
-  DeciNumberInputWithNumerator,
-  DeciNumberInput,
+  UndefinedNumber,
 } from './types';
 
 export type { DeciNumberInputWithNumerator };
@@ -45,14 +45,15 @@ const binOp = <B>(
 
 export const isDeciNumberInput = (n: unknown): n is DeciNumberInput => {
   return (
-    typeof n === 'object' &&
-    n != null &&
-    (n instanceof DeciNumber ||
-      ('n' in n &&
-        (typeof n.n === 'number' ||
-          typeof n.n === 'bigint' ||
-          typeof n.n === 'string')) ||
-      ('infinite' in n && typeof n.infinite === 'boolean'))
+    typeof n === 'bigint' ||
+    (typeof n === 'object' &&
+      n != null &&
+      (n instanceof DeciNumber ||
+        ('n' in n &&
+          (typeof n.n === 'number' ||
+            typeof n.n === 'bigint' ||
+            typeof n.n === 'string')) ||
+        ('infinite' in n && typeof n.infinite === 'boolean')))
   );
 };
 
@@ -234,6 +235,13 @@ export class DeciNumber {
     return pow(this as unknown as Fraction, n);
   }
 
+  private excelLikeRound(n?: number) {
+    const nr = n || 0;
+    const powPart = F(10).pow(F(nr));
+    const roundResult = this.mul(powPart as unknown as DeciNumber);
+    return Fraction.prototype.round.call(roundResult, 0).div(powPart);
+  }
+
   pow(n: DeciNumber): DeciNumber {
     return binOp(this, n, DeciNumber.prototype.fractionPow);
   }
@@ -250,16 +258,16 @@ export class DeciNumber {
     return binOp(this, n, Fraction.prototype.mod);
   }
 
-  ceil(n?: number): DeciNumber {
+  ceil(n?: DeciNumber | number): DeciNumber {
     return binOp(this, n, Fraction.prototype.ceil);
   }
 
-  floor(n?: number): DeciNumber {
+  floor(n?: DeciNumber | number): DeciNumber {
     return binOp(this, n, Fraction.prototype.floor);
   }
 
-  round(n?: number): DeciNumber {
-    return binOp(this, n, Fraction.prototype.round);
+  round(n?: DeciNumber | number): DeciNumber {
+    return binOp(this, n, DeciNumber.prototype.excelLikeRound);
   }
 
   inverse(): DeciNumber {

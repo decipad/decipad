@@ -33,7 +33,7 @@ export interface InsertLiveConnectionProps {
   identifyIslands?: boolean;
 }
 
-const justInsertLiveData = async ({
+const justInsertLiveConnection = async ({
   editor,
   source,
   url,
@@ -52,11 +52,14 @@ const justInsertLiveData = async ({
       throw new Error(error);
     }
   }
-  const selection = getDefined(editor.selection);
+  const { selection } = editor;
+  if (selection == null || url == null) {
+    return;
+  }
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,
-    url: getDefined(url),
+    url,
     source,
     isFirstRowHeaderRow: false,
     columnTypeCoercions: [],
@@ -73,11 +76,11 @@ const justInsertLiveData = async ({
   });
 };
 
-const insertLiveConnectionToGsheets = async ({
+const identifyIslandsAndThenInsertLiveConnection = async ({
   computer,
   editor,
   source,
-  url: _url,
+  url,
   identifyIslands,
 }: InsertLiveConnectionProps): Promise<void> => {
   const selection = getDefined(editor.selection);
@@ -89,11 +92,20 @@ const insertLiveConnectionToGsheets = async ({
     return blockPath;
   };
 
-  const url = getDefined(_url, 'undefined url');
+  if (!url) {
+    return;
+  }
 
-  const imports = await tryImport(computer, new URL(url), source, {
-    identifyIslands,
-  });
+  const imports = await tryImport(
+    {
+      computer,
+      url: new URL(url),
+      provider: source,
+    },
+    {
+      identifyIslands,
+    }
+  );
 
   return Promise.all(
     imports.map(async (imp) => {
@@ -134,12 +146,12 @@ const insertLiveConnectionToGsheets = async ({
 export const insertLiveConnection = async (
   props: InsertLiveConnectionProps
 ): Promise<void> => {
-  const { editor, source, url } = props;
+  const { editor, url, identifyIslands } = props;
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
-    if (source !== 'gsheets') {
-      return justInsertLiveData(props);
+    if (identifyIslands) {
+      return identifyIslandsAndThenInsertLiveConnection(props);
     }
-    return insertLiveConnectionToGsheets(props);
+    return justInsertLiveConnection(props);
   }
 };

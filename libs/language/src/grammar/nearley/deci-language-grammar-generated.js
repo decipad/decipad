@@ -603,6 +603,35 @@ let ParserRules = [
   { name: 'number', symbols: ['negPosNumber'], postprocess: id },
   {
     name: 'number',
+    symbols: [
+      tokenizer.has('numberWithScientificNotation')
+        ? { type: 'numberWithScientificNotation' }
+        : numberWithScientificNotation,
+    ],
+    postprocess: (d) => {
+      const [significand, exponent] = d[0].text.split(/e|E/);
+      const n = N(significand).mul(N(10).pow(N(exponent)));
+      return makeNumber(d, n);
+    },
+  },
+  {
+    name: 'number',
+    symbols: [
+      { literal: '-' },
+      tokenizer.has('numberWithScientificNotation')
+        ? { type: 'numberWithScientificNotation' }
+        : numberWithScientificNotation,
+    ],
+    postprocess: (d) => {
+      const [significand, exponent] = d[1].text.split(/e|E/);
+      const n = N(significand)
+        .mul(N(10).pow(N(exponent)))
+        .neg();
+      return makeNumber(d, n);
+    },
+  },
+  {
+    name: 'number',
     symbols: ['currency', 'negPosNumber'],
     postprocess: (d) => {
       const [currency, num] = d;
@@ -733,16 +762,12 @@ let ParserRules = [
     name: 'int',
     symbols: [tokenizer.has('number') ? { type: 'number' } : number],
     postprocess: ([number], _l, reject) => {
-      if (/[.eE]/.test(number.value)) {
-        return reject;
-      } else {
-        return addLoc(
-          {
-            n: BigInt(number.value),
-          },
-          number
-        );
-      }
+      return addLoc(
+        {
+          n: BigInt(number.value),
+        },
+        number
+      );
     },
   },
   {
@@ -757,16 +782,12 @@ let ParserRules = [
     name: 'decimal',
     symbols: [tokenizer.has('number') ? { type: 'number' } : number],
     postprocess: ([number], _l, reject) => {
-      if (/[eE]/.test(number.value)) {
-        return reject;
-      } else {
-        return addLoc(
-          {
-            n: N(number.value),
-          },
-          number
-        );
-      }
+      return addLoc(
+        {
+          n: N(number.value),
+        },
+        number
+      );
     },
   },
   {
@@ -817,6 +838,25 @@ let ParserRules = [
       type: 'date',
       args: ['year', d[0].year],
       nextDateInner: d[1],
+    }),
+  },
+  {
+    name: 'dateInner',
+    symbols: ['dateYear', 'dateInnerQuarter'],
+    postprocess: (d) => ({
+      type: 'date',
+      args: ['year', d[0].year],
+      nextDateInner: d[1],
+    }),
+  },
+  { name: 'dateInnerQuarter$subexpression$1', symbols: [{ literal: 'q' }] },
+  { name: 'dateInnerQuarter$subexpression$1', symbols: [{ literal: 'Q' }] },
+  {
+    name: 'dateInnerQuarter',
+    symbols: ['dateInnerQuarter$subexpression$1', 'dateQuarter'],
+    postprocess: (d) => ({
+      type: 'date',
+      args: ['quarter', d[1].quarter],
     }),
   },
   { name: 'dateInnerMonth$ebnf$1', symbols: ['dateInnerDay'], postprocess: id },
@@ -945,6 +985,11 @@ let ParserRules = [
     name: 'dateYear',
     symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
     postprocess: makeDateFragmentReader('year', 4, 0, 9999),
+  },
+  {
+    name: 'dateQuarter',
+    symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
+    postprocess: makeDateFragmentReader('quarter', 1, 1, 4),
   },
   {
     name: 'dateMonth',

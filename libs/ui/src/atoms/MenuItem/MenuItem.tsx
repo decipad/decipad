@@ -4,7 +4,7 @@ import { ComponentProps, FC, ReactNode, useCallback } from 'react';
 import { menu } from '../../styles';
 
 const iconWrapperStyles = css({
-  display: 'flex',
+  display: 'grid',
   alignItems: 'center',
   height: '16px',
   width: '16px',
@@ -14,7 +14,7 @@ const childrenWrapperStyles = css({
   flexGrow: 1,
 });
 
-export interface MenuItemProps {
+export type MenuItemProps = {
   readonly children: ReactNode;
   readonly icon?: ReactNode;
   readonly disabled?: boolean;
@@ -25,7 +25,8 @@ export interface MenuItemProps {
   readonly onSelect?: () => void;
   readonly selected?: boolean;
   readonly itemAlignment?: 'left' | 'right' | 'center';
-}
+  readonly testid?: string;
+} & ComponentProps<typeof RadixDropdownMenu.Item>;
 
 export const MenuItem: FC<MenuItemProps> = ({
   children,
@@ -36,6 +37,8 @@ export const MenuItem: FC<MenuItemProps> = ({
   selected,
   disabled,
   itemAlignment,
+  testid = '',
+  ...rest
 }) => {
   const onSelectItem = useCallback(
     (event: Event) => {
@@ -54,6 +57,8 @@ export const MenuItem: FC<MenuItemProps> = ({
       onPointerMove={onPointerMove}
       onFocus={onFocus}
       disabled={disabled}
+      data-testid={testid}
+      {...rest}
     >
       {icon != null && <span css={iconWrapperStyles}>{icon}</span>}
       <span

@@ -6,9 +6,9 @@ import {
   validateResult,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
-import { getOnly } from '@decipad/utils';
+import { getOnly, timeout } from '@decipad/utils';
 import { Result } from 'libs/language/src/result';
-import { AST, prettyPrintAST } from '.';
+import { AST, Computer, prettyPrintAST } from '.';
 import {
   IdentifiedBlock,
   IdentifiedError,
@@ -16,6 +16,7 @@ import {
   NotebookResults,
   ProgramBlock,
 } from './types';
+import { getDefinedSymbol, getIdentifierString } from './utils';
 
 export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
   return blocks.map((item, index) => {
@@ -27,21 +28,50 @@ export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
   });
 };
 
+export const testProgram = (
+  ...blocks: (AST.Block | string)[]
+): ProgramBlock[] => {
+  return blocks.map((item, index) => {
+    if (typeof item === 'string') {
+      const { solution: block, error } = parseBlock(item);
+      if (error) {
+        return {
+          type: 'identified-error',
+          id: `block-${index}`,
+          errorKind: 'parse-error',
+          source: item,
+          error,
+        };
+      }
+      item = block;
+    }
+    item.id = `block-${index}`;
+    return { type: 'identified-block', id: item.id, block: item };
+  });
+};
+
+export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
+  const computer = new Computer({ requestDebounceMs: 0 });
+  computer.pushCompute({ program: testProgram(...blocks) });
+  await timeout(0); // debounceMs
+  return computer;
+};
+
 export const program = testBlocks(
   'A = 1',
   'Unused = 123',
-  'B = 2',
+  'B1 = 2',
   'A + 1',
-  'A + B'
+  'A + B1'
 );
 
-export const deeperProgram = testBlocks(...program, 'C = B', 'D = C');
+export const deeperProgram = testBlocks(...program, 'C = B1', 'D = C');
 
 export const implicitDepProgram = testBlocks(
   'A = 1',
   'Unused = 123',
   '1',
-  '_ + B',
+  '_ + B1',
   'C = _',
   'D = _',
   'E = C',
@@ -74,9 +104,8 @@ export function getIdentifiedBlock(
   source: string,
   i = 0
 ): IdentifiedBlock | IdentifiedError {
-  const { solution: block, error } = parseBlock(source);
-
   const id = `block-${i}`;
+  const { solution: block, error } = parseBlock(source);
 
   if (error) {
     return {
@@ -90,7 +119,18 @@ export function getIdentifiedBlock(
 
   block.id = id;
 
-  return { type: 'identified-block', id, block };
+  const ret: IdentifiedBlock = { type: 'identified-block', id, block };
+
+  if (block.args[0]?.type === 'table-column-assign') {
+    ret.definesTableColumn = [
+      getIdentifierString(block.args[0].args[0]),
+      getIdentifierString(block.args[0].args[1]),
+    ];
+  } else {
+    ret.definesVariable = getDefinedSymbol(block.args[0]) ?? undefined;
+  }
+
+  return ret;
 }
 
 export const simplifyInBlockResults = (results: IdentifiedResult[]) => {

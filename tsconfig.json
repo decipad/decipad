@@ -32,10 +32,12 @@
     "noErrorTruncation": true,
     "paths": {
       "@decipad/backend-analytics": ["libs/backend-analytics/src/index.ts"],
+      "@decipad/backend-resources": ["libs/backend-resources/src/index.ts"],
       "@decipad/backend-test-sandbox": [
         "libs/backend-test-sandbox/src/index.ts"
       ],
       "@decipad/backend-trace": ["libs/backend-trace/src/index.ts"],
+      "@decipad/backend-utils": ["libs/backend-utils/src/index.ts"],
       "@decipad/backendtypes": ["libs/backendtypes/src/index.ts"],
       "@decipad/client-config": ["libs/client-config/src/index.ts"],
       "@decipad/client-events": ["libs/client-events/src/index.ts"],
@@ -45,11 +47,14 @@
         "libs/discord-customerservice-lambda/src/index.ts"
       ],
       "@decipad/docsync": ["libs/docsync/src/index.ts"],
+      "@decipad/docsync-maintenance": ["libs/docsync-maintenance/src/index.ts"],
       "@decipad/dom-test-utils": ["libs/dom-test-utils/src/index.ts"],
       "@decipad/dynamodb-lock": ["libs/dynamodb-lock/src/index.ts"],
       "@decipad/editor": ["libs/editor/src/index.tsx"],
+      "@decipad/editor-attachments": ["libs/editor-attachments/src/index.ts"],
       "@decipad/editor-components": ["libs/editor-components/src/index.ts"],
       "@decipad/editor-data-view": ["libs/editor-data-view/src/index.ts"],
+      "@decipad/editor-draw": ["libs/editor-draw/src/index.ts"],
       "@decipad/editor-language-elements": [
         "libs/editor-language-elements/src/index.ts"
       ],
@@ -59,13 +64,18 @@
       "@decipad/editor-utils": ["libs/editor-utils/src/index.ts"],
       "@decipad/editor-variable-def": ["libs/editor-variable-def/src/index.ts"],
       "@decipad/emails": ["libs/emails/src/index.ts"],
+      "@decipad/email-templates": ["emails/src/index.tsx"],
       "@decipad/eslint-config-decipad": ["libs/eslint-config-decipad/index.js"],
+      "@decipad/external-data-lambdas": [
+        "libs/external-data-lambdas/src/index.ts"
+      ],
       "@decipad/externaldata": ["libs/externaldata/src/index.ts"],
       "@decipad/feature-flags": ["libs/feature-flags/src/index.ts"],
       "@decipad/fetch": ["libs/fetch/src/index.ts"],
       "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"],
       "@decipad/format": ["libs/format/src/index.ts"],
       "@decipad/fraction": ["libs/fraction/src/index.ts"],
+      "@decipad/graphql-client": ["libs/graphql-client/src/index.ts"],
       "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
       "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],
       "@decipad/graphqlserver/resolvers": [
@@ -78,6 +88,7 @@
       "@decipad/kafka-lite": ["libs/kafka-lite/src/index.ts"],
       "@decipad/language": ["libs/language/src/index.ts"],
       "@decipad/live-connect": ["libs/live-connect/src/index.ts"],
+      "@decipad/message-packer": ["libs/message-packer/src/index.ts"],
       "@decipad/meta": ["libs/meta/src/index.ts"],
       "@decipad/notebook": ["libs/notebook/src/index.ts"],
       "@decipad/notebook-state": ["libs/notebook-state/src/index.ts"],
@@ -86,6 +97,7 @@
       "@decipad/queries": ["libs/queries/src/index.ts"],
       "@decipad/react-contexts": ["libs/react-contexts/src/index.ts"],
       "@decipad/react-utils": ["libs/react-utils/src/index.ts"],
+      "@decipad/retry": ["libs/retry/src/index.ts"],
       "@decipad/routing": ["libs/routing/src/index.ts"],
       "@decipad/services": ["libs/services/src/index.ts"],
       "@decipad/services/authentication": ["libs/services/src/authentication"],
@@ -103,7 +115,10 @@
       "@decipad/services/pubsub": ["libs/services/src/pubsub"],
       "@decipad/services/users": ["libs/services/src/users"],
       "@decipad/services/workspaces": ["libs/services/src/workspaces"],
+      "@decipad/services/utils": ["libs/services/src/utils"],
+      "@decipad/services/images": ["libs/services/src/images"],
       "@decipad/slate-yjs": ["libs/slate-yjs/src/index.ts"],
+      "@decipad/support": ["libs/support/src/index.ts"],
       "@decipad/sync-connection-lambdas": [
         "libs/sync-connection-lambdas/src/index.ts"
       ],

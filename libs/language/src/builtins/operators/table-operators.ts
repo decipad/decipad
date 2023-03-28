@@ -12,7 +12,7 @@ import {
 } from '../../value';
 import { OneResult } from '../../interpreter/interpreter-types';
 import { ConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
-import { build as t, Type } from '../../type';
+import { buildType as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 
@@ -33,7 +33,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
             return Type.either(
               isBoolColumn,
               columnTypes[0].sameAs(cond)
-            ).mapType(() => t.row(columnTypes, columnNames));
+            ).mapType(() => t.row(columnTypes, columnNames, table.indexName));
           });
 
       if (table.cellType != null) {
@@ -91,6 +91,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         table.columnNames
       );
     },
+    explanation: 'Lookup first row that matches a condition.',
+    formulaGroup: 'Tables',
+    syntax: 'lookup(Table, Column Condition)',
+    example: 'lookup(Prices, Prices.Discount == 10%)',
   },
 
   concatenate: {
@@ -115,6 +119,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         getDefined(columnNames)
       );
     },
+    explanation: 'Joins two tables or columns into one.',
+    syntax: 'concatenate(Table1.Col1, Table2.Col2)',
+    example: 'concatenate(Day1.Sales, Day2.Sales)',
+    formulaGroup: 'Tables or Columns',
   },
 
   sortby: {
@@ -128,6 +136,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => ValueTransforms.applyMap(col, sortMap));
     },
+    explanation: 'Reorder table rows based on a column.',
+    syntax: 'sortby(Table, Table.Column)',
+    formulaGroup: 'Tables',
+    example: 'sortby(Prices, Prices.Discount)',
   },
 
   filter: {
@@ -147,6 +159,10 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         ValueTransforms.applyFilterMap(col, filterMap)
       );
     },
+    explanation: 'Filter table rows based on column values.',
+    syntax: 'filter(Table, Column Condition)',
+    formulaGroup: 'Tables',
+    example: 'filter(Prices, Prices.Discount > 20%)',
   },
   grab: {
     aliasFor: 'filter',

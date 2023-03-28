@@ -1,4 +1,4 @@
-import { Caption as UICaption, Tooltip } from '@decipad/ui';
+import { Caption as UICaption, Tooltip, UserIconKey } from '@decipad/ui';
 import {
   ELEMENT_CAPTION,
   ELEMENT_VARIABLE_DEF,
@@ -6,17 +6,12 @@ import {
   useTEditorRef,
   VariableDefinitionElement,
 } from '@decipad/editor-types';
-import {
-  getNodeString,
-  findNodePath,
-  getAboveNode,
-  isElement,
-} from '@udecode/plate';
+import { getNodeString, findNodePath, isElement } from '@udecode/plate';
 import {
   useElementMutatorCallback,
   useEnsureValidVariableName,
+  getAboveNodeSafe,
 } from '@decipad/editor-utils';
-import { UserIconKey } from 'libs/ui/src/utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useContext, useRef } from 'react';
 import { useFocused } from 'slate-react';
@@ -41,13 +36,13 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
 
   // ensure variable name is unique
   const path = findNodePath(editor, element);
-  const parent = getAboveNode<VariableDefinitionElement>(editor, {
+  const parent = getAboveNodeSafe<VariableDefinitionElement>(editor, {
     at: path,
     match: (node) => {
       return isElement(node) && node.type === ELEMENT_VARIABLE_DEF;
     },
   });
-  const tooltip = useEnsureValidVariableName(element, parent?.[0].id);
+  const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
   // Analytics
   const nodeText = getNodeString(element);
@@ -71,6 +66,7 @@ export const Caption: PlateComponent = ({ attributes, element, children }) => {
       {...attributes}
       contentEditable={isEditable}
       suppressContentEditableWarning
+      data-testid="widget-caption"
     >
       <UICaption
         color={color}

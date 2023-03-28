@@ -9,8 +9,8 @@ import {
   runCodeForVariables,
   typeSnapshotSerializer,
 } from './testUtils';
-import { build as t, InferError, serializeType } from './type';
-import { number } from './type/build';
+import { buildType as t, InferError, serializeType } from './type';
+import { number } from './type/buildType';
 import { block, c, n, U, u } from './utils';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
@@ -100,7 +100,7 @@ describe('basic code', () => {
 
   it('supports functions', async () => {
     const results = await runCode(`
-      functionname(a b) = a + b
+      functionname(a c) = a + c
 
       functionname(1, 2)
     `);
@@ -168,7 +168,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 'unknown' },
+      type: { cellType: { type: 'number' } },
       value: [N(2), N(4), N(6)],
     });
 
@@ -178,14 +178,14 @@ describe('basic code', () => {
     `);
 
     expect(results2).toMatchObject({
-      type: { columnSize: 'unknown' },
+      type: { cellType: { type: 'number' } },
       value: [N(2), N(1), N(1, 2)],
     });
   });
 
   it('Can run a function with a column as only the first argument', async () => {
     const results = await runCode(`
-      multiply(A B) = A * B
+      multiply(A C) = A * C
       multiply([ 1, 2, 3 ], 2)
     `);
 
@@ -197,7 +197,7 @@ describe('basic code', () => {
 
   it('Can run a function with two columns as arguments', async () => {
     const results = await runCode(`
-      multiply(A B) = A * B
+      multiply(A C) = A * C
       multiply([ 1, 2, 3 ], [ 1, 2, 0 ])
     `);
 
@@ -256,12 +256,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(
-        t.column(t.number(), 'unknown', 'Y', 0),
-        'unknown',
-        'X',
-        0
-      ),
+      type: t.column(t.column(t.number(), 'Y', 0), 'X', 0),
       value: [
         [N(1011, 10), N(2011, 10)],
         [N(511, 5), N(1011, 5)],
@@ -277,12 +272,7 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
     ).toMatchObject({
-      type: t.column(
-        t.column(t.number(), 'unknown', 'Y', 0),
-        'unknown',
-        'X',
-        0
-      ),
+      type: t.column(t.column(t.number(), 'Y', 0), 'X', 0),
       value: [
         [N(1011, 10), N(1006, 5)],
         [N(1021, 10), N(1011, 5)],
@@ -423,7 +413,7 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'unknown', 'Table', 0),
+      type: t.column(t.number(), 'Table', 0),
       value: [N(1), N(2), N(3)],
     });
   });
@@ -439,7 +429,7 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'unknown', 'Table', 1),
+      type: t.column(t.number(), 'Table', 1),
       value: [N(1), N(1), N(1)],
     });
   });
@@ -1116,14 +1106,14 @@ describe('Injected external data', () => {
       await runAST(block(n('externalref', 'random-id')), {
         externalData: {
           'random-id': {
-            type: serializeType(t.column(t.string(), 2)),
+            type: serializeType(t.column(t.string())),
             value: ['Hello', 'World'],
           },
         },
       })
     ).toMatchObject({
       value: ['Hello', 'World'],
-      type: t.column(t.string(), 2),
+      type: t.column(t.string()),
     });
   });
 });
@@ -1301,7 +1291,7 @@ describe('number units work together', () => {
         1704067200000n,
         1735689600000n,
       ],
-      type: t.column(t.date('year'), 6),
+      type: t.column(t.date('year')),
     });
   });
 
@@ -1414,7 +1404,7 @@ describe('number units work together', () => {
   });
 
   it('handles non-scalar unit conversions', async () => {
-    expect(await runCode(`1K + 2°C + 3°F`)).toMatchObject({
+    expect(await runCode(`1Kelvin + 2°C + 3°F`)).toMatchObject({
       // 1 + (2 + 273.15) + ((3 - 32) * 5 / 9 + 273.15)
       // = 1 + 275.15 + 257.03(8) =  533.18(8)
       value: N(50007, 100),
@@ -1430,7 +1420,9 @@ describe('number units work together', () => {
   });
 
   it('converts between complex units', async () => {
-    expect(await runCode(`100 joules/km to calories/foot`)).toMatchObject({
+    expect(
+      await runCode(`100 joules/kilometer to calories/foot`)
+    ).toMatchObject({
       value: N(381, 52300),
       type: t.number(U([u('calories'), u('feet', { exp: N(-1) })])),
     });
@@ -1446,10 +1438,13 @@ describe('number units work together', () => {
   });
 
   it('converts between exponentiated and non-exponentiated but expandable to same', async () => {
-    expect(await runCode('1 cm^3 in cm3')).toMatchObject({
-      value: N(1, 1000000),
-      type: t.number(U('m', { exp: N(3), multiplier: N(1, 100) })),
-    });
+    expect(await runCode('100 centimeter^3 in cubicmetre'))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": cubicmetre,
+        "value": DeciNumber(0.0001),
+      }
+    `);
   });
 
   it('autoconverts complex units', async () => {
@@ -1464,9 +1459,9 @@ describe('number units work together', () => {
   });
 
   it('expands expandable units (1)', async () => {
-    expect(await runCode(`1 squaremeter + 2 m^2`)).toMatchObject({
+    expect(await runCode(`1 squaremeter + 2 meter^2`)).toMatchObject({
       value: N(3),
-      type: t.number(U('m', { exp: N(2) })),
+      type: t.number(U('meters', { exp: N(2) })),
     });
   });
 
@@ -1527,11 +1522,11 @@ describe('number units work together', () => {
   });
 
   it('should convert 1cm into mm', async () => {
-    const run = await runCode(`1 cm in mm`);
+    const run = await runCode(`1 cmeter in mmeter`);
 
     expect(run).toMatchObject({
       value: N(1, 100),
-      type: t.number(U([u('m', { multiplier: N(0.001) })])),
+      type: t.number(U([u('meter', { multiplier: N(0.001) })])),
     });
   });
 
@@ -1545,7 +1540,7 @@ describe('number units work together', () => {
   });
 
   it('should convert 1 cm into millimetre', async () => {
-    const run = await runCode(`1 cm in millimetre`);
+    const run = await runCode(`1 cmeter in millimetre`);
 
     expect(run).toMatchObject({
       value: N(1, 100),
@@ -1554,20 +1549,20 @@ describe('number units work together', () => {
   });
 
   it('should convert 1mm into nm', async () => {
-    const run = await runCode(`1 mm in nm`);
+    const run = await runCode(`1 mmeter in nmeter`);
 
     expect(run).toMatchObject({
       value: N(1, 1000),
-      type: t.number(U([u('m', { multiplier: N(1, 1_000_000_000) })])),
+      type: t.number(U([u('meter', { multiplier: N(1, 1_000_000_000) })])),
     });
   });
 
   it('should convert 1mm into μm', async () => {
-    const run = await runCode(`1 mm in μm`);
+    const run = await runCode(`1 mmeter in μmeter`);
 
     expect(run).toMatchObject({
       value: N(1, 1000),
-      type: t.number(U([u('m', { multiplier: N(0.000001) })])),
+      type: t.number(U([u('meter', { multiplier: N(0.000001) })])),
     });
   });
 
@@ -1590,7 +1585,7 @@ describe('number units work together', () => {
   });
 
   it('converts to contracted unit (2)', async () => {
-    expect(await runCode(`10 kg*m/sec^2 in newtons`)).toMatchObject({
+    expect(await runCode(`10 kg*meter/sec^2 in newtons`)).toMatchObject({
       value: N(10),
       type: t.number(U('newtons')),
     });
@@ -1696,9 +1691,9 @@ describe('number units work together', () => {
       type: t.number(U([u('inches', { exp: N(-2) }), u('newtons')])),
     });
 
-    expect(await runCode(`30 bar + 100000 N/m^2`)).toMatchObject({
+    expect(await runCode(`30 bar + 100000 N/meter^2`)).toMatchObject({
       value: N(3100000),
-      type: t.number(U([u('N'), u('m', { exp: N(-2) })])),
+      type: t.number(U([u('N'), u('meters', { exp: N(-2) })])),
     });
   });
 
@@ -1756,7 +1751,7 @@ describe('unit conversion', () => {
       `)
     ).toMatchObject({
       value: [N(1), N(2), N(3)],
-      type: t.column(t.number(U('watts')), 3),
+      type: t.column(t.number(U('watts'))),
     });
   });
 
@@ -1781,7 +1776,7 @@ describe('unit conversion', () => {
         N(2461375, 2950464),
         N(12306875, 5900928),
       ],
-      type: t.column(t.number(U('hours')), 'unknown', 'Animals'),
+      type: t.column(t.number(U('hours')), 'Animals'),
     });
   });
 
@@ -1934,7 +1929,7 @@ describe('type coercion', () => {
   it('can type coerce column cells to the same unit', async () => {
     expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
       value: [N(1, 100), N(2, 100)],
-      type: t.column(t.number(U('grams', { multiplier: N(1, 100) })), 2),
+      type: t.column(t.number(U('grams', { multiplier: N(1, 100) }))),
     });
   });
 
@@ -1974,16 +1969,16 @@ describe('unit qualities', () => {
   });
 
   it('applies to numbers with single unit with exponent', async () => {
-    expect(await runCode('600 m^2 of land')).toMatchObject({
+    expect(await runCode('600 meter^2 of land')).toMatchObject({
       value: N(600),
-      type: t.number(U('m', { exp: N(2), quality: 'land' })),
+      type: t.number(U('meters', { exp: N(2), quality: 'land' })),
     });
   });
 
   it('applies to multi-dimensional values', async () => {
     expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
       value: [N(1), N(2), N(3)],
-      type: t.column(t.number(U('grams', { quality: 'sugar' })), 3),
+      type: t.column(t.number(U('grams', { quality: 'sugar' }))),
     });
   });
 

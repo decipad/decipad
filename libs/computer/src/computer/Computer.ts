@@ -4,28 +4,28 @@ import {
   formatNumber,
   formatUnit,
 } from '@decipad/format';
-import Queue from 'queue';
-import DeciNumber from '@decipad/number';
 import {
   AST,
   AutocompleteName,
+  deserializeType,
   ErrSpec,
   evaluateStatement,
   ExternalDataMap,
   inferExpression,
+  linearizeType,
+  parseExpression,
   parseExpressionOrThrow,
   Result,
+  SerializedType,
   SerializedTypes,
   serializeType,
   Unit,
-  SerializedType,
-  parseExpression,
-  deserializeType,
-  linearizeType,
 } from '@decipad/language';
+import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
+import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -36,35 +36,37 @@ import {
   switchMap,
   throttleTime,
 } from 'rxjs/operators';
-import { astToParseable } from './astToParseable';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
+import {
+  blocksInUse,
+  isInUse,
+  programDependencies,
+} from '../dependencies/dependencies';
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
+import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   ComputeRequest,
   ComputeRequestWithExternalData,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
-  UserParseError,
+  Program,
   ProgramBlock,
+  UserParseError,
 } from '../types';
-import {
-  getDefinedSymbol,
-  getGoodBlocks,
-  getIdentifierString,
-  findSymbolsUsed,
-} from '../utils';
-import { dropWhileComputing } from '../tools/dropWhileComputing';
+import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
+import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
+export type { TokenPos } from './getUsedIdentifiers';
 
 export interface ColumnDesc {
   tableName: string;
@@ -153,6 +155,10 @@ export class Computer {
 
   results$ = listenerHelper(this.results, identity);
 
+  getBlockIdResult(blockId: string) {
+    return this.results.value.blockResults[blockId ?? ''];
+  }
+
   getBlockIdResult$ = listenerHelper(
     this.results,
     (
@@ -199,24 +205,81 @@ export class Computer {
           }
         }
       }
+    } else if (parsed?.type === 'identified-error') {
+      return parsed.definesVariable;
     }
     return undefined;
   }
 
-  getIsVariableUsed$ = listenerHelper(
+  getSymbolOrTableDotColumn$ = listenerHelper(
     this.results,
-    (_, blockId: string, varName: string) =>
-      this.getIsVariableUsed(blockId, varName)
+    (_, blockId: string, columnId: string | null) => {
+      // Find "Table.Column"
+      if (columnId) {
+        const column = this.latestProgram.find((p) => p.id === columnId);
+        if (column?.definesTableColumn) {
+          return column.definesTableColumn.join('.');
+        }
+      }
+
+      // Find just "Column" (or "Table.Column" when referred outside)
+      const column = this.latestProgram.find((p) => p.id === blockId);
+      if (column?.definesTableColumn) {
+        return columnId
+          ? column.definesTableColumn.join('.')
+          : column.definesTableColumn[1];
+      }
+
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+      return (
+        programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
+      );
+    }
   );
 
-  getIsVariableUsed(blockId: string, varName: string) {
-    const varNames = [getExprRef(blockId), varName];
-    return this.latestProgram.some((p) => {
-      const stat = p.block?.args.at(0);
-      return stat
-        ? findSymbolsUsed(stat).some((sym) => varNames.includes(sym))
-        : false;
-    });
+  /** Used for smart refs, which use [string, string | null] to identify a variable or column. May return undefined if definesVariable is unknown for the block in question */
+  getBlockIdAndColumnId$ = listenerHelper(
+    this.results,
+    (_, blockId: string): [string, string | null] | undefined => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+
+      if (programBlock?.definesTableColumn) {
+        const [tableName] = programBlock.definesTableColumn;
+        const tableId = this.getVarBlockId(tableName);
+        if (!tableId) return undefined;
+
+        return [tableId, blockId];
+      }
+
+      return [blockId, null];
+    }
+  );
+
+  isInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.isInUse(...blockIds)
+  );
+
+  /** Is this blockId used in some expression elsewhere? */
+  isInUse(...blockIds: string[]) {
+    return isInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  /** Information about block usage */
+  blocksInUse$ = listenerHelper(this.results, (_, ...blockIds: string[]) =>
+    this.blocksInUse(...blockIds)
+  );
+
+  blocksInUse(...blockIds: string[]) {
+    return blocksInUse(this, this.latestProgram, ...blockIds);
+  }
+
+  programDependencies$ = listenerHelper(
+    this.results,
+    (_, ...blockIds: string[]) => this.programDependencies(...blockIds)
+  );
+
+  programDependencies(...blockIds: string[]) {
+    return programDependencies(this, this.latestProgram, ...blockIds);
   }
 
   getSymbolDefinedInBlock$ = listenerHelper(
@@ -240,20 +303,16 @@ export class Computer {
   /**
    * Get names for the autocomplete, and information about them
    */
-  getNamesDefined(blockId?: string): AutocompleteName[] {
+  getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
-    const inSymbol = blockId && this.getSymbolDefinedInBlock(blockId);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
-    if (inSymbol) {
-      toIgnore.add(inSymbol);
-    }
     return Array.from(
-      findNames(this.computationRealm, program, toIgnore, inSymbol)
+      findNames(this.computationRealm, program, toIgnore, inBlockId)
     );
   }
 
-  getNamesDefined$ = listenerHelper(this.results, (_, blockId?: string) =>
-    this.getNamesDefined(blockId)
+  getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>
+    this.getNamesDefined(inBlockId)
   );
 
   getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
@@ -265,10 +324,10 @@ export class Computer {
   );
 
   /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  variableExists(name: string, inBlockId?: string) {
+  variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.some((p) => {
       // Skip own block
-      if (p.id === inBlockId) {
+      if (inBlockIds?.includes(p.id)) {
         return false;
       }
 
@@ -440,12 +499,22 @@ export class Computer {
     }
   );
 
+  getSetOfNamesDefined$ = listenerHelper(this.results, (): Set<string> => {
+    const names = new Set<string>();
+    for (const block of this.latestProgram) {
+      if (block.definesVariable) {
+        names.add(block.definesVariable);
+      }
+    }
+    return names;
+  });
+
   expressionResultFromText$(decilang: string) {
     const exp = parseExpressionOrThrow(decilang);
 
     return this.results.pipe(
       concatMap(async () => this.expressionResult(exp)),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
@@ -468,7 +537,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async () => {
-      const type = await inferExpression(
+      const type = inferExpression(
         this.computationRealm.inferContext,
         expression
       );
@@ -502,14 +571,12 @@ export class Computer {
     });
   }
 
-  async expressionType(expression: AST.Expression): Promise<SerializedType> {
-    return this.enqueueComputation(async () => {
-      const type = await inferExpression(
-        this.computationRealm.inferContext,
-        expression
-      );
-      return serializeType(type);
-    });
+  expressionType(expression: AST.Expression): SerializedType {
+    const type = inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
   }
 
   /** Take stock of new program (came from editorToProgram) and update caching */
@@ -648,15 +715,25 @@ export class Computer {
     return proposal;
   }
 
-  async getUnitFromText(text: string): Promise<Unit[] | null> {
+  /**
+   * Parses a unit from text.
+   * NOTE: Don't use with '%', percentages are NOT units. I will crash
+   */
+  getUnitFromText(text: string): Unit[] | null {
+    if (text.trim() === '%') {
+      throw new Error('% is not a unit!');
+    }
+
     const ast = parseExpression(text).solution;
     if (!ast) {
       return null;
     }
-    const expr = await this.enqueueComputation(() =>
-      inferExpression(this.computationRealm.inferContext, ast)
-    );
+    const expr = inferExpression(this.computationRealm.inferContext, ast);
     return expr.unit;
+  }
+
+  getLatestProgram(): Readonly<Program> {
+    return this.latestProgram;
   }
 
   /** @deprecated */

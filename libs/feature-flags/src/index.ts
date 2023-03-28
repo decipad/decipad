@@ -1,14 +1,11 @@
 export const availableFlags = [
   'INPUT_COPY',
   'INLINE_BUBBLES',
-  'SHADOW_CODE_LINES',
   'CODE_LINE_NAME_SEPARATED',
-  'UNSAFE_JS_EVAL',
   'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
   'EXPR_REFS',
-  'ONBOARDING_CHECKLIST',
   'COLOR_SIDEBAR',
   'DASHBOARD_STATUS',
   'DASHBOARD_SEARCH',
@@ -17,6 +14,12 @@ export const availableFlags = [
   'ONBOARDING_ACCOUNT_SETUP',
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
+  'DATA_MAPPINGS',
+  'POPULATED_NEW_NOTEBOOK',
+  'ROTATED_DATA_VIEW',
+  'ALTERNATE_ROTATION_DATA_VIEW',
+  'INTEGRATIONS_AUTH',
+  'AC_MENU_INSERT_SMART_REF',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -33,7 +36,9 @@ const getItem =
 export const getLocalStorageOverrides = (): Flags => {
   try {
     const rawFlags = getItem(FEATURE_FLAGS_KEY);
-    if (rawFlags == null) return {};
+    if (rawFlags == null || rawFlags === false) {
+      return {};
+    }
     if (typeof rawFlags !== 'string') {
       console.error('Unknown value type for localStorage.deciFeatureFlags');
       throw new Error('Unknown value type for localStorage.deciFeatureFlags');
@@ -44,26 +49,32 @@ export const getLocalStorageOverrides = (): Flags => {
   }
 };
 
-const queryStringFlags: Flag[] = [];
-
 export const getQueryStringOverrides = (): Flags => {
   const flags: Flags = {};
   const location = 'location' in globalThis ? globalThis.location : undefined;
   const search = location?.search ?? '';
   const params = new URLSearchParams(search);
 
-  for (const key of queryStringFlags) {
-    flags[key] = params.get(key) === 'true';
+  for (const key of availableFlags) {
+    if (params.has(key)) {
+      flags[key] = params.get(key) === 'true';
+    }
   }
 
   return flags;
 };
 
-let overrides: Flags = {};
+let overrides: Flags = {
+  ONBOARDING_ACCOUNT_SETUP: true,
+  SHARE_PAD_WITH_EMAIL: true,
+  CODE_LINE_NAME_SEPARATED: true,
+  EXPR_REFS: true,
+  POPULATED_NEW_NOTEBOOK: true,
+};
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: false };
+const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

@@ -15,7 +15,6 @@ module.exports = {
     '<rootDir>/libs/utils',
     '<rootDir>/libs/react-utils',
     '<rootDir>/libs/backend-test-sandbox',
-    '<rootDir>/libs/sync-connection-lambdas',
     '<rootDir>/libs/slate-yjs',
     '<rootDir>/libs/client-events',
     '<rootDir>/libs/externaldata',
@@ -29,6 +28,7 @@ module.exports = {
     '<rootDir>/libs/editor-data-view',
     '<rootDir>/libs/editor-utils',
     '<rootDir>/libs/editor-tests',
+    '<rootDir>/libs/graphql-client',
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
     '<rootDir>/libs/repl',
@@ -36,5 +36,7 @@ module.exports = {
     '<rootDir>/libs/parse',
     '<rootDir>/libs/import',
     '<rootDir>/libs/number',
+    '<rootDir>/libs/message-packer',
+    '<rootDir>/libs/live-connect',
   ],
 };

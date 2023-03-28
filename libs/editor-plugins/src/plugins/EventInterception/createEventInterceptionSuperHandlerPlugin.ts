@@ -1,13 +1,22 @@
 import {
   ELEMENT_COLUMNS,
+  ELEMENT_LIC,
   InterceptableEvent,
   MyEditor,
   MyElementEntry,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import { getNode, isCollapsed, isEditor, isElement } from '@udecode/plate';
-import { BaseEditor, Editor, Location } from 'slate';
+import {
+  getLevels,
+  getNextNode,
+  getNodeParent,
+  getPreviousNode,
+  isCollapsed,
+  isElement,
+} from '@udecode/plate';
+import { Location } from 'slate';
 import { findClosestBlockOrColumn } from './findClosestBlockOrColumn';
+import { isCursorAtBlockEdge } from './isCursorAtBlockEdge';
 
 /**
  * Prevents default slate/browser weird behavior through allowing to intercept events.
@@ -26,25 +35,18 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
           isCollapsed(editor.selection) &&
           editor.selection.focus.path;
 
-        const leafNodeInCollapsedSelection = () => {
-          const node = cursorPath && getNode(editor, cursorPath);
-          return (
-            node &&
-            !isEditor(node) &&
-            !isElement(node) &&
-            'text' in node &&
-            node
-          );
-        };
-
         const topLevel =
           cursorPath && findClosestBlockOrColumn(editor, cursorPath);
+        if (!cursorPath) {
+          return;
+        }
+        const parentNode = getNodeParent(editor, cursorPath);
 
         if (topLevel) {
-          const prevBlock = Editor.previous(editor as BaseEditor, {
+          const prevBlock = getPreviousNode(editor, {
             at: topLevel[1],
           });
-          const nextBlock = Editor.next(editor as BaseEditor, {
+          const nextBlock = getNextNode(editor, {
             at: topLevel[1],
           });
 
@@ -52,20 +54,22 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
           // Slider (Max and min), and dropdown.
           // Preventing backspace and other events in them causes
           // strange behavior.
-          if (document.activeElement?.tagName === 'INPUT') return;
-
+          // Also preventing backspace for lists can also lead to a weird behavior
+          if (
+            document.activeElement?.tagName === 'INPUT' ||
+            parentNode.type === ELEMENT_LIC
+          )
+            return;
           switch (event.key) {
             case 'Backspace': {
               // Handle problematic delete (at start of text node)
-              if (
-                leafNodeInCollapsedSelection() &&
-                editor.selection?.focus.offset === 0
-              ) {
+              if (isCursorAtBlockEdge(editor, 'start')) {
                 const wasHandled = bubbleCancelableEvent(
                   editor,
                   { type: 'delete-text-start', event },
                   cursorPath
                 );
+
                 if (!wasHandled && prevBlock != null) {
                   // Didn't handle it locally!
                   // What does the block *before* me think about this?
@@ -83,12 +87,7 @@ export const createEventInterceptionSuperHandlerPlugin = (): MyPlatePlugin => {
             case 'Delete': {
               // Handle problematic delete (at end of text node)
 
-              const leafNode = leafNodeInCollapsedSelection();
-              const cursorAtEnd =
-                leafNode &&
-                editor.selection?.focus.offset === leafNode.text.length;
-
-              if (cursorAtEnd) {
+              if (isCursorAtBlockEdge(editor, 'end')) {
                 const wasHandled = bubbleCancelableEvent(
                   editor,
                   { type: 'delete-text-end', event },
@@ -132,7 +131,7 @@ function bubbleCancelableEvent(
   bubbleAt?: Location
 ): boolean {
   const elementsBubblePath = [
-    ...Editor.levels(editor as BaseEditor, {
+    ...getLevels(editor, {
       match: isElement,
       reverse: true,
       at: bubbleAt,

@@ -1,4 +1,3 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -6,12 +5,16 @@ import {
   PermissionType,
   GraphqlObjectType,
 } from '@decipad/backendtypes';
-import { create as createInvite } from '@decipad/services/invites';
+import { notify as notifyInvitee } from '@decipad/services/invites';
 import { create as createUser } from '@decipad/services/users';
+import { app } from '@decipad/config';
 import tables from '@decipad/tables';
+import { track } from '@decipad/backend-analytics';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
+import { getResources } from './utils/getResources';
 
 export type ShareWithEmailArgs = {
   id: ID;
@@ -34,16 +37,18 @@ export const shareWithEmail = <
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): ((
-  shareWithUser: ShareWithUserFunction
+  shareWithUser: ShareWithUserFunction<RecordT>
 ) => ShareWithEmailFunction<RecordT>) => {
-  return (shareWithUser: ShareWithUserFunction) =>
+  return (shareWithUser: ShareWithUserFunction<RecordT>) =>
     async (
       _: unknown,
       args: ShareWithEmailArgs,
       context: GraphqlContext
     ): Promise<RecordT> => {
-      const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+      if (!resourceType.skipPermissions) {
+        const resources = await getResources(resourceType, args.id);
+        await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
+      }
       const actingUser = requireUser(context);
 
       const data = await resourceType.dataTable();
@@ -52,47 +57,79 @@ export const shareWithEmail = <
         throw new UserInputError(`no such ${resourceType.humanName}`);
       }
 
-      const emailKeyId = `email:${args.email}`;
-      const { userkeys } = await tables();
+      const email = args.email.toLowerCase();
+      const emailKeyId = `email:${email}`;
+      const { userkeys, users } = await tables();
       const emailKey = await userkeys.get({ id: emailKeyId });
-      if (emailKey) {
-        await shareWithUser(
-          _,
-          {
-            id: args.id,
-            userId: emailKey.user_id,
-            permissionType: args.permissionType,
-            canComment: args.canComment,
-          },
-          context
-        );
 
-        return record;
+      const registeredUserId = emailKey?.user_id;
+
+      const user = registeredUserId
+        ? await users.get({ id: registeredUserId })
+        : (
+            await createUser({
+              email,
+              name: email,
+            })
+          ).user;
+
+      if (!user) {
+        // Invariant: if we have a registeredUserId, we should have a user
+        throw new UserInputError(`no such user ${registeredUserId}`);
       }
 
-      const newUser = (
-        await createUser({
-          name: args.email,
-          email: args.email,
-        })
-      ).user;
+      await shareWithUser(
+        _,
+        {
+          id: args.id,
+          userId: user.id,
+          permissionType: args.permissionType,
+          canComment: args.canComment,
+        },
+        context
+      );
 
-      const invite: Parameters<typeof createInvite>[0] = {
-        resourceType: resourceType.resourceTypeName,
-        resourceId: args.id,
-        resourceName: resourceType.humanName,
-        user: newUser,
-        email: args.email,
+      await notifyInvitee({
+        user,
+        email,
         invitedByUser: actingUser,
-        permission: args.permissionType,
-        canComment: !!args.canComment,
-      };
-      if (resourceType.parentResourceUriFromRecord) {
-        invite.parentResourceUri =
-          resourceType.parentResourceUriFromRecord(record);
-      }
-      await createInvite(invite);
+        isRegistered: registeredUserId != null,
+        resourceType,
+        resourceLink: getResourceUrl(resourceType.resourceTypeName, args.id),
+        resourceName:
+          'name' in record ? record.name : `<Random ${resourceType.humanName}>`,
+      });
+
+      await track({
+        event: 'share with email',
+        properties: {
+          email,
+          userId: actingUser.id,
+          resourceType: resourceType.humanName,
+          resourceId: args.id,
+          permissionType: args.permissionType,
+          isRegistered: registeredUserId != null,
+        },
+      });
 
       return record;
     };
+};
+
+const resourceTypeNameRootPathComponent: Record<string, string> = {
+  workspaces: 'w',
+  pads: 'n',
+  externaldatasources: 'd',
+};
+
+const getResourceUrl = (resourceTypeName: string, resourceId: string) => {
+  const rootPathComponent = resourceTypeNameRootPathComponent[resourceTypeName];
+
+  if (!rootPathComponent) {
+    throw new Error(
+      `getResourceUrl got unknown resource type ${resourceTypeName}`
+    );
+  }
+
+  return `${app().urlBase}/${rootPathComponent}/${resourceId}`;
 };

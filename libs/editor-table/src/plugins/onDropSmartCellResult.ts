@@ -3,6 +3,7 @@ import {
   CodeLineElement,
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   MARK_MAGICNUMBER,
   MyEditor,
@@ -16,7 +17,7 @@ import {
 } from '@decipad/editor-utils';
 import { getBlockAbove, isElementEmpty, removeNodes } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { dndStore } from '@udecode/plate-ui-dnd';
+import { dndStore } from '@udecode/plate-dnd';
 import { DRAG_SMART_CELL_RESULT } from '../components/SmartColumnCell/onDragSmartCellResultStarted';
 
 type DragCellData = string;
@@ -54,7 +55,10 @@ export const onDropSmartCellResult =
           filteredFragment.push({
             text,
           });
-        } else if (block.type === ELEMENT_PARAGRAPH) {
+        } else if (
+          block.type === ELEMENT_PARAGRAPH ||
+          block.type === ELEMENT_LIC
+        ) {
           filteredFragment.push({
             text,
             [MARK_MAGICNUMBER]: true,

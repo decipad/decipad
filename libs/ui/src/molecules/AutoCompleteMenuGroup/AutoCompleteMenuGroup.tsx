@@ -2,16 +2,21 @@ import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { isElement } from 'react-is';
 import { AutoCompleteMenuItem } from '../../atoms';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Bold } from '../../primitives';
 
 const styles = css({
   display: 'grid',
   gap: '4px',
+  maxWidth: '200px',
 });
 
-const titleStyles = css(p13Medium, {
-  padding: '8px 8px 0px',
-  color: cssVar('weakerTextColor'),
+const titleStyles = css(p13Bold, {
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  padding: '6px 5px 2px 5px',
+  color: cssVar('weakTextColor'),
+  maxWidth: '200px',
+  overflowX: 'auto',
 });
 
 const itemsStyles = css({
@@ -20,15 +25,17 @@ const itemsStyles = css({
 
 interface AutoCompleteMenuGroupProps {
   readonly title?: string;
+  readonly isOnlyGroup?: boolean;
   readonly children?: ReactNode;
 }
 export const AutoCompleteMenuGroup = ({
   title,
+  isOnlyGroup,
   children,
 }: AutoCompleteMenuGroupProps): ReturnType<FC> => {
   return (
     <div css={styles} role="group">
-      {title && <div css={titleStyles}>{title}</div>}
+      {!isOnlyGroup && title && <div css={titleStyles}>{title}</div>}
       <div css={itemsStyles}>
         {Children.map(children, (child) => {
           if (child == null) {

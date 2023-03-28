@@ -1,21 +1,25 @@
-import { FC } from 'react';
 import { css } from '@emotion/react';
-import { noop } from '@decipad/utils';
-import type { ComponentProps } from 'react';
-import { CellInput, ErrorMessage } from '../../atoms';
+import { noop, zip } from 'lodash';
+import { ComponentProps, ReactNode, useEffect, useState, FC } from 'react';
+import { CellInput, ErrorMessage, Label, Toast } from '../../atoms';
+import { Plot as PlotIcon } from '../../icons';
+import { cssVar, p12Medium } from '../../primitives';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
-import { Plot as PlotIcon } from '../../icons';
+
+type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
 const plotIconSizeStyles = css({
   display: 'grid',
-  width: '28px',
-  height: '28px',
+  width: '22px',
+  height: '22px',
 });
 
 const plotTitleStyles = css({
   // TODO: title styles
   display: 'flex',
+  alignItems: 'center',
+  gap: 4,
 });
 
 const plotBlockStyles = css({
@@ -26,6 +30,47 @@ const plotBlockStyles = css({
 const plotStyles = css({
   alignSelf: 'center',
 });
+
+interface SelectInputProps {
+  readonly labelText: string;
+  readonly children: ReactNode;
+  readonly value: string;
+  readonly setValue: StringSetter;
+}
+
+const selectFontStyles = css(p12Medium);
+
+const selectStyles = css({
+  backgroundColor: cssVar('highlightColor'),
+  width: '100%',
+  maxWidth: '140px',
+});
+
+const SelectInput = ({
+  labelText,
+  children,
+  value,
+  setValue,
+}: SelectInputProps): ReturnType<FC> => {
+  return (
+    <Label
+      renderContent={(id) => (
+        <select
+          css={[selectFontStyles, selectStyles]}
+          id={id}
+          onChange={(ev) => {
+            setValue(ev.target.value);
+          }}
+          value={value}
+        >
+          {children}
+        </select>
+      )}
+    >
+      <span css={selectFontStyles}>{labelText}:</span>
+    </Label>
+  );
+};
 
 interface PlotBlockProps {
   readOnly?: boolean;
@@ -45,7 +90,11 @@ export const PlotBlock = ({
   onTitleChange = noop,
 }: PlotBlockProps): ReturnType<FC> => {
   return (
-    <section css={plotBlockStyles} contentEditable={false}>
+    <section
+      data-test-id="chart-styles"
+      css={plotBlockStyles}
+      contentEditable={false}
+    >
       <div css={plotTitleStyles}>
         <div css={plotIconSizeStyles}>
           <PlotIcon />
@@ -53,19 +102,66 @@ export const PlotBlock = ({
         <CellInput
           value={title}
           onChange={onTitleChange}
-          placeholder="Plot title"
-          variant="heading"
+          placeholder="Chart title"
         />
+        {!readOnly && <PlotParams {...plotParams} />}
       </div>
       <>
-        {!readOnly && <PlotParams {...plotParams} />}
-        {errorMessage && <ErrorMessage message={errorMessage} />}
+        {errorMessage && <ErrorMessage error={errorMessage} />}
         {result && (
           <output css={plotStyles}>
             <PlotResult {...result} />
           </output>
         )}
+
+        {!plotParams.sourceVarName && (
+          <TableSearch
+            varNames={plotParams.sourceVarNameOptions as readonly string[]}
+            exprRefs={plotParams.sourceExprRefOptions as readonly string[]}
+            setTable={plotParams.setSourceVarName}
+          />
+        )}
       </>
     </section>
+  );
+};
+
+const TableSearch = ({
+  varNames,
+  exprRefs,
+  setTable,
+}: {
+  varNames: readonly string[];
+  exprRefs: readonly string[];
+  setTable: (s: string) => void;
+}) => {
+  const [value, setValue] = useState('');
+  const tables = zip(varNames, exprRefs);
+  useEffect(() => {
+    if (value !== '') {
+      setTable(value);
+    }
+  }, [value, setTable]);
+
+  if (exprRefs.length === 0) {
+    return (
+      <Toast appearance="warning">
+        You can't create a chart because this document does not include any
+        tables
+      </Toast>
+    );
+  }
+
+  return (
+    <div>
+      <SelectInput labelText="Select a table" value={value} setValue={setValue}>
+        <option value=""></option>
+        {tables.map(([varName, exprRef]) => {
+          if (varName === undefined || exprRef === undefined) return undefined;
+
+          return <option value={exprRef}>{varName}</option>;
+        })}
+      </SelectInput>
+    </div>
   );
 };

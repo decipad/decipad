@@ -10,6 +10,7 @@ import {
   wiggle,
 } from '../../primitives';
 import { table } from '../../styles';
+import { resultBubbleStyles } from '../../styles/results';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 const resultWrapperStyles = css({
@@ -23,7 +24,7 @@ const grabbingStyles = css({
   cursor: 'grabbing',
 });
 
-const inlineResultStyles = css({
+const inlineResultStyles = css(resultBubbleStyles, {
   ':empty': { display: 'none' },
   ':hover': {
     animation: `${antiwiggle} 0.5s ease-in-out`,
@@ -35,14 +36,12 @@ const inlineResultStyles = css({
   },
 
   overflow: 'hidden',
+
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
 
   padding: '2px 8px',
 
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
-  borderRadius: '8px',
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });
 
@@ -62,6 +61,7 @@ const smartColumnCellStyles = css(p12Regular, {
 interface SmartColumnCellProps {
   readonly aggregationTypeMenu: ReactNode | ReactNode[];
   readonly onDragStart: (e: DragEvent) => void;
+  readonly onDragEnd?: (e: DragEvent) => void;
   readonly result?: Result.Result;
   readonly element?: AnyElement;
   readonly previewRef?: RefObject<HTMLDivElement>;
@@ -70,6 +70,7 @@ interface SmartColumnCellProps {
 export const SmartColumnCell: FC<SmartColumnCellProps> = ({
   aggregationTypeMenu,
   onDragStart,
+  onDragEnd,
   result,
   element,
 }) => {
@@ -100,7 +101,10 @@ export const SmartColumnCell: FC<SmartColumnCellProps> = ({
           setGrabbing(true);
           onDragStart(ev);
         }}
-        onDragEnd={() => setGrabbing(false)}
+        onDragEnd={(ev) => {
+          setGrabbing(false);
+          onDragEnd?.(ev);
+        }}
       >
         {result && (
           <CodeResult variant="inline" {...result} element={element} />

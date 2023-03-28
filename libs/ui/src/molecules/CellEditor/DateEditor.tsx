@@ -2,7 +2,15 @@ import type { SerializedTypes } from '@decipad/computer';
 import { CellValueType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { format, parse } from 'date-fns';
-import { FC, MouseEvent, ReactNode, useCallback, useMemo } from 'react';
+import {
+  FC,
+  MouseEvent,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+} from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { dateFormatForGranularity } from '../../utils/dateFormatForGranularity';
@@ -16,6 +24,8 @@ const unitStyles = css({
 
 export interface DateEditorProps {
   open: boolean;
+  focused?: boolean;
+  isEditable?: boolean;
   children?: ReactNode;
   type?: CellValueType;
   value?: string;
@@ -40,6 +50,8 @@ const showTimeInputForGranularity: Partial<
 
 export const DateEditor: FC<DateEditorProps> = ({
   open,
+  focused = false,
+  isEditable = false,
   children,
   value = '',
   unit,
@@ -77,27 +89,49 @@ export const DateEditor: FC<DateEditorProps> = ({
     [open]
   );
 
+  const datePickerWrapperRef = useRef<HTMLSpanElement>(null);
+
+  // DatePicker siblings should have contentEditable=false
+  useEffect(() => {
+    const element = datePickerWrapperRef.current?.getElementsByClassName(
+      'react-datepicker__aria-live'
+    )[0];
+    if (!element) return;
+
+    element.setAttribute('contenteditable', 'false');
+  }, []);
+
+  const customInput = (
+    <span data-unit={unit ?? ''} css={unit && unitStyles}>
+      {children}
+    </span>
+  );
+
   return (
-    <span onClick={onClick} className="mydateeditorwrapper">
-      <DatePicker
-        open={open && type?.kind === 'date'}
-        dateFormat={dateFormat || 'yyyy-MM-dd'}
-        selected={dateValue}
-        onChange={onChangeValue}
-        customInput={
-          <span data-unit={unit ?? ''} css={unit && unitStyles}>
-            {children}
-          </span>
-        }
-        showTimeSelect={
-          type?.kind === 'date' && showTimeInputForGranularity[type.date]
-        }
-        showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
-        showYearPicker={type?.kind === 'date' && type.date === 'year'}
-        portalId="date-picker-portal"
-        todayButton="Today"
-        timeClassName={() => 'deci-datepicker-selectable'}
-      ></DatePicker>
+    <span
+      onClick={onClick}
+      className="mydateeditorwrapper"
+      ref={datePickerWrapperRef}
+    >
+      {isEditable && focused ? (
+        <DatePicker
+          open={open && type?.kind === 'date'}
+          dateFormat={dateFormat || 'yyyy-MM-dd'}
+          selected={dateValue}
+          onChange={onChangeValue}
+          customInput={customInput}
+          showTimeSelect={
+            type?.kind === 'date' && showTimeInputForGranularity[type.date]
+          }
+          showMonthYearPicker={type?.kind === 'date' && type.date === 'month'}
+          showYearPicker={type?.kind === 'date' && type.date === 'year'}
+          portalId="date-picker-portal"
+          todayButton="Today"
+          timeClassName={() => 'deci-datepicker-selectable'}
+        ></DatePicker>
+      ) : (
+        customInput
+      )}
     </span>
   );
 };

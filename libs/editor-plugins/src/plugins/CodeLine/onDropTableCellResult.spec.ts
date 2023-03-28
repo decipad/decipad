@@ -6,16 +6,25 @@ import {
   ELEMENT_PARAGRAPH,
   MyEditor,
 } from '@decipad/editor-types';
-import * as plate from '@udecode/plate-core';
+// eslint-disable-next-line no-restricted-imports
+import * as plate from '@udecode/plate';
 import { DragEvent } from 'react';
 import { onDragStartTableCellResult } from '@decipad/editor-components';
 import { onDropTableCellResult } from './onDropTableCellResult';
+
+jest.mock('@udecode/plate', () => ({
+  __esModule: true,
+  ...jest.requireActual('@udecode/plate'),
+}));
 
 const testStorage = new Map();
 
 describe('onDropTableCellResult', () => {
   let editor: MyEditor;
   let testEvent: DragEvent<HTMLDivElement>;
+  let computer: any;
+  let result: any;
+
   beforeEach(() => {
     editor = createTPlateEditor();
 
@@ -50,11 +59,18 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 0 },
       });
 
-      onDragStartTableCellResult(editor)({
-        columnName: 'col',
-        tableName: 'table',
-        cellValue: 'a',
-      })(testEvent);
+      onDragStartTableCellResult(editor, {
+        computer,
+      })(
+        {
+          columnName: 'col',
+          tableName: 'table',
+          cellValue: 'a',
+        },
+        {
+          result,
+        }
+      )(testEvent);
       onDropTableCellResult(editor)(testEvent);
 
       expect(editor.children).toEqual([
@@ -82,11 +98,18 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 2 },
       });
 
-      onDragStartTableCellResult(editor)({
-        columnName: 'col',
-        tableName: 'table',
-        cellValue: 'a',
-      })(testEvent);
+      onDragStartTableCellResult(editor, {
+        computer,
+      })(
+        {
+          columnName: 'col',
+          tableName: 'table',
+          cellValue: 'a',
+        },
+        {
+          result,
+        }
+      )(testEvent);
       onDropTableCellResult(editor)(testEvent);
 
       expect(editor.children).toMatchObject([
@@ -115,11 +138,16 @@ describe('onDropTableCellResult', () => {
         focus: { path: [0, 0], offset: 0 },
       });
 
-      onDragStartTableCellResult(editor)({
-        columnName: 'col',
-        tableName: 'table',
-        cellValue: 'a',
-      })(testEvent);
+      onDragStartTableCellResult(editor, { computer })(
+        {
+          columnName: 'col',
+          tableName: 'table',
+          cellValue: 'a',
+        },
+        {
+          result,
+        }
+      )(testEvent);
       onDropTableCellResult(editor)(testEvent);
 
       expect(editor.children).toMatchObject([

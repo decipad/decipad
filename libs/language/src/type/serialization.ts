@@ -15,12 +15,11 @@ export function serializeType(type: Type | SerializedType): SerializedType {
     return type;
   }
   const serializedType = ((): SerializedType | null => {
-    if (type.cellType && type.columnSize) {
+    if (type.cellType) {
       return {
         kind: 'column',
         indexedBy: type.indexedBy,
         cellType: serializeType(type.cellType),
-        columnSize: type.columnSize,
       };
     } else if (type.columnTypes && type.columnNames) {
       return {
@@ -32,6 +31,7 @@ export function serializeType(type: Type | SerializedType): SerializedType {
     } else if (type.rowCellTypes && type.rowCellNames) {
       return {
         kind: 'row',
+        rowIndexName: type.rowIndexName,
         rowCellTypes: type.rowCellTypes.map((t) => serializeType(t)),
         rowCellNames: type.rowCellNames,
       };
@@ -79,7 +79,16 @@ export function serializeType(type: Type | SerializedType): SerializedType {
         ast: type.node,
       };
     } else if (type.errorCause) {
-      return { kind: 'type-error', errorCause: type.errorCause.spec };
+      return {
+        kind: 'type-error',
+        errorCause: type.errorCause.spec,
+        errorLocation: type.node
+          ? {
+              start: type.node.start,
+              end: type.node.end,
+            }
+          : undefined,
+      };
     }
 
     return null;
@@ -114,11 +123,7 @@ export function deserializeType(type: Type | SerializedType): Type {
         case 'range':
           return t.range(deserializeType(type.rangeOf));
         case 'column':
-          return t.column(
-            deserializeType(type.cellType),
-            type.columnSize,
-            type.indexedBy
-          );
+          return t.column(deserializeType(type.cellType), type.indexedBy);
         case 'table':
           const { columnTypes, columnNames } = type;
           return t.table({
@@ -128,7 +133,8 @@ export function deserializeType(type: Type | SerializedType): Type {
         case 'row':
           return t.row(
             type.rowCellTypes.map((t) => deserializeType(t)),
-            type.rowCellNames
+            type.rowCellNames,
+            type.rowIndexName
           );
         case 'nothing':
           return t.nothing();

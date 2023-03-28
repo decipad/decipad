@@ -1,4 +1,5 @@
 import { onboard } from '@decipad/routing';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   AccountSetupFlow1,
   AccountSetupFlow2,
@@ -6,7 +7,7 @@ import {
   ErrorPage,
 } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useState, useContext } from 'react';
 import {
   Navigate,
   Route,
@@ -15,14 +16,15 @@ import {
   useParams,
 } from 'react-router-dom';
 import { useToast } from '@decipad/toast';
-import { isEmpty } from 'lodash';
-import { LazyRoute } from '../meta';
 import {
   useUpdateUserMutation,
   useSetUsernameMutation,
   useUserQuery,
-} from '../graphql';
+} from '@decipad/graphql-client';
+import { isEmpty } from 'lodash';
+import { LazyRoute } from '../meta';
 import { useRequiresOnboarding } from './useRequiresOnboarding';
+import { PreOnboardingPath } from './RequireOnboard';
 
 export const Onboard = () => {
   const navigate = useNavigate();
@@ -34,26 +36,46 @@ export const Onboard = () => {
   const updateUser = useUpdateUserMutation()[1];
   const updateUsername = useSetUsernameMutation()[1];
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
   // Keep retrieved values as local state so they can be edited and submitted
   // only when navigating to the next step.
-  const [name, setName] = useState(userResult.data?.self?.name ?? '');
-  const [username, setUsername] = useState(session.data?.user.username ?? '');
+  const [name, setName] = useState(() => {
+    const userEmail = session.data?.user?.email;
+    const fullName = userResult.data?.self?.name;
+    const hasValidName = fullName && fullName !== userEmail;
+
+    return hasValidName ? fullName : '';
+  });
+
+  const [username, setUsername] = useState(session?.data?.user?.username ?? '');
+
   const [description, setDescription] = useState(
     userResult.data?.self?.description ?? ''
   );
 
   // Browser navigation between steps.
   const step = useParams()['*'];
+  const clientEvent = useContext(ClientEventsContext);
   const next = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) + 1 }).$);
-  }, [navigate, step]);
+    clientEvent({
+      type: 'action',
+      action: 'onboarding screen',
+      props: {
+        screen: `Screen ${Number(step)} finished`,
+      },
+    });
+  }, [navigate, step, clientEvent]);
   const previous = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) - 1 }).$);
   }, [navigate, step]);
 
   const requiresOnboarding = useRequiresOnboarding();
+  const redirectPath = PreOnboardingPath.value;
+
   if (!requiresOnboarding) {
-    return <Navigate replace to="/" />;
+    return <Navigate replace to={redirectPath} />;
   }
 
   return (
@@ -83,43 +105,50 @@ export const Onboard = () => {
               username={username}
               onChangeName={setName}
               onChangeUsername={setUsername}
+              isSubmitting={isSubmitting}
               next={() => {
+                setIsSubmitting(true);
+
                 Promise.allSettled([
                   updateUser({ props: { name } }),
                   updateUsername({ props: { username } }),
-                ]).then(([userUpdate, usernameUpdate]) => {
-                  if (
-                    userUpdate.status === 'rejected' ||
-                    (userUpdate.status === 'fulfilled' &&
-                      userUpdate.value.error)
-                  ) {
-                    const error =
-                      userUpdate.status === 'rejected'
-                        ? userUpdate.reason
-                        : userUpdate.value.error;
-                    console.error('Failed to update name. Error:', error);
-                    toast('Could not change your name', 'error');
-                  } else if (
-                    usernameUpdate.status === 'rejected' ||
-                    (usernameUpdate.status === 'fulfilled' &&
-                      usernameUpdate.value.error)
-                  ) {
-                    const error =
-                      usernameUpdate.status === 'rejected'
-                        ? usernameUpdate.reason
-                        : usernameUpdate.value.error;
-                    console.error('Failed to update username. Error:', error);
-                    toast(
+                ])
+                  .then(([userUpdate, usernameUpdate]) => {
+                    if (
+                      userUpdate.status === 'rejected' ||
+                      (userUpdate.status === 'fulfilled' &&
+                        userUpdate.value.error)
+                    ) {
+                      const error =
+                        userUpdate.status === 'rejected'
+                          ? userUpdate.reason
+                          : userUpdate.value.error;
+                      console.error('Failed to update name. Error:', error);
+                      toast('Could not change your name', 'error');
+                    } else if (
                       usernameUpdate.status === 'rejected' ||
-                        isEmpty(error.graphQLErrors)
-                        ? 'Could not change your username'
-                        : error.graphQLErrors.toString(), // this are created by us, not generic error messages.
-                      'error'
-                    );
-                  } else {
-                    next();
-                  }
-                });
+                      (usernameUpdate.status === 'fulfilled' &&
+                        usernameUpdate.value.error)
+                    ) {
+                      const error =
+                        usernameUpdate.status === 'rejected'
+                          ? usernameUpdate.reason
+                          : usernameUpdate.value.error;
+                      console.error('Failed to update username. Error:', error);
+                      toast(
+                        usernameUpdate.status === 'rejected' ||
+                          isEmpty(error.graphQLErrors)
+                          ? 'Could not change your username'
+                          : error.graphQLErrors.toString(), // this are created by us, not generic error messages.
+                        'error'
+                      );
+                    } else {
+                      next();
+                    }
+                  })
+                  .finally(() => {
+                    setIsSubmitting(false);
+                  });
               }}
               previous={previous}
             />
@@ -131,29 +160,49 @@ export const Onboard = () => {
         element={
           <LazyRoute>
             <AccountSetupFlow3
-              email={session.data?.user.email}
+              email={session.data?.user?.email}
               name={name}
               username={username}
               description={description}
+              isSubmitting={isSubmitting}
               onChangeDescription={setDescription}
               finish={() => {
+                setIsSubmitting(true);
+
                 Promise.allSettled([
                   updateUser({ props: { description, onboarded: true } }),
-                ]).then(([result]) => {
-                  if (
-                    result.status === 'rejected' ||
-                    (result.status === 'fulfilled' && result.value.error)
-                  ) {
-                    const error =
-                      result.status === 'rejected'
-                        ? result.reason
-                        : result.value.error;
-                    console.error('Failed to onboard the user. Error:', error);
-                    toast('Could not get you fully onboarded for now', 'error');
-                  } else {
-                    navigate('/');
-                  }
-                });
+                ])
+                  .then(([result]) => {
+                    if (
+                      result.status === 'rejected' ||
+                      (result.status === 'fulfilled' && result.value.error)
+                    ) {
+                      const error =
+                        result.status === 'rejected'
+                          ? result.reason
+                          : result.value.error;
+                      console.error(
+                        'Failed to onboard the user. Error:',
+                        error
+                      );
+                      toast(
+                        'Could not get you fully onboarded for now',
+                        'error'
+                      );
+                    } else {
+                      navigate(redirectPath);
+                      clientEvent({
+                        type: 'action',
+                        action: 'onboarding screen',
+                        props: {
+                          screen: `Screen 3 finished`,
+                        },
+                      });
+                    }
+                  })
+                  .finally(() => {
+                    setIsSubmitting(false);
+                  });
               }}
               previous={previous}
             />

@@ -45,18 +45,16 @@ it('can stringify a type', () => {
       },
     }
   `);
-  expect(serializeType(t.column(t.number(), 2, 'Index')))
-    .toMatchInlineSnapshot(`
-    Object {
-      "cellType": Object {
-        "kind": "number",
-        "unit": null,
-      },
-      "columnSize": "unknown",
-      "indexedBy": "Index",
-      "kind": "column",
-    }
-  `);
+  expect(serializeType(t.column(t.number(), 'Index'))).toMatchInlineSnapshot(`
+      Object {
+        "cellType": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "indexedBy": "Index",
+        "kind": "column",
+      }
+    `);
 
   expect(
     serializeType(
@@ -81,7 +79,7 @@ it('can stringify a type', () => {
       "kind": "table",
     }
   `);
-  expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'])))
+  expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'], 'Index')))
     .toMatchInlineSnapshot(`
       Object {
         "kind": "row",
@@ -98,6 +96,7 @@ it('can stringify a type', () => {
             "kind": "string",
           },
         ],
+        "rowIndexName": "Index",
       }
     `);
   expect(serializeType(t.date('month'))).toMatchInlineSnapshot(`
@@ -121,6 +120,7 @@ it('can stringify a type', () => {
         "A",
         "B",
       ]),
+      "errorLocation": undefined,
       "kind": "type-error",
     }
   `);
@@ -175,7 +175,6 @@ it('can parse a type', () => {
       kind: 'column',
       indexedBy: null,
       cellType: unitlessNumber,
-      columnSize: 123,
     })
   ).toMatchObject({
     cellType: {
@@ -188,10 +187,12 @@ it('can parse a type', () => {
       kind: 'row',
       rowCellTypes: [unitlessNumber, unitlessNumber],
       rowCellNames: ['Hi', 'Hi2'],
+      rowIndexName: 'Index',
     })
   ).toMatchObject({
     rowCellNames: ['Hi', 'Hi2'],
     rowCellTypes: [{ type: 'number' }, { type: 'number' }],
+    rowIndexName: 'Index',
   });
 
   expect(

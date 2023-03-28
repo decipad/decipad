@@ -2,18 +2,16 @@ import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import { AST, Time, DateValue } from '..';
 import { getIdentifierString, getOfType } from '../utils';
-import { InferError, build as t, Type } from '../type';
+import { InferError, buildType as t, Type } from '../type';
 import {
   dateToArray,
   getJSDateUnitAndMultiplier,
-  cmpSpecificities,
   getSpecificity,
   getTimeUnit,
   getDateFromAstForm,
   dateNodeToTimeUnit,
   sortTimeUnits,
 } from '../date';
-import { inferExpression } from './index';
 import { Context } from './context';
 
 const millisecondsInDay = 24 * 60 * 60 * 1000;
@@ -51,6 +49,7 @@ type SimplerUnit = 'month' | 'day' | 'millisecond';
 
 const toSimpleTimeUnit: Record<string, [SimplerUnit, number]> = {
   year: ['month', 12],
+  quarter: ['month', 3],
   hour: ['millisecond', 60 * 60 * 1000],
   minute: ['millisecond', 60 * 1000],
   second: ['millisecond', 1000],
@@ -123,13 +122,14 @@ export const getDateSequenceIncrement = (
   return getDefined(sortTimeUnits([startUnit, endUnit]).pop());
 };
 
-export const inferSequence = async (
+export const inferSequence = (
   ctx: Context,
-  expr: AST.Sequence
-): Promise<Type> => {
+  expr: AST.Sequence,
+  inferExpression: (ctx: Context, expr: AST.Expression) => Type
+): Type => {
   const [startN, endN, byN] = expr.args;
-  const startType = await inferExpression(ctx, startN);
-  const endType = await inferExpression(ctx, endN);
+  const startType = inferExpression(ctx, startN);
+  const endType = inferExpression(ctx, endN);
   const boundTypes = startType.sameAs(endType);
 
   if (boundTypes.errorCause != null) {
@@ -151,10 +151,6 @@ export const inferSequence = async (
       specificity = getSpecificity(increment);
     } catch {
       return t.impossible('Invalid increment clause in date sequence');
-    }
-
-    if (cmpSpecificities(specificity, boundsSpecificity) < 0) {
-      return t.impossible(`An increment clause of ${increment} is too broad`);
     }
 
     const countOrError = getDateSequenceError(
@@ -188,6 +184,6 @@ export const inferSequence = async (
           : t.column(boundTypes, countOrError);
       }
     }
-    return t.column(boundTypes, 'unknown');
+    return t.column(boundTypes);
   }
 };
