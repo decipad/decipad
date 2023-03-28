@@ -1,4 +1,4 @@
-import { runUserQuery } from '@decipad/backend-external-db';
+import { pingDatabase, runUserQuery } from '@decipad/backend-external-db';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
@@ -22,17 +22,19 @@ export const handler = handle(async (event) => {
       `Could not find external data source with id ${externalDataSourceId}`
     );
   }
-  let { body } = event;
-  if (event.isBase64Encoded && body) {
-    body = Buffer.from(body, 'base64').toString('utf8');
-  }
-  if (!body) {
-    throw Boom.badRequest('no query found on body');
+  let { body: requestBody } = event;
+  if (event.isBase64Encoded && requestBody) {
+    requestBody = Buffer.from(requestBody, 'base64').toString('utf8');
   }
   return {
     statusCode: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
     body: JSON.stringify(
-      await runUserQuery(externalDataSource.externalId, body)
+      await (requestBody
+        ? runUserQuery(externalDataSource.externalId, requestBody)
+        : pingDatabase(externalDataSource.externalId))
     ),
   };
 });

@@ -61,10 +61,7 @@ export const useInteractiveMenu = (
       setShowInteractionMenu(true);
       interactionsSource.next({ type: 'consumed' });
     }
-    if (showInteractionMenu && !selected) {
-      setShowInteractionMenu(false);
-    }
-  }, [interaction, interactionsSource, selected, showInteractionMenu]);
+  }, [interaction, interactionsSource, showInteractionMenu]);
 
   const cleanupAfterCommand = useCallback(
     (inter: UserInteraction | undefined) => {

@@ -85,7 +85,6 @@ async function esBuildOptions(env) {
       'sharp',
       '@vue/compiler-sfc',
       'oracledb',
-      'better-sqlite3',
       'pg-query-stream',
       'pg-native',
       'mysql2',
