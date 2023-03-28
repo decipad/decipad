@@ -22,14 +22,14 @@ import {
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
   useSharePadWithEmailMutation,
-} from '../../../graphql';
+} from '@decipad/graphql-client';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
 import {
   PermissionType,
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
-} from '../../../graphql/generated';
+} from '@decipad/graphql-client';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
