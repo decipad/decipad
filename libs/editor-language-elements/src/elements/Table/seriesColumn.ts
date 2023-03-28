@@ -3,7 +3,7 @@ import { AST, Computer, IdentifiedError } from '@decipad/computer';
 import { astColumn, astNode } from '@decipad/editor-utils';
 import { enumerate, getDefined } from '@decipad/utils';
 import { parseCell, parseSeriesStart, seriesIterator } from '@decipad/parse';
-import { simpleError } from './headerToColumn';
+import { simpleError } from './common';
 
 export async function seriesColumn(
   computer: Computer,

@@ -18,6 +18,7 @@ import {
 import { getNodeString } from '@udecode/plate';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
+import { simpleError } from './common';
 
 interface HeaderToColumnProps {
   computer: Computer;
@@ -34,14 +35,6 @@ export interface ColumnParseReturn {
   columnName: string;
   elementId: string;
 }
-
-export const simpleError = (id: string, message: string): IdentifiedError => ({
-  type: 'identified-error',
-  errorKind: 'parse-error',
-  id,
-  error: { message },
-  source: '',
-});
 
 const tableFormulaColumnToColumn = ({
   table,
