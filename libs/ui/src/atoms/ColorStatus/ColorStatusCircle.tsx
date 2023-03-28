@@ -6,5 +6,5 @@ import { ColorStatusProps } from './ColorStatusProps';
 export const ColorStatusCircle: FC<ColorStatusProps> = ({
   name = 'draft',
 }: ColorStatusProps) => {
-  return <Dot color={statusColors[name]} variant />;
+  return <Dot color={statusColors[name]} border="workspace" />;
 };

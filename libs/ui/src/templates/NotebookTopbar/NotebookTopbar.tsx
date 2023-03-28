@@ -10,7 +10,10 @@ import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Cards } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
-import { NotebookPublishingPopUp } from '../../organisms';
+import {
+  NotebookPublishingPopUp,
+  NotificationCenterPopUp,
+} from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
@@ -205,12 +208,16 @@ export const NotebookTopbar = ({
       <div css={rightSideStyles}>
         {isWriter && (
           <div
-            style={{
-              display: 'flex',
-              gap: '5px',
-            }}
+            css={[
+              hideForSmallScreenStyles,
+              {
+                display: 'flex',
+                gap: '5px',
+              },
+            ]}
           >
-            <div css={[linksStyles, hideForSmallScreenStyles]}>
+            <NotificationCenterPopUp notebook={notebook} {...sharingProps} />
+            <div css={linksStyles}>
               <em css={helpLinkStyles}>
                 <Anchor
                   href={docs({}).page({ name: 'gallery' }).$}

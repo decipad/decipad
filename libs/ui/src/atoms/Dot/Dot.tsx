@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { css, CSSObject } from '@emotion/react';
 import { ReactNode } from 'react';
 import {
   black,
@@ -9,34 +9,42 @@ import {
   weakOpacity,
 } from '../../primitives';
 
+const borderStyles: Record<NonNullable<DotProps['border']>, CSSObject> = {
+  publish: {
+    '::before': {
+      border: `2px solid ${cssVar('backgroundColor')}`,
+    },
+  },
+  workspace: {
+    '::before': {
+      border: `1.11px solid ${transparency(black, 0.3).rgba}`,
+    },
+  },
+  notification: {
+    '::before': {
+      border: `2px solid ${cssVar('buttonSecondaryBackground')}`,
+    },
+  },
+};
+
 const styles = (
   color: OpaqueColor,
   size: number,
-  variant: boolean,
   square: boolean,
   transform: boolean
 ) => {
-  const stroke = variant
-    ? transparency(black, 0.3).rgba
-    : cssVar('backgroundColor');
-  const strokeWidth = variant ? '1.11px' : '2px';
   return css({
     position: 'absolute',
     display: 'contents',
-
     '::before': {
       position: 'absolute',
-
-      border: `${strokeWidth} solid ${stroke}`,
       transform: transform ? 'translate(2px, -2.5px) rotate(10deg)' : 'none',
       borderRadius: square ? '4px' : '50%',
       width: size,
       height: size,
-
       backgroundColor: transform
         ? transparency(color, weakOpacity).rgba
         : color.hex,
-
       content: '" "',
     },
   });
@@ -49,7 +57,7 @@ type DotProps = {
   readonly right?: number;
   readonly bottom?: number;
   readonly size?: number;
-  readonly variant?: boolean;
+  readonly border?: 'publish' | 'workspace' | 'notification';
   readonly square?: boolean;
   readonly visible?: boolean;
   readonly drunkMode?: boolean;
@@ -62,19 +70,22 @@ export const Dot = ({
   right,
   bottom,
   size = 10,
-  variant = false,
   color = orange500,
   visible = true,
   square = false,
   drunkMode = false,
+  border = 'publish',
   children,
 }: DotProps) => {
   const elem = (
     <span
       css={[
-        styles(color, size, variant, square, false),
+        styles(color, size, square, false),
         !visible && css({ '::before': { opacity: 0 } }),
-        css({ '::before': { top, left, right, bottom } }),
+        css([
+          { '::before': { top, left, right, bottom } },
+          borderStyles[border],
+        ]),
       ]}
     >
       {children}
@@ -88,9 +99,12 @@ export const Dot = ({
     >
       <span
         css={[
-          styles(color, size, variant, square, true),
+          styles(color, size, square, true),
           !visible && css({ '::before': { opacity: 0 } }),
-          css({ '::before': { top, left, right, bottom } }),
+          css([
+            { '::before': { top, left, right, bottom } },
+            borderStyles[border],
+          ]),
         ]}
       >
         {children}

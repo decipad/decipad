@@ -27,6 +27,7 @@ export { MediaEmbed } from './MediaEmbed/MediaEmbed';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookInvitationPopUp } from './NotebookInvitationPopUp/NotebookInvitationPopUp';
 export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';
+export { NotificationCenterPopUp } from './NotificationCenterPopUp/NotificationCenterPopUp';
 export { NumberCatalog } from './NumberCatalog/NumberCatalog';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';

@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { Button } from '../../atoms';
 import { Plus } from '../../icons';
 import { SearchBar } from '../../molecules';
+import { NotificationCenterPopUp } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
@@ -46,6 +47,10 @@ export const DashboardTopbar = ({
           <SearchBar />
         </div>
         <div css={rightStyles}>
+          <NotificationCenterPopUp />
+          <Button type="secondary" size="extraSlim">
+            Feedback
+          </Button>
           <Button
             type="primaryBrand"
             size="extraSlim"
@@ -60,6 +65,7 @@ export const DashboardTopbar = ({
                 alignItems: 'center',
                 alignContent: 'center',
                 justifyContent: 'center',
+                width: 'max-content',
               }}
             >
               <span css={{ height: '18px', width: '18px' }}>
@@ -83,8 +89,6 @@ const dashboardTopbarWrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   columnGap: '32px',
-
-  flexWrap: 'wrap-reverse',
   rowGap: '32px',
   [smallScreenQuery]: {
     borderTop: `1px solid ${cssVar('borderColor')}`,
@@ -95,7 +99,7 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
-  width: 'calc(100% - 180px)',
+  width: '100%',
   alignItems: 'baseline',
   [smallScreenQuery]: {
     padding: '16px 16.5px',

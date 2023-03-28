@@ -132,6 +132,9 @@ const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
   extraLarge: {
     padding: '12px 24px',
   },
+  naked: {
+    padding: '0',
+  },
 };
 
 const enabledStyles = css({ cursor: 'pointer' });
@@ -149,7 +152,7 @@ type ButtonProps = {
     | 'darkWarningText';
   readonly children: ReactNode;
   readonly disabled?: boolean;
-  readonly size?: 'normal' | 'extraSlim' | 'extraLarge';
+  readonly size?: 'normal' | 'extraSlim' | 'extraLarge' | 'naked';
   readonly testId?: string;
   readonly href?: string;
   readonly tabIndex?: number;
