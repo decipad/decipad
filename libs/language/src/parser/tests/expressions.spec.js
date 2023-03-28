@@ -29,46 +29,6 @@ runTests({
     ast: [as(r('Var'), r('$'))],
   },
 
-  'pseudo lambda parameter with one digit': {
-    source: '#1',
-    ast: [
-      {
-        args: ['pseudoLambdaParameter', 1],
-        end: {
-          char: 1,
-          column: 2,
-          line: 1,
-        },
-        start: {
-          char: 0,
-          column: 1,
-          line: 1,
-        },
-        type: 'pseudoLambdaParameter',
-      },
-    ],
-  },
-
-  'pseudo lambda parameter with two digits': {
-    source: '#12',
-    ast: [
-      {
-        args: ['pseudoLambdaParameter', 12],
-        end: {
-          char: 2,
-          column: 3,
-          line: 1,
-        },
-        start: {
-          char: 0,
-          column: 1,
-          line: 1,
-        },
-        type: 'pseudoLambdaParameter',
-      },
-    ],
-  },
-
   'unary operation': {
     source: '-something',
     ast: [
@@ -245,6 +205,44 @@ runTests({
         ],
         start: 0,
         end: 24,
+      },
+    ],
+  },
+
+  'relative index operator': {
+    source: 'Fib#-1',
+    ast: [
+      {
+        args: [
+          {
+            args: ['#'],
+            end: { char: 3, column: 4, line: 1 },
+            start: { char: 3, column: 4, line: 1 },
+            type: 'funcref',
+          },
+          {
+            args: [
+              {
+                args: ['Fib'],
+                end: { char: 2, column: 3, line: 1 },
+                start: { char: 0, column: 1, line: 1 },
+                type: 'ref',
+              },
+              {
+                args: ['number', { d: 1n, infinite: false, n: 1n, s: -1n }],
+                end: { char: 5, column: 6, line: 1 },
+                start: { char: 4, column: 5, line: 1 },
+                type: 'literal',
+              },
+            ],
+            end: { char: 5, column: 6, line: 1 },
+            start: { char: 0, column: 1, line: 1 },
+            type: 'argument-list',
+          },
+        ],
+        end: { char: 5, column: 6, line: 1 },
+        start: { char: 0, column: 1, line: 1 },
+        type: 'function-call',
       },
     ],
   },

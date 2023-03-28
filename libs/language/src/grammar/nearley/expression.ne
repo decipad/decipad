@@ -162,15 +162,12 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         }
                                                         %}
 
-
-
-
 divMulOp           -> ofExp                             {% id %}
 divMulOp           -> divMulOp _ divMulOperator _ ofExp {% basicBinop %}
 divMulOp           -> divMulOp ref                      {% implicitMultHandler %}
 divMulOp           -> divMulOp __  ofExp                {% implicitMultHandler %}
 
-ofExp         -> powOp                                  {% id %}
+ofExp         -> relIndexOp                                  {% id %}
 ofExp         -> ofExp _ "of" _ genericIdentifier       {%
                                                         (d) => {
                                                           return addArrayLoc({
@@ -181,6 +178,9 @@ ofExp         -> ofExp _ "of" _ genericIdentifier       {%
                                                         %}
 
 
+relIndexOp      -> powOp                               {% id %}
+relIndexOp      -> powOp _ relIndexOperator _ relIndexOp   {% basicBinop %}
+
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
@@ -189,7 +189,6 @@ primary            -> functionCall                      {% id %}
 primary            -> select                            {% id %}
 primary            -> matrixRef                         {% id %}
 primary            -> ref                               {% id %}
-primary            -> pseudoLambdaParameter             {% id %}
 primary            -> currency                          {% id %}
 primary            -> parenthesizedExpression           {% id %}
 
@@ -243,6 +242,7 @@ function simpleOperator(d) {
 %}
 
 orOperator         -> ("||" | "or")                     {% simpleOperator %}
+relIndexOperator   -> ("#")                             {% simpleOperator %}
 andOperator        -> ("&&" | "and")                    {% simpleOperator %}
 eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}

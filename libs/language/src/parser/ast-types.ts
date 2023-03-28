@@ -50,13 +50,6 @@ export interface Ref {
   end?: Pos;
 }
 
-export interface PseudoLambdaParameter {
-  type: 'pseudoLambdaParameter';
-  args: ['pseudoLambdaParameter', number];
-  start?: Pos;
-  end?: Pos;
-}
-
 export interface ExternalRef {
   type: 'externalref';
   args: [randomId: string];
@@ -87,7 +80,6 @@ export interface ColDef {
 
 export type Identifier =
   | Ref
-  | PseudoLambdaParameter
   | FuncRef
   | ExternalRef
   | GenericIdentifier
@@ -368,7 +360,6 @@ export type Expression =
   | Noop
   | FunctionCall
   | Ref
-  | PseudoLambdaParameter
   | ExternalRef
   | PropertyAccess
   | Literal

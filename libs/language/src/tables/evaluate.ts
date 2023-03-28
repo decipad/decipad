@@ -62,14 +62,15 @@ export const evaluateTableColumnIteratively = async (
   otherColumns: Map<string, ColumnLike>,
   column: AST.Expression,
   rowCount: number
-): Promise<ColumnLike> =>
-  realm.stack.withPush(async () => {
+): Promise<ColumnLike> => {
+  return realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
       for (let index = 0; index < rowCount; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
           realm.stack.set(otherColName, otherCol.atIndex(index));
         }
+        realm.index = index;
         // eslint-disable-next-line no-await-in-loop
         yield evaluate(realm, column);
       }
@@ -77,6 +78,7 @@ export const evaluateTableColumnIteratively = async (
 
     return Column.fromValues(cells);
   });
+};
 
 export const evaluateTable = async (
   realm: Realm,

@@ -69,6 +69,7 @@ export const tokenRules = {
     // a RegExp, and then cause a SyntaxError
     minus: regexHack('-'),
     plus: '+',
+    hash: '#',
     times: '*',
     caret: '^',
     slash: '/',
@@ -86,10 +87,6 @@ export const tokenRules = {
     beginDate: {
       match: regexHack('date *\\('),
       push: 'date',
-    },
-    pseudoLambdaParameter: {
-      match: regexHack('#\\d+'),
-      value: (s: string) => s.replace(/#/, ''),
     },
     numberWithScientificNotation: {
       // This regular expression matches a numeric string in the following format:

@@ -250,7 +250,6 @@ export const isNode = (value: unknown | AST.Node): value is AST.Node => {
 };
 
 const expressionTypesSet = new Set([
-  'pseudoLambdaParameter', // TODO change formatting
   'function-call',
   'ref',
   'external-ref',

@@ -50,9 +50,9 @@ export const callBuiltinFunctor = (
     return automapTypes(
       givenArguments,
       ([type, ...rest]) =>
-        Type.combine(type, ...rest).mapType(() =>
-          getFunctor(op)([type, ...rest], givenValues, context)
-        ),
+        Type.combine(type, ...rest).mapType(() => {
+          return getFunctor(op)([type, ...rest], givenValues, context);
+        }),
       op.argCardinalities
     );
   }

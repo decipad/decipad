@@ -16,20 +16,6 @@ import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
 
 import { run, runOne } from './index';
-import { decilang } from '../parser';
-
-it('evaluates a series', async () => {
-  expect(await runOne(decilang`series([1, 1], #1 + #2, [1..5])`))
-    .toMatchInlineSnapshot(`
-    Array [
-      DeciNumber(1),
-      DeciNumber(1),
-      DeciNumber(2),
-      DeciNumber(3),
-      DeciNumber(5),
-    ]
-  `);
-});
 
 it('evaluates and returns', async () => {
   const basicProgram = [

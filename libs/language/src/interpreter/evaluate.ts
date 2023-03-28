@@ -6,7 +6,6 @@ import {
   getDefined,
   getIdentifierString,
   multiplyMultipliers,
-  getInstanceof,
 } from '../utils';
 import { dateNodeToTimeUnit, getDateFromAstForm } from '../date';
 import { expandDirectiveToValue } from '../directives';
@@ -21,8 +20,8 @@ import {
   UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
-  getColumnLike,
   Table,
+  fromJS,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -106,45 +105,9 @@ export async function evaluate(
       }
       return UnknownValue;
     }
-    case 'pseudoLambdaParameter': {
-      const number = node.args[1];
-      return getDefined(realm?.previousSeriesValues?.at(-number));
-    }
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
-
-      if (funcName === 'series') {
-        let tableRowCount: number | undefined;
-        if (realm.assigningTableColumn) {
-          const table = getInstanceof(
-            getDefined(realm.stack.get(realm.assigningTableColumn)),
-            Table
-          );
-          tableRowCount = table.tableRowCount;
-        }
-        console.log('tableRowCount', tableRowCount);
-        // implement series
-        const initialValues = [
-          ...getColumnLike(await evaluate(realm, funcArgs[0])).values,
-        ];
-        const iterationBody = funcArgs[1];
-        // const enumeration = getColumnLike(await evaluate(realm, funcArgs[2]));
-
-        realm.previousSeriesValues = initialValues;
-
-        const len = tableRowCount as number;
-
-        // series([1, 1], #1 + #2, [1..10])
-        for (let i = initialValues.length; i < len; i++) {
-          const nextValue = await evaluate(realm, iterationBody);
-          initialValues.push(nextValue);
-        }
-
-        realm.previousSeriesValues = null;
-
-        return new Column(initialValues);
-      }
 
       const args = await pSeries(
         funcArgs.map((arg) => () => evaluate(realm, arg))
@@ -152,9 +115,33 @@ export async function evaluate(
 
       if (funcName === 'previous') {
         return realm.previousValue ?? args[0];
+      } else if (funcName === '#') {
+        const columnRef = funcArgs[0];
+        if (columnRef.type !== 'ref') {
+          // TODO do this properly
+          throw new Error('Should be a ref');
+        }
+        // Check that args[1] is a number
+        const offsetDeciNumber = args[1];
+        const offset = offsetDeciNumber.getData().valueOf() as number;
+
+        // Get the table object
+        if (!realm?.assigningTableColumn) {
+          throw new Error('something has gone wrong here');
+        }
+
+        const tableName = realm.assigningTableColumn;
+        const table = realm.stack.get(tableName) as any as Table;
+
+        const column = table.getColumn(columnRef.args[0]);
+        if (realm.index === undefined) {
+          throw new Error('No index in realm');
+        }
+        const offsetIndex = realm.index + offset;
+        const val = offsetIndex < 0 ? fromJS(0) : column.atIndex(realm.index);
+        return val;
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
-
         return realm.stack.withPushCall(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
@@ -234,7 +221,7 @@ export async function evaluate(
     }
     case 'table-column-assign': {
       const tableName = getIdentifierString(node.args[0]);
-      realm.assigningTableColumn = tableName;
+      realm.assigningTableColumn = `${tableName}`;
 
       try {
         return await evaluateColumnAssign(realm, node);

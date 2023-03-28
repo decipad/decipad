@@ -1725,7 +1725,7 @@ let ParserRules = [
     symbols: ['divMulOp', '__', 'ofExp'],
     postprocess: implicitMultHandler,
   },
-  { name: 'ofExp', symbols: ['powOp'], postprocess: id },
+  { name: 'ofExp', symbols: ['relIndexOp'], postprocess: id },
   {
     name: 'ofExp',
     symbols: ['ofExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
@@ -1739,6 +1739,12 @@ let ParserRules = [
       );
     },
   },
+  { name: 'relIndexOp', symbols: ['powOp'], postprocess: id },
+  {
+    name: 'relIndexOp',
+    symbols: ['powOp', '_', 'relIndexOperator', '_', 'relIndexOp'],
+    postprocess: basicBinop,
+  },
   { name: 'powOp', symbols: ['primary'], postprocess: id },
   {
     name: 'powOp',
@@ -1750,7 +1756,6 @@ let ParserRules = [
   { name: 'primary', symbols: ['select'], postprocess: id },
   { name: 'primary', symbols: ['matrixRef'], postprocess: id },
   { name: 'primary', symbols: ['ref'], postprocess: id },
-  { name: 'primary', symbols: ['pseudoLambdaParameter'], postprocess: id },
   { name: 'primary', symbols: ['currency'], postprocess: id },
   { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
   {
@@ -1825,6 +1830,12 @@ let ParserRules = [
   {
     name: 'orOperator',
     symbols: ['orOperator$subexpression$1'],
+    postprocess: simpleOperator,
+  },
+  { name: 'relIndexOperator$subexpression$1', symbols: [{ literal: '#' }] },
+  {
+    name: 'relIndexOperator',
+    symbols: ['relIndexOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
   { name: 'andOperator$subexpression$1', symbols: [{ literal: '&&' }] },
@@ -1934,23 +1945,6 @@ let ParserRules = [
     name: 'rangeParcelSeparator',
     symbols: ['_', 'rangeParcelSeparator$subexpression$1', '_'],
     postprocess: () => null,
-  },
-  {
-    name: 'pseudoLambdaParameter',
-    symbols: [
-      tokenizer.has('pseudoLambdaParameter')
-        ? { type: 'pseudoLambdaParameter' }
-        : pseudoLambdaParameter,
-    ],
-    postprocess: ([param]) => {
-      return addLoc(
-        {
-          type: 'pseudoLambdaParameter',
-          args: ['pseudoLambdaParameter', Number(param.value)],
-        },
-        param
-      );
-    },
   },
   {
     name: 'sequence',

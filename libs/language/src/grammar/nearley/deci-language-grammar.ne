@@ -27,7 +27,6 @@ import { tokenizer } from '../tokenizer'
 @include "./match.ne"
 @include "./expression.ne"
 @include "./range.ne"
-@include "./pseudoLambdaParameter.ne"
 @include "./sequence.ne"
 @include "./functions.ne"
 
