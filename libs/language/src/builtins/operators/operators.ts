@@ -13,7 +13,7 @@ import { trignometricOperators } from './trignometric-operators';
 import { compoundOperators } from './compound-operators';
 import { enrichOperators } from './enrichOperators';
 import { roundOperators } from './round-operators';
-import { extractoperators } from './extract-operators';
+import { dateOperators } from './date-operators';
 
 export const operators: { [fname: string]: BuiltinSpec } = enrichOperators({
   ...mathOperators,
@@ -29,5 +29,5 @@ export const operators: { [fname: string]: BuiltinSpec } = enrichOperators({
   ...trignometricOperators,
   ...compoundOperators,
   ...roundOperators,
-  ...extractoperators,
+  ...dateOperators,
 });
