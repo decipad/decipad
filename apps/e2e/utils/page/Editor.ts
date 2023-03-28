@@ -111,7 +111,6 @@ export async function controlPlus(page: Page, key: string) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.typing);
   const pasteKeyCombo = `${modifier}+${key.toLocaleUpperCase()}`;
-  console.log('pasteKeyCombo', pasteKeyCombo);
   await page.keyboard.press(pasteKeyCombo);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.typing);
