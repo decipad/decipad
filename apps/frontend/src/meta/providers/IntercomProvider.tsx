@@ -9,8 +9,8 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
   const session = useSession();
   let userHash;
 
-  if (process.env.REACT_APP_INTERCOM_APP_ID && session?.data?.user?.email) {
-    const hmac = createHmac('sha256', process.env.REACT_APP_INTERCOM_APP_ID);
+  if (process.env.REACT_APP_INTERCOM_SECRET_ID && session?.data?.user?.email) {
+    const hmac = createHmac('sha256', process.env.REACT_APP_INTERCOM_SECRET_ID);
     hmac.update(session.data.user.email);
     userHash = hmac.digest('hex');
   }
