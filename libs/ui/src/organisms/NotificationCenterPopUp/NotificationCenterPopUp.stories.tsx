@@ -12,7 +12,7 @@ const args = {
 };
 
 export default {
-  title: 'Organisms / UI / Publish / Button',
+  title: 'Organisms / UI / Notification Center / Button',
   component: NotificationCenterPopUp,
   args,
   argTypes: {

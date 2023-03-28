@@ -1,10 +1,13 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { Button, Dot } from '../../atoms';
 import { Bell, Close } from '../../icons';
+import {
+  Notification,
+  NotificationsWrapper,
+} from '../../molecules/NotificationsWrapper/NotificationsWrapper';
 import {
   grey500,
   cssVar,
@@ -51,9 +54,6 @@ const popUpStyles = css({
   boxShadow: `0px 1px 2px ${shadow1}, 0px 2px 12px ${shadow2}`,
 });
 
-/**
- * The styles for the content rendered without the need for the toggle to be activated. This is also the parent of the toggle component.
- */
 const innerPopUpStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -91,63 +91,55 @@ interface NotificationCenterPopUpProps {
   onUnpublish?: () => void;
 }
 
-/**
- * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
- * @param link The notebook link to be rendered in the text box and copied to the clipboard on button click.
- * @returns The notebook sharing pop up.
- */
-export const NotificationCenterPopUp = ({
-  hasUnpublishedChanges = false,
-  isPublished = false,
-  onPublish = noop,
-  onUnpublish = noop,
-}: NotificationCenterPopUpProps): ReturnType<FC> => {
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
-  const clientEvent = useContext(ClientEventsContext);
+export const NotificationCenterPopUp =
+  ({}: NotificationCenterPopUpProps): ReturnType<FC> => {
+    const [shareMenuOpen, setShareMenuOpen] = useState(false);
+    const clientEvent = useContext(ClientEventsContext);
 
-  const handleClickOutside = () => {
-    setShareMenuOpen(false);
-  };
-  useWindowListener('click', handleClickOutside);
+    const handleClickOutside = () => {
+      setShareMenuOpen(false);
+    };
+    useWindowListener('click', handleClickOutside);
 
-  const buttonProps = {
-    onClick: () => setShareMenuOpen(!shareMenuOpen),
-  };
+    const buttonProps = {
+      onClick: () => setShareMenuOpen(!shareMenuOpen),
+    };
 
-  return (
-    <div
-      css={wrapperStyles}
-      onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
-    >
-      {isPublished ? (
-        hasUnpublishedChanges ? (
-          <Dot top={7} right={7} size={9} border="notification">
-            <Button
-              type="secondary"
-              size="naked"
-              {...buttonProps}
-              testId="notification-button"
-            >
-              <span
-                css={{
-                  display: 'block',
-                  padding: '4px',
-                  svg: {
-                    height: '24px',
-                    width: '24px',
-                  },
-                }}
-              >
-                <Bell />
-              </span>
-            </Button>
-          </Dot>
-        ) : (
+    const notifications: Notification[] | null | undefined = [
+      {
+        profile: {
+          id: '0',
+          name: 'John Doe',
+          email: 'test@decipad.com',
+        },
+      },
+      {
+        profile: {
+          id: '1',
+          name: 'Blake Doe',
+          email: 'test@decipad.com',
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Chris Doe',
+          email: 'test@decipad.com',
+        },
+      },
+    ];
+
+    return (
+      <div
+        css={wrapperStyles}
+        onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
+      >
+        <Dot top={7} right={7} size={9} border="notification">
           <Button
             type="secondary"
             size="naked"
             {...buttonProps}
-            testId="publish-button"
+            testId="notification-button"
           >
             <span
               css={{
@@ -162,49 +154,28 @@ export const NotificationCenterPopUp = ({
               <Bell />
             </span>
           </Button>
-        )
-      ) : (
-        <Button
-          type="secondary"
-          size="naked"
-          {...buttonProps}
-          testId="publish-button"
-        >
-          <span
-            css={{
-              display: 'block',
-              padding: '4px',
-              svg: {
-                height: '24px',
-                width: '24px',
-              },
-            }}
-          >
-            <Bell />
-          </span>
-        </Button>
-      )}
+        </Dot>
 
-      <div>
-        {shareMenuOpen && (
-          <div css={[popUpStyles]}>
-            <div css={innerPopUpStyles}>
-              <div css={groupStyles}>
-                <div css={titleAndToggleStyles}>
-                  <p css={css(p14Medium)}>Notifications</p>
-                  <button
-                    css={buttonWrapperStyles}
-                    onClick={() => setShareMenuOpen(false)}
-                  >
-                    <Close />
-                  </button>
+        <div>
+          {shareMenuOpen && (
+            <div css={[popUpStyles]}>
+              <div css={innerPopUpStyles}>
+                <div css={groupStyles}>
+                  <div css={titleAndToggleStyles}>
+                    <p css={css(p14Medium)}>Notifications</p>
+                    <button
+                      css={buttonWrapperStyles}
+                      onClick={() => setShareMenuOpen(false)}
+                    >
+                      <Close />
+                    </button>
+                  </div>
                 </div>
+                <NotificationsWrapper notifications={notifications} />
               </div>
-              <p> hehehe</p>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
-    </div>
-  );
-};
+    );
+  };
