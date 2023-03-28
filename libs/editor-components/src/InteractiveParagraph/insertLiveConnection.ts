@@ -19,6 +19,7 @@ import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { ExternalProvider } from '@decipad/graphql-client';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
 import { insertExternalData } from '../utils/insertExternalData';
 
@@ -155,13 +156,16 @@ export const insertLiveConnection = async (
       return identifyIslandsAndThenInsertLiveConnection(props);
     }
     if (needsToCreateExternalData(props)) {
-      const newProps = await insertExternalData({
+      const externalData = await insertExternalData({
         name: `data-source/${props.editor.id}/${props.source}/${props.url}`,
         padId: props.editor.id,
         externalId: props.url ?? '',
-        provider: getDefined(props.source),
+        provider: getDefined(props.source) as ExternalProvider,
       });
-      return justInsertLiveConnection(props);
+      return justInsertLiveConnection({
+        ...props,
+        url: getDefined(externalData.dataUrl),
+      });
     }
     return justInsertLiveConnection(props);
   }
