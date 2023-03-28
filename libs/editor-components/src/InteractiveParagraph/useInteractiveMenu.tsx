@@ -46,12 +46,16 @@ export const useInteractiveMenu = (
     useState<UserInteraction | undefined>();
   const session = useSession();
 
+  console.log('selected', selected);
+  console.log('interaction', interaction);
+  console.log('lastInterestingUserInteraction', lastInterestingUserInteraction);
+
   useEffect(() => {
     if (
       isInteractionOfType(interaction, 'pasted-link') &&
-      selected &&
       !showInteractionMenu
     ) {
+      console.log('YAYAYAYAY');
       // set interaction as consumed
       setLastInterestingUserInteraction(interaction);
       setShowInteractionMenu(true);

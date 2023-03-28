@@ -56,6 +56,7 @@ const sourceTypes: ImportElementSource[] = [
   'csv',
   'json',
   'arrow',
+  'sqlite',
 ];
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({

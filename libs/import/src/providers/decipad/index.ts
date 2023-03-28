@@ -1,4 +1,6 @@
-export const decipad = {
+import { Provider } from '../../types';
+
+export const decipad: Provider = {
   name: 'decipad',
   matchUrl: (url: URL): boolean =>
     (url.hostname === 'localhost' || url.hostname.endsWith('.decipad.com')) &&
