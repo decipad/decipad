@@ -152,6 +152,10 @@ export const insertLiveConnection = async (
     if (identifyIslands) {
       return identifyIslandsAndThenInsertLiveConnection(props);
     }
+    if (await needsToCreateExternalData(props)) {
+      const newProps = await insertExternalData(props);
+      return justInsertLiveConnection(newProps);
+    }
     return justInsertLiveConnection(props);
   }
 };
