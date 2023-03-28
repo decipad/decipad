@@ -19,7 +19,7 @@ const extractFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
   });
 
 export const dateOperators: Record<string, BuiltinSpec> = {
-  extract: {
+  pick: {
     argCount: 2,
     functor: extractFunctor,
     fnValues: ([date], types) => {

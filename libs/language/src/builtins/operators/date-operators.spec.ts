@@ -5,15 +5,14 @@ expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 describe('extract operators', () => {
   it('extract day', async () => {
-    expect(await runCode('extract(date(2020-03-15), day)'))
-      .toMatchInlineSnapshot(`
+    expect(await runCode('pick(date(2020-03-15), day)')).toMatchInlineSnapshot(`
       Object {
         "type": number,
         "value": DeciNumber(15),
       }
     `);
 
-    expect(await runCode('extract(date(2020-03-15), year)'))
+    expect(await runCode('pick(date(2020-03-15), year)'))
       .toMatchInlineSnapshot(`
       Object {
         "type": number,
@@ -21,7 +20,7 @@ describe('extract operators', () => {
       }
     `);
 
-    expect(await runCode('extract(date(2020-03-15), month)'))
+    expect(await runCode('pick(date(2020-03-15), month)'))
       .toMatchInlineSnapshot(`
       Object {
         "type": number,
@@ -29,7 +28,7 @@ describe('extract operators', () => {
       }
     `);
 
-    expect(await runCode('extract(date(2020-03-15T18:32), hour)'))
+    expect(await runCode('pick(date(2020-03-15T18:32), hour)'))
       .toMatchInlineSnapshot(`
       Object {
         "type": number,
@@ -37,7 +36,7 @@ describe('extract operators', () => {
       }
     `);
 
-    expect(await runCode('extract(date(2020-03-15T18:32), minute)'))
+    expect(await runCode('pick(date(2020-03-15T18:32), minute)'))
       .toMatchInlineSnapshot(`
       Object {
         "type": number,
@@ -45,7 +44,7 @@ describe('extract operators', () => {
       }
     `);
 
-    expect(await runCode('extract(date(2020-03-15T18:32), second)'))
+    expect(await runCode('pick(date(2020-03-15T18:32), second)'))
       .toMatchInlineSnapshot(`
       Object {
         "type": number,
