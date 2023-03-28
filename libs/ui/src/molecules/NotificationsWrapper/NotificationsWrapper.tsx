@@ -16,28 +16,21 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
           email={notification.profile.email || ''}
         />
       </div>
-      {notification.profile.email === notification.profile.name ? (
-        <div css={userDetailsStyles}>
-          <div
-            css={css(p12Medium, ellipsis)}
-            title={notification.profile.email ?? undefined}
-          >
-            {notification.profile.email}
-          </div>
+      <div css={userDetailsStyles}>
+        <div css={css(p14Medium, ellipsis)} title={notification.profile.name}>
+          {notification.profile.name}
         </div>
-      ) : (
-        <div css={userDetailsStyles}>
-          <div css={css(p14Medium, ellipsis)} title={notification.profile.name}>
-            {notification.profile.name}
-          </div>
-          <div
-            css={css(p12Medium, ellipsis)}
-            title={notification.profile.email ?? undefined}
-          >
-            {notification.profile.email}
-          </div>
+        <div
+          css={css(p12Medium, ellipsis)}
+          title={notification.profile.email ?? undefined}
+        >
+          {notification.profile.date?.toLocaleDateString('en-US', {
+            month: 'long',
+            day: 'numeric',
+            year: 'numeric',
+          })}
         </div>
-      )}
+      </div>
     </div>
   );
 };
@@ -57,6 +50,12 @@ const collaboratorStyles = css({
   flexDirection: 'row',
   alignItems: 'center',
   gap: '8px',
+  borderRadius: '6px',
+  padding: '5px 5px',
+  cursor: 'pointer',
+  ':hover': {
+    backgroundColor: 'pink',
+  },
 });
 
 const avatarStyles = css({
@@ -72,7 +71,8 @@ const userDetailsStyles = css({
 const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  maxHeight: '350px',
+  overflowY: 'auto',
 });
 
 export interface Notification {
@@ -82,6 +82,7 @@ export interface Notification {
     email?: string | null;
     image?: string | null;
     username?: string | null;
+    date: Date;
   };
 }
 
@@ -92,7 +93,9 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return null;
   }
   const sortedNotifications = notifications.sort((a, b) => {
-    return a.profile.name.localeCompare(b.profile.name);
+    const dateA = new Date(a.profile.date).getTime();
+    const dateB = new Date(b.profile.date).getTime();
+    return dateB - dateA;
   });
 
   return (

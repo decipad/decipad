@@ -42,7 +42,7 @@ const popUpStyles = css({
   top: 45,
 
   width: '308px',
-  padding: '16px',
+  padding: '10px',
   [smallScreenQuery]: {
     width: '250px',
   },
@@ -71,6 +71,7 @@ const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 
 const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
+  padding: '0px 8px',
 });
 
 interface NotificationCenterPopUpProps {
@@ -109,8 +110,9 @@ export const NotificationCenterPopUp =
       {
         profile: {
           id: '0',
-          name: 'John Doe',
+          name: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
           email: 'test@decipad.com',
+          date: new Date(2017, 4, 4),
         },
       },
       {
@@ -118,6 +120,7 @@ export const NotificationCenterPopUp =
           id: '1',
           name: 'Blake Doe',
           email: 'test@decipad.com',
+          date: new Date(2016, 5, 23),
         },
       },
       {
@@ -125,6 +128,63 @@ export const NotificationCenterPopUp =
           id: '2',
           name: 'Chris Doe',
           email: 'test@decipad.com',
+          date: new Date(2015, 11, 27),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Peyton Swift',
+          email: 'test@decipad.com',
+          date: new Date(2014, 9, 12),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Simão Dias mentioned you on a Notebook',
+          email: 'test@decipad.com',
+          date: new Date(2013, 12, 4),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Kelly',
+          email: 'test@decipad.com',
+          date: new Date(2012, 1, 4),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Sasha',
+          email: 'test@decipad.com',
+          date: new Date(2011, 6, 14),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Giulia',
+          email: 'test@decipad.com',
+          date: new Date(2010, 10, 15),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Giulia',
+          email: 'test@decipad.com',
+          date: new Date(2009, 2, 14),
+        },
+      },
+      {
+        profile: {
+          id: '2',
+          name: 'Anna',
+          email: 'test@decipad.com',
+          date: new Date(2008, 3, 24),
         },
       },
     ];
