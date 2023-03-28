@@ -7,6 +7,7 @@ export default gql`
     csv
     json
     arrow
+    sqlite
   }
 
   type ExternalKey {

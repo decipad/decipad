@@ -204,7 +204,8 @@ export type ExternalDataSourceProvider =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite';
 
 /* Pagination */
 

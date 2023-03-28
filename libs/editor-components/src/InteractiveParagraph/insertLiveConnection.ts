@@ -19,6 +19,8 @@ import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
+import { insertExternalData } from '../utils/insertExternalData';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;
@@ -152,9 +154,14 @@ export const insertLiveConnection = async (
     if (identifyIslands) {
       return identifyIslandsAndThenInsertLiveConnection(props);
     }
-    if (await needsToCreateExternalData(props)) {
-      const newProps = await insertExternalData(props);
-      return justInsertLiveConnection(newProps);
+    if (needsToCreateExternalData(props)) {
+      const newProps = await insertExternalData({
+        name: `data-source/${props.editor.id}/${props.source}/${props.url}`,
+        padId: props.editor.id,
+        externalId: props.url ?? '',
+        provider: getDefined(props.source),
+      });
+      return justInsertLiveConnection(props);
     }
     return justInsertLiveConnection(props);
   }

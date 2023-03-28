@@ -11,5 +11,11 @@ export const runUserQuery = async (_url: string, query: string) => {
       database: url.pathname,
     },
   });
-  return client.raw(query);
+  let response;
+  try {
+    response = await client.raw(query);
+  } finally {
+    await client.destroy();
+  }
+  return response;
 };

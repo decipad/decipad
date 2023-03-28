@@ -6,6 +6,7 @@ import {
   GraphqlContext,
   PageInput,
   PagedResult,
+  ExternalDataSourceProvider,
 } from '@decipad/backendtypes';
 import tables, { paginate } from '@decipad/tables';
 import Resource from '@decipad/graphqlresource';
@@ -14,9 +15,13 @@ import { identity } from 'ramda';
 import { UserInputError } from 'apollo-server-lambda';
 import { isAuthenticatedAndAuthorized } from '../authorization';
 
+const isDatabaseSource = new Set<ExternalDataSourceProvider>(['sqlite']);
+
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
   const { urlBase, apiPathBase } = app();
-  return `${urlBase}${apiPathBase}/externaldatasources/${externalDataSource.id}`;
+  return `${urlBase}${apiPathBase}/externaldatasources/${
+    isDatabaseSource.has(externalDataSource.provider) ? 'db/' : ''
+  }${externalDataSource.id}`;
 }
 
 function dataUrlFor(externalDataSource: ExternalDataSourceRecord): string {

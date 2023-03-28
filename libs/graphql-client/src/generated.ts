@@ -81,7 +81,8 @@ export enum ExternalProvider {
   Csv = 'csv',
   Decipad = 'decipad',
   Gsheets = 'gsheets',
-  Json = 'json'
+  Json = 'json',
+  Sqlite = 'sqlite'
 }
 
 export type GoalFulfilmentInput = {
