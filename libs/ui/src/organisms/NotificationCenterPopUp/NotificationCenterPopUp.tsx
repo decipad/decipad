@@ -8,9 +8,7 @@ import { Bell, Close } from '../../icons';
 import {
   grey500,
   cssVar,
-  p13Regular,
   p14Medium,
-  setCssVar,
   smallScreenQuery,
   transparency,
 } from '../../primitives';
@@ -75,62 +73,6 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
 });
 
-/**
- * The styles for the description of the pop up.
- */
-const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakerTextColor')),
-});
-
-/**
- * The styles for the parent div that wraps the copy button and the text box.
- */
-const clipboardWrapperStyles = css({
-  border: '1px solid',
-  borderColor: cssVar('highlightColor'),
-  borderRadius: '6px',
-  display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: '12px',
-  whiteSpace: 'nowrap',
-});
-
-/**
- * The copy button styles.
- */
-const copyButtonStyles = css(p13Regular, {
-  display: 'flex',
-  alignItems: 'center',
-  backgroundColor: cssVar('highlightColor'),
-  padding: '6px 12px',
-  borderRadius: '6px',
-});
-
-/**
- * The link icon rendered inside the copy button styles.
- */
-const copyButtonIconStyles = css({
-  width: '18px',
-  height: '18px',
-  marginRight: '3px',
-  '> svg > path': { stroke: cssVar('currentTextColor') },
-});
-
-/**
- * The link text box on the right side of the copy button styles.
- */
-const padLinkTextStyles = css(
-  p13Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
-  {
-    userSelect: 'all',
-
-    width: '100%',
-    overflow: 'hidden',
-  }
-);
-
 interface NotificationCenterPopUpProps {
   notebook?: {
     id: string;
@@ -149,23 +91,17 @@ interface NotificationCenterPopUpProps {
   onUnpublish?: () => void;
 }
 
-const SNAPSHOT_NAME = 'Published 1';
-
 /**
  * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
  * @param link The notebook link to be rendered in the text box and copied to the clipboard on button click.
  * @returns The notebook sharing pop up.
  */
 export const NotificationCenterPopUp = ({
-  notebook,
   hasUnpublishedChanges = false,
   isPublished = false,
-  isPublishing = false,
   onPublish = noop,
   onUnpublish = noop,
 }: NotificationCenterPopUpProps): ReturnType<FC> => {
-  const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
-    useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
 
@@ -177,13 +113,6 @@ export const NotificationCenterPopUp = ({
   const buttonProps = {
     onClick: () => setShareMenuOpen(!shareMenuOpen),
   };
-
-  const onPublishToggle = useCallback(
-    (newIsPublished: boolean) => {
-      newIsPublished ? onPublish() : onUnpublish();
-    },
-    [onPublish, onUnpublish]
-  );
 
   return (
     <div
@@ -263,7 +192,10 @@ export const NotificationCenterPopUp = ({
               <div css={groupStyles}>
                 <div css={titleAndToggleStyles}>
                   <p css={css(p14Medium)}>Notifications</p>
-                  <button css={buttonWrapperStyles}>
+                  <button
+                    css={buttonWrapperStyles}
+                    onClick={() => setShareMenuOpen(false)}
+                  >
                     <Close />
                   </button>
                 </div>
