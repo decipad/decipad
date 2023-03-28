@@ -15,9 +15,6 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
     userHash = hmac.digest('hex');
   }
 
-  console.log('userHash: ', userHash);
-  console.log('session?.data?.user?.email: ', session?.data?.user?.email);
-
   return (
     <Provider
       appId={process.env.REACT_APP_INTERCOM_APP_ID!}
