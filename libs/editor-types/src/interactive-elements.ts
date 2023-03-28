@@ -32,7 +32,9 @@ export type ImportElementSource =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite';
+
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;

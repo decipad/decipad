@@ -15,6 +15,7 @@ const sourceToName: Record<ImportElementSource, string> = {
   gsheets: 'Google Sheets',
   json: 'a JSON API',
   arrow: 'an Arrow file',
+  sqlite: 'a SQLIte database',
 };
 
 const groups = (
