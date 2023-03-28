@@ -32,10 +32,10 @@ export interface ColumnParseReturn {
   errors: IdentifiedError[];
   expression?: AST.Expression;
   columnName: string;
-  elementId?: string;
+  elementId: string;
 }
 
-const simpleError = (id: string, message: string): IdentifiedError => ({
+export const simpleError = (id: string, message: string): IdentifiedError => ({
   type: 'identified-error',
   errorKind: 'parse-error',
   id,
@@ -61,6 +61,7 @@ const tableFormulaColumnToColumn = ({
     );
   }
   return {
+    elementId: th.id,
     columnName,
     errors: [simpleError(th.id, 'Could not find a formula for this column')],
   };
@@ -80,25 +81,26 @@ const seriesColumnToColumn = async ({
     throw new Error('Expected first data row');
   }
   const content = getNodeString(firstDataRow.children[columnIndex]);
-  const expression = await seriesColumn(
+  const [expression, errors] = await seriesColumn(
     computer,
     th.cellType.seriesType,
     content,
-    dataRows.length
+    dataRows.length,
+    dataRows.map((dataRow) => dataRow.children[columnIndex].id)
   );
   return {
     elementId: th.id,
     expression,
     columnName: getNodeString(th),
-    errors: [],
+    errors,
   };
 };
 
-const dropdownColumnToColumn = async ({
+const dropdownColumnToColumn = ({
   th,
   columnIndex,
   dataRows,
-}: HeaderToColumnProps): Promise<ColumnParseReturn> => {
+}: HeaderToColumnProps): ColumnParseReturn => {
   const errors: IdentifiedError[] = [];
   const cellTexts: string[] = [];
   const cellIds: string[] = [];
@@ -152,7 +154,7 @@ const dataColumnToColumn = async ({
 
   const columnType =
     !th.cellType || th.cellType.kind === 'anything'
-      ? await inferColumn(computer, cellTexts, { userType: th.cellType })
+      ? inferColumn(computer, cellTexts, { userType: th.cellType })
       : th.cellType;
 
   const items = await Promise.all(
