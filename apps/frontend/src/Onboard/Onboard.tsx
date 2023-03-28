@@ -22,7 +22,7 @@ import {
   useUpdateUserMutation,
   useSetUsernameMutation,
   useUserQuery,
-} from '../graphql';
+} from '@decipad/graphql-client';
 import { useRequiresOnboarding } from './useRequiresOnboarding';
 import { PreOnboardingPath } from './RequireOnboard';
 
