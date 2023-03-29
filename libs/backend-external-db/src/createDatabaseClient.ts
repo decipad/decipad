@@ -37,6 +37,7 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
   const clientConfig: Knex.Config = {
     client: driverForClient[client] ?? client,
     debug: true,
+    useNullAsDefault: true,
     connection: {
       user: url.username,
       password: url.password,

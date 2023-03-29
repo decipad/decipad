@@ -5,12 +5,18 @@ export const pingDatabase = async (url: string) => {
   try {
     await client.raw('select 1+1 as result');
     return {
+      type: 'dbconn',
       ok: true,
       clientConfig: config,
     };
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
-    return { ok: false, clientConfig: config, error: (err as Error).message };
+    return {
+      type: 'dbconn',
+      ok: false,
+      clientConfig: config,
+      error: (err as Error).message,
+    };
   }
 };

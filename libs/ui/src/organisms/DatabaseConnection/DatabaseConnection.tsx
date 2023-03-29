@@ -20,6 +20,7 @@ const firstColumnValue = (
       return value[valueIndex]?.[0];
     }
   }
+  return undefined;
 };
 
 const iconWrapper = css({

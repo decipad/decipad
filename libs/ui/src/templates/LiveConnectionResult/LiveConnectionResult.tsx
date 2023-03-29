@@ -1,7 +1,9 @@
 import { Result } from '@decipad/computer';
 import {
+  ELEMENT_LIVE_CONNECTION,
   ImportElementSource,
   LiveConnectionElement,
+  LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
@@ -16,12 +18,15 @@ interface LiveConnectionResultProps {
   isFirstRowHeaderRow?: boolean;
   setIsFirstRowHeader?: (is: boolean) => void;
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
-  element: LiveConnectionElement;
+  element: LiveConnectionElement | LiveQueryElement;
 }
 
 const databaseSources = new Set<ImportElementSource | undefined>(['sqlite']);
 
-const isDatabaseConnection = (element: LiveConnectionElement): boolean =>
+const isDatabaseConnection = (
+  element: LiveConnectionElement | LiveQueryElement
+): boolean =>
+  element.type === ELEMENT_LIVE_CONNECTION &&
   databaseSources.has(element.source);
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({

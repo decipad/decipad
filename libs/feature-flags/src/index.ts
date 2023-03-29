@@ -21,6 +21,7 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'AC_MENU_INSERT_SMART_REF',
   'LIVE_CONN_OPTIONS',
+  'LIVE_QUERY',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
