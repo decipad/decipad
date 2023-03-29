@@ -7,6 +7,7 @@ import {
   p14Regular,
   p13Regular,
   p13Medium,
+  p14Medium,
 } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -74,43 +75,53 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
           </span>
         </span>
         {notification.notificationInfo.body && (
-          <div
-            style={{
-              padding: '0px 2px',
-            }}
-          >
+          <>
             <div
-              css={[
-                css(p14Regular),
-                {
-                  color: cssVar('weakTextColor'),
-                  p: {
-                    marginBottom: '6px',
-                  },
-                },
-              ]}
               style={{
-                width: '100%',
+                padding: '0px 2px',
               }}
             >
-              <p>A new release just dropped!</p>
-              <p>
-                We've made several improvements, including easier-to-use charts
-                and support for more flexible currency notation, like $2M or $2
-                million.The improvements to currency may affect a small number
-                of existing notebooks.
-              </p>
-              <p>
-                We're temporarily not supporting shorthand notation for distance
-                like m, mm and cm, but you can still use long form like meters.
-              </p>
-              <p>
-                If your notebook has been affected, don't worry! Just reach out
-                to our support team.
-              </p>
-              <p>You can read the full release notes here.</p>
+              <div
+                css={[
+                  css(p14Regular),
+                  {
+                    color: cssVar('weakTextColor'),
+                    p: {
+                      marginBottom: '6px',
+                    },
+                  },
+                ]}
+                style={{
+                  width: '100%',
+                }}
+              >
+                <p>A new release just dropped!</p>
+                <p>
+                  We've made several improvements, including easier-to-use
+                  charts and support for more flexible currency notation, like
+                  $2M or $2 million.The improvements to currency may affect a
+                  small number of existing notebooks.
+                </p>
+                <p>
+                  We're temporarily not supporting shorthand notation for
+                  distance like m, mm and cm, but you can still use long form
+                  like meters.
+                </p>
+                <p>
+                  If your notebook has been affected, don't worry! Just reach
+                  out to our support team.
+                </p>
+                <p>You can read the full release notes here.</p>
+              </div>
             </div>
-          </div>
+            <p
+              css={css(p14Medium, ellipsis, {
+                color: cssVar('strongTextColor'),
+              })}
+            >
+              Learn More
+            </p>
+          </>
         )}
       </div>
     </div>
