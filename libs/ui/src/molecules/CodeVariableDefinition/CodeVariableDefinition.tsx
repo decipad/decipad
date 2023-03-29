@@ -76,6 +76,7 @@ interface NonInteractiveCodeVariableProps {
   readonly empty: boolean;
   readonly contentEditable: boolean;
   readonly type?: SerializedType | CellValueType;
+  readonly readOnly?: boolean;
   readonly isValue?: boolean;
   readonly onClick?: MouseEventHandler<HTMLSpanElement>;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
@@ -157,6 +158,7 @@ export const CodeVariableDefinition = ({
   empty,
   children,
   type,
+  readOnly,
   contentEditable,
   onClick,
   onDragStartInlineResult,
@@ -188,7 +190,7 @@ export const CodeVariableDefinition = ({
           },
         !contentEditable && grabbing && { cursor: 'grabbing' },
       ]}
-      contentEditable={contentEditable}
+      contentEditable={!readOnly && contentEditable}
       {...rootProps}
     >
       {!isValue && (

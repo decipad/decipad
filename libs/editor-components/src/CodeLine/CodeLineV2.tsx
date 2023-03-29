@@ -317,6 +317,7 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
               }
               isValue={simpleValue != null}
               contentEditable={contentEditable}
+              readOnly={isReadOnly}
               onClick={handleCodeVariableDefinitionClick}
               onDragStartInlineResult={handleDragStartInlineResult}
             >
