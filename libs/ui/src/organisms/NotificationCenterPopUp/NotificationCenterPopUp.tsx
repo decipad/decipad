@@ -108,83 +108,83 @@ export const NotificationCenterPopUp =
 
     const notifications: Notification[] | null | undefined = [
       {
-        profile: {
+        notificationInfo: {
           id: '0',
-          name: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          timestamp: new Date(2017, 4, 4),
           email: 'test@decipad.com',
-          date: new Date(2017, 4, 4),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '1',
-          name: 'Blake Doe',
+          title: 'Blake Doe',
+          timestamp: new Date(2016, 5, 23),
           email: 'test@decipad.com',
-          date: new Date(2016, 5, 23),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Chris Doe',
+          title: 'Chris Doe',
+          timestamp: new Date(2015, 11, 27),
           email: 'test@decipad.com',
-          date: new Date(2015, 11, 27),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Peyton Swift',
+          title: 'Peyton Swift',
+          timestamp: new Date(2014, 9, 12),
           email: 'test@decipad.com',
-          date: new Date(2014, 9, 12),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Simão Dias mentioned you on a Notebook',
+          title: 'Simão Dias mentioned you on a Notebook',
+          timestamp: new Date(2013, 12, 4),
           email: 'test@decipad.com',
-          date: new Date(2013, 12, 4),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Kelly',
+          title: 'Kelly',
+          timestamp: new Date(2012, 1, 4),
           email: 'test@decipad.com',
-          date: new Date(2012, 1, 4),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Sasha',
+          title: 'Sasha',
+          timestamp: new Date(2011, 6, 14),
           email: 'test@decipad.com',
-          date: new Date(2011, 6, 14),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Giulia',
+          title: 'Giulia',
+          timestamp: new Date(2010, 10, 15),
           email: 'test@decipad.com',
-          date: new Date(2010, 10, 15),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Giulia',
+          title: 'Giulia',
+          timestamp: new Date(2009, 2, 14),
           email: 'test@decipad.com',
-          date: new Date(2009, 2, 14),
         },
       },
       {
-        profile: {
+        notificationInfo: {
           id: '2',
-          name: 'Anna',
+          title: 'Anna',
+          timestamp: new Date(2008, 3, 24),
           email: 'test@decipad.com',
-          date: new Date(2008, 3, 24),
         },
       },
     ];

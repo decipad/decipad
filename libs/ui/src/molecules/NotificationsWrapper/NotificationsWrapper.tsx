@@ -9,26 +9,32 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
     return null;
   }
   return (
-    <div css={collaboratorStyles} key={notification.profile.id}>
+    <div css={collaboratorStyles} key={notification.notificationInfo.id}>
       <div css={avatarStyles}>
         <Avatar
-          name={notification.profile.name}
-          email={notification.profile.email || ''}
+          name={notification.notificationInfo.title}
+          email={notification.notificationInfo.email || ''}
         />
       </div>
       <div css={userDetailsStyles}>
-        <div css={css(p14Medium, ellipsis)} title={notification.profile.name}>
-          {notification.profile.name}
+        <div
+          css={css(p14Medium, ellipsis)}
+          title={notification.notificationInfo.title}
+        >
+          {notification.notificationInfo.title}
         </div>
         <div
           css={css(p12Medium, ellipsis)}
-          title={notification.profile.email ?? undefined}
+          title={notification.notificationInfo.email ?? undefined}
         >
-          {notification.profile.date?.toLocaleDateString('en-US', {
-            month: 'long',
-            day: 'numeric',
-            year: 'numeric',
-          })}
+          {notification.notificationInfo.timestamp?.toLocaleDateString(
+            'en-US',
+            {
+              month: 'long',
+              day: 'numeric',
+              year: 'numeric',
+            }
+          )}
         </div>
       </div>
     </div>
@@ -54,7 +60,7 @@ const collaboratorStyles = css({
   padding: '5px 5px',
   cursor: 'pointer',
   ':hover': {
-    backgroundColor: 'pink',
+    backgroundColor: '#eee',
   },
 });
 
@@ -76,14 +82,16 @@ const groupStyles = css({
 });
 
 export interface Notification {
-  profile: {
+  notificationInfo: {
     id: string;
-    name: string;
+    title: string;
     email?: string | null;
     image?: string | null;
-    username?: string | null;
-    date: Date;
+    body?: string | null;
+    author?: string | null;
+    timestamp: Date;
   };
+  expiration?: Date;
 }
 
 export const NotificationsWrapper: FC<NotificationsProps> = ({
@@ -93,8 +101,8 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return null;
   }
   const sortedNotifications = notifications.sort((a, b) => {
-    const dateA = new Date(a.profile.date).getTime();
-    const dateB = new Date(b.profile.date).getTime();
+    const dateA = new Date(a.notificationInfo.timestamp).getTime();
+    const dateB = new Date(b.notificationInfo.timestamp).getTime();
     return dateB - dateA;
   });
 
