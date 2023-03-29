@@ -43,8 +43,8 @@ export const dateOperators: Record<string, BuiltinSpec> = {
     },
     explanation:
       'Extracts a component from a date (year, month, day, hour, etc.)',
-    syntax: 'extract(Date, Precision)',
-    example: 'extract(date(2020-03-15), day)',
+    syntax: 'pick(Date, Precision)',
+    example: 'pick(date(2020-03-15), day)',
     formulaGroup: 'Dates',
   },
 };
