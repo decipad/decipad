@@ -1,7 +1,13 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar } from '../../atoms';
-import { cssVar, ellipsis, p12Regular, p13Medium } from '../../primitives';
+import {
+  cssVar,
+  ellipsis,
+  p14Regular,
+  p13Regular,
+  p13Medium,
+} from '../../primitives';
 import { PermissionType } from '../../types';
 
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
@@ -11,11 +17,27 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
   return (
     <div css={collaboratorStyles} key={notification.notificationInfo.id}>
       <div css={userDetailsStyles}>
+        {notification.notificationInfo.image && (
+          <div
+            style={{
+              padding: '2px 2px',
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                height: '150px',
+                backgroundColor: 'lightgrey',
+                borderRadius: '8px',
+              }}
+            ></div>
+          </div>
+        )}
         <span
           style={{
             display: 'flex',
             alignItems: 'center',
-            gap: '5px',
+            gap: '8px',
           }}
         >
           <div css={avatarStyles}>
@@ -35,7 +57,7 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
               {notification.notificationInfo.title}
             </div>
             <div
-              css={css(p12Regular, ellipsis, {
+              css={css(p13Regular, ellipsis, {
                 color: cssVar('weakTextColor'),
               })}
               title={notification.notificationInfo.email ?? undefined}
@@ -51,32 +73,17 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
             </div>
           </span>
         </span>
-        {notification.notificationInfo.image && (
-          <div
-            style={{
-              padding: '8px 3px',
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                height: '150px',
-                backgroundColor: 'lightgrey',
-                borderRadius: '8px',
-              }}
-            ></div>
-          </div>
-        )}
         {notification.notificationInfo.body && (
           <div
             style={{
-              padding: '2px 6px',
+              padding: '0px 2px',
             }}
           >
             <div
               css={[
-                css(p12Regular),
+                css(p14Regular),
                 {
+                  color: cssVar('weakTextColor'),
                   p: {
                     marginBottom: '6px',
                   },
@@ -141,6 +148,9 @@ const avatarStyles = css({
 const userDetailsStyles = css({
   flex: 1,
   minWidth: 0,
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
 });
 
 const groupStyles = css({

@@ -234,7 +234,13 @@ export const NotificationCenterPopUp =
               <div css={innerPopUpStyles}>
                 <div css={groupStyles}>
                   <div css={titleAndToggleStyles}>
-                    <p css={css(p14Medium)}>Notifications</p>
+                    <p
+                      css={css(p14Medium, {
+                        color: cssVar('strongTextColor'),
+                      })}
+                    >
+                      Notifications
+                    </p>
                     <button
                       css={buttonWrapperStyles}
                       onClick={() => setShareMenuOpen(false)}
