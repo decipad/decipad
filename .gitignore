@@ -286,5 +286,5 @@ test-results
 # Obsidian Vaults
 .obsidian
 
-# SQLite files
+# SQLite test DBs
 *.sqlite
