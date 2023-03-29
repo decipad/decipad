@@ -65,6 +65,7 @@ export async function evaluateColumnAssign(
 
   const newColumn = await evaluateTableColumn(
     realm,
+    tableName,
     columns,
     expAst,
     tableName,

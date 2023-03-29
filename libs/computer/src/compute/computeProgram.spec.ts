@@ -2,14 +2,17 @@ import { RuntimeError, AST } from '@decipad/language';
 import { computeProgram, resultFromError } from './computeProgram';
 import {
   deeperProgram,
+  program,
   programContainingError,
   simplifyInBlockResults,
 } from '../testUtils';
 import { ComputationRealm } from '../computer/ComputationRealm';
 
 it('creates a result from an error', () => {
-  expect(resultFromError(new RuntimeError('Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
+  expect(
+    resultFromError(new RuntimeError('Message!'), 'blockid', program[0].args[0])
+      .result.type
+  ).toMatchInlineSnapshot(`
     Object {
       "errorCause": Object {
         "errType": "free-form",
@@ -20,8 +23,10 @@ it('creates a result from an error', () => {
     }
   `);
 
-  expect(resultFromError(new Error('panic: Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
+  expect(
+    resultFromError(new Error('panic: Message!'), 'blockid', program[0].args[0])
+      .result.type
+  ).toMatchInlineSnapshot(`
     Object {
       "errorCause": Object {
         "errType": "free-form",

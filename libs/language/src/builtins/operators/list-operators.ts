@@ -76,18 +76,6 @@ export const listOperators: Record<string, BuiltinSpec> = {
   '#': {
     argCount: 2,
     argCardinalities: [1, 1],
-    fnValues: ([list, index], type, realm) => {
-      if (!realm?.assigningTableColumn) {
-        throw new Error('something has gone wrong here');
-      }
-
-      const tableName = realm.assigningTableColumn;
-      const table = realm.stack.get(tableName) as any as Table;
-
-      console.log('list', list);
-
-      return index;
-    },
     functor: ([a, b]: Type[]) =>
       Type.combine(a.isScalar('number'), b.sameAs(a)),
     explanation: 'relative index into a column (for column functions)',

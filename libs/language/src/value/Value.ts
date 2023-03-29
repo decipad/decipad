@@ -163,8 +163,11 @@ export type SlicesMap = SliceRange[];
 export class Column implements ColumnLike {
   readonly _values: DeepReadonly<Value[]>;
 
-  constructor(values: DeepReadonly<Column['values']>) {
+  readonly _offset?: number;
+
+  constructor(values: DeepReadonly<Column['values']>, offset?: number) {
     this._values = values;
+    this._offset = offset;
   }
 
   get dimensions() {
@@ -196,6 +199,20 @@ export class Column implements ColumnLike {
       throw new Error('panic: Empty columns are forbidden');
     }
     return new Column(values);
+  }
+  static fromValuesWithOffset(
+    values: DeepReadonly<Value[]>,
+    offset: number,
+    innerDimensions?: Dimension[]
+  ): ColumnLike {
+    if (values.length === 0) {
+      if (innerDimensions) {
+        // We can create a column with no values
+        return new EmptyColumn(innerDimensions);
+      }
+      throw new Error('panic: Empty columns are forbidden');
+    }
+    return new Column(values, offset);
   }
 
   get values() {

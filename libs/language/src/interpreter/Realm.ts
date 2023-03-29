@@ -16,8 +16,11 @@ export class Realm {
   inferContext: Context;
   previousStatementValue?: Value;
   statementId?: string;
-  assigningTableColumn?: string;
-  index?: number;
+  columnAssignContext?: {
+    tableName: string;
+    index: number;
+    staticValues: Value[];
+  };
 
   get externalData() {
     return this.inferContext.externalData;

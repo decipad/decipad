@@ -7,9 +7,13 @@ export type ResultDate = bigint;
 export type ResultRange =
   | [ResultNumber, ResultNumber]
   | [ResultDate, ResultDate];
-export type ResultColumn = OneResult[];
+
+interface ResultColumnArray<T> extends Array<T> {
+  offset?: number;
+}
+export type ResultColumn = ResultColumnArray<OneResult>;
 export type ResultRow = OneResult[];
-export type ResultTable = OneResult[][];
+export type ResultTable = ResultColumn[];
 export type ResultUnknown = symbol;
 
 export type OneResult =

@@ -20,8 +20,6 @@ import {
   UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
-  Table,
-  fromJS,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -33,6 +31,7 @@ import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
+import { evaluateRelativeIndex } from '../tables/relativeIndex';
 
 // Gets a single value from an expanded AST.
 
@@ -106,6 +105,7 @@ export async function evaluate(
       return UnknownValue;
     }
     case 'function-call': {
+      node;
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
 
@@ -116,30 +116,7 @@ export async function evaluate(
       if (funcName === 'previous') {
         return realm.previousValue ?? args[0];
       } else if (funcName === '#') {
-        const columnRef = funcArgs[0];
-        if (columnRef.type !== 'ref') {
-          // TODO do this properly
-          throw new Error('Should be a ref');
-        }
-        // Check that args[1] is a number
-        const offsetDeciNumber = args[1];
-        const offset = offsetDeciNumber.getData().valueOf() as number;
-
-        // Get the table object
-        if (!realm?.assigningTableColumn) {
-          throw new Error('something has gone wrong here');
-        }
-
-        const tableName = realm.assigningTableColumn;
-        const table = realm.stack.get(tableName) as any as Table;
-
-        const column = table.getColumn(columnRef.args[0]);
-        if (realm.index === undefined) {
-          throw new Error('No index in realm');
-        }
-        const offsetIndex = realm.index + offset;
-        const val = offsetIndex < 0 ? fromJS(0) : column.atIndex(realm.index);
-        return val;
+        return evaluateRelativeIndex(realm, node);
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
         return realm.stack.withPushCall(async () => {
@@ -220,14 +197,7 @@ export async function evaluate(
       return getProperty(tableOrRow, node.args[1]);
     }
     case 'table-column-assign': {
-      const tableName = getIdentifierString(node.args[0]);
-      realm.assigningTableColumn = `${tableName}`;
-
-      try {
-        return await evaluateColumnAssign(realm, node);
-      } finally {
-        realm.assigningTableColumn = undefined;
-      }
+      return await evaluateColumnAssign(realm, node);
     }
     case 'matrix-assign': {
       return evaluateMatrixAssign(realm, node);

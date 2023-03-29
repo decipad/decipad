@@ -7,6 +7,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
+import { findGreatestOffsets } from 'libs/language/src/tables/evaluate';
 
 export function useTableColumnFormulaResultForCell(
   element: TableCellElement | TableHeaderElement
@@ -20,9 +21,23 @@ export function useTableColumnFormulaResultForCell(
   return computer.getBlockIdResult$.useWithSelector((result) => {
     const column = getColumnResult(result?.result);
 
+    const ast = result?.ast;
+    let lowest = 0;
+    let highest = 0;
+    if (ast?.type === 'table-column-assign') {
+      const offsets = findGreatestOffsets(ast.args[2]);
+      lowest = offsets[0];
+      highest = offsets[1];
+    }
+
     if (column && rowIndex != null) {
       const type = column.type.cellType;
-      const value = column.value.at(rowIndex);
+      const value = column.value.at(rowIndex + 1 - lowest);
+
+      const { length } = column.value;
+      if (rowIndex < lowest || rowIndex > length - highest) {
+        return undefined;
+      }
 
       return (type && value && { type, value }) || undefined;
     }

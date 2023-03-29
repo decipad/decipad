@@ -59,6 +59,7 @@ const computeStatement = async (
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
+    ast: statement,
     get result() {
       if (statement.type === 'table') {
         const type = getDefined(
@@ -81,7 +82,8 @@ const computeStatement = async (
 
 export const resultFromError = (
   error: Error,
-  blockId: string
+  blockId: string,
+  ast: AST.Statement
 ): IdentifiedResult => {
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
@@ -96,6 +98,7 @@ export const resultFromError = (
   return {
     type: 'computer-result',
     id: blockId,
+    ast,
     result: serializeResult(t.impossible(message), null),
     usedNames: [],
   };
@@ -121,7 +124,13 @@ export const computeProgram = async (
 
       resultsToCache.push({ result, value });
     } catch (err) {
-      resultsToCache.push({ result: resultFromError(err as Error, block.id) });
+      resultsToCache.push({
+        result: resultFromError(
+          err as Error,
+          block.id,
+          getStatement(program, block.id)
+        ),
+      });
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
     }

@@ -31,6 +31,7 @@ export const usesRecursion = (expr: AST.Expression) => {
 
 export const evaluateTableColumn = async (
   realm: Realm,
+  tableName: string,
   tableColumns: Map<string, ColumnLike>,
   column: AST.Expression,
   indexName: string,
@@ -43,6 +44,7 @@ export const evaluateTableColumn = async (
     return evaluateTableColumnIteratively(
       realm,
       tableColumns,
+      tableName,
       column,
       rowCount ?? 1
     );
@@ -57,26 +59,61 @@ export const evaluateTableColumn = async (
   );
 };
 
+export const findGreatestOffsets = (node: AST.Expression) => {
+  const offsets: number[] = [];
+
+  walkAst(node, (node) => {
+    if (node.type !== 'function-call') return;
+    const [funcRef, args] = node.args;
+    if (funcRef.args[0] !== '#') return;
+    const [_, index] = args.args;
+    if (index.type !== 'literal' || index.args[0] !== 'number')
+      throw new Error('Relative indexing requires a literal number.');
+
+    const n = index.args[1];
+
+    offsets.push(n.valueOf());
+  });
+
+  const lowest = Math.abs(
+    offsets.reduce((l, n) => {
+      return n < l ? n : l;
+    }, 0)
+  );
+
+  const highest = offsets.reduce((h, n) => {
+    return n > h ? n : h;
+  }, 0);
+  return [lowest, highest];
+};
+
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
   otherColumns: Map<string, ColumnLike>,
+  tableName: string,
   column: AST.Expression,
   rowCount: number
 ): Promise<ColumnLike> => {
+  const [startOffset, endOffset] = findGreatestOffsets(column);
+
   return realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = 0; index < rowCount; index++) {
+      for (let index = startOffset - 1; index < rowCount - endOffset; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
           realm.stack.set(otherColName, otherCol.atIndex(index));
         }
-        realm.index = index;
+        realm.columnAssignContext = {
+          tableName,
+          index,
+          staticValues: [],
+        };
         // eslint-disable-next-line no-await-in-loop
         yield evaluate(realm, column);
       }
     });
 
-    return Column.fromValues(cells);
+    return Column.fromValuesWithOffset(cells, startOffset);
   });
 };
 
@@ -121,6 +158,7 @@ export const evaluateTable = async (
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
           realm,
+          tableName,
           tableColumns,
           column,
           indexName,

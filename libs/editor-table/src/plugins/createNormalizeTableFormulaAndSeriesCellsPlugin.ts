@@ -88,25 +88,6 @@ const normalizeFormulaColumns = (
     if (didTransform) return true;
   }
 
-  // Empty formula cells. They must have no text (results come from off-document)
-  for (const [rowIndex, row] of enumerate(table.children)) {
-    if (row.type !== ELEMENT_TR) {
-      // Skip caption
-      continue;
-    }
-
-    for (const cellIndex of formulaColIndices) {
-      const cell = row.children[cellIndex];
-
-      if (cell.type === ELEMENT_TD && getNodeString(cell) !== '') {
-        const tdPath = [...tablePath, rowIndex, cellIndex];
-
-        insertText(editor, '', { at: tdPath });
-        return true;
-      }
-    }
-  }
-
   return false;
 };
 
