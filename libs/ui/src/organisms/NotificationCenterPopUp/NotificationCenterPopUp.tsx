@@ -119,9 +119,47 @@ export const NotificationCenterPopUp =
     const notifications: Notification[] | null | undefined = [
       {
         notificationInfo: {
+          id: '1',
+          title: 'Blake Doe',
+          timestamp: new Date(2017, 5, 23),
+          email: 'test@decipad.com',
+        },
+      },
+      {
+        notificationInfo: {
           id: '0',
           title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
           timestamp: new Date(2017, 4, 4),
+          email: 'test@decipad.com',
+          image: 'aaa',
+          body: 'aaa',
+        },
+      },
+      {
+        notificationInfo: {
+          id: '0',
+          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          timestamp: new Date(2007, 4, 4),
+          email: 'test@decipad.com',
+          image: 'aaa',
+          body: 'aaa',
+        },
+      },
+      {
+        notificationInfo: {
+          id: '0',
+          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          timestamp: new Date(2014, 4, 4),
+          email: 'test@decipad.com',
+          image: 'aaa',
+          body: 'aaa',
+        },
+      },
+      {
+        notificationInfo: {
+          id: '0',
+          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          timestamp: new Date(2014, 4, 4),
           email: 'test@decipad.com',
           image: 'aaa',
           body: 'aaa',
@@ -171,7 +209,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Sasha',
-          timestamp: new Date(2011, 6, 14),
+          timestamp: new Date(2006, 6, 14),
           email: 'test@decipad.com',
         },
       },

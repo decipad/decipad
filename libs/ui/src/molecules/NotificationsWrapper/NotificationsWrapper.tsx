@@ -197,11 +197,37 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return dateB - dateA;
   });
 
+  let prevNotificationId: string | undefined | null;
+
   return (
     <div css={groupStyles}>
-      {sortedNotifications.map((item) => (
-        <NotificationsCard notification={item} />
-      ))}
+      {sortedNotifications.map((item, index) => {
+        if ( (item.notificationInfo.body === undefined) && (prevNotificationId === undefined )) {
+          prevNotificationId = item.notificationInfo.body; // update previous notification ID
+          return (
+            <>
+              <NotificationsCard notification={item} />
+            </>
+          );
+        }
+        prevNotificationId = item.notificationInfo.body; // update previous notification ID
+        return (
+          <>
+            {index !== 0 && (
+              <span
+                className="separator"
+                style={{
+                  padding: '8px',
+                  color: cssVar('borderColor'),
+                }}
+              >
+                <hr />
+              </span>
+            )}
+            <NotificationsCard notification={item} />
+          </>
+        );
+      })}
     </div>
   );
 };
