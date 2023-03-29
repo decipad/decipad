@@ -113,6 +113,8 @@ export const NotificationCenterPopUp =
           title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
           timestamp: new Date(2017, 4, 4),
           email: 'test@decipad.com',
+          image: 'aaa',
+          body: 'aaa',
         },
       },
       {

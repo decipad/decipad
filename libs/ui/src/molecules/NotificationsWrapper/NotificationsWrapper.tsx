@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar } from '../../atoms';
-import { ellipsis, p12Medium, p14Medium } from '../../primitives';
+import { ellipsis, p10Medium, p12Regular, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
@@ -10,32 +10,97 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
   }
   return (
     <div css={collaboratorStyles} key={notification.notificationInfo.id}>
-      <div css={avatarStyles}>
-        <Avatar
-          name={notification.notificationInfo.title}
-          email={notification.notificationInfo.email || ''}
-        />
-      </div>
       <div css={userDetailsStyles}>
-        <div
-          css={css(p14Medium, ellipsis)}
-          title={notification.notificationInfo.title}
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '5px',
+          }}
         >
-          {notification.notificationInfo.title}
-        </div>
-        <div
-          css={css(p12Medium, ellipsis)}
-          title={notification.notificationInfo.email ?? undefined}
-        >
-          {notification.notificationInfo.timestamp?.toLocaleDateString(
-            'en-US',
-            {
-              month: 'long',
-              day: 'numeric',
-              year: 'numeric',
-            }
-          )}
-        </div>
+          <div css={avatarStyles}>
+            <Avatar
+              name={notification.notificationInfo.title}
+              email={notification.notificationInfo.email || ''}
+            />
+          </div>
+          <span>
+            <div
+              css={css(p14Medium, ellipsis)}
+              title={notification.notificationInfo.title}
+              style={{ maxWidth: '240px' }}
+            >
+              {notification.notificationInfo.title}
+            </div>
+            <div
+              css={css(p10Medium, ellipsis)}
+              title={notification.notificationInfo.email ?? undefined}
+            >
+              {notification.notificationInfo.timestamp?.toLocaleDateString(
+                'en-US',
+                {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                }
+              )}
+            </div>
+          </span>
+        </span>
+        {notification.notificationInfo.image && (
+          <div
+            style={{
+              padding: '8px 3px',
+            }}
+          >
+            <div
+              style={{
+                width: '100%',
+                height: '150px',
+                backgroundColor: 'lightgrey',
+                borderRadius: '8px',
+              }}
+            ></div>
+          </div>
+        )}
+        {notification.notificationInfo.body && (
+          <div
+            style={{
+              padding: '2px 6px',
+            }}
+          >
+            <div
+              css={[
+                css(p12Regular),
+                {
+                  p: {
+                    marginBottom: '6px',
+                  },
+                },
+              ]}
+              style={{
+                width: '100%',
+              }}
+            >
+              <p>A new release just dropped!</p>
+              <p>
+                We've made several improvements, including easier-to-use charts
+                and support for more flexible currency notation, like $2M or $2
+                million.The improvements to currency may affect a small number
+                of existing notebooks.
+              </p>
+              <p>
+                We're temporarily not supporting shorthand notation for distance
+                like m, mm and cm, but you can still use long form like meters.
+              </p>
+              <p>
+                If your notebook has been affected, don't worry! Just reach out
+                to our support team.
+              </p>
+              <p>You can read the full release notes here.</p>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );
