@@ -26,7 +26,7 @@ const buttonWrapperStyles = css({
   justifyContent: 'center',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
-    borderRadius: '3px',
+    borderRadius: '8px',
   },
   svg: {
     height: '16px',

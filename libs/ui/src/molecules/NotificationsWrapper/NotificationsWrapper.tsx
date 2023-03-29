@@ -27,7 +27,7 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
               style={{
                 width: '100%',
                 height: '150px',
-                backgroundColor: 'lightgrey',
+                backgroundColor: '#eee',
                 borderRadius: '8px',
               }}
             ></div>
