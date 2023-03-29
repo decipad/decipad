@@ -97,6 +97,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
   const [error, setError] = useState(false);
+  const [focusedItem, setFocusedItem] = useState(0);
 
   const showInput = isEditingAllowed && (addingNew || groups.length === 0);
 
@@ -145,9 +146,19 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           break;
         case event.key === 'Escape':
           setOpen(false);
+          break;
+        case event.key === 'ArrowDown':
+          setFocusedItem((focusedItem + 1) % groups.length);
+          break;
+        case event.key === 'ArrowUp':
+          if (focusedItem === 0) {
+            setFocusedItem(groups.length - 1);
+            break;
+          }
+          setFocusedItem(focusedItem - 1);
       }
     },
-    [open, addOption, inputValue, groups, showInput, setOpen]
+    [open, addOption, inputValue, groups, showInput, setOpen, focusedItem]
   );
 
   useWindowListener('keydown', onKeyDown);
@@ -173,6 +184,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                 onEditOption={onEditOption}
                 onRemoveOption={onRemoveOption}
                 isEditingAllowed={!isReadOnly && isEditingAllowed}
+                focusedItem={focusedItem}
               />
             ))}
             {!isReadOnly && showInput && (

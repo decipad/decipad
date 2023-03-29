@@ -56,11 +56,11 @@ const itemIconStyles = css(setCssVar('currentTextColor', teal600.rgb), {
 export type SelectItemTypes = 'column';
 
 export interface SelectItems {
+  index?: number;
   item: string;
   group?: string;
   blockId?: string;
   type?: SelectItemTypes;
-  focused?: boolean;
   icon?: ReactNode;
 }
 
@@ -73,6 +73,7 @@ export type EditItemsOptions = {
 type SelectItemProps = EditItemsOptions & {
   readonly item: SelectItems;
   readonly isEditAllowed?: boolean;
+  readonly focusedItem?: number;
 };
 
 /*
@@ -85,6 +86,7 @@ type SelectItemProps = EditItemsOptions & {
 export const SelectItem: FC<SelectItemProps> = ({
   item,
   onExecute,
+  focusedItem = -1,
   isEditAllowed = false,
   onRemoveOption = noop,
   onEditOption = noop,
@@ -104,9 +106,11 @@ export const SelectItem: FC<SelectItemProps> = ({
         } else {
           setEditingError(true);
         }
+      } else if (event.key === 'Enter' && item.index === focusedItem) {
+        onExecute(item);
       }
     },
-    [onEditOption, editing, item, newValue]
+    [onEditOption, editing, item, newValue, focusedItem, onExecute]
   );
   useWindowListener('keydown', keydown, true);
 
@@ -136,7 +140,7 @@ export const SelectItem: FC<SelectItemProps> = ({
     <div
       css={[
         wrapper,
-        item.focused && {
+        focusedItem === item.index && {
           backgroundColor: cssVar('highlightColor'),
           borderRadius: '6px',
         },

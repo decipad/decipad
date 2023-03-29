@@ -76,7 +76,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // doing other work.
   const namesDefined = computer.getNamesDefined$
     .useWithSelector((names) =>
-      Object.values(names).map((name): SelectItems | undefined => {
+      Object.values(names).map((name, i): SelectItems | undefined => {
         if (!openMenu && loaded) return undefined;
         const { kind } = name.type;
         if (
@@ -91,6 +91,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           return undefined;
         }
         return {
+          index: i,
           item: name.name,
           blockId: name.blockId || '',
           group: 'Variables',
@@ -107,7 +108,8 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const allResults = useMemo(
     (): SelectItems[] => [
       ...namesDefined,
-      ...unnamedResults.map((r) => ({
+      ...unnamedResults.map((r, i) => ({
+        index: i + namesDefined.length,
         item: r.sourceCode,
         blockId: r.blockId,
         group: 'Calculations',

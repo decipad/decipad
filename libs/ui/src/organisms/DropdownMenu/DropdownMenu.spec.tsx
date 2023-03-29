@@ -10,11 +10,11 @@ const props: Omit<DropdownMenuProps, 'children'> = {
   groups: [
     {
       item: 'Hello',
-      focused: true,
+      index: 0,
     },
     {
       item: 'World',
-      focused: false,
+      index: 1,
     },
   ],
 };
