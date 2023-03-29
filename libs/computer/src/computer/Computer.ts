@@ -621,17 +621,17 @@ export class Computer {
 
         for (const block of req.program) {
           if (block.block) {
-            if (block.block.type === 'table-column-assign') {
+            if (block.block.args[0].type === 'table-column-assign') {
               prettyNames.set(
                 getExprRef(block.id),
-                getIdentifierString(block.block.args[1])
+                getIdentifierString(block.block.args[0].args[1])
               );
               prettyNamesToIds.set(
-                getIdentifierString(block.block.args[1]),
+                getIdentifierString(block.block.args[0].args[1]),
                 getExprRef(block.id)
               );
             }
-            const symbol = getDefinedSymbol(block.block);
+            const symbol = getDefinedSymbol(block.block.args[0]);
             if (symbol) {
               prettyNames.set(getExprRef(block.id), symbol);
               prettyNamesToIds.set(symbol, getExprRef(block.id));
@@ -642,7 +642,7 @@ export class Computer {
         for (const block of req.program) {
           if (block.block) {
             walkAst(block.block, (node) => {
-              if (isIdentifier(node)) {
+              if (node.type === 'def') {
                 const name = getIdentifierString(node);
                 if (!isExprRef(name)) {
                   const id = prettyNamesToIds.get(name);
@@ -664,7 +664,6 @@ export class Computer {
           goodBlocks,
           this.computationRealm
         );
-
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 
         for (const block of blocks) {
