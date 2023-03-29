@@ -19,10 +19,19 @@ import {
 const buttonWrapperStyles = css({
   padding: '2px',
   flexShrink: 0,
-  width: '18px',
+  width: '28px',
+  height: '28px',
+  alignItems: 'center',
+  display: 'flex',
+  justifyContent: 'center',
   ':hover': {
     backgroundColor: cssVar('highlightColor'),
-    borderRadius: '50%',
+    borderRadius: '3px',
+  },
+  svg: {
+    height: '16px',
+    width: '16px',
+    stroke: 'pink',
   },
 });
 
@@ -39,10 +48,10 @@ const shadow2 = transparency(grey500, 0.08).rgba;
 
 const popUpStyles = css({
   position: 'absolute',
-  top: 45,
+  top: 40,
 
   width: '308px',
-  padding: '10px',
+  padding: '8px',
   [smallScreenQuery]: {
     width: '250px',
   },
@@ -58,7 +67,7 @@ const innerPopUpStyles = css({
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
-  gap: '16px',
+  gap: '8px',
 });
 
 const groupStyles = css({
@@ -72,6 +81,7 @@ const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
   padding: '0px 8px',
+  alignItems: 'center',
 });
 
 interface NotificationCenterPopUpProps {
@@ -229,7 +239,7 @@ export const NotificationCenterPopUp =
                       css={buttonWrapperStyles}
                       onClick={() => setShareMenuOpen(false)}
                     >
-                      <Close />
+                      <Close stroke={cssVar('weakerTextColor')} />
                     </button>
                   </div>
                 </div>
