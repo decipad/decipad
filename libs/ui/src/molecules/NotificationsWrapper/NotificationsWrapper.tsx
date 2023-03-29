@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar } from '../../atoms';
-import { ellipsis, p10Medium, p12Regular, p14Medium } from '../../primitives';
+import { cssVar, ellipsis, p10Medium, p12Regular, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
@@ -121,11 +121,11 @@ const collaboratorStyles = css({
   flexDirection: 'row',
   alignItems: 'center',
   gap: '8px',
-  borderRadius: '6px',
+  borderRadius: '8px',
   padding: '5px 5px',
   cursor: 'pointer',
   ':hover': {
-    backgroundColor: '#eee',
+    backgroundColor: cssVar('highlightColor'),
   },
 });
 
@@ -144,6 +144,7 @@ const groupStyles = css({
   flexDirection: 'column',
   maxHeight: '350px',
   overflowY: 'auto',
+  gap: '8px',
 });
 
 export interface Notification {
