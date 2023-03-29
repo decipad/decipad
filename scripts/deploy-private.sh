@@ -51,7 +51,6 @@ arc env staging DECI_S3_ENDPOINT s3.eu-west-2.amazonaws.com
 arc env staging DECI_S3_ACCESS_KEY_ID "$DECI_S3_ACCESS_KEY_ID"
 arc env staging DECI_S3_SECRET_ACCESS_KEY "$DECI_S3_SECRET_ACCESS_KEY"
 arc env staging DECI_S3_PADS_BUCKET "$DECI_S3_PADS_BUCKET"
-arc env staging REACT_APP_INTERCOM_SECRET_ID "$REACT_APP_INTERCOM_SECRET_ID"
 arc env staging NODE_OPTIONS --enable-source-maps
 arc env staging GIT_COMMIT_HASH "${GIT_COMMIT_HASH:=$(git rev-parse HEAD)}"
 
