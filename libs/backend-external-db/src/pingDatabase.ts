@@ -11,6 +11,6 @@ export const pingDatabase = async (url: string) => {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
-    return { ok: false, clientConfig: config };
+    return { ok: false, clientConfig: config, error: (err as Error).message };
   }
 };
