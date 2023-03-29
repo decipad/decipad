@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Avatar } from '../../atoms';
-import { cssVar, ellipsis, p10Medium, p12Regular, p14Medium } from '../../primitives';
+import { cssVar, ellipsis, p12Regular, p13Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
@@ -26,14 +26,18 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
           </div>
           <span>
             <div
-              css={css(p14Medium, ellipsis)}
+              css={css(p13Medium, ellipsis, {
+                color: cssVar('strongTextColor'),
+              })}
               title={notification.notificationInfo.title}
               style={{ maxWidth: '240px' }}
             >
               {notification.notificationInfo.title}
             </div>
             <div
-              css={css(p10Medium, ellipsis)}
+              css={css(p12Regular, ellipsis, {
+                color: cssVar('weakTextColor'),
+              })}
               title={notification.notificationInfo.email ?? undefined}
             >
               {notification.notificationInfo.timestamp?.toLocaleDateString(
