@@ -14,7 +14,6 @@ export interface IdentifiedBlock {
 type BaseParseError = {
   type: 'identified-error';
   id: string;
-  ast: AST.Statement;
   // So we can use it interchangeably with IdentifiedResult
   result?: undefined;
   visibleVariables?: undefined;

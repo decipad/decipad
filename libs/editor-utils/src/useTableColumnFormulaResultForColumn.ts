@@ -21,7 +21,7 @@ export function useTableColumnFormulaResultForCell(
   return computer.getBlockIdResult$.useWithSelector((result) => {
     const column = getColumnResult(result?.result);
 
-    const ast = result?.ast;
+    const ast = result?.type === 'identified-error' ? undefined : result?.ast;
     let lowest = 0;
     let highest = 0;
     if (ast?.type === 'table-column-assign') {
