@@ -16,7 +16,6 @@ export async function seriesColumn(
     const { granularity } = parseSeriesStart(type, firstCell);
     const v = firstCell.trim();
 
-    let hasErrors = false;
     const cells: AST.Expression[] = [];
     const errors: IdentifiedError[] = [];
 
@@ -27,12 +26,8 @@ export async function seriesColumn(
         { kind: 'date', date: getDefined(granularity) },
         source
       );
-      if (cell instanceof Error) {
-        hasErrors = true;
-        errors.push(simpleError(id, cell.message));
-      } else if (cell == null) {
-        // Corner case
-        hasErrors = true;
+      if (cell instanceof Error || cell == null) {
+        errors.push(simpleError(id, cell ? cell.message : 'Error'));
       } else {
         cells.push(cell);
       }
@@ -40,18 +35,20 @@ export async function seriesColumn(
 
     // first item -- user input
     await push(v, ids[0]);
+
+    if (errors.length) return [undefined, errors];
+
     for (const [i, seriesItem] of enumerate(
       seriesIterator(type, getDefined(granularity), firstCell)
     )) {
       // subsequent items -- generated
       // eslint-disable-next-line no-await-in-loop
       await push(seriesItem, ids[i + 1]);
-      if (i + 1 >= rowCount) break;
+
+      if (errors.length) return [undefined, errors];
+      if (i + 2 >= rowCount) break;
     }
 
-    if (hasErrors) {
-      return [undefined, errors];
-    }
     return [astColumn(...cells), errors];
   } catch (e) {
     const items = Array.from({ length: rowCount }, () =>

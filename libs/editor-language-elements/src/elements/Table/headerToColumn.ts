@@ -69,11 +69,7 @@ const seriesColumnToColumn = async ({
   if (th.cellType.kind !== 'series') {
     throw new Error('Expected series');
   }
-  const firstDataRow = dataRows[0];
-  if (!firstDataRow) {
-    throw new Error('Expected first data row');
-  }
-  const content = getNodeString(firstDataRow.children[columnIndex]);
+  const content = getNodeString(dataRows[0].children[columnIndex]);
   const [expression, errors] = await seriesColumn(
     computer,
     th.cellType.seriesType,
