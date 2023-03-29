@@ -8,6 +8,7 @@ import {
 } from '@decipad/editor-types';
 import {
   hasLayoutAncestor,
+  safeDelete,
   useElementMutatorCallback,
   useNodePath,
   wrapIntoColumns,
@@ -23,7 +24,12 @@ import {
   DropdownMenu,
   VariableEditor,
 } from '@decipad/ui';
-import { findNode, moveNodes, withoutNormalizing } from '@udecode/plate';
+import {
+  findNode,
+  findNodePath,
+  moveNodes,
+  withoutNormalizing,
+} from '@udecode/plate';
 import { Number } from 'libs/ui/src/icons';
 import {
   ComponentProps,
@@ -57,6 +63,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
 
   const res = useResult(element.blockId);
   const computer = useComputer();
+
+  const onDelete = useCallback(() => {
+    const path = findNodePath(editor, element);
+    if (path) {
+      safeDelete(editor, path);
+    }
+  }, [editor, element]);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy
@@ -202,7 +215,12 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
         getAxis={getAxis}
         onDrop={onDrop}
       >
-        <VariableEditor variant="display" readOnly={readOnly} element={element}>
+        <VariableEditor
+          variant="display"
+          readOnly={readOnly}
+          element={element}
+          onDelete={onDelete}
+        >
           <DropdownMenu
             open={openMenu}
             setOpen={setOpenMenu}
