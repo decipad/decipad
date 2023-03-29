@@ -148,7 +148,7 @@ const groupStyles = css({
   flexDirection: 'column',
   maxHeight: '350px',
   overflowY: 'auto',
-  gap: '8px',
+  gap: '2px',
 });
 
 export interface Notification {
