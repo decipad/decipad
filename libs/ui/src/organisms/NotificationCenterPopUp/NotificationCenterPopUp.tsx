@@ -123,6 +123,8 @@ export const NotificationCenterPopUp =
           title: 'Blake Doe',
           timestamp: new Date(2017, 5, 23),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -133,6 +135,8 @@ export const NotificationCenterPopUp =
           email: 'test@decipad.com',
           image: 'aaa',
           body: 'aaa',
+          format: 'post',
+          type: 'global',
         },
       },
       {
@@ -143,6 +147,8 @@ export const NotificationCenterPopUp =
           email: 'test@decipad.com',
           image: 'aaa',
           body: 'aaa',
+          format: 'post',
+          type: 'global',
         },
       },
       {
@@ -153,6 +159,8 @@ export const NotificationCenterPopUp =
           email: 'test@decipad.com',
           image: 'aaa',
           body: 'aaa',
+          format: 'post',
+          type: 'global',
         },
       },
       {
@@ -163,6 +171,8 @@ export const NotificationCenterPopUp =
           email: 'test@decipad.com',
           image: 'aaa',
           body: 'aaa',
+          format: 'post',
+          type: 'global',
         },
       },
       {
@@ -171,6 +181,8 @@ export const NotificationCenterPopUp =
           title: 'Blake Doe',
           timestamp: new Date(2016, 5, 23),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -179,6 +191,8 @@ export const NotificationCenterPopUp =
           title: 'Chris Doe',
           timestamp: new Date(2015, 11, 27),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -187,6 +201,8 @@ export const NotificationCenterPopUp =
           title: 'Peyton Swift',
           timestamp: new Date(2014, 9, 12),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -195,6 +211,8 @@ export const NotificationCenterPopUp =
           title: 'Simão Dias mentioned you on a Notebook',
           timestamp: new Date(2013, 12, 4),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -203,6 +221,8 @@ export const NotificationCenterPopUp =
           title: 'Kelly',
           timestamp: new Date(2012, 1, 4),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -211,6 +231,8 @@ export const NotificationCenterPopUp =
           title: 'Sasha',
           timestamp: new Date(2006, 6, 14),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -219,6 +241,8 @@ export const NotificationCenterPopUp =
           title: 'Giulia',
           timestamp: new Date(2010, 10, 15),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -227,6 +251,8 @@ export const NotificationCenterPopUp =
           title: 'Giulia',
           timestamp: new Date(2009, 2, 14),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
       {
@@ -235,6 +261,8 @@ export const NotificationCenterPopUp =
           title: 'Anna',
           timestamp: new Date(2008, 3, 24),
           email: 'test@decipad.com',
+          format: 'short',
+          type: 'personal',
         },
       },
     ];

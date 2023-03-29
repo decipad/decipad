@@ -172,6 +172,19 @@ const groupStyles = css({
   gap: '2px',
 });
 
+function NotificationCardSeparator() {
+  return (
+    <span
+      style={{
+        padding: '8px',
+        color: cssVar('borderColor'),
+      }}
+    >
+      <hr />
+    </span>
+  );
+}
+
 export interface Notification {
   notificationInfo: {
     id: string;
@@ -181,6 +194,8 @@ export interface Notification {
     body?: string | null;
     author?: string | null;
     timestamp: Date;
+    format?: 'post' | 'short' | null;
+    type?: 'global' | 'personal' | null;
   };
   expiration?: Date;
 }
@@ -197,33 +212,26 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return dateB - dateA;
   });
 
-  let prevNotificationId: string | undefined | null;
+  let prevNotificationId: 'post' | 'short' | undefined | null;
 
   return (
     <div css={groupStyles}>
       {sortedNotifications.map((item, index) => {
-        if ( (item.notificationInfo.body === undefined) && (prevNotificationId === undefined )) {
-          prevNotificationId = item.notificationInfo.body; // update previous notification ID
-          return (
-            <>
-              <NotificationsCard notification={item} />
-            </>
-          );
+        if (
+          // if the current and previous items are not general notifications don't use separator
+          item.notificationInfo.format === 'short' &&
+          prevNotificationId === 'short'
+        ) {
+          prevNotificationId = item.notificationInfo.format;
+          return <NotificationsCard notification={item} />;
         }
-        prevNotificationId = item.notificationInfo.body; // update previous notification ID
+        prevNotificationId = item.notificationInfo.format;
         return (
           <>
-            {index !== 0 && (
-              <span
-                className="separator"
-                style={{
-                  padding: '8px',
-                  color: cssVar('borderColor'),
-                }}
-              >
-                <hr />
-              </span>
-            )}
+            {
+              // don't use separator at the start
+              index !== 0 && <NotificationCardSeparator />
+            }
             <NotificationsCard notification={item} />
           </>
         );
