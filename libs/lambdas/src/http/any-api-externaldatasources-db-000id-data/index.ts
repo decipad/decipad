@@ -1,5 +1,6 @@
 import { pingDatabase, runUserQuery } from '@decipad/backend-external-db';
 import { getDefined } from '@decipad/utils';
+import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import handle from '../handle';
@@ -32,9 +33,12 @@ export const handler = handle(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(
-      await (requestBody
-        ? runUserQuery(externalDataSource.externalId, requestBody)
-        : pingDatabase(externalDataSource.externalId))
+      requestBody
+        ? await runUserQuery(externalDataSource.externalId, requestBody)
+        : {
+            url: app().urlBase + event.rawPath,
+            ...(await pingDatabase(externalDataSource.externalId)),
+          }
     ),
   };
 });

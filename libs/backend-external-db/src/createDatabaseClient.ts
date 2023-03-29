@@ -8,7 +8,18 @@ const driverForClient: Record<string, string> = {
   sqlite: 'better-sqlite3',
 };
 
-export const createDatabaseClient = (_url: string) => {
+const filterConfig = (config: Knex.Config): Knex.Config => {
+  const { connection = {} } = config;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { password = undefined, ...restOfConnection } =
+    typeof connection === 'object' ? (connection as Knex.ConnectionConfig) : {};
+  return {
+    ...config,
+    connection: restOfConnection,
+  };
+};
+
+export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
   let url: URL;
   try {
     url = new URL(_url);
@@ -31,8 +42,8 @@ export const createDatabaseClient = (_url: string) => {
       password: url.password,
       port: client !== 'sqlite' ? undefined : Number(url.port),
       database: client !== 'sqlite' ? url.pathname : undefined,
-      filename: client === 'sqlite' ? `/${url.pathname}` : undefined,
+      filename: client === 'sqlite' ? url.pathname : undefined,
     },
   };
-  return knex(clientConfig);
+  return [knex(clientConfig), filterConfig(clientConfig)];
 };
