@@ -6,6 +6,18 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
   children,
 }) => {
   const session = useSession();
+  let userHash;
+
+  console.log('useSession ', session);
+
+  if (
+    /*process.env.REACT_APP_INTERCOM_SECRET_ID &&*/ session?.data?.user?.email
+  ) {
+    const hmac = createHmac('sha256', '123');
+    hmac.update(session.data.user.email);
+    userHash = hmac.digest('hex');
+  }
+
   return (
     <Provider
       appId={process.env.REACT_APP_INTERCOM_APP_ID!}
@@ -13,6 +25,7 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
       autoBootProps={{
         email: session.data?.user?.email,
         name: session.data?.user?.name,
+        userHash,
       }}
       shouldInitialize={session.status === 'authenticated'}
     >
