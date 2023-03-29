@@ -1,19 +1,25 @@
 import {
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-  LiveConnectionElement,
+  LiveQueryElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  useElementMutatorCallback,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { useEditorChange } from '@decipad/react-contexts';
-import { EditableLiveDataCaption, Tooltip } from '@decipad/ui';
+import {
+  EditableLiveDataCaption,
+  Tooltip,
+  VariableNameSelector,
+} from '@decipad/ui';
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import { useCallback, useState } from 'react';
 import { NodeEntry } from 'slate';
 import { css } from '@emotion/react';
+import { useSourceLiveConnections } from '../hooks/useSourceLiveConnections';
 
 const captionWrapperStyles = css({
   display: 'flex',
@@ -29,7 +35,7 @@ export const LiveQueryVarName: PlateComponent = ({
   assertElementType(element, ELEMENT_LIVE_QUERY_VARIABLE_NAME);
   const editor = useTEditorRef();
   const [parent, setParent] = useState<
-    NodeEntry<LiveConnectionElement> | undefined
+    NodeEntry<LiveQueryElement> | undefined
   >();
   useEditorChange(
     setParent,
@@ -37,7 +43,7 @@ export const LiveQueryVarName: PlateComponent = ({
       (ed) => {
         const path = findNodePath(ed, element);
         if (path) {
-          return getParentNode<LiveConnectionElement>(editor, path);
+          return getParentNode<LiveQueryElement>(editor, path);
         }
         return undefined;
       },
@@ -53,6 +59,16 @@ export const LiveQueryVarName: PlateComponent = ({
       <EditableLiveDataCaption empty={getNodeString(element).length === 0}>
         {children}
       </EditableLiveDataCaption>
+      <VariableNameSelector
+        label="Source"
+        variableNames={useSourceLiveConnections()}
+        selectedVariableName={parent?.[0].connectionBlockId}
+        onChangeVariableName={useElementMutatorCallback(
+          editor,
+          parent?.[0],
+          'connectionBlockId'
+        )}
+      />
     </div>
   );
 

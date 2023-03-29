@@ -6,6 +6,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { importFromUnknown } from '@decipad/import';
 import { fetch } from '@decipad/fetch';
 import { getDatabaseUrl } from '../utils/getDatabaseUrl';
+import { errorFromFetchResult } from '../utils/errorFromFetchResult';
 
 interface UseLiveQueryParams {
   element: LiveQueryElement;
@@ -37,22 +38,38 @@ export const useLiveQuery = ({
   const [result, setResult] = useState<Result.Result | undefined>();
 
   useEffect(() => {
-    const body = getNodeString(element.children[1]);
+    const body = getNodeString(element.children[1]).trim();
     const abort = new AbortController();
-    if (url) {
+    let aborted = false;
+    if (url && body) {
       fetch(url, {
         body,
         signal: abort.signal,
+        method: 'POST',
       })
-        .then((fetchResult) => {
-          return importFromUnknown(computer, fetchResult, {
-            maxCellCount: MAX_LIVE_QUERY_RESULT_CELL_COUNT,
-          });
+        .then(async (fetchResult) => {
+          if (fetchResult.ok) {
+            return importFromUnknown(computer, fetchResult, {
+              maxCellCount: MAX_LIVE_QUERY_RESULT_CELL_COUNT,
+            });
+          }
+          const error =
+            (await errorFromFetchResult(fetchResult)) ??
+            new Error(fetchResult.statusText);
+          throw error;
         })
-        .then((importResult) => setResult(importResult[0]?.result))
-        .catch(setFetchError);
+        .then((importResult) => {
+          setResult(importResult[0]?.result);
+          setFetchError(undefined);
+        })
+        .catch((err) => {
+          if (!aborted) {
+            setFetchError(err);
+          }
+        });
     }
     return () => {
+      aborted = true;
       abort.abort();
     };
   }, [element, url, generation, computer]);

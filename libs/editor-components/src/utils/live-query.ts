@@ -28,7 +28,7 @@ const getInitialLiveQueryElement = (
     {
       type: ELEMENT_LIVE_QUERY_QUERY,
       id: nanoid(),
-      children: [{ text: '' }],
+      children: [{ text: 'SELECT 1 + 1 as result' }],
     },
   ],
 });
