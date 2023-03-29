@@ -50,8 +50,6 @@ export class Stack<T> {
   private namespaceSplitter: StackNamespaceSplitter<T>;
   private namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T>;
 
-  private idMap = new Map<string, readonly [string, string]>();
-
   constructor(
     initialGlobalScope: AnyMapping<T> | undefined,
     namespaceJoiner: StackNamespaceJoiner<T>,
@@ -144,10 +142,6 @@ export class Stack<T> {
     return undefined;
   }
 
-  getNsNameFromId(id: string) {
-    return this.idMap.get(id);
-  }
-
   createNamespace(ns: string, varGroup: VarGroup = 'lexical') {
     const scope = this.getAssignmentScope(varGroup);
     if (scope.get('')?.get(ns)) {
@@ -178,11 +172,6 @@ export class Stack<T> {
         this.setNamespaced([name, colName], value, varGroup, id);
       }
       return;
-    }
-
-    if (id && this.isInGlobalScope && !this.temporaryScopes.length) {
-      // Only set the ID if we're not in a global scope
-      this.idMap.set(id, [ns, name]);
     }
 
     const map = this.getAssignmentScope(varGroup);
@@ -228,11 +217,6 @@ export class Stack<T> {
     [ns, name]: readonly [namespace: string, name: string],
     varGroup: VarGroup
   ): T | null {
-    const foundWithId = ns === '' && this.idMap.get(name);
-    if (foundWithId) {
-      return this.getNamespaced(foundWithId, varGroup);
-    }
-
     for (const scope of this.getVisibleScopes(varGroup)) {
       if (ns === '' && scope.has(name)) {
         return this.namespaceJoiner(getDefined(scope.get(name)), name);

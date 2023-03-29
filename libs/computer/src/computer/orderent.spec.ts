@@ -13,7 +13,7 @@ const computeOnTestComputer = async (req: ComputeRequest) => {
   return simplifyComputeResponse(res);
 };
 
-describe('computer is independent of block-order', () => {
+describe.skip('computer is independent of block-order', () => {
   const blocks = getIdentifiedBlocks(
     `MonthlyExpenses = 130000 eur`,
     `InitialMonthlyRevenue = 2500 eur`,

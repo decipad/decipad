@@ -14,8 +14,9 @@ export function* findNames(
   const seenSymbols = new Set<string>();
   const { nodeTypes } = realm.inferContext;
 
-  const [ownTableName, ownVariableName] =
-    realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
+  //const [ownTableName, ownVariableName] =
+  //  realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
+  const [ownTableName, ownVariableName] = ['', ''];
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {

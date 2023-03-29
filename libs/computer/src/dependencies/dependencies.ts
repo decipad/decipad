@@ -17,9 +17,9 @@ export const programDependencies = (
       const blockSymbols = getDefinedSymbols(block);
       blockSymbols.forEach((symbol) => {
         if (symbol !== '') {
-          if (!symbol.startsWith('exprRef_')) {
-            allVarNames.push(symbol);
-          }
+          //if (!symbol.startsWith('exprRef_')) {
+          allVarNames.push(symbol);
+          //}
           varNames.set(symbol, id);
         }
       });
