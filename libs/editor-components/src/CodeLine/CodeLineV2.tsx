@@ -41,6 +41,7 @@ import {
   getNodeString,
   getPreviousNode,
   useElement,
+  useEventEditorSelectors,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
@@ -49,6 +50,7 @@ import {
   MouseEvent,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
   useState,
 } from 'react';
@@ -264,6 +266,13 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     varResult?.id,
   ]);
   const empty = getNodeString(props.element).trim() === '';
+
+  const blurred = useEventEditorSelectors.blur();
+  useEffect(() => {
+    if (blurred) {
+      setContentEditable(false);
+    }
+  }, [blurred]);
 
   const handleDragStartInlineResult = useMemo(
     () =>

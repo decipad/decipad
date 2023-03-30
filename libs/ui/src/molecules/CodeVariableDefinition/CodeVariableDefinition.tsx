@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import {
+  eventEditorSelectors,
   findEventRange,
   findNodePath,
   focusEditor,
@@ -88,6 +89,9 @@ export const shouldResetContentEditable = (
   id: string,
   contentEditable: boolean
 ) => {
+  if (!editor.selection) return false;
+  if (eventEditorSelectors.blur()) return false;
+
   const hasNode = someNode(editor, {
     match: {
       id,
