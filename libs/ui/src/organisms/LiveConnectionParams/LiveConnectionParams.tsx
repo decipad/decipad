@@ -58,6 +58,7 @@ const sourceTypes: ImportElementSource[] = [
   'arrow',
   'sqlite',
   'postgresql',
+  'mysql',
 ];
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({

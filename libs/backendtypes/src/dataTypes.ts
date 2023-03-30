@@ -206,7 +206,8 @@ export type ExternalDataSourceProvider =
   | 'json'
   | 'arrow'
   | 'sqlite'
-  | 'postgresql';
+  | 'postgresql'
+  | 'mysql';
 
 /* Pagination */
 

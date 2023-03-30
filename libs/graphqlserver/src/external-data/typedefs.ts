@@ -9,6 +9,7 @@ export default gql`
     arrow
     sqlite
     postgresql
+    mysql
   }
 
   type ExternalKey {

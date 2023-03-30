@@ -3,7 +3,8 @@ import { ImportElementSource } from '@decipad/editor-types';
 import type { InsertLiveConnectionProps } from '../InteractiveParagraph/insertLiveConnection';
 
 const sourcesThatNeedExternalData = once(
-  () => new Set<ImportElementSource | undefined>(['sqlite', 'postgresql'])
+  () =>
+    new Set<ImportElementSource | undefined>(['sqlite', 'postgresql', 'mysql'])
 );
 
 export const needsToCreateExternalData = (

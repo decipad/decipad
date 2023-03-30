@@ -17,6 +17,7 @@ import { identity } from 'ramda';
 const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'sqlite',
   'postgresql',
+  'mysql',
 ]);
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {

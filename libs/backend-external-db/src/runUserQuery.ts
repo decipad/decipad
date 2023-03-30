@@ -1,12 +1,20 @@
 import Boom from '@hapi/boom';
 import { Knex } from 'knex';
 import { createDatabaseClient } from './createDatabaseClient';
+import { rowsToColumns } from './rowsToColumns';
 
 const parseResponse = (resp: unknown, clientConfig: Knex.Config): unknown => {
-  if (clientConfig.client === 'pg') {
-    if (resp && typeof resp === 'object' && 'rows' in resp) {
-      return resp.rows;
-    }
+  switch (clientConfig.client) {
+    case 'pg':
+      if (resp && typeof resp === 'object' && 'rows' in resp) {
+        return resp.rows;
+      }
+      break;
+    case 'mysql':
+      if (Array.isArray(resp) && resp.length) {
+        return rowsToColumns(resp[0]);
+      }
+      return resp;
   }
   return resp;
 };

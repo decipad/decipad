@@ -1,5 +1,9 @@
 {
   "extends": "../../tsconfig.json",
   "include": ["src"],
-  "references": []
+  "references": [
+    {
+      "path": "../utils"
+    }
+  ]
 }

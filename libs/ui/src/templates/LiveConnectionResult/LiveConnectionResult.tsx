@@ -24,6 +24,7 @@ interface LiveConnectionResultProps {
 const databaseSources = new Set<ImportElementSource | undefined>([
   'sqlite',
   'postgresql',
+  'mysql',
 ]);
 
 const isDatabaseConnection = (

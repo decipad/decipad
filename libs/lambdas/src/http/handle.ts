@@ -36,7 +36,7 @@ export default (handler: Handler) => {
       } catch (_err) {
         const err = boomify(_err as Error);
         if (err.isServer) {
-          console.error('Error caught while processing request', req, err);
+          console.error('Error caught while processing request', req);
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
