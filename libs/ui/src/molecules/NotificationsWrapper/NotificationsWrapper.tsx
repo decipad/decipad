@@ -16,7 +16,10 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
     return null;
   }
   return (
-    <div css={collaboratorStyles} key={notification.notificationInfo.id}>
+    <div
+      css={css(collaboratorStyles, notification.seen && { opacity: '50%' })}
+      key={notification.notificationInfo.id}
+    >
       <div css={userDetailsStyles}>
         {notification.notificationInfo.image && (
           <div
@@ -96,7 +99,10 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
     return null;
   }
   return (
-    <div css={collaboratorStyles} key={notification.notificationInfo.id}>
+    <div
+      css={css(collaboratorStyles, notification.seen && { opacity: '50%' })}
+      key={notification.notificationInfo.id}
+    >
       <div css={userDetailsStyles}>
         <span
           style={{
@@ -116,7 +122,6 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
               css={css(p13Medium, ellipsis, {
                 color: cssVar('strongTextColor'),
               })}
-              title={notification.notificationInfo.title}
               style={{ maxWidth: '240px' }}
             >
               {notification.notificationInfo.title}
@@ -125,7 +130,6 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
               css={css(p13Regular, ellipsis, {
                 color: cssVar('weakTextColor'),
               })}
-              title={notification.notificationInfo.email ?? undefined}
             >
               {notification.notificationInfo.timestamp?.toLocaleDateString(
                 'en-US',
@@ -228,6 +232,7 @@ export interface Notification {
     type?: 'global' | 'personal' | null;
   };
   expiration?: Date;
+  seen: boolean;
 }
 
 export const NotificationsWrapper: FC<NotificationsProps> = ({

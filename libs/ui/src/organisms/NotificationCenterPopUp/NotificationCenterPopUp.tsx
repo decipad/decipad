@@ -126,6 +126,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -138,6 +139,7 @@ export const NotificationCenterPopUp =
           format: 'post',
           type: 'global',
         },
+        seen: true,
       },
       {
         notificationInfo: {
@@ -150,6 +152,7 @@ export const NotificationCenterPopUp =
           format: 'post',
           type: 'global',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -162,6 +165,7 @@ export const NotificationCenterPopUp =
           format: 'post',
           type: 'global',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -174,6 +178,7 @@ export const NotificationCenterPopUp =
           format: 'post',
           type: 'global',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -184,6 +189,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -194,6 +200,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: true,
       },
       {
         notificationInfo: {
@@ -204,6 +211,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -214,6 +222,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -224,6 +233,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -234,6 +244,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -244,6 +255,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -254,6 +266,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
       {
         notificationInfo: {
@@ -264,6 +277,7 @@ export const NotificationCenterPopUp =
           format: 'short',
           type: 'personal',
         },
+        seen: false,
       },
     ];
 
