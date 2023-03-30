@@ -5,12 +5,12 @@ import {
   TableCellType,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
+import { isDatabaseConnection } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { ImportTableRowControls } from '../../molecules';
 import { CodeResult, DatabaseConnection } from '../../organisms';
 import { code } from '../../primitives';
-import { isDatabaseConnection } from '../../utils/isDatabaseConnection';
 
 interface LiveConnectionResultProps {
   result: Result.Result;

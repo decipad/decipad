@@ -9,6 +9,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  isDatabaseConnection,
   useElementMutatorCallback,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
@@ -25,7 +26,6 @@ import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
-import { isDatabaseConnection } from 'libs/ui/src/utils/isDatabaseConnection';
 
 const captionWrapperStyles = css({
   display: 'flex',
