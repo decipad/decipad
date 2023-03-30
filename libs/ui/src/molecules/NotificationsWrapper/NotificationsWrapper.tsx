@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { formatDistance } from 'date-fns';
 import { AvatarLogo } from '@decipad/ui';
 import { Avatar } from '../../atoms';
@@ -9,32 +9,48 @@ import {
   p13Regular,
   p13Medium,
   p14Medium,
+  offBlack,
+  transparency,
+  weakOpacity,
 } from '../../primitives';
 import { PermissionType } from '../../types';
+import { ArrowDiagonalTopRight } from '../../icons';
 
 const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
+  const [hovoredPost, setHoveredPost] = useState(false);
+
+  const onMouseEnter = useCallback(() => {
+    setHoveredPost(true);
+  }, [setHoveredPost]);
+
+  const onMouseLeave = useCallback(() => {
+    setHoveredPost(false);
+  }, [setHoveredPost]);
+
   if (notification === undefined) {
     return null;
   }
   return (
     <div
-      css={css(collaboratorStyles, notification.seen && { opacity: '50%' })}
+      css={css(collaboratorStyles, notification.seen && { opacity: '55%' })}
       key={notification.notificationInfo.id}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <div css={userDetailsStyles}>
         {notification.notificationInfo.image && (
           <div
-            style={{
+            css={css({
               padding: '2px',
-            }}
+            })}
           >
             <div
-              style={{
+              css={css({
                 width: '100%',
                 height: '150px',
                 backgroundColor: '#eee',
                 borderRadius: '8px',
-              }}
+              })}
             ></div>
           </div>
         )}
@@ -56,9 +72,6 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                     overflow: 'hidden',
                     '-webkit-line-clamp': '6',
                     '-webkit-box-orient': 'vertical',
-                    p: {
-                      marginBottom: '6px',
-                    },
                   },
                 ]}
               >
@@ -81,13 +94,36 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                 <p>You can read the full release notes here.</p>
               </div>
             </div>
-            <p
+            <button
               css={css(p14Medium, ellipsis, {
                 color: cssVar('strongTextColor'),
+                width: 'fit-content',
+                padding: '5px',
+                height: '35px',
               })}
             >
-              Learn More
-            </p>
+              Learn more
+              <span
+                css={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  float: 'right',
+                  backgroundColor: transparency(offBlack, weakOpacity).rgba,
+                  borderRadius: '4px',
+                  height: '20px',
+                  width: '20px',
+                  padding: '5px',
+                  marginLeft: '5px',
+                  opacity: hovoredPost ? '1' : '0',
+                  svg: {
+                    width: '16px',
+                    height: '16px',
+                  },
+                }}
+              >
+                <ArrowDiagonalTopRight />
+              </span>
+            </button>
           </>
         )}
       </div>
@@ -232,7 +268,7 @@ const userDetailsStyles = css({
 const groupStyles = css({
   display: 'flex',
   flexDirection: 'column',
-  maxHeight: '350px',
+  maxHeight: '400px',
   overflowY: 'auto',
   gap: '2px',
 });
