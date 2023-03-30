@@ -6,6 +6,7 @@ import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
+import { rowsToColumns } from './utils/rowsToColumns';
 
 const importTableFromArray = (
   arr: Array<unknown>,
@@ -105,7 +106,7 @@ interface ToStringable {
   toString: () => string;
 }
 
-export const importFromUnknownJson = (
+const internalImportFromUnknownJson = (
   _json: unknown,
   { jsonPath, ...options }: ImportOptions,
   cohersion?: TableCellType
@@ -196,3 +197,10 @@ export const importFromUnknownJson = (
     value: Result.UnknownValue.getData(),
   };
 };
+
+export const importFromUnknownJson = (
+  json: unknown,
+  options: ImportOptions,
+  cohersion?: TableCellType
+): Result.Result =>
+  rowsToColumns(internalImportFromUnknownJson(json, options, cohersion));
