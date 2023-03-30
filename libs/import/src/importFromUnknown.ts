@@ -5,6 +5,22 @@ import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import { ImportResult } from './types';
 
+const unnestOneColumnOneCellIfNecessary = (
+  result: Result.Result
+): Result.Result => {
+  if (
+    result.type.kind === 'column' &&
+    Array.isArray(result.value) &&
+    result.value.length === 1
+  ) {
+    return {
+      type: result.type.cellType,
+      value: result.value[0],
+    };
+  }
+  return result;
+};
+
 const importFromUnknownResponse = async (
   computer: Computer,
   resp: Response,
@@ -22,7 +38,6 @@ const importFromUnknownResponse = async (
   if (contentType?.startsWith('application/json')) {
     rawResult = await resp.json();
     result = importFromUnknownJson(rawResult, options);
-    console.log('importFromUnknownyay result', result);
   } else if (contentType?.startsWith('text/csv')) {
     rawResult = await resp.text();
     result = (await importFromCsv(
@@ -47,7 +62,7 @@ const importFromUnknownResponse = async (
       meta: {
         sourceUrl: url,
       },
-      result,
+      result: unnestOneColumnOneCellIfNecessary(result),
       rawResult,
     },
   ];
@@ -74,7 +89,6 @@ export const importFromUnknown = async (
 ): Promise<ImportResult[]> => {
   if (source instanceof URL) {
     const res = await importFromUnknownUrl(computer, source, options);
-    console.log('importresultis', res);
     return res;
   }
   return importFromUnknownResponse(computer, source as Response, options);

@@ -81,8 +81,6 @@ const importTableFromObject = (
     return [res.value] as Result.Result['value'];
   }) as Result.Result<'table'>['value'];
 
-  console.log('importTableFromObjectyayyay', value);
-
   const columnNames = Object.keys(obj);
 
   const r: Result.Result<'table'> = {
@@ -99,8 +97,6 @@ const importTableFromObject = (
     },
     value,
   };
-
-  console.log('importTableFromObjectayayay ', { results, r });
 
   return r as Result.Result;
 };
@@ -190,7 +186,8 @@ export const importFromUnknownJson = (
     };
   }
   if (tof === 'object' && json != null) {
-    return importTableFromObject(json as Record<string, unknown>, options);
+    const res = importTableFromObject(json as Record<string, unknown>, options);
+    return res;
   }
   return {
     type: {
