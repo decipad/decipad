@@ -121,7 +121,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '1',
           title: 'Blake Doe',
-          timestamp: new Date(2017, 5, 23),
+          timestamp: new Date(2003, 5, 23),
           email: 'test@decipad.com',
           format: 'short',
           type: 'personal',

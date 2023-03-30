@@ -11,7 +11,7 @@ import {
 } from '../../primitives';
 import { PermissionType } from '../../types';
 
-const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
+const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
   if (notification === undefined) {
     return null;
   }
@@ -34,46 +34,7 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
             ></div>
           </div>
         )}
-        <span
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '8px',
-          }}
-        >
-          <div css={avatarStyles}>
-            <Avatar
-              name={notification.notificationInfo.title}
-              email={notification.notificationInfo.email || ''}
-            />
-          </div>
-          <span>
-            <div
-              css={css(p13Medium, ellipsis, {
-                color: cssVar('strongTextColor'),
-              })}
-              title={notification.notificationInfo.title}
-              style={{ maxWidth: '240px' }}
-            >
-              {notification.notificationInfo.title}
-            </div>
-            <div
-              css={css(p13Regular, ellipsis, {
-                color: cssVar('weakTextColor'),
-              })}
-              title={notification.notificationInfo.email ?? undefined}
-            >
-              {notification.notificationInfo.timestamp?.toLocaleDateString(
-                'en-US',
-                {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                }
-              )}
-            </div>
-          </span>
-        </span>
+        <NotificationsCardShort notification={notification} />
         {notification.notificationInfo.body && (
           <>
             <div
@@ -126,6 +87,75 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
       </div>
     </div>
   );
+};
+
+const NotificationsCardShort: FC<NotificationCardProps> = ({
+  notification,
+}) => {
+  if (notification === undefined) {
+    return null;
+  }
+  return (
+    <div css={collaboratorStyles} key={notification.notificationInfo.id}>
+      <div css={userDetailsStyles}>
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '8px',
+          }}
+        >
+          <div css={avatarStyles}>
+            <Avatar
+              name={notification.notificationInfo.title}
+              email={notification.notificationInfo.email || ''}
+            />
+          </div>
+          <span>
+            <div
+              css={css(p13Medium, ellipsis, {
+                color: cssVar('strongTextColor'),
+              })}
+              title={notification.notificationInfo.title}
+              style={{ maxWidth: '240px' }}
+            >
+              {notification.notificationInfo.title}
+            </div>
+            <div
+              css={css(p13Regular, ellipsis, {
+                color: cssVar('weakTextColor'),
+              })}
+              title={notification.notificationInfo.email ?? undefined}
+            >
+              {notification.notificationInfo.timestamp?.toLocaleDateString(
+                'en-US',
+                {
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                }
+              )}
+            </div>
+          </span>
+        </span>
+      </div>
+    </div>
+  );
+};
+
+const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
+  if (!notification) {
+    return null;
+  }
+
+  switch (notification.notificationInfo.format) {
+    case 'post':
+      return <NotificationsCardPost notification={notification} />;
+    case 'short':
+      return <NotificationsCardShort notification={notification} />;
+    default:
+      return null;
+  }
 };
 
 type NotificationsProps = {
@@ -212,29 +242,46 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return dateB - dateA;
   });
 
-  let prevNotificationId: 'post' | 'short' | undefined | null;
+  let prevNotificationFormat: 'post' | 'short' | undefined | null;
+  const loadedPosts = false;
 
   return (
     <div css={groupStyles}>
       {sortedNotifications.map((item, index) => {
         if (
-          // if the current and previous items are not general notifications don't use separator
-          item.notificationInfo.format === 'short' &&
-          prevNotificationId === 'short'
+          // if the current and previous notification are in the format short don't add separator
+          prevNotificationFormat === item.notificationInfo.format &&
+          prevNotificationFormat === 'short'
         ) {
-          prevNotificationId = item.notificationInfo.format;
+          prevNotificationFormat = item.notificationInfo.format;
           return <NotificationsCard notification={item} />;
         }
-        prevNotificationId = item.notificationInfo.format;
-        return (
-          <>
-            {
-              // don't use separator at the start
-              index !== 0 && <NotificationCardSeparator />
-            }
-            <NotificationsCard notification={item} />
-          </>
-        );
+        prevNotificationFormat = item.notificationInfo.format;
+        if (index !== 0) {
+          // always add a separator when the notifications are different formats
+          return (
+            <>
+              <NotificationCardSeparator />
+              <NotificationsCard notification={item} />
+            </>
+          );
+        }
+        if (
+          // when loading posts add a separator to the first notification if it has a post format
+          index === 0 &&
+          loadedPosts &&
+          item.notificationInfo.format === 'post'
+        ) {
+          return (
+            <>
+              <NotificationCardSeparator />
+              <NotificationsCard notification={item} />
+            </>
+          );
+        }
+
+        // by default never add separators to notifications
+        return <NotificationsCard notification={item} />;
       })}
     </div>
   );
