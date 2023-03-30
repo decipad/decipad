@@ -27,7 +27,7 @@ export function useTableColumnFormulaResultForCell(
     if (ast?.type === 'table-column-assign') {
       const offsets = findGreatestOffsets(ast.args[2]);
       lowest = offsets[0];
-      highest = offsets[1];
+      highest = offsets[1]; // currently not used
     }
 
     if (column && rowIndex != null) {

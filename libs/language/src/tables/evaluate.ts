@@ -17,11 +17,14 @@ const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
   getIdentifierString(expr.args[0]) === 'previous';
 
-export const usesRecursion = (expr: AST.Expression) => {
+export const usesRecursion = (expr: AST.Expression, name: string) => {
   let result = false;
 
   walkAst(expr, (expr) => {
     if (isExpression(expr) && isRecursiveReference(expr)) {
+      result = true;
+    }
+    if (expr.type === 'ref' && expr.args[0] === name) {
       result = true;
     }
   });
@@ -29,25 +32,39 @@ export const usesRecursion = (expr: AST.Expression) => {
   return result;
 };
 
-export const evaluateTableColumn = async (
-  realm: Realm,
-  tableName: string,
-  tableColumns: Map<string, ColumnLike>,
-  column: AST.Expression,
-  indexName: string,
-  rowCount?: number
-): Promise<ColumnLike> => {
+export const evaluateTableColumn = async ({
+  realm,
+  tableName,
+  tableColumns,
+  columnAssign,
+  rowCount,
+}: {
+  realm: Realm;
+  tableName: string;
+  tableColumns: Map<string, ColumnLike>;
+  columnAssign: AST.TableColumnAssign | AST.TableColumn;
+  rowCount?: number;
+}): Promise<ColumnLike> => {
+  const args =
+    columnAssign.type === 'table-column'
+      ? columnAssign.args
+      : (columnAssign.args.slice(1) as [AST.ColDef, AST.Expression]);
+
+  const columnName = args[0].args[0];
+  const column = args[1];
+
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
-    usesRecursion(column)
+    usesRecursion(column, columnName)
   ) {
-    const col = await evaluateTableColumnIteratively(
+    const col = await evaluateTableColumnIteratively({
       realm,
-      tableColumns,
+      columnName,
+      otherColumns: tableColumns,
       tableName,
       column,
-      rowCount ?? 1
-    );
+      rowCount: rowCount ?? 1,
+    });
     return col;
   }
 
@@ -55,7 +72,7 @@ export const evaluateTableColumn = async (
   return coerceTableColumnIndices(
     realm.getTypeAt(column),
     await evaluate(realm, column),
-    indexName,
+    tableName,
     rowCount
   );
 };
@@ -88,17 +105,29 @@ export const findGreatestOffsets = (node: AST.Expression) => {
   return [lowest, highest];
 };
 
-export const evaluateTableColumnIteratively = async (
-  realm: Realm,
-  otherColumns: Map<string, ColumnLike>,
-  tableName: string,
-  column: AST.Expression,
-  rowCount: number
-): Promise<ColumnLike> => {
+export const evaluateTableColumnIteratively = async ({
+  columnName,
+  realm,
+  otherColumns,
+  tableName,
+  column,
+  rowCount,
+}: {
+  columnName: string;
+  realm: Realm;
+  otherColumns: Map<string, ColumnLike>;
+  tableName: string;
+  column: AST.Expression;
+  rowCount: number;
+}): Promise<ColumnLike> => {
   const [startOffset, endOffset] = findGreatestOffsets(column);
-
   return realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
+      // TODO if there's an offset check for previous and eval accordingly
+      // May be able to use Table.columns[i].getData() where columns is ColumnLike[]
+      const table = realm.stack.get(tableName) as any as Table;
+      console.log(table.columns[1]);
+
       for (let index = 0; index < rowCount; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
@@ -106,6 +135,7 @@ export const evaluateTableColumnIteratively = async (
         }
         realm.columnAssignContext = {
           tableName,
+          columnName,
           index,
           staticValues: [],
         };
@@ -128,7 +158,6 @@ export const evaluateTable = async (
   } = table;
 
   const tableName = getIdentifierString(tName);
-  const indexName = getDefined(realm.getTypeAt(table).indexName);
 
   realm.stack.createNamespace(tableName, 'function');
 
@@ -157,14 +186,13 @@ export const evaluateTable = async (
         }
 
         // eslint-disable-next-line no-await-in-loop
-        const columnData = await evaluateTableColumn(
+        const columnData = await evaluateTableColumn({
           realm,
           tableName,
           tableColumns,
-          column,
-          indexName,
-          tableLength
-        );
+          columnAssign: item,
+          rowCount: tableLength,
+        });
 
         addColumn(colName, columnData);
       } else if (item.type === 'table-spread') {

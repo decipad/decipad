@@ -24,12 +24,32 @@ export async function evaluateRelativeIndex(
 
   const tableName = realm.columnAssignContext.tableName;
   const table = realm.stack.get(tableName) as any as Table;
+  const columnName = columnRef.args[0];
 
-  const column = table.getColumn(columnRef.args[0]);
-  const offsetIndex = realm.columnAssignContext.index + offset;
-  const val =
-    offsetIndex < 0 || offsetIndex > column.rowCount - 1
-      ? fromJS(0)
-      : column.atIndex(offsetIndex);
-  return val;
+  try {
+    const column = table.getColumn(columnName);
+    const offsetIndex = realm.columnAssignContext.index + offset;
+    const val =
+      offsetIndex < 0 || offsetIndex > column.rowCount - 1
+        ? fromJS(0)
+        : column.atIndex(offsetIndex);
+
+    return val;
+  } catch (e) {
+    // Check whether it's the current column
+    if (columnName !== realm.columnAssignContext.columnName) {
+      console.log('not the current column');
+      return fromJS(0);
+    }
+
+    const offsetValue =
+      realm.previousValues[realm.previousValues.length - offset];
+    if (offsetValue !== undefined) {
+      console.log('can grab from previous');
+      return offsetValue;
+    } else {
+      //    Get a value from the UI somehow
+      return fromJS(1);
+    }
+  }
 }

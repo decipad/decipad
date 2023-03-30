@@ -3,12 +3,27 @@ import { n, c, l, block, assign, col, r, tableDef } from '../utils';
 
 import { usesRecursion } from './evaluate';
 
-it('can find a previous symbol', () => {
-  expect(usesRecursion(c('previous', l(1)))).toEqual(true);
-  expect(usesRecursion(c('Previous', l(1)))).toEqual(false);
+describe('usesRecursion', () => {
+  it('can find a previous symbol', () => {
+    expect(usesRecursion(c('previous', l(1)), '')).toEqual(true);
+    expect(usesRecursion(c('Previous', l(1)), '')).toEqual(false);
 
-  expect(usesRecursion(c('+', l(1), c('previous', l(1))))).toEqual(true);
-  expect(usesRecursion(c('+', l(1), l(1)))).toEqual(false);
+    expect(usesRecursion(c('+', l(1), c('previous', l(1))), '')).toEqual(true);
+    expect(usesRecursion(c('+', l(1), l(1)), '')).toEqual(false);
+  });
+
+  it('can find self-reference', () => {
+    expect(
+      usesRecursion(parseExpressionOrThrow('Column1#-1'), 'Column1')
+    ).toEqual(true);
+
+    expect(
+      usesRecursion(parseExpressionOrThrow('Column11#-1'), 'Column1')
+    ).toEqual(false);
+    expect(
+      usesRecursion(parseExpressionOrThrow('1 + Column1#-1'), 'Column1')
+    ).toEqual(true);
+  });
 });
 
 describe('evaluateTableColumn', () => {

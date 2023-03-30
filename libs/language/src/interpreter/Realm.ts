@@ -17,6 +17,7 @@ export class Realm {
   statementId?: string;
   columnAssignContext?: {
     tableName: string;
+    columnName: string;
     index: number;
     staticValues: Value[];
   };

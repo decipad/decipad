@@ -48,9 +48,9 @@ export const inferColumnAssign = (
 
 export async function evaluateColumnAssign(
   realm: Realm,
-  assign: AST.TableColumnAssign
+  columnAssign: AST.TableColumnAssign
 ): Promise<Value> {
-  const [tableNameAst, tableColAst, expAst] = assign.args;
+  const [tableNameAst, tableColAst] = columnAssign.args;
 
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(tableColAst);
@@ -61,16 +61,15 @@ export async function evaluateColumnAssign(
 
   const table = getInstanceof(getDefined(realm.stack.get(tableName)), Table);
 
-  const columns = new Map(zip(table.columnNames, table.columns));
+  const tableColumns = new Map(zip(table.columnNames, table.columns));
 
-  const newColumn = await evaluateTableColumn(
+  const newColumn = await evaluateTableColumn({
     realm,
     tableName,
-    columns,
-    expAst,
-    tableName,
-    table.tableRowCount
-  );
+    tableColumns,
+    columnAssign,
+    rowCount: table.tableRowCount,
+  });
 
   realm.stack.setNamespaced(
     [tableName, columnName],
