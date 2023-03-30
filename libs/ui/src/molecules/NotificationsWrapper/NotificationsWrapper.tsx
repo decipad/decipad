@@ -258,7 +258,7 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
         }
         prevNotificationFormat = item.notificationInfo.format;
         if (index !== 0) {
-          // always add a separator when the notifications are different formats
+          // always add a separator when the notifications are different formats or are from the format post, except for the first notification
           return (
             <>
               <NotificationCardSeparator />
@@ -267,7 +267,7 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
           );
         }
         if (
-          // when loading posts add a separator to the first notification if it has a post format
+          // when loading more notifications add a separator to the first notification if it has a post format (to continue the pattern as you scroll down)
           index === 0 &&
           loadedPosts &&
           item.notificationInfo.format === 'post'
