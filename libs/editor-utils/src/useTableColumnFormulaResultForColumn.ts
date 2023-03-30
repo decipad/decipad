@@ -32,7 +32,7 @@ export function useTableColumnFormulaResultForCell(
 
     if (column && rowIndex != null) {
       const type = column.type.cellType;
-      const value = column.value.at(rowIndex + 1 - lowest);
+      const value = column.value.at(rowIndex);
 
       const { length } = column.value;
       if (rowIndex < lowest || rowIndex > length - highest) {

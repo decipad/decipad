@@ -41,13 +41,14 @@ export const evaluateTableColumn = async (
     refersToOtherColumnsByName(column, tableColumns) ||
     usesRecursion(column)
   ) {
-    return evaluateTableColumnIteratively(
+    const col = await evaluateTableColumnIteratively(
       realm,
       tableColumns,
       tableName,
       column,
       rowCount ?? 1
     );
+    return col;
   }
 
   // Evaluate the column as a whole
@@ -98,7 +99,7 @@ export const evaluateTableColumnIteratively = async (
 
   return realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = startOffset - 1; index < rowCount - endOffset; index++) {
+      for (let index = 0; index < rowCount; index++) {
         // Make other cells available
         for (const [otherColName, otherCol] of otherColumns) {
           realm.stack.set(otherColName, otherCol.atIndex(index));

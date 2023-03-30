@@ -105,7 +105,6 @@ export async function evaluate(
       return UnknownValue;
     }
     case 'function-call': {
-      node;
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
 
@@ -114,7 +113,9 @@ export async function evaluate(
       );
 
       if (funcName === 'previous') {
-        return realm.previousValue ?? args[0];
+        return realm.previousValues.length > 0
+          ? realm.previousValues[realm.previousValues.length - 1]
+          : args[0];
       } else if (funcName === '#') {
         return evaluateRelativeIndex(realm, node);
       } else if (realm.functions.has(funcName)) {

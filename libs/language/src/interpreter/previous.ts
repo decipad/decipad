@@ -9,19 +9,11 @@ export const mapWithPrevious = async (
   realm: Realm,
   iter: () => AsyncIterable<Value>
 ) => {
-  const ret: Value[] = [];
-
-  // mapWithPrevious can be called again during iter()
-  // For example with nested `given`
-  const savedPrevious = realm.previousValue;
-  realm.previousValue = null;
+  realm.previousValues = [];
 
   for await (const result of iter()) {
-    ret.push(result);
-    realm.previousValue = result;
+    realm.previousValues.push(result);
   }
 
-  realm.previousValue = savedPrevious;
-
-  return ret;
+  return realm.previousValues;
 };

@@ -119,6 +119,7 @@ it('shows a plot if has data and options', async () => {
         [blockId]: {
           type: 'computer-result',
           id: blockId,
+          ast: {} as any, // HACK
           result: {
             type: tableType,
             value: tableData,

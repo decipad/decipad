@@ -1,4 +1,4 @@
-import { AST, runAST } from '..';
+import { AST, parseExpressionOrThrow, runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef } from '../utils';
 
 import { usesRecursion } from './evaluate';
@@ -24,6 +24,28 @@ describe('evaluateTableColumn', () => {
 
     return (await runAST(testBlock)).value as unknown[];
   };
+
+  it(`can evaluate a column that uses relative offsets`, async () => {
+    expect(await testEvaluate(parseExpressionOrThrow('numbers#-1')))
+      .toMatchInlineSnapshot(`
+      Array [
+        DeciNumber(0),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
+      ]
+    `);
+
+    expect(await testEvaluate(parseExpressionOrThrow('numbers#-2')))
+      .toMatchInlineSnapshot(`
+      Array [
+        DeciNumber(0),
+        DeciNumber(0),
+        DeciNumber(1),
+        DeciNumber(2),
+      ]
+    `);
+  });
 
   it('can emulate a quadratic function', async () => {
     expect(await testEvaluate(c('*', l(2), c('previous', l(1)))))

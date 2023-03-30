@@ -3,6 +3,7 @@ import { noop } from '@decipad/utils';
 import { render } from '@testing-library/react';
 import { runCode } from '../../test-utils';
 import { DisplayWidget } from './DisplayWidget';
+import { parseBlockOrThrow } from '@decipad/language';
 
 const props: ComponentProps<typeof DisplayWidget> = {
   dropdownContent: [
@@ -27,13 +28,17 @@ const props: ComponentProps<typeof DisplayWidget> = {
 };
 
 it('renders display widget with result', async () => {
-  const code = await runCode('1 + 1');
+  const codeString = '1 + 1';
+  const code = await runCode(codeString);
+  const ast = parseBlockOrThrow(codeString).args[0];
+
   const { getByText } = render(
     <DisplayWidget
       {...props}
       lineResult={{
         type: 'computer-result',
         id: 'id',
+        ast,
         result: {
           type: code.type,
           value: code.value,
@@ -46,13 +51,17 @@ it('renders display widget with result', async () => {
 });
 
 it('dropdown menu not present', async () => {
-  const code = await runCode('1 + 1');
+  const codeString = '1 + 1';
+  const code = await runCode(codeString);
+  const ast = parseBlockOrThrow(codeString).args[0];
+
   const { queryByText } = render(
     <DisplayWidget
       {...props}
       lineResult={{
         type: 'computer-result',
         id: 'id',
+        ast,
         result: {
           type: code.type,
           value: code.value,
@@ -66,13 +75,17 @@ it('dropdown menu not present', async () => {
 });
 
 it('shows dropdown menu', async () => {
-  const code = await runCode('1 + 1');
+  const codeString = '1 + 1';
+  const code = await runCode(codeString);
+  const ast = parseBlockOrThrow(codeString).args[0];
+
   const { getByText } = render(
     <DisplayWidget
       {...props}
       lineResult={{
         type: 'computer-result',
         id: 'id',
+        ast,
         result: {
           type: code.type,
           value: code.value,
@@ -85,13 +98,17 @@ it('shows dropdown menu', async () => {
 });
 
 it('doesnt show dropdown menu in readmode', async () => {
-  const code = await runCode('1 + 1');
+  const codeString = '1 + 1';
+  const code = await runCode(codeString);
+  const ast = parseBlockOrThrow(codeString).args[0];
+
   const { queryByText } = render(
     <DisplayWidget
       {...props}
       lineResult={{
         type: 'computer-result',
         id: 'id',
+        ast,
         result: {
           type: code.type,
           value: code.value,

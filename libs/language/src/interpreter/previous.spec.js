@@ -9,12 +9,14 @@ it('mapWithPrevious', async () => {
 
   const rollySum = await mapWithPrevious(realm, async function* () {
     for (const row of rows) {
-      foundPrevious.push(realm.previousValue);
-      yield realm.previousValue + row;
+      foundPrevious.push([...realm.previousValues]);
+      const previousValue =
+        realm.previousValues[realm.previousValues.length - 1] || 0;
+      yield previousValue + row;
     }
   });
 
-  expect(realm.previousValue).toEqual(null);
+  expect(realm.previousValues).toEqual([1, 3, 7]);
   expect(rollySum).toMatchInlineSnapshot(`
     Array [
       1,
@@ -24,9 +26,14 @@ it('mapWithPrevious', async () => {
   `);
   expect(foundPrevious).toMatchInlineSnapshot(`
     Array [
-      null,
-      1,
-      3,
+      Array [],
+      Array [
+        1,
+      ],
+      Array [
+        1,
+        3,
+      ],
     ]
   `);
 });
