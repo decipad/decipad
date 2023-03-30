@@ -1,11 +1,13 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
+import { formatDistance } from 'date-fns';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
-  ellipsis, p13Regular,
+  ellipsis,
+  p13Regular,
   p13Medium,
-  p14Medium
+  p14Medium,
 } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -92,8 +94,9 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
   );
 };
 
-const NotificationsCardShort: FC<NotificationCardProps> = ({
+const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   notification,
+  timeFormat: string,
 }) => {
   if (notification === undefined) {
     return null;
@@ -135,14 +138,22 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
                 color: cssVar('weakTextColor'),
               })}
             >
-              {notification.notificationInfo.timestamp?.toLocaleDateString(
-                'en-US',
-                {
-                  month: 'long',
-                  day: 'numeric',
-                  year: 'numeric',
-                }
-              )}
+              {notification.notificationInfo.timestamp &&
+                (string === 'realDate'
+                  ? formatDistance(
+                      new Date(notification.notificationInfo.timestamp),
+                      new Date(),
+                      {
+                        addSuffix: true,
+                      }
+                    )
+                  : new Date(
+                      notification.notificationInfo.timestamp
+                    ).toLocaleDateString('en-US', {
+                      month: 'long',
+                      day: 'numeric',
+                      year: 'numeric',
+                    }))}
             </div>
           </span>
         </span>
@@ -160,7 +171,12 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
     case 'post':
       return <NotificationsCardPost notification={notification} />;
     case 'short':
-      return <NotificationsCardShort notification={notification} />;
+      return (
+        <NotificationsCardShort
+          notification={notification}
+          timeFormat="realDate"
+        />
+      );
     default:
       return null;
   }
@@ -174,6 +190,11 @@ type NotificationsProps = {
 
 type NotificationCardProps = {
   notification?: Notification;
+};
+
+type NotificationCardShortProps = {
+  notification?: Notification;
+  timeFormat?: 'realDate';
 };
 
 const collaboratorStyles = css({
