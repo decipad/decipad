@@ -205,7 +205,8 @@ export type ExternalDataSourceProvider =
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite';
+  | 'sqlite'
+  | 'postgresql';
 
 /* Pagination */
 

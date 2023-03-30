@@ -8,6 +8,7 @@ export default gql`
     json
     arrow
     sqlite
+    postgresql
   }
 
   type ExternalKey {

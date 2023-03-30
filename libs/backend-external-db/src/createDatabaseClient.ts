@@ -2,10 +2,11 @@ import knex from 'knex';
 import type { Knex } from 'knex';
 import Boom from '@hapi/boom';
 
-const supportedClients = new Set(['sqlite']);
+const supportedClients = new Set(['sqlite', 'postgresql']);
 
 const driverForClient: Record<string, string> = {
   sqlite: 'better-sqlite3',
+  postgresql: 'pg',
 };
 
 const filterConfig = (config: Knex.Config): Knex.Config => {
@@ -42,9 +43,10 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
       user: url.username,
       password: url.password,
       port: client !== 'sqlite' ? undefined : Number(url.port),
-      database: client !== 'sqlite' ? url.pathname : undefined,
+      database: client !== 'sqlite' ? url.pathname.substring(1) : undefined,
       filename: client === 'sqlite' ? url.pathname : undefined,
     },
   };
+  console.log(clientConfig);
   return [knex(clientConfig), filterConfig(clientConfig)];
 };

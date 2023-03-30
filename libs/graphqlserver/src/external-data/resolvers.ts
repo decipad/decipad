@@ -14,7 +14,10 @@ import { app } from '@decipad/config';
 import { resource } from '@decipad/backend-resources';
 import { identity } from 'ramda';
 
-const isDatabaseSource = new Set<ExternalDataSourceProvider>(['sqlite']);
+const isDatabaseSource = new Set<ExternalDataSourceProvider>([
+  'sqlite',
+  'postgresql',
+]);
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {
   const { urlBase, apiPathBase } = app();

@@ -32,12 +32,6 @@ export const InteractiveParagraph =
     const { showInteractionMenu, onInteractionMenuExecute, source } =
       useInteractiveMenu(paragraphElement);
 
-    console.log('source', {
-      showInteractionMenu,
-      onInteractionMenuExecute,
-      source,
-    });
-
     if (showSlashCommands) {
       return (
         <Paragraph {...props}>

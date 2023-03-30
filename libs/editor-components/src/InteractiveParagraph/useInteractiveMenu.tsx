@@ -23,7 +23,6 @@ import {
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useState } from 'react';
 import { useObservable } from 'rxjs-hooks';
-import { useSelected } from 'slate-react';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -40,22 +39,16 @@ export const useInteractiveMenu = (
   const [showInteractionMenu, setShowInteractionMenu] = useState(false);
   const interactions = useEditorUserInteractions('pasted-link');
   const interaction = useObservable(() => interactions);
-  const selected = useSelected();
   const interactionsSource = useEditorUserInteractionsContext();
   const [lastInterestingUserInteraction, setLastInterestingUserInteraction] =
     useState<UserInteraction | undefined>();
   const session = useSession();
-
-  console.log('selected', selected);
-  console.log('interaction', interaction);
-  console.log('lastInterestingUserInteraction', lastInterestingUserInteraction);
 
   useEffect(() => {
     if (
       isInteractionOfType(interaction, 'pasted-link') &&
       !showInteractionMenu
     ) {
-      console.log('YAYAYAYAY');
       // set interaction as consumed
       setLastInterestingUserInteraction(interaction);
       setShowInteractionMenu(true);

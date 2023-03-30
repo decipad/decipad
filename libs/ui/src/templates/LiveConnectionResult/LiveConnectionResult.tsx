@@ -21,7 +21,10 @@ interface LiveConnectionResultProps {
   element: LiveConnectionElement | LiveQueryElement;
 }
 
-const databaseSources = new Set<ImportElementSource | undefined>(['sqlite']);
+const databaseSources = new Set<ImportElementSource | undefined>([
+  'sqlite',
+  'postgresql',
+]);
 
 const isDatabaseConnection = (
   element: LiveConnectionElement | LiveQueryElement

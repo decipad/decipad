@@ -1,8 +1,18 @@
 import Boom from '@hapi/boom';
+import { Knex } from 'knex';
 import { createDatabaseClient } from './createDatabaseClient';
 
+const parseResponse = (resp: unknown, clientConfig: Knex.Config): unknown => {
+  if (clientConfig.client === 'pg') {
+    if (resp && typeof resp === 'object' && 'rows' in resp) {
+      return resp.rows;
+    }
+  }
+  return resp;
+};
+
 export const runUserQuery = async (url: string, query: string) => {
-  const [client] = createDatabaseClient(url);
+  const [client, clientConfig] = createDatabaseClient(url);
   let response;
   try {
     response = await client.raw(query);
@@ -11,5 +21,5 @@ export const runUserQuery = async (url: string, query: string) => {
   } finally {
     await client.destroy();
   }
-  return response;
+  return parseResponse(response, clientConfig);
 };

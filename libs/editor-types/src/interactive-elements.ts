@@ -36,7 +36,8 @@ export type ImportElementSource =
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite';
+  | 'sqlite'
+  | 'postgresql';
 
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
