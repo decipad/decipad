@@ -15,6 +15,8 @@ export class Realm {
   inferContext: Context;
   previousStatementValue?: Value;
   statementId?: string;
+  prettyNames: Map<string, string>;
+  prettyNamesToIds: Map<string, string>;
 
   get externalData() {
     return this.inferContext.externalData;
@@ -36,6 +38,8 @@ export class Realm {
 
   constructor(context: Context) {
     this.inferContext = context;
+    this.prettyNames = new Map<string, string>();
+    this.prettyNamesToIds = new Map<string, string>();
   }
 }
 

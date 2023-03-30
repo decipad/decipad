@@ -16,7 +16,15 @@ export function* findNames(
 
   //const [ownTableName, ownVariableName] =
   //  realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
-  const [ownTableName, ownVariableName] = ['', ''];
+  console.log('XXXXXXX 1', {
+    prettyNames: realm.interpreterRealm.prettyNames,
+    inBlockId,
+    prettyNamesToIds: realm.interpreterRealm.prettyNamesToIds,
+  });
+  const [ownTableName, ownVariableName] = [
+    '',
+    realm.interpreterRealm.prettyNames.get(inBlockId ?? '') ?? '',
+  ];
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {
@@ -31,7 +39,10 @@ export function* findNames(
 
   for (const block of program) {
     for (const statement of block.args) {
+      debugger;
       const symbol = getSymbolOrColumn(statement);
+      const symbolName =
+        symbol && realm.interpreterRealm.prettyNames.get(symbol);
       const type = nodeTypes.get(statement);
 
       if (
@@ -48,7 +59,7 @@ export function* findNames(
         yield {
           kind: 'variable',
           type: serializeType(type),
-          name: statement.args[0].args[0],
+          name: symbolName || statement.args[0].args[0],
           blockId: block.id,
         };
       }

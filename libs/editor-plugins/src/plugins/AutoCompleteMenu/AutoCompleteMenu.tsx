@@ -100,6 +100,9 @@ const AutoCompleteWrapper = ({
   ComponentProps<typeof UIAutoCompleteMenu>,
   'identifiers'
 >) => {
+  console.log('AutoCompleteWrapper', {
+    identifiers: useComputer().getNamesDefined(),
+  });
   const identifiers = useComputer().getNamesDefined$.useWithSelector(
     selectNames,
     blockId
