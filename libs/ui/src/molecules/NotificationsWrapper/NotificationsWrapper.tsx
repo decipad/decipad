@@ -3,7 +3,6 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { FC, useCallback, useState, useContext } from 'react';
 import { formatDistance } from 'date-fns';
 import { AvatarLogo } from '@decipad/ui';
-import { docs } from '@decipad/routing';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
@@ -52,7 +51,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
       }
     >
       <a
-        href={docs({}).page({ name: 'releases' }).$}
+        href={notification.notificationInfo.url || '/'}
         target="_blank"
         rel="noreferrer"
       >
@@ -63,14 +62,16 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                 padding: '2px',
               })}
             >
-              <div
+              <img
                 css={css({
                   width: '100%',
                   height: '150px',
                   backgroundColor: '#eee',
                   borderRadius: '8px',
                 })}
-              ></div>
+                alt={notification.notificationInfo.title}
+                src={notification.notificationInfo.image}
+              ></img>
             </div>
           )}
           <NotificationsCardShort notification={notification} />
@@ -317,6 +318,7 @@ export interface Notification {
     timestamp: Date;
     format?: 'post' | 'short' | null;
     type?: 'global' | 'personal' | null;
+    url?: string;
   };
   expiration?: Date;
   seen: boolean;

@@ -16,6 +16,11 @@ import {
   transparency,
 } from '../../primitives';
 
+// eslint-disable-next-line camelcase
+import notification_01 from './assets/img/notification_01.png';
+// eslint-disable-next-line camelcase
+import notification_02 from './assets/img/notification_02.png';
+
 const buttonWrapperStyles = css({
   padding: '2px',
   flexShrink: 0,
@@ -136,8 +141,10 @@ export const NotificationCenterPopUp =
             'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf sdasd asds sda dasd sdasdasds fsdf df dfsd df',
           timestamp: new Date(2017, 4, 4),
           email: 'test@decipad.com',
-          image: 'aaa',
+          // eslint-disable-next-line camelcase
+          image: notification_01,
           body: 'aaa',
+          url: 'https://app.decipad.com/docs/releases',
           format: 'post',
           type: 'global',
         },
@@ -149,9 +156,11 @@ export const NotificationCenterPopUp =
           title: 'New in Decipad!',
           timestamp: new Date(2007, 4, 4),
           email: 'test@decipad.com',
-          image: 'aaa',
+          // eslint-disable-next-line camelcase
+          image: notification_01,
           body: 'aaa',
           format: 'post',
+          url: 'https://app.decipad.com/docs/releases',
           type: 'global',
         },
         seen: false,
@@ -162,9 +171,11 @@ export const NotificationCenterPopUp =
           title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
           timestamp: new Date(2014, 4, 4),
           email: 'test@decipad.com',
-          image: 'aaa',
+          // eslint-disable-next-line camelcase
+          image: notification_02,
           body: 'aaa',
           format: 'post',
+          url: 'https://app.decipad.com/docs/releases',
           type: 'global',
         },
         seen: false,
@@ -175,9 +186,11 @@ export const NotificationCenterPopUp =
           title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
           timestamp: new Date(2014, 4, 4),
           email: 'test@decipad.com',
-          image: 'aaa',
+          // eslint-disable-next-line camelcase
+          image: notification_02,
           body: 'aaa',
           format: 'post',
+          url: 'https://app.decipad.com/docs/releases',
           type: 'global',
         },
         seen: false,
