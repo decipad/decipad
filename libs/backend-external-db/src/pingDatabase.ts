@@ -4,6 +4,7 @@ export const pingDatabase = async (url: string) => {
   const [client, config] = createDatabaseClient(url);
   try {
     await client.raw('select 1+1 as result');
+    await client.destroy();
     return {
       type: 'dbconn',
       ok: true,
