@@ -30,54 +30,27 @@ describe('deserialize result', () => {
       })
     ).toMatchInlineSnapshot(`
       Object {
-        "result": Object {
-          "type": Object {
-            "kind": "number",
-            "unit": Array [
-              Object {
-                "aliasFor": Array [
-                  Object {
-                    "aliasFor": undefined,
-                    "exp": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "known": false,
-                    "multiplier": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "unit": "bananas",
-                  },
-                ],
-                "exp": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
+        "type": Object {
+          "kind": "number",
+          "unit": Array [
+            Object {
+              "aliasFor": Array [
+                Object {
+                  "aliasFor": undefined,
+                  "exp": DeciNumber(1),
+                  "known": false,
+                  "multiplier": DeciNumber(1),
+                  "unit": "bananas",
                 },
-                "known": false,
-                "multiplier": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
-                "unit": "bananas",
-              },
-            ],
-          },
-          "value": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+              ],
+              "exp": DeciNumber(1),
+              "known": false,
+              "multiplier": DeciNumber(1),
+              "unit": "bananas",
+            },
+          ],
         },
+        "value": DeciNumber(1),
       }
     `);
   });
@@ -116,66 +89,34 @@ describe('deserialize result', () => {
       })
     ).toMatchInlineSnapshot(`
       Object {
-        "result": Object {
-          "type": Object {
-            "cellType": Object {
-              "kind": "number",
-              "unit": Array [
-                Object {
-                  "aliasFor": Array [
-                    Object {
-                      "aliasFor": undefined,
-                      "exp": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
-                      },
-                      "known": false,
-                      "multiplier": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
-                      },
-                      "unit": "bananas",
-                    },
-                  ],
-                  "exp": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
+        "type": Object {
+          "cellType": Object {
+            "kind": "number",
+            "unit": Array [
+              Object {
+                "aliasFor": Array [
+                  Object {
+                    "aliasFor": undefined,
+                    "exp": DeciNumber(1),
+                    "known": false,
+                    "multiplier": DeciNumber(1),
+                    "unit": "bananas",
                   },
-                  "known": false,
-                  "multiplier": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
-                  "unit": "bananas",
-                },
-              ],
-            },
-            "indexedBy": "",
-            "kind": "column",
+                ],
+                "exp": DeciNumber(1),
+                "known": false,
+                "multiplier": DeciNumber(1),
+                "unit": "bananas",
+              },
+            ],
           },
-          "value": Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
-          ],
+          "indexedBy": "",
+          "kind": "column",
         },
+        "value": Array [
+          DeciNumber(1),
+          DeciNumber(2),
+        ],
       }
     `);
   });
@@ -219,73 +160,41 @@ describe('deserialize result', () => {
       })
     ).toMatchInlineSnapshot(`
       Object {
-        "result": Object {
-          "type": Object {
-            "columnNames": Array [
-              "Column1",
-            ],
-            "columnTypes": Array [
-              Object {
-                "kind": "number",
-                "unit": Array [
-                  Object {
-                    "aliasFor": Array [
-                      Object {
-                        "aliasFor": undefined,
-                        "exp": DeciNumber {
-                          "d": 1n,
-                          "infinite": false,
-                          "n": 1n,
-                          "s": 1n,
-                        },
-                        "known": false,
-                        "multiplier": DeciNumber {
-                          "d": 1n,
-                          "infinite": false,
-                          "n": 1n,
-                          "s": 1n,
-                        },
-                        "unit": "bananas",
-                      },
-                    ],
-                    "exp": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "known": false,
-                    "multiplier": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
-                    "unit": "bananas",
-                  },
-                ],
-              },
-            ],
-            "indexName": "Column1",
-            "kind": "table",
-          },
-          "value": Array [
-            Array [
-              DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
-              DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 2n,
-                "s": 1n,
-              },
-            ],
+        "type": Object {
+          "columnNames": Array [
+            "Column1",
           ],
+          "columnTypes": Array [
+            Object {
+              "kind": "number",
+              "unit": Array [
+                Object {
+                  "aliasFor": Array [
+                    Object {
+                      "aliasFor": undefined,
+                      "exp": DeciNumber(1),
+                      "known": false,
+                      "multiplier": DeciNumber(1),
+                      "unit": "bananas",
+                    },
+                  ],
+                  "exp": DeciNumber(1),
+                  "known": false,
+                  "multiplier": DeciNumber(1),
+                  "unit": "bananas",
+                },
+              ],
+            },
+          ],
+          "indexName": "Column1",
+          "kind": "table",
         },
+        "value": Array [
+          Array [
+            DeciNumber(1),
+            DeciNumber(2),
+          ],
+        ],
       }
     `);
   });
