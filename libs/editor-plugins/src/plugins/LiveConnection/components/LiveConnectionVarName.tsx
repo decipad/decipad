@@ -25,6 +25,7 @@ import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
+import { isDatabaseConnection } from 'libs/ui/src/utils/isDatabaseConnection';
 
 const captionWrapperStyles = css({
   display: 'flex',
@@ -135,14 +136,16 @@ export const LiveConnectionVarName: PlateComponent = ({
           />
         </div>
       )}
-      {isFlagEnabled('LIVE_QUERY') && (
-        <div css={tableButtonWrapperStyles}>
-          <TableButton
-            onClick={onCreateQueryPress}
-            captions={['Create query']}
-          />
-        </div>
-      )}
+      {isFlagEnabled('LIVE_QUERY') &&
+        parent &&
+        isDatabaseConnection(parent[0]) && (
+          <div css={tableButtonWrapperStyles}>
+            <TableButton
+              onClick={onCreateQueryPress}
+              captions={['Create query']}
+            />
+          </div>
+        )}
     </div>
   );
 

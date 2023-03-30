@@ -1,7 +1,5 @@
 import { Result } from '@decipad/computer';
 import {
-  ELEMENT_LIVE_CONNECTION,
-  ImportElementSource,
   LiveConnectionElement,
   LiveQueryElement,
   TableCellType,
@@ -12,6 +10,7 @@ import { FC } from 'react';
 import { ImportTableRowControls } from '../../molecules';
 import { CodeResult, DatabaseConnection } from '../../organisms';
 import { code } from '../../primitives';
+import { isDatabaseConnection } from '../../utils/isDatabaseConnection';
 
 interface LiveConnectionResultProps {
   result: Result.Result;
@@ -20,18 +19,6 @@ interface LiveConnectionResultProps {
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
   element: LiveConnectionElement | LiveQueryElement;
 }
-
-const databaseSources = new Set<ImportElementSource | undefined>([
-  'sqlite',
-  'postgresql',
-  'mysql',
-]);
-
-const isDatabaseConnection = (
-  element: LiveConnectionElement | LiveQueryElement
-): boolean =>
-  element.type === ELEMENT_LIVE_CONNECTION &&
-  databaseSources.has(element.source);
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   result,

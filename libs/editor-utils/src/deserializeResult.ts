@@ -54,8 +54,10 @@ export const deserializeResult = <T extends Result.Result>(
           value: v,
         })
       );
-      replaceValue = replacements.map((r) => r?.value) as OneResult | undefined;
-      if (replacements.length) {
+      replaceValue = replacements?.map((r) => r?.value) as
+        | OneResult
+        | undefined;
+      if (replacements?.length) {
         replaceType = {
           ...type,
           cellType: getDefined(replacements[0]?.type),
