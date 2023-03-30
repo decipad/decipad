@@ -6,6 +6,8 @@ const liveQueryWrapperStyles = css(code, {
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '6px',
+  padding: '6px',
+  margin: '0.5rem 0',
 });
 
 export const LiveQueryQuery: FC<PropsWithChildren> = ({ children }) => {

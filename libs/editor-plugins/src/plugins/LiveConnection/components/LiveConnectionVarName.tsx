@@ -1,3 +1,6 @@
+import { useCallback, useMemo, useState } from 'react';
+import { NodeEntry } from 'slate';
+import { css } from '@emotion/react';
 import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   LiveConnectionElement,
@@ -10,24 +13,29 @@ import {
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveConnectionParams,
+  TableButton,
   Tooltip,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { css } from '@emotion/react';
+import { insertLiveQueryBelow } from '@decipad/editor-components';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
 
 const captionWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
-  gap: '4px',
+  gap: '8px',
+});
+
+const tableButtonWrapperStyles = css({
+  marginBottom: '8px',
+  marginTop: '-5px',
+  marginLeft: '-5px',
 });
 
 export const LiveConnectionVarName: PlateComponent = ({
@@ -91,6 +99,19 @@ export const LiveConnectionVarName: PlateComponent = ({
   const setUrl = useElementMutatorCallback(editor, parent?.[0], 'url');
   const setSource = useElementMutatorCallback(editor, parent?.[0], 'source');
 
+  const computer = useComputer();
+
+  const onCreateQueryPress = useCallback(() => {
+    if (parent) {
+      insertLiveQueryBelow(
+        editor,
+        parent[1],
+        computer.getAvailableIdentifier.bind(computer),
+        parent[0].id
+      );
+    }
+  }, [computer, editor, parent]);
+
   const caption = (
     <div {...attributes} css={captionWrapperStyles}>
       <EditableLiveDataCaption
@@ -111,6 +132,14 @@ export const LiveConnectionVarName: PlateComponent = ({
             setUrl={setUrl}
             source={parent?.[0].source}
             setSource={setSource}
+          />
+        </div>
+      )}
+      {isFlagEnabled('LIVE_QUERY') && (
+        <div css={tableButtonWrapperStyles}>
+          <TableButton
+            onClick={onCreateQueryPress}
+            captions={['Create query']}
           />
         </div>
       )}

@@ -27,6 +27,7 @@ const iconWrapper = css({
   width: '16px',
   height: '16px',
   display: 'flex',
+  marginTop: '-18px',
 });
 
 export const DatabaseConnection: FC<DatabaseConnectionProps> = ({ result }) => {

@@ -14,6 +14,7 @@ import {
   EditableLiveDataCaption,
   Tooltip,
   VariableNameSelector,
+  icons,
 } from '@decipad/ui';
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import { useCallback, useState } from 'react';
@@ -56,7 +57,10 @@ export const LiveQueryVarName: PlateComponent = ({
 
   const caption = (
     <div {...attributes} css={captionWrapperStyles}>
-      <EditableLiveDataCaption empty={getNodeString(element).length === 0}>
+      <EditableLiveDataCaption
+        icon={<icons.Code />}
+        empty={getNodeString(element).length === 0}
+      >
         {children}
       </EditableLiveDataCaption>
       <VariableNameSelector
