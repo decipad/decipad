@@ -52,6 +52,9 @@ type Action =
         elementType?: AnyElement['type'];
       };
     }
+  // Notifications
+  | { action: 'notification clicked'; props?: { type: string; url: string } }
+  | { action: 'open notification center'; props?: undefined }
   // Onboarding
   | { action: 'onboarding screen'; props?: { screen: string } }
   // Customer Support

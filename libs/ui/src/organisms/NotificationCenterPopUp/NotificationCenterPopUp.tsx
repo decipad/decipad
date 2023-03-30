@@ -295,7 +295,16 @@ export const NotificationCenterPopUp =
     return (
       <div
         css={wrapperStyles}
-        onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
+        onClick={useCallback(
+          (ev: MouseEvent) => {
+            ev.stopPropagation();
+            clientEvent({
+              type: 'action',
+              action: 'open notification center',
+            });
+          },
+          [clientEvent]
+        )}
       >
         <Dot top={7} right={7} size={9} border="notification">
           <Button

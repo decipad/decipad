@@ -1,7 +1,9 @@
 import { css } from '@emotion/react';
-import { FC, useCallback, useState } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
+import { FC, useCallback, useState, useContext } from 'react';
 import { formatDistance } from 'date-fns';
 import { AvatarLogo } from '@decipad/ui';
+import { docs } from '@decipad/routing';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
@@ -18,6 +20,8 @@ import { ArrowDiagonalTopRight } from '../../icons';
 
 const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
   const [hovoredPost, setHoveredPost] = useState(false);
+
+  const clientEvent = useContext(ClientEventsContext);
 
   const onMouseEnter = useCallback(() => {
     setHoveredPost(true);
@@ -36,97 +40,113 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
       key={notification.notificationInfo.id}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
+      onClick={() =>
+        clientEvent({
+          type: 'action',
+          action: 'notification clicked',
+          props: {
+            type: 'post',
+            url: 'test',
+          },
+        })
+      }
     >
-      <div css={userDetailsStyles}>
-        {notification.notificationInfo.image && (
-          <div
-            css={css({
-              padding: '2px',
-            })}
-          >
+      <a
+        href={docs({}).page({ name: 'releases' }).$}
+        target="_blank"
+        rel="noreferrer"
+      >
+        <div css={userDetailsStyles}>
+          {notification.notificationInfo.image && (
             <div
               css={css({
-                width: '100%',
-                height: '150px',
-                backgroundColor: '#eee',
-                borderRadius: '8px',
+                padding: '2px',
               })}
-            ></div>
-          </div>
-        )}
-        <NotificationsCardShort notification={notification} />
-        {notification.notificationInfo.body && (
-          <>
-            <div
-              style={{
-                padding: '0px 2px',
-              }}
             >
               <div
-                css={[
-                  css(p13Regular),
-                  {
-                    color: cssVar('weakTextColor'),
-                    width: '100%',
-                    display: '-webkit-box',
-                    overflow: 'hidden',
-                    '-webkit-line-clamp': '6',
-                    '-webkit-box-orient': 'vertical',
-                  },
-                ]}
-              >
-                <p>A new release just dropped!</p>
-                <p>
-                  We've made several improvements, including easier-to-use
-                  charts and support for more flexible currency notation, like
-                  $2M or $2 million.The improvements to currency may affect a
-                  small number of existing notebooks.
-                </p>
-                <p>
-                  We're temporarily not supporting shorthand notation for
-                  distance like m, mm and cm, but you can still use long form
-                  like meters.
-                </p>
-                <p>
-                  If your notebook has been affected, don't worry! Just reach
-                  out to our support team.
-                </p>
-                <p>You can read the full release notes here.</p>
-              </div>
+                css={css({
+                  width: '100%',
+                  height: '150px',
+                  backgroundColor: '#eee',
+                  borderRadius: '8px',
+                })}
+              ></div>
             </div>
-            <button
-              css={css(p14Medium, ellipsis, {
-                color: cssVar('strongTextColor'),
-                width: 'fit-content',
-                padding: '5px',
-                height: '35px',
-              })}
-            >
-              Learn more
-              <span
-                css={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  float: 'right',
-                  backgroundColor: transparency(offBlack, weakOpacity).rgba,
-                  borderRadius: '4px',
-                  height: '20px',
-                  width: '20px',
-                  padding: '5px',
-                  marginLeft: '5px',
-                  opacity: hovoredPost ? '1' : '0',
-                  svg: {
-                    width: '16px',
-                    height: '16px',
-                  },
+          )}
+          <NotificationsCardShort notification={notification} />
+          {notification.notificationInfo.body && (
+            <>
+              <div
+                style={{
+                  padding: '0px 2px',
                 }}
               >
-                <ArrowDiagonalTopRight />
-              </span>
-            </button>
-          </>
-        )}
-      </div>
+                <div
+                  css={[
+                    css(p13Regular),
+                    {
+                      color: cssVar('weakTextColor'),
+                      width: '100%',
+                      display: '-webkit-box',
+                      overflow: 'hidden',
+                      '-webkit-line-clamp': '6',
+                      '-webkit-box-orient': 'vertical',
+                    },
+                  ]}
+                >
+                  <p>A new release just dropped!</p>
+                  <p>
+                    We've made several improvements, including easier-to-use
+                    charts and support for more flexible currency notation, like
+                    $2M or $2 million.The improvements to currency may affect a
+                    small number of existing notebooks.
+                  </p>
+                  <p>
+                    We're temporarily not supporting shorthand notation for
+                    distance like m, mm and cm, but you can still use long form
+                    like meters.
+                  </p>
+                  <p>
+                    If your notebook has been affected, don't worry! Just reach
+                    out to our support team.
+                  </p>
+                  <p>You can read the full release notes here.</p>
+                </div>
+              </div>
+              <button
+                css={css(p14Medium, ellipsis, {
+                  color: cssVar('strongTextColor'),
+                  width: 'fit-content',
+                  padding: '5px',
+                  height: '35px',
+                })}
+              >
+                Learn more
+                <span
+                  css={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    float: 'right',
+                    backgroundColor: transparency(offBlack, weakOpacity).rgba,
+                    borderRadius: '4px',
+                    height: '20px',
+                    width: '20px',
+                    padding: '5px',
+                    marginLeft: '5px',
+                    opacity: hovoredPost ? '1' : '0',
+                    svg: {
+                      width: '16px',
+                      height: '16px',
+                    },
+                  }}
+                >
+                  <ArrowDiagonalTopRight />
+                </span>
+              </button>
+            </>
+          )}
+        </div>
+      </a>
     </div>
   );
 };
