@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { formatDistance } from 'date-fns';
+import { AvatarLogo } from '@decipad/ui';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
@@ -115,10 +116,14 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
           }}
         >
           <div css={avatarStyles}>
-            <Avatar
-              name={notification.notificationInfo.title}
-              email={notification.notificationInfo.email || ''}
-            />
+            {notification.notificationInfo.format === 'post' ? (
+              <AvatarLogo />
+            ) : (
+              <Avatar
+                name={notification.notificationInfo.title}
+                email={notification.notificationInfo.email || ''}
+              />
+            )}
           </div>
           <span>
             <div

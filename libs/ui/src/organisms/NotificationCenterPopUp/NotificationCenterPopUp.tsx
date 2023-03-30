@@ -121,6 +121,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '1',
           title: 'Blake Doe',
+          author: 'Blake Doe',
           timestamp: new Date(2023, 2, 30),
           email: 'test@decipad.com',
           format: 'short',
@@ -185,6 +186,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '1',
           title: 'Blake Doe',
+          author: 'Blake Doe',
           timestamp: new Date(2016, 5, 23),
           email: 'test@decipad.com',
           format: 'short',
@@ -196,6 +198,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Chris Doe',
+          author: 'Chris Doe',
           timestamp: new Date(2015, 11, 27),
           email: 'test@decipad.com',
           format: 'short',
@@ -207,6 +210,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Peyton Swift',
+          author: 'Peyton Swift',
           timestamp: new Date(2014, 9, 12),
           email: 'test@decipad.com',
           format: 'short',
@@ -218,6 +222,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Simão Dias mentioned you on a Notebook',
+          author: 'Simão Dias',
           timestamp: new Date(2013, 12, 4),
           email: 'test@decipad.com',
           format: 'short',
@@ -229,6 +234,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Kelly',
+          author: 'Kelly',
           timestamp: new Date(2012, 1, 4),
           email: 'test@decipad.com',
           format: 'short',
@@ -240,6 +246,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Sasha',
+          author: 'Sasha',
           timestamp: new Date(2006, 6, 14),
           email: 'test@decipad.com',
           format: 'short',
@@ -251,6 +258,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Giulia',
+          author: 'Giulia',
           timestamp: new Date(2010, 10, 15),
           email: 'test@decipad.com',
           format: 'short',
@@ -262,6 +270,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Giulia',
+          author: 'Giulia',
           timestamp: new Date(2009, 2, 14),
           email: 'test@decipad.com',
           format: 'short',
@@ -273,6 +282,7 @@ export const NotificationCenterPopUp =
         notificationInfo: {
           id: '2',
           title: 'Anna',
+          author: 'Anna',
           timestamp: new Date(2008, 3, 24),
           email: 'test@decipad.com',
           format: 'short',

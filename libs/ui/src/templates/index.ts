@@ -15,6 +15,7 @@ export { LiveConnectionResult } from './LiveConnectionResult/LiveConnectionResul
 export { LoadingFilter } from './LoadingFilter/LoadingFilter';
 export { LoadingIndicator } from './LoadingIndicator/LoadingIndicator';
 export { LoadingLogo } from './LoadingLogo/LoadingLogo';
+export { AvatarLogo } from './AvatarLogo/AvatarLogo';
 export { NotebookList } from './NotebookList/NotebookList';
 export { NotebookListPlaceholder } from './NotebookListPlaceholder/NotebookListPlaceholder';
 export { NotebookTopbar } from './NotebookTopbar/NotebookTopbar';
