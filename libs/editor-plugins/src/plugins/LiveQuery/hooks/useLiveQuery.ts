@@ -2,9 +2,10 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getNodeString } from '@udecode/plate';
 import { Result } from '@decipad/computer';
 import { LiveQueryElement } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { importFromUnknown } from '@decipad/import';
 import { fetch } from '@decipad/fetch';
+import { useDebounce } from 'use-debounce';
 import { getDatabaseUrl } from '../utils/getDatabaseUrl';
 import { errorFromFetchResult } from '../utils/errorFromFetchResult';
 
@@ -37,13 +38,21 @@ export const useLiveQuery = ({
   const [fetchError, setFetchError] = useState<Error | undefined>();
   const [result, setResult] = useState<Result.Result | undefined>();
 
+  const [requestBody, setRequestBody] = useState(() =>
+    getNodeString(element.children[1]).trim()
+  );
+  useEditorChange(setRequestBody, () =>
+    getNodeString(element.children[1]).trim()
+  );
+
+  const [debouncedBody] = useDebounce(requestBody, 2000);
+
   useEffect(() => {
-    const body = getNodeString(element.children[1]).trim();
     const abort = new AbortController();
     let aborted = false;
-    if (url && body) {
+    if (url && debouncedBody) {
       fetch(url, {
-        body,
+        body: debouncedBody,
         signal: abort.signal,
         method: 'POST',
       })
@@ -72,7 +81,15 @@ export const useLiveQuery = ({
       aborted = true;
       abort.abort();
     };
-  }, [element, url, generation, computer]);
+  }, [element, url, generation, computer, debouncedBody]);
+
+  useEffect(() => {
+    if (result?.value != null && typeof result.value !== 'symbol') {
+      computer.pushExternalDataUpdate(element.id, result);
+    } else {
+      computer.pushExternalDataDelete(element.id);
+    }
+  }, [computer, element.id, result]);
 
   return {
     error: databaseResult?.error?.message ?? fetchError?.message,

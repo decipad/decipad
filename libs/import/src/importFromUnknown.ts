@@ -22,6 +22,7 @@ const importFromUnknownResponse = async (
   if (contentType?.startsWith('application/json')) {
     rawResult = await resp.json();
     result = importFromUnknownJson(rawResult, options);
+    console.log('importFromUnknownyay result', result);
   } else if (contentType?.startsWith('text/csv')) {
     rawResult = await resp.text();
     result = (await importFromCsv(
@@ -66,13 +67,15 @@ const importFromUnknownUrl = async (
   }
 };
 
-export const importFromUnknown = (
+export const importFromUnknown = async (
   computer: Computer,
   source: URL | Response,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
   if (source instanceof URL) {
-    return importFromUnknownUrl(computer, source, options);
+    const res = await importFromUnknownUrl(computer, source, options);
+    console.log('importresultis', res);
+    return res;
   }
   return importFromUnknownResponse(computer, source as Response, options);
 };

@@ -55,12 +55,12 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
-  const entries = Object.entries(obj);
-  if (entries.length < 0) {
+  const values = Object.values(obj);
+  if (values.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = entries
-    .map(([, value], index) => [index, value])
+  const results = values
+    .map((value, index) => [index, value])
     .map(([index, value]) =>
       importFromUnknownJson(
         value,
@@ -68,7 +68,6 @@ const importTableFromObject = (
         options.columnTypeCoercions?.[index as ColIndex]
       )
     );
-
   const value = results.map((res) => {
     if (res.value == null) {
       return Result.UnknownValue.getData();
@@ -81,6 +80,8 @@ const importTableFromObject = (
     }
     return [res.value] as Result.Result['value'];
   }) as Result.Result<'table'>['value'];
+
+  console.log('importTableFromObjectyayyay', value);
 
   const columnNames = Object.keys(obj);
 
@@ -99,6 +100,8 @@ const importTableFromObject = (
     value,
   };
 
+  console.log('importTableFromObjectayayay ', { results, r });
+
   return r as Result.Result;
 };
 
@@ -116,6 +119,7 @@ export const importFromUnknownJson = (
     return importFromArray(json, options);
   }
   const tof = typeof json;
+
   if (cohersion?.kind === 'string') {
     return {
       type: {
