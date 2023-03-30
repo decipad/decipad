@@ -3,11 +3,9 @@ import { FC } from 'react';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
-  ellipsis,
-  p14Regular,
-  p13Regular,
+  ellipsis, p13Regular,
   p13Medium,
-  p14Medium,
+  p14Medium
 } from '../../primitives';
 import { PermissionType } from '../../types';
 
@@ -24,7 +22,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
         {notification.notificationInfo.image && (
           <div
             style={{
-              padding: '2px 2px',
+              padding: '2px',
             }}
           >
             <div
@@ -47,17 +45,19 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
             >
               <div
                 css={[
-                  css(p14Regular),
+                  css(p13Regular),
                   {
                     color: cssVar('weakTextColor'),
+                    width: '100%',
+                    display: '-webkit-box',
+                    overflow: 'hidden',
+                    '-webkit-line-clamp': '6',
+                    '-webkit-box-orient': 'vertical',
                     p: {
                       marginBottom: '6px',
                     },
                   },
                 ]}
-                style={{
-                  width: '100%',
-                }}
               >
                 <p>A new release just dropped!</p>
                 <p>
@@ -107,7 +107,7 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
         <span
           style={{
             display: 'flex',
-            alignItems: 'center',
+            alignItems: 'flex-start',
             gap: '8px',
           }}
         >
@@ -119,8 +119,12 @@ const NotificationsCardShort: FC<NotificationCardProps> = ({
           </div>
           <span>
             <div
-              css={css(p13Medium, ellipsis, {
+              css={css(p13Medium, {
                 color: cssVar('strongTextColor'),
+                display: '-webkit-box',
+                overflow: 'hidden',
+                '-webkit-line-clamp': '2',
+                '-webkit-box-orient': 'vertical',
               })}
               style={{ maxWidth: '240px' }}
             >
@@ -188,6 +192,7 @@ const collaboratorStyles = css({
 const avatarStyles = css({
   width: '28px',
   height: '28px',
+  marginTop: '3px',
 });
 
 const userDetailsStyles = css({
@@ -195,7 +200,7 @@ const userDetailsStyles = css({
   minWidth: 0,
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '3px',
 });
 
 const groupStyles = css({

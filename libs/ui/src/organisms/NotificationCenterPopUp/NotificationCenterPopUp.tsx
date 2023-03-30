@@ -131,7 +131,7 @@ export const NotificationCenterPopUp =
       {
         notificationInfo: {
           id: '0',
-          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf sdasd asds sda dasd sdasdasds fsdf df dfsd df',
           timestamp: new Date(2017, 4, 4),
           email: 'test@decipad.com',
           image: 'aaa',
@@ -144,7 +144,7 @@ export const NotificationCenterPopUp =
       {
         notificationInfo: {
           id: '0',
-          title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+          title: 'New in Decipad!',
           timestamp: new Date(2007, 4, 4),
           email: 'test@decipad.com',
           image: 'aaa',
