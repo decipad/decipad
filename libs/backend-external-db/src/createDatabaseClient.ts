@@ -48,6 +48,5 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
       filename: client === 'sqlite' ? url.pathname : undefined,
     },
   };
-  console.log(clientConfig);
   return [knex(clientConfig), filterConfig(clientConfig)];
 };
