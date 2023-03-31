@@ -3,8 +3,12 @@ import { getDefined } from '@decipad/utils';
 import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
+import { resource } from '@decipad/backend-resources';
+import { getAuthenticatedUser } from '@decipad/services/authentication';
 import handle from '../handle';
 import { ExternalDataSourceRecord } from '../../types';
+
+const notebook = resource('notebook');
 
 const fetchExternalDataSource = async (
   id: string
@@ -23,6 +27,13 @@ export const handler = handle(async (event) => {
       `Could not find external data source with id ${externalDataSourceId}`
     );
   }
+
+  await notebook.expectAuthorized({
+    minimumPermissionType: 'READ',
+    recordId: getDefined(externalDataSource?.padId),
+    user: await getAuthenticatedUser(event),
+  });
+
   let { body: requestBody } = event;
   if (event.isBase64Encoded && requestBody) {
     requestBody = Buffer.from(requestBody, 'base64').toString('utf8');
