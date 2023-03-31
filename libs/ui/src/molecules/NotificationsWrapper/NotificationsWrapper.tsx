@@ -99,14 +99,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                     },
                   ]}
                 >
-                  <p>
-                    We've made several improvements, including easier-to-use
-                    charts and support for more flexible currency notation, like
-                    $2M or $2 million. <br /> <br /> The improvements to
-                    currency may affect a small number of existing notebooks.{' '}
-                    <br /> <br /> The improvements to currency may affect a
-                    small number of existing notebooks.
-                  </p>
+                  {notification.notificationInfo.body}
                 </div>
               </div>
               <button

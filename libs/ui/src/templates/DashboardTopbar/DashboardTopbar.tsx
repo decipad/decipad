@@ -34,8 +34,8 @@ export const DashboardTopbar = ({
     {
       notificationInfo: {
         id: '1',
-        title: 'Blake Doe',
-        author: 'Blake Doe',
+        title: 'Giulia left a comment on SLR Planning',
+        author: 'Giulia',
         timestamp: new Date(2023, 2, 30),
         email: 'test@decipad.com',
         format: 'short',
@@ -52,7 +52,7 @@ export const DashboardTopbar = ({
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_01,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         url: 'https://app.decipad.com/docs/releases',
         format: 'post',
         type: 'global',
@@ -62,12 +62,12 @@ export const DashboardTopbar = ({
     {
       notificationInfo: {
         id: '0',
-        title: 'New in Decipad!',
-        timestamp: new Date(2007, 4, 4),
+        title: 'A new release just dropped!',
+        timestamp: new Date(2023, 2, 30),
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_01,
-        body: 'aaa',
+        body: "We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million. A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
@@ -82,7 +82,7 @@ export const DashboardTopbar = ({
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_02,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
@@ -92,12 +92,12 @@ export const DashboardTopbar = ({
     {
       notificationInfo: {
         id: '0',
-        title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+        title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
         timestamp: new Date(2014, 4, 4),
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_02,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
@@ -107,7 +107,8 @@ export const DashboardTopbar = ({
     {
       notificationInfo: {
         id: '1',
-        title: 'Blake Doe',
+        title:
+          'Anna left shared the notebook Platform Plan for long notification names just like this one',
         author: 'Blake Doe',
         timestamp: new Date(2016, 5, 23),
         email: 'test@decipad.com',
