@@ -2,7 +2,7 @@ import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
-import { Button, Dot } from '../../atoms';
+import { Button } from '../../atoms';
 import { Bell, Close } from '../../icons';
 import {
   Notification,
@@ -12,7 +12,6 @@ import {
   grey500,
   cssVar,
   p14Medium,
-  brand600,
   smallScreenQuery,
   transparency,
 } from '../../primitives';
@@ -106,7 +105,7 @@ export const NotificationCenterPopUp = ({
     onClick: () => setShareMenuOpen(!shareMenuOpen),
   };
 
-  const NotificationButton = () => {
+  const NotificationButton = ({ notification }: { notification?: boolean }) => {
     return (
       <Button
         type="platformUI"
@@ -124,7 +123,7 @@ export const NotificationCenterPopUp = ({
             },
           }}
         >
-          <Bell />
+          <Bell notification={notification} />
         </span>
       </Button>
     );
@@ -148,15 +147,7 @@ export const NotificationCenterPopUp = ({
         // we might not load all notifications from the start so might be a cool idea to have a global variable when there are notifications and just read that
         notifications?.filter((notification) => notification.seen === false)
           .length !== 0 && notifications ? (
-          <Dot
-            top={7}
-            right={7}
-            size={9}
-            border="notification"
-            color={brand600}
-          >
-            <NotificationButton />
-          </Dot>
+          <NotificationButton notification />
         ) : (
           <NotificationButton />
         )
