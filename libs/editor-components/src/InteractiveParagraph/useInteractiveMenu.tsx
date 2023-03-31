@@ -19,12 +19,7 @@ import {
   removeNodes,
 } from '@udecode/plate';
 import { useSession } from 'next-auth/react';
-<<<<<<< HEAD
-import { useCallback, useEffect, useState } from 'react';
-import { useObservable } from 'rxjs-hooks';
-=======
 import { useCallback, useEffect, useRef, useState } from 'react';
->>>>>>> fix/paste-interactive-menu
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
 
@@ -39,16 +34,7 @@ export const useInteractiveMenu = (
   element: MyElement
 ): UseInteractiveMenuResult => {
   const editor = useTEditorRef();
-<<<<<<< HEAD
-  const [showInteractionMenu, setShowInteractionMenu] = useState(false);
-  const interactions = useEditorUserInteractions('pasted-link');
-  const interaction = useObservable(() => interactions);
-  const interactionsSource = useEditorUserInteractionsContext();
-  const [lastInterestingUserInteraction, setLastInterestingUserInteraction] =
-    useState<UserInteraction | undefined>();
-=======
   const pasteContext = useEditorPasteInteractionMenuContext(element.id);
->>>>>>> fix/paste-interactive-menu
   const session = useSession();
   const [show, setShow] = useState(false);
   const lastConsumedPasteContext =
@@ -58,23 +44,14 @@ export const useInteractiveMenu = (
 
   useEffect(() => {
     if (
-<<<<<<< HEAD
-      isInteractionOfType(interaction, 'pasted-link') &&
-      !showInteractionMenu
-=======
       lastConsumedPasteContext.current !== pasteContext &&
       pasteContext.showInteractionMenu &&
       !show
->>>>>>> fix/paste-interactive-menu
     ) {
       lastConsumedPasteContext.current = pasteContext;
       setShow(true);
     }
-<<<<<<< HEAD
-  }, [interaction, interactionsSource, showInteractionMenu]);
-=======
   }, [show, pasteContext]);
->>>>>>> fix/paste-interactive-menu
 
   const cleanupAfterCommand = useCallback(
     (text: string) => {

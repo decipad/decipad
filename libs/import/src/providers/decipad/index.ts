@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-import { Provider } from '../../types';
-=======
 import { ImportResult, Provider } from '../../types';
->>>>>>> fix/paste-interactive-menu
 
 export const decipad: Provider = {
   name: 'decipad',
