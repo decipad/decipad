@@ -99,23 +99,14 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                     },
                   ]}
                 >
-                  <p>A new release just dropped!</p>
                   <p>
                     We've made several improvements, including easier-to-use
                     charts and support for more flexible currency notation, like
-                    $2M or $2 million.The improvements to currency may affect a
+                    $2M or $2 million. <br /> <br /> The improvements to
+                    currency may affect a small number of existing notebooks.{' '}
+                    <br /> <br /> The improvements to currency may affect a
                     small number of existing notebooks.
                   </p>
-                  <p>
-                    We're temporarily not supporting shorthand notation for
-                    distance like m, mm and cm, but you can still use long form
-                    like meters.
-                  </p>
-                  <p>
-                    If your notebook has been affected, don't worry! Just reach
-                    out to our support team.
-                  </p>
-                  <p>You can read the full release notes here.</p>
                 </div>
               </div>
               <button
