@@ -74,7 +74,7 @@ export const Dot = ({
   visible = true,
   square = false,
   drunkMode = false,
-  border = 'publish',
+  border = 'workspace',
   children,
 }: DotProps) => {
   const elem = (

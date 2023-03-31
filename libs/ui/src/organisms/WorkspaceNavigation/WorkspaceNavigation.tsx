@@ -170,7 +170,6 @@ export const WorkspaceNavigation = ({
                             colorSwatches.Catskill.base
                           }
                           size={12}
-                          variant
                           square
                           drunkMode
                         />
@@ -181,7 +180,6 @@ export const WorkspaceNavigation = ({
                             colorSwatches.Catskill.base
                           }
                           size={12}
-                          variant
                           square
                         />
                       )

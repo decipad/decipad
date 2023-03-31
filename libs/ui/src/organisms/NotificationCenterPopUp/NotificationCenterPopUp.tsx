@@ -12,6 +12,7 @@ import {
   grey500,
   cssVar,
   p14Medium,
+  brand600,
   smallScreenQuery,
   transparency,
 } from '../../primitives';
@@ -112,6 +113,7 @@ export const NotificationCenterPopUp = ({
   temporaryOffsetWorkspace,
 }: NotificationCenterPopUpProps): ReturnType<FC> => {
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [unseetNotification, setunseetNotification] = useState(true);
   const clientEvent = useContext(ClientEventsContext);
 
   const handleClickOutside = () => {
@@ -121,6 +123,30 @@ export const NotificationCenterPopUp = ({
 
   const buttonProps = {
     onClick: () => setShareMenuOpen(!shareMenuOpen),
+  };
+
+  const NotificationButton = () => {
+    return (
+      <Button
+        type="secondary"
+        size="naked"
+        {...buttonProps}
+        testId="notification-button"
+      >
+        <span
+          css={{
+            display: 'block',
+            padding: '4px',
+            svg: {
+              height: '24px',
+              width: '24px',
+            },
+          }}
+        >
+          <Bell />
+        </span>
+      </Button>
+    );
   };
 
   const notifications: Notification[] | null | undefined = [
@@ -321,27 +347,13 @@ export const NotificationCenterPopUp = ({
         [clientEvent]
       )}
     >
-      <Dot top={7} right={7} size={9} border="notification">
-        <Button
-          type="secondary"
-          size="naked"
-          {...buttonProps}
-          testId="notification-button"
-        >
-          <span
-            css={{
-              display: 'block',
-              padding: '4px',
-              svg: {
-                height: '24px',
-                width: '24px',
-              },
-            }}
-          >
-            <Bell />
-          </span>
-        </Button>
-      </Dot>
+      {unseetNotification ? (
+        <Dot top={7} right={7} size={9} border="notification" color={brand600}>
+          <NotificationButton />
+        </Dot>
+      ) : (
+        <NotificationButton />
+      )}
 
       <div>
         {shareMenuOpen && (
