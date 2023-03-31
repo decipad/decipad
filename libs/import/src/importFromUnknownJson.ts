@@ -116,7 +116,6 @@ const internalImportFromUnknownJson = (
     return importFromArray(json, options);
   }
   const tof = typeof json;
-
   if (cohersion?.kind === 'string') {
     return {
       type: {
@@ -187,15 +186,9 @@ const internalImportFromUnknownJson = (
     };
   }
   if (tof === 'object' && json != null) {
-    const res = importTableFromObject(json as Record<string, unknown>, options);
-    return res;
+    return importTableFromObject(json as Record<string, unknown>, options);
   }
-  return {
-    type: {
-      kind: 'anything',
-    },
-    value: Result.UnknownValue.getData(),
-  };
+  throw new Error(`Don't know what to do with ${JSON.stringify(_json)}`);
 };
 
 export const importFromUnknownJson = (
