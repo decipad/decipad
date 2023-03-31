@@ -172,6 +172,7 @@ export const WorkspaceNavigation = ({
                           size={12}
                           square
                           drunkMode
+                          border="workspace"
                         />
                       ) : (
                         <Dot
@@ -181,6 +182,7 @@ export const WorkspaceNavigation = ({
                           }
                           size={12}
                           square
+                          border="workspace"
                         />
                       )
                     }
