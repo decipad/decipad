@@ -35,7 +35,11 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
   }
   return (
     <div
-      css={css(collaboratorStyles, notification.seen && { opacity: '55%' })}
+      css={css(
+        interactionNotificationStyles,
+        notificationStyles,
+        notification.seen && { opacity: '55%' }
+      )}
       key={notification.notificationInfo.id}
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
@@ -161,7 +165,11 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   }
   return (
     <div
-      css={css(collaboratorStyles, notification.seen && { opacity: '50%' })}
+      css={css(
+        interactionNotificationStyles,
+        notificationStyles,
+        notification.seen && { opacity: '50%' }
+      )}
       key={notification.notificationInfo.id}
     >
       <div css={userDetailsStyles}>
@@ -224,6 +232,34 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   );
 };
 
+const NotificationsEmpty: FC<NotificationCardShortProps> = () => {
+  return (
+    <div css={css(notificationStyles)}>
+      <div css={userDetailsStyles}>
+        <span
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '8px',
+          }}
+        >
+          <div
+            css={[
+              css(p13Regular),
+              {
+                color: cssVar('weakTextColor'),
+                width: '100%',
+              },
+            ]}
+          >
+            <p>You have no notifications right now.</p>
+          </div>
+        </span>
+      </div>
+    </div>
+  );
+};
+
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
   if (!notification) {
     return null;
@@ -259,17 +295,20 @@ type NotificationCardShortProps = {
   timeFormat?: 'realDate';
 };
 
-const collaboratorStyles = css({
+const interactionNotificationStyles = css({
+  cursor: 'pointer',
+  ':hover': {
+    backgroundColor: cssVar('highlightColor'),
+  },
+});
+
+const notificationStyles = css({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
   gap: '8px',
   borderRadius: '8px',
   padding: '5px 5px',
-  cursor: 'pointer',
-  ':hover': {
-    backgroundColor: cssVar('highlightColor'),
-  },
 });
 
 const avatarStyles = css({
@@ -328,7 +367,7 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
   notifications,
 }) => {
   if (!notifications?.length) {
-    return null;
+    return <NotificationsEmpty />;
   }
   const sortedNotifications = notifications.sort((a, b) => {
     const dateA = new Date(a.notificationInfo.timestamp).getTime();

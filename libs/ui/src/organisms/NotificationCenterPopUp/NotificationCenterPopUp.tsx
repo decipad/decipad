@@ -150,7 +150,7 @@ export const NotificationCenterPopUp = ({
       {
         // we might not load all notifications from the start so might be a cool idea to have a global variable when there are notifications and just read that
         notifications?.filter((notification) => notification.seen === false)
-          .length !== 0 ? (
+          .length !== 0 && notifications ? (
           <Dot
             top={7}
             right={7}
