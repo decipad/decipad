@@ -32,10 +32,6 @@ export const InteractiveParagraph =
     const { showInteractionMenu, onInteractionMenuExecute, source, blockId } =
       useInteractiveMenu(paragraphElement);
 
-    if (showInteractionMenu) {
-      console.log('showing interaction menu for block ', blockId);
-    }
-
     if (showSlashCommands) {
       return (
         <Paragraph {...props}>
