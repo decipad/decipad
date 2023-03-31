@@ -71,7 +71,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({ element }) => {
   // persist results
 
   const store = useMemo(
-    () => pluginStore(editor, 'PLUGIN_LIVE_CONNECTION_COMPONENT', createStore),
+    () => pluginStore(editor, 'PLUGIN_LIVE_QUERY_COMPONENT', createStore),
     [editor]
   );
 
