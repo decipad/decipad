@@ -4,12 +4,9 @@ import { docs, workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC, useCallback, useContext, useState } from 'react';
+import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
-import { MyElement } from '@decipad/editor-types';
-import { useEditorChange } from '@decipad/react-contexts';
-import { isElement, getNode } from '@udecode/plate';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, LeftArrow, Cards } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
@@ -120,25 +117,6 @@ export const NotebookTopbar = ({
   hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
-  const [block, setBlock] = useState<MyElement | undefined>();
-  useEditorChange(setBlock, (editor): MyElement | undefined => {
-    const path = editor.selection?.focus?.path;
-    console.log('path', path);
-    if (path) {
-      const firstBlockPath = [path[0]];
-      console.log('firstBlockPath', firstBlockPath);
-      const node = getNode(editor, firstBlockPath);
-      console.log('node', node);
-      if (node && isElement(node)) {
-        return node;
-      }
-    }
-    return undefined;
-  });
-
-  // eslint-disable-next-line no-console
-  console.log('block:', block);
-
   const { status: sessionStatus } = useSession();
   const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
