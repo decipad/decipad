@@ -17,9 +17,6 @@ import {
   transparency,
 } from '../../primitives';
 
-// eslint-disable-next-line camelcase
-// eslint-disable-next-line camelcase
-
 const buttonWrapperStyles = css({
   padding: '2px',
   flexShrink: 0,
@@ -112,7 +109,7 @@ export const NotificationCenterPopUp = ({
   const NotificationButton = () => {
     return (
       <Button
-        type="secondary"
+        type="platformUI"
         size="naked"
         {...buttonProps}
         testId="notification-button"

@@ -242,11 +242,7 @@ export const DashboardTopbar = ({
             temporaryOffsetWorkspace
             notifications={notifications}
           />
-          <Button
-            type="primaryBrand"
-            size="extraSlim"
-            onClick={onCreateNotebook}
-          >
+          <Button type="primaryBrand" onClick={onCreateNotebook}>
             <div
               css={{
                 display: 'inline-flex',

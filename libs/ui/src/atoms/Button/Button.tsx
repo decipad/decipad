@@ -120,6 +120,19 @@ const typeStyles: Record<
       ...setCssVar('currentTextColor', orange300.rgb),
     },
   },
+  platformUI: {
+    enabled: {
+      backgroundColor: cssVar('buttonHoverBackground'),
+      color: cssVar('strongTextColor'),
+      ':hover, :focus': {
+        backgroundColor: cssVar('buttonHoverBackgroundHover'),
+      },
+    },
+    disabled: {
+      color: cssVar('strongTextColor'),
+      backgroundColor: cssVar('buttonPrimaryDisabledBackground'),
+    },
+  },
 };
 
 const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
@@ -149,7 +162,8 @@ type ButtonProps = {
     | 'text'
     | 'darkDanger'
     | 'darkWarning'
-    | 'darkWarningText';
+    | 'darkWarningText'
+    | 'platformUI';
   readonly children: ReactNode;
   readonly disabled?: boolean;
   readonly size?: 'normal' | 'extraSlim' | 'extraLarge' | 'naked';
