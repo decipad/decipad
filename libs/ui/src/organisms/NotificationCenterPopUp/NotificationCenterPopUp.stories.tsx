@@ -25,7 +25,7 @@ const args: Args = {
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
