@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useParams } from 'react-router-dom';
 import { Button } from '../../atoms';
-import { Plus, Chat } from '../../icons';
+import { Plus } from '../../icons';
 import { SearchBar } from '../../molecules';
 import { NotificationCenterPopUp } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
@@ -47,26 +47,7 @@ export const DashboardTopbar = ({
           <SearchBar />
         </div>
         <div css={rightStyles}>
-          <NotificationCenterPopUp />
-          <Button type="secondary" size="extraSlim" onClick={onCreateNotebook}>
-            <div
-              css={{
-                display: 'inline-flex',
-                gap: 8,
-                flexDirection: 'row',
-                flexWrap: 'nowrap',
-                alignItems: 'center',
-                alignContent: 'center',
-                justifyContent: 'center',
-                width: 'max-content',
-              }}
-            >
-              <span css={{ height: '18px', width: '18px' }}>
-                <Chat />
-              </span>
-              <span>Feedback</span>
-            </div>
-          </Button>
+          <NotificationCenterPopUp temporaryOffsetWorkspace />
           <Button
             type="primaryBrand"
             size="extraSlim"
