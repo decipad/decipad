@@ -17,6 +17,7 @@ import {
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
+import { Notification } from '../../molecules/NotificationsWrapper/NotificationsWrapper';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -121,6 +122,7 @@ export const NotebookTopbar = ({
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
+  const notifications: Notification[] | null | undefined = [];
   const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const allowInvitation =
@@ -216,7 +218,7 @@ export const NotebookTopbar = ({
               },
             ]}
           >
-            <NotificationCenterPopUp notebook={notebook} {...sharingProps} />
+            <NotificationCenterPopUp notifications={notifications} />
             <div css={linksStyles}>
               <em css={helpLinkStyles}>
                 <Anchor
