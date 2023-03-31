@@ -3,9 +3,9 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useParams } from 'react-router-dom';
 // eslint-disable-next-line camelcase
-import notification_01 from 'libs/ui/src/organisms/NotificationCenterPopUp/assets/img/notification_01.png';
+import notification_01 from './assets/img/notification_01.png';
 // eslint-disable-next-line camelcase
-import notification_02 from 'libs/ui/src/organisms/NotificationCenterPopUp/assets/img/notification_02.png';
+import notification_02 from './assets/img/notification_02.png';
 import { Button } from '../../atoms';
 import { Plus } from '../../icons';
 import { SearchBar } from '../../molecules';
