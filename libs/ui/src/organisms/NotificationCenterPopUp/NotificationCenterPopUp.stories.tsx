@@ -200,7 +200,7 @@ const args: Args = {
 };
 
 export default {
-  title: 'Organisms / UI / Notification Center / Button',
+  title: 'Organisms / UI / Notification Center ',
   component: NotificationCenterPopUp,
   args,
 } as Meta<typeof args>;
