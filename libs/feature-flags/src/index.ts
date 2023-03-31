@@ -9,8 +9,6 @@ export const availableFlags = [
   'COLOR_SIDEBAR',
   'DASHBOARD_STATUS',
   'DASHBOARD_SEARCH',
-  'DROPDOWN_TABLES',
-  'FEATURE_REQUEST',
   'ONBOARDING_ACCOUNT_SETUP',
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
@@ -20,6 +18,7 @@ export const availableFlags = [
   'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
   'AC_MENU_INSERT_SMART_REF',
+  'LIVE_CONN_OPTIONS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
