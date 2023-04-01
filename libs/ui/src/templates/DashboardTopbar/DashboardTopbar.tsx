@@ -107,6 +107,21 @@ export const DashboardTopbar = ({
     },
     {
       notificationInfo: {
+        id: '0',
+        title: 'Help us improve! Share your feedback about product with us',
+        timestamp: new Date(2014, 4, 4),
+        email: 'test@decipad.com',
+        // eslint-disable-next-line camelcase
+        body: "We're currently in beta and would love to hear your feedback. What do you think of our product so far? Any suggestions for improvements or new features you'd like to see? Let us know",
+        format: 'generic',
+        url: 'https://app.decipad.com/docs/releases',
+        type: 'global',
+        expandText: 'Take survey',
+      },
+      seen: false,
+    },
+    {
+      notificationInfo: {
         id: '1',
         title:
           'Anna left shared the notebook Platform Plan for long notification names just like this one',

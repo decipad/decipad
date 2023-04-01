@@ -17,7 +17,10 @@ import {
 import { PermissionType } from '../../types';
 import { ArrowDiagonalTopRight } from '../../icons';
 
-const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
+const NotificationsCardPost: FC<NotificationCardProps> = ({
+  notification,
+  noDate = false,
+}) => {
   const [hovoredPost, setHoveredPost] = useState(false);
 
   const clientEvent = useContext(ClientEventsContext);
@@ -69,7 +72,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
               <img
                 css={css({
                   width: '100%',
-                  height: '150px',
+                  maxHeight: '150px',
                   backgroundColor: '#eee',
                   borderRadius: '8px',
                 })}
@@ -78,7 +81,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
               ></img>
             </div>
           )}
-          <NotificationsCardShort notification={notification} />
+          <NotificationsCardShort notification={notification} noDate={noDate} />
           {notification.notificationInfo.body && (
             <>
               <div
@@ -106,11 +109,13 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
                 css={css(p14Medium, ellipsis, {
                   color: cssVar('strongTextColor'),
                   width: 'fit-content',
-                  padding: '5px',
+                  padding: '5px 5px 5px 0px',
                   height: '35px',
                 })}
               >
-                Learn more
+                {notification.notificationInfo.expandText
+                  ? notification.notificationInfo.expandText
+                  : 'Learn more'}
                 <span
                   css={{
                     display: 'flex',
@@ -140,9 +145,15 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({ notification }) => {
   );
 };
 
+const NotificationsCardGeneral: FC<NotificationCardProps> = ({
+  notification,
+  noDate,
+}) => <NotificationsCardPost notification={notification} noDate={noDate} />;
+
 const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   notification,
   timeFormat: string,
+  noDate = false,
 }) => {
   if (notification === undefined) {
     return null;
@@ -165,7 +176,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
           }}
         >
           <div css={avatarStyles}>
-            {notification.notificationInfo.format === 'post' ? (
+            {notification.notificationInfo.format !== 'short' ? (
               <AvatarLogo />
             ) : (
               <Avatar
@@ -193,6 +204,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
               })}
             >
               {notification.notificationInfo.timestamp &&
+                !noDate &&
                 (string === 'realDate'
                   ? formatDistance(
                       new Date(notification.notificationInfo.timestamp),
@@ -259,6 +271,10 @@ const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
           timeFormat="realDate"
         />
       );
+    case 'generic':
+      return (
+        <NotificationsCardGeneral notification={notification} noDate={true} />
+      );
     default:
       return null;
   }
@@ -272,11 +288,13 @@ type NotificationsProps = {
 
 type NotificationCardProps = {
   notification?: Notification;
+  noDate?: boolean;
 };
 
 type NotificationCardShortProps = {
   notification?: Notification;
   timeFormat?: 'realDate';
+  noDate?: boolean;
 };
 
 const interactionNotificationStyles = css({
@@ -339,9 +357,10 @@ export interface Notification {
     body?: string | null;
     author?: string | null;
     timestamp: Date;
-    format?: 'post' | 'short' | null;
+    format?: 'post' | 'short' | 'generic' | null;
     type?: 'global' | 'personal' | null;
     url?: string;
+    expandText?: string | null;
   };
   expiration?: Date;
   seen: boolean;
@@ -359,7 +378,7 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
     return dateB - dateA;
   });
 
-  let prevNotificationFormat: 'post' | 'short' | undefined | null;
+  let prevNotificationFormat: 'post' | 'short' | 'generic' | undefined | null;
   const loadedPosts = false;
 
   return (
@@ -387,7 +406,7 @@ export const NotificationsWrapper: FC<NotificationsProps> = ({
           // when loading more notifications add a separator to the first notification if it has a post format (to continue the pattern as you scroll down)
           index === 0 &&
           loadedPosts &&
-          item.notificationInfo.format === 'post'
+          item.notificationInfo.format !== 'short'
         ) {
           return (
             <>
