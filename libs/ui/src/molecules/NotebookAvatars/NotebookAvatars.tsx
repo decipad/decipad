@@ -1,7 +1,8 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { noop } from 'lodash';
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useState, useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Avatar, Tooltip } from '../../atoms';
 import { PermissionType } from '../../types';
 import { NotebookInvitationPopUp } from '../../organisms';
@@ -84,10 +85,15 @@ export const NotebookAvatars = ({
   ...sharingProps
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const [showInvitePopup, setShowInvitePopup] = useState<boolean>(false);
+  const clientEvent = useContext(ClientEventsContext);
 
   const toggleInvitePopup = useCallback(() => {
     setShowInvitePopup((show) => !show);
-  }, [setShowInvitePopup]);
+    clientEvent({
+      type: 'action',
+      action: 'click invite button',
+    });
+  }, [setShowInvitePopup, clientEvent]);
 
   const handleClickOutside = useCallback(
     (ev: MouseEvent) => {
