@@ -41,10 +41,10 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
     debug: true,
     useNullAsDefault: true,
     connection: {
-      host: url.hostname,
       user: url.username,
       password: url.password,
-      port: client !== 'sqlite' ? undefined : Number(url.port),
+      host: client === 'sqlite' ? undefined : url.hostname,
+      port: client === 'sqlite' || !url.port ? undefined : Number(url.port),
       database: client !== 'sqlite' ? url.pathname.substring(1) : undefined,
       filename: client === 'sqlite' ? url.pathname : undefined,
     },
