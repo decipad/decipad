@@ -17,6 +17,10 @@ const sourceToName: Record<ImportElementSource, string> = {
   sqlite: 'a SQLIte database',
   postgresql: 'a PostgreSQL database',
   mysql: 'a MySQL database',
+  oracledb: 'an OracleDB database',
+  cockroachdb: 'a CockroachDB database',
+  redshift: 'a Redshift database',
+  mariadb: 'a MariaDB database',
 };
 
 const groups = (
