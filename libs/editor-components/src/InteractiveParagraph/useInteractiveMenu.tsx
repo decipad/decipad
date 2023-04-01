@@ -20,9 +20,9 @@ import {
 } from '@udecode/plate';
 import { useSession } from 'next-auth/react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelected } from 'slate-react';
 import { insertImport } from './insertImport';
 import { insertLiveConnection } from './insertLiveConnection';
-import { useSelected } from 'slate-react';
 
 interface UseInteractiveMenuResult {
   showInteractionMenu: boolean;
