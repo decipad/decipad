@@ -207,7 +207,12 @@ export type ExternalDataSourceProvider =
   | 'arrow'
   | 'sqlite'
   | 'postgresql'
-  | 'mysql';
+  | 'mysql'
+  | 'mssql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mariadb';
 
 /* Pagination */
 

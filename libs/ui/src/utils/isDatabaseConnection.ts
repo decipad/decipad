@@ -8,6 +8,10 @@ const databaseSources = new Set<ImportElementSource | undefined>([
   'sqlite',
   'postgresql',
   'mysql',
+  'oracledb',
+  'cockroachdb',
+  'redshift',
+  'mariadb',
 ]);
 
 export const isDatabaseConnection = (

@@ -18,6 +18,10 @@ const isDatabaseSource = new Set<ExternalDataSourceProvider>([
   'sqlite',
   'postgresql',
   'mysql',
+  'oracledb',
+  'cockroachdb',
+  'redshift',
+  'mariadb',
 ]);
 
 function baseUrlFor(externalDataSource: ExternalDataSourceRecord): string {

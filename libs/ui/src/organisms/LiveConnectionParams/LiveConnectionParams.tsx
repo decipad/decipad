@@ -59,6 +59,10 @@ const sourceTypes: ImportElementSource[] = [
   'sqlite',
   'postgresql',
   'mysql',
+  'oracledb',
+  'cockroachdb',
+  'redshift',
+  'mariadb',
 ];
 
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({

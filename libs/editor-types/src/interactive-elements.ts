@@ -38,7 +38,11 @@ export type ImportElementSource =
   | 'arrow'
   | 'sqlite'
   | 'postgresql'
-  | 'mysql';
+  | 'mysql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mariadb';
 
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;

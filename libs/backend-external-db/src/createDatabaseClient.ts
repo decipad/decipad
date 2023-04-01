@@ -2,12 +2,25 @@ import knex from 'knex';
 import type { Knex } from 'knex';
 import Boom from '@hapi/boom';
 
-const supportedClients = new Set(['sqlite', 'postgresql', 'mysql']);
+const supportedClients = new Set([
+  'postgresql',
+  'mysql',
+  'mariadb',
+  'cockroachdb',
+  'redshift',
+  'mssql',
+  'oracledb',
+]);
 
 const driverForClient: Record<string, string> = {
   sqlite: 'better-sqlite3',
   postgresql: 'pg',
+  cockroachdb: 'pg',
+  redshift: 'pg',
   mysql: 'mysql',
+  mariadb: 'mysql',
+  mssql: 'tedious',
+  oracledb: 'oracledb',
 };
 
 const filterConfig = (config: Knex.Config): Knex.Config => {

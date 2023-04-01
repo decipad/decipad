@@ -4,7 +4,15 @@ import type { InsertLiveConnectionProps } from '../InteractiveParagraph/insertLi
 
 const sourcesThatNeedExternalData = once(
   () =>
-    new Set<ImportElementSource | undefined>(['sqlite', 'postgresql', 'mysql'])
+    new Set<ImportElementSource | undefined>([
+      'sqlite',
+      'postgresql',
+      'mysql',
+      'oracledb',
+      'cockroachdb',
+      'redshift',
+      'mariadb',
+    ])
 );
 
 export const needsToCreateExternalData = (
