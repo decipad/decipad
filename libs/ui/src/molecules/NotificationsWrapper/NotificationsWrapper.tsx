@@ -189,6 +189,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
             style={{
               height: '-webkit-fill-available',
               alignSelf: 'center',
+              minHeight: 'fit-content',
             }}
           >
             <div
@@ -198,8 +199,13 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
                 overflow: 'hidden',
                 '-webkit-line-clamp': '2',
                 '-webkit-box-orient': 'vertical',
+                height: '-webkit-fill-available',
               })}
-              style={{ maxWidth: '240px', height: '-webkit-fill-available' }}
+              style={{
+                maxWidth: '240px',
+                height: '-webkit-fill-available',
+                minHeight: 'fit-content',
+              }}
             >
               {notification.notificationInfo.title}
             </div>
