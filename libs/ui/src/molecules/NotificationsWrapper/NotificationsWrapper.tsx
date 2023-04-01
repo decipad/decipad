@@ -66,7 +66,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({
           {notification.notificationInfo.image && (
             <div
               css={css({
-                padding: '2px',
+                padding: '2px 2px 4px 2px',
               })}
             >
               <img
@@ -109,7 +109,7 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({
                 css={css(p14Medium, ellipsis, {
                   color: cssVar('strongTextColor'),
                   width: 'fit-content',
-                  padding: '5px 5px 5px 0px',
+                  padding: '5px 5px 0px 2px',
                   height: '35px',
                 })}
               >
@@ -344,11 +344,11 @@ function NotificationCardSeparator() {
   return (
     <span
       style={{
-        padding: '8px',
+        padding: '8px 6px',
         color: cssVar('borderColor'),
       }}
     >
-      <hr />
+      <hr style={{ color: cssVar('borderColor') }} />
     </span>
   );
 }
