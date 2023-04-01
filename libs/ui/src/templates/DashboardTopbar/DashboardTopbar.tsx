@@ -108,7 +108,7 @@ export const DashboardTopbar = ({
     {
       notificationInfo: {
         id: '0',
-        title: 'Help us improve! Share your feedback about product with us',
+        title: 'Help us improve!',
         timestamp: new Date(2014, 4, 4),
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase

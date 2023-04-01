@@ -185,7 +185,12 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
               />
             )}
           </div>
-          <span>
+          <span
+            style={{
+              height: '-webkit-fill-available',
+              alignSelf: 'center',
+            }}
+          >
             <div
               css={css(p13Medium, {
                 color: cssVar('strongTextColor'),
@@ -194,7 +199,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
                 '-webkit-line-clamp': '2',
                 '-webkit-box-orient': 'vertical',
               })}
-              style={{ maxWidth: '240px' }}
+              style={{ maxWidth: '240px', height: '-webkit-fill-available' }}
             >
               {notification.notificationInfo.title}
             </div>
