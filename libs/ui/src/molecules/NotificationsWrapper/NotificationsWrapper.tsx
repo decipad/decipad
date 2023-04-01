@@ -200,12 +200,9 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
                 '-webkit-line-clamp': '2',
                 '-webkit-box-orient': 'vertical',
                 height: '-webkit-fill-available',
-              })}
-              style={{
                 maxWidth: '240px',
-                height: '-webkit-fill-available',
                 minHeight: 'fit-content',
-              }}
+              })}
             >
               {notification.notificationInfo.title}
             </div>
@@ -241,35 +238,26 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
 
 const NotificationsEmpty: FC<NotificationCardShortProps> = () => {
   return (
-    <div css={css(notificationStyles)}>
-      <div css={userDetailsStyles}>
-        <span
-          style={{
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '8px',
-          }}
-        >
-          <div
-            css={[
-              css(p13Regular),
-              {
-                color: cssVar('weakTextColor'),
-                width: '100%',
-              },
-            ]}
-          >
-            <p>You have no notifications right now.</p>
-          </div>
-        </span>
-      </div>
-    </div>
+    <span
+      css={[
+        css(p13Regular),
+        {
+          color: cssVar('weakTextColor'),
+          width: '100%',
+          display: 'flex',
+          alignItems: 'flex-start',
+          padding: '12px 8px',
+        },
+      ]}
+    >
+      <p>You have no notifications right now.</p>
+    </span>
   );
 };
 
 const NotificationsLoading: FC<NotificationCardShortProps> = () => {
   return (
-    <div
+    <span
       style={{
         margin: 'auto',
         width: '28px',
@@ -277,7 +265,7 @@ const NotificationsLoading: FC<NotificationCardShortProps> = () => {
       }}
     >
       <LoadingIndicator />
-    </div>
+    </span>
   );
 };
 

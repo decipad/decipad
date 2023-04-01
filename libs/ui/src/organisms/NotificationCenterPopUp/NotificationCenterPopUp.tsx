@@ -16,6 +16,10 @@ import {
   transparency,
 } from '../../primitives';
 
+const wrapperStyles = css({
+  position: 'relative',
+});
+
 const buttonWrapperStyles = css({
   padding: '2px',
   flexShrink: 0,
@@ -31,13 +35,16 @@ const buttonWrapperStyles = css({
   svg: {
     height: '16px',
     width: '16px',
-    stroke: 'pink',
   },
 });
 
-const wrapperStyles = css({
-  position: 'relative',
-  zIndex: 3,
+const innerButtonWrapperStyles = css({
+  display: 'block',
+  padding: '4px',
+  svg: {
+    height: '24px',
+    width: '24px',
+  },
 });
 
 /**
@@ -76,12 +83,12 @@ const groupStyles = css({
   gap: '8px',
 });
 
-const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
-
-const titleAndToggleStyles = css(horizontalGroupStyles, {
+const titleAndToggleStyles = css(groupStyles, p14Medium, {
+  flexDirection: 'row',
   justifyContent: 'space-between',
   padding: '0px 8px',
   alignItems: 'center',
+  color: cssVar('strongTextColor'),
 });
 
 interface NotificationCenterPopUpProps {
@@ -93,16 +100,16 @@ export const NotificationCenterPopUp = ({
   notifications,
   temporaryOffsetWorkspace,
 }: NotificationCenterPopUpProps): ReturnType<FC> => {
-  const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const [notificationMenuOpen, setNotificationsMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
 
   const handleClickOutside = () => {
-    setShareMenuOpen(false);
+    setNotificationsMenuOpen(false);
   };
   useWindowListener('click', handleClickOutside);
 
   const buttonProps = {
-    onClick: () => setShareMenuOpen(!shareMenuOpen),
+    onClick: () => setNotificationsMenuOpen(!notificationMenuOpen),
   };
 
   const NotificationButton = ({ notification }: { notification?: boolean }) => {
@@ -113,16 +120,7 @@ export const NotificationCenterPopUp = ({
         {...buttonProps}
         testId="notification-button"
       >
-        <span
-          css={{
-            display: 'block',
-            padding: '4px',
-            svg: {
-              height: '24px',
-              width: '24px',
-            },
-          }}
-        >
+        <span css={innerButtonWrapperStyles}>
           <Bell notification={notification} />
         </span>
       </Button>
@@ -154,23 +152,17 @@ export const NotificationCenterPopUp = ({
       }
 
       <div>
-        {shareMenuOpen && (
+        {notificationMenuOpen && (
           <div
             css={[popUpStyles, temporaryOffsetWorkspace && { left: '-120px' }]}
           >
             <div css={innerPopUpStyles}>
               <div css={groupStyles}>
                 <div css={titleAndToggleStyles}>
-                  <p
-                    css={css(p14Medium, {
-                      color: cssVar('strongTextColor'),
-                    })}
-                  >
-                    Notifications
-                  </p>
+                  <p>Notifications</p>
                   <button
                     css={buttonWrapperStyles}
-                    onClick={() => setShareMenuOpen(false)}
+                    onClick={() => setNotificationsMenuOpen(false)}
                   >
                     <Close stroke={cssVar('weakerTextColor')} />
                   </button>
