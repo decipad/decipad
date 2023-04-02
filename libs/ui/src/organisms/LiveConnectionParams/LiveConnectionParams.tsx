@@ -114,6 +114,7 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
           >
             {sourceTypes.map((sourceType) => (
               <MenuItem
+                key={sourceType}
                 selected={sourceType === source}
                 onSelect={() => setSource(sourceType)}
               >
