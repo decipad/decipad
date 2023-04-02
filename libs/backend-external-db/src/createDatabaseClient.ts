@@ -60,6 +60,9 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
       port: client === 'sqlite' || !url.port ? undefined : Number(url.port),
       database: client !== 'sqlite' ? url.pathname.substring(1) : undefined,
       filename: client === 'sqlite' ? url.pathname : undefined,
+      ssl: {
+        rejectUnauthorized: true,
+      },
     },
   };
   return [knex(clientConfig), filterConfig(clientConfig)];
