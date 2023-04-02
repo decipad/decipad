@@ -12,7 +12,7 @@ import {
   assertElementType,
   hasLayoutAncestor,
   safeDelete,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   useNodePath,
   wrapIntoColumns,
 } from '@decipad/editor-utils';
@@ -24,7 +24,6 @@ import {
 import {
   ELEMENT_CODE_LINE,
   findNode,
-  findNodePath,
   getNodeString,
   moveNodes,
   PlateEditor,
@@ -79,19 +78,19 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   }, [selected, focused]);
 
   const editor = useTEditorRef();
-  const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
-  const changeVarName = useElementMutatorCallback(editor, element, 'varName');
+  const path = useNodePath(element);
+  const changeBlockId = usePathMutatorCallback(editor, path, 'blockId');
+  const changeVarName = usePathMutatorCallback(editor, path, 'varName');
 
   const res = useResult(element.blockId);
   const computer = useComputer();
 
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onCopy = useCallback(() => {
     copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
@@ -166,7 +165,6 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [namesDefined, resultsWithNoName]
   );
 
-  const path = useNodePath(element);
   const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<

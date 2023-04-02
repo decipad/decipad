@@ -15,7 +15,7 @@ import {
 import { TableColumnHeader } from '@decipad/ui';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   useNodePath,
 } from '@decipad/editor-utils';
 import { getNode, getNodeString } from '@udecode/plate';
@@ -61,11 +61,7 @@ export const TableHeaderCell: PlateComponent = ({
 
   const [cols, setCols] = useState<ColumnMenuDropdown[]>([]);
 
-  const mutateDropdownType = useElementMutatorCallback(
-    editor,
-    element,
-    'cellType'
-  );
+  const mutateDropdownType = usePathMutatorCallback(editor, path, 'cellType');
 
   useEffect(() => {
     const editorChanges$ = concat(of(undefined), editorChanges);

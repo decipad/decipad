@@ -1,0 +1,32 @@
+import { MyElement, MyReactEditor } from '@decipad/editor-types';
+import { useCallback } from 'react';
+import { setNodes } from '@udecode/plate';
+import { Path } from 'slate';
+
+export const usePathMutatorCallback = <
+  E extends MyElement,
+  PropName extends keyof E
+>(
+  editor: MyReactEditor,
+  path: Path | null | undefined,
+  propName: PropName,
+  sideEffects?: () => void
+): ((newValue: E[PropName]) => void) => {
+  return useCallback(
+    (newValue: E[PropName]) => {
+      if (!path) {
+        return;
+      }
+      const mutation = {
+        [propName]: newValue,
+      };
+      try {
+        setNodes(editor, mutation, { at: path });
+        sideEffects?.();
+      } catch (err) {
+        console.error(err);
+      }
+    },
+    [editor, path, propName, sideEffects]
+  );
+};
