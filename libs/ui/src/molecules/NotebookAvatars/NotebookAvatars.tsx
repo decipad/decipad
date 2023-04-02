@@ -89,11 +89,7 @@ export const NotebookAvatars = ({
 
   const toggleInvitePopup = useCallback(() => {
     setShowInvitePopup((show) => !show);
-    clientEvent({
-      type: 'action',
-      action: 'click invite button',
-    });
-  }, [setShowInvitePopup, clientEvent]);
+  }, [setShowInvitePopup]);
 
   const handleClickOutside = useCallback(
     (ev: MouseEvent) => {
@@ -127,7 +123,13 @@ export const NotebookAvatars = ({
             <div
               key="invite"
               css={plusAvatarStyles}
-              onClick={toggleInvitePopup}
+              onClick={() => {
+                toggleInvitePopup();
+                clientEvent({
+                  type: 'action',
+                  action: 'click invite button',
+                });
+              }}
               data-testid="avatar-invite"
             >
               <Avatar name={showInvitePopup ? '×' : '+'} greyedOut={true} />
