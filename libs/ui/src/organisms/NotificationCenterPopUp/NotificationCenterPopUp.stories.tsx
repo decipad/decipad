@@ -18,10 +18,10 @@ const args: Args = {
     {
       notificationInfo: {
         id: '1',
-        title: 'Blake Doe',
-        author: 'Blake Doe',
+        title: 'Giulia left a comment on SLR Planning',
+        author: 'Giulia',
         timestamp: new Date(2023, 2, 30),
-        email: 'test@decipad.com',
+        email: 'giulia@n1n.co',
         format: 'short',
         type: 'personal',
       },
@@ -36,7 +36,7 @@ const args: Args = {
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_01,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         url: 'https://app.decipad.com/docs/releases',
         format: 'post',
         type: 'global',
@@ -46,17 +46,17 @@ const args: Args = {
     {
       notificationInfo: {
         id: '0',
-        title: 'New in Decipad!',
-        timestamp: new Date(2007, 4, 4),
+        title: 'A new release just dropped!',
+        timestamp: new Date(2023, 2, 30),
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_01,
-        body: 'aaa',
+        body: "We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million. A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -66,47 +66,64 @@ const args: Args = {
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_02,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
         id: '0',
-        title: 'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
+        title:
+          'New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf New in Decipad! dfsdf dsfsdf dfsdfdf dfsdf',
         timestamp: new Date(2014, 4, 4),
         email: 'test@decipad.com',
         // eslint-disable-next-line camelcase
         image: notification_02,
-        body: 'aaa',
+        body: "A new release just dropped! We've made several improvements, including easier-to-use charts and support for more flexible currency notation, like $2M or $2 million.",
         format: 'post',
         url: 'https://app.decipad.com/docs/releases',
         type: 'global',
       },
-      seen: true,
+      seen: false,
+    },
+    {
+      notificationInfo: {
+        id: '0',
+        title: 'Help us improve!',
+        timestamp: new Date(2014, 4, 4),
+        email: 'test@decipad.com',
+        // eslint-disable-next-line camelcase
+        body: "We're currently in beta and would love to hear your feedback. What do you think of our product so far? Any suggestions for improvements or new features you'd like to see? Let us know",
+        format: 'generic',
+        url: 'https://app.decipad.com/docs/releases',
+        type: 'global',
+        expandText: 'Take survey',
+      },
+      seen: false,
     },
     {
       notificationInfo: {
         id: '1',
-        title: 'Blake Doe',
+        title:
+          'Anna left shared the notebook Platform Plan for long notification names just like this one',
         author: 'Blake Doe',
         timestamp: new Date(2016, 5, 23),
-        email: 'test@decipad.com',
+        email: 'anna@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
         id: '2',
-        title: 'Chris Doe',
-        author: 'Chris Doe',
+        title: 'Nuno Job',
+        author: 'Nuno Job',
         timestamp: new Date(2015, 11, 27),
-        email: 'test@decipad.com',
+        email: 'nuno@n1n.co',
         format: 'short',
         type: 'personal',
       },
@@ -118,11 +135,11 @@ const args: Args = {
         title: 'Peyton Swift',
         author: 'Peyton Swift',
         timestamp: new Date(2014, 9, 12),
-        email: 'test@decipad.com',
+        email: 'peyton@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -130,11 +147,11 @@ const args: Args = {
         title: 'Simão Dias mentioned you on a Notebook',
         author: 'Simão Dias',
         timestamp: new Date(2013, 12, 4),
-        email: 'test@decipad.com',
+        email: 'simao@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -142,11 +159,11 @@ const args: Args = {
         title: 'Kelly',
         author: 'Kelly',
         timestamp: new Date(2012, 1, 4),
-        email: 'test@decipad.com',
+        email: 'kelly@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -154,11 +171,11 @@ const args: Args = {
         title: 'Sasha',
         author: 'Sasha',
         timestamp: new Date(2006, 6, 14),
-        email: 'test@decipad.com',
+        email: 'sasha@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -166,11 +183,11 @@ const args: Args = {
         title: 'Giulia',
         author: 'Giulia',
         timestamp: new Date(2010, 10, 15),
-        email: 'test@decipad.com',
+        email: 'giulia@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -182,7 +199,7 @@ const args: Args = {
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
     {
       notificationInfo: {
@@ -190,11 +207,11 @@ const args: Args = {
         title: 'Anna',
         author: 'Anna',
         timestamp: new Date(2008, 3, 24),
-        email: 'test@decipad.com',
+        email: 'anna@n1n.co',
         format: 'short',
         type: 'personal',
       },
-      seen: true,
+      seen: false,
     },
   ],
 };

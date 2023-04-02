@@ -190,6 +190,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
               height: '-webkit-fill-available',
               alignSelf: 'center',
               minHeight: 'fit-content',
+              maxHeight: 'fit-content',
             }}
           >
             <div
@@ -202,6 +203,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
                 height: '-webkit-fill-available',
                 maxWidth: '240px',
                 minHeight: 'fit-content',
+                maxHeight: 'fit-content',
               })}
             >
               {notification.notificationInfo.title}
