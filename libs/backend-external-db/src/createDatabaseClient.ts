@@ -3,6 +3,7 @@ import type { Knex } from 'knex';
 import Boom from '@hapi/boom';
 
 const supportedClients = new Set([
+  'sqlite',
   'postgresql',
   'mysql',
   'mariadb',
