@@ -24,13 +24,7 @@ import {
   DropdownMenu,
   VariableEditor,
 } from '@decipad/ui';
-import {
-  findNode,
-  getNodeString,
-  findNodePath,
-  moveNodes,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { findNode, moveNodes, withoutNormalizing } from '@udecode/plate';
 import { Number } from 'libs/ui/src/icons';
 import {
   ComponentProps,
