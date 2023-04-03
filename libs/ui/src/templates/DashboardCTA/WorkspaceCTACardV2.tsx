@@ -1,27 +1,31 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Medium, p14Medium } from '../../primitives';
+import { TableSlash, MouseSparkle } from '../../icons';
 
-const WorkspaceCTACard = () => {
+interface WorkspaceCTACardProps {
+  icon: string;
+}
+
+const WorkspaceCTACard = ({ icon }: WorkspaceCTACardProps) => {
   return (
-    <span
+    <section
       css={css({
         display: 'flex',
         width: '100%',
-        border: '1px solid #E5E9F0',
+        border: `1px solid ${cssVar('borderColor')}`,
         borderRadius: '16px',
         gap: '40px',
-        height: '160px',
         flexDirection: 'column',
         padding: '16px',
         ':hover': {
           cursor: 'pointer',
-          boxShadow: '0px 2px 16px -4px rgba(0, 0, 0, 0.06)',
+          boxShadow: `0px 2px 16px ${cssVar('highlightColor')}`,
         },
       })}
     >
-      <span css={css({ width: '16px', height: '16px', color: 'purple' })}>
-        {' '}
-        a
+      <span css={css({ width: '32px', height: '32px', color: 'purple' })}>
+        {icon === 'table' && <TableSlash />}
+        {icon === 'sparkle' && <MouseSparkle />}
       </span>
       <span
         css={css({
@@ -31,15 +35,15 @@ const WorkspaceCTACard = () => {
           gap: '8px',
         })}
       >
-        <span css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
+        <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
           Start from scratch
-        </span>
+        </h1>
         <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
           Create a new notebook with custom widgets, inputs, tables, and
           formulas
         </p>
       </span>
-    </span>
+    </section>
   );
 };
 
@@ -53,10 +57,10 @@ export const WorkspaceCTACardV2 = () => {
         margin: '16px 0px',
       }}
     >
-      <WorkspaceCTACard />
-      <WorkspaceCTACard />
-      <WorkspaceCTACard />
-      <WorkspaceCTACard />
+      <WorkspaceCTACard icon="sparkle" />
+      <WorkspaceCTACard icon="table" />
+      <WorkspaceCTACard icon="table" />
+      <WorkspaceCTACard icon="table" />
     </span>
   );
 };
