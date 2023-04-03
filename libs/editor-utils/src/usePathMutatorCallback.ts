@@ -31,6 +31,6 @@ export const usePathMutatorCallback = <
         console.error(err);
       }
     },
-    [editor, path, propName, sideEffects]
+    [editor, propName, sideEffects]
   );
 };
