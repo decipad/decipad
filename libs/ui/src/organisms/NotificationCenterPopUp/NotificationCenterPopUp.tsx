@@ -92,7 +92,7 @@ const titleAndToggleStyles = css(groupStyles, p14Medium, {
 });
 
 interface NotificationCenterPopUpProps {
-  notifications: Notification[] | null | undefined;
+  notifications?: Notification[] | null | undefined;
   temporaryOffsetWorkspace?: boolean;
 }
 
