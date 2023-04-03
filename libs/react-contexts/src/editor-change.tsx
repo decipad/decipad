@@ -69,7 +69,7 @@ export function useEditorChange<T>(
         debounceTime(debounceTimeMs),
         map(() => selectorRef.current(editor)),
         filter((v) => v != null),
-        distinctUntilChanged(dequal)
+        distinctUntilChanged((cur, next) => dequal(cur, next))
       )
       .subscribe((value) => {
         callbackRef.current(value);
