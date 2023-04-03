@@ -2,7 +2,7 @@ import { Flag } from '@decipad/feature-flags';
 import { BrowserContext, Page } from 'playwright';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
-import { navigateToPlayground } from './Playground';
+import { navigateToPlayground, isOnPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
@@ -17,6 +17,14 @@ export async function waitForEditorToLoad(page: Page) {
   await page.locator('[data-testid="notebook-title"]').click({
     timeout: 50_000,
   });
+  if (!isOnPlayground(page)) {
+    if (await page.isVisible('text=/clear all/i')) {
+      await page.click('text=/clear all/i');
+      await page.locator('[data-testid="notebook-title"]').click({
+        timeout: 50_000,
+      });
+    }
+  }
 }
 
 export async function waitForNotebookToLoad(page: Page) {
@@ -81,11 +89,11 @@ export async function getPadName(page: Page) {
   return (await name!.textContent())!.trim();
 }
 
-export async function focusOnBody(page: Page) {
-  const firstP = await page.waitForSelector(
-    '[data-testid="paragraph-wrapper"] >> nth=0'
+export async function focusOnBody(page: Page, paragraphNumber = 0) {
+  const p = await page.waitForSelector(
+    `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
   );
-  await firstP.click();
+  await p.click();
 }
 
 export async function keyPress(page: Page, k: string) {
@@ -97,14 +105,9 @@ export async function keyPress(page: Page, k: string) {
 }
 
 export async function ControlPlus(page: Page, key: string) {
-  const platform = await page.evaluate(() => navigator.platform);
-  const isMac = platform.indexOf('Mac') === 0 || platform === 'iPhone';
+  const isMac = process.platform === 'darwin';
   const modifier = isMac ? 'Meta' : 'Control';
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
   await page.keyboard.press(`${modifier}+Key${key.toLocaleUpperCase()}`);
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.typing);
 }
 
 export async function navigateToNotebook(page: Page, notebookId: string) {

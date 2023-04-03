@@ -5,7 +5,10 @@ import { DocSyncEditor } from '@decipad/docsync';
 import { Editor, useEditorPlugins } from '@decipad/editor';
 import { MyEditor } from '@decipad/editor-types';
 import { useNotebookState } from '@decipad/notebook-state';
-import { ComputerContextProvider } from '@decipad/react-contexts';
+import {
+  ComputerContextProvider,
+  EditorPasteInteractionMenuProvider,
+} from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
@@ -73,6 +76,7 @@ const InsideNotebookState = ({
     timedOutLoadingFromRemote,
     hasLocalChanges,
     destroy,
+    isNewNotebook,
   } = useNotebookState(notebookId);
 
   const interactions = useEditorUserInteractionsContext();
@@ -193,6 +197,7 @@ const InsideNotebookState = ({
             isSavedRemotely={editor.isSavedRemotely()}
             editor={editor}
             readOnly={readOnly}
+            isNewNotebook={isNewNotebook}
           >
             <InitialSelection
               notebookId={notebookId}
@@ -211,14 +216,14 @@ export const Notebook: FC<NotebookProps> = (props) => {
   const { getAttachmentForm, onAttached, ...rest } = props;
   return (
     <EditorUserInteractionsProvider>
-      <>
+      <EditorPasteInteractionMenuProvider>
         <EditorAttachmentsHandler
           notebookId={rest.notebookId}
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
         <InsideNotebookState {...rest} />
-      </>
+      </EditorPasteInteractionMenuProvider>
     </EditorUserInteractionsProvider>
   );
 };

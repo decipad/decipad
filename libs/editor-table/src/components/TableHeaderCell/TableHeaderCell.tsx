@@ -16,8 +16,8 @@ import { TableColumnHeader, Tooltip } from '@decipad/ui';
 import {
   assertElementType,
   useElementMutatorCallback,
+  useEnsureValidVariableName,
   useNodePath,
-  useEnsureValidColumnName,
 } from '@decipad/editor-utils';
 import { getNode, getNodeString } from '@udecode/plate';
 import { Path } from 'slate';
@@ -122,38 +122,46 @@ export const TableHeaderCell: PlateComponent = ({
 
   const { type: inferredType } = useColumnInferredType(element);
 
-  const invalidNameError = useEnsureValidColumnName(element, 'Column');
-
-  const header = (
-    <TableColumnHeader
-      attributes={attributes}
-      readOnly={readOnly}
-      empty={getNodeString(element).length === 0}
-      focused={focused}
-      isFirst={nThChild === 0}
-      onChangeColumnType={(newType) =>
-        nThChild != null && onChangeColumnType(nThChild, newType)
-      }
-      onRemoveColumn={() => onRemoveColumn(element.id)}
-      onSelectColumn={() => path && selectColumn(editor, path)}
-      parseUnit={parseUnit}
-      type={
-        element.cellType?.kind === 'anything' ? inferredType : element.cellType
-      }
-      draggable={true}
-      dragSource={dragSource}
-      dropTarget={dropTarget}
-      draggingOver={!isDragging && isOver}
-      dropDirection={dropDirection}
-      dropdownNames={cols}
-    >
-      {children}
-    </TableColumnHeader>
+  const columnResult = computer.getBlockIdResult$.use(element.id);
+  const errorMessage = useEnsureValidVariableName(
+    element,
+    [columnResult?.id],
+    'Column'
   );
 
   return (
-    <Tooltip open={invalidNameError != null} trigger={header}>
-      {invalidNameError}
+    <Tooltip
+      trigger={
+        <TableColumnHeader
+          attributes={attributes}
+          readOnly={readOnly}
+          empty={getNodeString(element).length === 0}
+          focused={focused}
+          isFirst={nThChild === 0}
+          onChangeColumnType={(newType) =>
+            nThChild != null && onChangeColumnType(nThChild, newType)
+          }
+          onRemoveColumn={() => onRemoveColumn(element.id)}
+          onSelectColumn={() => path && selectColumn(editor, path)}
+          parseUnit={parseUnit}
+          type={
+            element.cellType?.kind === 'anything'
+              ? inferredType
+              : element.cellType
+          }
+          draggable={true}
+          dragSource={dragSource}
+          dropTarget={dropTarget}
+          draggingOver={!isDragging && isOver}
+          dropDirection={dropDirection}
+          dropdownNames={cols}
+        >
+          {children}
+        </TableColumnHeader>
+      }
+      open={errorMessage != null}
+    >
+      {errorMessage}
     </Tooltip>
   );
 };

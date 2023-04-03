@@ -20,6 +20,7 @@ export interface ImportOptions {
   columnTypeCoercions?: Record<ColIndex, TableCellType>;
   doNotTryExpressionNumbersParse?: boolean;
   maxCellCount?: number;
+  jsonPath?: string;
 }
 
 const internalTryImport = (
@@ -31,7 +32,7 @@ const internalTryImport = (
       case 'gsheets':
         return gsheets.import(params, options);
       case 'decipad':
-        return decipad.import();
+        return decipad.import(params.url);
     }
   }
   return importFromUnknown(
