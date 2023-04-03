@@ -89,11 +89,11 @@ export async function getPadName(page: Page) {
   return (await name!.textContent())!.trim();
 }
 
-export async function focusOnBody(page: Page) {
-  const firstP = await page.waitForSelector(
-    '[data-testid="paragraph-wrapper"] >> nth=0'
+export async function focusOnBody(page: Page, paragraphNumber = 0) {
+  const p = await page.waitForSelector(
+    `[data-testid="paragraph-wrapper"] >> nth=${paragraphNumber}`
   );
-  await firstP.click();
+  await p.click();
 }
 
 export async function keyPress(page: Page, k: string) {

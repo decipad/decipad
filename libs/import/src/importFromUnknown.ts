@@ -5,6 +5,22 @@ import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import { ImportResult } from './types';
 
+const unnestOneColumnOneCellIfNecessary = (
+  result: Result.Result
+): Result.Result => {
+  if (
+    result.type.kind === 'column' &&
+    Array.isArray(result.value) &&
+    result.value.length === 1
+  ) {
+    return {
+      type: result.type.cellType,
+      value: result.value[0],
+    };
+  }
+  return result;
+};
+
 const importFromUnknownResponse = async (
   computer: Computer,
   resp: Response,
@@ -17,19 +33,27 @@ const importFromUnknownResponse = async (
     );
   }
   const contentType = resp.headers.get('content-type');
-  let result: Result.Result | undefined;
+  let rawResult: ImportResult['rawResult'] | undefined;
+  let result: Result.Result;
   if (contentType?.startsWith('application/json')) {
-    result = importFromUnknownJson(await resp.json(), options);
+    rawResult = await resp.json();
+    result = importFromUnknownJson(rawResult, options);
   } else if (contentType?.startsWith('text/csv')) {
-    result = (await importFromCsv(computer, resp, options)) as Result.Result;
+    rawResult = await resp.text();
+    result = (await importFromCsv(
+      computer,
+      rawResult,
+      options
+    )) as Result.Result;
   } else if (contentType?.startsWith('application/vnd.apache.arrow')) {
     result = await importFromArrow(resp);
   } else {
+    rawResult = await resp.text();
     result = {
       type: {
         kind: 'string',
       },
-      value: await resp.text(),
+      value: rawResult,
     };
   }
 
@@ -38,7 +62,8 @@ const importFromUnknownResponse = async (
       meta: {
         sourceUrl: url,
       },
-      result,
+      result: unnestOneColumnOneCellIfNecessary(result),
+      rawResult,
     },
   ];
 };
@@ -57,13 +82,14 @@ const importFromUnknownUrl = async (
   }
 };
 
-export const importFromUnknown = (
+export const importFromUnknown = async (
   computer: Computer,
   source: URL | Response,
   options: ImportOptions
 ): Promise<ImportResult[]> => {
   if (source instanceof URL) {
-    return importFromUnknownUrl(computer, source, options);
+    const res = await importFromUnknownUrl(computer, source, options);
+    return res;
   }
   return importFromUnknownResponse(computer, source as Response, options);
 };
