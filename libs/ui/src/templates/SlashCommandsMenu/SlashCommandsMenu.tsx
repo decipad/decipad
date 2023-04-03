@@ -75,6 +75,20 @@ const groups = () => [
     items: dataItems(),
   },
   {
+    title: 'Integrations',
+    items: [
+      {
+        command: 'open-integration',
+        title: 'Add External Data',
+        description:
+          'Take your existing data and bring it over to Deci seamlessly',
+        icon: <DataView />,
+        enabled: isFlagEnabled('LIVE_CONN_OPTIONS'),
+        extraSearchTerms: [],
+      },
+    ],
+  },
+  {
     title: 'Visualizations',
     items: [
       {
