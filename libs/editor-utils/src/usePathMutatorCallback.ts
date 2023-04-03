@@ -25,7 +25,7 @@ export const usePathMutatorCallback = <
         [propName]: newValue,
       };
       try {
-        setNodes(editor, mutation, { at: path });
+        setNodes(editor, mutation, { at: pathRef.current });
         sideEffects?.();
       } catch (err) {
         console.error(err);
