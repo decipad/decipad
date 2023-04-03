@@ -227,3 +227,12 @@ export const Notifications: Story<typeof args> = (props) => (
     <NotificationCenterPopUp {...props} />
   </div>
 );
+
+export const NotificationsEmpty: Story<typeof args> = (props) => (
+  <div css={css({ width: 'fit-content' })}>
+    <NotificationCenterPopUp {...props} />
+  </div>
+);
+NotificationsEmpty.args = {
+  notifications: [],
+};
