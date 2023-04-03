@@ -1,5 +1,5 @@
 import { MyElement, MyReactEditor } from '@decipad/editor-types';
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { setNodes } from '@udecode/plate';
 import { Path } from 'slate';
 
@@ -16,9 +16,10 @@ export const usePathMutatorCallback = <
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
+
   return useCallback(
     (newValue: E[PropName]) => {
-      if (!path) {
+      if (!pathRef.current) {
         return;
       }
       const mutation = {
