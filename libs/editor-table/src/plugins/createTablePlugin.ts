@@ -79,7 +79,7 @@ export const createTablePlugin = (
     createCellFormulaShortcutPlugin(),
     createNormalizeTableFormulaPlugin(computer),
     createNormalizeTableFormulaAndSeriesCellsPlugin(computer),
-    createNormalizeTablesPlugin(),
+    createNormalizeTablesPlugin(computer),
     {
       key: ELEMENT_TABLE_CAPTION,
       isElement: true,
@@ -127,7 +127,7 @@ export const createTablePlugin = (
       key: ELEMENT_TABLE_COLUMN_FORMULA,
       isElement: true,
       component: TableColumnFormula,
-      decorate: decorateCode(ELEMENT_TABLE_COLUMN_FORMULA),
+      decorate: decorateCode(computer, ELEMENT_TABLE_COLUMN_FORMULA),
     },
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_TABLE',

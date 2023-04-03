@@ -14,6 +14,9 @@ const getNotebooksById = async (
 ): Promise<PadRecord[]> => {
   const data = await tables();
   let items: PadRecord[] = [];
+  if (!Array.isArray(notebookIds)) {
+    throw new Error('expected an array of strings');
+  }
   for (let i = 0; i < notebookIds.length; i += 99) {
     const notebookIdsSlice = notebookIds.slice(i, i + 99);
     // eslint-disable-next-line no-await-in-loop
@@ -31,35 +34,22 @@ interface GetWorkspaceNotebooksProps {
 }
 
 export const getWorkspaceNotebooks = async ({
-  user,
   workspaceId,
   page,
 }: GetWorkspaceNotebooksProps): Promise<PagedResult<PadRecord>> => {
   const data = await tables();
 
   const query = {
-    IndexName: 'byUserId',
-    KeyConditionExpression:
-      'user_id = :user_id and resource_type = :resource_type',
-    FilterExpression: 'parent_resource_uri = :parent_resource_uri',
+    IndexName: 'byWorkspaceOnly',
+    KeyConditionExpression: 'workspace_id = :workspace_id',
     ExpressionAttributeValues: {
-      ':user_id': user?.id || 'null',
-      ':resource_type': 'pads',
-      ':parent_resource_uri': `/workspaces/${workspaceId}`,
+      ':workspace_id': workspaceId,
     },
   };
 
-  const paged = await paginate(
-    data.permissions,
-    query,
-    page,
-    (perm) => perm.resource_id
-  );
-  const { items: notebookIds } = paged;
-  return {
-    ...paged,
-    items: await getNotebooksById(notebookIds),
-  };
+  return paginate(data.pads, query, page, {
+    gqlType: 'Pad',
+  });
 };
 
 interface GetNotebooksSharedWithProps {
@@ -84,12 +74,9 @@ export const getNotebooksSharedWith = async ({
     },
   };
 
-  const paged = await paginate(
-    data.permissions,
-    query,
-    page,
-    (perm) => perm.resource_id
-  );
+  const paged = await paginate(data.permissions, query, page, {
+    map: (perm) => perm.resource_id,
+  });
   const { items: notebookIds } = paged;
   return {
     ...paged,

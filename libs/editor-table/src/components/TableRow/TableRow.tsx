@@ -13,7 +13,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import React, { useContext, useEffect, useRef } from 'react';
-import { useDndNode } from '@udecode/plate-ui-dnd';
+import { useDndNode } from '@udecode/plate-dnd';
 import { useTableActions } from '../../hooks';
 import { selectRow } from '../../utils/selectRow';
 import { MAX_UNCOLLAPSED_TABLE_ROWS } from '../../constants';
@@ -34,7 +34,7 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
   const tablePath = path && Path.parent(path);
   const tableEntry = tablePath && getNodeEntry<TableElement>(editor, tablePath);
   const table = tableEntry?.[0];
-  const { onRemoveRow } = useTableActions(editor, table);
+  const { onRemoveRow, onAddRowHere } = useTableActions(editor, table);
 
   const { id } = element;
   const trRef = useRef<HTMLTableRowElement>(null);
@@ -84,6 +84,8 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
       readOnly={false}
       onRemove={() => onRemoveRow(element.id)}
       onSelect={() => path && selectRow(editor, path)}
+      onAddRowAbove={() => path && onAddRowHere(path[1])}
+      onAddRowBelow={() => path && onAddRowHere(path[1], true)}
       dragRef={dragRef}
       previewRef={previewRef}
       ref={trRef}

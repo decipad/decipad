@@ -12,7 +12,6 @@ import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
 import { PermissionType as PermissionTypeStr } from 'libs/ui/src/types';
-import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import {
   GetNotebookByIdQuery,
   useCreateOrUpdateNotebookSnapshotMutation,
@@ -22,14 +21,13 @@ import {
   useAttachFileToNotebookMutation,
   useGetCreateAttachmentFormMutation,
   useSharePadWithEmailMutation,
-} from '../../../graphql';
-import { useDuplicateNotebook } from './useDuplicateNotebook';
-import EditorIcon from '../EditorIcon';
-import {
-  PermissionType,
   useUnsharePadWithUserMutation,
   useUpdatePadPermissionMutation,
-} from '../../../graphql/generated';
+  PermissionType,
+} from '@decipad/graphql-client';
+import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
+import { useDuplicateNotebook } from './useDuplicateNotebook';
+import EditorIcon from '../EditorIcon';
 
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
@@ -276,9 +274,9 @@ export const useNotebookStateAndActions = ({
 
   // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
   // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
-  const snapshot = notebook?.snapshots.filter(
+  const snapshot = notebook?.snapshots.find(
     (s) => s.snapshotName === SNAPSHOT_NAME
-  )[0];
+  );
   useEffect(() => {
     if (!docsync || !snapshot || !isPublic) {
       return;
@@ -313,7 +311,7 @@ export const useNotebookStateAndActions = ({
     setIsPublishing(true);
     // TODO: this must invalidate the Pad since snapshots are a property of Pad. One way to do
     // this is if the mutation returns a Pad instead of a PadSnapshot. Another way to do it is to
-    // programatically invalidate/update cache, either here or in the urql config.
+    // programmatically invalidate/update cache, either here or in the urql config.
     createOrUpdateSnapshot({ notebookId, snapshotName: SNAPSHOT_NAME })
       .then((ret) => {
         if (ret.error) {

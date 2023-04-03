@@ -1,28 +1,15 @@
 import { scheme } from 'vega';
+import { colorSchemes } from '@decipad/ui';
 
 export const initializeVega = () => {
-  scheme('deciblues', [
-    '#ecf9fd',
-    '#daf3fb',
-    '#c7edf9',
-    '#b5e7f7',
-    '#a2e1f5',
-    '#8fdbf3',
-    '#7dd5f1',
-    '#6acfef',
-    '#58c9ed',
-    'rgba(69, 195, 235)',
-  ]);
-
-  scheme('sameblue', [
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-    'rgba(69, 195, 235)',
-  ]);
+  Object.entries(colorSchemes).forEach(([uniqueName, cs]) => {
+    scheme(
+      `${uniqueName}_dark`,
+      cs.dark_mode_colors.map((c) => c.hex)
+    );
+    scheme(
+      `${uniqueName}_light`,
+      cs.light_mode_colors.map((c) => c.hex)
+    );
+  });
 };

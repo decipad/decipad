@@ -41,6 +41,9 @@ const valueToString = (result: Result.Result): string => {
       case 'year':
         fmt = 'yyyy';
         break;
+      case 'quarter':
+        fmt = "yyyy'Q'q";
+        break;
       case 'month':
         fmt = 'yyyy/MM';
         break;
@@ -172,7 +175,7 @@ export const importTable = ({
   computer,
 }: ImportTableProps): void => {
   const tableResult = result.result;
-  if (tableResult.type.kind === 'table') {
+  if (tableResult?.type.kind === 'table') {
     const t = tableElement(
       computer,
       tableResult as Result.Result<'table'>,

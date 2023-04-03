@@ -9,6 +9,9 @@
       "path": "../backendtypes"
     },
     {
+      "path": "../backend-utils"
+    },
+    {
       "path": "../tables"
     },
     {
@@ -37,6 +40,9 @@
     },
     {
       "path": "../backend-analytics"
+    },
+    {
+      "path": "../backend-trace"
     }
   ]
 }

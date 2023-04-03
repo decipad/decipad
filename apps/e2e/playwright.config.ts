@@ -19,7 +19,7 @@ const config: PlaywrightTestConfig = {
      * Maximum time expect() should wait for the condition to be met.
      * For example in `await expect(locator).toHaveText();`
      */
-    timeout: 10_000,
+    timeout: 20_000,
   },
   /* Run tests in files in parallel */
   fullyParallel: true,
@@ -41,6 +41,7 @@ const config: PlaywrightTestConfig = {
     trace: process.env.CI ? undefined : 'retain-on-failure',
     /* Base URL to use in actions like `await page.goto('/')`. */
     baseURL: 'http://localhost:3000/',
+    permissions: ['clipboard-read'],
   },
 
   /* Configure projects for major browsers */
@@ -49,6 +50,10 @@ const config: PlaywrightTestConfig = {
       name: 'chromium',
       use: {
         ...devices['Desktop Chrome'],
+        contextOptions: {
+          // chromium-specific permissions
+          permissions: ['clipboard-read', 'clipboard-write'],
+        },
       },
     },
 

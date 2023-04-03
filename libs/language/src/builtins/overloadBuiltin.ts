@@ -1,5 +1,5 @@
 import { BuiltinSpec } from './interfaces';
-import { InferError, Type, build as t } from '../type';
+import { InferError, Type, buildType as t } from '../type';
 import {
   Value,
   DateValue,
@@ -36,7 +36,7 @@ export type OverloadedBuiltinSpec =
 
 export const overloadBuiltin = (
   fName: string,
-  argCount: number,
+  argCount: number | number[],
   overloads: OverloadedBuiltinSpec[],
   operatorKind?: 'prefix' | 'infix'
 ): BuiltinSpec => {

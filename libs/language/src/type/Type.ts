@@ -1,6 +1,6 @@
 import { immerable, produce } from 'immer';
 import type { AST, Time } from '..';
-import * as t from './build';
+import * as t from './buildType';
 import {
   divideUnit,
   getRangeOf,
@@ -48,7 +48,6 @@ export class Type {
 
   // Column
   cellType: Type | null = null;
-  columnSize: number | 'unknown' | null = null;
   atParentIndex: number | null = null;
 
   // Table
