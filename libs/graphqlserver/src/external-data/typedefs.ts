@@ -10,6 +10,10 @@ export default gql`
     sqlite
     postgresql
     mysql
+    oracledb
+    cockroachdb
+    redshift
+    mariadb
   }
 
   type ExternalKey {
