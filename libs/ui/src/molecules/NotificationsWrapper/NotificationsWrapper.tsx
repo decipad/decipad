@@ -85,9 +85,9 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({
           {notification.notificationInfo.body && (
             <>
               <div
-                style={{
+                css={css({
                   padding: '0px 2px',
-                }}
+                })}
               >
                 <div
                   css={[
@@ -169,11 +169,11 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
     >
       <div css={userDetailsStyles}>
         <span
-          style={{
+          css={css({
             display: 'flex',
             alignItems: 'flex-start',
             gap: '8px',
-          }}
+          })}
         >
           <div css={avatarStyles}>
             {notification.notificationInfo.format !== 'short' ? (
@@ -186,12 +186,12 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
             )}
           </div>
           <span
-            style={{
+            css={css({
               height: '-webkit-fill-available',
               alignSelf: 'center',
               minHeight: 'fit-content',
               maxHeight: 'fit-content',
-            }}
+            })}
           >
             <div
               css={css(p13Medium, {
@@ -339,12 +339,12 @@ const groupStyles = css({
 function NotificationCardSeparator() {
   return (
     <span
-      style={{
+      css={css({
         padding: '8px 6px',
         color: cssVar('borderColor'),
-      }}
+      })}
     >
-      <hr style={{ color: cssVar('borderColor') }} />
+      <hr css={css({ color: cssVar('borderColor') })} />
     </span>
   );
 }
