@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getNodeString } from '@udecode/plate';
 import { Result } from '@decipad/computer';
 import { LiveQueryElement } from '@decipad/editor-types';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { importFromUnknown } from '@decipad/import';
 import { fetch } from '@decipad/fetch';
 import { useDebounce } from 'use-debounce';
@@ -37,15 +37,10 @@ export const useLiveQuery = ({
   const [generation, setGeneration] = useState(0n);
   const [fetchError, setFetchError] = useState<Error | undefined>();
   const [result, setResult] = useState<Result.Result | undefined>();
-
-  const [requestBody, setRequestBody] = useState(() =>
-    getNodeString(element.children[1]).trim()
+  const [debouncedBody] = useDebounce(
+    getNodeString(element.children[1]).trim(),
+    2000
   );
-  useEditorChange(setRequestBody, () =>
-    getNodeString(element.children[1]).trim()
-  );
-
-  const [debouncedBody] = useDebounce(requestBody, 2000);
 
   useEffect(() => {
     const abort = new AbortController();
