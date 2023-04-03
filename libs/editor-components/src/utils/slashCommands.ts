@@ -18,8 +18,11 @@ import {
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
+import { dateIterator } from 'libs/parse/src/seriesIterator';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
+import { useStore } from 'zustand';
+import { useOpenCreateData } from '../Connections';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -55,6 +58,8 @@ export const execute = ({
   deleteFragment,
   select = true,
 }: ExecuteProps): void => {
+  const dataIntegrationStore = useOpenCreateData.getState();
+
   switch (command) {
     case 'structured-input':
       insertStructuredCodeLineBelow({
@@ -98,6 +103,9 @@ export const execute = ({
       break;
     case 'data-view':
       insertDataViewBelow(editor, path);
+      break;
+    case 'open-integration':
+      dataIntegrationStore.changeOpen(true);
       break;
     case 'pie-chart':
       insertPlotBelow(editor, path, 'arc');

@@ -70,7 +70,7 @@ export const DataIntegrationModel: FC = () => {
       <hr css={dividerStyles} />
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => (
-          <div css={dataCardStyles}>
+          <div css={dataCardStyles} key={source.name}>
             <div>{source.icon}</div>
             <span>{source.name}</span>
           </div>

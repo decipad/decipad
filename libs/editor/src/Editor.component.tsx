@@ -2,6 +2,7 @@ import {
   TeleportEditor,
   NumberCatalog,
   BlockLengthSynchronizationProvider,
+  AddConnection,
 } from '@decipad/editor-components';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
@@ -18,12 +19,7 @@ import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
-import {
-  CursorOverlay,
-  RemoteAvatarOverlay,
-  Tooltip,
-  AddConnection,
-} from './components';
+import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';

@@ -9,7 +9,7 @@ interface CreateDataStore {
 }
 
 export const useOpenCreateData = create<CreateDataStore>((set) => ({
-  open: true,
+  open: false,
   changeOpen: (v) => set(() => ({ open: v })),
 }));
 
