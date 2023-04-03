@@ -3,14 +3,19 @@ import {
   ELEMENT_LIVE_QUERY,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+  LiveQueryQueryElement,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
-import { removeNodes } from '@udecode/plate';
+import {
+  assertElementType,
+  normalizeIdentifierElement,
+} from '@decipad/editor-utils';
+import { removeNodes, getChildren, insertNodes, nanoid } from '@udecode/plate';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveQueryVarName } from './components/LiveQueryVarName';
 import { LiveQueryQuery } from './components/LiveQueryQuery';
 import { createNormalizerPlugin } from '../../pluginFactories';
 import { createSoftBreakLiveQueryPluginFactory } from './createSoftBreakLiveQueryPluginFactory';
+import { LiveQueryVarNameElement } from '../../../../editor-types/src/interactive-elements';
 
 const LazyLiveQuery = lazyElementComponent(
   () =>
@@ -39,6 +44,40 @@ export const createLiveQueryPlugin = createTPluginFactory({
         (editor) =>
         ([el, path]) => {
           assertElementType(el, ELEMENT_LIVE_QUERY);
+
+          if (el.children.length < 1) {
+            insertNodes<LiveQueryVarNameElement>(
+              editor,
+              {
+                id: nanoid(),
+                type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+                children: [{ text: 'LiveQuery' }],
+              },
+              { at: [...path, 0] }
+            );
+            return true;
+          }
+          if (el.children[0].type !== ELEMENT_LIVE_QUERY_VARIABLE_NAME) {
+            removeNodes(editor, { at: [...path, 0] });
+            return true;
+          }
+          if (el.children.length < 2) {
+            insertNodes<LiveQueryQueryElement>(
+              editor,
+              {
+                id: nanoid(),
+                type: ELEMENT_LIVE_QUERY_QUERY,
+                children: [{ text: '' }],
+              },
+              { at: [...path, 1] }
+            );
+            return true;
+          }
+          if (el.children[1].type !== ELEMENT_LIVE_QUERY_QUERY) {
+            removeNodes(editor, { at: [...path, 1] });
+            return true;
+          }
+
           if (el.children.length > 2) {
             removeNodes(editor, { at: [...path, 2] });
             return true;
@@ -47,5 +86,12 @@ export const createLiveQueryPlugin = createTPluginFactory({
         },
     }),
     createSoftBreakLiveQueryPluginFactory(),
+    createNormalizerPlugin({
+      name: 'NORMALIZE_LIVE_QUERY_VAR_NAME',
+      elementType: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+      plugin: (editor) => (entry) => {
+        return normalizeIdentifierElement(editor, getChildren(entry)[0]);
+      },
+    }),
   ],
 });
