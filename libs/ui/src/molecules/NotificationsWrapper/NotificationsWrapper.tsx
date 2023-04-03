@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { FC, useCallback, useState, useContext } from 'react';
 import { formatDistance } from 'date-fns';
-import { AvatarLogo, LoadingIndicator } from '@decipad/ui';
+import { AvatarLogo } from '@decipad/ui';
 import { Avatar } from '../../atoms';
 import {
   cssVar,
@@ -257,20 +257,6 @@ const NotificationsEmpty: FC<NotificationCardShortProps> = () => {
   );
 };
 
-const NotificationsLoading: FC<NotificationCardShortProps> = () => {
-  return (
-    <span
-      style={{
-        margin: 'auto',
-        width: '28px',
-        height: '32px',
-      }}
-    >
-      <LoadingIndicator />
-    </span>
-  );
-};
-
 const NotificationsCard: FC<NotificationCardProps> = ({ notification }) => {
   if (!notification) {
     return null;
@@ -306,7 +292,7 @@ type NotificationCardProps = {
   noDate?: boolean;
 };
 
-type NotificationCardShortProps = {
+export type NotificationCardShortProps = {
   notification?: Notification;
   timeFormat?: 'realDate';
   noDate?: boolean;
