@@ -12,6 +12,10 @@ export const usePathMutatorCallback = <
   propName: PropName,
   sideEffects?: () => void
 ): ((newValue: E[PropName]) => void) => {
+  const pathRef = useRef(path);
+  useEffect(() => {
+    pathRef.current = path;
+  }, [path]);
   return useCallback(
     (newValue: E[PropName]) => {
       if (!path) {
