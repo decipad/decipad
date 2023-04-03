@@ -69,6 +69,7 @@ let overrides: Flags = {
   CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
+  NOTIFICATIONS: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
@@ -86,8 +87,8 @@ const inJest = typeof jest !== 'undefined' || process.env.NODE_ENV === 'test';
 const inE2E = 'navigator' in globalThis && navigator.webdriver;
 
 export const isFlagEnabled = (flag: Flag): boolean =>
-  overrides[flag] ??
   localStorageOverrides[flag] ??
+  overrides[flag] ??
   queryStringOverrides[flag] ??
   (inJest || inE2E ? testOverrides[flag] : undefined) ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
