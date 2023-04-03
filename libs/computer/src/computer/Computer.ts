@@ -24,7 +24,6 @@ import {
 import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
-import produce from 'immer';
 import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -55,7 +54,6 @@ import type {
   NotebookResults,
   Program,
   ProgramBlock,
-  UserParseError,
 } from '../types';
 import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
 import { astToParseable } from './astToParseable';
@@ -85,22 +83,22 @@ interface ComputerOpts {
   requestDebounceMs: number;
 }
 
-type ParseErrorMap = Map<string, UserParseError>;
-
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ProgramBlock[] = [];
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
   public readonly requestDebounceMs: number;
-  private externalData = new BehaviorSubject<ExternalDataMap>(new Map());
+  private externalData = new BehaviorSubject<
+    Map<string, [id: string, injectedResult: Result.Result][]>
+  >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
-
-  /** @deprecated Imperative parse errors */
-  private imperativeParseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
+  private readonly extraProgramBlocks = new BehaviorSubject<
+    Map<string, ProgramBlock[]>
+  >(new Map());
   public results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
 
   constructor({ requestDebounceMs = 100 }: Partial<ComputerOpts> = {}) {
@@ -112,6 +110,24 @@ export class Computer {
     this.computeRequests.next(req);
   }
 
+  public pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void {
+    const newValue = new Map(this.extraProgramBlocks.value);
+
+    if (!dequal(blocks, this.extraProgramBlocks.value.get(id))) {
+      newValue.set(id, blocks);
+      this.extraProgramBlocks.next(newValue);
+    }
+  }
+
+  public pushExtraProgramBlocksDelete(id: string): void {
+    const newValue = new Map(this.extraProgramBlocks.value);
+    const deleted = newValue.delete(id);
+
+    if (deleted) {
+      this.extraProgramBlocks.next(newValue);
+    }
+  }
+
   /**
    * Wire our computeRequests stream to the "results" stream.
    * Timing is handled here too (debouncing, throttling)
@@ -120,13 +136,17 @@ export class Computer {
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
-        combineLatestWith(this.externalData),
+        combineLatestWith(this.externalData, this.extraProgramBlocks),
         // Debounce to give React an easier time
         throttleTime(this.requestDebounceMs, undefined, {
           leading: false,
           trailing: true,
         }),
-        map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
+        map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
+          ...computeReq,
+          program: [...program, ...[...extraBlocks.values()].flat()],
+          externalData: [...externalData.values()].flat(),
+        })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
@@ -354,24 +374,36 @@ export class Computer {
       results,
       result: Result.Result<'column'>
     ): DimensionExplanation[] | undefined => {
-      // We now have a column or matrix
+      try {
+        // We now have a column or matrix
 
-      const getDeepLengths = (value: Result.OneResult): number[] =>
-        Array.isArray(value) ? [value.length, ...getDeepLengths(value[0])] : [];
+        const getDeepLengths = (value: Result.OneResult): number[] =>
+          Array.isArray(value)
+            ? [value.length, ...getDeepLengths(value[0])]
+            : [];
 
-      const dimensions = linearizeType(deserializeType(result.type));
+        const deserialisedType = deserializeType(result.type);
+        // console.log('deserialisedType', deserialisedType);
+        const dimensions = linearizeType(deserialisedType);
+        // console.log('dimensions', dimensions);
 
-      dimensions.pop(); // remove tip
+        dimensions.pop(); // remove tip
 
-      const deepLengths = getDeepLengths(result.value);
+        const deepLengths = getDeepLengths(result.value);
 
-      return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
-        return {
-          indexedBy: type.indexedBy ?? undefined,
-          labels: results.indexLabels.get(type.indexedBy ?? ''),
-          dimensionLength,
-        };
-      });
+        // console.log('zip', dimensions, deepLengths);
+
+        return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+          return {
+            indexedBy: type.indexedBy ?? undefined,
+            labels: results.indexLabels.get(type.indexedBy ?? ''),
+            dimensionLength,
+          };
+        });
+      } catch (err) {
+        // TODO: fix this
+        return undefined;
+      }
     }
   );
 
@@ -650,9 +682,12 @@ export class Computer {
     }, true);
   }
 
-  public pushExternalDataUpdate(key: string, value: Result.Result): void {
+  public pushExternalDataUpdate(
+    key: string,
+    values: [string, Result.Result][]
+  ): void {
     const newValue = new Map(this.externalData.getValue());
-    newValue.set(key, value);
+    newValue.set(key, values);
     this.externalData.next(newValue);
   }
 
@@ -735,39 +770,6 @@ export class Computer {
   getLatestProgram(): Readonly<Program> {
     return this.latestProgram;
   }
-
-  /** @deprecated */
-  private updateImperativeParseError(
-    updater: (map: ParseErrorMap) => void
-  ): void {
-    const nextValue = produce(this.imperativeParseErrors.getValue(), updater);
-    this.imperativeParseErrors.next(nextValue);
-  }
-
-  /** @deprecated */
-  imperativelySetParseError(id: string, error: UserParseError): void {
-    this.updateImperativeParseError((map) => {
-      map.set(id, error);
-    });
-  }
-
-  /** @deprecated */
-  imperativelyUnsetParseError(id: string): void {
-    this.updateImperativeParseError((map) => {
-      map.delete(id);
-    });
-  }
-
-  /** @deprecated */
-  hasImperativelySetParseError(id: string): boolean {
-    return this.imperativeParseErrors.getValue().has(id);
-  }
-
-  /** @deprecated */
-  getImperativeParseError$ = listenerHelper(
-    this.imperativeParseErrors,
-    (errors, blockId: string) => errors.get(blockId)
-  );
 
   // locale
 

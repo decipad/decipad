@@ -1,10 +1,16 @@
-import { MyEditor } from '@decipad/editor-types';
+import {
+  ELEMENT_SMART_REF,
+  MyEditor,
+  SmartRefElement,
+} from '@decipad/editor-types';
+import { insertNodes } from '@decipad/editor-utils';
 import {
   deleteText,
   getEditorString,
   getPointBefore,
   getStartPoint,
   insertText,
+  nanoid,
   select,
   setSelection,
 } from '@udecode/plate';
@@ -39,7 +45,24 @@ export const commitAutocompleteItem = (
     moveCursorBack = true;
   }
 
-  insertText(editor, toInsert);
+  if (!item.blockId) {
+    insertText(editor, toInsert);
+  } else {
+    // item may know how we should smartly refer to it
+    const [blockId, columnId] = item.smartRef ?? [
+      item.blockId,
+      item.columnId ?? null,
+    ];
+
+    const smartRef: SmartRefElement = {
+      id: nanoid(),
+      type: ELEMENT_SMART_REF,
+      blockId,
+      columnId,
+      children: [{ text: '' }],
+    };
+    insertNodes(editor, [smartRef, { text: ' ' }]);
+  }
 
   // Move cursor to before the closing parenthesis
   if (editor.selection?.focus && moveCursorBack) {
