@@ -255,10 +255,12 @@ export const DashboardTopbar = ({
           <SearchBar />
         </div>
         <div css={rightStyles}>
-          <NotificationCenterPopUp
-            temporaryOffsetWorkspace
-            notifications={notifications}
-          />
+          {isFlagEnabled('NOTIFICATIONS') && (
+            <NotificationCenterPopUp
+              temporaryOffsetWorkspace
+              notifications={notifications}
+            />
+          )}
           <Button type="primaryBrand" onClick={onCreateNotebook}>
             <div
               css={{

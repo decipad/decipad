@@ -218,7 +218,9 @@ export const NotebookTopbar = ({
               },
             ]}
           >
-            <NotificationCenterPopUp notifications={notifications} />
+            {isFlagEnabled('NOTIFICATIONS') && (
+              <NotificationCenterPopUp notifications={notifications} />
+            )}
             <div css={linksStyles}>
               <em css={helpLinkStyles}>
                 <Anchor
