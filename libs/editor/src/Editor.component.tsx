@@ -18,7 +18,12 @@ import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
 import { BehaviorSubject, Subject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
-import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
+import {
+  CursorOverlay,
+  RemoteAvatarOverlay,
+  Tooltip,
+  AddConnection,
+} from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
@@ -130,6 +135,7 @@ export const Editor = (props: EditorProps) => {
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
+                    <AddConnection />
                     <NotebookState
                       isSavedRemotely={isSavedRemotely}
                       isNewNotebook={!!isNewNotebook}

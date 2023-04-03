@@ -108,6 +108,8 @@ const wrapperStyles = css({
 
   border: `1px solid ${grey100.hex}`,
   borderRadius: '12px',
+
+  backgroundColor: 'white',
 });
 
 const titleStyles = css(p15Medium, {
