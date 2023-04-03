@@ -8,14 +8,14 @@ import {
   TableCellType,
 } from '@decipad/editor-types';
 import { ImportResult } from '@decipad/import';
-import { useCache } from '@decipad/editor-utils';
+import { useCache, deserializeResult } from '@decipad/editor-utils';
 import {
   ExternalDataSource,
   ExternalDataSourcesContextValue,
 } from '@decipad/interfaces';
+import { useDebounce } from 'use-debounce';
 import { useLiveConnectionResponse } from './useLiveConnectionResponse';
 import { useLiveConnectionAuth } from './useLiveConnectionAuth';
-import { deserializeImportResult } from './utils/deserializeImportResult';
 
 export interface LiveConnectionResult {
   error?: Error;
@@ -35,6 +35,7 @@ export interface LiveConnectionProps {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   maxCellCount: number;
   deleted: boolean;
+  jsonPath?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
 }
@@ -52,10 +53,13 @@ export const useLiveConnection = (
     columnTypeCoercions,
     maxCellCount,
     deleted,
+    jsonPath: _jsonPath,
     beforeAuthenticate,
     externalDataSourceContext,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
+  const [jsonPath] = useDebounce(_jsonPath, 2000);
+
   const {
     error,
     result: liveConnectionResult,
@@ -65,16 +69,24 @@ export const useLiveConnection = (
     proxy,
     options,
     source,
+    jsonPath,
     useFirstRowAsHeader,
     columnTypeCoercions,
     maxCellCount,
   });
 
-  const [result, clearCache] = useCache({
+  const [result, clearCache] = useCache<ImportResult | undefined>({
     blockId,
     deleted,
     value: liveConnectionResult,
-    deserialize: deserializeImportResult,
+    deserialize: useCallback(
+      (importRes) =>
+        importRes && {
+          ...importRes,
+          result: deserializeResult(importRes.result),
+        },
+      []
+    ),
   });
 
   useEffect(() => {
