@@ -60,8 +60,10 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const res = useResult(element.blockId);
   const computer = useComputer();
 
+  const [deleted, setDeleted] = useState(false);
   const onDelete = useCallback(() => {
     if (path) {
+      setDeleted(true);
       safeDelete(editor, path);
     }
   }, [editor, path]);
@@ -114,7 +116,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [namesDefined, unnamedResults]
   );
 
-  const isHorizontal = path && hasLayoutAncestor(editor, path);
+  const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
