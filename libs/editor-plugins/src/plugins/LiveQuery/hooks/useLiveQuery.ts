@@ -80,7 +80,7 @@ export const useLiveQuery = ({
 
   useEffect(() => {
     if (result?.value != null && typeof result.value !== 'symbol') {
-      computer.pushExternalDataUpdate(element.id, result);
+      computer.pushExternalDataUpdate(element.id, [[element.id, result]]);
     } else {
       computer.pushExternalDataDelete(element.id);
     }

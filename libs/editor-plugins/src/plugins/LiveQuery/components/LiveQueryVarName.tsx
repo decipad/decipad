@@ -6,7 +6,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { useEditorChange } from '@decipad/react-contexts';
@@ -67,9 +67,9 @@ export const LiveQueryVarName: PlateComponent = ({
         label="Source"
         variableNames={useSourceLiveConnections()}
         selectedVariableName={parent?.[0].connectionBlockId}
-        onChangeVariableName={useElementMutatorCallback(
+        onChangeVariableName={usePathMutatorCallback(
           editor,
-          parent?.[0],
+          parent?.[1],
           'connectionBlockId'
         )}
       />
