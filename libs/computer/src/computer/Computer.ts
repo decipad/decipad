@@ -24,7 +24,6 @@ import {
 import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
-import produce from 'immer';
 import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -55,7 +54,6 @@ import type {
   NotebookResults,
   Program,
   ProgramBlock,
-  UserParseError,
 } from '../types';
 import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
 import { astToParseable } from './astToParseable';
@@ -85,19 +83,16 @@ interface ComputerOpts {
   requestDebounceMs: number;
 }
 
-type ParseErrorMap = Map<string, UserParseError>;
-
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ProgramBlock[] = [];
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
   public readonly requestDebounceMs: number;
-  private externalData = new BehaviorSubject<ExternalDataMap>(new Map());
+  private externalData = new BehaviorSubject<
+    Map<string, [id: string, injectedResult: Result.Result][]>
+  >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
-
-  /** @deprecated Imperative parse errors */
-  private imperativeParseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -149,11 +144,8 @@ export class Computer {
         }),
         map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
           ...computeReq,
-          program: [
-            ...program,
-            ...Array.from(extraBlocks.values(), (blocks) => blocks).flat(),
-          ],
-          externalData,
+          program: [...program, ...[...extraBlocks.values()].flat()],
+          externalData: [...externalData.values()].flat(),
         })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
@@ -690,9 +682,12 @@ export class Computer {
     }, true);
   }
 
-  public pushExternalDataUpdate(key: string, value: Result.Result): void {
+  public pushExternalDataUpdate(
+    key: string,
+    values: [string, Result.Result][]
+  ): void {
     const newValue = new Map(this.externalData.getValue());
-    newValue.set(key, value);
+    newValue.set(key, values);
     this.externalData.next(newValue);
   }
 
@@ -775,39 +770,6 @@ export class Computer {
   getLatestProgram(): Readonly<Program> {
     return this.latestProgram;
   }
-
-  /** @deprecated */
-  private updateImperativeParseError(
-    updater: (map: ParseErrorMap) => void
-  ): void {
-    const nextValue = produce(this.imperativeParseErrors.getValue(), updater);
-    this.imperativeParseErrors.next(nextValue);
-  }
-
-  /** @deprecated */
-  imperativelySetParseError(id: string, error: UserParseError): void {
-    this.updateImperativeParseError((map) => {
-      map.set(id, error);
-    });
-  }
-
-  /** @deprecated */
-  imperativelyUnsetParseError(id: string): void {
-    this.updateImperativeParseError((map) => {
-      map.delete(id);
-    });
-  }
-
-  /** @deprecated */
-  hasImperativelySetParseError(id: string): boolean {
-    return this.imperativeParseErrors.getValue().has(id);
-  }
-
-  /** @deprecated */
-  getImperativeParseError$ = listenerHelper(
-    this.imperativeParseErrors,
-    (errors, blockId: string) => errors.get(blockId)
-  );
 
   // locale
 
