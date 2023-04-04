@@ -136,12 +136,24 @@ export const NotebookList = ({
 
   const [openActionsId, setOpenActionsId] = useState<string>();
   return (
-    <div css={notebookListWrapperStyles} onPointerEnter={onPointerEnter}>
+    <div
+      css={[
+        notebookListWrapperStyles,
+        {
+          alignContent: `${
+            displayNotebooks.length || (!sharedRoute && !archivedRoute)
+              ? 'space-between'
+              : 'center'
+          }`,
+        },
+      ]}
+      onPointerEnter={onPointerEnter}
+    >
       <DragAndDropImportNotebook
         enabled={mainWorkspaceRoute}
         onImport={onImport}
       >
-        {showCTA && (
+        {showCTA && !sharedRoute && !archivedRoute && (
           <WorkspaceCTACardV2 onCreateNewNotebook={onCreateNotebook} />
         )}
         {displayNotebooks.length ? (
@@ -246,7 +258,6 @@ export const emptywRapperStyles = (showCTA: boolean) =>
 const notebookListWrapperStyles = css({
   padding: `2px ${notebookList.horizontalPadding}`,
   display: 'grid',
-  alignContent: 'space-between',
 });
 
 const noSearchWarningStyles = css(p13Medium, {
