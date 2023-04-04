@@ -7,7 +7,7 @@ import {
 import { Context, makeContext } from '..';
 import { Realm } from '../interpreter';
 import { fromJS } from '../value';
-import { build as t, InferError } from '../type';
+import { buildType as t, InferError } from '../type';
 import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
 
 let testRealm: Realm;
@@ -15,9 +15,9 @@ let testContext: Context;
 beforeEach(async () => {
   testContext = makeContext({
     initialGlobalScope: {
-      City: t.column(t.string(), 2, 'City'),
-      OtherDimension: t.column(t.string(), 2, 'OtherDimension'),
-      CoffeePrice: t.column(t.number(), 2, 'City'),
+      City: t.column(t.string(), 'City'),
+      OtherDimension: t.column(t.string(), 'OtherDimension'),
+      CoffeePrice: t.column(t.number(), 'City'),
     },
   });
 
@@ -90,30 +90,29 @@ describe('matrix op evaluation', () => {
 });
 
 describe('matrix op inference', () => {
-  it('infers the result of a match', async () => {
+  it('infers the result of a match', () => {
     expect(
-      await inferMatrixRef(
+      inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
       )
     ).toMatchObject({
-      columnSize: 'unknown',
       cellType: { type: 'number' },
     });
   });
 
-  it('propagates inference errors', async () => {
+  it('propagates inference errors', () => {
     expect(
-      await inferMatrixRef(
+      inferMatrixRef(
         testContext,
         matrixRef('MissingVar', [c('==', r('City'), l('Lisbon'))])
       )
     ).toMatchObject(t.impossible(InferError.missingVariable('MissingVar')));
   });
 
-  it('infers the matchers within', async () => {
+  it('infers the matchers within', () => {
     expect(
-      await inferMatrixRef(
+      inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('MissingVar'), l('Lisbon'))])
       )
@@ -122,7 +121,7 @@ describe('matrix op inference', () => {
     const typeErrorAST = c('+', l('str'), l(1));
 
     expect(
-      await inferMatrixRef(
+      inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), typeErrorAST)])
       )
@@ -135,7 +134,7 @@ describe('matrix op inference', () => {
     });
 
     expect(
-      await inferMatrixRef(
+      inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), l(1))])
       )
@@ -148,9 +147,9 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('ensures new matrix content matches the existing content', async () => {
+  it('ensures new matrix content matches the existing content', () => {
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -167,9 +166,9 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('ensures matcher has the correct dimension', async () => {
+  it('ensures matcher has the correct dimension', () => {
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -186,7 +185,7 @@ describe('matrix op inference', () => {
     });
 
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -203,8 +202,8 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('can be used to create a variable', async () => {
-    const newVariable = await inferMatrixAssign(
+  it('can be used to create a variable', () => {
+    const newVariable = inferMatrixAssign(
       testContext,
       matrixAssign('CreatedVar', [r('City')], l(1))
     );
@@ -215,9 +214,9 @@ describe('matrix op inference', () => {
     expect(testContext.stack.get('CreatedVar')).toBe(newVariable);
   });
 
-  it('ensures the dimension exists', async () => {
+  it('ensures the dimension exists', () => {
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign('CreatedVar', [r('UnknownSet')], l(1))
       )
@@ -267,7 +266,7 @@ describe('assigning multidimensional values', () => {
 
   it('can infer simple assignment', async () => {
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign('CoffeePrice', [r('City')], col(1, 2))
       )
@@ -279,7 +278,7 @@ describe('assigning multidimensional values', () => {
 
   it('can infer filtered assignment', async () => {
     expect(
-      await inferMatrixAssign(
+      inferMatrixAssign(
         testContext,
         matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(123))
       )

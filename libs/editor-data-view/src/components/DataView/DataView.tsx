@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
@@ -7,7 +7,8 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
+  useNodePath,
 } from '@decipad/editor-utils';
 import {
   AvailableSwatchColor,
@@ -20,6 +21,7 @@ import { useEditorStylesContext } from '@decipad/react-contexts';
 import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
+import { DataViewColumnHeader } from '../DataViewColumnHeader';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -30,12 +32,19 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
-  const saveExpandedGroups = useElementMutatorCallback(
+  const path = useNodePath(element);
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const saveColor = usePathMutatorCallback(editor, path, 'color');
+  const saveExpandedGroups = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'expandedGroups'
+  );
+  const saveRotated = usePathMutatorCallback(editor, path, 'rotate');
+  const saveAlternateRotation = usePathMutatorCallback(
+    editor,
+    path,
+    'alternateRotation'
   );
 
   const {
@@ -45,6 +54,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    selectedRoundings,
     onInsertColumn,
     availableColumns,
   } = useDataView({
@@ -61,6 +71,25 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onDelete();
   }, [onDelete]);
 
+  const rotate = element.rotate ?? false;
+  const headers = useMemo((): ReactNode[] => {
+    // optimization: these headers are only used on rotated data views
+    if (!rotate || !path) {
+      return [];
+    }
+    return element.children[1].children.map((header, index) => (
+      <DataViewColumnHeader
+        element={header}
+        attributes={{
+          'data-slate-node': 'element',
+          'data-slate-void': true,
+          ref: undefined,
+        }}
+        overridePath={[...path, 1, index]}
+      />
+    ));
+  }, [element.children, rotate, path]);
+
   return !deleted ? (
     <DraggableBlock
       element={element}
@@ -76,14 +105,22 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        onRotated={saveRotated}
+        rotate={rotate}
+        alternateRotation={element.alternateRotation ?? false}
+        onChangeAlternateRotation={saveAlternateRotation}
         data={
           (sortedColumns && tableName && (
             <DataViewData
               tableName={tableName}
               columns={sortedColumns}
               aggregationTypes={selectedAggregationTypes}
+              roundings={selectedRoundings}
               expandedGroups={element.expandedGroups}
               onChangeExpandedGroups={saveExpandedGroups}
+              rotate={rotate}
+              headers={headers}
+              alternateRotation={element.alternateRotation ?? false}
             />
           )) ||
           null

@@ -31,6 +31,7 @@ get /api/userkeyvalidations/:userkeyvalidationid/validate
 get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
+any /api/externaldatasources/db/:id/data
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export
@@ -198,6 +199,7 @@ fileattachments
 
 externaldatasources
   id *String
+  padId: String
 
 externaldatasourcekeys
   id *String
@@ -262,6 +264,10 @@ pads
   workspace_id *String
   sequence **Number
   name byWorkspace
+
+pads
+  workspace_id *String
+  name byWorkspaceOnly
 
 sections
   workspace_id *String
@@ -355,6 +361,10 @@ usertaggedresources
 fileattachments
   resource_uri *String
   name byResource
+
+externaldatasources
+  padId *String
+  name byPadId
 
 externaldatasourcekeys
   resource_uri *String

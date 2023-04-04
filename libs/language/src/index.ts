@@ -1,7 +1,7 @@
 /* istanbul ignore file: just config and re-export */
 import { operators } from './builtins';
 import type { Result } from './result';
-import { build as t, SerializedType, serializeType, Unit } from './type';
+import { buildType as t, SerializedType, serializeType, Unit } from './type';
 
 export { parseUTCDate, stringifyDate, Time, getDateFromAstForm } from './date';
 export {
@@ -48,7 +48,7 @@ export { serializeResult, validateResult } from './result';
 export * as Result from './result';
 export * from './run';
 export {
-  build as buildType,
+  buildType,
   convertToMultiplierUnit,
   deserializeType,
   InferError,
@@ -86,10 +86,15 @@ export type ExternalDataMap = Map<string, Result>;
 
 export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
+  syntax?: string;
+  example?: string;
+  formulaGroup?: string;
   type: SerializedType;
   name: string;
+  inTable?: string;
   explanation?: string;
   blockId?: string;
+  columnId?: string;
   isLocal?: boolean;
 }
 
@@ -98,7 +103,7 @@ let cachedBuiltins: AutocompleteName[] | null = null;
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
     cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
-      if (operator.operatorKind) {
+      if (operator.operatorKind || operator.hidden) {
         return [];
       }
       return {
@@ -107,6 +112,9 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         name,
         blockId: undefined,
         explanation: operator.explanation,
+        example: operator.example,
+        syntax: operator.syntax,
+        formulaGroup: operator.formulaGroup,
       };
     });
   }

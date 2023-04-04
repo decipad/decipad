@@ -4,11 +4,10 @@ import {
   APIGatewayProxyResultV2,
   APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
-import { trace } from '@decipad/backend-trace';
-
-type Handler = (
-  req: APIGatewayProxyEvent
-) => Promise<APIGatewayProxyStructuredResultV2 | string | undefined | void>;
+import { Handler } from '@decipad/backendtypes';
+import { captureException, trace } from '@decipad/backend-trace';
+import chalk from 'chalk';
+import { inspect } from 'util';
 
 export default (handler: Handler) => {
   return trace(
@@ -41,8 +40,16 @@ export default (handler: Handler) => {
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
+          await captureException(err);
           throw err; // throw error for wrapper to log and handle
         }
+        console.error(
+          chalk.yellow(
+            `User error caught while processing request:\n${inspect(
+              req
+            )}\nErr:\n${inspect(err)}`
+          )
+        );
         return {
           statusCode: err.output.statusCode,
           headers: getErrorHeaders(err.output.headers),

@@ -3,6 +3,7 @@
   "projects": {
     "backend": "apps/backend",
     "backend-analytics": "libs/backend-analytics",
+    "backend-external-db": "libs/backend-external-db",
     "backend-test-sandbox": "libs/backend-test-sandbox",
     "backend-trace": "libs/backend-trace",
     "backendtypes": "libs/backendtypes",
@@ -35,6 +36,7 @@
     "format": "libs/format",
     "fraction": "libs/fraction",
     "frontend": "apps/frontend",
+    "graphql-client": "libs/graphql-client",
     "graphqlresource": "libs/graphqlresource",
     "graphqlserver": "libs/graphqlserver",
     "import": "libs/import",

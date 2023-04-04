@@ -4,6 +4,7 @@ import {
   MyDescendant,
   MyNode,
   PlainText,
+  MyValue,
 } from '@decipad/editor-types';
 import { Path } from 'slate';
 import * as Y from 'yjs';
@@ -47,8 +48,8 @@ export function toSlateNode(element: SyncElement): MyNode {
  * Converts a SharedType to a Slate doc
  * @param doc
  */
-export function toSlateDoc(doc: SharedType): MyNode[] {
-  return doc.map(toSlateNode);
+export function toSlateDoc(doc: SharedType): MyValue {
+  return doc.map(toSlateNode) as MyValue;
 }
 
 /**
@@ -89,6 +90,18 @@ export function toSyncElement(node: MyElement | MyDescendant): SyncElement {
  */
 export function toSharedType(sharedType: SharedType, doc: MyElement[]): void {
   sharedType.insert(0, doc.map(toSyncElement));
+}
+
+/**
+ * Same as toShareType but takes in a singular element instead,
+ * to avoid DynamoDBs size limit.
+ */
+export function toSharedTypeSingular(
+  sharedType: SharedType,
+  doc: MyElement,
+  pos: number
+): void {
+  sharedType.insert(pos, [toSyncElement(doc)]);
 }
 
 /**

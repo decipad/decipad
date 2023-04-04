@@ -12,7 +12,6 @@ import {
   createCodeLinePlugin,
   createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
-  createDeduplicateElementIdsPlugin,
   createDisplayPlugin,
   createDividerPlugin,
   createDndSmartRefPlugin,
@@ -26,9 +25,9 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createLiveConnectionPlugin,
+  createLiveQueryPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
-  createMigrateStructuredInputs,
   createNavigationPlugin,
   createNormalizeCodeBlockPlugin,
   createNormalizeCodeLinePlugin,
@@ -54,9 +53,13 @@ import {
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
+  createTypeErrorHighlightPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
+  createDeduplicateElementIdsPlugin,
+  createDataMappingPlugin,
+  createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -81,7 +84,7 @@ import {
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
-import { createDndPlugin } from '@udecode/plate-ui-dnd';
+import { createDndPlugin } from '@udecode/plate-dnd';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -116,6 +119,8 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
+
+      createDataMappingPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,
@@ -180,14 +185,21 @@ export const plugins = ({
       createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
+      createLiveQueryPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
+      createTypeErrorHighlightPlugin(),
       createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+      // createConvertSmartRefsCursorPlugin(computer, [
+      //   ELEMENT_CODE_LINE,
+      //   ELEMENT_CODE_LINE_V2_CODE,
+      //   ELEMENT_TABLE_COLUMN_FORMULA,
+      // ]),
 
       // language
       createCodeLinePlugin(computer),

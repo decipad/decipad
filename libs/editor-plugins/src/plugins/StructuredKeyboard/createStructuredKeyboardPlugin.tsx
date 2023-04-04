@@ -101,6 +101,10 @@ export function createStructuredKeyboard(computer: Computer) {
               event.preventDefault();
               event.stopPropagation();
               anchorPath[1] = shortcut === 'move-right' ? 1 : 0;
+
+              // We remove the last part of the path so that we can
+              // select the WHOLE of the code element (including smart refs);
+              anchorPath.pop();
               setSelectionFullText(editor, anchorPath);
               return true;
             }
@@ -119,6 +123,7 @@ export function createStructuredKeyboard(computer: Computer) {
               shortcut === 'move-right'
                 ? getFirstNode(editor, moveTo)
                 : getLastNode(editor, moveTo);
+            path.pop();
             setSelectionFullText(editor, path);
             return true;
           case 'move-up':
@@ -132,7 +137,10 @@ export function createStructuredKeyboard(computer: Computer) {
             event.stopPropagation();
 
             // If the destination line is shorter, our offset could be out of range. Trim it
-            const maxOffset = getNodeString(nextNode.children[0]).length;
+            // anchorPath[1] will tell us if we are on the name of the code.
+            const maxOffset = getNodeString(
+              nextNode.children[anchorPath[1]]
+            ).length;
 
             const newSelectionPoint = {
               offset: Math.min(anchorOffset, maxOffset),

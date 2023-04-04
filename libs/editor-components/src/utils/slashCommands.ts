@@ -14,6 +14,7 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
+  insertDataMapping,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -29,6 +30,7 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
+import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -98,8 +100,26 @@ export const execute = ({
     case 'data-view':
       insertDataViewBelow(editor, path);
       break;
-    case 'plot':
-      insertPlotBelow(editor, path);
+    case 'live-query':
+      insertLiveQueryBelow(editor, path, getAvailableIdentifier);
+      break;
+    case 'pie-chart':
+      insertPlotBelow(editor, path, 'arc');
+      break;
+    case 'line-chart':
+      insertPlotBelow(editor, path, 'line');
+      break;
+    case 'bar-chart':
+      insertPlotBelow(editor, path, 'bar');
+      break;
+    case 'area-chart':
+      insertPlotBelow(editor, path, 'area');
+      break;
+    case 'scatter-plot':
+      insertPlotBelow(editor, path, 'point');
+      break;
+    case 'data-mapping':
+      insertDataMapping(editor, path, getAvailableIdentifier);
       break;
     case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);

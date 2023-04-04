@@ -25,13 +25,15 @@ import path from 'path';
 import handler from 'serve-handler';
 import getPort from 'get-port';
 import { tryImport } from '@decipad/import';
-import { getDefined } from '@decipad/utils';
+import { getDefined, timeout } from '@decipad/utils';
 import { createDataViewPlugin } from './plugins';
 import { useDataView, useDataViewLayoutData } from './hooks';
 import { Column, AggregationKind } from './types';
 
 type TestValue = [H1Element, DataViewElement];
 type TestEditor = PlateEditor<TestValue>;
+
+const maxRunBigTableTimeoutMs = 12_000 * (process.env.CI ? 2 : 1);
 
 const createEditor = (): TestEditor => {
   const editor = createPlateEditor<TestValue>({
@@ -128,10 +130,14 @@ const loadAndPushTable = async (
     typeof address === 'string'
       ? new URL(fileName, address)
       : new URL(fileName, `http://${address.address}:${address.port}/`);
-  const table = await tryImport(computer, url);
+  const table = await tryImport({ computer, url });
   expect(table).toHaveLength(1);
-  await act(() => {
-    computer.pushExternalDataUpdate('data-source', table[0].result);
+  await act(async () => {
+    if (table[0].result) {
+      computer.pushExternalDataUpdate('data-source', [
+        ['data-source', table[0].result],
+      ]);
+    }
 
     computer.pushCompute({
       program: [
@@ -151,6 +157,8 @@ const loadAndPushTable = async (
         },
       ],
     });
+
+    await timeout(0);
   });
 
   await server.close();
@@ -196,25 +204,35 @@ const runWithDataView = async ({
 };
 
 interface WithLayoutDataHookProps {
+  tableName: string;
   columns: Column[];
   aggregationTypes: (AggregationKind | undefined)[];
+  roundings: (string | undefined)[];
   expandedGroups: string[] | undefined;
+  preventExpansion: boolean;
   onLayoutDataResultChange: (
     result: ReturnType<typeof useDataViewLayoutData>
   ) => void;
 }
 
 const WithLayoutDataHook: FC<WithLayoutDataHookProps> = ({
+  tableName,
   columns,
   aggregationTypes,
+  roundings,
   expandedGroups,
+  preventExpansion,
   onLayoutDataResultChange,
 }) => {
-  const results = useDataViewLayoutData(
+  const results = useDataViewLayoutData({
+    tableName,
     columns,
     aggregationTypes,
-    expandedGroups
-  );
+    roundings,
+    expandedGroups,
+    preventExpansion,
+    rotate: false,
+  });
   useEffect(() => {
     onLayoutDataResultChange(results);
   }, [onLayoutDataResultChange, results]);
@@ -226,6 +244,7 @@ const runWithLayoutData = async ({
   waitForCallbackCount,
   computer,
   editor,
+  tableName,
   columns,
   aggregationTypes,
   expandedGroups,
@@ -233,6 +252,7 @@ const runWithLayoutData = async ({
   waitForCallbackCount: number;
   computer: Computer;
   editor: TestEditor;
+  tableName: string;
   columns: Column[];
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups: string[] | undefined;
@@ -242,8 +262,11 @@ const runWithLayoutData = async ({
     render(
       <WithProviders computer={computer} editor={editor}>
         <WithLayoutDataHook
+          tableName={tableName}
           columns={columns}
           aggregationTypes={aggregationTypes}
+          roundings={[]}
+          preventExpansion={false}
           expandedGroups={expandedGroups}
           onLayoutDataResultChange={(r) => {
             count -= 1;
@@ -298,6 +321,7 @@ describe('useDataView hook performance', () => {
       waitForCallbackCount: 2,
       computer,
       editor,
+      tableName: 'table',
       columns: getDefined(testResult.sortedColumns),
       aggregationTypes: getDefined(testResult.selectedAggregationTypes),
       expandedGroups: [],
@@ -315,7 +339,7 @@ describe('useDataView hook performance', () => {
       computer,
     });
     let elapsed = Date.now() - startTime;
-    expect(elapsed).toBeLessThanOrEqual(12_000);
+    expect(elapsed).toBeLessThanOrEqual(maxRunBigTableTimeoutMs);
     expect(testResult).toMatchSnapshot();
 
     startTime = Date.now();
@@ -323,12 +347,13 @@ describe('useDataView hook performance', () => {
       waitForCallbackCount: 2,
       computer,
       editor,
+      tableName: 'table',
       columns: getDefined(testResult.sortedColumns),
       aggregationTypes: getDefined(testResult.selectedAggregationTypes),
       expandedGroups: [],
     });
     elapsed = Date.now() - startTime;
-    expect(elapsed).toBeLessThanOrEqual(12_000);
+    expect(elapsed).toBeLessThanOrEqual(maxRunBigTableTimeoutMs);
 
     expect(layoutDataResult).toMatchSnapshot();
   }, 120_000);

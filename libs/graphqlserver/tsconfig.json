@@ -6,11 +6,13 @@
   "include": ["src"],
   "references": [
     { "path": "../backendtypes" },
+    { "path": "../backend-utils" },
     { "path": "../services" },
     { "path": "../tables" },
     { "path": "../graphqlresource" },
     { "path": "../config" },
     { "path": "../backend-trace" },
-    { "path": "../y-dynamodb" }
+    { "path": "../y-dynamodb" },
+    { "path": "../backend-resources" }
   ]
 }
