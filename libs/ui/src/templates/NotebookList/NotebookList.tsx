@@ -232,7 +232,7 @@ export const NotebookList = ({
             icon={<Generic />}
             primaryText={'No shared notebooks'}
             secondaryText={
-              'When someone shared a notebook with you they show up here'
+              'When someone shares a notebook with you they show up here'
             }
           />
         ) : (
