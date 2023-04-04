@@ -385,6 +385,8 @@ const Workspace: FC = () => {
         notebooks={showNotebooks}
         page={pageInfo}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
+        archivedRoute={isArchivePage}
+        sharedRoute={isSharedPage}
         onCreateNotebook={handleCreateNotebook}
         otherWorkspaces={allWorkspaces.filter(
           (workspace) => workspace.id !== currentWorkspace.id

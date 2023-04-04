@@ -69,6 +69,8 @@ type NotebookListProps = {
   readonly onPointerEnter?: () => void;
   readonly Heading: 'h1';
   readonly mainWorkspaceRoute?: boolean;
+  readonly archivedRoute?: boolean;
+  readonly sharedRoute?: boolean;
 } & Omit<ComponentProps<typeof DragAndDropImportNotebook>, 'children'> &
   Pick<ComponentProps<typeof NotebookListItem>, 'page'>;
 
@@ -84,6 +86,8 @@ export const NotebookList = ({
   page,
   mainWorkspaceRoute = false,
   onImport,
+  archivedRoute = false,
+  sharedRoute = false,
 
   onCreateNotebook = noop,
   otherWorkspaces = [],
@@ -198,17 +202,31 @@ export const NotebookList = ({
               })}
             </ol>
           </div>
-        ) : showCTA ? null : mainWorkspaceRoute ? (
+        ) : mainWorkspaceRoute ? (
           <div css={emptywRapperStyles(showCTA)}>
             <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
           </div>
+        ) : archivedRoute ? (
+          <DashboardDialogCTA
+            icon={<Generic />}
+            primaryText={'No archived notebooks'}
+            secondaryText={'When you archive a notebook they will show up here'}
+          />
+        ) : sharedRoute ? (
+          <DashboardDialogCTA
+            icon={<Generic />}
+            primaryText={'No shared notebooks'}
+            secondaryText={
+              'When someone shared a notebook with you they show up here'
+            }
+          />
         ) : (
           <div css={emptywRapperStyles(showCTA)}>
             <DashboardDialogCTA
               icon={<Generic />}
-              primaryText={'No documents to list'}
+              primaryText={'No notebooks to list'}
               secondaryText={
-                'When you create a document they will show up here'
+                'When you create a notebook they will show up here'
               }
             />
           </div>
