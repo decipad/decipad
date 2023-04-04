@@ -18,10 +18,8 @@ import {
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
-import { dateIterator } from 'libs/parse/src/seriesIterator';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
-import { useStore } from 'zustand';
 import { useOpenCreateData } from '../Connections';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
