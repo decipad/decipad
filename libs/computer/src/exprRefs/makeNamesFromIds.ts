@@ -8,7 +8,11 @@ import {
 import { memoizePrimitive } from '@decipad/utils';
 import produce from 'immer';
 import { Program, ProgramBlock } from '../types';
-import { getDefinedSymbol, getIdentifierString } from '../utils';
+import {
+  collectColumnNames,
+  getDefinedSymbol,
+  getIdentifierString,
+} from '../utils';
 import { removeLegacyTableColumnReferences } from './makeNamesFromIdsTechDebt';
 import { assertIsExprRef, getExprRef, isExprRef } from '.';
 
@@ -26,14 +30,18 @@ export const replaceExprRefsWithPrettyRefs = (
   const noLegacyTableColumnReferences =
     removeLegacyTableColumnReferences(autoAssigned);
 
-  // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
-  // exprRef_1234 = 1  --->  Value_1 = 1
-  // exprRef_Table_Column_ID  --->  Table.Column
-  const [renamed, generatedNames] = replaceAllBlockIdReferences(
+  // Col1 = 1; Table1.Col1 = 2 ---> Col1 = 1; Table1.Col1_1 = 2
+  const [unambiguousColumns, disambiguatedColumnNames] = disambiguateColumns(
     noLegacyTableColumnReferences
   );
 
-  return [renamed, new Set(generatedNames)];
+  // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
+  // exprRef_1234 = 1  --->  Value_1 = 1
+  // exprRef_Table_Column_ID  --->  Table.Column
+  const [renamed, generatedNames] =
+    replaceAllBlockIdReferences(unambiguousColumns);
+
+  return [renamed, new Set([...generatedNames, ...disambiguatedColumnNames])];
 };
 
 /** Make sure every non-assignment is an assignment to a block ID */
@@ -58,6 +66,58 @@ function plainExpressionsToAssignments(program: Program) {
       }
     })
   );
+}
+
+/** Make sure we have no column names that can be mixed up with variables.
+ *
+ * For instance
+ *
+ * VarName = ...
+ * TableName.VarName = ...
+ *
+ * Becomes
+ *
+ * VarName_1 = ...
+ * TableName.VarName = ...
+ * */
+function disambiguateColumns(program: Program): [Program, string[]] {
+  const allColumns = collectColumnNames(program);
+  const allVarNames = program.flatMap((block) => {
+    const stat = block.block?.args[0];
+    return (stat && getDefinedSymbol(stat, false)) || [];
+  });
+
+  const renames = new Map();
+
+  for (const { columnName: potentialConflict } of allColumns) {
+    if (allVarNames.includes(potentialConflict)) {
+      const renamed = tryVarNames(
+        potentialConflict,
+        (name) => !allVarNames.includes(name)
+      );
+      renames.set(potentialConflict, { renamed });
+    }
+  }
+
+  if (!renames.size) return [program, []];
+
+  const newProgram = produce(program, (program) => {
+    for (const block of program) {
+      const stat = block.block?.args[0];
+
+      const identifier =
+        stat && isIdentifier(stat?.args[0]) ? stat.args[0] : null;
+
+      if (identifier != null) {
+        const rename = renames.get(getIdentifierString(identifier));
+        if (rename != null) {
+          identifier.args[0] = rename.renamed;
+        }
+      }
+    }
+  });
+
+  return [newProgram, [...renames.values()]];
 }
 
 function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {

@@ -1,6 +1,11 @@
 import { AST, SyntaxError, BracketError, walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import { IdentifiedError, IdentifiedResult, ProgramBlock } from './types';
+import {
+  IdentifiedError,
+  IdentifiedResult,
+  Program,
+  ProgramBlock,
+} from './types';
 
 export const getStatement = (
   program: AST.Block[],
@@ -152,3 +157,36 @@ export const identifiedErrorToMessage = (error: IdentifiedError): string => {
     }
   }
 };
+
+export const collectColumnNames = (
+  program: Program
+): { tableName: string; columnName: string }[] =>
+  program.flatMap((block) => {
+    const stat = block.block?.args[0];
+    if (stat?.type === 'table') {
+      const [tName, ...colDefs] = stat.args;
+      return colDefs.flatMap((tableItem) => {
+        if (tableItem.type === 'table-column') {
+          const [cName] = tableItem.args;
+          return [
+            {
+              tableName: getIdentifierString(tName),
+              columnName: getIdentifierString(cName),
+            },
+          ];
+        }
+        return [];
+      });
+    }
+    if (stat?.type === 'table-column-assign') {
+      const [tName, colName] = stat.args;
+      return [
+        {
+          tableName: getIdentifierString(tName),
+          columnName: getIdentifierString(colName),
+        },
+      ];
+    }
+
+    return [];
+  });

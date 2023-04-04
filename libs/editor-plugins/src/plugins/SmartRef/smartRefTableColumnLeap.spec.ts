@@ -61,7 +61,7 @@ it('supports a variable name with the same name as a table', async () => {
             DeciNumber(1),
           ],
           Array [
-            DeciNumber(2),
+            DeciNumber(11),
           ],
         ],
       },
@@ -74,7 +74,7 @@ it('supports a variable name with the same name as a table', async () => {
       Object {
         "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber(2),
+          DeciNumber(11),
         ],
       },
     ]
@@ -84,63 +84,63 @@ it('supports a variable name with the same name as a table', async () => {
 it('supports a table column named the same as the table (1 - does not refer to it)', async () => {
   expect(await run(mkTable('TableName', 'TableName', 'Column1 + 1')))
     .toMatchInlineSnapshot(`
-      Array [
-        Object {
-          "type": table<Column1 = number, TableName = number>,
-          "value": Array [
-            Array [
-              DeciNumber(1),
-            ],
-            Array [
-              DeciNumber(2),
-            ],
-          ],
-        },
-        Object {
-          "type": column<number, indexed by TableName>,
-          "value": Array [
+    Array [
+      Object {
+        "type": table<Column1 = number, TableName = number>,
+        "value": Array [
+          Array [
             DeciNumber(1),
           ],
-        },
-        Object {
-          "type": column<number, indexed by TableName>,
-          "value": Array [
+          Array [
             DeciNumber(2),
           ],
-        },
-      ]
-    `);
+        ],
+      },
+      Object {
+        "type": column<number, indexed by TableName_1>,
+        "value": Array [
+          DeciNumber(1),
+        ],
+      },
+      Object {
+        "type": column<number, indexed by TableName_1>,
+        "value": Array [
+          DeciNumber(2),
+        ],
+      },
+    ]
+  `);
 });
 
 it('supports a table column named the same as the table (2 - tricky name used in its own definition)', async () => {
   expect(await run(mkTable('TableName', 'TableName', 'TableName.Column1 + 1')))
     .toMatchInlineSnapshot(`
-        Array [
-          Object {
-            "type": table<Column1 = number, TableName = number>,
-            "value": Array [
-              Array [
-                DeciNumber(1),
-              ],
-              Array [
-                DeciNumber(2),
-              ],
-            ],
-          },
-          Object {
-            "type": column<number, indexed by TableName>,
-            "value": Array [
-              DeciNumber(1),
-            ],
-          },
-          Object {
-            "type": column<number, indexed by TableName>,
-            "value": Array [
-              DeciNumber(2),
-            ],
-          },
-        ]
-      `);
+    Array [
+      Object {
+        "type": table<Column1 = number, TableName = number>,
+        "value": Array [
+          Array [
+            DeciNumber(1),
+          ],
+          Array [
+            DeciNumber(2),
+          ],
+        ],
+      },
+      Object {
+        "type": column<number, indexed by TableName_1>,
+        "value": Array [
+          DeciNumber(1),
+        ],
+      },
+      Object {
+        "type": column<number, indexed by TableName_1>,
+        "value": Array [
+          DeciNumber(2),
+        ],
+      },
+    ]
+  `);
 });
 
 it('supports a table column named the same as the table (3 - defined before)', async () => {
@@ -165,19 +165,19 @@ it('supports a table column named the same as the table (3 - defined before)', a
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(1),
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(2),
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(3),
         ],
@@ -214,19 +214,19 @@ it('supports a table column named the same as the table (4 - defined after)', as
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(1),
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(2),
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(99999),
         ],
@@ -258,13 +258,13 @@ it('supports a table column named the same as the table (5 - defined after)', as
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(1),
         ],
       },
       Object {
-        "type": column<number, indexed by TableName>,
+        "type": column<number, indexed by TableName_1>,
         "value": Array [
           DeciNumber(42),
         ],

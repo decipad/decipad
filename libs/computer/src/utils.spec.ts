@@ -1,5 +1,11 @@
 import { parseStatementOrThrow } from '@decipad/language';
-import { findSymbolsUsed, getDefinedSymbol, setIntersection } from './utils';
+import { getIdentifiedBlocks } from './testUtils';
+import {
+  collectColumnNames,
+  findSymbolsUsed,
+  getDefinedSymbol,
+  setIntersection,
+} from './utils';
 
 it('figures out what symbol a statement creates, if any', () => {
   expect(getDefinedSymbol(parseStatementOrThrow('A=1'))).toEqual('A');
@@ -38,4 +44,25 @@ it('figures out what symbols a statement uses, if any', () => {
     'Hello',
     'Table',
   ]);
+});
+
+it('locates all column names', () => {
+  const program = getIdentifiedBlocks(
+    'CodeTable = { CodeTableColumn = 1 }',
+    'Table = {}',
+    'Table.Col1 = 1'
+  );
+
+  expect(collectColumnNames(program)).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "columnName": "CodeTableColumn",
+        "tableName": "CodeTable",
+      },
+      Object {
+        "columnName": "Col1",
+        "tableName": "Table",
+      },
+    ]
+  `);
 });

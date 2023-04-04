@@ -223,7 +223,7 @@ it('naming conflicts (2)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1)
+      (def Column1_1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -285,7 +285,7 @@ it('naming conflicts (using IDs to refer)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1)
+      (def Column1_1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -324,7 +324,7 @@ it('naming conflicts (using IDs to refer) (2)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1)
+      (def Column1_1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -338,6 +338,53 @@ it('naming conflicts (using IDs to refer) (2)', () => {
       "(assign
       (def Value_2)
       (prop (ref Table2).Column1))",
+    ]
+  `);
+});
+
+it('naming conflicts (using IDs to refer) (3)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Column1 = 2',
+      'Table1.Column1 = 2',
+      'Table1.Column2 = exprRef_block_1'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1)",
+      "(assign
+      (def Column1_1)
+      2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1_1))",
+    ]
+  `);
+});
+
+it('naming conflicts (using IDs to refer) (4)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Column1 = 2',
+      'Table1.Column1 = 2',
+      'Table2 = { Column1 = exprRef_block_1 }'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1)",
+      "(assign
+      (def Column1_1)
+      2)",
+      "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
+      "(table Table2
+      Column1 (ref Column1_1))",
     ]
   `);
 });
