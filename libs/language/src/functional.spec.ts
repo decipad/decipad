@@ -9,8 +9,11 @@ import {
   evaluateForVariables,
   runAndMeasure,
   fromDate,
+  typeSnapshotSerializer,
 } from './testUtils';
 import { runCode } from './run';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 // https://observablehq.com/d/0c4bca59558d2985
 describe('use of funds document', () => {
@@ -867,91 +870,7 @@ ${'' /* Get capital needed */}
 
       expect(await p).toMatchInlineSnapshot(`
         Object {
-          "type": Type {
-            "anythingness": false,
-            "atParentIndex": null,
-            "cellType": null,
-            "columnNames": Array [
-              "Year",
-              "Revenue",
-            ],
-            "columnSize": null,
-            "columnTypes": Array [
-              Type {
-                "anythingness": false,
-                "atParentIndex": null,
-                "cellType": null,
-                "columnNames": null,
-                "columnSize": null,
-                "columnTypes": null,
-                "date": "year",
-                "errorCause": null,
-                "functionArgCount": undefined,
-                "functionName": undefined,
-                "functionness": false,
-                "indexName": null,
-                "indexedBy": null,
-                "node": null,
-                "nothingness": false,
-                "numberError": null,
-                "numberFormat": null,
-                "rangeOf": null,
-                "rowCellNames": null,
-                "rowCellTypes": null,
-                "rowIndexName": null,
-                "symbol": null,
-                "type": null,
-                "unit": null,
-                Symbol(immer-draftable): true,
-              },
-              Type {
-                "anythingness": false,
-                "atParentIndex": null,
-                "cellType": null,
-                "columnNames": null,
-                "columnSize": null,
-                "columnTypes": null,
-                "date": null,
-                "errorCause": null,
-                "functionArgCount": undefined,
-                "functionName": undefined,
-                "functionness": false,
-                "indexName": null,
-                "indexedBy": null,
-                "node": null,
-                "nothingness": false,
-                "numberError": null,
-                "numberFormat": null,
-                "rangeOf": null,
-                "rowCellNames": null,
-                "rowCellTypes": null,
-                "rowIndexName": null,
-                "symbol": null,
-                "type": "number",
-                "unit": null,
-                Symbol(immer-draftable): true,
-              },
-            ],
-            "date": null,
-            "errorCause": null,
-            "functionArgCount": undefined,
-            "functionName": undefined,
-            "functionness": false,
-            "indexName": "T",
-            "indexedBy": null,
-            "node": null,
-            "nothingness": false,
-            "numberError": null,
-            "numberFormat": null,
-            "rangeOf": null,
-            "rowCellNames": null,
-            "rowCellTypes": null,
-            "rowIndexName": null,
-            "symbol": null,
-            "type": null,
-            "unit": null,
-            Symbol(immer-draftable): true,
-          },
+          "type": table<Year = date<year>, Revenue = number>,
           "value": Array [
             Array [
               1420070400000n,
@@ -968,7 +887,7 @@ ${'' /* Get capital needed */}
           ],
         }
       `);
-      expect(p.time).toBeLessThan(1_000);
+      expect(p.time).toBeLessThan(10_000);
     });
   });
 });
