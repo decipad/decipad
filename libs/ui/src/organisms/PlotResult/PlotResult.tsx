@@ -35,6 +35,9 @@ export const PlotResult = ({
   // For some reason, react-vega seems to add 10px to the width.
   const width = slimBlockWidth - 10;
 
+  console.log('data spec: ', data);
+  console.log('vega spec: ', spec);
+
   return (
     <VegaLite
       css={styles}

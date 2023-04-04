@@ -28,6 +28,7 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
+  setY2ColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
@@ -112,6 +113,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     path,
     'thetaColumnName'
   );
+  const setY2ColumnName = usePathMutatorCallback(editor, path, 'y2ColumnName');
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
   const plotParams: PlotParams = useMemo(
@@ -128,6 +130,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setColorColumnName,
       setThetaColumnName,
       setColorScheme,
+      setY2ColumnName,
       ...element,
       setShape: setMarkType,
       shape,
@@ -143,6 +146,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setThetaColumnName,
       setXColumnName,
       setYColumnName,
+      setY2ColumnName,
       shape,
       source,
     ]

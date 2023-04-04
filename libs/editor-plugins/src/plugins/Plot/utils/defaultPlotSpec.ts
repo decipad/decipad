@@ -48,7 +48,6 @@ export const defaultPlotSpec = (
   if (type?.kind !== 'table' || !spec) {
     return spec;
   }
-
   // pie charts
   if (spec.mark.type === 'arc') {
     const exclude: ExclusionList = [];

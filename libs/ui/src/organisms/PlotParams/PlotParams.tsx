@@ -70,6 +70,8 @@ export interface PlotParamsProps {
   readonly setColorScheme: StringSetter;
   readonly shape: string;
   readonly setShape: StringSetter;
+  readonly y2ColumnName: string;
+  readonly setY2ColumnName: StringSetter;
 }
 
 const wrapperContainerStyles = css({
@@ -110,7 +112,8 @@ type SubMenuKey =
   | 'value'
   | 'point-size'
   | 'color-scheme_monochrome'
-  | 'color-scheme_multicolor';
+  | 'color-scheme_multicolor'
+  | 'value2';
 
 type ColorSchemeUniqueName = keyof typeof colorSchemes;
 
@@ -143,6 +146,8 @@ export const PlotParams = ({
   setColorScheme,
   shape,
   setShape,
+  y2ColumnName,
+  setY2ColumnName,
 }: PlotParamsProps): ReturnType<FC> => {
   const [open, setOpen] = useState<SubMenuKey | null>(null);
 
@@ -199,7 +204,21 @@ export const PlotParams = ({
         }
         break;
       }
-      case 'bar':
+      case 'bar': {
+        if (!xColumnName) {
+          setXColumnName(columnNameOptions[0]);
+        }
+        if (!yColumnName) {
+          setYColumnName(columnNameOptions[1]);
+        }
+
+        if (!y2ColumnName && columnNameOptions.length > 2) {
+          setY2ColumnName(columnNameOptions[2]);
+        }
+
+        break;
+      }
+
       case 'area':
       case 'point':
       case 'line': {
@@ -226,6 +245,8 @@ export const PlotParams = ({
     thetaColumnName,
     xColumnName,
     yColumnName,
+    setY2ColumnName,
+    y2ColumnName,
   ]);
 
   return (
@@ -496,6 +517,33 @@ export const PlotParams = ({
                 </MenuItem>
               ))}
             </MenuList>
+            {markType === 'bar' && (
+              <MenuList
+                key="value2"
+                open={open === 'value2'}
+                onChangeOpen={onChangeOpen('value2')}
+                itemTrigger={
+                  <TriggerMenuItem
+                    icon={<List />}
+                    selectedPreview={y2ColumnName}
+                  >
+                    Value 2
+                  </TriggerMenuItem>
+                }
+              >
+                {columnNameOptions.map((columnNameOption) => (
+                  <MenuItem
+                    key={columnNameOption}
+                    onSelect={() => {
+                      setY2ColumnName(columnNameOption);
+                    }}
+                    data-testid={`chart__settings__group_by__${columnNameOption}`}
+                  >
+                    <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  </MenuItem>
+                ))}
+              </MenuList>
+            )}
           </>
         )}
         {(shapes.includes(markType) || markType === 'area') && (

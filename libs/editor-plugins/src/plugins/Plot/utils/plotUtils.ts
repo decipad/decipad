@@ -16,6 +16,7 @@ export type DisplayProps = {
   sizeColumnName: string;
   colorColumnName: string;
   thetaColumnName: string;
+  y2ColumnName: string;
   colorScheme?: string;
 };
 
@@ -40,6 +41,7 @@ interface PlotConfig {
     color?: {
       scheme?: string;
       legend?: unknown;
+      field?: string;
     };
   };
   style?: {
@@ -151,7 +153,7 @@ type EncodingSpec =
       axis?: Axis;
       legend?: null | undefined;
     };
-type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
+type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta' | 'y2' | 'xOffset';
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
   xColumnName: 'x',
@@ -159,6 +161,7 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   sizeColumnName: 'size',
   colorColumnName: 'color',
   thetaColumnName: 'theta',
+  // xOffsetColumnName: 'xOffset',
 };
 
 const hasGrid: Record<EncodingKey, boolean> = {
@@ -167,6 +170,8 @@ const hasGrid: Record<EncodingKey, boolean> = {
   size: false,
   color: false,
   theta: false,
+  y2: false,
+  xOffset: false,
 };
 
 const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
@@ -207,6 +212,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.sizeColumnName,
     displayProps.colorColumnName,
     displayProps.thetaColumnName,
+    displayProps.y2ColumnName,
   ].filter(Boolean);
 }
 
@@ -306,6 +312,17 @@ export function specFromType(
     },
     {} as Record<EncodingKey, EncodingSpec>
   );
+
+  if (displayProps.y2ColumnName) {
+    encoding.color = {
+      field: '__columnName',
+      type: 'nominal',
+    };
+    encoding.xOffset = {
+      field: '__columnName',
+      // type: 'nominal',
+    };
+  }
 
   if (encoding.color && !encoding.color.scale) {
     encoding.color.scale = {
@@ -426,6 +443,7 @@ export function resultToPlotResultData(
   }
   const tableValue = value as ResultTable;
   const columnNames = relevantColumnNames(displayProps);
+
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
     columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
       const index = type.columnNames.indexOf(columnName);
@@ -436,7 +454,35 @@ export function resultToPlotResultData(
     const [columnType, values] = columnsTypesAndResults[index];
     returnValue[columnName] = toPlotColumn(columnType, values);
   });
-  return { table: makeWide(returnValue) };
+  // generate addiotinal register
+  const temptable = makeWide(returnValue);
+
+  if (displayProps.y2ColumnName) {
+    return {
+      table: prepareForAdditionalColumn(temptable, [
+        displayProps.yColumnName,
+        displayProps.y2ColumnName,
+      ]),
+    };
+  }
+
+  return { table: temptable };
+}
+
+function prepareForAdditionalColumn(
+  table: Row[],
+  columnNames: string[]
+): Row[] {
+  return columnNames
+    .map((columnName) => {
+      return table.map((tableRow: Row) => {
+        return {
+          ...tableRow,
+          __columnName: columnName,
+        };
+      });
+    })
+    .flat(1);
 }
 
 function findWideDataDomain(key: string, data: Row[]): [number, number] | void {
