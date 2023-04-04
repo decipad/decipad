@@ -31,6 +31,7 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
+import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -104,6 +105,8 @@ export const execute = ({
       break;
     case 'open-integration':
       dataIntegrationStore.changeOpen(true);
+    case 'live-query':
+      insertLiveQueryBelow(editor, path, getAvailableIdentifier);
       break;
     case 'pie-chart':
       insertPlotBelow(editor, path, 'arc');
