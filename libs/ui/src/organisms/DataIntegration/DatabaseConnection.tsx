@@ -3,12 +3,29 @@ import { css } from '@emotion/react';
 import { dividerStyles, inputStyles } from '.';
 import { p13Bold } from '../../primitives';
 
-export const DatabaseConnection: FC = () => {
+export type DbParams = {
+  connectionString: string;
+};
+
+interface DatabaseConnectionProps {
+  values: DbParams;
+  setValues: (v: Partial<DbParams>) => void;
+}
+
+export const DatabaseConnection: FC<DatabaseConnectionProps> = ({
+  values,
+  setValues,
+}) => {
   return (
     <div css={wrapperStyles}>
       <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
         <label css={labelStyles}>URL</label>
-        <input css={inputStyles} placeholder="mysql://" />
+        <input
+          css={inputStyles}
+          placeholder="mysql://"
+          value={values.connectionString}
+          onChange={(e) => setValues({ connectionString: e.target.value })}
+        />
       </div>
 
       <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />

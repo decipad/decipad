@@ -1,8 +1,9 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
-import { Close } from '../../icons';
+import { Close, Warning } from '../../icons';
 import { grey100, grey300, p12Medium, p13Bold } from '../../primitives';
+import { MessageBlock } from './MessageBlock';
 
 interface DataSource {
   name: string;
@@ -52,12 +53,18 @@ const dataSources: Record<string, DataSource> = {
   },
 };
 
-export const IntegrationModalDialog: FC = () => {
+interface IntegrationModalDialogProps {
+  onSelectSource: () => void;
+}
+
+export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
+  onSelectSource,
+}) => {
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => (
-          <div css={dataCardStyles} key={source.name}>
+          <div css={dataCardStyles} key={source.name} onClick={onSelectSource}>
             <div>{source.icon}</div>
             <span>{source.name}</span>
           </div>
@@ -80,6 +87,12 @@ export const IntegrationModalDialog: FC = () => {
           <Button type="primary">Choose file...</Button>
         </div>
       </div>
+      <MessageBlock
+        type="warning"
+        icon={<Warning />}
+        title="Current Data Import Limits"
+        message="We support data up to a maximum size of 200.000 cells (e.g. 10.000 rows by 20 columns, or 20.000 rows by 10 columns, etc.). If you want to import a larger dataset, contact us directly."
+      />
     </div>
   );
 };

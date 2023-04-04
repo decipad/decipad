@@ -2,14 +2,24 @@ import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { grey100, grey700, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
+import { Button } from '../../atoms';
 
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
+
+  onConnect: () => void;
+  isConnectShown?: boolean;
+  isConnectDisabled?: boolean;
 }
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
-> = ({ children }) => {
+> = ({
+  isConnectShown = false,
+  isConnectDisabled = false,
+  onConnect,
+  children,
+}) => {
   return (
     <div css={wrapperStyles}>
       <div css={titleStyles}>
@@ -20,6 +30,25 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       <hr css={dividerStyles} />
       {children}
+      <div css={bottomBarStyles}>
+        <div>
+          <Button type="primary">Abort</Button>
+        </div>
+        <div>
+          <Button type="text">Contact Support</Button>
+        </div>
+        {isConnectShown && (
+          <div css={connectStyles}>
+            <Button
+              type="primaryBrand"
+              disabled={isConnectDisabled}
+              onClick={onConnect}
+            >
+              Connect
+            </Button>
+          </div>
+        )}
+      </div>
     </div>
   );
 };
@@ -29,7 +58,7 @@ const wrapperStyles = css({
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
-  height: '650px',
+  height: '600px',
   padding: '32px',
   gap: '12px',
 
@@ -56,4 +85,16 @@ export const dividerStyles = css({
   width: '100%',
   border: `1px solid ${grey100.hex}`,
   borderRadius: '4px',
+});
+
+const bottomBarStyles = css({
+  marginTop: 'auto',
+  width: '100%',
+
+  display: 'flex',
+  gap: '20px',
+});
+
+const connectStyles = css({
+  marginLeft: 'auto',
 });
