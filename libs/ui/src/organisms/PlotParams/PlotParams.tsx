@@ -5,6 +5,7 @@ import {
   AreaChart,
   BarChart,
   Brush,
+  Generic,
   LineChart,
   List,
   PieChart,
@@ -310,7 +311,9 @@ export const PlotParams = ({
             open={open === 'shape'}
             onChangeOpen={onChangeOpen('shape')}
             itemTrigger={
-              <TriggerMenuItem selectedPreview={shape}>Shape</TriggerMenuItem>
+              <TriggerMenuItem icon={<Generic />} selectedPreview={shape}>
+                Shape
+              </TriggerMenuItem>
             }
           >
             {shapes.map((s) => {
