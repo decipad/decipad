@@ -1,7 +1,8 @@
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { Button } from '../../atoms';
+import { Button, VoidBlock } from '../../atoms';
 import { LeftArrow, RightArrow } from '../../icons';
+import { PositiveIntegerInput } from '../../molecules';
 
 const paginationControlWrapperStyles = css({
   display: 'flex',
@@ -29,34 +30,38 @@ export const PaginationControl: FC<PaginationControlProps> = ({
 }) => {
   return (
     <div css={paginationControlWrapperStyles}>
-      <Button
-        disabled={page <= startAt}
-        onClick={useCallback(
-          () => onPageChange(page - 1),
-          [onPageChange, page]
-        )}
-      >
-        <span css={iconWrapperStyles}>
-          <LeftArrow title={`Go to page ${page - 1}`} />
-        </span>
-      </Button>
-      {/* <PositiveIntegerInput
+      <VoidBlock>
+        <Button
+          disabled={page <= startAt}
+          onClick={useCallback(
+            () => onPageChange(page - 1),
+            [onPageChange, page]
+          )}
+        >
+          <span css={iconWrapperStyles}>
+            <LeftArrow title={`Go to page ${page - 1}`} />
+          </span>
+        </Button>
+      </VoidBlock>
+      <PositiveIntegerInput
         value={page}
-        onNumberChange={onPageChange}
+        onChange={onPageChange}
         min={startAt}
         max={maxPages}
-      /> */}
-      <Button
-        disabled={page >= maxPages}
-        onClick={useCallback(
-          () => onPageChange(page + 1),
-          [onPageChange, page]
-        )}
-      >
-        <span css={iconWrapperStyles}>
-          <RightArrow />
-        </span>
-      </Button>
+      />
+      <VoidBlock>
+        <Button
+          disabled={page >= maxPages}
+          onClick={useCallback(
+            () => onPageChange(page + 1),
+            [onPageChange, page]
+          )}
+        >
+          <span css={iconWrapperStyles}>
+            <RightArrow />
+          </span>
+        </Button>
+      </VoidBlock>
     </div>
   );
 };

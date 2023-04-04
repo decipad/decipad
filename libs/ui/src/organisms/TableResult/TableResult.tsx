@@ -66,14 +66,17 @@ export const TableResult = ({
 
   // pagination
   const [page, setPage] = useState(1);
+  console.log('page', page);
   const totalRowCount = useMemo(() => value[0]?.length, [value]);
   const rowOffset = useMemo(() => (page - 1) * MAX_ROWS_PER_PAGE, [page]);
+  console.log('rowOffset', rowOffset);
   const presentRowCount = Math.min(
     totalRowCount - rowOffset,
     MAX_ROWS_PER_PAGE
   );
   const valuesForPage = useMemo(
-    () => value.map((col) => col.slice(rowOffset, MAX_ROWS_PER_PAGE)),
+    () =>
+      value.map((col) => col.slice(rowOffset, rowOffset + MAX_ROWS_PER_PAGE)),
     [rowOffset, value]
   );
 
