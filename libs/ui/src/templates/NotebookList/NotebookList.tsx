@@ -148,7 +148,9 @@ export const NotebookList = ({
               : 'center'
           }`,
           [workspaceCTAScreenQuery]: {
-            alignContent: 'center',
+            alignContent: `${
+              displayNotebooks.length ? 'space-between' : 'center'
+            }`,
           },
         },
       ]}
