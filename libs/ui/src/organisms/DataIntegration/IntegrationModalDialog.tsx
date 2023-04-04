@@ -2,13 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
-import {
-  grey100,
-  grey700,
-  p12Medium,
-  p13Bold,
-  p15Medium,
-} from '../../primitives';
+import { grey100, p12Medium, p13Bold } from '../../primitives';
 
 interface DataSource {
   name: string;
@@ -58,16 +52,16 @@ const dataSources: Record<string, DataSource> = {
   },
 };
 
-export const DataIntegrationModel: FC = () => {
+export const IntegrationModalDialog: FC = () => {
   return (
-    <div css={wrapperStyles}>
-      <div css={titleStyles}>
-        <span>🐙 Import Data</span>
-        <div css={iconStyles}>
-          <Close />
-        </div>
-      </div>
-      <hr css={dividerStyles} />
+    <div
+      css={{
+        width: '100%',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: '8px',
+      }}
+    >
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => (
           <div css={dataCardStyles} key={source.name}>
@@ -96,40 +90,6 @@ export const DataIntegrationModel: FC = () => {
     </div>
   );
 };
-
-const wrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  alignItems: 'center',
-  width: '740px',
-  height: '650px',
-  padding: '32px',
-  gap: '12px',
-
-  border: `1px solid ${grey100.hex}`,
-  borderRadius: '12px',
-
-  backgroundColor: 'white',
-});
-
-const titleStyles = css(p15Medium, {
-  color: grey700.rgb,
-
-  width: '100%',
-  display: 'flex',
-  justifyContent: 'space-between',
-});
-
-const iconStyles = css({
-  width: '16px',
-  height: '16px',
-});
-
-const dividerStyles = css({
-  width: '100%',
-  border: `1px solid ${grey100.hex}`,
-  borderRadius: '4px',
-});
 
 const dataGridStyles = css({
   width: '100%',

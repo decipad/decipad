@@ -1,16 +1,27 @@
 import { FC } from 'react';
 import { create } from 'zustand';
 import * as Dialog from '@radix-ui/react-dialog';
-import { DataIntegrationModel } from '@decipad/ui';
+import {
+  IntegrationModalDialog,
+  WrapperIntegrationModalDialog,
+} from '@decipad/ui';
+
+type ConnectionTypes = 'sql' | 'api' | 'file';
 
 interface CreateDataStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
+
+  connectionType?: ConnectionTypes;
+  setConnectionType: (v: ConnectionTypes) => void;
 }
 
 export const useOpenCreateData = create<CreateDataStore>((set) => ({
   open: false,
   changeOpen: (v) => set(() => ({ open: v })),
+
+  connectionType: undefined,
+  setConnectionType: (v) => set(() => ({ connectionType: v })),
 }));
 
 export const AddConnection: FC = () => {
@@ -43,7 +54,9 @@ export const AddConnection: FC = () => {
             alignItems: 'center',
           }}
         >
-          <DataIntegrationModel />
+          <WrapperIntegrationModalDialog>
+            <IntegrationModalDialog />
+          </WrapperIntegrationModalDialog>
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
