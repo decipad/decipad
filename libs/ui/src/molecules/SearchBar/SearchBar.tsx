@@ -11,7 +11,6 @@ import {
 } from 'use-query-params';
 import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
 import * as icons from '../../icons';
-import { smallestDesktop } from '../../primitives';
 import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
 import { MenuList } from '../MenuList/MenuList';
@@ -183,7 +182,7 @@ const searchBarStyles = css({
   alignContent: 'center',
   justifyContent: 'space-between',
   height: '100%',
-  [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
+  [`@media (max-width: 1000px)`]: {
     display: 'none',
   },
 });
