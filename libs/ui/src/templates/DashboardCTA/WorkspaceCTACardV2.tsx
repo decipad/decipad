@@ -26,7 +26,7 @@ const CTAStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '16px',
-  margin: '16px 0px',
+  margin: '0px 0px 16px',
   [workspaceCTAScreenQuery]: {
     display: 'none',
   },

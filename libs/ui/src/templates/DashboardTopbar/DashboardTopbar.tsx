@@ -31,15 +31,7 @@ export const DashboardTopbar = ({
       })}
     >
       <div
-        css={[
-          dashboardTopbarWrapperStyles,
-          displaySearchBoxBorder && {
-            borderBottom: `1px solid ${cssVar('borderColor')}`,
-            [smallScreenQuery]: {
-              borderBottom: 0,
-            },
-          },
-        ]}
+        css={[dashboardTopbarWrapperStyles, displaySearchBoxBorder && {}]}
         onPointerEnter={onPointerEnter}
       >
         <div css={leftStyles}>

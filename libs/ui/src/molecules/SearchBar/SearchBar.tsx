@@ -52,7 +52,7 @@ export const SearchBar = (): ReturnType<FC> => {
         <span css={css({ width: '100%' })}>
           <InputField
             type="search"
-            placeholder="Search for notebooks, e.g. sales -qbr"
+            placeholder="Search for Notebooks"
             value={search}
             onChange={setSearch}
           />
