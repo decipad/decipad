@@ -1,0 +1,21 @@
+mutation ChangeWorkspaceAccessLevel(
+  $workspaceId: ID!
+  $userId: ID!
+  $email: String!
+  $permissionType: PermissionType!
+  $canComment: Boolean!
+) {
+  unshareWorkspaceWithUser(id: $workspaceId, userId: $userId) {
+    id
+  }
+
+  shareWorkspaceWithEmail(
+    id: $workspaceId
+    email: $email
+    permissionType: $permissionType
+    canComment: $canComment
+  ) {
+    id
+    ...WorkspaceMembers
+  }
+}

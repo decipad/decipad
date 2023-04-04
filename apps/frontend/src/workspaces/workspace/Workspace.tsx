@@ -31,6 +31,7 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import {
+  useChangeWorkspaceAccessLevelMutation,
   useCreateNotebookMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
@@ -43,7 +44,9 @@ import {
   useMoveNotebookMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
+  useShareWorkspaceWithEmailMutation,
   useUnarchiveNotebookMutation,
+  useUnshareWorkspaceWithUserMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
   useUpdateSectionAddNotebookMutation,
@@ -261,6 +264,10 @@ const Workspace: FC = () => {
       ).map(makeIcons),
     [workspaceData?.padsSharedWithMe?.items]
   );
+
+  const [, shareWorkspace] = useShareWorkspaceWithEmailMutation();
+  const [, unshareWorkspace] = useUnshareWorkspaceWithUserMutation();
+  const [, changeWorkspaceAccess] = useChangeWorkspaceAccessLevelMutation();
 
   const showNotebooks = useMemo(
     () =>
@@ -517,6 +524,53 @@ const Workspace: FC = () => {
             element={
               <EditWorkspaceModal
                 Heading="h1"
+                workspaceMembers={{
+                  workspaceId: currentWorkspace.id,
+                  workspaceMembers: currentWorkspace.access?.users || [],
+                  onInvite: async (id, email, permissionType) => {
+                    shareWorkspace({
+                      workspaceId: id,
+                      email,
+                      permissionType: permissionType as any,
+                      canComment: true,
+                    }).catch((err) => {
+                      console.error('Failed to share workspace. Error:', err);
+                      toast('Failed to share workspace.', 'error');
+                    });
+                  },
+                  onRevoke: async (id, userId) => {
+                    unshareWorkspace({
+                      workspaceId: id,
+                      userId,
+                    }).catch((err) => {
+                      console.error(
+                        'Failed to revoke workspace access. Error:',
+                        err
+                      );
+                      toast('Failed to revoke workspace access.', 'error');
+                    });
+                  },
+                  onPermissionChange: async (
+                    id,
+                    userId,
+                    email,
+                    permissionType
+                  ) => {
+                    changeWorkspaceAccess({
+                      workspaceId: id,
+                      userId,
+                      email,
+                      permissionType: permissionType as any,
+                      canComment: true,
+                    }).catch((err) => {
+                      console.error(
+                        'Failed to change workspace permission. Error:',
+                        err
+                      );
+                      toast('Failed to change workspace permission.', 'error');
+                    });
+                  },
+                }}
                 name={currentWorkspace.name}
                 allowDelete={
                   workspaceData?.workspaces &&

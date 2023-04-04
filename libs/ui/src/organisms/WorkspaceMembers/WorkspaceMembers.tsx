@@ -1,0 +1,245 @@
+import { css } from '@emotion/react';
+import { Button, CollabMember, InputField, MenuItem } from '../../atoms';
+import { useCallback, useState } from 'react';
+import { PermissionType } from '../../types';
+import { Check, Ellipsis, Loading } from '../../icons';
+import { NotebookAvatar } from '../../molecules/NotebookAvatars/NotebookAvatars';
+import { CollabMembershipDropdown, MenuList } from '../../molecules';
+import {
+  cssVar,
+  p12Medium,
+  p13Medium,
+  p14Medium,
+  red500,
+} from '../../primitives';
+
+type WorkspaceMembersProps = {
+  workspaceId: string;
+  workspaceMembers: NotebookAvatar[];
+  onInvite: (
+    workspaceId: string,
+    email: string,
+    permission: PermissionType
+  ) => void;
+  onRevoke: (workspaceId: string, userId: string) => void;
+  onPermissionChange: (
+    workspaceId: string,
+    userId: string,
+    email: string,
+    permission: PermissionType
+  ) => void;
+};
+
+const CheckMark = () => <Check width="16px" style={{ marginRight: '6px' }} />;
+const LoadingDots = () => (
+  <Loading width="24px" style={{ marginRight: '6px' }} />
+);
+
+export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
+  onInvite,
+  onRevoke,
+  onPermissionChange,
+  workspaceId,
+  workspaceMembers,
+}) => {
+  const [email, setEmail] = useState('');
+  const [loading, setIsLoading] = useState(false);
+  const [success, setSuccess] = useState(false);
+  // TODO: fix input floating label
+  const [permission, setPermission] = useState<PermissionType>('WRITE');
+
+  const handleAddCollaborator = useCallback(async () => {
+    setIsLoading(true);
+    setSuccess(false);
+
+    try {
+      await onInvite(workspaceId, email, permission);
+      setSuccess(true);
+      setTimeout(() => setSuccess(false), 2000);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [email, onInvite, permission, workspaceId]);
+
+  return (
+    <div css={{ marginBottom: '42px' }}>
+      <div css={invitationFormStyles}>
+        <div css={inputContainerStyles}>
+          <InputField
+            placeholder="Enter email address"
+            value={email}
+            onChange={setEmail}
+            onEnter={handleAddCollaborator}
+          />
+
+          <span css={inputAccessPickerStyles}>
+            <CollabMembershipDropdown
+              isInvitationPicker
+              currentPermission={permission}
+              onChange={setPermission}
+            />
+          </span>
+        </div>
+
+        <div css={{ maxWidth: 'fit-content' }}>
+          <Button
+            size="extraSlim"
+            testId="send-invitation"
+            onClick={handleAddCollaborator}
+          >
+            <div css={invitationButtonContentStyles}>
+              {success && <CheckMark />}
+              {loading && <LoadingDots />}
+              Send invitation
+            </div>
+          </Button>
+        </div>
+      </div>
+
+      <div
+        css={{
+          margin: '16px 0',
+          marginTop: '24px',
+          display: 'grid',
+          gridTemplateColumns: '1fr 1fr fit-content(18ch)',
+          gap: '16px',
+        }}
+      >
+        <div css={tableHeadStyles}>User</div>
+        <div css={tableHeadStyles}>Access level</div>
+        <div css={tableHeadStyles}>Status</div>
+        {workspaceMembers.map((member) => (
+          <>
+            <div
+              css={{
+                display: 'flex',
+                flexDirection: 'row',
+                alignItems: 'center',
+                gap: '8px',
+              }}
+            >
+              <CollabMember key={member.user.id} avatar={member} />
+            </div>
+
+            <div css={{ alignSelf: 'center' }}>
+              <CollabMembershipDropdown
+                currentPermission={member.permission}
+                onChange={(newPermission) => {
+                  if (!member.user.email) {
+                    throw new Error('User email is not defined');
+                  }
+
+                  onPermissionChange(
+                    workspaceId,
+                    member.user.id,
+                    member.user.email,
+                    newPermission
+                  );
+                }}
+              />
+            </div>
+
+            <div css={{ justifySelf: 'flex-end' }}>
+              {/* TODO: use member.user.onboarded */}
+              {member.user.name === member.user.email && (
+                <span
+                  css={css(p12Medium, {
+                    borderRadius: '6px',
+                    backgroundColor: cssVar('highlightColor'),
+                    padding: '4px 8px',
+                    display: 'inline-block',
+                  })}
+                >
+                  invite pending
+                </span>
+              )}
+              <WorkspaceMemberOptions
+                onRevoke={() => onRevoke(workspaceId, member.user.id)}
+              />
+            </div>
+          </>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+const WorkspaceMemberOptions: React.FC<{ onRevoke(): void }> = ({
+  onRevoke,
+}) => (
+  <MenuList
+    root
+    dropdown
+    align="end"
+    sideOffset={4}
+    trigger={
+      <span
+        css={css(p12Medium, {
+          cursor: 'pointer',
+          borderRadius: '6px',
+          padding: '4px 6px',
+          display: 'inline-block',
+          marginLeft: '8px',
+          ':hover': {
+            backgroundColor: cssVar('highlightColor'),
+          },
+        })}
+      >
+        <span
+          css={{
+            display: 'inline-block',
+            height: '14px',
+            width: '14px',
+            verticalAlign: 'middle',
+            svg: { height: '100%', width: '100%' },
+          }}
+        >
+          <Ellipsis />
+        </span>
+      </span>
+    }
+  >
+    <MenuItem onSelect={onRevoke}>
+      <p css={{ ...p14Medium, color: red500.rgb }}>Revoke invite</p>
+    </MenuItem>
+  </MenuList>
+);
+
+const inputContainerStyles = css({
+  position: 'relative',
+  flexGrow: 1,
+});
+
+const inputAccessPickerStyles = css({
+  position: 'absolute',
+  right: '2px',
+  bottom: 0,
+  top: 0,
+  marginTop: 'auto',
+  marginBottom: 'auto',
+  height: 'fit-content',
+});
+
+const invitationFormStyles = css({
+  gap: '8px',
+  display: 'flex',
+  flexDirection: 'row',
+  input: {
+    paddingTop: '7px',
+    paddingBottom: '7px',
+    fontSize: '13px',
+    lineHeight: '100%',
+    width: '100%',
+  },
+});
+
+const invitationButtonContentStyles = css({
+  height: '20px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+});
+
+const tableHeadStyles = css(p13Medium, {
+  color: cssVar('weakerTextColor'),
+});
