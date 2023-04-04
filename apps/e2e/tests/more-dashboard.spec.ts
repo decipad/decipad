@@ -18,7 +18,7 @@ test.describe('Workspace flows', () => {
     await page.click(ellipsisSelector(0)); // click first ellipsis
     await page.click('div[role="menuitem"] span:has-text("Delete")');
     await expect(
-      page.locator('button:has-text("Start with new notebook")')
+      page.getByRole('heading', { name: 'No archived notebooks' })
     ).toBeVisible();
   });
 
