@@ -4,6 +4,13 @@ import { Button } from '../../atoms';
 
 import { cssVar, h2, p14Regular, setCssVar } from '../../primitives';
 
+const dashboardDialogCTAStylesWrapper = css({
+  display: 'flex',
+  flexDirection: 'column',
+  height: '100%',
+  justifyContent: 'center',
+});
+
 const dashboardDialogCTAStyles = css({
   display: 'flex',
   flexDirection: 'column',
@@ -35,44 +42,48 @@ export const DashboardDialogCTA = ({
   secondaryActionHref,
 }: DashboardDialogCTAProps): ReturnType<FC> => {
   return (
-    <div css={dashboardDialogCTAStyles}>
-      <span css={{ width: '40px', height: '40px' }}>{icon}</span>
-      <h1 css={css(h2, { gridRow: 'heading' })}>{primaryText}</h1>
-      {secondaryText && (
-        <p
-          css={css(p14Regular, {
-            ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-            gridRow: 'text',
-          })}
-        >
-          {secondaryText}
-        </p>
-      )}
-      <div css={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
-        {primaryAction && primaryActionLabel && (
-          <div css={{ gridRow: 'button' }}>
-            <Button
-              type="primary"
-              href={primaryActionHref}
-              onClick={primaryAction}
-            >
-              {primaryActionLabel}
-            </Button>
-          </div>
+    <div css={dashboardDialogCTAStylesWrapper}>
+      <span css={dashboardDialogCTAStyles}>
+        <span css={{ display: 'block', width: '40px', height: '40px' }}>
+          {icon}
+        </span>
+        <h1 css={css(h2, { gridRow: 'heading' })}>{primaryText}</h1>
+        {secondaryText && (
+          <p
+            css={css(p14Regular, {
+              ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+              gridRow: 'text',
+            })}
+          >
+            {secondaryText}
+          </p>
         )}
+        <div css={{ display: 'flex', gap: '10px', marginTop: '20px' }}>
+          {primaryAction && primaryActionLabel && (
+            <div css={{ gridRow: 'button' }}>
+              <Button
+                type="primary"
+                href={primaryActionHref}
+                onClick={primaryAction}
+              >
+                {primaryActionLabel}
+              </Button>
+            </div>
+          )}
 
-        {secondaryAction && secondaryActionLabel && (
-          <div css={{ gridRow: 'button' }}>
-            <Button
-              type="secondary"
-              href={secondaryActionHref}
-              onClick={secondaryAction}
-            >
-              {secondaryActionLabel}
-            </Button>
-          </div>
-        )}
-      </div>
+          {secondaryAction && secondaryActionLabel && (
+            <div css={{ gridRow: 'button' }}>
+              <Button
+                type="secondary"
+                href={secondaryActionHref}
+                onClick={secondaryAction}
+              >
+                {secondaryActionLabel}
+              </Button>
+            </div>
+          )}
+        </div>
+      </span>
     </div>
   );
 };

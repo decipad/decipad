@@ -16,7 +16,7 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { cssVar, p13Medium, smallScreenQuery } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 import {
   acceptableStatus,
@@ -203,9 +203,7 @@ export const NotebookList = ({
             </ol>
           </div>
         ) : mainWorkspaceRoute ? (
-          <div css={emptywRapperStyles(showCTA)}>
-            <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
-          </div>
+          <EmptyWorkspaceCta onCreateNotebook={onCreateNotebook} />
         ) : archivedRoute ? (
           <DashboardDialogCTA
             icon={<Generic />}
@@ -221,15 +219,11 @@ export const NotebookList = ({
             }
           />
         ) : (
-          <div css={emptywRapperStyles(showCTA)}>
-            <DashboardDialogCTA
-              icon={<Generic />}
-              primaryText={'No notebooks to list'}
-              secondaryText={
-                'When you create a notebook they will show up here'
-              }
-            />
-          </div>
+          <DashboardDialogCTA
+            icon={<Generic />}
+            primaryText={'No notebooks to list'}
+            secondaryText={'When you create a notebook they will show up here'}
+          />
         )}
       </DragAndDropImportNotebook>
     </div>
@@ -244,15 +238,15 @@ export const emptywRapperStyles = (showCTA: boolean) =>
     alignContent: 'space-around',
     justifyContent: 'space-around',
     alignItems: 'center',
+    alignSelf: 'center',
+    justifySelf: 'center',
     height: showCTA ? `calc(100%-${dashboard.CTAHeight})` : '100%',
   });
 
 const notebookListWrapperStyles = css({
   padding: `2px ${notebookList.horizontalPadding}`,
   display: 'grid',
-  [smallScreenQuery]: {
-    paddingTop: '16px',
-  },
+  alignContent: 'space-between',
 });
 
 const noSearchWarningStyles = css(p13Medium, {
