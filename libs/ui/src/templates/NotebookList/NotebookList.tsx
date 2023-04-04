@@ -81,7 +81,6 @@ export const NotebookList = ({
   onDelete = noop,
   onUnarchive = noop,
   showCTA = false,
-  onCTADismiss = noop,
   page,
   mainWorkspaceRoute = false,
   onImport,
@@ -138,7 +137,9 @@ export const NotebookList = ({
         enabled={mainWorkspaceRoute}
         onImport={onImport}
       >
-        {showCTA && <WorkspaceCTACardV2 />}
+        {showCTA && (
+          <WorkspaceCTACardV2 onCreateNewNotebook={onCreateNotebook} />
+        )}
         {displayNotebooks.length ? (
           <div
             css={{

@@ -1,4 +1,7 @@
 import { css } from '@emotion/react';
+import { FC, useCallback } from 'react';
+import { docs } from '@decipad/routing';
+import { useIntercom } from 'react-use-intercom';
 import { cssVar, p8Medium, p13Medium, p14Medium } from '../../primitives';
 import {
   CTAMouseSparkle,
@@ -61,9 +64,14 @@ const soonStyles = css(p8Medium, {
   marginLeft: '5px',
 });
 
-const WorkspaceCTAStart = () => {
+const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
+  onCreateNewNotebook,
+}) => {
   return (
-    <section css={[sectionStyles, hoverSectionStyles]}>
+    <section
+      css={[sectionStyles, hoverSectionStyles]}
+      onClick={onCreateNewNotebook}
+    >
       <span css={cardStyles}>
         <CTAMouseSparkle />
       </span>
@@ -99,8 +107,11 @@ const WorkspaceCTAMigrate = () => {
 };
 
 const WorkspaceCTATemplate = () => {
+  const followLink = useCallback(() => {
+    window.open(docs({}).page({ name: 'templates' }).$, '_blank');
+  }, []);
   return (
-    <section css={[sectionStyles, hoverSectionStyles]}>
+    <section css={[sectionStyles, hoverSectionStyles]} onClick={followLink}>
       <span css={cardStyles}>
         <CTACards />
       </span>
@@ -117,8 +128,9 @@ const WorkspaceCTATemplate = () => {
 };
 
 const WorkspaceCTASupport = () => {
+  const { show } = useIntercom();
   return (
-    <section css={[sectionStyles, hoverSectionStyles]}>
+    <section css={[sectionStyles, hoverSectionStyles]} onClick={show}>
       <span css={cardStyles}>
         <CTASparkles />
       </span>
@@ -134,10 +146,16 @@ const WorkspaceCTASupport = () => {
   );
 };
 
-export const WorkspaceCTACardV2 = () => {
+interface WorkspaceCTACardProps {
+  readonly onCreateNewNotebook: () => void;
+}
+
+export const WorkspaceCTACardV2: FC<WorkspaceCTACardProps> = ({
+  onCreateNewNotebook,
+}) => {
   return (
     <span css={CTAStyles}>
-      <WorkspaceCTAStart />
+      <WorkspaceCTAStart onCreateNewNotebook={onCreateNewNotebook} />
       <WorkspaceCTATemplate />
       <WorkspaceCTAMigrate />
       <WorkspaceCTASupport />
