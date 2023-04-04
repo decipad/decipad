@@ -93,6 +93,8 @@ export const NotebookList = ({
   otherWorkspaces = [],
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
+  const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
+
   const [search] = useQueryParam('search', withDefault(StringParam, ''));
   const [status] = useQueryParam('status', withDefault(ArrayParam, []));
   const [visibility] = useQueryParam(
@@ -145,6 +147,9 @@ export const NotebookList = ({
               ? 'space-between'
               : 'center'
           }`,
+          [workspaceCTAScreenQuery]: {
+            alignContent: 'center',
+          },
         },
       ]}
       onPointerEnter={onPointerEnter}
