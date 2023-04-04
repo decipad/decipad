@@ -36,7 +36,6 @@ const hoverSectionStyles = css({
   ':hover': {
     cursor: 'pointer',
     boxShadow: `0px 2px 16px ${cssVar('strongHighlightColor')}`,
-    transform: 'scale(1.02)',
   },
 });
 
