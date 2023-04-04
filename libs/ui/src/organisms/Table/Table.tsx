@@ -108,12 +108,11 @@ const liveResultStyles = css({
   '> thead > tr > th': {
     borderTop: liveResultBorder,
   },
-  '> thead > tr > th:last-of-type, > tbody > tr > td:last-of-type, > tfoot > tr > td:last-of-type':
-    {
-      borderRight: liveResultBorder,
-    },
-  '> tbody > tr:last-of-type > td': {
-    borderBottom: liveResultBorder,
+  '> thead > tr > th:last-of-type, > tbody > tr > td:last-of-type': {
+    borderRight: liveResultBorder,
+  },
+  '> tbody > tr:last-of-type > td, > tfoot > tr > td:last-of-type': {
+    border: 0,
   },
 });
 
@@ -193,6 +192,7 @@ export type TableWidth = 'SLIM' | 'WIDE';
 interface TableProps {
   readonly head?: ReactNode;
   readonly body: ReactNode;
+  readonly footer?: ReactNode;
   readonly addTable?: ReactNode;
   readonly smartRow?: ReactNode;
   readonly previewMode?: boolean;
@@ -213,6 +213,7 @@ interface TableProps {
 export const Table = ({
   head,
   body,
+  footer,
   smartRow,
   addTable,
   previewMode = true,
@@ -274,6 +275,7 @@ export const Table = ({
             {smartRow}
           </tr>
         )}
+        {footer}
       </tfoot>
     </table>
   );

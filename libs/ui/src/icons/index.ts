@@ -122,6 +122,7 @@ export { Plus } from './Plus/Plus';
 export { QuestionMark } from './QuestionMark/QuestionMark';
 export { Quote } from './Quote/Quote';
 export { Refresh } from './Refresh/Refresh';
+export { RightArrow } from './RightArrow/RightArrow';
 export { Ruler } from './Ruler/Ruler';
 export { Result } from './Result/Result';
 export { Rocket } from './Rocket/Rocket';

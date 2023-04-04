@@ -1,9 +1,13 @@
 import { FC } from 'react';
 import { cssVar } from '../../primitives';
 
-export const LeftArrow = (): ReturnType<FC> => (
+interface LeftArrowProps {
+  title?: string;
+}
+
+export const LeftArrow: FC<LeftArrowProps> = ({ title = 'Left Arrow' }) => (
   <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <title>Left Arrow</title>
+    <title>{title}</title>
     <path
       d="M13.2499 8.25012L4.74994 8.25012"
       stroke={cssVar('currentTextColor')}
