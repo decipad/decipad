@@ -87,8 +87,8 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
-  width: 'calc(100% - 180px)',
   alignItems: 'baseline',
+  flexGrow: '1',
   [smallScreenQuery]: {
     padding: '16px 16.5px',
     borderRadius: '6px',

@@ -270,7 +270,6 @@ const notebookListWrapperStyles = css({
 const noSearchWarningStyles = css(p13Medium, {
   padding: 16,
   display: 'flex',
-  whiteSpace: 'nowrap',
   backgroundColor: cssVar('highlightColor'),
   borderRadius: 8,
   justifyContent: 'center',

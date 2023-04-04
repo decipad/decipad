@@ -44,7 +44,7 @@ export const SearchBar = (): ReturnType<FC> => {
   }
   return (
     <div css={searchBarStyles}>
-      <div css={css({ display: 'flex', gap: 12, width: 'calc(100% - 300px)' })}>
+      <div css={css({ display: 'flex', gap: 12, width: '100%' })}>
         <span css={{ height: '18px', width: '18px' }}>
           <icons.Search />
         </span>
