@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { docs } from '@decipad/routing';
 import { useIntercom } from 'react-use-intercom';
 import { cssVar, p8Medium, p13Medium, p14Medium } from '../../primitives';
@@ -66,10 +67,20 @@ const soonStyles = css(p8Medium, {
 const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
   onCreateNewNotebook,
 }) => {
+  const clientEvent = useContext(ClientEventsContext);
   return (
     <section
       css={[sectionStyles, hoverSectionStyles]}
-      onClick={onCreateNewNotebook}
+      onClick={() => {
+        onCreateNewNotebook();
+        clientEvent({
+          type: 'action',
+          action: 'workspace cta clicked',
+          props: {
+            card: `create a new notebook`,
+          },
+        });
+      }}
     >
       <span css={cardStyles}>
         <CTAMouseSparkle />
@@ -87,8 +98,20 @@ const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
 };
 
 const WorkspaceCTAMigrate = () => {
+  const clientEvent = useContext(ClientEventsContext);
   return (
-    <section css={[sectionStyles, { userSelect: 'none' }]}>
+    <section
+      css={[sectionStyles, { userSelect: 'none' }]}
+      onClick={() => {
+        clientEvent({
+          type: 'action',
+          action: 'workspace cta clicked',
+          props: {
+            card: `click migrate data`,
+          },
+        });
+      }}
+    >
       <span css={cardStyles}>
         <CTATable />
       </span>
@@ -109,8 +132,21 @@ const WorkspaceCTATemplate = () => {
   const followLink = useCallback(() => {
     window.open(docs({}).page({ name: 'templates' }).$, '_blank');
   }, []);
+  const clientEvent = useContext(ClientEventsContext);
   return (
-    <section css={[sectionStyles, hoverSectionStyles]} onClick={followLink}>
+    <section
+      css={[sectionStyles, hoverSectionStyles]}
+      onClick={() => {
+        followLink();
+        clientEvent({
+          type: 'action',
+          action: 'workspace cta clicked',
+          props: {
+            card: `visit templates`,
+          },
+        });
+      }}
+    >
       <span css={cardStyles}>
         <CTACards />
       </span>
@@ -128,8 +164,21 @@ const WorkspaceCTATemplate = () => {
 
 const WorkspaceCTASupport = () => {
   const { show } = useIntercom();
+  const clientEvent = useContext(ClientEventsContext);
   return (
-    <section css={[sectionStyles, hoverSectionStyles]} onClick={show}>
+    <section
+      css={[sectionStyles, hoverSectionStyles]}
+      onClick={() => {
+        show();
+        clientEvent({
+          type: 'action',
+          action: 'workspace cta clicked',
+          props: {
+            card: `talk to the team`,
+          },
+        });
+      }}
+    >
       <span css={cardStyles}>
         <CTASparkles />
       </span>

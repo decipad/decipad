@@ -54,6 +54,8 @@ type Action =
     }
   // Onboarding
   | { action: 'onboarding screen'; props?: { screen: string } }
+  // CTA
+  | { action: 'workspace cta clicked'; props?: { card: string } }
   // Inviting
   | { action: 'click invite button'; props?: undefined }
   // Customer Support
