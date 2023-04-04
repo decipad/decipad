@@ -11,6 +11,7 @@ import {
   offBlack,
   transparency,
   weakOpacity,
+  tinyDesktop,
 } from '../../primitives';
 import {
   CTAMouseSparkle,
@@ -20,7 +21,7 @@ import {
 } from './WorkspaceCTACardV2Icons';
 import { ArrowDiagonalTopRight } from '../../icons';
 
-const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
+const workspaceCTAScreenQuery = `@media (max-width: ${tinyDesktop.landscape.width}px)`;
 
 const CTAStyles = css({
   display: 'flex',

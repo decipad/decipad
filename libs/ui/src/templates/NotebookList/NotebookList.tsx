@@ -16,7 +16,7 @@ import {
   EmptyWorkspaceCta,
   NotebookListItem,
 } from '../../organisms';
-import { cssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium, tinyDesktop } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 import {
   acceptableStatus,
@@ -93,7 +93,7 @@ export const NotebookList = ({
   otherWorkspaces = [],
   onPointerEnter,
 }: NotebookListProps): ReturnType<React.FC> => {
-  const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
+  const workspaceCTAScreenQuery = `@media (max-width: ${tinyDesktop.landscape.width}px)`;
 
   const [search] = useQueryParam('search', withDefault(StringParam, ''));
   const [status] = useQueryParam('status', withDefault(ArrayParam, []));
