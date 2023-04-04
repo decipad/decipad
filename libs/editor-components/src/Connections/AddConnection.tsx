@@ -1,15 +1,23 @@
 import { FC, useCallback } from 'react';
 import { create } from 'zustand';
+
+// eslint-disable-next-line import/no-extraneous-dependencies
 import * as Dialog from '@radix-ui/react-dialog';
 import {
-  DatabaseConnection,
+  DatabaseConnectionScreen,
+  DatabaseQuery,
   DbParams,
   IntegrationModalDialog,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
+import { useTEditorRef } from '@decipad/editor-types';
+import { useComputer } from '@decipad/react-contexts';
+import { useSession } from 'next-auth/react';
+import { insertLiveConnection } from '../InteractiveParagraph';
+import { insertLiveQueryBelow } from '../utils';
 
 type ConnectionTypes = 'sql' | 'api' | 'file';
-type Stage = 'connect' | 'create-query' | 'map';
+type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
 
 interface CreateDataStore {
   open: boolean;
@@ -19,9 +27,14 @@ interface CreateDataStore {
   setConnectionType: (v: ConnectionTypes) => void;
   dbParams: DbParams;
   setDbParams: (v: Partial<DbParams>) => void;
+  dbQuery: string;
+  setDbQuery: (v: string) => void;
 
   stage: Stage;
   setStage: (v: Stage) => void;
+
+  liveBlockId: string | undefined;
+  setLiveBlockId: (v: string) => void;
 }
 
 export const useOpenCreateData = create<CreateDataStore>((set, get) => ({
@@ -40,16 +53,48 @@ export const useOpenCreateData = create<CreateDataStore>((set, get) => ({
         ...v,
       },
     })),
+  dbQuery: '',
+  setDbQuery: (v) => set(() => ({ dbQuery: v })),
 
-  stage: 'connect',
+  stage: 'pick-source',
   setStage: (v) => set(() => ({ stage: v })),
+
+  liveBlockId: undefined,
+  setLiveBlockId: (v) => set(() => ({ liveBlockId: v })),
 }));
 
 export const AddConnection: FC = () => {
   const store = useOpenCreateData();
 
-  // TODO
-  const onConnectDb = useCallback(() => {}, []);
+  const editor = useTEditorRef();
+  const computer = useComputer();
+  const session = useSession();
+
+  const onConnectDb = useCallback(async () => {
+    if (!session.data?.user?.id) return;
+
+    if (store.stage === 'connect') {
+      const liveConId = await insertLiveConnection({
+        computer,
+        editor,
+        source: 'mysql',
+        url: store.dbParams.connectionString,
+      });
+      store.setStage('create-query');
+      if (liveConId) {
+        store.setLiveBlockId(liveConId);
+      }
+      return;
+    }
+
+    insertLiveQueryBelow(
+      editor,
+      [0],
+      computer.getAvailableIdentifier.bind(computer),
+      store.liveBlockId,
+      store.dbQuery
+    );
+  }, [computer, editor, session.data?.user?.id, store]);
 
   return (
     <Dialog.Root open={store.open} onOpenChange={store.changeOpen}>
@@ -80,18 +125,23 @@ export const AddConnection: FC = () => {
             isConnectShown={true}
             isConnectDisabled={false}
           >
-            {store.stage === 'connect' ? (
+            {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
                 onSelectSource={() => {
                   // TODO: Let child component defined what connection type they are.
                   store.setConnectionType('sql');
-                  store.setStage('create-query');
+                  store.setStage('connect');
                 }}
               />
-            ) : store.stage === 'create-query' ? (
-              <DatabaseConnection
+            ) : store.stage === 'connect' ? (
+              <DatabaseConnectionScreen
                 values={store.dbParams}
                 setValues={store.setDbParams}
+              />
+            ) : store.stage === 'create-query' ? (
+              <DatabaseQuery
+                query={store.dbQuery}
+                setQuery={store.setDbQuery}
               />
             ) : (
               <></>

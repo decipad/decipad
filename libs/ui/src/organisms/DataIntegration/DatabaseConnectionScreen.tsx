@@ -12,7 +12,7 @@ interface DatabaseConnectionProps {
   setValues: (v: Partial<DbParams>) => void;
 }
 
-export const DatabaseConnection: FC<DatabaseConnectionProps> = ({
+export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   values,
   setValues,
 }) => {

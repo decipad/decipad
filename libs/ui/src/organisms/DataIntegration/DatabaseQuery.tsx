@@ -5,11 +5,17 @@ import { Sparkles, Warning } from '../../icons';
 import { p13Medium } from '../../primitives';
 
 interface DatabaseQueryProps {
+  query: string;
+  setQuery: (q: string) => void;
+
   state?: 'error' | 'sucess';
   errorMessage?: string;
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
+  query,
+  setQuery,
+
   state,
   errorMessage,
 }) => {
@@ -24,6 +30,8 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         css={[inputStyles, textareaStyles]}
         rows={4}
         placeholder="SELECT * FROM users ..."
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
       />
       {state === 'error' ? (
         <MessageBlock

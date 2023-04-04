@@ -105,6 +105,7 @@ export const execute = ({
       break;
     case 'open-integration':
       dataIntegrationStore.changeOpen(true);
+      break;
     case 'live-query':
       insertLiveQueryBelow(editor, path, getAvailableIdentifier);
       break;

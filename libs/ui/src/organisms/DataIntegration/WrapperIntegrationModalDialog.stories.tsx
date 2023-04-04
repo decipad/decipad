@@ -1,7 +1,11 @@
 import { noop } from '@decipad/utils';
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
-import { DatabaseConnection, DatabaseQuery, IntegrationModalDialog } from '.';
+import {
+  DatabaseConnectionScreen as UIDatabaseConnection,
+  DatabaseQuery,
+  IntegrationModalDialog,
+} from '.';
 import { WrapperIntegrationModalDialog } from './WrapperIntegrationModalDialog';
 
 export default {
@@ -40,7 +44,7 @@ export const DatabaseConnectionScreen: Story<
 > = (props) => {
   return (
     <WrapperIntegrationModalDialog {...props}>
-      <DatabaseConnection
+      <UIDatabaseConnection
         values={{
           connectionString: '',
         }}
