@@ -10,6 +10,7 @@ import {
   TableCellControls,
   TableCellControlsProps,
 } from '../TableCellControls/TableCellControls';
+import { cssVar } from '../../primitives';
 
 const tableRowStyles = (isBeingDragged: boolean) =>
   css({
@@ -23,6 +24,10 @@ const invisibleTableRowStyles = css({
   display: 'none',
 });
 
+const footerRowStyles = css({
+  backgroundColor: cssVar('tableFooterBackgroundColor'),
+});
+
 interface TableRowProps extends TableCellControlsProps {
   readonly attributes?: ElementAttributes;
   readonly children: ReactNode;
@@ -34,6 +39,7 @@ interface TableRowProps extends TableCellControlsProps {
   readonly isVisible?: boolean;
   readonly previewMode?: boolean;
   readonly tableCellControls?: false | ReactNode;
+  readonly isFooterRow?: boolean;
 
   /**
    * Table cell controls ref
@@ -55,6 +61,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       previewRef,
       isBeingDragged = false,
       isVisible = true,
+      isFooterRow = false,
       tableCellControls,
       onAddRowAbove = noop,
       onAddRowBelow = noop,
@@ -70,6 +77,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
         css={[
           tableRowStyles(isBeingDragged),
           !isVisible && invisibleTableRowStyles,
+          isFooterRow && footerRowStyles,
         ]}
       >
         {!previewMode &&

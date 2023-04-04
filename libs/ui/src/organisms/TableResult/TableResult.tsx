@@ -169,7 +169,12 @@ export const TableResult = ({
           </>
         }
         footer={
-          <TableRow key="pagination" readOnly={true} tableCellControls={false}>
+          <TableRow
+            key="pagination"
+            readOnly={true}
+            tableCellControls={false}
+            isFooterRow
+          >
             <th></th>
             <td
               css={paginationControlWrapperTdStyles}

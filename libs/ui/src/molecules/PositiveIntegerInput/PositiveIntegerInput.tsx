@@ -48,15 +48,14 @@ export const PositiveIntegerInput: FC<PositiveIntegerInputProps> = ({
   );
 
   const [internalValue, setInternalValue] = useState(value.toString());
-  const [userChanged, setUserChanged] = useState(false);
   const lastCommittedValue = useRef(value);
 
   useEffect(() => {
-    if (userChanged && lastCommittedValue.current !== value) {
+    if (lastCommittedValue.current !== value) {
       lastCommittedValue.current = value;
       setInternalValue(value.toString());
     }
-  }, [userChanged, value]);
+  }, [value]);
 
   return (
     <input
@@ -72,9 +71,9 @@ export const PositiveIntegerInput: FC<PositiveIntegerInputProps> = ({
             const inputValue = internalValue;
             if (inputValue) {
               const newValue = cleanValue(inputValue);
-              setUserChanged(true);
               onChange(newValue);
             }
+            ev.stopPropagation();
           }
         },
         [cleanValue, internalValue, onChange]

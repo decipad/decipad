@@ -39,7 +39,7 @@ const tdBaseStyles = css(p14Medium, {
   minHeight: table.tdMinHeight,
   minWidth: table.tdMinWidth,
   maxWidth: table.tdMaxWidth,
-  whiteSpace: 'break-spaces',
+  whiteSpace: 'nowrap',
   cursor: 'default',
   verticalAlign: 'middle',
   paddingTop: table.tdVerticalPadding,
