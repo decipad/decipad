@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { cssVar, p13Medium, p14Medium } from '../../primitives';
+import { cssVar, p8Medium, p13Medium, p14Medium } from '../../primitives';
 import {
   CTAMouseSparkle,
   CTASparkles,
@@ -27,6 +27,9 @@ const sectionStyles = css({
   gap: '40px',
   flexDirection: 'column',
   padding: '16px',
+});
+
+const hoverSectionStyles = css({
   ':hover': {
     cursor: 'pointer',
     boxShadow: `0px 2px 16px ${cssVar('strongHighlightColor')}`,
@@ -50,9 +53,17 @@ const iconStyles = css({
   gap: '8px',
 });
 
+const soonStyles = css(p8Medium, {
+  padding: '2px 4px',
+  borderRadius: '3px',
+  backgroundColor: cssVar('strongHighlightColor'),
+  height: '14px',
+  marginLeft: '5px',
+});
+
 const WorkspaceCTAStart = () => {
   return (
-    <section css={sectionStyles}>
+    <section css={[sectionStyles, hoverSectionStyles]}>
       <span css={cardStyles}>
         <CTAMouseSparkle />
       </span>
@@ -70,13 +81,14 @@ const WorkspaceCTAStart = () => {
 
 const WorkspaceCTAMigrate = () => {
   return (
-    <section css={sectionStyles}>
+    <section css={[sectionStyles, { userSelect: 'none' }]}>
       <span css={cardStyles}>
         <CTATable />
       </span>
       <span css={iconStyles}>
         <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
-          Migrate your data
+          Import your data
+          <span css={soonStyles}>SOON</span>
         </h1>
         <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
           Connect or import your exiting data and sheets
@@ -88,7 +100,7 @@ const WorkspaceCTAMigrate = () => {
 
 const WorkspaceCTATemplate = () => {
   return (
-    <section css={sectionStyles}>
+    <section css={[sectionStyles, hoverSectionStyles]}>
       <span css={cardStyles}>
         <CTACards />
       </span>
@@ -106,7 +118,7 @@ const WorkspaceCTATemplate = () => {
 
 const WorkspaceCTASupport = () => {
   return (
-    <section css={sectionStyles}>
+    <section css={[sectionStyles, hoverSectionStyles]}>
       <span css={cardStyles}>
         <CTASparkles />
       </span>
@@ -125,9 +137,9 @@ const WorkspaceCTASupport = () => {
 export const WorkspaceCTACardV2 = () => {
   return (
     <span css={CTAStyles}>
-      <WorkspaceCTAMigrate />
-      <WorkspaceCTATemplate />
       <WorkspaceCTAStart />
+      <WorkspaceCTATemplate />
+      <WorkspaceCTAMigrate />
       <WorkspaceCTASupport />
     </span>
   );
