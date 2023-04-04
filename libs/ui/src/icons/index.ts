@@ -147,7 +147,6 @@ export { Switch } from './Switch/Switch';
 export { Table } from './Table/Table';
 export { TableSmall } from './TableSmall/TableSmall';
 export { TableSlash } from './TableSlash/TableSlash';
-export { MouseSparkle } from './MouseSparkle/MouseSparkle';
 export { Text } from './Text/Text';
 export { Timer } from './Timer/Timer';
 export { TinyArrow } from './TinyArrow/TinyArrow';

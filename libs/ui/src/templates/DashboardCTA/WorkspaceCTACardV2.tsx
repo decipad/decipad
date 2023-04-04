@@ -1,46 +1,109 @@
 import { css } from '@emotion/react';
 import { cssVar, p13Medium, p14Medium } from '../../primitives';
-import { TableSlash, MouseSparkle } from '../../icons';
+import {
+  CTAMouseSparkle,
+  CTASparkles,
+  CTACards,
+  CTATable,
+} from './WorkspaceCTACardV2Icons';
 
-interface WorkspaceCTACardProps {
-  icon: string;
-}
+const sectionStyles = css({
+  display: 'flex',
+  width: '100%',
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  borderRadius: '16px',
+  gap: '40px',
+  flexDirection: 'column',
+  padding: '16px',
+  ':hover': {
+    cursor: 'pointer',
+    boxShadow: `0px 2px 16px ${cssVar('strongHighlightColor')}`,
+    transform: 'scale(1.02)',
+  },
+});
 
-const WorkspaceCTACard = ({ icon }: WorkspaceCTACardProps) => {
+const cardStyles = css({
+  display: 'flex',
+  width: '32px',
+  height: '32px',
+  borderRadius: '6px',
+  alignContent: 'center',
+  justifyContent: 'center',
+});
+
+const iconStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  gap: '8px',
+});
+
+const WorkspaceCTAStart = () => {
   return (
-    <section
-      css={css({
-        display: 'flex',
-        width: '100%',
-        border: `1px solid ${cssVar('borderColor')}`,
-        borderRadius: '16px',
-        gap: '40px',
-        flexDirection: 'column',
-        padding: '16px',
-        ':hover': {
-          cursor: 'pointer',
-          boxShadow: `0px 2px 16px ${cssVar('highlightColor')}`,
-        },
-      })}
-    >
-      <span css={css({ width: '32px', height: '32px', color: 'purple' })}>
-        {icon === 'table' && <TableSlash />}
-        {icon === 'sparkle' && <MouseSparkle />}
+    <section css={sectionStyles}>
+      <span css={cardStyles}>
+        <CTAMouseSparkle />
       </span>
-      <span
-        css={css({
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'flex-start',
-          gap: '8px',
-        })}
-      >
+      <span css={iconStyles}>
         <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
           Start from scratch
         </h1>
         <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
-          Create a new notebook with custom widgets, inputs, tables, and
-          formulas
+          Create a new notebook with custom widgets, tables, and formulas
+        </p>
+      </span>
+    </section>
+  );
+};
+
+const WorkspaceCTAMigrate = () => {
+  return (
+    <section css={sectionStyles}>
+      <span css={cardStyles}>
+        <CTATable />
+      </span>
+      <span css={iconStyles}>
+        <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
+          Migrate your data
+        </h1>
+        <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
+          Connect or import your exiting data and sheets
+        </p>
+      </span>
+    </section>
+  );
+};
+
+const WorkspaceCTATemplate = () => {
+  return (
+    <section css={sectionStyles}>
+      <span css={cardStyles}>
+        <CTACards />
+      </span>
+      <span css={iconStyles}>
+        <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
+          Start with a template
+        </h1>
+        <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
+          Select a template to get started and customize it for your needs
+        </p>
+      </span>
+    </section>
+  );
+};
+
+const WorkspaceCTASupport = () => {
+  return (
+    <section css={sectionStyles}>
+      <span css={cardStyles}>
+        <CTASparkles />
+      </span>
+      <span css={iconStyles}>
+        <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
+          Ask the Team
+        </h1>
+        <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
+          Want to model something specific together? Get in touch
         </p>
       </span>
     </section>
@@ -57,10 +120,10 @@ export const WorkspaceCTACardV2 = () => {
         margin: '16px 0px',
       }}
     >
-      <WorkspaceCTACard icon="sparkle" />
-      <WorkspaceCTACard icon="table" />
-      <WorkspaceCTACard icon="table" />
-      <WorkspaceCTACard icon="table" />
+      <WorkspaceCTAMigrate />
+      <WorkspaceCTATemplate />
+      <WorkspaceCTAStart />
+      <WorkspaceCTASupport />
     </span>
   );
 };

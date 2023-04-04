@@ -1,7 +1,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import Fuse from 'fuse.js';
-import { ComponentProps, lazy, Suspense, useMemo, useState } from 'react';
+import { ComponentProps, useMemo, useState } from 'react';
 import {
   ArrayParam,
   StringParam,
@@ -25,9 +25,7 @@ import {
   parseSearchInput,
 } from '../../utils';
 
-const loadWorkspaceCta = () =>
-  import(/* webpackChunkName: "workspace-cta" */ './WorkspaceCTACard');
-const WorkspaceCta = lazy(loadWorkspaceCta);
+import { WorkspaceCTACardV2 } from '../DashboardCTA/WorkspaceCTACardV2';
 
 const fuseOptions = {
   minMatchCharLength: 2,
@@ -140,15 +138,7 @@ export const NotebookList = ({
         enabled={mainWorkspaceRoute}
         onImport={onImport}
       >
-        {showCTA && (
-          <Suspense fallback={<></>}>
-            <WorkspaceCta
-              onDismiss={onCTADismiss}
-              canDismiss={displayNotebooks.length > 5}
-              onCreateNewNotebook={onCreateNotebook}
-            />
-          </Suspense>
-        )}
+        {showCTA && <WorkspaceCTACardV2 />}
         {displayNotebooks.length ? (
           <div
             css={{
