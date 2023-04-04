@@ -52,7 +52,7 @@ const iconStyles = css({
   height: '16px',
 });
 
-const dividerStyles = css({
+export const dividerStyles = css({
   width: '100%',
   border: `1px solid ${grey100.hex}`,
   borderRadius: '4px',

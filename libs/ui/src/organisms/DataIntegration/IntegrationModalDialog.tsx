@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
-import { grey100, p12Medium, p13Bold } from '../../primitives';
+import { grey100, grey300, p12Medium, p13Bold } from '../../primitives';
 
 interface DataSource {
   name: string;
@@ -54,14 +54,7 @@ const dataSources: Record<string, DataSource> = {
 
 export const IntegrationModalDialog: FC = () => {
   return (
-    <div
-      css={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-      }}
-    >
+    <div css={wrapperStyles}>
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => (
           <div css={dataCardStyles} key={source.name}>
@@ -83,13 +76,20 @@ export const IntegrationModalDialog: FC = () => {
           </span>
         </div>
         <div css={importFileActionStyles}>
-          <input css={importFileInputStyles} />
+          <input css={inputStyles} />
           <Button type="primary">Choose file...</Button>
         </div>
       </div>
     </div>
   );
 };
+
+const wrapperStyles = css({
+  width: '100%',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
 
 const dataGridStyles = css({
   width: '100%',
@@ -134,14 +134,13 @@ const importFileTopbarStyles = css({
   justifyContent: 'space-between',
 });
 
-const importFileInputStyles = css({
+export const inputStyles = css({
   background: 'white',
   borderRadius: '6px',
   padding: '6px 12px',
+  border: `1px solid ${grey300.hex}`,
 
-  // Make input adjust alongside button
-  width: 0, // Override vendor default width
-  flex: '1 1 0px',
+  width: '100%',
 });
 
 const importFileActionStyles = css({
