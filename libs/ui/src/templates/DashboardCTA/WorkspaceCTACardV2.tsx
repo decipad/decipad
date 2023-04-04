@@ -1,15 +1,24 @@
 import { css } from '@emotion/react';
-import { FC, useCallback, useContext } from 'react';
+import { FC, useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { docs } from '@decipad/routing';
 import { useIntercom } from 'react-use-intercom';
-import { cssVar, p8Medium, p13Medium, p14Medium } from '../../primitives';
+import {
+  cssVar,
+  p8Medium,
+  p13Medium,
+  p14Medium,
+  offBlack,
+  transparency,
+  weakOpacity,
+} from '../../primitives';
 import {
   CTAMouseSparkle,
   CTASparkles,
   CTACards,
   CTATable,
 } from './WorkspaceCTACardV2Icons';
+import { ArrowDiagonalTopRight } from '../../icons';
 
 const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
 
@@ -69,7 +78,7 @@ const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
 }) => {
   const clientEvent = useContext(ClientEventsContext);
   return (
-    <section
+    <div
       css={[sectionStyles, hoverSectionStyles]}
       onClick={() => {
         onCreateNewNotebook();
@@ -93,14 +102,14 @@ const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
           Create a new notebook with custom widgets, tables, and formulas
         </p>
       </span>
-    </section>
+    </div>
   );
 };
 
 const WorkspaceCTAMigrate = () => {
   const clientEvent = useContext(ClientEventsContext);
   return (
-    <section
+    <div
       css={[sectionStyles, { userSelect: 'none' }]}
       onClick={() => {
         clientEvent({
@@ -124,7 +133,7 @@ const WorkspaceCTAMigrate = () => {
           Connect or import your exiting data and sheets
         </p>
       </span>
-    </section>
+    </div>
   );
 };
 
@@ -133,8 +142,16 @@ const WorkspaceCTATemplate = () => {
     window.open(docs({}).page({ name: 'templates' }).$, '_blank');
   }, []);
   const clientEvent = useContext(ClientEventsContext);
+  const [hovoredPost, setHoveredPost] = useState(false);
+  const onMouseEnter = useCallback(() => {
+    setHoveredPost(true);
+  }, [setHoveredPost]);
+
+  const onMouseLeave = useCallback(() => {
+    setHoveredPost(false);
+  }, [setHoveredPost]);
   return (
-    <section
+    <div
       css={[sectionStyles, hoverSectionStyles]}
       onClick={() => {
         followLink();
@@ -146,6 +163,8 @@ const WorkspaceCTATemplate = () => {
           },
         });
       }}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
     >
       <span css={cardStyles}>
         <CTACards />
@@ -153,12 +172,32 @@ const WorkspaceCTATemplate = () => {
       <span css={iconStyles}>
         <h1 css={css([p14Medium, { color: cssVar('strongTextColor') }])}>
           Start with a template
+          <span
+            css={{
+              display: 'flex',
+              alignItems: 'center',
+              float: 'right',
+              backgroundColor: transparency(offBlack, weakOpacity).rgba,
+              borderRadius: '4px',
+              height: '20px',
+              width: '20px',
+              padding: '5px',
+              marginLeft: '5px',
+              opacity: hovoredPost ? '1' : '0',
+              svg: {
+                width: '16px',
+                height: '16px',
+              },
+            }}
+          >
+            <ArrowDiagonalTopRight />
+          </span>
         </h1>
         <p css={css([p13Medium, { color: cssVar('weakTextColor') }])}>
           Select a template to get started and customize it for your needs
         </p>
       </span>
-    </section>
+    </div>
   );
 };
 
@@ -166,7 +205,7 @@ const WorkspaceCTASupport = () => {
   const { show } = useIntercom();
   const clientEvent = useContext(ClientEventsContext);
   return (
-    <section
+    <div
       css={[sectionStyles, hoverSectionStyles]}
       onClick={() => {
         show();
@@ -190,7 +229,7 @@ const WorkspaceCTASupport = () => {
           Want to model something specific together? Get in touch
         </p>
       </span>
-    </section>
+    </div>
   );
 };
 
@@ -202,11 +241,11 @@ export const WorkspaceCTACardV2: FC<WorkspaceCTACardProps> = ({
   onCreateNewNotebook,
 }) => {
   return (
-    <span css={CTAStyles}>
+    <header css={CTAStyles}>
       <WorkspaceCTAStart onCreateNewNotebook={onCreateNewNotebook} />
       <WorkspaceCTATemplate />
       <WorkspaceCTAMigrate />
       <WorkspaceCTASupport />
-    </span>
+    </header>
   );
 };
