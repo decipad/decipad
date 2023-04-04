@@ -7,6 +7,18 @@ import {
   CTATable,
 } from './WorkspaceCTACardV2Icons';
 
+const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
+
+const CTAStyles = css({
+  display: 'flex',
+  justifyContent: 'space-between',
+  gap: '16px',
+  margin: '16px 0px',
+  [workspaceCTAScreenQuery]: {
+    display: 'none',
+  },
+});
+
 const sectionStyles = css({
   display: 'flex',
   width: '100%',
@@ -112,14 +124,7 @@ const WorkspaceCTASupport = () => {
 
 export const WorkspaceCTACardV2 = () => {
   return (
-    <span
-      style={{
-        display: 'flex',
-        justifyContent: 'space-between',
-        gap: '16px',
-        margin: '16px 0px',
-      }}
-    >
+    <span css={CTAStyles}>
       <WorkspaceCTAMigrate />
       <WorkspaceCTATemplate />
       <WorkspaceCTAStart />
