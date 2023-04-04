@@ -3,17 +3,35 @@ import { FC, useCallback } from 'react';
 import { Button, VoidBlock } from '../../atoms';
 import { LeftArrow, RightArrow } from '../../icons';
 import { PositiveIntegerInput } from '../../molecules';
+import { cssVar } from '../../primitives';
 
 const paginationControlWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
   width: '50px',
-  height: '20px',
+  height: 'auto',
 });
 
 const iconWrapperStyles = css({
   width: '16px',
   height: '16px',
+});
+
+const inputWrapperStyles = css({
+  border: '1px solid',
+  borderColor: cssVar('highlightColor'),
+});
+
+const leftButtonWrapperStyles = css({
+  border: '1px solid',
+  borderColor: cssVar('highlightColor'),
+  borderLeftRadius: '8px',
+});
+
+const rightButtonWrapperStyles = css({
+  border: '1px solid',
+  borderColor: cssVar('highlightColor'),
+  borderRightRadius: '8px',
 });
 
 interface PaginationControlProps {
@@ -31,36 +49,44 @@ export const PaginationControl: FC<PaginationControlProps> = ({
   return (
     <div css={paginationControlWrapperStyles}>
       <VoidBlock>
-        <Button
-          disabled={page <= startAt}
-          onClick={useCallback(
-            () => onPageChange(page - 1),
-            [onPageChange, page]
-          )}
-        >
-          <span css={iconWrapperStyles}>
-            <LeftArrow title={`Go to page ${page - 1}`} />
-          </span>
-        </Button>
+        <div css={leftButtonWrapperStyles}>
+          <Button
+            type="minimal"
+            disabled={page <= startAt}
+            onClick={useCallback(
+              () => onPageChange(page - 1),
+              [onPageChange, page]
+            )}
+          >
+            <span css={iconWrapperStyles}>
+              <LeftArrow title={`Go to page ${page - 1}`} />
+            </span>
+          </Button>
+        </div>
       </VoidBlock>
-      <PositiveIntegerInput
-        value={page}
-        onChange={onPageChange}
-        min={startAt}
-        max={maxPages}
-      />
+      <div css={inputWrapperStyles}>
+        <PositiveIntegerInput
+          value={page}
+          onChange={onPageChange}
+          min={startAt}
+          max={maxPages}
+        />
+      </div>
       <VoidBlock>
-        <Button
-          disabled={page >= maxPages}
-          onClick={useCallback(
-            () => onPageChange(page + 1),
-            [onPageChange, page]
-          )}
-        >
-          <span css={iconWrapperStyles}>
-            <RightArrow />
-          </span>
-        </Button>
+        <div css={rightButtonWrapperStyles}>
+          <Button
+            type="minimal"
+            disabled={page >= maxPages}
+            onClick={useCallback(
+              () => onPageChange(page + 1),
+              [onPageChange, page]
+            )}
+          >
+            <span css={iconWrapperStyles}>
+              <RightArrow />
+            </span>
+          </Button>
+        </div>
       </VoidBlock>
     </div>
   );

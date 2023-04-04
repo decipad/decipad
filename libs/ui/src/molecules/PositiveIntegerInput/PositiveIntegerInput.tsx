@@ -7,6 +7,21 @@ import {
   useRef,
   useState,
 } from 'react';
+import { css } from '@emotion/react';
+import { p13Regular } from '../../primitives';
+
+const inputStyles = css(p13Regular, {
+  width: '50px',
+  background: 'transparent',
+  bnorder: 0,
+  fontVariantNumeric: 'tabular-nums',
+  textAlign: 'center',
+
+  '::placeholder': {
+    opacity: 0.5,
+  },
+  padding: '8px 0',
+});
 
 interface PositiveIntegerInputProps {
   value: number;
@@ -45,6 +60,7 @@ export const PositiveIntegerInput: FC<PositiveIntegerInputProps> = ({
 
   return (
     <input
+      css={inputStyles}
       type="text"
       value={internalValue}
       onChange={useCallback((ev: ChangeEvent<HTMLInputElement>) => {

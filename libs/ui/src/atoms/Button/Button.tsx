@@ -34,6 +34,19 @@ const typeStyles: Record<
   NonNullable<ButtonProps['type']>,
   { enabled: CSSObject; disabled: CSSObject }
 > = {
+  minimal: {
+    enabled: {
+      backgroundColor: cssVar('backgroundColor'),
+      ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+      ':hover, :focus': {
+        backgroundColor: cssVar('tintedBackgroundColor'),
+      },
+    },
+    disabled: {
+      backgroundColor: cssVar('backgroundColor'),
+      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    },
+  },
   primary: {
     enabled: {
       backgroundColor: cssVar('buttonPrimaryBackground'),
@@ -139,6 +152,7 @@ const disabledStyles = css({ cursor: 'unset' });
 
 type ButtonProps = {
   readonly type?:
+    | 'minimal'
     | 'primary'
     | 'primaryBrand'
     | 'secondary'
