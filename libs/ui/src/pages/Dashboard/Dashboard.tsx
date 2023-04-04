@@ -46,9 +46,7 @@ export const Dashboard = ({
 }: DashboardProps): ReturnType<FC> => {
   return (
     <div css={styles} data-testid="dashboard">
-      <main css={{ gridArea: 'notebook-list', overflowY: 'auto' }}>
-        {notebookList}
-      </main>
+      <main css={{ gridArea: 'notebook-list' }}>{notebookList}</main>
       <header css={{ gridArea: 'topbar' }}>{topbar}</header>
       <aside css={[{ gridArea: 'sidebar' }, sidebarStyles]}>{sidebar}</aside>
     </div>

@@ -14,6 +14,7 @@ import * as icons from '../../icons';
 import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
 import { MenuList } from '../MenuList/MenuList';
+import { tinyDesktop } from '../../primitives';
 
 export const SearchBar = (): ReturnType<FC> => {
   const [search, setSearch] = useQueryParam(
@@ -173,6 +174,8 @@ export const SearchBar = (): ReturnType<FC> => {
   );
 };
 
+const workspaceCTAScreenQuery = `@media (max-width: ${tinyDesktop.landscape.width}px)`;
+
 const searchBarStyles = css({
   display: 'inline-flex',
   gap: 8,
@@ -182,7 +185,7 @@ const searchBarStyles = css({
   alignContent: 'center',
   justifyContent: 'space-between',
   height: '100%',
-  [`@media (max-width: 1000px)`]: {
+  [workspaceCTAScreenQuery]: {
     display: 'none',
   },
 });

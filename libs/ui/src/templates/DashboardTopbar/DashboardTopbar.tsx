@@ -89,6 +89,7 @@ const leftStyles = css({
   display: 'grid',
   alignItems: 'baseline',
   flexGrow: '1',
+  alignContent: 'center',
   [smallScreenQuery]: {
     padding: '16px 16.5px',
     borderRadius: '6px',

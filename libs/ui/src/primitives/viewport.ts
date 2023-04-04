@@ -23,7 +23,7 @@ export const dragHandleHighlight = 'rgba(0, 0, 0, 0.05)';
 export const placeholderOpacity: Opacity = 0.4;
 
 export const smallestMobile = device(360, 640);
-export const tinyDesktop = device(1000, 720);
+export const tinyDesktop = device(1100, 720);
 export const smallestDesktop = device(1280, 720);
 export const largestDesktop = device(3840, 2160);
 
