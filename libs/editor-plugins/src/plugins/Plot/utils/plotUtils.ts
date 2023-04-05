@@ -221,6 +221,7 @@ export function specFromType(
       title: '',
       axis: {
         labelAngle: 0,
+        labelLimit: 100,
       },
     };
   }

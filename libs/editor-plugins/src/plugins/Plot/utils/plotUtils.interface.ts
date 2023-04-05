@@ -103,6 +103,7 @@ export type Axis =
       gridDash?: number[];
       gridColor?: string;
       labelAngle?: number;
+      labelLimit?: number;
       labelBaseline?: string;
       labelAlign?: string;
       labelColor?: string;
