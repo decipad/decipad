@@ -1,6 +1,7 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { createTable, writeInTable, getFromTable } from '../utils/page/Table';
+import { Timeouts } from '../utils/src';
 
 test.describe('Charts', () => {
   test.describe.configure({ mode: 'serial' });
@@ -55,7 +56,7 @@ test.describe('Charts', () => {
       window.scrollTo(0, document.body.scrollHeight * 2)
     );
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(1000);
+    await page.waitForTimeout(Timeouts.computerDelay);
     const dataViewContent = await page
       .locator('[class*=plotBlockStyles]')
       .screenshot();
