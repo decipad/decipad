@@ -131,7 +131,7 @@ export type EncodingSpec =
         domainMin?: number;
         domainMax?: number;
       };
-      datum?: any;
+      datum?: unknown;
       aggregate?: string;
       axis?: Axis;
       legend?: null | undefined;

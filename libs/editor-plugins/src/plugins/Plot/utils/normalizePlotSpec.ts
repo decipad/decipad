@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { PlotSpec } from './plotUtils';
+import { PlotSpec } from './plotUtils.interface';
 
 export const normalizePlotSpec = (
   spec: PlotSpec | undefined

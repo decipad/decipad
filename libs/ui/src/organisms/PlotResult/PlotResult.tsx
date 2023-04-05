@@ -1,8 +1,12 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { VegaLite } from 'react-vega';
+import { VegaLite, VisualizationSpec } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
+import { InlineData } from 'vega-lite/build/src/data';
+import { LayerSpec } from 'vega-lite/build/src/spec';
+import { Field } from 'vega-lite/build/src/channeldef';
+import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
 import { slimBlockWidth } from '../../styles/editor-layout';
 import { usePlotTheme } from './usePlotTheme';
 
@@ -36,13 +40,15 @@ export const PlotResult = ({
 }: PlotResultProps): ReturnType<FC> => {
   // For some reason, react-vega seems to add 10px to the width.
   const width = slimBlockWidth - 10;
-  const specObject = {
+  const specObject: VisualizationSpec = {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     data: {
       values: data.table,
-    },
-    repeat: repeatedColumns ? { layer: repeatedColumns } : undefined,
-    spec,
+    } as InlineData,
+    repeat: (repeatedColumns
+      ? { layer: repeatedColumns }
+      : undefined) as LayerRepeatMapping,
+    spec: spec as LayerSpec<Field>,
   };
 
   return (
@@ -50,7 +56,6 @@ export const PlotResult = ({
       css={styles}
       renderer="canvas"
       spec={specObject}
-      // data={data}
       width={width}
       height={width / GOLDEN_RATIO}
       onError={onError}

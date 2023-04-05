@@ -5,7 +5,7 @@ import { PlotSpec } from './plotUtils.interface';
 
 type KindSet = Set<SerializedType['kind']>;
 
-type ExclusionList = Array<string | undefined>;
+type ExclusionList = Array<string | { repeat: string } | undefined>;
 
 const quantitativeKinds: KindSet = new Set(['number', 'date']);
 

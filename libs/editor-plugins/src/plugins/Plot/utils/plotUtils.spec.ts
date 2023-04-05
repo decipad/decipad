@@ -12,6 +12,7 @@ const defaultDisplayProps: DisplayProps = {
   sourceVarName: '',
   xColumnName: '',
   yColumnName: '',
+  y2ColumnName: '',
   sizeColumnName: '',
   colorColumnName: '',
   thetaColumnName: '',
