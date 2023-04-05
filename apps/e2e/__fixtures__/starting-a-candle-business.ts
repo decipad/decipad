@@ -1,11 +1,7 @@
 export default {
   children: [
     {
-      children: [
-        {
-          text: '🕯Starting a Candle Business',
-        },
-      ],
+      children: [{ text: '🕯Starting a Candle Business' }],
       type: 'h1',
       id: '3JTr-B84cKMnNOYnvHiFi',
     },
@@ -56,7 +52,7 @@ export default {
             {
               children: [
                 {
-                  text: '1000 unit',
+                  text: '8000 unit',
                 },
               ],
               type: 'exp',
@@ -72,7 +68,7 @@ export default {
               max: '10000',
               min: '0',
               step: '100',
-              value: '1000',
+              value: '8000',
               id: 'XydwTHoZjsOTDs2RVX-b9',
             },
           ],
@@ -94,7 +90,7 @@ export default {
             {
               children: [
                 {
-                  text: '40%',
+                  text: '34%',
                 },
               ],
               type: 'exp',
@@ -110,7 +106,7 @@ export default {
               max: '100',
               min: '0',
               step: '1',
-              value: '40',
+              value: '34',
               id: '8gVu371XrLTuTKf9uey1Q',
             },
           ],
@@ -132,7 +128,7 @@ export default {
             {
               children: [
                 {
-                  text: '25$ /unit',
+                  text: '20$ /unit',
                 },
               ],
               type: 'exp',
@@ -148,7 +144,7 @@ export default {
               max: '30',
               min: '0',
               step: '5',
-              value: '25',
+              value: '20',
               id: 'dQDbrF91vcH7tOOrMHnd-',
             },
           ],
@@ -185,7 +181,50 @@ export default {
             {
               children: [
                 {
-                  text: 'floor(grow(SalesFirstYear ,SalesGrowth ,Revenue.Year ))',
+                  text: 'floor(grow(',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '5HnZhjG200MsYS-3GxbS2',
+                  type: 'smart-ref',
+                  blockId: 'pPgI13tV_TQbSVKBDXpBx',
+                  lastSeenVariableName: 'SalesFirstYear',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'YNKsWRHx2KZbzGX-3j_M-',
+                  type: 'smart-ref',
+                  blockId: '_uLNoxVuRGQR7MLjjqQ4N',
+                  lastSeenVariableName: 'SalesGrowth',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'P6Vv-19pUg-IZfUAkDzme',
+                  type: 'smart-ref',
+                  blockId: 'ddTJXSKZzWh56A8NMCZmM',
+                  columnId: 'c6FNo_imJSEDtWBsgNrXZ',
+                  lastSeenVariableName: 'Revenue.Year',
+                },
+                {
+                  text: '))',
                 },
               ],
               type: 'table-column-formula',
@@ -195,7 +234,21 @@ export default {
             {
               children: [
                 {
-                  text: 'PriceUnit',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'yyQdW-I9nyd_RiOY_-FSn',
+                  type: 'smart-ref',
+                  blockId: 'ExNqIQEPGtXBMUDiZsoOs',
+                  lastSeenVariableName: 'PriceUnit',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -205,7 +258,37 @@ export default {
             {
               children: [
                 {
-                  text: 'Units*Price',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'LDzIiHKXdxJAnKK20nQ74',
+                  type: 'smart-ref',
+                  blockId: 'fW42GOC3mjcWDoFB386CE',
+                  columnId: null,
+                  lastSeenVariableName: 'Units',
+                },
+                {
+                  text: ' * ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'aJlrdrCMEoyxx6XPy_Z-T',
+                  type: 'smart-ref',
+                  blockId: 'zPdgOerCCYj6K-E14CYp5',
+                  columnId: null,
+                  lastSeenVariableName: 'Price',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -544,6 +627,7 @@ export default {
       ],
       type: 'table',
       id: 'ddTJXSKZzWh56A8NMCZmM',
+      hideFormulas: false,
     },
     {
       children: [
@@ -604,7 +688,7 @@ export default {
             {
               children: [
                 {
-                  text: '-2%',
+                  text: '-20%',
                 },
               ],
               type: 'exp',
@@ -626,7 +710,7 @@ export default {
             {
               children: [
                 {
-                  text: 'COGS',
+                  text: 'COGSTable',
                 },
               ],
               type: 'table-var-name',
@@ -635,7 +719,50 @@ export default {
             {
               children: [
                 {
-                  text: 'ceil(grow(UnitCost ,UnitCostGrowth ,COGS.Year ))',
+                  text: 'ceil(grow(',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'Jk-zRmM0HxQX9UKbco1vc',
+                  type: 'smart-ref',
+                  blockId: 'XMYcbjHl8KfIrFWThRBkW',
+                  lastSeenVariableName: 'UnitCost',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'GMp_6F7OfQ_x08Zl32k4w',
+                  type: 'smart-ref',
+                  blockId: 'OcOgbmVNoCfO01wmhFkKO',
+                  lastSeenVariableName: 'UnitCostGrowth',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'uBsyCeawmyepF-fXocmzZ',
+                  type: 'smart-ref',
+                  blockId: 'HFm_s7Zp8559ZZsUzDnbH',
+                  lastSeenVariableName: 'COGSTable.Year',
+                  columnId: '1T4rQFbMj0oHnACsSYQ5y',
+                },
+                {
+                  text: '))',
                 },
               ],
               type: 'table-column-formula',
@@ -645,7 +772,36 @@ export default {
             {
               children: [
                 {
-                  text: 'Units*UnitCost ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'lsvwipXdq8fGBl-wvVAT3',
+                  type: 'smart-ref',
+                  blockId: 'pbzxLSQGi_Wb44SEUAdyN',
+                  columnId: null,
+                  lastSeenVariableName: 'Units',
+                },
+                {
+                  text: ' * ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'EfpSa4NeNkpqMg61j8ZED',
+                  type: 'smart-ref',
+                  blockId: 'XMYcbjHl8KfIrFWThRBkW',
+                  lastSeenVariableName: 'UnitCost',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -655,7 +811,22 @@ export default {
             {
               children: [
                 {
-                  text: 'Revenue.Units',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'ZSPywiWChSbbRGQ8BS6wp',
+                  type: 'smart-ref',
+                  blockId: 'ddTJXSKZzWh56A8NMCZmM',
+                  lastSeenVariableName: 'Revenue.Units',
+                  columnId: 'fW42GOC3mjcWDoFB386CE',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -1012,6 +1183,8 @@ export default {
       ],
       type: 'table',
       id: 'HFm_s7Zp8559ZZsUzDnbH',
+      hideFormulas: false,
+      isCollapsed: false,
     },
     {
       children: [
@@ -1025,7 +1198,7 @@ export default {
     {
       children: [
         {
-          text: 'Looking only at the direct costs involved in the production, how much will I make in revenue throughout the years?',
+          text: 'Looking only at the direct costs involved in the production, how much will I make throughout the years?',
         },
       ],
       type: 'p',
@@ -1047,7 +1220,22 @@ export default {
             {
               children: [
                 {
-                  text: 'Revenue .NetRevenue',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '640TcRXO352p_duv3f2LV',
+                  type: 'smart-ref',
+                  blockId: 'ddTJXSKZzWh56A8NMCZmM',
+                  columnId: 'pF2XmhRPbG81DiO13qilh',
+                  lastSeenVariableName: 'Revenue.NetRevenue',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -1057,7 +1245,22 @@ export default {
             {
               children: [
                 {
-                  text: 'COGS .COGS',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '0W_KDyRcvAqdhent5bdD-',
+                  type: 'smart-ref',
+                  blockId: 'HFm_s7Zp8559ZZsUzDnbH',
+                  lastSeenVariableName: 'COGSTable.COGS',
+                  columnId: '8rRgO31BB_biu8RpsnF__',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -1067,7 +1270,37 @@ export default {
             {
               children: [
                 {
-                  text: 'NetRevenue  - COGS ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'V-ngLcPGeDrB2Sg40PeS3',
+                  type: 'smart-ref',
+                  blockId: '1NNlKhP2trAHQ23YmqOVV',
+                  columnId: null,
+                  lastSeenVariableName: 'NetRevenue',
+                },
+                {
+                  text: ' - ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'DxUrEN-QXsFRS4aWr5PKg',
+                  type: 'smart-ref',
+                  blockId: '6sMXx81_zzoy-RYoNmAr8',
+                  columnId: null,
+                  lastSeenVariableName: 'COGS',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -1406,6 +1639,7 @@ export default {
       ],
       type: 'table',
       id: 'hOM1pr8pzdFI19V4lubQD',
+      hideFormulas: false,
     },
     {
       children: [
@@ -1577,7 +1811,50 @@ export default {
             {
               children: [
                 {
-                  text: 'ceil(grow(Labor1Year,LaborCostGrowth,OPEX.Year))',
+                  text: 'ceil(grow(',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'jLY4ErvXeYcX17_UMZapw',
+                  type: 'smart-ref',
+                  blockId: 'bT8SgkwS53AAiuQcGTcoV',
+                  lastSeenVariableName: 'Labor1Year',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '-6RiyMQruEXMhd6802UfC',
+                  type: 'smart-ref',
+                  blockId: 'mKGe5gOM7Dd4ci9_JDh-e',
+                  lastSeenVariableName: 'LaborCostGrowth',
+                },
+                {
+                  text: ', ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'rdAPCZZzobOK0S5EDwcTv',
+                  type: 'smart-ref',
+                  blockId: 'NOnNrYjbMXL7-mNf0_HYD',
+                  columnId: 'L_O223kPwJDA92Okl-Vcp',
+                  lastSeenVariableName: 'OPEX.Year',
+                },
+                {
+                  text: '))',
                 },
               ],
               type: 'table-column-formula',
@@ -1587,7 +1864,36 @@ export default {
             {
               children: [
                 {
-                  text: 'Revenue.NetRevenue * MarketingBudget ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'kg6nNCd-C-Qef7qL7JItv',
+                  type: 'smart-ref',
+                  blockId: 'ddTJXSKZzWh56A8NMCZmM',
+                  columnId: 'pF2XmhRPbG81DiO13qilh',
+                  lastSeenVariableName: 'Revenue.NetRevenue',
+                },
+                {
+                  text: ' * ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '-VH5ZpOZXYFSTvnescueo',
+                  type: 'smart-ref',
+                  blockId: '7ufNmdV4GIv-Sjp6RLv7z',
+                  lastSeenVariableName: 'MarketingBudget',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -1597,7 +1903,22 @@ export default {
             {
               children: [
                 {
-                  text: 'Revenue.Units',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'Q4T15A0sqAmr3NVmRbnPR',
+                  type: 'smart-ref',
+                  blockId: 'ddTJXSKZzWh56A8NMCZmM',
+                  columnId: 'fW42GOC3mjcWDoFB386CE',
+                  lastSeenVariableName: 'Revenue.Units',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -1607,7 +1928,37 @@ export default {
             {
               children: [
                 {
-                  text: 'Units *LaborItem',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'vByHqoBj37Kft0nvHr0vJ',
+                  type: 'smart-ref',
+                  blockId: 'elQTf_RF9VP1T4EFcIm06',
+                  columnId: null,
+                  lastSeenVariableName: 'Units',
+                },
+                {
+                  text: ' * ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'Vw3yiJ4vs2YCZWeiDZv-E',
+                  type: 'smart-ref',
+                  blockId: 'zdBYsmo2JBLNlrGO_yOPc',
+                  columnId: null,
+                  lastSeenVariableName: 'LaborItem',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -1617,7 +1968,37 @@ export default {
             {
               children: [
                 {
-                  text: 'Labor + Marketing',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'q80qiStXZGHs4DX5hH1hr',
+                  type: 'smart-ref',
+                  blockId: 'AjU4So0sYyU8U8gSx_O6T',
+                  columnId: null,
+                  lastSeenVariableName: 'Labor',
+                },
+                {
+                  text: ' + ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'QS0heFHYsYF8BcjW4vcqV',
+                  type: 'smart-ref',
+                  blockId: 'yIdiIwZrtrXz9Z-6FhpBa',
+                  columnId: null,
+                  lastSeenVariableName: 'Marketing',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -2124,6 +2505,7 @@ export default {
       ],
       type: 'table',
       id: 'NOnNrYjbMXL7-mNf0_HYD',
+      hideFormulas: false,
     },
     {
       children: [
@@ -2150,7 +2532,22 @@ export default {
             {
               children: [
                 {
-                  text: 'GrossMargin.GrossProfit ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'sRDBJqZ9O1ZsVuTL8xICT',
+                  type: 'smart-ref',
+                  blockId: 'hOM1pr8pzdFI19V4lubQD',
+                  columnId: 'pQ0XmWlMNhJAezj3ulFU6',
+                  lastSeenVariableName: 'GrossMargin.GrossProfit',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -2160,7 +2557,22 @@ export default {
             {
               children: [
                 {
-                  text: 'OPEX.Total',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'EpnXyQCFy5dmvF9RQibQU',
+                  type: 'smart-ref',
+                  blockId: 'NOnNrYjbMXL7-mNf0_HYD',
+                  columnId: 'LeraciU6Vy1axysEbM7Zy',
+                  lastSeenVariableName: 'OPEX.Total',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -2170,7 +2582,36 @@ export default {
             {
               children: [
                 {
-                  text: 'GrossProfit - OPEX ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '0y_jDwQT4eak83AayC39d',
+                  type: 'smart-ref',
+                  blockId: '85eSX9Ze_QsLmnEoRi4Z9',
+                  columnId: null,
+                  lastSeenVariableName: 'GrossProfit',
+                },
+                {
+                  text: ' - ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'ZKDLiJjDFO_tjQauOaUdb',
+                  type: 'smart-ref',
+                  blockId: 'NOnNrYjbMXL7-mNf0_HYD',
+                  lastSeenVariableName: 'OPEX',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -2180,7 +2621,22 @@ export default {
             {
               children: [
                 {
-                  text: 'GrossMargin.NetRevenue',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '88vChsH8kWmNODBlk_zrK',
+                  type: 'smart-ref',
+                  blockId: 'hOM1pr8pzdFI19V4lubQD',
+                  columnId: '1NNlKhP2trAHQ23YmqOVV',
+                  lastSeenVariableName: 'GrossMargin.NetRevenue',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -2603,6 +3059,7 @@ export default {
       ],
       type: 'table',
       id: '-farwyIZskJw6c8lgrotZ',
+      hideFormulas: false,
     },
     {
       children: [
@@ -2667,7 +3124,22 @@ export default {
             {
               children: [
                 {
-                  text: 'EBIT.OperatingIncome',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'di604Eaaa4gzJ6OBNv7Yw',
+                  type: 'smart-ref',
+                  blockId: '-farwyIZskJw6c8lgrotZ',
+                  columnId: 'oQQlONGTZmYYR0HdpOB9J',
+                  lastSeenVariableName: 'EBIT.OperatingIncome',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -2677,7 +3149,49 @@ export default {
             {
               children: [
                 {
-                  text: 'if EBIT > 0 then EBIT * TaxRate  else 0',
+                  text: 'if ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'yw0uRjgPB1u0cM54UX8FP',
+                  type: 'smart-ref',
+                  blockId: '-farwyIZskJw6c8lgrotZ',
+                  lastSeenVariableName: 'EBIT',
+                },
+                {
+                  text: ' > 0 then ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '7T92JbyM_l1QHKl7TfuCj',
+                  type: 'smart-ref',
+                  blockId: '-farwyIZskJw6c8lgrotZ',
+                  lastSeenVariableName: 'EBIT',
+                },
+                {
+                  text: ' * ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'GkD74wpsd9rLoDDnF9OtJ',
+                  type: 'smart-ref',
+                  blockId: 'CRC1rx6_RQiGR858xdg_2',
+                  lastSeenVariableName: 'TaxRate',
+                },
+                {
+                  text: '  else 0',
                 },
               ],
               type: 'table-column-formula',
@@ -2950,6 +3464,7 @@ export default {
       ],
       type: 'table',
       id: 'Kqjhk4bqXwF7Y4lKcLZIH',
+      hideFormulas: false,
     },
     {
       children: [
@@ -2985,7 +3500,22 @@ export default {
             {
               children: [
                 {
-                  text: 'EBIT.OperatingIncome ',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'tRIoGAM5gd3B-iRoWNvM5',
+                  type: 'smart-ref',
+                  blockId: '-farwyIZskJw6c8lgrotZ',
+                  columnId: 'oQQlONGTZmYYR0HdpOB9J',
+                  lastSeenVariableName: 'EBIT.OperatingIncome',
+                },
+                {
+                  text: ' ',
                 },
               ],
               type: 'table-column-formula',
@@ -2995,7 +3525,22 @@ export default {
             {
               children: [
                 {
-                  text: 'Tax.Taxes',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'kD4fv7gKThyOmt9vBkq8V',
+                  type: 'smart-ref',
+                  blockId: 'Kqjhk4bqXwF7Y4lKcLZIH',
+                  columnId: 'Gy10UJ_AblyC41ZniHrST',
+                  lastSeenVariableName: 'Tax.Taxes',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -3005,7 +3550,37 @@ export default {
             {
               children: [
                 {
-                  text: 'OperatingIncome - Taxes',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'VvwZqVV_NfFd31XMVJ4k0',
+                  type: 'smart-ref',
+                  blockId: 'oqFDAfdh8Tg4fmy1_8kbu',
+                  columnId: null,
+                  lastSeenVariableName: 'OperatingIncome',
+                },
+                {
+                  text: ' - ',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: '03KV5hYlEgrAF9rSPJeIr',
+                  type: 'smart-ref',
+                  blockId: 'oNqXPFl_emZTsl3UyDOCh',
+                  columnId: null,
+                  lastSeenVariableName: 'Taxes',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -3015,7 +3590,22 @@ export default {
             {
               children: [
                 {
-                  text: 'EBIT.NetRevenue',
+                  text: '',
+                },
+                {
+                  children: [
+                    {
+                      text: '',
+                    },
+                  ],
+                  id: 'ou7ENSbxEzOi-WMuoIPtU',
+                  type: 'smart-ref',
+                  blockId: '-farwyIZskJw6c8lgrotZ',
+                  columnId: 'nijg0ftBc2YaIL0KaNeDo',
+                  lastSeenVariableName: 'EBIT.NetRevenue',
+                },
+                {
+                  text: '',
                 },
               ],
               type: 'table-column-formula',
@@ -3438,6 +4028,7 @@ export default {
       ],
       type: 'table',
       id: 'dx3xX7M8CauTJALImf5vt',
+      hideFormulas: false,
     },
     {
       children: [
@@ -3474,14 +4065,14 @@ export default {
           highlight: true,
         },
         {
-          text: '  Totaling to',
+          text: '  Totaling to ',
         },
         {
-          text: '$13k ',
+          text: '$13k',
           code: true,
         },
         {
-          text: 'in a year! \n\nMaybe not such a bad idea after all …',
+          text: ' in a year! \n\nMaybe not such a bad idea after all ?',
         },
       ],
       type: 'p',
