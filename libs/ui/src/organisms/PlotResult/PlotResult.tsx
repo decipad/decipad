@@ -24,26 +24,33 @@ type Spec = VegaProps['spec'] & {
 interface PlotResultProps {
   spec: NonNullable<Spec>;
   data: NonNullable<VegaProps['data']>;
+  repeatedColumns?: string[];
   onError?: VegaProps['onError'];
 }
 
 export const PlotResult = ({
   spec,
   data,
+  repeatedColumns,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
   // For some reason, react-vega seems to add 10px to the width.
   const width = slimBlockWidth - 10;
-
-  console.log('data spec: ', data);
-  console.log('vega spec: ', spec);
+  const specObject = {
+    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
+    data: {
+      values: data.table,
+    },
+    repeat: repeatedColumns ? { layer: repeatedColumns } : undefined,
+    spec,
+  };
 
   return (
     <VegaLite
       css={styles}
       renderer="canvas"
-      spec={spec}
-      data={data}
+      spec={specObject}
+      // data={data}
       width={width}
       height={width / GOLDEN_RATIO}
       onError={onError}

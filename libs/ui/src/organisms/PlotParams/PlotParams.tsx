@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
+import { comparableChartTypes } from '@decipad/editor-types';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Brush,
@@ -204,7 +205,10 @@ export const PlotParams = ({
         }
         break;
       }
-      case 'bar': {
+      case 'bar':
+      case 'area':
+      case 'point':
+      case 'line': {
         if (!xColumnName) {
           setXColumnName(columnNameOptions[0]);
         }
@@ -214,19 +218,6 @@ export const PlotParams = ({
 
         if (!y2ColumnName && columnNameOptions.length > 2) {
           setY2ColumnName(columnNameOptions[2]);
-        }
-
-        break;
-      }
-
-      case 'area':
-      case 'point':
-      case 'line': {
-        if (!xColumnName) {
-          setXColumnName(columnNameOptions[0]);
-        }
-        if (!yColumnName) {
-          setYColumnName(columnNameOptions[1]);
         }
         break;
       }
@@ -517,7 +508,7 @@ export const PlotParams = ({
                 </MenuItem>
               ))}
             </MenuList>
-            {markType === 'bar' && (
+            {comparableChartTypes.includes(markType) && (
               <MenuList
                 key="value2"
                 open={open === 'value2'}

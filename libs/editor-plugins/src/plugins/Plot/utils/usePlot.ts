@@ -5,7 +5,7 @@ import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
 import { useEffect, useMemo } from 'react';
-import type { PlotData, PlotSpec } from './plotUtils';
+import type { PlotData, PlotSpec } from './plotUtils.interface';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
@@ -35,6 +35,7 @@ type UsePlotReturn = {
   spec?: PlotSpec;
   data?: PlotData;
   plotParams: PlotParams;
+  repeatedColumns: string[];
 };
 
 type AutocompleteNameWithExpRef = AutocompleteName & {
@@ -116,6 +117,10 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   const setY2ColumnName = usePathMutatorCallback(editor, path, 'y2ColumnName');
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
+  const repeatedColumns = useMemo(() => {
+    return _.uniq([element.y2ColumnName, element.yColumnName]).filter(Boolean);
+  }, [element]);
+
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
@@ -175,5 +180,5 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     );
   }
 
-  return { spec, data, plotParams };
+  return { spec, data, plotParams, repeatedColumns };
 };

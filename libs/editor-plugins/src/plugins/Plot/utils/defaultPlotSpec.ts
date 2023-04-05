@@ -1,6 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { Computer, SerializedType } from '@decipad/computer';
-import { encodingFor, PlotSpec } from './plotUtils';
+import { encodingFor } from './plotUtils';
+import { PlotSpec } from './plotUtils.interface';
 
 type KindSet = Set<SerializedType['kind']>;
 
