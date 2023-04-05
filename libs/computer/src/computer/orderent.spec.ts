@@ -81,9 +81,9 @@ describe('computer is independent of block-order', () => {
   it('orders table column assignments', async () => {
     const blocks = getIdentifiedBlocks(
       `HELLO = "hello"`,
-      `T = { A = ["1", "2", "3"] }`,
-      `T.B = ["4", "5", "6"]`,
-      `T.C = A + B + HELLO`
+      `T = { Ayy = ["1", "2", "3"] }`,
+      `T.Bee = ["4", "5", "6"]`,
+      `T.Cee = Ayy + Bee + HELLO`
     );
 
     for (const program of shuffles(blocks)) {
