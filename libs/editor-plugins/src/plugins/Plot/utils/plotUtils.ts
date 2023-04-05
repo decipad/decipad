@@ -361,7 +361,7 @@ export function specFromType(
         gridColor: cssVarHex('highlightColor'),
         labelColor: cssVarHex('weakTextColor'),
         domainOpacity: 0,
-        labelAngle: 0,
+        labelAngle: -45,
         labelBound: true,
         tickSize: 0,
       },
