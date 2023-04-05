@@ -238,7 +238,7 @@ export function specFromType(
   }
   if (encoding.x && encoding.x.axis) {
     encoding.x.axis.labelColor = cssVarHex('weakerTextColor');
-    encoding.x.axis.labelAngle = -45;
+    encoding.x.axis.labelAngle = 0;
     encoding.x.axis.offset = 5;
     encoding.x.axis.labelFontWeight = 700;
   }
