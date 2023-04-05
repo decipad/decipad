@@ -255,9 +255,6 @@ describe('specFromType', () => {
           displayProps({ xColumnName: `date-${unit}` })
         )
       ).toMatchObject({
-        data: {
-          name: 'table',
-        },
         encoding: {
           x: {
             field: `date-${unit}`,
@@ -285,6 +282,7 @@ describe('resultToPlotResultData', () => {
         displayProps({
           xColumnName: 'index',
           yColumnName: 'date-year',
+          y2ColumnName: 'date-year2',
           thetaColumnName: 'date-month',
           colorColumnName: 'date-day',
           sizeColumnName: 'simple-number',

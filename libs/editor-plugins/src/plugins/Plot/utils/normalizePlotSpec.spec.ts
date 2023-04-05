@@ -49,17 +49,20 @@ describe('normalizePlotSpec', () => {
         },
         x: undefined,
         y: undefined,
-        y2: undefined,
+        y2: {
+          field: 'field31',
+          type: 'quantitative',
+        },
         size: undefined,
         color: {
           field: 'field5',
           type: 'nominal',
         },
+        column: {},
+        xOffset: {},
+        aggregate: {},
+        datum: {},
       },
-      column: {},
-      xOffset: {},
-      aggregate: {},
-      datum: {},
     });
   });
 
