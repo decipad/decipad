@@ -46,7 +46,7 @@ it('supports a variable name with the same name as a table', async () => {
   expect(
     await run(
       createCodeLine({ id: 'codeline_id', varName: 'Column1', code: '10' }),
-      mkTable('TableName', 'Column2', 'exprRef_codeline_id + 1')
+      mkTable({ col2Name: 'Column2', col2Formula: 'exprRef_codeline_id + 1' })
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -82,8 +82,9 @@ it('supports a variable name with the same name as a table', async () => {
 });
 
 it('supports a table column named the same as the table (1 - does not refer to it)', async () => {
-  expect(await run(mkTable('TableName', 'TableName', 'Column1 + 1')))
-    .toMatchInlineSnapshot(`
+  expect(
+    await run(mkTable({ col2Name: 'TableName', col2Formula: 'Column1 + 1' }))
+  ).toMatchInlineSnapshot(`
     Array [
       Object {
         "type": table<Column1 = number, TableName = number>,
@@ -113,8 +114,11 @@ it('supports a table column named the same as the table (1 - does not refer to i
 });
 
 it('supports a table column named the same as the table (2 - tricky name used in its own definition)', async () => {
-  expect(await run(mkTable('TableName', 'TableName', 'TableName.Column1 + 1')))
-    .toMatchInlineSnapshot(`
+  expect(
+    await run(
+      mkTable({ col2Name: 'TableName', col2Formula: 'TableName.Column1 + 1' })
+    )
+  ).toMatchInlineSnapshot(`
     Array [
       Object {
         "type": table<Column1 = number, TableName = number>,
@@ -146,7 +150,12 @@ it('supports a table column named the same as the table (2 - tricky name used in
 it('supports a table column named the same as the table (3 - defined before)', async () => {
   expect(
     await run(
-      mkTable('TableName', 'TableName', '2', 'UsesTableName', 'TableName + 1')
+      mkTable({
+        col2Name: 'TableName',
+        col2Formula: '2',
+        col3Name: 'UsesTableName',
+        col3Formula: 'TableName + 1',
+      })
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -189,13 +198,12 @@ it('supports a table column named the same as the table (3 - defined before)', a
 it('supports a table column named the same as the table (4 - defined after)', async () => {
   expect(
     await run(
-      mkTable(
-        'TableName',
-        'Column2',
-        'TableName.Column1 + 1',
-        'TableName',
-        '99999'
-      )
+      mkTable({
+        col2Name: 'Column2',
+        col2Formula: 'TableName.Column1 + 1',
+        col3Name: 'TableName',
+        col3Formula: '99999',
+      })
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -238,11 +246,10 @@ it('supports a table column named the same as the table (4 - defined after)', as
 it('supports a table column named the same as the table (5 - defined after)', async () => {
   expect(
     await run(
-      mkTable(
-        'TableName',
-        'TableName',
-        'lookup(TableName, TableName.Column1 == 1).Column1 + 41'
-      )
+      mkTable({
+        col2Name: 'TableName',
+        col2Formula: 'lookup(TableName, TableName.Column1 == 1).Column1 + 41',
+      })
     )
   ).toMatchInlineSnapshot(`
     Array [
@@ -277,7 +284,7 @@ it('Legacy reference to a table column ID (now we use blockId + columnId for thi
   const idOfColumn = `id_TableName_headers_${'Column2'}`;
   expect(
     await run(
-      mkTable('TableName', 'Column2', '2'),
+      mkTable({ col2Name: 'Column2', col2Formula: '2' }),
       createCodeLine({ id: 'code', code: `exprRef_${idOfColumn} + 100` })
     )
   ).toMatchInlineSnapshot(`
@@ -334,38 +341,43 @@ const run = async (...elements: MyValue[number][]) => {
   return Object.values(ret.blockResults).map((r) => r.result ?? r.error);
 };
 
-const mkTable = (
-  tableName: string,
-  col1Name: string,
-  col1Formula: string,
-  col2Name?: string,
-  col2Formula?: string
-): TableElement => ({
+/** Create a table TableName with a Column1, easily customize Column2 (and optionally add Column3) */
+const mkTable = ({
+  col2Name,
+  col2Formula,
+  col3Name,
+  col3Formula,
+}: {
+  col2Name: string;
+  col2Formula: string;
+  col3Name?: string;
+  col3Formula?: string;
+}): TableElement => ({
   type: ELEMENT_TABLE,
-  id: `id_${tableName}`,
+  id: `id_TableName`,
   children: [
     {
       type: ELEMENT_TABLE_CAPTION,
-      id: `id_${tableName}_caption`,
+      id: `id_TableName_caption`,
       children: [
         {
           type: ELEMENT_TABLE_VARIABLE_NAME,
-          id: `id_${tableName}_variable_name`,
-          children: [{ text: tableName }],
+          id: `id_TableName_variable_name`,
+          children: [{ text: 'TableName' }],
         },
         {
           type: ELEMENT_TABLE_COLUMN_FORMULA,
-          id: `id_${col1Name}_formula`,
-          columnId: `id_${tableName}_headers_${col1Name}`,
-          children: [{ text: col1Formula }],
+          id: `id_${col2Name}_formula`,
+          columnId: `id_TableName_headers_${col2Name}`,
+          children: [{ text: col2Formula }],
         },
-        ...(col2Name && col2Formula
+        ...(col3Name && col3Formula
           ? [
               {
                 type: ELEMENT_TABLE_COLUMN_FORMULA,
-                id: `id_${col2Name}_formula`,
-                columnId: `id_${tableName}_headers_${col2Name}`,
-                children: [{ text: col2Formula }],
+                id: `id_${col3Name}_formula`,
+                columnId: `id_TableName_headers_${col3Name}`,
+                children: [{ text: col3Formula }],
               } as TableColumnFormulaElement,
             ]
           : []),
@@ -373,27 +385,27 @@ const mkTable = (
     },
     {
       type: ELEMENT_TR,
-      id: `id_${tableName}_headers`,
+      id: `id_TableName_headers`,
       children: [
         {
           type: ELEMENT_TH,
-          id: `id_${tableName}_headers_one`,
+          id: `id_TableName_headers_one`,
           children: [{ text: 'Column1' }],
           cellType: { kind: 'number' } as TableCellType,
         },
         {
           type: ELEMENT_TH,
-          id: `id_${tableName}_headers_${col1Name}`,
-          children: [{ text: col1Name }],
+          id: `id_TableName_headers_${col2Name}`,
+          children: [{ text: col2Name }],
           cellType: { kind: 'table-formula' } as TableCellType,
         },
 
-        ...(col2Name && col2Formula
+        ...(col3Name && col3Formula
           ? [
               {
                 type: ELEMENT_TH,
-                id: `id_${tableName}_headers_${col2Name}`,
-                children: [{ text: col2Name }],
+                id: `id_TableName_headers_${col3Name}`,
+                children: [{ text: col3Name }],
                 cellType: { kind: 'table-formula' } as TableCellType,
               },
             ]
@@ -402,23 +414,23 @@ const mkTable = (
     },
     {
       type: ELEMENT_TR,
-      id: `id_${tableName}_row_1`,
+      id: `id_TableName_row_1`,
       children: [
         {
           type: ELEMENT_TD,
-          id: `id_${tableName}_row_1_one`,
+          id: `id_TableName_row_1_one`,
           children: [{ text: '1' }],
         },
         {
           type: ELEMENT_TD,
-          id: `id_${tableName}_row_1_${col1Name}`,
+          id: `id_TableName_row_1_${col2Name}`,
           children: [{ text: '' }],
         },
-        ...(col2Name && col2Formula
+        ...(col3Name && col3Formula
           ? [
               {
                 type: ELEMENT_TD,
-                id: `id_${tableName}_row_1_${col2Name}`,
+                id: `id_TableName_row_1_${col3Name}`,
                 children: [{ text: '' }],
               } as TableCellElement,
             ]

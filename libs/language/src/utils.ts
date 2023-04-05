@@ -10,7 +10,22 @@ type MutateFn = (node: AST.Node, path: number[]) => AST.Node;
 export const DEFAULT_PRECISION = 10;
 export const MAX_PRECISION = 15;
 
-export const walkAst = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
+export const walkAst = (
+  node: AST.Node | { block?: AST.Node } | { block?: AST.Node }[],
+  fn: WalkFn,
+  path: number[] = []
+) => {
+  if (!isNode(node)) {
+    if (Array.isArray(node)) {
+      node.forEach((node, index) => {
+        walkAst(node, fn, [index]);
+      });
+    } else if (node.block) {
+      walkAst(node.block, fn, path);
+    }
+    return;
+  }
+
   fn(node, path);
 
   for (let index = 0; index < node.args.length; index++) {

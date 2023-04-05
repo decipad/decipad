@@ -223,7 +223,7 @@ it('naming conflicts (2)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1_1)
+      (def Column1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -285,7 +285,7 @@ it('naming conflicts (using IDs to refer)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1_1)
+      (def Column1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -324,7 +324,7 @@ it('naming conflicts (using IDs to refer) (2)', () => {
     Array [
       "(table Table1)",
       "(assign
-      (def Column1_1)
+      (def Column1)
       2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table-column-assign (tablepartialdef Table1) (coldef Column2) (ref Column1))",
@@ -385,6 +385,75 @@ it('naming conflicts (using IDs to refer) (4)', () => {
       "(table-column-assign (tablepartialdef Table1) (coldef Column1) 2)",
       "(table Table2
       Column1 (ref Column1_1))",
+    ]
+  `);
+});
+
+it('naming conflicts (using IDs to refer) (5)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Table1.Column1 = 1',
+      'Table1.Table1 = exprRef_block_1',
+      'Table1.Column3 = exprRef_block_2'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1_1)",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Column1) 1)",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Table1) (ref Column1))",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Column3) (ref Table1))",
+    ]
+  `);
+});
+
+it('naming conflicts (using IDs to refer) (6)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'Table1 = {}',
+      'Table1.Column1 = 1',
+      'Table1.Table1 = exprRef_block_0.exprRef_block_1',
+      'Table1.Column3 = exprRef_block_0.exprRef_block_2'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(table Table1_1)",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Column1) 1)",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Table1) (prop (ref Table1_1).Column1))",
+      "(table-column-assign (tablepartialdef Table1_1) (coldef Column3) (prop (ref Table1_1).Table1))",
+    ]
+  `);
+});
+
+it('naming conflicts (using IDs to refer) (7)', () => {
+  const [result] = replaceExprRefsWithPrettyRefs(
+    getIdentifiedBlocks(
+      'UnitCost = 1',
+      'COGS = {}',
+      'COGS.Year = [date(2020)]',
+      'COGS.UnitCost = ceil(grow(UnitCost, UnitCostGrowth, exprRef_block_1.exprRef_block_2))',
+      'COGS.Units = [1]',
+      'COGS.COGS = exprRef_block_4 * exprRef_block_3'
+    )
+  );
+  const stringified = result.map(prettyPrintProgramBlock);
+
+  expect(stringified).toMatchInlineSnapshot(`
+    Array [
+      "(assign
+      (def UnitCost)
+      1)",
+      "(table COGS_1)",
+      "(table-column-assign (tablepartialdef COGS_1) (coldef Year) (column (date year 2020)))",
+      "(table-column-assign (tablepartialdef COGS_1) (coldef UnitCost) (ceil (grow (ref UnitCost) (ref UnitCostGrowth) (prop (ref COGS_1).Year))))",
+      "(table-column-assign (tablepartialdef COGS_1) (coldef Units) (column 1))",
+      "(table-column-assign (tablepartialdef COGS_1) (coldef COGS) (* (ref Units) (ref UnitCost)))",
     ]
   `);
 });

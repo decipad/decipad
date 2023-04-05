@@ -4,6 +4,7 @@ import {
   isExpression,
   AST,
   decilang,
+  walkAst,
 } from '@decipad/language';
 import { memoizePrimitive } from '@decipad/utils';
 import produce from 'immer';
@@ -87,7 +88,7 @@ function disambiguateColumns(program: Program): [Program, string[]] {
     return (stat && getDefinedSymbol(stat, false)) || [];
   });
 
-  const renames = new Map();
+  const renames = new Map<string, string>();
 
   for (const { columnName: potentialConflict } of allColumns) {
     if (allVarNames.includes(potentialConflict)) {
@@ -95,11 +96,23 @@ function disambiguateColumns(program: Program): [Program, string[]] {
         potentialConflict,
         (name) => !allVarNames.includes(name)
       );
-      renames.set(potentialConflict, { renamed });
+      renames.set(potentialConflict, renamed);
     }
   }
 
   if (!renames.size) return [program, []];
+
+  // If these names are referred to, in text, and in a table, we're in trouble
+  walkAst(program, (thing) => {
+    if (
+      isIdentifier(thing) &&
+      thing.type === 'ref' &&
+      renames.has(thing.args[0])
+    ) {
+      const varName = getIdentifierString(thing);
+      renames.delete(varName);
+    }
+  });
 
   const newProgram = produce(program, (program) => {
     for (const block of program) {
@@ -111,7 +124,7 @@ function disambiguateColumns(program: Program): [Program, string[]] {
       if (identifier != null) {
         const rename = renames.get(getIdentifierString(identifier));
         if (rename != null) {
-          identifier.args[0] = rename.renamed;
+          identifier.args[0] = rename;
         }
       }
     }
