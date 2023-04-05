@@ -21,6 +21,16 @@ export default {
       control: 'boolean',
       defaultValue: true,
     },
+    showTabs: {
+      control: 'boolean',
+      defaultValue: true,
+    },
+    tabStage: {
+      control: 'radio',
+      options: ['connection', 'query', 'mapping'],
+      defaultValue: 'connection',
+    },
+    title: { control: 'text', defaultValue: 'Data Integration' },
   },
 } as Meta;
 

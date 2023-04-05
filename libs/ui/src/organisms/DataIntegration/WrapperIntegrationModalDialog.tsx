@@ -1,12 +1,15 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import { grey100, grey700, p15Medium } from '../../primitives';
+import { grey100, grey300, grey700, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
 
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
   title: string;
+
+  showTabs?: boolean;
+  tabStage?: 'connection' | 'query' | 'mapping';
 
   onConnect: () => void;
   isConnectShown?: boolean;
@@ -20,17 +23,34 @@ export const WrapperIntegrationModalDialog: FC<
   isConnectShown = false,
   isConnectDisabled = false,
   onConnect,
+  showTabs = false,
+  tabStage = false,
   children,
 }) => {
   return (
     <div css={wrapperStyles}>
       <div css={titleStyles}>
         <span>{title}</span>
+        {showTabs && (
+          <div css={tabStyles}>
+            <div {...(tabStage === 'connection' && { 'aria-selected': true })}>
+              Connection
+            </div>
+            <div {...(tabStage === 'query' && { 'aria-selected': true })}>
+              Query
+            </div>
+
+            <div {...(tabStage === 'mapping' && { 'aria-selected': true })}>
+              Mapping
+            </div>
+          </div>
+        )}
         <div css={iconStyles}>
-          <Close />
+          <div>
+            <Close />
+          </div>
         </div>
       </div>
-      <hr css={dividerStyles} />
       {children}
       <div css={bottomBarStyles}>
         <div>
@@ -70,17 +90,54 @@ const wrapperStyles = css({
   backgroundColor: 'white',
 });
 
+const tabStyles = css({
+  display: 'flex',
+  div: {
+    padding: '8px 10px',
+    borderTopLeftRadius: '6px',
+    borderTopRightRadius: '6px',
+    borderBottom: `1px solid ${grey300.hex}`,
+  },
+  'div[aria-selected]': {
+    borderWidth: '1px 1px 0px 1px',
+    borderStyle: 'solid',
+    borderColor: grey300.hex,
+  },
+});
+
 const titleStyles = css(p15Medium, {
   color: grey700.rgb,
+  height: '30px',
 
   width: '100%',
   display: 'flex',
-  justifyContent: 'space-between',
+  justifyContent: 'center',
+  alignItems: 'end',
+
+  span: {
+    lineHeight: '30px',
+    verticalAlign: 'center',
+    flexShrink: 0,
+    flexBasis: '120px',
+    borderBottom: `1px solid ${grey300.hex}`,
+  },
 });
 
 const iconStyles = css({
-  width: '16px',
-  height: '16px',
+  marginLeft: 'auto',
+
+  height: '30px',
+  width: '100%',
+
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'end',
+  borderBottom: `1px solid ${grey300.hex}`,
+
+  div: {
+    width: '16px',
+    height: '16px',
+  },
 });
 
 export const dividerStyles = css({
