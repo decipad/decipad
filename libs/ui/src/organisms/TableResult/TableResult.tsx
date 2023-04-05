@@ -173,32 +173,34 @@ export const TableResult = ({
           </>
         }
         footer={
-          <TableRow
-            key="pagination"
-            readOnly={true}
-            tableCellControls={false}
-            isFooterRow
-          >
-            <th></th>
-            <td
-              css={paginationControlWrapperTdStyles}
-              colSpan={columnNames.length}
+          totalRowCount > MAX_ROWS_PER_PAGE && (
+            <TableRow
+              key="pagination"
+              readOnly={true}
+              tableCellControls={false}
+              isFooterRow
             >
-              <PaginationControl
-                page={page}
-                onPageChange={setPage}
-                startAt={1}
-                maxPages={Math.ceil(totalRowCount / MAX_ROWS_PER_PAGE)}
+              <th></th>
+              <td
+                css={paginationControlWrapperTdStyles}
+                colSpan={columnNames.length}
               >
-                <span css={pageDescriptionStyles}>
-                  {totalRowCount} {pluralize('row', totalRowCount)}
-                  {`, previewing rows ${rowOffset} to ${
-                    rowOffset + presentRowCount
-                  }`}
-                </span>
-              </PaginationControl>
-            </td>
-          </TableRow>
+                <PaginationControl
+                  page={page}
+                  onPageChange={setPage}
+                  startAt={1}
+                  maxPages={Math.ceil(totalRowCount / MAX_ROWS_PER_PAGE)}
+                >
+                  <span css={pageDescriptionStyles}>
+                    {totalRowCount} {pluralize('row', totalRowCount)}
+                    {`, previewing rows ${rowOffset + 1} to ${
+                      rowOffset + presentRowCount
+                    }`}
+                  </span>
+                </PaginationControl>
+              </td>
+            </TableRow>
+          )
         }
       ></Table>
     </div>
