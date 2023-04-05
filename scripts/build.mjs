@@ -37,6 +37,7 @@ const envVarNames = [
   'DISCORD_APP_ID',
   'NODE_OPTIONS',
   'ARC_STATIC_SPA',
+  'INTERCOM_SECRET_ID',
 ];
 
 function getEnvVar(name) {
@@ -80,7 +81,18 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', 'sharp', '@vue/compiler-sfc'],
+    external: [
+      'aws-sdk',
+      'sharp',
+      '@vue/compiler-sfc',
+      'mock-aws-s3',
+      'nock',
+      'sqlite3',
+      'pg-query-stream',
+      'mysql2',
+      'pg-native',
+      'oracledb',
+    ],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',

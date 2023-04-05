@@ -2,20 +2,25 @@ import { nanoid } from 'nanoid';
 import { GraphqlContext, ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { snapshot, storeSnapshotDataAsFile } from '@decipad/services/notebooks';
-import { timestamp } from '@decipad/services/utils';
+import { timestamp } from '@decipad/backend-utils';
 import Boom from '@hapi/boom';
-import { isAuthenticatedAndAuthorized } from '../authorization';
+import { resource } from '@decipad/backend-resources';
 import { snapshotFilePath } from './snapshotFilePath';
 
 const MAX_DATA_SIZE_BYTES = 100_000;
+
+const notebooks = resource('notebook');
 
 export const createOrUpdateSnapshot = async (
   _: unknown,
   { notebookId, snapshotName }: { notebookId: ID; snapshotName: string },
   context: GraphqlContext
 ): Promise<boolean> => {
-  const resource = `/pads/${notebookId}`;
-  await isAuthenticatedAndAuthorized(resource, context, 'WRITE');
+  await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: notebookId,
+    minimumPermissionType: 'WRITE',
+  });
 
   const data = await tables();
   let [existingSnapshot] = (
@@ -68,7 +73,7 @@ export const createOrUpdateSnapshot = async (
 
 export const getSnapshots = async ({ notebookId }: { notebookId: ID }) => {
   const data = await tables();
-  return (
+  const snapshots = (
     await data.docsyncsnapshots.query({
       IndexName: 'byDocsyncId',
       KeyConditionExpression: 'docsync_id = :docsync_id',
@@ -79,4 +84,10 @@ export const getSnapshots = async ({ notebookId }: { notebookId: ID }) => {
       },
     })
   ).Items;
+
+  // we need to convert dates into ms again
+  return snapshots.map((ss) => ({
+    ...ss,
+    updatedAt: ss.updatedAt * 1000,
+  }));
 };

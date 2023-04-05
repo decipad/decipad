@@ -1,6 +1,6 @@
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
-import { build as t, Type } from '../type';
+import { buildType as t, Type } from '../type';
 import {
   arrayOfOnes,
   deLinearizeType,
@@ -127,10 +127,9 @@ export const automapTypesForReducer = (
 
   if (getCardinality(argType) === 2) {
     return mapFn([argType]);
-  } else if (argType.columnSize != null) {
+  } else if (argType.cellType != null) {
     return t.column(
-      automapTypesForReducer(argType.reduced(), mapFn),
-      argType.columnSize,
+      automapTypesForReducer(argType.cellType, mapFn),
       argType.indexedBy
     );
   } else {

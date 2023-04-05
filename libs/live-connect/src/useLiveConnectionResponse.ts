@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useState } from 'react';
 import {
   ColIndex,
   ImportElementSource,
@@ -5,7 +6,7 @@ import {
 } from '@decipad/editor-types';
 import { formatError } from '@decipad/format';
 import { ImportResult } from '@decipad/import';
-import { useEffect, useState } from 'react';
+import { deserializeResult } from '@decipad/editor-utils';
 import { Unsubscribe } from './types';
 import { useLiveConnectionWorker } from './useLiveConnectionWorker';
 import { isFatalError } from './utils/isFatalError';
@@ -13,28 +14,34 @@ import { isFatalError } from './utils/isFatalError';
 export interface LiveConnectionResponseResult {
   error?: Error;
   result?: ImportResult;
+  retry: () => void;
 }
 
 export interface LiveConnectionProps {
   url: string;
+  proxy?: string;
   options?: RequestInit;
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   timeoutMs?: number;
   maxCellCount?: number;
+  jsonPath?: string;
 }
 
 export const useLiveConnectionResponse = ({
   url,
+  proxy,
   source,
   options,
   useFirstRowAsHeader,
   columnTypeCoercions,
   timeoutMs = 5000,
   maxCellCount,
+  jsonPath,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
-  const worker = useLiveConnectionWorker();
+  const [workerGen, setWorkerGen] = useState(0);
+  const worker = useLiveConnectionWorker(workerGen);
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
 
@@ -47,11 +54,13 @@ export const useLiveConnectionResponse = ({
           unsubscribe = await worker.subscribe(
             {
               url,
+              proxy,
               options,
               source,
               useFirstRowAsHeader,
               columnTypeCoercions,
               maxCellCount,
+              jsonPath,
             },
             (err, res) => {
               if (!canceled) {
@@ -60,14 +69,17 @@ export const useLiveConnectionResponse = ({
                 }
                 setError(err);
                 if (res) {
-                  if (res.result.type.kind === 'type-error') {
+                  if (res.result?.type.kind === 'type-error') {
                     setError(
                       new Error(
                         formatError('en-US', res.result.type.errorCause)
                       )
                     );
                   } else {
-                    setResult(res);
+                    setResult({
+                      ...res,
+                      result: deserializeResult(res.result),
+                    });
                   }
                 }
               }
@@ -91,8 +103,10 @@ export const useLiveConnectionResponse = ({
     };
   }, [
     columnTypeCoercions,
+    jsonPath,
     maxCellCount,
     options,
+    proxy,
     source,
     url,
     useFirstRowAsHeader,
@@ -118,5 +132,11 @@ export const useLiveConnectionResponse = ({
     return () => clearTimeout(timeout);
   }, [error, result, timeoutMs]);
 
-  return { error, result };
+  const retry = useCallback(() => {
+    setError(undefined);
+    setResult(undefined);
+    setWorkerGen((gen) => gen + 1);
+  }, []);
+
+  return { error, result, retry };
 };

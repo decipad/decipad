@@ -1,18 +1,25 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import { Computer, parseSimpleValue } from '@decipad/computer';
 import {
   alwaysWritableElementTypes,
   ELEMENT_PARAGRAPH,
   ELEMENT_TABLE,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
   MyEditor,
   MyElement,
   MyReactEditor,
   useTEditorRef,
+  MyElementOrText,
 } from '@decipad/editor-types';
 import {
   clone,
   insertNodes,
   requirePathBelowBlock,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
+  createStructuredCodeLine,
+  getCodeLineSource,
+  useNodePath,
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
@@ -26,12 +33,10 @@ import {
   useMergedRef,
 } from '@decipad/ui';
 import {
-  ELEMENT_CODE_LINE,
   findNodePath,
   focusEditor,
   getEndPoint,
   getNextNode,
-  getNode,
   getNodeString,
   getPreviousNode,
   getStartPoint,
@@ -79,6 +84,11 @@ type DraggableBlockProps = {
   Pick<UseDndNodeOptions, 'accept' | 'getAxis' | 'onDrop'>;
 
 type OnDelete = (() => void) | 'none' | undefined;
+
+const placeHolders = {
+  input: '100$',
+  formula: '14 * 3',
+};
 
 const defaultOnDelete = (
   editor: MyReactEditor,
@@ -139,7 +149,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const dependenciesForBlock = computer.blocksInUse$.use(...dependencyArray);
     const selected = useSelected();
-    const setIsHidden = useElementMutatorCallback(editor, element, 'isHidden');
+    const path = useNodePath(element);
+    const setIsHidden = usePathMutatorCallback(editor, path, 'isHidden');
 
     const blockRef = useRef<HTMLDivElement>(null);
     const previewRef = useRef<HTMLDivElement>(null);
@@ -176,9 +187,8 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
     }, [editor, element, parentOnDelete, event, onceDeleted]);
 
     const onDuplicate = useCallback(() => {
-      const path = findNodePath(editor, element);
       if (path) {
-        const newEl = clone(computer)(element);
+        const newEl = clone(computer, element);
         insertElements(editor, newEl, {
           at: requirePathBelowBlock(editor, path),
         });
@@ -188,31 +198,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
           props: { blockType: newEl.type },
         });
       }
-    }, [computer, editor, element, event]);
+    }, [computer, editor, element, event, path]);
 
     const onAdd = useCallback(() => {
-      const path = findNodePath(editor, element);
-      if (path === undefined) return;
+      if (path == null) return;
       const entry = getPreviousNode(editor, {
         at: path,
       });
       const [prevNode] = entry || [];
-      insertNodes(
-        editor,
-        {
-          id: nanoid(),
-          type:
-            prevNode && (prevNode as MyElement).type === ELEMENT_CODE_LINE
-              ? ELEMENT_CODE_LINE
-              : ELEMENT_PARAGRAPH,
-          children: [{ text: '' }],
-        },
-        {
-          at: path,
-        }
-      );
+      insertNodes(editor, insertSameNodeType(prevNode as MyElement, computer), {
+        at: path,
+      });
       select(editor, path);
-    }, [editor, element]);
+    }, [path, editor, computer]);
 
     const onPlus = useCallback(() => {
       openSlashMenu(editor, element);
@@ -272,13 +270,14 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         editor.children[1].children[0].text === ''
       );
 
-    if (deleted || (readOnly && element.isHidden)) {
+    if (deleted) {
       return null;
     }
     if (readOnly) {
       return (
         <EditorBlock
           {...props}
+          isHidden={element.isHidden}
           ref={ref}
           contentEditable={
             !readOnly || alwaysWritableElementTypes.includes(element.type)
@@ -320,32 +319,62 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
   }
 );
 
-const openSlashMenu = (editor: MyEditor, element: MyElement) => {
-  const selectedBlock = editor.selection?.anchor.path[0];
-  const selectedNode = selectedBlock ? getNode(editor, [selectedBlock]) : null;
-  const selectedLine = selectedNode ? getNodeString(selectedNode) : null;
-  const slashAlreadyCreated = selectedLine === '/' && selectedBlock;
+const insertSameNodeType = (
+  prevNode: MyElement | undefined,
+  computer: Computer
+): MyElementOrText => {
+  const id = nanoid();
+  const { input, formula } = placeHolders;
 
-  if (slashAlreadyCreated) {
-    select(editor, getEndPoint(editor, [selectedBlock]));
+  switch (prevNode?.type) {
+    case ELEMENT_CODE_LINE_V2: {
+      const prevNodeText = getCodeLineSource(prevNode.children[1]);
+      const isSimpleValue = !!parseSimpleValue(prevNodeText);
+      const autoVarName = computer.getAvailableIdentifier('Unnamed', 1);
+
+      return createStructuredCodeLine({
+        id,
+        varName: autoVarName,
+        code: isSimpleValue ? input : formula,
+      });
+    }
+    case ELEMENT_CODE_LINE:
+      return {
+        id,
+        type: ELEMENT_CODE_LINE,
+        children: [{ text: '' }],
+      };
+    default:
+      return {
+        id,
+        type: ELEMENT_PARAGRAPH,
+        children: [{ text: '' }],
+      };
+  }
+};
+
+const openSlashMenu = (editor: MyEditor, element: MyElement) => {
+  const currentLine = getNodeString(element);
+  const currentPath = findNodePath(editor, element);
+  const nextNode = getNextNode(editor, { at: currentPath });
+  const [nextElement, nextPath] = nextNode || [];
+
+  if (currentLine === '/') return;
+  if (!currentPath) return;
+
+  const slashAlreadyCreated =
+    currentLine !== '' && nextElement && getNodeString(nextElement) === '/';
+
+  if (slashAlreadyCreated && nextPath) {
+    select(editor, getEndPoint(editor, nextPath));
     focusEditor(editor);
     return;
   }
 
-  const path = findNodePath(editor, element);
-  const currentLine = getNodeString(element);
   const isParagraph = element.type === ELEMENT_PARAGRAPH;
-
-  if (!path) return;
-  if (currentLine === '/') return;
-
   const createNewParagraph = currentLine || !isParagraph;
 
-  if (createNewParagraph) {
-    const nextNode = getNextNode(editor, { at: path });
-    const [, nextPath] = nextNode || [];
-    if (!nextPath) return;
-
+  if (createNewParagraph && nextPath) {
     insertNodes(
       editor,
       {
@@ -360,8 +389,8 @@ const openSlashMenu = (editor: MyEditor, element: MyElement) => {
     select(editor, getEndPoint(editor, nextPath));
     focusEditor(editor);
   } else {
-    insertText(editor, '/', { at: path });
-    select(editor, getEndPoint(editor, path));
+    insertText(editor, '/', { at: currentPath });
+    select(editor, getEndPoint(editor, currentPath));
     focusEditor(editor);
   }
 };

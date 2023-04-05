@@ -7,9 +7,10 @@ import {
   DataViewHeaderRowElement,
 } from '@decipad/editor-types';
 import {
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   withPath,
   insertNodes,
+  useNodePath,
 } from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
 import {
@@ -27,7 +28,6 @@ import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
-import { getDefined } from '@decipad/utils';
 import { Column } from '../types';
 
 export interface TableActions {
@@ -94,6 +94,7 @@ export const useDataViewActions = (
                   {
                     cellType: matchingDataColumn.type,
                     aggregation: undefined,
+                    rounding: undefined,
                   },
                   { at: columnPath }
                 );
@@ -111,10 +112,14 @@ export const useDataViewActions = (
     [editor, element?.children]
   );
 
-  const setVarName = useElementMutatorCallback(editor, element, 'varName');
+  const path = useNodePath(element);
+  const setVarName = usePathMutatorCallback(editor, path, 'varName');
 
   const clearColumns = useCallback(() => {
-    getDefined(editor.withoutCapturingUndo)(() => {
+    if (!editor.withoutCapturingUndo) {
+      return;
+    }
+    editor.withoutCapturingUndo(() => {
       withoutNormalizing(editor, () => {
         const headerRow = element?.children[1];
         const headerRowPath = headerRow && findNodePath(editor, headerRow);
@@ -188,7 +193,7 @@ export const useDataViewActions = (
           if (maybeRemoveFirstText()) {
             childLength -= 1;
           }
-          const path = [...headerRowPath, childLength];
+          const newColumnPath = [...headerRowPath, childLength];
           insertNodes(
             editor,
             {
@@ -198,7 +203,7 @@ export const useDataViewActions = (
               name: columnName,
               children: [{ text: '' }],
             },
-            { at: path }
+            { at: newColumnPath }
           );
         });
       }

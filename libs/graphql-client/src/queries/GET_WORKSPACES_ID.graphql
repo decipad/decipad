@@ -1,0 +1,11 @@
+fragment WorkspaceSwitcherWorkspace on Workspace {
+  id
+  name
+  myPermissionType
+}
+
+query GetWorkspacesIDs {
+  workspaces {
+    ...WorkspaceSwitcherWorkspace
+  }
+}

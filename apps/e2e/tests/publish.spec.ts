@@ -1,10 +1,10 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
-  ControlPlus,
   focusOnBody,
   keyPress,
   setUp,
   waitForEditorToLoad,
+  waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import { Timeouts, withTestUser } from '../utils/src';
 
@@ -28,7 +28,7 @@ test.describe('Simple does publish work test', () => {
     incognitoPage = await incognito.newPage();
 
     await setUp({ page, context });
-    await waitForEditorToLoad(page, { showChecklist: false });
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -61,35 +61,17 @@ test.describe('Simple does publish work test', () => {
   test('it can share', async () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
-    await page
-      .locator('[aria-roledescription="copy url to clipboard"]')
-      .click();
-  });
-
-  test('it can copy paste the url from the shared notebook', async ({
-    baseURL,
-  }) => {
-    const locatorOfUrl = '[data-testid="paragraph-wrapper"] >> nth=2';
-    const fourthParagraph = await page.waitForSelector(locatorOfUrl);
-    await ControlPlus(page, 'v');
-    await focusOnBody(page);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.typing);
-    sharedPageLocation = await fourthParagraph.textContent();
-    sharedPageLocation = (
-      baseURL
-        ? `/${sharedPageLocation?.replace(baseURL, '')}`
-        : sharedPageLocation!
-    ).replace(/\ufeff/gi, '');
-    expect(sharedPageLocation).toContain('My-notebook-title');
-    expect(sharedPageLocation).toContain('/n/');
-    expect(sharedPageLocation).not.toContain('//n/');
-    expect(sharedPageLocation).not.toContain('Connect Table');
+    await page.locator('[data-test-id="copy-published-link"]').click();
+    const clipboardText = (
+      (await page.evaluate('navigator.clipboard.readText()')) as string
+    ).toString();
+    expect(clipboardText).toContain('My-notebook-title');
+    sharedPageLocation = clipboardText;
   });
 
   test('[incognito] navigates to published notebook link', async () => {
     await incognitoPage.goto(sharedPageLocation!);
-    await waitForEditorToLoad(incognitoPage);
+    await waitForNotebookToLoad(incognitoPage);
     await expect(
       incognitoPage.locator('[data-testid="paragraph-wrapper"] >> nth=0')
     ).toHaveText(someText);
@@ -105,7 +87,7 @@ test.describe('Simple does publish work test', () => {
 
     await randomPage.goto(sharedPageLocation!);
 
-    await waitForEditorToLoad(randomPage);
+    await waitForNotebookToLoad(randomPage);
     await expect(
       randomPage.locator('[data-testid="paragraph-wrapper"] >> nth=0')
     ).toHaveText(someText);
@@ -136,7 +118,7 @@ test.describe('Simple does publish work test', () => {
 
   test('[incognito] see the republished state', async () => {
     await incognitoPage.goto(sharedPageLocation!);
-    await waitForEditorToLoad(incognitoPage);
+    await waitForNotebookToLoad(incognitoPage);
     await expect(
       page.locator('[data-testid="paragraph-wrapper"] >> nth=1')
     ).toHaveText(justOneMore);

@@ -1,19 +1,25 @@
 import { Computer } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_STRUCTURED_VARNAME,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { insertStructuredCodeLineBelow } from '@decipad/editor-utils';
+import {
+  insertStructuredCodeLineBelow,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import {
   getEndPoint,
   getFirstNode,
   getLastNode,
   getNode,
+  getNodeString,
   getStartPoint,
 } from '@udecode/plate';
 import { KeyboardEvent } from 'react';
-import { Path } from 'slate';
+import { BaseEditor, Editor, Path, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
 import { setSelection } from '../NormalizeCodeBlock/utils';
 import { filterStatementSeparator } from '../CodeLine/filterStatementSeparator';
@@ -23,7 +29,9 @@ type Shortcuts =
   | 'move-left'
   | 'move-up'
   | 'move-down'
-  | 'new-element';
+  | 'new-element'
+  | 'select-all'
+  | 'soft-break';
 
 // In the future this function could be used by all elements to get shortcuts.
 function getShortcut(
@@ -38,7 +46,7 @@ function getShortcut(
       // True when cursor in (), {}, if, etc
       const shouldSoftBreak = filterStatementSeparator(editor, computer);
       if (shouldSoftBreak) {
-        return undefined;
+        return 'soft-break';
       }
       return 'move-right';
     case event.key === 'Tab':
@@ -47,6 +55,8 @@ function getShortcut(
       return 'move-up';
     case event.key === 'ArrowDown':
       return 'move-down';
+    case event.key === 'a' && (event.ctrlKey || event.metaKey):
+      return 'select-all';
   }
   return undefined;
 }
@@ -84,55 +94,99 @@ export function createStructuredKeyboard(computer: Computer) {
         switch (shortcut) {
           case 'move-left':
           case 'move-right':
-            event.preventDefault();
-            event.stopPropagation();
             if (
               (anchorPath[1] === 0 && shortcut === 'move-right') ||
               (anchorPath[1] === 1 && shortcut === 'move-left')
             ) {
+              event.preventDefault();
+              event.stopPropagation();
               anchorPath[1] = shortcut === 'move-right' ? 1 : 0;
+
+              // We remove the last part of the path so that we can
+              // select the WHOLE of the code element (including smart refs);
+              anchorPath.pop();
               setSelectionFullText(editor, anchorPath);
               return true;
             }
 
             // If we are moving right and at the end, we move down to the next element
             // And vise versa for the left
-            anchorPath[0] += shortcut === 'move-right' ? 1 : -1;
+            const moveTo = [
+              anchorPath[0] + (shortcut === 'move-right' ? 1 : -1),
+            ];
+            if (!Editor.hasPath(editor as BaseEditor, moveTo)) {
+              return false;
+            }
+            event.preventDefault();
+            event.stopPropagation();
             const [, path] =
               shortcut === 'move-right'
-                ? getFirstNode(editor, [anchorPath[0]])
-                : getLastNode(editor, [anchorPath[0]]);
+                ? getFirstNode(editor, moveTo)
+                : getLastNode(editor, moveTo);
+            path.pop();
             setSelectionFullText(editor, path);
             return true;
           case 'move-up':
           case 'move-down':
             anchorPath[0] += shortcut === 'move-up' ? -1 : 1;
-            const isNextSame = ALLOWED_ELEMENTS.has(
-              getNode<MyElement>(editor, [anchorPath[0]])?.type || ''
-            );
+            const nextNode = getNode<MyElement>(editor, [anchorPath[0]]);
+            const isNextSame = ALLOWED_ELEMENTS.has(nextNode?.type || '');
 
-            if (!isNextSame) return false;
+            if (!isNextSame || !nextNode) return true;
             event.preventDefault();
             event.stopPropagation();
 
-            const newRange = {
-              offset: anchorOffset,
+            // If the destination line is shorter, our offset could be out of range. Trim it
+            // anchorPath[1] will tell us if we are on the name of the code.
+            const maxOffset = getNodeString(
+              nextNode.children[anchorPath[1]]
+            ).length;
+
+            const newSelectionPoint = {
+              offset: Math.min(anchorOffset, maxOffset),
               path: anchorPath,
             };
             setSelection(editor, {
-              anchor: newRange,
-              focus: newRange,
+              anchor: newSelectionPoint,
+              focus: newSelectionPoint,
             });
             return true;
           case 'new-element':
             event.preventDefault();
             event.stopPropagation();
-            insertStructuredCodeLineBelow(
+            insertStructuredCodeLineBelow({
               editor,
-              [anchorPath[0]],
-              false,
-              computer.getAvailableIdentifier.bind(computer)
-            );
+              path: [anchorPath[0]],
+              code: '$100',
+              select: true,
+              getAvailableIdentifier:
+                computer.getAvailableIdentifier.bind(computer),
+            });
+            return true;
+
+          case 'select-all':
+            event.preventDefault();
+            event.stopPropagation();
+
+            const above = Editor.above(editor as BaseEditor, {
+              at: selection,
+              match: (n) =>
+                isElementOfType(n, ELEMENT_CODE_LINE_V2_CODE) ||
+                isElementOfType(n, ELEMENT_STRUCTURED_VARNAME),
+            });
+
+            if (above) {
+              Transforms.select(editor as BaseEditor, above[1]);
+            }
+
+            return true;
+
+          case 'soft-break':
+            event.preventDefault();
+            event.stopPropagation();
+
+            editor.insertText('\n');
+
             return true;
         }
 

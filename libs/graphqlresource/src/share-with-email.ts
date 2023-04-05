@@ -1,4 +1,3 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -11,9 +10,11 @@ import { create as createUser } from '@decipad/services/users';
 import { app } from '@decipad/config';
 import tables from '@decipad/tables';
 import { track } from '@decipad/backend-analytics';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
 import { Resource } from '.';
 import { ShareWithUserFunction } from './share-with-user';
+import { getResources } from './utils/getResources';
 
 export type ShareWithEmailArgs = {
   id: ID;
@@ -44,8 +45,10 @@ export const shareWithEmail = <
       args: ShareWithEmailArgs,
       context: GraphqlContext
     ): Promise<RecordT> => {
-      const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-      await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+      if (!resourceType.skipPermissions) {
+        const resources = await getResources(resourceType, args.id);
+        await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
+      }
       const actingUser = requireUser(context);
 
       const data = await resourceType.dataTable();
@@ -103,7 +106,9 @@ export const shareWithEmail = <
           email,
           userId: actingUser.id,
           resourceType: resourceType.humanName,
+          resourceId: args.id,
           permissionType: args.permissionType,
+          isRegistered: registeredUserId != null,
         },
       });
 
@@ -111,16 +116,20 @@ export const shareWithEmail = <
     };
 };
 
-function getResourceUrl(resourceTypeName: string, resourceId: string) {
-  if (resourceTypeName === 'pads') {
-    return `${app().urlBase}/n/${resourceId}`;
+const resourceTypeNameRootPathComponent: Record<string, string> = {
+  workspaces: 'w',
+  pads: 'n',
+  externaldatasources: 'd',
+};
+
+const getResourceUrl = (resourceTypeName: string, resourceId: string) => {
+  const rootPathComponent = resourceTypeNameRootPathComponent[resourceTypeName];
+
+  if (!rootPathComponent) {
+    throw new Error(
+      `getResourceUrl got unknown resource type ${resourceTypeName}`
+    );
   }
 
-  if (resourceTypeName === 'externaldatasources') {
-    return `${app().urlBase}/d/${resourceId}`;
-  }
-
-  throw new Error(
-    `getResourceUrl got unknown resource type ${resourceTypeName}`
-  );
-}
+  return `${app().urlBase}/${rootPathComponent}/${resourceId}`;
+};

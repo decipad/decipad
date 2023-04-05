@@ -2,7 +2,6 @@ import type { SerializedType } from '@decipad/computer';
 import {
   BaseElement,
   BlockElement,
-  ELEMENT_EVAL,
   ELEMENT_FETCH,
   DEPRECATED_ELEMENT_INPUT,
   ELEMENT_PLOT,
@@ -17,6 +16,9 @@ import {
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_QUERY,
+  ELEMENT_LIVE_QUERY_QUERY,
+  ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -33,29 +35,60 @@ export type ImportElementSource =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite'
+  | 'postgresql'
+  | 'mysql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mariadb';
+
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
+  createdByUserId: string;
   url: string;
   children: [EmptyText];
 }
+
+// Live Connection
 
 export interface LiveConnectionVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
   children: [PlainText];
 }
 
-// live connection
-
 export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
+  proxy?: string;
   source?: ImportElementSource;
+  externalDataSourceId?: string;
   isFirstRowHeaderRow: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
   children: [LiveConnectionVarNameElement];
+}
+
+// Live Query
+
+export interface LiveQueryVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
+  children: [PlainText];
+}
+
+export interface LiveQueryQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_QUERY;
+  children: [PlainText];
+}
+
+export interface LiveQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY;
+  connectionBlockId?: string;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  children: [LiveQueryVarNameElement, LiveQueryQueryElement];
 }
 
 // legacy FetchElement
@@ -100,12 +133,6 @@ export interface DeprecatedInputElement extends BaseElement {
   variableName: string;
   icon: string;
   color: string;
-}
-
-export interface EvalElement extends BaseElement {
-  type: typeof ELEMENT_EVAL;
-  result: string;
-  children: [PlainText];
 }
 
 export interface CaptionElement extends BaseElement {
@@ -214,9 +241,9 @@ export type InteractiveElement =
   | ImportElement
   | LiveConnectionElement
   | PlotElement
-  | EvalElement
   | DisplayElement
   | DeprecatedInputElement
-  | VariableDefinitionElement;
+  | VariableDefinitionElement
+  | LiveQueryElement;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

@@ -1,6 +1,6 @@
 import { Locator, Page } from 'playwright';
 import { cleanText, Timeouts } from '../src';
-import { keyPress } from './Editor';
+import { keyPress, ControlPlus } from './Editor';
 
 export async function createInputBelow(
   page: Page,
@@ -15,13 +15,16 @@ export async function createInputBelow(
 
   await page.click('[data-testid="menu-item-input"]');
 
-  await (await page.waitForSelector('text=/Input[0-9]+/ >> nth=-1')).dblclick();
+  await page
+    .locator('[data-testid="widget-caption"] >> text=/Input[0-9]+/')
+    .last()
+    .dblclick();
+
   await keyPress(page, 'Backspace');
 
   await page.keyboard.type(identifier);
 
   await page.click('div [data-testid="input-widget-name"]');
-  await keyPress(page, 'ArrowDown');
   await keyPress(page, 'ArrowDown');
   // erase 100$, then focus goes to title, we come back down
   await keyPress(page, 'End');
@@ -42,7 +45,11 @@ export async function createToggleBelow(page: Page, identifier: string) {
 
   await page.locator('role=menuitem', { hasText: 'toggle' }).click();
 
-  await (await page.waitForSelector('text=/Input[0-9]+/ >> nth=-1')).dblclick();
+  await page
+    .locator('[data-testid="widget-caption"] >> text=/Input[0-9]+/')
+    .last()
+    .dblclick();
+
   await keyPress(page, 'Backspace');
 
   await page.keyboard.type(identifier);
@@ -57,7 +64,11 @@ export async function createDateBelow(page: Page, identifier: string) {
 
   await page.locator('role=menuitem', { hasText: 'date' }).click();
 
-  await (await page.waitForSelector('text=/Input[0-9]+/ >> nth=-1')).dblclick();
+  await page
+    .locator('[data-testid="widget-caption"] >> text=/Input[0-9]+/')
+    .last()
+    .dblclick();
+
   await keyPress(page, 'Backspace');
 
   await page.keyboard.type(identifier);
@@ -72,19 +83,24 @@ export async function createCalculationBlockBelow(
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.waitForSelector(
-    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
   await page.click(
-    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
 
-  await keyPress(page, '=');
+  await page.keyboard.insertText('/advanced');
 
-  await page.waitForSelector('[data-slate-editor] code');
+  await page.locator('role=menuitem', { hasText: 'Advanced' }).click();
+
+  await page.waitForSelector('[data-testid="code-line"]');
 
   await page.keyboard.type(decilang);
 
-  await page.waitForSelector('[data-slate-editor] code >> nth=-1');
+  await page.waitForSelector('[data-testid="code-line"] >> nth=-1');
+
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.computerDelay);
 }
 
 export async function createCodeLineV2Below(
@@ -95,10 +111,10 @@ export async function createCodeLineV2Below(
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.waitForSelector(
-    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
   await page.click(
-    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
+    '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
   );
 
   await keyPress(page, '=');
@@ -116,35 +132,11 @@ export async function createCodeLineV2Below(
 
   await page.keyboard.press('ArrowRight');
 
+  await ControlPlus(page, 'a');
+
   await page.keyboard.type(decilang);
 
   await page.waitForSelector('[data-slate-editor] code >> nth=-1');
-}
-
-export async function createStructuredInputBelow(
-  page: Page,
-  variableName: string,
-  value: string
-) {
-  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
-
-  await page
-    .locator(
-      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks = to start calculation")'
-    )
-    .click();
-
-  await page.keyboard.type('/structured');
-  await page.locator('[data-testid="menu-item-structured_in"]').click();
-  await page.dblclick(
-    '[data-slate-editor] [data-testid="codeline-varname"] >> nth=-1'
-  );
-  await page.keyboard.type(variableName);
-  await page.keyboard.press('ArrowRight');
-  await page.dblclick(
-    '[data-slate-editor] [data-testid="structured-input-value"] >> nth=-1'
-  );
-  await page.keyboard.type(value);
 }
 
 export function getCodeLineBlockLocator(page: Page) {

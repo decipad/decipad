@@ -11,9 +11,10 @@ import {
   Scale,
   Timer,
 } from '../../icons';
-import { MenuList } from '../MenuList/MenuList';
-import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
 import { p13Medium } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { ASTUnitMenuItem } from '../ASTUnitMenuItem/ASTUnitMenuItem';
+import { MenuList } from '../MenuList/MenuList';
 
 export interface StructuredInputUnitsProps {
   readonly unit: AST.Expression | '%' | undefined;
@@ -38,10 +39,10 @@ const unitCategories: Record<
   Exclude<ExpandableColumns, null> | 'Percentage'
 > = {
   '%': 'Percentage',
-  mm: 'Distance',
-  cm: 'Distance',
-  m: 'Distance',
-  km: 'Distance',
+  millimeter: 'Distance',
+  centimeter: 'Distance',
+  meter: 'Distance',
+  kilometer: 'Distance',
   inch: 'Distance',
   foot: 'Distance',
   yard: 'Distance',
@@ -72,13 +73,16 @@ const unitCategories: Record<
     {}
   ),
 };
-const categoryAndCaretStyles = css({
-  width: '100%',
-  borderRadius: '16px',
-  display: 'flex',
-  justifyContent: 'space-between',
-  alignItems: 'center',
-});
+const categoryAndCaretStyles = css([
+  hideOnPrint,
+  {
+    width: '100%',
+    borderRadius: '16px',
+    display: 'inline-flex',
+    justifyContent: 'space-between',
+    paddingLeft: '8px',
+  },
+]);
 
 // We construct an object that we can render on the menu,
 // from a map above so we can always have O(1) read.
@@ -122,22 +126,22 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
   const stringUnit = unit
     ? unit === '%'
       ? 'Percentage'
-      : unitCategories[unit.args[0]?.toString() || '']
-    : '';
+      : unitCategories[unit.args[0]?.toString() || 'Advanced Unit']
+    : 'Number';
 
   return (
-    <div
+    <span
       css={{
-        display: 'flex',
-        alignItems: 'center',
+        display: 'inline-flex',
         cursor: readOnly ? 'default' : 'pointer',
+        userSelect: 'none',
       }}
       contentEditable={false}
     >
       {readOnly ? (
-        <div css={categoryAndCaretStyles}>
+        <span css={categoryAndCaretStyles}>
           <span css={p13Medium}>{stringUnit}</span>
-        </div>
+        </span>
       ) : (
         <MenuList
           root
@@ -145,9 +149,14 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           open={open}
           onChangeOpen={setOpen}
           trigger={
-            <div css={categoryAndCaretStyles}>
-              <span css={p13Medium}>{stringUnit}</span>
-              <button
+            <span css={categoryAndCaretStyles}>
+              <span css={p13Medium}>
+                {/* Without text the icon has no line height, and so floats
+                upwards, hence the non-breaking space */}
+                {'\uFEFF'}
+                {stringUnit || 'Units'}
+              </span>
+              <span
                 css={{
                   width: 18,
                   display: 'grid',
@@ -155,8 +164,8 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
                 data-testid="unit-picker-button"
               >
                 <Caret variant="down" />
-              </button>
-            </div>
+              </span>
+            </span>
           }
         >
           <MenuItem icon={<Number />} onSelect={() => onChangeUnit(undefined)}>
@@ -223,6 +232,6 @@ export const StructuredInputUnits: FC<StructuredInputUnitsProps> = ({
           />
         </MenuList>
       )}
-    </div>
+    </span>
   );
 };

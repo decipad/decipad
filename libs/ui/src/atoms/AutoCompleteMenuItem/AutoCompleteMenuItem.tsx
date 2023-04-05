@@ -1,17 +1,9 @@
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, useCallback, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
-import { Remark } from 'react-remark';
 import { Calendar, Formula, Number, Table, Text } from '../../icons';
-import {
-  setCssVar,
-  cssVar,
-  p14Medium,
-  teal600,
-  smallCode,
-} from '../../primitives';
-import { Tooltip } from '../Tooltip/Tooltip';
+import { setCssVar, cssVar, grey400, p12Medium } from '../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
   css({
@@ -19,9 +11,9 @@ const wrapperStyles = (focused: boolean) =>
     flexWrap: 'wrap',
     alignItems: 'center',
     justifyContent: 'space-between',
-    padding: '6px',
+    padding: '4px',
     ':hover': {
-      backgroundColor: cssVar('highlightColor'),
+      backgroundColor: cssVar('tintedBackgroundColor'),
       borderRadius: '6px',
     },
     ...(focused && {
@@ -38,7 +30,7 @@ const styles = css({
   columnGap: '4px',
 });
 
-const iconStyles = css(setCssVar('currentTextColor', teal600.rgb), {
+const iconStyles = css(setCssVar('currentTextColor', grey400.rgb), {
   width: '16px',
   height: '16px',
   display: 'grid',
@@ -50,27 +42,12 @@ const textStyles = css({
   textAlign: 'start',
 });
 
-const identifierStyles = css(p14Medium);
-
-const explanationWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const explanationIdentifierStyles = css(identifierStyles, {
-  color: cssVar('weakerTextColor'),
-});
-
-const explanationTextStyles = css({
-  padding: '0.5rem 0.25rem 0.25rem',
-  code: css(smallCode, {
-    marginTop: '0.25rem',
-    display: 'block',
-    borderRadius: '3px',
-    padding: '0.25rem',
-    backgroundColor: cssVar('tooltipCodeBackground'),
-    color: cssVar('strongTextColor'),
-  }),
+const identifierStyles = css(p12Medium, {
+  color: cssVar('weakTextColor'),
+  textOverflow: 'ellipsis',
+  whiteSpace: 'nowrap',
+  position: 'relative',
+  overflow: 'hidden',
 });
 
 interface AutoCompleteMenuItemProps {
@@ -86,22 +63,24 @@ interface AutoCompleteMenuItemProps {
   readonly focused?: boolean;
   readonly hoveringSome?: boolean;
   readonly onExecute?: () => void;
+
+  readonly onHover?: () => void;
 }
 
 export const AutoCompleteMenuItem = ({
   identifier,
   type,
-  explanation,
   focused = false,
-  hoveringSome = false,
   onExecute = noop,
+  onHover = noop,
 }: AutoCompleteMenuItemProps): ReturnType<FC> => {
   const itemRef = useRef<HTMLButtonElement>(null);
 
-  const [hovering, setHovering] = useState(false);
+  const [, setHovering] = useState(false);
   const onMouseEnter = useCallback(() => {
     setHovering(true);
-  }, []);
+    onHover();
+  }, [onHover]);
   const onMouseLeave = useCallback(() => {
     setHovering(false);
   }, []);
@@ -120,55 +99,47 @@ export const AutoCompleteMenuItem = ({
   );
   useWindowListener('keydown', onKeyDown, true);
 
-  if (focused) {
-    itemRef.current?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'nearest',
-      inline: 'nearest',
-    });
-  }
+  useEffect(() => {
+    if (focused) {
+      itemRef.current?.scrollIntoView({
+        block: 'nearest',
+        inline: 'nearest',
+      });
+    }
+  }, [focused]);
 
   return (
-    <div onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
-      <Tooltip
-        side="right"
-        theme="light"
-        open={(hovering || (focused && !hoveringSome)) && explanation != null}
-        trigger={
-          <div css={wrapperStyles(focused)}>
-            <button
-              role="menuitem"
-              css={styles}
-              onMouseDown={(event) => {
-                onExecute();
-                event.stopPropagation();
-                event.preventDefault();
-              }}
-              ref={itemRef}
-            >
-              <span css={iconStyles}>
-                {{
-                  number: <Number />,
-                  string: <Text />,
-                  date: <Calendar />,
-                  table: <Table />,
-                  function: <Formula />,
-                }[type] || <Number />}
-              </span>
-              <div css={textStyles}>
-                <strong css={identifierStyles}>{identifier}</strong>
-              </div>
-            </button>
-          </div>
-        }
+    <div
+      css={wrapperStyles(focused)}
+      onMouseEnter={onMouseEnter}
+      onMouseLeave={onMouseLeave}
+      spellCheck={false}
+    >
+      <button
+        role="menuitem"
+        css={styles}
+        onMouseDown={(event) => {
+          onExecute();
+          event.stopPropagation();
+          event.preventDefault();
+        }}
+        ref={itemRef}
       >
-        <div css={explanationWrapperStyles}>
-          <h2 css={explanationIdentifierStyles}>{identifier}</h2>
-          <div css={explanationTextStyles}>
-            <Remark>{explanation || ''}</Remark>
-          </div>
+        <span css={iconStyles}>
+          {{
+            number: <Number />,
+            string: <Text />,
+            date: <Calendar />,
+            table: (
+              <Table strokeColor={cssVar('weakerTextColor')} noBackground />
+            ),
+            function: <Formula strokeColor={cssVar('weakerTextColor')} />,
+          }[type] || <Number />}
+        </span>
+        <div css={textStyles}>
+          <strong css={identifierStyles}>{identifier}</strong>
         </div>
-      </Tooltip>
+      </button>
     </div>
   );
 };

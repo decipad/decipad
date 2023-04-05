@@ -1,8 +1,10 @@
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
+import _ from 'lodash';
 import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
+import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
+import { colorSchemes } from '@decipad/ui';
+import { useEffect, useMemo } from 'react';
 import type { PlotData, PlotSpec } from './plotUtils';
 import {
   enhanceSpecFromWideData,
@@ -56,8 +58,10 @@ const shapes = ['point', 'circle', 'square', 'tick'] as const;
 export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn => {
+  const [isDarkMode] = useThemeFromStore();
   const editor = useTEditorRef();
   const computer = useComputer();
+  const path = useNodePath(element);
 
   const names = computer.getNamesDefined$.useWithSelector((n) =>
     n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
@@ -77,7 +81,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
 
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
-  const setMarkType = useElementMutatorCallback(editor, element, 'markType');
+  const setMarkType = usePathMutatorCallback(editor, path, 'markType');
 
   const shape = useMemo(() => {
     if (shapes.includes(element.markType as Shape)) {
@@ -86,39 +90,86 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     return undefined;
   }, [element.markType]);
 
-  const plotParams: PlotParams = {
-    sourceVarNameOptions: names.map((name) => name.name),
-    sourceExprRefOptions: names.map((name) => name.exprRef),
-    columnNameOptions:
-      (source?.type.kind === 'table' && source.type.columnNames) || [],
-    setSourceVarName: useElementMutatorCallback(
-      editor,
+  const setSourceVarName = usePathMutatorCallback(
+    editor,
+    path,
+    'sourceVarName'
+  );
+  const setXColumnName = usePathMutatorCallback(editor, path, 'xColumnName');
+  const setYColumnName = usePathMutatorCallback(editor, path, 'yColumnName');
+  const setSizeColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'sizeColumnName'
+  );
+  const setColorColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'colorColumnName'
+  );
+  const setThetaColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'thetaColumnName'
+  );
+  const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
+
+  const plotParams: PlotParams = useMemo(
+    () => ({
+      sourceVarNameOptions: names.map((name) => name.name),
+      sourceExprRefOptions: names.map((name) => name.exprRef),
+      columnNameOptions:
+        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      setSourceVarName,
+      setMarkType: setMarkType as StringSetter,
+      setXColumnName,
+      setYColumnName,
+      setSizeColumnName,
+      setColorColumnName,
+      setThetaColumnName,
+      setColorScheme,
+      ...element,
+      setShape: setMarkType,
+      shape,
+    }),
+    [
       element,
-      'sourceVarName'
-    ),
-    setMarkType: setMarkType as StringSetter,
-    setXColumnName: useElementMutatorCallback(editor, element, 'xColumnName'),
-    setYColumnName: useElementMutatorCallback(editor, element, 'yColumnName'),
-    setSizeColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'sizeColumnName'
-    ),
-    setColorColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'colorColumnName'
-    ),
-    setThetaColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'thetaColumnName'
-    ),
-    setColorScheme: useElementMutatorCallback(editor, element, 'colorScheme'),
-    ...element,
-    setShape: setMarkType,
-    shape,
-  };
+      names,
+      setColorColumnName,
+      setColorScheme,
+      setMarkType,
+      setSizeColumnName,
+      setSourceVarName,
+      setThetaColumnName,
+      setXColumnName,
+      setYColumnName,
+      shape,
+      source,
+    ]
+  );
+
+  // Notebooks with charts that do not have a current color scheme need to be updated or they won't render.
+  useEffect(() => {
+    const colorScheme = plotParams.colorScheme as string;
+    if (colorScheme && !Object.keys(colorSchemes).includes(colorScheme)) {
+      plotParams.setColorScheme(Object.keys(colorSchemes)[0]);
+    }
+  }, [plotParams]);
+
+  if (spec) {
+    // config.encoding.color.scheme
+    _.update(
+      spec,
+      'config.encoding.color.scheme',
+      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+    );
+    // encoding.color.scale.scheme
+    _.update(
+      spec,
+      'encoding.color.scale.scheme',
+      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+    );
+  }
 
   return { spec, data, plotParams };
 };

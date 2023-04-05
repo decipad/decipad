@@ -24,17 +24,14 @@ import {
 import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
-import produce from 'immer';
 import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
-  concatMap,
   distinctUntilChanged,
   map,
   shareReplay,
   switchMap,
-  throttleTime,
 } from 'rxjs/operators';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
@@ -55,7 +52,6 @@ import type {
   NotebookResults,
   Program,
   ProgramBlock,
-  UserParseError,
 } from '../types';
 import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
 import { astToParseable } from './astToParseable';
@@ -82,51 +78,69 @@ export interface DimensionExplanation {
 }
 
 interface ComputerOpts {
-  requestDebounceMs: number;
+  initialProgram?: Program;
 }
-
-type ParseErrorMap = Map<string, UserParseError>;
 
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ProgramBlock[] = [];
   private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
-  public readonly requestDebounceMs: number;
-  private externalData = new BehaviorSubject<ExternalDataMap>(new Map());
+  private externalData = new BehaviorSubject<
+    Map<string, [id: string, injectedResult: Result.Result][]>
+  >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
-
-  /** @deprecated Imperative parse errors */
-  private imperativeParseErrors = new BehaviorSubject<ParseErrorMap>(new Map());
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
+  private readonly extraProgramBlocks = new BehaviorSubject<
+    Map<string, ProgramBlock[]>
+  >(new Map());
   public results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
 
-  constructor({ requestDebounceMs = 100 }: Partial<ComputerOpts> = {}) {
-    this.requestDebounceMs = requestDebounceMs;
+  constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
+    if (initialProgram) {
+      this.pushCompute({ program: initialProgram });
+    }
   }
 
   public pushCompute(req: ComputeRequest): void {
     this.computeRequests.next(req);
   }
 
+  public pushExtraProgramBlocks(id: string, blocks: ProgramBlock[]): void {
+    const newValue = new Map(this.extraProgramBlocks.value);
+
+    if (!dequal(blocks, this.extraProgramBlocks.value.get(id))) {
+      newValue.set(id, blocks);
+      this.extraProgramBlocks.next(newValue);
+    }
+  }
+
+  public pushExtraProgramBlocksDelete(id: string): void {
+    const newValue = new Map(this.extraProgramBlocks.value);
+    const deleted = newValue.delete(id);
+
+    if (deleted) {
+      this.extraProgramBlocks.next(newValue);
+    }
+  }
+
   /**
    * Wire our computeRequests stream to the "results" stream.
-   * Timing is handled here too (debouncing, throttling)
    * And the externalData stream (containing imports) is integrated here.
    */
   private wireRequestsToResults() {
     this.computeRequests
       .pipe(
-        combineLatestWith(this.externalData),
+        combineLatestWith(this.externalData, this.extraProgramBlocks),
         // Debounce to give React an easier time
-        throttleTime(this.requestDebounceMs, undefined, {
-          leading: false,
-          trailing: true,
-        }),
-        map(([computeReq, externalData]) => ({ ...computeReq, externalData })),
+        map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
+          ...computeReq,
+          program: [...program, ...[...extraBlocks.values()].flat()],
+          externalData: [...externalData.values()].flat(),
+        })),
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
@@ -154,6 +168,10 @@ export class Computer {
   }
 
   results$ = listenerHelper(this.results, identity);
+
+  getBlockIdResult(blockId: string) {
+    return this.results.value.blockResults[blockId ?? ''];
+  }
 
   getBlockIdResult$ = listenerHelper(
     this.results,
@@ -207,15 +225,47 @@ export class Computer {
     return undefined;
   }
 
-  getSymbolOrColumnName$ = listenerHelper(
+  getSymbolOrTableDotColumn$ = listenerHelper(
     this.results,
-    (_, blockId: string) => {
+    (_, blockId: string, columnId: string | null) => {
+      // Find "Table.Column"
+      if (columnId) {
+        const column = this.latestProgram.find((p) => p.id === columnId);
+        if (column?.definesTableColumn) {
+          return column.definesTableColumn.join('.');
+        }
+      }
+
+      // Find just "Column" (or "Table.Column" when referred outside)
+      const column = this.latestProgram.find((p) => p.id === blockId);
+      if (column?.definesTableColumn) {
+        return columnId
+          ? column.definesTableColumn.join('.')
+          : column.definesTableColumn[1];
+      }
+
       const programBlock = this.latestProgram.find((p) => p.id === blockId);
       return (
-        programBlock?.definesTableColumn?.join('.') ||
-        programBlock?.definesVariable ||
-        this.getSymbolDefinedInBlock(blockId)
+        programBlock?.definesVariable || this.getSymbolDefinedInBlock(blockId)
       );
+    }
+  );
+
+  /** Used for smart refs, which use [string, string | null] to identify a variable or column. May return undefined if definesVariable is unknown for the block in question */
+  getBlockIdAndColumnId$ = listenerHelper(
+    this.results,
+    (_, blockId: string): [string, string | null] | undefined => {
+      const programBlock = this.latestProgram.find((p) => p.id === blockId);
+
+      if (programBlock?.definesTableColumn) {
+        const [tableName] = programBlock.definesTableColumn;
+        const tableId = this.getVarBlockId(tableName);
+        if (!tableId) return undefined;
+
+        return [tableId, blockId];
+      }
+
+      return [blockId, null];
     }
   );
 
@@ -288,10 +338,10 @@ export class Computer {
   );
 
   /** Does `name` exist? Ignores a block ID if you pass the second argument */
-  variableExists(name: string, inBlockId?: string) {
+  variableExists(name: string, inBlockIds?: string[]) {
     return this.latestProgram.some((p) => {
       // Skip own block
-      if (p.id === inBlockId) {
+      if (inBlockIds?.includes(p.id)) {
         return false;
       }
 
@@ -318,24 +368,36 @@ export class Computer {
       results,
       result: Result.Result<'column'>
     ): DimensionExplanation[] | undefined => {
-      // We now have a column or matrix
+      try {
+        // We now have a column or matrix
 
-      const getDeepLengths = (value: Result.OneResult): number[] =>
-        Array.isArray(value) ? [value.length, ...getDeepLengths(value[0])] : [];
+        const getDeepLengths = (value: Result.OneResult): number[] =>
+          Array.isArray(value)
+            ? [value.length, ...getDeepLengths(value[0])]
+            : [];
 
-      const dimensions = linearizeType(deserializeType(result.type));
+        const deserialisedType = deserializeType(result.type);
+        // console.log('deserialisedType', deserialisedType);
+        const dimensions = linearizeType(deserialisedType);
+        // console.log('dimensions', dimensions);
 
-      dimensions.pop(); // remove tip
+        dimensions.pop(); // remove tip
 
-      const deepLengths = getDeepLengths(result.value);
+        const deepLengths = getDeepLengths(result.value);
 
-      return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
-        return {
-          indexedBy: type.indexedBy ?? undefined,
-          labels: results.indexLabels.get(type.indexedBy ?? ''),
-          dimensionLength,
-        };
-      });
+        // console.log('zip', dimensions, deepLengths);
+
+        return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+          return {
+            indexedBy: type.indexedBy ?? undefined,
+            labels: results.indexLabels.get(type.indexedBy ?? ''),
+            dimensionLength,
+          };
+        });
+      } catch (err) {
+        // TODO: fix this
+        return undefined;
+      }
     }
   );
 
@@ -477,7 +539,7 @@ export class Computer {
     const exp = parseExpressionOrThrow(decilang);
 
     return this.results.pipe(
-      concatMap(async () => this.expressionResult(exp)),
+      switchMap(async () => this.expressionResult(exp)),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
@@ -501,7 +563,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async () => {
-      const type = await inferExpression(
+      const type = inferExpression(
         this.computationRealm.inferContext,
         expression
       );
@@ -535,14 +597,12 @@ export class Computer {
     });
   }
 
-  async expressionType(expression: AST.Expression): Promise<SerializedType> {
-    return this.enqueueComputation(async () => {
-      const type = await inferExpression(
-        this.computationRealm.inferContext,
-        expression
-      );
-      return serializeType(type);
-    });
+  expressionType(expression: AST.Expression): SerializedType {
+    const type = inferExpression(
+      this.computationRealm.inferContext,
+      expression
+    );
+    return serializeType(type);
   }
 
   /** Take stock of new program (came from editorToProgram) and update caching */
@@ -616,9 +676,12 @@ export class Computer {
     }, true);
   }
 
-  public pushExternalDataUpdate(key: string, value: Result.Result): void {
+  public pushExternalDataUpdate(
+    key: string,
+    values: [string, Result.Result][]
+  ): void {
     const newValue = new Map(this.externalData.getValue());
-    newValue.set(key, value);
+    newValue.set(key, values);
     this.externalData.next(newValue);
   }
 
@@ -685,7 +748,7 @@ export class Computer {
    * Parses a unit from text.
    * NOTE: Don't use with '%', percentages are NOT units. I will crash
    */
-  async getUnitFromText(text: string): Promise<Unit[] | null> {
+  getUnitFromText(text: string): Unit[] | null {
     if (text.trim() === '%') {
       throw new Error('% is not a unit!');
     }
@@ -694,48 +757,13 @@ export class Computer {
     if (!ast) {
       return null;
     }
-    const expr = await this.enqueueComputation(() =>
-      inferExpression(this.computationRealm.inferContext, ast)
-    );
+    const expr = inferExpression(this.computationRealm.inferContext, ast);
     return expr.unit;
   }
 
   getLatestProgram(): Readonly<Program> {
     return this.latestProgram;
   }
-
-  /** @deprecated */
-  private updateImperativeParseError(
-    updater: (map: ParseErrorMap) => void
-  ): void {
-    const nextValue = produce(this.imperativeParseErrors.getValue(), updater);
-    this.imperativeParseErrors.next(nextValue);
-  }
-
-  /** @deprecated */
-  imperativelySetParseError(id: string, error: UserParseError): void {
-    this.updateImperativeParseError((map) => {
-      map.set(id, error);
-    });
-  }
-
-  /** @deprecated */
-  imperativelyUnsetParseError(id: string): void {
-    this.updateImperativeParseError((map) => {
-      map.delete(id);
-    });
-  }
-
-  /** @deprecated */
-  hasImperativelySetParseError(id: string): boolean {
-    return this.imperativeParseErrors.getValue().has(id);
-  }
-
-  /** @deprecated */
-  getImperativeParseError$ = listenerHelper(
-    this.imperativeParseErrors,
-    (errors, blockId: string) => errors.get(blockId)
-  );
 
   // locale
 

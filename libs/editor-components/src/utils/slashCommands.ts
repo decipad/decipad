@@ -1,7 +1,6 @@
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H2,
   ELEMENT_H3,
@@ -15,11 +14,12 @@ import {
   insertCodeLineBelow,
   insertDividerBelow,
   requireBlockParentPath,
+  insertDataMapping,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
-import { Location, Path } from 'slate';
+import { BaseEditor, Location, Path, Transforms } from 'slate';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -30,6 +30,7 @@ import {
 } from './input';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
+import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -44,6 +45,7 @@ export interface ExecuteProps {
   deleteFragment?: Location;
   command: SlashCommand;
   getAvailableIdentifier: GetAvailableIdentifier;
+  select?: boolean;
 }
 
 export const execute = ({
@@ -52,15 +54,24 @@ export const execute = ({
   path,
   getAvailableIdentifier,
   deleteFragment,
+  select = true,
 }: ExecuteProps): void => {
   switch (command) {
-    case 'structured-code-line':
-      insertStructuredCodeLineBelow(
+    case 'structured-input':
+      insertStructuredCodeLineBelow({
         editor,
         path,
-        false,
-        getAvailableIdentifier
-      );
+        code: '100$',
+        getAvailableIdentifier,
+      });
+      break;
+    case 'structured-code-line':
+      insertStructuredCodeLineBelow({
+        editor,
+        path,
+        code: '14 * 3',
+        getAvailableIdentifier,
+      });
       break;
     case 'calculation-block':
       insertCodeLineBelow(editor, path, false);
@@ -89,8 +100,26 @@ export const execute = ({
     case 'data-view':
       insertDataViewBelow(editor, path);
       break;
-    case 'plot':
-      insertPlotBelow(editor, path);
+    case 'live-query':
+      insertLiveQueryBelow(editor, path, getAvailableIdentifier);
+      break;
+    case 'pie-chart':
+      insertPlotBelow(editor, path, 'arc');
+      break;
+    case 'line-chart':
+      insertPlotBelow(editor, path, 'line');
+      break;
+    case 'bar-chart':
+      insertPlotBelow(editor, path, 'bar');
+      break;
+    case 'area-chart':
+      insertPlotBelow(editor, path, 'area');
+      break;
+    case 'scatter-plot':
+      insertPlotBelow(editor, path, 'point');
+      break;
+    case 'data-mapping':
+      insertDataMapping(editor, path, getAvailableIdentifier);
       break;
     case 'import':
       insertBlockOfTypeBelow(editor, path, ELEMENT_FETCH);
@@ -110,19 +139,25 @@ export const execute = ({
     case 'blockquote':
       insertBlockOfTypeBelow(editor, path, ELEMENT_BLOCKQUOTE);
       break;
-    case 'eval':
-      insertBlockOfTypeBelow(editor, path, ELEMENT_EVAL);
-      break;
     case 'sketch':
       insertDrawBelow(editor, path);
       break;
   }
 
+  let newElementPath: Path;
   if (deleteFragment) {
-    const nextBlock = [path[0] + 1, 0];
-    focusAndSetSelection(editor, nextBlock);
+    newElementPath = [path[0] + 1];
     deleteText(editor, { at: deleteFragment });
   } else {
-    deleteText(editor, { at: requireBlockParentPath(editor, path) });
+    newElementPath = requireBlockParentPath(editor, path);
+    deleteText(editor, { at: newElementPath });
+  }
+
+  if (select) {
+    if (command === 'structured-input' || command === 'structured-code-line') {
+      Transforms.select(editor as BaseEditor, [...newElementPath, 1]);
+    } else {
+      focusAndSetSelection(editor, newElementPath);
+    }
   }
 };
