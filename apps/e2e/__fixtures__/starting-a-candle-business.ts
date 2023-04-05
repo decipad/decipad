@@ -4072,7 +4072,7 @@ export default {
           code: true,
         },
         {
-          text: ' in a year! \n\nMaybe not such a bad idea after all ?',
+          text: ' in a year! \n\nMaybe not such a bad idea after all …',
         },
       ],
       type: 'p',
