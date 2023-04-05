@@ -8,7 +8,7 @@ export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;
 }
 
-const DEBOUNCE_UPDATE_COMPUTER_MS = 1000;
+const DEBOUNCE_UPDATE_COMPUTER_MS = 500;
 
 export const createUpdateComputerPlugin = (
   computer: Computer
