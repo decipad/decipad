@@ -3195,7 +3195,7 @@
                   "lastSeenVariableName": "TaxRate"
                 },
                 {
-                  "text": "	else 0"
+                  "text": " else 0"
                 }
               ],
               "type": "table-column-formula",
@@ -4069,7 +4069,7 @@
           "highlight": true
         },
         {
-          "text": "	Totaling to "
+          "text": " Totaling to "
         },
         {
           "text": "$13k",
