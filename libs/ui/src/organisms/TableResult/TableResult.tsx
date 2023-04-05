@@ -1,5 +1,6 @@
 import { useState, useMemo, FC } from 'react';
 import { css } from '@emotion/react';
+import pluralize from 'pluralize';
 import { PaginationControl, Table } from '..';
 import { TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
@@ -12,6 +13,7 @@ import {
 } from '../EditorTable/EditorTable';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableResultCell } from './TableResultCell';
+import { cssVar, p13Regular } from '../../primitives';
 
 const MAX_ROWS_PER_PAGE = 10;
 
@@ -30,6 +32,10 @@ const liveTableEmptyCellStyles = css({
 const paginationControlWrapperTdStyles = css({
   border: 0,
   padding: '6px 8px 6px 12px',
+});
+
+const pageDescriptionStyles = css(p13Regular, {
+  color: cssVar('normalTextColor'),
 });
 
 export const TableResult = ({
@@ -67,10 +73,8 @@ export const TableResult = ({
 
   // pagination
   const [page, setPage] = useState(1);
-  console.log('page', page);
   const totalRowCount = useMemo(() => value[0]?.length, [value]);
   const rowOffset = useMemo(() => (page - 1) * MAX_ROWS_PER_PAGE, [page]);
-  console.log('rowOffset', rowOffset);
   const presentRowCount = Math.min(
     totalRowCount - rowOffset,
     MAX_ROWS_PER_PAGE
@@ -186,7 +190,14 @@ export const TableResult = ({
                 onPageChange={setPage}
                 startAt={1}
                 maxPages={Math.ceil(totalRowCount / MAX_ROWS_PER_PAGE)}
-              />
+              >
+                <span css={pageDescriptionStyles}>
+                  {totalRowCount} {pluralize('row', totalRowCount)}
+                  {`, previewing rows ${rowOffset} to ${
+                    rowOffset + presentRowCount
+                  }`}
+                </span>
+              </PaginationControl>
             </td>
           </TableRow>
         }

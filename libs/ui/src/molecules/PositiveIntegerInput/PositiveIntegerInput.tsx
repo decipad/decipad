@@ -8,9 +8,9 @@ import {
   useState,
 } from 'react';
 import { css } from '@emotion/react';
-import { cssVar, p13Regular } from '../../primitives';
+import { cssVar, p12Regular } from '../../primitives';
 
-const inputStyles = css(p13Regular, {
+const inputStyles = css(p12Regular, {
   width: '50px',
   backgroundColor: cssVar('backgroundColor'),
   border: 0,
