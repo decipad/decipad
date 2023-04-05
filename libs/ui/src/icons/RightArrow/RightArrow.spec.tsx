@@ -3,5 +3,5 @@ import { RightArrow } from './RightArrow';
 
 it('renders a right arrow icon', () => {
   render(<RightArrow />);
-  expect(screen.getByTitle(/left arrow/i)).toBeInTheDocument();
+  expect(screen.getByTitle(/right arrow/i)).toBeInTheDocument();
 });
