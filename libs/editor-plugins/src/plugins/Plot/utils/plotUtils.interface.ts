@@ -38,6 +38,7 @@ export interface PlotConfig {
     stroke?: string;
     fill?: string;
     strokeWidth?: number;
+    interpolate?: Interpolate;
   };
 }
 
@@ -66,7 +67,8 @@ export type Interpolate =
   | 'basis-closed'
   | 'cardinal'
   | 'cardinal-closed'
-  | 'bundle';
+  | 'bundle'
+  | 'cardinal';
 
 export type Point =
   | boolean
@@ -112,6 +114,7 @@ export type Axis =
       domainOpacity?: number;
       label?: number;
       tickSize?: number;
+      offset?: number;
     };
 
 export type FieldType = string | { repeat: string };
