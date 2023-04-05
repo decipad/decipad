@@ -57,6 +57,8 @@ test.describe('Charts', () => {
     );
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(1000);
     const dataViewContent = await page
       .locator('[class*=plotBlockStyles]')
       .screenshot();
