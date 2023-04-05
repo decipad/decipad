@@ -23,8 +23,11 @@ import { assertIsExprRef, getExprRef, isExprRef } from '.';
 export const replaceExprRefsWithPrettyRefs = (
   program: Program
 ): [Program, Set<string>] => {
+  // 1 + MyVarName --->  1 + exprRef_MyVarName_id
+  const allIds = turnIntoSmartRefs(program);
+
   // 1 + 1  --->  exprRef_1234 = 1 + 1
-  const autoAssigned = plainExpressionsToAssignments(program);
+  const autoAssigned = plainExpressionsToAssignments(allIds);
 
   // TODO -- make sure nobody refers to exprRef_columnID but actually means the whole column!
   // Then delete this
@@ -45,24 +48,69 @@ export const replaceExprRefsWithPrettyRefs = (
   return [renamed, new Set([...generatedNames, ...disambiguatedColumnNames])];
 };
 
+const turnIntoSmartRefs = produce((program: Program) => {
+  const allVarNamesById = new Map<string, string>();
+  const allIdsByVarName = new Map<string, string>();
+
+  // collect all the variable names
+  for (const block of program)
+    if (block.block) {
+      const sym = getDefinedSymbol(block.block?.args[0], false);
+
+      if (sym) {
+        allVarNamesById.set(block.id, sym);
+        allIdsByVarName.set(sym, block.id);
+      }
+    }
+
+  const allColumns = collectColumnNames(program);
+  const allColumnsByTableName = new Map<string, string[]>();
+  for (const { tableName, columnName } of allColumns) {
+    const columns = allColumnsByTableName.get(tableName) || [];
+    columns.push(columnName);
+    allColumnsByTableName.set(tableName, columns);
+  }
+
+  // find all their references and replace them unless they can be construed as a column name
+  for (const block of program)
+    if (block.block) {
+      const stat = block.block.args[0];
+      const tableName =
+        stat.type === 'table' || stat.type === 'table-column-assign'
+          ? getIdentifierString(stat.args[0])
+          : null;
+      const tablesColumns =
+        (tableName != null ? allColumnsByTableName.get(tableName) : null) ?? [];
+
+      walkAst(block.block, (thing) => {
+        const name = thing.type === 'ref' ? thing.args[0] : null;
+        if (name != null && !isExprRef(name) && !tablesColumns.includes(name)) {
+          const id = allIdsByVarName.get(name);
+          if (id) {
+            thing.args[0] = getExprRef(id);
+          }
+        }
+      });
+    }
+});
+
 /** Make sure every non-assignment is an assignment to a block ID */
 function plainExpressionsToAssignments(program: Program) {
   return program.map(
     produce<ProgramBlock>((block) => {
       if (block.type === 'identified-block') {
         const stats = block.block.args;
+        const exprRef = getExprRef(block.id);
 
         if (isExpression(stats[0])) {
           // 1 + 1 --> Value_1 = 1 + 1
-          stats[0] = decilang<AST.Assign>`${{ name: getExprRef(block.id) }} = ${
-            stats[0]
-          }`;
+          stats[0] = decilang<AST.Assign>`${{ name: exprRef }} = ${stats[0]}`;
         } else if (
           stats[0].type === 'assign' &&
           !getIdentifierString(stats[0].args[0]).trim()
         ) {
           // Empty var names
-          stats[0].args[0].args[0] = getExprRef(block.id);
+          stats[0].args[0].args[0] = exprRef;
         }
       }
     })
@@ -133,6 +181,7 @@ function disambiguateColumns(program: Program): [Program, string[]] {
   return [newProgram, [...renames.values()]];
 }
 
+/** exprRef_block_1 ---> VarNameAtBlock1 */
 function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
   const genVarName = makeVarNameLookup(program);
 
