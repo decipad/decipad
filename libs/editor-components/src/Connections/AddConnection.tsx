@@ -136,6 +136,8 @@ export const AddConnection: FC = () => {
             isConnectShown={true}
             isConnectDisabled={false}
             title="Import Data"
+            showTabs={store.stage !== 'pick-source'}
+            tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog

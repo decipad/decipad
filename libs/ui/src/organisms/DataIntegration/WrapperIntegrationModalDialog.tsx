@@ -9,7 +9,7 @@ interface WrapperIntegrationModalDialogProps {
   title: string;
 
   showTabs?: boolean;
-  tabStage?: 'connection' | 'query' | 'mapping';
+  tabStage?: 'connect' | 'create-query' | 'map' | undefined;
 
   onConnect: () => void;
   isConnectShown?: boolean;
@@ -24,7 +24,7 @@ export const WrapperIntegrationModalDialog: FC<
   isConnectDisabled = false,
   onConnect,
   showTabs = false,
-  tabStage = false,
+  tabStage = undefined,
   children,
 }) => {
   return (
@@ -33,14 +33,16 @@ export const WrapperIntegrationModalDialog: FC<
         <span>{title}</span>
         {showTabs && (
           <div css={tabStyles}>
-            <div {...(tabStage === 'connection' && { 'aria-selected': true })}>
+            <div {...(tabStage === 'connect' && { 'aria-selected': true })}>
               Connection
             </div>
-            <div {...(tabStage === 'query' && { 'aria-selected': true })}>
+            <div
+              {...(tabStage === 'create-query' && { 'aria-selected': true })}
+            >
               Query
             </div>
 
-            <div {...(tabStage === 'mapping' && { 'aria-selected': true })}>
+            <div {...(tabStage === 'map' && { 'aria-selected': true })}>
               Mapping
             </div>
           </div>
