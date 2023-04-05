@@ -1,4 +1,4 @@
-import { FC, useCallback } from 'react';
+import { FC, useCallback, useMemo } from 'react';
 import { create } from 'zustand';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -10,11 +10,13 @@ import {
   IntegrationModalDialog,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import { useTEditorRef } from '@decipad/editor-types';
+import { ELEMENT_LIVE_CONNECTION, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
+import { getNodeString } from '@udecode/plate';
 import { useSession } from 'next-auth/react';
 import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
+import { useEditorElements } from '../hooks/useEditorElements';
 
 type ConnectionTypes = 'sql' | 'api' | 'file';
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
@@ -32,9 +34,6 @@ interface CreateDataStore {
 
   stage: Stage;
   setStage: (v: Stage) => void;
-
-  liveBlockId: string | undefined;
-  setLiveBlockId: (v: string) => void;
 }
 
 export const createConnectionStore = create<CreateDataStore>((set, get) => ({
@@ -59,9 +58,6 @@ export const createConnectionStore = create<CreateDataStore>((set, get) => ({
 
   stage: 'pick-source',
   setStage: (v) => set(() => ({ stage: v })),
-
-  liveBlockId: undefined,
-  setLiveBlockId: (v) => set(() => ({ liveBlockId: v })),
 }));
 
 export const AddConnection: FC = () => {
@@ -71,34 +67,44 @@ export const AddConnection: FC = () => {
   const computer = useComputer();
   const session = useSession();
 
+  const liveConnections = useEditorElements(ELEMENT_LIVE_CONNECTION);
+
+  const liveConnectionIDs: Array<[string, string]> = useMemo(
+    () => liveConnections.map((v) => [v.id, getNodeString(v.children[0])]),
+    [liveConnections]
+  );
+
   const onConnectDb = useCallback(async () => {
     if (!session.data?.user?.id) return;
 
-    if (
-      store.stage === 'connect' &&
-      store.dbParams.dbConnType &&
-      store.dbParams.dbConnType === 'url'
-    ) {
-      const liveConId = await insertLiveConnection({
-        computer,
-        editor,
-        source: 'mysql',
-        url: store.dbParams.connectionString,
-      });
-      store.setStage('create-query');
-      if (liveConId) {
-        store.setLiveBlockId(liveConId);
+    if (store.stage === 'connect') {
+      if (store.dbParams.dbConnType === 'url') {
+        const liveConId = await insertLiveConnection({
+          computer,
+          editor,
+          source: 'mysql',
+          url: store.dbParams.connectionString,
+        });
+        if (liveConId) {
+          store.setStage('create-query');
+          store.setDbParams({ existingConn: liveConId });
+        }
+        return;
       }
-      return;
+      if (store.dbParams.dbConnType === 'existing-conn') {
+        store.setStage('create-query');
+      }
     }
 
-    insertLiveQueryBelow(
-      editor,
-      [0],
-      computer.getAvailableIdentifier.bind(computer),
-      store.liveBlockId,
-      store.dbQuery
-    );
+    if (store.stage === 'create-query') {
+      insertLiveQueryBelow(
+        editor,
+        [0],
+        computer.getAvailableIdentifier.bind(computer),
+        store.dbParams.existingConn,
+        store.dbQuery
+      );
+    }
   }, [computer, editor, session.data?.user?.id, store]);
 
   return (
@@ -141,7 +147,7 @@ export const AddConnection: FC = () => {
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
-                existingConnections={[]}
+                existingConnections={liveConnectionIDs}
                 values={store.dbParams}
                 setValues={store.setDbParams}
               />

@@ -58,7 +58,10 @@ export const DatabaseConnectionScreen: Story<
             ...v,
           };
         }}
-        existingConnections={['Conn1', 'Conn2']}
+        existingConnections={[
+          ['con-id-1', 'Connection 1'],
+          ['con-id-2', 'Conn2'],
+        ]}
       />
     </WrapperIntegrationModalDialog>
   );

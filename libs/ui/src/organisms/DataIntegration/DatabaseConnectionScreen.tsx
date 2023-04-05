@@ -11,8 +11,10 @@ export type DbParams = {
   dbConnType?: 'url' | 'credentials' | 'existing-conn';
 };
 
+type ID = string;
 interface DatabaseConnectionProps {
-  existingConnections: Array<string>;
+  /** First string is the ID, second one if the name */
+  existingConnections: Array<[ID, string]>;
 
   values: DbParams;
   setValues: (v: Partial<DbParams>) => void;
@@ -28,10 +30,11 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   const items: SelectItems[] = useMemo(
     () =>
       existingConnections.map(
-        (c, i) =>
+        ([id, name], i) =>
           ({
             group: 'DB Connections',
-            item: c,
+            item: name,
+            blockId: id,
             index: i,
             icon: <Table />,
           } satisfies SelectItems)
@@ -100,7 +103,11 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
             setOpen(!open);
             setValues({ dbConnType: 'existing-conn' });
           }}
-          onExecute={() => {}}
+          onExecute={(item) => {
+            setValues({
+              existingConn: item.blockId,
+            });
+          }}
           groups={items}
         >
           <div
