@@ -6,6 +6,7 @@ import { Button } from '../../atoms';
 
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
+  title: string;
 
   onConnect: () => void;
   isConnectShown?: boolean;
@@ -15,6 +16,7 @@ interface WrapperIntegrationModalDialogProps {
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
 > = ({
+  title,
   isConnectShown = false,
   isConnectDisabled = false,
   onConnect,
@@ -23,7 +25,7 @@ export const WrapperIntegrationModalDialog: FC<
   return (
     <div css={wrapperStyles}>
       <div css={titleStyles}>
-        <span>🐙 Import Data</span>
+        <span>{title}</span>
         <div css={iconStyles}>
           <Close />
         </div>

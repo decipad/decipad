@@ -1,9 +1,10 @@
 import { noop } from '@decipad/utils';
 import { Meta, Story } from '@storybook/react';
-import { ComponentProps } from 'react';
+import { ComponentProps, useState } from 'react';
 import {
   DatabaseConnectionScreen as UIDatabaseConnection,
   DatabaseQuery,
+  DbParams,
   IntegrationModalDialog,
 } from '.';
 import { WrapperIntegrationModalDialog } from './WrapperIntegrationModalDialog';
@@ -39,16 +40,25 @@ export const DataIntegrationScreen: Story<
   );
 };
 
+let existingConn: DbParams = {
+  connectionString: '',
+  existingConn: '',
+  dbConnType: undefined,
+};
 export const DatabaseConnectionScreen: Story<
   ComponentProps<typeof WrapperIntegrationModalDialog>
 > = (props) => {
   return (
     <WrapperIntegrationModalDialog {...props}>
       <UIDatabaseConnection
-        values={{
-          connectionString: '',
+        values={existingConn}
+        setValues={(v) => {
+          existingConn = {
+            ...existingConn,
+            ...v,
+          };
         }}
-        setValues={noop}
+        existingConnections={['Conn1', 'Conn2']}
       />
     </WrapperIntegrationModalDialog>
   );
@@ -57,9 +67,10 @@ export const DatabaseConnectionScreen: Story<
 export const DatabaseQueryScreen: Story<
   ComponentProps<typeof WrapperIntegrationModalDialog>
 > = (props) => {
+  const [query, setQuery] = useState('');
   return (
     <WrapperIntegrationModalDialog {...props}>
-      <DatabaseQuery />
+      <DatabaseQuery query={query} setQuery={setQuery} />
     </WrapperIntegrationModalDialog>
   );
 };

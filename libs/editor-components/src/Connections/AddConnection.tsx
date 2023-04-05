@@ -37,7 +37,7 @@ interface CreateDataStore {
   setLiveBlockId: (v: string) => void;
 }
 
-export const useOpenCreateData = create<CreateDataStore>((set, get) => ({
+export const createConnectionStore = create<CreateDataStore>((set, get) => ({
   open: false,
   changeOpen: (v) => set(() => ({ open: v })),
 
@@ -45,6 +45,7 @@ export const useOpenCreateData = create<CreateDataStore>((set, get) => ({
   setConnectionType: (v) => set(() => ({ connectionType: v })),
   dbParams: {
     connectionString: '',
+    existingConn: '',
   },
   setDbParams: (v) =>
     set(() => ({
@@ -64,7 +65,7 @@ export const useOpenCreateData = create<CreateDataStore>((set, get) => ({
 }));
 
 export const AddConnection: FC = () => {
-  const store = useOpenCreateData();
+  const store = createConnectionStore();
 
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -73,7 +74,11 @@ export const AddConnection: FC = () => {
   const onConnectDb = useCallback(async () => {
     if (!session.data?.user?.id) return;
 
-    if (store.stage === 'connect') {
+    if (
+      store.stage === 'connect' &&
+      store.dbParams.dbConnType &&
+      store.dbParams.dbConnType === 'url'
+    ) {
       const liveConId = await insertLiveConnection({
         computer,
         editor,
@@ -124,6 +129,7 @@ export const AddConnection: FC = () => {
             onConnect={onConnectDb}
             isConnectShown={true}
             isConnectDisabled={false}
+            title="Import Data"
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
@@ -135,6 +141,7 @@ export const AddConnection: FC = () => {
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
+                existingConnections={[]}
                 values={store.dbParams}
                 setValues={store.setDbParams}
               />

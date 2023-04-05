@@ -20,7 +20,7 @@ import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
-import { useOpenCreateData } from '../Connections';
+import { createConnectionStore } from '../Connections';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -57,7 +57,7 @@ export const execute = ({
   deleteFragment,
   select = true,
 }: ExecuteProps): void => {
-  const dataIntegrationStore = useOpenCreateData.getState();
+  const dataIntegrationStore = createConnectionStore.getState();
 
   switch (command) {
     case 'structured-input':
