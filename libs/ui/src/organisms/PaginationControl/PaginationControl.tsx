@@ -7,9 +7,9 @@ import { cssVar } from '../../primitives';
 
 const paginationControlWrapperStyles = css({
   display: 'flex',
-  width: '143px',
   flexDirection: 'row',
-  border: `1px solid ${cssVar('highlightColor')}`,
+  // border: `1px solid ${cssVar('highlightColor')}`,
+  border: `1px solid red`,
   borderRadius: '6px',
   overflow: 'hidden',
   height: '25px',
@@ -50,49 +50,51 @@ export const PaginationControl: FC<PaginationControlProps> = ({
   onPageChange,
 }) => {
   return (
-    <div css={paginationControlWrapperStyles}>
-      <VoidBlock>
-        <div css={leftButtonWrapperStyles}>
-          <Button
-            type="minimal"
-            size="extraExtraSlim"
-            disabled={page <= startAt}
-            onClick={useCallback(
-              () => onPageChange(page - 1),
-              [onPageChange, page]
-            )}
-          >
-            <span css={iconWrapperStyles}>
-              <LeftArrow title={`Go to page ${page - 1}`} />
-            </span>
-          </Button>
+    <div>
+      <div css={paginationControlWrapperStyles}>
+        <VoidBlock>
+          <div css={leftButtonWrapperStyles}>
+            <Button
+              type="minimal"
+              size="extraExtraSlim"
+              disabled={page <= startAt}
+              onClick={useCallback(
+                () => onPageChange(page - 1),
+                [onPageChange, page]
+              )}
+            >
+              <span css={iconWrapperStyles}>
+                <LeftArrow title={`Go to page ${page - 1}`} />
+              </span>
+            </Button>
+          </div>
+        </VoidBlock>
+        <div css={inputWrapperStyles}>
+          <PositiveIntegerInput
+            value={page}
+            onChange={onPageChange}
+            min={startAt}
+            max={maxPages}
+          />
         </div>
-      </VoidBlock>
-      <div css={inputWrapperStyles}>
-        <PositiveIntegerInput
-          value={page}
-          onChange={onPageChange}
-          min={startAt}
-          max={maxPages}
-        />
+        <VoidBlock>
+          <div css={rightButtonWrapperStyles}>
+            <Button
+              type="minimal"
+              size="extraExtraSlim"
+              disabled={page >= maxPages}
+              onClick={useCallback(
+                () => onPageChange(page + 1),
+                [onPageChange, page]
+              )}
+            >
+              <span css={iconWrapperStyles}>
+                <RightArrow />
+              </span>
+            </Button>
+          </div>
+        </VoidBlock>
       </div>
-      <VoidBlock>
-        <div css={rightButtonWrapperStyles}>
-          <Button
-            type="minimal"
-            size="extraExtraSlim"
-            disabled={page >= maxPages}
-            onClick={useCallback(
-              () => onPageChange(page + 1),
-              [onPageChange, page]
-            )}
-          >
-            <span css={iconWrapperStyles}>
-              <RightArrow />
-            </span>
-          </Button>
-        </div>
-      </VoidBlock>
     </div>
   );
 };
