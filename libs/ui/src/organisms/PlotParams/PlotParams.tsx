@@ -39,7 +39,15 @@ export const markTypeNames: Record<MarkType, string> = {
   arc: 'Pie',
 };
 
-const comparableChartTypes = ['bar', 'line', 'point', 'area'];
+const comparableChartTypes = [
+  'bar',
+  'line',
+  'point',
+  'area',
+  'circle',
+  'square',
+  'tick',
+];
 
 export const markTypeIcons: Record<MarkType, ReactNode> = {
   bar: <BarChart />,
