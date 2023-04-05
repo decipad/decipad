@@ -36,6 +36,9 @@ const typeStyles: Record<
 > = {
   minimal: {
     enabled: {
+      border: 0,
+      borderRadius: 0,
+      boxShadow: '',
       backgroundColor: cssVar('backgroundColor'),
       ...setCssVar('currentTextColor', cssVar('normalTextColor')),
       ':hover, :focus': {
@@ -43,6 +46,9 @@ const typeStyles: Record<
       },
     },
     disabled: {
+      border: 0,
+      borderRadius: 0,
+      boxShadow: '',
       backgroundColor: cssVar('backgroundColor'),
       ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     },
@@ -145,6 +151,9 @@ const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
   extraLarge: {
     padding: '12px 24px',
   },
+  extraExtraSlim: {
+    padding: '4px 10px 4px 8px',
+  },
 };
 
 const enabledStyles = css({ cursor: 'pointer' });
@@ -163,7 +172,7 @@ type ButtonProps = {
     | 'darkWarningText';
   readonly children: ReactNode;
   readonly disabled?: boolean;
-  readonly size?: 'normal' | 'extraSlim' | 'extraLarge';
+  readonly size?: 'normal' | 'extraSlim' | 'extraLarge' | 'extraExtraSlim';
   readonly testId?: string;
   readonly href?: string;
   readonly tabIndex?: number;

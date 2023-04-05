@@ -131,7 +131,6 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   dropTarget?: ConnectDropTarget;
   parseError?: string;
   firstChildren?: ReactNode;
-  lastBeforeMoreRowsHidden?: boolean;
   dropdownOptions?: Pick<
     ComponentProps<typeof CellEditor>,
     'dropdownOptions' | 'dropdownResult'
@@ -156,7 +155,6 @@ export const TableData = forwardRef(
       dropTarget,
       rowSpan,
       disabled = false,
-      lastBeforeMoreRowsHidden = false,
       type,
       unit,
       value,

@@ -7,9 +7,12 @@ import { cssVar } from '../../primitives';
 
 const paginationControlWrapperStyles = css({
   display: 'flex',
+  width: '143px',
   flexDirection: 'row',
-  width: '50px',
-  height: 'auto',
+  border: `1px solid ${cssVar('highlightColor')}`,
+  borderRadius: '6px',
+  overflow: 'hidden',
+  height: '25px',
 });
 
 const iconWrapperStyles = css({
@@ -52,6 +55,7 @@ export const PaginationControl: FC<PaginationControlProps> = ({
         <div css={leftButtonWrapperStyles}>
           <Button
             type="minimal"
+            size="extraExtraSlim"
             disabled={page <= startAt}
             onClick={useCallback(
               () => onPageChange(page - 1),
@@ -76,6 +80,7 @@ export const PaginationControl: FC<PaginationControlProps> = ({
         <div css={rightButtonWrapperStyles}>
           <Button
             type="minimal"
+            size="extraExtraSlim"
             disabled={page >= maxPages}
             onClick={useCallback(
               () => onPageChange(page + 1),

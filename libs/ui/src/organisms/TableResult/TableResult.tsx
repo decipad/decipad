@@ -29,6 +29,7 @@ const liveTableEmptyCellStyles = css({
 
 const paginationControlWrapperTdStyles = css({
   border: 0,
+  padding: '6px 8px 6px 12px',
 });
 
 export const TableResult = ({

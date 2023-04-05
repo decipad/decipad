@@ -8,12 +8,12 @@ import {
   useState,
 } from 'react';
 import { css } from '@emotion/react';
-import { p13Regular } from '../../primitives';
+import { cssVar, p13Regular } from '../../primitives';
 
 const inputStyles = css(p13Regular, {
   width: '50px',
-  background: 'transparent',
-  bnorder: 0,
+  backgroundColor: cssVar('backgroundColor'),
+  border: 0,
   fontVariantNumeric: 'tabular-nums',
   textAlign: 'center',
 
@@ -21,6 +21,8 @@ const inputStyles = css(p13Regular, {
     opacity: 0.5,
   },
   padding: '8px 0',
+  lineHeight: '25px',
+  height: '25px',
 });
 
 interface PositiveIntegerInputProps {

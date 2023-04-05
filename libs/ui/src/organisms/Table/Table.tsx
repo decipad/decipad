@@ -75,10 +75,10 @@ const borderRadiusStyles = css({
     {
       borderTopRightRadius: borderRadius,
     },
-  '> tbody > tr:last-of-type > td:first-of-type': {
+  '> tfoot > tr:last-of-type > td:first-of-type': {
     borderBottomLeftRadius: borderRadius,
   },
-  '> tbody > tr:last-of-type > td:last-of-type': {
+  '> tfoot > tr:last-of-type > td:last-of-type': {
     borderBottomRightRadius: borderRadius,
   },
 });
