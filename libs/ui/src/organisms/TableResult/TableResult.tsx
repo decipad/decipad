@@ -105,7 +105,6 @@ export const TableResult = ({
       />
 
       <Table
-        columnCount={columnNames.length}
         border={isNested ? 'inner' : 'all'}
         isReadOnly={!isLiveResult}
         isLiveResult={isLiveResult}
