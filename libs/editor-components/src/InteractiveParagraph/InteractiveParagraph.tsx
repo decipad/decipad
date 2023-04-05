@@ -32,7 +32,7 @@ export const InteractiveParagraph =
     const { showInteractionMenu, onInteractionMenuExecute, source } =
       useInteractiveMenu(paragraphElement);
 
-    if (showSlashCommands) {
+    if (showSlashCommands && !showInteractionMenu) {
       return (
         <Paragraph {...props}>
           {children}

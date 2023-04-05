@@ -1,3 +1,6 @@
+import { useCallback, useMemo, useState } from 'react';
+import { NodeEntry } from 'slate';
+import { css } from '@emotion/react';
 import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   LiveConnectionElement,
@@ -6,14 +9,35 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
+  isDatabaseConnection,
+  usePathMutatorCallback,
   useEnsureValidVariableName,
-  useNodePath,
 } from '@decipad/editor-utils';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { EditableLiveDataCaption, Tooltip } from '@decipad/ui';
-import { getNodeString, getParentNode } from '@udecode/plate';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import {
+  EditableLiveDataCaption,
+  LiveConnectionParams,
+  TableButton,
+  Tooltip,
+} from '@decipad/ui';
+import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
-import { useMemo } from 'react';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { insertLiveQueryBelow } from '@decipad/editor-components';
+import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
+
+const captionWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '8px',
+});
+
+const tableButtonWrapperStyles = css({
+  marginBottom: '8px',
+  marginTop: '-5px',
+  marginLeft: '-5px',
+});
 
 export const LiveConnectionVarName: PlateComponent = ({
   element,
@@ -21,11 +45,22 @@ export const LiveConnectionVarName: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
-  const path = useNodePath(element);
   const editor = useTEditorRef();
-  const parent = useMemo(
-    () => path && getParentNode<LiveConnectionElement>(editor, path),
-    [editor, path]
+  const [parent, setParent] = useState<
+    NodeEntry<LiveConnectionElement> | undefined
+  >();
+  useEditorChange(
+    setParent,
+    useCallback(
+      (ed) => {
+        const path = findNodePath(ed, element);
+        if (path) {
+          return getParentNode<LiveConnectionElement>(editor, path);
+        }
+        return undefined;
+      },
+      [editor, element]
+    )
   );
 
   const { sourceName, url, returnRange } = useMemo(() => {
@@ -56,8 +91,26 @@ export const LiveConnectionVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
+  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
+  const setJsonPath = usePathMutatorCallback(editor, parent?.[1], 'jsonPath');
+  const setUrl = usePathMutatorCallback(editor, parent?.[1], 'url');
+  const setSource = usePathMutatorCallback(editor, parent?.[1], 'source');
+
+  const computer = useComputer();
+
+  const onCreateQueryPress = useCallback(() => {
+    if (parent) {
+      insertLiveQueryBelow(
+        editor,
+        parent[1],
+        computer.getAvailableIdentifier.bind(computer),
+        parent[0].id
+      );
+    }
+  }, [computer, editor, parent]);
+
   const caption = (
-    <div {...attributes}>
+    <div {...attributes} css={captionWrapperStyles}>
       <EditableLiveDataCaption
         source={sourceName}
         url={url}
@@ -66,6 +119,29 @@ export const LiveConnectionVarName: PlateComponent = ({
       >
         {children}
       </EditableLiveDataCaption>
+      {isFlagEnabled('LIVE_CONN_OPTIONS') && (
+        <div contentEditable={false}>
+          <LiveConnectionParams
+            jsonPath={parent?.[0].jsonPath ?? ''}
+            possibleJsonPaths={possibleJsonPaths}
+            setJsonPath={setJsonPath}
+            url={parent?.[0].url ?? ''}
+            setUrl={setUrl}
+            source={parent?.[0].source}
+            setSource={setSource}
+          />
+        </div>
+      )}
+      {isFlagEnabled('LIVE_QUERY') &&
+        parent &&
+        isDatabaseConnection(parent[0]) && (
+          <div css={tableButtonWrapperStyles}>
+            <TableButton
+              onClick={onCreateQueryPress}
+              captions={['Create query']}
+            />
+          </div>
+        )}
     </div>
   );
 
