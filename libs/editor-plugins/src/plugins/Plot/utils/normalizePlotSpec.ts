@@ -35,7 +35,9 @@ export const normalizePlotSpec = (
   if (spec.mark.type === 'line' || spec.mark.type === 'area') {
     if (!spec.mark.point) {
       spec.mark.point = {
-        fill: cssVarHex('chartThemeMonochromeBlue5'),
+        fill: !spec.encoding.color
+          ? cssVarHex('chartThemeMonochromeBlue5')
+          : undefined,
         filled: true,
         size: 20,
         strokeWidth: 3,

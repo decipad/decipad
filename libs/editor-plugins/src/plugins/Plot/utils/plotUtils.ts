@@ -220,7 +220,7 @@ export function specFromType(
       type: 'nominal',
       title: '',
       axis: {
-        labelAngle: -45,
+        labelAngle: 0,
       },
     };
   }
@@ -242,7 +242,10 @@ export function specFromType(
     encoding.x.axis.offset = 5;
     encoding.x.axis.labelFontWeight = 700;
   }
-  if (displayProps.markType !== 'bar' && displayProps.markType !== 'arc') {
+  if (
+    !comparableChartTypes.includes(displayProps.markType) &&
+    displayProps.markType !== 'arc'
+  ) {
     encoding.color = undefined;
   }
 
