@@ -1,4 +1,4 @@
-import { PlotElement, comparableChartTypes } from '@decipad/editor-types';
+import { PlotElement } from '@decipad/editor-types';
 import {
   Computer,
   convertToMultiplierUnit,
@@ -18,6 +18,7 @@ import {
   PlotData,
   Row,
   FieldType,
+  comparableChartTypes,
 } from './plotUtils.interface';
 
 export type DisplayProps = {

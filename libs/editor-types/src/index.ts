@@ -40,5 +40,3 @@ export const allElementKinds: readonly string[] = Object.freeze(
 );
 
 export type CellValueType = TableCellType | SerializedType;
-
-export const comparableChartTypes = ['bar', 'line', 'point', 'area'];

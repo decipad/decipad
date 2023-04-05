@@ -1,6 +1,5 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
-import { comparableChartTypes } from '@decipad/editor-types';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   Brush,
@@ -38,6 +37,8 @@ export const markTypeNames: Record<MarkType, string> = {
   area: 'Area',
   arc: 'Pie',
 };
+
+const comparableChartTypes = ['bar', 'line', 'point', 'area'];
 
 export const markTypeIcons: Record<MarkType, ReactNode> = {
   bar: <BarChart />,

@@ -147,3 +147,5 @@ export type EncodingKey =
   | 'column'
   | 'aggregate'
   | 'datum';
+
+export const comparableChartTypes = ['bar', 'line', 'point', 'area'];
