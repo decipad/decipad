@@ -218,6 +218,9 @@ export function specFromType(
       field: encoding.x?.field,
       type: 'nominal',
       title: '',
+      axis: {
+        labelAngle: -45,
+      },
     };
   }
 
