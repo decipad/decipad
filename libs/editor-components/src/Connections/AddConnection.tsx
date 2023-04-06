@@ -13,10 +13,13 @@ import {
 import { ELEMENT_LIVE_CONNECTION, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
+import { tryImport } from '@decipad/import';
+import { ExternalProvider } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
-import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
 import { useEditorElements } from '../hooks/useEditorElements';
+import { insertExternalData } from '../utils/insertExternalData';
+import { insertLiveConnection } from '../InteractiveParagraph';
 
 type ConnectionTypes = 'sql' | 'api' | 'file';
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
@@ -27,6 +30,8 @@ interface CreateDataStore {
 
   connectionType?: ConnectionTypes;
   setConnectionType: (v: ConnectionTypes) => void;
+  dbError?: string;
+  setDbError: (v: string | undefined) => void;
   dbParams: DbParams;
   setDbParams: (v: Partial<DbParams>) => void;
   dbQuery: string;
@@ -42,9 +47,16 @@ export const createConnectionStore = create<CreateDataStore>((set, get) => ({
 
   connectionType: undefined,
   setConnectionType: (v) => set(() => ({ connectionType: v })),
+  setDbError: (v) =>
+    set(() => ({
+      dbError: v,
+    })),
   dbParams: {
     connectionString: '',
-    existingConn: '',
+    existingConn: {
+      name: '',
+      id: '',
+    },
   },
   setDbParams: (v) =>
     set(() => ({
@@ -79,15 +91,41 @@ export const AddConnection: FC = () => {
 
     if (store.stage === 'connect') {
       if (store.dbParams.dbConnType === 'url') {
+        const newExternalData = await insertExternalData({
+          name: `data-source/${editor.id}/${'mysql'}/${
+            store.dbParams.connectionString
+          }`,
+          padId: editor.id,
+          externalId: store.dbParams.connectionString,
+          provider: 'mysql' as ExternalProvider,
+        });
+
+        const importedResult = await tryImport({
+          computer,
+          url: new URL(newExternalData.dataUrl ?? ''),
+          provider: 'mysql',
+        }).catch(() => {
+          store.setDbError(
+            'There has been an error connecting to the database'
+          );
+        });
+
+        // We could not connect to the database.
+        if (!importedResult) return;
+
         const liveConId = await insertLiveConnection({
           computer,
           editor,
           source: 'mysql',
           url: store.dbParams.connectionString,
         });
+
         if (liveConId) {
+          store.setDbError(undefined);
           store.setStage('create-query');
-          store.setDbParams({ existingConn: liveConId });
+          store.setDbParams({
+            existingConn: { name: 'New connection', id: liveConId },
+          });
         }
         return;
       }
@@ -101,7 +139,7 @@ export const AddConnection: FC = () => {
         editor,
         [0],
         computer.getAvailableIdentifier.bind(computer),
-        store.dbParams.existingConn,
+        store.dbParams.existingConn.id,
         store.dbQuery
       );
     }
@@ -138,6 +176,7 @@ export const AddConnection: FC = () => {
             title="Import Data"
             showTabs={store.stage !== 'pick-source'}
             tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
+            onTabClick={store.setStage}
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
@@ -149,6 +188,7 @@ export const AddConnection: FC = () => {
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
+                error={store.dbError}
                 existingConnections={liveConnectionIDs}
                 values={store.dbParams}
                 setValues={store.setDbParams}

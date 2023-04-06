@@ -52,7 +52,10 @@ export const DataIntegrationScreen: Story<
 
 let existingConn: DbParams = {
   connectionString: '',
-  existingConn: '',
+  existingConn: {
+    name: '',
+    id: '',
+  },
   dbConnType: undefined,
 };
 export const DatabaseConnectionScreen: Story<
@@ -72,6 +75,29 @@ export const DatabaseConnectionScreen: Story<
           ['con-id-1', 'Connection 1'],
           ['con-id-2', 'Conn2'],
         ]}
+      />
+    </WrapperIntegrationModalDialog>
+  );
+};
+
+export const DatabaseConnectionScreenError: Story<
+  ComponentProps<typeof WrapperIntegrationModalDialog>
+> = (props) => {
+  return (
+    <WrapperIntegrationModalDialog {...props}>
+      <UIDatabaseConnection
+        values={existingConn}
+        setValues={(v) => {
+          existingConn = {
+            ...existingConn,
+            ...v,
+          };
+        }}
+        existingConnections={[
+          ['con-id-1', 'Connection 1'],
+          ['con-id-2', 'Conn2'],
+        ]}
+        error="This is an error!"
       />
     </WrapperIntegrationModalDialog>
   );

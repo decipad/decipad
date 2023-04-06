@@ -1,13 +1,16 @@
 import { FC, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
-import { dividerStyles, inputStyles } from '.';
+import { dividerStyles, inputStyles, MessageBlock } from '.';
 import { brand500, grey500, p13Bold } from '../../primitives';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
-import { Table } from '../../icons';
+import { Table, Warning } from '../../icons';
 
 export type DbParams = {
   connectionString: string;
-  existingConn: string;
+  existingConn: {
+    name: string;
+    id: string;
+  };
   dbConnType?: 'url' | 'credentials' | 'existing-conn';
 };
 
@@ -16,12 +19,14 @@ interface DatabaseConnectionProps {
   /** First string is the ID, second one if the name */
   existingConnections: Array<[ID, string]>;
 
+  error?: string;
   values: DbParams;
   setValues: (v: Partial<DbParams>) => void;
 }
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   existingConnections,
+  error,
   values,
   setValues,
 }) => {
@@ -93,34 +98,51 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
         />
       </div>
 
-      <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
-
-      <div>
-        <label css={labelStyles}>Or you can use an existing connection</label>
-        <DropdownMenu
-          open={open}
-          setOpen={() => {
-            setOpen(!open);
-            setValues({ dbConnType: 'existing-conn' });
-          }}
-          onExecute={(item) => {
-            setValues({
-              existingConn: item.blockId,
-            });
-          }}
-          groups={items}
-        >
-          <div
-            css={[
-              extraInputStyles(values.dbConnType, 'existing-conn'),
-              inputFieldWrapper,
-              triggerStyles,
-            ]}
-          >
-            Existing Connection
+      {items.length > 0 && (
+        <>
+          <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
+          <div>
+            <label css={labelStyles}>
+              Or you can use an existing connection
+            </label>
+            <DropdownMenu
+              open={open}
+              setOpen={() => {
+                setOpen(!open);
+                setValues({ dbConnType: 'existing-conn' });
+              }}
+              onExecute={(item) => {
+                setValues({ dbConnType: 'existing-conn' });
+                setValues({
+                  existingConn: { id: item.blockId || '', name: item.item },
+                });
+              }}
+              groups={items}
+            >
+              <div
+                css={[
+                  extraInputStyles(values.dbConnType, 'existing-conn'),
+                  inputFieldWrapper,
+                  triggerStyles,
+                ]}
+              >
+                <span>{values.existingConn.name ?? 'Existing Connection'}</span>
+              </div>
+            </DropdownMenu>
           </div>
-        </DropdownMenu>
-      </div>
+        </>
+      )}
+
+      {error && (
+        <div css={errorBlockStyles}>
+          <MessageBlock
+            type="error"
+            icon={<Warning />}
+            title="Authorization Error: "
+            message={error}
+          />
+        </div>
+      )}
     </div>
   );
 };
@@ -159,4 +181,8 @@ const triggerStyles = css({
   display: 'flex',
   justifyContent: 'center',
   color: grey500.rgb,
+});
+
+const errorBlockStyles = css({
+  gridColumn: 'span 2',
 });

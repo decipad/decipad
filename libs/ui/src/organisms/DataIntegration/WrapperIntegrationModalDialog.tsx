@@ -1,15 +1,18 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { noop } from '@decipad/utils';
 import { grey100, grey300, grey700, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
 
+type Stages = 'connect' | 'create-query' | 'map';
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
   title: string;
 
   showTabs?: boolean;
-  tabStage?: 'connect' | 'create-query' | 'map' | undefined;
+  tabStage?: Stages | undefined;
+  onTabClick?: (s: Stages) => void;
 
   onConnect: () => void;
   isConnectShown?: boolean;
@@ -25,6 +28,7 @@ export const WrapperIntegrationModalDialog: FC<
   onConnect,
   showTabs = false,
   tabStage = undefined,
+  onTabClick = noop,
   children,
 }) => {
   return (
@@ -33,16 +37,23 @@ export const WrapperIntegrationModalDialog: FC<
         <span>{title}</span>
         {showTabs && (
           <div css={tabStyles}>
-            <div {...(tabStage === 'connect' && { 'aria-selected': true })}>
+            <div
+              {...(tabStage === 'connect' && { 'aria-selected': true })}
+              onClick={() => onTabClick('connect')}
+            >
               Connection
             </div>
             <div
               {...(tabStage === 'create-query' && { 'aria-selected': true })}
+              onClick={() => onTabClick('create-query')}
             >
               Query
             </div>
 
-            <div {...(tabStage === 'map' && { 'aria-selected': true })}>
+            <div
+              {...(tabStage === 'map' && { 'aria-selected': true })}
+              onClick={() => onTabClick('map')}
+            >
               Mapping
             </div>
           </div>
@@ -94,6 +105,7 @@ const wrapperStyles = css({
 
 const tabStyles = css({
   display: 'flex',
+  cursor: 'pointer',
   div: {
     padding: '8px 10px',
     borderTopLeftRadius: '6px',
