@@ -67,9 +67,9 @@ export interface PlotParamsProps {
   readonly markType: MarkType;
   readonly setMarkType: StringSetter;
   readonly columnNameOptions: ReadonlyArray<string>;
-  readonly xColumnName: string;
+  readonly xColumnName?: string;
   readonly setXColumnName: StringSetter;
-  readonly yColumnName: string;
+  readonly yColumnName?: string;
   readonly setYColumnName: StringSetter;
   readonly sizeColumnName: string;
   readonly setSizeColumnName: StringSetter;
@@ -186,7 +186,7 @@ export const PlotParams = ({
     } else if (cachedColorScheme) {
       setColorScheme(cachedColorScheme);
     }
-  }, [tempColorScheme, cachedColorScheme, setColorScheme]);
+  }, [tempColorScheme, cachedColorScheme, setColorScheme, columnNameOptions]);
 
   const tableExpressionRefIndex = sourceExprRefOptions?.indexOf(sourceVarName);
   const tableVarName =
@@ -289,6 +289,9 @@ export const PlotParams = ({
                 key={svn}
                 selected={sourceExprRefOptions?.[index] === sourceVarName}
                 onSelect={() => {
+                  setXColumnName('');
+                  setYColumnName('');
+                  setY2ColumnName('');
                   setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                 }}
               >
