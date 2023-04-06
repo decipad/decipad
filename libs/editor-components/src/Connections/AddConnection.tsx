@@ -16,13 +16,30 @@ import { getNodeString } from '@udecode/plate';
 import { tryImport } from '@decipad/import';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
-import { insertLiveQueryBelow } from '../utils';
 import { useEditorElements } from '../hooks/useEditorElements';
 import { insertExternalData } from '../utils/insertExternalData';
 import { insertLiveConnection } from '../InteractiveParagraph';
+import { insertLiveQueryBelow } from '../utils';
+
+// Copied from 'editor-plugins' -> Refactor this out.
+export const errorFromFetchResult = async (resp: Response): Promise<Error> => {
+  const respText = await resp.text();
+  try {
+    const respJson = JSON.parse(respText);
+    if ('message' in respJson) {
+      return new Error(respJson.message);
+    }
+  } catch (err) {
+    // do nothing
+  }
+  throw new Error(respText);
+};
 
 type ConnectionTypes = 'sql' | 'api' | 'file';
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
+type States = {
+  queryState: { type: 'success' | 'error'; message: string } | undefined;
+};
 
 interface CreateDataStore {
   open: boolean;
@@ -30,12 +47,21 @@ interface CreateDataStore {
 
   connectionType?: ConnectionTypes;
   setConnectionType: (v: ConnectionTypes) => void;
-  dbError?: string;
-  setDbError: (v: string | undefined) => void;
+
   dbParams: DbParams;
   setDbParams: (v: Partial<DbParams>) => void;
+
   dbQuery: string;
   setDbQuery: (v: string) => void;
+
+  dbError?: string;
+  setDbError: (v: string | undefined) => void;
+
+  states: States;
+  setStates: (v: Partial<States>) => void;
+
+  externalDataSource?: string;
+  setExternalDataSource: (v: string | undefined) => void;
 
   stage: Stage;
   setStage: (v: Stage) => void;
@@ -67,6 +93,19 @@ export const createConnectionStore = create<CreateDataStore>((set, get) => ({
     })),
   dbQuery: '',
   setDbQuery: (v) => set(() => ({ dbQuery: v })),
+
+  states: {
+    queryState: undefined,
+  },
+  setStates: (v) =>
+    set(() => ({
+      states: {
+        ...get().states,
+        ...v,
+      },
+    })),
+
+  setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
   stage: 'pick-source',
   setStage: (v) => set(() => ({ stage: v })),
@@ -100,6 +139,8 @@ export const AddConnection: FC = () => {
           provider: 'mysql' as ExternalProvider,
         });
 
+        store.setExternalDataSource(newExternalData.dataUrl || undefined);
+
         const importedResult = await tryImport({
           computer,
           url: new URL(newExternalData.dataUrl ?? ''),
@@ -130,11 +171,45 @@ export const AddConnection: FC = () => {
         return;
       }
       if (store.dbParams.dbConnType === 'existing-conn') {
+        const existingLiveCon = liveConnections.find(
+          (l) => l.id === store.dbParams.existingConn.id
+        );
+
+        if (!existingLiveCon) {
+          // TODO: Error state here.
+          return;
+        }
+
+        store.setExternalDataSource(existingLiveCon?.url);
         store.setStage('create-query');
       }
     }
 
     if (store.stage === 'create-query') {
+      const queryRes = await fetch(store.externalDataSource || '', {
+        body: store.dbQuery,
+        method: 'POST',
+      });
+
+      // If the query is no good;
+      if (!queryRes.ok) {
+        const err = await errorFromFetchResult(queryRes);
+        store.setStates({
+          queryState: {
+            type: 'error',
+            message: err.message,
+          },
+        });
+        return;
+      }
+
+      store.setStates({
+        queryState: {
+          type: 'success',
+          message: 'Query all good',
+        },
+      });
+
       insertLiveQueryBelow(
         editor,
         [0],
@@ -143,7 +218,7 @@ export const AddConnection: FC = () => {
         store.dbQuery
       );
     }
-  }, [computer, editor, session.data?.user?.id, store]);
+  }, [computer, editor, session.data?.user?.id, store, liveConnections]);
 
   return (
     <Dialog.Root open={store.open} onOpenChange={store.changeOpen}>
@@ -197,6 +272,8 @@ export const AddConnection: FC = () => {
               <DatabaseQuery
                 query={store.dbQuery}
                 setQuery={store.setDbQuery}
+                errorMessage={store.states.queryState?.message}
+                state={store.states.queryState?.type}
               />
             ) : (
               <></>

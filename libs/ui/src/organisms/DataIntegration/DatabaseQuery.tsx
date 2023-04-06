@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { inputStyles, MessageBlock } from '.';
 import { Sparkles, Warning } from '../../icons';
@@ -8,7 +8,7 @@ interface DatabaseQueryProps {
   query: string;
   setQuery: (q: string) => void;
 
-  state?: 'error' | 'sucess';
+  state?: 'error' | 'success';
   errorMessage?: string;
 }
 
@@ -19,6 +19,8 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
   state,
   errorMessage,
 }) => {
+  const [locked, setLocked] = useState(state === 'success');
+
   return (
     <div css={wrapperStyles}>
       <MessageBlock
@@ -27,6 +29,9 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         title="MYSQL Connection active"
       />
       <textarea
+        {...(locked && { 'aria-details': 'locked' })}
+        readOnly={locked}
+        onDoubleClick={() => setLocked(false)}
         css={[inputStyles, textareaStyles]}
         rows={4}
         placeholder="SELECT * FROM users ..."
@@ -37,15 +42,18 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         <MessageBlock
           type="error"
           icon={<Warning />}
-          title="Query Error:"
-          message=""
+          title="Query Error: "
+          message={
+            errorMessage ??
+            'An error has occured, check your syntax or contact support'
+          }
         />
       ) : (
         <MessageBlock
           type="warning"
           icon={<Warning />}
-          title="Current Data Import Limits:"
-          message={errorMessage ?? 'An error has occured.'}
+          title="Current Data Import Limits: "
+          message="We only support a certain number of rows"
         />
       )}
     </div>
@@ -65,4 +73,7 @@ const textareaStyles = css(p13Medium, {
   resize: 'none',
   paddingTop: '12px',
   paddingBottom: '12px',
+  '&[aria-details="locked"]': {
+    border: '1px solid green',
+  },
 });
