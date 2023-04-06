@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { NotebookAvatar } from '../../molecules/NotebookAvatars/NotebookAvatars';
 import { ellipsis, p12Medium, p14Medium } from '../../primitives';
-import { Avatar } from '../../atoms';
+import { Avatar } from '..';
 
 export const CollabMember: React.FC<{ avatar: NotebookAvatar }> = ({
   avatar: { user },

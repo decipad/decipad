@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, useState } from 'react';
 import { Button, InputField } from '../../atoms';
+import { People } from '../../icons';
 import { ClosableModal, WorkspaceMembers } from '../../organisms';
 import { cssVar, p13Medium, p13Regular, setCssVar } from '../../primitives';
 
@@ -16,7 +17,7 @@ type EditWorkspaceModalProps = {
   readonly onRename?: (newName: string) => void | Promise<void>;
   readonly onDelete?: () => void | Promise<void>;
 
-  readonly workspaceMembers: ComponentProps<typeof WorkspaceMembers>;
+  readonly workspaceMembers?: ComponentProps<typeof WorkspaceMembers>;
 } & Pick<ComponentProps<typeof ClosableModal>, 'Heading'>;
 
 export const EditWorkspaceModal = ({
@@ -37,7 +38,21 @@ export const EditWorkspaceModal = ({
     useState('');
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
 
-  const showMembers = isFlagEnabled('WORKSPACE_MEMBERS');
+  const membersEnabled = isFlagEnabled('WORKSPACE_MEMBERS');
+
+  const [showMembers, setShowMembers] = useState(false);
+
+  if (showMembers && workspaceMembers) {
+    return (
+      <ClosableModal
+        {...props}
+        title="Workspace members"
+        closeAction={() => setShowMembers(false)}
+      >
+        <WorkspaceMembers {...workspaceMembers} />
+      </ClosableModal>
+    );
+  }
 
   return (
     <ClosableModal
@@ -45,8 +60,6 @@ export const EditWorkspaceModal = ({
       title="Workspace settings"
       closeAction={closeHref}
     >
-      {showMembers && <WorkspaceMembers {...workspaceMembers} />}
-
       <div css={{ display: 'grid', rowGap: '24px' }}>
         <form
           css={{ display: 'grid', rowGap: '12px' }}
@@ -75,6 +88,25 @@ export const EditWorkspaceModal = ({
             Rename
           </Button>
         </form>
+        {membersEnabled && (
+          <div
+            css={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-start',
+              justifyContent: 'flex-start',
+              gap: '8px',
+            }}
+          >
+            <h3 css={headingStyles}>Workspace members</h3>
+            <Button type="secondary" onClick={() => setShowMembers(true)}>
+              <span css={{ height: '18px', width: '18px', marginRight: '4px' }}>
+                <People />
+              </span>
+              Manage members
+            </Button>
+          </div>
+        )}
         {allowDelete && (
           <form
             css={{ display: 'grid', rowGap: '12px' }}

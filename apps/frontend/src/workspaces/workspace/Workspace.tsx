@@ -527,49 +527,55 @@ const Workspace: FC = () => {
                 workspaceMembers={{
                   workspaceId: currentWorkspace.id,
                   workspaceMembers: currentWorkspace.access?.users || [],
-                  onInvite: async (id, email, permissionType) => {
+                  onInvite: async (id, email, permissionType) =>
                     shareWorkspace({
                       workspaceId: id,
                       email,
                       permissionType: permissionType as any,
                       canComment: true,
-                    }).catch((err) => {
-                      console.error('Failed to share workspace. Error:', err);
-                      toast('Failed to share workspace.', 'error');
-                    });
-                  },
-                  onRevoke: async (id, userId) => {
+                    })
+                      .catch((err) => {
+                        console.error('Failed to share workspace. Error:', err);
+                        toast('Failed to share workspace.', 'error');
+                      })
+                      .then(() => {}),
+                  onRevoke: async (id, userId) =>
                     unshareWorkspace({
                       workspaceId: id,
                       userId,
-                    }).catch((err) => {
-                      console.error(
-                        'Failed to revoke workspace access. Error:',
-                        err
-                      );
-                      toast('Failed to revoke workspace access.', 'error');
-                    });
-                  },
+                    })
+                      .catch((err) => {
+                        console.error(
+                          'Failed to revoke workspace access. Error:',
+                          err
+                        );
+                        toast('Failed to revoke workspace access.', 'error');
+                      })
+                      .then(() => {}),
                   onPermissionChange: async (
                     id,
                     userId,
                     email,
                     permissionType
-                  ) => {
+                  ) =>
                     changeWorkspaceAccess({
                       workspaceId: id,
                       userId,
                       email,
                       permissionType: permissionType as any,
                       canComment: true,
-                    }).catch((err) => {
-                      console.error(
-                        'Failed to change workspace permission. Error:',
-                        err
-                      );
-                      toast('Failed to change workspace permission.', 'error');
-                    });
-                  },
+                    })
+                      .catch((err) => {
+                        console.error(
+                          'Failed to change workspace permission. Error:',
+                          err
+                        );
+                        toast(
+                          'Failed to change workspace permission.',
+                          'error'
+                        );
+                      })
+                      .then(() => {}),
                 }}
                 name={currentWorkspace.name}
                 allowDelete={

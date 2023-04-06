@@ -1,10 +1,13 @@
 import { css } from '@emotion/react';
-import { Button, CollabMember, InputField, MenuItem } from '../../atoms';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { PermissionType } from '../../types';
 import { Check, Ellipsis, Loading } from '../../icons';
-import { NotebookAvatar } from '../../molecules/NotebookAvatars/NotebookAvatars';
-import { CollabMembershipDropdown, MenuList } from '../../molecules';
+import {
+  CollabMembershipDropdown,
+  MenuList,
+  NotebookAvatar,
+} from '../../molecules';
+import { Button, CollabMember, InputField, MenuItem } from '../../atoms';
 import {
   cssVar,
   p12Medium,
@@ -20,14 +23,14 @@ type WorkspaceMembersProps = {
     workspaceId: string,
     email: string,
     permission: PermissionType
-  ) => void;
-  onRevoke: (workspaceId: string, userId: string) => void;
+  ) => Promise<void>;
+  onRevoke: (workspaceId: string, userId: string) => Promise<void>;
   onPermissionChange: (
     workspaceId: string,
     userId: string,
     email: string,
     permission: PermissionType
-  ) => void;
+  ) => Promise<void>;
 };
 
 const CheckMark = () => <Check width="16px" style={{ marginRight: '6px' }} />;
@@ -60,6 +63,10 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
       setIsLoading(false);
     }
   }, [email, onInvite, permission, workspaceId]);
+
+  useEffect(() => {
+    if (success) setEmail('');
+  }, [success]);
 
   return (
     <div css={{ marginBottom: '42px' }}>
