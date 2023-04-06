@@ -44,7 +44,12 @@ export const CreateWorkspaceModal = ({
           onChange={setName}
         />
         <div css={{ display: 'flex', gap: '8px', button: { flexGrow: 0 } }}>
-          <Button type="primary" submit disabled={!name || isSubmitting}>
+          <Button
+            submit
+            type="primary"
+            testId="btn-create-modal"
+            disabled={!name || isSubmitting}
+          >
             Create Workspace
           </Button>
           <Button type="secondary">Cancel</Button>
