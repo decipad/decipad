@@ -5,13 +5,15 @@ import { brand500, grey500, p13Bold } from '../../primitives';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
 import { Table, Warning } from '../../icons';
 
-export type DbParams = {
+export type DbOptions = {
   connectionString: string;
   existingConn: {
     name: string;
     id: string;
   };
   dbConnType?: 'url' | 'credentials' | 'existing-conn';
+
+  query: string;
 };
 
 type ID = string;
@@ -20,8 +22,8 @@ interface DatabaseConnectionProps {
   existingConnections: Array<[ID, string]>;
 
   error?: string;
-  values: DbParams;
-  setValues: (v: Partial<DbParams>) => void;
+  values: DbOptions;
+  setValues: (v: Partial<DbOptions>) => void;
 }
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
@@ -172,8 +174,8 @@ const inputFieldWrapper = css({
 });
 
 const extraInputStyles = (
-  type: DbParams['dbConnType'],
-  wanted: DbParams['dbConnType']
+  type: DbOptions['dbConnType'],
+  wanted: DbOptions['dbConnType']
 ) =>
   css(inputStyles, {
     ...(type === wanted && { border: `1px solid ${brand500.rgb}` }),

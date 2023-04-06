@@ -4,7 +4,7 @@ import { ComponentProps, useState } from 'react';
 import {
   DatabaseConnectionScreen as UIDatabaseConnection,
   DatabaseQuery,
-  DbParams,
+  DbOptions,
   IntegrationModalDialog,
 } from '.';
 import { WrapperIntegrationModalDialog } from './WrapperIntegrationModalDialog';
@@ -50,13 +50,14 @@ export const DataIntegrationScreen: Story<
   );
 };
 
-let existingConn: DbParams = {
+let existingConn: DbOptions = {
   connectionString: '',
   existingConn: {
     name: '',
     id: '',
   },
   dbConnType: undefined,
+  query: '',
 };
 export const DatabaseConnectionScreen: Story<
   ComponentProps<typeof WrapperIntegrationModalDialog>

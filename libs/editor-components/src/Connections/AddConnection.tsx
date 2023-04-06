@@ -1,12 +1,10 @@
 import { FC, useCallback, useMemo } from 'react';
-import { create } from 'zustand';
 
 // eslint-disable-next-line import/no-extraneous-dependencies
 import * as Dialog from '@radix-ui/react-dialog';
 import {
   DatabaseConnectionScreen,
   DatabaseQuery,
-  DbParams,
   IntegrationModalDialog,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
@@ -20,6 +18,7 @@ import { useEditorElements } from '../hooks/useEditorElements';
 import { insertExternalData } from '../utils/insertExternalData';
 import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
+import { useConnectionStore } from '.';
 
 // Copied from 'editor-plugins' -> Refactor this out.
 export const errorFromFetchResult = async (resp: Response): Promise<Error> => {
@@ -35,84 +34,8 @@ export const errorFromFetchResult = async (resp: Response): Promise<Error> => {
   throw new Error(respText);
 };
 
-type ConnectionTypes = 'sql' | 'api' | 'file';
-type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
-type States = {
-  queryState: { type: 'success' | 'error'; message: string } | undefined;
-};
-
-interface CreateDataStore {
-  open: boolean;
-  changeOpen: (v: boolean) => void;
-
-  connectionType?: ConnectionTypes;
-  setConnectionType: (v: ConnectionTypes) => void;
-
-  dbParams: DbParams;
-  setDbParams: (v: Partial<DbParams>) => void;
-
-  dbQuery: string;
-  setDbQuery: (v: string) => void;
-
-  dbError?: string;
-  setDbError: (v: string | undefined) => void;
-
-  states: States;
-  setStates: (v: Partial<States>) => void;
-
-  externalDataSource?: string;
-  setExternalDataSource: (v: string | undefined) => void;
-
-  stage: Stage;
-  setStage: (v: Stage) => void;
-}
-
-export const createConnectionStore = create<CreateDataStore>((set, get) => ({
-  open: false,
-  changeOpen: (v) => set(() => ({ open: v })),
-
-  connectionType: undefined,
-  setConnectionType: (v) => set(() => ({ connectionType: v })),
-  setDbError: (v) =>
-    set(() => ({
-      dbError: v,
-    })),
-  dbParams: {
-    connectionString: '',
-    existingConn: {
-      name: '',
-      id: '',
-    },
-  },
-  setDbParams: (v) =>
-    set(() => ({
-      dbParams: {
-        ...get().dbParams,
-        ...v,
-      },
-    })),
-  dbQuery: '',
-  setDbQuery: (v) => set(() => ({ dbQuery: v })),
-
-  states: {
-    queryState: undefined,
-  },
-  setStates: (v) =>
-    set(() => ({
-      states: {
-        ...get().states,
-        ...v,
-      },
-    })),
-
-  setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
-
-  stage: 'pick-source',
-  setStage: (v) => set(() => ({ stage: v })),
-}));
-
 export const AddConnection: FC = () => {
-  const store = createConnectionStore();
+  const store = useConnectionStore();
 
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -129,13 +52,13 @@ export const AddConnection: FC = () => {
     if (!session.data?.user?.id) return;
 
     if (store.stage === 'connect') {
-      if (store.dbParams.dbConnType === 'url') {
+      if (store.dbOptions.dbConnType === 'url') {
         const newExternalData = await insertExternalData({
           name: `data-source/${editor.id}/${'mysql'}/${
-            store.dbParams.connectionString
+            store.dbOptions.connectionString
           }`,
           padId: editor.id,
-          externalId: store.dbParams.connectionString,
+          externalId: store.dbOptions.connectionString,
           provider: 'mysql' as ExternalProvider,
         });
 
@@ -146,9 +69,12 @@ export const AddConnection: FC = () => {
           url: new URL(newExternalData.dataUrl ?? ''),
           provider: 'mysql',
         }).catch(() => {
-          store.setDbError(
-            'There has been an error connecting to the database'
-          );
+          store.setStates({
+            connectionState: {
+              type: 'error',
+              message: 'There has been an error connecting to the database',
+            },
+          });
         });
 
         // We could not connect to the database.
@@ -158,25 +84,35 @@ export const AddConnection: FC = () => {
           computer,
           editor,
           source: 'mysql',
-          url: store.dbParams.connectionString,
+          url: store.dbOptions.connectionString,
         });
 
         if (liveConId) {
-          store.setDbError(undefined);
+          store.setStates({
+            connectionState: {
+              type: 'success',
+              message: 'Connected successfully',
+            },
+          });
           store.setStage('create-query');
-          store.setDbParams({
+          store.setDbOptions({
             existingConn: { name: 'New connection', id: liveConId },
           });
         }
         return;
       }
-      if (store.dbParams.dbConnType === 'existing-conn') {
+      if (store.dbOptions.dbConnType === 'existing-conn') {
         const existingLiveCon = liveConnections.find(
-          (l) => l.id === store.dbParams.existingConn.id
+          (l) => l.id === store.dbOptions.existingConn.id
         );
 
         if (!existingLiveCon) {
-          // TODO: Error state here.
+          store.setStates({
+            connectionState: {
+              type: 'error',
+              message: 'Unable to find existing connection',
+            },
+          });
           return;
         }
 
@@ -187,7 +123,7 @@ export const AddConnection: FC = () => {
 
     if (store.stage === 'create-query') {
       const queryRes = await fetch(store.externalDataSource || '', {
-        body: store.dbQuery,
+        body: store.dbOptions.query,
         method: 'POST',
       });
 
@@ -214,8 +150,8 @@ export const AddConnection: FC = () => {
         editor,
         [0],
         computer.getAvailableIdentifier.bind(computer),
-        store.dbParams.existingConn.id,
-        store.dbQuery
+        store.dbOptions.existingConn.id,
+        store.dbOptions.query
       );
     }
   }, [computer, editor, session.data?.user?.id, store, liveConnections]);
@@ -263,15 +199,19 @@ export const AddConnection: FC = () => {
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
-                error={store.dbError}
+                error={store.states.connectionState?.message}
                 existingConnections={liveConnectionIDs}
-                values={store.dbParams}
-                setValues={store.setDbParams}
+                values={store.dbOptions}
+                setValues={store.setDbOptions}
               />
             ) : store.stage === 'create-query' ? (
               <DatabaseQuery
-                query={store.dbQuery}
-                setQuery={store.setDbQuery}
+                query={store.dbOptions.query}
+                setQuery={(q) =>
+                  store.setDbOptions({
+                    query: q,
+                  })
+                }
                 errorMessage={store.states.queryState?.message}
                 state={store.states.queryState?.type}
               />
