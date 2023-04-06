@@ -126,7 +126,11 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
                   triggerStyles,
                 ]}
               >
-                <span>{values.existingConn.name ?? 'Existing Connection'}</span>
+                <span>
+                  {values.existingConn.name.length > 0
+                    ? values.existingConn.name
+                    : 'Existing Connection'}
+                </span>
               </div>
             </DropdownMenu>
           </div>
