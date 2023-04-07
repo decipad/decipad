@@ -39,7 +39,7 @@ const tdBaseStyles = css(p14Medium, {
   minHeight: table.tdMinHeight,
   minWidth: table.tdMinWidth,
   maxWidth: table.tdMaxWidth,
-  whiteSpace: 'nowrap',
+  whiteSpace: 'break-spaces',
   cursor: 'default',
   verticalAlign: 'middle',
   paddingTop: table.tdVerticalPadding,
@@ -107,6 +107,10 @@ const draggableStyles = css({
       display: 'block',
     },
   },
+});
+
+const nonContentEditableStyles = css({
+  whiteSpace: 'nowrap',
 });
 
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
@@ -191,6 +195,7 @@ export const TableData = forwardRef(
           alignRight && alignRightStyles,
           isLiveResult && liveResultStyles,
           draggable && draggableStyles,
+          !props.contentEditable && nonContentEditableStyles,
         ]}
         {...props}
       >
