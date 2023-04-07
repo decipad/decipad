@@ -1,13 +1,17 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { icons } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useEffect, useState } from 'react';
+import { FC, useEffect, useRef, useState } from 'react';
 import { VegaLite, VisualizationSpec } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
 import { Field } from 'vega-lite/build/src/channeldef';
 import { InlineData } from 'vega-lite/build/src/data';
 import { LayerSpec } from 'vega-lite/build/src/spec';
 import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
+import { TextAndIconButton } from '../../atoms';
 import { mobileQuery } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { usePlotTheme } from './usePlotTheme';
 
 const styles = css({
@@ -42,6 +46,7 @@ export const PlotResult = ({
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
   const [isMobile, setIsMobile] = useState<boolean>(false);
+  const chartRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     function handleResize() {
@@ -86,14 +91,40 @@ export const PlotResult = ({
       },
     } as LayerSpec<Field>,
   };
+
+  const handleExportPNG = () => {
+    if (chartRef.current) {
+      const canvas = chartRef.current.querySelector('canvas');
+      if (canvas) {
+        const image = canvas.toDataURL('image/png');
+        const a = document.createElement('a');
+        a.download = 'DecipadChart.png';
+        a.href = image;
+        a.click();
+      }
+    }
+  };
+
   return (
-    <VegaLite
-      css={styles}
-      renderer="canvas"
-      spec={specObject}
-      onError={onError}
-      actions={false}
-      config={usePlotTheme()}
-    />
+    <>
+      <div ref={chartRef}>
+        <VegaLite
+          css={styles}
+          renderer="canvas"
+          downloadFileName={'DecipadChart'}
+          spec={specObject}
+          onError={onError}
+          actions={false}
+          config={usePlotTheme()}
+        />
+        {isFlagEnabled('DOWNLOAD_CHART') && (
+          <button css={hideOnPrint} onClick={handleExportPNG}>
+            <TextAndIconButton text="Download chart" iconPosition="left">
+              <icons.Download />
+            </TextAndIconButton>
+          </button>
+        )}
+      </div>
+    </>
   );
 };

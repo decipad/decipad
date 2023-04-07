@@ -231,10 +231,11 @@ export function specFromType(
   }
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.domainColor = cssVarHex('strongHighlightColor');
+    encoding.y.axis.domain = false;
     encoding.y.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.y.axis.labelColor = cssVarHex('weakerTextColor');
     encoding.y.axis.labelFontWeight = 700;
+    encoding.y.axis.labelBaseline = 'line-top';
     encoding.y.axis.gridColor = cssVarHex('highlightColor');
   }
   if (encoding.x && encoding.x.axis) {
