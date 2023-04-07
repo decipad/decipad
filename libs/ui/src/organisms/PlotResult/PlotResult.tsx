@@ -25,7 +25,7 @@ const styles = css({
 type SpecConfig = VegaProps['spec']['config'];
 
 type Spec = VegaProps['spec'] & {
-  config: SpecConfig & { encoding: { color: { scheme: string | undefined } } };
+  config: SpecConfig & { encoding?: { color: { scheme: string | undefined } } };
 };
 
 interface PlotResultProps {
@@ -72,7 +72,15 @@ export const PlotResult = ({
       encoding: {
         ...(spec.encoding || {}),
         ...(isMobile
-          ? { color: { ...(spec.encoding.color || {}), legend: null } }
+          ? {
+              color: {
+                ...(spec.encoding.color || {}),
+                legend: {
+                  orient: 'bottom',
+                  direction: 'horizontal',
+                },
+              },
+            }
           : {}),
       },
     } as LayerSpec<Field>,
