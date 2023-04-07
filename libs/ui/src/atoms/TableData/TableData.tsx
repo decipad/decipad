@@ -119,7 +119,6 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   isEditable?: boolean;
   isUserContent?: boolean;
   isLiveResult?: boolean;
-  contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   grabbing?: boolean;
@@ -195,7 +194,7 @@ export const TableData = forwardRef(
           alignRight && alignRightStyles,
           isLiveResult && liveResultStyles,
           draggable && draggableStyles,
-          !props.contentEditable && nonContentEditableStyles,
+          !isEditable && nonContentEditableStyles,
         ]}
         {...props}
       >
