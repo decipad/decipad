@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { icons } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useEffect, useRef, useState } from 'react';
+import { FC, useRef } from 'react';
 import { VegaLite, VisualizationSpec } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
 import { Field } from 'vega-lite/build/src/channeldef';
@@ -45,21 +45,7 @@ export const PlotResult = ({
   repeatedColumns,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
-  const [isMobile, setIsMobile] = useState<boolean>(false);
   const chartRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    function handleResize() {
-      setIsMobile(window.innerWidth < 640);
-    }
-
-    handleResize();
-
-    window.addEventListener('resize', handleResize);
-    return () => {
-      window.removeEventListener('resize', handleResize);
-    };
-  }, []);
 
   // For some reason, react-vega seems to add 10px to the width.
   const specObject: VisualizationSpec = {
@@ -77,17 +63,14 @@ export const PlotResult = ({
       ...spec,
       encoding: {
         ...(spec.encoding || {}),
-        ...(isMobile
-          ? {
-              color: {
-                ...(spec.encoding.color || {}),
-                legend: {
-                  orient: 'bottom',
-                  direction: 'horizontal',
-                },
-              },
-            }
-          : {}),
+
+        color: {
+          ...(spec.encoding.color || {}),
+          legend: {
+            orient: 'bottom',
+            direction: 'horizontal',
+          },
+        },
       },
     } as LayerSpec<Field>,
   };

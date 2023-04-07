@@ -235,7 +235,6 @@ export function specFromType(
     encoding.y.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.y.axis.labelColor = cssVarHex('weakerTextColor');
     encoding.y.axis.labelFontWeight = 700;
-    encoding.y.axis.labelBaseline = 'line-top';
     encoding.y.axis.gridColor = cssVarHex('highlightColor');
   }
   if (encoding.x && encoding.x.axis) {
