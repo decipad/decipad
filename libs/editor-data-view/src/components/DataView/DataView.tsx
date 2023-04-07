@@ -22,6 +22,7 @@ import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
+import { DataViewResultContextProvider } from '../../contexts/DataViewResultContext';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -97,43 +98,45 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
       onDelete={onBlockDelete}
       {...attributes}
     >
-      <UIDataView
-        availableVariableNames={variableNames}
-        variableName={element.varName || ''}
-        onChangeVariableName={onVariableNameChange}
-        onChangeIcon={saveIcon}
-        onChangeColor={saveColor}
-        icon={(element.icon ?? 'Table') as UserIconKey}
-        color={(element.color ?? defaultColor) as AvailableSwatchColor}
-        onRotated={saveRotated}
-        rotate={rotate}
-        alternateRotation={element.alternateRotation ?? false}
-        onChangeAlternateRotation={saveAlternateRotation}
-        data={
-          (sortedColumns && tableName && (
-            <DataViewData
-              tableName={tableName}
-              columns={sortedColumns}
-              aggregationTypes={selectedAggregationTypes}
-              roundings={selectedRoundings}
-              expandedGroups={element.expandedGroups}
-              onChangeExpandedGroups={saveExpandedGroups}
-              rotate={rotate}
-              headers={headers}
-              alternateRotation={element.alternateRotation ?? false}
+      <DataViewResultContextProvider>
+        <UIDataView
+          availableVariableNames={variableNames}
+          variableName={element.varName || ''}
+          onChangeVariableName={onVariableNameChange}
+          onChangeIcon={saveIcon}
+          onChangeColor={saveColor}
+          icon={(element.icon ?? 'Table') as UserIconKey}
+          color={(element.color ?? defaultColor) as AvailableSwatchColor}
+          onRotated={saveRotated}
+          rotate={rotate}
+          alternateRotation={element.alternateRotation ?? false}
+          onChangeAlternateRotation={saveAlternateRotation}
+          data={
+            (sortedColumns && tableName && (
+              <DataViewData
+                tableName={tableName}
+                columns={sortedColumns}
+                aggregationTypes={selectedAggregationTypes}
+                roundings={selectedRoundings}
+                expandedGroups={element.expandedGroups}
+                onChangeExpandedGroups={saveExpandedGroups}
+                rotate={rotate}
+                headers={headers}
+                alternateRotation={element.alternateRotation ?? false}
+              />
+            )) ||
+            null
+          }
+        >
+          {children}
+          <VoidBlock>
+            <DataViewMenu
+              availableColumns={availableColumns}
+              onInsertColumn={onInsertColumn}
             />
-          )) ||
-          null
-        }
-      >
-        {children}
-        <VoidBlock>
-          <DataViewMenu
-            availableColumns={availableColumns}
-            onInsertColumn={onInsertColumn}
-          />
-        </VoidBlock>
-      </UIDataView>
+          </VoidBlock>
+        </UIDataView>
+      </DataViewResultContextProvider>
     </DraggableBlock>
   ) : null;
 };

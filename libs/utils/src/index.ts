@@ -1,3 +1,5 @@
+export * from './allArraysHaveSameLength';
+export * from './allElementsAreDefined';
 export * from './any-mapping-to-map';
 export * from './assert-defined';
 export * from './byDesc';
@@ -21,4 +23,5 @@ export * from './varnamify';
 export * from './zip';
 export * from './bigint';
 export * from './trimLines';
+export * from './trimArrayRight';
 export * from './formatUTCDate';

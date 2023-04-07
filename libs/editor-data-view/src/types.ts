@@ -119,3 +119,14 @@ export type PreviousColumns = Array<{
   value: Result.Comparable;
   name: string;
 }>;
+
+export type AggregationColumn = Array<
+  Result.Result<'column'>['value'][number] | undefined
+>;
+
+export interface AggregationColumnResult {
+  aggregationResult: Result.Result;
+  aggregationType?: string;
+  rounding?: string;
+  value: Result.OneResult;
+}
