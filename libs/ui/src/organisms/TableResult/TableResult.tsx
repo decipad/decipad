@@ -38,6 +38,10 @@ const pageDescriptionStyles = css(p13Regular, {
   color: cssVar('normalTextColor'),
 });
 
+const footerRowStyles = css({
+  backgroundColor: cssVar('tableFooterBackgroundColor'),
+});
+
 export const TableResult = ({
   parentType,
   type: _type,
@@ -178,11 +182,10 @@ export const TableResult = ({
               key="pagination"
               readOnly={true}
               tableCellControls={false}
-              isFooterRow
             >
               <th></th>
               <td
-                css={paginationControlWrapperTdStyles}
+                css={[paginationControlWrapperTdStyles, footerRowStyles]}
                 colSpan={columnNames.length}
               >
                 <PaginationControl
