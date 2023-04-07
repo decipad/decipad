@@ -392,7 +392,7 @@
     "s3rver": "3.7.1",
     "serve-handler": "^6.1.5",
     "tsconfig-paths-webpack-plugin": "4.0.0",
-    "typescript": "4.9.4",
+    "typescript": "5.0.4",
     "webpack": "5.76.0",
     "ws": "8.13.0"
   },
