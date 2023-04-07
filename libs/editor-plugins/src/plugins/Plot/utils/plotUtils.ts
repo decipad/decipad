@@ -264,10 +264,6 @@ export function specFromType(
           scheme: displayProps.colorScheme || 'deciblues',
         },
       },
-      symbol: {
-        stroke: cssVarHex('chartThemeMonochromeBlue5'),
-        fill: '0xfff',
-      },
       mark: {
         interpolate: 'cardinal',
         stroke:

@@ -64,6 +64,7 @@ export const PlotResult = ({
     } as InlineData,
     width: 'container',
     height: 'container',
+    view: { stroke: 'transparent' },
     repeat: (repeatedColumns
       ? { layer: repeatedColumns }
       : undefined) as LayerRepeatMapping,
