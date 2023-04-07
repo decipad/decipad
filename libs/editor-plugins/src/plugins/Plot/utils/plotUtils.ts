@@ -257,7 +257,12 @@ export function specFromType(
     displayProps.markType === 'bar' ? { width: { band: 0.8 } } : {};
 
   return {
-    mark: { type: displayProps.markType, tooltip: true, ...markProps },
+    mark: {
+      interpolate: 'natural',
+      type: displayProps.markType,
+      tooltip: true,
+      ...markProps,
+    },
     encoding,
     config: {
       encoding: {
@@ -266,7 +271,6 @@ export function specFromType(
         },
       },
       mark: {
-        interpolate: 'cardinal',
         stroke:
           displayProps.markType !== 'arc' && !encoding.color
             ? cssVarHex('chartThemeMonochromeBlue5')

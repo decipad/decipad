@@ -66,6 +66,7 @@ export type Interpolate =
   | 'basis-open'
   | 'basis-closed'
   | 'cardinal'
+  | 'natural'
   | 'cardinal-closed'
   | 'bundle'
   | 'cardinal';
