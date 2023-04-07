@@ -80,10 +80,6 @@ export const normalizePlotSpec = (
     };
   }
   if (!spec.config.legend) {
-    spec.config.legend = {
-      direction: 'horizontal',
-      orient: 'top',
-    };
   }
 
   if (spec.encoding.color) {

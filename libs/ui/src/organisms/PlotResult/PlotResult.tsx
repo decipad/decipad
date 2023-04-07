@@ -1,23 +1,26 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useEffect, useState } from 'react';
 import { VegaLite, VisualizationSpec } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
+import { Field } from 'vega-lite/build/src/channeldef';
 import { InlineData } from 'vega-lite/build/src/data';
 import { LayerSpec } from 'vega-lite/build/src/spec';
-import { Field } from 'vega-lite/build/src/channeldef';
 import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
-import { slimBlockWidth } from '../../styles/editor-layout';
+import { mobileQuery } from '../../primitives';
 import { usePlotTheme } from './usePlotTheme';
 
 const styles = css({
+  width: '100%',
+  height: 365,
   // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
-  '& > svg': {
+  '& > canvas': {
     maxWidth: '100%',
   },
+  [mobileQuery]: {
+    height: 225,
+  },
 });
-
-const GOLDEN_RATIO = 1.618;
 
 type SpecConfig = VegaProps['spec']['config'];
 
@@ -38,26 +41,47 @@ export const PlotResult = ({
   repeatedColumns,
   onError = noop,
 }: PlotResultProps): ReturnType<FC> => {
+  const [isMobile, setIsMobile] = useState<boolean>(false);
+
+  useEffect(() => {
+    function handleResize() {
+      setIsMobile(window.innerWidth < 640);
+    }
+
+    handleResize();
+
+    window.addEventListener('resize', handleResize);
+    return () => {
+      window.removeEventListener('resize', handleResize);
+    };
+  }, []);
+
   // For some reason, react-vega seems to add 10px to the width.
-  const width = slimBlockWidth - 10;
   const specObject: VisualizationSpec = {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     data: {
       values: data.table,
     } as InlineData,
+    width: 'container',
+    height: 'container',
     repeat: (repeatedColumns
       ? { layer: repeatedColumns }
       : undefined) as LayerRepeatMapping,
-    spec: spec as LayerSpec<Field>,
+    spec: {
+      ...spec,
+      encoding: {
+        ...(spec.encoding || {}),
+        ...(isMobile
+          ? { color: { ...(spec.encoding.color || {}), legend: null } }
+          : {}),
+      },
+    } as LayerSpec<Field>,
   };
-
   return (
     <VegaLite
       css={styles}
       renderer="canvas"
       spec={specObject}
-      width={width}
-      height={width / GOLDEN_RATIO}
       onError={onError}
       actions={false}
       config={usePlotTheme()}

@@ -110,6 +110,7 @@ export type Axis =
       labelFontSize?: number;
       labelFontWeight?: number;
       labelBound?: boolean;
+      tickColor?: string;
       titleColor?: string;
       domainColor?: string;
       domainOpacity?: number;

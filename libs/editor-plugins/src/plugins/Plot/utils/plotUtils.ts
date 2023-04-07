@@ -5,21 +5,21 @@ import {
   SerializedType,
 } from '@decipad/computer';
 import { PlotElement } from '@decipad/editor-types';
-import DeciNumber from '@decipad/number';
 import { formatResult } from '@decipad/format';
+import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
 import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
-  EncodingKey,
-  DisplayType,
-  TimeUnit,
-  EncodingSpec,
-  PlotSpec,
   AllowedPlotValue,
-  PlotData,
-  Row,
-  FieldType,
   comparableChartTypes,
+  DisplayType,
+  EncodingKey,
+  EncodingSpec,
+  FieldType,
+  PlotData,
+  PlotSpec,
+  Row,
+  TimeUnit,
 } from './plotUtils.interface';
 
 export type DisplayProps = {
@@ -140,9 +140,6 @@ export function encodingFor(
     title: '',
     timeUnit:
       columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
-    axis: {
-      grid,
-    },
     legend: markType !== 'arc' ? null : undefined,
   };
 
@@ -208,6 +205,7 @@ export function specFromType(
       field: { repeat: 'layer' },
       type: 'quantitative',
       title: '',
+      axis: {},
     };
 
     encoding.xOffset = {
@@ -233,15 +231,19 @@ export function specFromType(
   }
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.labelBaseline = 'line-bottom';
-    encoding.y.axis.labelAlign = 'left';
+    encoding.y.axis.domainColor = cssVarHex('strongHighlightColor');
+    encoding.y.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.y.axis.labelColor = cssVarHex('weakerTextColor');
+    encoding.y.axis.labelFontWeight = 700;
+    encoding.y.axis.gridColor = cssVarHex('highlightColor');
   }
   if (encoding.x && encoding.x.axis) {
+    encoding.x.axis.domainColor = cssVarHex('strongHighlightColor');
+    encoding.x.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.x.axis.labelColor = cssVarHex('weakerTextColor');
     encoding.x.axis.labelAngle = 0;
-    encoding.x.axis.offset = 5;
     encoding.x.axis.labelFontWeight = 700;
+    encoding.x.axis.grid = false;
   }
   if (
     !comparableChartTypes.includes(displayProps.markType) &&
@@ -274,14 +276,6 @@ export function specFromType(
             : undefined,
         fill: markTypeToFill(displayProps.markType),
         strokeWidth: 3,
-      },
-      axis: {
-        gridColor: cssVarHex('highlightColor'),
-        labelColor: cssVarHex('weakTextColor'),
-        domainOpacity: 0,
-        labelAngle: -45,
-        labelBound: true,
-        tickSize: 0,
       },
       autosize: 'fit',
     },
