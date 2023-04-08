@@ -146,7 +146,7 @@ const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
     padding: '8px 14px',
   },
   extraSlim: {
-    padding: '4px 12px',
+    padding: '6px 14px',
   },
   extraLarge: {
     padding: '12px 24px',
