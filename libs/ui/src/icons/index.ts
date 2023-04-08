@@ -95,6 +95,7 @@ export { Italic } from './Italic/Italic';
 export { Key } from './Key/Key';
 export { Leaf } from './Leaf/Leaf';
 export { LeftArrow } from './LeftArrow/LeftArrow';
+export { LeftArrowShort } from './LeftArrowShort/LeftArrowShort';
 export { LightBulb } from './LightBulb/LightBulb';
 export { Link } from './Link/Link';
 export { List } from './List/List';

@@ -1,11 +1,11 @@
 import { FC } from 'react';
 import { cssVar } from '../../primitives';
 
-interface LeftArrowProps {
+interface RightArrowProps {
   title?: string;
 }
 
-export const RightArrow: FC<LeftArrowProps> = ({ title = 'Right Arrow' }) => (
+export const RightArrow: FC<RightArrowProps> = ({ title = 'Right Arrow' }) => (
   <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
     <title>{title}</title>
     <path
