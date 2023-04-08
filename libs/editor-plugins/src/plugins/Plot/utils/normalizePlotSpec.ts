@@ -1,5 +1,6 @@
 /* eslint-disable no-param-reassign */
-import { PlotSpec } from './plotUtils';
+import { cssVarHex } from '@decipad/ui';
+import { PlotSpec } from './plotUtils.interface';
 
 export const normalizePlotSpec = (
   spec: PlotSpec | undefined
@@ -34,10 +35,12 @@ export const normalizePlotSpec = (
   if (spec.mark.type === 'line' || spec.mark.type === 'area') {
     if (!spec.mark.point) {
       spec.mark.point = {
-        filled: false,
-        fill: 'white',
-        size: 140,
-        strokeWidth: 5,
+        fill: !spec.encoding.color
+          ? cssVarHex('chartThemeMonochromeBlue5')
+          : undefined,
+        filled: true,
+        size: 20,
+        strokeWidth: 3,
       };
     }
   }
@@ -66,7 +69,7 @@ export const normalizePlotSpec = (
   }
   if (!spec.config.axis) {
     spec.config.axis = {
-      titleColor: '#999',
+      titleColor: cssVarHex('chartThemeMonochromeGrey7'),
     };
   }
   if (!spec.config.style) {

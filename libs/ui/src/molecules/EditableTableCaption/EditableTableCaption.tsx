@@ -17,7 +17,11 @@ import {
   placeholderOpacity,
   setCssVar,
 } from '../../primitives';
-import { slimBlockWidth, wideBlockWidth } from '../../styles/editor-layout';
+import {
+  hideOnPrint,
+  slimBlockWidth,
+  wideBlockWidth,
+} from '../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 import { MenuList } from '../MenuList/MenuList';
@@ -73,6 +77,12 @@ type EditableTableCaptionProps = PropsWithChildren<{
   formulaEditor?: boolean;
   showToggleCollapsedButton?: boolean;
 }>;
+
+export const shouldShowFormulaDrawer = (
+  formulaEditor: any,
+  isCollapsed: boolean,
+  tableFormulaEditors: any[]
+): boolean => !!formulaEditor && !isCollapsed && tableFormulaEditors.length > 0;
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
@@ -159,7 +169,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               root
               dropdown
               trigger={
-                <button css={css({ padding: '5px' })}>
+                <button css={css([{ padding: '5px' }, hideOnPrint])}>
                   <TextAndIconButton text="Create chart" iconPosition="left">
                     <icons.Plot />
                   </TextAndIconButton>
@@ -191,7 +201,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         </div>
       </div>
 
-      {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
+      {shouldShowFormulaDrawer(
+        formulaEditor,
+        !!isCollapsed,
+        tableFormulaEditors
+      ) && (
         <div css={hideFormulas ? { display: 'none' } : { display: 'block' }}>
           <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>
         </div>
