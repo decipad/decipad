@@ -1,4 +1,5 @@
 import { Result } from '@decipad/computer';
+import { useEffect } from 'react';
 import { useDataViewResult } from '../contexts/DataViewResultContext';
 import { AggregationKind } from '../types';
 
@@ -11,6 +12,9 @@ interface UseDataViewResultColumnContributorProps {
 
 export const useDataViewResultColumnContributor = ({
   result,
+  columnName,
 }: UseDataViewResultColumnContributorProps) => {
   const dataViewResult = useDataViewResult();
+
+  useEffect(() => {});
 };
