@@ -78,9 +78,11 @@ const enrichErrorType = (
   if (!spec) {
     return type;
   }
-  type.errorCause.spec = produce(type.errorCause.spec, (spec) => {
-    spec.context = `in operation "${opName}" (${formatTypes(argumentTypes)})`;
-  });
+  if (!type.errorCause.spec.context) {
+    type.errorCause.spec = produce(type.errorCause.spec, (spec) => {
+      spec.context = `in operation "${opName}" (${formatTypes(argumentTypes)})`;
+    });
+  }
   return type;
 };
 
