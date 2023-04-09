@@ -5,7 +5,7 @@ sidebar_position: 20
 
 These are built-in formulas that can help you operate on dates.
 
-## Find the Youngest Date from a Column - max()
+## Find the youngest date from a column - max()
 
 **Syntax:** `max(Column)`
 
@@ -15,7 +15,7 @@ These are built-in formulas that can help you operate on dates.
 
 `max(Sales.Dates)`
 
-## Find the Oldest Date from a Column - min()
+## Find the oldest date from a column - min()
 
 **Syntax:** `min(Column)`
 
@@ -25,7 +25,7 @@ These are built-in formulas that can help you operate on dates.
 
 `min(Sales.Dates)`
 
-## Check if a Range Contains a Date - contains()
+## Check if a range contains a date - contains()
 
 This operator allows you to check whether a certain range contains a specific date:
 
