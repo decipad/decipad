@@ -11,24 +11,24 @@ import {
   offBlack,
   transparency,
   weakOpacity,
-  tinyDesktop,
+  smallestDesktop,
 } from '../../primitives';
 import {
   CTAMouseSparkle,
   CTASparkles,
   CTACards,
   CTATable,
-} from './WorkspaceCTACardV2Icons';
+} from './DashboardCTAIcons';
 import { ArrowDiagonalTopRight } from '../../icons';
 
-const workspaceCTAScreenQuery = `@media (max-width: ${tinyDesktop.landscape.width}px)`;
+const dashboardCTAScreenQuery = `@media (max-width: ${smallestDesktop.landscape.width}px)`;
 
 const CTAStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '16px',
   margin: '0px 0px 16px',
-  [workspaceCTAScreenQuery]: {
+  [dashboardCTAScreenQuery]: {
     display: 'none',
   },
 });
@@ -74,9 +74,7 @@ const soonStyles = css(p8Medium, {
   marginLeft: '5px',
 });
 
-const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
-  onCreateNewNotebook,
-}) => {
+const DashboardCTAStart: FC<DashboardCTAProps> = ({ onCreateNewNotebook }) => {
   const clientEvent = useContext(ClientEventsContext);
   return (
     <div
@@ -107,7 +105,7 @@ const WorkspaceCTAStart: FC<WorkspaceCTACardProps> = ({
   );
 };
 
-const WorkspaceCTAMigrate = () => {
+const DashboardCTAMigrate = () => {
   const clientEvent = useContext(ClientEventsContext);
   return (
     <div
@@ -138,7 +136,7 @@ const WorkspaceCTAMigrate = () => {
   );
 };
 
-const WorkspaceCTATemplate = () => {
+const DashboardCTATemplate = () => {
   const followLink = useCallback(() => {
     window.open(docs({}).page({ name: 'templates' }).$, '_blank');
   }, []);
@@ -202,7 +200,7 @@ const WorkspaceCTATemplate = () => {
   );
 };
 
-const WorkspaceCTASupport = () => {
+const DashboardCTASupport = () => {
   const { show } = useIntercom();
   const clientEvent = useContext(ClientEventsContext);
   return (
@@ -234,19 +232,19 @@ const WorkspaceCTASupport = () => {
   );
 };
 
-interface WorkspaceCTACardProps {
+interface DashboardCTAProps {
   readonly onCreateNewNotebook: () => void;
 }
 
-export const WorkspaceCTACardV2: FC<WorkspaceCTACardProps> = ({
+export const DashboardCTA: FC<DashboardCTAProps> = ({
   onCreateNewNotebook,
 }) => {
   return (
     <header css={CTAStyles}>
-      <WorkspaceCTAStart onCreateNewNotebook={onCreateNewNotebook} />
-      <WorkspaceCTATemplate />
-      <WorkspaceCTAMigrate />
-      <WorkspaceCTASupport />
+      <DashboardCTAStart onCreateNewNotebook={onCreateNewNotebook} />
+      <DashboardCTATemplate />
+      <DashboardCTAMigrate />
+      <DashboardCTASupport />
     </header>
   );
 };

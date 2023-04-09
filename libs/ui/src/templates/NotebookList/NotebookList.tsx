@@ -25,7 +25,7 @@ import {
   parseSearchInput,
 } from '../../utils';
 
-import { WorkspaceCTACardV2 } from '../DashboardCTA/WorkspaceCTACardV2';
+import { DashboardCTA } from '../DashboardCTA/DashboardCTA';
 
 const fuseOptions = {
   minMatchCharLength: 2,
@@ -161,7 +161,7 @@ export const NotebookList = ({
         onImport={onImport}
       >
         {showCTA && !sharedRoute && !archivedRoute && (
-          <WorkspaceCTACardV2 onCreateNewNotebook={onCreateNotebook} />
+          <DashboardCTA onCreateNewNotebook={onCreateNotebook} />
         )}
         {displayNotebooks.length ? (
           <div
