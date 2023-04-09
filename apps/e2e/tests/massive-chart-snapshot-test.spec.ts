@@ -59,7 +59,7 @@ test.describe('Loading and snapshot of notebook with charts', () => {
 
     await page.isVisible('[data-testid="chart-styles"]');
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
+    await page.waitForTimeout(Timeouts.chartsDelay);
     await snapshot(page as Page, 'Notebook: Charts');
   });
 
@@ -106,6 +106,8 @@ test.describe('Loading and snapshot of notebook with charts', () => {
 
     // wait for charts to load before snapshot
     await page.isVisible('[data-testid="chart-styles"]');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
     await snapshot(
       publishedNotebookPage,
       'Notebook: Charts Published mode (incognito)',
