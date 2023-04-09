@@ -30,6 +30,7 @@ type SpecConfig = VegaProps['spec']['config'];
 
 type Spec = VegaProps['spec'] & {
   config: SpecConfig & { encoding?: { color: { scheme: string | undefined } } };
+  encoding?: { color: { field: string | undefined; type: string | undefined } };
 };
 
 interface PlotResultProps {
@@ -65,7 +66,7 @@ export const PlotResult = ({
         ...(spec.encoding || {}),
 
         color: {
-          ...(spec.encoding.color || {}),
+          ...(spec.encoding?.color || {}),
           legend: {
             orient: 'bottom',
             direction: 'horizontal',

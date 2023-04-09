@@ -42,19 +42,6 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   thetaColumnName: 'theta',
 };
 
-const hasGrid: Record<EncodingKey, boolean> = {
-  x: false,
-  y: true,
-  size: false,
-  color: false,
-  theta: false,
-  y2: false,
-  xOffset: false,
-  column: false,
-  aggregate: false,
-  datum: false,
-};
-
 const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
   displayPropsToEncoding
 ) as Array<keyof DisplayProps>;
@@ -130,7 +117,6 @@ export function encodingFor(
   _computer: Computer,
   columnName: string,
   columnType: SerializedType,
-  grid: boolean,
   markType: PlotElement['markType']
 ): EncodingSpec {
   const type = encodingTypeForColumnType(columnType);
@@ -181,7 +167,6 @@ export function specFromType(
           computer,
           columnName,
           columnType,
-          hasGrid[channelKey],
           displayProps.markType
         );
       }
@@ -231,7 +216,6 @@ export function specFromType(
   }
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.domain = false;
     encoding.y.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.y.axis.labelColor = cssVarHex('weakerTextColor');
     encoding.y.axis.labelFontWeight = 700;
