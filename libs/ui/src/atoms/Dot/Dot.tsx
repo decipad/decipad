@@ -20,11 +20,6 @@ const borderStyles: Record<NonNullable<DotProps['border']>, CSSObject> = {
       border: `1.11px solid ${transparency(black, 0.3).rgba}`,
     },
   },
-  notification: {
-    '::before': {
-      border: `2px solid ${cssVar('buttonSecondaryBackground')}`,
-    },
-  },
 };
 
 const styles = (
@@ -57,7 +52,7 @@ type DotProps = {
   readonly right?: number;
   readonly bottom?: number;
   readonly size?: number;
-  readonly border?: 'publish' | 'workspace' | 'notification';
+  readonly border?: 'publish' | 'workspace';
   readonly square?: boolean;
   readonly visible?: boolean;
   readonly drunkMode?: boolean;
