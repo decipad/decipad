@@ -19,6 +19,7 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
   'NOTIFICATIONS',
+  'LIVE_QUERY',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
