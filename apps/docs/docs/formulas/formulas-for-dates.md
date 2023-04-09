@@ -37,10 +37,19 @@ This operator allows you to check whether a certain range contains a specific da
 
 `Range contains date(2050-Feb-02 15:30)`
 
-## Extract the Year, Month, or Day from a Date - round()
+## Extract the Year, Month, or Day from a Date - pick()
 
-Use the `round()` formula to find the year, month, or day from a given date.
+Use the `pick()` formula to find the year, month, or day from a given date.
+
+**Syntax:** `pick(Date, [year/month/day])`
+
+**Example:** `pick(date(2050-Jan-01), year)`
+
+
+## Round the precion on a date - round()
+
+Use the `round()` formula to round the precision from a given date.
 
 **Syntax:** `round(Date, [year/month/day])`
 
-**Example:** `round(date(2050-Jan-01), year)`
+**Example:** `round(date(2050-Jan-01), month)`
