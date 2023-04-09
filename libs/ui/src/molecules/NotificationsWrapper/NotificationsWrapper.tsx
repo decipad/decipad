@@ -17,6 +17,37 @@ import {
 import { PermissionType } from '../../types';
 import { ArrowDiagonalTopRight } from '../../icons';
 
+const notificationPostImageWrapper = css({
+  padding: '2px 2px 4px 2px',
+});
+
+const notificartionPostImageStyles = css({
+  width: '100%',
+  maxHeight: '150px',
+  backgroundColor: '#eee',
+  borderRadius: '8px',
+});
+
+const notificationPostWrapper = css({
+  padding: '0px 2px',
+});
+
+const notificationPostReadMoreStyles = css(p14Medium, ellipsis, {
+  color: cssVar('strongTextColor'),
+  width: 'fit-content',
+  padding: '5px 5px 0px 2px',
+  height: '35px',
+});
+
+const notificationPostStyles = {
+  color: cssVar('weakTextColor'),
+  width: '100%',
+  display: '-webkit-box',
+  overflow: 'hidden',
+  '-webkit-line-clamp': '6',
+  '-webkit-box-orient': 'vertical',
+};
+
 const NotificationsCardPost: FC<NotificationCardProps> = ({
   notification,
   noDate = false,
@@ -64,18 +95,9 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({
       >
         <div css={userDetailsStyles}>
           {notification.notificationInfo.image && (
-            <div
-              css={css({
-                padding: '2px 2px 4px 2px',
-              })}
-            >
+            <div css={notificationPostImageWrapper}>
               <img
-                css={css({
-                  width: '100%',
-                  maxHeight: '150px',
-                  backgroundColor: '#eee',
-                  borderRadius: '8px',
-                })}
+                css={notificartionPostImageStyles}
                 alt={notification.notificationInfo.title}
                 src={notification.notificationInfo.image}
               ></img>
@@ -84,56 +106,16 @@ const NotificationsCardPost: FC<NotificationCardProps> = ({
           <NotificationsCardShort notification={notification} noDate={noDate} />
           {notification.notificationInfo.body && (
             <>
-              <div
-                css={css({
-                  padding: '0px 2px',
-                })}
-              >
-                <div
-                  css={[
-                    css(p13Regular),
-                    {
-                      color: cssVar('weakTextColor'),
-                      width: '100%',
-                      display: '-webkit-box',
-                      overflow: 'hidden',
-                      '-webkit-line-clamp': '6',
-                      '-webkit-box-orient': 'vertical',
-                    },
-                  ]}
-                >
+              <div css={notificationPostWrapper}>
+                <div css={[css(p13Regular), notificationPostStyles]}>
                   {notification.notificationInfo.body}
                 </div>
               </div>
-              <button
-                css={css(p14Medium, ellipsis, {
-                  color: cssVar('strongTextColor'),
-                  width: 'fit-content',
-                  padding: '5px 5px 0px 2px',
-                  height: '35px',
-                })}
-              >
+              <button css={notificationPostReadMoreStyles}>
                 {notification.notificationInfo.expandText
                   ? notification.notificationInfo.expandText
                   : 'Learn more'}
-                <span
-                  css={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    float: 'right',
-                    backgroundColor: transparency(offBlack, weakOpacity).rgba,
-                    borderRadius: '4px',
-                    height: '20px',
-                    width: '20px',
-                    padding: '5px',
-                    marginLeft: '5px',
-                    opacity: hovoredPost ? '1' : '0',
-                    svg: {
-                      width: '16px',
-                      height: '16px',
-                    },
-                  }}
-                >
+                <span css={notificationPostExternallinkStyles(hovoredPost)}>
                   <ArrowDiagonalTopRight />
                 </span>
               </button>
@@ -149,6 +131,29 @@ const NotificationsCardGeneral: FC<NotificationCardProps> = ({
   notification,
   noDate,
 }) => <NotificationsCardPost notification={notification} noDate={noDate} />;
+
+const notificationAvatarStyles = css({
+  display: 'flex',
+  alignItems: 'flex-start',
+  gap: '8px',
+});
+
+const notificationTitleStyles = {
+  color: cssVar('strongTextColor'),
+  display: '-webkit-box',
+  overflow: 'hidden',
+  '-webkit-line-clamp': '2',
+  '-webkit-box-orient': 'vertical',
+  height: 'fit-content',
+  maxWidth: '240px',
+};
+
+const notificationTitleWrapper = css({
+  height: '-webkit-fill-available',
+  alignSelf: 'center',
+  minHeight: 'fit-content',
+  maxHeight: 'fit-content',
+});
 
 const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   notification,
@@ -168,13 +173,7 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
       key={notification.notificationInfo.id}
     >
       <div css={userDetailsStyles}>
-        <span
-          css={css({
-            display: 'flex',
-            alignItems: 'flex-start',
-            gap: '8px',
-          })}
-        >
+        <span css={notificationAvatarStyles}>
           <div css={avatarStyles}>
             {notification.notificationInfo.format !== 'short' ? (
               <AvatarLogo />
@@ -185,27 +184,8 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
               />
             )}
           </div>
-          <span
-            css={css({
-              height: '-webkit-fill-available',
-              alignSelf: 'center',
-              minHeight: 'fit-content',
-              maxHeight: 'fit-content',
-            })}
-          >
-            <div
-              css={css(p13Medium, {
-                color: cssVar('strongTextColor'),
-                display: '-webkit-box',
-                overflow: 'hidden',
-                '-webkit-line-clamp': '2',
-                '-webkit-box-orient': 'vertical',
-                height: '-webkit-fill-available',
-                maxWidth: '240px',
-                minHeight: 'fit-content',
-                maxHeight: 'fit-content',
-              })}
-            >
+          <span css={notificationTitleWrapper}>
+            <div css={css(p13Medium, notificationTitleStyles)}>
               {notification.notificationInfo.title}
             </div>
             <div
@@ -238,20 +218,17 @@ const NotificationsCardShort: FC<NotificationCardShortProps> = ({
   );
 };
 
+const notificationEmptyStyles = {
+  color: cssVar('weakTextColor'),
+  width: '100%',
+  display: 'flex',
+  alignItems: 'flex-start',
+  padding: '12px 8px',
+};
+
 const NotificationsEmpty: FC<NotificationCardShortProps> = () => {
   return (
-    <span
-      css={[
-        css(p13Regular),
-        {
-          color: cssVar('weakTextColor'),
-          width: '100%',
-          display: 'flex',
-          alignItems: 'flex-start',
-          padding: '12px 8px',
-        },
-      ]}
-    >
+    <span css={[css(p13Regular), notificationEmptyStyles]}>
       <p>You have no notifications right now.</p>
     </span>
   );
@@ -336,14 +313,33 @@ const groupStyles = css({
   gap: '2px',
 });
 
+const notificationSeparatorStyles = css({
+  padding: '8px 6px',
+  color: cssVar('borderColor'),
+});
+
+function notificationPostExternallinkStyles(hovoredPost: boolean) {
+  return css({
+    display: 'flex',
+    alignItems: 'center',
+    float: 'right',
+    backgroundColor: transparency(offBlack, weakOpacity).rgba,
+    borderRadius: '4px',
+    height: '20px',
+    width: '20px',
+    padding: '5px',
+    marginLeft: '5px',
+    opacity: hovoredPost ? '1' : '0',
+    svg: {
+      width: '16px',
+      height: '16px',
+    },
+  });
+}
+
 function NotificationCardSeparator() {
   return (
-    <span
-      css={css({
-        padding: '8px 6px',
-        color: cssVar('borderColor'),
-      })}
-    >
+    <span css={notificationSeparatorStyles}>
       <hr css={css({ color: cssVar('borderColor') })} />
     </span>
   );
