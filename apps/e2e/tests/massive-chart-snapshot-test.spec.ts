@@ -11,6 +11,7 @@ import {
   importNotebook,
   snapshot,
   withTestUser,
+  Timeouts,
 } from '../utils/src';
 import notebookSource from '../__fixtures__/002-notebook-charts.json';
 
@@ -57,7 +58,8 @@ test.describe('Loading and snapshot of notebook with charts', () => {
     await page.waitForSelector('text="Start Test Here"');
 
     await page.isVisible('[data-testid="chart-styles"]');
-
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay);
     await snapshot(page as Page, 'Notebook: Charts');
   });
 
