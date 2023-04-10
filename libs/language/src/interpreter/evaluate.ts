@@ -115,7 +115,7 @@ export async function evaluate(
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.stack.withPushCall(async () => {
+        return realm.withPushCall(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
