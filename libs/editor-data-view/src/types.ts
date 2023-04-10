@@ -1,5 +1,5 @@
+import { ColumnLike } from '@decipad/column';
 import { Result, SerializedType } from '@decipad/computer';
-import { ColumnLike } from 'libs/language/src/result';
 import { Subject } from 'rxjs';
 
 // Row layout
@@ -10,7 +10,7 @@ export interface SmartProps {
   tableName: string;
   column: {
     type: SerializedType;
-    value: Result.ColumnLike<Result.Comparable>;
+    value: ColumnLike<Result.Comparable>;
     name: string;
   };
   roundings: Array<string | undefined>;
@@ -49,7 +49,7 @@ export interface HeaderProps {
 export interface SmartRowColumn {
   name: string;
   type: SerializedType;
-  value: Result.ColumnLike<Result.Comparable>;
+  value: ColumnLike<Result.Comparable>;
 }
 
 interface BaseElement {

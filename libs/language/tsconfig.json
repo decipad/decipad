@@ -7,10 +7,16 @@
   "include": ["src", "types"],
   "references": [
     {
-      "path": "../../libs/utils"
+      "path": "../utils"
     },
     {
-      "path": "../../libs/number"
+      "path": "../number"
+    },
+    {
+      "path": "../column"
+    },
+    {
+      "path": "../universal-compare"
     }
   ]
 }

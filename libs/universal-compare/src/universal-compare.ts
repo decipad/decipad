@@ -14,7 +14,7 @@ import {
   BooleanValue,
   DateValue,
   isColumnLike,
-} from '.';
+} from './value';
 
 export type CompareResult = -1 | 0 | 1;
 
@@ -88,6 +88,12 @@ const sign = (diff: number | bigint): CompareResult => {
   return diff > 0n ? 1 : diff < 0n ? -1 : 0;
 };
 
-export function compare(a: Comparable, b: Comparable): CompareResult {
+export function compare(
+  a: Comparable | undefined,
+  b: Comparable | undefined
+): CompareResult {
+  if (a == null || b == null) {
+    return 0;
+  }
   return sign(compareToNumber(a, b));
 }
