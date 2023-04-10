@@ -10,7 +10,10 @@ import { Computer } from '@decipad/computer';
 import { nanoid } from 'nanoid';
 import { getNodeChildren, removeNodes, setNodes } from '@udecode/plate';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
-import { createNormalizerPlugin } from '../../pluginFactories';
+import {
+  createNormalizerPlugin,
+  NormalizerReturnValue,
+} from '../../pluginFactories';
 import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
 
 export const createNormalizeCodeLineV2Plugin = () =>
@@ -23,72 +26,52 @@ export const createNormalizeCodeLineV2Plugin = () =>
     ],
     plugin:
       (editor) =>
-      ([node, path]) => {
+      ([node, path]): NormalizerReturnValue => {
         if (isElementOfType(node, ELEMENT_CODE_LINE_V2)) {
           if (!node.children) {
-            setNodes(editor, { children: [{ text: '' }] }, { at: path });
-            return true;
+            return () =>
+              setNodes(editor, { children: [{ text: '' }] }, { at: path });
           }
 
           if (node.children.length < 1) {
-            insertNodes(
-              editor,
-              {
-                type: ELEMENT_STRUCTURED_VARNAME,
-                id: nanoid(),
-                children: [{ text: '' }],
-              } as StructuredVarnameElement,
-              { at: [...path, 0] }
-            );
-
-            return true;
+            return () => {
+              insertNodes(
+                editor,
+                {
+                  type: ELEMENT_STRUCTURED_VARNAME,
+                  id: nanoid(),
+                  children: [{ text: '' }],
+                } as StructuredVarnameElement,
+                { at: [...path, 0] }
+              );
+            };
           }
 
           if (node.children[0].type !== ELEMENT_STRUCTURED_VARNAME) {
-            removeNodes(editor, { at: [...path, 0] });
-
-            return true;
+            return () => removeNodes(editor, { at: [...path, 0] });
           }
 
           if (node.children.length < 2) {
-            insertNodes(
-              editor,
-              {
-                type: ELEMENT_CODE_LINE_V2_CODE,
-                id: nanoid(),
-                children: [{ text: '' }],
-              } as CodeLineV2ElementCode,
-              { at: [...path, 1] }
-            );
-
-            return true;
-          }
-
-          if (node.children[1].type !== ELEMENT_CODE_LINE_V2_CODE) {
-            removeNodes(editor, { at: [...path, 1] });
-
-            return true;
+            return () =>
+              insertNodes(
+                editor,
+                {
+                  type: ELEMENT_CODE_LINE_V2_CODE,
+                  id: nanoid(),
+                  children: [{ text: '' }],
+                } as CodeLineV2ElementCode,
+                { at: [...path, 1] }
+              );
           }
 
           if (!isElementOfType(node.children[0], ELEMENT_STRUCTURED_VARNAME)) {
-            removeNodes(editor, { at: [...path, 0] });
-
-            return true;
-          }
-
-          if (!isElementOfType(node.children[1], ELEMENT_CODE_LINE_V2_CODE)) {
-            removeNodes(editor, { at: [...path, 1] });
-
-            return true;
+            return () => removeNodes(editor, { at: [...path, 0] });
           }
 
           if (node.children.length > 2) {
-            removeNodes(editor, { at: [...path, 2] });
-
-            return true;
+            return () => removeNodes(editor, { at: [...path, 2] });
           }
         }
-
         return false;
       },
   });
@@ -113,11 +96,10 @@ export const createNormalizeCodeLineVarnamePlugin = () =>
     acceptableSubElements: [],
     plugin: (editor) => (entry) => {
       if (isElementOfType(entry[0], ELEMENT_STRUCTURED_VARNAME)) {
-        if (
-          normalizePlainTextChildren(editor, getNodeChildren(editor, entry[1]))
-        ) {
-          return true;
-        }
+        return normalizePlainTextChildren(
+          editor,
+          getNodeChildren(editor, entry[1])
+        );
       }
 
       return false;
