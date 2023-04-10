@@ -236,7 +236,7 @@ export default function Templates() {
                 title="Tiered Rate Commission Plan"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Sales-commission-letter-tiered-rates-%3AyN_j70uUyLKBVXn-7cmqJ"
-                description="Build a report to showcase the current and future state of your sales funnel using data views."
+                description="Share interactive commission plans with your sales team so they can better understand how their variable compensation will work."
                 avatar={avatarPeyton}
                 template
                 newNotebook
@@ -248,7 +248,7 @@ export default function Templates() {
                 title="Tiered Rate Commission Plan - Advanced"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/Sales-commission-letter-advanced-tiered-rates-%3A72ZufuX-ShOY0yXg57p60"
-                description="Build a report to showcase the current and future state of your sales funnel using data views."
+                description="Share advanced commission plans with your sales team so they can better understand how their variable compensation will work."
                 template
                 avatar={avatarPeyton}
                 newNotebook
