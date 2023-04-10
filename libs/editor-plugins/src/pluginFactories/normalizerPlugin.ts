@@ -135,9 +135,8 @@ const withNormalizerOverride = (
               normalize();
               // eslint-disable-next-line no-console
               console.debug(`Normalizer ${pluginName} <<<<<<<<<<<<<<<<<<`);
+              return;
             }
-            // eslint-disable-next-line no-console
-            return;
           }
         }
       } catch (err) {
