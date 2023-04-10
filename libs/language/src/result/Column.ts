@@ -2,7 +2,7 @@
 import { getDefined } from '@decipad/utils';
 import { ColumnLike } from '@decipad/column';
 import { DeepReadonly } from 'utility-types';
-import { Comparable } from '../universal-compare';
+import { Comparable } from '../compare';
 
 export type { Comparable };
 

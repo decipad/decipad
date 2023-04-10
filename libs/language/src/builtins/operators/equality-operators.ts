@@ -1,4 +1,4 @@
-import { compare } from '../../universal-compare';
+import { compare } from '../../compare';
 import { BuiltinSpec } from '../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

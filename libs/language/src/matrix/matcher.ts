@@ -8,7 +8,7 @@ import { buildType as t, Type, InferError } from '../type';
 import { getIdentifierString, getOfType } from '../utils';
 import type { NumberValue, Value } from '../value';
 import { evaluateVariable, getIndexName } from './getVariable';
-import { compare } from '../universal-compare';
+import { compare } from '../compare';
 
 /** Read inside the square brackets */
 export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {

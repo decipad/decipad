@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import { dequal } from 'dequal';
 import { useCallback } from 'react';
+import { applyMap } from '@decipad/column';
 import { Column } from '../types';
 
 interface UseSortColumnsProps {
@@ -23,14 +24,12 @@ export const useSortColumns = ({
         return;
       }
 
-      const newSortedColumns = Result.ResultTransforms.applyMap(
+      const newSortedColumns = applyMap(
         Result.Column.fromValues(
           availableColumns as unknown as Result.Comparable[]
         ),
         columnMap
-      )
-        .getData()
-        .filter(Boolean) as unknown as typeof availableColumns;
+      ).values.filter(Boolean) as unknown as typeof availableColumns;
 
       if (!dequal(sortedColumns, newSortedColumns)) {
         setSortedColumns(newSortedColumns);

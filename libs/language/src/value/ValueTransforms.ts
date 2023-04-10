@@ -1,5 +1,5 @@
 import type { SlicesMap } from '@decipad/column';
-import { compare } from '@decipad/universal-compare';
+import { compare } from '../compare';
 import { ColumnLikeValue, Value } from './types';
 import { ColumnSlice } from '../lazy/ColumnSlice';
 import { FilteredColumn, MappedColumn } from './Value';

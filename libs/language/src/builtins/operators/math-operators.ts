@@ -13,7 +13,7 @@ import { BuiltinSpec } from '../interfaces';
 import { Context } from '../../infer';
 
 import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
-import { compare } from '../../universal-compare';
+import { compare } from '../../compare';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));

@@ -17,7 +17,7 @@ import { ConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { buildType as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { compare } from '../../universal-compare';
+import { compare } from '../../compare';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
@@ -45,9 +45,9 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         return whenTable(table);
       }
     },
-    // eslint-disable-next-line default-param-last
     fnValuesNoAutomap: (
       [tableOrColumn, needle],
+      // eslint-disable-next-line default-param-last
       [tableType] = [],
       realm
     ): Value => {

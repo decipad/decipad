@@ -227,9 +227,10 @@ export class MappedColumn
     this.sourceColumn = source;
   }
 
-  getData(): Interpreter.OneResult {
-    throw new Error('Method not implemented.');
+  getData(): Interpreter.OneResult[] {
+    return this.values.map((value) => value.getData());
   }
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   lowLevelGet(..._keys: number[]): Value {
     throw new Error('Method not implemented.');
@@ -267,9 +268,11 @@ export class FilteredColumn
     super(column, map);
     this.sourceColumn2 = column;
   }
-  getData(): Interpreter.OneResult {
-    throw new Error('Method not implemented.');
+
+  getData(): Interpreter.OneResult[] {
+    return this.values.map((value) => value.getData());
   }
+
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   lowLevelGet(..._keys: number[]): Value {
     throw new Error('Method not implemented.');

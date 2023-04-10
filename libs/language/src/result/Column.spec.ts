@@ -1,7 +1,7 @@
 import { N } from '@decipad/number';
 import { sort, unique, slice } from '@decipad/column';
 import { Column } from './Column';
-import { compare } from '../universal-compare';
+import { compare } from '../compare';
 
 const toN = (n: number) => N(n);
 
