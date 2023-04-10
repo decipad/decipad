@@ -58,6 +58,28 @@ const normalizeTableStructure = (
   if (caption.type !== ELEMENT_TABLE_CAPTION) {
     return () => deleteText(editor, { at: [...path, 0] });
   }
+  // header
+  if (!header) {
+    return () =>
+      insertNodes(
+        editor,
+        {
+          id: nanoid(),
+          type: ELEMENT_TR,
+          children: [
+            {
+              id: nanoid(),
+              type: ELEMENT_TH,
+              cellType: {
+                kind: 'string',
+              },
+              children: [{ text: '' }],
+            },
+          ],
+        } as unknown as TableRowElement,
+        { at: [...path, 1] }
+      );
+  }
 
   if (header.type !== ELEMENT_TR) {
     return () => deleteText(editor, { at: [...path, 1] });

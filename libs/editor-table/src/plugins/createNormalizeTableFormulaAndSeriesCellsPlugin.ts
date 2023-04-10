@@ -85,8 +85,6 @@ const normalizeFormulaColumns = (
         return () => insertNodes(editor, [newCell], { at: newCellPath });
       }
     }
-
-    return false;
   }
 
   // Empty formula cells. They must have no text (results come from off-document)
@@ -99,7 +97,7 @@ const normalizeFormulaColumns = (
     for (const cellIndex of formulaColIndices) {
       const cell = row.children[cellIndex];
 
-      if (cell.type === ELEMENT_TD && getNodeString(cell) !== '') {
+      if (cell.type === ELEMENT_TD && getNodeString(cell).length > 0) {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
         return () => insertText(editor, '', { at: tdPath });

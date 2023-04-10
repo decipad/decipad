@@ -104,7 +104,7 @@ const normalizeDataViewElement = (
           {
             id: nanoid(),
             type: ELEMENT_DATA_VIEW_NAME,
-            children: [shouldBeName],
+            children: [{ text: '' }],
           },
           { at: [...path, 0, 0] }
         );
