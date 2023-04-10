@@ -21,6 +21,7 @@ import {
   NormalizerReturnValue,
   createNormalizerPlugin,
 } from '../../pluginFactories';
+import { normalizeExcessProperties } from '../../utils/normalize';
 
 export const normalizeCodeChildren = (
   _computer: Computer,
@@ -47,46 +48,43 @@ export const normalizeCodeChildren = (
             isDefined(charAfter) &&
             !['\n', '}'].includes(charAfter)
           ) {
-            return () => {
+            return () =>
               insertText(editor, '\n  ', {
                 at: {
                   offset: charIndex + 1,
                   path: lineChildPath,
                 },
               });
-            };
           }
         }
 
         if (char === '}') {
           // there is no char before
           if (!charIndex) {
-            return () => {
+            return () =>
               insertText(editor, '\n', {
                 at: {
                   offset: charIndex,
                   path: lineChildPath,
                 },
               });
-            };
           }
 
           const charBefore = text[charIndex - 1];
 
           if (isDefined(charBefore) && !['\n', '{'].includes(charBefore)) {
-            return () => {
+            return () =>
               insertText(editor, '\n', {
                 at: {
                   offset: charIndex,
                   path: lineChildPath,
                 },
               });
-            };
           }
         }
 
         if (char === '\t') {
-          return () => {
+          return () =>
             withoutNormalizing(editor, () => {
               deleteText(editor, {
                 at: {
@@ -101,7 +99,6 @@ export const normalizeCodeChildren = (
                 },
               });
             });
-          };
         }
       }
     }
@@ -109,6 +106,14 @@ export const normalizeCodeChildren = (
     // Children must be text or SmartRef
     if (isElement(lineChildNode) && lineChildNode.type !== ELEMENT_SMART_REF) {
       return () => unwrapNodes(editor, { at: lineChildPath });
+    }
+
+    // Text must be plain
+    if (!isElement(lineChildNode)) {
+      const normalize = normalizeExcessProperties(editor, lineChild);
+      if (normalize) {
+        return normalize;
+      }
     }
   }
 
@@ -121,12 +126,7 @@ const normalizeCodeLine =
   (entry: MyNodeEntry): NormalizerReturnValue => {
     assertElementType(entry[0], ELEMENT_CODE_LINE);
 
-    const normaliser = normalizeCodeChildren(computer, editor, entry);
-    if (normaliser) {
-      return normaliser;
-    }
-
-    return false;
+    return normalizeCodeChildren(computer, editor, entry);
   };
 
 export const createNormalizeCodeLinePlugin = (computer: Computer) =>
