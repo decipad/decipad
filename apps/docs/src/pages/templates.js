@@ -208,6 +208,17 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Kelly McEttrick"
+                cardColor="--card-orange"
+                icon={IconShoppingCart}
+                title="Sales Pipeline Report"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/-Template-Sales-Report-Monthly-Pipeline-Update%3ABxUws8V5ImNdj3feqCevN"
+                description="Build a report to showcase the current and future state of your sales funnel using data views."
+                template
+                avatar={avatarKelly}
+              />
+              <Card
+                author="Kelly McEttrick"
                 cardColor="--card-purple"
                 icon={IconHappy}
                 title="SDR Compensation Letter"
@@ -252,17 +263,6 @@ export default function Templates() {
                 template
                 avatar={avatarPeyton}
                 newNotebook
-              />
-              <Card
-                author="Kelly McEttrick"
-                cardColor="--card-orange"
-                icon={IconShoppingCart}
-                title="Sales Pipeline Report"
-                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
-                notebook="https://app.decipad.com/n/-Template-Sales-Report-Monthly-Pipeline-Update%3ABxUws8V5ImNdj3feqCevN"
-                description="Build a report to showcase the current and future state of your sales funnel using data views."
-                template
-                avatar={avatarKelly}
               />
               <Card
                 author="Kelly McEttrick"
