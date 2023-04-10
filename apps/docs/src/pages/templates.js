@@ -29,6 +29,9 @@ import {
   IconSparkles,
   IconWallet,
   GridContainer,
+  IconShoppingCart,
+  IconMessage,
+  IconHappy,
   Card,
 } from '@site/src/components/GalleryCards';
 
@@ -205,12 +208,70 @@ export default function Templates() {
             <GridContainer>
               <Card
                 author="Kelly McEttrick"
+                cardColor="--card-purple"
+                icon={IconHappy}
+                title="SDR Compensation Letter"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/SDR-compensation-for-growing-companies%3AgEo9yC8lhBXeko-5dSxIV"
+                description="Interactive commission plan that allows sales to easily explore different scenarios and better understand how their performance impact their pay."
+                template
+                avatar={avatarKelly}
+                newNotebook
+              />
+              <Card
+                author="Kelly McEttrick"
                 cardColor="--card-yellow"
-                icon={IconLeaf}
+                icon={IconMessage}
+                title="Building a Commission Plan"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/Tips-for-building-a-commission-plan-from-experts%3AyoiYxMLOyZk_GP3QkTl1y"
+                description="Best practices and tips for building a commission plan from experts."
+                avatar={avatarKelly}
+                newNotebook
+              />
+              <Card
+                author="Peyton Swift"
+                cardColor="--card-yellow"
+                icon={IconPercentage}
+                title="Tiered Rate Commission Plan"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/Sales-commission-letter-tiered-rates-%3AyN_j70uUyLKBVXn-7cmqJ"
+                description="Build a report to showcase the current and future state of your sales funnel using data views."
+                avatar={avatarPeyton}
+                template
+                newNotebook
+              />
+              <Card
+                author="Peyton Swift"
+                cardColor="--card-yellow"
+                icon={IconPercentage}
+                title="Tiered Rate Commission Plan - Advanced"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/Sales-commission-letter-advanced-tiered-rates-%3A72ZufuX-ShOY0yXg57p60"
+                description="Build a report to showcase the current and future state of your sales funnel using data views."
+                template
+                avatar={avatarPeyton}
+                newNotebook
+              />
+              <Card
+                author="Kelly McEttrick"
+                cardColor="--card-orange"
+                icon={IconShoppingCart}
                 title="Sales Pipeline Report"
                 img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
                 notebook="https://app.decipad.com/n/-Template-Sales-Report-Monthly-Pipeline-Update%3ABxUws8V5ImNdj3feqCevN"
                 description="Build a report to showcase the current and future state of your sales funnel using data views."
+                template
+                avatar={avatarKelly}
+              />
+              <Card
+                author="Kelly McEttrick"
+                cardColor="--card-orange"
+                icon={IconShoppingCart}
+                title="Commission Pipeline Tracking"
+                img="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
+                notebook="https://app.decipad.com/n/-Template-Commission-Pipeline-Tracking%3AaIaxBwyCvG6h3Arh4ea9H"
+                description="Track current and forecast comission on your sales using data views."
                 template
                 avatar={avatarKelly}
                 newNotebook
