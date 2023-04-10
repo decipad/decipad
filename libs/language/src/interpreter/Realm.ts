@@ -56,6 +56,10 @@ export class Realm {
     }
   }
 
+  clearCacheForSymbols(symbols: string[]): void {
+    this.expressionCache.clearCacheResultsForSymbols(symbols);
+  }
+
   constructor(context: Context) {
     this.inferContext = context;
   }

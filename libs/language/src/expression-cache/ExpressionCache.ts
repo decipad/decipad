@@ -36,5 +36,8 @@ export class ExpressionCache<T> {
         }
       }
     }
+    if (this.parentCache) {
+      this.parentCache.clearCacheResultsForSymbols(symbols);
+    }
   }
 }
