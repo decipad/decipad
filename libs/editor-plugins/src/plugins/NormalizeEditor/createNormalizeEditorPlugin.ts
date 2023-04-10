@@ -1,9 +1,11 @@
 /* eslint-disable no-param-reassign */
 import {
   ELEMENT_H1,
+  ELEMENT_PARAGRAPH,
   H1Element,
   MyEditor,
   MyNodeEntry,
+  ParagraphElement,
   topLevelBlockKinds as allowedTopLevelBlockTypes,
 } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
@@ -61,11 +63,29 @@ const normalizeEditor =
                 }
               );
           }
+          if (isElement(blockNode) && blockNode.type !== ELEMENT_H1) {
+            return () => unwrapNodes(editor, { at: blockPath });
+          }
         } else if (isElement(blockNode) && blockNode.type === ELEMENT_H1) {
           // Forbid H1s elsewhere
           return () => unwrapNodes(editor, { at: blockPath });
         }
 
+        // Enforce the top-level block allowed elements
+        if (isText(blockNode)) {
+          return () =>
+            wrapNodes(
+              editor,
+              {
+                id: nanoid(),
+                type: ELEMENT_PARAGRAPH,
+                children: [],
+              } as unknown as ParagraphElement,
+              {
+                at: blockPath,
+              }
+            );
+        }
         if (
           isElement(blockNode) &&
           !allowedTopLevelBlockTypes.includes(blockNode.type)
