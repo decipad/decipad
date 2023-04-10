@@ -400,7 +400,9 @@ type Lists =
   | GenericList
   | MatrixMatchers;
 
-export type Node =
+export type Node = {
+  cacheKey?: string;
+} & (
   | Block
   | Statement
   | Identifier
@@ -408,4 +410,5 @@ export type Node =
   | TableColumn
   | TableSpread
   | MatchDef
-  | TieredDef;
+  | TieredDef
+);
