@@ -12,10 +12,7 @@ import { createNormalizeTableFormulaAndSeriesCellsPlugin } from './createNormali
 let editor: TEditor;
 beforeEach(() => {
   editor = createPlateEditor({
-    plugins: [
-      createNormalizeTableFormulaAndSeriesCellsPlugin(new Computer()),
-      // createOperationsBlackboxPlugin(),
-    ],
+    plugins: [createNormalizeTableFormulaAndSeriesCellsPlugin(new Computer())],
   });
 });
 
@@ -85,7 +82,7 @@ it('cleans existing text in table formula cells', () => {
   ]);
 });
 
-it.only('ensures that a formula column is not the first column', () => {
+it('ensures that a formula column is not the first column', () => {
   editor.children = [
     {
       type: ELEMENT_TABLE,

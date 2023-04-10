@@ -72,6 +72,7 @@ const normalizeFormulaColumns = (
 
   // Prevent formula columns from being the first column
   if (formulaColIndices[0] === 0) {
+    const normalizers: Array<() => void> = [];
     for (const [rowIndex, row] of enumerate(table.children)) {
       if (row.type !== ELEMENT_TR) {
         continue;
@@ -82,8 +83,17 @@ const normalizeFormulaColumns = (
       if (hasNode(editor, newCellPath)) {
         const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
 
-        return () => insertNodes(editor, [newCell], { at: newCellPath });
+        normalizers.push(() =>
+          insertNodes(editor, [newCell], { at: newCellPath })
+        );
       }
+    }
+    if (normalizers.length) {
+      return () => {
+        for (const n of normalizers) {
+          n();
+        }
+      };
     }
   }
 
