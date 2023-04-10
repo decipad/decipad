@@ -71,6 +71,7 @@ export class DataViewContextValueImpl implements DataViewContextValue {
 
   private maybeEmitTable() {
     const table = buildTable({
+      sourceColumnNames: this.sourceColumnNames,
       sourceResults: this.sourceResults,
       aggregationTypes: this.aggregationTypes,
       aggregationValues: this.aggregationValues,

@@ -46,7 +46,7 @@ export const sliceToGroup = async ({
     rotate,
   });
 
-  const expandable = newGroups.length > 1;
+  const expandable = newGroups.groups.length > 1;
 
   const smartRow =
     (!hideSmartRow &&
@@ -62,7 +62,7 @@ export const sliceToGroup = async ({
 
   const children = [
     smartRow,
-    ...(isExpanded || !expandable ? newGroups : []),
+    ...(isExpanded || !expandable ? newGroups.groups : []),
   ].filter(Boolean) as DataGroup[];
 
   return {

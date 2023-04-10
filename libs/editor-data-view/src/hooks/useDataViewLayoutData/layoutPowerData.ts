@@ -1,3 +1,4 @@
+import { Result } from '@decipad/computer';
 import { AggregationKind, DataGroup, VirtualColumn } from '../../types';
 import { generateGroups } from './generateGroups';
 import { generateTotalGroup } from './generateTotalGroup';
@@ -11,6 +12,11 @@ interface LayoutPowerDataProps {
   rotate: boolean;
 }
 
+interface LayoutPowerDataResult {
+  groups: DataGroup[];
+  sortedColumns: Result.Result<'column'>;
+}
+
 export const layoutPowerData = async ({
   columns,
   aggregationTypes,
@@ -18,7 +24,7 @@ export const layoutPowerData = async ({
   includeTotal = true,
   preventExpansion = false,
   rotate,
-}: LayoutPowerDataProps): Promise<DataGroup[]> => {
+}: LayoutPowerDataProps): Promise<LayoutPowerDataResult> => {
   const rootGroups = await generateGroups({
     columns,
     aggregationTypes,
@@ -36,5 +42,10 @@ export const layoutPowerData = async ({
       aggregationTypes,
     });
 
-  return Promise.all([...rootGroups, ...(totalGroup ? [totalGroup] : [])]);
+  return {
+    groups: Promise.all([
+      ...rootGroups.groups,
+      ...(totalGroup ? [totalGroup] : []),
+    ]),
+  };
 };

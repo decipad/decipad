@@ -1,6 +1,7 @@
-import { BehaviorSubject } from 'rxjs';
 import { generateHash } from '@decipad/editor-utils';
+import { BehaviorSubject } from 'rxjs';
 import { Result } from '@decipad/computer';
+import { ColumnLike } from 'libs/language/src/result';
 import {
   AggregationKind,
   DataGroup,
@@ -33,7 +34,12 @@ export type GenerateSubSmartRow = (
 
 export type GenerateGroups = (
   props: GenerateGroupsProps
-) => Promise<DataGroup[]>;
+) => Promise<GenerateGroupsResult>;
+
+interface GenerateGroupsResult {
+  groups: DataGroup[];
+  originalColumnButSorted?: ColumnLike<Result.Comparable>;
+}
 
 export const generateGroups = async ({
   columns,
@@ -48,9 +54,9 @@ export const generateGroups = async ({
 }: GenerateGroupsProps & {
   aggregationTypes: (AggregationKind | undefined)[];
   expandedGroups?: string[];
-}): Promise<DataGroup[]> => {
+}): Promise<GenerateGroupsResult> => {
   if (columns.length < 1) {
-    return [];
+    return { groups: [] };
   }
   const [firstColumn, ...restOfColumns] = columns;
 
@@ -110,5 +116,8 @@ export const generateGroups = async ({
     });
   });
 
-  return Promise.all(groups);
+  return {
+    groups: await Promise.all(groups),
+    originalColumnButSorted: sortedFirstColumn,
+  };
 };
