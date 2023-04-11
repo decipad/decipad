@@ -37,10 +37,10 @@ import { getDependencies } from '../dependencies/getDependencies';
 
 // exhaustive switch
 // eslint-disable-next-line consistent-return
-async function internalEvaluate(
+const internalEvaluate = async (
   realm: Realm,
   node: AST.Statement
-): Promise<Value> {
+): Promise<Value> => {
   switch (node.type) {
     case 'noop': {
       return UnknownValue;
@@ -224,12 +224,12 @@ async function internalEvaluate(
       return evaluateTiered(realm, node);
     }
   }
-}
+};
 
-export async function evaluate(
+export const evaluate = async (
   realm: Realm,
   node: AST.Statement
-): Promise<Value> {
+): Promise<Value> => {
   const cachedValue = node.cacheKey
     ? realm.expressionCache.getCacheResult(node.cacheKey)
     : undefined;
@@ -243,20 +243,17 @@ export async function evaluate(
     realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
   }
   return value;
-}
+};
 
-export async function evaluateStatement(
+export const evaluateStatement = async (
   realm: Realm,
   statement: AST.Statement
-) {
-  const value = await evaluate(realm, statement);
-  return value;
-}
+): Promise<Value> => evaluate(realm, statement);
 
-export async function evaluateBlock(
+export const evaluateBlock = async (
   realm: Realm,
   block: AST.Block
-): Promise<Value> {
+): Promise<Value> => {
   let previous;
   for (const statement of block.args) {
     // eslint-disable-next-line no-await-in-loop
@@ -264,4 +261,4 @@ export async function evaluateBlock(
   }
 
   return getDefined(previous, 'panic: Unexpected empty block');
-}
+};
