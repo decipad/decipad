@@ -12,8 +12,8 @@ import { ELEMENT_LIVE_CONNECTION, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { tryImport } from '@decipad/import';
-import { ExternalProvider } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
+import { ExternalProvider } from '@decipad/graphql-client';
 import { useEditorElements } from '../hooks/useEditorElements';
 import { insertExternalData } from '../utils/insertExternalData';
 import { insertLiveConnection } from '../InteractiveParagraph';
@@ -54,6 +54,9 @@ export const AddConnection: FC = () => {
     if (store.stage === 'connect') {
       if (store.dbOptions.dbConnType === 'url') {
         const newExternalData = await insertExternalData({
+          // editorId: editor.id,
+          // url: store.dbOptions.connectionString,
+          // provider: store.dbOp,
           name: `data-source/${editor.id}/${'mysql'}/${
             store.dbOptions.connectionString
           }`,
