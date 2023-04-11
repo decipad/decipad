@@ -47,6 +47,11 @@ export const EditWorkspaceModal = ({
     [setShowMembers]
   );
 
+  const closeMembersList = useCallback(
+    () => setShowMembers(false),
+    [setShowMembers]
+  );
+
   const renameWorkspace = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
@@ -78,7 +83,7 @@ export const EditWorkspaceModal = ({
       <ClosableModal
         {...props}
         title="Workspace members"
-        closeAction={() => setShowMembers(false)}
+        closeAction={closeMembersList}
       >
         <WorkspaceMembers {...workspaceMembers} />
       </ClosableModal>

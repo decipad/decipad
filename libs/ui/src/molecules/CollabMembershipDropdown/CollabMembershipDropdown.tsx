@@ -23,7 +23,7 @@ const dropDownItemStyles = css({
 
 const HumanReadablePermission: Record<PermissionType, string> = {
   READ: 'reader',
-  WRITE: 'collaborator',
+  WRITE: 'member',
   ADMIN: 'admin',
 };
 
