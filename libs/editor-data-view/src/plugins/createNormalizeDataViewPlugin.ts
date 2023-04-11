@@ -96,20 +96,25 @@ const normalizeDataViewElement = (
       );
   }
   if (node.children[0].children[0]?.type !== ELEMENT_DATA_VIEW_NAME) {
-    const shouldBeName = node.children[0].children[0];
-    if (isText(shouldBeName)) {
+    const dataViewName = node.children[0].children[0];
+    if (isText(dataViewName)) {
       return () =>
         wrapNodes(
           editor,
           {
             id: nanoid(),
             type: ELEMENT_DATA_VIEW_NAME,
-            children: [{ text: '' }],
+            children: [dataViewName],
           },
           { at: [...path, 0, 0] }
         );
     }
-    setNodes(editor, { type: ELEMENT_DATA_VIEW_NAME }, { at: [...path, 0, 0] });
+    return () =>
+      setNodes(
+        editor,
+        { type: ELEMENT_DATA_VIEW_NAME },
+        { at: [...path, 0, 0] }
+      );
   }
 
   if (node.children[1].type !== ELEMENT_DATA_VIEW_TR) {
@@ -138,15 +143,11 @@ const normalizeDataViewHeaders = (
     node.children[1],
     [...path, 1],
   ])) {
-    const byId =
-      findNode<TableColumnFormulaElement>(editor, {
-        match: { id: child.name },
-      }) ?? [];
-    const formulaEl = byId[0];
-    if (
-      formulaEl?.type === ELEMENT_TABLE_COLUMN_FORMULA &&
-      formulaEl.columnId
-    ) {
+    const byId = findNode<TableColumnFormulaElement>(editor, {
+      match: { id: child.name },
+    });
+    const formulaEl = byId?.[0];
+    if (formulaEl?.type === ELEMENT_TABLE_COLUMN_FORMULA) {
       return () =>
         setNodes(editor, { name: formulaEl.columnId }, { at: childPath });
     }
