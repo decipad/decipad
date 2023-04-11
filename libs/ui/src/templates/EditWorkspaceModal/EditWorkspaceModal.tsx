@@ -2,7 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useSafeState } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useState } from 'react';
+import React, { ComponentProps, useCallback, useState } from 'react';
 import { Button, InputField } from '../../atoms';
 import { People } from '../../icons';
 import { ClosableModal, WorkspaceMembers } from '../../organisms';
@@ -42,6 +42,37 @@ export const EditWorkspaceModal = ({
 
   const [showMembers, setShowMembers] = useState(false);
 
+  const openMembersList = useCallback(
+    () => setShowMembers(true),
+    [setShowMembers]
+  );
+
+  const renameWorkspace = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      setIsSubmitting(true);
+      try {
+        await onRename(newName);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [setIsSubmitting, onRename, newName]
+  );
+
+  const deleteWorkspace = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      setIsSubmitting(true);
+      try {
+        await onDelete();
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [setIsSubmitting, onDelete]
+  );
+
   if (showMembers && workspaceMembers) {
     return (
       <ClosableModal
@@ -60,19 +91,8 @@ export const EditWorkspaceModal = ({
       title="Workspace settings"
       closeAction={closeHref}
     >
-      <div css={{ display: 'grid', rowGap: '24px' }}>
-        <form
-          css={{ display: 'grid', rowGap: '12px' }}
-          onSubmit={async (event) => {
-            event.preventDefault();
-            setIsSubmitting(true);
-            try {
-              await onRename(newName);
-            } finally {
-              setIsSubmitting(false);
-            }
-          }}
-        >
+      <div css={modalStyles}>
+        <form css={formStyles} onSubmit={renameWorkspace}>
           <h3 css={headingStyles}>Rename Workspace</h3>
           <InputField
             required
@@ -89,18 +109,10 @@ export const EditWorkspaceModal = ({
           </Button>
         </form>
         {membersEnabled && (
-          <div
-            css={{
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'flex-start',
-              justifyContent: 'flex-start',
-              gap: '8px',
-            }}
-          >
+          <div css={membersStyle}>
             <h3 css={headingStyles}>Workspace members</h3>
-            <Button type="secondary" onClick={() => setShowMembers(true)}>
-              <span css={{ height: '18px', width: '18px', marginRight: '4px' }}>
+            <Button type="secondary" onClick={openMembersList}>
+              <span css={buttonIconStyle}>
                 <People />
               </span>
               Manage members
@@ -108,18 +120,7 @@ export const EditWorkspaceModal = ({
           </div>
         )}
         {allowDelete && (
-          <form
-            css={{ display: 'grid', rowGap: '12px' }}
-            onSubmit={async (event) => {
-              event.preventDefault();
-              setIsSubmitting(true);
-              try {
-                await onDelete();
-              } finally {
-                setIsSubmitting(false);
-              }
-            }}
-          >
+          <form css={formStyles} onSubmit={deleteWorkspace}>
             <h3 css={headingStyles}>Delete Workspace</h3>
             <p css={css(p13Regular)}>
               Are you sure you want to delete your workspace? This will also
@@ -150,3 +151,24 @@ const headingStyles = css(
   p13Medium,
   setCssVar('currentTextColor', cssVar('weakTextColor'))
 );
+
+const modalStyles = css({
+  display: 'grid',
+  rowGap: '24px',
+});
+
+const membersStyle = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
+  justifyContent: 'flex-start',
+  gap: '8px',
+});
+
+const buttonIconStyle = css({
+  height: '18px',
+  width: '18px',
+  marginRight: '4px',
+});
+
+const formStyles = css({ display: 'grid', rowGap: '12px' });

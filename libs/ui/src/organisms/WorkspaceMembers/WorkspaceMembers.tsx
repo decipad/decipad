@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 2 */
 import { css } from '@emotion/react';
 import { useCallback, useEffect, useState } from 'react';
 import { PermissionType } from '../../types';
@@ -16,7 +17,7 @@ import {
   red500,
 } from '../../primitives';
 
-type WorkspaceMembersProps = {
+export type WorkspaceMembersProps = {
   workspaceId: string;
   workspaceMembers: NotebookAvatar[];
   onInvite: (
@@ -69,7 +70,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
   }, [success]);
 
   return (
-    <div css={{ marginBottom: '42px' }}>
+    <div css={membersWrapperStyle}>
       <div css={invitationFormStyles}>
         <div css={inputContainerStyles}>
           <InputField
@@ -88,7 +89,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
           </span>
         </div>
 
-        <div css={{ maxWidth: 'fit-content' }}>
+        <div css={sendInvitationButtonStyles}>
           <Button
             size="extraSlim"
             testId="send-invitation"
@@ -103,32 +104,18 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
         </div>
       </div>
 
-      <div
-        css={{
-          margin: '16px 0',
-          marginTop: '24px',
-          display: 'grid',
-          gridTemplateColumns: '1fr 1fr fit-content(18ch)',
-          gap: '16px',
-        }}
-      >
+      <div css={membersTableStyles}>
         <div css={tableHeadStyles}>User</div>
         <div css={tableHeadStyles}>Access level</div>
         <div css={tableHeadStyles}>Status</div>
+
         {workspaceMembers.map((member) => (
           <>
-            <div
-              css={{
-                display: 'flex',
-                flexDirection: 'row',
-                alignItems: 'center',
-                gap: '8px',
-              }}
-            >
+            <div css={columnAvatarStyles}>
               <CollabMember key={member.user.id} avatar={member} />
             </div>
 
-            <div css={{ alignSelf: 'center' }}>
+            <div css={columnPermissionStyles}>
               <CollabMembershipDropdown
                 currentPermission={member.permission}
                 onChange={(newPermission) => {
@@ -146,19 +133,10 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
               />
             </div>
 
-            <div css={{ justifySelf: 'flex-end' }}>
+            <div css={columnInviteStatusStyles}>
               {/* TODO: use member.user.onboarded */}
               {member.user.name === member.user.email && (
-                <span
-                  css={css(p12Medium, {
-                    borderRadius: '6px',
-                    backgroundColor: cssVar('highlightColor'),
-                    padding: '4px 8px',
-                    display: 'inline-block',
-                  })}
-                >
-                  invite pending
-                </span>
+                <span css={pendingInviteStyles}>invite pending</span>
               )}
               <WorkspaceMemberOptions
                 onRevoke={() => onRevoke(workspaceId, member.user.id)}
@@ -180,37 +158,72 @@ const WorkspaceMemberOptions: React.FC<{ onRevoke(): void }> = ({
     align="end"
     sideOffset={4}
     trigger={
-      <span
-        css={css(p12Medium, {
-          cursor: 'pointer',
-          borderRadius: '6px',
-          padding: '4px 6px',
-          display: 'inline-block',
-          marginLeft: '8px',
-          ':hover': {
-            backgroundColor: cssVar('highlightColor'),
-          },
-        })}
-      >
-        <span
-          css={{
-            display: 'inline-block',
-            height: '14px',
-            width: '14px',
-            verticalAlign: 'middle',
-            svg: { height: '100%', width: '100%' },
-          }}
-        >
+      <span css={threeDotsButtonStyles}>
+        <span css={ellipsisIconStyles}>
           <Ellipsis />
         </span>
       </span>
     }
   >
     <MenuItem onSelect={onRevoke}>
-      <p css={{ ...p14Medium, color: red500.rgb }}>Revoke invite</p>
+      <p css={revokeInviteButtonStyles}>Revoke invite</p>
     </MenuItem>
   </MenuList>
 );
+
+const membersWrapperStyle = css({
+  marginBottom: '42px',
+});
+
+const columnAvatarStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '8px',
+});
+
+const columnPermissionStyles = css({
+  alignSelf: 'center',
+});
+
+const columnInviteStatusStyles = css({
+  alignSelf: 'center',
+  justifySelf: 'flex-end',
+});
+
+const membersTableStyles = css({
+  margin: '16px 0',
+  marginTop: '24px',
+  display: 'grid',
+  gridTemplateColumns: '1fr 1fr fit-content(18ch)',
+  gap: '16px',
+});
+
+const pendingInviteStyles = css(p12Medium, {
+  borderRadius: '6px',
+  backgroundColor: cssVar('highlightColor'),
+  padding: '4px 8px',
+  display: 'inline-block',
+});
+
+const threeDotsButtonStyles = css(p12Medium, {
+  cursor: 'pointer',
+  borderRadius: '6px',
+  padding: '4px 6px',
+  display: 'inline-block',
+  marginLeft: '8px',
+  ':hover': {
+    backgroundColor: cssVar('highlightColor'),
+  },
+});
+
+const ellipsisIconStyles = css({
+  display: 'inline-block',
+  height: '14px',
+  width: '14px',
+  verticalAlign: 'middle',
+  svg: { height: '100%', width: '100%' },
+});
 
 const inputContainerStyles = css({
   position: 'relative',
@@ -250,3 +263,9 @@ const invitationButtonContentStyles = css({
 const tableHeadStyles = css(p13Medium, {
   color: cssVar('weakerTextColor'),
 });
+
+const sendInvitationButtonStyles = css({
+  maxWidth: 'fit-content',
+});
+
+const revokeInviteButtonStyles = css({ ...p14Medium, color: red500.rgb });
