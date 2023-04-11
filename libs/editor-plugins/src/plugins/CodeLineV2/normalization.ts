@@ -11,8 +11,8 @@ import { nanoid } from 'nanoid';
 import { getNodeChildren, removeNodes, setNodes } from '@udecode/plate';
 import { normalizeCodeChildren } from '../NormalizeCodeLine/createNormalizeCodeLinePlugin';
 import {
-  createNormalizerPlugin,
   NormalizerReturnValue,
+  createNormalizerPlugin,
 } from '../../pluginFactories';
 import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
 
@@ -34,7 +34,7 @@ export const createNormalizeCodeLineV2Plugin = () =>
           }
 
           if (node.children.length < 1) {
-            return () => {
+            return () =>
               insertNodes(
                 editor,
                 {
@@ -44,7 +44,6 @@ export const createNormalizeCodeLineV2Plugin = () =>
                 } as StructuredVarnameElement,
                 { at: [...path, 0] }
               );
-            };
           }
 
           if (node.children[0].type !== ELEMENT_STRUCTURED_VARNAME) {
@@ -64,14 +63,23 @@ export const createNormalizeCodeLineV2Plugin = () =>
               );
           }
 
+          if (node.children[1].type !== ELEMENT_CODE_LINE_V2_CODE) {
+            return () => removeNodes(editor, { at: [...path, 1] });
+          }
+
           if (!isElementOfType(node.children[0], ELEMENT_STRUCTURED_VARNAME)) {
             return () => removeNodes(editor, { at: [...path, 0] });
+          }
+
+          if (!isElementOfType(node.children[1], ELEMENT_CODE_LINE_V2_CODE)) {
+            return () => removeNodes(editor, { at: [...path, 1] });
           }
 
           if (node.children.length > 2) {
             return () => removeNodes(editor, { at: [...path, 2] });
           }
         }
+
         return false;
       },
   });
@@ -81,12 +89,14 @@ export const createNormalizeCodeLineCodePlugin = (computer: Computer) =>
     name: 'NORMALIZE_CODE_LINE_V2_CODE',
     elementType: ELEMENT_CODE_LINE_V2_CODE,
     acceptableSubElements: [],
-    plugin: (editor) => (entry) => {
-      if (isElementOfType(entry[0], ELEMENT_CODE_LINE_V2_CODE)) {
-        return normalizeCodeChildren(computer, editor, entry);
-      }
-      return false;
-    },
+    plugin:
+      (editor) =>
+      (entry): NormalizerReturnValue => {
+        if (isElementOfType(entry[0], ELEMENT_CODE_LINE_V2_CODE)) {
+          return normalizeCodeChildren(computer, editor, entry);
+        }
+        return false;
+      },
   });
 
 export const createNormalizeCodeLineVarnamePlugin = () =>
@@ -94,14 +104,16 @@ export const createNormalizeCodeLineVarnamePlugin = () =>
     name: 'NORMALIZE_CODE_LINE_V2_VARNAME',
     elementType: ELEMENT_STRUCTURED_VARNAME,
     acceptableSubElements: [],
-    plugin: (editor) => (entry) => {
-      if (isElementOfType(entry[0], ELEMENT_STRUCTURED_VARNAME)) {
-        return normalizePlainTextChildren(
-          editor,
-          getNodeChildren(editor, entry[1])
-        );
-      }
+    plugin:
+      (editor) =>
+      (entry): NormalizerReturnValue => {
+        if (isElementOfType(entry[0], ELEMENT_STRUCTURED_VARNAME)) {
+          return normalizePlainTextChildren(
+            editor,
+            getNodeChildren(editor, entry[1])
+          );
+        }
 
-      return false;
-    },
+        return false;
+      },
   });
