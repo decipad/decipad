@@ -1,18 +1,18 @@
+import { AutocompleteName, Computer, getExprRef } from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
-import _ from 'lodash';
-import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
+import _ from 'lodash';
 import { useEffect, useMemo } from 'react';
-import type { PlotData, PlotSpec } from './plotUtils';
+import { defaultPlotSpec } from './defaultPlotSpec';
+import { normalizePlotSpec } from './normalizePlotSpec';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
-import { defaultPlotSpec } from './defaultPlotSpec';
-import { normalizePlotSpec } from './normalizePlotSpec';
+import type { PlotData, PlotSpec } from './plotUtils.interface';
 
 type StringSetter = (value: string) => void;
 
@@ -28,12 +28,14 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
+  setY2ColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
   spec?: PlotSpec;
   data?: PlotData;
   plotParams: PlotParams;
+  repeatedColumns: string[];
 };
 
 type AutocompleteNameWithExpRef = AutocompleteName & {
@@ -112,7 +114,14 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     path,
     'thetaColumnName'
   );
+  const setY2ColumnName = usePathMutatorCallback(editor, path, 'y2ColumnName');
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
+
+  const repeatedColumns = useMemo(() => {
+    return _.uniq([element.y2ColumnName, element.yColumnName])
+      .filter((word) => word !== 'None')
+      .filter(Boolean);
+  }, [element]);
 
   const plotParams: PlotParams = useMemo(
     () => ({
@@ -128,6 +137,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setColorColumnName,
       setThetaColumnName,
       setColorScheme,
+      setY2ColumnName,
       ...element,
       setShape: setMarkType,
       shape,
@@ -143,6 +153,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setThetaColumnName,
       setXColumnName,
       setYColumnName,
+      setY2ColumnName,
       shape,
       source,
     ]
@@ -171,5 +182,5 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     );
   }
 
-  return { spec, data, plotParams };
+  return { spec, data, plotParams, repeatedColumns };
 };
