@@ -6,7 +6,9 @@ import {
   DatabaseQuery,
   DbOptions,
   IntegrationModalDialog,
+  IntegrationModalDialogProps,
 } from '.';
+import { Close } from '../../icons';
 import { WrapperIntegrationModalDialog } from './WrapperIntegrationModalDialog';
 
 export default {
@@ -34,6 +36,59 @@ export default {
   },
 } as Meta;
 
+const ProviderList: IntegrationModalDialogProps['dataSources'] = [
+  {
+    name: 'Google Sheet',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'Web API',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'MySQL',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'MongoDB',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'MSSQL',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'Oracle',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'Redshift',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'Postgres',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'MariaDB',
+    icon: <Close />,
+    provider: undefined,
+  },
+  {
+    name: 'Other SQL',
+    icon: <Close />,
+    provider: undefined,
+  },
+];
+
 export const Normal: Story<
   ComponentProps<typeof WrapperIntegrationModalDialog>
 > = (props) => {
@@ -45,7 +100,10 @@ export const DataIntegrationScreen: Story<
 > = (props) => {
   return (
     <WrapperIntegrationModalDialog {...props}>
-      <IntegrationModalDialog onSelectSource={noop} />
+      <IntegrationModalDialog
+        onSelectSource={noop}
+        dataSources={ProviderList}
+      />
     </WrapperIntegrationModalDialog>
   );
 };

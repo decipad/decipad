@@ -1,70 +1,34 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
-import { Close, Warning } from '../../icons';
+import { Warning } from '../../icons';
 import { grey100, grey300, p12Medium, p13Bold } from '../../primitives';
 import { MessageBlock } from './MessageBlock';
 
 interface DataSource {
   name: string;
   icon: ReactNode;
+  provider: string | undefined;
 }
 
-const dataSources: Record<string, DataSource> = {
-  googleSheet: {
-    name: 'Google Sheet',
-    icon: <Close />,
-  },
-  api: {
-    name: 'Web API',
-    icon: <Close />,
-  },
-  mysql: {
-    name: 'MySQL',
-    icon: <Close />,
-  },
-  mongodb: {
-    name: 'MongoDB',
-    icon: <Close />,
-  },
-  mssql: {
-    name: 'MSSQL',
-    icon: <Close />,
-  },
-  oracle: {
-    name: 'Oracle',
-    icon: <Close />,
-  },
-  redshift: {
-    name: 'Redshift',
-    icon: <Close />,
-  },
-  postgres: {
-    name: 'Postgres',
-    icon: <Close />,
-  },
-  mariadb: {
-    name: 'MariaDB',
-    icon: <Close />,
-  },
-  othersql: {
-    name: 'Other SQL',
-    icon: <Close />,
-  },
-};
-
-interface IntegrationModalDialogProps {
-  onSelectSource: () => void;
+export interface IntegrationModalDialogProps {
+  onSelectSource: (provider: string | undefined) => void;
+  dataSources: Array<DataSource>;
 }
 
 export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
   onSelectSource,
+  dataSources,
 }) => {
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => (
-          <div css={dataCardStyles} key={source.name} onClick={onSelectSource}>
+          <div
+            css={dataCardStyles}
+            key={source.name}
+            onClick={() => onSelectSource(source.provider)}
+          >
             <div>{source.icon}</div>
             <span>{source.name}</span>
           </div>

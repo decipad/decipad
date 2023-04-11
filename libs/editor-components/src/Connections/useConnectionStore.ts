@@ -1,7 +1,7 @@
+import { ExternalProvider } from '@decipad/graphql-client';
 import { DbOptions } from '@decipad/ui';
 import { create } from 'zustand';
 
-type ConnectionTypes = 'sql' | 'api' | 'file';
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
 type States = {
   connectionState: { type: 'success' | 'error'; message: string } | undefined;
@@ -12,8 +12,8 @@ interface CreateDataStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
 
-  connectionType?: ConnectionTypes;
-  setConnectionType: (v: ConnectionTypes) => void;
+  connectionType?: ExternalProvider;
+  setConnectionType: (v: ExternalProvider) => void;
 
   dbOptions: DbOptions;
   setDbOptions: (v: Partial<DbOptions>) => void;
