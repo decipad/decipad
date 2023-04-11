@@ -171,7 +171,7 @@ export const getDefinedEntity = (statement?: AST.Statement) => {
 const blocksToStatements = (blocksOrStmts: AST.Node[]): AST.Node[] =>
   blocksOrStmts.flatMap((node) => {
     if (node.type === 'block') {
-      return node.args as AST.Node[];
+      return node.args;
     } else {
       return [node];
     }
