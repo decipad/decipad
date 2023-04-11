@@ -54,15 +54,9 @@ export const AddConnection: FC = () => {
     if (store.stage === 'connect') {
       if (store.dbOptions.dbConnType === 'url') {
         const newExternalData = await insertExternalData({
-          // editorId: editor.id,
-          // url: store.dbOptions.connectionString,
-          // provider: store.dbOp,
-          name: `data-source/${editor.id}/${'mysql'}/${
-            store.dbOptions.connectionString
-          }`,
-          padId: editor.id,
-          externalId: store.dbOptions.connectionString,
-          provider: 'postgresql' as ExternalProvider,
+          editorId: editor.id,
+          url: store.dbOptions.connectionString,
+          provider: store.connectionType || ExternalProvider.Postgresql,
         });
 
         store.setExternalDataSource(newExternalData.dataUrl || undefined);

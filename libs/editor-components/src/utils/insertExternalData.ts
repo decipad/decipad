@@ -16,6 +16,14 @@ type EasyExternalDataProps = {
   provider: ExternalProvider;
 };
 
+/**
+ * Inserts the database entry needed to query databases.
+ * It takes 2 different parameter types
+ * @see EasyExternalDataProps and InsertExternalDataProps
+ *
+ * EasyExternalDataProps allows you to send the editorId, url and provider,
+ * and we handle the string formatting for you.
+ */
 export const insertExternalData = async (
   props: InsertExternalDataProps | EasyExternalDataProps
 ) => {
