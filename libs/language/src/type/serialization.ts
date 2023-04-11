@@ -144,6 +144,10 @@ export function deserializeType(type: Type | SerializedType): Type {
           return t.functionPlaceholder(type.name, type.argCount);
         case 'type-error':
           return t.impossible(new InferError(type.errorCause));
+        case 'external':
+          return t.resolvable(
+            type.resolvedTo && deserializeType(type.resolvedTo)
+          );
       }
     })()
   );

@@ -72,6 +72,10 @@ export class Type {
   // Associates the type to a symbol
   symbol: string | null = null;
 
+  // External
+  external = false;
+  resolvedTo: Type | undefined;
+
   // Return the first type that has an error, or the last one.
   static combine(initialType: Type, ...types: CombineArg[]): Type {
     let lastNonErrorType = initialType;

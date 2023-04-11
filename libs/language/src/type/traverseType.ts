@@ -32,6 +32,10 @@ export function traverseType(
       });
     }
 
+    case 'external': {
+      return type.resolvedTo || type;
+    }
+
     case 'table':
     case 'row':
     case 'function': {

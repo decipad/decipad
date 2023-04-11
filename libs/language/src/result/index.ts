@@ -34,6 +34,8 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
     ? Interpreter.ResultUnknown | null
     : T extends 'type-error'
     ? Interpreter.ResultUnknown | null
+    : T extends 'external'
+    ? Interpreter.ResultExternal
     : never;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
 }

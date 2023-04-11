@@ -62,6 +62,9 @@ export function formatTypeInner(
       }
       return columnStr;
     }
+    case 'external': {
+      return '<external>';
+    }
     case 'type-error':
       return `Error: ${formatError(locale, type.errorCause)}`;
   }

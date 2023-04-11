@@ -32,6 +32,13 @@ export function narrowTypes(
   const s1 = serializeType(t1);
   const s2UnknownType = serializeType(t2);
 
+  // external data
+  if (s1.kind === 'external') {
+    if (s1.resolved) {
+      return narrowTypes(getDefined(t1.resolvedTo), t2, mutSymbols, errorPath);
+    }
+  }
+
   if (s1.kind === 'anything') return t2;
   if (s2UnknownType.kind === 'anything') return t1;
 
@@ -105,6 +112,10 @@ export function narrowTypes(
         return produce(t1, (type) => {
           type.cellType = narrowedCell;
         });
+      }
+
+      case 'external': {
+        throw new Error('external refs cannot be narrowed');
       }
 
       case 'table': {

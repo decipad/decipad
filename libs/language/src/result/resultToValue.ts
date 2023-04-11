@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
-import { fromJS, Range, Row, Scalar } from '../value';
+import { ExternalValue, fromJS, Range, Row, Scalar } from '../value';
 import {
   ResultBoolean,
   ResultColumn,
@@ -82,5 +82,8 @@ export const resultToValue = (result: Result.Result): Value => {
         ),
         rowType.rowCellNames
       );
+
+    case 'external':
+      return result.value as ExternalValue;
   }
 };

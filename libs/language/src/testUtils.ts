@@ -238,6 +238,10 @@ export const snapshotType = (type: Type | SerializedType): string => {
       return `date<${type.date}>`;
     }
 
+    case 'external': {
+      return `external<${type.resolved ? snapshotType(type.resolvedTo) : '?'}>`;
+    }
+
     case 'type-error': {
       return `InferError ${type.errorCause.errType}`;
     }

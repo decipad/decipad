@@ -86,14 +86,8 @@ export const inferExpression = wrap(
       }
       case 'externalref': {
         const [id] = expr.args;
-        const data = ctx.externalData.get(id);
-        if (data) {
-          return deserializeType(data.type);
-        }
-        return t.impossible(
-          new InferError({ errType: 'unknown-reference' }),
-          expr
-        );
+        const externalData = ctx.externalData.get(id);
+        return t.resolvable(externalData && deserializeType(externalData.type));
       }
       case 'literal': {
         const [litType] = expr.args;

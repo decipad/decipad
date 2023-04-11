@@ -47,6 +47,12 @@ export function formatResultPreview({ type, value }: Result.Result): string {
       })} through ${formatResultPreview({ type: innerType, value: end })})`;
     }
 
+    case 'external': {
+      return type.resolved
+        ? formatResultPreview({ type: type.resolvedTo, value })
+        : 'external';
+    }
+
     case 'type-error': {
       return formatError('en-US', type.errorCause);
     }

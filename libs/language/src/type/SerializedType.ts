@@ -20,7 +20,10 @@ export type SerializedType =
   | SerializedTypes.Nothing // No-op
   | SerializedTypes.Anything
   | SerializedTypes.Function
-  | SerializedTypes.TypeError;
+  | SerializedTypes.TypeError
+
+  // External
+  | SerializedTypes.External;
 
 export type SerializedTypeKind = SerializedType['kind'];
 

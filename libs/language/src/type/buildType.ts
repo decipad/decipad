@@ -139,3 +139,9 @@ export const impossible = (
     impossibleType.errorCause = errorCause;
     impossibleType.node = inNode;
   });
+
+export const resolvable = (resolvedTo?: Type): Type =>
+  produce(new Type(), (t) => {
+    t.external = true;
+    t.resolvedTo = resolvedTo;
+  });

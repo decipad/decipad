@@ -1,4 +1,5 @@
 import DeciNumber from '@decipad/number';
+import { ExternalValue } from '../value';
 
 export type ResultNumber = DeciNumber;
 export type ResultString = string;
@@ -11,6 +12,7 @@ export type ResultColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = OneResult[][];
 export type ResultUnknown = symbol;
+export type ResultExternal = ExternalValue;
 
 export type OneResult =
   | ResultNumber

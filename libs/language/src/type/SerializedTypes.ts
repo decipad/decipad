@@ -69,3 +69,33 @@ export type TypeError = {
     end?: Pos;
   };
 } & Common;
+
+// External
+
+type ResolvedType =
+  | Column
+  | Table
+  | Row
+  | Number
+  | Boolean
+  | String
+  | Date
+  | Range
+  | Nothing
+  | Anything
+  | Function
+  | TypeError;
+
+export type ExternalResolved = {
+  kind: 'external';
+  resolved: true;
+  resolvedTo: ResolvedType;
+} & Common;
+
+export type ExternalUnresolved = {
+  kind: 'external';
+  resolved: false;
+  resolvedTo: undefined;
+} & Common;
+
+export type External = ExternalResolved | ExternalUnresolved;
