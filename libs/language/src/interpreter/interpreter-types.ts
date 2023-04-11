@@ -23,4 +23,5 @@ export type OneResult =
   | ResultColumn
   | ResultRow
   | ResultTable
-  | ResultUnknown;
+  | ResultUnknown
+  | ResultExternal;
