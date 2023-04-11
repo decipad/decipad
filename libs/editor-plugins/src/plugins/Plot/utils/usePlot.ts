@@ -19,7 +19,7 @@ type StringSetter = (value: string) => void;
 export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   sourceVarNameOptions: string[];
   sourceExprRefOptions: string[];
-  columnNameOptions: string[];
+  columnNameOptions: Array<[string, string]>;
   setSourceVarName: StringSetter;
   setMarkType: StringSetter;
   setXColumnName: StringSetter;
@@ -70,6 +70,22 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   );
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
+
+  const allColumns = computer.getAllColumnsIndexedBy$.use(
+    source?.type.indexName
+  );
+  const mappedColumns = allColumns.map((column): [string, string] => {
+    const columnId = column.id;
+    const columnName =
+      (
+        computer.getSymbolOrTableDotColumn$.use(
+          element.sourceVarName,
+          columnId
+        ) || ''
+      ).split('.')[1] || '';
+
+    return [columnId, columnName];
+  });
 
   let spec = normalizePlotSpec(
     defaultPlotSpec(
@@ -127,8 +143,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
       sourceExprRefOptions: names.map((name) => name.exprRef),
-      columnNameOptions:
-        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      columnNameOptions: mappedColumns,
+      // (source?.type.kind === 'table' && source.type.columnNames) || [],
       setSourceVarName,
       setMarkType: setMarkType as StringSetter,
       setXColumnName,
@@ -155,7 +171,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setYColumnName,
       setY2ColumnName,
       shape,
-      source,
+      mappedColumns,
     ]
   );
 

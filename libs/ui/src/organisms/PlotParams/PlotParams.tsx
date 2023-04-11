@@ -75,7 +75,7 @@ export interface PlotParamsProps {
   readonly setSourceVarName: StringSetter;
   readonly markType: MarkType;
   readonly setMarkType: StringSetter;
-  readonly columnNameOptions: ReadonlyArray<string>;
+  readonly columnNameOptions: ReadonlyArray<[string, string]>;
   readonly xColumnName?: string;
   readonly setXColumnName: StringSetter;
   readonly yColumnName?: string;
@@ -217,10 +217,10 @@ export const PlotParams = ({
     switch (markType) {
       case 'arc': {
         if (!colorColumnName) {
-          setColorColumnName(columnNameOptions[0]);
+          setColorColumnName(columnNameOptions[0][1]);
         }
         if (!thetaColumnName) {
-          setThetaColumnName(columnNameOptions[1]);
+          setThetaColumnName(columnNameOptions[1][1]);
         }
         break;
       }
@@ -229,14 +229,14 @@ export const PlotParams = ({
       case 'point':
       case 'line': {
         if (!xColumnName) {
-          setXColumnName(columnNameOptions[0]);
+          setXColumnName(columnNameOptions[0][1]);
         }
         if (!yColumnName) {
-          setYColumnName(columnNameOptions[1]);
+          setYColumnName(columnNameOptions[1][1]);
         }
 
         if (!y2ColumnName && columnNameOptions.length > 2) {
-          setY2ColumnName(columnNameOptions[2]);
+          setY2ColumnName(columnNameOptions[2][1]);
         }
         break;
       }
@@ -382,10 +382,10 @@ export const PlotParams = ({
               return (
                 <MenuItem
                   key={columnNameOption}
-                  selected={colorColumnName === columnNameOption}
-                  onSelect={() => setColorColumnName(columnNameOption)}
+                  selected={colorColumnName === columnNameOption[1]}
+                  onSelect={() => setColorColumnName(columnNameOption[1])}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption[1]}</div>
                 </MenuItem>
               );
             })}
@@ -408,11 +408,11 @@ export const PlotParams = ({
           >
             {columnNameOptions.map((columnNameOption) => (
               <MenuItem
-                key={columnNameOption}
-                selected={thetaColumnName === columnNameOption}
-                onSelect={() => setThetaColumnName(columnNameOption)}
+                key={columnNameOption[1]}
+                selected={thetaColumnName === columnNameOption[1]}
+                onSelect={() => setThetaColumnName(columnNameOption[1])}
               >
-                <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                <div css={{ minWidth: '160px' }}>{columnNameOption[1]}</div>
               </MenuItem>
             ))}
           </MenuList>
@@ -505,11 +505,11 @@ export const PlotParams = ({
             >
               {columnNameOptions.map((columnNameOption) => (
                 <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setXColumnName(columnNameOption)}
-                  data-testid={`chart__settings__label__${columnNameOption}`}
+                  key={columnNameOption[1]}
+                  onSelect={() => setXColumnName(columnNameOption[1])}
+                  data-testid={`chart__settings__label__${columnNameOption[1]}`}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption[1]}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -525,11 +525,11 @@ export const PlotParams = ({
             >
               {columnNameOptions.map((columnNameOption) => (
                 <MenuItem
-                  key={columnNameOption}
-                  onSelect={() => setYColumnName(columnNameOption)}
-                  data-testid={`chart__settings__value__${columnNameOption}`}
+                  key={columnNameOption[1]}
+                  onSelect={() => setYColumnName(columnNameOption[1])}
+                  data-testid={`chart__settings__value__${columnNameOption[1]}`}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption[1]}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -551,7 +551,9 @@ export const PlotParams = ({
               >
                 {sortArrayWithNoneFirst(
                   columnNameOptions.map((columnNameOption) =>
-                    columnNameOption === yColumnName ? 'None' : columnNameOption
+                    columnNameOption[1] === yColumnName
+                      ? 'None'
+                      : columnNameOption[1]
                   )
                 ).map((columnNameOption) => (
                   <MenuItem
@@ -588,10 +590,10 @@ export const PlotParams = ({
             </MenuItem>
             {columnNameOptions.map((columnNameOption) => (
               <MenuItem
-                key={columnNameOption}
-                onSelect={() => setSizeColumnName(columnNameOption)}
+                key={columnNameOption[1]}
+                onSelect={() => setSizeColumnName(columnNameOption[1])}
               >
-                <div css={{ minWidth: '160px' }}>{columnNameOption}</div>
+                <div css={{ minWidth: '160px' }}>{columnNameOption[1]}</div>
               </MenuItem>
             ))}
           </MenuList>
