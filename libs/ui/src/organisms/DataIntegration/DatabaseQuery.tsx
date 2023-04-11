@@ -5,6 +5,8 @@ import { Sparkles, Warning } from '../../icons';
 import { p13Medium } from '../../primitives';
 
 interface DatabaseQueryProps {
+  connection?: 'success' | 'error';
+
   query: string;
   setQuery: (q: string) => void;
 
@@ -13,6 +15,8 @@ interface DatabaseQueryProps {
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
+  connection,
+
   query,
   setQuery,
 
@@ -23,11 +27,20 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
 
   return (
     <div css={wrapperStyles}>
-      <MessageBlock
-        type="success"
-        icon={<Sparkles />}
-        title="MYSQL Connection active"
-      />
+      {connection === 'success' && (
+        <MessageBlock
+          type="success"
+          icon={<Sparkles />}
+          title="Connection active"
+        />
+      )}
+      {connection === 'error' && (
+        <MessageBlock
+          type="error"
+          icon={<Sparkles />}
+          title="Connected failed"
+        />
+      )}
       <textarea
         {...(locked && { 'aria-details': 'locked' })}
         readOnly={locked}

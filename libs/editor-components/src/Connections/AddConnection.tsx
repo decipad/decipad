@@ -198,13 +198,18 @@ export const AddConnection: FC = () => {
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
-                error={store.states.connectionState?.message}
+                error={
+                  store.states.connectionState?.type === 'error'
+                    ? store.states.connectionState?.message
+                    : undefined
+                }
                 existingConnections={liveConnectionIDs}
                 values={store.dbOptions}
                 setValues={store.setDbOptions}
               />
             ) : store.stage === 'create-query' ? (
               <DatabaseQuery
+                connection={store.states.connectionState?.type}
                 query={store.dbOptions.query}
                 setQuery={(q) =>
                   store.setDbOptions({
