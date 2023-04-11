@@ -1,5 +1,6 @@
 import { ExternalProvider } from '@decipad/graphql-client';
 import { DbOptions } from '@decipad/ui';
+import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
@@ -26,7 +27,23 @@ interface CreateDataStore {
 
   stage: Stage;
   setStage: (v: Stage) => void;
+
+  abort: () => void;
 }
+
+const initialDbOptions: CreateDataStore['dbOptions'] = {
+  query: '',
+  connectionString: '',
+  existingConn: {
+    name: '',
+    id: '',
+  },
+};
+
+const initialStates: CreateDataStore['states'] = {
+  connectionState: undefined,
+  queryState: undefined,
+};
 
 /**
  * Returns the zustand store for the data integrations creation.
@@ -46,14 +63,7 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
   connectionType: undefined,
   setConnectionType: (v) => set(() => ({ connectionType: v })),
 
-  dbOptions: {
-    query: '',
-    connectionString: '',
-    existingConn: {
-      name: '',
-      id: '',
-    },
-  },
+  dbOptions: initialDbOptions,
   setDbOptions: (v) =>
     set(() => ({
       dbOptions: {
@@ -62,10 +72,7 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
       },
     })),
 
-  states: {
-    connectionState: undefined,
-    queryState: undefined,
-  },
+  states: initialStates,
   setStates: (v) =>
     set(() => ({
       states: {
@@ -78,4 +85,12 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
   stage: 'pick-source',
   setStage: (v) => set(() => ({ stage: v })),
+
+  abort: () =>
+    set(() => ({
+      stage: 'pick-source',
+      states: cloneDeep(initialStates),
+      dbOptions: cloneDeep(initialDbOptions),
+      open: false,
+    })),
 }));

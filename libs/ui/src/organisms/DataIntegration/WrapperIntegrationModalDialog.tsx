@@ -14,6 +14,8 @@ interface WrapperIntegrationModalDialogProps {
   tabStage?: Stages | undefined;
   onTabClick?: (s: Stages) => void;
 
+  onAbort: () => void;
+
   onConnect: () => void;
   isConnectShown?: boolean;
   isConnectDisabled?: boolean;
@@ -26,6 +28,7 @@ export const WrapperIntegrationModalDialog: FC<
   isConnectShown = false,
   isConnectDisabled = false,
   onConnect,
+  onAbort,
   showTabs = false,
   tabStage = undefined,
   onTabClick = noop,
@@ -67,7 +70,9 @@ export const WrapperIntegrationModalDialog: FC<
       {children}
       <div css={bottomBarStyles}>
         <div>
-          <Button type="primary">Abort</Button>
+          <Button type="primary" onClick={onAbort}>
+            Abort
+          </Button>
         </div>
         <div>
           <Button type="text">Contact Support</Button>

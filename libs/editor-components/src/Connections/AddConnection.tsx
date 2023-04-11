@@ -79,7 +79,7 @@ export const AddConnection: FC = () => {
         const liveConId = await insertLiveConnection({
           computer,
           editor,
-          source: 'mysql',
+          source: store.connectionType,
           url: store.dbOptions.connectionString,
         });
 
@@ -184,6 +184,7 @@ export const AddConnection: FC = () => {
             showTabs={store.stage !== 'pick-source'}
             tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
             onTabClick={store.setStage}
+            onAbort={store.abort}
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
