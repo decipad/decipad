@@ -231,9 +231,8 @@ export class MappedColumn
     return this.values.map((value) => value.getData());
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  lowLevelGet(..._keys: number[]): Value {
-    throw new Error('Method not implemented.');
+  lowLevelGet(...keys: number[]) {
+    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
   }
 
   get dimensions() {
@@ -273,10 +272,10 @@ export class FilteredColumn
     return this.values.map((value) => value.getData());
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  lowLevelGet(..._keys: number[]): Value {
-    throw new Error('Method not implemented.');
+  lowLevelGet(...keys: number[]) {
+    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
   }
+
   get dimensions() {
     const contents = this.values[0];
 
