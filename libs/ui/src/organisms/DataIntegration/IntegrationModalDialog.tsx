@@ -29,7 +29,7 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
             key={source.name}
             onClick={() => onSelectSource(source.provider)}
           >
-            <div>{source.icon}</div>
+            {source.icon}
             <span>{source.name}</span>
           </div>
         ))}
@@ -89,6 +89,10 @@ const dataCardStyles = css({
   div: {
     width: '32px',
     height: '32px',
+  },
+
+  img: {
+    height: '24px',
   },
 });
 
