@@ -18,7 +18,7 @@ import { useEditorElements } from '../hooks/useEditorElements';
 import { insertExternalData } from '../utils/insertExternalData';
 import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
-import { useConnectionStore } from '.';
+import { ProviderList, useConnectionStore } from '.';
 
 // Copied from 'editor-plugins' -> Refactor this out.
 export const errorFromFetchResult = async (resp: Response): Promise<Error> => {
@@ -62,7 +62,7 @@ export const AddConnection: FC = () => {
           }`,
           padId: editor.id,
           externalId: store.dbOptions.connectionString,
-          provider: 'mysql' as ExternalProvider,
+          provider: 'postgresql' as ExternalProvider,
         });
 
         store.setExternalDataSource(newExternalData.dataUrl || undefined);
@@ -70,7 +70,6 @@ export const AddConnection: FC = () => {
         const importedResult = await tryImport({
           computer,
           url: new URL(newExternalData.dataUrl ?? ''),
-          provider: 'mysql',
         }).catch(() => {
           store.setStates({
             connectionState: {
@@ -194,11 +193,13 @@ export const AddConnection: FC = () => {
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
-                onSelectSource={() => {
-                  // TODO: Let child component defined what connection type they are.
-                  store.setConnectionType('sql');
+                onSelectSource={(provider) => {
+                  if (provider) {
+                    store.setConnectionType(provider as ExternalProvider);
+                  }
                   store.setStage('connect');
                 }}
+                dataSources={ProviderList}
               />
             ) : store.stage === 'connect' ? (
               <DatabaseConnectionScreen
