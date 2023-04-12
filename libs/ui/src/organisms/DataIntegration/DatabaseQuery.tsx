@@ -11,7 +11,7 @@ interface DatabaseQueryProps {
   setQuery: (q: string) => void;
 
   state?: 'error' | 'success';
-  errorMessage?: string;
+  message?: string;
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
@@ -21,7 +21,7 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
   setQuery,
 
   state,
-  errorMessage,
+  message,
 }) => {
   const [locked, setLocked] = useState(state === 'success');
 
@@ -51,13 +51,13 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
-      {state === 'error' ? (
+      {state ? (
         <MessageBlock
-          type="error"
-          icon={<Warning />}
-          title="Query Error: "
+          type={state}
+          icon={state === 'error' ? <Warning /> : <Sparkles />}
+          title={state === 'error' ? 'Query error: ' : 'Success: '}
           message={
-            errorMessage ??
+            message ??
             'An error has occured, check your syntax or contact support'
           }
         />

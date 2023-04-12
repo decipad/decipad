@@ -170,7 +170,7 @@ export const AddConnection: FC = () => {
                 query: q,
               })
             }
-            errorMessage={store.states.queryState?.message}
+            message={store.states.queryState?.message}
             state={store.states.queryState?.type}
           />
         ) : (
