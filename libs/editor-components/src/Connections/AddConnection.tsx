@@ -82,6 +82,7 @@ export const AddConnection: FC = () => {
         return;
       }
 
+      store.setExternalDataSource(externalDataId);
       const liveConId = await insertLiveConnection({
         computer,
         editor,
