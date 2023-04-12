@@ -16,7 +16,7 @@ import {
   simplifyComputeResponse,
   testProgram as makeTestProgram,
 } from '../testUtils';
-import { ComputeRequestWithExternalData, UserParseError } from '../types';
+import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 
 const testProgram = getIdentifiedBlocks(
@@ -27,7 +27,7 @@ const testProgram = getIdentifiedBlocks(
 );
 let computer: Computer;
 beforeEach(() => {
-  computer = new Computer({ requestDebounceMs: 0 });
+  computer = new Computer();
 });
 
 const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
@@ -461,8 +461,6 @@ it('regression: can describe tables correctly', async () => {
     ),
   });
 
-  await timeout(100);
-
   expect(res).toMatchInlineSnapshot(`
     Array [
       "block-0 -> [[\\"A\\", \\"B\\"], [\\"c\\", \\"d\\"]]",
@@ -481,12 +479,10 @@ it('regression: can describe partially good tables', async () => {
     ),
   });
 
-  await timeout(100);
-
   expect(res).toMatchInlineSnapshot(`
     Array [
       "block-0 -> [[\\"c\\", \\"d\\"]]",
-      "block-1 -> The function + cannot be called with (number, string)",
+      "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
       "block-2 -> [\\"c\\", \\"d\\"]",
     ]
   `);
@@ -561,10 +557,9 @@ describe('getVarBlockId$', () => {
 describe('can retrieve columns indexed by a table', () => {
   let computer: Computer;
   beforeEach(async () => {
-    computer = new Computer({ requestDebounceMs: 0 });
-    computer.pushCompute({
-      program: getIdentifiedBlocks(
-        `Table = {  }`,
+    computer = new Computer({
+      initialProgram: getIdentifiedBlocks(
+        `Table = { }`,
         'Table.Xs = [10, 20, 30]',
         `Table.Xs * 2`
       ),
@@ -584,10 +579,8 @@ describe('can retrieve columns indexed by a table', () => {
 });
 
 it('can list tables and columns', async () => {
-  const computer = new Computer({ requestDebounceMs: 0 });
-
-  computer.pushCompute({
-    program: getIdentifiedBlocks(
+  const computer = new Computer({
+    initialProgram: getIdentifiedBlocks(
       `table = { A = [1], B = ["a"] }`,
       `table.C = [date(2020-01-01)]`,
       `anotherVar = "Not a table"`
@@ -701,29 +694,6 @@ it('can get table/column data by block id', async () => {
   expect(
     computer.getSymbolOrTableDotColumn$.get('block-0', 'block-1')
   ).toMatchInlineSnapshot(`"Table.Xs"`);
-});
-
-it('can stream imperative errors', async () => {
-  let error: UserParseError | undefined;
-
-  computer.getImperativeParseError$.observe('1').subscribe((item) => {
-    error = item;
-  });
-
-  computer.imperativelySetParseError('1', { elementId: '1', error: 'err' });
-
-  await timeout(0);
-
-  expect(error).toMatchInlineSnapshot(`
-    Object {
-      "elementId": "1",
-      "error": "err",
-    }
-  `);
-
-  computer.imperativelyUnsetParseError('1');
-  await timeout(0);
-  expect(error).toEqual(undefined);
 });
 
 it('formats stuff', () => {

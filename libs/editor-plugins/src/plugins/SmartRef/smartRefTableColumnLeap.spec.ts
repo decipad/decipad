@@ -191,25 +191,20 @@ it('supports a table column named the same as the table (4 - defined after)', as
     await run(
       mkTable(
         'TableName',
-        'Column2',
-        'TableName.Column1 + 1',
         'TableName',
-        '99999'
+        'lookup(TableName, TableName.Column1 == 1).Column1 + 41'
       )
     )
   ).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": table<Column1 = number, Column2 = number, TableName = number>,
+        "type": table<Column1 = number, TableName = number>,
         "value": Array [
           Array [
             DeciNumber(1),
           ],
           Array [
-            DeciNumber(2),
-          ],
-          Array [
-            DeciNumber(99999),
+            DeciNumber(42),
           ],
         ],
       },
@@ -222,13 +217,7 @@ it('supports a table column named the same as the table (4 - defined after)', as
       Object {
         "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber(2),
-        ],
-      },
-      Object {
-        "type": column<number, indexed by TableName>,
-        "value": Array [
-          DeciNumber(99999),
+          DeciNumber(42),
         ],
       },
     ]
@@ -285,7 +274,7 @@ const run = async (...elements: MyValue[number][]) => {
 
   Editor.normalize(editor as BaseEditor, { force: true });
 
-  const computer = new Computer({ requestDebounceMs: 0 });
+  const computer = new Computer();
   const program = await editorToProgram(editor, computer);
 
   computer.pushCompute(program);

@@ -7,6 +7,13 @@ export default gql`
     csv
     json
     arrow
+    sqlite
+    postgresql
+    mysql
+    oracledb
+    cockroachdb
+    redshift
+    mariadb
   }
 
   type ExternalKey {
@@ -38,7 +45,6 @@ export default gql`
     name: String!
     padId: ID!
     provider: ExternalProvider!
-    externalId: String!
     dataUrl: String
     authUrl: String
     access: ExternalDataSourceAccess!

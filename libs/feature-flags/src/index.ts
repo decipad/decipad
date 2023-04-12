@@ -1,5 +1,6 @@
 export const availableFlags = [
   'INPUT_COPY',
+  'DOWNLOAD_CHART',
   'INLINE_BUBBLES',
   'CODE_LINE_NAME_SEPARATED',
   'SKETCH',
@@ -18,6 +19,10 @@ export const availableFlags = [
   'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
+  'LIVE_QUERY',
+
+  // The pop up modal that allows users to create connections and queries.
+  'INTEGRATIONS_MODEL_DIALOG',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

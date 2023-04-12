@@ -19,6 +19,9 @@ import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { ExternalProvider } from '@decipad/graphql-client';
+import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
+import { insertExternalData } from '../utils/insertExternalData';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;
@@ -33,11 +36,14 @@ export interface InsertLiveConnectionProps {
   identifyIslands?: boolean;
 }
 
+/**
+ * returns the ID of the live connection block or undefined if error.
+ */
 const justInsertLiveConnection = async ({
   editor,
   source,
   url,
-}: InsertLiveConnectionProps) => {
+}: InsertLiveConnectionProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
     const { hasAccess, exists, isPublic } = await getNotebook(docId);
@@ -74,6 +80,7 @@ const justInsertLiveConnection = async ({
   insertNodes(editor, liveConnEl, {
     at: requirePathBelowBlock(editor, selection.anchor.path),
   });
+  return liveConnEl.id;
 };
 
 const identifyIslandsAndThenInsertLiveConnection = async ({
@@ -143,15 +150,32 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
   ).then(noop);
 };
 
+/**
+ * Returns the ID of the live connection or undefined.
+ */
 export const insertLiveConnection = async (
   props: InsertLiveConnectionProps
-): Promise<void> => {
+): Promise<string | undefined> => {
   const { editor, url, identifyIslands } = props;
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
     if (identifyIslands) {
-      return identifyIslandsAndThenInsertLiveConnection(props);
+      await identifyIslandsAndThenInsertLiveConnection(props);
+      return;
+    }
+    if (needsToCreateExternalData(props)) {
+      const externalData = await insertExternalData({
+        name: `data-source/${props.editor.id}/${props.source}/${props.url}`,
+        padId: props.editor.id,
+        externalId: props.url ?? '',
+        provider: getDefined(props.source) as ExternalProvider,
+      });
+      return justInsertLiveConnection({
+        ...props,
+        url: getDefined(externalData.dataUrl),
+      });
     }
     return justInsertLiveConnection(props);
   }
+  return undefined;
 };
