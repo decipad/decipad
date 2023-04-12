@@ -15,11 +15,12 @@ import {
   getNextNode,
   getNodeString,
   getPreviousNode,
+  insertText,
   isElement,
   isText,
 } from '@udecode/plate';
 import { debounceTime, filter } from 'rxjs';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -63,10 +64,25 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useTEditorRef();
   const path = useNodePath(element);
-  const mutateLastSeen = usePathMutatorCallback(
+  const setLastSeenVariableName = usePathMutatorCallback(
     editor,
     path,
     'lastSeenVariableName'
+  );
+  const mutateLastSeenVariableName = useCallback(
+    (newLastSeenVariableName: string) => {
+      const currentmutateLastSeenVariableNameText = getNodeString(element);
+      if (
+        path &&
+        currentmutateLastSeenVariableNameText !== newLastSeenVariableName
+      ) {
+        insertText(editor, newLastSeenVariableName, { at: path });
+      }
+      if (element.lastSeenVariableName !== newLastSeenVariableName) {
+        setLastSeenVariableName(newLastSeenVariableName);
+      }
+    },
+    [editor, element, path, setLastSeenVariableName]
   );
 
   const computer = useComputer();
@@ -93,8 +109,11 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
       .pipe(filter((name) => !!name));
 
     const sub = symbolName$.subscribe((debouncedSymbolName) => {
-      if (debouncedSymbolName !== element.lastSeenVariableName) {
-        mutateLastSeen(debouncedSymbolName);
+      if (
+        debouncedSymbolName != null &&
+        debouncedSymbolName !== element.lastSeenVariableName
+      ) {
+        mutateLastSeenVariableName(debouncedSymbolName);
       }
     });
 
@@ -104,7 +123,7 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     element.blockId,
     element.columnId,
     element.lastSeenVariableName,
-    mutateLastSeen,
+    mutateLastSeenVariableName,
   ]);
 
   return (
