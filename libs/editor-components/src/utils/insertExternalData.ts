@@ -10,7 +10,7 @@ import { getDefined } from '@decipad/utils';
 type InsertExternalDataProps =
   CreateExternalDataSourceMutationVariables['dataSource'];
 
-type EasyExternalDataProps = {
+export type EasyExternalDataProps = {
   editorId: string;
   url: string;
   provider: ExternalProvider;

@@ -57,7 +57,7 @@ export const execute = ({
   deleteFragment,
   select = true,
 }: ExecuteProps): void => {
-  const dataIntegrationStore = useConnectionStore.getState();
+  const { changeOpen } = useConnectionStore.getState();
 
   switch (command) {
     case 'structured-input':
@@ -104,7 +104,7 @@ export const execute = ({
       insertDataViewBelow(editor, path);
       break;
     case 'open-integration':
-      dataIntegrationStore.changeOpen(true);
+      changeOpen(true);
       break;
     case 'live-query':
       insertLiveQueryBelow(editor, path, getAvailableIdentifier);

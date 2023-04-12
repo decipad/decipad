@@ -11,28 +11,17 @@ import {
 import { ELEMENT_LIVE_CONNECTION, useTEditorRef } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
-import { tryImport } from '@decipad/import';
 import { useSession } from 'next-auth/react';
 import { ExternalProvider } from '@decipad/graphql-client';
-import { useEditorElements } from '../hooks/useEditorElements';
-import { insertExternalData } from '../utils/insertExternalData';
+import { useEditorElements } from '../hooks';
 import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
-import { ProviderList, useConnectionStore } from '.';
-
-// Copied from 'editor-plugins' -> Refactor this out.
-export const errorFromFetchResult = async (resp: Response): Promise<Error> => {
-  const respText = await resp.text();
-  try {
-    const respJson = JSON.parse(respText);
-    if ('message' in respJson) {
-      return new Error(respJson.message);
-    }
-  } catch (err) {
-    // do nothing
-  }
-  throw new Error(respText);
-};
+import {
+  attemptConnection,
+  fetchQuery,
+  ProviderList,
+  useConnectionStore,
+} from '.';
 
 export const AddConnection: FC = () => {
   const store = useConnectionStore();
@@ -51,52 +40,7 @@ export const AddConnection: FC = () => {
   const onConnectDb = useCallback(async () => {
     if (!session.data?.user?.id) return;
 
-    if (store.stage === 'connect') {
-      if (store.dbOptions.dbConnType === 'url') {
-        const newExternalData = await insertExternalData({
-          editorId: editor.id,
-          url: store.dbOptions.connectionString,
-          provider: store.connectionType || ExternalProvider.Postgresql,
-        });
-
-        store.setExternalDataSource(newExternalData.dataUrl || undefined);
-
-        const importedResult = await tryImport({
-          computer,
-          url: new URL(newExternalData.dataUrl ?? ''),
-        }).catch(() => {
-          store.setStates({
-            connectionState: {
-              type: 'error',
-              message: 'There has been an error connecting to the database',
-            },
-          });
-        });
-
-        // We could not connect to the database.
-        if (!importedResult) return;
-
-        const liveConId = await insertLiveConnection({
-          computer,
-          editor,
-          source: store.connectionType,
-          url: store.dbOptions.connectionString,
-        });
-
-        if (liveConId) {
-          store.setStates({
-            connectionState: {
-              type: 'success',
-              message: 'Connected successfully',
-            },
-          });
-          store.setStage('create-query');
-          store.setDbOptions({
-            existingConn: { name: 'New connection', id: liveConId },
-          });
-        }
-        return;
-      }
+    if (store.stage === 'connect' && store.connectionType) {
       if (store.dbOptions.dbConnType === 'existing-conn') {
         const existingLiveCon = liveConnections.find(
           (l) => l.id === store.dbOptions.existingConn.id
@@ -114,33 +58,52 @@ export const AddConnection: FC = () => {
 
         store.setExternalDataSource(existingLiveCon?.url);
         store.setStage('create-query');
-      }
-    }
-
-    if (store.stage === 'create-query') {
-      const queryRes = await fetch(store.externalDataSource || '', {
-        body: store.dbOptions.query,
-        method: 'POST',
-      });
-
-      // If the query is no good;
-      if (!queryRes.ok) {
-        const err = await errorFromFetchResult(queryRes);
-        store.setStates({
-          queryState: {
-            type: 'error',
-            message: err.message,
-          },
-        });
         return;
       }
 
-      store.setStates({
-        queryState: {
-          type: 'success',
-          message: 'Query all good',
+      const externalDataId = await attemptConnection(
+        {
+          editorId: editor.id,
+          url: store.dbOptions.connectionString,
+          provider: store.connectionType,
         },
+        computer
+      );
+
+      const liveConId = await insertLiveConnection({
+        computer,
+        editor,
+        source: store.connectionType,
+        url: externalDataId,
       });
+
+      if (liveConId) {
+        store.setStates({
+          connectionState: {
+            type: 'success',
+            message: 'Connected successfully',
+          },
+        });
+        store.setStage('create-query');
+        store.setDbOptions({
+          existingConn: { name: 'New connection', id: liveConId },
+        });
+      }
+      return;
+    }
+
+    if (store.stage === 'create-query' && store.externalDataSource) {
+      const queryState = await fetchQuery(
+        store.externalDataSource,
+        store.dbOptions.query
+      );
+
+      store.setStates({
+        queryState,
+      });
+
+      // We don't want to create a live query if the query is wrong.
+      if (queryState?.type !== 'success') return;
 
       insertLiveQueryBelow(
         editor,
