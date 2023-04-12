@@ -71,11 +71,22 @@ export const AddConnection: FC = () => {
         computer
       );
 
+      if (!externalDataId) {
+        store.setStates({
+          connectionState: {
+            type: 'error',
+            message:
+              'Cannot connect to this database, check your connection details',
+          },
+        });
+        return;
+      }
+
       const liveConId = await insertLiveConnection({
         computer,
         editor,
         source: store.connectionType,
-        url: externalDataId,
+        url: store.dbOptions.connectionString,
       });
 
       if (liveConId) {
