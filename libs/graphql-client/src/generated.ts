@@ -818,7 +818,7 @@ export type ChangeWorkspaceAccessLevelMutationVariables = Exact<{
 }>;
 
 
-export type ChangeWorkspaceAccessLevelMutation = { __typename?: 'Mutation', unshareWorkspaceWithUser?: { __typename?: 'Workspace', id: string } | null, shareWorkspaceWithEmail: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } }> | null } | null } };
+export type ChangeWorkspaceAccessLevelMutation = { __typename?: 'Mutation', shareWorkspaceWithEmail: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } }> | null } | null } };
 
 export type CreateExternalDataSourceMutationVariables = Exact<{
   dataSource: ExternalDataSourceCreateInput;
@@ -1264,9 +1264,6 @@ export function useAttachFileToNotebookMutation() {
 };
 export const ChangeWorkspaceAccessLevelDocument = gql`
     mutation ChangeWorkspaceAccessLevel($workspaceId: ID!, $userId: ID!, $email: String!, $permissionType: PermissionType!, $canComment: Boolean!) {
-  unshareWorkspaceWithUser(id: $workspaceId, userId: $userId) {
-    id
-  }
   shareWorkspaceWithEmail(
     id: $workspaceId
     email: $email

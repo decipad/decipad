@@ -5,10 +5,6 @@ mutation ChangeWorkspaceAccessLevel(
   $permissionType: PermissionType!
   $canComment: Boolean!
 ) {
-  unshareWorkspaceWithUser(id: $workspaceId, userId: $userId) {
-    id
-  }
-
   shareWorkspaceWithEmail(
     id: $workspaceId
     email: $email
