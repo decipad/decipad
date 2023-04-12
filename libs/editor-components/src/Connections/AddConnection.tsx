@@ -62,10 +62,17 @@ export const AddConnection: FC = () => {
         return;
       }
 
+      // Creates an SQL connection string from credentials, or uses the one the user gave.
+      const { username, password, host, port, database } = store.dbOptions;
+      const connectionString =
+        store.dbOptions.dbConnType === 'url'
+          ? store.dbOptions.connectionString
+          : `${store.connectionType}://${username}:${password}@${host}:${port}/${database}`;
+
       const externalDataId = await attemptConnection(
         {
           editorId: editor.id,
-          url: store.dbOptions.connectionString,
+          url: connectionString,
           provider: store.connectionType,
         },
         computer
@@ -87,7 +94,7 @@ export const AddConnection: FC = () => {
         computer,
         editor,
         source: store.connectionType,
-        url: store.dbOptions.connectionString,
+        url: connectionString,
       });
 
       if (liveConId) {

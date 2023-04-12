@@ -7,10 +7,19 @@ import { Table, Warning } from '../../icons';
 
 export type DbOptions = {
   connectionString: string;
+
+  // Credential connection
+  host: string;
+  username: string;
+  password: string;
+  database: string;
+  port: string;
+
   existingConn: {
     name: string;
     id: string;
   };
+
   dbConnType?: 'url' | 'credentials' | 'existing-conn';
 
   query: string;
@@ -65,20 +74,36 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
       <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
 
       <div css={inputFieldWrapper}>
+        <label css={labelStyles}>Host</label>
+        <input
+          css={extraInputStyles(values.dbConnType, 'credentials')}
+          placeholder="www.mydatabase.com"
+          onFocus={() => setValues({ dbConnType: 'credentials' })}
+          value={values.host}
+          onChange={(e) => setValues({ host: e.target.value })}
+        />
+      </div>
+
+      <div css={inputFieldWrapper}>
         <label css={labelStyles}>Username</label>
         <input
           css={extraInputStyles(values.dbConnType, 'credentials')}
           placeholder="admin..."
           onFocus={() => setValues({ dbConnType: 'credentials' })}
+          value={values.username}
+          onChange={(e) => setValues({ username: e.target.value })}
         />
       </div>
 
       <div css={inputFieldWrapper}>
         <label css={labelStyles}>Password</label>
         <input
+          type="password"
           css={extraInputStyles(values.dbConnType, 'credentials')}
           placeholder="password..."
           onFocus={() => setValues({ dbConnType: 'credentials' })}
+          value={values.password}
+          onChange={(e) => setValues({ password: e.target.value })}
         />
       </div>
 
@@ -88,6 +113,8 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
           css={extraInputStyles(values.dbConnType, 'credentials')}
           placeholder="my_database..."
           onFocus={() => setValues({ dbConnType: 'credentials' })}
+          value={values.database}
+          onChange={(e) => setValues({ database: e.target.value })}
         />
       </div>
 
@@ -97,6 +124,8 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
           css={extraInputStyles(values.dbConnType, 'credentials')}
           placeholder="5432..."
           onFocus={() => setValues({ dbConnType: 'credentials' })}
+          value={values.port}
+          onChange={(e) => setValues({ port: e.target.value })}
         />
       </div>
 
@@ -161,7 +190,7 @@ const wrapperStyles = css({
   gridTemplateColumns: '1fr 1fr',
   gridColumnGap: '10px',
 
-  gridTemplateRows: '1.2fr 0.1fr 1fr 1fr 0.2fr 1fr',
+  gridTemplateRows: '1.2fr 0.1fr 1fr 1fr 1fr',
   gridRowGap: '10px',
 });
 

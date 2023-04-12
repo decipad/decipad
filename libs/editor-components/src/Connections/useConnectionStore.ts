@@ -41,6 +41,11 @@ interface CreateDataStore {
 const initialDbOptions: CreateDataStore['dbOptions'] = {
   query: '',
   connectionString: '',
+  host: '',
+  username: '',
+  password: '',
+  database: '',
+  port: '',
   existingConn: {
     name: '',
     id: '',

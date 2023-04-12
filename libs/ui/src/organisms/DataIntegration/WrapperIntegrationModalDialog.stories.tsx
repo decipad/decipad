@@ -110,6 +110,11 @@ export const DataIntegrationScreen: Story<
 
 let existingConn: DbOptions = {
   connectionString: '',
+  host: '',
+  port: '',
+  username: '',
+  password: '',
+  database: '',
   existingConn: {
     name: '',
     id: '',
