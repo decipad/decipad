@@ -1,7 +1,7 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { noop } from '@decipad/utils';
-import { grey100, grey300, grey700, p15Medium } from '../../primitives';
+import { cssVar, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
 
@@ -102,10 +102,10 @@ const wrapperStyles = css({
   padding: '32px',
   gap: '12px',
 
-  border: `1px solid ${grey100.hex}`,
+  border: `1px solid ${cssVar('highlightColor')}`,
   borderRadius: '12px',
 
-  backgroundColor: 'white',
+  backgroundColor: cssVar('backgroundColor'),
 });
 
 const tabStyles = css({
@@ -115,17 +115,17 @@ const tabStyles = css({
     padding: '8px 10px',
     borderTopLeftRadius: '6px',
     borderTopRightRadius: '6px',
-    borderBottom: `1px solid ${grey300.hex}`,
+    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
   },
   'div[aria-selected]': {
     borderWidth: '1px 1px 0px 1px',
     borderStyle: 'solid',
-    borderColor: grey300.hex,
+    borderColor: cssVar('strongerHighlightColor'),
   },
 });
 
 const titleStyles = css(p15Medium, {
-  color: grey700.rgb,
+  color: cssVar('normalTextColor'),
   height: '30px',
 
   width: '100%',
@@ -138,7 +138,7 @@ const titleStyles = css(p15Medium, {
     verticalAlign: 'center',
     flexShrink: 0,
     flexBasis: '120px',
-    borderBottom: `1px solid ${grey300.hex}`,
+    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
   },
 });
 
@@ -151,7 +151,7 @@ const iconStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'end',
-  borderBottom: `1px solid ${grey300.hex}`,
+  borderBottom: `1px solid ${cssVar('evenStrongerHighlightColor')}`,
 
   div: {
     width: '16px',
@@ -161,7 +161,7 @@ const iconStyles = css({
 
 export const dividerStyles = css({
   width: '100%',
-  border: `1px solid ${grey100.hex}`,
+  border: `1px solid ${cssVar('highlightColor')}`,
   borderRadius: '4px',
 });
 

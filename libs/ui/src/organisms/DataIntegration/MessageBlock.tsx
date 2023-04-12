@@ -1,12 +1,6 @@
 import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
-import {
-  brand300,
-  p12Bold,
-  p12Regular,
-  red50,
-  yellow100,
-} from '../../primitives';
+import { cssVar, p12Bold, p12Regular } from '../../primitives';
 
 interface MessageBlockProps {
   type: 'success' | 'warning' | 'error';
@@ -38,10 +32,10 @@ const wrapperStyles = (type: MessageBlockProps['type']) =>
     width: '100%',
     backgroundColor:
       type === 'error'
-        ? red50.rgb
+        ? cssVar('errorBlockError')
         : type === 'warning'
-        ? yellow100.rgb
-        : brand300.rgb,
+        ? cssVar('errorBlockWarning')
+        : cssVar('toastOk'),
 
     display: 'flex',
     alignItems: 'center',

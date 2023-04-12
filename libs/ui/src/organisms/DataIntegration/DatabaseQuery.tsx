@@ -2,7 +2,7 @@ import { FC, useState } from 'react';
 import { css } from '@emotion/react';
 import { inputStyles, MessageBlock } from '.';
 import { Sparkles, Warning } from '../../icons';
-import { p13Medium } from '../../primitives';
+import { cssVar, p13Medium } from '../../primitives';
 
 interface DatabaseQueryProps {
   connection?: 'success' | 'error';
@@ -87,6 +87,6 @@ const textareaStyles = css(p13Medium, {
   paddingTop: '12px',
   paddingBottom: '12px',
   '&[aria-details="locked"]': {
-    border: '1px solid green',
+    border: `1px solid ${cssVar('toastOk')}`,
   },
 });

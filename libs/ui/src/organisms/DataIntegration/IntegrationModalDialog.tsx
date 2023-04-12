@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Warning } from '../../icons';
-import { grey100, grey300, p12Medium, p13Bold } from '../../primitives';
+import { cssVar, p12Medium, p13Bold } from '../../primitives';
 import { MessageBlock } from './MessageBlock';
 
 interface DataSource {
@@ -84,7 +84,7 @@ const dataCardStyles = css({
   gap: '12px',
 
   borderRadius: '6px',
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
 
   div: {
     width: '32px',
@@ -99,7 +99,7 @@ const dataCardStyles = css({
 const importFileWrapperStyles = css({
   width: '100%',
 
-  backgroundColor: grey100.rgb,
+  backgroundColor: cssVar('highlightColor'),
   borderRadius: '6px',
 
   display: 'flex',
@@ -116,10 +116,10 @@ const importFileTopbarStyles = css({
 });
 
 export const inputStyles = css({
-  background: 'white',
+  background: cssVar('backgroundColor'),
   borderRadius: '6px',
   padding: '6px 12px',
-  border: `1px solid ${grey300.hex}`,
+  border: `1px solid ${cssVar('strongerHighlightColor')}`,
 
   width: '100%',
 });
