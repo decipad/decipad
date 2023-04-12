@@ -2,6 +2,7 @@
 import { css } from '@emotion/react';
 import * as RadixDialog from '@radix-ui/react-dialog';
 import { FC, ReactNode } from 'react';
+import { showTransition } from '../../primitives';
 
 interface DialogProps {
   open: boolean;
@@ -26,7 +27,7 @@ const overlayStyles = css({
   backgroundColor: 'rgba(22, 31, 44, 0.16);',
   position: 'fixed',
   inset: 0,
-  animation: 'overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1)',
+  animation: showTransition,
 });
 
 const contentStyles = css({
