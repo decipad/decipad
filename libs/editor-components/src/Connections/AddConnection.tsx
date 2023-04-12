@@ -1,10 +1,9 @@
 import { FC, useCallback, useMemo } from 'react';
 
-// eslint-disable-next-line import/no-extraneous-dependencies
-import * as Dialog from '@radix-ui/react-dialog';
 import {
   DatabaseConnectionScreen,
   DatabaseQuery,
+  Dialog,
   IntegrationModalDialog,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
@@ -37,6 +36,8 @@ export const AddConnection: FC = () => {
     [liveConnections]
   );
 
+  // Handles creation of connection and queries as the user moves through
+  // the dialog.
   const onConnectDb = useCallback(async () => {
     if (!session.data?.user?.id) return;
 
@@ -116,78 +117,54 @@ export const AddConnection: FC = () => {
   }, [computer, editor, session.data?.user?.id, store, liveConnections]);
 
   return (
-    <Dialog.Root open={store.open} onOpenChange={store.changeOpen}>
-      <Dialog.Portal>
-        <Dialog.Overlay
-          css={{
-            backgroundColor: 'rgba(22, 31, 44, 0.16);',
-            position: 'fixed',
-            inset: 0,
-            animation: 'overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1)',
-          }}
-        />
-        <Dialog.Content
-          css={{
-            position: 'fixed',
-            top: '50%',
-            left: '50%',
-            transform: 'translate(-50%, -50%)',
-            zIndex: 9999,
-
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          <WrapperIntegrationModalDialog
-            onConnect={onConnectDb}
-            isConnectShown={true}
-            isConnectDisabled={false}
-            title="Import Data"
-            showTabs={store.stage !== 'pick-source'}
-            tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
-            onTabClick={store.setStage}
-            onAbort={store.abort}
-          >
-            {store.stage === 'pick-source' ? (
-              <IntegrationModalDialog
-                onSelectSource={(provider) => {
-                  if (provider) {
-                    store.setConnectionType(provider as ExternalProvider);
-                  }
-                  store.setStage('connect');
-                }}
-                dataSources={ProviderList}
-              />
-            ) : store.stage === 'connect' ? (
-              <DatabaseConnectionScreen
-                error={
-                  store.states.connectionState?.type === 'error'
-                    ? store.states.connectionState?.message
-                    : undefined
-                }
-                existingConnections={liveConnectionIDs}
-                values={store.dbOptions}
-                setValues={store.setDbOptions}
-              />
-            ) : store.stage === 'create-query' ? (
-              <DatabaseQuery
-                connection={store.states.connectionState?.type}
-                query={store.dbOptions.query}
-                setQuery={(q) =>
-                  store.setDbOptions({
-                    query: q,
-                  })
-                }
-                errorMessage={store.states.queryState?.message}
-                state={store.states.queryState?.type}
-              />
-            ) : (
-              <></>
-            )}
-          </WrapperIntegrationModalDialog>
-        </Dialog.Content>
-      </Dialog.Portal>
-    </Dialog.Root>
+    <Dialog open={store.open} setOpen={store.changeOpen}>
+      <WrapperIntegrationModalDialog
+        onConnect={onConnectDb}
+        isConnectShown={true}
+        isConnectDisabled={false}
+        title="Import Data"
+        showTabs={store.stage !== 'pick-source'}
+        tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
+        onTabClick={store.setStage}
+        onAbort={store.abort}
+      >
+        {store.stage === 'pick-source' ? (
+          <IntegrationModalDialog
+            onSelectSource={(provider) => {
+              if (provider) {
+                store.setConnectionType(provider as ExternalProvider);
+              }
+              store.setStage('connect');
+            }}
+            dataSources={ProviderList}
+          />
+        ) : store.stage === 'connect' ? (
+          <DatabaseConnectionScreen
+            error={
+              store.states.connectionState?.type === 'error'
+                ? store.states.connectionState?.message
+                : undefined
+            }
+            existingConnections={liveConnectionIDs}
+            values={store.dbOptions}
+            setValues={store.setDbOptions}
+          />
+        ) : store.stage === 'create-query' ? (
+          <DatabaseQuery
+            connection={store.states.connectionState?.type}
+            query={store.dbOptions.query}
+            setQuery={(q) =>
+              store.setDbOptions({
+                query: q,
+              })
+            }
+            errorMessage={store.states.queryState?.message}
+            state={store.states.queryState?.type}
+          />
+        ) : (
+          <></>
+        )}
+      </WrapperIntegrationModalDialog>
+    </Dialog>
   );
 };
