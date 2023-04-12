@@ -15,6 +15,7 @@ export { DataViewColumnMenu } from './DataViewColumnMenu/DataViewColumnMenu';
 export { DataViewMenu } from './DataViewMenu/DataViewMenu';
 export { DataViewRow } from './DataViewRow/DataViewRow';
 export { DeleteWithDepsMenuItem } from './DeleteWithDepsMenuItem/DeleteWithDepsMenuItem';
+export { Dialog } from './Dialog/Dialog';
 export { DividerBlock } from './DividerBlock/DividerBlock';
 export { DropdownOption } from './DropdownOption/DropdownOption';
 export { EditableLiveDataCaption } from './EditableLiveDataCaption/EditableLiveDataCaption';
@@ -46,6 +47,7 @@ export { NotebookListItemPlaceholder } from './NotebookListItemPlaceholder/Noteb
 export { NotebookPath } from './NotebookPath/NotebookPath';
 export { NotebookState } from './NotebookState/NotebookState';
 export { OrderedList } from './OrderedList/OrderedList';
+export { PositiveIntegerInput } from './PositiveIntegerInput/PositiveIntegerInput';
 export { PotentialFormulaHighlight } from './PotentialFormulaHighlight/PotentialFormulaHighlight';
 export { RemoteAvatar } from './RemoteAvatar/RemoteAvatar';
 export { SearchBar } from './SearchBar/SearchBar';

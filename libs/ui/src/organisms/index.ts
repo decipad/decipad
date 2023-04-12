@@ -30,6 +30,7 @@ export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookInvitationPopUp } from './NotebookInvitationPopUp/NotebookInvitationPopUp';
 export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';
 export { NumberCatalog } from './NumberCatalog/NumberCatalog';
+export { PaginationControl } from './PaginationControl/PaginationControl';
 export { RangeResult } from './RangeResult/RangeResult';
 export { RowResult } from './RowResult/RowResult';
 export { Select } from './Select/Select';
@@ -49,3 +50,5 @@ export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceOptions } from './WorkspaceOptions/WorkspaceOptions';
 export { WorkspaceSelector } from './WorkspaceSelector/WorkspaceSelector';
+
+export * from './DataIntegration';
