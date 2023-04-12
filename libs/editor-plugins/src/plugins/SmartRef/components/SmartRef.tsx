@@ -20,7 +20,7 @@ import {
   isText,
 } from '@udecode/plate';
 import { debounceTime, filter } from 'rxjs';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { ReactEditor, useSelected } from 'slate-react';
 
 export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
@@ -91,14 +91,17 @@ export const SmartRef: PlateComponent = ({ attributes, children, element }) => {
     element.columnId
   );
 
-  const errorMessage =
-    (symbolName == null &&
-      `The variable ${
-        (element.lastSeenVariableName != null &&
-          `"${element.lastSeenVariableName}"`) ||
-        ''
-      } is no longer defined`) ||
-    undefined;
+  const errorMessage = useMemo(
+    () =>
+      (symbolName == null &&
+        `The variable ${
+          (element.lastSeenVariableName != null &&
+            `"${element.lastSeenVariableName}"`) ||
+          ''
+        } is no longer defined`) ||
+      undefined,
+    [element.lastSeenVariableName, symbolName]
+  );
 
   const isSelected = useSelected();
 
