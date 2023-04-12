@@ -4,10 +4,10 @@ import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { SmartRefElement, useTEditorRef } from '@decipad/editor-types';
 
+// reinstate symbol name if found elsewhere on the notebook
 export const useReinstateSmartRefBlockId = (element: SmartRefElement) => {
   const computer = useComputer();
   const editor = useTEditorRef();
-  // reinstate symbol name if found elsewhere on the notebook
   const [missingRef, setMissingRef] = useState(false);
 
   useEffect(() => {
