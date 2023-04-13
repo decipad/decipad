@@ -1,6 +1,8 @@
 import DeciNumber, { N, ZERO } from '@decipad/number';
 
-const toNumber = (n: number | bigint | string): bigint | number | undefined => {
+const toIntegerNumber = (
+  n: number | bigint | string
+): bigint | number | undefined => {
   if (typeof n === 'number' || typeof n === 'bigint') {
     return n;
   }
@@ -16,7 +18,7 @@ const toNumber = (n: number | bigint | string): bigint | number | undefined => {
 const countDecimals = (
   _n: number | bigint | string
 ): [number, string | undefined] => {
-  const n = toNumber(_n);
+  const n = toIntegerNumber(_n);
   if (n == null) {
     return [0, undefined];
   }
@@ -32,8 +34,11 @@ const countDecimals = (
   return [parts[1]?.length || 0, parts.join('')];
 };
 
-export const fastNumber = (n: number | string): DeciNumber => {
-  if (typeof n === 'string' && n.length < 1) {
+export const fasterNumber = (n: number | string): DeciNumber => {
+  if (typeof n === 'number') {
+    return N(n);
+  }
+  if (n === '') {
     return ZERO;
   }
   const [decimalCount, fullNumber] = countDecimals(n);
@@ -42,8 +47,8 @@ export const fastNumber = (n: number | string): DeciNumber => {
       return ZERO;
     }
     return decimalCount === 0
-      ? N(toNumber(n))
-      : N(toNumber(fullNumber ?? ''), BigInt(10 ** decimalCount));
+      ? N(toIntegerNumber(n))
+      : N(toIntegerNumber(fullNumber ?? ''), BigInt(10 ** decimalCount));
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(
