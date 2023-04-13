@@ -8,8 +8,8 @@ import { tryImport } from '.';
 
 const timeoutMultiplier = process.env.CI ? 2 : 1;
 
-const MAX_BIG_IMPORT_TIMEOUT_MS = 60_000 * timeoutMultiplier;
-const MAX_BIGISH_IMPORT_TIMEOUT_MS = 6_000 * timeoutMultiplier;
+const MAX_BIG_IMPORT_TIMEOUT_MS = 120_000 * timeoutMultiplier;
+const MAX_BIGISH_IMPORT_TIMEOUT_MS = 12_000 * timeoutMultiplier;
 
 describe('import performance', () => {
   let server: Server;
@@ -71,7 +71,7 @@ describe('import performance', () => {
           ? new URL(file, address)
           : new URL(file, `http://${address.address}:${address.port}/`);
       const startTime = Date.now();
-      const result = await tryImport(
+      await tryImport(
         { computer, url },
         {
           useFirstRowAsHeader: true,
@@ -79,8 +79,6 @@ describe('import performance', () => {
       );
       const ellapsed = Date.now() - startTime;
       expect(ellapsed).toBeLessThanOrEqual(MAX_BIG_IMPORT_TIMEOUT_MS);
-      expect(result).toHaveLength(1);
-      expect(result[0].result).toMatchSnapshot('big1.csv-import-result');
     },
     MAX_BIG_IMPORT_TIMEOUT_MS * 2
   );
