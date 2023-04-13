@@ -1,7 +1,6 @@
 import { Computer, SerializedType } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
-import { OneResult } from 'libs/language/src/result';
 import { DataColumnData } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
   DisplayProps,
@@ -70,55 +69,65 @@ const tableData = [
 const mappedColumns: DataColumnData[] = [
   {
     id: 'index',
-    name: 'column name option 1',
+    name: 'index',
     type: {
       kind: 'string',
     },
-    value: ['string 1', 'string 2'],
+    value: ['label 1', 'label 2', 'label 3'],
   },
   {
     id: 'date-year',
-    name: 'column name option 2',
-    type: {
-      kind: 'number',
-      unit: null,
-    },
-    value: [
-      {
-        n: 1n,
-        d: 2n,
-        s: 1n,
-        infinite: false,
-      } as OneResult,
-      {
-        n: 4n,
-        d: 1n,
-        s: 1n,
-        infinite: false,
-      } as OneResult,
-    ],
+    name: 'date-year',
+    type: { kind: 'date', date: 'year' },
+    value: [100n, 200n, 300n],
   },
   {
     id: 'date-year2',
-    name: 'column name option 3',
-    type: {
-      kind: 'number',
-      unit: null,
-    },
-    value: [
-      {
-        n: 2n,
-        d: 2n,
-        s: 1n,
-        infinite: false,
-      } as OneResult,
-      {
-        n: 3n,
-        d: 1n,
-        s: 1n,
-        infinite: false,
-      } as OneResult,
-    ],
+    name: 'date-year2',
+    type: { kind: 'date', date: 'year' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-month',
+    name: 'date-month',
+    type: { kind: 'date', date: 'month' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-day',
+    name: 'date-day',
+    type: { kind: 'date', date: 'day' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-hour',
+    name: 'date-hour',
+    type: { kind: 'date', date: 'hour' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-minute',
+    name: 'date-minute',
+    type: { kind: 'date', date: 'minute' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-second',
+    name: 'date-second',
+    type: { kind: 'date', date: 'second' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-millisecond',
+    name: 'date-millisecond',
+    type: { kind: 'date', date: 'millisecond' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'simple-number',
+    name: 'simple-number',
+    type: { kind: 'number', unit: null },
+    value: [N(1), N(2), N(3)],
   },
 ];
 
@@ -359,6 +368,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 1",
             "simple-number": 1,
           },
@@ -366,6 +376,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 2",
             "simple-number": 2,
           },
@@ -373,6 +384,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 3",
             "simple-number": 3,
           },
