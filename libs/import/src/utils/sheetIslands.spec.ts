@@ -31,6 +31,7 @@ const sheetToResult = (
       } as Result.Result['type'],
       value: m,
     },
+    loading: false,
   };
 };
 
