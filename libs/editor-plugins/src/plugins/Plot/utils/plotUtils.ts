@@ -191,6 +191,7 @@ export function specFromType(
     };
 
     encoding.y = {
+      aggregate: 'sum',
       field: { repeat: 'layer' },
       type: 'quantitative',
       title: '',
