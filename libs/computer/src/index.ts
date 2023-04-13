@@ -13,6 +13,7 @@ export type {
   ColumnLike,
   SimpleValue,
   SimpleValueAST,
+  cleanDate,
 } from '@decipad/language';
 
 export {

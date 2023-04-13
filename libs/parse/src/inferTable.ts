@@ -1,4 +1,5 @@
 import type { Computer, Result, SerializedType } from '@decipad/computer';
+import { cleanDate } from 'decipad/computer';
 import { varNamify } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
@@ -40,7 +41,10 @@ function toValue(
         case 'number':
           return fastNumber(elem as number | string);
         case 'date':
-          return BigInt(parseDate(elem as string)?.date.getTime() ?? 0);
+          return cleanDate(
+            BigInt(parseDate(elem as string)?.date.getTime() ?? 0),
+            type.date
+          );
         case 'string':
           return (elem as string) ?? '';
         default:
