@@ -22,7 +22,17 @@ type PlaygroundPageEvent = {
     title: string;
   };
 };
+type EmbedPageEvent = {
+  type: 'page';
+  url: string;
+  category: 'embed';
+  props?: {
+    title: string;
+  };
+};
+
 export type PageEvent =
   | WorkspacePageEvent
   | NotebookPageEvent
-  | PlaygroundPageEvent;
+  | PlaygroundPageEvent
+  | EmbedPageEvent;

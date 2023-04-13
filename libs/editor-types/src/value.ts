@@ -324,6 +324,33 @@ export type MyValue = [
   >
 ];
 
+export type MyValueEmbed = [
+  ...Array<
+    | H1Element
+    | H2Element
+    | H3Element
+    | ParagraphElement
+    | BlockquoteElement
+    | InlineNumberElement
+    | SmartRefElement
+    | CalloutElement
+    | CodeLineElement
+    | CodeLineV2Element
+    | StructuredInputElement
+    | DividerElement
+    | ImageElement
+    | MediaEmbedElement
+    | DrawElement
+    | DeprecatedCodeBlockElement
+    | UnorderedListElement
+    | OrderedListElement
+    | ColumnsElement
+    | InteractiveElement
+    | DataViewElement
+    | DataMappingElement
+  >
+];
+
 export type Document = {
   children: MyValue;
 };
