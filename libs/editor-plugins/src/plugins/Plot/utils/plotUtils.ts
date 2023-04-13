@@ -145,10 +145,11 @@ export function specFromType(
   if (!displayProps.markType || !type || type.kind !== 'table') {
     return;
   }
-  const columnNames = relevantColumnNames(displayProps);
-  const columnIndexes = columnNames.map((name) => {
+  const columnNamesIds = relevantColumnNames(displayProps);
+  const columnIndexes = columnNamesIds.map((name) => {
+    // columnNamesIds are just ids but we need to pass the real names to chart config
     const columnReadableName = mappedColumns.find((col) => col.id === name);
-    return type.columnNames.indexOf(columnReadableName?.name || '');
+    return type.columnNames.indexOf(columnReadableName?.name || 'None');
   });
   const columnTypes = columnIndexes.map(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
@@ -160,15 +161,17 @@ export function specFromType(
       if (!columnName) {
         return encodings;
       }
-      const columnIndex = columnNames.indexOf(columnName);
+      const columnIndex = columnNamesIds.indexOf(columnName);
       const columnType = columnTypes[columnIndex];
 
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
+        const columnReadableName =
+          mappedColumns.find((col) => col.id === columnName)?.name || 'None';
         // eslint-disable-next-line no-param-reassign
         encodings[channelKey] = encodingFor(
           computer,
-          columnName,
+          columnReadableName,
           columnType,
           displayProps.markType
         );
@@ -188,7 +191,6 @@ export function specFromType(
     };
 
     encoding.y = {
-      // aggregate: 'sum',
       field: { repeat: 'layer' },
       type: 'quantitative',
       title: '',
@@ -325,12 +327,11 @@ export function resultToPlotResultData(
   if (!value) {
     return;
   }
-  const columnNames = relevantColumnNames(displayProps);
-
+  const columnNamesIds = relevantColumnNames(displayProps);
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
-    columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
+    columnNamesIds.map((columnNameId): [SerializedType, Result.OneResult[]] => {
       const columnElement = columnData.find(
-        (column) => column.id === columnName || column.name === columnName
+        (column) => column.id === columnNameId
       ) || {
         id: '',
         name: '',
@@ -341,9 +342,11 @@ export function resultToPlotResultData(
       return [columnElement.type, columnElement.value];
     });
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
-  columnNames.forEach((columnName, index) => {
+  columnNamesIds.forEach((columnNameId, index) => {
     const [columnType, values] = columnsTypesAndResults[index];
-    returnValue[columnName] = toPlotColumn(columnType, values);
+    const columnReadableName =
+      columnData.find((column) => column.id === columnNameId)?.name || '';
+    returnValue[columnReadableName] = toPlotColumn(columnType, values);
   });
 
   return { table: makeWide(returnValue) };

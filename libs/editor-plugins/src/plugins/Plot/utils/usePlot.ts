@@ -191,10 +191,20 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
   const repeatedColumns = useMemo(() => {
-    return _.uniq([element.y2ColumnName, element.yColumnName])
-      .filter((word) => word !== 'None')
-      .filter(Boolean);
-  }, [element]);
+    return (
+      _.uniq([element.y2ColumnName, element.yColumnName])
+        .filter((word) => word !== 'None')
+        .filter(Boolean)
+        /* y2ColumnName and yColumnName are just ids but we need to pass the real names to chart config
+         * however, if the user deletes a column, we need to filter it out
+         */
+        .reduce((acc: string[], col) => {
+          const elem = mappedColumns.find((mc) => mc.id === col);
+
+          return elem ? [elem.name || '', ...acc] : acc;
+        }, [])
+    );
+  }, [element, mappedColumns]);
 
   const updateSourceVarName = useCallback(
     (newSourceVarName: string) => {

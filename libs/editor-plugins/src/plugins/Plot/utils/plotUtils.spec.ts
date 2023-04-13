@@ -1,6 +1,8 @@
 import { Computer, SerializedType } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+import { OneResult } from 'libs/language/src/result';
+import { DataColumnData } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
   DisplayProps,
   enhanceSpecFromWideData,
@@ -65,10 +67,67 @@ const tableData = [
   [N(1), N(2), N(3)], // simple-number
 ];
 
+const mappedColumns: DataColumnData[] = [
+  {
+    id: 'index',
+    name: 'column name option 1',
+    type: {
+      kind: 'string',
+    },
+    value: ['string 1', 'string 2'],
+  },
+  {
+    id: 'date-year',
+    name: 'column name option 2',
+    type: {
+      kind: 'number',
+      unit: null,
+    },
+    value: [
+      {
+        n: 1n,
+        d: 2n,
+        s: 1n,
+        infinite: false,
+      } as OneResult,
+      {
+        n: 4n,
+        d: 1n,
+        s: 1n,
+        infinite: false,
+      } as OneResult,
+    ],
+  },
+  {
+    id: 'date-year2',
+    name: 'column name option 3',
+    type: {
+      kind: 'number',
+      unit: null,
+    },
+    value: [
+      {
+        n: 2n,
+        d: 2n,
+        s: 1n,
+        infinite: false,
+      } as OneResult,
+      {
+        n: 3n,
+        d: 1n,
+        s: 1n,
+        infinite: false,
+      } as OneResult,
+    ],
+  },
+];
+
 describe('specFromType', () => {
   const computer = new Computer();
   it('returns no spec if no type is provided', () => {
-    expect(specFromType(computer, undefined, displayProps())).toBeUndefined();
+    expect(
+      specFromType(computer, undefined, displayProps(), [])
+    ).toBeUndefined();
   });
 
   it('returns no encodings if nothing other than a table and a mark type are provided', () => {
@@ -79,7 +138,12 @@ describe('specFromType', () => {
       indexName: 'col1',
     };
     expect(
-      specFromType(computer, type, displayProps({ markType: 'bar' }))
+      specFromType(
+        computer,
+        type,
+        displayProps({ markType: 'bar' }),
+        mappedColumns
+      )
     ).toMatchObject({
       config: {
         encoding: {
@@ -97,7 +161,9 @@ describe('specFromType', () => {
   });
 
   it('returns a default spec with default display props', () => {
-    expect(specFromType(computer, tableType, displayProps())).toMatchObject({
+    expect(
+      specFromType(computer, tableType, displayProps(), mappedColumns)
+    ).toMatchObject({
       encoding: {},
       mark: {
         tooltip: true,
@@ -108,7 +174,12 @@ describe('specFromType', () => {
 
   it('changes spec mark type accordingly', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ markType: 'area' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ markType: 'area' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {},
       mark: {
@@ -120,7 +191,12 @@ describe('specFromType', () => {
 
   it('xColumnName', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ xColumnName: 'index' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ xColumnName: 'index' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {
         x: {
@@ -138,7 +214,12 @@ describe('specFromType', () => {
 
   it('yColumnName', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ yColumnName: 'index' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ yColumnName: 'index' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {
         y: {
@@ -157,7 +238,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ sizeColumnName: 'index' })
+        displayProps({ sizeColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -177,7 +259,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ colorColumnName: 'index' })
+        displayProps({ colorColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -197,7 +280,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ thetaColumnName: 'index' })
+        displayProps({ thetaColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -228,7 +312,8 @@ describe('specFromType', () => {
         specFromType(
           computer,
           tableType,
-          displayProps({ xColumnName: `date-${unit}` })
+          displayProps({ xColumnName: `date-${unit}` }),
+          mappedColumns
         )
       ).toMatchObject({
         encoding: {
@@ -249,7 +334,9 @@ describe('specFromType', () => {
 
 describe('resultToPlotResultData', () => {
   it('undefined result gets undefined plot results', () => {
-    expect(resultToPlotResultData(undefined, displayProps())).toBeUndefined();
+    expect(
+      resultToPlotResultData(undefined, displayProps(), mappedColumns)
+    ).toBeUndefined();
   });
   it('picks columns', () => {
     expect(
@@ -262,7 +349,8 @@ describe('resultToPlotResultData', () => {
           thetaColumnName: 'date-month',
           colorColumnName: 'date-day',
           sizeColumnName: 'simple-number',
-        })
+        }),
+        mappedColumns
       )
     ).toMatchInlineSnapshot(`
       Object {
@@ -310,7 +398,8 @@ describe('enhanceSpecFromWideData', () => {
         specFromType(
           computer,
           tableType,
-          displayProps({ xColumnName: 'simple-number' })
+          displayProps({ xColumnName: 'simple-number' }),
+          mappedColumns
         )
       ),
       data

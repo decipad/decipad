@@ -314,6 +314,7 @@ export const PlotParams = ({
                   setXColumnName('');
                   setYColumnName('');
                   setY2ColumnName('');
+                  setThetaColumnName('');
                   setSourceVarName(sourceExprRefOptions?.[index] ?? svn);
                 }}
               >
@@ -385,7 +386,10 @@ export const PlotParams = ({
             itemTrigger={
               <TriggerMenuItem
                 icon={<List />}
-                selectedPreview={colorColumnName}
+                selectedPreview={
+                  columnNameOptions.find((cno) => cno.id === colorColumnName)
+                    ?.name
+                }
               >
                 Colors
               </TriggerMenuItem>
@@ -398,7 +402,7 @@ export const PlotParams = ({
                   selected={colorColumnName === columnNameOption.id}
                   onSelect={() => setColorColumnName(columnNameOption.id)}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption.name}</div>
                 </MenuItem>
               );
             })}
@@ -413,7 +417,10 @@ export const PlotParams = ({
             itemTrigger={
               <TriggerMenuItem
                 icon={<List />}
-                selectedPreview={thetaColumnName}
+                selectedPreview={
+                  columnNameOptions.find((cno) => cno.id === thetaColumnName)
+                    ?.name
+                }
               >
                 Slice size
               </TriggerMenuItem>
@@ -425,7 +432,7 @@ export const PlotParams = ({
                 selected={thetaColumnName === columnNameOption.id}
                 onSelect={() => setThetaColumnName(columnNameOption.id)}
               >
-                <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                <div css={{ minWidth: '160px' }}>{columnNameOption.name}</div>
               </MenuItem>
             ))}
           </MenuList>
@@ -511,7 +518,13 @@ export const PlotParams = ({
               open={open === 'label'}
               onChangeOpen={onChangeOpen('label')}
               itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={xColumnName}>
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={
+                    columnNameOptions.find((cno) => cno.id === xColumnName)
+                      ?.name
+                  }
+                >
                   Label
                 </TriggerMenuItem>
               }
@@ -522,7 +535,7 @@ export const PlotParams = ({
                   onSelect={() => setXColumnName(columnNameOption.id)}
                   data-testid={`chart__settings__label__${columnNameOption.id}`}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption.name}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -531,7 +544,13 @@ export const PlotParams = ({
               open={open === 'value'}
               onChangeOpen={onChangeOpen('value')}
               itemTrigger={
-                <TriggerMenuItem icon={<List />} selectedPreview={yColumnName}>
+                <TriggerMenuItem
+                  icon={<List />}
+                  selectedPreview={
+                    columnNameOptions.find((cno) => cno.id === yColumnName)
+                      ?.name
+                  }
+                >
                   Value
                 </TriggerMenuItem>
               }
@@ -542,7 +561,7 @@ export const PlotParams = ({
                   onSelect={() => setYColumnName(columnNameOption.id)}
                   data-testid={`chart__settings__value__${columnNameOption.id}`}
                 >
-                  <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                  <div css={{ minWidth: '160px' }}>{columnNameOption.name}</div>
                 </MenuItem>
               ))}
             </MenuList>
@@ -555,7 +574,11 @@ export const PlotParams = ({
                   <TriggerMenuItem
                     icon={<List />}
                     selectedPreview={
-                      y2ColumnName === yColumnName ? 'None' : y2ColumnName
+                      y2ColumnName === yColumnName
+                        ? 'None'
+                        : columnNameOptions.find(
+                            (cno) => cno.id === y2ColumnName
+                          )?.name
                     }
                   >
                     Value 2
@@ -581,7 +604,9 @@ export const PlotParams = ({
                     }}
                     data-testid={`chart__settings__group_by__${columnNameOption.id}`}
                   >
-                    <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                    <div css={{ minWidth: '160px' }}>
+                      {columnNameOption.name}
+                    </div>
                   </MenuItem>
                 ))}
               </MenuList>
@@ -594,7 +619,13 @@ export const PlotParams = ({
             open={open === 'point-size'}
             onChangeOpen={onChangeOpen('point-size')}
             itemTrigger={
-              <TriggerMenuItem icon={<List />} selectedPreview={sizeColumnName}>
+              <TriggerMenuItem
+                icon={<List />}
+                selectedPreview={
+                  columnNameOptions.find((cno) => cno.id === sizeColumnName)
+                    ?.name
+                }
+              >
                 Point size
               </TriggerMenuItem>
             }
@@ -611,7 +642,7 @@ export const PlotParams = ({
                 key={columnNameOption.id}
                 onSelect={() => setSizeColumnName(columnNameOption.id)}
               >
-                <div css={{ minWidth: '160px' }}>{columnNameOption.id}</div>
+                <div css={{ minWidth: '160px' }}>{columnNameOption.name}</div>
               </MenuItem>
             ))}
           </MenuList>
