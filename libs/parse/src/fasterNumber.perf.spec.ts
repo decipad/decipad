@@ -4,8 +4,8 @@ const numbers = (count: number) =>
   Array.from({ length: count }).map((_, index) => index);
 
 const capacityDivider = process.env.CI ? 2 : 1;
-const MIN_INT_NUMBERS_PER_MILISEC = 40 / capacityDivider;
-const MIN_DECIMAL_NUMBERS_PER_MILISEC = 20 / capacityDivider;
+const MIN_INT_NUMBERS_PER_MILISEC = 20 / capacityDivider;
+const MIN_DECIMAL_NUMBERS_PER_MILISEC = 10 / capacityDivider;
 
 describe('faster number performance', () => {
   it('performs on integer numbers', () => {

@@ -74,7 +74,6 @@ describe('import performance', () => {
       const result = await tryImport(
         { computer, url },
         {
-          // useFirstRowAsHeader: true,
           useFirstRowAsHeader: true,
         }
       );

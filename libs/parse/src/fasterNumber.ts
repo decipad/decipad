@@ -35,8 +35,8 @@ const countDecimals = (
 };
 
 export const fasterNumber = (n: number | string): DeciNumber => {
-  if (typeof fasterNumber === 'number') {
-    return N(fasterNumber);
+  if (typeof n === 'number') {
+    return N(n);
   }
   if (n === '') {
     return ZERO;
