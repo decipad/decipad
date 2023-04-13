@@ -1,4 +1,9 @@
-import { AutocompleteName, Computer, getExprRef } from '@decipad/computer';
+import {
+  AutocompleteName,
+  Computer,
+  getExprRef,
+  SerializedTypes,
+} from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
@@ -85,7 +90,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
           return {
             id: undefined,
             name: columnName,
-            type: source.type.columnTypes[index],
+            type: (source.type as SerializedTypes.Table).columnTypes[index],
             value: tableValue[index],
           };
         });
@@ -95,7 +100,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
         return {
           id: column.id,
           name: undefined,
-          type: source.type.columnTypes[index],
+          type: (source.type as SerializedTypes.Table).columnTypes[index],
           value: tableValue[index],
         };
       });
@@ -130,7 +135,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
         return {
           id: column,
           name: column,
-          type: source.type.columnTypes[index],
+          type: (source.type as SerializedTypes.Table).columnTypes[index],
           value: tableValue[index],
         };
       });
