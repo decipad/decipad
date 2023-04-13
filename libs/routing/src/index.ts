@@ -7,6 +7,7 @@ export { default as notebooks } from './notebooks';
 export { default as playground } from './playground';
 export { default as onboard } from './onboard';
 export { default as embed } from './embed';
+export { default as embedsecond } from './embedsecond';
 
 // server side routes
 

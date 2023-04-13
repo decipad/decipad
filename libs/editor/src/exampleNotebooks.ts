@@ -113,6 +113,186 @@ export const introNotebookEmbed = (): MyValueEmbed => [
   },
 ];
 
+export const introNotebookEmbedSecond = (): MyValueEmbed => [
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Budget',
+              },
+            ],
+            id: 'Zqq3qBsIiO6ErAsCQ3hxz',
+            type: 'table-var-name',
+          },
+        ],
+        id: 'n3qzv9Ar7fbCAM7GVYbYM',
+        type: 'table-caption',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Expense',
+              },
+            ],
+            id: 'hus1I_gXMiLB4aPVnOI4V',
+            type: 'th',
+            cellType: {
+              kind: 'anything',
+            },
+          },
+          {
+            children: [
+              {
+                text: 'Allocation',
+              },
+            ],
+            id: '9WEPIF2H5_4rXsYZoid5r',
+            type: 'th',
+            cellType: {
+              kind: 'anything',
+            },
+          },
+        ],
+        id: 'PiO6Jdm-agyP0DbFqGnES',
+        type: 'tr',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Rent',
+              },
+            ],
+            id: 'YwpH1NXAUNTxyeC_O5sAv',
+            type: 'td',
+          },
+          {
+            children: [
+              {
+                text: '30%',
+              },
+            ],
+            id: 'o-NBiLO40zIAi_ohCDjaW',
+            type: 'td',
+          },
+        ],
+        id: '0LJph3YdKQbQ8FKJp-53n',
+        type: 'tr',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Food',
+              },
+            ],
+            id: 'MPmEIX5fDarRNdAL2uPxa',
+            type: 'td',
+          },
+          {
+            children: [
+              {
+                text: '20%',
+              },
+            ],
+            id: 'QQ_gyLgQmwzh9OBstz_Q-',
+            type: 'td',
+          },
+        ],
+        id: '3januqUS7YaCK5RRTCAD8',
+        type: 'tr',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Fun',
+              },
+            ],
+            id: 'R25ts8BD2-USbLhGfsZ0Y',
+            type: 'td',
+          },
+          {
+            children: [
+              {
+                text: '10%',
+              },
+            ],
+            id: 'usoEhWRFgvT8WN-DjbrK-',
+            type: 'td',
+          },
+        ],
+        id: 'uEBptabDkSf-7mEwIOhrm',
+        type: 'tr',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Savings',
+              },
+            ],
+            id: 'o0ngtKgTFEBOBDnY7k2_P',
+            type: 'td',
+          },
+          {
+            children: [
+              {
+                text: '10%',
+              },
+            ],
+            id: '6ZcFXTCoMlih7K5XV4NFJ',
+            type: 'td',
+          },
+        ],
+        id: 'ZUVNgLa9XndDoldXpJrIW',
+        type: 'tr',
+      },
+    ],
+    id: 'Pbnpu14A3Rxhxz4GdHTea',
+    type: 'table',
+    version: 2,
+    isHidden: true,
+  },
+  {
+    children: [
+      {
+        text: '',
+      },
+    ],
+    id: '9iszXQfjTP_NKOlren2DQ',
+    type: 'plot',
+    title: 'Budget',
+    sourceVarName: 'exprRef_Pbnpu14A3Rxhxz4GdHTea',
+    xColumnName: 'Expense',
+    yColumnName: 'Allocation',
+    markType: 'arc',
+    thetaColumnName: 'Allocation',
+    sizeColumnName: '',
+    colorColumnName: 'Expense',
+    y2ColumnName: '',
+    colorScheme: 'monochrome_purple',
+  },
+  {
+    children: [
+      {
+        text: '',
+      },
+    ],
+    type: 'p',
+    id: '2OGAduKZpT4qTAbpZhKDH',
+  },
+];
+
 export const introNotebook = (): MyValue => [
   {
     children: [
