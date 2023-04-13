@@ -5,8 +5,8 @@ import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
 import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
-import { fastNumber } from './fastNumber';
 import { parseBoolean } from './inferBoolean';
+import { fasterNumber } from './fasterNumber';
 
 interface WithColumnNamesResult {
   columnNames: string[];
@@ -31,17 +31,17 @@ const withColumnNames = (
   };
 };
 
-const toColumnValue = (
+const columnToValue = (
   type: SerializedType,
   value: SpreadsheetColumn
 ): Result.OneResult[] => {
   return value.map((elem) => {
     switch (type?.kind) {
       case 'number':
-        return fastNumber(elem as number | string);
+        return fasterNumber(elem as string | number);
       case 'date':
         return cleanDate(
-          BigInt(parseDate(elem as string)?.date.getTime() ?? 0),
+          BigInt(parseDate(elem as string, type.date)?.date.getTime() ?? 0),
           type.date
         );
       case 'string':
@@ -54,14 +54,13 @@ const toColumnValue = (
   });
 };
 
-const toTableValue = (
+const tableToValue = (
   columnTypes: SerializedType[],
   columnValues: SpreadsheetColumn[]
 ): Result.OneResult[][] => {
-  return columnValues.map((col, colIndex) => {
-    const type = columnTypes[colIndex];
-    return toColumnValue(type, col);
-  });
+  return columnValues.map((col, colIndex) =>
+    columnToValue(columnTypes[colIndex], col)
+  );
 };
 
 export const inferTable = (
@@ -86,6 +85,6 @@ export const inferTable = (
       columnNames,
       indexName: columnNames[0],
     },
-    value: toTableValue(columnTypes, columnValues),
+    value: tableToValue(columnTypes, columnValues),
   };
 };
