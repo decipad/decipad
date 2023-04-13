@@ -8,10 +8,10 @@ import { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
-import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
   AllowedPlotValue,
   comparableChartTypes,
+  DataColumnData,
   DisplayType,
   EncodingKey,
   EncodingSpec,
@@ -139,15 +139,17 @@ export function encodingFor(
 export function specFromType(
   computer: Computer,
   type: undefined | SerializedType,
-  displayProps: DisplayProps
+  displayProps: DisplayProps,
+  mappedColumns: DataColumnData[]
 ): undefined | PlotSpec {
   if (!displayProps.markType || !type || type.kind !== 'table') {
     return;
   }
   const columnNames = relevantColumnNames(displayProps);
-  const columnIndexes = columnNames.map((name) =>
-    type.columnNames.indexOf(name)
-  );
+  const columnIndexes = columnNames.map((name) => {
+    const columnReadableName = mappedColumns.find((col) => col.id === name);
+    return type.columnNames.indexOf(columnReadableName?.name || '');
+  });
   const columnTypes = columnIndexes.map(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
   );
@@ -160,6 +162,7 @@ export function specFromType(
       }
       const columnIndex = columnNames.indexOf(columnName);
       const columnType = columnTypes[columnIndex];
+
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
         // eslint-disable-next-line no-param-reassign
@@ -170,7 +173,6 @@ export function specFromType(
           displayProps.markType
         );
       }
-
       return encodings;
     },
     {} as Record<EncodingKey, EncodingSpec>
@@ -186,7 +188,7 @@ export function specFromType(
     };
 
     encoding.y = {
-      aggregate: 'sum',
+      // aggregate: 'sum',
       field: { repeat: 'layer' },
       type: 'quantitative',
       title: '',
@@ -309,7 +311,8 @@ function makeWide(
 
 export function resultToPlotResultData(
   result: undefined | Result.Result,
-  displayProps: DisplayProps
+  displayProps: DisplayProps,
+  columnData: DataColumnData[]
 ): undefined | PlotData {
   if (!result || result.type.kind !== 'table') {
     return;
@@ -322,13 +325,20 @@ export function resultToPlotResultData(
   if (!value) {
     return;
   }
-  const tableValue = value as ResultTable;
   const columnNames = relevantColumnNames(displayProps);
 
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
     columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
-      const index = type.columnNames.indexOf(columnName);
-      return [type.columnTypes[index], tableValue[index]];
+      const columnElement = columnData.find(
+        (column) => column.id === columnName || column.name === columnName
+      ) || {
+        id: '',
+        name: '',
+        type: {} as SerializedType,
+        value: [],
+      };
+
+      return [columnElement.type, columnElement.value];
     });
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
   columnNames.forEach((columnName, index) => {
