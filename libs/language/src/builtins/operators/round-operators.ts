@@ -86,9 +86,7 @@ export const roundOperators: Record<string, BuiltinSpec> = {
                 `Expected unit name to be time precision and was ${unitName}`
               );
             }
-            const rounded = DateValue.fromDateAndSpecificity(d, unitName);
-            console.log('rounded:', rounded);
-            return rounded;
+            return DateValue.fromDateAndSpecificity(d, unitName);
           },
         },
       ],
