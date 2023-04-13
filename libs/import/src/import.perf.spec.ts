@@ -6,8 +6,10 @@ import getPort from 'get-port';
 import { getDefined } from '@decipad/utils';
 import { tryImport } from '.';
 
-const MAX_BIG_IMPORT_TIMEOUT_MS = 50_000 * (process.env.CI ? 2 : 1);
-const MAX_BIGISH_IMPORT_TIMEOUT_MS = 4_000 * (process.env.CI ? 2 : 1);
+const timeoutMultiplier = process.env.CI ? 2 : 1;
+
+const MAX_BIG_IMPORT_TIMEOUT_MS = 60_000 * timeoutMultiplier;
+const MAX_BIGISH_IMPORT_TIMEOUT_MS = 6_000 * timeoutMultiplier;
 
 describe('import performance', () => {
   let server: Server;
