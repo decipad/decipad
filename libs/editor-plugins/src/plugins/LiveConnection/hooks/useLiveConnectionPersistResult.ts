@@ -15,32 +15,32 @@ export const useLiveConnectionPersistResult = ({
   error,
 }: UseLiveConnectionPersistResultProps) => {
   // persist results
-  const store = useLiveConnectionStore();
+  const [persistedResult, set] = useLiveConnectionStore(element);
 
   useEffect(() => {
-    const persistedResult = store.get(element);
     if (result) {
       if (result.result != null && persistedResult?.result !== result.result) {
-        store.set(element, {
+        set({
           ...persistedResult,
           result: result.result,
+          loading: false,
         });
       }
       if (
         result.loading != null &&
         persistedResult?.loading !== result.loading
       ) {
-        store.set(element, {
+        set({
           ...persistedResult,
           loading: result.loading,
         });
       }
     }
     if (error && persistedResult?.error !== error) {
-      store.set(element, {
+      set({
         ...persistedResult,
         error,
       });
     }
-  }, [element, error, result, store]);
+  }, [element, error, persistedResult, result, set]);
 };

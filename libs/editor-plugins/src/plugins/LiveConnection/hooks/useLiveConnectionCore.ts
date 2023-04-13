@@ -60,25 +60,19 @@ export const useLiveConnectionCore = ({
   useSyncLiveConnectionMetadata({ path, element, result });
   useLiveConnectionPersistResult({ element, result, error });
   useSyncLiveConnectionResultToContext({ element });
-  const store = useLiveConnectionStore();
+  const [, store] = useLiveConnectionStore(element);
 
   const clearCacheAndRetry = useCallback(() => {
-    store.set(element, { result: undefined, error: undefined, loading: true });
+    store({ result: undefined, error: undefined, loading: false });
     retry();
-  }, [element, retry, store]);
-
-  const {
-    error: persistedError,
-    result: persistedResult,
-    loading,
-  } = store.get(element) ?? {};
+  }, [retry, store]);
 
   return useMemo(
     () => ({
       authenticate,
-      error: persistedError,
-      result: persistedResult,
-      loading: loading ?? false,
+      error,
+      result: result.result,
+      loading: result.loading ?? false,
       onChangeColumnType,
       setIsFirstRowHeader,
       clearCacheAndRetry,
@@ -86,10 +80,10 @@ export const useLiveConnectionCore = ({
     [
       authenticate,
       clearCacheAndRetry,
-      loading,
+      error,
       onChangeColumnType,
-      persistedError,
-      persistedResult,
+      result.loading,
+      result.result,
       setIsFirstRowHeader,
     ]
   );

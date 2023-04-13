@@ -14,12 +14,13 @@ export const useSyncLiveConnectionResultToContext = ({
   element,
   result,
 }: UseSyncLiveConnectionResultToContextProps) => {
-  const store = useLiveConnectionStore();
-  const {
-    result: persistedResult = result?.result,
-    rawResult: persistedRawResult,
-    loading,
-  } = store.get(element) ?? {};
+  const [
+    {
+      result: persistedResult = result?.result,
+      rawResult: persistedRawResult,
+      loading,
+    },
+  ] = useLiveConnectionStore(element);
 
   const resultInContext = useLiveConnectionResult();
   useEffect(() => {

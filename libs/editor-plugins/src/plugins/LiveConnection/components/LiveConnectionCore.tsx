@@ -4,7 +4,7 @@ import {
   LiveConnectionElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { LiveConnectionResult, Spinner } from '@decipad/ui';
+import { LiveConnectionResult } from '@decipad/ui';
 import { LiveConnectionError } from './LiveConnectionError';
 import { useLiveConnectionCore } from '../hooks/useLiveConnectionCore';
 
@@ -20,7 +20,6 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
   assertElementType(element, ELEMENT_LIVE_CONNECTION);
 
   const {
-    loading,
     result,
     error,
     authenticate,
@@ -51,12 +50,6 @@ export const LiveConnectionCore: FC<LiveConnectionCoreProps> = ({
           onAuthenticate={authenticate}
         />
       ) : null}
-      {loading ||
-        (!error && !result && (
-          <div>
-            <Spinner />
-          </div>
-        ))}
     </div>
   );
 };
