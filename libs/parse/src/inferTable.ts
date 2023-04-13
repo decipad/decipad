@@ -1,11 +1,12 @@
 import type { Computer, Result, SerializedType } from '@decipad/computer';
-import { cleanDate } from 'decipad/computer';
+import { cleanDate } from '@decipad/computer';
 import { varNamify } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
 import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
 import { fastNumber } from './fastNumber';
+import { parseBoolean } from './inferBoolean';
 
 interface WithColumnNamesResult {
   columnNames: string[];
@@ -30,29 +31,38 @@ const withColumnNames = (
   };
 };
 
-function toValue(
+const toColumnValue = (
+  type: SerializedType,
+  value: SpreadsheetColumn
+): Result.OneResult[] => {
+  return value.map((elem) => {
+    switch (type?.kind) {
+      case 'number':
+        return fastNumber(elem as number | string);
+      case 'date':
+        return cleanDate(
+          BigInt(parseDate(elem as string)?.date.getTime() ?? 0),
+          type.date
+        );
+      case 'string':
+        return (elem as string) ?? '';
+      case 'boolean':
+        return parseBoolean(elem as string);
+      default:
+        return elem.toString();
+    }
+  });
+};
+
+const toTableValue = (
   columnTypes: SerializedType[],
   columnValues: SpreadsheetColumn[]
-): Result.OneResult[][] {
+): Result.OneResult[][] => {
   return columnValues.map((col, colIndex) => {
     const type = columnTypes[colIndex];
-    return col.map((elem) => {
-      switch (type?.kind) {
-        case 'number':
-          return fastNumber(elem as number | string);
-        case 'date':
-          return cleanDate(
-            BigInt(parseDate(elem as string)?.date.getTime() ?? 0),
-            type.date
-          );
-        case 'string':
-          return (elem as string) ?? '';
-        default:
-          return elem.toString();
-      }
-    });
+    return toColumnValue(type, col);
   });
-}
+};
 
 export const inferTable = (
   computer: Computer,
@@ -76,6 +86,6 @@ export const inferTable = (
       columnNames,
       indexName: columnNames[0],
     },
-    value: toValue(columnTypes, columnValues),
+    value: toTableValue(columnTypes, columnValues),
   };
 };

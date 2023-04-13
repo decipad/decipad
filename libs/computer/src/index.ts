@@ -13,7 +13,6 @@ export type {
   ColumnLike,
   SimpleValue,
   SimpleValueAST,
-  cleanDate,
 } from '@decipad/language';
 
 export {
@@ -50,6 +49,7 @@ export {
   parseSimpleValueUnit,
   simpleValueUnitToString,
   simpleValueToString,
+  cleanDate,
 } from '@decipad/language';
 
 export {

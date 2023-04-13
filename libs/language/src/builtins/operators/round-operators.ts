@@ -48,6 +48,9 @@ const roundWrap = (
   };
 };
 
+const roundNumber = (n: DeciNumber, decimalPlaces: DeciNumber) =>
+  n.round(decimalPlaces);
+
 export const roundOperators: Record<string, BuiltinSpec> = {
   round: {
     ...overloadBuiltin(
@@ -57,16 +60,12 @@ export const roundOperators: Record<string, BuiltinSpec> = {
         {
           argTypes: ['number', 'number'],
           functor: roundNumberFunctor,
-          fnValues: roundWrap((n: DeciNumber, decimalPlaces: DeciNumber) =>
-            n.round(decimalPlaces)
-          ),
+          fnValues: roundWrap(roundNumber),
         },
         {
           argTypes: ['number'],
           functor: roundNumberFunctor,
-          fnValues: roundWrap((n: DeciNumber, decimalPlaces: DeciNumber) =>
-            n.round(decimalPlaces)
-          ),
+          fnValues: roundWrap(roundNumber),
         },
         {
           argTypes: ['date', 'number'],
@@ -87,7 +86,9 @@ export const roundOperators: Record<string, BuiltinSpec> = {
                 `Expected unit name to be time precision and was ${unitName}`
               );
             }
-            return DateValue.fromDateAndSpecificity(d, unitName);
+            const rounded = DateValue.fromDateAndSpecificity(d, unitName);
+            console.log('rounded:', rounded);
+            return rounded;
           },
         },
       ],
