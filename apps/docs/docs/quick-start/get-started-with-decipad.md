@@ -24,5 +24,9 @@ Decipad is being built on the web by a small group of tinkerer's alongside the c
 - [Create your first Notebook](/docs/quick-start/notebooks.md)
 
 <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="http://3454.dev.decipad.com/embed" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+  <iframe src="https://3454.dev.decipad.com/embed" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+</div>
+
+<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
+  <iframe src="https://3454.dev.decipad.com/embedsecond" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
