@@ -8,6 +8,8 @@ export { default as playground } from './playground';
 export { default as onboard } from './onboard';
 export { default as embed } from './embed';
 export { default as embedsecond } from './embedsecond';
+export { default as embedthird } from './embedthird';
+export { default as embedforth } from './embedforth';
 
 // server side routes
 

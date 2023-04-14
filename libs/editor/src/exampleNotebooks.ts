@@ -293,6 +293,327 @@ export const introNotebookEmbedSecond = (): MyValueEmbed => [
   },
 ];
 
+export const introNotebookEmbedThird = (): MyValueEmbed => [
+  {
+    children: [
+      {
+        text: 'Annotations',
+      },
+    ],
+    type: 'h1',
+    id: 'eX-xnqXrsMQmG28mfm0L0',
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            text: 'Data',
+          },
+        ],
+        id: 'K60UbG1RyNM7Jw9gIAgl7',
+        type: 'live-var-name',
+      },
+    ],
+    id: 'pCK-WctgtmNLsuaJI8LS7',
+    type: 'live-conn',
+    url: 'https://docs.google.com/spreadsheets/d/1j-939o3PeyQlTa2VScTI0g2MObAEt76LYg-sb6JGfMc/edit#gid=0',
+    source: 'gsheets',
+    isFirstRowHeaderRow: true,
+    columnTypeCoercions: {
+      '0': {
+        kind: 'string',
+      },
+    },
+    isHidden: true,
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            children: [
+              {
+                text: 'Comparing Artist by Day',
+              },
+            ],
+            id: 'fBz5vqOy7D_PsRwkd2Vzg',
+            type: 'data-view-name',
+          },
+        ],
+        id: 'iFd2hG5oV2EQ_V-tgjSAS',
+        type: 'data-view-caption',
+      },
+      {
+        children: [
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'GMPwT-shjY9QgoX4dogDM',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'string',
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--2',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'XM9lkBkQqCxJZvVzryJj8',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'date',
+              date: 'day',
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--3',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'poQhKyXfFQtgD4ASnC7NT',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'number',
+              unit: null,
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--6',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: '4RAl_RuH-rSC9-eJcHZkL',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'number',
+              unit: null,
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--7',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'xB5B3GW09XCYhuSUJNWLu',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'number',
+              unit: null,
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--8',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'LIJsfqebXz8QAFTG6tGL3',
+            type: 'data-view-th',
+            cellType: {
+              kind: 'number',
+              unit: null,
+            },
+            name: 'pCK-WctgtmNLsuaJI8LS7--9',
+          },
+        ],
+        id: 'deIU792QSDUkkWmpFqTU3',
+        type: 'data-view-tr',
+      },
+    ],
+    id: 'ayOkZ6se_4oxGmA7pGyad',
+    type: 'data-view',
+    expandedGroups: [
+      'bda52f17babef93f09465366dee6a8e3b32f82fc337ede5fff24bfc730469053',
+    ],
+    varName: 'pCK-WctgtmNLsuaJI8LS7',
+  },
+  {
+    children: [
+      {
+        text: '',
+      },
+    ],
+    type: 'p',
+    id: 'HP_XFEHjkuvJxjDPCqZvx',
+  },
+];
+
+export const introNotebookEmbedForth = (): MyValueEmbed => [
+  {
+    children: [
+      {
+        children: [
+          {
+            text: 'Initial',
+          },
+        ],
+        type: 'structured_varname',
+        id: 'pd5lUtqhtUgF29Zh1bgB0',
+      },
+      {
+        children: [
+          {
+            text: '500$',
+          },
+        ],
+        type: 'code_line_v2_code',
+        id: 'ajXyjsdj0KjfxizfTaoGP',
+      },
+    ],
+    id: '90OrahsGF8fjapWHgsP7t',
+    type: 'code_line_v2',
+    isHidden: true,
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            text: 'Balance',
+          },
+        ],
+        type: 'structured_varname',
+        id: 'qnBoAv_7VRY269Br0jyfw',
+      },
+      {
+        children: [
+          {
+            text: '',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'mitok4rWjo5b-deJllWIo',
+            type: 'smart-ref',
+            blockId: '90OrahsGF8fjapWHgsP7t',
+            columnId: null,
+            lastSeenVariableName: 'Initial',
+          },
+          {
+            text: ' + ',
+          },
+          {
+            children: [
+              {
+                text: '',
+              },
+            ],
+            id: 'PO7vzm0e-kuO_n2FYFt8Q',
+            type: 'smart-ref',
+            blockId: '1vfZKGl05nAaUxGvrSqEm',
+            columnId: null,
+            lastSeenVariableName: 'Deposit',
+          },
+          {
+            text: ' ',
+          },
+        ],
+        type: 'code_line_v2_code',
+        id: 'lnLGVwep_Q3D8UlU22k85',
+      },
+    ],
+    id: 'KQiSxL-nIojrzVJi_qvLq',
+    type: 'code_line_v2',
+    isHidden: true,
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: 'csxKAT5KruNjeLX1ZqUcD',
+        type: 'display',
+        blockId: '90OrahsGF8fjapWHgsP7t',
+        varName: 'Initial',
+      },
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: 'KZdrlE4PgRTI3Fadn3V-M',
+        blockId: 'KQiSxL-nIojrzVJi_qvLq',
+        type: 'display',
+        varName: 'Balance',
+      },
+    ],
+    id: 'J-Qix0oE4Pk0DtL9Lpwez',
+    type: 'columns',
+  },
+  {
+    children: [
+      {
+        children: [
+          {
+            text: 'Deposit',
+          },
+        ],
+        id: '-FF71630UMBFOs7S93HW2',
+        type: 'caption',
+      },
+      {
+        children: [
+          {
+            text: '100$',
+          },
+        ],
+        id: 'wS134Y5Eq4pBSI6VHipHy',
+        type: 'exp',
+      },
+      {
+        children: [
+          {
+            text: '',
+          },
+        ],
+        id: '00BkiahCGTtPQIZpv-Ffl',
+        type: 'slider',
+        max: '10',
+        min: '0',
+        step: '0.1',
+        value: '0',
+      },
+    ],
+    id: '1vfZKGl05nAaUxGvrSqEm',
+    type: 'def',
+    variant: 'slider',
+    coerceToType: {
+      kind: 'number',
+      date: 'day',
+    },
+  },
+  {
+    children: [
+      {
+        text: '',
+      },
+    ],
+    type: 'p',
+    id: 'OC4pqsKUYCUZj7mWyhY-9',
+  },
+];
+
 export const introNotebook = (): MyValue => [
   {
     children: [

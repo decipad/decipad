@@ -7,6 +7,8 @@ import {
   workspaces,
   embed,
   embedsecond,
+  embedthird,
+  embedforth,
 } from '@decipad/routing';
 import { FeatureFlagsSwitcher, HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
@@ -34,6 +36,12 @@ const Embed = lazy(loadEmbed);
 export const loadEmbedSecond = () =>
   import(/* webpackChunkName: "playground" */ './Embed/EmbedSecond');
 const EmbedSecond = lazy(loadEmbedSecond);
+export const loadEmbedThird = () =>
+  import(/* webpackChunkName: "playground" */ './Embed/EmbedThird');
+const EmbedThird = lazy(loadEmbedThird);
+export const loadEmbedForth = () =>
+  import(/* webpackChunkName: "playground" */ './Embed/EmbedForth');
+const EmbedForth = lazy(loadEmbedForth);
 
 export const App: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -103,6 +111,26 @@ export const App: FC = () => {
             <RouteEvents category="embed">
               <LazyRoute>
                 <EmbedSecond />
+              </LazyRoute>
+            </RouteEvents>
+          }
+        />
+        <Route
+          path={embedthird.template}
+          element={
+            <RouteEvents category="embed">
+              <LazyRoute>
+                <EmbedThird />
+              </LazyRoute>
+            </RouteEvents>
+          }
+        />
+        <Route
+          path={embedforth.template}
+          element={
+            <RouteEvents category="embed">
+              <LazyRoute>
+                <EmbedForth />
               </LazyRoute>
             </RouteEvents>
           }

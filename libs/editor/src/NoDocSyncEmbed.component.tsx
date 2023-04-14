@@ -22,6 +22,8 @@ import * as configuration from './configuration';
 import {
   introNotebookEmbed,
   introNotebookEmbedSecond,
+  introNotebookEmbedThird,
+  introNotebookEmbedForth,
 } from './exampleNotebooks';
 import { useWriteLock } from './utils/useWriteLock';
 
@@ -143,6 +145,123 @@ export const NoDocSyncEmbedInternalSecond: FC = () => {
   );
 };
 
+export const NoDocSyncEmbedInternalThird: FC = () => {
+  const computer = useComputer();
+  const events = useContext(ClientEventsContext);
+
+  const interactions = useEditorUserInteractionsContext();
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const editorPlugins = useMemo(
+    () =>
+      configuration.plugins({
+        computer,
+        readOnly: true,
+        events,
+        interactions,
+      }),
+    [computer, events, interactions]
+  );
+
+  const [editor] = useState(() =>
+    createPlateEditor<MyValueEmbed>({ plugins: editorPlugins })
+  );
+
+  const [changeSubject] = useState(() => new Subject<undefined>());
+  const onChange = useCallback(() => {
+    // Make sure all components have been updated with the new change.
+    setTimeout(() => {
+      changeSubject.next(undefined);
+    });
+  }, [changeSubject]);
+
+  const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
+
+  return (
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <EditorReadOnlyContext.Provider value={{ readOnly: true, lockWriting }}>
+        <LoadingFilter loading={isWritingLocked}>
+          <EditorLayout ref={containerRef}>
+            <BlockLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValueEmbed>
+                  editor={editor}
+                  onChange={onChange}
+                  initialValue={introNotebookEmbedThird()}
+                  readOnly={true}
+                >
+                  <NumberCatalog />
+                  <Tooltip />
+                </Plate>
+              </TeleportEditor>
+            </BlockLengthSynchronizationProvider>
+          </EditorLayout>
+        </LoadingFilter>
+      </EditorReadOnlyContext.Provider>
+    </EditorChangeContextProvider>
+  );
+};
+
+
+export const NoDocSyncEmbedInternalForth: FC = () => {
+  const computer = useComputer();
+  const events = useContext(ClientEventsContext);
+
+  const interactions = useEditorUserInteractionsContext();
+
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const editorPlugins = useMemo(
+    () =>
+      configuration.plugins({
+        computer,
+        readOnly: true,
+        events,
+        interactions,
+      }),
+    [computer, events, interactions]
+  );
+
+  const [editor] = useState(() =>
+    createPlateEditor<MyValueEmbed>({ plugins: editorPlugins })
+  );
+
+  const [changeSubject] = useState(() => new Subject<undefined>());
+  const onChange = useCallback(() => {
+    // Make sure all components have been updated with the new change.
+    setTimeout(() => {
+      changeSubject.next(undefined);
+    });
+  }, [changeSubject]);
+
+  const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
+
+  return (
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <EditorReadOnlyContext.Provider value={{ readOnly: true, lockWriting }}>
+        <LoadingFilter loading={isWritingLocked}>
+          <EditorLayout ref={containerRef}>
+            <BlockLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValueEmbed>
+                  editor={editor}
+                  onChange={onChange}
+                  initialValue={introNotebookEmbedForth()}
+                  readOnly={true}
+                >
+                  <NumberCatalog />
+                  <Tooltip />
+                </Plate>
+              </TeleportEditor>
+            </BlockLengthSynchronizationProvider>
+          </EditorLayout>
+        </LoadingFilter>
+      </EditorReadOnlyContext.Provider>
+    </EditorChangeContextProvider>
+  );
+};
+
 export const NoDocSyncEmbed: FC = () => {
   return (
     <ComputerContextProvider>
@@ -155,6 +274,22 @@ export const NoDocSyncEmbedSecond: FC = () => {
   return (
     <ComputerContextProvider>
       <NoDocSyncEmbedInternalSecond />
+    </ComputerContextProvider>
+  );
+};
+
+export const NoDocSyncEmbedThird: FC = () => {
+  return (
+    <ComputerContextProvider>
+      <NoDocSyncEmbedInternalThird />
+    </ComputerContextProvider>
+  );
+};
+
+export const NoDocSyncEmbedForth: FC = () => {
+  return (
+    <ComputerContextProvider>
+      <NoDocSyncEmbedInternalForth />
     </ComputerContextProvider>
   );
 };
