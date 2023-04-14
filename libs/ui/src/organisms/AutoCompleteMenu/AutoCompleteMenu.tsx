@@ -17,7 +17,6 @@ import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p12Medium, setCssVar } from '../../primitives';
 import { groupIdentifiers } from './groupIdentifiers';
-
 import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuIFormulaTooltip';
 import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 
@@ -387,25 +386,34 @@ export const AutoCompleteMenu = ({
             {isResult ? ' select' : ' dismiss'}
           </span>
           {hovoredItem?.explanation !== undefined && (
-            <Link
-              href={docs({}).page({ name: 'formulas' }).$}
-              onClick={() =>
-                clientEvent({
-                  type: 'action',
-                  action: 'visit docs',
-                  props: {
-                    source: 'Autocomplete Menu',
-                  },
-                })
-              }
-            >
-              <span style={{ cursor: 'pointer' }}>
-                Explore Docs{' '}
-                <span css={exploreDocsLinkIconStyles}>
-                  <ArrowDiagonalTopRight />
-                </span>
+            <>
+              <span
+                onMouseDown={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                }}
+              >
+                <Link
+                  href={docs({}).page({ name: 'formulas' }).$}
+                  onClick={() =>
+                    clientEvent({
+                      type: 'action',
+                      action: 'visit docs',
+                      props: {
+                        source: 'Autocomplete Menu',
+                      },
+                    })
+                  }
+                >
+                  <span style={{ cursor: 'pointer' }}>
+                    Explore Docs
+                    <span css={exploreDocsLinkIconStyles}>
+                      <ArrowDiagonalTopRight />
+                    </span>
+                  </span>
+                </Link>
               </span>
-            </Link>
+            </>
           )}
         </div>
       </div>
