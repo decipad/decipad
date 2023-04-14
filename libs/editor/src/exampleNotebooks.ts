@@ -297,15 +297,6 @@ export const introNotebookEmbedThird = (): MyValueEmbed => [
   {
     children: [
       {
-        text: 'Annotations',
-      },
-    ],
-    type: 'h1',
-    id: 'eX-xnqXrsMQmG28mfm0L0',
-  },
-  {
-    children: [
-      {
         children: [
           {
             text: 'Data',
