@@ -43,10 +43,11 @@ const simpleError = (id: string, message: string): IdentifiedError => ({
   source: '',
 });
 
-const tableFormulaColumnToColumn = ({
-  table,
-  th,
-}: HeaderToColumnProps): ColumnParseReturn => {
+const tableFormulaColumnToColumn = async (
+  props: HeaderToColumnProps
+): Promise<ColumnParseReturn> => {
+  const { table, th } = props;
+  const data = await _dataColumnToColumn(props);
   const columnName = getNodeString(th);
   const formula = table.children[0].children.find(
     (child) =>
@@ -133,6 +134,61 @@ const dropdownColumnToColumn = async ({
   };
 };
 
+const _dataColumnToColumn = async ({
+  computer,
+  th,
+  columnIndex,
+  dataRows,
+}: HeaderToColumnProps): Promise<ColumnParseReturn> => {
+  const errors: IdentifiedError[] = [];
+  const cellTexts: string[] = [];
+  const cellIds: string[] = [];
+  for (const tr of dataRows) {
+    const td = tr.children[columnIndex];
+    if (td) {
+      cellTexts.push(getNodeString(td));
+      cellIds.push(td.id);
+    }
+  }
+
+  console.log('cellType', th.cellType);
+  const columnType =
+    !th.cellType ||
+    th.cellType.kind === 'anything' ||
+    th.cellType.kind === 'table-formula'
+      ? await inferColumn(computer, cellTexts, {
+          userType: th.cellType,
+          ignoreFormula: true,
+        })
+      : th.cellType;
+
+  console.log('columnType', columnType);
+
+  const items = await Promise.all(
+    cellTexts.map(async (text, index) => {
+      let parsed = await parseCell(computer, columnType, text);
+      if (!parsed) {
+        errors.push(simpleError(cellIds[index], `Invalid ${columnType.kind}`));
+      }
+      if (parsed instanceof Error) {
+        errors.push(simpleError(cellIds[index], parsed.message));
+        parsed = null;
+      }
+      if (!parsed) {
+        parsed = getNullReplacementValue(columnType);
+      }
+      return parsed;
+    })
+  );
+  const expression = astColumn(...items);
+  return {
+    expression,
+    errors,
+    columnName: getNodeString(th),
+    elementId: th.id,
+  };
+};
+
 const dataColumnToColumn = async ({
   computer,
   th,
@@ -154,6 +210,7 @@ const dataColumnToColumn = async ({
     !th.cellType || th.cellType.kind === 'anything'
       ? await inferColumn(computer, cellTexts, { userType: th.cellType })
       : th.cellType;
+  console.log('columnType', columnType);
 
   const items = await Promise.all(
     cellTexts.map(async (text, index) => {
@@ -185,11 +242,19 @@ export const headerToColumn = async (
 ): Promise<ColumnParseReturn> => {
   const { th, dataRows } = props;
   const { cellType } = th;
-  return cellType.kind === 'table-formula'
-    ? tableFormulaColumnToColumn(props)
-    : cellType.kind === 'series' && dataRows.length > 0
-    ? seriesColumnToColumn(props)
-    : cellType.kind === 'dropdown'
-    ? dropdownColumnToColumn(props)
-    : dataColumnToColumn(props);
+
+  switch (true) {
+    case cellType.kind === 'table-formula': {
+      return tableFormulaColumnToColumn(props);
+    }
+    case cellType.kind === 'series' && dataRows.length > 0: {
+      return seriesColumnToColumn(props);
+    }
+    case cellType.kind === 'dropdown': {
+      return dropdownColumnToColumn(props);
+    }
+    default: {
+      return dataColumnToColumn(props);
+    }
+  }
 };

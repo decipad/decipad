@@ -190,7 +190,7 @@ export interface Column {
 
 export interface TableColumn {
   type: 'table-column';
-  args: [name: ColDef, column: Expression];
+  args: [name: ColDef, column: Expression, fn?: Expression];
   start?: Pos;
   end?: Pos;
 }

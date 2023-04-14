@@ -235,8 +235,7 @@ export class Stack<T> {
 
     for (const scope of this.getVisibleScopes(varGroup)) {
       if (ns === '' && scope.has(name)) {
-        const x = this.namespaceJoiner(getDefined(scope.get(name)), name);
-        return x;
+        return this.namespaceJoiner(getDefined(scope.get(name)), name);
       }
 
       if (scope.get(ns)?.has(name)) {
