@@ -3,7 +3,7 @@ import { lazy } from 'react';
 import { useAnimateMutations } from '../notebooks/notebook/hooks/useAnimateMutations';
 
 const loadEditor = () =>
-  import(/* webpackChunkName: "playground-editor" */ './EditorThird');
+  import(/* webpackChunkName: "playground-editor" */ './EditorSecond');
 const EditorEmbedSecond = lazy(loadEditor);
 const loadEditorIcon = () =>
   import(/* webpackChunkName: "playground-editor-icon" */ './EditorIcon');
