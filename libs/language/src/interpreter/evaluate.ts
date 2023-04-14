@@ -32,12 +32,13 @@ import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
 import { evaluateRelativeIndex } from '../tables/relativeIndex';
+import { getDependencies } from '../dependencies/getDependencies';
 
 // Gets a single value from an expanded AST.
 
 // exhaustive switch
 // eslint-disable-next-line consistent-return
-export async function evaluate(
+async function internalEvaluate(
   realm: Realm,
   node: AST.Statement
 ): Promise<Value> {
@@ -194,8 +195,9 @@ export async function evaluate(
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const tableOrRow = await evaluate(realm, node.args[0]);
-      return getProperty(tableOrRow, node.args[1]);
+      const [base, prop] = node.args;
+      const tableOrRow = await evaluate(realm, base);
+      return getProperty(tableOrRow, getIdentifierString(prop));
     }
     case 'table-column-assign': {
       return await evaluateColumnAssign(realm, node);
@@ -227,6 +229,25 @@ export async function evaluate(
       return evaluateTiered(realm, node);
     }
   }
+}
+
+export async function evaluate(
+  realm: Realm,
+  node: AST.Statement
+): Promise<Value> {
+  const cachedValue = node.cacheKey
+    ? realm.expressionCache.getCacheResult(node.cacheKey)
+    : undefined;
+  if (cachedValue != null) {
+    return cachedValue;
+  }
+
+  const value = await internalEvaluate(realm, node);
+  if (node.cacheKey) {
+    const dependencies = getDependencies(node);
+    realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
+  }
+  return value;
 }
 
 export async function evaluateStatement(

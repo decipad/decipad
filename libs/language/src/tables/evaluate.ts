@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, Table, Value } from '../value';
+import { Column, ColumnLikeValue, Row, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -41,10 +41,10 @@ export const evaluateTableColumn = async ({
 }: {
   realm: Realm;
   tableName: string;
-  tableColumns: Map<string, ColumnLike>;
+  tableColumns: Map<string, ColumnLikeValue>;
   columnAssign: AST.TableColumnAssign | AST.TableColumn;
   rowCount?: number;
-}): Promise<ColumnLike> => {
+}): Promise<ColumnLikeValue> => {
   const args =
     columnAssign.type === 'table-column'
       ? columnAssign.args
@@ -115,12 +115,12 @@ export const evaluateTableColumnIteratively = async ({
 }: {
   columnName: string;
   realm: Realm;
-  otherColumns: Map<string, ColumnLike>;
+  otherColumns: Map<string, ColumnLikeValue>;
   tableName: string;
   column: AST.Expression;
   rowCount: number;
-}): Promise<ColumnLike> => {
-  const [startOffset, endOffset] = findGreatestOffsets(column);
+}): Promise<ColumnLikeValue> => {
+  const [startOffset] = findGreatestOffsets(column);
   return realm.stack.withPush(async () => {
     const cells = await mapWithPrevious(realm, async function* mapper() {
       // TODO if there's an offset check for previous and eval accordingly
@@ -152,7 +152,7 @@ export const evaluateTable = async (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {
-  const tableColumns = new Map<string, ColumnLike>();
+  const tableColumns = new Map<string, ColumnLikeValue>();
   const {
     args: [tName, ...items],
   } = table;
@@ -162,8 +162,8 @@ export const evaluateTable = async (
   realm.stack.createNamespace(tableName, 'function');
 
   let tableLength: number | undefined;
-  return realm.stack.withPush(async () => {
-    const addColumn = (name: string, value: ColumnLike) => {
+  return realm.withPush(async () => {
+    const addColumn = (name: string, value: ColumnLikeValue) => {
       tableLength ??= value.rowCount;
 
       tableColumns.set(name, value);
@@ -177,7 +177,7 @@ export const evaluateTable = async (
 
     for (const item of items) {
       if (item.type === 'table-column') {
-        const [def, column] = item.args;
+        const [def] = item.args;
         const colName = getIdentifierString(def);
 
         if (!shouldEvaluate(realm, tableName, colName)) {

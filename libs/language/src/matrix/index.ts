@@ -1,5 +1,3 @@
-import produce from 'immer';
-
 import { getOnly } from '@decipad/utils';
 
 import { AST, Context, Type } from '..';
@@ -12,27 +10,21 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
-import { ColumnLike, ValueTransforms } from '../value';
+import { ColumnLikeValue, applyFilterMap } from '../value';
 
 export function inferMatrixRef(context: Context, ref: AST.MatrixRef): Type {
-  const {
-    args: [varExp, matchersExp],
-  } = ref;
+  const [varExp, matchersExp] = ref.args;
 
   const variable = inferVariable(context, getIdentifierString(varExp));
   const matchers = inferMatchers(context, matchersExp);
 
-  return Type.combine(variable, matchers).mapType(() =>
-    produce(variable, (returned) => {
-      returned.columnSize = 'unknown';
-    })
-  );
+  return Type.combine(matchers, variable);
 }
 
 export async function evaluateMatrixRef(
   realm: Realm,
   ref: AST.MatrixRef
-): Promise<ColumnLike> {
+): Promise<ColumnLikeValue> {
   const {
     args: [varName, matchers],
   } = ref;
@@ -42,7 +34,7 @@ export async function evaluateMatrixRef(
   const [, matches] = await matchTargets(realm.inferContext, realm, matchers);
 
   // Let's run the matcher against every item in Column
-  return ValueTransforms.applyFilterMap(variable, matches);
+  return applyFilterMap(variable, matches);
 }
 
 export function inferMatrixAssign(
@@ -75,9 +67,7 @@ export function inferMatrixAssign(
     );
   } else {
     newMatrix = Type.combine(dimension, matchers, assignee)
-      .mapType(() =>
-        inferMultidimAssignment(dimension, assignee, 'unknown', dimension)
-      )
+      .mapType(() => inferMultidimAssignment(dimension, assignee, dimension))
       .mapType((newMatrix) => dimension.sameAs(newMatrix));
   }
 
@@ -88,7 +78,7 @@ export function inferMatrixAssign(
 export async function evaluateMatrixAssign(
   realm: Realm,
   assign: AST.MatrixAssign
-): Promise<ColumnLike> {
+): Promise<ColumnLikeValue> {
   const [varRef, matchers] = assign.args;
 
   const varName = getIdentifierString(varRef);

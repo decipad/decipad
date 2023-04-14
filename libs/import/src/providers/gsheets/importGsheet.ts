@@ -1,7 +1,11 @@
 import { captureException, Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { getDefined } from '@decipad/utils';
-import { ImportResult, Sheet } from '../../types';
+import {
+  ImportResult,
+  ImportResultWithMandatoryResult,
+  Sheet,
+} from '../../types';
 import { ImportOptions, ImportParams } from '../../import';
 import { getSheetMeta } from './getSheetMeta';
 import { getSheetRequestDataFromUrl } from './getSheetRequestDataFromUrl';
@@ -14,7 +18,7 @@ const sumLength = <T>(acc: number, col: T[]): number => {
   return acc + col.length;
 };
 
-const errorResult = (err: string): ImportResult => {
+const errorResult = (err: string): ImportResultWithMandatoryResult => {
   return {
     result: {
       type: {
@@ -26,6 +30,7 @@ const errorResult = (err: string): ImportResult => {
       },
       value: Result.UnknownValue.getData(),
     },
+    loading: false,
   };
 };
 
@@ -112,6 +117,7 @@ const loadAllSubsheets = async (
       results.push({
         meta: subMeta,
         result: result as Result.Result,
+        loading: false,
       });
     } catch (err) {
       results.push(errorResult((err as Error).message));
@@ -132,7 +138,7 @@ const importGsheetIslands = async (
 const importOneGsheet = async (
   params: ImportParams,
   options: ImportOptions
-) => {
+): Promise<ImportResult[]> => {
   const { sheetId, gid } = getSheetRequestDataFromUrl(params.url);
   const meta = await getSheetMeta(sheetId, params);
   const url = getDataUrlFromSheetMeta(sheetId, gid, meta);
@@ -150,6 +156,7 @@ const importOneGsheet = async (
         importedAt: new Date(),
       },
       result,
+      loading: false,
     };
     return [importResult];
   } catch (err) {

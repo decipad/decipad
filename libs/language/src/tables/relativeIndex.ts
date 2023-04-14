@@ -1,12 +1,12 @@
 import { evaluate, Realm } from '../interpreter';
 import { AST } from '../parser';
 import { getOfType } from '../utils';
-import { fromJS, Table } from '../value';
+import { fromJS, Table, Value } from '../value';
 
 export async function evaluateRelativeIndex(
   realm: Realm,
   node: AST.FunctionCall
-) {
+): Promise<Value> {
   const funcArgs = getOfType('argument-list', node.args[1]).args;
   const columnRef = funcArgs[0];
   if (columnRef.type !== 'ref') {
@@ -32,7 +32,7 @@ export async function evaluateRelativeIndex(
     const val =
       offsetIndex < 0 || offsetIndex > column.rowCount - 1
         ? fromJS(0)
-        : column.atIndex(offsetIndex);
+        : column.atIndex(offsetIndex) || fromJS(0);
 
     return val;
   } catch (e) {

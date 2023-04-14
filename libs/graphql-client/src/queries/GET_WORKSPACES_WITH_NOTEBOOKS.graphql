@@ -1,0 +1,64 @@
+fragment WorkspaceNotebook on Pad {
+  id
+  name
+  icon
+  status
+  createdAt
+  archived
+  isPublic
+  section {
+    id
+    name
+  }
+  myPermissionType
+}
+
+fragment WorkspaceSection on Section {
+  id
+  name
+  color
+  pads {
+    ...WorkspaceNotebook
+  }
+  createdAt
+}
+
+fragment WorkspaceMembers on Workspace {
+  access {
+    users {
+      permission
+      user {
+        id
+        name
+        email
+        image
+      }
+    }
+  }
+}
+
+fragment DashboardWorkspace on Workspace {
+  id
+  name
+  pads(page: { maxItems: 10000 }) {
+    items {
+      ...WorkspaceNotebook
+    }
+  }
+  sections {
+    ...WorkspaceSection
+  }
+  ...WorkspaceMembers
+}
+
+query GetWorkspaces {
+  workspaces {
+    ...DashboardWorkspace
+  }
+
+  padsSharedWithMe(page: { maxItems: 10000 }) {
+    items {
+      ...WorkspaceNotebook
+    }
+  }
+}

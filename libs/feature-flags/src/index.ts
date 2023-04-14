@@ -1,5 +1,6 @@
 export const availableFlags = [
   'INPUT_COPY',
+  'DOWNLOAD_CHART',
   'INLINE_BUBBLES',
   'CODE_LINE_NAME_SEPARATED',
   'SKETCH',
@@ -9,15 +10,20 @@ export const availableFlags = [
   'COLOR_SIDEBAR',
   'DASHBOARD_STATUS',
   'DASHBOARD_SEARCH',
-  'DROPDOWN_TABLES',
-  'FEATURE_REQUEST',
+  'WORKSPACE_MEMBERS',
   'ONBOARDING_ACCOUNT_SETUP',
   'SHARE_PAD_WITH_EMAIL',
   'FEATURE_FLAG_SWITCHER',
   'DATA_MAPPINGS',
   'POPULATED_NEW_NOTEBOOK',
   'ROTATED_DATA_VIEW',
+  'ALTERNATE_ROTATION_DATA_VIEW',
   'INTEGRATIONS_AUTH',
+  'LIVE_CONN_OPTIONS',
+  'LIVE_QUERY',
+
+  // The pop up modal that allows users to create connections and queries.
+  'INTEGRATIONS_MODEL_DIALOG',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -68,6 +74,7 @@ let overrides: Flags = {
   CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
+  WORKSPACE_MEMBERS: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

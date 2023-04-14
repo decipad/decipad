@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   useNodePath,
 } from '@decipad/editor-utils';
 import {
@@ -32,14 +32,20 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
-  const saveExpandedGroups = useElementMutatorCallback(
+  const path = useNodePath(element);
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const saveColor = usePathMutatorCallback(editor, path, 'color');
+  const saveExpandedGroups = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'expandedGroups'
   );
-  const saveRotated = useElementMutatorCallback(editor, element, 'rotate');
+  const saveRotated = usePathMutatorCallback(editor, path, 'rotate');
+  const saveAlternateRotation = usePathMutatorCallback(
+    editor,
+    path,
+    'alternateRotation'
+  );
 
   const {
     variableNames,
@@ -64,8 +70,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     setDeleted(true);
     onDelete();
   }, [onDelete]);
-
-  const path = useNodePath(element);
 
   const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
@@ -103,6 +107,8 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
         onRotated={saveRotated}
         rotate={rotate}
+        alternateRotation={element.alternateRotation ?? false}
+        onChangeAlternateRotation={saveAlternateRotation}
         data={
           (sortedColumns && tableName && (
             <DataViewData
@@ -114,6 +120,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               onChangeExpandedGroups={saveExpandedGroups}
               rotate={rotate}
               headers={headers}
+              alternateRotation={element.alternateRotation ?? false}
             />
           )) ||
           null

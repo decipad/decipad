@@ -29,7 +29,6 @@ export const ColumnResult = ({
   return labels ? (
     <Table
       isReadOnly={true}
-      columnCount={labels[0].dimensionLength}
       body={
         <>
           {Array.from(unnestTableRows(labels, { type, value })).map(
@@ -77,5 +76,28 @@ export const ColumnResult = ({
         </>
       }
     />
-  ) : null;
+  ) : (
+    <Table
+      isReadOnly={true}
+      body={
+        <>
+          {value.map((oneValue, index) => {
+            return (
+              <TableRow readOnly key={index}>
+                <TableData as="td" showPlaceholder={false} element={element}>
+                  <span css={rowLabelStyles}>
+                    <CodeResult
+                      type={type.cellType}
+                      value={oneValue}
+                      element={element}
+                    />
+                  </span>
+                </TableData>
+              </TableRow>
+            );
+          })}
+        </>
+      }
+    />
+  );
 };

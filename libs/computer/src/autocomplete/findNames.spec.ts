@@ -13,7 +13,7 @@ it('finds names', async () => {
 
   const idOfColumnThatImIn = 'block-3';
 
-  await timeout(400);
+  await timeout(0);
 
   expect([
     ...findNames(
@@ -64,7 +64,6 @@ it('finds names', async () => {
             "kind": "number",
             "unit": null,
           },
-          "columnSize": "unknown",
           "indexedBy": "Table1",
           "kind": "column",
         },
@@ -94,7 +93,7 @@ it('places local vars first', async () => {
 
   const idOfColumnThatImIn = 'block-1';
 
-  await timeout(400);
+  await timeout(0);
 
   expect([
     ...findNames(
@@ -137,7 +136,6 @@ it('places local vars first', async () => {
             "kind": "number",
             "unit": null,
           },
-          "columnSize": "unknown",
           "indexedBy": "Table1",
           "kind": "column",
         },

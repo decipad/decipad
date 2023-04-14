@@ -11,9 +11,15 @@ import {
 } from '@decipad/editor-types';
 import { captureException } from '@sentry/browser';
 
-type NormalizerPlugin = (editor: MyEditor) => (entry: MyNodeEntry) => boolean;
+export type NormalizerNormaliser = () => void;
 
-interface NormalizerPluginProps {
+export type NormalizerReturnValue = false | NormalizerNormaliser;
+
+export type NormalizerPlugin = (
+  editor: MyEditor
+) => (entry: MyNodeEntry) => NormalizerReturnValue;
+
+export interface NormalizerPluginProps {
   name: string;
   elementType?: MyElement['type'] | Array<MyElement['type']>;
   acceptableElementProperties?: string[];
@@ -79,12 +85,15 @@ const withRemoveUnacceptableElementProperties = (
   };
 };
 
-const withNormalizerOverride = ({
-  plugin,
-  elementType,
-  acceptableElementProperties,
-  acceptableSubElements,
-}: NormalizerOverrideProps): MyWithOverride => {
+const withNormalizerOverride = (
+  pluginName: string,
+  {
+    plugin,
+    elementType,
+    acceptableElementProperties,
+    acceptableSubElements,
+  }: NormalizerOverrideProps
+): MyWithOverride => {
   return (editor) => {
     const myEditor = getMyEditor(editor);
 
@@ -118,16 +127,37 @@ const withNormalizerOverride = ({
               return;
             }
           }
-          if (newNormalize && newNormalize(entry)) {
-            return;
+          if (newNormalize) {
+            const normalize = newNormalize(entry);
+            if (normalize) {
+              if (!process.env.CI) {
+                // eslint-disable-next-line no-console
+                console.debug(`Normalizer ${pluginName} >>>>>>>>>>>>>>>>>>`);
+              }
+              normalize();
+              if (!process.env.CI) {
+                // eslint-disable-next-line no-console
+                console.debug(`Normalizer ${pluginName} <<<<<<<<<<<<<<<<<<`);
+              }
+              return;
+            }
           }
         }
       } catch (err) {
-        console.error(`Error normalizing ${elementType}`, err);
+        console.error(
+          `Error caught on normalizer ${pluginName} while normalizing a ${elementType}`,
+          err
+        );
+        (
+          err as Error
+        ).message = `Error caught on normalizer ${pluginName} while normalizing a ${elementType}: ${
+          (err as Error).message
+        }`;
         captureException(err);
       }
       return normalizeNode(entry);
     };
+
     return editor;
   };
 };
@@ -137,7 +167,7 @@ export const createNormalizerPlugin = ({
   ...props
 }: NormalizerPluginProps): MyPlatePlugin => ({
   key: name,
-  withOverrides: withNormalizerOverride(props),
+  withOverrides: withNormalizerOverride(name, props),
 });
 
 export const createNormalizerPluginFactory = ({
@@ -146,6 +176,6 @@ export const createNormalizerPluginFactory = ({
 }: NormalizerPluginProps) => {
   return createTPluginFactory({
     key: name,
-    withOverrides: withNormalizerOverride(props),
+    withOverrides: withNormalizerOverride(name, props),
   });
 };

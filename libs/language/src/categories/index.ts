@@ -1,8 +1,7 @@
-import { getDefined } from '@decipad/utils';
 import { AST, Context } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { ColumnLike, getColumnLike } from '../value';
+import { ColumnLikeValue, getColumnLike } from '../value';
 import { buildType as t, InferError, Type } from '../type';
 import { getIdentifierString } from '../utils';
 
@@ -27,7 +26,7 @@ export const inferCategories = (
       if (ctx.stack.has(name)) {
         return t.impossible(InferError.duplicatedName(name));
       }
-      return t.column(setCell, getDefined(contents.columnSize), name);
+      return t.column(setCell, name);
     });
 
   ctx.stack.set(name, theSet, 'function', ctx.statementId);
@@ -37,7 +36,7 @@ export const inferCategories = (
 export const evaluateCategories = async (
   realm: Realm,
   category: AST.Categories
-): Promise<ColumnLike> => {
+): Promise<ColumnLikeValue> => {
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);

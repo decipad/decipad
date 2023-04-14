@@ -67,6 +67,14 @@ const dataItems = () => [
     enabled: isFlagEnabled('DATA_MAPPINGS'),
     extraSearchTerms: [],
   },
+  {
+    command: 'live-query',
+    title: 'Live Query',
+    description: 'Query a database',
+    icon: <TableSlash />,
+    enabled: isFlagEnabled('LIVE_QUERY'),
+    extraSearchTerms: ['sql', 'db', 'database'],
+  },
 ];
 
 const groups = () => [
@@ -74,6 +82,24 @@ const groups = () => [
     title: 'Insert Data',
     items: dataItems(),
   },
+  ...(isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
+    ? [
+        {
+          title: 'Integrations',
+          items: [
+            {
+              command: 'open-integration',
+              title: 'Add External Data',
+              description:
+                'Take your existing data and bring it over to Deci seamlessly',
+              icon: <DataView />,
+              enabled: true,
+              extraSearchTerms: [],
+            },
+          ],
+        },
+      ]
+    : []),
   {
     title: 'Visualizations',
     items: [
