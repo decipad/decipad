@@ -31,6 +31,7 @@ type Arc = typeof arc & {
 };
 
 const enhancedTables: (keyof EnhancedDataTables)[] = [
+  'docsyncupdates',
   'users',
   'userkeys',
   'usergoals',
@@ -230,6 +231,23 @@ function enhance(
       .batchGet(query)
       .promise()
       .then((data) => data.Responses?.[realTableName] ?? []);
+  };
+
+  table.batchDelete = async (selectors) => {
+    debug(tableName + ':batchDelete', selectors);
+    if (selectors.length < 1) {
+      return;
+    }
+    const query = {
+      RequestItems: {
+        [realTableName]: selectors.map((selector) => ({
+          DeleteRequest: {
+            Key: selector,
+          },
+        })),
+      },
+    };
+    await db.batchWrite(query).promise();
   };
 
   return table;

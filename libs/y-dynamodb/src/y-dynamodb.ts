@@ -8,9 +8,10 @@ import {
 import { Observable } from 'lib0/observable';
 import { getDefined, noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
-import { DocSyncRecord, DocSyncUpdateRecord } from '@decipad/backendtypes';
+import { DocSyncRecord } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import { nanoid } from 'nanoid';
+import { pick } from 'lodash';
 
 const DYNAMODB_PERSISTENCE_ORIGIN = 'ddb';
 const MAX_ALLOWED_RECORD_SIZE_BYTES = 60_000;
@@ -182,21 +183,14 @@ export class DynamodbPersistence extends Observable<string> {
     ).Items;
     if (updates.length > 1) {
       let merged: Uint8Array | undefined;
-      let toDelete: DocSyncUpdateRecord[] = [];
+      let toDelete: Array<{ id: string; seq: string }> = [];
 
       const mergedSize = () => merged?.length ?? 0;
 
       const pushToDataBase = async () => {
         if (toDelete.length > 1) {
           await this.storeUpdate(getDefined(merged), 'compaction', true);
-          await Promise.all(
-            toDelete.map((update) =>
-              data.docsyncupdates.delete(
-                { id: update.id, seq: update.seq },
-                true
-              )
-            )
-          );
+          data.docsyncupdates.batchDelete(toDelete);
         }
         merged = undefined;
         toDelete = [];
@@ -215,7 +209,7 @@ export class DynamodbPersistence extends Observable<string> {
           // eslint-disable-next-line no-await-in-loop
           await pushToDataBase();
           merged = dataBuffer;
-          toDelete.push(update);
+          toDelete.push(pick(update, ['id', 'seq']));
         }
       }
       await pushToDataBase();
