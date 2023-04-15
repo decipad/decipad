@@ -15,7 +15,7 @@ import { nanoid } from 'nanoid';
 import { pick } from 'lodash';
 
 const DYNAMODB_PERSISTENCE_ORIGIN = 'ddb';
-const MAX_ALLOWED_RECORD_SIZE_BYTES = 60_000;
+const MAX_ALLOWED_RECORD_SIZE_BYTES = 150_000;
 
 export class DynamodbPersistence extends Observable<string> {
   public db: IDBDatabase | null = null;
@@ -173,53 +173,48 @@ export class DynamodbPersistence extends Observable<string> {
     }
     await this.whenSynced;
     const data = await tables();
-    const updates = (
-      await data.docsyncupdates.query({
-        KeyConditionExpression: 'id = :id',
-        ExpressionAttributeValues: {
-          ':id': this.name,
-        },
-        ConsistentRead: true,
-      })
-    ).Items;
-    console.log(`compaction: have ${updates.length} updates`);
-    if (updates.length > 1) {
-      let merged: Uint8Array | undefined;
-      let toDelete: Array<{ id: string; seq: string }> = [];
+    const updates = await allPages(data.docsyncupdates, {
+      KeyConditionExpression: 'id = :id',
+      ExpressionAttributeValues: {
+        ':id': this.name,
+      },
+      ConsistentRead: true,
+    });
+    let merged: Uint8Array | undefined;
+    let toDelete: Array<{ id: string; seq: string }> = [];
 
-      const mergedSize = () => merged?.length ?? 0;
+    const mergedSize = () => merged?.length ?? 0;
 
-      const pushToDataBase = async () => {
-        console.log(
-          `compaction: will compact ${toDelete.length} records`,
-          toDelete
-        );
-        if (toDelete.length > 1) {
-          await this.storeUpdate(getDefined(merged), 'compaction', true);
-          data.docsyncupdates.batchDelete(toDelete);
-        }
-        merged = undefined;
-        toDelete = [];
-      };
-
-      for (const update of updates) {
-        const { data: dataString } = update;
-        if (!dataString) {
-          continue;
-        }
-        const dataBuffer = Buffer.from(dataString, 'base64');
-        if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
-          merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
-          toDelete.push(pick(update, ['id', 'seq']));
-        } else {
-          // eslint-disable-next-line no-await-in-loop
-          await pushToDataBase();
-          merged = dataBuffer;
-          toDelete.push(pick(update, ['id', 'seq']));
-        }
+    const pushToDataBase = async () => {
+      console.log(
+        `compaction: will compact ${toDelete.length} records`,
+        toDelete
+      );
+      if (toDelete.length > 1) {
+        await this.storeUpdate(getDefined(merged), 'compaction', true);
+        data.docsyncupdates.batchDelete(toDelete);
       }
-      await pushToDataBase();
+      merged = undefined;
+      toDelete = [];
+    };
+
+    for await (const update of updates) {
+      if (!update?.data) {
+        continue;
+      }
+      const { data: dataString } = update;
+      const dataBuffer = Buffer.from(dataString, 'base64');
+      if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
+        merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
+        toDelete.push(pick(update, ['id', 'seq']));
+      } else {
+        // eslint-disable-next-line no-await-in-loop
+        await pushToDataBase();
+        merged = dataBuffer;
+        toDelete.push(pick(update, ['id', 'seq']));
+      }
     }
+    await pushToDataBase();
   }
 
   flush(): Promise<void> {
