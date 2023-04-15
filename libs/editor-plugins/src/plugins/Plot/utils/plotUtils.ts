@@ -8,10 +8,10 @@ import { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
-import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
   AllowedPlotValue,
   comparableChartTypes,
+  DataColumnData,
   DisplayType,
   EncodingKey,
   EncodingSpec,
@@ -139,15 +139,18 @@ export function encodingFor(
 export function specFromType(
   computer: Computer,
   type: undefined | SerializedType,
-  displayProps: DisplayProps
+  displayProps: DisplayProps,
+  mappedColumns: DataColumnData[]
 ): undefined | PlotSpec {
   if (!displayProps.markType || !type || type.kind !== 'table') {
     return;
   }
-  const columnNames = relevantColumnNames(displayProps);
-  const columnIndexes = columnNames.map((name) =>
-    type.columnNames.indexOf(name)
-  );
+  const columnNamesIds = relevantColumnNames(displayProps);
+  const columnIndexes = columnNamesIds.map((name) => {
+    // columnNamesIds are just ids but we need to pass the real names to chart config
+    const columnReadableName = mappedColumns.find((col) => col.id === name);
+    return type.columnNames.indexOf(columnReadableName?.name || 'None');
+  });
   const columnTypes = columnIndexes.map(
     (index) => (index >= 0 && type.columnTypes[index]) || undefined
   );
@@ -158,19 +161,21 @@ export function specFromType(
       if (!columnName) {
         return encodings;
       }
-      const columnIndex = columnNames.indexOf(columnName);
+      const columnIndex = columnNamesIds.indexOf(columnName);
       const columnType = columnTypes[columnIndex];
+
       if (columnType) {
         const channelKey = displayPropsToEncoding[specPropName];
+        const columnReadableName =
+          mappedColumns.find((col) => col.id === columnName)?.name || 'None';
         // eslint-disable-next-line no-param-reassign
         encodings[channelKey] = encodingFor(
           computer,
-          columnName,
+          columnReadableName,
           columnType,
           displayProps.markType
         );
       }
-
       return encodings;
     },
     {} as Record<EncodingKey, EncodingSpec>
@@ -309,7 +314,8 @@ function makeWide(
 
 export function resultToPlotResultData(
   result: undefined | Result.Result,
-  displayProps: DisplayProps
+  displayProps: DisplayProps,
+  columnData: DataColumnData[]
 ): undefined | PlotData {
   if (!result || result.type.kind !== 'table') {
     return;
@@ -322,18 +328,26 @@ export function resultToPlotResultData(
   if (!value) {
     return;
   }
-  const tableValue = value as ResultTable;
-  const columnNames = relevantColumnNames(displayProps);
-
+  const columnNamesIds = relevantColumnNames(displayProps);
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
-    columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
-      const index = type.columnNames.indexOf(columnName);
-      return [type.columnTypes[index], tableValue[index]];
+    columnNamesIds.map((columnNameId): [SerializedType, Result.OneResult[]] => {
+      const columnElement = columnData.find(
+        (column) => column.id === columnNameId
+      ) || {
+        id: '',
+        name: '',
+        type: {} as SerializedType,
+        value: [],
+      };
+
+      return [columnElement.type, columnElement.value];
     });
   const returnValue: Record<string, Array<AllowedPlotValue>> = {};
-  columnNames.forEach((columnName, index) => {
+  columnNamesIds.forEach((columnNameId, index) => {
     const [columnType, values] = columnsTypesAndResults[index];
-    returnValue[columnName] = toPlotColumn(columnType, values);
+    const columnReadableName =
+      columnData.find((column) => column.id === columnNameId)?.name || '';
+    returnValue[columnReadableName] = toPlotColumn(columnType, values);
   });
 
   return { table: makeWide(returnValue) };

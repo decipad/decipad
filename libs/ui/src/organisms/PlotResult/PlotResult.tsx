@@ -64,7 +64,6 @@ export const PlotResult = ({
       ...spec,
       encoding: {
         ...(spec.encoding || {}),
-
         color: {
           ...(spec.encoding?.color || {}),
           legend: {

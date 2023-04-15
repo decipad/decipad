@@ -1,5 +1,12 @@
+import { Result, SerializedType } from '@decipad/computer';
 import { PlotElement } from '@decipad/editor-types';
 
+export interface DataColumnData {
+  id: string | undefined;
+  name: string | undefined;
+  type: SerializedType;
+  value: Result.OneResult[];
+}
 export interface LegendConfig {
   direction: 'horizontal' | 'vertical';
   orient:

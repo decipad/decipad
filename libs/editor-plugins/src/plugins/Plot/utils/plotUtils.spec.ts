@@ -1,6 +1,7 @@
 import { Computer, SerializedType } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+import { DataColumnData } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
   DisplayProps,
   enhanceSpecFromWideData,
@@ -65,10 +66,77 @@ const tableData = [
   [N(1), N(2), N(3)], // simple-number
 ];
 
+const mappedColumns: DataColumnData[] = [
+  {
+    id: 'index',
+    name: 'index',
+    type: {
+      kind: 'string',
+    },
+    value: ['label 1', 'label 2', 'label 3'],
+  },
+  {
+    id: 'date-year',
+    name: 'date-year',
+    type: { kind: 'date', date: 'year' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-year2',
+    name: 'date-year2',
+    type: { kind: 'date', date: 'year' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-month',
+    name: 'date-month',
+    type: { kind: 'date', date: 'month' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-day',
+    name: 'date-day',
+    type: { kind: 'date', date: 'day' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-hour',
+    name: 'date-hour',
+    type: { kind: 'date', date: 'hour' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-minute',
+    name: 'date-minute',
+    type: { kind: 'date', date: 'minute' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-second',
+    name: 'date-second',
+    type: { kind: 'date', date: 'second' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'date-millisecond',
+    name: 'date-millisecond',
+    type: { kind: 'date', date: 'millisecond' },
+    value: [100n, 200n, 300n],
+  },
+  {
+    id: 'simple-number',
+    name: 'simple-number',
+    type: { kind: 'number', unit: null },
+    value: [N(1), N(2), N(3)],
+  },
+];
+
 describe('specFromType', () => {
   const computer = new Computer();
   it('returns no spec if no type is provided', () => {
-    expect(specFromType(computer, undefined, displayProps())).toBeUndefined();
+    expect(
+      specFromType(computer, undefined, displayProps(), [])
+    ).toBeUndefined();
   });
 
   it('returns no encodings if nothing other than a table and a mark type are provided', () => {
@@ -79,7 +147,12 @@ describe('specFromType', () => {
       indexName: 'col1',
     };
     expect(
-      specFromType(computer, type, displayProps({ markType: 'bar' }))
+      specFromType(
+        computer,
+        type,
+        displayProps({ markType: 'bar' }),
+        mappedColumns
+      )
     ).toMatchObject({
       config: {
         encoding: {
@@ -97,7 +170,9 @@ describe('specFromType', () => {
   });
 
   it('returns a default spec with default display props', () => {
-    expect(specFromType(computer, tableType, displayProps())).toMatchObject({
+    expect(
+      specFromType(computer, tableType, displayProps(), mappedColumns)
+    ).toMatchObject({
       encoding: {},
       mark: {
         tooltip: true,
@@ -108,7 +183,12 @@ describe('specFromType', () => {
 
   it('changes spec mark type accordingly', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ markType: 'area' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ markType: 'area' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {},
       mark: {
@@ -120,7 +200,12 @@ describe('specFromType', () => {
 
   it('xColumnName', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ xColumnName: 'index' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ xColumnName: 'index' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {
         x: {
@@ -138,7 +223,12 @@ describe('specFromType', () => {
 
   it('yColumnName', () => {
     expect(
-      specFromType(computer, tableType, displayProps({ yColumnName: 'index' }))
+      specFromType(
+        computer,
+        tableType,
+        displayProps({ yColumnName: 'index' }),
+        mappedColumns
+      )
     ).toMatchObject({
       encoding: {
         y: {
@@ -157,7 +247,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ sizeColumnName: 'index' })
+        displayProps({ sizeColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -177,7 +268,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ colorColumnName: 'index' })
+        displayProps({ colorColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -197,7 +289,8 @@ describe('specFromType', () => {
       specFromType(
         computer,
         tableType,
-        displayProps({ thetaColumnName: 'index' })
+        displayProps({ thetaColumnName: 'index' }),
+        mappedColumns
       )
     ).toMatchObject({
       encoding: {
@@ -228,7 +321,8 @@ describe('specFromType', () => {
         specFromType(
           computer,
           tableType,
-          displayProps({ xColumnName: `date-${unit}` })
+          displayProps({ xColumnName: `date-${unit}` }),
+          mappedColumns
         )
       ).toMatchObject({
         encoding: {
@@ -249,7 +343,9 @@ describe('specFromType', () => {
 
 describe('resultToPlotResultData', () => {
   it('undefined result gets undefined plot results', () => {
-    expect(resultToPlotResultData(undefined, displayProps())).toBeUndefined();
+    expect(
+      resultToPlotResultData(undefined, displayProps(), mappedColumns)
+    ).toBeUndefined();
   });
   it('picks columns', () => {
     expect(
@@ -262,7 +358,8 @@ describe('resultToPlotResultData', () => {
           thetaColumnName: 'date-month',
           colorColumnName: 'date-day',
           sizeColumnName: 'simple-number',
-        })
+        }),
+        mappedColumns
       )
     ).toMatchInlineSnapshot(`
       Object {
@@ -271,6 +368,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 1",
             "simple-number": 1,
           },
@@ -278,6 +376,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 2",
             "simple-number": 2,
           },
@@ -285,6 +384,7 @@ describe('resultToPlotResultData', () => {
             "date-day": "1970-01-01",
             "date-month": "1970-01",
             "date-year": "1970",
+            "date-year2": "1970",
             "index": "label 3",
             "simple-number": 3,
           },
@@ -310,7 +410,8 @@ describe('enhanceSpecFromWideData', () => {
         specFromType(
           computer,
           tableType,
-          displayProps({ xColumnName: 'simple-number' })
+          displayProps({ xColumnName: 'simple-number' }),
+          mappedColumns
         )
       ),
       data
