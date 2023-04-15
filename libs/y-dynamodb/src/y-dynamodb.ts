@@ -173,12 +173,14 @@ export class DynamodbPersistence extends Observable<string> {
     }
     await this.whenSynced;
     const data = await tables();
-    const updates = await allPages(data.docsyncupdates, {
+    console.log('getting all updates');
+    const updates = allPages(data.docsyncupdates, {
       KeyConditionExpression: 'id = :id',
       ExpressionAttributeValues: {
         ':id': this.name,
       },
     });
+    console.log('got all updates');
     let merged: Uint8Array | undefined;
     let toDelete: Array<{ id: string; seq: string }> = [];
 
@@ -201,16 +203,18 @@ export class DynamodbPersistence extends Observable<string> {
       if (!update?.data) {
         continue;
       }
+      const updateId = pick(update, ['id', 'seq']);
+      console.log('processing update', updateId);
       const { data: dataString } = update;
       const dataBuffer = Buffer.from(dataString, 'base64');
       if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
         merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
-        toDelete.push(pick(update, ['id', 'seq']));
+        toDelete.push(updateId);
       } else {
         // eslint-disable-next-line no-await-in-loop
         await pushToDataBase();
         merged = dataBuffer;
-        toDelete.push(pick(update, ['id', 'seq']));
+        toDelete.push(updateId);
       }
     }
     await pushToDataBase();
