@@ -3,8 +3,8 @@ import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { debug } from './debug';
 
 const localEnvs = ['development', 'testing'];
-const nodeEnv = process.env.NODE_ENV || 'development';
-const isLocalDevelopment = localEnvs.includes(nodeEnv);
+const isLocalDevelopment =
+  process.env.NODE_ENV && localEnvs.includes(process.env.NODE_ENV);
 
 console.log('isLocalDevelopment:', isLocalDevelopment, process.env.NODE_ENV);
 
