@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { Buffer } from 'buffer';
 import {
   encodeStateAsUpdate,
@@ -181,6 +182,7 @@ export class DynamodbPersistence extends Observable<string> {
         ConsistentRead: true,
       })
     ).Items;
+    console.log(`compaction: have ${updates.length} updates`);
     if (updates.length > 1) {
       let merged: Uint8Array | undefined;
       let toDelete: Array<{ id: string; seq: string }> = [];
@@ -188,6 +190,10 @@ export class DynamodbPersistence extends Observable<string> {
       const mergedSize = () => merged?.length ?? 0;
 
       const pushToDataBase = async () => {
+        console.log(
+          `compaction: will compact ${toDelete.length} records`,
+          toDelete
+        );
         if (toDelete.length > 1) {
           await this.storeUpdate(getDefined(merged), 'compaction', true);
           data.docsyncupdates.batchDelete(toDelete);
