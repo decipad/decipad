@@ -1,4 +1,4 @@
-import { noop } from '@decipad/utils';
+import { chunks, noop } from '@decipad/utils';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { debug } from './debug';
 
@@ -33,16 +33,19 @@ const realBatchDelete = async (
   selectors: Array<{ id: string; seq?: string }>
 ): Promise<void> => {
   debug('realBatchDelete', { tableName, selectors });
-  const query: DocumentClient.BatchWriteItemInput = {
-    RequestItems: {
-      [tableName]: selectors.map((selector) => ({
-        DeleteRequest: {
-          Key: selector,
-        },
-      })),
-    },
-  };
-  await db.batchWrite(query).promise();
+
+  for (const batch of chunks(selectors, 25)) {
+    const query: DocumentClient.BatchWriteItemInput = {
+      RequestItems: {
+        [tableName]: batch.map((selector) => ({
+          DeleteRequest: {
+            Key: selector,
+          },
+        })),
+      },
+    };
+    await db.batchWrite(query).promise();
+  }
 };
 
 export const batchDelete = isLocalDevelopment
