@@ -195,6 +195,7 @@ export class DynamodbPersistence extends Observable<string> {
         await this.storeUpdate(getDefined(merged), 'compaction', true);
         data.docsyncupdates.batchDelete(toDelete);
       }
+      console.log(`compaction: compacted ${toDelete.length} records`);
       merged = undefined;
       toDelete = [];
     };
@@ -204,7 +205,6 @@ export class DynamodbPersistence extends Observable<string> {
         continue;
       }
       const updateId = pick(update, ['id', 'seq']);
-      console.log('processing update', updateId);
       const { data: dataString } = update;
       const dataBuffer = Buffer.from(dataString, 'base64');
       if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
