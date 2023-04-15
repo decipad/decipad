@@ -21,6 +21,7 @@ import assert from 'assert';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { timestamp } from './timestamp';
 import { debug } from './debug';
+import { batchDelete } from './batchDelete';
 
 interface ArcServices {
   tables: Record<TableName, string>;
@@ -238,16 +239,7 @@ function enhance(
     if (selectors.length < 1) {
       return;
     }
-    const query = {
-      RequestItems: {
-        [realTableName]: selectors.map((selector) => ({
-          DeleteRequest: {
-            Key: selector,
-          },
-        })),
-      },
-    };
-    await db.batchWrite(query).promise();
+    return batchDelete(db, realTableName, selectors);
   };
 
   return table;
