@@ -210,7 +210,7 @@ export class DynamodbPersistence extends Observable<string> {
         const dataBuffer = Buffer.from(dataString, 'base64');
         if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
           merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
-          toDelete.push(update);
+          toDelete.push(pick(update, ['id', 'seq']));
         } else {
           // eslint-disable-next-line no-await-in-loop
           await pushToDataBase();
