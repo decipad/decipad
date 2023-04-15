@@ -178,7 +178,6 @@ export class DynamodbPersistence extends Observable<string> {
       ExpressionAttributeValues: {
         ':id': this.name,
       },
-      ConsistentRead: true,
     });
     let merged: Uint8Array | undefined;
     let toDelete: Array<{ id: string; seq: string }> = [];
