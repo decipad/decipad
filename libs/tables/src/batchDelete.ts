@@ -1,8 +1,12 @@
 import { noop } from '@decipad/utils';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 import { debug } from './debug';
-const isLocalDevelopment =
-  (process.env.NODE_ENV || 'development') == 'development';
+
+const localEnvs = ['development', 'testing'];
+const nodeEnv = process.env.NODE_ENV || 'development';
+const isLocalDevelopment = localEnvs.includes(nodeEnv);
+
+console.log('isLocalDevelopment:', isLocalDevelopment, process.env.NODE_ENV);
 
 // local dev version of batchDelete
 // this must be different because apparently our
