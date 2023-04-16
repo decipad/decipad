@@ -234,9 +234,10 @@ export default {
           },
         })
       ).Items;
+      console.log('permissions', permissions);
 
       const roleAccesses = permissions
-        .filter((p) => p.role_id !== 'null' && p.user_id === 'null')
+        .filter((p) => p.role_id !== 'null')
         .map((p) => ({
           role_id: p.role_id,
           permission: p.type,
