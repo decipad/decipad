@@ -234,7 +234,6 @@ export default {
           },
         })
       ).Items;
-      console.log('permissions', permissions);
 
       const roleAccesses = permissions
         .filter((p) => p.role_id !== 'null')

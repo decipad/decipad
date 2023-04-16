@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { dividerStyles, inputStyles, MessageBlock } from '.';
 import { brand500, grey500, p13Bold } from '../../primitives';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
-import { Table, Warning } from '../../icons';
+import { Warning } from '../../icons';
 
 export type DbOptions = {
   connectionString: string;
