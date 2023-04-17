@@ -83,6 +83,12 @@ export function compare(
   b: Comparable | undefined
 ): CompareResult {
   if (a == null || b == null) {
+    if (a != null) {
+      return -1;
+    }
+    if (b != null) {
+      return 1;
+    }
     return 0;
   }
   return sign(compareToNumber(a, b));
