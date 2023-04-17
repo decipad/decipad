@@ -108,6 +108,7 @@ export const useLiveConnectionResponse = ({
     };
   }, [
     columnTypeCoercions,
+    delimiter,
     jsonPath,
     maxCellCount,
     options,
