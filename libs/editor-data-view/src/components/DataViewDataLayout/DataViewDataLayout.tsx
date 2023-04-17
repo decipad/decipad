@@ -1,4 +1,4 @@
-import { FC, ReactNode, useMemo, useState } from 'react';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
 import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { AggregationKind, Column } from '../../types';
@@ -54,6 +54,12 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     const offset = (page - 1) * MAX_PAGE_SIZE;
     return groups.slice(offset, offset + MAX_PAGE_SIZE);
   }, [groups, page]);
+
+  useEffect(() => {
+    if (pageGroups.length === 0 && page > 1) {
+      setPage(1);
+    }
+  }, [page, pageGroups.length]);
 
   const table = useMemo(
     () =>
