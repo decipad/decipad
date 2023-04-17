@@ -158,9 +158,17 @@ export interface Column extends BasicNode {
   args: [items: ColumnItems, indexName?: GenericIdentifier];
 }
 
+export interface ColumnFormula extends BasicNode {
+  type: 'column-formula';
+  args: [
+    formula: Expression,
+    staticItems: Column // used for offset formula, ignored otherwise
+  ];
+}
+
 export interface TableColumn extends BasicNode {
   type: 'table-column';
-  args: [name: ColDef, column: Expression, fn?: Expression];
+  args: [name: ColDef, column: Expression];
 }
 
 /** @deprecated */
@@ -292,6 +300,7 @@ export type Expression =
   | PropertyAccess
   | Literal
   | Column
+  | ColumnFormula
   | Range
   | Sequence
   | Date

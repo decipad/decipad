@@ -21,11 +21,10 @@ export async function evaluateRelativeIndex(
   if (!realm.columnAssignContext) {
     throw new Error('Relative index can only be used inside a table.');
   }
-
   const tableName = realm.columnAssignContext.tableName;
   const table = realm.stack.get(tableName) as any as Table;
-  const columnName = columnRef.args[0];
 
+  const columnName = columnRef.args[0];
   try {
     const column = table.getColumn(columnName);
     const offsetIndex = realm.columnAssignContext.index + offset;
@@ -36,20 +35,23 @@ export async function evaluateRelativeIndex(
 
     return val;
   } catch (e) {
-    // Check whether it's the current column
+    // Return early if we're not referencing current column
     if (columnName !== realm.columnAssignContext.columnName) {
       console.log('not the current column');
       return fromJS(0);
     }
 
-    const offsetValue =
-      realm.previousValues[realm.previousValues.length - offset];
-    if (offsetValue !== undefined) {
-      console.log('can grab from previous');
-      return offsetValue;
-    } else {
-      //    Get a value from the UI somehow
-      return fromJS(1);
+    // if no previous then slam static values into previous
+    if (realm.previousValues.length === 0) {
+      realm.previousValues = realm.columnAssignContext.staticValues.slice(
+        0,
+        Math.abs(offset)
+      );
     }
+    // use previous
+    const previousValuesOffset = realm.previousValues.length + offset;
+    const value = realm.previousValues[previousValuesOffset];
+    realm.previousValues.push(value);
+    return value;
   }
 }

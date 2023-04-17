@@ -1,4 +1,10 @@
-import { AST, Computer, IdentifiedError } from '@decipad/computer';
+import {
+  AST,
+  Computer,
+  IdentifiedError,
+  parseExpression,
+  parseStatement,
+} from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   TableElement,
@@ -19,6 +25,7 @@ import { getNodeString } from '@udecode/plate';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleError } from './common';
+import { ColumnFormula } from 'libs/language/src/parser/ast-types';
 
 interface HeaderToColumnProps {
   computer: Computer;
@@ -36,12 +43,48 @@ export interface ColumnParseReturn {
   elementId: string;
 }
 
+const _dataColumnToColumn = ({
+  th,
+  columnIndex,
+  dataRows,
+}: HeaderToColumnProps) => {
+  const errors: IdentifiedError[] = [];
+  const cellTexts: string[] = [];
+  const cellIds: string[] = [];
+  for (const tr of dataRows) {
+    const td = tr.children[columnIndex];
+    if (td) {
+      cellTexts.push(getNodeString(td));
+      cellIds.push(td.id);
+    }
+  }
+
+  const items = cellTexts.map((text, index) => {
+    const expression = parseExpression(text);
+    if (expression.error) {
+      errors.push(simpleError(cellIds[index], expression.error.message));
+      return getNullReplacementValue(th.cellType);
+    } else {
+      return expression.solution;
+    }
+  });
+
+  const expression = astColumn(...items);
+
+  return {
+    expression,
+    errors,
+    columnName: getNodeString(th),
+    elementId: th.id,
+  };
+};
+
 const tableFormulaColumnToColumn = async (
   props: HeaderToColumnProps
 ): Promise<ColumnParseReturn> => {
   const { table, th } = props;
-  const data = await _dataColumnToColumn(props);
-  console.log(data);
+  const data = _dataColumnToColumn(props);
+
   const columnName = getNodeString(th);
   const formula = table.children[0].children.find(
     (child) =>
@@ -49,14 +92,31 @@ const tableFormulaColumnToColumn = async (
   );
 
   if (isElementOfType(formula, ELEMENT_TABLE_COLUMN_FORMULA)) {
-    return formulaSourceToColumnAssign(
+    const formulaParse = formulaSourceToColumnAssign(
       columnName,
       th.id,
       getCodeLineSource(formula)
     );
+    if (!formulaParse.expression) {
+      return formulaParse;
+    }
+
+    const columnFormulaExpression: ColumnFormula = {
+      type: 'column-formula',
+      args: [formulaParse.expression, data.expression],
+    };
+
+    return {
+      errors: [...formulaParse.errors, ...data.errors],
+      expression: columnFormulaExpression,
+      columnName,
+      elementId: formulaParse.elementId,
+    };
   }
+
   return {
     elementId: th.id,
+    expression: data.expression,
     columnName,
     errors: [simpleError(th.id, 'Could not find a formula for this column')],
   };
@@ -126,61 +186,6 @@ const dropdownColumnToColumn = ({
   };
 };
 
-const _dataColumnToColumn = async ({
-  computer,
-  th,
-  columnIndex,
-  dataRows,
-}: HeaderToColumnProps): Promise<ColumnParseReturn> => {
-  const errors: IdentifiedError[] = [];
-  const cellTexts: string[] = [];
-  const cellIds: string[] = [];
-  for (const tr of dataRows) {
-    const td = tr.children[columnIndex];
-    if (td) {
-      cellTexts.push(getNodeString(td));
-      cellIds.push(td.id);
-    }
-  }
-
-  console.log('cellType', th.cellType);
-  const columnType =
-    !th.cellType ||
-    th.cellType.kind === 'anything' ||
-    th.cellType.kind === 'table-formula'
-      ? await inferColumn(computer, cellTexts, {
-          userType: th.cellType,
-          ignoreFormula: true,
-        })
-      : th.cellType;
-
-  console.log('columnType', columnType);
-
-  const items = await Promise.all(
-    cellTexts.map(async (text, index) => {
-      let parsed = await parseCell(computer, columnType, text);
-      if (!parsed) {
-        errors.push(simpleError(cellIds[index], `Invalid ${columnType.kind}`));
-      }
-      if (parsed instanceof Error) {
-        errors.push(simpleError(cellIds[index], parsed.message));
-        parsed = null;
-      }
-      if (!parsed) {
-        parsed = getNullReplacementValue(columnType);
-      }
-      return parsed;
-    })
-  );
-  const expression = astColumn(...items);
-  return {
-    expression,
-    errors,
-    columnName: getNodeString(th),
-    elementId: th.id,
-  };
-};
-
 const dataColumnToColumn = async ({
   computer,
   th,
@@ -202,7 +207,6 @@ const dataColumnToColumn = async ({
     !th.cellType || th.cellType.kind === 'anything'
       ? inferColumn(computer, cellTexts, { userType: th.cellType })
       : th.cellType;
-  console.log('columnType', columnType);
 
   const items = await Promise.all(
     cellTexts.map(async (text, index) => {

@@ -125,6 +125,10 @@ export const inferExpression = wrap(
         const [, specificity] = getDateFromAstForm(expr.args);
         return t.date(specificity);
       }
+      case 'column-formula': {
+        // TODO make this more general
+        return t.number(null);
+      }
       case 'column': {
         const [columnItems, optionalIndex] = expr.args;
         if (columnItems.args.length === 0) {

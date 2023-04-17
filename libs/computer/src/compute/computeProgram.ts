@@ -38,6 +38,7 @@ const computeStatement = async (
   const statement = getStatement(program, blockId);
 
   realm.inferContext.statementId = getExprRef(blockId);
+
   const [valueType, usedNames] = inferWhileRetrievingNames(
     realm.inferContext,
     statement

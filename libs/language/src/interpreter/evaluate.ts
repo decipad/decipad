@@ -21,7 +21,11 @@ import {
   columnFromDateSequence,
   columnFromSequence,
 } from '../value';
-import { evaluateTable, getProperty } from '../tables/evaluate';
+import {
+  evaluateTable,
+  evaluateTableColumn,
+  getProperty,
+} from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
@@ -108,6 +112,9 @@ async function internalEvaluate(
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
+      if (funcName === '#') {
+        return evaluateRelativeIndex(realm, node);
+      }
 
       const args = await pSeries(
         funcArgs.map((arg) => () => evaluate(realm, arg))
@@ -117,8 +124,6 @@ async function internalEvaluate(
         return realm.previousValues.length > 0
           ? realm.previousValues[realm.previousValues.length - 1]
           : args[0];
-      } else if (funcName === '#') {
-        return evaluateRelativeIndex(realm, node);
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
         return realm.stack.withPushCall(async () => {
@@ -190,6 +195,23 @@ async function internalEvaluate(
       );
 
       return Column.fromValues(values);
+    }
+    case 'column-formula': {
+      const [formula, staticItems] = node.args;
+      const evaledStaticItems = await pSeries(
+        staticItems.args[0].args.map((v) => () => evaluate(realm, v))
+      );
+
+      if (!realm.columnAssignContext) {
+        throw new RuntimeError(
+          'Column formula must be used within the context of a table.'
+        );
+      }
+      realm.columnAssignContext.staticValues = evaledStaticItems;
+
+      // evaluate the formula!
+      const value = await evaluate(realm, formula);
+      return value;
     }
     case 'table': {
       return evaluateTable(realm, node);
