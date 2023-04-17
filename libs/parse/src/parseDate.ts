@@ -130,6 +130,9 @@ export const parseDate = (
   specificity?: Time.Specificity,
   allowedFormats?: string[]
 ): ParseDateResult | undefined => {
+  if (!value) {
+    return undefined;
+  }
   const formats =
     allowedFormats && specificity
       ? {

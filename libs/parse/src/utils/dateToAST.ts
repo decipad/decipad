@@ -2,8 +2,15 @@ import { AST } from '@decipad/computer';
 import { CellValueType } from '@decipad/editor-types';
 import { astNode } from './astNode';
 
-export const dateToAST = (cellType: CellValueType, asDate: Date) => {
+export const dateToAST = (
+  cellType: CellValueType,
+  asDate: Date | undefined
+) => {
   const parts: AST.Date['args'] = [];
+
+  if (asDate == null) {
+    return astNode('date', ...parts);
+  }
 
   (() => {
     parts.push('year', BigInt(asDate.getUTCFullYear()));

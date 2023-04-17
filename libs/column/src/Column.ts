@@ -10,6 +10,7 @@ export type Comparable =
   | number
   | bigint
   | symbol
+  | undefined
   | DeciNumber
   | DeciNumberInput
   | ReadonlyArray<Comparable>;
