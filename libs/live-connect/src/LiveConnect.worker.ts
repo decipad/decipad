@@ -69,6 +69,7 @@ const tryImportHere = async (
   const sub = subscriptions.get(subscriptionId);
   if (sub) {
     try {
+      sub.notify({ loading: true });
       const results = await tryImport(
         {
           computer,
@@ -81,6 +82,7 @@ const tryImportHere = async (
           columnTypeCoercions: sub.params.columnTypeCoercions,
           maxCellCount: sub.params.maxCellCount,
           jsonPath: sub.params.jsonPath,
+          delimiter: sub.params.delimiter,
         }
       );
       for (const result of results) {

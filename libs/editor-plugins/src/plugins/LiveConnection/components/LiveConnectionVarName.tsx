@@ -18,6 +18,7 @@ import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveConnectionParams,
+  Spinner,
   TableButton,
   Tooltip,
 } from '@decipad/ui';
@@ -26,6 +27,7 @@ import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
+import { useLiveConnectionStore } from '../store/liveConnectionStore';
 
 const captionWrapperStyles = css({
   display: 'flex',
@@ -95,6 +97,7 @@ export const LiveConnectionVarName: PlateComponent = ({
   const setJsonPath = usePathMutatorCallback(editor, parent?.[1], 'jsonPath');
   const setUrl = usePathMutatorCallback(editor, parent?.[1], 'url');
   const setSource = usePathMutatorCallback(editor, parent?.[1], 'source');
+  const setDelimiter = usePathMutatorCallback(editor, parent?.[1], 'delimiter');
 
   const computer = useComputer();
 
@@ -108,6 +111,8 @@ export const LiveConnectionVarName: PlateComponent = ({
       );
     }
   }, [computer, editor, parent]);
+
+  const [{ loading }] = useLiveConnectionStore(parent?.[0]) ?? {};
 
   const caption = (
     <div {...attributes} css={captionWrapperStyles}>
@@ -129,6 +134,8 @@ export const LiveConnectionVarName: PlateComponent = ({
             setUrl={setUrl}
             source={parent?.[0].source}
             setSource={setSource}
+            delimiter={parent?.[0].delimiter}
+            setDelimiter={setDelimiter}
           />
         </div>
       )}
@@ -142,6 +149,7 @@ export const LiveConnectionVarName: PlateComponent = ({
             />
           </div>
         )}
+      {loading && <Spinner />}
     </div>
   );
 
