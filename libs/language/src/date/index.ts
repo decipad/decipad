@@ -58,8 +58,9 @@ const specificities: Time.Specificity[] = [
 
 export const timeUnitToJSDateUnit: Record<
   Time.Unit,
-  [Time.JSDateUnit, bigint]
+  [Time.JSDateUnit, bigint] | undefined
 > = {
+  undefined,
   millennium: ['year', 1000n],
   century: ['year', 100n],
   decade: ['year', 10n],
@@ -100,6 +101,7 @@ export const jsIndexToUnit: Record<number, Time.JSDateUnit> = {
 };
 
 const timeUnitToIndex: Record<Time.Unit, number> = {
+  undefined: -1,
   millennium: 0,
   century: 1,
   decade: 2,
@@ -115,6 +117,7 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
 };
 
 const timeUnitToJSTimeIndex: Record<Time.Unit, number> = {
+  undefined: -1,
   millennium: 0,
   century: 0,
   decade: 0,
@@ -141,16 +144,17 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   let unit = typeof thing === 'string' ? thing : thing && thing.unit;
   if (unit) {
     unit = singular(unit);
-
+    if (unit === 'undefined') return 'undefined';
     if (unit === 'millennium') return 'year';
     if (unit === 'century') return 'year';
     if (unit === 'decade') return 'year';
-
     if (unit === 'week') return 'day';
 
     if (allSpecificities.includes(unit as Time.Specificity)) {
       return unit as Time.Specificity;
     }
+  } else {
+    return 'undefined';
   }
 
   throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
@@ -353,7 +357,7 @@ export const dateNodeToSpecificity = (
 ): Time.Specificity => getSpecificity(dateNodeToTimeUnit(nodeArgs));
 
 export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
-  let lowestSegment: Time.Unit = 'year';
+  let lowestSegment: Time.Unit = 'undefined';
 
   for (const [segment] of pairwise<Time.Unit, unknown>(nodeArgs)) {
     lowestSegment = segment;

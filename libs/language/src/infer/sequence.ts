@@ -72,7 +72,11 @@ export const getDateSequenceError = (
     DateValue.fromDateAndSpecificity(end, boundsSpecificity).getEnd()
   );
 
-  let [stepUnit, steps] = getJSDateUnitAndMultiplier(by);
+  const dateUnitAndMultiplier = getJSDateUnitAndMultiplier(by);
+  if (!dateUnitAndMultiplier) {
+    return new InferError('undefined date');
+  }
+  let [stepUnit, steps] = dateUnitAndMultiplier;
   if (start > end) {
     steps = -steps;
   }

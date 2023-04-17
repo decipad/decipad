@@ -105,8 +105,14 @@ export function compare(
   a: Comparable | undefined,
   b: Comparable | undefined
 ): CompareResult {
-  if (a == null || b == null) {
+  if (a == null && b == null) {
     return 0;
+  }
+  if (a == null) {
+    return -1;
+  }
+  if (b == null) {
+    return 1;
   }
   return sign(compareToNumber(a, b));
 }
