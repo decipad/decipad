@@ -20,7 +20,6 @@ export class Realm {
     tableName: string;
     columnName: string;
     index: number;
-    staticValues: Value[];
   };
   expressionCache = new ExpressionCache<Value>();
 

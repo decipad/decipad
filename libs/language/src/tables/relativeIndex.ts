@@ -41,17 +41,10 @@ export async function evaluateRelativeIndex(
       return fromJS(0);
     }
 
-    // if no previous then slam static values into previous
-    if (realm.previousValues.length === 0) {
-      realm.previousValues = realm.columnAssignContext.staticValues.slice(
-        0,
-        Math.abs(offset)
-      );
-    }
     // use previous
     const previousValuesOffset = realm.previousValues.length + offset;
     const value = realm.previousValues[previousValuesOffset];
-    realm.previousValues.push(value);
+
     return value;
   }
 }

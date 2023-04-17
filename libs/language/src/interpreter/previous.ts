@@ -7,9 +7,10 @@ import { Realm } from './Realm';
 // Manages realm.previousValue too.
 export const mapWithPrevious = async (
   realm: Realm,
-  iter: () => AsyncIterable<Value>
+  iter: () => AsyncIterable<Value>,
+  initial: Value[] = []
 ) => {
-  realm.previousValues = [];
+  realm.previousValues = initial;
 
   for await (const result of iter()) {
     realm.previousValues.push(result);

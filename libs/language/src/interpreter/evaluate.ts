@@ -112,11 +112,12 @@ async function internalEvaluate(
     case 'function-call': {
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
+
       if (funcName === '#') {
         return evaluateRelativeIndex(realm, node);
       }
 
-      const args = await pSeries(
+      let args = await pSeries(
         funcArgs.map((arg) => () => evaluate(realm, arg))
       );
 
@@ -198,16 +199,12 @@ async function internalEvaluate(
     }
     case 'column-formula': {
       const [formula, staticItems] = node.args;
-      const evaledStaticItems = await pSeries(
-        staticItems.args[0].args.map((v) => () => evaluate(realm, v))
-      );
 
       if (!realm.columnAssignContext) {
         throw new RuntimeError(
           'Column formula must be used within the context of a table.'
         );
       }
-      realm.columnAssignContext.staticValues = evaledStaticItems;
 
       // evaluate the formula!
       const value = await evaluate(realm, formula);

@@ -12,6 +12,7 @@ import {
 import { Realm, evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';
+import pSeries from 'p-series';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -121,28 +122,40 @@ export const evaluateTableColumnIteratively = async ({
   rowCount: number;
 }): Promise<ColumnLikeValue> => {
   const [startOffset] = findGreatestOffsets(column);
-  return realm.stack.withPush(async () => {
-    const cells = await mapWithPrevious(realm, async function* mapper() {
-      // TODO if there's an offset check for previous and eval accordingly
-      // May be able to use Table.columns[i].getData() where columns is ColumnLike[]
-      const table = realm.stack.get(tableName) as any as Table;
-      console.log(table.columns[1]);
 
-      for (let index = 0; index < rowCount; index++) {
-        // Make other cells available
-        for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.set(otherColName, otherCol.atIndex(index));
+  let evaledStaticItems: Value[] = [];
+  if (column.type === 'column-formula') {
+    const [, staticItems] = column.args;
+    evaledStaticItems = await pSeries(
+      staticItems.args[0].args.map((v) => () => evaluate(realm, v))
+    );
+  }
+
+  return realm.stack.withPush(async () => {
+    const cells = await mapWithPrevious(
+      realm,
+      async function* mapper() {
+        // TODO if there's an offset check for previous and eval accordingly
+        // May be able to use Table.columns[i].getData() where columns is ColumnLike[]
+        const table = realm.stack.get(tableName) as any as Table;
+        console.log(table.columns[1]);
+
+        for (let index = 0; index < rowCount; index++) {
+          // Make other cells available
+          for (const [otherColName, otherCol] of otherColumns) {
+            realm.stack.set(otherColName, otherCol.atIndex(index));
+          }
+          realm.columnAssignContext = {
+            tableName,
+            columnName,
+            index,
+          };
+          // eslint-disable-next-line no-await-in-loop
+          yield evaluate(realm, column);
         }
-        realm.columnAssignContext = {
-          tableName,
-          columnName,
-          index,
-          staticValues: [],
-        };
-        // eslint-disable-next-line no-await-in-loop
-        yield evaluate(realm, column);
-      }
-    });
+      },
+      evaledStaticItems.slice(0, startOffset)
+    );
 
     return Column.fromValuesWithOffset(cells, startOffset);
   });
