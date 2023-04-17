@@ -53,7 +53,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
             blockId: id,
             index: i,
             icon: <Table />,
-          } satisfies SelectItems)
+          } as SelectItems)
       ),
     [existingConnections]
   );
