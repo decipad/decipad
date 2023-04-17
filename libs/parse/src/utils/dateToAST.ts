@@ -8,22 +8,18 @@ export const dateToAST = (
 ) => {
   const parts: AST.Date['args'] = [];
 
-  if (asDate == null) {
-    return astNode('date', ...parts);
-  }
-
   (() => {
-    parts.push('year', BigInt(asDate.getUTCFullYear()));
+    parts.push('year', asDate && BigInt(asDate.getUTCFullYear()));
     if (cellType.kind === 'date' && cellType.date === 'year') return;
 
-    parts.push('month', BigInt(asDate.getUTCMonth() + 1));
+    parts.push('month', asDate && BigInt(asDate.getUTCMonth() + 1));
     if (cellType.kind === 'date' && cellType.date === 'month') return;
 
-    parts.push('day', BigInt(asDate.getUTCDate()));
+    parts.push('day', asDate && BigInt(asDate.getUTCDate()));
     if (cellType.kind === 'date' && cellType.date === 'day') return;
 
-    parts.push('hour', BigInt(asDate.getUTCHours()));
-    parts.push('minute', BigInt(asDate.getUTCMinutes()));
+    parts.push('hour', asDate && BigInt(asDate.getUTCHours()));
+    parts.push('minute', asDate && BigInt(asDate.getUTCMinutes()));
   })();
 
   return astNode('date', ...parts);

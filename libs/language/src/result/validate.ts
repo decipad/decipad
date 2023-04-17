@@ -45,8 +45,9 @@ function validate(
         getTrue(
           typeof value === 'symbol' ||
             typeof value === 'bigint' ||
+            value === undefined ||
             value instanceof DeciNumber,
-          'expected date to be represented as a bigint'
+          'expected date to be represented as a bigint or undefined'
         )
       );
     }
