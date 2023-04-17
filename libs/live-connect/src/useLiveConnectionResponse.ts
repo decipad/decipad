@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ColIndex,
   ImportElementSource,
@@ -24,9 +24,9 @@ export interface LiveConnectionProps {
   source?: ImportElementSource;
   useFirstRowAsHeader?: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
-  timeoutMs?: number;
   maxCellCount?: number;
   jsonPath?: string;
+  delimiter?: string;
 }
 
 export const useLiveConnectionResponse = ({
@@ -36,14 +36,15 @@ export const useLiveConnectionResponse = ({
   options,
   useFirstRowAsHeader,
   columnTypeCoercions,
-  timeoutMs = 5000,
   maxCellCount,
   jsonPath,
+  delimiter,
 }: LiveConnectionProps): LiveConnectionResponseResult => {
   const [workerGen, setWorkerGen] = useState(0);
   const worker = useLiveConnectionWorker(workerGen);
   const [error, setError] = useState<Error | undefined>();
   const [result, setResult] = useState<ImportResult | undefined>();
+  const [loading, setLoading] = useState<boolean>(true);
 
   useEffect(() => {
     let unsubscribe: Unsubscribe | undefined;
@@ -61,6 +62,7 @@ export const useLiveConnectionResponse = ({
               columnTypeCoercions,
               maxCellCount,
               jsonPath,
+              delimiter,
             },
             (err, res) => {
               if (!canceled) {
@@ -75,11 +77,14 @@ export const useLiveConnectionResponse = ({
                         formatError('en-US', res.result.type.errorCause)
                       )
                     );
-                  } else {
+                  } else if (res.result) {
                     setResult({
                       ...res,
                       result: deserializeResult(res.result),
                     });
+                  }
+                  if (res.loading != null) {
+                    setLoading(res.loading);
                   }
                 }
               }
@@ -103,6 +108,7 @@ export const useLiveConnectionResponse = ({
     };
   }, [
     columnTypeCoercions,
+    delimiter,
     jsonPath,
     maxCellCount,
     options,
@@ -123,20 +129,21 @@ export const useLiveConnectionResponse = ({
     });
   }, [worker?.worker]);
 
-  useEffect(() => {
-    const timeout = setTimeout(() => {
-      if (!result && !error) {
-        setError(new Error("Could not find the result you're looking for"));
-      }
-    }, timeoutMs);
-    return () => clearTimeout(timeout);
-  }, [error, result, timeoutMs]);
-
   const retry = useCallback(() => {
     setError(undefined);
     setResult(undefined);
     setWorkerGen((gen) => gen + 1);
   }, []);
 
-  return { error, result, retry };
+  return useMemo(
+    () => ({
+      error,
+      result: {
+        ...result,
+        loading,
+      },
+      retry,
+    }),
+    [error, loading, result, retry]
+  );
 };

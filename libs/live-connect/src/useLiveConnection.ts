@@ -19,7 +19,7 @@ import { useLiveConnectionAuth } from './useLiveConnectionAuth';
 
 export interface LiveConnectionResult {
   error?: Error;
-  result?: ImportResult;
+  result: ImportResult;
   retry: () => void;
   authenticate: () => void;
 }
@@ -36,6 +36,7 @@ export interface LiveConnectionProps {
   maxCellCount: number;
   deleted: boolean;
   jsonPath?: string;
+  delimiter?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
   beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
 }
@@ -54,6 +55,7 @@ export const useLiveConnection = (
     maxCellCount,
     deleted,
     jsonPath: _jsonPath,
+    delimiter,
     beforeAuthenticate,
     externalDataSourceContext,
   }: LiveConnectionProps
@@ -70,6 +72,7 @@ export const useLiveConnection = (
     options,
     source,
     jsonPath,
+    delimiter,
     useFirstRowAsHeader,
     columnTypeCoercions,
     maxCellCount,
@@ -113,7 +116,23 @@ export const useLiveConnection = (
     beforeAuthenticate,
   });
 
-  return { error, result, retry: clearCacheAndRetry, authenticate };
+  return {
+    error,
+    result: {
+      ...result,
+      ...liveConnectionResult,
+      result:
+        result?.result != null || liveConnectionResult?.result != null
+          ? ({
+              ...result?.result,
+              ...liveConnectionResult?.result,
+            } as Result.Result)
+          : undefined,
+      loading: liveConnectionResult?.loading || result?.loading || false,
+    },
+    retry: clearCacheAndRetry,
+    authenticate,
+  };
 };
 
 /** Inject a table into the computer so the rest of the notebook can read it */
