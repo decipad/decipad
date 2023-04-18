@@ -78,7 +78,7 @@ export const createLazyOperation = (
   op: OperationFunction,
   argValues: Value[],
   argTypes: Type[]
-) => {
+): Value => {
   const lazyOperation = new LazyOperation(op, ...zip(argValues, argTypes));
   if (lazyOperation.dimensions.length) {
     return lazyOperation;

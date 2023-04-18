@@ -1,7 +1,5 @@
-import { DeepReadonly } from 'utility-types';
-
 export interface ColumnLike<TValue> {
-  readonly values: DeepReadonly<TValue[]>;
-  atIndex(i: number): TValue | undefined;
+  values(): AsyncGenerator<TValue>;
+  atIndex(i: number): Promise<TValue | undefined>;
   readonly rowCount: number;
 }

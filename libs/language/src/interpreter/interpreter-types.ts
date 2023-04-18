@@ -9,6 +9,7 @@ export type ResultColumn = OneResult[];
 export type ResultRow = OneResult[];
 export type ResultTable = OneResult[][];
 export type ResultUnknown = symbol;
+export type ResultGenerator = AsyncGenerator<OneResult>;
 
 export type OneResult =
   | ResultNumber
@@ -17,6 +18,7 @@ export type OneResult =
   | ResultDate
   | ResultRange
   | ResultColumn
+  | ResultGenerator
   | ResultRow
   | ResultTable
   | ResultUnknown;

@@ -22,7 +22,7 @@ export const dimSwapValues = (
   dominantIndexName: string,
   type: Type,
   value: ColumnLikeValue
-) => {
+): ColumnLikeValue => {
   const linear = linearizeType(type).slice(0, -1);
 
   if (linear.length !== value.dimensions.length) {

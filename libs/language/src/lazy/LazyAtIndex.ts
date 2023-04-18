@@ -1,8 +1,9 @@
 import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
+import { first } from '@decipad/generator-utils';
 import { ColumnLikeValue, Value } from '../value';
 import { MinimalTensor } from './types';
-import { OneResult } from '../interpreter/interpreter-types';
+import { ResultGenerator } from '../interpreter/interpreter-types';
 import { materialize } from './materialize';
 
 /**
@@ -45,13 +46,12 @@ export const LazyAtIndex = implementColumnLike(
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
-    get values() {
-      const values: Value[] = [];
+    values = async function* valuesFn(this: ColumnLikeMixin) {
       for (let index = 0; index < this.rowCount; index++) {
-        values.push(this.atIndex(index));
+        // eslint-disable-next-line no-await-in-loop
+        yield await this.atIndex(index);
       }
-      return values;
-    }
+    };
 
     get rowCount() {
       const firstDim = getDefined(
@@ -61,15 +61,15 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       return firstDim.dimensionLength;
     }
 
-    atIndex(i: number): Value {
+    atIndex(i: number): Promise<Value> {
       if (this.dimensions.length === 1) {
-        return this.lowLevelGet(i);
+        return first(this.lowLevelGet(i));
       } else {
         return new LazyAtIndex(this, i);
       }
     }
 
-    getData(): OneResult {
+    getData(): ResultGenerator {
       return materialize(this);
     }
   };

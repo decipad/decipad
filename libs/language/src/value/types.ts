@@ -16,13 +16,15 @@ export interface Value {
   getData(): Interpreter.OneResult;
 }
 
+export type ValueGenerator = AsyncGenerator<Value, Value, Value>;
+
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): Interpreter.OneResult;
-  lowLevelGet(...keys: number[]): Value;
+  getData(): Interpreter.ResultGenerator;
+  lowLevelGet(...keys: number[]): ValueGenerator;
 
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */
-  indexToLabelIndex?: (index: number) => number;
+  indexToLabelIndex?: (index: number) => Promise<number>;
   dimensions: Dimension[];
 }
 
