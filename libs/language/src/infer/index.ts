@@ -174,12 +174,13 @@ export const inferExpression = wrap(
       case 'property-access': {
         const [thing, prop] = expr.args;
         const propName = getIdentifierString(prop);
-        const table = inferExpression(ctx, thing).isTableOrRow();
-
+        const potentialTable = inferExpression(ctx, thing);
         // pending is contagious
-        if (table.pending) {
-          return table;
+        if (potentialTable.pending) {
+          return potentialTable;
         }
+        const table = potentialTable.isTableOrRow();
+
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 

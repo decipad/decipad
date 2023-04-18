@@ -10,6 +10,7 @@ import {
   Value,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
+import { UnknownValue } from 'libs/language/src/value';
 import { captureException } from '../reporting';
 import { IdentifiedResult } from '../types';
 import { getStatement } from '../utils';
@@ -43,7 +44,9 @@ const computeStatement = async (
     statement
   );
 
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
+  if (valueType.pending) {
+    value = UnknownValue;
+  } else if (valueType.errorCause == null || valueType.functionness) {
     realm.interpreterRealm.statementId = getExprRef(blockId);
     value = await evaluateStatement(realm.interpreterRealm, statement);
   }
