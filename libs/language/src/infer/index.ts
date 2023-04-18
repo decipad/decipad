@@ -218,9 +218,6 @@ export const inferExpression = wrap(
         return inferMatrixRef(ctx, expr);
       }
       case 'function-call': {
-        if (expr.args[0].args[0] === 'series') {
-          return inferSeries(ctx, expr);
-        }
         return inferFunctionCall(ctx, expr);
       }
       case 'directive': {
@@ -233,17 +230,6 @@ export const inferExpression = wrap(
     }
   }
 );
-
-const inferSeries = (ctx: Context, expr: AST.FunctionCall): Type => {
-  const [initialValues, iterationBody] = expr.args[1].args;
-  const initialValuesType = inferExpression(ctx, initialValues).isColumn();
-
-  return Type.combine(initialValuesType.reduced()).mapType(() => {
-    const bodyType = inferExpression(ctx, iterationBody);
-
-    return t.column(bodyType, undefined).sameAs(initialValuesType);
-  });
-};
 
 const inferStatementInternal = wrap(
   (/* Mutable! */ ctx: Context, statement: AST.Statement): Type => {
