@@ -79,8 +79,6 @@ export const implicitDepProgram = testBlocks(
 
 export const pillProgram = testBlocks('A = 1', 'exprRef_block_0');
 
-export const simpleBlock = getIdentifiedBlock('A = 1');
-
 export const programContainingReassign = testBlocks('A = 1', 'A = 2');
 
 export const programContainingError = testBlocks(
