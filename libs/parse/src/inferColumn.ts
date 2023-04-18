@@ -13,7 +13,6 @@ import { memoize } from './utils/memoize';
 interface InferColumnOptions {
   userType?: CellValueType;
   doNotTryExpressionNumbersParse?: boolean;
-  ignoreFormula?: boolean;
 }
 
 const INFER_MAX_ROWS = 20;
@@ -25,6 +24,7 @@ export const inferColumn = memoize(
     options: InferColumnOptions = {}
   ): CellValueType => {
     let lastType: CellValueType | undefined = options.userType;
+
     if (lastType && lastType?.kind !== 'anything') {
       return lastType;
     }
