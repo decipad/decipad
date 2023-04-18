@@ -19,7 +19,7 @@ export interface DataViewLayoutProps {
   headers: ReactNode[];
 }
 
-const MAX_PAGE_SIZE = 10;
+const MAX_PAGE_SIZE = 60;
 const paginationExplanationStyles = css(p13Medium, {
   lineHeight: '24px',
 });
@@ -131,16 +131,18 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
       })}
       {groups.length > MAX_PAGE_SIZE && (
         <tr>
-          <td colSpan={maxCols} css={paginationWrapperStyles}>
-            <PaginationControl
-              page={page}
-              startAt={1}
-              maxPages={maxPages}
-              onPageChange={setPage}
-            />
-            <span css={paginationExplanationStyles}>
-              Page {page} of {maxPages}
-            </span>
+          <td colSpan={maxCols}>
+            <div css={paginationWrapperStyles}>
+              <PaginationControl
+                page={page}
+                startAt={1}
+                maxPages={maxPages}
+                onPageChange={setPage}
+              />
+              <span css={paginationExplanationStyles}>
+                Page {page} of {maxPages}
+              </span>
+            </div>
           </td>
         </tr>
       )}
