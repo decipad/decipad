@@ -23,9 +23,6 @@ export default {
 export const Normal: Story<
   ComponentProps<typeof DisplayWidget> & Result.Result
 > = ({ type, value, ...props }) => {
-  // const codeString = '1 + 1';
-  // const code = await runCode(codeString);
-  // const ast = parseBlockOrThrow(codeString).args[0];
   return (
     <div css={{ maxWidth: 300, maxHeight: 200, padding: 32 }}>
       <DisplayWidget
