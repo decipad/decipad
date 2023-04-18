@@ -164,10 +164,8 @@ export class Range implements Value {
 export class Column implements ColumnLikeValue {
   readonly _values: DeepReadonly<Value[]>;
 
-  readonly _offset?: number;
-  constructor(values: DeepReadonly<Column['values']>, offset?: number) {
+  constructor(values: DeepReadonly<Column['values']>) {
     this._values = values;
-    this._offset = offset;
   }
 
   get dimensions() {
@@ -202,7 +200,6 @@ export class Column implements ColumnLikeValue {
   }
   static fromValuesWithOffset(
     values: DeepReadonly<Value[]>,
-    offset: number,
     innerDimensions?: Dimension[]
   ): ColumnLikeValue {
     if (values.length === 0) {
@@ -212,7 +209,7 @@ export class Column implements ColumnLikeValue {
       }
       throw new Error('panic: Empty columns are forbidden');
     }
-    return new Column(values, offset);
+    return new Column(values);
   }
 
   get values() {

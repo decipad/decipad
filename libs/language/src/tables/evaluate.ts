@@ -152,7 +152,7 @@ export const evaluateTableColumnIteratively = async ({
       evaledStaticItems.slice(0, startOffset)
     );
 
-    return Column.fromValuesWithOffset(cells, startOffset);
+    return Column.fromValuesWithOffset(cells);
   });
 };
 
