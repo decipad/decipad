@@ -5,7 +5,7 @@ import { getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { parseUnit } from '../units';
-import { inferTable } from '../tables/inference';
+import { inferTable, inferTableColumn } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
 
 import { Context, makeContext, logRetrievedName } from './context';
@@ -126,8 +126,18 @@ export const inferExpression = wrap(
         return t.date(specificity);
       }
       case 'column-formula': {
-        // TODO make this more general
-        return t.number(null);
+        const [formula, staticItems] = expr.args;
+        const [items] = staticItems.args;
+        const firstItem = items.args[0];
+
+        // Don't remove this as inferExpression is highly effectful! context.nodeTypes has to be populated!
+        const formulaType = inferExpression(ctx, formula);
+
+        if (firstItem) {
+          return inferExpression(ctx, firstItem);
+        } else {
+          return formulaType;
+        }
       }
       case 'column': {
         const [columnItems, optionalIndex] = expr.args;

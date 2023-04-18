@@ -135,11 +135,6 @@ export const evaluateTableColumnIteratively = async ({
     const cells = await mapWithPrevious(
       realm,
       async function* mapper() {
-        // TODO if there's an offset check for previous and eval accordingly
-        // May be able to use Table.columns[i].getData() where columns is ColumnLike[]
-        const table = realm.stack.get(tableName) as any as Table;
-        console.log(table.columns[1]);
-
         for (let index = 0; index < rowCount; index++) {
           // Make other cells available
           for (const [otherColName, otherCol] of otherColumns) {
