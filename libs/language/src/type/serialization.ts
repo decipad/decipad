@@ -136,6 +136,8 @@ export function deserializeType(type: Type | SerializedType): Type {
             type.rowCellNames,
             type.rowIndexName
           );
+        case 'pending':
+          return t.pending();
         case 'nothing':
           return t.nothing();
         case 'anything':
