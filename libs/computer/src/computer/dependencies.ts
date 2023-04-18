@@ -47,6 +47,9 @@ export const dependencies = (
       case 'noop': {
         return [];
       }
+      case 'column-formula': {
+        return findRefs(node.args[0]);
+      }
       case 'block':
       case 'argument-list':
       case 'column-items':

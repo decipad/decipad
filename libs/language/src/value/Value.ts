@@ -165,7 +165,6 @@ export class Column implements ColumnLikeValue {
   readonly _values: DeepReadonly<Value[]>;
 
   readonly _offset?: number;
-
   constructor(values: DeepReadonly<Column['values']>, offset?: number) {
     this._values = values;
     this._offset = offset;

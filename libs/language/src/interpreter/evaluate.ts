@@ -21,11 +21,7 @@ import {
   columnFromDateSequence,
   columnFromSequence,
 } from '../value';
-import {
-  evaluateTable,
-  evaluateTableColumn,
-  getProperty,
-} from '../tables/evaluate';
+import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
 import { isPreviousRef } from '../previous-ref';
 import { evaluateMatrixRef, evaluateMatrixAssign } from '../matrix';
@@ -198,7 +194,7 @@ async function internalEvaluate(
       return Column.fromValues(values);
     }
     case 'column-formula': {
-      const [formula, staticItems] = node.args;
+      const [formula] = node.args;
 
       if (!realm.columnAssignContext) {
         throw new RuntimeError(
@@ -206,7 +202,6 @@ async function internalEvaluate(
         );
       }
 
-      // evaluate the formula!
       const value = await evaluate(realm, formula);
       return value;
     }

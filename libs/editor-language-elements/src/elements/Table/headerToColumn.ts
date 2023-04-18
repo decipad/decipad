@@ -3,7 +3,6 @@ import {
   Computer,
   IdentifiedError,
   parseExpression,
-  parseStatement,
 } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,

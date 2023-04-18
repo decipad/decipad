@@ -5,7 +5,7 @@ import { getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { parseUnit } from '../units';
-import { inferTable, inferTableColumn } from '../tables/inference';
+import { inferTable } from '../tables/inference';
 import { inferColumnAssign } from '../tables/column-assign';
 
 import { Context, makeContext, logRetrievedName } from './context';
