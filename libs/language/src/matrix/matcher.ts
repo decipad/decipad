@@ -1,5 +1,5 @@
-import pSeries from 'p-series';
 import { getOnly } from '@decipad/utils';
+import { all, map } from '@decipad/generator-utils';
 import { AST, Column, Context } from '..';
 import { getCardinality } from '../dimtools/common';
 import { inferExpression, logRetrievedName } from '../infer';
@@ -9,6 +9,7 @@ import { getIdentifierString, getOfType } from '../utils';
 import type { NumberValue, Value } from '../value';
 import { evaluateVariable, getIndexName } from './getVariable';
 import { compare } from '../compare';
+import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 
 /** Read inside the square brackets */
 export const readSimpleMatchers = (ctx: Context, matcher: AST.Expression) => {
@@ -48,16 +49,18 @@ export const matchTargets = async (
       compare((a as NumberValue).getData(), (b as NumberValue).getData());
 
     let length = 0;
-    const matches = await pSeries(
-      dimension.values.map((dimItem) => async () => {
+    const matcher = generatorOfPromisesToGenerator(
+      map<Value, Promise<boolean>>(dimension.values(), async (dimItem) => {
         const result =
-          compareScalars(dimItem, await evaluate(realm, needleExp)) === 0;
+          (await compareScalars(dimItem, await evaluate(realm, needleExp))) ===
+          0;
         if (result) {
           length++;
         }
         return result;
       })
     );
+    const matches = await all(matcher);
 
     return [length, matches];
   }

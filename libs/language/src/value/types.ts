@@ -11,7 +11,7 @@ import type {
   Table,
   Row,
 } from './index';
-import { ResultGenerator } from '../interpreter/interpreter-types';
+import { ResultColumn } from '../interpreter/interpreter-types';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -20,7 +20,7 @@ export interface Value {
 export type ValueGenerator = AsyncGenerator<Value, Value, Value>;
 
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): ResultGenerator;
+  getData(): ResultColumn;
   lowLevelGet(...keys: number[]): ValueGenerator;
 
   /** Useful when filtering or sorting.

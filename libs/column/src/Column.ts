@@ -29,8 +29,8 @@ export class Column<T extends Comparable> implements ColumnLike<T> {
   values(start = 0, end = Infinity) {
     return from(this._values.slice(start, end));
   }
-  get rowCount() {
-    return this._values.length;
+  rowCount() {
+    return Promise.resolve(this._values.length);
   }
 
   /**

@@ -11,7 +11,10 @@ export const sortMap = async <TValue>(
   col: ColumnLike<TValue>,
   compare: CompareFn<TValue>
 ): Promise<number[]> => {
-  const unsortedIndexes = Array.from({ length: col.rowCount }, (_, i) => i);
+  const unsortedIndexes = Array.from(
+    { length: await col.rowCount() },
+    (_, i) => i
+  );
   const allValues = await all(col.values());
   return unsortedIndexes.sort((aIndex, bIndex) => {
     return compare(allValues[aIndex], allValues[bIndex]);
@@ -42,8 +45,9 @@ export const contiguousSlices = async <TValue>(
     lastValue = currentValue as TValue;
   }
 
-  if (nextSliceBeginsAt <= column.rowCount - 1) {
-    slices.push([nextSliceBeginsAt, column.rowCount - 1]);
+  const rowCount = await column.rowCount();
+  if (nextSliceBeginsAt <= rowCount - 1) {
+    slices.push([nextSliceBeginsAt, rowCount - 1]);
   }
 
   return slices;
@@ -63,13 +67,17 @@ export const unique = async <TValue>(
   return applyMap(sorted, slices);
 };
 
-const reverseMap = <TValue>(col: ColumnLike<TValue>): number[] => {
-  const length = col.rowCount;
+const reverseMap = async <TValue>(
+  col: ColumnLike<TValue>
+): Promise<number[]> => {
+  const length = await col.rowCount();
   return Array.from({ length }, (_, i) => length - i - 1);
 };
 
-export const reverse = <TValue>(col: ColumnLike<TValue>): ColumnLike<TValue> =>
-  MappedColumn.fromColumnAndMap(col, reverseMap(col));
+export const reverse = async <TValue>(
+  col: ColumnLike<TValue>
+): Promise<ColumnLike<TValue>> =>
+  MappedColumn.fromColumnAndMap(col, await reverseMap(col));
 
 export const slice = <TValue>(
   col: ColumnLike<TValue>,

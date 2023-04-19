@@ -1,5 +1,6 @@
 export * from './all';
 export * from './concat';
+export * from './count';
 export * from './empty';
 export * from './filter';
 export * from './first';
@@ -8,6 +9,7 @@ export * from './from';
 export * from './fromGeneratorPromise';
 export * from './generate';
 export * from './generatorOfPromisesToGenerator';
+export * from './map';
 export * from './maxOf';
 export * from './one';
 export * from './transform';

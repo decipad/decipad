@@ -26,12 +26,14 @@ export class FilteredColumn<TValue> implements ColumnLike<TValue> {
     return new FilteredColumn(column, map);
   }
 
-  get rowCount() {
+  rowCount() {
     let count = 0;
     for (const bool of this.map) {
-      count += Number(bool);
+      if (bool) {
+        count += 1;
+      }
     }
-    return count;
+    return Promise.resolve(count);
   }
 
   public getSourceIndex(outwardIndex: number) {

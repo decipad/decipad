@@ -24,8 +24,8 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
     });
   }
 
-  get rowCount() {
-    return Math.min(this.map.length, this.source.rowCount);
+  async rowCount() {
+    return Math.min(this.map.length, await this.source.rowCount());
   }
 
   atIndex(index: number) {

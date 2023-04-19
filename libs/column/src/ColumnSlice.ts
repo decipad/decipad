@@ -34,7 +34,10 @@ export class ColumnSlice<TValue> implements ColumnLike<TValue> {
     return firstOrUndefined(this.values(i, i + 1));
   }
 
-  get rowCount() {
-    return this.values.length;
+  async rowCount() {
+    const sourceRowCount = await this.sourceColumn.rowCount();
+    const start = Math.min(sourceRowCount, this.begin);
+    const end = Math.min(sourceRowCount, this.end);
+    return end - start;
   }
 }

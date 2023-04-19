@@ -20,8 +20,9 @@ export const contiguousSlices = async <T>(
     lastValue = currentValue as T;
   }
 
-  if (nextSliceBeginsAt <= column.rowCount - 1) {
-    slices.push([nextSliceBeginsAt, column.rowCount - 1]);
+  const rowCount = await column.rowCount();
+  if (nextSliceBeginsAt <= rowCount - 1) {
+    slices.push([nextSliceBeginsAt, rowCount - 1]);
   }
 
   return slices;

@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import { map } from '@decipad/generator-utils';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
 import { DateValue, fromJS, Range, Row, Scalar, UnknownValue } from '../value';
 import {
@@ -43,11 +44,10 @@ export const resultToValue = (result: Result.Result): Value => {
         return Column.fromValues([fromJS(0)]);
       }
       const columnType = type as SerializedTypes.Column;
-      return Column.fromValues(
-        columnValue.map((cell) =>
-          resultToValue({ type: columnType.cellType, value: cell })
-        )
+      const columnGen = map(columnValue, (cell: Result.OneResult) =>
+        resultToValue({ type: columnType.cellType, value: cell })
       );
+      return Column.fromGenerator(columnGen);
     }
 
     case 'number': {

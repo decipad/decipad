@@ -8,7 +8,9 @@ import {
 import { DeepReadonly } from 'utility-types';
 import {
   all,
+  count,
   first,
+  firstOrUndefined,
   from,
   fromGeneratorPromise,
 } from '@decipad/generator-utils';
@@ -188,7 +190,7 @@ export class Column implements ColumnLikeValue {
         ...(await contents.dimensions()),
       ];
     } else {
-      return [{ dimensionLength: this.rowCount }];
+      return [{ dimensionLength: await this.rowCount() }];
     }
   }
 
@@ -235,8 +237,8 @@ export class Column implements ColumnLikeValue {
     return from(this._values);
   }
 
-  get rowCount() {
-    return this.values.length;
+  rowCount() {
+    return Promise.resolve(this.values.length);
   }
 
   atIndex(i: number) {
@@ -245,6 +247,41 @@ export class Column implements ColumnLikeValue {
 
   getData() {
     return valueToResultGenerator(this.values());
+  }
+}
+
+export class GeneratorColumn implements ColumnLikeValue {
+  private gen: (start?: number, end?: number) => AsyncGenerator<Value>;
+
+  constructor(gen: () => AsyncGenerator<Value>) {
+    this.gen = gen;
+  }
+  indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
+  dimensions(): Promise<Dimension[]> {
+    throw new Error('Method not implemented.');
+  }
+
+  getData() {
+    return valueToResultGenerator(this.values());
+  }
+
+  private async _lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
+  }
+
+  public lowLevelGet(...keys: number[]) {
+    return fromGeneratorPromise(this._lowLevelGet(...keys));
+  }
+
+  atIndex(i: number): Promise<Value | undefined> {
+    return firstOrUndefined(this.values(i, i + 1));
+  }
+  rowCount(): Promise<number> {
+    return count(this.values());
+  }
+
+  values(start?: number, end?: number) {
+    return this.gen(start, end);
   }
 }
 

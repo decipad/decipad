@@ -6,6 +6,7 @@ import DeciNumber, {
 } from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
+import { all } from '@decipad/generator-utils';
 import {
   RuntimeError,
   Value,
@@ -30,7 +31,10 @@ export type Comparable =
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
-function compareToNumber(a: Comparable, b: Comparable): number | bigint {
+async function compareToNumber(
+  a: Comparable,
+  b: Comparable
+): Promise<number | bigint> {
   if (a === UnknownValue) {
     return -1;
   }
@@ -71,7 +75,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
   if (isColumnLike(a) && isColumnLike(b)) {
-    return compareToNumber(a.values, b.values);
+    return compareToNumber(await all(a.values()), await all(b.values()));
   }
   if (Array.isArray(a) && Array.isArray(b)) {
     const lengthComparison = a.length - b.length;
@@ -80,7 +84,8 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
       for (const [aItem, bItem] of zip(a, b)) {
         const thisItem = compare(aItem, bItem);
 
-        if (thisItem !== 0) {
+        // eslint-disable-next-line no-await-in-loop
+        if ((await thisItem) !== 0) {
           return thisItem;
         }
       }
@@ -101,10 +106,10 @@ const sign = (diff: number | bigint): CompareResult => {
   return diff > 0n ? 1 : diff < 0n ? -1 : 0;
 };
 
-export function compare(
+export async function compare(
   a: Comparable | undefined,
   b: Comparable | undefined
-): CompareResult {
+): Promise<CompareResult> {
   if (a == null || b == null) {
     if (a != null) {
       return -1;
@@ -114,5 +119,5 @@ export function compare(
     }
     return 0;
   }
-  return sign(compareToNumber(a, b));
+  return sign(await compareToNumber(a, b));
 }

@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+import { map } from '@decipad/generator-utils';
 import { AST, Column, Type } from '..';
 import { evaluate, Realm, RuntimeError } from '../interpreter';
 import { ColumnLikeValue, Value, isColumnLike } from '../value';
@@ -24,7 +25,7 @@ export async function evaluateMultidimAssignment(
   realm: Realm,
   node: AST.MatrixAssign,
   dimension: ColumnLikeValue
-) {
+): Promise<ColumnLikeValue> {
   const [, matchers, assigneeExp] = node.args;
   const [matchCount, matches] = await matchTargets(
     realm.inferContext,
@@ -34,7 +35,7 @@ export async function evaluateMultidimAssignment(
 
   const assignee = await evaluate(realm, assigneeExp);
 
-  let getAssignee = (): Value => assignee;
+  let getAssignee = (): Promise<Value> => Promise.resolve(assignee);
   if (isColumnLike(assignee)) {
     // There must be one item for each match
     if (assignee.values.length !== matchCount) {
@@ -42,11 +43,11 @@ export async function evaluateMultidimAssignment(
     }
 
     let targetIndex = 0;
-    getAssignee = () => getDefined(assignee.atIndex(targetIndex++));
+    getAssignee = async () => getDefined(await assignee.atIndex(targetIndex++));
   }
 
-  return Column.fromValues(
-    dimension.values.map((valueInCol, index) => {
+  return Column.fromGenerator(
+    map(dimension.values(), (valueInCol, index) => {
       if (matches[index]) {
         return getAssignee();
       } else {
