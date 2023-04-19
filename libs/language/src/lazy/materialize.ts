@@ -10,7 +10,7 @@ import { valueToResultGenerator } from '../utils/valueToResultGenerator';
 export async function materialize(hc: MinimalTensor): Promise<ResultColumn> {
   const dimensions = await hc.dimensions();
   if (dimensions.some((dim) => dim.dimensionLength === 0)) {
-    return empty();
+    return () => empty();
   }
 
   /** args for lowLevelGet(). We'll be mutating this as we go */
@@ -22,14 +22,16 @@ export async function materialize(hc: MinimalTensor): Promise<ResultColumn> {
   ): ResultColumn {
     if (dims.length > 0) {
       const [firstDim, ...restDims] = dims;
-      return concat(
-        Array.from({ length: firstDim.dimensionLength }, (_, i) => {
-          currentCoordinates[currentDepth] = i;
-          return recurse(restDims, currentDepth + 1);
-        })
-      );
+      return (start?: number, end?: number) =>
+        concat(
+          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+            currentCoordinates[currentDepth] = i;
+            return recurse(restDims, currentDepth + 1)(start, end);
+          })
+        );
     } else {
-      return valueToResultGenerator(hc.lowLevelGet(...currentCoordinates));
+      return () =>
+        valueToResultGenerator(hc.lowLevelGet(...currentCoordinates));
     }
   })(dimensions, 0);
 }

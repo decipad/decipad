@@ -1,6 +1,6 @@
 import { getOnly } from '@decipad/utils';
 import { all, map } from '@decipad/generator-utils';
-import { AST, Column, Context } from '..';
+import { AST, Context } from '..';
 import { getCardinality } from '../dimtools/common';
 import { inferExpression, logRetrievedName } from '../infer';
 import { evaluate, Realm } from '../interpreter';
@@ -39,7 +39,7 @@ export const matchTargets = async (
 
   if (needleExp == null) {
     // VariableName[DimensionName]
-    const { length } = (dimension as Column).values;
+    const length = await dimension.rowCount();
     return [length, Array.from({ length }, () => true)];
   } else {
     // VariableName[DimensionName == "Dimension item"]

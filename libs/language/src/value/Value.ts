@@ -7,14 +7,13 @@ import {
 } from '@decipad/column';
 import { DeepReadonly } from 'utility-types';
 import {
-  all,
   count,
   first,
   firstOrUndefined,
   from,
   fromGeneratorPromise,
 } from '@decipad/generator-utils';
-import { Time } from '..';
+import { Result, Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import { filterUnzipped } from '../utils';
@@ -27,8 +26,11 @@ import {
   isColumnLike,
   getColumnLike,
   ColumnLikeValue,
+  ValueGeneratorFunction,
 } from './types';
-import { valueToResultGenerator } from '../utils/valueToResultGenerator';
+import { columnValueToResultValue } from './columnValueToResultValue';
+import { ResultColumn } from '../interpreter/interpreter-types';
+import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
 
 export const UnknownValue: Value = {
   getData() {
@@ -227,10 +229,13 @@ export class Column implements ColumnLikeValue {
   }
 
   static fromGenerator(
-    gen: AsyncGenerator<Value>,
+    gen: ValueGeneratorFunction,
     innerDimensions?: Dimension[]
-  ): Promise<ColumnLikeValue> {
-    return Column.fromValuesPromise(all(gen), innerDimensions);
+  ): ColumnLikeValue {
+    if (innerDimensions) {
+      return new EmptyColumn(innerDimensions);
+    }
+    return GeneratorColumn.fromGenerator(gen);
   }
 
   values(start = 0, end = Infinity) {
@@ -245,15 +250,15 @@ export class Column implements ColumnLikeValue {
     return Promise.resolve(this._values[i]);
   }
 
-  getData() {
-    return valueToResultGenerator(this.values());
+  getData(): Result.Result<'column'>['value'] {
+    return columnValueToResultValue(this);
   }
 }
 
 export class GeneratorColumn implements ColumnLikeValue {
   private gen: (start?: number, end?: number) => AsyncGenerator<Value>;
 
-  constructor(gen: () => AsyncGenerator<Value>) {
+  constructor(gen: (start?: number, end?: number) => AsyncGenerator<Value>) {
     this.gen = gen;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
@@ -262,7 +267,7 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   getData() {
-    return valueToResultGenerator(this.values());
+    return columnValueToResultValue(this);
   }
 
   private async _lowLevelGet(...keys: number[]) {
@@ -284,7 +289,9 @@ export class GeneratorColumn implements ColumnLikeValue {
     return this.gen(start, end);
   }
 
-  static fromGenerator(gen: () => AsyncGenerator<Value>) {
+  static fromGenerator(
+    gen: (start?: number, end?: number) => AsyncGenerator<Value>
+  ) {
     return new GeneratorColumn(gen);
   }
 }
@@ -300,8 +307,8 @@ export class MappedColumn
     this.sourceColumn = source;
   }
 
-  getData() {
-    return valueToResultGenerator(this.values());
+  getData(): ResultColumn {
+    return columnValueToResultValue(this);
   }
 
   private async _lowLevelGet(...keys: number[]) {
@@ -325,11 +332,14 @@ export class MappedColumn
     }
   }
 
-  static async fromColumnValueAndMap(
+  static fromColumnValueAndMap(
     column: ColumnLikeValue,
     map: number[]
-  ): Promise<MappedColumn> {
-    return new MappedColumn(await Column.fromGenerator(column.values()), map);
+  ): MappedColumn {
+    return new MappedColumn(
+      Column.fromGenerator(columnValueToValueGeneratorFunction(column)),
+      map
+    );
   }
 
   indexToLabelIndex(mappedIndex: number) {
@@ -348,8 +358,8 @@ export class FilteredColumn
     this.sourceColumn2 = column;
   }
 
-  getData() {
-    return valueToResultGenerator(this.values());
+  getData(): ResultColumn {
+    return columnValueToResultValue(this);
   }
 
   private async _lowLevelGet(...keys: number[]) {

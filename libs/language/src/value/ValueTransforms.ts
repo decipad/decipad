@@ -44,7 +44,7 @@ export const slice = (
 export const applyMap = (
   col: ColumnLikeValue,
   map: number[]
-): Promise<ColumnLikeValue> => MappedColumn.fromColumnValueAndMap(col, map);
+): ColumnLikeValue => MappedColumn.fromColumnValueAndMap(col, map);
 
 export const applyFilterMap = (
   col: ColumnLikeValue,

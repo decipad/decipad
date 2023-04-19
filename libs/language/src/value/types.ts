@@ -1,5 +1,5 @@
 import { ColumnLike } from '@decipad/column';
-import { Interpreter, Result } from '..';
+import { Interpreter } from '..';
 import { Dimension } from '../lazy';
 import type {
   UnknownValue,
@@ -11,15 +11,16 @@ import type {
   Table,
   Row,
 } from './index';
+import { ResultColumn } from '../interpreter/interpreter-types';
 
 export interface Value {
   getData(): Interpreter.OneResult;
 }
 
-export type ValueGenerator = AsyncGenerator<Value, Value, Value>;
+export type ValueGenerator = AsyncGenerator<Value>;
 
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): Result.OneResult;
+  getData(): ResultColumn;
   lowLevelGet(...keys: number[]): ValueGenerator;
 
   /** Useful when filtering or sorting.
@@ -53,3 +54,8 @@ export type NonColumn =
   | DateValue
   | Table
   | Row;
+
+export type ValueGeneratorFunction = (
+  start?: number,
+  end?: number
+) => AsyncGenerator<Value>;

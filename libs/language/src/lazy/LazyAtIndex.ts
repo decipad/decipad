@@ -1,9 +1,10 @@
 import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
-import { first, fromGeneratorPromise } from '@decipad/generator-utils';
+import { first } from '@decipad/generator-utils';
 import { ColumnLikeValue, Value } from '../value';
 import { MinimalTensor } from './types';
-import { materialize } from './materialize';
+import { columnValueToResultValue } from '../value/columnValueToResultValue';
+import { ResultColumn } from '../interpreter/interpreter-types';
 
 /**
  * Used to lazily lookup into a hypercube
@@ -79,8 +80,8 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       }
     }
 
-    getData() {
-      return fromGeneratorPromise(materialize(this));
+    getData(): ResultColumn {
+      return columnValueToResultValue(this);
     }
   };
 }

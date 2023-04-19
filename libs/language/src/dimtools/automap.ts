@@ -1,4 +1,4 @@
-import { transform } from '@decipad/generator-utils';
+import { map } from '@decipad/generator-utils';
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
 import { buildType as t, Type } from '../type';
@@ -11,7 +11,6 @@ import {
 } from './common';
 import { getReductionPlan } from './getReductionPlan';
 import { groupTypesByDimension } from './multidimensional-utils';
-import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -162,12 +161,16 @@ export const automapValuesForReducer = async (
       'reducers always take columnar arguments'
     );
 
-    const map = transform((v: Value.Value) =>
-      automapValuesForReducer(argType.reduced(), Value.getColumnLike(v), mapFn)
-    );
-    const gen = map(argCol.values());
+    const gen = (start?: number, end?: number) =>
+      map(argCol.values(start, end), (v) =>
+        automapValuesForReducer(
+          argType.reduced(),
+          Value.getColumnLike(v),
+          mapFn
+        )
+      );
     return Value.Column.fromGenerator(
-      generatorOfPromisesToGenerator(gen),
+      gen,
       (await argCol.dimensions()).slice(1)
     );
   }

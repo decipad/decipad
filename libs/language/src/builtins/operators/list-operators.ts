@@ -1,8 +1,4 @@
-import DeciNumber from '@decipad/number';
 import { getDefined } from '@decipad/utils';
-import { filter } from '@decipad/generator-utils';
-import { RuntimeError } from '../../interpreter';
-import { OneResult } from '../../interpreter/interpreter-types';
 import {
   Value,
   Table,
@@ -11,13 +7,10 @@ import {
   sort,
   unique,
   reverse,
-  GeneratorColumn,
 } from '../../value';
 import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
 import { Type, buildType as t } from '../../type';
-import { getInstanceof } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { approximateSubsetSumIndices } from '../table';
 import {
   chooseFirst,
   deLinearizeType,
@@ -93,11 +86,14 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: ([a]: Value[]) => {
-      const aData = getColumnLike(a).getData() as OneResult[];
-      return fromJS(
-        aData.reduce((count, elem) => (elem?.valueOf() ? count + 1 : count), 0)
-      );
+    fnValues: async ([a]: Value[]) => {
+      let count = 0;
+      for await (const elem of getColumnLike(a).getData()()) {
+        if (elem?.valueOf()) {
+          count += 1;
+        }
+      }
+      return fromJS(count);
     },
     functionSignature: 'column<boolean> -> number',
     explanation: 'Number of entries on a column that match a condition.',
@@ -195,42 +191,5 @@ export const listOperators: Record<string, BuiltinSpec> = {
     syntax: 'reverse(Table)\nreverse(Table.Column)',
     example: 'reverse(Purchases)\nreverse(Purchases.Dates)',
     formulaGroup: 'Tables or Columns',
-  },
-
-  // Table stuff
-  approximatesubsetsum: {
-    argCount: 3,
-    fnValues: ([upperBound, _table, columnName]) => {
-      const table = getInstanceof(_table, Table);
-      const { columnNames } = table;
-      const columnIndex = columnNames.indexOf(columnName.getData() as string);
-      if (columnIndex < 0) {
-        throw new RuntimeError(`Column ${columnName} does not exist`);
-      }
-
-      const indices = approximateSubsetSumIndices(
-        upperBound.getData() as DeciNumber,
-        table.getData() as unknown[][],
-        columnIndex
-      );
-
-      return table.mapColumns((column) =>
-        GeneratorColumn.fromGenerator(() =>
-          filter(column.values(), (_, i) => indices.includes(i))
-        )
-      );
-    },
-    functor: ([upperBound, table, columnName]) =>
-      Type.combine(
-        upperBound.isScalar('number'),
-        table.isTable(),
-        columnName.isScalar('string')
-      ).mapType(() =>
-        t.table({
-          columnNames: getDefined(table.columnNames),
-          columnTypes: getDefined(table.columnTypes),
-        })
-      ),
-    hidden: true,
   },
 };

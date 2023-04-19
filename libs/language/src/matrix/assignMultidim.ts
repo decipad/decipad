@@ -46,13 +46,14 @@ export async function evaluateMultidimAssignment(
     getAssignee = async () => getDefined(await assignee.atIndex(targetIndex++));
   }
 
-  return Column.fromGenerator(
-    map(dimension.values(), (valueInCol, index) => {
+  const gen = (start?: number, end?: number) =>
+    map(dimension.values(start, end), (valueInCol, index) => {
       if (matches[index]) {
         return getAssignee();
       } else {
         return valueInCol;
       }
-    })
-  );
+    });
+
+  return Column.fromGenerator(gen);
 }

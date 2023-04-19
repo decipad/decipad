@@ -665,7 +665,7 @@ export class Computer {
           blockResults: Object.fromEntries(
             updates.map((result) => [result.id, result])
           ),
-          indexLabels: this.computationRealm.getIndexLabels(),
+          indexLabels: await this.computationRealm.getIndexLabels(),
         };
       } catch (error) {
         console.error(error);

@@ -19,7 +19,7 @@ it('unnests table rows', () => {
   ];
   const result = {
     type: serializeType(buildType.column(buildType.number())),
-    value: from([N(1), N(2)]),
+    value: () => from([N(1), N(2)]),
   } as Result.Result<'column'>;
 
   expect([...unnestTableRows(explanation, result)]).toMatchInlineSnapshot(`

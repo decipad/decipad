@@ -46,9 +46,10 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
         return Column.fromValues([fromJS(0)]);
       }
       const columnType = type as SerializedTypes.Column;
-      const columnGen = map(columnValue, (cell: Result.OneResult) =>
-        resultToValue({ type: columnType.cellType, value: cell })
-      );
+      const columnGen = (start?: number, end?: number) =>
+        map(columnValue(start, end), (cell: Result.OneResult) =>
+          resultToValue({ type: columnType.cellType, value: cell })
+        );
       return Column.fromGenerator(columnGen);
     }
 
