@@ -20,7 +20,7 @@ export const mapWithPrevious = async (
   realm.previousRow = null;
 
   for await (const result of iter()) {
-    let previousRow = new Map<string | Symbol, Value>();
+    const previousRow = new Map<string | symbol, Value>();
     otherColumns.forEach((value, key) => {
       previousRow.set(key, value.values[ret.length]);
     });
