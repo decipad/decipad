@@ -4,6 +4,7 @@ export * from './byDesc';
 export * from './chunks';
 export * from './containsNumber';
 export * from './enumerate';
+export * from './first';
 export * from './get-defined';
 export * from './get-defined-promise';
 export * from './get-only';

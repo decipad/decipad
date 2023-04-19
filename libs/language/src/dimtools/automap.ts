@@ -1,3 +1,4 @@
+import { transform } from '@decipad/generator-utils';
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
 import { buildType as t, Type } from '../type';
@@ -10,6 +11,7 @@ import {
 } from './common';
 import { getReductionPlan } from './getReductionPlan';
 import { groupTypesByDimension } from './multidimensional-utils';
+import { generatorOfPromisesToGenerator } from '../../../generator-utils/src/generatorOfPromisesToGenerator';
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -137,11 +139,11 @@ export const automapTypesForReducer = (
   }
 };
 
-export const automapValuesForReducer = (
+export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Value,
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value
-): Value.Value => {
+): Promise<Value.Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
@@ -153,15 +155,14 @@ export const automapValuesForReducer = (
       argValue,
       'reducers always take columnar arguments'
     );
-    return Value.Column.fromValues(
-      argCol.values.map((v) =>
-        automapValuesForReducer(
-          argType.reduced(),
-          Value.getColumnLike(v),
-          mapFn
-        )
-      ),
-      argCol.dimensions.slice(1)
+
+    const map = transform((v: Value.Value) =>
+      automapValuesForReducer(argType.reduced(), Value.getColumnLike(v), mapFn)
+    );
+    const gen = map(argCol.values());
+    return Value.Column.fromGenerator(
+      generatorOfPromisesToGenerator(gen),
+      (await argCol.dimensions()).slice(1)
     );
   }
 };

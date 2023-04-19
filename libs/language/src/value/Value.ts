@@ -1,12 +1,18 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import { unzip, getDefined, AnyMapping, anyMappingToMap } from '@decipad/utils';
+import { unzip, AnyMapping, anyMappingToMap } from '@decipad/utils';
 import {
   MappedColumn as MappedColumnBase,
   FilteredColumn as FilteredColumnBase,
 } from '@decipad/column';
 import { DeepReadonly } from 'utility-types';
-import { Interpreter, Time } from '..';
+import {
+  all,
+  first,
+  from,
+  fromGeneratorPromise,
+} from '@decipad/generator-utils';
+import { Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import { filterUnzipped } from '../utils';
@@ -20,6 +26,7 @@ import {
   getColumnLike,
   ColumnLikeValue,
 } from './types';
+import { valueToResultGenerator } from '../utils/valueToResultGenerator';
 
 export const UnknownValue: Value = {
   getData() {
@@ -168,22 +175,29 @@ export class Range implements Value {
 export class Column implements ColumnLikeValue {
   readonly _values: DeepReadonly<Value[]>;
 
-  constructor(values: DeepReadonly<Column['values']>) {
+  constructor(values: DeepReadonly<Value[]>) {
     this._values = values;
   }
 
-  get dimensions() {
-    const contents = this.values[0];
+  async dimensions() {
+    const contents = this._values[0];
 
     if (isColumnLike(contents)) {
-      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+      return [
+        { dimensionLength: this.rowCount },
+        ...(await contents.dimensions()),
+      ];
     } else {
       return [{ dimensionLength: this.rowCount }];
     }
   }
 
-  lowLevelGet(...keys: number[]) {
-    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
+  private async _lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
+  }
+
+  public lowLevelGet(...keys: number[]) {
+    return fromGeneratorPromise(this._lowLevelGet(...keys));
   }
 
   /**
@@ -203,8 +217,22 @@ export class Column implements ColumnLikeValue {
     return new Column(values);
   }
 
-  get values() {
-    return this._values;
+  static async fromValuesPromise(
+    valuesP: Promise<DeepReadonly<Value[]>>,
+    innerDimensions?: Dimension[]
+  ): Promise<ColumnLikeValue> {
+    return Column.fromValues(await valuesP, innerDimensions);
+  }
+
+  static fromGenerator(
+    gen: AsyncGenerator<Value>,
+    innerDimensions?: Dimension[]
+  ): Promise<ColumnLikeValue> {
+    return Column.fromValuesPromise(all(gen), innerDimensions);
+  }
+
+  values() {
+    return from(this._values);
   }
 
   get rowCount() {
@@ -212,11 +240,11 @@ export class Column implements ColumnLikeValue {
   }
 
   atIndex(i: number) {
-    return getDefined(this.values[i], `index ${i} out of bounds`);
+    return Promise.resolve(this._values[i]);
   }
 
-  getData(): Interpreter.OneResult[] {
-    return this.values.map((value) => value.getData());
+  getData() {
+    return valueToResultGenerator(this.values());
   }
 }
 
@@ -231,29 +259,36 @@ export class MappedColumn
     this.sourceColumn = source;
   }
 
-  getData(): Interpreter.OneResult[] {
-    return this.values.map((value) => value.getData());
+  getData() {
+    return valueToResultGenerator(this.values());
   }
 
-  lowLevelGet(...keys: number[]) {
-    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
+  private async _lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
-  get dimensions() {
-    const contents = this.values[0];
+  public lowLevelGet(...keys: number[]) {
+    return fromGeneratorPromise(this._lowLevelGet(...keys));
+  }
+
+  async dimensions() {
+    const contents = first(this.values());
 
     if (isColumnLike(contents)) {
-      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+      return [
+        { dimensionLength: this.rowCount },
+        ...(await contents.dimensions()),
+      ];
     } else {
       return [{ dimensionLength: this.rowCount }];
     }
   }
 
-  static fromColumnValueAndMap(
+  static async fromColumnValueAndMap(
     column: ColumnLikeValue,
     map: number[]
-  ): MappedColumn {
-    return new MappedColumn(Column.fromValues(column.values), map);
+  ): Promise<MappedColumn> {
+    return new MappedColumn(await Column.fromGenerator(column.values()), map);
   }
 
   indexToLabelIndex(mappedIndex: number) {
@@ -272,19 +307,26 @@ export class FilteredColumn
     this.sourceColumn2 = column;
   }
 
-  getData(): Interpreter.OneResult[] {
-    return this.values.map((value) => value.getData());
+  getData() {
+    return valueToResultGenerator(this.values());
   }
 
-  lowLevelGet(...keys: number[]) {
-    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
+  private async _lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
-  get dimensions() {
-    const contents = this.values[0];
+  public lowLevelGet(...keys: number[]) {
+    return fromGeneratorPromise(this._lowLevelGet(...keys));
+  }
+
+  async dimensions() {
+    const contents = first(this.values());
 
     if (isColumnLike(contents)) {
-      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+      return [
+        { dimensionLength: this.rowCount },
+        ...(await contents.dimensions()),
+      ];
     } else {
       return [{ dimensionLength: this.rowCount }];
     }

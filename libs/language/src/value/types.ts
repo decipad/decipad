@@ -11,6 +11,7 @@ import type {
   Table,
   Row,
 } from './index';
+import { ResultGenerator } from '../interpreter/interpreter-types';
 
 export interface Value {
   getData(): Interpreter.OneResult;
@@ -19,13 +20,13 @@ export interface Value {
 export type ValueGenerator = AsyncGenerator<Value, Value, Value>;
 
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): Interpreter.ResultGenerator;
+  getData(): ResultGenerator;
   lowLevelGet(...keys: number[]): ValueGenerator;
 
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */
   indexToLabelIndex?: (index: number) => Promise<number>;
-  dimensions: Dimension[];
+  dimensions(): Promise<Dimension[]>;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any

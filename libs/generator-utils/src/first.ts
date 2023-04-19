@@ -1,4 +1,4 @@
-export const first = async function take<T>(
+export const first = async function first<T>(
   gen: AsyncGenerator<T>
 ): Promise<T> {
   const val = await gen.next();

@@ -1,34 +1,22 @@
-import { DeepReadonly } from 'utility-types';
+import { filter } from '@decipad/generator-utils';
 import { ColumnLike } from './ColumnLike';
 
 export class FilteredColumn<TValue> implements ColumnLike<TValue> {
   readonly map: boolean[];
   readonly sourceColumn: ColumnLike<TValue>;
-  private memo: DeepReadonly<TValue[]> | undefined;
 
   constructor(col: ColumnLike<TValue>, map: boolean[]) {
     this.sourceColumn = col;
     this.map = map;
   }
-  get values() {
-    if (this.memo != null) {
-      return this.memo;
-    }
-    this.memo = this.calculateValues();
-    return this.memo;
-  }
 
-  private calculateValues(): DeepReadonly<TValue[]> {
+  values() {
     const { map } = this;
     let cursor = -1;
-    const sourceValues = this.sourceColumn.values;
-    return Array.from({ length: this.map.filter(Boolean).length }, () => {
+    return filter(this.sourceColumn.values(), () => {
       cursor += 1;
-      while (!map[cursor]) {
-        cursor += 1;
-      }
-      return sourceValues[cursor];
-    }) as DeepReadonly<TValue[]>;
+      return map[cursor];
+    });
   }
 
   static fromColumnAndMap<TV>(
@@ -61,8 +49,6 @@ export class FilteredColumn<TValue> implements ColumnLike<TValue> {
   }
 
   atIndex(wantedIndex: number) {
-    return this.sourceColumn.values[this.getSourceIndex(wantedIndex)] as
-      | TValue
-      | undefined;
+    return this.sourceColumn.atIndex(this.getSourceIndex(wantedIndex));
   }
 }
