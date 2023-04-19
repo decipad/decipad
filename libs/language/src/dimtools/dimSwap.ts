@@ -1,5 +1,5 @@
 import { getDefined } from '@decipad/utils';
-import { SwappedDimensions } from '../lazy';
+import { createSwappedDimensions } from '../lazy';
 import { ColumnLikeValue, getColumnLike } from '../value';
 import { buildType as t, InferError, Type } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
@@ -22,7 +22,7 @@ export const dimSwapValues = (
   dominantIndexName: string,
   type: Type,
   value: ColumnLikeValue
-): ColumnLikeValue => {
+): Promise<ColumnLikeValue> => {
   const linear = linearizeType(type).slice(0, -1);
 
   if (linear.length !== value.dimensions.length) {
@@ -34,17 +34,15 @@ export const dimSwapValues = (
   );
 
   if (indexOfDominantDimension === 0) {
-    return value;
+    return Promise.resolve(value);
   }
 
   if (indexOfDominantDimension < 0) {
     throw new Error('panic: dominant dimension not found');
   }
 
-  const swapped = new SwappedDimensions(
+  return createSwappedDimensions(
     getColumnLike(value),
     indexOfDominantDimension
   );
-
-  return swapped;
 };

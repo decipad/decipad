@@ -234,7 +234,7 @@ export class Column implements ColumnLikeValue {
   }
 
   values(start = 0, end = Infinity) {
-    return from(this._values.slice(start, Infinity));
+    return from(this._values.slice(start, end));
   }
 
   rowCount() {
@@ -317,11 +317,11 @@ export class MappedColumn
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: this.rowCount },
+        { dimensionLength: await this.rowCount() },
         ...(await contents.dimensions()),
       ];
     } else {
-      return [{ dimensionLength: this.rowCount }];
+      return [{ dimensionLength: await this.rowCount() }];
     }
   }
 
@@ -365,11 +365,11 @@ export class FilteredColumn
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: this.rowCount },
+        { dimensionLength: await this.rowCount() },
         ...(await contents.dimensions()),
       ];
     } else {
-      return [{ dimensionLength: this.rowCount }];
+      return [{ dimensionLength: await this.rowCount() }];
     }
   }
 

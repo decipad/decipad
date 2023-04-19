@@ -1,70 +1,78 @@
 import type { SlicesMap } from '@decipad/column';
+import { all } from '@decipad/generator-utils';
 import { compare } from '../compare';
 import { ColumnLikeValue, Value } from './types';
-import { ColumnSlice } from '../lazy/ColumnSlice';
+import { createColumnSlice } from '../lazy';
 import { FilteredColumn, MappedColumn } from './Value';
 
-export function sortMap(col: ColumnLikeValue): number[] {
-  const unsortedIndexes = Array.from({ length: col.rowCount }, (_, i) => i);
-  return unsortedIndexes.sort((aIndex, bIndex) => {
-    return compare(col.atIndex(aIndex), col.atIndex(bIndex));
-  });
-}
+export const sortMap = async (col: ColumnLikeValue): Promise<number[]> => {
+  const unsortedIndexes = Array.from(
+    { length: await col.rowCount() },
+    (_, i) => i
+  );
+  const allElements = await all(col.values());
+  return unsortedIndexes.sort((aIndex, bIndex) =>
+    compare(allElements[aIndex], allElements[bIndex])
+  );
+};
 
-export function sort(col: ColumnLikeValue): ColumnLikeValue {
-  return MappedColumn.fromColumnValueAndMap(col, sortMap(col));
-}
+export const sort = async (col: ColumnLikeValue): Promise<ColumnLikeValue> =>
+  MappedColumn.fromColumnValueAndMap(col, await sortMap(col));
 
-export function unique(col: ColumnLikeValue): ColumnLikeValue {
-  const sorted = sort(col);
-  const slices = contiguousSlices(sorted).map(([index]) => index);
+export const unique = async (
+  col: ColumnLikeValue
+): Promise<ColumnLikeValue> => {
+  const sorted = await sort(col);
+  const slices = (await contiguousSlices(sorted)).map(([index]) => index);
   return applyMap(sorted, slices);
-}
+};
 
-function reverseMap(col: ColumnLikeValue) {
-  const length = col.rowCount;
+export const reverseMap = async (col: ColumnLikeValue): Promise<number[]> => {
+  const length = await col.rowCount();
   return Array.from({ length }, (_, i) => length - i - 1);
-}
+};
 
-export function reverse(col: ColumnLikeValue): ColumnLikeValue {
-  return MappedColumn.fromColumnValueAndMap(col, reverseMap(col));
-}
+export const reverse = async (col: ColumnLikeValue): Promise<ColumnLikeValue> =>
+  MappedColumn.fromColumnValueAndMap(col, await reverseMap(col));
 
-export function slice(
+export const slice = (
   col: ColumnLikeValue,
   begin: number,
   end: number
-): ColumnLikeValue {
-  return ColumnSlice.fromColumnAndRange(col, begin, end);
-}
+): Promise<ColumnLikeValue> => createColumnSlice(col, begin, end);
 
-export function applyMap(col: ColumnLikeValue, map: number[]): ColumnLikeValue {
-  return MappedColumn.fromColumnValueAndMap(col, map);
-}
+export const applyMap = (
+  col: ColumnLikeValue,
+  map: number[]
+): Promise<ColumnLikeValue> => MappedColumn.fromColumnValueAndMap(col, map);
 
-export function applyFilterMap(
+export const applyFilterMap = (
   col: ColumnLikeValue,
   map: boolean[]
-): ColumnLikeValue {
-  return FilteredColumn.fromColumnValueAndMap(col, map);
-}
+): ColumnLikeValue => FilteredColumn.fromColumnValueAndMap(col, map);
 
-export function contiguousSlices(column: ColumnLikeValue): SlicesMap {
+export const contiguousSlices = async (
+  column: ColumnLikeValue
+): Promise<SlicesMap> => {
   const slices: SlicesMap = [];
-  let lastValue: undefined | Value;
+  let lastValue: Value | undefined;
   let nextSliceBeginsAt = 0;
-  column.values.forEach((currentValue, index) => {
-    if (lastValue && compare(lastValue, currentValue) !== 0) {
+
+  let rowIndex = -1;
+  for await (const currentValue of column.values()) {
+    rowIndex += 1;
+    if (lastValue != null && (await compare(lastValue, currentValue)) !== 0) {
       // at the beginning of a new slice
-      slices.push([nextSliceBeginsAt, index - 1]);
-      nextSliceBeginsAt = index;
+      slices.push([nextSliceBeginsAt, rowIndex - 1]);
+      nextSliceBeginsAt = rowIndex;
     }
     lastValue = currentValue;
-  });
+  }
+  const rowCount = rowIndex + 1;
 
-  if (nextSliceBeginsAt <= column.rowCount - 1) {
-    slices.push([nextSliceBeginsAt, column.rowCount - 1]);
+  if (nextSliceBeginsAt <= rowCount - 1) {
+    slices.push([nextSliceBeginsAt, rowCount - 1]);
   }
 
   return slices;
-}
+};

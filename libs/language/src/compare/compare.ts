@@ -6,7 +6,6 @@ import DeciNumber, {
 } from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
-import { all } from '@decipad/generator-utils';
 import {
   RuntimeError,
   Value,
@@ -14,7 +13,6 @@ import {
   StringValue,
   BooleanValue,
   DateValue,
-  isColumnLike,
   UnknownValue,
 } from '../value';
 
@@ -31,13 +29,11 @@ export type Comparable =
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
-async function compareToNumber(
-  a: Comparable,
-  b: Comparable
-): Promise<number | bigint> {
+const compareToNumber = (a: Comparable, b: Comparable): number | bigint => {
   if (a === UnknownValue) {
     return -1;
   }
+  Promise<number | bigint>;
   if (b === UnknownValue) {
     return 1;
   }
@@ -74,9 +70,6 @@ async function compareToNumber(
     }
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
-  if (isColumnLike(a) && isColumnLike(b)) {
-    return compareToNumber(await all(a.values()), await all(b.values()));
-  }
   if (Array.isArray(a) && Array.isArray(b)) {
     const lengthComparison = a.length - b.length;
 
@@ -85,7 +78,7 @@ async function compareToNumber(
         const thisItem = compare(aItem, bItem);
 
         // eslint-disable-next-line no-await-in-loop
-        if ((await thisItem) !== 0) {
+        if (thisItem !== 0) {
           return thisItem;
         }
       }
@@ -97,7 +90,7 @@ async function compareToNumber(
   throw new RuntimeError(
     `Don't know how to compare ${a} (${typeof a}) against ${b} (${typeof b})`
   );
-}
+};
 
 const sign = (diff: number | bigint): CompareResult => {
   if (typeof diff === 'number') {
@@ -106,10 +99,10 @@ const sign = (diff: number | bigint): CompareResult => {
   return diff > 0n ? 1 : diff < 0n ? -1 : 0;
 };
 
-export async function compare(
+export const compare = (
   a: Comparable | undefined,
   b: Comparable | undefined
-): Promise<CompareResult> {
+): CompareResult => {
   if (a == null || b == null) {
     if (a != null) {
       return -1;
@@ -119,5 +112,5 @@ export async function compare(
     }
     return 0;
   }
-  return sign(await compareToNumber(a, b));
-}
+  return sign(compareToNumber(a, b));
+};
