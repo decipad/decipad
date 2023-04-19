@@ -20,11 +20,11 @@ describe('mapWithPrevious', () => {
     });
   });
 
-  test(() => {
+  test('realm.previousRow should be set to null at the end', () => {
     expect(realm.previousRow).toEqual(null);
   });
 
-  test(() => {
+  test('accumulator should work', () => {
     expect(rollySum).toMatchInlineSnapshot(`
           Array [
             1,
@@ -34,7 +34,7 @@ describe('mapWithPrevious', () => {
       `);
   });
 
-  test(() => {
+  test('list of previous values is correct', () => {
     expect(foundPrevious).toMatchInlineSnapshot(`
       Array [
         null,
