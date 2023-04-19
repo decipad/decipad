@@ -4,6 +4,7 @@ import { getDefined, timeout } from '@decipad/utils';
 // @ts-ignore
 import AsciiTable from 'ascii-table';
 import { N } from '@decipad/number';
+import { from } from '@decipad/generator-utils';
 import { Computer } from '../computer/Computer';
 import { getIdentifiedBlocks } from '../testUtils';
 import { unnestTableRows } from './unnestTableRows';
@@ -18,7 +19,7 @@ it('unnests table rows', () => {
   ];
   const result = {
     type: serializeType(buildType.column(buildType.number())),
-    value: [N(1), N(2)],
+    value: from([N(1), N(2)]),
   } as Result.Result<'column'>;
 
   expect([...unnestTableRows(explanation, result)]).toMatchInlineSnapshot(`

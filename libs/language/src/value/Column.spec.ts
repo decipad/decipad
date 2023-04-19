@@ -32,9 +32,9 @@ describe('column value', () => {
     `);
   });
 
-  it('can be sorted', () => {
+  it('can be sorted', async () => {
     const originalColumn = Column.fromValues([3, 1, 2].map(fromJS));
-    const sortedColumn = sort(originalColumn);
+    const sortedColumn = await sort(originalColumn);
     expect(originalColumn.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(3),
@@ -51,9 +51,9 @@ describe('column value', () => {
     `);
   });
 
-  it('can derive a column with unique values', () => {
+  it('can derive a column with unique values', async () => {
     const originalColumn = fromJS([3, 1, 2, 3, 3, 5, 1, 2, 3, 0]) as Column;
-    const uniqueValuesColumn = unique(originalColumn);
+    const uniqueValuesColumn = await unique(originalColumn);
     expect(originalColumn.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(3),
@@ -80,10 +80,10 @@ describe('column value', () => {
     `);
   });
 
-  it('a column can be sliced', () => {
+  it('a column can be sliced', async () => {
     const originalColumn = fromJS([1, 2, 3, 4, 5, 6, 7, 8, 9]) as Column;
-    const slice1 = slice(originalColumn, 3, 7);
-    const slice2 = slice(originalColumn, 7, 9);
+    const slice1 = await slice(originalColumn, 3, 7);
+    const slice2 = await slice(originalColumn, 7, 9);
     expect(originalColumn.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(1),
