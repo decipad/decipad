@@ -13,10 +13,10 @@ it('validates indices before returning', () => {
   ).toThrow();
 });
 
-it('gets .indexToLabelIndex from the ColumnLike interface, if it exists', () => {
+it('gets .indexToLabelIndex from the ColumnLike interface, if it exists', async () => {
   const column = {
     indexToLabelIndex: (i) => i + 1,
-    rowCount: 3,
+    rowCount: () => 3,
   } as ColumnLikeValue;
   expect(getLabelIndex(column, 0)).toEqual(1);
   expect(getLabelIndex(column, 1)).toEqual(2);

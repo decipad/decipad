@@ -5,32 +5,33 @@ import { getInstanceof } from '../utils';
 
 import { hcArg } from './testUtils';
 
-const op =
-  (simpleCallback: (...args: DeciNumber[]) => DeciNumber) => (args: Value[]) =>
-    fromJS(
-      simpleCallback(
-        ...args.map((a) => getInstanceof(a, NumberValue).getData())
-      )
-    );
-
-const multiDimX = new LazyOperation(
-  op((a) => a),
-  hcArg([1n, 2n, 3n], 'X')
-);
-
-const multiDimXTwice = new LazyOperation(
-  op((a, b) => a.div(b)),
-  hcArg([1n, 2n, 3n], 'X'),
-  hcArg([2n, 4n, 6n], 'X')
-);
-
-const multidimDivision = new LazyOperation(
-  op((a, b) => a.div(b)),
-  hcArg([100n, 200n, 300n], 'X'),
-  hcArg([1n, 2n, 3n], 'Y')
-);
-
 describe('nesting', () => {
+  const op =
+    (simpleCallback: (...args: DeciNumber[]) => DeciNumber) =>
+    (args: Value[]) =>
+      fromJS(
+        simpleCallback(
+          ...args.map((a) => getInstanceof(a, NumberValue).getData())
+        )
+      );
+
+  const multiDimX = new LazyOperation(
+    op((a) => a),
+    hcArg([1n, 2n, 3n], 'X')
+  );
+
+  const multiDimXTwice = new LazyOperation(
+    op((a, b) => a.div(b)),
+    hcArg([1n, 2n, 3n], 'X'),
+    hcArg([2n, 4n, 6n], 'X')
+  );
+
+  const multidimDivision = new LazyOperation(
+    op((a, b) => a.div(b)),
+    hcArg([100n, 200n, 300n], 'X'),
+    hcArg([1n, 2n, 3n], 'Y')
+  );
+
   it('can lowLevelGet into nested hypercubes', () => {
     const nested2 = new LazyOperation(
       op((a) => a.add(N(100))),

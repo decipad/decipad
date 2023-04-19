@@ -15,9 +15,9 @@ it('can be materialized', () => {
   expect(new EmptyColumn([]).getData()).toMatchInlineSnapshot(`Array []`);
 });
 
-it('can be materialized by a lazy operation', () => {
+it('can be materialized by a lazy operation', async () => {
   const lazyOp = getColumnLike(
-    createLazyOperation(
+    await createLazyOperation(
       () => new EmptyColumn([]),
       [fromJS([1, 2, 3])],
       [buildType.column(buildType.number())]
@@ -26,7 +26,7 @@ it('can be materialized by a lazy operation', () => {
   expect(lazyOp.getData()).toEqual([[], [], []]);
 
   const lazyOpWithInnerDims = getColumnLike(
-    createLazyOperation(
+    await createLazyOperation(
       () => new EmptyColumn([{ dimensionLength: 2 }]),
       [fromJS([1, 2, 3])],
       [buildType.column(buildType.number())]
@@ -35,9 +35,9 @@ it('can be materialized by a lazy operation', () => {
   expect(lazyOpWithInnerDims.getData()).toEqual([[], [], []]);
 });
 
-it('can be the arg of a lazy operation', () => {
+it('can be the arg of a lazy operation', async () => {
   const lazyOp = getColumnLike(
-    createLazyOperation(
+    await createLazyOperation(
       () => fromJS(1),
       [new EmptyColumn([])],
       [buildType.column(buildType.number())]
@@ -46,7 +46,7 @@ it('can be the arg of a lazy operation', () => {
   expect(lazyOp.getData()).toEqual([]);
 
   const lazyOp2D = getColumnLike(
-    createLazyOperation(
+    await createLazyOperation(
       () => fromJS(1),
       [fromJS([1, 2]), fromJS([])],
       [

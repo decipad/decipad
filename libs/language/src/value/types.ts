@@ -24,7 +24,7 @@ export interface ColumnLikeValue extends Value, ColumnLike<Value> {
 
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */
-  indexToLabelIndex?: (index: number) => Promise<number>;
+  indexToLabelIndex?: (index: number) => number | Promise<number>;
   dimensions(): Promise<Dimension[]>;
 }
 

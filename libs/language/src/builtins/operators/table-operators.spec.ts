@@ -7,10 +7,10 @@ import { U } from '../../utils';
 import { Realm, RuntimeError } from '../../interpreter';
 
 describe('table operators', () => {
-  it('concatenates tables', () => {
+  it('concatenates tables', async () => {
     expect(
-      operators.concatenate
-        .fnValues?.([
+      (
+        await operators.concatenate.fnValues?.([
           Table.fromNamedColumns(
             [fromJS([1, 2, 3]), fromJS(['Hello', 'World', 'Sup'])],
             ['Numbers', 'Strings']
@@ -21,7 +21,7 @@ describe('table operators', () => {
             ['Numbers', 'Strings']
           ),
         ])
-        ?.getData()
+      )?.getData()
     ).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -49,7 +49,7 @@ describe('table operators', () => {
     });
   });
 
-  it('looks things up with a string', () => {
+  it('looks things up with a string', async () => {
     const tableType = t.table({
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.number()],
@@ -65,18 +65,15 @@ describe('table operators', () => {
       rowCellTypes: [{ type: 'string' }, { type: 'number' }],
       rowCellNames: ['Index', 'Value'],
     });
-    expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
-      'The Thing',
-      N(12345),
-    ]);
-    expect(() =>
-      fnValues?.([tableValue, fromJS('Not found')])
-    ).toThrowErrorMatchingInlineSnapshot(
-      `"Could not find a row with the given condition"`
-    );
+    expect(
+      (await fnValues!([tableValue, fromJS('The Thing')])).getData()
+    ).toEqual(['The Thing', N(12345)]);
+    await expect(() =>
+      fnValues!([tableValue, fromJS('Not found')])
+    ).rejects.toThrow(`"Could not find a row with the given condition"`);
   });
 
-  it('looks things up with a date', () => {
+  it('looks things up with a date', async () => {
     const tableType = t.table({
       columnNames: ['Index', 'Value'],
       columnTypes: [t.string(), t.date('day')],
@@ -100,10 +97,9 @@ describe('table operators', () => {
       rowCellTypes: [{ type: 'string' }, { date: 'day' }],
       rowCellNames: ['Index', 'Value'],
     });
-    expect(fnValues?.([tableValue, fromJS('The Thing')]).getData()).toEqual([
-      'The Thing',
-      BigInt(new Date('2022-03-01').getTime()),
-    ]);
+    expect(
+      (await fnValues!([tableValue, fromJS('The Thing')])).getData()
+    ).toEqual(['The Thing', BigInt(new Date('2022-03-01').getTime())]);
     expect(() =>
       fnValues?.([tableValue, fromJS('Not found')])
     ).toThrowErrorMatchingInlineSnapshot(
@@ -111,7 +107,7 @@ describe('table operators', () => {
     );
   });
 
-  it('can lookup a column', () => {
+  it('can lookup a column', async () => {
     const table = t.table({
       columnNames: ['indexcolumn', 'booooleans'],
       columnTypes: [t.number(U('bananas')), t.boolean()],
@@ -139,9 +135,13 @@ describe('table operators', () => {
     );
     preloadedRealm.stack.set('TheTable', tableValue);
     expect(
-      operators.lookup
-        .fnValuesNoAutomap?.([columnValue, fromJS(3)], [column], preloadedRealm)
-        .getData()
+      (
+        await operators.lookup.fnValuesNoAutomap!(
+          [columnValue, fromJS(3)],
+          [column],
+          preloadedRealm
+        )
+      ).getData()
     ).toMatchInlineSnapshot(`true`);
 
     expect(() =>
@@ -153,7 +153,7 @@ describe('table operators', () => {
     ).toThrow(RuntimeError);
   });
 
-  it('looks things up with a condition', () => {
+  it('looks things up with a condition', async () => {
     const tableType = t.table({
       columnNames: ['col1', 'col2'],
       columnTypes: [t.string(), t.number()],
@@ -173,13 +173,12 @@ describe('table operators', () => {
       rowCellNames: ['col1', 'col2'],
       rowCellTypes: [{ type: 'string' }, { type: 'number' }],
     });
-    expect(fnValues?.([tableValue, conditionColumnValue]).getData()).toEqual([
-      'b',
-      N(2),
-    ]);
+    expect(
+      (await fnValues!([tableValue, conditionColumnValue])).getData()
+    ).toEqual(['b', N(2)]);
   });
 
-  it('sorts a table by a column', () => {
+  it('sorts a table by a column', async () => {
     const table = t.table({
       columnNames: ['indexcolumn'],
       columnTypes: [t.number(U('bananas'))],
@@ -192,8 +191,9 @@ describe('table operators', () => {
       ['A', 'B']
     );
     const columnValue = tableValue.getColumn('B');
-    expect(operators.sortby.fnValues?.([tableValue, columnValue]).getData())
-      .toMatchInlineSnapshot(`
+    expect(
+      (await operators.sortby.fnValues!([tableValue, columnValue])).getData()
+    ).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber(2),
@@ -209,7 +209,7 @@ describe('table operators', () => {
     `);
   });
 
-  it('filters a table by a column', () => {
+  it('filters a table by a column', async () => {
     const table = t.table({
       columnNames: ['indexcolumn', 'booooleans'],
       columnTypes: [t.number(U('bananas')), t.boolean()],
@@ -231,7 +231,9 @@ describe('table operators', () => {
     );
     const columnValue = tableValue.getColumn('Bools');
     expect(
-      operators.filter.fnValuesNoAutomap?.([tableValue, columnValue]).getData()
+      (
+        await operators.filter.fnValuesNoAutomap!([tableValue, columnValue])
+      ).getData()
     ).toMatchInlineSnapshot(`
       Array [
         Array [
