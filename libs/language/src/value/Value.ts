@@ -233,8 +233,8 @@ export class Column implements ColumnLikeValue {
     return Column.fromValuesPromise(all(gen), innerDimensions);
   }
 
-  values() {
-    return from(this._values);
+  values(start = 0, end = Infinity) {
+    return from(this._values.slice(start, Infinity));
   }
 
   rowCount() {
@@ -282,6 +282,10 @@ export class GeneratorColumn implements ColumnLikeValue {
 
   values(start?: number, end?: number) {
     return this.gen(start, end);
+  }
+
+  static fromGenerator(gen: () => AsyncGenerator<Value>) {
+    return new GeneratorColumn(gen);
   }
 }
 

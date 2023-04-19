@@ -1,3 +1,5 @@
+/* eslint-disable no-underscore-dangle */
+import { getDefined } from '@decipad/utils';
 import { ColumnLikeValue } from '../value';
 import { chooseFirst, undoChooseFirst } from '../dimtools/common';
 import { implementColumnLike } from './LazyAtIndex';
@@ -20,21 +22,25 @@ import { Dimension, MinimalTensor } from './types';
  *   [3, 6],
  * ]
  */
-export const SwappedDimensions = implementColumnLike(
+const SwappedDimensions = implementColumnLike(
   class SwappedDimensions implements MinimalTensor {
     unswappedHC: ColumnLikeValue;
 
-    dimensions: Dimension[];
+    _dimensions: Dimension[] | undefined;
     dominantDimensionIndex: number;
 
     constructor(unswappedHC: ColumnLikeValue, dominantDimensionIndex: number) {
       this.unswappedHC = unswappedHC;
 
       this.dominantDimensionIndex = dominantDimensionIndex;
-      this.dimensions = chooseFirst(
-        this.dominantDimensionIndex,
-        unswappedHC.dimensions
-      );
+    }
+
+    dimensions() {
+      return Promise.resolve(getDefined(this._dimensions));
+    }
+
+    setDimensions(dimensions: Dimension[]) {
+      this._dimensions = dimensions;
     }
 
     lowLevelGet(...indices: number[]) {
@@ -44,3 +50,14 @@ export const SwappedDimensions = implementColumnLike(
     }
   }
 );
+
+export const createSwappedDimensions = async (
+  unswappedHC: ColumnLikeValue,
+  dominantDimensionIndex: number
+): Promise<ColumnLikeValue> => {
+  const swapped = new SwappedDimensions(unswappedHC, dominantDimensionIndex);
+  swapped.setDimensions(
+    chooseFirst(dominantDimensionIndex, await unswappedHC.dimensions())
+  );
+  return swapped;
+};

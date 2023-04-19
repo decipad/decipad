@@ -69,7 +69,7 @@ export const automapValues = (
   argValues: Value.Value[],
   mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Value.Value => {
+): Promise<Value.Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -88,7 +88,7 @@ export const automapValues = (
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return mapFn(argValues, argTypes);
+      return Promise.resolve(mapFn(argValues, argTypes));
     } else {
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'

@@ -8,6 +8,8 @@ export interface Dimension {
 export type MinimalTensor = Pick<
   ColumnLikeValue,
   'lowLevelGet' | 'dimensions' | 'indexToLabelIndex'
->;
+> & {
+  setDimensions: (dimensions: Dimension[]) => void;
+};
 
 export type OperationFunction = (values: Value[]) => Value;

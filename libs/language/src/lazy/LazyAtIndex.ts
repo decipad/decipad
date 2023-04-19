@@ -29,6 +29,10 @@ const LazyAtIndex = implementColumnLike(
       return (await this.innerHC.dimensions()).slice(1);
     }
 
+    setDimensions() {
+      throw new Error('not implemented');
+    }
+
     lowLevelGet(...indices: number[]) {
       return this.innerHC.lowLevelGet(this.index, ...indices);
     }

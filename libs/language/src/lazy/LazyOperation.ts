@@ -1,8 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
+import { from } from '@decipad/generator-utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
-import { isColumnLike, Value, ValueGenerator } from '../value';
+import { GeneratorColumn, isColumnLike, Value, ValueGenerator } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -32,17 +33,24 @@ export const LazyOperation = implementColumnLike(
     _dimensions: Dimension[];
     readonly dimensionIds: DimensionId[];
 
-    constructor(op: OperationFunction, ...args: HypercubeArgLoose[]) {
+    constructor(
+      op: OperationFunction,
+      args: HypercubeArg[],
+      dimensionIds: DimensionId[],
+      dimensions: Dimension[]
+    ) {
       this.op = op;
-      this.args = args.map(getHypercubeArg);
-
-      const [dimensionIds, dimensions] = uniqDimensions(this.args);
+      this.args = args;
       this.dimensionIds = dimensionIds;
       this._dimensions = dimensions;
     }
 
     dimensions() {
       return Promise.resolve(this._dimensions);
+    }
+
+    setDimensions() {
+      throw new Error('not implemented');
     }
 
     lowLevelGet(...keys: number[]): ValueGenerator {
@@ -64,13 +72,15 @@ export const LazyOperation = implementColumnLike(
             );
           });
 
-          return arg.lowLevelGet(...keysForThisArg);
+          return GeneratorColumn.fromGenerator(() =>
+            arg.lowLevelGet(...keysForThisArg)
+          );
         } else {
           return arg;
         }
       });
 
-      return this.op(operationArgs);
+      return from([this.op(operationArgs)]);
     }
   }
 );
@@ -79,16 +89,19 @@ export const LazyOperation = implementColumnLike(
  * Hypercubes can be 0-dimensional, but when using as a Value we don't want
  * this flexibility.
  */
-export const createLazyOperation = (
+export const createLazyOperation = async (
   op: OperationFunction,
   argValues: Value[],
   argTypes: Type[]
-): Value => {
-  const lazyOperation = new LazyOperation(op, ...zip(argValues, argTypes));
-  if (lazyOperation.dimensions.length) {
+): Promise<Value> => {
+  const args = zip(argValues, argTypes).map(getHypercubeArg);
+  const [dimensionIds, dimensions] = await uniqDimensions(args);
+
+  const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
+  if ((await lazyOperation.dimensions()).length) {
     return lazyOperation;
   } else {
-    return lazyOperation.lowLevelGet();
+    return GeneratorColumn.fromGenerator(() => lazyOperation.lowLevelGet());
   }
 };
 
@@ -99,15 +112,16 @@ export const getHypercubeArg = ([value, dimsOrType]: HypercubeArgLoose) => {
   return [value, dims] as HypercubeArg;
 };
 
-export const uniqDimensions = (
+export const uniqDimensions = async (
   args: HypercubeArg[]
-): [DimensionId[], Dimension[]] => {
+): Promise<[DimensionId[], Dimension[]]> => {
   const retDimensions = new Map<DimensionId, Dimension>();
 
   for (const [arg, argDimIds] of args) {
     if (!isColumnLike(arg)) continue;
 
-    for (const [argDim, dimId] of zip(arg.dimensions, argDimIds)) {
+    // eslint-disable-next-line no-await-in-loop
+    for (const [argDim, dimId] of zip(await arg.dimensions(), argDimIds)) {
       if (!retDimensions.has(dimId)) {
         retDimensions.set(dimId, argDim);
       }
