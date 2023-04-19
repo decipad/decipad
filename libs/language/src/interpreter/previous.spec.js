@@ -20,11 +20,11 @@ describe('mapWithPrevious', () => {
     });
   });
 
-  it('first test', () => {
+  test(() => {
     expect(realm.previousRow).toEqual(null);
   });
 
-  it('second test', () => {
+  test(() => {
     expect(rollySum).toMatchInlineSnapshot(`
           Array [
             1,
@@ -34,7 +34,7 @@ describe('mapWithPrevious', () => {
       `);
   });
 
-  it('third test', () => {
+  test(() => {
     expect(foundPrevious).toMatchInlineSnapshot(`
       Array [
         null,
