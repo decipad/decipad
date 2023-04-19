@@ -423,10 +423,16 @@ export class Table implements Value {
     return this.columns.map((column) => column.getData());
   }
 
-  mapColumns(
-    mapFn: (col: ColumnLikeValue, index: number) => ColumnLikeValue
-  ): Table {
-    return Table.fromNamedColumns(this.columns.map(mapFn), this.columnNames);
+  async mapColumns(
+    mapFn: (
+      col: ColumnLikeValue,
+      index: number
+    ) => Promise<ColumnLikeValue> | ColumnLikeValue
+  ): Promise<Table> {
+    return Table.fromNamedColumns(
+      await Promise.all(this.columns.map(mapFn)),
+      this.columnNames
+    );
   }
 
   filterColumns(fn: (colName: string, col: ColumnLikeValue) => boolean): Table {

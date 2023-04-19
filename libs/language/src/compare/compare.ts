@@ -24,6 +24,7 @@ export type Comparable =
   | boolean
   | number
   | bigint
+  | symbol
   | DeciNumber
   | DeciNumberInput
   | ReadonlyArray<Comparable>;
@@ -83,12 +84,21 @@ const compareToNumber = (a: Comparable, b: Comparable): number | bigint => {
         }
       }
     }
+    if (typeof a === 'symbol' || typeof b === 'symbol') {
+      if (typeof a !== 'symbol') {
+        return -1;
+      }
+      if (typeof b !== 'symbol') {
+        return 1;
+      }
+      return 0;
+    }
 
     return lengthComparison;
   }
   console.log(a, b);
   throw new RuntimeError(
-    `Don't know how to compare ${a} (${typeof a}) against ${b} (${typeof b})`
+    `Don't know how to compare ${a.toString()} (${typeof a}) against ${b.toString()} (${typeof b})`
   );
 };
 

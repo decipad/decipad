@@ -31,8 +31,12 @@ export interface BuiltinSpec {
     args: Value[],
     argTypes?: Type[],
     realm?: Realm
-  ) => Value;
-  fnValues?: (args: Value[], argTypes?: Type[], realm?: Realm) => Value;
+  ) => Value | Promise<Value>;
+  fnValues?: (
+    args: Value[],
+    argTypes?: Type[],
+    realm?: Realm
+  ) => Value | Promise<Value>;
   functor?: Functor;
   functionSignature?: string;
   functorNoAutomap?: (

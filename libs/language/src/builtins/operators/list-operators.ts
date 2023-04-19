@@ -1,18 +1,19 @@
 import DeciNumber from '@decipad/number';
 import { getDefined } from '@decipad/utils';
+import { filter } from '@decipad/generator-utils';
 import { RuntimeError } from '../../interpreter';
 import { OneResult } from '../../interpreter/interpreter-types';
 import {
   Value,
-  Column,
   Table,
   fromJS,
   getColumnLike,
   sort,
   unique,
   reverse,
+  GeneratorColumn,
 } from '../../value';
-import { SwappedDimensions, ConcatenatedColumn } from '../../lazy';
+import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
 import { Type, buildType as t } from '../../type';
 import { getInstanceof } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
@@ -29,7 +30,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     noAutoconvert: true,
     argCardinalities: [2],
-    fnValues: ([col]: Value[]) => fromJS(getColumnLike(col).rowCount),
+    fnValues: async ([col]: Value[]) =>
+      fromJS(await getColumnLike(col).rowCount()),
     functionSignature: 'column<A> -> number',
     explanation: 'Size of a column.',
     syntax: 'len(Table.Column)',
@@ -41,7 +43,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCardinalities: [2, 2],
     // TODO: make this a varargs function
     fnValues: ([a, b]: Value[]) =>
-      new ConcatenatedColumn(getColumnLike(a), getColumnLike(b)),
+      createConcatenatedColumn(getColumnLike(a), getColumnLike(b)),
     functionSignature: 'column<A>, column<A> -> column<A>',
     explanation: 'Joins two tables or columns into one.',
     syntax: 'cat(Table1.Col1, Table2.Col2)',
@@ -52,8 +54,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: ([arg]: Value[]) =>
-      getDefined(getColumnLike(arg).atIndex(0), 'could not find first element'),
+    fnValues: async ([arg]: Value[]) =>
+      getDefined(
+        await getColumnLike(arg).atIndex(0),
+        'could not find first element'
+      ),
     functionSignature: 'column<A> -> A',
     explanation: 'First element of a column.',
     example: 'first(Table.Column)',
@@ -64,10 +69,10 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fnValues: ([arg]: Value[]) => {
+    fnValues: async ([arg]: Value[]) => {
       const col = getColumnLike(arg);
       return getDefined(
-        col.atIndex(col.rowCount - 1),
+        await col.atIndex((await col.rowCount()) - 1),
         'could not find last element'
       );
     },
@@ -136,7 +141,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   transpose: {
     argCount: 1,
     argCardinalities: [3],
-    fnValues: ([matrix]) => new SwappedDimensions(getColumnLike(matrix), 1),
+    fnValues: ([matrix]) => createSwappedDimensions(getColumnLike(matrix), 1),
     functor: ([matrix]) =>
       Type.combine(matrix.isColumn().reduced().isColumn().reduced()).mapType(
         () => {
@@ -177,13 +182,13 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   reverse: {
     argCount: 1,
-    functorNoAutomap: ([column]) =>
-      Type.either(column.isColumn(), column.isTable()),
-    fnValuesNoAutomap: ([column]) => {
-      if (column instanceof Table) {
-        return column.mapColumns((column) => reverse(column));
+    functorNoAutomap: ([columnOrTable]) =>
+      Type.either(columnOrTable.isColumn(), columnOrTable.isTable()),
+    fnValuesNoAutomap: ([columnOrTable]) => {
+      if (columnOrTable instanceof Table) {
+        return columnOrTable.mapColumns((column) => reverse(column));
       } else {
-        return reverse(getColumnLike(column));
+        return reverse(getColumnLike(columnOrTable));
       }
     },
     explanation: 'Reverses the order of a column or table.',
@@ -210,9 +215,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
       );
 
       return table.mapColumns((column) =>
-        Column.fromValues(
-          column.values.filter((_, i) => indices.includes(i)),
-          []
+        GeneratorColumn.fromGenerator(() =>
+          filter(column.values(), (_, i) => indices.includes(i))
         )
       );
     },

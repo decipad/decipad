@@ -23,7 +23,7 @@ export type OverloadTypeName =
 export type OverloadedBuiltinSpec =
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value;
+      fnValues: (values: Value[], types?: Type[]) => Value | Promise<Value>;
       functor: (types: Type[], values?: AST.Expression[]) => Type;
       functionSignature?: undefined;
     }

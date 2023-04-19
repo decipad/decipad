@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
-import { from } from '@decipad/generator-utils';
+import { from, fromGeneratorPromise } from '@decipad/generator-utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
 import { GeneratorColumn, isColumnLike, Value, ValueGenerator } from '../value';
@@ -53,7 +53,7 @@ export const LazyOperation = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    lowLevelGet(...keys: number[]): ValueGenerator {
+    async _lowLevelGet(...keys: number[]): Promise<ValueGenerator> {
       if (this.dimensions.length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
@@ -80,7 +80,11 @@ export const LazyOperation = implementColumnLike(
         }
       });
 
-      return from([this.op(operationArgs)]);
+      return from([await this.op(operationArgs)]);
+    }
+
+    lowLevelGet(...keys: number[]) {
+      return fromGeneratorPromise(this._lowLevelGet(...keys));
     }
   }
 );

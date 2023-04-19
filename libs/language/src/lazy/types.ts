@@ -12,4 +12,4 @@ export type MinimalTensor = Pick<
   setDimensions: (dimensions: Dimension[]) => void;
 };
 
-export type OperationFunction = (values: Value[]) => Value;
+export type OperationFunction = (values: Value[]) => Value | Promise<Value>;

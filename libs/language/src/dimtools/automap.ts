@@ -67,7 +67,10 @@ export const automapTypes = (
 export const automapValues = (
   argTypes: Type[],
   argValues: Value.Value[],
-  mapFn: (values: Value.Value[], types: Type[]) => Value.Value,
+  mapFn: (
+    values: Value.Value[],
+    types: Type[]
+  ) => Value.Value | Promise<Value.Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Promise<Value.Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
@@ -142,7 +145,10 @@ export const automapTypesForReducer = (
 export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Value,
-  mapFn: (values: Value.Value[], types: Type[]) => Value.Value
+  mapFn: (
+    values: Value.Value[],
+    types: Type[]
+  ) => Value.Value | Promise<Value.Value>
 ): Promise<Value.Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');

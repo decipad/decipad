@@ -3,6 +3,7 @@ export * from './concat';
 export * from './count';
 export * from './empty';
 export * from './filter';
+export * from './findIndex';
 export * from './first';
 export * from './firstOrUndefined';
 export * from './from';

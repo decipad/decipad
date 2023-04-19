@@ -60,19 +60,19 @@ const coherceToFraction = (value: unknown): DeciNumber => {
   return getInstanceof(value, DeciNumber);
 };
 
-const max = ([value]: Value[]): Value => {
+const max = async ([value]: Value[]): Promise<Value> => {
   let max: Value | undefined;
   if (!isColumnLike(value)) {
-    return value;
+    return Promise.resolve(value);
   }
-  for (let i = 0; i < value.rowCount; i += 1) {
-    const cellValue = value.atIndex(i);
+
+  for await (const val of value.values()) {
     if (max) {
-      if (compare(cellValue, max) > 0) {
-        max = cellValue;
+      if (compare(val, max) > 0) {
+        max = val;
       }
     } else {
-      max = cellValue;
+      max = val;
     }
   }
   if (max == null) {
@@ -81,19 +81,18 @@ const max = ([value]: Value[]): Value => {
   return max;
 };
 
-const min = ([value]: Value[]): Value => {
+const min = async ([value]: Value[]): Promise<Value> => {
   let min: Value | undefined;
   if (!isColumnLike(value)) {
-    return value;
+    return Promise.resolve(value);
   }
-  for (let i = 0; i < value.rowCount; i += 1) {
-    const cellValue = value.atIndex(i);
+  for await (const val of value.values()) {
     if (min) {
-      if (compare(cellValue, min) < 0) {
-        min = cellValue;
+      if (compare(val, min) < 0) {
+        min = val;
       }
     } else {
-      min = cellValue;
+      min = val;
     }
   }
   if (min == null) {

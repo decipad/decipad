@@ -1,6 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
+import { findIndex } from '@decipad/generator-utils';
 import {
   getColumnLike,
   isColumnLike,
@@ -13,7 +14,7 @@ import {
   Value,
 } from '../../value';
 import { OneResult } from '../../interpreter/interpreter-types';
-import { ConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
+import { createConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { buildType as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
@@ -45,17 +46,18 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
         return whenTable(table);
       }
     },
-    fnValuesNoAutomap: (
+    fnValuesNoAutomap: async (
       [tableOrColumn, needle],
       // eslint-disable-next-line default-param-last
       [tableType] = [],
       realm
-    ): Value => {
+    ): Promise<Value> => {
       const getNeedleIndexAtTable = (table: Table) => {
         const needleVal = needle.getData();
         const firstColumn = table.columns[0];
 
-        return firstColumn.values.findIndex(
+        return findIndex(
+          firstColumn.values(),
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
           (value) => compare(value.getData() as any, needleVal as any) === 0
         );
@@ -70,17 +72,12 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
           Table
         );
 
-        const index = getNeedleIndexAtTable(originalTable);
+        const index = await getNeedleIndexAtTable(originalTable);
         if (index === -1) {
           throw new RuntimeError(
             `Could not find a row with the given condition`
           );
         }
-
-        return getDefined(
-          tableOrColumn.atIndex(index),
-          `could not find element at position ${index}`
-        );
       }
 
       const table = getInstanceof(tableOrColumn, Table);
@@ -89,7 +86,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       if (isColumnLike(needle)) {
         rowIndex = (needle.getData() as OneResult[]).findIndex(Boolean);
       } else {
-        rowIndex = getNeedleIndexAtTable(table);
+        rowIndex = await getNeedleIndexAtTable(table);
       }
 
       if (rowIndex === -1) {
@@ -97,10 +94,12 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       }
 
       return Row.fromNamedCells(
-        table.columns.map((column) =>
-          getDefined(
-            column.atIndex(rowIndex),
-            `could not find element at row ${rowIndex}`
+        await Promise.all(
+          table.columns.map(async (column) =>
+            getDefined(
+              await column.atIndex(rowIndex),
+              `could not find element at row ${rowIndex}`
+            )
           )
         ),
         table.columnNames
@@ -125,12 +124,14 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
           return tab1;
         }
       }),
-    fnValues: ([tab1, tab2]) => {
+    fnValues: async ([tab1, tab2]) => {
       const { columns: cols1, columnNames } = getInstanceof(tab1, Table);
       const { columns: cols2 } = getInstanceof(tab2, Table);
 
       return Table.fromNamedColumns(
-        zip(cols1, cols2).map(([c1, c2]) => new ConcatenatedColumn(c1, c2)),
+        await Promise.all(
+          zip(cols1, cols2).map(([c1, c2]) => createConcatenatedColumn(c1, c2))
+        ),
         getDefined(columnNames)
       );
     },
@@ -145,9 +146,9 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     argCardinalities: [1, 2],
     functor: ([table, column]) =>
       Type.combine(column.isColumn().withAtParentIndex(), table.isTable()),
-    fnValues: ([_table, _column]) => {
+    fnValues: async ([_table, _column]) => {
       const column = getColumnLike(_column);
-      const map = sortMap(column);
+      const map = await sortMap(column);
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => applyMap(col, map));
     },

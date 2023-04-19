@@ -23,18 +23,18 @@ function shouldAutoconvert(types: Type[]): boolean {
   return true;
 }
 
-function callBuiltinAfterAutoconvert(
+async function callBuiltinAfterAutoconvert(
   realm: Realm,
   funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
-): Value {
+): Promise<Value> {
   if (builtin.fnValuesNoAutomap) {
     return builtin.fnValuesNoAutomap(args, argTypes, realm);
   }
 
-  const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
+  const lowerDimFn = async (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => a.getData());
       try {
@@ -75,13 +75,13 @@ function callBuiltinAfterAutoconvert(
 
 const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
 
-export function callBuiltin(
+export const callBuiltin = async (
   realm: Realm,
   funcName: string,
   argsBeforeConvert: Value[],
   argTypes: Type[],
   returnType: Type
-): Value {
+): Promise<Value> => {
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`
@@ -93,7 +93,7 @@ export function callBuiltin(
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && shouldAutoconvert(argTypes));
     let args = autoConvert
-      ? autoconvertArguments(argsBeforeConvert, argTypes)
+      ? await autoconvertArguments(argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
@@ -110,7 +110,7 @@ export function callBuiltin(
     }
 
     stage += 1;
-    const resultBeforeConvertingBack = callBuiltinAfterAutoconvert(
+    const resultBeforeConvertingBack = await callBuiltinAfterAutoconvert(
       realm,
       funcName,
       op,
@@ -131,4 +131,4 @@ export function callBuiltin(
     }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
-}
+};
