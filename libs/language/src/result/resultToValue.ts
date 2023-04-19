@@ -13,7 +13,7 @@ import {
   ResultTable,
 } from '../interpreter/interpreter-types';
 
-export const resultToValue = (result: Result.Result): Value => {
+export const resultToValue = async (result: Result.Result): Promise<Value> => {
   const { type, value } = result;
   switch (type.kind) {
     case 'type-error':
@@ -25,16 +25,18 @@ export const resultToValue = (result: Result.Result): Value => {
     case 'table': {
       const tableValue = value as ResultTable;
       const tableType = type as SerializedTypes.Table;
-      const columns = tableType.columnTypes.map((columnType, index) => {
-        return resultToValue({
-          type: {
-            kind: 'column',
-            indexedBy: tableType.columnNames[0],
-            cellType: columnType,
-          },
-          value: tableValue[index],
-        });
-      });
+      const columns = await Promise.all(
+        tableType.columnTypes.map((columnType, index) => {
+          return resultToValue({
+            type: {
+              kind: 'column',
+              indexedBy: tableType.columnNames[0],
+              cellType: columnType,
+            },
+            value: tableValue[index],
+          });
+        })
+      );
       return Table.fromNamedColumns(columns, tableType.columnNames);
     }
 
@@ -83,8 +85,10 @@ export const resultToValue = (result: Result.Result): Value => {
       const rowValue = value as ResultRow;
       const rowType = type as SerializedTypes.Row;
       return Row.fromNamedCells(
-        rowValue.map((cell, index) =>
-          resultToValue({ type: rowType.rowCellTypes[index], value: cell })
+        await Promise.all(
+          rowValue.map((cell, index) =>
+            resultToValue({ type: rowType.rowCellTypes[index], value: cell })
+          )
         ),
         rowType.rowCellNames
       );

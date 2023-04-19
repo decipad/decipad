@@ -1,5 +1,5 @@
 import { concat, empty } from '@decipad/generator-utils';
-import { ResultGenerator } from '../interpreter/interpreter-types';
+import { ResultColumn } from '../interpreter/interpreter-types';
 import type { Dimension, MinimalTensor } from './types';
 import { valueToResultGenerator } from '../utils/valueToResultGenerator';
 
@@ -7,18 +7,19 @@ import { valueToResultGenerator } from '../utils/valueToResultGenerator';
  * Come up with all possible .lowLevelGet arg combinations and call
  * it while building a nested array
  * */
-export function materialize(hc: MinimalTensor): ResultGenerator {
-  if (hc.dimensions.some((dim) => dim.dimensionLength === 0)) {
+export async function materialize(hc: MinimalTensor): Promise<ResultColumn> {
+  const dimensions = await hc.dimensions();
+  if (dimensions.some((dim) => dim.dimensionLength === 0)) {
     return empty();
   }
 
   /** args for lowLevelGet(). We'll be mutating this as we go */
-  const currentCoordinates = hc.dimensions.map(() => 0);
+  const currentCoordinates = dimensions.map(() => 0);
 
   return (function recurse(
     dims: Dimension[],
     currentDepth: number
-  ): ResultGenerator {
+  ): ResultColumn {
     if (dims.length > 0) {
       const [firstDim, ...restDims] = dims;
       return concat(
@@ -30,5 +31,5 @@ export function materialize(hc: MinimalTensor): ResultGenerator {
     } else {
       return valueToResultGenerator(hc.lowLevelGet(...currentCoordinates));
     }
-  })(hc.dimensions, 0);
+  })(dimensions, 0);
 }

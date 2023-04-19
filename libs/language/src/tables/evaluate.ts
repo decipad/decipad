@@ -95,8 +95,8 @@ export const evaluateTable = async (
 
   let tableLength: number | undefined;
   return realm.withPush(async () => {
-    const addColumn = (name: string, value: ColumnLikeValue) => {
-      tableLength ??= value.rowCount;
+    const addColumn = async (name: string, value: ColumnLikeValue) => {
+      tableLength ??= await value.rowCount();
 
       tableColumns.set(name, value);
       realm.stack.setNamespaced(

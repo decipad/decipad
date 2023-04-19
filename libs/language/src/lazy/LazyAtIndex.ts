@@ -1,9 +1,8 @@
 import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
-import { first } from '@decipad/generator-utils';
+import { first, fromGeneratorPromise } from '@decipad/generator-utils';
 import { ColumnLikeValue, Value } from '../value';
 import { MinimalTensor } from './types';
-import { ResultGenerator } from '../interpreter/interpreter-types';
 import { materialize } from './materialize';
 
 /**
@@ -16,7 +15,7 @@ import { materialize } from './materialize';
  *
  * new LazyAtIndex(hc, 1) // -> [69, 420]
  */
-export const LazyAtIndex = implementColumnLike(
+const LazyAtIndex = implementColumnLike(
   class LazyAtIndex implements MinimalTensor {
     index: number;
     innerHC: ColumnLikeValue;
@@ -24,15 +23,10 @@ export const LazyAtIndex = implementColumnLike(
     constructor(innerHC: ColumnLikeValue, index: number) {
       this.innerHC = innerHC;
       this.index = index;
-
-      const { dimensionLength } = this.innerHC.dimensions[0];
-      if (index < 0 || index >= dimensionLength) {
-        throw new Error(`panic: index ${index} out of bounds`);
-      }
     }
 
-    get dimensions() {
-      return this.innerHC.dimensions.slice(1);
+    async dimensions() {
+      return (await this.innerHC.dimensions()).slice(1);
     }
 
     lowLevelGet(...indices: number[]) {
@@ -41,21 +35,33 @@ export const LazyAtIndex = implementColumnLike(
   }
 );
 
+export const createLazyAtIndex = async (
+  innerHC: ColumnLikeValue,
+  index: number
+): Promise<ColumnLikeValue> => {
+  const { dimensionLength } = (await innerHC.dimensions())[0];
+  if (index < 0 || index >= dimensionLength) {
+    throw new Error(`panic: index ${index} out of bounds`);
+  }
+  return new LazyAtIndex(innerHC, index);
+};
+
 /**
  * Extend hypercube-like class `Cls` such that it implements the `ColumnLike` interface
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
     values = async function* valuesFn(this: ColumnLikeMixin) {
-      for (let index = 0; index < this.rowCount; index++) {
+      const rowCount = await this.rowCount();
+      for (let index = 0; index < rowCount; index++) {
         // eslint-disable-next-line no-await-in-loop
         yield await this.atIndex(index);
       }
     };
 
-    get rowCount() {
+    async rowCount() {
       const firstDim = getDefined(
-        this.dimensions[0],
+        (await this.dimensions())[0],
         'panic: getting row count from non-dimensional value'
       );
       return firstDim.dimensionLength;
@@ -65,12 +71,12 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       if (this.dimensions.length === 1) {
         return first(this.lowLevelGet(i));
       } else {
-        return new LazyAtIndex(this, i);
+        return createLazyAtIndex(this, i);
       }
     }
 
-    getData(): ResultGenerator {
-      return materialize(this);
+    getData() {
+      return fromGeneratorPromise(materialize(this));
     }
   };
 }

@@ -186,7 +186,7 @@ export class Column implements ColumnLikeValue {
 
     if (isColumnLike(contents)) {
       return [
-        { dimensionLength: this.rowCount },
+        { dimensionLength: await this.rowCount() },
         ...(await contents.dimensions()),
       ];
     } else {
@@ -398,8 +398,8 @@ export class Table implements Value {
     );
   }
 
-  get tableRowCount(): number | undefined {
-    return this.columns.at(0)?.rowCount;
+  async tableRowCount(): Promise<number | undefined> {
+    return this.columns.at(0)?.rowCount();
   }
 
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {

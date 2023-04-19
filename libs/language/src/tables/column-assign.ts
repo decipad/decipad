@@ -68,7 +68,7 @@ export async function evaluateColumnAssign(
     columns,
     expAst,
     tableName,
-    table.tableRowCount
+    await table.tableRowCount()
   );
 
   realm.stack.setNamespaced(

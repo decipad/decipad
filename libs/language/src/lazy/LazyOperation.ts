@@ -1,7 +1,8 @@
+/* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
-import { isColumnLike, Value } from '../value';
+import { isColumnLike, Value, ValueGenerator } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -28,7 +29,7 @@ export const LazyOperation = implementColumnLike(
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
 
-    readonly dimensions: Dimension[];
+    _dimensions: Dimension[];
     readonly dimensionIds: DimensionId[];
 
     constructor(op: OperationFunction, ...args: HypercubeArgLoose[]) {
@@ -37,10 +38,14 @@ export const LazyOperation = implementColumnLike(
 
       const [dimensionIds, dimensions] = uniqDimensions(this.args);
       this.dimensionIds = dimensionIds;
-      this.dimensions = dimensions;
+      this._dimensions = dimensions;
     }
 
-    lowLevelGet(...keys: number[]): Value {
+    dimensions() {
+      return Promise.resolve(this._dimensions);
+    }
+
+    lowLevelGet(...keys: number[]): ValueGenerator {
       if (this.dimensions.length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
