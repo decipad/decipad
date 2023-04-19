@@ -31,35 +31,40 @@ const withColumnNames = (
   };
 };
 
-const columnToValue = (
+const columnToValue = async function* columnToValue(
   type: SerializedType,
   value: SpreadsheetColumn
-): Result.OneResult[] => {
-  return value.map((elem) => {
+): AsyncGenerator<Result.OneResult> {
+  for (const elem of value) {
     switch (type?.kind) {
       case 'number':
-        return fasterNumber(elem as string | number);
+        yield fasterNumber(elem as string | number);
+        break;
       case 'date': {
         const parsed = parseDate(elem as string, type.date);
         if (!parsed) {
-          return undefined;
+          yield undefined;
+        } else {
+          yield cleanDate(BigInt(parsed.date.getTime()), type.date);
         }
-        return cleanDate(BigInt(parsed.date.getTime()), type.date);
+        break;
       }
       case 'string':
-        return (elem as string) ?? '';
+        yield (elem as string) ?? '';
+        break;
       case 'boolean':
-        return parseBoolean(elem as string);
+        yield parseBoolean(elem as string);
+        break;
       default:
-        return elem.toString();
+        yield elem.toString();
     }
-  });
+  }
 };
 
 const tableToValue = (
   columnTypes: SerializedType[],
   columnValues: SpreadsheetColumn[]
-): Result.OneResult[][] => {
+): Result.Result<'table'>['value'] => {
   return columnValues.map((col, colIndex) =>
     columnToValue(columnTypes[colIndex], col)
   );
