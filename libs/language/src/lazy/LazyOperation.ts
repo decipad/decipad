@@ -3,7 +3,13 @@ import { getDefined } from '@decipad/utils';
 import { from, fromGeneratorPromise } from '@decipad/generator-utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
-import { GeneratorColumn, isColumnLike, Value, ValueGenerator } from '../value';
+import {
+  ColumnLikeValue,
+  GeneratorColumn,
+  isColumnLike,
+  Value,
+  ValueGenerator,
+} from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -25,7 +31,7 @@ export type HypercubeArgLoose = [
  *
  * Instead, getData() is used to materialize the data.
  */
-export const LazyOperation = implementColumnLike(
+const LazyOperation = implementColumnLike(
   class LazyOperation implements MinimalTensor {
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
@@ -93,12 +99,11 @@ export const LazyOperation = implementColumnLike(
  * Hypercubes can be 0-dimensional, but when using as a Value we don't want
  * this flexibility.
  */
-export const createLazyOperation = async (
+
+export const createLazyOperationBase = async (
   op: OperationFunction,
-  argValues: Value[],
-  argTypes: Type[]
-): Promise<Value> => {
-  const args = zip(argValues, argTypes).map(getHypercubeArg);
+  args: HypercubeArg[]
+): Promise<ColumnLikeValue> => {
   const [dimensionIds, dimensions] = await uniqDimensions(args);
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
@@ -107,6 +112,15 @@ export const createLazyOperation = async (
   } else {
     return GeneratorColumn.fromGenerator(() => lazyOperation.lowLevelGet());
   }
+};
+
+export const createLazyOperation = async (
+  op: OperationFunction,
+  argValues: Value[],
+  argTypes: Type[]
+): Promise<ColumnLikeValue> => {
+  const args = zip(argValues, argTypes).map(getHypercubeArg);
+  return createLazyOperationBase(op, args);
 };
 
 export const getHypercubeArg = ([value, dimsOrType]: HypercubeArgLoose) => {

@@ -1,9 +1,24 @@
 import DeciNumber, { N } from '@decipad/number';
-import { LazyOperation, uniqDimensions } from './LazyOperation';
-import { NumberValue, fromJS, Value } from '../value';
+import { all } from '@decipad/generator-utils';
+import {
+  createLazyOperationBase,
+  uniqDimensions,
+  HypercubeArg,
+} from './LazyOperation';
+import { NumberValue, fromJS, Value, ColumnLikeValue } from '../value';
 import { getInstanceof } from '../utils';
 
 import { hcArg } from './testUtils';
+
+type WithLazyOperationArgs = {
+  args: HypercubeArg[];
+};
+
+const getArgs = async (
+  val: ColumnLikeValue | Promise<ColumnLikeValue>
+): Promise<HypercubeArg[]> => {
+  return ((await val) as unknown as WithLazyOperationArgs).args;
+};
 
 describe('nesting', () => {
   const op =
@@ -15,36 +30,40 @@ describe('nesting', () => {
         )
       );
 
-  const multiDimX = new LazyOperation(
+  const multiDimX = createLazyOperationBase(
     op((a) => a),
-    hcArg([1n, 2n, 3n], 'X')
+    [hcArg([1n, 2n, 3n], 'X')]
   );
 
-  const multiDimXTwice = new LazyOperation(
+  const multiDimXTwice = createLazyOperationBase(
     op((a, b) => a.div(b)),
-    hcArg([1n, 2n, 3n], 'X'),
-    hcArg([2n, 4n, 6n], 'X')
+    [hcArg([1n, 2n, 3n], 'X'), hcArg([2n, 4n, 6n], 'X')]
   );
 
-  const multidimDivision = new LazyOperation(
+  const multidimDivision = createLazyOperationBase(
     op((a, b) => a.div(b)),
-    hcArg([100n, 200n, 300n], 'X'),
-    hcArg([1n, 2n, 3n], 'Y')
+    [hcArg([100n, 200n, 300n], 'X'), hcArg([1n, 2n, 3n], 'Y')]
   );
 
-  it('can lowLevelGet into nested hypercubes', () => {
-    const nested2 = new LazyOperation(
+  it('can lowLevelGet into nested hypercubes', async () => {
+    const nested2 = await createLazyOperationBase(
       op((a) => a.add(N(100))),
-      [multiDimX, ['X']]
+      [[await multiDimX, ['X']]]
     );
-    expect(nested2.lowLevelGet(0).getData()).toEqual(N(101));
+    expect(
+      (await all(nested2.lowLevelGet(0))).map((value) => value.getData())
+    ).toEqual(N(101));
 
-    const nested3 = new LazyOperation(
+    const nested3 = await createLazyOperationBase(
       op((a, b) => a.mul(N(100)).add(b)),
-      [multiDimX, ['X']],
-      [multiDimX, ['X']]
+      [
+        [await multiDimX, ['X']],
+        [await multiDimX, ['X']],
+      ]
     );
-    expect(nested3.lowLevelGet(0).getData()).toEqual(N(101));
+    expect(
+      (await all(nested3.lowLevelGet(0))).map((value) => value.getData())
+    ).toEqual(N(101));
     expect(nested3.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(101),
@@ -53,49 +72,47 @@ describe('nesting', () => {
       ]
     `);
   });
-});
 
-it('uniqDimensions can find out what dimensions are involved and give them to ya', () => {
-  expect(uniqDimensions(multiDimX.args)).toEqual([
-    ['X'],
-    [{ dimensionLength: 3 }],
-  ]);
-  expect(uniqDimensions(multiDimXTwice.args)).toEqual([
-    ['X'],
-    [{ dimensionLength: 3 }],
-  ]);
-  expect(uniqDimensions(multidimDivision.args)).toEqual([
-    ['X', 'Y'],
-    [{ dimensionLength: 3 }, { dimensionLength: 3 }],
-  ]);
-});
+  it('uniqDimensions can find out what dimensions are involved and give them to ya', async () => {
+    expect(uniqDimensions(await getArgs(multiDimX))).toEqual([
+      ['X'],
+      [{ dimensionLength: 3 }],
+    ]);
+    expect(uniqDimensions(await getArgs(multiDimXTwice))).toEqual([
+      ['X'],
+      [{ dimensionLength: 3 }],
+    ]);
+    expect(uniqDimensions(await getArgs(multidimDivision))).toEqual([
+      ['X', 'Y'],
+      [{ dimensionLength: 3 }, { dimensionLength: 3 }],
+    ]);
+  });
 
-it('can operate with one column', () => {
-  const operateWithOneD = new LazyOperation(
-    op((a, b) => a.add(b)),
-    hcArg([1n, 2n, 3n], 'X'),
-    hcArg(100n, 0)
-  );
+  it('can operate with one column', async () => {
+    const operateWithOneD = await createLazyOperationBase(
+      op((a, b) => a.add(b)),
+      [hcArg([1n, 2n, 3n], 'X'), hcArg(100n, 0)]
+    );
 
-  expect(operateWithOneD.getData()).toMatchInlineSnapshot(`
+    expect(operateWithOneD.getData()).toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),
       DeciNumber(103),
     ]
-  `);
+    `);
 
-  const operateWithOneDReversed = new LazyOperation(
-    op((a, b) => a.add(b)),
-    hcArg(100n, 0),
-    hcArg([1n, 2n, 3n], 'X')
-  );
+    const operateWithOneDReversed = await createLazyOperationBase(
+      op((a, b) => a.add(b)),
+      [hcArg(100n, 0), hcArg([1n, 2n, 3n], 'X')]
+    );
 
-  expect(operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
+    expect(operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),
       DeciNumber(103),
     ]
-  `);
+    `);
+  });
 });

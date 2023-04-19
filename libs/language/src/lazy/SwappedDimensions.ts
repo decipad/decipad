@@ -54,7 +54,7 @@ const SwappedDimensions = implementColumnLike(
 export const createSwappedDimensions = async (
   unswappedHC: ColumnLikeValue,
   dominantDimensionIndex: number
-): Promise<ColumnLikeValue> => {
+): Promise<MinimalTensor & ColumnLikeValue> => {
   const swapped = new SwappedDimensions(unswappedHC, dominantDimensionIndex);
   swapped.setDimensions(
     chooseFirst(dominantDimensionIndex, await unswappedHC.dimensions())
