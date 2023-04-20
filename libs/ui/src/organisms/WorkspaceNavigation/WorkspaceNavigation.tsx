@@ -3,23 +3,27 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
+import { noop } from 'lodash';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   Divider,
   Dot,
   ExternalHrefIcon,
+  IconButton,
   MenuItem,
   NavigationItem,
   Tooltip,
 } from '../../atoms';
 import { Archive, Chat, Docs, Home, People, Plus, Sparkles } from '../../icons';
 import { NavigationList } from '../../molecules';
+import { WorkspaceItemProps } from '../../molecules/WorkspaceItem/WorkspaceItem';
 import {
   cssVar,
   hexToOpaqueColor,
   OpaqueColor,
   opaqueColorToHex,
+  p14Medium,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
@@ -63,6 +67,7 @@ interface SectionRecord {
 }
 
 interface WorkspaceNavigationProps {
+  readonly allWorkspaces?: readonly WorkspaceItemProps[];
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (record: SectionRecord) => Promise<any>;
   readonly onUpdateSection: (
@@ -73,13 +78,24 @@ interface WorkspaceNavigationProps {
     sections: Section[];
   };
   readonly showFeedback?: () => void;
+  readonly onCreateWorkspace?: () => void;
 }
+
+const NavSpacer = () => <div css={{ flex: 1 }} />;
+const NavDivider = () => (
+  <div role="presentation" css={hrStyles}>
+    <Divider />
+  </div>
+);
+
 export const WorkspaceNavigation = ({
   activeWorkspace,
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
+  onCreateWorkspace = noop,
   showFeedback,
+  allWorkspaces,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
@@ -94,6 +110,8 @@ export const WorkspaceNavigation = ({
   const isHomePage = !isArchivePage && !isSharedPage;
 
   const sectionsEnabled = !isArchivePage && isFlagEnabled('COLOR_SIDEBAR');
+
+  const showWorkspaces = isFlagEnabled('NO_WORKSPACE_SWITCHER');
 
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -312,6 +330,57 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
+      {showWorkspaces && (
+        <>
+          <NavDivider />
+
+          <div
+            css={{
+              ...p14Medium,
+              color: cssVar('weakerTextColor'),
+              padding: '6px',
+
+              display: 'flex',
+              justifyContent: 'space-between',
+            }}
+          >
+            <h5>Workspaces</h5>
+            <Tooltip
+              side="right"
+              variant="small"
+              trigger={
+                <span>
+                  <IconButton roundedSquare onClick={onCreateWorkspace}>
+                    +
+                  </IconButton>
+                </span>
+              }
+            >
+              Create a new workspace
+            </Tooltip>
+          </div>
+
+          <NavigationList key={'workspace-nav-0'}>
+            {allWorkspaces?.map((workspace) => (
+              <NavigationItem
+                key={`workspace-item-${workspace.id}`}
+                href={
+                  workspaces({}).workspace({
+                    workspaceId: workspace.id,
+                  }).$
+                }
+                isActive={activeWorkspace.id === workspace.id}
+                icon={<Home />}
+              >
+                <span css={itemTextStyles}>{workspace.name}</span>
+              </NavigationItem>
+            ))}
+          </NavigationList>
+        </>
+      )}
+
+      <NavSpacer />
+
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
         <NavigationItem
@@ -324,9 +393,9 @@ export const WorkspaceNavigation = ({
           </span>
         </NavigationItem>
       </NavigationList>
-      <div key="div-1" role="presentation" css={hrStyles}>
-        <Divider />
-      </div>
+
+      <NavDivider />
+
       <NavigationList key={'settings-0'}>
         <NavigationItem
           href={docs({}).$}
