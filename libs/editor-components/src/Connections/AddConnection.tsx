@@ -14,7 +14,7 @@ import { useSession } from 'next-auth/react';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { useEditorElements } from '../hooks';
 import { insertLiveConnection } from '../InteractiveParagraph';
-import { insertLiveQueryBelow } from '../utils';
+//import { insertLiveQueryBelow } from '../utils';
 import {
   attemptConnection,
   fetchQuery,
@@ -125,13 +125,16 @@ export const AddConnection: FC = () => {
       // We don't want to create a live query if the query is wrong.
       if (queryState?.type !== 'success') return;
 
-      insertLiveQueryBelow(
+      store.setStage('map');
+      store.setPreviewData(queryState.previewData);
+
+      /*insertLiveQueryBelow(
         editor,
         [0],
         computer.getAvailableIdentifier.bind(computer),
         store.dbOptions.existingConn.id,
         store.dbOptions.query
-      );
+      );*/
     }
   }, [computer, editor, session.data?.user?.id, store, liveConnections]);
 
@@ -180,6 +183,11 @@ export const AddConnection: FC = () => {
             message={store.states.queryState?.message}
             state={store.states.queryState?.type}
           />
+        ) : store.stage === 'map' ? (
+          // <LiveConnectionResult
+          // result={}
+          // ></LiveConnectionResult>
+          <div>soon</div>
         ) : (
           <></>
         )}
