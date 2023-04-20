@@ -6,12 +6,15 @@ const keyOf = (start: number, end: number) =>
 
 export const memoizedColumnResultGenerator = (
   gen: Interpreter.ResultGenerator
-): Interpreter.ResultColumn => {
+): Interpreter.ResultGenerator => {
   const memo = new Map<string, Array<Result.OneResult>>();
-  const generate = async function* generate(start = 0, end = Infinity) {
+  return async function* generate(start = 0, end = Infinity) {
+    if (end < start) {
+      throw new Error('Error: result generator: end should be >= start');
+    }
     const key = keyOf(start, end);
     if (memo.has(key)) {
-      for await (const v of getDefined(memo.get(key))) {
+      for (const v of getDefined(memo.get(key))) {
         yield v;
       }
       return;
@@ -28,5 +31,4 @@ export const memoizedColumnResultGenerator = (
 
     memo.set(key, acc);
   };
-  return (start?: number, end?: number) => generate(start, end);
 };
