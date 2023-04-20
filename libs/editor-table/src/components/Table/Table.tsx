@@ -8,6 +8,8 @@ import { assertElementType, useNodePath } from '@decipad/editor-utils';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  EditorTableResultContext,
+  useComputer,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
@@ -18,6 +20,7 @@ import { useTable, useTableActions } from '../../hooks';
 import { SmartRow } from '../SmartRow';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { useSelectedCells } from './useSelectedCells';
+import { selectTableResult } from '../../utils/selectTableResult';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -51,6 +54,10 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     };
   }, [blockId, columns]);
 
+  const computer = useComputer();
+  const tableResult =
+    computer.getBlockIdResult$.useWithSelector(selectTableResult);
+
   const tablePath = useNodePath(element);
 
   const wideTable = columns.length >= WIDE_MIN_COL_COUNT;
@@ -72,35 +79,37 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
-          <TableDndProvider editor={editor} table={element}>
-            <EditorTable
-              id={element.id}
-              onChangeIcon={onSaveIcon}
-              onChangeColor={onSaveColor}
-              onSetCollapsed={onSetCollapsed}
-              hideFormulas={element.hideFormulas}
-              onSetHideFormulas={onSetHideFormulas}
-              icon={(element.icon ?? 'Table') as UserIconKey}
-              color={(element.color ?? defaultColor) as AvailableSwatchColor}
-              isCollapsed={element.isCollapsed}
-              onAddRow={onAddRow}
-              onAddColumn={onAddColumn}
-              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
-              isSelectingCell={!!selectedCells}
-              smartRow={
-                <SmartRow
-                  onAggregationTypeNameChange={onChangeColumnAggregation}
-                  aggregationTypeNames={headers.map((h) => h.aggregation)}
-                  tableName={name}
-                  tablePath={tablePath}
-                  columns={columns}
-                  element={element}
-                />
-              }
-            >
-              {children}
-            </EditorTable>
-          </TableDndProvider>
+          <EditorTableResultContext.Provider value={tableResult}>
+            <TableDndProvider editor={editor} table={element}>
+              <EditorTable
+                id={element.id}
+                onChangeIcon={onSaveIcon}
+                onChangeColor={onSaveColor}
+                onSetCollapsed={onSetCollapsed}
+                hideFormulas={element.hideFormulas}
+                onSetHideFormulas={onSetHideFormulas}
+                icon={(element.icon ?? 'Table') as UserIconKey}
+                color={(element.color ?? defaultColor) as AvailableSwatchColor}
+                isCollapsed={element.isCollapsed}
+                onAddRow={onAddRow}
+                onAddColumn={onAddColumn}
+                tableWidth={wideTable ? 'WIDE' : 'SLIM'}
+                isSelectingCell={!!selectedCells}
+                smartRow={
+                  <SmartRow
+                    onAggregationTypeNameChange={onChangeColumnAggregation}
+                    aggregationTypeNames={headers.map((h) => h.aggregation)}
+                    tableName={name}
+                    tablePath={tablePath}
+                    columns={columns}
+                    element={element}
+                  />
+                }
+              >
+                {children}
+              </EditorTable>
+            </TableDndProvider>
+          </EditorTableResultContext.Provider>
         </EditorTableContext.Provider>
       </DraggableBlock>
     )) ||

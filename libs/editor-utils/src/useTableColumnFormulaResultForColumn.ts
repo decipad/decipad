@@ -6,37 +6,35 @@ import {
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
+import { useEditorTableResultContext } from '@decipad/react-contexts';
+import { all } from '@decipad/generator-utils';
+import { useMemo } from 'react';
+import { useResolved } from '@decipad/react-utils';
 
 export function useTableColumnFormulaResultForCell(
   element: TableCellElement | TableHeaderElement
-): Result.Result | undefined {
+): Result.OneResult | undefined {
   const editor = useTEditorRef();
-  const computer = useComputer();
-
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
-  const columnBlockId = useColumnBlockId(colIndex);
-
-  return computer.getBlockIdResult$.useWithSelector((result) => {
-    const column = getColumnResult(result?.result);
-
-    if (column && rowIndex != null) {
-      const type = column.type.cellType;
-      const value = column.value.at(rowIndex);
-
-      return (type && value && { type, value }) || undefined;
-    }
-    return undefined;
-  }, columnBlockId);
+  const columnResult = useTableColumnFormulaResultForColumn(colIndex);
+  return useMemo(
+    () => (rowIndex != null ? columnResult?.[rowIndex] : undefined),
+    [columnResult, rowIndex]
+  );
 }
 
 export function useTableColumnFormulaResultForColumn(
   colIndex?: number
-): Result.Result<'column'> | undefined {
-  const computer = useComputer();
-  const blockId = useColumnBlockId(colIndex);
-
-  return getColumnResult(computer.getBlockIdResult$.use(blockId)?.result);
+): Result.OneResult[] | undefined {
+  const tableResult = useEditorTableResultContext();
+  const columnResultP = useMemo(
+    () =>
+      tableResult.type.kind === 'table'
+        ? getColumnResult(tableResult as Result.Result<'table'>, colIndex)
+        : undefined,
+    [colIndex, tableResult]
+  );
+  return useResolved(columnResultP);
 }
 
 const findFormulaCoordinates = (
@@ -54,17 +52,15 @@ const findFormulaCoordinates = (
   return [rowIndex, colIndex] as const;
 };
 
-const getColumnResult = (result: Result.Result | undefined) => {
-  if (result?.type.kind === 'column') {
-    return result as Result.Result<'column'>;
+const getColumnResult = (
+  result: Result.Result<'table'>,
+  columnIndex?: number
+): Promise<Result.OneResult[]> | undefined => {
+  if (columnIndex != null) {
+    const column = result.value[columnIndex];
+    if (column) {
+      return all(column());
+    }
   }
   return undefined;
-};
-
-const useColumnBlockId = (colIndex?: number) => {
-  const { cellTypes, columnBlockIds } = useEditorTableContext();
-
-  return colIndex != null && cellTypes[colIndex]?.kind === 'table-formula'
-    ? columnBlockIds.at(colIndex)
-    : undefined;
 };
