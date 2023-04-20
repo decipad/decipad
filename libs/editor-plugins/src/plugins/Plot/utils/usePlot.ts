@@ -11,7 +11,7 @@ import { colorSchemes } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import _ from 'lodash';
-import { useCallback, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { defaultPlotSpec } from './defaultPlotSpec';
 import { normalizePlotSpec } from './normalizePlotSpec';
 import {
@@ -191,41 +191,13 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
   const repeatedColumns = useMemo(() => {
-    return (
-      _.uniq([element.y2ColumnName, element.yColumnName])
-        .filter((word) => word !== 'None')
-        .filter(Boolean)
-        /* y2ColumnName and yColumnName are just ids but we need to pass the real names to chart config
-         * however, if the user deletes a column, we need to filter it out
-         */
-        .reduce((acc: string[], col) => {
-          const elem = mappedColumns.find((mc) => mc.id === col);
-
-          return elem ? [elem.name || '', ...acc] : acc;
-        }, [])
-    );
-  }, [element, mappedColumns]);
-
-  const updateSourceVarName = useCallback(
-    (newSourceVarName: string) => {
-      setSourceVarName(newSourceVarName);
-      setColorColumnName(undefined);
-      setThetaColumnName(undefined);
-      setY2ColumnName(undefined);
-      setYColumnName(undefined);
-      setXColumnName(undefined);
-      setSizeColumnName(undefined);
-    },
-    [
-      setColorColumnName,
-      setSizeColumnName,
-      setSourceVarName,
-      setThetaColumnName,
-      setXColumnName,
-      setY2ColumnName,
-      setYColumnName,
-    ]
-  );
+    if (element.markType === 'arc') {
+      return [element.thetaColumnName];
+    }
+    return _.uniq([element.y2ColumnName, element.yColumnName])
+      .filter((word) => word !== 'None')
+      .filter(Boolean);
+  }, [element]);
 
   const plotParams: PlotParams = useMemo(
     () => ({
