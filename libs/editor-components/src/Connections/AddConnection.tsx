@@ -22,6 +22,25 @@ import {
   useConnectionStore,
 } from '.';
 
+// Note: Some of these names were not set, we might need to review this mapping
+const providerTitle = {
+  default: 'Import Data',
+  [ExternalProvider.Gsheets]: 'GSheetDataSet',
+  [ExternalProvider.Mysql]: 'MySQLDataSet',
+  [ExternalProvider.Csv]: 'FileDataSet',
+  [ExternalProvider.Json]: 'WebAPIDataSet',
+  [ExternalProvider.Mariadb]: 'MariaDBDataSet',
+  [ExternalProvider.Mongodb]: 'MongoDBDataSet',
+  [ExternalProvider.Mssql]: 'MSSQLDataSet',
+  [ExternalProvider.Redshift]: 'RedshiftDataSet',
+  [ExternalProvider.Postgresql]: 'PostGresDataSet',
+  [ExternalProvider.Oracledb]: 'OracleDBDataSet',
+  [ExternalProvider.Arrow]: 'OtherSQLDataSet',
+  [ExternalProvider.Cockroachdb]: 'OtherSQLDataSet',
+  [ExternalProvider.Decipad]: 'DecipadDataSet',
+  [ExternalProvider.Sqlite]: 'OtherSQLDataSet',
+};
+
 export const AddConnection: FC = () => {
   const store = useConnectionStore();
 
@@ -35,6 +54,12 @@ export const AddConnection: FC = () => {
     () => liveConnections.map((v) => [v.id, getNodeString(v.children[0])]),
     [liveConnections]
   );
+
+  const connectionTitle = useMemo(() => {
+    return store.connectionType
+      ? providerTitle[store.connectionType] || providerTitle.default
+      : providerTitle.default;
+  }, [store.connectionType]);
 
   // Handles creation of connection and queries as the user moves through
   // the dialog.
@@ -144,7 +169,7 @@ export const AddConnection: FC = () => {
         onConnect={onConnectDb}
         isConnectShown={true}
         isConnectDisabled={false}
-        title="Import Data"
+        title={connectionTitle}
         showTabs={store.stage !== 'pick-source'}
         tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
         onTabClick={store.setStage}
@@ -155,6 +180,8 @@ export const AddConnection: FC = () => {
             onSelectSource={(provider) => {
               if (provider) {
                 store.setConnectionType(provider as ExternalProvider);
+              } else {
+                store.setConnectionType(undefined);
               }
               store.setStage('connect');
             }}
@@ -170,6 +197,7 @@ export const AddConnection: FC = () => {
             existingConnections={liveConnectionIDs}
             values={store.dbOptions}
             setValues={store.setDbOptions}
+            provider={store.connectionType}
           />
         ) : store.stage === 'create-query' ? (
           <DatabaseQuery

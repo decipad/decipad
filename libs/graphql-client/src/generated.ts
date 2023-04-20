@@ -83,6 +83,8 @@ export enum ExternalProvider {
   Gsheets = 'gsheets',
   Json = 'json',
   Mariadb = 'mariadb',
+  Mongodb = 'mongodb',
+  Mssql = 'mssql',
   Mysql = 'mysql',
   Oracledb = 'oracledb',
   Postgresql = 'postgresql',

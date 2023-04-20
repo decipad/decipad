@@ -18,7 +18,7 @@ interface CreateDataStore {
   changeOpen: (v: boolean) => void;
 
   connectionType?: ExternalProvider;
-  setConnectionType: (v: ExternalProvider) => void;
+  setConnectionType: (v: ExternalProvider | undefined) => void;
 
   dbOptions: DbOptions;
   setDbOptions: (v: Partial<DbOptions>) => void;

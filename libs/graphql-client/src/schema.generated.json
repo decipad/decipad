@@ -650,6 +650,18 @@
             "deprecationReason": null
           },
           {
+            "name": "mongodb",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
+            "name": "mssql",
+            "description": null,
+            "isDeprecated": false,
+            "deprecationReason": null
+          },
+          {
             "name": "mysql",
             "description": null,
             "isDeprecated": false,

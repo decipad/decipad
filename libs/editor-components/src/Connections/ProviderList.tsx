@@ -38,12 +38,12 @@ export const ProviderList: Array<DataSource> = [
   {
     name: 'MongoDB',
     icon: <img alt="Mongo DB" src={MongoDb} />,
-    provider: undefined,
+    provider: ExternalProvider.Mongodb,
   },
   {
     name: 'MSSQL',
     icon: <img alt="Ms Sql" src={MsSql} />,
-    provider: undefined,
+    provider: ExternalProvider.Mssql,
   },
   {
     name: 'Oracle',

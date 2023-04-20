@@ -14,6 +14,8 @@ export default gql`
     cockroachdb
     redshift
     mariadb
+    mongodb
+    mssql
   }
 
   type ExternalKey {
