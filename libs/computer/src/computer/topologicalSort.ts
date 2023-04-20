@@ -1,7 +1,6 @@
 import { getDefined } from '@decipad/utils';
 import { isAssignment } from '@decipad/language';
 import { IdentifiedBlock, IdentifiedError, ProgramBlock } from '../types';
-import { getIdentifierString } from '../utils';
 import { dependencies, TableNamespaces, findAllTables } from './dependencies';
 
 interface Node {
@@ -30,9 +29,15 @@ const blockEntity = ({ block }: IdentifiedBlock): string | null => {
   if (!statement || !isAssignment(statement)) {
     return null;
   }
-  // we have a statement
+
+  // we have a statement if we've made it this far
+  if (statement.type === 'table-column-assign') {
+    const [tablePartialDef, colDef] = statement.args;
+    return `${tablePartialDef.args[0]}::${colDef.args[0]}`;
+  }
+
   const arg0 = statement.args[0];
-  return getIdentifierString(arg0);
+  return arg0.args[0];
 };
 
 const blockToNode = (block: IdentifiedBlock): Node => {
