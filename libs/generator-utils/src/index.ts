@@ -15,3 +15,4 @@ export * from './maxOf';
 export * from './one';
 export * from './transform';
 export * from './skip';
+export * from './slice';

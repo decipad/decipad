@@ -1,6 +1,12 @@
-import type { Computer, Result, SerializedType } from '@decipad/computer';
-import { cleanDate } from '@decipad/computer';
+import {
+  Computer,
+  Result,
+  SerializedType,
+  memoizedColumnResultGenerator,
+  cleanDate,
+} from '@decipad/computer';
 import { varNamify } from '@decipad/utils';
+import { slice } from '@decipad/generator-utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
@@ -66,7 +72,9 @@ const tableToValue = (
   columnValues: SpreadsheetColumn[]
 ): Result.Result<'table'>['value'] => {
   return columnValues.map((col, colIndex) =>
-    columnToValue(columnTypes[colIndex], col)
+    memoizedColumnResultGenerator((start = 0, end = Infinity) =>
+      slice(columnToValue(columnTypes[colIndex], col), start, end)
+    )
   );
 };
 
