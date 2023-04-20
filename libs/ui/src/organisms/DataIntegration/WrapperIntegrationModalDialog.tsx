@@ -21,6 +21,13 @@ interface WrapperIntegrationModalDialogProps {
   isConnectDisabled?: boolean;
 }
 
+const buttonTitle = {
+  default: 'Connect',
+  connect: 'Execute Query',
+  'create-query': 'Continue to Preview & Map',
+  map: 'Done',
+};
+
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
 > = ({
@@ -34,6 +41,8 @@ export const WrapperIntegrationModalDialog: FC<
   onTabClick = noop,
   children,
 }) => {
+  console.log('tabStage: ', tabStage);
+
   return (
     <div css={wrapperStyles}>
       <div css={titleStyles}>
@@ -84,7 +93,7 @@ export const WrapperIntegrationModalDialog: FC<
               disabled={isConnectDisabled}
               onClick={onConnect}
             >
-              Connect
+              {tabStage ? buttonTitle[tabStage] : buttonTitle.default}
             </Button>
           </div>
         )}
