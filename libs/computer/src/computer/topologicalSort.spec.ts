@@ -47,7 +47,7 @@ it('detects circular dependencies', () => {
   ]);
 });
 
-it.only('can sort dependencies in column formulae', () => {
+it('can sort dependencies in column formulae', () => {
   const program = getIdentifiedBlocks(
     'Table1 = {}',
     'Table1.Column1 = [1, 2, 3]',
