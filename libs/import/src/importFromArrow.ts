@@ -3,6 +3,7 @@ import {
   Result,
   SerializedType,
   SerializedTypes,
+  memoizedColumnResultGenerator,
 } from '@decipad/computer';
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
@@ -125,11 +126,20 @@ const evaluateData = (
       data.getChildAt(colIndex),
       `expected column at ${colIndex}`
     );
-    const values: Interpreter.ResultColumn = [];
-    for (let rowIndex = 0; rowIndex < column.length; rowIndex += 1) {
-      values.push(evaluateCell(column.get(rowIndex)));
-    }
-    colValues.push(values);
+    colValues.push(
+      memoizedColumnResultGenerator(async function* generateColumn(
+        start = 0,
+        end = Infinity
+      ) {
+        for (
+          let rowIndex = start;
+          rowIndex < end && rowIndex < column.length;
+          rowIndex += 1
+        ) {
+          yield evaluateCell(column.get(rowIndex));
+        }
+      })
+    );
   }
 
   return colValues;

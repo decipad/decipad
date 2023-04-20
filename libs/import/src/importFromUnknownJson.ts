@@ -48,7 +48,9 @@ const importFromArray = (
       indexedBy: null,
       cellType: results[0].type,
     },
-    value: results.map((r) => r.value) as Result.Result<'column'>['value'],
+    value: results.map(
+      (r) => r.value
+    ) as Result.Result<'materialized-column'>['value'],
   };
 };
 
@@ -80,13 +82,13 @@ const importTableFromObject = (
       return res.value as Result.Result['value'];
     }
     return [res.value] as Result.Result['value'];
-  }) as Result.Result<'table'>['value'];
+  }) as Result.Result<'materialized-table'>['value'];
 
   const columnNames = Object.keys(obj);
 
-  const r: Result.Result<'table'> = {
+  const r: Result.Result<'materialized-table'> = {
     type: {
-      kind: 'table',
+      kind: 'materialized-table',
       columnNames,
       columnTypes: results.map((res) => {
         if (res.type.kind === 'column') {

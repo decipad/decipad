@@ -55,7 +55,7 @@ const islandExtension = (
 });
 
 const islandToResult =
-  (sheet: Result.Result<'table'>) =>
+  (sheet: Result.Result<'materialized-table'>) =>
   (island: Island): Result.Result => ({
     type: {
       ...sheet.type,
@@ -83,7 +83,7 @@ const partition = (
   if (imported.result?.type.kind !== 'table') {
     return [];
   }
-  const sheet = imported.result as Result.Result<'table'>;
+  const sheet = imported.result as Result.Result<'materialized-table'>;
   const columnCount = sheet.type.columnTypes.length;
   const rowCount = Math.max(...sheet.value.map((col) => col.length));
   const visited = matrix(columnCount, rowCount, false);
