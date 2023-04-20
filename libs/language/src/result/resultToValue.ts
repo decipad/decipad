@@ -17,6 +17,7 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
   const { type, value } = result;
   switch (type.kind) {
     case 'type-error':
+    case 'pending':
     case 'nothing':
     case 'function':
     case 'anything':
