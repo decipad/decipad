@@ -1,15 +1,8 @@
-import {
-  AutocompleteName,
-  Computer,
-  getExprRef,
-  SerializedTypes,
-} from '@decipad/computer';
+import { AutocompleteName, Computer, getExprRef } from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
-import { getDefined } from '@decipad/utils';
-import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
 import _ from 'lodash';
 import { useEffect, useMemo } from 'react';
 import { defaultPlotSpec } from './defaultPlotSpec';
@@ -19,14 +12,14 @@ import {
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
-import type { DataColumnData, PlotData, PlotSpec } from './plotUtils.interface';
+import type { PlotData, PlotSpec } from './plotUtils.interface';
 
 type StringSetter = (value: string) => void;
 
 export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   sourceVarNameOptions: string[];
   sourceExprRefOptions: string[];
-  columnNameOptions: DataColumnData[];
+  columnNameOptions: string[];
   setSourceVarName: StringSetter;
   setMarkType: StringSetter;
   setXColumnName: StringSetter;
@@ -78,81 +71,15 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
 
-  const allColumns: DataColumnData[] = useMemo(() => {
-    if (source?.type.kind === 'table') {
-      const tableValue = source?.value as ResultTable;
-      const columnByIndexes = computer.getAllColumnsIndexedBy$.get(
-        source?.type.indexName || ''
-      );
-
-      if (columnByIndexes.length === 0) {
-        return source.type.columnNames.map((columnName, index) => {
-          return {
-            id: undefined,
-            name: columnName,
-            type: (source.type as SerializedTypes.Table).columnTypes[index],
-            value: tableValue[index],
-          };
-        });
-      }
-
-      return columnByIndexes.map((column, index) => {
-        return {
-          id: column.id,
-          name: undefined,
-          type: (source.type as SerializedTypes.Table).columnTypes[index],
-          value: tableValue[index],
-        };
-      });
-    }
-    return [];
-  }, [source, computer]);
-
-  const mappedColumns: DataColumnData[] = useMemo(() => {
-    const tableValue = source?.value as ResultTable;
-    if (allColumns.every((column: DataColumnData) => !!column.id)) {
-      return allColumns.map((column): DataColumnData => {
-        const columnId = getDefined(column.id);
-        const columnName =
-          (
-            computer.getSymbolOrTableDotColumn$.get(
-              element.sourceVarName,
-              columnId
-            ) || ''
-          ).split('.')[1] || '';
-
-        return {
-          id: columnId || columnName,
-          name: columnName,
-          type: column.type,
-          value: column.value,
-        };
-      });
-    }
-
-    if (source?.type.kind === 'table') {
-      return source.type.columnNames.map((column, index) => {
-        return {
-          id: column,
-          name: column,
-          type: (source.type as SerializedTypes.Table).columnTypes[index],
-          value: tableValue[index],
-        };
-      });
-    }
-
-    return [];
-  }, [allColumns, computer, element, source]);
-
   let spec = normalizePlotSpec(
     defaultPlotSpec(
       computer,
       source?.type,
-      specFromType(computer, source?.type, element, mappedColumns)
+      specFromType(computer, source?.type, element)
     )
   );
 
-  const data = resultToPlotResultData(source, element, mappedColumns);
+  const data = resultToPlotResultData(source, element);
 
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
@@ -191,9 +118,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
   const repeatedColumns = useMemo(() => {
-    if (element.markType === 'arc') {
-      return [element.thetaColumnName];
-    }
     return _.uniq([element.y2ColumnName, element.yColumnName])
       .filter((word) => word !== 'None')
       .filter(Boolean);
@@ -203,8 +127,9 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
       sourceExprRefOptions: names.map((name) => name.exprRef),
-      columnNameOptions: mappedColumns,
-      setSourceVarName: updateSourceVarName,
+      columnNameOptions:
+        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      setSourceVarName,
       setMarkType: setMarkType as StringSetter,
       setXColumnName,
       setYColumnName,
@@ -218,19 +143,19 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       shape,
     }),
     [
+      element,
       names,
-      mappedColumns,
-      updateSourceVarName,
+      setColorColumnName,
+      setColorScheme,
       setMarkType,
+      setSizeColumnName,
+      setSourceVarName,
+      setThetaColumnName,
       setXColumnName,
       setYColumnName,
-      setSizeColumnName,
-      setColorColumnName,
-      setThetaColumnName,
-      setColorScheme,
       setY2ColumnName,
-      element,
       shape,
+      source,
     ]
   );
 

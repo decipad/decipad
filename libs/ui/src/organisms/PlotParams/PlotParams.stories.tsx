@@ -1,5 +1,4 @@
 import { Meta, Story } from '@storybook/react';
-import { OneResult } from 'libs/language/src/result';
 import { ComponentProps } from 'react';
 import { PlotParams } from './PlotParams';
 
@@ -15,60 +14,7 @@ export const params: ComponentProps<typeof PlotParams> = {
     'source var name option 1',
     'source var name option 2',
   ],
-  columnNameOptions: [
-    {
-      id: 'column1',
-      name: 'column name option 1',
-      type: {
-        kind: 'string',
-      },
-      value: ['string 1', 'string 2'],
-    },
-    {
-      id: 'column2',
-      name: 'column name option 2',
-      type: {
-        kind: 'number',
-        unit: null,
-      },
-      value: [
-        {
-          n: 1n,
-          d: 2n,
-          s: 1n,
-          infinite: false,
-        } as OneResult,
-        {
-          n: 4n,
-          d: 1n,
-          s: 1n,
-          infinite: false,
-        } as OneResult,
-      ],
-    },
-    {
-      id: 'column3',
-      name: 'column name option 3',
-      type: {
-        kind: 'number',
-        unit: null,
-      },
-      value: [
-        {
-          n: 2n,
-          d: 2n,
-          s: 1n,
-          infinite: false,
-        } as OneResult,
-        {
-          n: 3n,
-          d: 1n,
-          s: 1n,
-          infinite: false,
-        } as OneResult,
-      ],
-    },
-  ],
+  columnNameOptions: ['column name option 1', 'column name option 2'],
   markType: 'line',
   xColumnName: 'x column name',
   yColumnName: 'y column name',

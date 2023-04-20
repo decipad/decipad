@@ -176,7 +176,7 @@ export const TableResult = ({
               readOnly={true}
               tableCellControls={false}
             >
-              {isLiveResult && <th></th>}
+              <th></th>
               <td
                 css={[paginationControlWrapperTdStyles, footerRowStyles]}
                 colSpan={columnNames.length}
