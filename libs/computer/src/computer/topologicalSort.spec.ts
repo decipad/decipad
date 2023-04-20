@@ -46,3 +46,21 @@ it('detects circular dependencies', () => {
     },
   ]);
 });
+
+it.only('can sort dependencies in column formulae', () => {
+  const program = getIdentifiedBlocks(
+    'Table1 = {}',
+    'Table1.Column1 = [1, 2, 3]',
+    'Table1.Column2 = Column3',
+    'Table1.Column3 = [4, 5, 6]'
+  );
+  const sorted = topologicalSort(program);
+
+  expect(sorted).toHaveLength(program.length);
+  expect(sorted.map((b) => b.id)).toMatchObject([
+    'block-0',
+    'block-1',
+    'block-3',
+    'block-2',
+  ]);
+});
