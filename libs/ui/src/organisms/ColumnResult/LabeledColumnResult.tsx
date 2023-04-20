@@ -28,7 +28,7 @@ const footerRowStyles = css({
 
 const MAX_CELLS_PER_PAGE = 10;
 
-type LabeledColumnResultProps = CodeResultProps<'column'> & {
+type LabeledColumnResultProps = CodeResultProps<'materialized-column'> & {
   labels: DimensionExplanation[];
 };
 

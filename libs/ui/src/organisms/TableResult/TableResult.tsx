@@ -54,7 +54,7 @@ export const TableResult = ({
   firstTableRowControls,
   onChangeColumnType,
   element,
-}: CodeResultProps<'table'>): ReturnType<FC> => {
+}: CodeResultProps<'materialized-table'>): ReturnType<FC> => {
   const result = useMemo(
     () => ({ type: _type, value: _value }),
     [_type, _value]

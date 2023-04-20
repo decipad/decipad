@@ -29,7 +29,7 @@ export type ResultAndLabelInfo = {
  */
 export function* unnestTableRows(
   r: DimensionExplanation[],
-  result: Result.Result<'column'>
+  result: Result.Result<'materialized-column'>
 ): Iterable<ResultAndLabelInfo> {
   const scalarType = serializeType(
     getDefined(last(linearizeType(deserializeType(result.type))))

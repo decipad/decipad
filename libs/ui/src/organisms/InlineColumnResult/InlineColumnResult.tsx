@@ -7,14 +7,14 @@ export const InlineColumnResult = ({
   value,
   type,
   element,
-}: CodeResultProps<'column'>): ReturnType<React.FC> => {
+}: CodeResultProps<'materialized-column'>): ReturnType<React.FC> => {
   const { cellType } = type;
 
   if (!cellType) {
     return null;
   }
 
-  const columnValue = value as Interpreter.ResultColumn;
+  const columnValue = value as Interpreter.ResultMaterializedColumn;
   return (
     <span>
       {columnValue?.map((row, rowIndex) => {

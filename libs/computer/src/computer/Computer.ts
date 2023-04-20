@@ -366,7 +366,7 @@ export class Computer {
     this.results,
     (
       results,
-      result: Result.Result<'column'>
+      result: Result.Result<'materialized-column'>
     ): DimensionExplanation[] | undefined => {
       try {
         // We now have a column or matrix
