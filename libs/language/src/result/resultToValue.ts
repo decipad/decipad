@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { map } from '@decipad/generator-utils';
+import { from, map } from '@decipad/generator-utils';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
 import { DateValue, fromJS, Range, Row, Scalar, UnknownValue } from '../value';
 import {
@@ -11,6 +11,8 @@ import {
   ResultRow,
   ResultString,
   ResultTable,
+  ResultMaterializedColumn,
+  ResultMaterializedTable,
 } from '../interpreter/interpreter-types';
 
 export const resultToValue = async (result: Result.Result): Promise<Value> => {
@@ -22,6 +24,24 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
     case 'function':
     case 'anything':
       return Result.UnknownValue;
+
+    case 'materialized-table': {
+      const tableValue = value as ResultMaterializedTable;
+      const tableType = type as SerializedTypes.MaterializedTable;
+      const columns = await Promise.all(
+        tableType.columnTypes.map((columnType, index) => {
+          return resultToValue({
+            type: {
+              kind: 'materialized-column',
+              indexedBy: tableType.columnNames[0],
+              cellType: columnType,
+            },
+            value: tableValue[index],
+          });
+        })
+      );
+      return Table.fromNamedColumns(columns, tableType.columnNames);
+    }
 
     case 'table': {
       const tableValue = value as ResultTable;
@@ -41,6 +61,18 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       return Table.fromNamedColumns(columns, tableType.columnNames);
     }
 
+    case 'materialized-column': {
+      const columnValue = value as ResultMaterializedColumn;
+      if (columnValue == null) {
+        return Column.fromValues([fromJS(0)]);
+      }
+      const columnType = type as SerializedTypes.MaterializedColumn;
+      const columnGen = (start?: number, end?: number) =>
+        map(from(columnValue.slice(start, end)), (cell: Result.OneResult) =>
+          resultToValue({ type: columnType.cellType, value: cell })
+        );
+      return Column.fromGenerator(columnGen);
+    }
     case 'column': {
       const columnValue = value as ResultColumn;
       if (columnValue == null) {

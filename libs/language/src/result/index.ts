@@ -26,8 +26,12 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
     ? Interpreter.ResultRange
     : T extends 'column'
     ? Interpreter.ResultColumn
+    : T extends 'materialized-column'
+    ? Interpreter.ResultMaterializedColumn
     : T extends 'table'
     ? Interpreter.ResultTable
+    : T extends 'materialized-table'
+    ? Interpreter.ResultMaterializedTable
     : T extends 'row'
     ? Interpreter.ResultRow
     : T extends 'function'

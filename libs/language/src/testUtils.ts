@@ -210,6 +210,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       }
     }
 
+    case 'materialized-table':
     case 'table': {
       const colsPairs = zip(type.columnNames, type.columnTypes).map(
         ([name, colType]) => `${name} = ${snapshotType(colType)}`
@@ -217,6 +218,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       return `table<${colsPairs.join(', ')}>`;
     }
 
+    case 'materialized-column':
     case 'column': {
       let contents = snapshotType(type.cellType);
 

@@ -99,7 +99,8 @@ export function narrowTypes(
         });
       }
 
-      case 'column': {
+      case 'column':
+      case 'materialized-column': {
         const s2 = s2UnknownType as SerializedTypes.Column;
 
         const narrowedCell = narrowTypes(
@@ -122,6 +123,7 @@ export function narrowTypes(
         });
       }
 
+      case 'materialized-table':
       case 'table': {
         throw new Error('tables cannot be narrowed');
       }
