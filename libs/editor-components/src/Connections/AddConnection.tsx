@@ -193,7 +193,6 @@ export const AddConnection: FC = () => {
         isConnectDisabled={false}
         title={connectionTitle}
         showTabs={store.stage !== 'pick-source'}
-        //  tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
         tabStage={store.stage}
         onTabClick={store.setStage}
         onAbort={store.abort}
