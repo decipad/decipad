@@ -35,7 +35,7 @@ test.describe('Tests Widgets', () => {
     await expect(page.locator('text=On')).toBeVisible();
   });
 
-  test('can turn ogg toggle', async () => {
+  test('can turn off toggle', async () => {
     await page.getByTestId('widget-editor').getByRole('button').nth(2).click();
     await expect(page.locator('text=Off')).toBeVisible();
   });
