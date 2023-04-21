@@ -88,6 +88,7 @@ export const automapValues = (
   ) => Value.Value | Promise<Value.Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Promise<Value.Value> => {
+  console.log('automapValues', argValues);
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -100,6 +101,7 @@ export const automapValues = (
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
+    console.log('creating lazy operation');
     return createLazyOperation(mapFnAndTypes, argValues, argTypes);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);

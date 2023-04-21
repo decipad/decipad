@@ -1,9 +1,10 @@
 import { AnyMapping } from '@decipad/utils';
-import { AST, isExpression, Type } from '.';
+import { AST, isExpression, Type, validateResult } from '.';
 import { Context, inferBlock, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
-import { OneResult, Result, validateResult } from './result';
+import { OneResult, Result } from './result';
+import { materializeResult } from './utils/materializeResult';
 
 export const parseBlockOrThrow = (
   source: string,
@@ -75,7 +76,11 @@ export const runAST = async (
     throw new TypeError(`Type error: ${JSON.stringify(erroredType)}`);
   }
 
-  const [value] = await run([block], [0], new Realm(ctx));
+  const results = await run([block], [0], new Realm(ctx));
+  console.log('RESULTS', results);
+  const [value] = await Promise.all(results.map(materializeResult));
+
+  console.log('VALUE:', value);
 
   validateResult(type, value);
 

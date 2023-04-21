@@ -2,9 +2,7 @@ import { Type } from '..';
 import type { Interpreter } from '../interpreter';
 import { SerializedType, SerializedTypeKind, serializeType } from '../type';
 import { UnknownValue, Unknown } from '../value';
-import { validateResult } from './validate';
-
-export { validateResult } from './validate';
+import { validateResult } from '../validateResult';
 
 type OneResult = Interpreter.OneResult;
 export type { OneResult };
@@ -50,9 +48,9 @@ export type { ColumnLikeResult, Comparable } from './Column';
 
 export function serializeResult<T extends SerializedTypeKind>(
   type: Type,
-  value: Interpreter.OneResult | null | undefined
+  _value: Interpreter.OneResult | null | undefined
 ): Result<T> {
-  validateResult(type, value);
+  const value = validateResult(type, _value);
   const serializedType = serializeType(type);
   return {
     value,

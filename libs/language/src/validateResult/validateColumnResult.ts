@@ -1,0 +1,20 @@
+import { getDefined } from '@decipad/utils';
+import { ResultGenerator } from '../interpreter/interpreter-types';
+import { SerializedTypes } from '../type';
+import { Validate } from './types';
+
+export const validateColumnResult = (
+  type: SerializedTypes.Column,
+  value: ResultGenerator | null | undefined,
+  getTrue: (v: boolean, message: string) => void,
+  validate: Validate
+): ResultGenerator => {
+  getTrue(typeof value === 'function', 'column value is not function');
+  const { cellType } = type;
+  return async function* validateColumnResult(start?: number, end?: number) {
+    for await (const v of getDefined(value)(start, end)) {
+      validate(cellType, v);
+      yield v;
+    }
+  };
+};

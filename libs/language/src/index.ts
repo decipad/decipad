@@ -43,8 +43,9 @@ export {
 export { prettyPrintAST } from './parser/utils';
 export * from './langPluralize';
 export { previousRefSymbols } from './previous-ref';
-export { serializeResult, validateResult } from './result';
+export { serializeResult } from './result';
 export * as Result from './result';
+export { validateResult } from './validateResult';
 export * from './run';
 export {
   buildType,

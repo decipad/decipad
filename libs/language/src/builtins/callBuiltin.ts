@@ -38,6 +38,7 @@ async function callBuiltinAfterAutoconvert(
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => a.getData());
       try {
+        console.log('argData', argData);
         return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {
         if (err instanceof RuntimeError) {
@@ -82,6 +83,7 @@ export const callBuiltin = async (
   argTypes: Type[],
   returnType: Type
 ): Promise<Value> => {
+  console.log('callBuiltin', funcName, argsBeforeConvert);
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`
@@ -117,6 +119,7 @@ export const callBuiltin = async (
       args,
       argTypes
     );
+    console.log('resultBeforeConvertingBack', resultBeforeConvertingBack);
     stage += 1;
     return autoConvert
       ? autoconvertResult(resultBeforeConvertingBack, returnType)

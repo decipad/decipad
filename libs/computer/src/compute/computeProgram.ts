@@ -9,6 +9,7 @@ import {
   validateResult,
   Value,
   Result,
+  Type,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -140,12 +141,15 @@ export const computeProgram = async (
   return resultsToCache.map((resultToCache) => resultToCache.result);
 };
 
-const inferWhileRetrievingNames = (ctx: Context, statement: AST.Statement) => {
+const inferWhileRetrievingNames = (
+  ctx: Context,
+  statement: AST.Statement
+): [Type, Context['usedNames']] => {
   try {
     ctx.usedNames = [];
     const valueType = inferStatement(ctx, statement);
     const { usedNames } = ctx;
-    return [valueType, usedNames] as const;
+    return [valueType, usedNames];
   } finally {
     ctx.usedNames = undefined;
   }
