@@ -7,7 +7,7 @@ import {
   waitForEditorToLoad,
 } from '../utils/page/Editor';
 
-test.describe('Inputs and magic numbers', () => {
+test.describe('Tests Widgets', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
