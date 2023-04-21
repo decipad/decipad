@@ -8,7 +8,7 @@ import { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
-import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
+import { ResultMaterializedTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
   AllowedPlotValue,
   comparableChartTypes,
@@ -323,7 +323,7 @@ export function resultToPlotResultData(
   if (!value) {
     return;
   }
-  const tableValue = value as ResultTable;
+  const tableValue = value as ResultMaterializedTable;
   const columnNames = relevantColumnNames(displayProps);
 
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =

@@ -13,19 +13,25 @@ import { useResolved } from '@decipad/react-utils';
 
 export function useTableColumnFormulaResultForCell(
   element: TableCellElement | TableHeaderElement
-): Result.OneResult | undefined {
+): Result.Result | undefined {
   const editor = useTEditorRef();
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
   const columnResult = useTableColumnFormulaResultForColumn(colIndex);
   return useMemo(
-    () => (rowIndex != null ? columnResult?.[rowIndex] : undefined),
-    [columnResult, rowIndex]
+    () =>
+      rowIndex != null && columnResult != null
+        ? {
+            type: columnResult.type,
+            value: columnResult.value[colIndex],
+          }
+        : undefined,
+    [colIndex, columnResult, rowIndex]
   );
 }
 
 export function useTableColumnFormulaResultForColumn(
   colIndex?: number
-): Result.OneResult[] | undefined {
+): Result.Result<'materialized-column'> | undefined {
   const tableResult = useEditorTableResultContext();
   const columnResultP = useMemo(
     () =>
@@ -34,7 +40,24 @@ export function useTableColumnFormulaResultForColumn(
         : undefined,
     [colIndex, tableResult]
   );
-  return useResolved(columnResultP);
+  const columnResult = useResolved(columnResultP);
+  return useMemo((): Result.Result<'materialized-column'> | undefined => {
+    if (
+      tableResult?.type.kind === 'table' &&
+      columnResult != null &&
+      colIndex != null
+    ) {
+      return {
+        type: {
+          kind: 'materialized-column',
+          cellType: tableResult.type.columnTypes[colIndex],
+          indexedBy: tableResult.type.indexName,
+        },
+        value: columnResult,
+      };
+    }
+    return undefined;
+  }, [colIndex, columnResult, tableResult?.type]);
 }
 
 const findFormulaCoordinates = (

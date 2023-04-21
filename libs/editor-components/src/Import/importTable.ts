@@ -90,7 +90,9 @@ const cellType = (type: SerializedType): TableCellType => {
   }
 };
 
-const dataRows = (table: Result.Result<'table'>): TableRowElement[] => {
+const dataRows = (
+  table: Result.Result<'materialized-table'>
+): TableRowElement[] => {
   let it = -1;
   const rows: TableRowElement[] = [];
   const { columnTypes } = table.type;
@@ -129,7 +131,7 @@ const dataRows = (table: Result.Result<'table'>): TableRowElement[] => {
 
 const tableElement = (
   computer: Computer,
-  table: Result.Result<'table'>,
+  table: Result.Result<'materialized-table'>,
   meta?: ImportResult['meta']
 ): TableElement => {
   return {
@@ -182,7 +184,7 @@ export const importTable = ({
   if (tableResult?.type.kind === 'table') {
     const t = tableElement(
       computer,
-      tableResult as Result.Result<'table'>,
+      tableResult as Result.Result<'materialized-table'>,
       result.meta
     );
     insertNodes(editor, t, {

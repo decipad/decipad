@@ -22,7 +22,7 @@ import {
   Unit,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
-import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
+import { anyMappingToMap, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
 import Queue from 'queue';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -56,10 +56,11 @@ import type {
 import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
 import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
+import { ResultStream } from './types';
+import { getAllColumns } from './getAllColumns';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -68,6 +69,13 @@ export interface ColumnDesc {
   tableName: string;
   columnName: string;
   result: Result.Result<'column'>;
+  blockId?: string;
+}
+
+export interface MaterializedColumnDesc {
+  tableName: string;
+  columnName: string;
+  result: Result.Result<'materialized-column'>;
   blockId?: string;
 }
 
@@ -83,8 +91,8 @@ interface ComputerOpts {
 
 export class Computer {
   private locale = 'en-US';
-  private latestProgram: ProgramBlock[] = [];
-  private latestExternalData: ExternalDataMap = new Map();
+  public latestProgram: ProgramBlock[] = [];
+  public latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
   private externalData = new BehaviorSubject<
     Map<string, [id: string, injectedResult: Result.Result][]>
@@ -96,7 +104,7 @@ export class Computer {
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
-  public results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
+  public results: ResultStream = new BehaviorSubject(defaultComputerResults);
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -414,100 +422,8 @@ export class Computer {
 
   public getAllColumns$ = listenerHelper(
     this.results,
-    (results, filterForBlockId?: string): ColumnDesc[] => {
-      return Object.values(results.blockResults)
-        .flatMap((b) => {
-          if (b.result?.type.kind === 'table') {
-            if (filterForBlockId && b.id !== filterForBlockId) {
-              return [];
-            }
-            // external data results in a single table
-            if (this.latestExternalData.has(b.id)) {
-              const extData = getDefined(this.latestExternalData.get(b.id));
-              if (extData.type.kind !== 'table') {
-                return [];
-              }
-              return b.result.type.columnNames.map(
-                (columnName, columnIndex) => {
-                  const result = {
-                    type: {
-                      kind: 'column',
-                      cellType: (extData.type as SerializedTypes.Table)
-                        .columnTypes[columnIndex],
-                    },
-                    value: (extData.value as Result.Result<'table'>['value'])[
-                      columnIndex
-                    ],
-                  } as Result.Result<'column'>;
-                  const tableName = this.getSymbolDefinedInBlock(b.id);
-                  return {
-                    tableName: tableName ?? 'unnamed',
-                    columnName,
-                    result,
-                  };
-                }
-              );
-            } else {
-              const statement = this.latestProgram.find((p) => p.id === b.id)
-                ?.block?.args[0];
-              if (
-                (statement?.type !== 'table' && statement?.type !== 'assign') ||
-                !b.result?.value ||
-                !b.result?.type
-              ) {
-                return [];
-              }
-              const tableName = getIdentifierString(statement.args[0]);
-              return b.result.type.columnNames.map(
-                (columnName, columnIndex) => {
-                  const result = {
-                    type: {
-                      kind: 'column',
-                      cellType: (
-                        b.result.type as Result.Result<'table'>['type']
-                      ).columnTypes[columnIndex],
-                    },
-                    value: (b.result.value as Result.Result<'table'>['value'])[
-                      columnIndex
-                    ],
-                  } as Result.Result<'column'>;
-                  return {
-                    tableName,
-                    columnName,
-                    result,
-                  };
-                }
-              );
-            }
-          } else if (b.result?.type.kind === 'column') {
-            const statement = this.latestProgram.find((p) => p.id === b.id)
-              ?.block?.args[0];
-            if (statement?.type !== 'table-column-assign') {
-              return [];
-            }
-
-            const tableName = getIdentifierString(statement.args[0]);
-            if (filterForBlockId) {
-              const blockId = this.getVarBlockId(tableName);
-              if (blockId !== filterForBlockId) {
-                return [];
-              }
-            }
-            const columnName = getIdentifierString(statement.args[1]);
-            return [
-              {
-                tableName,
-                columnName,
-                result: b.result as Result.Result<'column'>,
-                blockId: b.id,
-              },
-            ];
-          }
-
-          return [];
-        })
-        .reduce(deduplicateColumnResults, []);
-    }
+    (results: NotebookResults, filterForBlockId?: string) =>
+      getAllColumns(this, results, filterForBlockId)
   );
 
   public getColumnNameDefinedInBlock$ = listenerHelper(

@@ -12,7 +12,7 @@ const isSourceLiveConnection = (
     if (indexOfTypeColumn >= 0) {
       const result = computer.getBlockIdResult(autoCompleteName.blockId);
       return (
-        (result.result as Result.Result<'table'>)?.value?.[
+        (result.result as Result.Result<'materialized-table'>)?.value?.[
           indexOfTypeColumn
         ]?.[0] === 'dbconn'
       );
