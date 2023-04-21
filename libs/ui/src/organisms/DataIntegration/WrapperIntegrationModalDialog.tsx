@@ -4,6 +4,7 @@ import { noop } from '@decipad/utils';
 import { cssVar, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
+import { DbOptions } from './DatabaseConnectionScreen';
 
 type Stages = 'pick-source' | 'connect' | 'create-query' | 'map';
 interface WrapperIntegrationModalDialogProps {
@@ -19,7 +20,7 @@ interface WrapperIntegrationModalDialogProps {
   onConnect: () => void;
   isConnectShown?: boolean;
   isConnectDisabled?: boolean;
-  isQueryEmpty?: boolean;
+  dbOptions?: DbOptions;
 }
 
 const buttonTitle = {
@@ -28,6 +29,26 @@ const buttonTitle = {
   'create-query': 'Execute Query',
   'execute-query': 'Continue to Preview and Map',
   map: 'Done',
+};
+
+const shouldDisableButton = (
+  tabStage: string,
+  dbOptions: DbOptions
+): boolean => {
+  const { query, connectionString, host } = dbOptions;
+  switch (tabStage) {
+    case 'pick-source':
+      // TODO: fix this, it should return true if the "import file" field is empty
+      return true;
+    case 'create-query':
+      return !query;
+    case 'connect':
+      return !connectionString && !host;
+    case 'map':
+      return false;
+    default:
+      return true;
+  }
 };
 
 export const WrapperIntegrationModalDialog: FC<
@@ -42,7 +63,7 @@ export const WrapperIntegrationModalDialog: FC<
   tabStage = 'pick-source',
   onTabClick = noop,
   children,
-  isQueryEmpty = true,
+  dbOptions,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -61,7 +82,7 @@ export const WrapperIntegrationModalDialog: FC<
             >
               Connection
             </div>
-            {!isQueryEmpty && (
+            {!dbOptions?.query && (
               <div
                 {...(tabStage === 'map' && { 'aria-selected': true })}
                 onClick={() => onTabClick('map')}
@@ -72,21 +93,20 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         )}
         <div css={iconStyles}>
-          <div>
+          <div role="button" onClick={onAbort}>
             <Close />
           </div>
         </div>
       </div>
       {children}
       <div css={bottomBarStyles}>
-        {tabStage === 'pick-source' ||
-          (tabStage === 'connect' && (
-            <div>
-              <Button type="primary" onClick={onAbort}>
-                Abort
-              </Button>
-            </div>
-          ))}
+        {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
+          <div>
+            <Button type="primary" onClick={onAbort}>
+              Abort
+            </Button>
+          </div>
+        )}
         <div>
           <Button type="text">Contact Support</Button>
         </div>
@@ -94,10 +114,13 @@ export const WrapperIntegrationModalDialog: FC<
           <div css={connectStyles}>
             <Button
               type="primaryBrand"
-              disabled={isConnectDisabled}
+              disabled={
+                isConnectDisabled ||
+                (dbOptions && shouldDisableButton(tabStage, dbOptions))
+              }
               onClick={tabStage !== 'map' ? onConnect : onAbort}
             >
-              {tabStage === 'create-query' && !isQueryEmpty
+              {tabStage === 'create-query' && !dbOptions?.query
                 ? buttonTitle['execute-query']
                 : buttonTitle[tabStage]}
             </Button>

@@ -197,7 +197,7 @@ export const AddConnection: FC = () => {
         tabStage={store.stage}
         onTabClick={store.setStage}
         onAbort={store.abort}
-        isQueryEmpty={!store.dbOptions.query}
+        dbOptions={store.dbOptions}
       >
         {store.stage === 'pick-source' ? (
           <IntegrationModalDialog
