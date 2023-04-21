@@ -10,7 +10,6 @@ type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
 type States = {
   connectionState: { type: 'success' | 'error'; message: string } | undefined;
   queryState: { type: 'success' | 'error'; message: string } | undefined;
-  previewData?: any;
 };
 
 interface CreateDataStore {
@@ -37,10 +36,6 @@ interface CreateDataStore {
 
   /** Partially reset the store */
   abort: () => void;
-
-  /** we need to setup some data for the preview screen */
-  previewData: any;
-  setPreviewData: (d: any) => void;
 }
 
 const initialDbOptions: CreateDataStore['dbOptions'] = {
@@ -110,9 +105,6 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
       dbOptions: cloneDeep(initialDbOptions),
       open: false,
     })),
-
-  previewData: [],
-  setPreviewData: (d) => set(() => ({ previewData: d })),
 }));
 
 /**
@@ -144,13 +136,14 @@ export async function attemptConnection(
  * Queries the backend for the external data, to check if query is valid.
  * Returns an error State @see States.
  */
-export async function fetchQuery(url: string, query: string): Promise<any> {
+export async function fetchQuery(
+  url: string,
+  query: string
+): Promise<States['queryState']> {
   const queryRes = await fetch(url, {
     body: query,
     method: 'POST',
   });
-
-  const previewData = await queryRes.json();
 
   if (!queryRes.ok) {
     const err = await errorFromFetchResult(queryRes);
@@ -163,7 +156,6 @@ export async function fetchQuery(url: string, query: string): Promise<any> {
   return {
     type: 'success',
     message: 'Query executed successfully',
-    previewData,
   };
 }
 

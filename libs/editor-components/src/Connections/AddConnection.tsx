@@ -14,7 +14,7 @@ import { useSession } from 'next-auth/react';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { useEditorElements } from '../hooks';
 import { insertLiveConnection } from '../InteractiveParagraph';
-//import { insertLiveQueryBelow } from '../utils';
+import { insertLiveQueryBelow } from '../utils';
 import {
   attemptConnection,
   fetchQuery,
@@ -151,15 +151,14 @@ export const AddConnection: FC = () => {
       if (queryState?.type !== 'success') return;
 
       store.setStage('map');
-      store.setPreviewData(queryState.previewData);
 
-      /*insertLiveQueryBelow(
+      insertLiveQueryBelow(
         editor,
         [0],
         computer.getAvailableIdentifier.bind(computer),
         store.dbOptions.existingConn.id,
         store.dbOptions.query
-      );*/
+      );
     }
   }, [computer, editor, session.data?.user?.id, store, liveConnections]);
 
