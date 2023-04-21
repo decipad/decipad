@@ -107,7 +107,8 @@ export const createLazyOperationBase = async (
   const [dimensionIds, dimensions] = await uniqDimensions(args);
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
-  if ((await lazyOperation.dimensions()).length) {
+  const dimensionCount = (await lazyOperation.dimensions()).length;
+  if (!dimensionCount) {
     return lazyOperation;
   } else {
     return GeneratorColumn.fromGenerator(() => lazyOperation.lowLevelGet());
