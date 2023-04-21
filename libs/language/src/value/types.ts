@@ -21,7 +21,7 @@ export type ValueGenerator = AsyncGenerator<Value>;
 
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
   getData(): ResultColumn;
-  lowLevelGet(...keys: number[]): ValueGenerator;
+  lowLevelGet(...keys: number[]): Value;
 
   /** Useful when filtering or sorting.
    * By default the identity function is used and no index changes are assumed to exist */

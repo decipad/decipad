@@ -103,7 +103,7 @@ export const createLazyOperationBase = async (
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
   const dimensionCount = (await lazyOperation.dimensions()).length;
   console.log('dimension count', dimensionCount);
-  if (dimensionCount) {
+  if (dimensionCount > 0) {
     return lazyOperation;
   } else {
     if (dimensionCount === 0) {
