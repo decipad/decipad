@@ -48,6 +48,9 @@
     },
     {
       "path": "../graphql-client"
+    },
+    {
+      "path": "../editor-plugins"
     }
   ]
 }

@@ -5,7 +5,7 @@ import { cssVar, p15Medium } from '../../primitives';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
 
-type Stages = 'connect' | 'create-query' | 'map';
+type Stages = 'pick-source' | 'connect' | 'create-query' | 'map';
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
   title: string;
@@ -19,12 +19,14 @@ interface WrapperIntegrationModalDialogProps {
   onConnect: () => void;
   isConnectShown?: boolean;
   isConnectDisabled?: boolean;
+  isQueryEmpty?: boolean;
 }
 
 const buttonTitle = {
-  default: 'Connect',
-  connect: 'Execute Query',
-  'create-query': 'Continue to Preview & Map',
+  'pick-source': 'Connect',
+  connect: 'Connect',
+  'create-query': 'Execute Query',
+  'execute-query': 'Continue to Preview and Map',
   map: 'Done',
 };
 
@@ -37,12 +39,11 @@ export const WrapperIntegrationModalDialog: FC<
   onConnect,
   onAbort,
   showTabs = false,
-  tabStage = undefined,
+  tabStage = 'pick-source',
   onTabClick = noop,
   children,
+  isQueryEmpty = true,
 }) => {
-  console.log('tabStage: ', tabStage);
-
   return (
     <div css={wrapperStyles}>
       <div css={titleStyles}>
@@ -50,24 +51,24 @@ export const WrapperIntegrationModalDialog: FC<
         {showTabs && (
           <div css={tabStyles}>
             <div
-              {...(tabStage === 'connect' && { 'aria-selected': true })}
+              {...([
+                'connect',
+                'pick-source',
+                'create-query',
+                'execute-query',
+              ].includes(tabStage) && { 'aria-selected': true })}
               onClick={() => onTabClick('connect')}
             >
               Connection
             </div>
-            <div
-              {...(tabStage === 'create-query' && { 'aria-selected': true })}
-              onClick={() => onTabClick('create-query')}
-            >
-              Query
-            </div>
-
-            <div
-              {...(tabStage === 'map' && { 'aria-selected': true })}
-              onClick={() => onTabClick('map')}
-            >
-              Mapping
-            </div>
+            {!isQueryEmpty && (
+              <div
+                {...(tabStage === 'map' && { 'aria-selected': true })}
+                onClick={() => onTabClick('map')}
+              >
+                Mapping
+              </div>
+            )}
           </div>
         )}
         <div css={iconStyles}>
@@ -78,11 +79,14 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       {children}
       <div css={bottomBarStyles}>
-        <div>
-          <Button type="primary" onClick={onAbort}>
-            Abort
-          </Button>
-        </div>
+        {tabStage === 'pick-source' ||
+          (tabStage === 'connect' && (
+            <div>
+              <Button type="primary" onClick={onAbort}>
+                Abort
+              </Button>
+            </div>
+          ))}
         <div>
           <Button type="text">Contact Support</Button>
         </div>
@@ -91,9 +95,11 @@ export const WrapperIntegrationModalDialog: FC<
             <Button
               type="primaryBrand"
               disabled={isConnectDisabled}
-              onClick={onConnect}
+              onClick={tabStage !== 'map' ? onConnect : onAbort}
             >
-              {tabStage ? buttonTitle[tabStage] : buttonTitle.default}
+              {tabStage === 'create-query' && !isQueryEmpty
+                ? buttonTitle['execute-query']
+                : buttonTitle[tabStage]}
             </Button>
           </div>
         )}

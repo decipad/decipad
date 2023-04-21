@@ -7,11 +7,18 @@ import {
   IntegrationModalDialog,
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
-import { ELEMENT_LIVE_CONNECTION, useTEditorRef } from '@decipad/editor-types';
+import {
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_QUERY,
+  ImportElementSource,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
+import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { ExternalProvider } from '@decipad/graphql-client';
+import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/components/LiveQueryCore';
 import { useEditorElements } from '../hooks';
 import { insertLiveConnection } from '../InteractiveParagraph';
 import { insertLiveQueryBelow } from '../utils';
@@ -42,6 +49,12 @@ const providerTitle = {
 };
 
 export const AddConnection: FC = () => {
+  const liveResultWrapperStyles = css({
+    width: '740px',
+    paddingLeft: '32px',
+    paddingRight: '32px',
+  });
+
   const store = useConnectionStore();
 
   const editor = useTEditorRef();
@@ -49,6 +62,7 @@ export const AddConnection: FC = () => {
   const session = useSession();
 
   const liveConnections = useEditorElements(ELEMENT_LIVE_CONNECTION);
+  const liveQueries = useEditorElements(ELEMENT_LIVE_QUERY);
 
   const liveConnectionIDs: Array<[string, string]> = useMemo(
     () => liveConnections.map((v) => [v.id, getNodeString(v.children[0])]),
@@ -118,7 +132,7 @@ export const AddConnection: FC = () => {
       const liveConId = await insertLiveConnection({
         computer,
         editor,
-        source: store.connectionType,
+        source: store.connectionType as ImportElementSource,
         url: connectionString,
       });
 
@@ -162,6 +176,15 @@ export const AddConnection: FC = () => {
     }
   }, [computer, editor, session.data?.user?.id, store, liveConnections]);
 
+  const currentQuery = useMemo(
+    () =>
+      liveQueries.find(
+        (liveCon) =>
+          liveCon.connectionBlockId === store.dbOptions.existingConn.id
+      ),
+    [liveQueries, store]
+  );
+
   return (
     <Dialog open={store.open} setOpen={store.changeOpen}>
       <WrapperIntegrationModalDialog
@@ -170,9 +193,11 @@ export const AddConnection: FC = () => {
         isConnectDisabled={false}
         title={connectionTitle}
         showTabs={store.stage !== 'pick-source'}
-        tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
+        //  tabStage={store.stage !== 'pick-source' ? store.stage : undefined}
+        tabStage={store.stage}
         onTabClick={store.setStage}
         onAbort={store.abort}
+        isQueryEmpty={!store.dbOptions.query}
       >
         {store.stage === 'pick-source' ? (
           <IntegrationModalDialog
@@ -198,7 +223,7 @@ export const AddConnection: FC = () => {
             setValues={store.setDbOptions}
             provider={store.connectionType}
           />
-        ) : store.stage === 'create-query' ? (
+        ) : ['create-query', 'execute-query'].includes(store.stage) ? (
           <DatabaseQuery
             connection={store.states.connectionState?.type}
             query={store.dbOptions.query}
@@ -210,11 +235,13 @@ export const AddConnection: FC = () => {
             message={store.states.queryState?.message}
             state={store.states.queryState?.type}
           />
-        ) : store.stage === 'map' ? (
-          // <LiveConnectionResult
-          // result={}
-          // ></LiveConnectionResult>
-          <div>soon</div>
+        ) : store.stage === 'map' && currentQuery ? (
+          <div css={liveResultWrapperStyles}>
+            <LiveQueryCore
+              element={currentQuery}
+              deleted={false}
+            ></LiveQueryCore>
+          </div>
         ) : (
           <></>
         )}

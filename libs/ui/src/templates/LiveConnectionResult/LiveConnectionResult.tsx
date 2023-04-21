@@ -27,8 +27,6 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   onChangeColumnType = noop,
   element,
 }) => {
-  console.log('result.type: ', result.type);
-
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : (
