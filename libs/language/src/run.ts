@@ -77,10 +77,7 @@ export const runAST = async (
   }
 
   const results = await run([block], [0], new Realm(ctx));
-  console.log('RESULTS', results);
   const [value] = await Promise.all(results.map(materializeResult));
-
-  console.log('VALUE:', value);
 
   validateResult(type, value);
 

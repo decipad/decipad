@@ -85,10 +85,9 @@ export const automapValues = (
   mapFn: (
     values: Value.Value[],
     types: Type[]
-  ) => Value.Value | Promise<Value.Value>,
+  ) => Promise<Value.Value> | Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Promise<Value.Value> => {
-  console.log('automapValues', argValues);
+): Promise<Value.Value> | Value.Value => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
@@ -101,14 +100,13 @@ export const automapValues = (
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
-    console.log('creating lazy operation');
     return createLazyOperation(mapFnAndTypes, argValues, argTypes);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);
 
     if (whichToReduce.every((doReduce) => doReduce === false)) {
       // Reduce nothing -- input dimensions are correct
-      return Promise.resolve(mapFn(argValues, argTypes));
+      return mapFn(argValues, argTypes);
     } else {
       throw new Error(
         'panic: Operating upon multiple dimensional values is not supported yet'
@@ -165,7 +163,7 @@ export const automapValuesForReducer = async (
   mapFn: (
     values: Value.Value[],
     types: Type[]
-  ) => Value.Value | Promise<Value.Value>
+  ) => Promise<Value.Value> | Value.Value
 ): Promise<Value.Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
@@ -178,17 +176,15 @@ export const automapValuesForReducer = async (
       argValue,
       'reducers always take columnar arguments'
     );
-
-    const gen = (start?: number, end?: number) =>
-      map(argCol.values(start, end), (v) =>
-        automapValuesForReducer(
-          argType.reduced(),
-          Value.getColumnLike(v),
-          mapFn
-        )
-      );
     return Value.Column.fromGenerator(
-      gen,
+      (start?: number, end?: number) =>
+        map(argCol.values(start, end), (v) =>
+          automapValuesForReducer(
+            argType.reduced(),
+            Value.getColumnLike(v),
+            mapFn
+          )
+        ),
       (await argCol.dimensions()).slice(1)
     );
   }

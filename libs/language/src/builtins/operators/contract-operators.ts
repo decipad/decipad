@@ -5,7 +5,6 @@ export const contractOperators: Record<string, BuiltinSpec> = {
   assert: {
     argCount: 1,
     fn: ([preconditionMet]) => {
-      console.log('ASSERT', JSON.stringify(preconditionMet));
       if (!preconditionMet) {
         throw new RuntimeError('User defined pre-condition was not met');
       }

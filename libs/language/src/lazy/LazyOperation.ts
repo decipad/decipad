@@ -1,15 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
-import { from, fromGeneratorPromise } from '@decipad/generator-utils';
+import { all, from, fromGeneratorPromise } from '@decipad/generator-utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
-import {
-  ColumnLikeValue,
-  GeneratorColumn,
-  isColumnLike,
-  Value,
-  ValueGenerator,
-} from '../value';
+import { GeneratorColumn, isColumnLike, Value, ValueGenerator } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -103,14 +97,17 @@ const LazyOperation = implementColumnLike(
 export const createLazyOperationBase = async (
   op: OperationFunction,
   args: HypercubeArg[]
-): Promise<ColumnLikeValue> => {
+): Promise<Value> => {
   const [dimensionIds, dimensions] = await uniqDimensions(args);
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
   const dimensionCount = (await lazyOperation.dimensions()).length;
-  if (!dimensionCount) {
+  if (dimensionCount) {
     return lazyOperation;
   } else {
+    if (dimensionCount === 0) {
+      return (await all(lazyOperation.lowLevelGet()))[0];
+    }
     return GeneratorColumn.fromGenerator(() => lazyOperation.lowLevelGet());
   }
 };
@@ -119,7 +116,7 @@ export const createLazyOperation = async (
   op: OperationFunction,
   argValues: Value[],
   argTypes: Type[]
-): Promise<ColumnLikeValue> => {
+) => {
   const args = zip(argValues, argTypes).map(getHypercubeArg);
   return createLazyOperationBase(op, args);
 };

@@ -65,53 +65,61 @@ describe.each(
 
   it('can get its contents with lowLevelGet and atIndex', async () => {
     expect(
-      (await all((await lazyThing).lowLevelGet(0))).map(getData)
+      (await all(getColumnLike(await lazyThing).lowLevelGet(0))).map(getData)
     ).toMatchInlineSnapshot();
     expect(
-      (await all((await lazyThing).lowLevelGet(2))).map(getData)
+      (await all(getColumnLike(await lazyThing).lowLevelGet(2))).map(getData)
     ).toMatchInlineSnapshot();
 
-    expect((await (await lazyThing).atIndex(0))?.getData()?.valueOf()).toEqual(
-      1
-    );
-    expect((await (await lazyThing).atIndex(2))?.getData()?.valueOf()).toEqual(
-      3
-    );
+    expect(
+      (await getColumnLike(await lazyThing).atIndex(0))?.getData()?.valueOf()
+    ).toEqual(1);
+    expect(
+      (await getColumnLike(await lazyThing).atIndex(2))?.getData()?.valueOf()
+    ).toEqual(3);
   });
 
   it('bound checks', async () => {
     await expect(async () =>
-      (await lazyThing).lowLevelGet(-1)
+      getColumnLike(await lazyThing).lowLevelGet(-1)
     ).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(4)
+      getColumnLike(await lazyThing).lowLevelGet(4)
     ).rejects.toThrow();
 
-    await expect(async () => (await lazyThing).atIndex(-1)).rejects.toThrow();
-    await expect(async () => (await lazyThing).atIndex(4)).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).atIndex(-1)
+    ).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).atIndex(4)
+    ).rejects.toThrow();
   });
 
   it('validasync async ates keys in lowLevelGet', async () => {
     // Too few coordinates
-    await expect(async () => (await lazyThing).lowLevelGet()).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).lowLevelGet()
+    ).rejects.toThrow();
 
     // Too many coordinates
     await expect(async () =>
-      (await lazyThing).lowLevelGet(0, 0)
+      getColumnLike(await lazyThing).lowLevelGet(0, 0)
     ).rejects.toThrow();
   });
 
   it('contains a .dimensions property', async () => {
-    expect((await lazyThing).dimensions).toEqual([{ dimensionLength: 3 }]);
+    expect(getColumnLike(await lazyThing).dimensions).toEqual([
+      { dimensionLength: 3 },
+    ]);
   });
 
   it('contains .rowCount', async () => {
-    expect(await (await lazyThing).rowCount()).toEqual(3);
+    expect(await getColumnLike(await lazyThing).rowCount()).toEqual(3);
   });
 
   it('contains .values', async () => {
     const numericValues = all(
-      map((await lazyThing).values(), (value) =>
+      map(getColumnLike(await lazyThing).values(), (value) =>
         (value as NumberValue).value.valueOf()
       )
     );
@@ -206,63 +214,89 @@ describe.each(
   });
 
   it('can get its contents with lowLevelGet and atIndex', async () => {
-    expect(nums(await all((await lazyThing).lowLevelGet(0, 0)))).toEqual(1);
-    expect(nums(await all((await lazyThing).lowLevelGet(0, 2)))).toEqual(3);
-    expect(nums(await all((await lazyThing).lowLevelGet(1, 0)))).toEqual(4);
-    expect(nums(await all((await lazyThing).lowLevelGet(1, 2)))).toEqual(6);
+    expect(
+      nums(await all(getColumnLike(await lazyThing).lowLevelGet(0, 0)))
+    ).toEqual(1);
+    expect(
+      nums(await all(getColumnLike(await lazyThing).lowLevelGet(0, 2)))
+    ).toEqual(3);
+    expect(
+      nums(await all(getColumnLike(await lazyThing).lowLevelGet(1, 0)))
+    ).toEqual(4);
+    expect(
+      nums(await all(getColumnLike(await lazyThing).lowLevelGet(1, 2)))
+    ).toEqual(6);
 
-    expect(nums(await (await lazyThing).atIndex(0))).toEqual([1, 2, 3]);
-    expect(nums(await (await lazyThing).atIndex(1))).toEqual([4, 5, 6]);
+    expect(nums(await getColumnLike(await lazyThing).atIndex(0))).toEqual([
+      1, 2, 3,
+    ]);
+    expect(nums(await getColumnLike(await lazyThing).atIndex(1))).toEqual([
+      4, 5, 6,
+    ]);
 
     expect(
-      nums(await getColumnLike(await (await lazyThing).atIndex(0)).atIndex(1))
+      nums(
+        await getColumnLike(
+          await getColumnLike(await lazyThing).atIndex(0)
+        ).atIndex(1)
+      )
     ).toEqual(2);
     expect(
-      nums(await getColumnLike(await (await lazyThing).atIndex(1)).atIndex(1))
+      nums(
+        await getColumnLike(
+          await getColumnLike(await lazyThing).atIndex(1)
+        ).atIndex(1)
+      )
     ).toEqual(5);
   });
 
   it('bound-checks', async () => {
     await expect(async () =>
-      (await lazyThing).lowLevelGet(-1)
+      getColumnLike(await lazyThing).lowLevelGet(-1)
     ).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(4)
+      getColumnLike(await lazyThing).lowLevelGet(4)
     ).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(0, -1)
+      getColumnLike(await lazyThing).lowLevelGet(0, -1)
     ).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(4, 0)
+      getColumnLike(await lazyThing).lowLevelGet(4, 0)
     ).rejects.toThrow();
-    await expect(async () => (await lazyThing).atIndex(-1)).rejects.toThrow();
-    await expect(async () => (await lazyThing).atIndex(4)).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).atIndex(-1)
+    ).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).atIndex(4)
+    ).rejects.toThrow();
   });
 
   it('validates keys in lowLevelGet', async () => {
-    await expect(async () => (await lazyThing).lowLevelGet()).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(1)
+      getColumnLike(await lazyThing).lowLevelGet()
     ).rejects.toThrow();
     await expect(async () =>
-      (await lazyThing).lowLevelGet(1, 2, 3)
+      getColumnLike(await lazyThing).lowLevelGet(1)
+    ).rejects.toThrow();
+    await expect(async () =>
+      getColumnLike(await lazyThing).lowLevelGet(1, 2, 3)
     ).rejects.toThrow();
   });
 
   it('contains a .dimensions property', async () => {
-    expect(await (await lazyThing).dimensions()).toEqual([
+    expect(await getColumnLike(await lazyThing).dimensions()).toEqual([
       { dimensionLength: 2 },
       { dimensionLength: 3 },
     ]);
   });
 
   it('contains .rowCount', async () => {
-    expect(await (await lazyThing).rowCount()).toEqual(2);
+    expect(await getColumnLike(await lazyThing).rowCount()).toEqual(2);
   });
 
   it('contains .values', async () => {
     const numericValues = await all(
-      map((await lazyThing).values(), (v) => nums(v.getData()))
+      map(getColumnLike(await lazyThing).values(), (v) => nums(v.getData()))
     );
     expect(numericValues).toEqual([
       [1, 2, 3],

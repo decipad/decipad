@@ -98,7 +98,6 @@ export class StringValue implements Value {
 export class BooleanValue implements Value {
   value: boolean;
   constructor(value: boolean) {
-    console.log('constructing boolean value', value);
     this.value = value;
   }
 

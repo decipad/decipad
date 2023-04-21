@@ -5,7 +5,7 @@ import {
   uniqDimensions,
   HypercubeArg,
 } from './LazyOperation';
-import { NumberValue, fromJS, Value, ColumnLikeValue } from '../value';
+import { NumberValue, fromJS, Value, getColumnLike } from '../value';
 import { getInstanceof } from '../utils';
 
 import { hcArg } from './testUtils';
@@ -15,7 +15,7 @@ type WithLazyOperationArgs = {
 };
 
 const getArgs = async (
-  val: ColumnLikeValue | Promise<ColumnLikeValue>
+  val: Value | Promise<Value>
 ): Promise<HypercubeArg[]> => {
   return ((await val) as unknown as WithLazyOperationArgs).args;
 };
@@ -46,20 +46,24 @@ describe('nesting', () => {
   );
 
   it('can lowLevelGet into nested hypercubes', async () => {
-    const nested2 = await createLazyOperationBase(
-      op((a) => a.add(N(100))),
-      [[await multiDimX, ['X']]]
+    const nested2 = getColumnLike(
+      await createLazyOperationBase(
+        op((a) => a.add(N(100))),
+        [[await multiDimX, ['X']]]
+      )
     );
     expect(
       (await all(nested2.lowLevelGet(0))).map((value) => value.getData())
     ).toEqual(N(101));
 
-    const nested3 = await createLazyOperationBase(
-      op((a, b) => a.mul(N(100)).add(b)),
-      [
-        [await multiDimX, ['X']],
-        [await multiDimX, ['X']],
-      ]
+    const nested3 = getColumnLike(
+      await createLazyOperationBase(
+        op((a, b) => a.mul(N(100)).add(b)),
+        [
+          [await multiDimX, ['X']],
+          [await multiDimX, ['X']],
+        ]
+      )
     );
     expect(
       (await all(nested3.lowLevelGet(0))).map((value) => value.getData())
