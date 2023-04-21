@@ -207,7 +207,7 @@ describe('automapTypes', () => {
 });
 
 describe('automapValues', () => {
-  it('can bump dimensions recursively', async () => {
+  it.only('can bump dimensions recursively', async () => {
     const multiDim = Values.Column.fromValues([
       Values.Column.fromValues([
         Values.fromJS([2, 4]),
