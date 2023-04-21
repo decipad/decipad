@@ -1,8 +1,8 @@
 import { FC, ReactNode } from 'react';
+import { Spinner } from '@decipad/ui';
 import { AggregationKind, Column } from '../../types';
 import { useDataViewLayoutData } from '../../hooks';
 import { NestedGroups } from './NestedGroups';
-import { Spinner } from '@decipad/ui';
 
 export interface DataViewDataAlternatedRotationLayoutProps {
   tableName: string;
