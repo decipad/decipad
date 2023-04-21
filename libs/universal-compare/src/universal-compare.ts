@@ -17,6 +17,8 @@ export type Comparable =
   | undefined
   | DeciNumber
   | DeciNumberInput
+  // eslint-disable-next-line @typescript-eslint/ban-types
+  | Function
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */

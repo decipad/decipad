@@ -17,6 +17,17 @@ export type ResultTable = Array<ResultColumn>;
 export type ResultMaterializedTable = ResultMaterializedColumn[];
 export type ResultUnknown = symbol;
 
+export type OneMaterializedResult =
+  | ResultNumber
+  | ResultString
+  | ResultBoolean
+  | ResultDate
+  | ResultRange
+  | ResultMaterializedColumn
+  | ResultRow
+  | ResultMaterializedTable
+  | ResultUnknown;
+
 export type OneResult =
   | ResultNumber
   | ResultString

@@ -12,6 +12,8 @@ export type Comparable =
   | undefined
   | DeciNumber
   | DeciNumberInput
+  // eslint-disable-next-line @typescript-eslint/ban-types
+  | Function
   | ReadonlyArray<Comparable>;
 
 export type ColumnLikeResult<T extends Comparable = Comparable> = ColumnLike<T>;
