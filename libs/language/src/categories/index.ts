@@ -5,10 +5,10 @@ import { ColumnLikeValue, getColumnLike } from '../value';
 import { buildType as t, InferError, Type } from '../type';
 import { getIdentifierString } from '../utils';
 
-export const inferCategories = (
+export const inferCategories = async (
   ctx: Context,
   category: AST.Categories
-): Type => {
+): Promise<Type> => {
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('category'));
   }
@@ -16,7 +16,7 @@ export const inferCategories = (
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
-  const contents = inferExpression(ctx, contentsExp);
+  const contents = await inferExpression(ctx, contentsExp);
 
   const theSet = contents
     .isColumn()

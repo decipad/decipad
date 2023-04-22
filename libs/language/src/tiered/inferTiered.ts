@@ -13,19 +13,19 @@ const isPredicate = (exp: AST.Expression): boolean => {
   return false;
 };
 
-const inferTieredDef = (
+const inferTieredDef = async (
   initialType: Type,
   ctx: Context,
   def: AST.TieredDef
-): Type => {
-  return ctx.stack.withPushSync(() => {
+): Promise<Type> => {
+  return ctx.stack.withPushSync(async () => {
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
 
     const [condition, result] = def.args;
     let conditionType: Type | undefined;
     if (!isPredicate(condition)) {
-      conditionType = inferExpression(ctx, condition)
+      conditionType = (await inferExpression(ctx, condition))
         .isScalar('number')
         .sameAs(initialType);
     }
@@ -37,9 +37,12 @@ const inferTieredDef = (
   });
 };
 
-export const inferTiered = (ctx: Context, node: AST.Tiered): Type => {
+export const inferTiered = async (
+  ctx: Context,
+  node: AST.Tiered
+): Promise<Type> => {
   const [initial, ...tieredDefs] = node.args;
-  const argType = inferExpression(ctx, initial);
+  const argType = await inferExpression(ctx, initial);
   if (argType.errorCause || argType.pending) {
     return argType;
   }
@@ -51,7 +54,9 @@ export const inferTiered = (ctx: Context, node: AST.Tiered): Type => {
   if (!tieredDefs.length) {
     return t.impossible('tiered definitions are empty');
   }
-  return tieredDefs
-    .map((def) => inferTieredDef(argTypeNumber, ctx, def))
-    .reduce((type, other) => type.sameAs(other));
+  return (
+    await Promise.all(
+      tieredDefs.map((def) => inferTieredDef(argTypeNumber, ctx, def))
+    )
+  ).reduce((type, other) => type.sameAs(other));
 };

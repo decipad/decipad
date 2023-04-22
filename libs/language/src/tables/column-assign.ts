@@ -9,7 +9,7 @@ import { inferTableColumn } from './inference';
 import { evaluateTableColumn } from './evaluate';
 import { shouldEvaluate } from './shouldEvaluate';
 
-export const inferColumnAssign = (
+export const inferColumnAssign = async (
   ctx: Context,
   assign: AST.TableColumnAssign
 ) => {
@@ -33,7 +33,7 @@ export const inferColumnAssign = (
 
   const newColumnAtParentIndex = getDefined(table.columnNames).length;
 
-  const newColumn = inferTableColumn(ctx, {
+  const newColumn = await inferTableColumn(ctx, {
     columnAst: assign,
     tableName,
     columnName,

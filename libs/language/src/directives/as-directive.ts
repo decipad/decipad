@@ -43,11 +43,11 @@ function multiplyUnitMultipliersIfNeedsEnforcing(
   );
 }
 
-export const getType: DirectiveImpl<AST.AsDirective>['getType'] = (
+export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
   ctx,
   { args: [, expr, unitExpr] }
-): Type => {
-  const expressionType = inferExpression(ctx, expr);
+): Promise<Type> => {
+  const expressionType = await inferExpression(ctx, expr);
   if (expressionType.errorCause) {
     return expressionType;
   }
@@ -58,7 +58,9 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = (
     });
   }
 
-  const unitExpressionType = inferExpression(ctx, unitExpr).isScalar('number');
+  const unitExpressionType = (await inferExpression(ctx, unitExpr)).isScalar(
+    'number'
+  );
   if (unitExpressionType.errorCause) {
     return unitExpressionType;
   }

@@ -69,10 +69,10 @@ export const matchTargets = async (
   }
 };
 
-export const inferMatchers = (
+export const inferMatchers = async (
   ctx: Context,
   matchers: AST.MatrixMatchers
-): Type => {
+): Promise<Type> => {
   const matcher = getOnly(matchers.args);
   const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
 
@@ -94,7 +94,7 @@ export const inferMatchers = (
     return dimension.reduced().isPrimitive();
   } else {
     // VariableName[DimensionName == "Needle"]
-    return inferExpression(ctx, needleExp)
+    return (await inferExpression(ctx, needleExp))
       .isPrimitive()
       .sameAs(dimension.reduced());
   }

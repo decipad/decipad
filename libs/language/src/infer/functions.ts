@@ -17,11 +17,11 @@ export function inferFunctionDefinition(
   return t.functionPlaceholder(fName, args.args.length);
 }
 
-export const inferFunction = (
+export const inferFunction = async (
   ctx: Context,
   func: AST.FunctionDefinition,
   givenArguments: Type[]
-): Type => {
+): Promise<Type> => {
   return ctx.stack.withPushCallSync(() => {
     const [fName, fArgs, fBody] = func.args;
 
@@ -52,10 +52,15 @@ export const inferFunction = (
 /** set while calling a function to avoid infinite recursion */
 const isCurrentlyCallingFunctions = new Set<string>();
 
-export function inferFunctionCall(ctx: Context, expr: AST.FunctionCall): Type {
+export async function inferFunctionCall(
+  ctx: Context,
+  expr: AST.FunctionCall
+): Promise<Type> {
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
-  const givenArguments: Type[] = fArgs.map((arg) => inferExpression(ctx, arg));
+  const givenArguments = await Promise.all(
+    fArgs.map((arg) => inferExpression(ctx, arg))
+  );
 
   // pending is contagious
   const pending = givenArguments.find(typeIsPending);
