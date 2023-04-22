@@ -1,4 +1,4 @@
-import { firstOrUndefined, maxOf, skip } from '@decipad/generator-utils';
+import { firstOrUndefined, slice } from '@decipad/generator-utils';
 import { ColumnLike } from './ColumnLike';
 
 export class ColumnSlice<TValue> implements ColumnLike<TValue> {
@@ -24,10 +24,7 @@ export class ColumnSlice<TValue> implements ColumnLike<TValue> {
     if (end < start) {
       throw new Error('skip needs to be >= start');
     }
-    return maxOf(
-      skip(this.sourceColumn.values(this.begin, this.end), start),
-      end - start
-    );
+    return slice(this.sourceColumn.values(this.begin, this.end), start, end);
   }
 
   atIndex(i: number) {
