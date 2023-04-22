@@ -46,7 +46,7 @@ export const contiguousSlices = async <TValue>(
   }
 
   const rowCount = await column.rowCount();
-  if (nextSliceBeginsAt <= rowCount - 1) {
+  if (nextSliceBeginsAt < rowCount) {
     slices.push([nextSliceBeginsAt, rowCount - 1]);
   }
 
