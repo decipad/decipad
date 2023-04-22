@@ -34,7 +34,6 @@ const compareToNumber = (a: Comparable, b: Comparable): number | bigint => {
   if (a === UnknownValue) {
     return -1;
   }
-  Promise<number | bigint>;
   if (b === UnknownValue) {
     return 1;
   }

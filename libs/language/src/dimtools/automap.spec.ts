@@ -207,7 +207,7 @@ describe('automapTypes', () => {
 });
 
 describe('automapValues', () => {
-  it.only('can bump dimensions recursively', async () => {
+  it('can bump dimensions recursively', async () => {
     const multiDim = Values.Column.fromValues([
       Values.Column.fromValues([
         Values.fromJS([2, 4]),
@@ -589,7 +589,9 @@ describe('automapValues', () => {
       await materializeResult(
         (await automapValues([col], [colVal], callee)).getData()
       )
-    ).toEqual(Values.Column.fromValues([otherTable]).getData());
+    ).toEqual(
+      await materializeResult(Values.Column.fromValues([otherTable]).getData())
+    );
     expect(callee).toHaveBeenCalledWith([tableVal], [table]);
     callee.mockClear();
   });
@@ -672,13 +674,15 @@ describe('automap for reducers', () => {
       const oneDeeValue = Values.fromJS([1, 2]);
 
       expect(
-        (
-          await automapValuesForReducer(
-            oneDeeType,
-            oneDeeValue as Values.Column,
-            sum
-          )
-        )?.getData()
+        await materializeResult(
+          (
+            await automapValuesForReducer(
+              oneDeeType,
+              oneDeeValue as Values.Column,
+              sum
+            )
+          )?.getData()
+        )
       ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
