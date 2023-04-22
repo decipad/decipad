@@ -1,5 +1,4 @@
 import DeciNumber, { N } from '@decipad/number';
-import { all } from '@decipad/generator-utils';
 import {
   createLazyOperationBase,
   uniqDimensions,
@@ -52,9 +51,7 @@ describe('nesting', () => {
         [[await multiDimX, ['X']]]
       )
     );
-    expect(
-      (await all(nested2.lowLevelGet(0))).map((value) => value.getData())
-    ).toEqual(N(101));
+    expect((await nested2.lowLevelGet(0)).getData()).toEqual(N(101));
 
     const nested3 = getColumnLike(
       await createLazyOperationBase(
@@ -65,9 +62,7 @@ describe('nesting', () => {
         ]
       )
     );
-    expect(
-      (await all(nested3.lowLevelGet(0))).map((value) => value.getData())
-    ).toEqual(N(101));
+    expect((await nested3.lowLevelGet(0)).getData()).toEqual(N(101));
     expect(nested3.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(101),

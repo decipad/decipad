@@ -6,13 +6,7 @@ import {
   FilteredColumn as FilteredColumnBase,
 } from '@decipad/column';
 import { DeepReadonly } from 'utility-types';
-import {
-  count,
-  first,
-  firstOrUndefined,
-  from,
-  fromGeneratorPromise,
-} from '@decipad/generator-utils';
+import { count, first, firstOrUndefined, from } from '@decipad/generator-utils';
 import { Result, Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
@@ -196,12 +190,8 @@ export class Column implements ColumnLikeValue {
     }
   }
 
-  private async _lowLevelGet(...keys: number[]) {
+  async lowLevelGet(...keys: number[]) {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
-  }
-
-  public lowLevelGet(...keys: number[]) {
-    return fromGeneratorPromise(this._lowLevelGet(...keys));
   }
 
   /**
@@ -275,7 +265,7 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   public lowLevelGet(...keys: number[]) {
-    return fromGeneratorPromise(this._lowLevelGet(...keys));
+    return this._lowLevelGet(...keys);
   }
 
   atIndex(i: number): Promise<Value | undefined> {
@@ -311,12 +301,8 @@ export class MappedColumn
     return columnValueToResultValue(this);
   }
 
-  private async _lowLevelGet(...keys: number[]) {
+  async lowLevelGet(...keys: number[]) {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
-  }
-
-  public lowLevelGet(...keys: number[]) {
-    return fromGeneratorPromise(this._lowLevelGet(...keys));
   }
 
   async dimensions() {
@@ -367,7 +353,7 @@ export class FilteredColumn
   }
 
   public lowLevelGet(...keys: number[]) {
-    return fromGeneratorPromise(this._lowLevelGet(...keys));
+    return this._lowLevelGet(...keys);
   }
 
   async dimensions() {

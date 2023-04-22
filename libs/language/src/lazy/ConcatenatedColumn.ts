@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import { fromGeneratorPromise } from '@decipad/generator-utils';
 import { Dimension, lowLevelGet } from '.';
 import { getLabelIndex } from '../dimtools';
 import { ColumnLikeValue } from '../value';
@@ -30,7 +29,7 @@ const ConcatenatedColumn = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    private async _lowLevelGet(...keys: number[]) {
+    async lowLevelGet(...keys: number[]) {
       const [firstKey, ...restKeys] = keys;
       const col1RowCount = await this.column1.rowCount();
 
@@ -39,10 +38,6 @@ const ConcatenatedColumn = implementColumnLike(
         : this.column2.atIndex(firstKey - col1RowCount));
 
       return lowLevelGet(item, restKeys);
-    }
-
-    lowLevelGet(...keys: number[]) {
-      return fromGeneratorPromise(this._lowLevelGet(...keys));
     }
 
     async indexToLabelIndex(concatenatedIndex: number) {

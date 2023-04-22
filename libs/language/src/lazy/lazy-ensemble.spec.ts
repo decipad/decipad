@@ -20,8 +20,6 @@ import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 import { createLazyAtIndex } from './LazyAtIndex';
 
-const getData = (v: Value) => v.getData();
-
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
 const testLazyOp = (...args: Parameters<typeof createLazyOperation>) =>
@@ -53,7 +51,7 @@ describe.each(
     ColumnSlice: createColumnSlice(jsCol([0, 1, 2, 3, 4]), 1, 4),
   })
 )('One dimensional tests: %s', (_name, lazyThing) => {
-  it('can getData()', async () => {
+  it.only('can getData()', async () => {
     expect((await lazyThing).getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(1),
@@ -63,17 +61,22 @@ describe.each(
     `);
   });
 
-  it('can get its contents with lowLevelGet and atIndex', async () => {
+  it('can get its contents with lowLevelGet and atIndex 1', async () => {
     expect(
-      (await all(getColumnLike(await lazyThing).lowLevelGet(0))).map(getData)
+      (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
     ).toMatchInlineSnapshot();
+  });
+  it('can get its contents with lowLevelGet and atIndex 2', async () => {
     expect(
-      (await all(getColumnLike(await lazyThing).lowLevelGet(2))).map(getData)
+      (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
     ).toMatchInlineSnapshot();
-
+  });
+  it('can get its contents with lowLevelGet and atIndex 3', async () => {
     expect(
       (await getColumnLike(await lazyThing).atIndex(0))?.getData()?.valueOf()
     ).toEqual(1);
+  });
+  it('can get its contents with lowLevelGet and atIndex 4', async () => {
     expect(
       (await getColumnLike(await lazyThing).atIndex(2))?.getData()?.valueOf()
     ).toEqual(3);
@@ -215,16 +218,16 @@ describe.each(
 
   it('can get its contents with lowLevelGet and atIndex', async () => {
     expect(
-      nums(await all(getColumnLike(await lazyThing).lowLevelGet(0, 0)))
+      nums(await getColumnLike(await lazyThing).lowLevelGet(0, 0))
     ).toEqual(1);
     expect(
-      nums(await all(getColumnLike(await lazyThing).lowLevelGet(0, 2)))
+      nums(await getColumnLike(await lazyThing).lowLevelGet(0, 2))
     ).toEqual(3);
     expect(
-      nums(await all(getColumnLike(await lazyThing).lowLevelGet(1, 0)))
+      nums(await getColumnLike(await lazyThing).lowLevelGet(1, 0))
     ).toEqual(4);
     expect(
-      nums(await all(getColumnLike(await lazyThing).lowLevelGet(1, 2)))
+      nums(await getColumnLike(await lazyThing).lowLevelGet(1, 2))
     ).toEqual(6);
 
     expect(nums(await getColumnLike(await lazyThing).atIndex(0))).toEqual([

@@ -1,6 +1,5 @@
 import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
-import { first } from '@decipad/generator-utils';
 import { ColumnLikeValue, Value } from '../value';
 import { MinimalTensor } from './types';
 import { columnValueToResultValue } from '../value/columnValueToResultValue';
@@ -74,7 +73,7 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
 
     atIndex(i: number): Promise<Value> {
       if (this.dimensions.length === 1) {
-        return first(this.lowLevelGet(i));
+        return this.lowLevelGet(i);
       } else {
         return createLazyAtIndex(this, i);
       }

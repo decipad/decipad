@@ -1,5 +1,4 @@
 /* eslint-disable no-underscore-dangle */
-import { fromGeneratorPromise } from '@decipad/generator-utils';
 import { Dimension, lowLevelGet } from '.';
 import { getLabelIndex } from '../dimtools';
 import { ColumnLikeValue } from '../value';
@@ -52,7 +51,7 @@ const ColumnSlice = implementColumnLike(
     }
 
     lowLevelGet(...keys: number[]) {
-      return fromGeneratorPromise(this._lowLevelGet(...keys));
+      return this._lowLevelGet(...keys);
     }
 
     indexToLabelIndex(outIndex: number) {

@@ -1,6 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { Dimension } from '.';
-import { ValueGenerator } from '../value';
+import { Value } from '../value';
 import { implementColumnLike } from './LazyAtIndex';
 import { MinimalTensor } from './types';
 
@@ -27,7 +27,7 @@ export const EmptyColumn = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    lowLevelGet(): ValueGenerator {
+    lowLevelGet(): Promise<Value> {
       throw new Error('panic: Attempting to access an empty column');
     }
 

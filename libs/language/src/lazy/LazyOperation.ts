@@ -1,9 +1,8 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
-import { all, from, fromGeneratorPromise } from '@decipad/generator-utils';
 import { Type } from '..';
 import { typeToDimensionIds } from '../dimtools/common';
-import { GeneratorColumn, isColumnLike, Value, ValueGenerator } from '../value';
+import { isColumnLike, Value } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -53,38 +52,34 @@ const LazyOperation = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    async _lowLevelGet(...keys: number[]): Promise<ValueGenerator> {
+    async lowLevelGet(...keys: number[]): Promise<Value> {
       if (this.dimensions.length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
-      const operationArgs = this.args.map(([arg, argDimIds]): Value => {
-        if (isColumnLike(arg)) {
-          // Key indices match dimensions indices
-          const keysForThisArg = argDimIds.map((argDim) => {
-            const whichKey = this.dimensionIds.findIndex(
-              (myDim) => myDim === argDim
-            );
+      const operationArgs = await Promise.all(
+        this.args.map(([arg, argDimIds]): Promise<Value> => {
+          if (isColumnLike(arg)) {
+            // Key indices match dimensions indices
+            const keysForThisArg = argDimIds.map((argDim) => {
+              const whichKey = this.dimensionIds.findIndex(
+                (myDim) => myDim === argDim
+              );
 
-            return getDefined(
-              keys[whichKey],
-              'index out of bounds in core lazy operation'
-            );
-          });
+              return getDefined(
+                keys[whichKey],
+                'index out of bounds in core lazy operation'
+              );
+            });
 
-          return GeneratorColumn.fromGenerator(() =>
-            arg.lowLevelGet(...keysForThisArg)
-          );
-        } else {
-          return arg;
-        }
-      });
+            return arg.lowLevelGet(...keysForThisArg);
+          } else {
+            return Promise.resolve(arg);
+          }
+        })
+      );
 
-      return from([await this.op(operationArgs)]);
-    }
-
-    lowLevelGet(...keys: number[]) {
-      return fromGeneratorPromise(this._lowLevelGet(...keys));
+      return this.op(operationArgs);
     }
   }
 );
@@ -106,10 +101,7 @@ export const createLazyOperationBase = async (
   if (dimensionCount > 0) {
     return lazyOperation;
   } else {
-    if (dimensionCount === 0) {
-      return (await all(lazyOperation.lowLevelGet()))[0];
-    }
-    return GeneratorColumn.fromGenerator(() => lazyOperation.lowLevelGet());
+    return lazyOperation.lowLevelGet();
   }
 };
 
