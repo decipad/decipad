@@ -2,6 +2,7 @@ import { createLazyOperation } from '.';
 import { fromJS, getColumnLike } from '../value';
 import { buildType } from '../type';
 import { EmptyColumn } from './EmptyColumn';
+import { materializeResult } from '../utils/materializeResult';
 
 it('forbids access into it', () => {
   expect(() => new EmptyColumn([]).lowLevelGet()).toThrow();
@@ -11,8 +12,10 @@ it('forbids access into it', () => {
   ).toThrow();
 });
 
-it('can be materialized', () => {
-  expect(new EmptyColumn([]).getData()).toMatchInlineSnapshot(`Array []`);
+it('can be materialized', async () => {
+  expect(
+    await materializeResult(new EmptyColumn([]).getData())
+  ).toMatchInlineSnapshot(`Array []`);
 });
 
 it('can be materialized by a lazy operation', async () => {
@@ -23,7 +26,7 @@ it('can be materialized by a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(lazyOp.getData()).toEqual([[], [], []]);
+  expect(await materializeResult(lazyOp.getData())).toEqual([[], [], []]);
 
   const lazyOpWithInnerDims = getColumnLike(
     await createLazyOperation(
@@ -32,7 +35,11 @@ it('can be materialized by a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(lazyOpWithInnerDims.getData()).toEqual([[], [], []]);
+  expect(await materializeResult(lazyOpWithInnerDims.getData())).toEqual([
+    [],
+    [],
+    [],
+  ]);
 });
 
 it('can be the arg of a lazy operation', async () => {
@@ -43,7 +50,7 @@ it('can be the arg of a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(lazyOp.getData()).toEqual([]);
+  expect(await materializeResult(lazyOp.getData())).toEqual([]);
 
   const lazyOp2D = getColumnLike(
     await createLazyOperation(
@@ -55,7 +62,7 @@ it('can be the arg of a lazy operation', async () => {
       ]
     )
   );
-  expect(lazyOp2D.dimensions).toMatchInlineSnapshot(`
+  expect(await lazyOp2D.dimensions()).toMatchInlineSnapshot(`
     Array [
       Object {
         "dimensionLength": 2,
@@ -65,5 +72,5 @@ it('can be the arg of a lazy operation', async () => {
       },
     ]
   `);
-  expect(lazyOp2D.getData()).toEqual([]);
+  expect(await materializeResult(lazyOp2D.getData())).toEqual([]);
 });

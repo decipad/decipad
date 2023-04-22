@@ -12,7 +12,8 @@ describe('ConcatenatedColumn', () => {
   const concatenated = createConcatenatedColumn(firstHalf, secondHalf);
 
   it('can concat columns', async () => {
-    expect((await concatenated).getData()).toMatchInlineSnapshot(`
+    expect(await materializeResult((await concatenated).getData()))
+      .toMatchInlineSnapshot(`
     Array [
       DeciNumber(1),
       DeciNumber(2),
