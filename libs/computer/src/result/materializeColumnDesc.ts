@@ -5,7 +5,6 @@ import { MaterializedColumnDesc } from '../computer/Computer';
 export const materializeColumnDesc = async (
   columnDesc: ColumnDesc
 ): Promise<MaterializedColumnDesc> => {
-  const materializedValue = await all(columnDesc.result.value());
   return {
     ...columnDesc,
     result: {
@@ -13,7 +12,7 @@ export const materializeColumnDesc = async (
         ...columnDesc.result.type,
         kind: 'materialized-column',
       },
-      value: materializedValue,
+      value: await all(columnDesc.result.value()),
     },
   };
 };
