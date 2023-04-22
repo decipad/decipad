@@ -61,6 +61,8 @@ import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { ResultStream } from './types';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
+import { isTable } from '../utils/isTable';
+import { isColumn } from '../utils/isColumn';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -91,8 +93,8 @@ interface ComputerOpts {
 
 export class Computer {
   private locale = 'en-US';
-  public latestProgram: ProgramBlock[] = [];
-  public latestExternalData: ExternalDataMap = new Map();
+  private latestProgram: ProgramBlock[] = [];
+  private latestExternalData: ExternalDataMap = new Map();
   computationRealm = new ComputationRealm();
   private externalData = new BehaviorSubject<
     Map<string, [id: string, injectedResult: Result.Result][]>
@@ -432,8 +434,8 @@ export class Computer {
   ): ColumnDesc[] {
     return Object.values(results.blockResults)
       .flatMap((b) => {
-        if (b.type === 'computer-result' && b.result?.type.kind === 'table') {
-          if (b.result?.type.kind === 'table') {
+        if (b.type === 'computer-result') {
+          if (isTable(b.result.type)) {
             if (filterForBlockId && b.id !== filterForBlockId) {
               return [];
             }
@@ -495,31 +497,30 @@ export class Computer {
                 }
               );
             }
-          }
-          return [];
-        } else if (b.result?.type.kind === 'column') {
-          const statement = this.latestProgram.find((p) => p.id === b.id)?.block
-            ?.args[0];
-          if (statement?.type !== 'table-column-assign') {
-            return [];
-          }
-
-          const tableName = getIdentifierString(statement.args[0]);
-          if (filterForBlockId) {
-            const blockId = this.getVarBlockId(tableName);
-            if (blockId !== filterForBlockId) {
+          } else if (isColumn(b.result?.type)) {
+            const statement = this.latestProgram.find((p) => p.id === b.id)
+              ?.block?.args[0];
+            if (statement?.type !== 'table-column-assign') {
               return [];
             }
+
+            const tableName = getIdentifierString(statement.args[0]);
+            if (filterForBlockId) {
+              const blockId = this.getVarBlockId(tableName);
+              if (blockId !== filterForBlockId) {
+                return [];
+              }
+            }
+            const columnName = getIdentifierString(statement.args[1]);
+            return [
+              {
+                tableName,
+                columnName,
+                result: b.result as Result.Result<'column'>,
+                blockId: b.id,
+              },
+            ];
           }
-          const columnName = getIdentifierString(statement.args[1]);
-          return [
-            {
-              tableName,
-              columnName,
-              result: b.result as Result.Result<'column'>,
-              blockId: b.id,
-            },
-          ];
         }
 
         return [];
