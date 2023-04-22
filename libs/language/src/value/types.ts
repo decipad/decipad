@@ -11,16 +11,15 @@ import type {
   Table,
   Row,
 } from './index';
-import { ResultColumn } from '../interpreter/interpreter-types';
 
 export interface Value {
-  getData(): Interpreter.OneResult;
+  getData(): Promise<Interpreter.OneResult>;
 }
 
 export type ValueGenerator = AsyncGenerator<Value>;
 
 export interface ColumnLikeValue extends Value, ColumnLike<Value> {
-  getData(): ResultColumn;
+  getData(): Promise<Interpreter.OneResult>;
   lowLevelGet(...keys: number[]): Promise<Value>;
 
   /** Useful when filtering or sorting.

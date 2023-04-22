@@ -77,7 +77,7 @@ export const getDateSequenceError = (
     return new InferError('undefined date');
   }
   let [stepUnit, steps] = dateUnitAndMultiplier;
-  if (start > end) {
+  if (start > getDefined(end)) {
     steps = -steps;
   }
 
@@ -100,13 +100,13 @@ export const getDateSequenceError = (
       // Taken from date-fns differenceInCalendarDays
 
       const differenceInDays = Math.round(
-        Number(end - start) / millisecondsInDay
+        Number(getDefined(end) - start) / millisecondsInDay
       );
 
       return getNumberSequenceErrorN(0, differenceInDays - 1, steps);
     }
     case 'millisecond': {
-      return getNumberSequenceErrorN(start, end, steps);
+      return getNumberSequenceErrorN(start, getDefined(end), steps);
     }
     /* istanbul ignore next */
     default: {

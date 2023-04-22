@@ -35,7 +35,7 @@ const ColumnSlice = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    async _lowLevelGet(...keys: number[]) {
+    async lowLevelGet(...keys: number[]) {
       const [firstKey, ...restKeys] = keys;
 
       if (
@@ -48,10 +48,6 @@ const ColumnSlice = implementColumnLike(
         firstKey + this.begin,
         ...restKeys,
       ]);
-    }
-
-    lowLevelGet(...keys: number[]) {
-      return this._lowLevelGet(...keys);
     }
 
     indexToLabelIndex(outIndex: number) {

@@ -162,14 +162,14 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
 
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
-  return automapValues([expressionType], [expressionValue], ([value]) => {
+  return automapValues([expressionType], [expressionValue], async ([value]) => {
     if (value instanceof NumberValue) {
       if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
-        return fromJS(value.getData().div(conversionRate));
+        return fromJS((await value.getData()).div(conversionRate));
       }
 
       const converted = convertBetweenUnits(
-        value.getData(),
+        await value.getData(),
         sourceUnits,
         targetUnits,
         { tolerateImprecision: true }

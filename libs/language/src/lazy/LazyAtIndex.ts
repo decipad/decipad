@@ -2,8 +2,8 @@ import { getDefined } from '@decipad/utils';
 import { Class } from 'utility-types';
 import { ColumnLikeValue, Value } from '../value';
 import { MinimalTensor } from './types';
-import { columnValueToResultValue } from '../value/columnValueToResultValue';
-import { ResultColumn } from '../interpreter/interpreter-types';
+import { materialize } from './materialize';
+import { Result } from '..';
 
 /**
  * Used to lazily lookup into a hypercube
@@ -71,16 +71,16 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       return firstDim.dimensionLength;
     }
 
-    atIndex(i: number): Promise<Value> {
-      if (this.dimensions.length === 1) {
+    async atIndex(i: number): Promise<Value> {
+      if ((await this.dimensions()).length === 1) {
         return this.lowLevelGet(i);
       } else {
         return createLazyAtIndex(this, i);
       }
     }
 
-    getData(): ResultColumn {
-      return columnValueToResultValue(this);
+    getData(): Promise<Result.OneResult> {
+      return materialize(this);
     }
   };
 }

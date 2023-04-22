@@ -1,11 +1,10 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import { unzip, AnyMapping, anyMappingToMap } from '@decipad/utils';
+import { unzip, AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
 import {
   MappedColumn as MappedColumnBase,
   FilteredColumn as FilteredColumnBase,
 } from '@decipad/column';
-import { DeepReadonly } from 'utility-types';
 import { count, first, firstOrUndefined, from } from '@decipad/generator-utils';
 import { Result, Time } from '..';
 import { addTime, cleanDate } from '../date';
@@ -23,12 +22,12 @@ import {
   ValueGeneratorFunction,
 } from './types';
 import { columnValueToResultValue } from './columnValueToResultValue';
-import { ResultColumn } from '../interpreter/interpreter-types';
 import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
+import { OneResult } from '../result';
 
 export const UnknownValue: Value = {
   getData() {
-    return Unknown;
+    return Promise.resolve(Unknown);
   },
 };
 
@@ -66,7 +65,7 @@ export class NumberValue implements Value {
   }
 
   getData() {
-    return this.value;
+    return Promise.resolve(this.value);
   }
 
   static fromValue(value: number | bigint | DeciNumber): NumberValue {
@@ -85,7 +84,7 @@ export class StringValue implements Value {
   }
 
   getData() {
-    return this.value;
+    return Promise.resolve(this.value);
   }
 }
 
@@ -100,7 +99,7 @@ export class BooleanValue implements Value {
   }
 
   getData() {
-    return this.value;
+    return Promise.resolve(this.value);
   }
 }
 
@@ -121,22 +120,22 @@ export class DateValue implements Value {
   }
 
   getData() {
-    return this.moment;
+    return Promise.resolve(this.moment);
   }
 
   /**
    * Dates such as month, day and year, have a start and end. getData() gets us the first millisecond of that range. getEnd gets us the last.
    */
-  getEnd() {
-    const end = addTime(this.moment, this.specificity, 1n);
+  async getEnd() {
+    const end = await addTime(this.moment, this.specificity, 1n);
     if (end == null) {
       return undefined;
     }
     return end - 1n;
   }
 
-  getEndDate() {
-    const moment = this.getEnd();
+  async getEndDate() {
+    const moment = await this.getEnd();
     return new DateValue(moment, this.specificity);
   }
 }
@@ -150,11 +149,11 @@ export class Range implements Value {
     this.end = end;
   }
 
-  static fromBounds(start: Value, end: Value): Range {
+  static async fromBounds(start: Value, end: Value): Promise<Range> {
     if (start instanceof DateValue && end instanceof DateValue) {
       return new Range({
         start,
-        end: end.getEndDate(),
+        end: await end.getEndDate(),
       });
     } else if (start instanceof NumberValue && end instanceof NumberValue) {
       return new Range({ start, end });
@@ -165,15 +164,15 @@ export class Range implements Value {
     }
   }
 
-  getData() {
-    return [this.start.getData(), this.end.getData()];
+  async getData() {
+    return [await this.start.getData(), await this.end.getData()];
   }
 }
 
 export class Column implements ColumnLikeValue {
-  readonly _values: DeepReadonly<Value[]>;
+  readonly _values: ReadonlyArray<Value>;
 
-  constructor(values: DeepReadonly<Value[]>) {
+  constructor(values: ReadonlyArray<Value>) {
     this._values = values;
   }
 
@@ -198,7 +197,7 @@ export class Column implements ColumnLikeValue {
    * Create a column from the values inside. Empty columns return a special value.
    */
   static fromValues(
-    values: DeepReadonly<Value[]>,
+    values: ReadonlyArray<Value>,
     innerDimensions?: Dimension[]
   ): ColumnLikeValue {
     if (values.length === 0) {
@@ -212,7 +211,7 @@ export class Column implements ColumnLikeValue {
   }
 
   static async fromValuesPromise(
-    valuesP: Promise<DeepReadonly<Value[]>>,
+    valuesP: Promise<ReadonlyArray<Value>>,
     innerDimensions?: Dimension[]
   ): Promise<ColumnLikeValue> {
     return Column.fromValues(await valuesP, innerDimensions);
@@ -236,12 +235,14 @@ export class Column implements ColumnLikeValue {
     return Promise.resolve(this.values.length);
   }
 
-  atIndex(i: number) {
-    return Promise.resolve(this._values[i]);
+  atIndex(i: number): Promise<Value> {
+    return Promise.resolve(
+      getDefined(this._values[i], `no value in position ${i}`)
+    );
   }
 
-  getData(): Result.Result<'column'>['value'] {
-    return columnValueToResultValue(this);
+  getData(): Promise<OneResult> {
+    return Promise.resolve(columnValueToResultValue(this));
   }
 }
 
@@ -256,8 +257,8 @@ export class GeneratorColumn implements ColumnLikeValue {
     throw new Error('Method not implemented.');
   }
 
-  getData() {
-    return columnValueToResultValue(this);
+  getData(): Promise<OneResult> {
+    return Promise.resolve(columnValueToResultValue(this));
   }
 
   private async _lowLevelGet(...keys: number[]) {
@@ -297,8 +298,8 @@ export class MappedColumn
     this.sourceColumn = source;
   }
 
-  getData(): ResultColumn {
-    return columnValueToResultValue(this);
+  getData(): Promise<Result.OneResult> {
+    return Promise.resolve(columnValueToResultValue(this));
   }
 
   async lowLevelGet(...keys: number[]) {
@@ -344,8 +345,8 @@ export class FilteredColumn
     this.sourceColumn2 = column;
   }
 
-  getData(): ResultColumn {
-    return columnValueToResultValue(this);
+  getData(): Promise<Result.OneResult> {
+    return Promise.resolve(columnValueToResultValue(this));
   }
 
   private async _lowLevelGet(...keys: number[]) {
@@ -415,8 +416,8 @@ export class Table implements Value {
     return this.columns[index];
   }
 
-  getData() {
-    return this.columns.map((column) => column.getData());
+  async getData(): Promise<Result.OneResult> {
+    return Promise.all(this.columns.map((column) => column.getData()));
   }
 
   async mapColumns(
@@ -460,7 +461,7 @@ export class Row implements Value {
   }
 
   getData() {
-    return this.cells.map((v) => v.getData());
+    return Promise.all(this.cells.map((v) => v.getData()));
   }
 }
 

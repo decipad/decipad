@@ -45,8 +45,11 @@ export const matchTargets = async (
     // VariableName[DimensionName == "Dimension item"]
 
     // We know these are comparable
-    const compareScalars = (a: Value, b: Value) =>
-      compare((a as NumberValue).getData(), (b as NumberValue).getData());
+    const compareScalars = async (a: Value, b: Value) =>
+      compare(
+        await (a as NumberValue).getData(),
+        await (b as NumberValue).getData()
+      );
 
     let length = 0;
     const matcher = generatorOfPromisesToGenerator(
