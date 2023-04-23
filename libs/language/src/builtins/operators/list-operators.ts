@@ -88,7 +88,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     isReducer: true,
     fnValues: async ([a]: Value[]) => {
       let count = 0;
-      for await (const elem of getColumnLike(a).getData()()) {
+      for await (const elem of getColumnLike(a).values()) {
         if (elem?.valueOf()) {
           count += 1;
         }

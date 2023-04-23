@@ -15,6 +15,7 @@ import { Context } from '../../infer';
 
 import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-evaluate';
 import { compare } from '../../compare';
+import { coherceToFraction } from '../../utils/coherceToFraction';
 
 const binopFunctor = ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
@@ -56,10 +57,6 @@ const exponentiationFunctor = async (
 };
 
 const firstArgumentReducedFunctor = ([t]: Type[]) => t.reduced();
-
-const coherceToFraction = (value: unknown): DeciNumber => {
-  return getInstanceof(value, DeciNumber);
-};
 
 const max = async ([value]: Value[]): Promise<Value> => {
   let max: Value | undefined;
