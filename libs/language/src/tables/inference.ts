@@ -23,13 +23,13 @@ export const inferTable = (ctx: Context, table: AST.Table) => {
     return ret;
   }
 
-  const tableType = pushTableContext(ctx, tableName, () => {
+  const tableType = pushTableContext(ctx, tableName, async () => {
     ctx.stack.createNamespace(tableName, 'function');
 
     for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
         // eslint-disable-next-line no-await-in-loop
-        inferTableColumn(ctx, {
+        await inferTableColumn(ctx, {
           tableName,
           columnAst: tableItem,
           columnName: getIdentifierString(tableItem.args[0]),

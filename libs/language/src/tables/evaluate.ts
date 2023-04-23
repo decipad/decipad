@@ -126,7 +126,8 @@ export const evaluateTable = (
           tableLength
         );
 
-        addColumn(colName, columnData);
+        // eslint-disable-next-line no-await-in-loop
+        await addColumn(colName, columnData);
       } else if (item.type === 'table-spread') {
         throw new Error('unreachable retired feature');
       } else {

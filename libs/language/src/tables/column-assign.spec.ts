@@ -53,8 +53,8 @@ describe('Column assignment inference', () => {
     );
   });
 
-  it('only works in global scope', () => {
-    ctx.stack.withPushCall(async () => {
+  it('only works in global scope', async () => {
+    await ctx.stack.withPushCall(async () => {
       const error = await inferColumnAssign(
         ctx,
         tableColAssign('Table', 'Col2', col(1, 2))

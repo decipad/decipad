@@ -33,13 +33,13 @@ it('allows empty tables', async () => {
   });
 });
 
-it('forbids tables inside functions', () => {
-  nilCtx.stack.withPushCallSync(async () => {
+it('forbids tables inside functions', async () => {
+  await nilCtx.stack.withPushCall(async () => {
     const tbl = table('TableName', {
       Calculated: n('ref', 'SomeCol'),
     });
     expect(
-      await inferTable(nilCtx, tbl).errorCause?.spec
+      (await inferTable(nilCtx, tbl)).errorCause?.spec
     ).toMatchInlineSnapshot(
       `ErrSpec:forbidden-inside-function("forbiddenThing" => "table")`
     );

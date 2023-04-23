@@ -1,4 +1,6 @@
+/* eslint-disable @typescript-eslint/no-misused-promises */
 import { N } from '@decipad/number';
+import { PromiseOrType } from '@decipad/utils';
 import { makeContext } from '..';
 import { Type, buildType as t, Unit } from '../type';
 import { U } from '../utils';
@@ -124,7 +126,7 @@ interface TestBuilderArgs {
   type: 'string' | 'boolean' | 'number' | 'month' | 'year';
   unit?: Unit[] | null;
 }
-type Builder = (a: TestBuilderArgs) => Type;
+type Builder = (a: TestBuilderArgs) => PromiseOrType<Type>;
 // build, build2, build3, and buildOut will switch dimensionality to test propagation
 type Test = (
   build: Builder,
@@ -134,104 +136,104 @@ type Test = (
 ) => void;
 
 const typeDimTests: Record<string, Test> = {
-  binopFunctor: (build, build2, _, buildOut) => {
-    const n = build({ type: 'number' });
-    const n2 = build2({ type: 'number' });
-    const out = buildOut({ type: 'number' });
+  binopFunctor: async (build, build2, _, buildOut) => {
+    const n = await build({ type: 'number' });
+    const n2 = await build2({ type: 'number' });
+    const out = await buildOut({ type: 'number' });
 
-    expect(callBuiltinFunctor(nilCtx, '+', [n, n2])).toEqual(out);
+    expect(await callBuiltinFunctor(nilCtx, '+', [n, n2])).toEqual(out);
   },
   cmpFunctor: async (build, build2, _, buildOut) => {
-    const n = build({ type: 'number' });
-    const n2 = build2({ type: 'number' });
-    const out = buildOut({ type: 'boolean' });
+    const n = await build({ type: 'number' });
+    const n2 = await build2({ type: 'number' });
+    const out = await buildOut({ type: 'boolean' });
 
-    expect(callBuiltinFunctor(nilCtx, '>', [n, n2])).toEqual(out);
+    expect(await callBuiltinFunctor(nilCtx, '>', [n, n2])).toEqual(out);
 
     expect(
-      callBuiltinFunctor(nilCtx, '>', [
-        build({ type: 'number', unit: [meter] }),
-        build2({ type: 'number', unit: [meter] }),
+      await callBuiltinFunctor(nilCtx, '>', [
+        await build({ type: 'number', unit: [meter] }),
+        await build2({ type: 'number', unit: [meter] }),
       ])
     ).toEqual(out);
 
     expect(
-      callBuiltinFunctor(nilCtx, '>', [
-        build({ type: 'number', unit: [meter] }),
-        build2({ type: 'number', unit: null }),
+      await callBuiltinFunctor(nilCtx, '>', [
+        await build({ type: 'number', unit: [meter] }),
+        await build2({ type: 'number', unit: null }),
       ])
     ).toEqual(out);
 
     expect(
       (
         await callBuiltinFunctor(nilCtx, '>', [
-          build({ type: 'number', unit: [meter] }),
-          build2({ type: 'number', unit: [second] }),
+          await build({ type: 'number', unit: [meter] }),
+          await build2({ type: 'number', unit: [second] }),
         ])
       ).errorCause?.spec
     ).toHaveProperty('expectedUnit', [[meter], [second]]);
   },
   if: async (build, build2, build3, buildOut) => {
     expect(
-      callBuiltinFunctor(nilCtx, 'if', [
-        build({ type: 'boolean' }),
-        build2({ type: 'number' }),
-        build3({ type: 'number' }),
+      await callBuiltinFunctor(nilCtx, 'if', [
+        await build({ type: 'boolean' }),
+        await build2({ type: 'number' }),
+        await build3({ type: 'number' }),
       ])
     ).toEqual(buildOut({ type: 'number' }));
 
     expect(
       (
         await callBuiltinFunctor(nilCtx, 'if', [
-          build({ type: 'boolean' }),
-          build2({ type: 'string' }),
-          build3({ type: 'number' }),
+          await build({ type: 'boolean' }),
+          await build2({ type: 'string' }),
+          await build3({ type: 'number' }),
         ])
       ).errorCause
     ).not.toBeNull();
   },
-  '+': (build, build2, _, buildOut) => {
+  '+': async (build, build2, _, buildOut) => {
     expect(
-      callBuiltinFunctor(nilCtx, '+', [
-        build({ type: 'number' }),
-        build2({ type: 'number' }),
+      await callBuiltinFunctor(nilCtx, '+', [
+        await build({ type: 'number' }),
+        await build2({ type: 'number' }),
       ])
     ).toEqual(buildOut({ type: 'number' }));
 
     expect(
       callBuiltinFunctor(nilCtx, '+', [
-        build({ type: 'month' }),
-        build2({ type: 'number', unit: U('month') }),
+        await build({ type: 'month' }),
+        await build2({ type: 'number', unit: U('month') }),
       ])
     ).toEqual(buildOut({ type: 'month' }));
 
     expect(
       callBuiltinFunctor(nilCtx, '+', [
-        build2({ type: 'number', unit: U('month') }),
-        build({ type: 'month' }),
+        await build2({ type: 'number', unit: U('month') }),
+        await build({ type: 'month' }),
       ])
     ).toEqual(buildOut({ type: 'month' }));
   },
   '-': async (build, build2, _, buildOut) => {
     expect(
       callBuiltinFunctor(nilCtx, '-', [
-        build({ type: 'number' }),
-        build2({ type: 'number' }),
+        await build({ type: 'number' }),
+        await build2({ type: 'number' }),
       ])
     ).toEqual(buildOut({ type: 'number' }));
 
     expect(
       callBuiltinFunctor(nilCtx, '-', [
-        build({ type: 'month' }),
-        build2({ type: 'number', unit: U('month') }),
+        await build({ type: 'month' }),
+        await build2({ type: 'number', unit: U('month') }),
       ])
     ).toEqual(buildOut({ type: 'month' }));
 
     expect(
       (
         await callBuiltinFunctor(nilCtx, '-', [
-          build2({ type: 'number', unit: U('month') }),
-          build({ type: 'month' }),
+          await build2({ type: 'number', unit: U('month') }),
+          await build({ type: 'month' }),
         ])
       ).errorCause
     ).not.toBeNull();

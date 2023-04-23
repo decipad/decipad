@@ -315,13 +315,13 @@ export const inferBlock = async (
   return getDefined(last, 'Unexpected empty block');
 };
 
-export const inferProgram = (
+export const inferProgram = async (
   program: AST.Block[],
   ctx = makeContext()
-): Context => {
+): Promise<Context> => {
   for (const block of program) {
     // eslint-disable-next-line no-await-in-loop
-    inferBlock(block, ctx);
+    await inferBlock(block, ctx);
   }
   return ctx;
 };
