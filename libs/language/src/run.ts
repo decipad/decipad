@@ -84,7 +84,7 @@ export const runAST = async (
   return { type, value };
 };
 
-export const runCode = async (source: string, opts: RunAstOptions = {}) => {
+export const runCode = (source: string, opts: RunAstOptions = {}) => {
   const block = parseBlockOrThrow(source);
   return runAST(block, opts);
 };

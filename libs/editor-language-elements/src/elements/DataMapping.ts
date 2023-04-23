@@ -5,6 +5,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType, astNode } from '@decipad/editor-utils';
 import { getNodeString } from '@udecode/plate';
+import { PromiseOrType } from '@decipad/utils';
 import { InteractiveLanguageElement } from '../types';
 import { statementToIdentifiedBlock } from '../utils/statementToIdentifiedBlock';
 
@@ -43,11 +44,11 @@ function addUnitToAst(
 
 export const DataMapping: InteractiveLanguageElement = {
   type: ELEMENT_DATA_MAPPING,
-  getParsedBlockFromElement: async (
+  getParsedBlockFromElement: (
     _editor,
     _computer,
     element
-  ): Promise<Program> => {
+  ): PromiseOrType<Program> => {
     assertElementType(element, ELEMENT_DATA_MAPPING);
 
     if (!element.source) return [];

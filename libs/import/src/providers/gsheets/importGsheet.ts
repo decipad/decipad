@@ -59,11 +59,11 @@ const getSheet = (response: unknown): Sheet => {
   return response.body as Sheet;
 };
 
-const handleGsheetsResponse = async (
+const handleGsheetsResponse = (
   computer: Computer,
   resp: unknown,
   options: ImportOptions
-): Promise<Result.Result> => {
+): Result.Result => {
   const { identifyIslands = false, maxCellCount } = options;
   const body = getSheet(resp);
   if (maxCellCount) {
@@ -167,7 +167,7 @@ const importOneGsheet = async (
   }
 };
 
-export const importGsheet = async (
+export const importGsheet = (
   params: ImportParams,
   options: ImportOptions
 ): Promise<ImportResult[]> =>

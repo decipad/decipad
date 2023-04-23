@@ -33,7 +33,7 @@ it('allows empty tables', async () => {
   });
 });
 
-it('forbids tables inside functions', async () => {
+it('forbids tables inside functions', () => {
   nilCtx.stack.withPushCallSync(async () => {
     const tbl = table('TableName', {
       Calculated: n('ref', 'SomeCol'),

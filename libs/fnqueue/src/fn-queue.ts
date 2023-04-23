@@ -1,4 +1,6 @@
-type AsyncFunction<T> = () => Promise<T>;
+import { PromiseOrType } from '@decipad/utils';
+
+type AsyncFunction<T> = () => PromiseOrType<T>;
 type Fn<T> = (value: T) => void;
 
 type FunctionQueue = {
@@ -12,7 +14,7 @@ export function fnQueue(): FunctionQueue {
   let processing = 0;
   const flushes: Fn<void>[] = [];
 
-  async function processOne() {
+  function processOne() {
     const fn = fns.shift();
     if (!fn) {
       throw new Error('Expected to have a function left in the queue');
@@ -59,9 +61,9 @@ export function fnQueue(): FunctionQueue {
     return p;
   }
 
-  async function flush() {
+  function flush() {
     if (fns.length === 0 && processing === 0) {
-      return undefined;
+      return Promise.resolve(undefined);
     }
     return new Promise((resolve) => {
       flushes.push(resolve);

@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { getOnly } from '@decipad/utils';
+import { PromiseOrType, getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
@@ -25,18 +25,18 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   return true;
 }
 
-async function callBuiltinAfterAutoconvert(
+function callBuiltinAfterAutoconvert(
   realm: Realm,
   funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
-): Promise<Value> {
+): PromiseOrType<Value> {
   if (builtin.fnValuesNoAutomap) {
     return builtin.fnValuesNoAutomap(args, argTypes, realm);
   }
 
-  const lowerDimFn = async (argsLowerDims: Value[], typesLowerDims: Type[]) => {
+  const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
       const argData = argsLowerDims.map((a) => a.getData());
       try {

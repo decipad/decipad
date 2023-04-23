@@ -9,7 +9,7 @@ import { ws } from '@architect/functions';
 import { Observable } from 'lib0/observable';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
-import { noop } from '@decipad/utils';
+import { PromiseOrType, noop } from '@decipad/utils';
 import { Subscription } from 'rxjs';
 import { awsRetry, retry } from '@decipad/retry';
 import { MessageSender, sender } from './send';
@@ -251,7 +251,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     );
   }
 
-  private async lowLevelSend(message: string, to = this.connId): Promise<void> {
+  private lowLevelSend(message: string, to = this.connId): PromiseOrType<void> {
     if (this.destroyed) {
       return;
     }
@@ -271,7 +271,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     sub.unsubscribe();
   }
 
-  private async _updateHandler(update: Uint8Array, origin: unknown) {
+  private _updateHandler(update: Uint8Array, origin: unknown) {
     if (origin !== this) {
       this.mux.push(async () => {
         const encoder = encoding.createEncoder();
@@ -319,7 +319,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     }
   }
 
-  async receive(message: Uint8Array): Promise<void> {
+  receive(message: Uint8Array): void {
     this.mux.push(async () => {
       this.wsLastMessageReceived = Date.now();
       const encoder = readMessage(this, message, true);
@@ -330,7 +330,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   onOpen(): void {
-    this.mux.push(async () => {
+    this.mux.push(() => {
       this.emit('status', [
         {
           status: 'connected',

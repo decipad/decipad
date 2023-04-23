@@ -12,7 +12,7 @@ const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
   };
 };
 
-export const importFromCsv = async (
+export const importFromCsv = (
   computer: Computer,
   source: string,
   options: ImportOptions

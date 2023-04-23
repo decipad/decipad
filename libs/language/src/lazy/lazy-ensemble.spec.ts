@@ -51,7 +51,7 @@ describe.each(
     ColumnSlice: createColumnSlice(jsCol([0, 1, 2, 3, 4]), 1, 4),
   })
 )('One dimensional tests: %s', (_name, lazyThing) => {
-  it.only('can getData()', async () => {
+  it('can getData()', async () => {
     expect((await lazyThing).getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(1),

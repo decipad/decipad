@@ -6,7 +6,7 @@ it('drops inputs while computing', async () => {
   const outputs: string[] = [];
 
   inputs
-    .pipe(dropWhileComputing(async (input) => `input was: ${input}`))
+    .pipe(dropWhileComputing((input) => Promise.resolve(`input was: ${input}`)))
     .subscribe((out) => outputs.push(out));
 
   expect(outputs).toMatchInlineSnapshot(`Array []`);

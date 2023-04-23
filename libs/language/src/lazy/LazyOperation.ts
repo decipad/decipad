@@ -105,7 +105,7 @@ export const createLazyOperationBase = async (
   }
 };
 
-export const createLazyOperation = async (
+export const createLazyOperation = (
   op: OperationFunction,
   argValues: Value[],
   argTypes: Type[]

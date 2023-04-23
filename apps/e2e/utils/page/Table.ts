@@ -27,7 +27,7 @@ export function tableCellTextLocator(line: number, col = 0) {
   return `${tableCellLocator(line, col)} span[data-slate-string="true"]`;
 }
 
-export async function getFromTable(
+export function getFromTable(
   page: Page,
   line: number,
   col = 0,

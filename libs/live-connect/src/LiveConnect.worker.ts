@@ -238,7 +238,7 @@ const subscribe = async (params: SubscribeParams) => {
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
-rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+rpc.expose<UnsubscribeParams>('unsubscribe', ({ subscriptionId }) => {
   unsubscribe(subscriptionId);
 });
 

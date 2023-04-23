@@ -557,7 +557,7 @@ export class Computer {
     const exp = parseExpressionOrThrow(decilang, true);
 
     return this.results.pipe(
-      switchMap(async () => this.expressionResult(exp)),
+      switchMap(() => this.expressionResult(exp)),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
@@ -579,7 +579,7 @@ export class Computer {
     });
   }
 
-  async expressionResult(expression: AST.Expression): Promise<Result.Result> {
+  expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
       const type = await inferExpression(
         this.computationRealm.inferContext,
@@ -646,7 +646,7 @@ export class Computer {
     return sortedParse;
   }
 
-  public async computeRequest(
+  public computeRequest(
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {

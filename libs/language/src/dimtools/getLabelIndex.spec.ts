@@ -18,6 +18,6 @@ it('gets .indexToLabelIndex from the ColumnLike interface, if it exists', async 
     indexToLabelIndex: (i) => i + 1,
     rowCount: () => 3,
   } as ColumnLikeValue;
-  expect(getLabelIndex(column, 0)).toEqual(1);
-  expect(getLabelIndex(column, 1)).toEqual(2);
+  expect(await getLabelIndex(column, 0)).toEqual(1);
+  expect(await getLabelIndex(column, 1)).toEqual(2);
 });

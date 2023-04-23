@@ -33,7 +33,7 @@ export const useDataViewLayoutData = ({
     roundings,
   });
 
-  const dataGroups = useMemo(async () => {
+  const dataGroups = useMemo(() => {
     return layoutPowerData({
       columns: columns.map((column) => ({
         ...column,

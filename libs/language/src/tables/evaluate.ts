@@ -57,7 +57,7 @@ export const evaluateTableColumn = async (
   );
 };
 
-export const evaluateTableColumnIteratively = async (
+export const evaluateTableColumnIteratively = (
   realm: Realm,
   otherColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
@@ -79,7 +79,7 @@ export const evaluateTableColumnIteratively = async (
     return Column.fromValues(cells);
   });
 
-export const evaluateTable = async (
+export const evaluateTable = (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {

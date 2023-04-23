@@ -1,6 +1,12 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import { unzip, AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
+import {
+  unzip,
+  AnyMapping,
+  anyMappingToMap,
+  getDefined,
+  PromiseOrType,
+} from '@decipad/utils';
 import {
   MappedColumn as MappedColumnBase,
   FilteredColumn as FilteredColumnBase,
@@ -399,7 +405,7 @@ export class Table implements Value {
     );
   }
 
-  async tableRowCount(): Promise<number | undefined> {
+  tableRowCount(): PromiseOrType<number | undefined> {
     return this.columns.at(0)?.rowCount();
   }
 
@@ -416,7 +422,7 @@ export class Table implements Value {
     return this.columns[index];
   }
 
-  async getData(): Promise<Result.OneResult> {
+  getData(): Promise<Result.OneResult> {
     return Promise.all(this.columns.map((column) => column.getData()));
   }
 

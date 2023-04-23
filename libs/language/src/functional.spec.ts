@@ -857,7 +857,7 @@ ${'' /* Get capital needed */}
 
   describe('SaaS growth', () => {
     it('does not hang up converting monthly to yearly rates', async () => {
-      const p = ptime(async () =>
+      const p = ptime(() =>
         runCode(`
         ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
         ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR

@@ -17,12 +17,12 @@ export function inferFunctionDefinition(
   return t.functionPlaceholder(fName, args.args.length);
 }
 
-export const inferFunction = async (
+export const inferFunction = (
   ctx: Context,
   func: AST.FunctionDefinition,
   givenArguments: Type[]
 ): Promise<Type> => {
-  return ctx.stack.withPushCallSync(() => {
+  return ctx.stack.withPushCall(async () => {
     const [fName, fArgs, fBody] = func.args;
 
     if (givenArguments.length !== fArgs.args.length) {
@@ -42,7 +42,7 @@ export const inferFunction = async (
     let returned;
     for (const statement of fBody.args) {
       // eslint-disable-next-line no-await-in-loop
-      returned = inferStatement(ctx, statement);
+      returned = await inferStatement(ctx, statement);
     }
 
     return getDefined(returned, 'panic: function did not return');

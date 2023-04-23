@@ -1,4 +1,5 @@
 /* eslint-disable no-await-in-loop */
+import { PromiseOrType } from '@decipad/utils';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
 import { Type, buildType as t } from '../type';
@@ -13,7 +14,7 @@ const isPredicate = (exp: AST.Expression): boolean => {
   return false;
 };
 
-const inferTieredDef = async (
+const inferTieredDef = (
   initialType: Type,
   ctx: Context,
   def: AST.TieredDef
@@ -57,7 +58,7 @@ export const inferTiered = async (
   const types = await Promise.all(
     tieredDefs.map((def) => inferTieredDef(argTypeNumber, ctx, def))
   );
-  return types.reduce<Type | Promise<Type>>(
+  return types.reduce<PromiseOrType<Type>>(
     async (type, other) => (await type).sameAs(other),
     types[0]
   );
