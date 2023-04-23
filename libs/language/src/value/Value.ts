@@ -439,6 +439,9 @@ export class Table implements Value {
   }
 }
 
+export const isTableValue = (v: Value | undefined | null): v is Table =>
+  v instanceof Table;
+
 export class Row implements Value {
   cells: Value[];
   cellNames: string[];

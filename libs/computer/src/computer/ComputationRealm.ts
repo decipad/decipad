@@ -17,6 +17,7 @@ import {
 } from '../caching/getStatementsToEvict';
 import type { IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
+import { getResultGenerator } from '../utils/getResultGenerator';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -75,7 +76,7 @@ export class ComputationRealm {
         return;
       }
 
-      const data = column.getData();
+      const data = getResultGenerator(await column.getData());
 
       if (cellType.type === 'string' || cellType.type === 'number') {
         labels.set(name, await all(map(data(), String)));

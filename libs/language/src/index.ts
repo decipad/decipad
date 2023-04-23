@@ -21,7 +21,12 @@ export {
 } from './infer';
 export type { Context } from './infer';
 export type { ColumnLikeValue, Value } from './value';
-export { isColumnLike, getColumnLike } from './value';
+export {
+  isColumnLike,
+  getColumnLike,
+  isTableValue,
+  tableValueToTableResultValue,
+} from './value';
 export {
   evaluateStatement,
   Realm,

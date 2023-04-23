@@ -580,8 +580,8 @@ export class Computer {
   }
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
-    return this.enqueueComputation(async () => {
-      const type = inferExpression(
+    return this.enqueueComputation(async (): Promise<Result.Result> => {
+      const type = await inferExpression(
         this.computationRealm.inferContext,
         expression
       );
@@ -597,7 +597,7 @@ export class Computer {
         );
 
         return {
-          value: value.getData(),
+          value: await value.getData(),
           type: serializeType(type),
         };
       } catch (err) {
@@ -615,8 +615,8 @@ export class Computer {
     });
   }
 
-  expressionType(expression: AST.Expression): SerializedType {
-    const type = inferExpression(
+  async expressionType(expression: AST.Expression): Promise<SerializedType> {
+    const type = await inferExpression(
       this.computationRealm.inferContext,
       expression
     );
@@ -766,7 +766,7 @@ export class Computer {
    * Parses a unit from text.
    * NOTE: Don't use with '%', percentages are NOT units. I will crash
    */
-  getUnitFromText(text: string): Unit[] | null {
+  async getUnitFromText(text: string): Promise<Unit[] | null> {
     if (text.trim() === '%') {
       throw new Error('% is not a unit!');
     }
@@ -775,7 +775,7 @@ export class Computer {
     if (!ast) {
       return null;
     }
-    const expr = inferExpression(this.computationRealm.inferContext, ast);
+    const expr = await inferExpression(this.computationRealm.inferContext, ast);
     return expr.unit;
   }
 
