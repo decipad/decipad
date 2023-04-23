@@ -73,8 +73,8 @@ describe('automapTypes', () => {
 
   const typeId = (t: Type[]) => t[0];
 
-  it('ensures that cardinality is high enough for the expectedCardinality array', () => {
-    const error = automapTypes([t.number()], typeId, [2]);
+  it('ensures that cardinality is high enough for the expectedCardinality array', async () => {
+    const error = await automapTypes([t.number()], typeId, [2]);
     expect(error.errorCause?.spec).toMatchObject({
       errType: 'expected-but-got',
       expectedButGot: [t.column(t.anything()), t.number()],
@@ -105,26 +105,34 @@ describe('automapTypes', () => {
     );
   });
 
-  it('Propagates errors from mapFn', () => {
+  it('Propagates errors from mapFn', async () => {
     const cond = ([a, b, c]: Type[]) =>
       Type.combine(a.isScalar('boolean'), c.sameAs(b));
     const card = [1, 1, 1];
 
     expect(
-      automapTypes([t.column(bool), t.column(str), t.column(num)], cond, card)
-        .errorCause
+      (
+        await automapTypes(
+          [t.column(bool), t.column(str), t.column(num)],
+          cond,
+          card
+        )
+      ).errorCause
     ).toBeDefined();
   });
 
-  it('takes indexedBy of operands into account', () => {
+  it('takes indexedBy of operands into account', async () => {
     expect(
-      automapTypes([t.column(num, 'Idx1'), t.column(num, 'Idx1')], () => str)
+      await automapTypes(
+        [t.column(num, 'Idx1'), t.column(num, 'Idx1')],
+        () => str
+      )
     ).toMatchObject({
       indexedBy: 'Idx1',
     });
 
     const twoIndices = t.column(t.column(str, 'Idx2d'), 'Idx1');
-    expect(automapTypes([twoIndices], () => str)).toMatchObject({
+    expect(await automapTypes([twoIndices], () => str)).toMatchObject({
       indexedBy: 'Idx1',
       cellType: {
         indexedBy: 'Idx2d',
@@ -132,7 +140,7 @@ describe('automapTypes', () => {
     });
 
     const indicesTwo = t.column(t.column(str, 'Idx2d'), 'Idx1');
-    expect(automapTypes([indicesTwo], () => str)).toMatchObject({
+    expect(await automapTypes([indicesTwo], () => str)).toMatchObject({
       indexedBy: 'Idx1',
       cellType: {
         indexedBy: 'Idx2d',
@@ -140,14 +148,15 @@ describe('automapTypes', () => {
     });
   });
 
-  it('Can operate on two higher-dimensional types', () => {
+  it('Can operate on two higher-dimensional types', async () => {
     expect(
-      automapTypes(
+      await automapTypes(
         [
           t.column(t.column(num, 'Index2'), 'Index1'),
           t.column(t.column(num, 'Index1'), 'Index2'),
         ],
-        ([a, b]) => Type.combine(a.sameAs(b).isScalar('number'), str)
+        async ([a, b]) =>
+          Type.combine((await a.sameAs(b)).isScalar('number'), str)
       )
     ).toMatchObject({
       indexedBy: 'Index1',
@@ -222,15 +231,18 @@ describe('automapValues', () => {
     const result = await automapValues(
       [t.column(t.column(t.column(t.number()))), t.number()],
       [multiDim, scalar],
-      ([v1, v2]) => {
+      async ([v1, v2]) => {
         calledOnValues.push(Values.Column.fromValues([v1, v2]));
         return Values.fromJS(
-          (v1.getData() as DeciNumber).mul(v2.getData() as DeciNumber)
+          ((await v1.getData()) as DeciNumber).mul(
+            (await v2.getData()) as DeciNumber
+          )
         );
       }
     );
 
-    expect(await materializeResult(result.getData())).toMatchInlineSnapshot(`
+    expect(await materializeResult(await result.getData()))
+      .toMatchInlineSnapshot(`
       Array [
         Array [
           Array [
@@ -248,8 +260,11 @@ describe('automapValues', () => {
         ],
       ]
     `);
-    expect(await materializeResult(calledOnValues.map((v) => v.getData())))
-      .toMatchInlineSnapshot(`
+    expect(
+      await materializeResult(
+        await Promise.all(calledOnValues.map((v) => v.getData()))
+      )
+    ).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber(2),
@@ -280,15 +295,14 @@ describe('automapValues', () => {
   });
 
   describe('automapping', () => {
-    const sumOne = ([val]: Values.Value[]) =>
-      Values.fromJS((val.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
-
-    const combine = (values: Values.Value[]) =>
+    const sumOne = async ([val]: Values.Value[]) =>
       Values.fromJS(
-        values
-          .map((v) => v.getData())
-          .map(String)
-          .join('')
+        ((await val.getData()) as DeciNumber[]).reduce((a, b) => a.add(b))
+      );
+
+    const combine = async (values: Values.Value[]) =>
+      Values.fromJS(
+        (await Promise.all(values.map((v) => v.getData()))).map(String).join('')
       );
 
     it('does not map a column, if mapFn already takes that cardinality', async () => {
@@ -340,9 +354,9 @@ describe('automapValues', () => {
       const result = await automapValues(
         [t.column(t.number()), t.column(t.number())],
         args,
-        ([a1, a2]: Values.Value[]) => {
-          const v1 = a1.getData() as DeciNumber;
-          const v2 = a2.getData() as DeciNumber[];
+        async ([a1, a2]: Values.Value[]) => {
+          const v1 = (await a1.getData()) as DeciNumber;
+          const v2 = (await a2.getData()) as DeciNumber[];
 
           calls.push([v1, v2]);
 
@@ -355,7 +369,7 @@ describe('automapValues', () => {
         [1, [1, 2, 3]],
         [2, [1, 2, 3]],
       ]);
-      expect(await materializeResult(result.getData())).toEqual([
+      expect(await materializeResult(await result.getData())).toEqual([
         [2, 3, 4],
         [3, 4, 5],
       ]);
@@ -376,7 +390,7 @@ describe('automapValues', () => {
         combine
       );
 
-      expect(await materializeResult(result.getData())).toEqual([
+      expect(await materializeResult(await result.getData())).toEqual([
         ['1-a', '2-b'],
         ['3-a', '4-b'],
       ]);
@@ -386,7 +400,7 @@ describe('automapValues', () => {
       it('supports raising a dimension', async () => {
         expect(
           await materializeResult(
-            (
+            await (
               await automapValues(
                 [t.column(t.string(), 'Dimone'), t.column(t.number())],
                 [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
@@ -414,7 +428,7 @@ describe('automapValues', () => {
       it('supports not raising all the dimensions', async () => {
         expect(
           await materializeResult(
-            (
+            await (
               await automapValues(
                 [
                   t.column(t.string(), 'IndexOne'),
@@ -450,7 +464,7 @@ describe('automapValues', () => {
       it('supports raising dims deeply', async () => {
         expect(
           await materializeResult(
-            (
+            await (
               await automapValues(
                 [
                   t.column(t.string(), 'DimZero'),
@@ -488,7 +502,7 @@ describe('automapValues', () => {
       it('can raise the same dimension together in 2 different args', async () => {
         expect(
           await materializeResult(
-            (
+            await (
               await automapValues(
                 [
                   t.column(t.string(), 'Index1'),
@@ -523,7 +537,7 @@ describe('automapValues', () => {
     it('can operate between two higher-dimensional arguments', async () => {
       expect(
         await materializeResult(
-          (
+          await (
             await automapValues(
               [
                 t.column(t.column(str, 'Letters'), 'Numbers'),
@@ -587,10 +601,12 @@ describe('automapValues', () => {
     const col = t.column(table);
     expect(
       await materializeResult(
-        (await automapValues([col], [colVal], callee)).getData()
+        await (await automapValues([col], [colVal], callee)).getData()
       )
     ).toEqual(
-      await materializeResult(Values.Column.fromValues([otherTable]).getData())
+      await materializeResult(
+        await Values.Column.fromValues([otherTable]).getData()
+      )
     );
     expect(callee).toHaveBeenCalledWith([tableVal], [table]);
     callee.mockClear();
@@ -624,9 +640,12 @@ describe('automapValues', () => {
 });
 
 describe('automap for reducers', () => {
-  const sum = ([value]: Values.Value[]) =>
-    Values.fromJS((value.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
-  const sumFunctor = ([type]: Type[]) => type.reduced().isScalar('number');
+  const sum = async ([value]: Values.Value[]) =>
+    Values.fromJS(
+      ((await value.getData()) as DeciNumber[]).reduce((a, b) => a.add(b))
+    );
+  const sumFunctor = async ([type]: Type[]) =>
+    (await type.reduced()).isScalar('number');
 
   describe('automapTypesForReducer', () => {
     it('automapTypesForReducer can call a reducer', () => {
@@ -659,8 +678,8 @@ describe('automap for reducers', () => {
       });
     });
 
-    it('ensures that cardinality is high enough', () => {
-      const error = automapTypesForReducer(t.number(), ([ret]) => ret);
+    it('ensures that cardinality is high enough', async () => {
+      const error = await automapTypesForReducer(t.number(), ([ret]) => ret);
       expect(error.errorCause?.spec).toMatchObject({
         errType: 'expected-but-got',
         expectedButGot: [t.column(t.anything()), t.number()],
@@ -675,7 +694,7 @@ describe('automap for reducers', () => {
 
       expect(
         await materializeResult(
-          (
+          await (
             await automapValuesForReducer(
               oneDeeType,
               oneDeeValue as Values.Column,
@@ -692,7 +711,7 @@ describe('automap for reducers', () => {
 
       expect(
         await materializeResult(
-          (
+          await (
             await automapValuesForReducer(
               twoDeeType,
               twoDeeValue as Values.Column,
@@ -714,7 +733,7 @@ describe('automap for reducers', () => {
 
       expect(
         await materializeResult(
-          (
+          await (
             await automapValuesForReducer(
               twoDeeType,
               twoDeeValue as Values.Column,

@@ -34,10 +34,10 @@ it('infers sets', () => {
 });
 
 it('does not infer inside functions', () => {
-  testContext.stack.withPushCallSync(() => {
+  testContext.stack.withPushCall(async () => {
     expect(
-      inferCategories(testContext, categories('Name', col(1, 2))).errorCause
-        ?.spec?.errType
+      (await inferCategories(testContext, categories('Name', col(1, 2))))
+        .errorCause?.spec?.errType
     ).toMatchInlineSnapshot(`"forbidden-inside-function"`);
   });
 });
