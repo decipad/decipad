@@ -22,11 +22,11 @@ import { groupTypesByDimension } from './multidimensional-utils';
  * [[a], [b]] calls the function with (a, b)
  * [[a, b], [c, d]] calls the function with (a, c) and (b, d)
  * */
-export const automapTypes = (
+export const automapTypes = async (
   argTypes: Type[],
-  mapFn: (types: Type[]) => Type,
+  mapFn: (types: Type[]) => Type | Promise<Type>,
   expectedCardinalities = arrayOfOnes(argTypes.length)
-): Promise<Type> | Type => {
+): Promise<Type> => {
   // pending is contagious
   {
     const pending = argTypes.find(typeIsPending);
@@ -62,7 +62,7 @@ export const automapTypes = (
 
     return deLinearizeType([
       ...allDimensions.map((t) => t[0]),
-      mapFn(scalarArgs),
+      await mapFn(scalarArgs),
     ]);
   } else {
     const whichToReduce = getReductionPlan(argTypes, expectedCardinalities);

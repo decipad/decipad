@@ -53,18 +53,18 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
   }
 
   if (representsPercentage(unitExpr)) {
-    return automapTypes([expressionType.isScalar('number')], (): Type => {
+    return automapTypes([await expressionType.isScalar('number')], (): Type => {
       return t.number(null, 'percentage');
     });
   }
 
-  const unitExpressionType = (await inferExpression(ctx, unitExpr)).isScalar(
-    'number'
-  );
+  const unitExpressionType = await (
+    await inferExpression(ctx, unitExpr)
+  ).isScalar('number');
   if (unitExpressionType.errorCause) {
     return unitExpressionType;
   }
-  const { unit } = unitExpressionType.reducedToLowest();
+  const { unit } = await unitExpressionType.reducedToLowest();
   let targetUnit = unit;
   if (unitExpr.type === 'ref' && unit && isUserUnit(unitExpr, unit)) {
     targetUnit = U(getIdentifierString(unitExpr), {
@@ -126,7 +126,9 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   const [, expression, unitsExpression] = root.args;
   const expressionType = realm.getTypeAt(expression);
   const expressionValue = await evaluate(realm, expression);
-  const sourceUnits = inlineUnitAliases(expressionType.reducedToLowest().unit);
+  const sourceUnits = inlineUnitAliases(
+    (await expressionType.reducedToLowest()).unit
+  );
 
   if (representsPercentage(unitsExpression)) {
     return automapValues(

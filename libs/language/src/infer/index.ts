@@ -1,3 +1,4 @@
+/* eslint-disable no-await-in-loop */
 import { AST } from '..';
 import {
   InferError,
@@ -159,8 +160,8 @@ export const inferExpression = wrap(
         for (const restCell of restCellTypes) {
           if (
             !matchUnitArraysForColumn(
-              firstCellType.reducedToLowest().unit,
-              restCell.reducedToLowest().unit
+              (await firstCellType.reducedToLowest()).unit,
+              (await restCell.reducedToLowest()).unit
             )
           ) {
             return t.impossible(
@@ -178,7 +179,7 @@ export const inferExpression = wrap(
         if (potentialTable.pending) {
           return potentialTable;
         }
-        const table = potentialTable.isTableOrRow();
+        const table = await potentialTable.isTableOrRow();
 
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;

@@ -25,20 +25,25 @@ export const addDateAndTimeQuantity = async (
   return DateValue.fromDateAndSpecificity(newDate, date.specificity);
 };
 
-export const dateAndTimeQuantityFunctor = ([date, timeQuantity]: Type[]) =>
-  Type.combine(date.isDate(), timeQuantity.isTimeQuantity()).mapType(() => {
-    const dateSpecificity = getDefined(date.date);
+export const dateAndTimeQuantityFunctor = async ([
+  date,
+  timeQuantity,
+]: Type[]) =>
+  (await Type.combine(date.isDate(), timeQuantity.isTimeQuantity())).mapType(
+    () => {
+      const dateSpecificity = getDefined(date.date);
 
-    const lowestUnit = getMostSpecific(getDefined(timeQuantity.unit));
+      const lowestUnit = getMostSpecific(getDefined(timeQuantity.unit));
 
-    if (cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
-      return t.impossible(
-        InferError.mismatchedSpecificity(dateSpecificity, lowestUnit)
-      );
-    } else {
-      return date;
+      if (cmpSpecificities(dateSpecificity, lowestUnit) < 0) {
+        return t.impossible(
+          InferError.mismatchedSpecificity(dateSpecificity, lowestUnit)
+        );
+      } else {
+        return date;
+      }
     }
-  });
+  );
 
 export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
   const d1Specificity = getDefined(t1.date);

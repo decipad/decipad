@@ -25,10 +25,7 @@ import type { Unit } from './unit-type';
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
 
-type CombineArg =
-  | Type
-  | Promise<Type>
-  | ((t: Type | Promise<Type>) => Promise<Type> | Type);
+type CombineArg = Type | Promise<Type> | ((t: Type) => Promise<Type> | Type);
 
 export class Type {
   [immerable] = true;
@@ -107,7 +104,7 @@ export class Type {
     return notErrored ?? types[0];
   }
 
-  mapType(fn: (t: Type | Promise<Type>) => Type | Promise<Type>) {
+  mapType(fn: (t: Type) => Type | Promise<Type>) {
     if (this.errorCause) {
       return this;
     } else {

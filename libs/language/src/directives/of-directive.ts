@@ -14,8 +14,8 @@ export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
   if (expressionType.errorCause || expressionType.pending) {
     return expressionType;
   }
-  return automapTypes([expressionType], ([expressionType]: Type[]): Type => {
-    return expressionType.isScalar('number').mapType((type): Type => {
+  return automapTypes([expressionType], async ([expressionType]: Type[]) => {
+    return (await expressionType.isScalar('number')).mapType((type): Type => {
       if (!type.unit || type.unit.length !== 1) {
         return t.impossible(InferError.needOneAndOnlyOneUnit());
       }

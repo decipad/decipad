@@ -36,10 +36,10 @@ export const miscOperators: Record<string, BuiltinSpec> = {
             compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
           );
         },
-        functor: ([a, b]): Type =>
+        functor: async ([a, b]) =>
           Type.combine(
             a.isRange(),
-            b.isScalar('number').sameAs(a.getRangeOf()),
+            (await b.isScalar('number')).sameAs(a.getRangeOf()),
             t.boolean()
           ),
       },
@@ -83,8 +83,8 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   stripunit: {
     argCount: 1,
     fnValues: ([expression]) => expression,
-    functor: ([expression]) =>
-      expression.isScalar('number').mapType(() => t.number()),
+    functor: async ([expression]) =>
+      (await expression.isScalar('number')).mapType(() => t.number()),
     explanation: 'Removes the unit from an expression.',
     example: 'stripunit(5 minutes)',
     syntax: 'stripunit(Number with unit)',

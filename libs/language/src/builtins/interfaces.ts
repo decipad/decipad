@@ -43,7 +43,7 @@ export interface BuiltinSpec {
     types: Type[],
     values?: AST.Expression[],
     context?: Context
-  ) => Type;
+  ) => Type | Promise<Type>;
   operatorKind?: 'infix' | 'prefix';
   explanation?: string;
   syntax?: string;

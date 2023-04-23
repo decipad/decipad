@@ -44,7 +44,7 @@ const exponentiationFunctor = async (
         throw err;
       }
     }
-    return binopFunctor([a, removeUnit(b)]).mapType(
+    return (await binopFunctor([a, removeUnit(b)])).mapType(
       produce((arg1) => {
         for (const unit of arg1.unit ?? []) {
           unit.exp = (unit.exp || N(1)).mul(u);
@@ -215,10 +215,10 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       }
       return Scalar.fromValue(acc);
     },
-    functor: ([numbers, booleans]) =>
+    functor: async ([numbers, booleans]) =>
       Type.combine(
-        booleans.reduced().isScalar('boolean'),
-        numbers.reduced().isScalar('number')
+        (await booleans.reduced()).isScalar('boolean'),
+        (await numbers.reduced()).isScalar('number')
       ),
     explanation: 'Averages all the elements of a column that match condition.',
     formulaGroup: 'Columns',
@@ -394,11 +394,11 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   '*': {
     argCount: 2,
     fn: ([a, b]) => getInstanceof(a, DeciNumber).mul(b),
-    functor: ([a, b]) =>
+    functor: async ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
         b.isScalar('number'),
-        a.sharePercentage(b).multiplyUnit(b.unit)
+        (await a.sharePercentage(b)).multiplyUnit(b.unit)
       ),
     operatorKind: 'infix',
   },
@@ -415,11 +415,11 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   '/': {
     argCount: 2,
     fn: ([a, b]) => getInstanceof(a, DeciNumber).div(b),
-    functor: ([a, b]) =>
+    functor: async ([a, b]) =>
       Type.combine(
         a.isScalar('number'),
         b.isScalar('number'),
-        a.sharePercentage(b).divideUnit(b.unit)
+        (await a.sharePercentage(b)).divideUnit(b.unit)
       ),
     operatorKind: 'infix',
   },

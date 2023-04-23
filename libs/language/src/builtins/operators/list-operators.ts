@@ -123,11 +123,13 @@ export const listOperators: Record<string, BuiltinSpec> = {
         const growth = (1 + growthRate) ** i;
         return initial * growth;
       }),
-    functor: ([initial, growthRate, period]) =>
-      Type.combine(
-        initial.isScalar('number'),
-        growthRate.isScalar('number'),
-        period.isColumn()
+    functor: async ([initial, growthRate, period]) =>
+      (
+        await Type.combine(
+          initial.isScalar('number'),
+          growthRate.isScalar('number'),
+          period.isColumn()
+        )
       ).mapType(() => t.column(initial, period.indexedBy)),
     explanation: 'Compounds a value by a specific rate.',
     syntax: 'grow(Initial, Rate, Table.Column)',
@@ -138,15 +140,19 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [3],
     fnValues: ([matrix]) => createSwappedDimensions(getColumnLike(matrix), 1),
-    functor: ([matrix]) =>
-      Type.combine(matrix.isColumn().reduced().isColumn().reduced()).mapType(
-        () => {
-          const linear = linearizeType(matrix);
-          const secondDimensionFirst = chooseFirst(1, linear);
+    functor: async ([matrix]) =>
+      (
+        await Type.combine(
+          (
+            await (await (await matrix.isColumn()).reduced()).isColumn()
+          ).reduced()
+        )
+      ).mapType(() => {
+        const linear = linearizeType(matrix);
+        const secondDimensionFirst = chooseFirst(1, linear);
 
-          return deLinearizeType(secondDimensionFirst);
-        }
-      ),
+        return deLinearizeType(secondDimensionFirst);
+      }),
     explanation: 'Matrix',
     syntax: 'transpose(Matrix)',
     example: 'transpose(Years)',

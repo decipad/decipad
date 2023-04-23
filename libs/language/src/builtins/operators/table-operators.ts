@@ -23,25 +23,25 @@ import { valueToResultValue } from '../../value/valueToResultValue';
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
     argCount: 2,
-    functorNoAutomap: ([table, cond]) => {
-      const isBoolColumn = cond.isColumn().reduced().isScalar('boolean');
+    functorNoAutomap: async ([table, cond]) => {
+      const isBoolColumn = await (
+        await (await cond.isColumn()).reduced()
+      ).isScalar('boolean');
 
-      const whenTable = (table: Type) =>
-        table
-          .isTable()
-          .withMinimumColumnCount(1)
-          .mapType((table) => {
+      const whenTable = async (table: Type) =>
+        (await (await table.isTable()).withMinimumColumnCount(1)).mapType(
+          async (table) => {
             const columnTypes = getDefined(table.columnTypes);
             const columnNames = getDefined(table.columnNames);
 
-            return Type.either(
-              isBoolColumn,
-              columnTypes[0].sameAs(cond)
+            return (
+              await Type.either(isBoolColumn, columnTypes[0].sameAs(cond))
             ).mapType(() => t.row(columnTypes, columnNames, table.indexName));
-          });
+          }
+        );
 
       if (table.cellType != null) {
-        return table.isColumn().reduced();
+        return (await table.isColumn()).reduced();
       } else {
         return whenTable(table);
       }
@@ -113,8 +113,8 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
   concatenate: {
     argCount: 2,
-    functor: ([tab1, tab2]) =>
-      Type.combine(tab1.isTable(), tab2.isTable()).mapType(() => {
+    functor: async ([tab1, tab2]) =>
+      (await Type.combine(tab1.isTable(), tab2.isTable())).mapType(() => {
         if (
           !dequal(tab1.columnNames, tab2.columnNames) ||
           !dequal(tab1.columnTypes, tab2.columnTypes)
@@ -144,8 +144,11 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
   sortby: {
     argCount: 2,
     argCardinalities: [1, 2],
-    functor: ([table, column]) =>
-      Type.combine(column.isColumn().withAtParentIndex(), table.isTable()),
+    functor: async ([table, column]) =>
+      Type.combine(
+        (await column.isColumn()).withAtParentIndex(),
+        table.isTable()
+      ),
     fnValues: async ([_table, _column]) => {
       const column = getColumnLike(_column);
       const map = await sortMap(column);
@@ -160,9 +163,9 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
   filter: {
     argCount: 2,
-    functorNoAutomap: ([table, column]) =>
+    functorNoAutomap: async ([table, column]) =>
       Type.combine(
-        column.isColumn().reduced().isScalar('boolean'),
+        (await (await column.isColumn()).reduced()).isScalar('boolean'),
         table.isTable(),
         produce((table) => {
           table.indexName = null;
