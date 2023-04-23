@@ -130,9 +130,9 @@ export const withAtParentIndex = checker((me: Type) => {
   }
 });
 
-export const sameColumnessAs = checker((me: Type, other: Type) => {
+export const sameColumnessAs = checker(async (me: Type, other: Type) => {
   if (me.cellType != null && other.cellType != null) {
-    return me.cellType.sameAs(other.cellType).mapType(() => me);
+    return (await me.cellType.sameAs(other.cellType)).mapType(() => me);
   } else if (me.cellType == null && other.cellType == null) {
     return me;
   } else {
@@ -152,9 +152,9 @@ export const getRangeOf = checker(
   (me: Type) => me.rangeOf ?? me.expected('range')
 );
 
-export const sameRangenessAs = checker((me: Type, other: Type) => {
+export const sameRangenessAs = checker(async (me: Type, other: Type) => {
   if (me.rangeOf != null && other.rangeOf != null) {
-    return me.rangeOf.sameAs(other.rangeOf).mapType(() => me);
+    return (await me.rangeOf.sameAs(other.rangeOf)).mapType(() => me);
   } else if (me.rangeOf == null && other.rangeOf == null) {
     return me;
   } else {
@@ -162,13 +162,18 @@ export const sameRangenessAs = checker((me: Type, other: Type) => {
   }
 });
 
-export const sameTablenessAs = checker((me: Type, other: Type) => {
+export const sameTablenessAs = checker(async (me: Type, other: Type) => {
   if (me.columnTypes != null && other.columnTypes != null) {
     if (
       dequal(me.columnNames, other.columnNames) &&
-      zip(me.columnTypes, other.columnTypes).every(
-        ([myT, otherT]) => myT.sameAs(otherT).errorCause == null
-      )
+      (
+        await Promise.all(
+          zip(me.columnTypes, other.columnTypes).map(
+            async ([myT, otherT]) =>
+              (await myT.sameAs(otherT)).errorCause == null
+          )
+        )
+      ).every(Boolean)
     ) {
       return me;
     } else {

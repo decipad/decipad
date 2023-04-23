@@ -5,8 +5,8 @@ import { expandUnits, contractUnits } from './expand';
 import { zip } from '../utils';
 import { automapValues } from '../dimtools';
 
-function autoconvertArgument(value: Value, type: Type): Promise<Value> | Value {
-  const typeLowestDims = type.reducedToLowest();
+async function autoconvertArgument(value: Value, type: Type): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, expander] = expandUnits(getDefined(typeLowestDims.unit));
     return automapValues([type], [value], ([value]) => {
@@ -19,11 +19,11 @@ function autoconvertArgument(value: Value, type: Type): Promise<Value> | Value {
   return Promise.resolve(value);
 }
 
-export function autoconvertResult(
+export async function autoconvertResult(
   value: Value,
   type: Type
-): Promise<Value> | Value {
-  const typeLowestDims = type.reducedToLowest();
+): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
     return automapValues([type], [value], ([value]) => {
