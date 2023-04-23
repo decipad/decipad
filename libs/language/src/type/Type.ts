@@ -138,67 +138,67 @@ export class Type {
   }
 
   // Type assertions -- these return a new type possibly with an error
-  sameAs(other: Type): Type {
+  sameAs(other: Type): Promise<Type> | Type {
     return sameAs(this, other);
   }
 
-  isScalar(type: PrimitiveTypeName): Type {
+  isScalar(type: PrimitiveTypeName): Promise<Type> | Type {
     return isScalar(this, type);
   }
 
-  isColumn(): Type {
+  isColumn(): Promise<Type> | Type {
     return isColumn(this);
   }
 
-  isTable(): Type {
+  isTable(): Promise<Type> | Type {
     return isTable(this);
   }
 
-  isTableOrRow(): Type {
+  isTableOrRow(): Promise<Type> | Type {
     return isTableOrRow(this);
   }
 
-  reduced(): Type {
+  reduced(): Promise<Type> | Type {
     return reduced(this);
   }
 
-  reducedToLowest(): Type {
+  reducedToLowest(): Promise<Type> | Type {
     return reducedToLowest(this);
   }
 
-  withAtParentIndex(): Type {
+  withAtParentIndex(): Promise<Type> | Type {
     return withAtParentIndex(this);
   }
 
-  withMinimumColumnCount(colCount = 1): Type {
+  withMinimumColumnCount(colCount = 1): Promise<Type> | Type {
     return withMinimumColumnCount(this, colCount);
   }
 
-  isPrimitive(): Type {
+  isPrimitive(): Promise<Type> | Type {
     return isPrimitive(this);
   }
 
-  isRange(): Type {
+  isRange(): Promise<Type> | Type {
     return isRange(this);
   }
 
-  getRangeOf(): Type {
+  getRangeOf(): Promise<Type> | Type {
     return getRangeOf(this);
   }
 
-  isTimeQuantity(): Type {
+  isTimeQuantity(): Promise<Type> | Type {
     return isTimeQuantity(this);
   }
 
-  isDate(specificity?: Time.Specificity): Type {
+  isDate(specificity?: Time.Specificity): Promise<Type> | Type {
     return isDate(this, specificity);
   }
 
-  multiplyUnit(withUnits: Unit[] | null): Type {
+  multiplyUnit(withUnits: Unit[] | null): Promise<Type> | Type {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: Unit[] | number | null): Type {
+  divideUnit(divideBy: Unit[] | number | null): Promise<Type> | Type {
     return divideUnit(this, divideBy);
   }
 

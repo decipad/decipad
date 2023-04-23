@@ -180,9 +180,9 @@ export const automapValuesForReducer = async (
     );
     return Value.Column.fromGenerator(
       (start?: number, end?: number) =>
-        map(argCol.values(start, end), (v) =>
+        map(argCol.values(start, end), async (v) =>
           automapValuesForReducer(
-            argType.reduced(),
+            await argType.reduced(),
             Value.getColumnLike(v),
             mapFn
           )

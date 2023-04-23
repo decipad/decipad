@@ -5,8 +5,8 @@ import { buildType as t, InferError, Type } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
 
 export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
-  return type.isColumn().mapType((matrix) => {
-    const types = linearizeType(matrix);
+  return type.isColumn().mapType(async (matrix) => {
+    const types = linearizeType(await matrix);
     const scalarTip = getDefined(types.pop());
 
     const dimIndex = types.findIndex((t) => t.indexedBy === dominantIndexName);
