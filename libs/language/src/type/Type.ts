@@ -102,8 +102,8 @@ export class Type {
   }
 
   /** Return the first non-error type */
-  static either(...types: Type[]): Type {
-    const notErrored = types.find((t) => !t.errorCause);
+  static async either(...types: Array<Promise<Type> | Type>): Promise<Type> {
+    const notErrored = (await Promise.all(types)).find((t) => !t.errorCause);
     return notErrored ?? types[0];
   }
 

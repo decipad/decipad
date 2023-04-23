@@ -256,8 +256,8 @@ export const sameAs = checker(async (me: Type, other: Type) => {
   return type;
 });
 
-export const isPrimitive = checker((me: Type) => {
-  const anyOf = Type.either(
+export const isPrimitive = checker(async (me: Type) => {
+  const anyOf = await Type.either(
     me.isDate(),
     me.isScalar('string'),
     me.isScalar('number'),
