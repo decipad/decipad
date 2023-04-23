@@ -6,11 +6,11 @@ import { InferError, Type, buildType as t } from '../type';
 import { getIdentifierString } from '../utils';
 import { DirectiveImpl } from './types';
 
-export const getType: DirectiveImpl<AST.OfDirective>['getType'] = (
+export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
   ctx: Context,
   { args: [, expr, quality] }
-): Type => {
-  const expressionType = inferExpression(ctx, expr);
+) => {
+  const expressionType = await inferExpression(ctx, expr);
   if (expressionType.errorCause || expressionType.pending) {
     return expressionType;
   }

@@ -15,9 +15,11 @@ export const run = async (
 ): Promise<Interpreter.OneResult[]> => {
   realm = realm ?? new Realm(inferProgram(program));
 
-  return (await evaluateTargets(program, desiredTargets, realm)).map((v) => {
-    return v.getData();
-  });
+  return Promise.all(
+    (await evaluateTargets(program, desiredTargets, realm)).map((v) => {
+      return v.getData();
+    })
+  );
 };
 
 export const runOne = async (statement: AST.Statement, realm?: Realm) => {

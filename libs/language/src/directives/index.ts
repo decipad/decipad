@@ -7,7 +7,7 @@ import { directives } from './directives';
 export const expandDirectiveToType = (
   ctx: Context,
   root: AST.Directive
-): Type => directives[root.args[0]].getType(ctx, root);
+): Promise<Type> => directives[root.args[0]].getType(ctx, root);
 
 export const expandDirectiveToValue = (
   realm: Realm,

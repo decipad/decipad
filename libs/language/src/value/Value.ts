@@ -465,19 +465,32 @@ export class Row implements Value {
   }
 }
 
+type ValidFromJSArg = string | boolean | number | bigint | Date | DeciNumber;
+
 export type FromJSArg =
-  | string
-  | boolean
-  | number
-  | bigint
-  | Date
-  | DeciNumber
-  | FromJSArg[];
+  | symbol
+  | undefined
+  // eslint-disable-next-line @typescript-eslint/ban-types
+  | Function
+  | FromJSArg[]
+  | ValidFromJSArg;
+
+const invalidTypes = new Set(['function', 'symbol']);
+
+const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
+  if (thing == null) {
+    throw new TypeError('result cannot be null or undefined');
+  }
+  if (invalidTypes.has(typeof thing)) {
+    throw new TypeError('result cannot be symbol or function');
+  }
+  return true;
+};
 
 export const fromJS = (thing: FromJSArg): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
-  if (thing == null) {
-    throw new TypeError('result cannot be null');
+  if (!validateFromJsArg(thing)) {
+    throw new TypeError(`invalid result ${thing?.toString()}`);
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);

@@ -8,7 +8,7 @@ export type Functor = (
   types: Type[],
   values?: AST.Expression[],
   context?: Context
-) => Type;
+) => Type | Promise<Type>;
 
 export interface BuiltinSpec {
   argCount?: number | number[];

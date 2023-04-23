@@ -1,7 +1,8 @@
 /* eslint-disable no-underscore-dangle */
 import produce from 'immer';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
-import { getDefined, zip } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
+import { sort } from '@decipad/column';
 import { RuntimeError, Realm } from '../../interpreter';
 import { getInstanceof } from '../../utils';
 import { InferError, Type, buildType as t } from '../../type';
@@ -22,7 +23,7 @@ const removeUnit = produce((t: Type) => {
   if (t.type === 'number') t.unit = null;
 });
 
-const exponentiationFunctor = (
+const exponentiationFunctor = async (
   [a, b]: Type[],
   values?: AST.Expression[],
   context?: Context
@@ -34,7 +35,7 @@ const exponentiationFunctor = (
   if (a.unit && a.unit.length > 0) {
     const realm = new Realm(ctx);
     try {
-      u = simpleExpressionEvaluate(realm, bValue).getData();
+      u = await simpleExpressionEvaluate(realm, bValue).getData();
     } catch (err) {
       if (err instanceof InferError) {
         return t.impossible(err);
@@ -101,30 +102,35 @@ const min = async ([value]: Value[]): Promise<Value> => {
   return min;
 };
 
-const average = ([value]: Value[]): Value => {
-  const fractions = (value.getData() as DeciNumber[]).map(coherceToFraction);
-  if (fractions.length === 0) {
-    throw new RuntimeError('average needs at least one element');
+const average = async ([value]: Value[]): Promise<Value> => {
+  let acc = ZERO;
+  if (!isColumnLike(value)) {
+    return Promise.resolve(value);
   }
-  return fromJS(
-    fractions.reduce((acc, n) => acc.add(n), ZERO).div(N(fractions.length))
-  );
+  for await (const val of value.values()) {
+    acc = acc.add(coherceToFraction(await val.getData()));
+  }
+  return Scalar.fromValue(acc);
 };
 
-const median = ([value]: Value[]): Value => {
-  const fractions = (value.getData() as DeciNumber[]).map(coherceToFraction);
-  if (fractions.length === 0) {
-    throw new RuntimeError('median needs at least one element');
+const median = async ([value]: Value[]): Promise<Value> => {
+  if (!isColumnLike(value)) {
+    return Promise.resolve(value);
   }
-  const sortedValues = fractions.sort((f1, f2) => f1.compare(f2));
-  const { length } = sortedValues;
+
+  const sortedValues = await sort(value, compare);
+  const length = await sortedValues.rowCount();
   const rightCenterPos = Math.floor(length / 2);
-  const rightCenter = sortedValues[rightCenterPos];
+  const rightCenter = await getDefined(
+    await sortedValues.atIndex(rightCenterPos)
+  ).getData();
   if (length % 2 === 1) {
     return fromJS(rightCenter);
   }
-  const leftCenter = sortedValues[rightCenterPos - 1];
-  return fromJS(leftCenter.add(rightCenter).div(TWO));
+  const leftCenter = coherceToFraction(
+    getDefined(await sortedValues.atIndex(rightCenterPos - 1))
+  );
+  return fromJS(leftCenter.add(coherceToFraction(rightCenter)).div(TWO));
 };
 
 const secondArgIsPercentage = (types?: Type[]) =>
@@ -192,26 +198,25 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     argCount: 2,
     noAutoconvert: true,
     argCardinalities: [2, 2],
-    fnValues: ([_numbers, _bools]: Value[]) => {
-      const numbers = _numbers.getData() as DeciNumber[];
-      const bools = _bools.getData() as boolean[];
-      if (numbers.length === 0) {
-        throw new RuntimeError(
-          'average: cannot compute average on zero elements'
-        );
+    fnValues: async ([numbers, bools]: Value[]) => {
+      let acc = ZERO;
+      if (!isColumnLike(numbers)) {
+        return numbers;
       }
-
-      let count = ZERO;
-      let sum = N(0);
-
-      for (const [bool, num] of zip(bools, numbers)) {
-        if (bool) {
-          count = count.add(ONE);
-          sum = sum.add(num);
+      if (!isColumnLike(bools)) {
+        throw new Error('expected booleans to be a column');
+      }
+      const boolsIt = bools.values();
+      for await (const val of numbers.values()) {
+        const b = await boolsIt.next();
+        if (b.done) {
+          throw new Error('booleans and values should have the same length');
+        }
+        if (await b.value.getData()) {
+          acc = acc.add(coherceToFraction(await val.getData()));
         }
       }
-
-      return fromJS(sum.div(count));
+      return Scalar.fromValue(acc);
     },
     functor: ([numbers, booleans]) =>
       Type.combine(
@@ -327,17 +332,19 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     [
       {
         argTypes: ['number', 'number'],
-        fnValues: ([n1, n2], types) => {
+        fnValues: async ([n1, n2], types) => {
           if (secondArgIsPercentage(types)) {
             return Scalar.fromValue(
-              (n1.getData() as DeciNumber).mul(
-                (n2.getData() as DeciNumber).add(ONE)
+              ((await n1.getData()) as DeciNumber).mul(
+                ((await n2.getData()) as DeciNumber).add(ONE)
               )
             );
           }
 
           return Scalar.fromValue(
-            (n1.getData() as DeciNumber).add(n2.getData() as DeciNumber)
+            ((await n1.getData()) as DeciNumber).add(
+              (await n2.getData()) as DeciNumber
+            )
           );
         },
         functor: binopFunctor,
@@ -359,17 +366,19 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     [
       {
         argTypes: ['number', 'number'],
-        fnValues: ([a, b], types) => {
+        fnValues: async ([a, b], types) => {
           if (secondArgIsPercentage(types)) {
             return Scalar.fromValue(
-              (a.getData() as DeciNumber).mul(
-                ONE.sub(b.getData() as DeciNumber)
+              ((await a.getData()) as DeciNumber).mul(
+                ONE.sub((await b.getData()) as DeciNumber)
               )
             );
           }
 
           return Scalar.fromValue(
-            (a.getData() as DeciNumber).sub(b.getData() as DeciNumber)
+            ((await a.getData()) as DeciNumber).sub(
+              (await b.getData()) as DeciNumber
+            )
           );
         },
         functor: binopFunctor,

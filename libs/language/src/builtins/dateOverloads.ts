@@ -12,12 +12,12 @@ import { getDefined, getInstanceof } from '../utils';
 import { Type, buildType as t, InferError } from '../type';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
 
-export const addDateAndTimeQuantity = (
+export const addDateAndTimeQuantity = async (
   date: DateValue,
   unit: Time.Unit,
   amount: bigint
-): DateValue => {
-  const newDate = addTime(date.getData(), unit, amount);
+): Promise<DateValue> => {
+  const newDate = await addTime(await date.getData(), unit, amount);
   if (newDate == null) {
     return DateValue.fromDateAndSpecificity(undefined, date.specificity);
   }
@@ -68,12 +68,12 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
   '+': [
     {
       argTypes: ['date', 'number'],
-      fnValues: ([v1, v2], [, t2] = []) =>
+      fnValues: async ([v1, v2], [, t2] = []) =>
         addDateAndTimeQuantity(
           getInstanceof(v1, DateValue),
 
           timeUnitFromUnits(getDefined(t2?.unit)),
-          BigInt(getInstanceof(v2, NumberValue).getData().valueOf())
+          BigInt((await getInstanceof(v2, NumberValue).getData()).valueOf())
         ),
       functor: ([t1, t2]) =>
         Type.combine(t2.isTimeQuantity(), () =>
@@ -82,11 +82,11 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
     },
     {
       argTypes: ['number', 'date'],
-      fnValues: ([v1, v2], [t1] = []) =>
+      fnValues: async ([v1, v2], [t1] = []) =>
         addDateAndTimeQuantity(
           getInstanceof(v2, DateValue),
           timeUnitFromUnits(getDefined(t1?.unit)),
-          BigInt(getInstanceof(v1, NumberValue).getData().valueOf())
+          BigInt((await getInstanceof(v1, NumberValue).getData()).valueOf())
         ),
       functor: ([t1, t2]) =>
         Type.combine(t1.isTimeQuantity(), () =>
@@ -97,10 +97,12 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
   '-': [
     {
       argTypes: ['date', 'number'],
-      fnValues: ([v1, v2], [, t2] = []) => {
+      fnValues: async ([v1, v2], [, t2] = []) => {
         const number = getInstanceof(v2, NumberValue);
 
-        const negatedQuantity = BigInt(number.getData().neg().valueOf());
+        const negatedQuantity = BigInt(
+          (await number.getData()).neg().valueOf()
+        );
 
         return addDateAndTimeQuantity(
           getInstanceof(v1, DateValue),
@@ -112,10 +114,10 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
     },
     {
       argTypes: ['date', 'date'],
-      fnValues: ([v1, v2]) => {
+      fnValues: async ([v1, v2]) => {
         const d1 = getInstanceof(v1, DateValue);
         const d2 = getInstanceof(v2, DateValue);
-        const difference = subtractDates(d1, d2, d1.specificity);
+        const difference = await subtractDates(d1, d2, d1.specificity);
 
         return NumberValue.fromValue(difference);
       },
