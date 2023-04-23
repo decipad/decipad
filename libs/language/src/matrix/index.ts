@@ -62,23 +62,24 @@ export async function inferMatrixAssign(
   const matcher = getOnly(matchersExp.args);
   const [dimName, needle] = readSimpleMatchers(context, matcher);
 
-  const dimension =
-    needle == null
-      ? // Variable[DimName] = ...
-        inferVariable(context, dimName)
-      : // variable[dimname == needle] = ...
-        inferVariable(context, varName, dimName);
+  const dimension = await (needle == null
+    ? // Variable[DimName] = ...
+      inferVariable(context, dimName)
+    : // variable[dimname == needle] = ...
+      inferVariable(context, varName, dimName));
 
   let newMatrix: Type;
   if (needle == null) {
     // variable[DimName]
-    newMatrix = Type.combine(matchers, dimension).mapType((dim) =>
-      inferMultidimAssignment(dim, assignee)
-    );
+    newMatrix = await (
+      await Type.combine(matchers, dimension)
+    ).mapType(async (dim) => inferMultidimAssignment(await dim, assignee));
   } else {
-    newMatrix = Type.combine(dimension, matchers, assignee)
-      .mapType(() => inferMultidimAssignment(dimension, assignee, dimension))
-      .mapType((newMatrix) => dimension.sameAs(newMatrix));
+    newMatrix = await (
+      await (
+        await Type.combine(dimension, matchers, assignee)
+      ).mapType(() => inferMultidimAssignment(dimension, assignee, dimension))
+    ).mapType((newMatrix) => dimension.sameAs(newMatrix));
   }
 
   context.stack.set(varName, newMatrix, 'function', context.statementId);

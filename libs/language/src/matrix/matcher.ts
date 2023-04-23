@@ -91,11 +91,11 @@ export const inferMatchers = async (
 
   if (needleExp == null) {
     // VariableName[DimensionName]
-    return dimension.reduced().isPrimitive();
+    return (await dimension.reduced()).isPrimitive();
   } else {
     // VariableName[DimensionName == "Needle"]
-    return (await inferExpression(ctx, needleExp))
-      .isPrimitive()
-      .sameAs(dimension.reduced());
+    return (await (await inferExpression(ctx, needleExp)).isPrimitive()).sameAs(
+      dimension.reduced()
+    );
   }
 };

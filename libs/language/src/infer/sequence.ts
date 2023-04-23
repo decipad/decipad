@@ -148,7 +148,7 @@ export const inferSequence = async (
   if (pending) {
     return pending;
   }
-  const boundTypes = startType.sameAs(endType);
+  const boundTypes = await startType.sameAs(endType);
 
   if (boundTypes.errorCause != null) {
     return boundTypes;
@@ -182,7 +182,7 @@ export const inferSequence = async (
       ? t.impossible(countOrError)
       : t.column(t.date(specificity));
   } else {
-    const type = startType.isScalar('number');
+    const type = await startType.isScalar('number');
     if (type.errorCause) {
       return type;
     }

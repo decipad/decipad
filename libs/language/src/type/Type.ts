@@ -138,7 +138,7 @@ export class Type {
   }
 
   // Type assertions -- these return a new type possibly with an error
-  sameAs(other: Type): Promise<Type> | Type {
+  sameAs(other: Type | Promise<Type>): Promise<Type> | Type {
     return sameAs(this, other);
   }
 

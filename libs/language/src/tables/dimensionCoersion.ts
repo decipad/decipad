@@ -24,12 +24,15 @@ import {
  */
 
 /** Make {type} columnar and place {indexName} on top if {type} more than 1D */
-export const coerceTableColumnTypeIndices = (type: Type, indexName: string) => {
+export const coerceTableColumnTypeIndices = async (
+  type: Type,
+  indexName: string
+): Promise<Type> => {
   if (type.cellType == null) {
     // Because we're so very nice, allow `Column = 1` as syntax sugar.
     return type;
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
-    return dimSwapTypes(indexName, type).reduced();
+    return (await dimSwapTypes(indexName, type)).reduced();
   } else {
     // We want our table index on top
     return type.reduced();

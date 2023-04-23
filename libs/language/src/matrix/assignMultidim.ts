@@ -7,7 +7,7 @@ import { buildType as t, InferError } from '../type';
 import { getIndexName } from './getVariable';
 import { matchTargets } from './matcher';
 
-export function inferMultidimAssignment(
+export async function inferMultidimAssignment(
   dimension: Type,
   assignee: Type,
   previousMatrix?: Type
@@ -15,7 +15,7 @@ export function inferMultidimAssignment(
   let returnedCellType = assignee.cellType ?? assignee;
 
   if (previousMatrix) {
-    returnedCellType = returnedCellType.sameAs(previousMatrix.reduced());
+    returnedCellType = await returnedCellType.sameAs(previousMatrix.reduced());
   }
 
   return t.column(returnedCellType, getIndexName(dimension));

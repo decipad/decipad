@@ -237,24 +237,27 @@ export const divideUnit = checker(
   }
 );
 
-export const sameAs = checker(async (me: Type, other: Type) => {
-  const ensurers = [
-    sameScalarnessAs,
-    sameColumnessAs,
-    sameDatenessAs,
-    sameRangenessAs,
-    sameTablenessAs,
-  ];
+export const sameAs = checker(
+  async (me: Type | Promise<Type>, _other: Type | Promise<Type>) => {
+    const ensurers = [
+      sameScalarnessAs,
+      sameColumnessAs,
+      sameDatenessAs,
+      sameRangenessAs,
+      sameTablenessAs,
+    ];
 
-  let type = me;
-  for (const cmp of ensurers) {
-    // eslint-disable-next-line no-await-in-loop
-    type = await cmp(type, other);
-    if (type.errorCause) return type;
+    const other = await _other;
+    let type = await me;
+    for (const cmp of ensurers) {
+      // eslint-disable-next-line no-await-in-loop
+      type = await cmp(type, other);
+      if (type.errorCause) return type;
+    }
+
+    return type;
   }
-
-  return type;
-});
+);
 
 export const isPrimitive = checker(async (me: Type) => {
   const anyOf = await Type.either(
