@@ -9,9 +9,9 @@ const inferMatchDef = async (
   def: AST.MatchDef
 ): Promise<Type> => {
   const [condition, result] = def.args;
-  const conditionType = (await inferExpression(ctx, condition)).isScalar(
-    'boolean'
-  );
+  const conditionType = await (
+    await inferExpression(ctx, condition)
+  ).isScalar('boolean');
   if (conditionType.errorCause) {
     return conditionType;
   }
@@ -32,7 +32,7 @@ export const inferMatch = async (
       return matchDefType;
     }
     if (resultType) {
-      resultType = resultType.sameAs(matchDefType);
+      resultType = await resultType.sameAs(matchDefType);
     } else {
       resultType = matchDefType;
     }

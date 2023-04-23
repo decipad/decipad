@@ -25,9 +25,9 @@ const inferTieredDef = async (
     const [condition, result] = def.args;
     let conditionType: Type | undefined;
     if (!isPredicate(condition)) {
-      conditionType = (await inferExpression(ctx, condition))
-        .isScalar('number')
-        .sameAs(initialType);
+      conditionType = await (
+        await (await inferExpression(ctx, condition)).isScalar('number')
+      ).sameAs(initialType);
     }
     const resultType = inferExpression(ctx, result);
     if (conditionType?.errorCause) {
@@ -46,7 +46,7 @@ export const inferTiered = async (
   if (argType.errorCause || argType.pending) {
     return argType;
   }
-  const argTypeNumber = argType.isScalar('number');
+  const argTypeNumber = await argType.isScalar('number');
   if (argTypeNumber.errorCause) {
     return argTypeNumber;
   }
@@ -54,9 +54,11 @@ export const inferTiered = async (
   if (!tieredDefs.length) {
     return t.impossible('tiered definitions are empty');
   }
-  return (
-    await Promise.all(
-      tieredDefs.map((def) => inferTieredDef(argTypeNumber, ctx, def))
-    )
-  ).reduce((type, other) => type.sameAs(other));
+  const types = await Promise.all(
+    tieredDefs.map((def) => inferTieredDef(argTypeNumber, ctx, def))
+  );
+  return types.reduce<Type | Promise<Type>>(
+    async (type, other) => (await type).sameAs(other),
+    types[0]
+  );
 };

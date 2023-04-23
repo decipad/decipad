@@ -18,16 +18,14 @@ export const inferCategories = async (
   const name = getIdentifierString(nameExp);
   const contents = await inferExpression(ctx, contentsExp);
 
-  const theSet = contents
-    .isColumn()
-    .reduced()
-    .isPrimitive()
-    .mapType((setCell) => {
-      if (ctx.stack.has(name)) {
-        return t.impossible(InferError.duplicatedName(name));
-      }
-      return t.column(setCell, name);
-    });
+  const theSet = await (
+    await (await (await contents.isColumn()).reduced()).isPrimitive()
+  ).mapType(async (setCell) => {
+    if (ctx.stack.has(name)) {
+      return t.impossible(InferError.duplicatedName(name));
+    }
+    return t.column(await setCell, name);
+  });
 
   ctx.stack.set(name, theSet, 'function', ctx.statementId);
   return theSet;

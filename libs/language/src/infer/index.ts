@@ -44,7 +44,7 @@ const wrap =
   async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
     let type = await fn(ctx, thing);
     if (cohercingTo) {
-      type = type.sameAs(cohercingTo);
+      type = await type.sameAs(cohercingTo);
     }
     return linkToAST(ctx, thing, type);
   };
@@ -119,11 +119,10 @@ export const inferExpression = wrap(
           return pending;
         }
 
-        return Type.combine(start, end).mapType(() => {
-          const rangeOf =
-            start.date != null
-              ? start.sameAs(end)
-              : start.isScalar('number').sameAs(end);
+        return (await Type.combine(start, end)).mapType(async () => {
+          const rangeOf = await (start.date != null
+            ? start.sameAs(end)
+            : (await start.isScalar('number')).sameAs(end));
 
           return t.range(rangeOf);
         });
