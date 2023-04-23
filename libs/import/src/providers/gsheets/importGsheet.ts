@@ -28,7 +28,7 @@ const errorResult = (err: string): ImportResultWithMandatoryResult => {
           message: err,
         },
       },
-      value: Result.UnknownValue.getData(),
+      value: Result.Unknown,
     },
     loading: false,
   };

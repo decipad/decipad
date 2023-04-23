@@ -32,7 +32,7 @@ const importFromArray = (
       type: {
         kind: 'anything',
       },
-      value: Result.UnknownValue.getData(),
+      value: Result.Unknown,
     };
   }
   if (arr.some((elem) => Array.isArray(elem))) {
@@ -185,7 +185,7 @@ const internalImportFromUnknownJson = (
       type: {
         kind: 'anything',
       },
-      value: Result.UnknownValue.getData(),
+      value: Result.Unknown,
     };
   }
   if (tof === 'object' && json != null) {

@@ -96,7 +96,7 @@ const inferData = (data: Table): SerializedType => {
 const evaluateCell = (cell: unknown): Result.OneResult => {
   const tof = typeof cell;
   if (cell == null) {
-    return Result.UnknownValue.getData();
+    return Result.Unknown;
   }
   if (tof === 'number') {
     return N(cell as number);
@@ -112,7 +112,7 @@ const evaluateCell = (cell: unknown): Result.OneResult => {
       return cell.toString();
     }
   }
-  return Result.UnknownValue.getData();
+  return Result.Unknown;
 };
 
 const evaluateData = (
@@ -159,7 +159,7 @@ export const importFromArrow = async (
   if (type.kind === 'type-error') {
     return {
       type,
-      value: Result.UnknownValue.getData(),
+      value: Result.Unknown,
     };
   }
   return errorResult(`Unexpected result of type ${type.kind}`);
