@@ -22,10 +22,12 @@ const getArgs = async (
 describe('nesting', () => {
   const op =
     (simpleCallback: (...args: DeciNumber[]) => DeciNumber) =>
-    (args: Value[]) =>
+    async (args: Value[]) =>
       fromJS(
         simpleCallback(
-          ...args.map((a) => getInstanceof(a, NumberValue).getData())
+          ...(await Promise.all(
+            args.map((a) => getInstanceof(a, NumberValue).getData())
+          ))
         )
       );
 
@@ -51,7 +53,7 @@ describe('nesting', () => {
         [[await multiDimX, ['X']]]
       )
     );
-    expect((await nested2.lowLevelGet(0)).getData()).toEqual(N(101));
+    expect(await (await nested2.lowLevelGet(0)).getData()).toEqual(N(101));
 
     const nested3 = getColumnLike(
       await createLazyOperationBase(
@@ -62,8 +64,8 @@ describe('nesting', () => {
         ]
       )
     );
-    expect((await nested3.lowLevelGet(0)).getData()).toEqual(N(101));
-    expect(nested3.getData()).toMatchInlineSnapshot(`
+    expect(await (await nested3.lowLevelGet(0)).getData()).toEqual(N(101));
+    expect(await nested3.getData()).toMatchInlineSnapshot(`
       Array [
         DeciNumber(101),
         DeciNumber(202),
@@ -73,15 +75,15 @@ describe('nesting', () => {
   });
 
   it('uniqDimensions can find out what dimensions are involved and give them to ya', async () => {
-    expect(uniqDimensions(await getArgs(multiDimX))).toEqual([
+    expect(await uniqDimensions(await getArgs(multiDimX))).toEqual([
       ['X'],
       [{ dimensionLength: 3 }],
     ]);
-    expect(uniqDimensions(await getArgs(multiDimXTwice))).toEqual([
+    expect(await uniqDimensions(await getArgs(multiDimXTwice))).toEqual([
       ['X'],
       [{ dimensionLength: 3 }],
     ]);
-    expect(uniqDimensions(await getArgs(multidimDivision))).toEqual([
+    expect(await uniqDimensions(await getArgs(multidimDivision))).toEqual([
       ['X', 'Y'],
       [{ dimensionLength: 3 }, { dimensionLength: 3 }],
     ]);
@@ -93,7 +95,7 @@ describe('nesting', () => {
       [hcArg([1n, 2n, 3n], 'X'), hcArg(100n, 0)]
     );
 
-    expect(operateWithOneD.getData()).toMatchInlineSnapshot(`
+    expect(await operateWithOneD.getData()).toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),
@@ -106,7 +108,7 @@ describe('nesting', () => {
       [hcArg(100n, 0), hcArg([1n, 2n, 3n], 'X')]
     );
 
-    expect(operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
+    expect(await operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),

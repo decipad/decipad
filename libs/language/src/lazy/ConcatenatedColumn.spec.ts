@@ -1,4 +1,5 @@
 import { getLabelIndex } from '../dimtools';
+import { materializeResult } from '../utils/materializeResult';
 import { FilteredColumn } from '../value';
 import { createConcatenatedColumn } from './ConcatenatedColumn';
 import { jsCol } from './testUtils';
@@ -12,7 +13,7 @@ describe('ConcatenatedColumn', () => {
   const concatenated = createConcatenatedColumn(firstHalf, secondHalf);
 
   it('can concat columns', async () => {
-    expect(await materializeResult((await concatenated).getData()))
+    expect(await materializeResult(await (await concatenated).getData()))
       .toMatchInlineSnapshot(`
     Array [
       DeciNumber(1),

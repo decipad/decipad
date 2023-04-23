@@ -54,8 +54,8 @@ describe('Column assignment inference', () => {
   });
 
   it('only works in global scope', () => {
-    ctx.stack.withPushCallSync(() => {
-      const error = inferColumnAssign(
+    ctx.stack.withPushCall(async () => {
+      const error = await inferColumnAssign(
         ctx,
         tableColAssign('Table', 'Col2', col(1, 2))
       );
@@ -66,8 +66,8 @@ describe('Column assignment inference', () => {
     });
   });
 
-  it('propagates multiple errors', () => {
-    const duplicatedColumn = inferColumnAssign(
+  it('propagates multiple errors', async () => {
+    const duplicatedColumn = await inferColumnAssign(
       ctx,
       tableColAssign('Table', 'Col1', col('1', '2'))
     );
@@ -80,7 +80,7 @@ describe('Column assignment inference', () => {
     });
 
     ctx.stack.set('Num', t.number());
-    const assigningToNonTable = inferStatement(
+    const assigningToNonTable = await inferStatement(
       ctx,
       tableColAssign('Num', 'Col', col(1, 2))
     );
@@ -102,13 +102,13 @@ describe('Column assignment evaluation', () => {
     realm = new Realm(ctx);
     realm.stack.createNamespace('Table');
     realm.stack.setNamespaced(['Table', 'Col1'], jsCol([1, 2]), 'function');
-    inferStatement(ctx, columnFormula);
-    inferStatement(ctx, columnFormulaWithPrevious);
+    await inferStatement(ctx, columnFormula);
+    await inferStatement(ctx, columnFormulaWithPrevious);
   });
 
-  const testColumnAssign = (column: AST.Expression) => {
+  const testColumnAssign = async (column: AST.Expression) => {
     const colAssign = tableColAssign('Table', 'Col2', column);
-    inferColumnAssign(realm.inferContext, colAssign);
+    await inferColumnAssign(realm.inferContext, colAssign);
     return evaluateColumnAssign(realm, colAssign);
   };
   const getColNames = () =>
@@ -116,7 +116,9 @@ describe('Column assignment evaluation', () => {
 
   it('whole-column assignment', async () => {
     const assigned = await testColumnAssign(col(3, 4));
-    expect(assigned.getData()?.toString()).toMatchInlineSnapshot(`"3,4"`);
+    expect((await assigned.getData())?.toString()).toMatchInlineSnapshot(
+      `"3,4"`
+    );
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 

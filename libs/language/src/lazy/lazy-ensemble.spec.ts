@@ -132,14 +132,16 @@ describe.each(
 
 type NumsArgValue = OneResult | Value | undefined;
 
-const nums = (values: NumsArgValue | Array<NumsArgValue>): unknown => {
+const nums = async (
+  values: NumsArgValue | Array<NumsArgValue>
+): Promise<unknown> => {
   if (values == null) {
     return [];
   }
   if (Array.isArray(values)) {
     return values.map(nums);
   } else if (values instanceof NumberValue || isColumnLike(values as Column)) {
-    return nums((values as Value).getData());
+    return nums(await (values as Value).getData());
   } else {
     return values.valueOf();
   }
@@ -200,7 +202,7 @@ describe.each(
   })
 )('Two dimensional tests: %s', (_name, lazyThing) => {
   it('can getData()', async () => {
-    expect((await lazyThing).getData()).toMatchInlineSnapshot(`
+    expect(await (await lazyThing).getData()).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber(1),
@@ -218,34 +220,34 @@ describe.each(
 
   it('can get its contents with lowLevelGet and atIndex', async () => {
     expect(
-      nums(await getColumnLike(await lazyThing).lowLevelGet(0, 0))
+      await nums(await getColumnLike(await lazyThing).lowLevelGet(0, 0))
     ).toEqual(1);
     expect(
-      nums(await getColumnLike(await lazyThing).lowLevelGet(0, 2))
+      await nums(await getColumnLike(await lazyThing).lowLevelGet(0, 2))
     ).toEqual(3);
     expect(
-      nums(await getColumnLike(await lazyThing).lowLevelGet(1, 0))
+      await nums(await getColumnLike(await lazyThing).lowLevelGet(1, 0))
     ).toEqual(4);
     expect(
-      nums(await getColumnLike(await lazyThing).lowLevelGet(1, 2))
+      await nums(await getColumnLike(await lazyThing).lowLevelGet(1, 2))
     ).toEqual(6);
 
-    expect(nums(await getColumnLike(await lazyThing).atIndex(0))).toEqual([
-      1, 2, 3,
-    ]);
-    expect(nums(await getColumnLike(await lazyThing).atIndex(1))).toEqual([
-      4, 5, 6,
-    ]);
+    expect(await nums(await getColumnLike(await lazyThing).atIndex(0))).toEqual(
+      [1, 2, 3]
+    );
+    expect(await nums(await getColumnLike(await lazyThing).atIndex(1))).toEqual(
+      [4, 5, 6]
+    );
 
     expect(
-      nums(
+      await nums(
         await getColumnLike(
           await getColumnLike(await lazyThing).atIndex(0)
         ).atIndex(1)
       )
     ).toEqual(2);
     expect(
-      nums(
+      await nums(
         await getColumnLike(
           await getColumnLike(await lazyThing).atIndex(1)
         ).atIndex(1)
@@ -299,7 +301,9 @@ describe.each(
 
   it('contains .values', async () => {
     const numericValues = await all(
-      map(getColumnLike(await lazyThing).values(), (v) => nums(v.getData()))
+      map(getColumnLike(await lazyThing).values(), async (v) =>
+        nums(await v.getData())
+      )
     );
     expect(numericValues).toEqual([
       [1, 2, 3],

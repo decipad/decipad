@@ -86,13 +86,14 @@ describe('ranges', () => {
     expect(inferExpression(nilCtx, range(1, 2))).toEqual(t.range(t.number()));
 
     expect(
-      inferExpression(nilCtx, range(false, true)).errorCause
+      (await inferExpression(nilCtx, range(false, true))).errorCause
     ).toBeDefined();
     expect(
-      inferExpression(nilCtx, range(range(1, 2), range(3, 4))).errorCause
+      (await inferExpression(nilCtx, range(range(1, 2), range(3, 4))))
+        .errorCause
     ).toBeDefined();
     expect(
-      inferExpression(nilCtx, range('string', 'string2')).errorCause
+      (await inferExpression(nilCtx, range('string', 'string2'))).errorCause
     ).toBeDefined();
   });
 
@@ -110,7 +111,7 @@ describe('ranges', () => {
       t.boolean()
     );
     expect(
-      inferExpression(nilCtx, c('contains', l(1), l(1))).errorCause
+      (await inferExpression(nilCtx, c('contains', l(1), l(1)))).errorCause
     ).not.toBeNull();
   });
 });
@@ -135,9 +136,11 @@ describe('dates', () => {
     ).toEqual(t.boolean());
 
     expect(
-      inferExpression(
-        nilCtx,
-        c('==', date('2020-01-01', 'day'), date('2020-01', 'month'))
+      (
+        await inferExpression(
+          nilCtx,
+          c('==', date('2020-01-01', 'day'), date('2020-01', 'month'))
+        )
       ).errorCause
     ).not.toBeNull();
   });
@@ -313,26 +316,30 @@ describe('tables', () => {
   it('Errors cause the column to not be present', async () => {
     expect(
       getDefined(
-        inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: prop(r('MissingVar'), 'nosuchprop'),
-          })
+        (
+          await inferStatement(
+            makeContext(),
+            tableDef('Table', {
+              Col1: prop(r('MissingVar'), 'nosuchprop'),
+            })
+          )
         ).columnTypes
       )[0]
     ).toBe(undefined);
 
     expect(
       getDefined(
-        inferBlock(
-          block(
-            tableDef('Table', {}),
-            tableColAssign(
-              'Table',
-              'NoColumnHere',
-              parseExpressionOrThrow('1 meter + 1 second')
-            ),
-            r('Table')
+        (
+          await inferBlock(
+            block(
+              tableDef('Table', {}),
+              tableColAssign(
+                'Table',
+                'NoColumnHere',
+                parseExpressionOrThrow('1 meter + 1 second')
+              ),
+              r('Table')
+            )
           )
         ).columnTypes
       )[0]
@@ -341,7 +348,7 @@ describe('tables', () => {
 
   it('tracks the index through columns', async () => {
     expect(
-      inferStatement(
+      await inferStatement(
         makeContext(),
         tableDef('Table', {
           Col1: col(1, 2, 3),
@@ -368,7 +375,7 @@ describe('tables', () => {
       })
     );
 
-    expect(inferProgram([block]).stack.get('Table')).toMatchObject({
+    expect(await inferProgram([block]).stack.get('Table')).toMatchObject({
       columnNames: ['MaybeNegative', 'Positive'],
       columnTypes: [{ type: 'number' }, { type: 'number' }],
     });
@@ -385,32 +392,35 @@ describe('Property access', () => {
   });
 
   it('Accesses columns in tables', async () => {
-    expect(inferExpression(scopeWithTable, prop('Table', 'Col'))).toMatchObject(
-      {
-        cellType: { type: 'number' },
-      }
-    );
+    expect(
+      await inferExpression(scopeWithTable, prop('Table', 'Col'))
+    ).toMatchObject({
+      cellType: { type: 'number' },
+    });
 
-    expect(inferExpression(scopeWithTable, prop('Row', 'Name'))).toMatchObject({
+    expect(
+      await inferExpression(scopeWithTable, prop('Row', 'Name'))
+    ).toMatchObject({
       type: 'string',
     });
   });
 
   it('Property access errors', async () => {
     expect(
-      inferExpression(scopeWithTable, prop('Table', 'A')).errorCause?.spec
+      (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
+        ?.spec
     ).toMatchInlineSnapshot(
       `ErrSpec:free-form("message" => "A column named A does not exist in Table")`
     );
 
     expect(
-      inferExpression(scopeWithTable, prop('NotATable', 'Col')).errorCause?.spec
-        .errType
+      (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
+        .errorCause?.spec.errType
     ).toEqual('expected-but-got');
 
     expect(
-      inferExpression(scopeWithTable, prop('MissingVar', 'Col')).errorCause
-        ?.spec
+      (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
+        .errorCause?.spec
     ).toMatchInlineSnapshot(`
       ErrSpec:expected-but-got("expectedButGot" => Array [
         "table or row",
@@ -453,7 +463,7 @@ it('infers binops', async () => {
   const errorCtx = makeContext();
   const badExpr = c('==', l(1), l(true));
 
-  expect(inferExpression(errorCtx, badExpr).errorCause).toEqual(
+  expect((await inferExpression(errorCtx, badExpr)).errorCause).toEqual(
     InferError.expectedButGot(t.number(), t.boolean())
   );
 });
@@ -470,7 +480,7 @@ it('infers conditions', async () => {
   const errorCtx = makeContext();
   const badConditional = c('if', l(true), l('wrong!'), l(1));
 
-  expect(inferExpression(errorCtx, badConditional).errorCause).toEqual(
+  expect((await inferExpression(errorCtx, badConditional)).errorCause).toEqual(
     InferError.expectedButGot(t.string(), t.number())
   );
 });

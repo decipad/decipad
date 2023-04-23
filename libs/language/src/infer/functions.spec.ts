@@ -40,22 +40,23 @@ it('cannot indirectly infinitely recurse', () => {
   });
 });
 
-it('disallows wrong argument count', () => {
+it('disallows wrong argument count', async () => {
   const unaryFn = funcDef('Fn', ['A'], r('A'));
 
   let errorCtx = makeContext();
-  expect(inferFunction(errorCtx, unaryFn, []).errorCause).toEqual(
+  expect((await inferFunction(errorCtx, unaryFn, [])).errorCause).toEqual(
     InferError.expectedArgCount('Fn', 1, 0)
   );
 
   errorCtx = makeContext();
   const badArgumentCountError2 = InferError.expectedArgCount('Fn', 1, 2);
   expect(
-    inferFunction(errorCtx, unaryFn, [t.boolean(), t.string()]).errorCause
+    (await inferFunction(errorCtx, unaryFn, [t.boolean(), t.string()]))
+      .errorCause
   ).toEqual(badArgumentCountError2);
 });
 
-it("gets a separate stack so as to not see another function's arg", () => {
+it("gets a separate stack so as to not see another function's arg", async () => {
   const funcs = block(
     funcDef('ShouldFail', [], r('OtherFunctionsArgument')),
     funcDef('Func', ['OtherFunctionsArgument'], c('ShouldFail')),
@@ -63,7 +64,7 @@ it("gets a separate stack so as to not see another function's arg", () => {
   );
 
   const ctx = makeContext();
-  expect(inferBlock(funcs, ctx)).toMatchObject({
+  expect(await inferBlock(funcs, ctx)).toMatchObject({
     type: 'number',
     unit: U('OtherFunctionsArgument', { known: false }),
   });
