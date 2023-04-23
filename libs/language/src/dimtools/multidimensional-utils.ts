@@ -3,7 +3,7 @@ import type { Type } from '../type';
 
 const getDimensionId = (type: Type, index: number) => type.indexedBy ?? index;
 
-export function groupTypesByDimension(...args: Type[][]) {
+export function groupTypesByDimension(...args: Type[][]): Type[] {
   const allDimensions = new Map();
   for (const arg of args) {
     for (const [index, type] of enumerate(arg)) {

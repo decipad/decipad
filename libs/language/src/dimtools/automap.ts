@@ -26,7 +26,7 @@ export const automapTypes = (
   argTypes: Type[],
   mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length)
-): Type => {
+): Promise<Type> | Type => {
   // pending is contagious
   {
     const pending = argTypes.find(typeIsPending);
