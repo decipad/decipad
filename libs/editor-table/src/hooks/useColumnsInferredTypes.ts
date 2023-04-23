@@ -9,8 +9,7 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
-
-export type UseColumnInferredTypeResult = CellValueType[];
+import { useResolved } from '@decipad/react-utils';
 
 const collectColumnData = (
   editor: MyEditor,
@@ -47,26 +46,27 @@ const collectColumnsData = (
 
 export const useColumnsInferredTypes = (
   element: TableElement
-): UseColumnInferredTypeResult => {
+): CellValueType[] => {
   const computer = useComputer();
-  const [types, setTypes] = useState<CellValueType[]>(() =>
-    element.children[1].children.map((th) => th.cellType)
+  const [typesP, setTypesP] = useState<Promise<CellValueType[]>>(() =>
+    Promise.resolve(element.children[1].children.map((th) => th.cellType))
   );
 
   const inferColumnsTypes = useCallback(
-    (editor: MyEditor): CellValueType[] => {
+    (editor: MyEditor): Promise<CellValueType[]> => {
       const columnsData = collectColumnsData(editor, element);
       const headerCells = element.children[1].children;
-      return columnsData.map((columnData, columnIndex) =>
-        inferColumn(computer, columnData, {
-          userType: headerCells[columnIndex]?.cellType,
-        })
+      return Promise.all(
+        columnsData.map((columnData, columnIndex) =>
+          inferColumn(computer, columnData, {
+            userType: headerCells[columnIndex]?.cellType,
+          })
+        )
       );
     },
     [computer, element]
   );
 
-  useEditorChange(setTypes, inferColumnsTypes);
-
-  return types;
+  useEditorChange(setTypesP, inferColumnsTypes);
+  return useResolved(typesP) ?? [];
 };

@@ -151,7 +151,7 @@ function pushPendingResultToComputer(
         type: {
           kind: 'pending',
         },
-        value: Result.UnknownValue.getData(),
+        value: Result.Unknown,
       },
     ],
   ]);

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
@@ -8,6 +8,7 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
+import { useResolved } from '@decipad/react-utils';
 
 interface UseColumnInferredTypeResult {
   type?: CellValueType;
@@ -42,11 +43,11 @@ export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  const [type, setType] = useState<CellValueType | undefined>(
-    () => element?.cellType
+  const [typeP, setTypeP] = useState<Promise<CellValueType | undefined>>(() =>
+    Promise.resolve(element?.cellType)
   );
   const inferColumnType = useCallback(
-    (editor: MyEditor): CellValueType | undefined => {
+    async (editor: MyEditor): Promise<CellValueType | undefined> => {
       if (element && element.cellType?.kind !== 'anything') {
         return element.cellType;
       }
@@ -60,7 +61,7 @@ export const useColumnInferredType = (
     [computer, element]
   );
 
-  useEditorChange(setType, inferColumnType);
-
-  return { type };
+  useEditorChange(setTypeP, inferColumnType);
+  const type = useResolved(typeP);
+  return useMemo(() => ({ type }), [type]);
 };
