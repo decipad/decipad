@@ -22,93 +22,100 @@ const second: Unit = {
 const nilCtx = makeContext();
 
 describe('callBuiltin', () => {
-  it('dateCmpFunctor', () => {
+  it('dateCmpFunctor', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, '==', [t.date('month'), t.date('month')])
+      await callBuiltinFunctor(nilCtx, '==', [t.date('month'), t.date('month')])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor(nilCtx, '>=', [t.date('day'), t.date('month')])
+      (await callBuiltinFunctor(nilCtx, '>=', [t.date('day'), t.date('month')]))
         .errorCause
     ).not.toBeNull();
   });
 
-  it('contains', () => {
+  it('contains', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
+      await callBuiltinFunctor(nilCtx, 'contains', [
         t.range(t.number([meter])),
         t.number(),
       ])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
+      await callBuiltinFunctor(nilCtx, 'contains', [
         t.range(t.number([meter])),
         t.number([meter]),
       ])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
+      await callBuiltinFunctor(nilCtx, 'contains', [
         t.column(t.range(t.number([meter]))),
         t.number([meter]),
       ])
     ).toEqual(t.column(t.boolean()));
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
+      await callBuiltinFunctor(nilCtx, 'contains', [
         t.range(t.number([meter])),
         t.column(t.number([meter])),
       ])
     ).toEqual(t.column(t.boolean()));
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
-        t.range(t.number([meter])),
-        t.number([second]),
-      ]).errorCause
+      (
+        await callBuiltinFunctor(nilCtx, 'contains', [
+          t.range(t.number([meter])),
+          t.number([second]),
+        ])
+      ).errorCause
     ).not.toBeNull();
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [t.date('month'), t.date('day')])
+      await callBuiltinFunctor(nilCtx, 'contains', [
+        t.date('month'),
+        t.date('day'),
+      ])
     ).toEqual(t.boolean());
 
     expect(
-      callBuiltinFunctor(nilCtx, 'contains', [
-        t.number([meter]),
-        t.range(t.number([meter])),
-      ]).errorCause
+      (
+        await callBuiltinFunctor(nilCtx, 'contains', [
+          t.number([meter]),
+          t.range(t.number([meter])),
+        ])
+      ).errorCause
     ).not.toBeNull();
   });
 
-  it('cat', () => {
+  it('cat', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, 'cat', [
+      await callBuiltinFunctor(nilCtx, 'cat', [
         t.column(t.number([meter])),
         t.column(t.number([meter])),
       ])
     ).toEqual(t.column(t.number([meter])));
   });
 
-  it('first', () => {
+  it('first', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, 'first', [t.column(t.number([meter]))])
+      await callBuiltinFunctor(nilCtx, 'first', [t.column(t.number([meter]))])
     ).toEqual(t.number([meter]));
   });
 
-  it('last', () => {
+  it('last', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, 'last', [t.column(t.number([meter]))])
+      await callBuiltinFunctor(nilCtx, 'last', [t.column(t.number([meter]))])
     ).toEqual(t.number([meter]));
   });
 
-  it('errors', () => {
+  it('errors', async () => {
     expect(
-      callBuiltinFunctor(nilCtx, 'unknownFn', [t.number()]).errorCause
+      (await callBuiltinFunctor(nilCtx, 'unknownFn', [t.number()])).errorCause
     ).not.toBeNull();
 
     expect(
-      callBuiltinFunctor(nilCtx, 'if', [t.number()]).errorCause
+      (await callBuiltinFunctor(nilCtx, 'if', [t.number()])).errorCause
     ).not.toBeNull();
   });
 });
@@ -134,7 +141,7 @@ const typeDimTests: Record<string, Test> = {
 
     expect(callBuiltinFunctor(nilCtx, '+', [n, n2])).toEqual(out);
   },
-  cmpFunctor: (build, build2, _, buildOut) => {
+  cmpFunctor: async (build, build2, _, buildOut) => {
     const n = build({ type: 'number' });
     const n2 = build2({ type: 'number' });
     const out = buildOut({ type: 'boolean' });
@@ -156,13 +163,15 @@ const typeDimTests: Record<string, Test> = {
     ).toEqual(out);
 
     expect(
-      callBuiltinFunctor(nilCtx, '>', [
-        build({ type: 'number', unit: [meter] }),
-        build2({ type: 'number', unit: [second] }),
-      ]).errorCause?.spec
+      (
+        await callBuiltinFunctor(nilCtx, '>', [
+          build({ type: 'number', unit: [meter] }),
+          build2({ type: 'number', unit: [second] }),
+        ])
+      ).errorCause?.spec
     ).toHaveProperty('expectedUnit', [[meter], [second]]);
   },
-  if: (build, build2, build3, buildOut) => {
+  if: async (build, build2, build3, buildOut) => {
     expect(
       callBuiltinFunctor(nilCtx, 'if', [
         build({ type: 'boolean' }),
@@ -172,11 +181,13 @@ const typeDimTests: Record<string, Test> = {
     ).toEqual(buildOut({ type: 'number' }));
 
     expect(
-      callBuiltinFunctor(nilCtx, 'if', [
-        build({ type: 'boolean' }),
-        build2({ type: 'string' }),
-        build3({ type: 'number' }),
-      ]).errorCause
+      (
+        await callBuiltinFunctor(nilCtx, 'if', [
+          build({ type: 'boolean' }),
+          build2({ type: 'string' }),
+          build3({ type: 'number' }),
+        ])
+      ).errorCause
     ).not.toBeNull();
   },
   '+': (build, build2, _, buildOut) => {
@@ -201,7 +212,7 @@ const typeDimTests: Record<string, Test> = {
       ])
     ).toEqual(buildOut({ type: 'month' }));
   },
-  '-': (build, build2, _, buildOut) => {
+  '-': async (build, build2, _, buildOut) => {
     expect(
       callBuiltinFunctor(nilCtx, '-', [
         build({ type: 'number' }),
@@ -217,10 +228,12 @@ const typeDimTests: Record<string, Test> = {
     ).toEqual(buildOut({ type: 'month' }));
 
     expect(
-      callBuiltinFunctor(nilCtx, '-', [
-        build2({ type: 'number', unit: U('month') }),
-        build({ type: 'month' }),
-      ]).errorCause
+      (
+        await callBuiltinFunctor(nilCtx, '-', [
+          build2({ type: 'number', unit: U('month') }),
+          build({ type: 'month' }),
+        ])
+      ).errorCause
     ).not.toBeNull();
   },
 };

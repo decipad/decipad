@@ -10,12 +10,14 @@ import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
-function shouldAutoconvert(types: Type[]): boolean {
+async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   if (types.length === 1) {
     return false;
   }
   if (types.length === 2) {
-    const [typeA, typeB] = types.map((t) => t.reducedToLowest());
+    const [typeA, typeB] = await Promise.all(
+      types.map((t) => t.reducedToLowest())
+    );
     if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
       return false;
     }

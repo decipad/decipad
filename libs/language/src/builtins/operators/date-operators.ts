@@ -5,8 +5,8 @@ import { BuiltinSpec } from '../interfaces';
 import { isTimeSpecificity } from '../../date/index';
 import { NumberValue, RuntimeError } from '../../value';
 
-const extractFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
-  Type.combine(precision.isTimeQuantity(), n.isDate()).mapType((t) => {
+const extractFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
+  (await Type.combine(precision.isTimeQuantity(), n.isDate())).mapType((t) => {
     if (!precision.unit || precision.unit.length !== 1) {
       return t.withErrorCause(`round: invalid time unit`);
     }

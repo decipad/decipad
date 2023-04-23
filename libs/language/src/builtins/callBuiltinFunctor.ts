@@ -61,8 +61,8 @@ const internalCallBuiltinFunctor = (
 
   return automapTypes(
     givenArguments,
-    ([type, ...rest]) =>
-      Type.combine(type, ...rest).mapType(() =>
+    async ([type, ...rest]) =>
+      (await Type.combine(type, ...rest)).mapType(() =>
         getFunctor(op)([type, ...rest], givenValues, context)
       ),
     op.argCardinalities
@@ -97,10 +97,10 @@ const enrichErrorType = (
   return type;
 };
 
-export const callBuiltinFunctor = (
+export const callBuiltinFunctor = async (
   ...params: CallBuiltinFunctorParams
-): Type => {
-  const returnType = internalCallBuiltinFunctor(
+): Promise<Type> => {
+  const returnType = await internalCallBuiltinFunctor(
     ...(params as [Context, string, Type[], AST.Expression[] | undefined])
   );
   if (typeHasError(returnType)) {

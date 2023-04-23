@@ -55,12 +55,12 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   netpresentvalue: {
     argCount: 2,
     argCardinalities: [1, 2],
-    functor: ([rate, values]) =>
+    functor: async ([rate, values]) =>
       Type.combine(
         rate.isScalar('number'),
         Type.either(
           values.isScalar('number'),
-          values.isColumn().reducedToLowest().isScalar('number')
+          (await (await values.isColumn()).reducedToLowest()).isScalar('number')
         )
       ),
     fn: ([_rate, values]) => {

@@ -12,21 +12,23 @@ import { DateValue, Scalar } from '../../value';
 const roundNumberFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));
 
-const roundDateFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
-  Type.combine(precision.isScalar('number'), n.isDate()).mapType((t) => {
-    if (!precision.unit || precision.unit.length !== 1) {
-      return t.withErrorCause(`round: invalid time unit`);
-    }
-    const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
-    if (!isTimeSpecificity(unitName)) {
-      return t.withErrorCause(`round: invalid time unit ${unitName}`);
-    }
+const roundDateFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
+  (await Type.combine(precision.isScalar('number'), n.isDate())).mapType(
+    (t) => {
+      if (!precision.unit || precision.unit.length !== 1) {
+        return t.withErrorCause(`round: invalid time unit`);
+      }
+      const unitName = singular(precision.unit[0].unit.toLocaleLowerCase());
+      if (!isTimeSpecificity(unitName)) {
+        return t.withErrorCause(`round: invalid time unit ${unitName}`);
+      }
 
-    return produce(t, (time) => {
-      time.date = unitName;
-      return time;
-    });
-  });
+      return produce(t, (time) => {
+        time.date = unitName;
+        return time;
+      });
+    }
+  );
 
 const roundWrap = (
   round: (f: DeciNumber, decimalPrecisionValue: DeciNumber) => DeciNumber

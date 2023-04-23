@@ -10,12 +10,12 @@ import {
 
 const numberPlus: OverloadedBuiltinSpec = {
   argTypes: ['number', 'number'],
-  functor: ([a, b]) => a.isScalar('number').sameAs(b),
+  functor: async ([a, b]) => (await a.isScalar('number')).sameAs(b),
   fnValues: ([a, b]) => fromJS(Number(a.getData()) + Number(b.getData())),
 };
 const stringPlus: OverloadedBuiltinSpec = {
   argTypes: ['string', 'string'],
-  functor: ([a, b]) => a.isScalar('string').sameAs(b),
+  functor: async ([a, b]) => (await a.isScalar('string')).sameAs(b),
   fnValues: ([a, b]) => fromJS(String(a.getData()) + String(b.getData())),
 };
 
@@ -29,16 +29,16 @@ it('chooses the correct overload for a value', () => {
   expect(() => plus.fnValues!([fromJS('notnumberpls'), fromJS(1)])).toThrow();
 });
 
-it('chooses the correct overload for a type', () => {
+it('chooses the correct overload for a type', async () => {
   expect(getDefined(plus.functor)([t.number(), t.number()])).toEqual(
     t.number()
   );
   expect(getDefined(plus.functor)([t.string(), t.string()])).toEqual(
     t.string()
   );
-  expect(getDefined(plus.functor)([t.number(), t.string()]).errorCause).toEqual(
-    InferError.badOverloadedBuiltinCall('+', [t.number(), t.string()])
-  );
+  expect(
+    (await getDefined(plus.functor)([t.number(), t.string()])).errorCause
+  ).toEqual(InferError.badOverloadedBuiltinCall('+', [t.number(), t.string()]));
 });
 
 describe('utils', () => {
