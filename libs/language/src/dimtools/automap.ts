@@ -138,10 +138,10 @@ const hackilyReduceArgTypes = (
   return argTypesLowerDims;
 };
 
-export const automapTypesForReducer = (
+export const automapTypesForReducer = async (
   argType: Type,
-  mapFn: (types: Type[]) => Type
-): Type => {
+  mapFn: (types: Type[]) => Type | Promise<Type>
+): Promise<Type> => {
   const invalidCardinality = findInvalidCardinality([argType], [2]);
   if (invalidCardinality) {
     return invalidCardinality.expected(t.column(t.anything()));
@@ -151,7 +151,7 @@ export const automapTypesForReducer = (
     return mapFn([argType]);
   } else if (argType.cellType != null) {
     return t.column(
-      automapTypesForReducer(argType.cellType, mapFn),
+      await automapTypesForReducer(argType.cellType, mapFn),
       argType.indexedBy
     );
   } else {

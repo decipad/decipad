@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
-import { all, findIndex } from '@decipad/generator-utils';
+import { all, findIndex, map } from '@decipad/generator-utils';
 import {
   getColumnLike,
   isColumnLike,
@@ -18,6 +18,7 @@ import { buildType as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { compare } from '../../compare';
+import { valueToResultValue } from '../../value/valueToResultValue';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
   lookup: {
@@ -83,7 +84,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
       let rowIndex: number;
       if (isColumnLike(needle)) {
-        rowIndex = await findIndex(needle.getData()(), Boolean);
+        rowIndex = await findIndex(needle.values(), Boolean);
       } else {
         rowIndex = await getNeedleIndexAtTable(table);
       }
@@ -169,7 +170,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       ),
     fnValuesNoAutomap: async ([_table, _column]) => {
       const filterMap = (await all(
-        getColumnLike(_column).getData()()
+        map(getColumnLike(_column).values(), valueToResultValue)
       )) as boolean[];
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => applyFilterMap(col, filterMap));

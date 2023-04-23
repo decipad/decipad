@@ -14,7 +14,8 @@ const extractDateValues = (a: Value) => {
 export const miscOperators: Record<string, BuiltinSpec> = {
   if: {
     argCount: 3,
-    fnValues: ([cond, then, otherwise]) => (cond.getData() ? then : otherwise),
+    fnValues: async ([cond, then, otherwise]) =>
+      (await cond.getData()) ? then : otherwise,
     functor: ([cond, then, otherwise]) =>
       Type.combine(cond.isScalar('boolean'), otherwise.sameAs(then)),
     explanation: 'Select a result based on a condition.',
@@ -28,9 +29,9 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     ...overloadBuiltin('contains', 2, [
       {
         argTypes: ['range', 'number'],
-        fnValues: ([a, b]) => {
-          const [aStart, aEnd] = a.getData() as DeciNumber[];
-          const bNumber = b.getData() as DeciNumber;
+        fnValues: async ([a, b]) => {
+          const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
+          const bNumber = (await b.getData()) as DeciNumber;
           return fromJS(
             compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
           );

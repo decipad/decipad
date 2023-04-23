@@ -17,7 +17,7 @@ const internalCallBuiltinFunctor = (
   opName: string,
   givenArguments: Type[],
   givenValues?: AST.Expression[]
-): Type => {
+): Promise<Type> | Type => {
   const error = givenArguments.find(typeHasError);
   if (error) {
     return error;

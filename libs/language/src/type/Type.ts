@@ -25,7 +25,10 @@ import type { Unit } from './unit-type';
 
 export type PrimitiveTypeName = 'number' | 'string' | 'boolean';
 
-type CombineArg = Type | ((t: Type) => Type);
+type CombineArg =
+  | Type
+  | Promise<Type>
+  | ((t: Type | Promise<Type>) => Promise<Type> | Type);
 
 export class Type {
   [immerable] = true;
@@ -76,14 +79,19 @@ export class Type {
   symbol: string | null = null;
 
   // Return the first type that has an error or is pending, or the last one.
-  static combine(initialType: Type, ...types: CombineArg[]): Type {
-    let lastNonErrorType = initialType;
+  static async combine(
+    initialType: Type | Promise<Type>,
+    ...types: CombineArg[]
+  ): Promise<Type> {
+    let lastNonErrorType = await initialType;
     if (lastNonErrorType.errorCause != null || lastNonErrorType.pending) {
       return lastNonErrorType;
     }
-    for (const type of types) {
+    for await (const type of types) {
       const resultingType =
-        typeof type === 'function' ? lastNonErrorType.mapType(type) : type;
+        typeof type === 'function'
+          ? await lastNonErrorType.mapType(type)
+          : type;
       if (resultingType.errorCause != null || resultingType.pending) {
         return resultingType;
       }
@@ -99,7 +107,7 @@ export class Type {
     return notErrored ?? types[0];
   }
 
-  mapType(fn: (t: Type) => Type) {
+  mapType(fn: (t: Type | Promise<Type>) => Type | Promise<Type>) {
     if (this.errorCause) {
       return this;
     } else {
@@ -123,7 +131,7 @@ export class Type {
     }
   }
 
-  expected(expected: Type | string): Type {
+  expected(expected: Type | string): Promise<Type> | Type {
     return this.mapType(() =>
       this.withErrorCause(InferError.expectedButGot(expected, this))
     );
