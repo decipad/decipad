@@ -12,9 +12,9 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
     this.map = map;
   }
 
-  values(): AsyncGenerator<TValue> {
-    let index = -1;
-    const stopAt = this.map.length - 1;
+  values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+    let index = start - 1;
+    const stopAt = Math.min(this.map.length - 1, end);
     return generate<TValue>((done): Promise<TValue> => {
       index += 1;
       if (index === stopAt) {

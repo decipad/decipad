@@ -10,6 +10,8 @@ export const generate = async function* generate<T>(
   };
   do {
     const value = generateFn(setDone);
-    yield await value;
+    if (!done) {
+      yield await value;
+    }
   } while (!done);
 };

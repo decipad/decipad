@@ -19,6 +19,9 @@
     },
     {
       "path": "../generator-utils"
+    },
+    {
+      "path": "../fnqueue"
     }
   ]
 }

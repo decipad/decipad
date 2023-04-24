@@ -24,7 +24,7 @@ import {
 import DeciNumber from '@decipad/number';
 import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
 import { dequal } from 'dequal';
-import Queue from 'queue';
+import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -562,23 +562,22 @@ export class Computer {
     );
   }
 
-  private computationQueue = new Queue({
-    concurrency: 1,
-    autostart: true,
-  });
+  private computationQueue = fnQueue();
   private enqueueComputation<T>(
     fn: () => Promise<T>,
     priority = false
   ): Promise<T> {
     return new Promise((resolve, reject) => {
       if (priority) {
-        this.computationQueue.unshift(() => {
-          fn().then(resolve, reject).catch(captureException);
-        });
+        this.computationQueue
+          .unshift(fn)
+          .then(resolve, reject)
+          .catch(captureException);
       } else {
-        this.computationQueue.push(() => {
-          fn().then(resolve, reject).catch(captureException);
-        });
+        this.computationQueue
+          .push(fn)
+          .then(resolve, reject)
+          .catch(captureException);
       }
     });
   }
@@ -721,10 +720,7 @@ export class Computer {
     this.latestExternalData = new Map();
     this.computationRealm = new ComputationRealm();
     this.results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
-    this.computationQueue = new Queue({
-      concurrency: 1,
-      autostart: true,
-    });
+    this.computationQueue = fnQueue();
     this.wireRequestsToResults();
   }
 
