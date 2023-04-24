@@ -5,6 +5,7 @@ import { AccountAvatar } from '../../molecules';
 
 import {
   AccountMenu,
+  WorkspaceLogo,
   WorkspaceNavigation,
   WorkspaceOptions,
   WorkspaceSwitcher,
@@ -63,7 +64,11 @@ export const DashboardSidebar = ({
             gridTemplateColumns: 'minmax(150px, 100%)',
           }}
         >
-          <WorkspaceOptions {...props} />
+          {showSwitcher ? (
+            <WorkspaceOptions {...props} />
+          ) : (
+            <WorkspaceLogo {...props} />
+          )}
         </div>
       </div>
     </div>

@@ -43,6 +43,11 @@ const workspaceNavContainerStyles = (flagEnabled: boolean) =>
     gap: '2px',
   });
 
+const workspaceSimplifiedContainerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+});
+
 const itemTextStyles = css({ padding: '8px 0' });
 const hrStyles = css({
   padding: '12px 0',
@@ -97,9 +102,16 @@ export const WorkspaceNavigation = ({
   showFeedback,
   allWorkspaces,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
+  const personalWorkspace = allWorkspaces?.slice(-1)[0];
+  const showWorkspaces = isFlagEnabled('NO_WORKSPACE_SWITCHER');
+
   const activeWorkspaceRoute = workspaces({}).workspace({
-    workspaceId: activeWorkspace.id,
+    workspaceId:
+      showWorkspaces && personalWorkspace
+        ? personalWorkspace.id
+        : activeWorkspace.id,
   });
+
   const { sections } = activeWorkspace;
 
   const navigate = useNavigate();
@@ -109,9 +121,8 @@ export const WorkspaceNavigation = ({
 
   const isHomePage = !isArchivePage && !isSharedPage;
 
-  const sectionsEnabled = !isArchivePage && isFlagEnabled('COLOR_SIDEBAR');
-
-  const showWorkspaces = isFlagEnabled('NO_WORKSPACE_SWITCHER');
+  const sectionsEnabled =
+    !isArchivePage && !showWorkspaces && isFlagEnabled('COLOR_SIDEBAR');
 
   const [sectionStore, setSectionStore] = useState({
     name: 'My Section',
@@ -131,7 +142,13 @@ export const WorkspaceNavigation = ({
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
 
   return (
-    <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
+    <nav
+      css={
+        showWorkspaces
+          ? workspaceSimplifiedContainerStyles
+          : workspaceNavContainerStyles(sectionsEnabled)
+      }
+    >
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
@@ -361,20 +378,22 @@ export const WorkspaceNavigation = ({
           </div>
 
           <NavigationList key={'workspace-nav-0'}>
-            {allWorkspaces?.map((workspace) => (
-              <NavigationItem
-                key={`workspace-item-${workspace.id}`}
-                href={
-                  workspaces({}).workspace({
-                    workspaceId: workspace.id,
-                  }).$
-                }
-                isActive={activeWorkspace.id === workspace.id}
-                icon={<Home />}
-              >
-                <span css={itemTextStyles}>{workspace.name}</span>
-              </NavigationItem>
-            ))}
+            {allWorkspaces
+              ?.filter((w) => w.id !== personalWorkspace?.id)
+              .map((workspace) => (
+                <NavigationItem
+                  key={`workspace-item-${workspace.id}`}
+                  href={
+                    workspaces({}).workspace({
+                      workspaceId: workspace.id,
+                    }).$
+                  }
+                  isActive={activeWorkspace.id === workspace.id}
+                  icon={<Home />}
+                >
+                  <span css={itemTextStyles}>{workspace.name}</span>
+                </NavigationItem>
+              ))}
           </NavigationList>
         </>
       )}
