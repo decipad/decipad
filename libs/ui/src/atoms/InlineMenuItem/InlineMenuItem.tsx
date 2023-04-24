@@ -15,7 +15,7 @@ const styles = css({
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
   columnGap: '12px',
-
+  transition: '0.2s ease',
   clipPath: 'inset(-8px -8px -8px -8px round 8px)',
   ':hover, &[data-focused="true"]': {
     backgroundColor: cssVar('highlightColor'),

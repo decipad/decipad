@@ -1,0 +1,8 @@
+.slate-SelectionArea {
+  display: flex;
+  flex-direction: row;
+  justify-content: space-between;
+  gap: 30px;
+  height: 100%;
+  overflow-y: scroll;
+}

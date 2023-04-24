@@ -1,0 +1,31 @@
+.table-list {
+	display: flex;
+	flex-direction: column;
+	gap: 10px;
+
+	&__item {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		padding: 15px 20px;
+		border-radius: 15px;
+		border: solid 1px var(--color-gray-400);
+		cursor: pointer;
+		transition: 0.3s ease;
+
+		&:hover {
+			background-color: var(--color-gray-50);
+		}
+
+		&.sm {
+			opacity: 0.7;
+			border: solid 0px transparent;
+			padding: 5px 0px;
+
+			&:hover {
+				background-color: transparent;
+				opacity: 1;
+			}
+		}
+	}
+}

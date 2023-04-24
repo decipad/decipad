@@ -1,8 +1,8 @@
 import {
   TeleportEditor,
-  NumberCatalog,
   BlockLengthSynchronizationProvider,
   AddConnection,
+  DynamicSidebar,
 } from '@decipad/editor-components';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
@@ -56,11 +56,6 @@ const InsidePlate = ({
       <ErrorBoundary fallback={<></>}>
         <RemoteAvatarOverlay containerRef={containerRef} />
       </ErrorBoundary>
-      {readOnly ? null : (
-        <ErrorBoundary fallback={<></>}>
-          <NumberCatalog />
-        </ErrorBoundary>
-      )}
       <ErrorBoundary fallback={<></>}>
         <DndPreview />
       </ErrorBoundary>
@@ -130,6 +125,7 @@ export const Editor = (props: EditorProps) => {
                       history: true,
                     }}
                   >
+                    <DynamicSidebar />
                     <InsidePlate {...props} containerRef={containerRef} />
                     <AddConnection />
                     <NotebookState

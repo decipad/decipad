@@ -11,7 +11,7 @@ import { Button, IconButton, Link } from '../../atoms';
 import { Deci, Cards, LeftArrowShort } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
+import { cssVar, grey200, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
@@ -20,10 +20,10 @@ const wrapperStyles = css({
   justifyContent: 'space-between',
   rowGap: '8px',
 
-  padding: '16px 0',
+  padding: '1rem 2rem',
+  backgroundColor: '#fff',
 
-  borderBottom: '1px solid',
-  borderColor: cssVar('highlightColor'),
+  borderBottom: `solid 1px ${grey200.rgb}`,
 });
 
 const leftSideStyles = css({
