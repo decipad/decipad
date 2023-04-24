@@ -1,4 +1,10 @@
-import { SerializedTypes, Unit, Result, Interpreter } from '@decipad/computer';
+import {
+  SerializedTypes,
+  Unit,
+  Result,
+  Interpreter,
+  isColumn,
+} from '@decipad/computer';
 import { fromNumber } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 
@@ -83,9 +89,7 @@ export const deserializeResult = <T extends Result.Result>(
       replaceType = {
         ...type,
         columnTypes: replacementColumns.map((col) =>
-          ['column', 'materialized-column'].includes(col?.type.kind as string)
-            ? col?.type.cellType
-            : undefined
+          isColumn(col?.type) ? col?.type.cellType : undefined
         ) as SerializedTypes.Table['columnTypes'],
       };
       replaceValue = replacementColumns.map(
