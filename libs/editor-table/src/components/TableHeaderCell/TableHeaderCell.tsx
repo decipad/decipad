@@ -1,9 +1,10 @@
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import {
   ColumnMenuDropdown,
   ELEMENT_TH,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
+  TableCellType,
   TableElement,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -116,7 +117,7 @@ export const TableHeaderCell: PlateComponent = ({
     cols,
   ]);
 
-  const { type: inferredType } = useColumnInferredType(element);
+  const inferredType = useColumnInferredType(element);
 
   const columnResult = computer.getBlockIdResult$.use(element.id);
   const errorMessage = useEnsureValidVariableName(
@@ -134,11 +135,19 @@ export const TableHeaderCell: PlateComponent = ({
           empty={getNodeString(element).length === 0}
           focused={focused}
           isFirst={nThChild === 0}
-          onChangeColumnType={(newType) =>
-            nThChild != null && onChangeColumnType(nThChild, newType)
-          }
-          onRemoveColumn={() => onRemoveColumn(element.id)}
-          onSelectColumn={() => path && selectColumn(editor, path)}
+          onChangeColumnType={useCallback(
+            (newType: TableCellType) =>
+              nThChild != null && onChangeColumnType(nThChild, newType),
+            [nThChild, onChangeColumnType]
+          )}
+          onRemoveColumn={useCallback(
+            () => onRemoveColumn(element.id),
+            [element.id, onRemoveColumn]
+          )}
+          onSelectColumn={useCallback(
+            () => path && selectColumn(editor, path),
+            [editor, path]
+          )}
           parseUnit={parseUnit}
           type={
             element.cellType?.kind === 'anything'

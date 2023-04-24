@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
@@ -11,9 +11,7 @@ import { inferColumn } from '@decipad/parse';
 import { useResolved } from '@decipad/react-utils';
 import { PromiseOrType } from '@decipad/utils';
 
-interface UseColumnInferredTypeResult {
-  type?: CellValueType;
-}
+type UseColumnInferredTypeResult = CellValueType | undefined;
 
 const collectColumnData = (
   editor: MyEditor,
@@ -45,7 +43,7 @@ export const useColumnInferredType = (
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
   const [typeP, setTypeP] = useState<PromiseOrType<CellValueType | undefined>>(
-    () => Promise.resolve(element?.cellType)
+    () => element?.cellType
   );
   const inferColumnType = useCallback(
     (editor: MyEditor): PromiseOrType<CellValueType | undefined> => {
@@ -63,6 +61,5 @@ export const useColumnInferredType = (
   );
 
   useEditorChange(setTypeP, inferColumnType);
-  const type = useResolved(typeP);
-  return useMemo(() => ({ type }), [type]);
+  return useResolved(typeP);
 };

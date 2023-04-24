@@ -21,5 +21,5 @@ export const useCellType = (
     return undefined;
   });
 
-  return useColumnInferredType(header)?.type;
+  return useColumnInferredType(header);
 };

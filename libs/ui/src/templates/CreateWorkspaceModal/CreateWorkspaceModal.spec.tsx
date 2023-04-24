@@ -44,7 +44,7 @@ it('disables workspace creation while already submitting', async () => {
     await userEvent.click(getByTestId('btn-create-modal'));
   });
   expect(getByTestId('btn-create-modal')).toBeDisabled();
-  await act(async () => {
+  await act(() => {
     resolveCreation();
   });
   await waitFor(() => {
