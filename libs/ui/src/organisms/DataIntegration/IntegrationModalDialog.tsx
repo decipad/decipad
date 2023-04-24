@@ -20,19 +20,29 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
   onSelectSource,
   dataSources,
 }) => {
+  // TODO remove this when these databases are actually supported
+  const unsupportedDatabases = ['mongodb', 'mssql'];
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
-        {Object.values(dataSources).map((source) => (
-          <div
-            css={dataCardStyles}
-            key={source.name}
-            onClick={() => onSelectSource(source.provider)}
-          >
-            {source.icon}
-            <span>{source.name}</span>
-          </div>
-        ))}
+        {Object.values(dataSources).map((source) => {
+          const isDbSupported =
+            (source.provider &&
+              !unsupportedDatabases.includes(source.provider)) ||
+            !source.provider;
+          return (
+            <div
+              css={[dataCardStyles, isDbSupported ? {} : disabledDb]}
+              key={source.name}
+              onClick={() => isDbSupported && onSelectSource(source.provider)}
+            >
+              {source.icon}
+              <span>
+                {isDbSupported ? source.name : `${source.name} (soon)`}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <div css={importFileWrapperStyles}>
         <div css={importFileTopbarStyles}>
@@ -60,6 +70,10 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
     </div>
   );
 };
+
+const disabledDb = css({
+  opacity: 0.6,
+});
 
 const wrapperStyles = css({
   width: '100%',
