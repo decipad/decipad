@@ -1,4 +1,6 @@
-type TransformFunction<I, R> = (arg: I, index: number) => R | Promise<R>;
+import { PromiseOrType } from '@decipad/utils';
+
+type TransformFunction<I, R> = (arg: I, index: number) => PromiseOrType<R>;
 
 export const map = async function* map<I, R>(
   gen: AsyncGenerator<I>,

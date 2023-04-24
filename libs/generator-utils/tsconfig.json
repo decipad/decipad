@@ -4,5 +4,6 @@
     "lib": ["esnext", "dom", "WebWorker"],
     "allowJs": true
   },
-  "include": ["src", "types"]
+  "include": ["src", "types"],
+  "references": [{ "path": "../utils" }]
 }
