@@ -259,8 +259,17 @@ export class GeneratorColumn implements ColumnLikeValue {
     this.gen = gen;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
-  dimensions(): Promise<Dimension[]> {
-    throw new Error('Method not implemented.');
+  async dimensions(): Promise<Dimension[]> {
+    const contents = await firstOrUndefined(this.gen());
+
+    if (isColumnLike(contents)) {
+      return [
+        { dimensionLength: await this.rowCount() },
+        ...(await contents.dimensions()),
+      ];
+    } else {
+      return [{ dimensionLength: await this.rowCount() }];
+    }
   }
 
   getData(): Promise<OneResult> {

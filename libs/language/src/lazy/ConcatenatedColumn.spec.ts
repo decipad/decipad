@@ -30,8 +30,8 @@ describe('ConcatenatedColumn', () => {
   });
 
   it('can map the index to the source index', async () => {
-    expect(getLabelIndex(await concatenated, 0)).toEqual(0);
-    expect(getLabelIndex(await concatenated, 1)).toEqual(1);
-    expect(getLabelIndex(await concatenated, 2)).toEqual(1);
+    expect(await getLabelIndex(await concatenated, 0)).toEqual(0);
+    expect(await getLabelIndex(await concatenated, 1)).toEqual(1);
+    expect(await getLabelIndex(await concatenated, 2)).toEqual(1);
   });
 });

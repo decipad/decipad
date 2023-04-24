@@ -67,7 +67,7 @@ export const unique = async <TValue>(
   return applyMap(sorted, slices);
 };
 
-const reverseMap = async <TValue>(
+export const reverseMap = async <TValue>(
   col: ColumnLike<TValue>
 ): Promise<number[]> => {
   const length = await col.rowCount();

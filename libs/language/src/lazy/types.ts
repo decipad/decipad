@@ -1,3 +1,4 @@
+import { PromiseOrType } from '@decipad/utils';
 import { ColumnLikeValue, Value } from '../value';
 
 export type DimensionId = string | number;
@@ -12,4 +13,4 @@ export type MinimalTensor = Pick<
   setDimensions: (dimensions: Dimension[]) => void;
 };
 
-export type OperationFunction = (values: Value[]) => Value | Promise<Value>;
+export type OperationFunction = (values: Value[]) => PromiseOrType<Value>;

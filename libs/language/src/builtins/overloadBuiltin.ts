@@ -1,3 +1,4 @@
+import { PromiseOrType } from '@decipad/utils';
 import { BuiltinSpec } from './interfaces';
 import { InferError, Type, buildType as t } from '../type';
 import {
@@ -23,7 +24,7 @@ export type OverloadTypeName =
 export type OverloadedBuiltinSpec =
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value | Promise<Value>;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
       functor: (
         types: Type[],
         values?: AST.Expression[]
@@ -32,7 +33,7 @@ export type OverloadedBuiltinSpec =
     }
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Promise<Value> | Value;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
       functor?: undefined;
       functionSignature: string;
     };

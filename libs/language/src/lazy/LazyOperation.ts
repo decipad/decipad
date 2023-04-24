@@ -29,7 +29,7 @@ const LazyOperation = implementColumnLike(
     readonly op: OperationFunction;
     readonly args: HypercubeArg[];
 
-    _dimensions: Dimension[];
+    private _dimensions: Dimension[];
     readonly dimensionIds: DimensionId[];
 
     constructor(

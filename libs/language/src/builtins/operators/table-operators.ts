@@ -2,13 +2,13 @@ import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
 import produce from 'immer';
 import { all, findIndex, map } from '@decipad/generator-utils';
+import { sortMap } from '@decipad/column';
 import {
   getColumnLike,
   isColumnLike,
   Row,
   Table,
   RuntimeError,
-  sortMap,
   applyMap,
   applyFilterMap,
   Value,
@@ -151,7 +151,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       ),
     fnValues: async ([_table, _column]) => {
       const column = getColumnLike(_column);
-      const map = await sortMap(column);
+      const map = await sortMap(column, compare);
       const table = getInstanceof(_table, Table);
       return table.mapColumns((col) => applyMap(col, map));
     },

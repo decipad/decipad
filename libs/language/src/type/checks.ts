@@ -1,4 +1,5 @@
 import { dequal } from 'dequal';
+import { PromiseOrType } from '@decipad/utils';
 import { PrimitiveTypeName, Type } from '.';
 import type { Time } from '..';
 import { zip } from '../utils';
@@ -16,7 +17,7 @@ import {
 } from './units';
 
 const checker = <Args extends unknown[]>(
-  fn: (...args: Args) => Type | Promise<Type>
+  fn: (...args: Args) => PromiseOrType<Type>
 ): typeof fn => {
   return function typeChecker(...args: Args) {
     const errored = args.find(
@@ -238,7 +239,7 @@ export const divideUnit = checker(
 );
 
 export const sameAs = checker(
-  async (me: Type | Promise<Type>, _other: Type | Promise<Type>) => {
+  async (me: PromiseOrType<Type>, _other: PromiseOrType<Type>) => {
     const ensurers = [
       sameScalarnessAs,
       sameColumnessAs,

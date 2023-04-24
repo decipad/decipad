@@ -55,9 +55,13 @@ export const createLazyAtIndex = async (
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
-    values = async function* valuesFn(this: ColumnLikeMixin) {
-      const rowCount = await this.rowCount();
-      for (let index = 0; index < rowCount; index++) {
+    values = async function* valuesFn(
+      this: ColumnLikeMixin,
+      start = 0,
+      end = Infinity
+    ) {
+      const rowCount = Math.min(await this.rowCount(), end);
+      for (let index = start; index < rowCount; index++) {
         // eslint-disable-next-line no-await-in-loop
         yield await this.atIndex(index);
       }
