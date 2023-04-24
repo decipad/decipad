@@ -82,7 +82,7 @@ export const WrapperIntegrationModalDialog: FC<
             >
               Connection
             </div>
-            {!dbOptions?.query && (
+            {dbOptions?.query && (
               <div
                 {...(tabStage === 'map' && { 'aria-selected': true })}
                 onClick={() => onTabClick('map')}
