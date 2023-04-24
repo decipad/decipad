@@ -57,6 +57,7 @@ export {
   identifiedErrorToMessage,
   isTypeError,
   getDefinedSymbol,
+  isColumn,
 } from './utils';
 
 export { unnestTableRows } from './tools';
