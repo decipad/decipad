@@ -6,14 +6,10 @@ export type IdentifiedBlock = {
   type: 'identified-block';
   id: string;
   block: AST.Block;
-} & (
-  | {
-      definesVariable?: string;
-    }
-  | {
-      definesTableColumn?: [string, string];
-    }
-);
+  definesVariable?: string;
+  definesTableColumn?: [string, string];
+};
+
 /** A parse error */
 type BaseParseError = {
   type: 'identified-error';
