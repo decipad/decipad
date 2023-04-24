@@ -572,9 +572,13 @@ export class Computer {
   ): Promise<T> {
     return new Promise((resolve, reject) => {
       if (priority) {
-        this.computationQueue.unshift(() => fn().then(resolve, reject));
+        this.computationQueue.unshift(() => {
+          fn().then(resolve, reject).catch(captureException);
+        });
       } else {
-        this.computationQueue.push(() => fn().then(resolve, reject));
+        this.computationQueue.push(() => {
+          fn().then(resolve, reject).catch(captureException);
+        });
       }
     });
   }

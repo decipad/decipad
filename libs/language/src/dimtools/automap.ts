@@ -79,7 +79,7 @@ export const automapTypes = async (
 };
 
 // Extremely symmetrical with the above function
-export const automapValues = (
+export const automapValues = async (
   argTypes: Type[],
   argValues: Value.Value[],
   mapFn: (
@@ -87,14 +87,14 @@ export const automapValues = (
     types: Type[]
   ) => Promise<Value.Value> | Value.Value,
   expectedCardinalities = arrayOfOnes(argValues.length)
-): Promise<Value.Value> | Value.Value => {
+): Promise<Value.Value> => {
   console.log('automapValues', argValues);
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
   if (expectedCardinalities.every((c) => c === 1)) {
-    const reducedArgTypes = hackilyReduceArgTypes(
+    const reducedArgTypes = await hackilyReduceArgTypes(
       argTypes,
       expectedCardinalities
     );

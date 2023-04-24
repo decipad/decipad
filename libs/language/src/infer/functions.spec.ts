@@ -14,25 +14,25 @@ it('Accepts arguments types and returns a return type', () => {
   );
 });
 
-it('cannot infinitely recurse', () => {
+it('cannot infinitely recurse', async () => {
   const selfReferringProgram = [
     block(funcDef('Fn', ['A'], c('Fn', l(true)))),
     block(assign('Error', c('Fn', l(true)))),
   ];
-  const context = inferProgram(selfReferringProgram);
+  const context = await inferProgram(selfReferringProgram);
 
   expect(getErrSpec(context.stack.get('Error'))?.errType).toEqual(
     'formula-cannot-call-itself'
   );
 });
 
-it('cannot indirectly infinitely recurse', () => {
+it('cannot indirectly infinitely recurse', async () => {
   const selfReferringProgram = [
     block(funcDef('Fn', ['A'], c('Fn2', l(true)))),
     block(funcDef('Fn2', ['A'], c('Fn', l(true)))),
     block(assign('Error', c('Fn', l(true)))),
   ];
-  const context = inferProgram(selfReferringProgram);
+  const context = await inferProgram(selfReferringProgram);
 
   expect(getErrSpec(context.stack.get('Error'))).toEqual({
     errType: 'formula-cannot-call-itself',

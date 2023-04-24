@@ -74,7 +74,8 @@ describe('variables', () => {
     );
 
     expect(
-      await inferProgram([reassigning]).stack.get('Reassigned')?.errorCause
+      await (await inferProgram([reassigning])).stack.get('Reassigned')
+        ?.errorCause
     ).not.toBeNull();
   });
 });
@@ -249,7 +250,7 @@ describe('tables', () => {
       n('assign', n('def', 'Col'), prop('Table', 'Col1'))
     );
 
-    expect(await inferProgram([block]).stack.get('Col')).toEqual(
+    expect((await inferProgram([block])).stack.get('Col')).toEqual(
       t.column(t.number(), 'Table', 0)
     );
   });
@@ -377,7 +378,7 @@ describe('tables', () => {
       })
     );
 
-    expect(await inferProgram([block]).stack.get('Table')).toMatchObject({
+    expect((await inferProgram([block])).stack.get('Table')).toMatchObject({
       columnNames: ['MaybeNegative', 'Positive'],
       columnTypes: [{ type: 'number' }, { type: 'number' }],
     });

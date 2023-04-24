@@ -11,7 +11,7 @@ export const weakMapMemoizeInteractiveElementOutput = <
   T extends MyElement,
   RetT
 >(
-  fn: TransformerFn<T, RetT>
+  fn: TransformerFn<T, RetT | Promise<RetT>>
 ): TransformerFn<T, Promise<RetT>> => {
   const cache = new WeakMap<T, RetT | null>();
 

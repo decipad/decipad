@@ -1,6 +1,6 @@
 import { useCallback, useEffect, Context } from 'react';
 import { astNode, Computer, ProgramBlock, Result } from '@decipad/computer';
-import { zip } from '@decipad/utils';
+import { PromiseOrType, zip } from '@decipad/utils';
 import { buildType, deserializeType, serializeType } from '@decipad/language';
 import {
   ColIndex,
@@ -38,7 +38,7 @@ export interface LiveConnectionProps {
   jsonPath?: string;
   delimiter?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
-  beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
+  beforeAuthenticate: (source: ExternalDataSource) => PromiseOrType<void>;
 }
 
 export const useLiveConnection = (

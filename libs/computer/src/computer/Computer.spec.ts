@@ -404,8 +404,8 @@ describe('tooling data', () => {
     ]);
   });
 
-  it('can get a statement', () => {
-    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
+  it('can get a statement', async () => {
+    await computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
     expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
       type: 'function-call',

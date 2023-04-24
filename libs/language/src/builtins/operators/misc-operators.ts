@@ -61,10 +61,12 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       },
       {
         argTypes: ['range', 'date'],
-        fnValues: ([rangeV, dateD]) => {
+        fnValues: async ([rangeV, dateD]) => {
           const { start, end } = getInstanceof(rangeV, Range);
-          const [[startDate], [endDate]] = [start, end].map(extractDateValues);
-          const [dateStart, dateEnd] = extractDateValues(dateD);
+          const [[startDate], [endDate]] = await Promise.all(
+            [start, end].map(extractDateValues)
+          );
+          const [dateStart, dateEnd] = await extractDateValues(dateD);
           if (!startDate || !endDate || !dateStart || !dateEnd) {
             return fromJS(false);
           }

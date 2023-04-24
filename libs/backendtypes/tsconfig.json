@@ -1,5 +1,8 @@
 {
   "extends": "../../tsconfig.json",
   "include": ["src"],
-  "references": [{ "path": "../../libs/interfaces" }], { "path": "../../libs/utils" }]
+  "references": [
+    { "path": "../../libs/interfaces" },
+    { "path": "../../libs/utils" }
+  ]
 }
