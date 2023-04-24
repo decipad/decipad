@@ -1,3 +1,4 @@
+import { PromiseOrType } from '@decipad/utils';
 import type { Value } from '../value';
 import type { Type } from '../type';
 import type { AST } from '../parser';
@@ -31,19 +32,19 @@ export interface BuiltinSpec {
     args: Value[],
     argTypes?: Type[],
     realm?: Realm
-  ) => Value | Promise<Value>;
+  ) => PromiseOrType<Value>;
   fnValues?: (
     args: Value[],
     argTypes?: Type[],
     realm?: Realm
-  ) => Value | Promise<Value>;
+  ) => PromiseOrType<Value>;
   functor?: Functor;
   functionSignature?: string;
   functorNoAutomap?: (
     types: Type[],
     values?: AST.Expression[],
     context?: Context
-  ) => Type | Promise<Type>;
+  ) => PromiseOrType<Type>;
   operatorKind?: 'infix' | 'prefix';
   explanation?: string;
   syntax?: string;
