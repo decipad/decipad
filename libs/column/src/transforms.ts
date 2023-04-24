@@ -11,11 +11,8 @@ export const sortMap = async <TValue>(
   col: ColumnLike<TValue>,
   compare: CompareFn<TValue>
 ): Promise<number[]> => {
-  const unsortedIndexes = Array.from(
-    { length: await col.rowCount() },
-    (_, i) => i
-  );
   const allValues = await all(col.values());
+  const unsortedIndexes = Array.from({ length: allValues.length }, (_, i) => i);
   return unsortedIndexes.sort((aIndex, bIndex) => {
     return compare(allValues[aIndex], allValues[bIndex]);
   });

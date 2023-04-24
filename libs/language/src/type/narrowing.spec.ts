@@ -204,7 +204,7 @@ it('cant narrow tables, rows, functions', async () => {
   const row = t.row([t.boolean()], ['X']);
   const func = t.functionPlaceholder('fname', undefined);
 
-  await expect(narrowTypes(table, table)).rejects.toThrow();
-  await expect(narrowTypes(row, row)).rejects.toThrow();
-  await expect(narrowTypes(func, func)).rejects.toThrow();
+  await expect(() => narrowTypes(table, table)).rejects.toThrow();
+  await expect(() => narrowTypes(row, row)).rejects.toThrow();
+  await expect(() => narrowTypes(func, func)).rejects.toThrow();
 });

@@ -11,6 +11,7 @@ import {
   MappedColumn,
 } from '.';
 import { getLabelIndex } from '../dimtools';
+import { materializeResult } from '../utils/materializeResult';
 
 it('can get from JS for testing', () => {
   expect(fromJS(1)).toEqual(Scalar.fromValue(1));
@@ -31,7 +32,7 @@ it('can represent a range', async () => {
   ).toEqual([N(0), N(10)]);
 
   const r = await Range.fromBounds(fromJS(0), fromJS(10));
-  await expect((await Range.fromBounds(r, r)).getData()).rejects.toThrow();
+  await expect(() => Range.fromBounds(r, r)).rejects.toThrow();
 });
 
 const d = parseUTCDate;
@@ -47,7 +48,10 @@ it('can represent a column of dates', async () => {
     DateValue.fromDateAndSpecificity(d('2021-06-15'), 'month'),
   ]);
 
-  expect(await dates.getData()).toEqual([d('2021-02'), d('2021-06')]);
+  expect(materializeResult(await dates.getData())).toEqual([
+    d('2021-02'),
+    d('2021-06'),
+  ]);
 });
 
 it('Can retrieve the original index in a filtered column', async () => {
@@ -58,7 +62,7 @@ it('Can retrieve the original index in a filtered column', async () => {
   const firstTakenOff = new FilteredColumn(values, [false, true, true]);
   expect(await getLabelIndex(firstTakenOff, 0)).toEqual(1);
   expect(await getLabelIndex(firstTakenOff, 1)).toEqual(2);
-  await expect(getLabelIndex(firstTakenOff, 2)).rejects.toThrow();
+  await expect(() => getLabelIndex(firstTakenOff, 2)).rejects.toThrow();
 });
 
 it('Can retrieve the original index in a doubly filtered column', async () => {

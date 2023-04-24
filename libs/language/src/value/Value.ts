@@ -238,7 +238,7 @@ export class Column implements ColumnLikeValue {
   }
 
   rowCount() {
-    return Promise.resolve(this.values.length);
+    return Promise.resolve(this._values.length);
   }
 
   atIndex(i: number): Promise<Value> {

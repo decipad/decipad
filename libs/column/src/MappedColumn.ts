@@ -1,5 +1,5 @@
 import { generate } from '@decipad/generator-utils';
-import { getDefinedPromise } from '@decipad/utils';
+import { getDefined, getDefinedPromise } from '@decipad/utils';
 import { ColumnLike } from './ColumnLike';
 
 /* eslint-disable no-underscore-dangle */
@@ -20,7 +20,11 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
       if (index === stopAt) {
         done();
       }
-      return getDefinedPromise(this.source.atIndex(this.map[index]));
+      const pos = getDefined(this.map[index], `no map at position ${index}`);
+      return getDefinedPromise(
+        this.source.atIndex(pos),
+        `no value at position ${pos}`
+      );
     });
   }
 
