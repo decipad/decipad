@@ -18,12 +18,9 @@ type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<
     ComponentProps<typeof WorkspaceNavigation>,
     'onDeleteSection' | 'onCreateSection' | 'onUpdateSection' | 'showFeedback'
-  > & {
-    readonly onPointerEnter?: () => void;
-  };
+  >;
 
 export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
-  onPointerEnter,
   name,
   email,
   onLogout,

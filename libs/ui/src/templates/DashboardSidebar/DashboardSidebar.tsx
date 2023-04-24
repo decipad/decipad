@@ -40,6 +40,7 @@ export const DashboardSidebar = ({
           name={name}
           email={email}
           onOpenSettings={onOpenSettings}
+          onLogout={onLogout}
           {...props}
         />
       )}
