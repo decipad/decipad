@@ -1,81 +1,46 @@
 import {
-  Table,
   TableColumn,
   TableSpread,
   TableColumnAssign,
 } from 'libs/language/src/parser/ast-types';
-import { IdentifiedBlock, ProgramBlock } from '../types';
+import { ProgramBlock } from '../types';
 import { groupBy } from 'lodash';
+import { decilang } from '..';
+import { statementToIdentifiedBlock } from 'libs/editor-language-elements/src/utils/statementToIdentifiedBlock';
 
 /** Takes a list of programs, finds columns defined inside tables, pulls them out and inlines them. */
 export const transformTables = (programs: ProgramBlock[]) => {
-  const inlined = [] as ProgramBlock[];
-
-  programs.forEach((program) => {
+  return programs.flatMap((program) => {
     const { block } = program;
-    if (!block) {
-      inlined.push(program);
-      return;
-    }
+    if (!block) return program;
 
     const [statement] = block.args;
-    if (statement.type !== 'table') {
-      inlined.push(program);
-      return;
-    }
+    if (statement.type !== 'table') return program;
 
     const [tableDef, ...columnDefsOrTableSpreads] = statement.args;
     const grouped = groupBy(columnDefsOrTableSpreads, 'type');
 
     // curse lodash and its poor type safety
     const tableColumns = (grouped['table-column'] || []) as TableColumn[];
-    const tableSpreads = (grouped['table-spread'] || []) as TableSpread[];
-    console.log('grouped', grouped);
+    const _tableSpreads = (grouped['table-spread'] || []) as TableSpread[];
 
-    const newTable: Table = {
-      ...statement,
-      args: [tableDef, ...tableSpreads],
-    };
+    const [tableName] = tableDef.args;
 
-    block.args[0] = newTable;
-    inlined.push(program);
+    const tableItself = statementToIdentifiedBlock(
+      block.id,
+      decilang`${{ name: tableName }} = {}`
+    );
+
+    const assigns = [tableItself];
 
     tableColumns.forEach((column) => {
-      // This should never happen
-      if (
-        !('definesVariable' in program) ||
-        program.definesVariable === undefined
-      ) {
-        return;
-      }
-      const tableName = program.definesVariable;
-      const columnName = column.args[0].args[0];
-      const expression = column.args[1];
+      const [colDef, expression] = column.args;
+      const columnAssign = decilang<TableColumnAssign>`${{
+        name: tableName,
+      }}.${{ name: colDef.args[0] }} = ${expression}`;
 
-      const tableColumnAssign: TableColumnAssign = {
-        type: 'table-column-assign',
-        args: [
-          { type: 'tablepartialdef', args: [program.definesVariable] },
-          { type: 'coldef', args: [columnName] },
-          expression,
-        ],
-      };
-
-      // create a new block
-      const newProgram: IdentifiedBlock = {
-        type: 'identified-block',
-        id: block.id,
-        definesTableColumn: [tableName, columnName],
-        block: {
-          id: block.id,
-          type: 'block',
-          args: [tableColumnAssign],
-        },
-      };
-
-      inlined.push(newProgram);
+      assigns.push(statementToIdentifiedBlock(block.id, columnAssign));
     });
+    return assigns;
   });
-
-  return inlined;
 };
