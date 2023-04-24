@@ -42,15 +42,7 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
       <div css={workspaceSwitcherFlexyStyles}>
         <WorkspaceSelector {...props}></WorkspaceSelector>
         <div css={themeSwitcherAndConfigStyles}>
-          <div
-            css={{
-              display: 'flex',
-              flexDirection: 'column',
-              flexWrap: 'nowrap',
-              alignItems: 'center',
-              gap: 32,
-            }}
-          >
+          <div css={themeSwitcherStyles}>
             <ThemePicker
               active={darkTheme}
               onChange={setDarkTheme}
@@ -64,17 +56,7 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
                 onClick={() => setOpenMenu(!openMenu)}
               />
               {openMenu && (
-                <div
-                  css={{
-                    position: 'absolute',
-                    minWidth: '240px',
-                    width: 'max-content',
-                    maxWidth: '50vw',
-                    bottom: 20,
-                    left: '60px',
-                    zIndex: 2,
-                  }}
-                >
+                <div css={menuContainerStyles}>
                   <AccountMenu
                     onOpenSettings={onOpenSettings}
                     name={name}
@@ -90,6 +72,24 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
     </div>
   );
 };
+
+const menuContainerStyles = css({
+  position: 'absolute',
+  minWidth: '240px',
+  width: 'max-content',
+  maxWidth: '50vw',
+  bottom: 20,
+  left: '60px',
+  zIndex: 2,
+});
+
+const themeSwitcherStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  flexWrap: 'nowrap',
+  alignItems: 'center',
+  gap: 32,
+});
 
 const workspaceSwitcherStyles = css({
   gridColumn: 'workspaceselector',
