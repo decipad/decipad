@@ -33,8 +33,8 @@ it('infers sets', () => {
   expect(testContext.stack.get('Name')).toBeDefined();
 });
 
-it('does not infer inside functions', () => {
-  testContext.stack.withPushCall(async () => {
+it('does not infer inside functions', async () => {
+  await testContext.stack.withPushCall(async () => {
     expect(
       (await inferCategories(testContext, categories('Name', col(1, 2))))
         .errorCause?.spec?.errType

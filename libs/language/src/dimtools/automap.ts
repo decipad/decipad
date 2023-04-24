@@ -119,12 +119,12 @@ export const automapValues = (
 
 // Minor hack: use the automaptypes function to retrieve the arg types
 // Better solution: Make Hypercube type-aware and pass the types from there.
-const hackilyReduceArgTypes = (
+const hackilyReduceArgTypes = async (
   argTypes: Type[],
   expectedCardinalities: number[]
 ) => {
   let argTypesLowerDims: Type[] = [];
-  automapTypes(
+  await automapTypes(
     argTypes,
     (argTypesFromMapTypes) => {
       argTypesLowerDims = argTypesFromMapTypes;

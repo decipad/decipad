@@ -6,9 +6,9 @@ import { overloadBuiltin } from '../overloadBuiltin';
 import { BuiltinSpec } from '../interfaces';
 import { compare } from '../../compare';
 
-const extractDateValues = (a: Value) => {
+const extractDateValues = async (a: Value) => {
   const aVal = getInstanceof(a, DateValue);
-  return [aVal.getData(), aVal.getEnd()];
+  return [await aVal.getData(), await aVal.getEnd()];
 };
 
 export const miscOperators: Record<string, BuiltinSpec> = {
@@ -45,9 +45,9 @@ export const miscOperators: Record<string, BuiltinSpec> = {
       },
       {
         argTypes: ['date', 'date'],
-        fnValues: ([a, b]) => {
-          const [[aDate, aEndDate], [bDate, bEndDate]] = [a, b].map(
-            extractDateValues
+        fnValues: async ([a, b]) => {
+          const [[aDate, aEndDate], [bDate, bEndDate]] = await Promise.all(
+            [a, b].map(extractDateValues)
           );
           if (aDate == null || bDate == null) {
             return fromJS(false);

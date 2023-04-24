@@ -612,13 +612,13 @@ describe('automapValues', () => {
     callee.mockClear();
   });
 
-  it('can pass the correct types to the map function', () => {
+  it('can pass the correct types to the map function', async () => {
     const mapFn = jest.fn(() => Values.fromJS(1n));
 
     const type = t.number();
     const value = Values.fromJS(1n);
 
-    automapValues([type], [value], mapFn);
+    await automapValues([type], [value], mapFn);
 
     expect(mapFn).toHaveBeenCalledWith([value], [type]);
   });
@@ -633,7 +633,7 @@ describe('automapValues', () => {
 
     const hc = await automapValues([type], [value], mapFn);
 
-    hc.getData(); // trigger lazy execution
+    await hc.getData(); // trigger lazy execution
 
     expect(mapFn).toHaveBeenCalledWith([reducedValue], [reducedType]);
   });
@@ -748,18 +748,22 @@ describe('automap for reducers', () => {
       `);
     });
 
-    it('can pass the correct types to the function', () => {
+    it('can pass the correct types to the function', async () => {
       const mapFn = jest.fn(() => Values.fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = Values.fromJS([1n, 2n]);
 
-      automapValuesForReducer(oneDeeType, oneDeeValue as Values.Column, mapFn);
+      await automapValuesForReducer(
+        oneDeeType,
+        oneDeeValue as Values.Column,
+        mapFn
+      );
 
       expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
     });
 
-    it('can pass the correct types to the function (with higher-dimensional args)', () => {
+    it('can pass the correct types to the function (with higher-dimensional args)', async () => {
       const mapFn = jest.fn(() => Values.fromJS(1));
 
       const oneDeeType = t.column(t.number(), 'X');
@@ -767,7 +771,11 @@ describe('automap for reducers', () => {
       const oneDeeValue = Values.fromJS([1n, 2n]);
       const twoDeeValue = Values.Column.fromValues([oneDeeValue]);
 
-      automapValuesForReducer(twoDeeType, twoDeeValue as Values.Column, mapFn);
+      await automapValuesForReducer(
+        twoDeeType,
+        twoDeeValue as Values.Column,
+        mapFn
+      );
 
       expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
     });
