@@ -60,6 +60,7 @@ import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
+import { transformTables } from './transformTables';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -611,7 +612,8 @@ export class Computer {
     externalData,
   }: ComputeRequestWithExternalData) {
     const newParse = updateChangedProgramBlocks(program, this.latestProgram);
-    const sortedParse = topologicalSort(newParse);
+    const transformed = transformTables(newParse);
+    const sortedParse = topologicalSort(transformed);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
