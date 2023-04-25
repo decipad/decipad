@@ -63,8 +63,6 @@ module.exports = {
         })
       );
 
-      console.log('>>>>>>>>>>>>> ', config.module.rules);
-
       // Configure babel-loader to handle workspace projects as well.
       const babelRule = config.module.rules[1].oneOf.find((r) => {
         if (r.loader && r.loader.includes('babel')) {
