@@ -25,7 +25,7 @@ import {
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { insertLiveQueryBelow } from '@decipad/editor-components';
+import { insertLiveQueryBelow } from '../../LiveQuery/utils/liveQuery';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 
