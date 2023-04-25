@@ -1,3 +1,4 @@
+/* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line no-restricted-imports
 import DeciNumber, {
   isDeciNumberInput,
@@ -6,9 +7,11 @@ import DeciNumber, {
 } from '@decipad/number';
 import { zip } from '@decipad/utils';
 import { DeepReadonly } from 'utility-types';
+import { inspect } from 'util';
 import {
   RuntimeError,
   Value,
+  Column,
   NumberValue,
   StringValue,
   BooleanValue,
@@ -27,6 +30,7 @@ export type Comparable =
   | symbol
   | DeciNumber
   | DeciNumberInput
+  | Value
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
@@ -70,6 +74,9 @@ const compareToNumber = (a: Comparable, b: Comparable): number | bigint => {
     }
     return a.moment < b.moment ? -1 : a.moment === b.moment ? 0 : 1;
   }
+  if (a instanceof Column && b instanceof Column) {
+    return compare(a._values, b._values);
+  }
   if (Array.isArray(a) && Array.isArray(b)) {
     const lengthComparison = a.length - b.length;
 
@@ -97,7 +104,9 @@ const compareToNumber = (a: Comparable, b: Comparable): number | bigint => {
   }
   console.log(a, b);
   throw new RuntimeError(
-    `Don't know how to compare ${a.toString()} (${typeof a}) against ${b.toString()} (${typeof b})`
+    `Don't know how to compare ${a.toString()} (${inspect(
+      a
+    )}) against ${b.toString()} (${inspect(b)})`
   );
 };
 
