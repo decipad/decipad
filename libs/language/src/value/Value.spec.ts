@@ -48,7 +48,7 @@ it('can represent a column of dates', async () => {
     DateValue.fromDateAndSpecificity(d('2021-06-15'), 'month'),
   ]);
 
-  expect(materializeResult(await dates.getData())).toEqual([
+  expect(await materializeResult(await dates.getData())).toEqual([
     d('2021-02'),
     d('2021-06'),
   ]);

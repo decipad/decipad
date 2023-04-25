@@ -1,10 +1,11 @@
 import { all, map } from '@decipad/generator-utils';
+import { PromiseOrType } from '@decipad/utils';
 import { ResultGenerator } from '../interpreter/interpreter-types';
 import { OneResult } from '../result';
 
 export const materializeResult = (
   result: OneResult
-): OneResult | Promise<OneResult> => {
+): PromiseOrType<OneResult> => {
   if (Array.isArray(result)) {
     return result.map(materializeResult) as OneResult;
   }
