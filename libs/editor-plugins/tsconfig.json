@@ -38,6 +38,9 @@
       "path": "../editor-utils"
     },
     {
+      "path": "../editor-components"
+    },
+    {
       "path": "../editor-draw"
     },
     {
