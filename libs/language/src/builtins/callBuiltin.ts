@@ -36,9 +36,9 @@ function callBuiltinAfterAutoconvert(
     return builtin.fnValuesNoAutomap(args, argTypes, realm);
   }
 
-  const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
+  const lowerDimFn = async (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
-      const argData = argsLowerDims.map((a) => a.getData());
+      const argData = await Promise.all(argsLowerDims.map((a) => a.getData()));
       try {
         return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {

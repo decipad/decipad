@@ -4,6 +4,7 @@ import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
 import { Type, buildType as t } from '../type';
 import { getIdentifierString } from '../utils';
+import { cleanInferred } from './cleanInferred';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
 
@@ -30,11 +31,10 @@ const inferTieredDef = (
         await (await inferExpression(ctx, condition)).isScalar('number')
       ).sameAs(initialType);
     }
-    const resultType = inferExpression(ctx, result);
     if (conditionType?.errorCause) {
       return conditionType;
     }
-    return resultType;
+    return cleanInferred(await inferExpression(ctx, result));
   });
 };
 
@@ -58,8 +58,10 @@ export const inferTiered = async (
   const types = await Promise.all(
     tieredDefs.map((def) => inferTieredDef(argTypeNumber, ctx, def))
   );
-  return types.reduce<PromiseOrType<Type>>(
-    async (type, other) => (await type).sameAs(other),
-    types[0]
+  return cleanInferred(
+    await types.reduce<PromiseOrType<Type>>(
+      async (type, other) => (await type).sameAs(other),
+      types[0]
+    )
   );
 };

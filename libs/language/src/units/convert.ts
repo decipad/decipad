@@ -126,6 +126,7 @@ export function convertBetweenUnits(
 ): DeciNumber {
   let n = _n;
   if (!areUnitsConvertible(from, to, { tolerateImprecision })) {
+    console.log(from, to);
     throw InferError.cannotConvertBetweenUnits(from, to);
   }
 
