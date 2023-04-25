@@ -10,9 +10,16 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
           position: 'relative',
         }}
         css={{
+          '.slate-SelectionArea': {
+            display: 'flex',
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            gap: '30px',
+          },
+
           '[data-slate-editor]': {
             maxWidth: slimBlockWidth,
-            margin: '0 auto',
+            margin: '50px auto',
             zIndex: 1,
           },
         }}

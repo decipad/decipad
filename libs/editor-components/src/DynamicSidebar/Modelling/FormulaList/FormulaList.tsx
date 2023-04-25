@@ -1,11 +1,9 @@
-import React from 'react';
-import './FormulaList.scss';
-
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { Icons } from '../../Icons';
 import { formatResultPreview } from '@decipad/format';
-import { CodeResult } from '@decipad/ui';
+import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
+import { css } from '@emotion/react';
 
 function Variable({ blockId, onDragStart, onDragEnd }: any) {
   const computer = useComputer();
@@ -24,7 +22,7 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
 
   return (
     <div
-      className="flex flex-row items-center gap-3"
+      css={formula_list__result}
       draggable
       onDragStart={onDragStart({
         blockId,
@@ -34,8 +32,8 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
       })}
       onDragEnd={onDragEnd}
     >
-      <p className="text-sm">
-        <span className="formula font-medium" draggable="true">
+      <p>
+        <span>
           <CodeResult {...result.result} variant="inline" />
         </span>
       </p>
@@ -49,19 +47,13 @@ function FormulaList({ items, onDragStart, onDragEnd }: any) {
 
   return (
     <div>
-      <p className="text-xs opacity-50 mb-2 font-medium">Formulas</p>
+      <p css={titleStyles}>Formulas</p>
 
-      <div className="formula-list__container">
+      <div css={formula_list__container}>
         {variables.map((variable: any, i: number) => (
           <div key={'formula-' + i}>
-            <div className="formula-list__item" draggable="true">
-              <div className="formula-list__item__name flex flex-row items-center gap-2">
-                {/* <img src={'formulaIcon'} width="8px" alt="formula icon" /> */}
-                <Icons type="formula" />
-                <p className="text-sm">
-                  {variable.name ? variable.name : 'unnamed'}
-                </p>
-              </div>
+            <div css={formula_list__container__item}>
+              <p>{variable.name ? variable.name : 'unnamed'}</p>
 
               <Variable
                 blockId={variable.blockId}
@@ -69,14 +61,51 @@ function FormulaList({ items, onDragStart, onDragEnd }: any) {
                 onDragEnd={onDragEnd}
               />
             </div>
-            {i !== variables.length - 1 && (
-              <div className="divider divider-h divider-secondary"></div>
-            )}
+            {i !== variables.length - 1 && <div css={divider}></div>}
           </div>
         ))}
       </div>
     </div>
   );
 }
+
+const formula_list__container = css({
+  border: `solid 1px ${cssVar('strongHighlightColor')}`,
+  borderRadius: '15px',
+  overflow: 'hidden',
+});
+
+const formula_list__container__item = css({
+  display: 'flex',
+  flexDirection: 'row',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  backgroundColor: cssVar('backgroundColor'),
+  padding: '15px',
+  cursor: 'pointer',
+  transition: '0.3s ease',
+
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
+});
+
+const formula_list__result = css({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '10px',
+});
+
+const divider = css({
+  height: '1px',
+  backgroundColor: cssVar('strongHighlightColor'),
+});
+
+const titleStyles = css(
+  p14Medium,
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  { padding: '4px 2px' }
+);
 
 export default FormulaList;

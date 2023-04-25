@@ -9,6 +9,7 @@ import {
   InlineMenuGroup,
   InlineMenuItem,
   NumberCatalog as UINumberCatalog,
+  cssVar,
 } from '@decipad/ui';
 import {
   ComponentProps,
@@ -17,7 +18,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-import './DynamicSidebar.scss';
 
 import { dequal } from 'dequal';
 import {
@@ -31,7 +31,6 @@ import {
 } from 'rxjs';
 
 import { css } from '@emotion/react';
-import { grey200 } from '@decipad/ui';
 
 import { useOnDragEnd } from '../utils/useDnd';
 import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
@@ -43,7 +42,7 @@ import Modelling from './Modelling/Modelling';
 import { groups } from 'libs/ui/src/templates/SlashCommandsMenu/SlashCommandsMenu';
 import { getNode, isElement } from '@udecode/plate';
 import { execute } from '../utils/slashCommands';
-import Style from './Style/Style';
+import { Path } from 'slate';
 
 const debounceEditorChangesMs: number = 1_000;
 
@@ -53,6 +52,9 @@ export const DynamicSidebar = () => {
   >('Insert');
   const [block, setBlock] = useState<MyElement | undefined>();
   const [search, setSearch] = useState<string>('');
+  const [activeBlockPath, setActiveBlockPath] = useState<Path | undefined>(
+    undefined
+  );
 
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
@@ -92,6 +94,7 @@ export const DynamicSidebar = () => {
 
     if (path) {
       const firstBlockPath = [path[0]];
+      setActiveBlockPath(firstBlockPath);
       const node = getNode(editor, firstBlockPath);
       if (node && isElement(node)) {
         return node;
@@ -101,12 +104,6 @@ export const DynamicSidebar = () => {
   });
 
   const lastElem: [number] | undefined = [editor.children.length - 1];
-
-  // useEffect(() => {
-  //   if ((block?.type === 'p' || block?.type === 'h2', block?.type === 'h3')) {
-  //     setView('Style');
-  //   }
-  // }, [block]);
 
   const filteredItems = useMemo(() => {
     const insertOptions = groups();
@@ -129,10 +126,10 @@ export const DynamicSidebar = () => {
       <div css={dynamic_sidebar__content}>
         <div css={dynamic_sidebar__nav}>
           <button
-            className={`text-sm font-medium ${
-              view === 'Insert' ? 'opacity-100' : 'opacity-50'
-            } hover:opacity-100 transition cursor-pointer`}
-            css={dynamic_sidebar__nav__btn}
+            css={css(
+              dynamic_sidebar__nav__btn,
+              view === 'Insert' && { opacity: 1 }
+            )}
             onClick={() => {
               setView('Insert');
               setSearch('');
@@ -141,10 +138,10 @@ export const DynamicSidebar = () => {
             Insert
           </button>
           <button
-            className={`text-sm font-medium ${
-              view === 'Modelling' ? 'opacity-100' : 'opacity-50'
-            } hover:opacity-100 transition cursor-pointer`}
-            css={dynamic_sidebar__nav__btn}
+            css={css(
+              dynamic_sidebar__nav__btn,
+              view === 'Modelling' && { opacity: 1 }
+            )}
             onClick={() => {
               setView('Modelling');
               setSearch('');
@@ -153,10 +150,10 @@ export const DynamicSidebar = () => {
             Modelling
           </button>
           <button
-            className={`text-sm font-medium ${
-              view === 'Style' ? 'opacity-100' : 'opacity-50'
-            } hover:opacity-100 transition cursor-pointer`}
-            css={dynamic_sidebar__nav__btn}
+            css={css(
+              dynamic_sidebar__nav__btn,
+              view === 'Style' && { opacity: 1 }
+            )}
             onClick={() => {
               setView('Style');
               setSearch('');
@@ -165,10 +162,10 @@ export const DynamicSidebar = () => {
             Style
           </button>
           <button
-            className={`text-sm font-medium ${
-              view === 'Settings' ? 'opacity-100' : 'opacity-50'
-            } hover:opacity-100 transition cursor-pointer`}
-            css={dynamic_sidebar__nav__btn}
+            css={css(
+              dynamic_sidebar__nav__btn,
+              view === 'Settings' && { opacity: 1 }
+            )}
             onClick={() => {
               setView('Settings');
               setSearch('');
@@ -196,9 +193,9 @@ export const DynamicSidebar = () => {
               onDragEnd={onDragEnd}
             />
           )}
-          {view === 'Style' && <Style block={block} />}
+
           {view === 'Insert' && (
-            <div className="fade-up">
+            <div css={fade_up}>
               {filteredItems.map(
                 ({ ...group }, i) =>
                   group.items.length >= 1 && (
@@ -212,8 +209,9 @@ export const DynamicSidebar = () => {
                           onExecute={() => {
                             lastElem &&
                               execute({
+                                sidebar: true,
                                 editor,
-                                path: lastElem,
+                                path: activeBlockPath || lastElem,
                                 command: item.command,
                                 getAvailableIdentifier:
                                   computer.getAvailableIdentifier.bind(
@@ -239,12 +237,13 @@ const dynamic_sidebar = css({
   width: '400px',
   minWidth: ' 400px',
   zIndex: '1',
+  backgroundColor: cssVar('backgroundColor'),
 });
 
 const dynamic_sidebar__content = css({
   position: 'fixed',
   width: 'inherit',
-  borderLeft: `solid 1px ${grey200.rgb}`,
+  borderLeft: `solid 1px ${cssVar('strongHighlightColor')}`,
   height: '100%',
   overflowY: 'scroll',
 });
@@ -256,13 +255,13 @@ const dynamic_sidebar__nav = css({
   justifyContent: 'space-between',
   padding: '1.5rem 2rem',
   width: 'inherit',
-  borderBottom: `solid 1px ${grey200.rgb}`,
-  backgroundColor: '#fff',
+  borderBottom: `solid 1px ${cssVar('strongHighlightColor')}`,
+  backgroundColor: cssVar('backgroundColor'),
   zIndex: '1',
   cursor: 'pointer',
 });
 
-const dynamic_sidebar__nav__btn = css({
+const dynamic_sidebar__nav__btn = {
   fontWeight: '500',
   opacity: '0.5',
   transition: '0.3s ease',
@@ -270,7 +269,7 @@ const dynamic_sidebar__nav__btn = css({
   ':hover': {
     opacity: '1',
   },
-});
+};
 
 const dynamic_sidebar__search = css({
   backgroundRepeat: 'no-repeat',
@@ -278,9 +277,10 @@ const dynamic_sidebar__search = css({
   backgroundPosition: '15px 50%',
   padding: '10px 20px',
   width: '100%',
-  color: 'var(--color-black)',
-  border: `solid 1px ${grey200.rgb}`,
+
+  border: `solid 1px ${cssVar('strongHighlightColor')}`,
   borderRadius: '15px',
+  backgroundColor: cssVar('backgroundColor'),
   marginTop: '1rem',
   transition: '0.3s ease',
 });
@@ -290,9 +290,21 @@ const dynamic_sidebar__items = css({
   flexDirection: 'column',
   gap: '1rem',
   padding: '4rem 2rem',
+  paddingBottom: '8rem',
   width: 'inherit',
-  height: '100%',
   overflowY: 'scroll',
-  backgroundColor: 'var(--color-light)',
-  zIndex: '1',
+});
+
+const fade_up = css({
+  animation: 'fade-up 0.3s ease',
+  '@keyframes fade-up': {
+    '0%': {
+      opacity: '0',
+      transform: 'translateY(20px)',
+    },
+    '100%': {
+      opacity: '1',
+      transform: 'translateY(0)',
+    },
+  },
 });

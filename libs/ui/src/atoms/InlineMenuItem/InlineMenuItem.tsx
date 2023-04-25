@@ -34,9 +34,9 @@ const iconStyles = css({
 });
 
 const textStyles = css({
-  display: 'grid',
+  display: 'flex',
+  flexDirection: 'column',
   textAlign: 'start',
-  rowGap: '6px',
 });
 
 const soonStyles = css(p8Medium, {
@@ -55,6 +55,7 @@ const titleStyles = css(
   p14Medium,
   setCssVar('currentTextColor', 'strongTextColor')
 );
+
 const descriptionStyles = css(p12Regular);
 
 const disabledStyles = css(

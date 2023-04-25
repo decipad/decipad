@@ -11,19 +11,19 @@ import { Button, IconButton, Link } from '../../atoms';
 import { Deci, Cards, LeftArrowShort } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, grey200, p13Bold, smallScreenQuery } from '../../primitives';
+import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
 const wrapperStyles = css({
+  position: 'fixed',
   display: 'flex',
   justifyContent: 'space-between',
   rowGap: '8px',
-
+  width: '100%',
   padding: '1rem 2rem',
-  backgroundColor: '#fff',
-
-  borderBottom: `solid 1px ${grey200.rgb}`,
+  backgroundColor: cssVar('backgroundColor'),
+  borderBottom: `solid 1px ${cssVar('strongHighlightColor')}`,
 });
 
 const leftSideStyles = css({

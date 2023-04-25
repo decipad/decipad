@@ -16,6 +16,7 @@ const styles = css({
 const notebookStyles = css({
   order: 2,
 
+  paddingTop: '66px',
   paddingBottom: '200px',
 
   display: 'grid',
@@ -47,7 +48,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   return (
     <article css={styles}>
       <main css={notebookStyles}>
-        {notebookIcon}
+        {/* {notebookIcon} */}
         {notebook}
       </main>
       {topbar && <header css={headerStyles}>{topbar}</header>}
