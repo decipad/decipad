@@ -5,12 +5,9 @@ import {
   useComputer,
   useEditorChange,
 } from '@decipad/react-contexts';
-import {
-  InlineMenuGroup,
-  InlineMenuItem,
-  NumberCatalog as UINumberCatalog,
-  cssVar,
-} from '@decipad/ui';
+
+import { NumberCatalog as UINumberCatalog, cssVar } from '@decipad/ui';
+
 import {
   ComponentProps,
   useContext,
@@ -39,32 +36,28 @@ import { toVar } from '../NumberCatalog/toVar';
 
 import Modelling from './Modelling/Modelling';
 
-import { groups } from 'libs/ui/src/templates/SlashCommandsMenu/SlashCommandsMenu';
 import { getNode, isElement } from '@udecode/plate';
-import { execute } from '../utils/slashCommands';
 import { Path } from 'slate';
+import Insert from './Insert/Insert';
 
 const debounceEditorChangesMs: number = 1_000;
 
 export const DynamicSidebar = () => {
-  const [view, setView] = useState<
-    'Insert' | 'Modelling' | 'Style' | 'Settings'
-  >('Insert');
-  const [block, setBlock] = useState<MyElement | undefined>();
+  const [view, setView] = useState<string>('Insert');
+  const [, setBlock] = useState<MyElement | undefined>();
   const [search, setSearch] = useState<string>('');
   const [activeBlockPath, setActiveBlockPath] = useState<Path | undefined>(
     undefined
   );
+  const [items, setItems] = useState<
+    ComponentProps<typeof UINumberCatalog>['items']
+  >([]);
 
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
 
   const computer = useComputer();
-
-  const [items, setItems] = useState<
-    ComponentProps<typeof UINumberCatalog>['items']
-  >([]);
 
   const editorChanges = useContext(EditorChangeContext);
 
@@ -103,84 +96,33 @@ export const DynamicSidebar = () => {
     return undefined;
   });
 
-  const lastElem: [number] | undefined = [editor.children.length - 1];
-
-  const filteredItems = useMemo(() => {
-    const insertOptions = groups();
-    if (!search) {
-      return insertOptions;
-    }
-
-    return insertOptions.map((groups) => {
-      return {
-        ...groups,
-        items: groups.items.filter((item) =>
-          item.title.toLowerCase().includes(search.toLowerCase())
-        ),
-      };
-    });
-  }, [search]);
+  const lastElemPath: Path | undefined = [editor.children.length - 1];
+  const MENU: string[] = ['Insert', 'Modelling', 'Style', 'Settings'];
 
   return (
     <div css={dynamic_sidebar}>
       <div css={dynamic_sidebar__content}>
         <div css={dynamic_sidebar__nav}>
-          <button
-            css={css(
-              dynamic_sidebar__nav__btn,
-              view === 'Insert' && { opacity: 1 }
-            )}
-            onClick={() => {
-              setView('Insert');
-              setSearch('');
-            }}
-          >
-            Insert
-          </button>
-          <button
-            css={css(
-              dynamic_sidebar__nav__btn,
-              view === 'Modelling' && { opacity: 1 }
-            )}
-            onClick={() => {
-              setView('Modelling');
-              setSearch('');
-            }}
-          >
-            Modelling
-          </button>
-          <button
-            css={css(
-              dynamic_sidebar__nav__btn,
-              view === 'Style' && { opacity: 1 }
-            )}
-            onClick={() => {
-              setView('Style');
-              setSearch('');
-            }}
-          >
-            Style
-          </button>
-          <button
-            css={css(
-              dynamic_sidebar__nav__btn,
-              view === 'Settings' && { opacity: 1 }
-            )}
-            onClick={() => {
-              setView('Settings');
-              setSearch('');
-            }}
-          >
-            Settings
-          </button>
+          {MENU.map((option) => (
+            <button
+              css={css(
+                dynamic_sidebar__nav__btn,
+                view === option && { opacity: 1 }
+              )}
+              onClick={() => {
+                setView(option);
+                setSearch('');
+              }}
+              key={'sidebar-nav-btn-' + option}
+            >
+              {option}
+            </button>
+          ))}
         </div>
 
         <div css={dynamic_sidebar__items}>
           <input
             type="text"
-            style={{
-              backgroundImage: `url(${'searchIcon'})`,
-            }}
             css={dynamic_sidebar__search}
             placeholder="Search"
             value={search}
@@ -195,36 +137,12 @@ export const DynamicSidebar = () => {
           )}
 
           {view === 'Insert' && (
-            <div css={fade_up}>
-              {filteredItems.map(
-                ({ ...group }, i) =>
-                  group.items.length >= 1 && (
-                    <InlineMenuGroup key={i} {...group}>
-                      {group.items.map(({ ...item }) => (
-                        <InlineMenuItem
-                          {...item}
-                          data-testid={`menu-item-${item.command}`}
-                          key={item.command}
-                          focused={false}
-                          onExecute={() => {
-                            lastElem &&
-                              execute({
-                                sidebar: true,
-                                editor,
-                                path: activeBlockPath || lastElem,
-                                command: item.command,
-                                getAvailableIdentifier:
-                                  computer.getAvailableIdentifier.bind(
-                                    computer
-                                  ),
-                              });
-                          }}
-                        />
-                      ))}
-                    </InlineMenuGroup>
-                  )
-              )}
-            </div>
+            <Insert
+              computer={computer}
+              editor={editor}
+              search={search}
+              path={lastElemPath || activeBlockPath}
+            />
           )}
         </div>
       </div>
@@ -238,6 +156,9 @@ const dynamic_sidebar = css({
   minWidth: ' 400px',
   zIndex: '1',
   backgroundColor: cssVar('backgroundColor'),
+  '@media (max-width: 1080px)': {
+    display: 'none',
+  },
 });
 
 const dynamic_sidebar__content = css({
@@ -271,13 +192,13 @@ const dynamic_sidebar__nav__btn = {
   },
 };
 
+// add search icon
 const dynamic_sidebar__search = css({
   backgroundRepeat: 'no-repeat',
   backgroundSize: '14px 14px',
   backgroundPosition: '15px 50%',
   padding: '10px 20px',
   width: '100%',
-
   border: `solid 1px ${cssVar('strongHighlightColor')}`,
   borderRadius: '15px',
   backgroundColor: cssVar('backgroundColor'),
@@ -293,18 +214,4 @@ const dynamic_sidebar__items = css({
   paddingBottom: '8rem',
   width: 'inherit',
   overflowY: 'scroll',
-});
-
-const fade_up = css({
-  animation: 'fade-up 0.3s ease',
-  '@keyframes fade-up': {
-    '0%': {
-      opacity: '0',
-      transform: 'translateY(20px)',
-    },
-    '100%': {
-      opacity: '1',
-      transform: 'translateY(0)',
-    },
-  },
 });
