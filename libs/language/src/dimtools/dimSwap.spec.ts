@@ -45,7 +45,7 @@ it('can get the value too (1)', async () => {
   `);
 });
 
-it.only('can get the value too (2)', async () => {
+it('can get the value too (2)', async () => {
   expect(
     await materializeResult(
       (await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData()

@@ -66,7 +66,7 @@ describe('getType', () => {
 });
 
 describe('getValue', () => {
-  it.only('converts number to number', async () => {
+  it('converts number to number', async () => {
     expect(await testGetValue(getValue, ne(2.5, 'hours'), ne(1, 'minutes')))
       .toMatchInlineSnapshot(`
       NumberValue {
@@ -118,7 +118,7 @@ describe('getValue', () => {
     });
 
     expect(
-      (
+      await (
         await testGetValue(getValue, quantity, n('generic-identifier', '%'))
       ).getData()
     ).toMatchInlineSnapshot(`
@@ -127,7 +127,7 @@ describe('getValue', () => {
       ]
     `);
     expect(
-      (
+      await (
         await testGetValue(getValue, l(10), n('generic-identifier', '%'))
       ).getData()
     ).toMatchInlineSnapshot(`DeciNumber(10)`);
@@ -136,8 +136,9 @@ describe('getValue', () => {
   it('works on a unitful column', async () => {
     const quantity = col(ne(1, 'kmeter'), ne(2, 'kmeter'), ne(3, 'kmeter'));
 
-    expect((await testGetValue(getValue, quantity, ne(1, 'miles'))).getData())
-      .toMatchInlineSnapshot(`
+    expect(
+      await (await testGetValue(getValue, quantity, ne(1, 'miles'))).getData()
+    ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(0.6(213711922373339696174341843633182215859381)),
         DeciNumber(1.(242742384474667939234868368726636443171876)),
@@ -148,7 +149,9 @@ describe('getValue', () => {
 
   it('converts imprecisely', async () => {
     expect(
-      (await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))).getData()
+      await (
+        await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))
+      ).getData()
     ).toMatchInlineSnapshot(`DeciNumber(1)`);
   });
 });
