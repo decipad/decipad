@@ -1,4 +1,4 @@
-import { map } from '@decipad/generator-utils';
+import { map, all } from '@decipad/generator-utils';
 import { PromiseOrType } from '@decipad/utils';
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
@@ -177,15 +177,17 @@ export const automapValuesForReducer = async (
       'reducers always take columnar arguments'
     );
     console.log('HERE 2');
+    console.log(await all(argCol.values()));
     return Value.Column.fromGenerator(
       (start?: number, end?: number) =>
-        map(argCol.values(start, end), async (v) =>
-          automapValuesForReducer(
+        map(argCol.values(start, end), async (v) => {
+          console.log('V:', v);
+          return automapValuesForReducer(
             await argType.reduced(),
             Value.getColumnLike(v),
             mapFn
-          )
-        ),
+          );
+        }),
       (await argCol.dimensions()).slice(1)
     );
   }

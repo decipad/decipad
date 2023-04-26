@@ -91,17 +91,9 @@ it('can create column from generator', async () => {
     yield Scalar.fromValue(N(2));
     yield Scalar.fromValue(N(3));
   });
-  expect(await all(col.values())).toMatchInlineSnapshot(`
-    Array [
-      NumberValue {
-        "value": DeciNumber(1),
-      },
-      NumberValue {
-        "value": DeciNumber(2),
-      },
-      NumberValue {
-        "value": DeciNumber(3),
-      },
-    ]
-  `);
+  expect(await all(col.values())).toEqual([
+    Scalar.fromValue(N(1)),
+    Scalar.fromValue(N(2)),
+    Scalar.fromValue(N(3)),
+  ]);
 });

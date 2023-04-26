@@ -216,13 +216,6 @@ export class Column implements ColumnLikeValue {
     return new Column(values);
   }
 
-  static async fromValuesPromise(
-    valuesP: Promise<ReadonlyArray<Value>>,
-    innerDimensions?: Dimension[]
-  ): Promise<ColumnLikeValue> {
-    return Column.fromValues(await valuesP, innerDimensions);
-  }
-
   static fromGenerator(
     gen: ValueGeneratorFunction,
     innerDimensions?: Dimension[]
@@ -276,12 +269,8 @@ export class GeneratorColumn implements ColumnLikeValue {
     return Promise.resolve(columnValueToResultValue(this));
   }
 
-  private async _lowLevelGet(...keys: number[]) {
+  async lowLevelGet(...keys: number[]) {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
-  }
-
-  public lowLevelGet(...keys: number[]) {
-    return this._lowLevelGet(...keys);
   }
 
   atIndex(i: number): Promise<Value | undefined> {

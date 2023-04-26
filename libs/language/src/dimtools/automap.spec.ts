@@ -734,7 +734,7 @@ describe('automap for reducers', () => {
 
       expect(
         await materializeResult(
-          await (
+          (
             await automapValuesForReducer(
               twoDeeType,
               twoDeeValue as Values.Column,
