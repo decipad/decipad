@@ -141,7 +141,7 @@ export const DynamicSidebar = () => {
               computer={computer}
               editor={editor}
               search={search}
-              path={lastElemPath || activeBlockPath}
+              path={activeBlockPath || lastElemPath}
             />
           )}
         </div>
