@@ -36,7 +36,7 @@ const exponentiationFunctor = async (
   if (a.unit && a.unit.length > 0) {
     const realm = new Realm(ctx);
     try {
-      u = await simpleExpressionEvaluate(realm, bValue).getData();
+      u = await (await simpleExpressionEvaluate(realm, bValue)).getData();
     } catch (err) {
       if (err instanceof InferError) {
         return t.impossible(err);
@@ -127,7 +127,7 @@ const median = async ([value]: Value[]): Promise<Value> => {
     return fromJS(rightCenter);
   }
   const leftCenter = coherceToFraction(
-    getDefined(await sortedValues.atIndex(rightCenterPos - 1))
+    await getDefined(await sortedValues.atIndex(rightCenterPos - 1)).getData()
   );
   return fromJS(leftCenter.add(coherceToFraction(rightCenter)).div(TWO));
 };
