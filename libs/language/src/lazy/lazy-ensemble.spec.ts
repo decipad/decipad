@@ -1,5 +1,6 @@
 import { N, ONE } from '@decipad/number';
 import { all, map } from '@decipad/generator-utils';
+import { PromiseOrType } from '@decipad/utils';
 import {
   createColumnSlice,
   createConcatenatedColumn,
@@ -62,17 +63,21 @@ describe.each(
 
   it('can get its contents with lowLevelGet and atIndex 1', async () => {
     expect(
-      await materializeResult(
-        (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
-      )
-    ).toMatchInlineSnapshot();
+      (
+        await materializeResult(
+          (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
+        )
+      )?.valueOf()
+    ).toEqual(1);
   });
   it('can get its contents with lowLevelGet and atIndex 2', async () => {
     expect(
-      await materializeResult(
-        (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
-      )
-    ).toMatchInlineSnapshot();
+      (
+        await materializeResult(
+          (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
+        )
+      )?.valueOf()
+    ).toEqual(3);
   });
   it('can get its contents with lowLevelGet and atIndex 3', async () => {
     expect(
@@ -141,18 +146,19 @@ describe.each(
   });
 });
 
-type NumsArgValue = OneResult | Value | undefined;
+type NumsArgValue = PromiseOrType<OneResult | Value | undefined>;
 
 const nums = async (
-  values: NumsArgValue | Array<NumsArgValue>
+  _values: NumsArgValue | Array<NumsArgValue>
 ): Promise<unknown> => {
+  const values = await _values;
   if (values == null) {
     return [];
   }
   if (Array.isArray(values)) {
-    return values.map(nums);
+    return Promise.all(values.map(nums));
   } else if (values instanceof NumberValue || isColumnLike(values as Column)) {
-    return nums(await (values as Value).getData());
+    return nums(materializeResult(await (values as Value).getData()));
   } else {
     return values.valueOf();
   }
@@ -213,7 +219,8 @@ describe.each(
   })
 )('Two dimensional tests: %s', (_name, lazyThing) => {
   it('can getData()', async () => {
-    expect(await (await lazyThing).getData()).toMatchInlineSnapshot(`
+    expect(await materializeResult((await lazyThing).getData()))
+      .toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber(1),

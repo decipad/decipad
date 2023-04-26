@@ -51,7 +51,7 @@ export class FilteredColumn<TValue> implements ColumnLike<TValue> {
       }
     }
 
-    throw new Error(`panic: index not found: ${outwardIndex}`);
+    return -1;
   }
 
   atIndex(wantedIndex: number) {
