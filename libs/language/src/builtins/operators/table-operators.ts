@@ -17,7 +17,7 @@ import { createConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { buildType as t, Type } from '../../type';
 import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
-import { compare } from '../../compare';
+import { Comparable, compare } from '../../compare';
 import { valueToResultValue } from '../../value/valueToResultValue';
 
 export const tableOperators: { [fname: string]: BuiltinSpec } = {
@@ -52,58 +52,63 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       [tableType] = [],
       realm
     ): Promise<Value> => {
-      const getNeedleIndexAtTable = (table: Table) => {
-        const needleVal = needle.getData();
+      const needleVal = await needle.getData();
+      const getNeedleIndexAtTable = (table: Table): Promise<number> => {
         const firstColumn = table.columns[0];
 
         return findIndex(
-          firstColumn.values(),
+          map(firstColumn.values(), valueToResultValue),
           // eslint-disable-next-line @typescript-eslint/no-explicit-any
-          (value) => compare(value.getData() as any, needleVal as any) === 0
+          (value) => compare(value as Comparable, needleVal as Comparable) === 0
         );
       };
 
+      let rowIndex: number;
+      let table: Table;
       if (isColumnLike(tableOrColumn)) {
-        const originalTable = getInstanceof(
+        table = getInstanceof(
           getDefined(realm).stack.get(
             getDefined(tableType.indexedBy),
             'global'
           ),
           Table
         );
-
-        const index = await getNeedleIndexAtTable(originalTable);
-        if (index === -1) {
-          throw new RuntimeError(
-            `Could not find a row with the given condition`
-          );
-        }
-      }
-
-      const table = getInstanceof(tableOrColumn, Table);
-
-      let rowIndex: number;
-      if (isColumnLike(needle)) {
-        rowIndex = await findIndex(needle.values(), Boolean);
-      } else {
         rowIndex = await getNeedleIndexAtTable(table);
+      } else {
+        table = getInstanceof(tableOrColumn, Table);
+
+        if (isColumnLike(needle)) {
+          rowIndex = await findIndex(
+            map(needle.values(), valueToResultValue),
+            Boolean
+          );
+        } else {
+          rowIndex = await getNeedleIndexAtTable(table);
+        }
       }
 
       if (rowIndex === -1) {
         throw new RuntimeError(`Could not find a row with the given condition`);
       }
 
-      return Row.fromNamedCells(
-        await Promise.all(
-          table.columns.map(async (column) =>
-            getDefined(
-              await column.atIndex(rowIndex),
-              `could not find element at row ${rowIndex}`
+      if (isColumnLike(tableOrColumn)) {
+        return getDefined(
+          await tableOrColumn.atIndex(rowIndex),
+          `could not find element at row ${rowIndex}`
+        );
+      } else {
+        return Row.fromNamedCells(
+          await Promise.all(
+            table.columns.map(async (column) =>
+              getDefined(
+                await column.atIndex(rowIndex),
+                `could not find element at row ${rowIndex}`
+              )
             )
-          )
-        ),
-        table.columnNames
-      );
+          ),
+          table.columnNames
+        );
+      }
     },
     explanation: 'Lookup first row that matches a condition.',
     formulaGroup: 'Tables',

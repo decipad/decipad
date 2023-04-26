@@ -1,4 +1,6 @@
-type FinderFunction<T> = (value: T) => boolean;
+import { PromiseOrType } from '@decipad/utils';
+
+type FinderFunction<T> = (value: T) => PromiseOrType<boolean>;
 
 export const findIndex = async <T>(
   gen: AsyncGenerator<T>,
