@@ -1,13 +1,11 @@
 import DeciNumber, { N } from '@decipad/number';
-import {
-  createLazyOperationBase,
-  uniqDimensions,
-  HypercubeArg,
-} from './LazyOperation';
+import { createLazyOperationBase, HypercubeArg } from './LazyOperation';
 import { NumberValue, fromJS, Value, getColumnLike } from '../value';
 import { getInstanceof } from '../utils';
 
 import { hcArg } from './testUtils';
+import { uniqDimensions } from './uniqDimensions';
+import { materializeResult } from '../utils/materializeResult';
 
 type WithLazyOperationArgs = {
   args: HypercubeArg[];
@@ -65,7 +63,7 @@ describe('nesting', () => {
       )
     );
     expect(await (await nested3.lowLevelGet(0)).getData()).toEqual(N(101));
-    expect(await nested3.getData()).toMatchInlineSnapshot(`
+    expect(await materializeResult(nested3.getData())).toMatchInlineSnapshot(`
       Array [
         DeciNumber(101),
         DeciNumber(202),
@@ -95,7 +93,8 @@ describe('nesting', () => {
       [hcArg([1n, 2n, 3n], 'X'), hcArg(100n, 0)]
     );
 
-    expect(await operateWithOneD.getData()).toMatchInlineSnapshot(`
+    expect(await materializeResult(operateWithOneD.getData()))
+      .toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),
@@ -108,7 +107,8 @@ describe('nesting', () => {
       [hcArg(100n, 0), hcArg([1n, 2n, 3n], 'X')]
     );
 
-    expect(await operateWithOneDReversed.getData()).toMatchInlineSnapshot(`
+    expect(await materializeResult(operateWithOneDReversed.getData()))
+      .toMatchInlineSnapshot(`
     Array [
       DeciNumber(101),
       DeciNumber(102),

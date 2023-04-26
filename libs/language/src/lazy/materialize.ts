@@ -1,12 +1,42 @@
 import { empty, from } from '@decipad/generator-utils';
+import { PromiseOrType } from '@decipad/utils';
 import type { Dimension, MinimalTensor } from './types';
 import { OneResult } from '../result';
+import { materializeResult } from '../utils/materializeResult';
+
+const recurse = async (
+  dims: Dimension[],
+  currentDepth: number,
+  currentCoordinates: number[],
+  hc: MinimalTensor
+): Promise<OneResult> => {
+  if (dims.length > 0) {
+    const [firstDim, ...restDims] = dims;
+    return materializeResult(() =>
+      from(
+        Promise.all(
+          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+            currentCoordinates[currentDepth] = i;
+            return recurse(restDims, currentDepth + 1, currentCoordinates, hc);
+          })
+        )
+      )
+    );
+  } else {
+    return materializeResult(
+      (await hc.lowLevelGet(...currentCoordinates)).getData()
+    );
+  }
+};
 
 /**
  * Come up with all possible .lowLevelGet arg combinations and call
  * it while building a nested array
  * */
-export async function materialize(hc: MinimalTensor): Promise<OneResult> {
+export const materialize = async (
+  _hc: PromiseOrType<MinimalTensor>
+): Promise<OneResult> => {
+  const hc = await _hc;
   const dimensions = await hc.dimensions();
   if (dimensions.some((dim) => dim.dimensionLength === 0)) {
     return () => empty();
@@ -14,24 +44,5 @@ export async function materialize(hc: MinimalTensor): Promise<OneResult> {
 
   /** args for lowLevelGet(). We'll be mutating this as we go */
   const currentCoordinates = dimensions.map(() => 0);
-
-  return (async function recurse(
-    dims: Dimension[],
-    currentDepth: number
-  ): Promise<OneResult> {
-    if (dims.length > 0) {
-      const [firstDim, ...restDims] = dims;
-      return () =>
-        from(
-          Promise.all(
-            Array.from({ length: firstDim.dimensionLength }, (_, i) => {
-              currentCoordinates[currentDepth] = i;
-              return recurse(restDims, currentDepth + 1);
-            })
-          )
-        );
-    } else {
-      return (await hc.lowLevelGet(...currentCoordinates)).getData();
-    }
-  })(dimensions, 0);
-}
+  return recurse(dimensions, 0, currentCoordinates, hc);
+};

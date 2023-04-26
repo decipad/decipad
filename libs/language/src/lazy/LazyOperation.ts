@@ -1,7 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
 import { Type } from '..';
-import { typeToDimensionIds } from '../dimtools/common';
 import { isColumnLike, Value } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
@@ -11,6 +10,8 @@ import type {
   MinimalTensor,
   OperationFunction,
 } from './types';
+import { getHypercubeArg } from './getHypercubeArg';
+import { uniqDimensions } from './uniqDimensions';
 
 export type HypercubeArg = [arg: Value, argDimensionIds: DimensionId[]];
 export type HypercubeArgLoose = [
@@ -53,7 +54,7 @@ const LazyOperation = implementColumnLike(
     }
 
     async lowLevelGet(...keys: number[]): Promise<Value> {
-      if (this.dimensions.length !== keys.length) {
+      if ((await this.dimensions()).length !== keys.length) {
         throw new Error('panic: mismatched dimensions in core lazy operation');
       }
 
@@ -97,6 +98,7 @@ export const createLazyOperationBase = async (
 
   const lazyOperation = new LazyOperation(op, args, dimensionIds, dimensions);
   const dimensionCount = (await lazyOperation.dimensions()).length;
+  console.log('dimensionCount', dimensionCount);
   if (dimensionCount > 0) {
     return lazyOperation;
   } else {
@@ -111,30 +113,4 @@ export const createLazyOperation = (
 ) => {
   const args = zip(argValues, argTypes).map(getHypercubeArg);
   return createLazyOperationBase(op, args);
-};
-
-export const getHypercubeArg = ([value, dimsOrType]: HypercubeArgLoose) => {
-  const dims = Array.isArray(dimsOrType)
-    ? dimsOrType
-    : typeToDimensionIds(dimsOrType);
-  return [value, dims] as HypercubeArg;
-};
-
-export const uniqDimensions = async (
-  args: HypercubeArg[]
-): Promise<[DimensionId[], Dimension[]]> => {
-  const retDimensions = new Map<DimensionId, Dimension>();
-
-  for (const [arg, argDimIds] of args) {
-    if (!isColumnLike(arg)) continue;
-
-    // eslint-disable-next-line no-await-in-loop
-    for (const [argDim, dimId] of zip(await arg.dimensions(), argDimIds)) {
-      if (!retDimensions.has(dimId)) {
-        retDimensions.set(dimId, argDim);
-      }
-    }
-  }
-
-  return [[...retDimensions.keys()], [...retDimensions.values()]];
 };

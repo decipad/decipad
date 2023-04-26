@@ -1,4 +1,5 @@
 import { map } from '@decipad/generator-utils';
+import { PromiseOrType } from '@decipad/utils';
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
 import { buildType as t, Type, typeIsPending } from '../type';
@@ -11,6 +12,27 @@ import {
 } from './common';
 import { getReductionPlan } from './getReductionPlan';
 import { groupTypesByDimension } from './multidimensional-utils';
+
+// Minor hack: use the automaptypes function to retrieve the arg types
+// Better solution: Make Hypercube type-aware and pass the types from there.
+const hackilyReduceArgTypes = async (
+  argTypes: Type[],
+  expectedCardinalities: number[]
+) => {
+  let argTypesLowerDims: Type[] = [];
+  await automapTypes(
+    argTypes,
+    (argTypesFromMapTypes) => {
+      argTypesLowerDims = argTypesFromMapTypes;
+
+      // Just satisfying mapFn protocol, nothing to see here
+      return t.nothing();
+    },
+    expectedCardinalities
+  );
+
+  return argTypesLowerDims;
+};
 
 /**
  * Takes a function expects a certain cardinality in each argument,
@@ -82,21 +104,21 @@ export const automapTypes = async (
 export const automapValues = async (
   argTypes: Type[],
   argValues: Value.Value[],
-  mapFn: (
-    values: Value.Value[],
-    types: Type[]
-  ) => Promise<Value.Value> | Value.Value,
+  mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Promise<Value.Value> => {
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }
 
+  console.log('automapValues: expectedCardinalities: ', expectedCardinalities);
+
   if (expectedCardinalities.every((c) => c === 1)) {
     const reducedArgTypes = await hackilyReduceArgTypes(
       argTypes,
       expectedCardinalities
     );
+    console.log('reducedArgTypes', reducedArgTypes);
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
@@ -113,27 +135,6 @@ export const automapValues = async (
       );
     }
   }
-};
-
-// Minor hack: use the automaptypes function to retrieve the arg types
-// Better solution: Make Hypercube type-aware and pass the types from there.
-const hackilyReduceArgTypes = async (
-  argTypes: Type[],
-  expectedCardinalities: number[]
-) => {
-  let argTypesLowerDims: Type[] = [];
-  await automapTypes(
-    argTypes,
-    (argTypesFromMapTypes) => {
-      argTypesLowerDims = argTypesFromMapTypes;
-
-      // Just satisfying mapFn protocol, nothing to see here
-      return t.nothing();
-    },
-    expectedCardinalities
-  );
-
-  return argTypesLowerDims;
 };
 
 export const automapTypesForReducer = async (

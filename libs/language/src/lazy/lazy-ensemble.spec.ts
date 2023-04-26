@@ -1,4 +1,4 @@
-import { ONE } from '@decipad/number';
+import { N, ONE } from '@decipad/number';
 import { all, map } from '@decipad/generator-utils';
 import {
   createColumnSlice,
@@ -19,6 +19,7 @@ import { buildType as t } from '../type';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 import { createLazyAtIndex } from './LazyAtIndex';
+import { materializeResult } from '../utils/materializeResult';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
@@ -52,33 +53,43 @@ describe.each(
   })
 )('One dimensional tests: %s', (_name, lazyThing) => {
   it('can getData()', async () => {
-    expect((await lazyThing).getData()).toMatchInlineSnapshot(`
-      Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
-      ]
-    `);
+    expect(await materializeResult((await lazyThing).getData())).toMatchObject([
+      N(1),
+      N(2),
+      N(3),
+    ]);
   });
 
   it('can get its contents with lowLevelGet and atIndex 1', async () => {
     expect(
-      (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
+      await materializeResult(
+        (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
+      )
     ).toMatchInlineSnapshot();
   });
   it('can get its contents with lowLevelGet and atIndex 2', async () => {
     expect(
-      (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
+      await materializeResult(
+        (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
+      )
     ).toMatchInlineSnapshot();
   });
   it('can get its contents with lowLevelGet and atIndex 3', async () => {
     expect(
-      (await getColumnLike(await lazyThing).atIndex(0))?.getData()?.valueOf()
+      (
+        await materializeResult(
+          (await getColumnLike(await lazyThing).atIndex(0))?.getData()
+        )
+      )?.valueOf()
     ).toEqual(1);
   });
   it('can get its contents with lowLevelGet and atIndex 4', async () => {
     expect(
-      (await getColumnLike(await lazyThing).atIndex(2))?.getData()?.valueOf()
+      (
+        await materializeResult(
+          (await getColumnLike(await lazyThing).atIndex(2))?.getData()
+        )
+      )?.valueOf()
     ).toEqual(3);
   });
 
@@ -111,7 +122,7 @@ describe.each(
   });
 
   it('contains a .dimensions property', async () => {
-    expect(getColumnLike(await lazyThing).dimensions).toEqual([
+    expect(await getColumnLike(await lazyThing).dimensions()).toEqual([
       { dimensionLength: 3 },
     ]);
   });
@@ -121,7 +132,7 @@ describe.each(
   });
 
   it('contains .values', async () => {
-    const numericValues = all(
+    const numericValues = await all(
       map(getColumnLike(await lazyThing).values(), (value) =>
         (value as NumberValue).value.valueOf()
       )

@@ -3,11 +3,12 @@ import { PromiseOrType } from '@decipad/utils';
 import { ResultGenerator } from '../interpreter/interpreter-types';
 import { OneResult } from '../result';
 
-export const materializeResult = (
-  result: OneResult
-): PromiseOrType<OneResult> => {
+export const materializeResult = async (
+  _result: PromiseOrType<OneResult>
+): Promise<OneResult> => {
+  const result = await _result;
   if (Array.isArray(result)) {
-    return result.map(materializeResult) as OneResult;
+    return Promise.all(result.map(materializeResult)) as Promise<OneResult>;
   }
   if (typeof result === 'function') {
     const gen = result as ResultGenerator;

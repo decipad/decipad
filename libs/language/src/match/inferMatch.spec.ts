@@ -5,8 +5,8 @@ import { buildType as t } from '../type';
 import { inferMatch } from './inferMatch';
 
 describe('inferMatch', () => {
-  it('infers to nothing if empty', () => {
-    expect(inferMatch(makeContext(), match())).toEqual(t.nothing());
+  it('infers to nothing if empty', async () => {
+    expect(await inferMatch(makeContext(), match())).toEqual(t.nothing());
   });
 
   it('errors if match def is not boolean', async () => {

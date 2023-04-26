@@ -18,14 +18,14 @@ export const dimSwapTypes = async (dominantIndexName: string, type: Type) => {
   });
 };
 
-export const dimSwapValues = (
+export const dimSwapValues = async (
   dominantIndexName: string,
   type: Type,
   value: ColumnLikeValue
 ): Promise<ColumnLikeValue> => {
   const linear = linearizeType(type).slice(0, -1);
 
-  if (linear.length !== value.dimensions.length) {
+  if (linear.length !== (await value.dimensions()).length) {
     throw new Error('panic: incorrect amount of dimensions');
   }
 

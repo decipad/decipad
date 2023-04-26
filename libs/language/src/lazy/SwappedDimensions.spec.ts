@@ -14,7 +14,7 @@ const threeAnonDims = jsCol([
 ]);
 
 it('can swap dimensions of a hypercube', async () => {
-  expect(materialize(await createSwappedDimensions(twoAnonDims, 1)))
+  expect(await materialize(createSwappedDimensions(twoAnonDims, 1)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
@@ -26,7 +26,7 @@ it('can swap dimensions of a hypercube', async () => {
 });
 
 it('or left alone', async () => {
-  expect(materialize(await createSwappedDimensions(twoAnonDims, 0)))
+  expect(await materialize(createSwappedDimensions(twoAnonDims, 0)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
@@ -40,7 +40,7 @@ it('or left alone', async () => {
 });
 
 it('can swap nothing if the dimension is 1D', async () => {
-  expect(materialize(await createSwappedDimensions(multiDimX, 0)))
+  expect(await materialize(createSwappedDimensions(multiDimX, 0)))
     .toMatchInlineSnapshot(`
     Array [
       DeciNumber(1),
@@ -51,7 +51,7 @@ it('can swap nothing if the dimension is 1D', async () => {
 });
 
 it('can work with 3d', async () => {
-  expect(materialize(await createSwappedDimensions(threeAnonDims, 0)))
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 0)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
@@ -69,7 +69,7 @@ it('can work with 3d', async () => {
     ]
   `);
 
-  expect(materialize(await createSwappedDimensions(threeAnonDims, 1)))
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 1)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
@@ -89,7 +89,7 @@ it('can work with 3d', async () => {
     ]
   `);
 
-  expect(materialize(await createSwappedDimensions(threeAnonDims, 2)))
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 2)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
