@@ -38,7 +38,7 @@ export async function evaluateMultidimAssignment(
   let getAssignee = (): Promise<Value> => Promise.resolve(assignee);
   if (isColumnLike(assignee)) {
     // There must be one item for each match
-    if (assignee.values.length !== matchCount) {
+    if ((await assignee.rowCount()) !== matchCount) {
       throw new RuntimeError(new InferError('Mismatched column sizes'));
     }
 

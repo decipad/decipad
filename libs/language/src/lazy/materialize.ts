@@ -10,6 +10,7 @@ const recurse = async (
   currentCoordinates: number[],
   hc: MinimalTensor
 ): Promise<OneResult> => {
+  console.log('recurse', dims, currentDepth);
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
     return materializeResult(() =>
