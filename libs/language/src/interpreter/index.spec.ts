@@ -113,11 +113,13 @@ describe('sequences', () => {
     ]);
 
     expect(
-      await runOne(
-        seq(
-          date('2020-01', 'month'),
-          date('2020-02', 'month'),
-          n('ref', 'month')
+      await materializeResult(
+        runOne(
+          seq(
+            date('2020-01', 'month'),
+            date('2020-02', 'month'),
+            n('ref', 'month')
+          )
         )
       )
     ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);

@@ -28,7 +28,7 @@ export const addDateAndTimeQuantity = async (
 export const dateAndTimeQuantityFunctor = async ([
   date,
   timeQuantity,
-]: Type[]) =>
+]: Type[]): Promise<Type> =>
   (await Type.combine(date.isDate(), timeQuantity.isTimeQuantity())).mapType(
     () => {
       const dateSpecificity = getDefined(date.date);
@@ -73,13 +73,17 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
   '+': [
     {
       argTypes: ['date', 'number'],
-      fnValues: async ([v1, v2], [, t2] = []) =>
-        addDateAndTimeQuantity(
+      fnValues: async ([v1, v2], [, t2] = []) => {
+        const amount = (
+          await getInstanceof(v2, NumberValue).getData()
+        ).valueOf();
+        return addDateAndTimeQuantity(
           getInstanceof(v1, DateValue),
 
           timeUnitFromUnits(getDefined(t2?.unit)),
-          BigInt((await getInstanceof(v2, NumberValue).getData()).valueOf())
-        ),
+          BigInt(amount)
+        );
+      },
       functor: ([t1, t2]) =>
         Type.combine(t2.isTimeQuantity(), () =>
           dateAndTimeQuantityFunctor([t1, t2])
