@@ -33,11 +33,11 @@ const roundDateFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
 const roundWrap = (
   round: (f: DeciNumber, decimalPrecisionValue: DeciNumber) => DeciNumber
 ): NonNullable<BuiltinSpec['fnValues']> => {
-  return ([nValue, decimalPrecisionValue], [type] = []) => {
-    const n = getInstanceof(nValue.getData(), DeciNumber);
+  return async ([nValue, decimalPrecisionValue], [type] = []) => {
+    const n = getInstanceof(await nValue.getData(), DeciNumber);
     const multiplier = multiplyMultipliers(type.unit);
     const decimalPrecision = decimalPrecisionValue
-      ? getInstanceof(decimalPrecisionValue.getData(), DeciNumber)
+      ? getInstanceof(await decimalPrecisionValue.getData(), DeciNumber)
       : ZERO;
     if (decimalPrecision.compare(N(100)) > 0) {
       throw new RuntimeError('round: decimal precision must be < 100');
