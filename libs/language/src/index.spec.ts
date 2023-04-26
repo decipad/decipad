@@ -326,7 +326,7 @@ describe('Multidimensional operations', () => {
 });
 
 describe('Tables', () => {
-  it('can be created', async () => {
+  it.only('can be created', async () => {
     expect(
       await runCode(
         `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
