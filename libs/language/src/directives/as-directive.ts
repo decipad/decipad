@@ -145,11 +145,10 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   }
 
   const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
-  console.log('targetUnitsEvalResult', targetUnitsEvalResult);
   const targetUnitsData = getInstanceof(
-    targetUnitsEvalResult.getData(),
+    await targetUnitsEvalResult.getData(),
     DeciNumber,
-    `units needs to be a number`
+    `units needs to be a number:`
   );
 
   const returnExpressionType = realm.getTypeAt(root);

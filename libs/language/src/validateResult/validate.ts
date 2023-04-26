@@ -75,12 +75,8 @@ const validate: Validate = <
       validate(rangeType, values[1]);
       break;
     }
+    case 'column':
     case 'materialized-column': {
-      const array = getArray(value as Interpreter.ResultColumn);
-      array.forEach((cell) => validate(type.cellType, cell));
-      break;
-    }
-    case 'column': {
       return validateColumnResult(
         type,
         value as ResultGenerator | null,

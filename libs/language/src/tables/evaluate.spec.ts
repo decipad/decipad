@@ -25,7 +25,7 @@ describe('evaluateTableColumn', () => {
 
     return (await materializeResult(
       (
-        await runAST(testBlock)
+        await runAST(testBlock, { doNotValidateResults: false })
       ).value
     )) as Array<unknown>;
   };
