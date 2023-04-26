@@ -8,6 +8,7 @@ import {
   serializeResult,
   validateResult,
   Value,
+  Result,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -16,6 +17,7 @@ import { getStatement } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
+import { identifiedResultForTable } from './identifiedResultForTable';
 
 /*
  - Skip cached stuff
@@ -42,7 +44,9 @@ const computeStatement = async (
     statement
   );
 
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
+  if (valueType.pending) {
+    value = Result.UnknownValue;
+  } else if (valueType.errorCause == null || valueType.functionness) {
     realm.interpreterRealm.statementId = getExprRef(blockId);
     value = await evaluateStatement(realm.interpreterRealm, statement);
   }
@@ -61,13 +65,7 @@ const computeStatement = async (
     id: blockId,
     get result() {
       if (statement.type === 'table') {
-        const type = getDefined(
-          realm.inferContext.stack.get(getDefined(variableName))
-        );
-        const value = realm.interpreterRealm.stack.get(
-          getDefined(variableName)
-        );
-        return serializeResult(type, value?.getData());
+        return identifiedResultForTable(realm, variableName, statement);
       }
       return serializeResult(valueType, value?.getData());
     },

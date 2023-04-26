@@ -5,9 +5,22 @@ import {
   SerializedType,
 } from '@decipad/computer';
 import { PlotElement } from '@decipad/editor-types';
+import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
 import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
+import {
+  AllowedPlotValue,
+  comparableChartTypes,
+  DisplayType,
+  EncodingKey,
+  EncodingSpec,
+  FieldType,
+  PlotData,
+  PlotSpec,
+  Row,
+  TimeUnit,
+} from './plotUtils.interface';
 
 export type DisplayProps = {
   sourceVarName: string;
@@ -17,144 +30,9 @@ export type DisplayProps = {
   sizeColumnName: string;
   colorColumnName: string;
   thetaColumnName: string;
+  y2ColumnName: string;
   colorScheme?: string;
 };
-
-interface LegendConfig {
-  direction: 'horizontal' | 'vertical';
-  orient:
-    | 'left'
-    | 'right'
-    | 'top'
-    | 'bottom'
-    | 'top-left'
-    | 'top-right'
-    | 'bottom-left'
-    | 'bottom-right'
-    | 'none';
-}
-
-interface PlotConfig {
-  legend?: LegendConfig;
-  autosize?: 'fit' | 'pad' | 'none';
-  encoding?: {
-    color?: {
-      scheme?: string;
-      legend?: unknown;
-    };
-  };
-  style?: {
-    cell?: {
-      stroke?: string;
-    };
-  };
-  symbol?: {
-    stroke?: string;
-    fill?: string;
-  };
-  axis?: Axis;
-  mark?: {
-    interpolate: Interpolate;
-    stroke?: string;
-    fill?: string;
-    strokeWidth?: number;
-  };
-}
-
-type DisplayType = 'quantitative' | 'temporal' | 'ordinal' | 'nominal';
-
-type Interpolate =
-  | 'linear'
-  | 'linear-closed'
-  | 'step'
-  | 'basis'
-  | 'basis-open'
-  | 'basis-closed'
-  | 'cardinal'
-  | 'cardinal-closed'
-  | 'bundle';
-
-type Point =
-  | boolean
-  | {
-      filled?: boolean;
-      fill?: string;
-      size?: number;
-      strokeWidth?: number;
-    };
-
-export interface PlotSpec {
-  mark: {
-    type: PlotElement['markType'];
-    tooltip: boolean;
-    cornerRadiusEnd?: number;
-    interpolate?: Interpolate;
-    theta?: number;
-    innerRadius?: number;
-    point?: Point;
-  };
-  data: { name: 'table' };
-  encoding: Record<EncodingKey, EncodingSpec>;
-  config?: PlotConfig;
-}
-
-export type AllowedPlotValue = string | boolean | number | Date;
-
-export type Row = Record<string, AllowedPlotValue>;
-
-export type PlotData = {
-  table: Row[];
-};
-
-type TimeUnit =
-  | 'utcyear'
-  | 'utcquarter'
-  | 'utcyearmonth'
-  | 'utcyearmonthdate'
-  | 'utcyearmonthdatehours'
-  | 'utcyearmonthdatehoursminutes'
-  | 'utcyearmonthdatehoursminutesseconds';
-
-type Axis =
-  | undefined
-  | {
-      offset?: number;
-      grid?: boolean;
-      gridDash?: number[];
-      gridColor?: string;
-      labelAngle?: number;
-      labelBaseline?: string;
-      labelAlign?: string;
-      labelColor?: string;
-      labelFontSize?: number;
-      labelFontWeight?: number;
-      labelBound?: boolean;
-      titleColor?: string;
-      domainColor?: string;
-      domainOpacity?: number;
-      label?: number;
-      tickSize?: number;
-    };
-
-type EncodingSpec =
-  | undefined
-  | {
-      field: string;
-      type: DisplayType;
-      sort?: null;
-      timeUnit?: TimeUnit;
-      title?: string;
-      scale?: {
-        scheme?: string;
-        range?: Array<string>;
-        domain?: [number, number];
-        domainMin?: number;
-        domainMax?: number;
-      };
-      axis?: Axis;
-      legend?: null | undefined;
-    };
-type EncodingKey = 'x' | 'y' | 'size' | 'color' | 'theta';
 
 const displayPropsToEncoding: Record<string, EncodingKey> = {
   xColumnName: 'x',
@@ -162,14 +40,6 @@ const displayPropsToEncoding: Record<string, EncodingKey> = {
   sizeColumnName: 'size',
   colorColumnName: 'color',
   thetaColumnName: 'theta',
-};
-
-const hasGrid: Record<EncodingKey, boolean> = {
-  x: false,
-  y: true,
-  size: false,
-  color: false,
-  theta: false,
 };
 
 const relevantDataDisplayProps: Array<keyof DisplayProps> = Object.keys(
@@ -210,10 +80,11 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
     displayProps.sizeColumnName,
     displayProps.colorColumnName,
     displayProps.thetaColumnName,
+    displayProps.y2ColumnName,
   ].filter(Boolean);
 }
 
-function displayTimeUnitType(type: SerializedType): TimeUnit {
+function displayTimeUnitType(type: SerializedType): TimeUnit | undefined {
   if (type.kind !== 'date') {
     throw new Error('expected column to be of date type');
   }
@@ -240,13 +111,13 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
       return 'utcyearmonthdatehoursminutesseconds';
     }
   }
+  return undefined;
 }
 
 export function encodingFor(
   _computer: Computer,
   columnName: string,
   columnType: SerializedType,
-  grid: boolean,
   markType: PlotElement['markType']
 ): EncodingSpec {
   const type = encodingTypeForColumnType(columnType);
@@ -256,9 +127,6 @@ export function encodingFor(
     title: '',
     timeUnit:
       columnType.kind === 'date' ? displayTimeUnitType(columnType) : undefined,
-    axis: {
-      grid,
-    },
     legend: markType !== 'arc' ? null : undefined,
   };
 
@@ -300,7 +168,6 @@ export function specFromType(
           computer,
           columnName,
           columnType,
-          hasGrid[channelKey],
           displayProps.markType
         );
       }
@@ -310,6 +177,50 @@ export function specFromType(
     {} as Record<EncodingKey, EncodingSpec>
   );
 
+  // if we want to compare multiple columns in the same chart
+  if (
+    displayProps.y2ColumnName &&
+    comparableChartTypes.includes(displayProps.markType)
+  ) {
+    encoding.color = {
+      datum: { repeat: 'layer' },
+    };
+
+    encoding.y = {
+      aggregate: 'sum',
+      field: { repeat: 'layer' },
+      type: 'quantitative',
+      title: '',
+      axis: {},
+    };
+
+    encoding.xOffset = {
+      datum: { repeat: 'layer' },
+      type: 'nominal',
+    };
+
+    encoding.x = {
+      field: encoding.x?.field,
+      type: 'nominal',
+      title: '',
+    };
+  }
+
+  //
+  // all charts of comparable type need this,
+  // but unlike above this is not specific
+  // to ones that have a y2 column name
+  //
+  if (comparableChartTypes.includes(displayProps.markType)) {
+    encoding.x = {
+      ...encoding.x,
+      axis: {
+        labelAngle: 0,
+        labelOverlap: true,
+      },
+    };
+  }
+
   if (encoding.color && !encoding.color.scale) {
     encoding.color.scale = {
       scheme: displayProps.colorScheme,
@@ -317,17 +228,23 @@ export function specFromType(
   }
   if (encoding.y && encoding.y.axis) {
     encoding.y.axis.labelAngle = 0;
-    encoding.y.axis.labelBaseline = 'line-bottom';
-    encoding.y.axis.labelAlign = 'left';
+    encoding.y.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.y.axis.labelColor = cssVarHex('weakerTextColor');
+    encoding.y.axis.labelFontWeight = 700;
+    encoding.y.axis.gridColor = cssVarHex('highlightColor');
   }
   if (encoding.x && encoding.x.axis) {
+    encoding.x.axis.domainColor = cssVarHex('strongHighlightColor');
+    encoding.x.axis.tickColor = cssVarHex('strongHighlightColor');
     encoding.x.axis.labelColor = cssVarHex('weakerTextColor');
     encoding.x.axis.labelAngle = 0;
-    encoding.x.axis.offset = 5;
     encoding.x.axis.labelFontWeight = 700;
+    encoding.x.axis.grid = false;
   }
-  if (displayProps.markType !== 'bar' && displayProps.markType !== 'arc') {
+  if (
+    !comparableChartTypes.includes(displayProps.markType) &&
+    displayProps.markType !== 'arc'
+  ) {
     encoding.color = undefined;
   }
 
@@ -335,8 +252,12 @@ export function specFromType(
     displayProps.markType === 'bar' ? { width: { band: 0.8 } } : {};
 
   return {
-    mark: { type: displayProps.markType, tooltip: true, ...markProps },
-    data: { name: 'table' },
+    mark: {
+      interpolate: 'natural',
+      type: displayProps.markType,
+      tooltip: true,
+      ...markProps,
+    },
     encoding,
     config: {
       encoding: {
@@ -344,26 +265,13 @@ export function specFromType(
           scheme: displayProps.colorScheme || 'deciblues',
         },
       },
-      symbol: {
-        stroke: cssVarHex('chartThemeMonochromeBlue5'),
-        fill: '0xfff',
-      },
       mark: {
-        interpolate: 'cardinal',
         stroke:
           displayProps.markType !== 'arc' && !encoding.color
             ? cssVarHex('chartThemeMonochromeBlue5')
             : undefined,
         fill: markTypeToFill(displayProps.markType),
         strokeWidth: 3,
-      },
-      axis: {
-        gridColor: cssVarHex('highlightColor'),
-        labelColor: cssVarHex('weakTextColor'),
-        domainOpacity: 0,
-        labelAngle: -45,
-        labelBound: true,
-        tickSize: 0,
       },
       autosize: 'fit',
     },
@@ -383,7 +291,7 @@ function toPlotColumn(
     );
   }
   if (type.kind === 'date') {
-    return (column as Array<bigint>).map((d) => new Date(Number(d)));
+    return (column as Array<bigint>).map((d) => formatResult('en-US', d, type));
   }
   return column as Array<AllowedPlotValue>;
 }
@@ -428,6 +336,7 @@ export function resultToPlotResultData(
   }
   const tableValue = value as ResultTable;
   const columnNames = relevantColumnNames(displayProps);
+
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =
     columnNames.map((columnName): [SerializedType, Result.OneResult[]] => {
       const index = type.columnNames.indexOf(columnName);
@@ -438,22 +347,28 @@ export function resultToPlotResultData(
     const [columnType, values] = columnsTypesAndResults[index];
     returnValue[columnName] = toPlotColumn(columnType, values);
   });
+
   return { table: makeWide(returnValue) };
 }
 
-function findWideDataDomain(key: string, data: Row[]): [number, number] | void {
+function findWideDataDomain(
+  key: FieldType | undefined,
+  data: Row[]
+): [number, number] | void {
   let min = Infinity;
   let max = -Infinity;
 
-  for (const row of data) {
-    const value = row[key];
-    if (value) {
-      if (typeof value === 'number') {
-        if (value < min) {
-          min = value;
-        }
-        if (value > max) {
-          max = value;
+  if (typeof key === 'string') {
+    for (const row of data) {
+      const value = row[key];
+      if (value) {
+        if (typeof value === 'number') {
+          if (value < min) {
+            min = value;
+          }
+          if (value > max) {
+            max = value;
+          }
         }
       }
     }

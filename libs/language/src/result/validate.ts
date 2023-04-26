@@ -43,8 +43,11 @@ function validate(
           `invalid date specificity ${type.date}`
         ) &&
         getTrue(
-          typeof value === 'bigint' || value instanceof DeciNumber,
-          'expected date to be represented as a bigint'
+          typeof value === 'symbol' ||
+            typeof value === 'bigint' ||
+            value === undefined ||
+            value instanceof DeciNumber,
+          'expected date to be represented as a bigint or undefined'
         )
       );
     }
@@ -85,6 +88,9 @@ function validate(
         getArray(value as Interpreter.ResultRow)
       ).every(([type, value]) => validate(type, value));
     }
+    case 'pending': {
+      return getTrue(value === Unknown, 'expected Unknown');
+    }
     case 'nothing': {
       return getTrue(value == null || value === Unknown, 'expected no value');
     }
@@ -97,9 +103,10 @@ function validate(
 
 const reportError = (
   type: SerializedType,
-  value: Interpreter.OneResult | null | undefined
+  value: Interpreter.OneResult | null | undefined,
+  error?: Error
 ) => {
-  console.error('Failed to validate a Result:');
+  console.error('Failed to validate a Result:', error?.message);
   console.error({ type, value });
 };
 
@@ -114,7 +121,7 @@ export function validateResult(
   try {
     return validate(type, value);
   } catch (e) {
-    reportError(type, value);
+    reportError(type, value, e as Error);
     throw e;
   }
 }
