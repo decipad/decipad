@@ -45,7 +45,6 @@ const SwappedDimensions = implementColumnLike(
     }
 
     lowLevelGet(...indices: number[]) {
-      console.trace('lowLevelGet', indices);
       return this.unswappedHC.lowLevelGet(
         ...undoChooseFirst(this.dominantDimensionIndex, indices)
       );
