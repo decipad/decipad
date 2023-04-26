@@ -1,4 +1,5 @@
 /* eslint-disable no-await-in-loop */
+import pSeries from 'p-series';
 import { AST } from '..';
 import {
   InferError,
@@ -112,8 +113,8 @@ export const inferExpression = wrap(
         return t[litType]();
       }
       case 'range': {
-        const [start, end] = await Promise.all(
-          expr.args.map((expr) => inferExpression(ctx, getDefined(expr)))
+        const [start, end] = await pSeries(
+          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
         );
         const pending = [start, end].find(typeIsPending);
         if (pending) {
@@ -142,8 +143,8 @@ export const inferExpression = wrap(
         }
         const [firstCellNode, ...restCellNodes] = columnItems.args;
         const firstCellType = await inferExpression(ctx, firstCellNode);
-        const restCellTypes = await Promise.all(
-          restCellNodes.map((a) => inferExpression(ctx, a, firstCellType))
+        const restCellTypes = await pSeries(
+          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
         );
 
         // pending type is contagious

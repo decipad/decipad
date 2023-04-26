@@ -1,4 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
+import pSeries from 'p-series';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
@@ -56,8 +57,8 @@ const continueInferFunctionCall = async (
 ): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
-  const givenArguments = await Promise.all(
-    fArgs.map((arg) => inferExpression(ctx, arg))
+  const givenArguments = await pSeries(
+    fArgs.map((arg) => () => inferExpression(ctx, arg))
   );
   if (fName === 'previous') {
     return givenArguments[0];

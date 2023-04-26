@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+import pSeries from 'p-series';
 import type { AST } from '..';
 import { block } from '../utils';
 import { inferProgram } from '../infer';
@@ -15,10 +16,10 @@ export const run = async (
 ): Promise<Interpreter.OneResult[]> => {
   realm = realm ?? new Realm(await inferProgram(program));
 
-  return Promise.all(
-    (await evaluateTargets(program, desiredTargets, realm)).map((v) => {
-      return v.getData();
-    })
+  return pSeries(
+    (await evaluateTargets(program, desiredTargets, realm)).map(
+      (v) => () => v.getData()
+    )
   );
 };
 

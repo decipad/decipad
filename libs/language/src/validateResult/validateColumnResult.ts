@@ -10,7 +10,7 @@ export const validateColumnResult = (
   validate: Validate
 ): ResultGenerator => {
   if (Array.isArray(value)) {
-    if (type.kind === 'column') {
+    if (type.kind === 'column' && !process.env.JEST_WORKER_ID) {
       console.warn('Warning: detected a column that is materialized');
     }
     value.forEach((cell) => validate(type.cellType, cell));

@@ -93,7 +93,7 @@ export const callBuiltin = async (
   try {
     const autoConvert =
       !!op.autoConvertArgs ||
-      (!op.noAutoconvert && shouldAutoconvert(argTypes));
+      (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
       ? await autoconvertArguments(argsBeforeConvert, argTypes)
       : argsBeforeConvert;
