@@ -111,14 +111,11 @@ export const automapValues = async (
     throw new Error('panic: one or more cardinalities are too low');
   }
 
-  console.log('automapValues: expectedCardinalities: ', expectedCardinalities);
-
   if (expectedCardinalities.every((c) => c === 1)) {
     const reducedArgTypes = await hackilyReduceArgTypes(
       argTypes,
       expectedCardinalities
     );
-    console.log('reducedArgTypes', reducedArgTypes);
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 

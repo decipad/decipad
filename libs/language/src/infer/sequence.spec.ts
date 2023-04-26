@@ -7,13 +7,13 @@ import { inferSequence } from './sequence';
 
 const nilCtx = makeContext();
 
-it('infers sequences of numbers', () => {
+it('infers sequences of numbers', async () => {
   expect(
-    inferSequence(nilCtx, seq(l(1), l(10), l(1)), inferExpression)
+    await inferSequence(nilCtx, seq(l(1), l(10), l(1)), inferExpression)
   ).toEqual(t.column(t.number()));
 
   expect(
-    inferSequence(nilCtx, seq(l(10), l(1), l(-1)), inferExpression)
+    await inferSequence(nilCtx, seq(l(10), l(1), l(-1)), inferExpression)
   ).toEqual(t.column(t.number()));
 });
 

@@ -1,5 +1,5 @@
 import { PromiseOrType } from '@decipad/utils';
-import type { AST } from '..';
+import type { AST, Value } from '..';
 import { buildType } from '..';
 import { isExpression, isNode } from '../utils';
 import { Realm } from '../interpreter';
@@ -18,7 +18,7 @@ export const directiveFor = (args: AST.Node[]): AST.Directive => {
 export const testGetValue = async (
   getValue: DirectiveImpl['getValue'],
   ...args: AST.Node[]
-) => {
+): Promise<Value> => {
   const ctx = makeContext();
   const realm = new Realm(ctx);
   const root = directiveFor(args);

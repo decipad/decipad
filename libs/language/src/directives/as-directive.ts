@@ -145,6 +145,7 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   }
 
   const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
+  console.log('targetUnitsEvalResult', targetUnitsEvalResult);
   const targetUnitsData = getInstanceof(
     targetUnitsEvalResult.getData(),
     DeciNumber,
