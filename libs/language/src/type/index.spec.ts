@@ -18,18 +18,18 @@ const numberInMeterBySecond = t.number([meter, second]);
 const numberInMeterPerSecond = t.number([meter, invSecond]);
 
 describe('sameAs', () => {
-  it('checks if the types are completely equal', () => {
-    const sameAsItself = (t: Type) => {
-      expect(t.sameAs(t)).toEqual(t);
+  it('checks if the types are completely equal', async () => {
+    const sameAsItself = async (t: Type) => {
+      expect(await t.sameAs(t)).toEqual(t);
     };
 
-    sameAsItself(t.number());
-    sameAsItself(t.string());
-    sameAsItself(t.number([meter]));
-    sameAsItself(t.number([second, meter]));
-    sameAsItself(t.column(t.number()));
-    sameAsItself(t.column(t.row([t.number(), t.string()], ['A', 'B'])));
-    sameAsItself(
+    await sameAsItself(t.number());
+    await sameAsItself(t.string());
+    await sameAsItself(t.number([meter]));
+    await sameAsItself(t.number([second, meter]));
+    await sameAsItself(t.column(t.number()));
+    await sameAsItself(t.column(t.row([t.number(), t.string()], ['A', 'B'])));
+    await sameAsItself(
       t.table({
         columnNames: ['A', 'B'],
         columnTypes: [t.number([meter]), t.column(t.boolean())],
@@ -265,14 +265,18 @@ describe('dates', () => {
     expect(await month.sameAs(month)).toEqual(month);
 
     // Differing dateness
-    expect(await t.number().sameAs(day)).toEqual(t.number().expected(day));
+    expect(await t.number().sameAs(day)).toEqual(
+      await t.number().expected(day)
+    );
 
-    expect(await day.sameAs(t.number())).toEqual(day.expected(t.number()));
+    expect(await day.sameAs(t.number())).toEqual(
+      await day.expected(t.number())
+    );
 
     // Differing specificity
-    expect(await month.sameAs(day)).toEqual(month.expected(day));
+    expect(await month.sameAs(day)).toEqual(await month.expected(day));
 
-    expect(await month.sameAs(day)).toEqual(month.sameAs(day));
+    expect(await month.sameAs(day)).toEqual(await month.sameAs(day));
   });
 });
 
