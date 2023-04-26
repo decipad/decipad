@@ -54,6 +54,7 @@ interface RunAstOptions {
   externalData?: AnyMapping<Result>;
   ctx?: Context;
   throwOnError?: boolean;
+  doNotValidateResults?: boolean;
 }
 
 interface RunAstResult {
@@ -67,6 +68,7 @@ export const runAST = async (
     externalData,
     ctx = makeContext({ externalData }),
     throwOnError,
+    doNotValidateResults,
   }: RunAstOptions = {}
 ): Promise<RunAstResult> => {
   const type = await inferBlock(block, ctx);
@@ -79,7 +81,9 @@ export const runAST = async (
   const results = await run([block], [0], new Realm(ctx));
   const [value] = await Promise.all(results.map(materializeResult));
 
-  validateResult(type, value);
+  if (!doNotValidateResults) {
+    validateResult(type, value);
+  }
 
   return { type, value };
 };

@@ -216,13 +216,7 @@ export class Column implements ColumnLikeValue {
     return new Column(values);
   }
 
-  static fromGenerator(
-    gen: ValueGeneratorFunction,
-    innerDimensions?: Dimension[]
-  ): ColumnLikeValue {
-    if (innerDimensions) {
-      return new EmptyColumn(innerDimensions);
-    }
+  static fromGenerator(gen: ValueGeneratorFunction): ColumnLikeValue {
     return GeneratorColumn.fromGenerator(gen);
   }
 

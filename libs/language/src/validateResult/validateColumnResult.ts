@@ -9,7 +9,10 @@ export const validateColumnResult = (
   getTrue: (v: boolean, message: string) => void,
   validate: Validate
 ): ResultGenerator => {
-  getTrue(typeof value === 'function', 'column value is not a function');
+  getTrue(
+    typeof value === 'function',
+    `column value is not a function: ${value}`
+  );
   const { cellType } = type;
   return async function* validateColumnResult(start?: number, end?: number) {
     for await (const v of getDefined(value)(start, end)) {

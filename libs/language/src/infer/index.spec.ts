@@ -103,7 +103,7 @@ describe('ranges', () => {
     expect(await inferExpression(nilCtx, r)).toEqual(t.range(t.date('month')));
 
     expect(
-      inferExpression(nilCtx, c('contains', r, date('2020-01', 'month')))
+      await inferExpression(nilCtx, c('contains', r, date('2020-01', 'month')))
     ).toEqual(t.boolean());
   });
 
@@ -589,7 +589,11 @@ describe('name usage tracking', () => {
         Table.Col1 = 1
         Table.Col2 = Table.Col1 + 1
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table.Col1",
+      ]
+    `);
   });
 
   it('does not mix up function args and local scopes with global scope', async () => {
@@ -644,7 +648,11 @@ describe('name usage tracking', () => {
           Y = Table.X + 1
         }
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table.X",
+      ]
+    `);
 
     expect(
       await track(`

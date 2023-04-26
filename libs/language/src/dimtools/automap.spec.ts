@@ -21,7 +21,6 @@ const str = t.string();
 
 const sumOne = async ([val]: Values.Value[]): Promise<Values.Value> => {
   let sum = ZERO;
-  console.log('sumOne', val);
   for await (const v of Values.getColumnLike(val).values()) {
     sum = sum.add((await v.getData()) as DeciNumber);
   }
@@ -710,7 +709,7 @@ describe('automap for reducers', () => {
       ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
-    it.only('automapValuesForReducer can reduce', async () => {
+    it('automapValuesForReducer can reduce', async () => {
       const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
       const twoDeeValue = Values.fromJS([[1n], [2n]]);
 
@@ -772,10 +771,14 @@ describe('automap for reducers', () => {
       const oneDeeValue = Values.fromJS([1n, 2n]);
       const twoDeeValue = Values.Column.fromValues([oneDeeValue]);
 
-      await automapValuesForReducer(
-        twoDeeType,
-        twoDeeValue as Values.Column,
-        mapFn
+      await materializeResult(
+        (
+          await automapValuesForReducer(
+            twoDeeType,
+            twoDeeValue as Values.Column,
+            mapFn
+          )
+        ).getData()
       );
 
       expect(mapFn).toHaveBeenCalledWith([oneDeeValue], [oneDeeType]);
