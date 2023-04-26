@@ -33,6 +33,8 @@ export const dimSwapValues = async (
     (t) => t.indexedBy === dominantIndexName
   );
 
+  console.log('indexOfDominantDimension', indexOfDominantDimension);
+
   if (indexOfDominantDimension === 0) {
     return Promise.resolve(value);
   }

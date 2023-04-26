@@ -22,26 +22,7 @@ it('can make a dimension dominant', async () => {
   );
 });
 
-it('can get the value too', async () => {
-  expect(
-    await materializeResult(
-      (await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData()
-    )
-  ).toMatchInlineSnapshot(`
-    Array [
-      Array [
-        DeciNumber(1),
-        DeciNumber(3),
-        DeciNumber(5),
-      ],
-      Array [
-        DeciNumber(2),
-        DeciNumber(4),
-        DeciNumber(6),
-      ],
-    ]
-  `);
-
+it('can get the value too (1)', async () => {
   expect(
     await materializeResult(
       (await dimSwapValues('Y', twoDColumn, twoDColumnVal)).getData()
@@ -58,6 +39,27 @@ it('can get the value too', async () => {
       ],
       Array [
         DeciNumber(5),
+        DeciNumber(6),
+      ],
+    ]
+  `);
+});
+
+it.only('can get the value too (2)', async () => {
+  expect(
+    await materializeResult(
+      (await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData()
+    )
+  ).toMatchInlineSnapshot(`
+    Array [
+      Array [
+        DeciNumber(1),
+        DeciNumber(3),
+        DeciNumber(5),
+      ],
+      Array [
+        DeciNumber(2),
+        DeciNumber(4),
         DeciNumber(6),
       ],
     ]

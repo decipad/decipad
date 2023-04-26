@@ -40,11 +40,12 @@ const SwappedDimensions = implementColumnLike(
     }
 
     setDimensions(dimensions: Dimension[]) {
-      console.log('setDimensions', dimensions);
+      console.log('set dimensions', dimensions);
       this._dimensions = dimensions;
     }
 
     lowLevelGet(...indices: number[]) {
+      console.trace('lowLevelGet', indices);
       return this.unswappedHC.lowLevelGet(
         ...undoChooseFirst(this.dominantDimensionIndex, indices)
       );
