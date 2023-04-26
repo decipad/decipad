@@ -31,7 +31,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
         argTypes: ['range', 'number'],
         fnValues: async ([a, b]) => {
           const [aStart, aEnd] = (await a.getData()) as DeciNumber[];
-          const bNumber = (await b.getData()) as DeciNumber;
+          const bNumber = getInstanceof(await b.getData(), DeciNumber);
           return fromJS(
             compare(bNumber, aStart) >= 0 && compare(bNumber, aEnd) <= 0
           );
@@ -85,6 +85,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   stripunit: {
     argCount: 1,
     fnValues: ([expression]) => expression,
+    noAutoconvert: true,
     functor: async ([expression]) =>
       (await expression.isScalar('number')).mapType(() => t.number()),
     explanation: 'Removes the unit from an expression.',
@@ -95,6 +96,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
   getunit: {
     argCount: 1,
     fnValues: () => new NumberValue(1),
+    noAutoconvert: true,
     functor: ([expression]) => expression,
     explanation: 'Returns the unit from an expression',
     example: 'getunit(5 minutes)',

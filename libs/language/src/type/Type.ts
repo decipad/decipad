@@ -105,7 +105,7 @@ export class Type {
     return notErrored ?? types[0];
   }
 
-  mapType(fn: (t: Type) => Type | Promise<Type>) {
+  mapType(fn: (t: Type) => PromiseOrType<Type>) {
     if (this.errorCause) {
       return this;
     } else {
