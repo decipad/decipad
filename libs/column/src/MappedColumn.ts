@@ -1,4 +1,4 @@
-import { generate } from '@decipad/generator-utils';
+import { empty, generate } from '@decipad/generator-utils';
 import { getDefined, getDefinedPromise } from '@decipad/utils';
 import { ColumnLike } from './ColumnLike';
 
@@ -14,7 +14,10 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
 
   values(start = 0, end = Infinity): AsyncGenerator<TValue> {
     let index = start - 1;
-    const stopAt = Math.min(this.map.length - 1, end);
+    const stopAt = Math.min(this.map.length, end) - 1;
+    if (index > stopAt) {
+      return empty();
+    }
     return generate<TValue>((done): Promise<TValue> => {
       index += 1;
       if (index === stopAt) {

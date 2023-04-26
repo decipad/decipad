@@ -15,9 +15,9 @@ describe('FilteredColumn', () => {
     expect(await materialize(col.values(2))).toEqual([6]);
     expect(await materialize(col.values(4))).toEqual([]);
     expect(await materialize(col.values(5))).toEqual([]);
+    expect(await materialize(col.values(undefined, 1))).toEqual([2]);
     expect(await materialize(col.values(undefined, 2))).toEqual([2, 4]);
     expect(await materialize(col.values(undefined, 3))).toEqual([2, 4, 6]);
-    expect(await materialize(col.values(undefined, 1))).toEqual([2]);
   });
 
   test('rowCount', async () => {
