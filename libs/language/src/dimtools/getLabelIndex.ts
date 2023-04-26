@@ -20,7 +20,7 @@ export async function getLabelIndex(
 
 const getPositive = (index: number | null) => {
   if (index == null || index < 0) {
-    throw new Error(`getLabelIndex got an invalid index ${index}`);
+    throw new Error(`index not found ${index}`);
   } else {
     return index;
   }

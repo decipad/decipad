@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import { all } from '@decipad/generator-utils';
 import { parseUTCDate } from '../date';
 import { jsCol } from '../lazy/testUtils';
 import {
@@ -71,7 +72,7 @@ it('Can retrieve the original index in a doubly filtered column', async () => {
   const lastTakenOff = new FilteredColumn(firstTakenOff, [true, false]);
 
   expect(await getLabelIndex(lastTakenOff, 0)).toEqual(1);
-  await expect(getLabelIndex(lastTakenOff, 1)).rejects.toThrow(
+  await expect(() => getLabelIndex(lastTakenOff, 1)).rejects.toThrow(
     /index not found/
   );
 });
@@ -82,4 +83,25 @@ it('Can retrieve the original index in a mapped column', async () => {
   const reversed = new MappedColumn(values, [2, 1, 0]);
   expect(await getLabelIndex(reversed, 0)).toEqual(2);
   expect(await getLabelIndex(reversed, 2)).toEqual(0);
+});
+
+it('can create column from generator', async () => {
+  const col = Column.fromGenerator(async function* generate() {
+    yield Scalar.fromValue(N(1));
+    yield Scalar.fromValue(N(2));
+    yield Scalar.fromValue(N(3));
+  });
+  expect(await all(col.values())).toMatchInlineSnapshot(`
+    Array [
+      NumberValue {
+        "value": DeciNumber(1),
+      },
+      NumberValue {
+        "value": DeciNumber(2),
+      },
+      NumberValue {
+        "value": DeciNumber(3),
+      },
+    ]
+  `);
 });

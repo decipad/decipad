@@ -158,22 +158,25 @@ export const automapTypesForReducer = async (
 export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Value,
-  mapFn: (
-    values: Value.Value[],
-    types: Type[]
-  ) => Promise<Value.Value> | Value.Value
+  mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>
 ): Promise<Value.Value> => {
+  console.log('automapValuesForReducer', argType, argValue);
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }
 
-  if (getCardinality(argType) === 2) {
+  const cardinality = getCardinality(argType);
+  console.log('cardinality:', cardinality);
+
+  if (cardinality === 2) {
     return mapFn([argValue], [argType]);
   } else {
+    console.log('HERE 1');
     const argCol = Value.getColumnLike(
       argValue,
       'reducers always take columnar arguments'
     );
+    console.log('HERE 2');
     return Value.Column.fromGenerator(
       (start?: number, end?: number) =>
         map(argCol.values(start, end), async (v) =>

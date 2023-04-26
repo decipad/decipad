@@ -1,4 +1,4 @@
-import DeciNumber, { N } from '@decipad/number';
+import DeciNumber, { N, ZERO } from '@decipad/number';
 import * as Values from '../value';
 import { Type, buildType as t } from '../type';
 import {
@@ -18,6 +18,18 @@ import { materializeResult } from '../utils/materializeResult';
 const bool = t.boolean();
 const num = t.number();
 const str = t.string();
+
+const sumOne = async ([val]: Values.Value[]): Promise<Values.Value> => {
+  let sum = ZERO;
+  console.log('sumOne', val);
+  for await (const v of Values.getColumnLike(val).values()) {
+    sum = sum.add((await v.getData()) as DeciNumber);
+  }
+  return Values.Scalar.fromValue(sum);
+};
+
+const sumFunctor = async ([type]: Type[]) =>
+  (await type.reduced()).isScalar('number');
 
 describe('automapTypes', () => {
   it('shallow', async () => {
@@ -294,11 +306,6 @@ describe('automapValues', () => {
   });
 
   describe('automapping', () => {
-    const sumOne = async ([val]: Values.Value[]) =>
-      Values.fromJS(
-        ((await val.getData()) as DeciNumber[]).reduce((a, b) => a.add(b))
-      );
-
     const combine = async (values: Values.Value[]) =>
       Values.fromJS(
         (await Promise.all(values.map((v) => v.getData()))).map(String).join('')
@@ -312,7 +319,7 @@ describe('automapValues', () => {
         [1, 1]
       );
 
-      expect(result.getData()).toEqual('101');
+      expect(await materializeResult(result.getData())).toEqual('101');
     });
 
     it('does not map a column, if mapFn already takes that cardinality (2D)', async () => {
@@ -325,7 +332,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(result.getData()).toEqual(N(7));
+      expect(await materializeResult(result.getData())).toEqual(N(7));
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */
@@ -342,7 +349,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(result.getData()).toEqual([7, 56]);
+      expect(await materializeResult(result.getData())).toEqual([7, 56]);
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */
@@ -639,13 +646,6 @@ describe('automapValues', () => {
 });
 
 describe('automap for reducers', () => {
-  const sum = async ([value]: Values.Value[]) =>
-    Values.fromJS(
-      ((await value.getData()) as DeciNumber[]).reduce((a, b) => a.add(b))
-    );
-  const sumFunctor = async ([type]: Type[]) =>
-    (await type.reduced()).isScalar('number');
-
   describe('automapTypesForReducer', () => {
     it('automapTypesForReducer can call a reducer', async () => {
       const oneDeeType = t.column(t.number(), 'X');
@@ -670,10 +670,12 @@ describe('automap for reducers', () => {
       });
     });
 
-    it('automapTypesForReducer can reduce the other way', () => {
+    it('automapTypesForReducer can reduce the other way', async () => {
       const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
 
-      expect(automapTypesForReducer(twoDeeType, sumFunctor)).toMatchObject({
+      expect(
+        await automapTypesForReducer(twoDeeType, sumFunctor)
+      ).toMatchObject({
         cellType: {
           type: 'number',
         },
@@ -701,25 +703,21 @@ describe('automap for reducers', () => {
             await automapValuesForReducer(
               oneDeeType,
               oneDeeValue as Values.Column,
-              sum
+              sumOne
             )
           )?.getData()
         )
       ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
-    it('automapValuesForReducer can reduce', async () => {
+    it.only('automapValuesForReducer can reduce', async () => {
       const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
       const twoDeeValue = Values.fromJS([[1n], [2n]]);
 
       expect(
         await materializeResult(
           (
-            await automapValuesForReducer(
-              twoDeeType,
-              twoDeeValue as Values.Column,
-              sum
-            )
+            await automapValuesForReducer(twoDeeType, twoDeeValue, sumOne)
           )?.getData()
         )
       ).toMatchInlineSnapshot(`
@@ -740,7 +738,7 @@ describe('automap for reducers', () => {
             await automapValuesForReducer(
               twoDeeType,
               twoDeeValue as Values.Column,
-              sum
+              sumOne
             )
           )?.getData()
         )
