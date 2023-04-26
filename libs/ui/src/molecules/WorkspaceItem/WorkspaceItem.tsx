@@ -7,21 +7,22 @@ import { Avatar, NavigationItem } from '../../atoms';
 import { Check } from '../../icons';
 import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
 
-const maxWidth = '176px';
+const maxWidth = '256px';
 const pencilSize = '24px';
 const avatarSize = '28px';
 const padding = '8px';
 
 const gridStyles = css({
-  display: 'grid',
-  gridTemplateColumns: '1fr auto',
+  display: 'flex',
+  flexDirection: 'row',
   gap: '12px',
 
-  width: '100%',
+  width: '228px',
   maxWidth,
 });
 
 const styles = css({
+  flex: 1,
   padding: `${padding} 0`,
 
   display: 'flex',
@@ -40,11 +41,6 @@ const checkmarkStyles = css({
   alignSelf: 'center',
   height: '14px',
   width: '14px',
-
-  ':hover': {
-    backgroundColor: cssVar('strongerHighlightColor'),
-    borderRadius: '6px',
-  },
 });
 
 export interface WorkspaceItemProps {
@@ -74,16 +70,17 @@ export const WorkspaceItem = ({
   return (
     <NavigationItem
       onClick={onClickEvent}
-      icon={<Avatar name={name} roundedSquare />}
+      icon={<Avatar name={name} />}
       iconStyles={avatarStyles}
     >
-      <span css={gridStyles}>
+      <div css={gridStyles}>
         <span css={styles}>
           <strong
             css={css(
               p14Medium,
               setCssVar('currentTextColor', cssVar('strongTextColor')),
               {
+                textAlign: 'left',
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
@@ -92,7 +89,12 @@ export const WorkspaceItem = ({
           >
             {name}
           </strong>
-          <span css={css(p12Regular, { textAlign: 'left' })}>
+          <span
+            css={css(p12Regular, {
+              textAlign: 'left',
+              color: cssVar('weakTextColor'),
+            })}
+          >
             {numberOfMembers} member{numberOfMembers === 1 ? '' : 's'}
           </span>
         </span>
@@ -102,7 +104,7 @@ export const WorkspaceItem = ({
             <Check />
           </span>
         )}
-      </span>
+      </div>
     </NavigationItem>
   );
 };

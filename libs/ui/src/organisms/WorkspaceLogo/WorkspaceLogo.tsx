@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useState } from 'react';
 import { WorkspaceMenu } from '..';
 import { Deci, Settings } from '../../icons';
-import { cssVar, p14Bold } from '../../primitives';
+import { cssVar, p14Bold, mediumShadow } from '../../primitives';
 import { Anchor } from '../../utils';
 
 type WorkspaceLogoProps = ComponentProps<typeof WorkspaceMenu>;
@@ -63,12 +63,13 @@ export const WorkspaceLogo = (props: WorkspaceLogoProps): ReturnType<FC> => {
 
 const workspaceSelectorStyles = css({
   position: 'absolute',
-  minWidth: '240px',
+  minWidth: '256px',
   width: 'max-content',
   maxWidth: '50vw',
-  top: 20,
-  left: '60px',
+  top: '48px',
+  left: '8px',
   zIndex: 2,
+  boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
 });
 
 const containerStyles = css({

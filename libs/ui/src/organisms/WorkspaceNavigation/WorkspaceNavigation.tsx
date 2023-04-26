@@ -105,6 +105,8 @@ export const WorkspaceNavigation = ({
 
   const { sections } = activeWorkspace;
 
+  const showSettingsAndMembers = isFlagEnabled('NO_WORKSPACE_SWITCHER');
+
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
   const isArchivePage = maybeWorkspaceFolder === 'archived';
@@ -331,7 +333,7 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      {isSharedSectionEnabled && (
+      {showSettingsAndMembers && (
         <NavigationList key={'workspace-nav-SM'}>
           <NavigationItem
             key={'folder-0'}

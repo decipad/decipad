@@ -3,10 +3,10 @@ import { ComponentProps, FC } from 'react';
 
 import { noop } from '@decipad/utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
-import { Button } from '../../atoms';
 import { NavigationList, WorkspaceItem } from '../../molecules';
-import { p13Regular } from '../../primitives';
+import { cssVar, p14Medium } from '../../primitives';
 import { card } from '../../styles';
+import { WorkspaceItemCreate } from '../../molecules/WorkspaceItemCreate/WorkspaceItemCreate';
 
 const styles = css({
   ...card.styles,
@@ -15,15 +15,18 @@ const styles = css({
 
   display: 'grid',
   rowGap: '8px',
+  borderRadius: '16px',
 });
 
 const headerStyles = css({
   paddingTop: '4px',
-  paddingBottom: '2px',
-
   display: 'grid',
   gridTemplateColumns: 'auto 16px',
   alignItems: 'center',
+});
+
+const headingStyles = css(p14Medium, {
+  color: cssVar('weakerTextColor'),
 });
 
 interface WorkspaceMenuProps {
@@ -52,7 +55,7 @@ export const WorkspaceMenu = ({
   return (
     <nav css={styles}>
       <div css={headerStyles}>
-        <Heading css={css(p13Regular)}>Workspaces</Heading>
+        <Heading css={headingStyles}>Workspaces</Heading>
       </div>
       {allWorkspaces.length ? (
         <>
@@ -67,11 +70,9 @@ export const WorkspaceMenu = ({
                 isActive={workspace.id === activeWorkspace.id}
               />
             ))}
-          </NavigationList>
 
-          <Button type="secondary" onClick={onCreateWorkspace}>
-            Create workspace
-          </Button>
+            <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
+          </NavigationList>
         </>
       ) : null}
     </nav>
