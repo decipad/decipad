@@ -10,7 +10,7 @@ describe('column value', () => {
   it('can be constructed from values', async () => {
     const column = Column.fromValues([1, 2, 3].map(toN));
     expect(await column.rowCount()).toBe(3);
-    expect(all(column.values())).toMatchInlineSnapshot(`
+    expect(await all(column.values())).toMatchInlineSnapshot(`
       Array [
         DeciNumber(1),
         DeciNumber(2),

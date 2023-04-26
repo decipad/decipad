@@ -4,7 +4,7 @@ import { materialize } from './materialize';
 
 describe('ColumnSlice', () => {
   const source = Column.fromValues([1, 2, 3, 4, 5]);
-  const col = new ColumnSlice(source, 1, 4);
+  const col = ColumnSlice.fromColumnAndRange(source, 1, 4);
   test('values', async () => {
     expect(await materialize(col.values())).toEqual([2, 3, 4]);
     expect(await materialize(col.values(0))).toEqual([2, 3, 4]);
