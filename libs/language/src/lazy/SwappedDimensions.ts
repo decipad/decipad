@@ -40,7 +40,6 @@ const SwappedDimensions = implementColumnLike(
     }
 
     setDimensions(dimensions: Dimension[]) {
-      console.log('set dimensions', dimensions);
       this._dimensions = dimensions;
     }
 

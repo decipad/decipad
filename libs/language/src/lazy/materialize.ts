@@ -7,9 +7,10 @@ import { materializeResult } from '../utils/materializeResult';
 const recurse = async (
   dims: Dimension[],
   currentDepth: number,
-  currentCoordinates: number[],
+  _currentCoordinates: number[],
   hc: MinimalTensor
 ): Promise<OneResult> => {
+  const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
     return materializeResult(() =>
