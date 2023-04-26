@@ -1,3 +1,4 @@
+import { PromiseOrType } from '@decipad/utils';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
@@ -49,18 +50,18 @@ export const inferFunction = (
   });
 };
 
-/** set while calling a function to avoid infinite recursion */
-const isCurrentlyCallingFunctions = new Set<string>();
-
-export async function inferFunctionCall(
+const continueInferFunctionCall = async (
   ctx: Context,
   expr: AST.FunctionCall
-): Promise<Type> {
+): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
   const givenArguments = await Promise.all(
     fArgs.map((arg) => inferExpression(ctx, arg))
   );
+  if (fName === 'previous') {
+    return givenArguments[0];
+  }
 
   // pending is contagious
   const pending = givenArguments.find(typeIsPending);
@@ -70,23 +71,35 @@ export async function inferFunctionCall(
 
   logRetrievedFunctionName(ctx, fName);
 
-  if (fName === 'previous') {
-    return givenArguments[0];
-  }
-
   const functionDefinition = ctx.functionDefinitions.get(fName);
 
   if (functionDefinition != null) {
-    if (isCurrentlyCallingFunctions.has(fName)) {
-      return t.impossible(InferError.formulaCannotCallItself(fName));
-    }
-    try {
-      isCurrentlyCallingFunctions.add(fName);
-      return inferFunction(ctx, functionDefinition, givenArguments);
-    } finally {
-      isCurrentlyCallingFunctions.delete(fName);
-    }
+    return inferFunction(ctx, functionDefinition, givenArguments);
   } else {
     return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);
   }
-}
+};
+
+const guardFunctionCallInfer = (
+  ctx: Context,
+  expr: AST.FunctionCall
+): PromiseOrType<Type> => {
+  const fName = getIdentifierString(expr.args[0]);
+  const functionDefinition = ctx.functionDefinitions.get(fName);
+  if (functionDefinition != null) {
+    if (ctx.onGoingFunctionCalls.has(fName)) {
+      return t.impossible(InferError.formulaCannotCallItself(fName));
+    }
+  }
+  ctx.onGoingFunctionCalls.add(fName);
+  return continueInferFunctionCall(ctx, expr).finally(() => {
+    ctx.onGoingFunctionCalls.delete(fName);
+  });
+};
+
+export const inferFunctionCall = (
+  ctx: Context,
+  expr: AST.FunctionCall
+): PromiseOrType<Type> => {
+  return guardFunctionCallInfer(ctx, expr);
+};
