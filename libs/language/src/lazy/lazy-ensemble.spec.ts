@@ -320,7 +320,7 @@ describe.each(
   it('contains .values', async () => {
     const numericValues = await all(
       map(getColumnLike(await lazyThing).values(), async (v) =>
-        nums(await v.getData())
+        nums(await materializeResult(v.getData()))
       )
     );
     expect(numericValues).toEqual([

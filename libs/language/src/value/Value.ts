@@ -508,7 +508,7 @@ const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
 export const fromJS = (thing: FromJSArg): Value => {
   // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
   if (!validateFromJsArg(thing)) {
-    throw new TypeError(`invalid result ${thing}`);
+    throw new TypeError(`invalid result ${thing?.toString()}`);
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);

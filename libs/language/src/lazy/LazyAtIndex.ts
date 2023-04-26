@@ -61,7 +61,6 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       end = Infinity
     ) {
       const rowCount = Math.min(await this.rowCount(), end);
-      console.log('values starting at', start);
       for (let index = start; index < rowCount; index++) {
         // eslint-disable-next-line no-await-in-loop
         yield await this.atIndex(index);

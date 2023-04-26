@@ -1,6 +1,10 @@
-export const all = async <T>(gen: AsyncGenerator<T>): Promise<Array<T>> => {
+import { PromiseOrType } from '@decipad/utils';
+
+export const all = async <T>(
+  gen: PromiseOrType<AsyncGenerator<T>>
+): Promise<Array<T>> => {
   const acc = [];
-  for await (const v of gen) {
+  for await (const v of await gen) {
     acc.push(v);
   }
   return acc;
