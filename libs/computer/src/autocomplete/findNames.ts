@@ -16,11 +16,6 @@ export function* findNames(
 
   //const [ownTableName, ownVariableName] =
   //  realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
-  console.log('XXXXXXX 1', {
-    prettyNames: realm.interpreterRealm.prettyNames,
-    inBlockId,
-    prettyNamesToIds: realm.interpreterRealm.prettyNamesToIds,
-  });
   const [ownTableName, ownVariableName] = [
     '',
     realm.interpreterRealm.prettyNames.get(inBlockId ?? '') ?? '',

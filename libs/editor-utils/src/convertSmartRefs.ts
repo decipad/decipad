@@ -55,7 +55,6 @@ export const handleNode = (
   editor: MyEditor,
   computer: Computer
 ) => {
-  console.log('XXXXXXX 5', { editor, computer });
   const names = computer
     .getNamesDefined()
     .flatMap((n): [VarAndCol, VarAndCol][] => {
