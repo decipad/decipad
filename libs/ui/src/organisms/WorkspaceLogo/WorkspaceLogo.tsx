@@ -1,9 +1,10 @@
 import { workspaces } from '@decipad/routing';
+import { useActiveElement } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
 import { WorkspaceMenu } from '..';
 import { Deci, Settings } from '../../icons';
-import { p14Bold } from '../../primitives';
+import { cssVar, p14Bold } from '../../primitives';
 import { Anchor } from '../../utils';
 
 type WorkspaceLogoProps = ComponentProps<typeof WorkspaceMenu>;
@@ -12,20 +13,63 @@ export const WorkspaceLogo = (props: WorkspaceLogoProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: props.activeWorkspace.id,
   });
+
+  const [menuIsVisible, setMenuIsVisible] = useState(false);
+
+  const showMenu = useCallback(
+    () => setMenuIsVisible(true),
+    [setMenuIsVisible]
+  );
+  const hideMenu = useCallback(
+    () => setMenuIsVisible(false),
+    [setMenuIsVisible]
+  );
+
+  const { onCreateWorkspace } = props;
+  const menuRef = useActiveElement(hideMenu);
+
+  const createWorkspaceAndHideMenu = useCallback(() => {
+    hideMenu();
+    onCreateWorkspace?.();
+  }, [onCreateWorkspace, hideMenu]);
+
   return (
-    <div css={containerStyles}>
-      <span css={nameStyles}>
-        <span css={deciIconStyles}>
-          <Deci />
+    <>
+      {menuIsVisible && (
+        <div css={workspaceSelectorStyles} ref={menuRef}>
+          <WorkspaceMenu
+            Heading="h1"
+            allWorkspaces={props.allWorkspaces}
+            onCreateWorkspace={createWorkspaceAndHideMenu}
+            onClose={hideMenu}
+            activeWorkspace={props.activeWorkspace}
+          />
+        </div>
+      )}
+      <div css={containerStyles}>
+        <span css={nameStyles} onClick={showMenu}>
+          <span css={deciIconStyles}>
+            <Deci />
+          </span>
+          <strong>{props.activeWorkspace.name}</strong>
         </span>
-        <strong>Decipad</strong>
-      </span>
-      <Anchor href={activeWorkspaceRoute.edit({}).$} css={settingsIconStyles}>
-        <Settings />
-      </Anchor>
-    </div>
+        <Anchor href={activeWorkspaceRoute.edit({}).$} css={settingsIconStyles}>
+          <Settings />
+        </Anchor>
+      </div>
+    </>
   );
 };
+
+const workspaceSelectorStyles = css({
+  position: 'absolute',
+  minWidth: '240px',
+  width: 'max-content',
+  maxWidth: '50vw',
+  top: 20,
+  left: '60px',
+  zIndex: 2,
+});
 
 const containerStyles = css({
   position: 'relative',
@@ -42,6 +86,10 @@ const nameStyles = css(p14Bold, {
   whiteSpace: 'nowrap',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
+  backgroundColor: cssVar('highlightColor'),
+  borderRadius: '4px',
+  padding: '2px 4px',
+  marginLeft: '-4px',
 });
 
 const deciIconStyles = css({

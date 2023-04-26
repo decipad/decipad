@@ -2,12 +2,11 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 
 import { noop } from '@decipad/utils';
-import { Divider, IconButton } from '../../atoms';
-import { Create } from '../../icons';
+import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
+import { Button } from '../../atoms';
 import { NavigationList, WorkspaceItem } from '../../molecules';
 import { p13Regular } from '../../primitives';
 import { card } from '../../styles';
-import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
 const styles = css({
   ...card.styles,
@@ -39,6 +38,7 @@ interface WorkspaceMenuProps {
     typeof WorkspaceItem
   >['onClickEdit'];
   readonly onClickWorkspace?: (id: string) => void;
+  readonly onClose?: () => void;
 }
 
 export const WorkspaceMenu = ({
@@ -47,28 +47,31 @@ export const WorkspaceMenu = ({
   allWorkspaces,
   onCreateWorkspace = noop,
   onEditWorkspace = noop,
+  onClose = noop,
 }: WorkspaceMenuProps): ReturnType<FC> => {
   return (
     <nav css={styles}>
       <div css={headerStyles}>
         <Heading css={css(p13Regular)}>Workspaces</Heading>
-        <IconButton roundedSquare onClick={onCreateWorkspace}>
-          <Create />
-        </IconButton>
       </div>
-      <WorkspaceItem {...activeWorkspace} onClickEdit={onEditWorkspace} />
       {allWorkspaces.length ? (
         <>
-          <Divider />
+          {/* <Divider /> */}
           <NavigationList>
             {allWorkspaces.map((workspace) => (
               <WorkspaceItem
                 key={workspace.id}
                 onClickEdit={onEditWorkspace}
+                onClose={onClose}
                 {...workspace}
+                isActive={workspace.id === activeWorkspace.id}
               />
             ))}
           </NavigationList>
+
+          <Button type="secondary" onClick={onCreateWorkspace}>
+            Create workspace
+          </Button>
         </>
       ) : null}
     </nav>

@@ -2,13 +2,14 @@ import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Avatar, NavigationItem } from '../../atoms';
-import { Edit } from '../../icons';
+import { Check } from '../../icons';
 import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const maxWidth = '176px';
-const iconSize = '24px';
+const pencilSize = '24px';
+const avatarSize = '28px';
 const padding = '8px';
 
 const gridStyles = css({
@@ -26,14 +27,19 @@ const styles = css({
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'space-between',
-  rowGap: '4px',
-  maxWidth: `calc(${maxWidth} - ${iconSize} - (${padding} * 2))`,
+
+  maxWidth: `calc(${maxWidth} - ${pencilSize} - (${padding} * 2))`,
 });
 
-const iconStyles = css({
+const avatarStyles = css({
+  height: avatarSize,
+  width: avatarSize,
+});
+
+const checkmarkStyles = css({
   alignSelf: 'center',
-  height: '24px',
-  width: '24px',
+  height: '14px',
+  width: '14px',
 
   ':hover': {
     backgroundColor: cssVar('strongerHighlightColor'),
@@ -44,21 +50,32 @@ const iconStyles = css({
 export interface WorkspaceItemProps {
   readonly id: string;
   readonly name: string;
+  readonly isActive?: boolean;
   readonly numberOfMembers: number;
   readonly onClickEdit?: (id: string) => void;
+  readonly onClose?: () => void;
 }
 
 export const WorkspaceItem = ({
   id,
   name,
+  isActive,
   numberOfMembers,
-  onClickEdit = noop,
+  onClose = noop,
 }: WorkspaceItemProps): ReturnType<FC> => {
+  const navigate = useNavigate();
   const workspacePath = workspaces({}).workspace({ workspaceId: id });
+
+  const onClickEvent = useCallback(() => {
+    onClose();
+    navigate(workspacePath.$);
+  }, [onClose, navigate, workspacePath]);
+
   return (
     <NavigationItem
-      href={workspacePath.$}
+      onClick={onClickEvent}
       icon={<Avatar name={name} roundedSquare />}
+      iconStyles={avatarStyles}
     >
       <span css={gridStyles}>
         <span css={styles}>
@@ -75,22 +92,16 @@ export const WorkspaceItem = ({
           >
             {name}
           </strong>
-          <span css={css(p12Regular)}>
+          <span css={css(p12Regular, { textAlign: 'left' })}>
             {numberOfMembers} member{numberOfMembers === 1 ? '' : 's'}
           </span>
         </span>
-        <button
-          css={iconStyles}
-          onClick={useEventNoEffect(
-            useCallback(() => {
-              // Doing navigation programatically instead of using an <Anchor> component because <a>
-              // inside of an <a> is semantically forbidden.
-              onClickEdit(id);
-            }, [id, onClickEdit])
-          )}
-        >
-          <Edit />
-        </button>
+
+        {isActive && (
+          <span css={checkmarkStyles}>
+            <Check />
+          </span>
+        )}
       </span>
     </NavigationItem>
   );

@@ -12,10 +12,11 @@ import {
 } from '../../organisms';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
+import { useEditUserModalStore } from '../EditUserModal/EditUserModal';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> &
+  Omit<ComponentProps<typeof AccountMenu>, 'onOpenSettings'> &
   Pick<
     ComponentProps<typeof WorkspaceNavigation>,
     'onDeleteSection' | 'onCreateSection' | 'onUpdateSection' | 'showFeedback'
@@ -28,10 +29,10 @@ export const DashboardSidebar = ({
   name,
   email,
   onLogout,
-  onOpenSettings,
   ...props
 }: DashboardSidebarProps): ReturnType<FC> => {
   const showSwitcher = !isFlagEnabled('NO_WORKSPACE_SWITCHER');
+  const openUserSettings = useEditUserModalStore((state) => state.open);
 
   return (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
@@ -39,9 +40,9 @@ export const DashboardSidebar = ({
         <WorkspaceSwitcher
           name={name}
           email={email}
-          onOpenSettings={onOpenSettings}
           onLogout={onLogout}
           {...props}
+          onOpenSettings={openUserSettings}
         />
       )}
       <div

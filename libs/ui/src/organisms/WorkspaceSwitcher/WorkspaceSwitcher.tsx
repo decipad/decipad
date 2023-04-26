@@ -1,7 +1,7 @@
 import { css } from '@emotion/react';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { useActiveElement } from '@decipad/react-utils';
-import { useState, ComponentProps } from 'react';
+import { useState, ComponentProps, useCallback } from 'react';
 import { ThemePicker } from '../../atoms';
 import { AccountAvatar } from '../../molecules';
 import {
@@ -11,6 +11,7 @@ import {
   WorkspaceOptions,
 } from '..';
 import { smallScreenQuery } from '../../primitives';
+import { useEditUserModalStore } from '../../templates/EditUserModal/EditUserModal';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
@@ -24,15 +25,25 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
   name,
   email,
   onLogout,
-  onOpenSettings,
   ...props
 }) => {
   const [darkTheme, setDarkTheme] = useThemeFromStore();
   const [openMenu, setOpenMenu] = useState(false);
+  const openUserSettings = useEditUserModalStore((state) => state.open);
 
   const ref = useActiveElement(() => {
     setOpenMenu(false);
   });
+
+  const logoutAndCloseMenu = useCallback(() => {
+    setOpenMenu(false);
+    onLogout?.();
+  }, [onLogout]);
+
+  const openSettingsAndCloseMenu = useCallback(() => {
+    setOpenMenu(false);
+    openUserSettings();
+  }, [openUserSettings]);
 
   return (
     <div css={workspaceSwitcherStyles}>
@@ -55,10 +66,10 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
               {openMenu && (
                 <div css={menuContainerStyles}>
                   <AccountMenu
-                    onOpenSettings={onOpenSettings}
                     name={name}
                     email={email}
-                    onLogout={onLogout}
+                    onLogout={logoutAndCloseMenu}
+                    onOpenSettings={openSettingsAndCloseMenu}
                   />
                 </div>
               )}

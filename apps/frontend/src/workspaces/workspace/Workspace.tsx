@@ -113,8 +113,6 @@ const Workspace: FC = () => {
 
   const toast = useToast();
 
-  const [userSettings, setUserSettings] = useState(false);
-
   const [name, setName] = useState(user?.self?.name || '');
   const [username, setUsername] = useState(user?.self?.username || '');
   const [description, setDescription] = useState(user?.self?.description || '');
@@ -389,7 +387,9 @@ const Workspace: FC = () => {
       href: workspaces({}).workspace({
         workspaceId: workspace.id,
       }).$,
-      numberOfMembers: 1,
+      numberOfMembers:
+        (workspace.access?.users?.length || 0) +
+        (workspace.access?.roles?.length || 0),
     })) ?? [];
 
   const sidebarWrapper = (
@@ -438,7 +438,6 @@ const Workspace: FC = () => {
         onPointerEnter={() =>
           loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
         }
-        onOpenSettings={setUserSettings}
       />
     </Frame>
   );
@@ -627,52 +626,49 @@ const Workspace: FC = () => {
         </Route>
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
-      <div style={{ display: userSettings ? 'block' : 'none' }}>
-        <EditUserModal
-          name={name}
-          username={username}
-          description={description}
-          // closeHref={currentWorkspaceRoute.$}
-          onClose={() => setUserSettings(false)}
-          onChangeName={(newName) => {
-            setName(newName);
-            updateUser({
-              props: {
-                name: newName,
-              },
-            }).catch((err) => {
-              console.error('Failed to update user. Error:', err);
-              toast('Could not change your name', 'error');
-            });
-          }}
-          onChangeUsername={async (newUsername) => {
-            const data = await setUsernameMutation({
-              props: {
-                username: newUsername,
-              },
-            });
-            if (data) {
-              const { setUsername: usenameChangeSuccessful } = data;
-              if (usenameChangeSuccessful) {
-                toast(`You are now ${newUsername}`, 'success');
-                setUsername(newUsername);
-              } else {
-                toast(`Username ${newUsername} is already taken`, 'error');
-              }
+      <EditUserModal
+        name={name}
+        username={username}
+        description={description}
+        // closeHref={currentWorkspaceRoute.$}
+        onChangeName={(newName) => {
+          setName(newName);
+          updateUser({
+            props: {
+              name: newName,
+            },
+          }).catch((err) => {
+            console.error('Failed to update user. Error:', err);
+            toast('Could not change your name', 'error');
+          });
+        }}
+        onChangeUsername={async (newUsername) => {
+          const data = await setUsernameMutation({
+            props: {
+              username: newUsername,
+            },
+          });
+          if (data) {
+            const { setUsername: usenameChangeSuccessful } = data;
+            if (usenameChangeSuccessful) {
+              toast(`You are now ${newUsername}`, 'success');
+              setUsername(newUsername);
+            } else {
+              toast(`Username ${newUsername} is already taken`, 'error');
             }
-          }}
-          onChangeDescription={async (newDescription) => {
-            const data = await updateUser({
-              props: {
-                description: newDescription,
-              },
-            });
-            if (data) {
-              setDescription(newDescription);
-            }
-          }}
-        />
-      </div>
+          }
+        }}
+        onChangeDescription={async (newDescription) => {
+          const data = await updateUser({
+            props: {
+              description: newDescription,
+            },
+          });
+          if (data) {
+            setDescription(newDescription);
+          }
+        }}
+      />
     </>
   );
 };
