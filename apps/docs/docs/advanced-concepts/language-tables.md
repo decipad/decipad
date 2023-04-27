@@ -118,8 +118,8 @@ Table = {
   Column2 = previous(0, Column1)
 }
 ==> {
-  Column1 = [1, 2, 3, 4]
-  Column2 = [0, 1, 2, 3]
+  Column1 = [ 1, 2, 3, 4 ],
+  Column2 = [ 0, 1, 2, 3 ]
 }
 ```
 
