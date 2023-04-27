@@ -14,6 +14,7 @@ import {
   DateResult,
   DefaultFunctionResult,
   NumberResult,
+  PendingResult,
 } from '../../atoms';
 import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
@@ -92,6 +93,10 @@ const getResultMatchers = (): ResultMatcher[] => [
       type.kind === 'type-error' && variant === 'inline',
   },
   {
+    component: PendingResult,
+    match: ({ type }) => type.kind === 'pending',
+  },
+  {
     component: AnyResult,
     match: ({ type }) => type.kind === 'anything' || type.kind === 'nothing',
   },
@@ -115,7 +120,7 @@ export function CodeResult<T extends SerializedTypeKind>(
   const ResultComponent = getResultComponent({ value, variant, type, element });
 
   // Does not present result when result is not present, except for type errors.
-  if (value == null && type.kind !== 'type-error') {
+  if (value == null && type.kind !== 'type-error' && type.kind !== 'date') {
     return null;
   }
 

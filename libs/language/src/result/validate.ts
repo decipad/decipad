@@ -43,8 +43,11 @@ function validate(
           `invalid date specificity ${type.date}`
         ) &&
         getTrue(
-          typeof value === 'bigint' || value instanceof DeciNumber,
-          'expected date to be represented as a bigint'
+          typeof value === 'symbol' ||
+            typeof value === 'bigint' ||
+            value === undefined ||
+            value instanceof DeciNumber,
+          'expected date to be represented as a bigint or undefined'
         )
       );
     }
@@ -84,6 +87,9 @@ function validate(
         type.rowCellTypes,
         getArray(value as Interpreter.ResultRow)
       ).every(([type, value]) => validate(type, value));
+    }
+    case 'pending': {
+      return getTrue(value === Unknown, 'expected Unknown');
     }
     case 'nothing': {
       return getTrue(value == null || value === Unknown, 'expected no value');

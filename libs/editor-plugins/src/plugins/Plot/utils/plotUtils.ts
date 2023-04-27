@@ -84,7 +84,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
   ].filter(Boolean);
 }
 
-function displayTimeUnitType(type: SerializedType): TimeUnit {
+function displayTimeUnitType(type: SerializedType): TimeUnit | undefined {
   if (type.kind !== 'date') {
     throw new Error('expected column to be of date type');
   }
@@ -111,6 +111,7 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
       return 'utcyearmonthdatehoursminutesseconds';
     }
   }
+  return undefined;
 }
 
 export function encodingFor(
@@ -202,9 +203,20 @@ export function specFromType(
       field: encoding.x?.field,
       type: 'nominal',
       title: '',
+    };
+  }
+
+  //
+  // all charts of comparable type need this,
+  // but unlike above this is not specific
+  // to ones that have a y2 column name
+  //
+  if (comparableChartTypes.includes(displayProps.markType)) {
+    encoding.x = {
+      ...encoding.x,
       axis: {
         labelAngle: 0,
-        labelLimit: 100,
+        labelOverlap: true,
       },
     };
   }

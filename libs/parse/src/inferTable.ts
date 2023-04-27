@@ -1,4 +1,5 @@
 import type { Computer, Result, SerializedType } from '@decipad/computer';
+import { cleanDate } from '@decipad/computer';
 import { varNamify } from '@decipad/utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
@@ -38,10 +39,13 @@ const columnToValue = (
     switch (type?.kind) {
       case 'number':
         return fasterNumber(elem as string | number);
-      case 'date':
-        return BigInt(
-          parseDate(elem as string, type.date)?.date.getTime() ?? 0
-        );
+      case 'date': {
+        const parsed = parseDate(elem as string, type.date);
+        if (!parsed) {
+          return undefined;
+        }
+        return cleanDate(BigInt(parsed.date.getTime()), type.date);
+      }
       case 'string':
         return (elem as string) ?? '';
       case 'boolean':
@@ -75,7 +79,6 @@ export const inferTable = (
         userType: options.columnTypeCoercions?.[colIndex],
       })
   );
-  const value = tableToValue(columnTypes, columnValues);
 
   return {
     type: {
@@ -84,6 +87,6 @@ export const inferTable = (
       columnNames,
       indexName: columnNames[0],
     },
-    value,
+    value: tableToValue(columnTypes, columnValues),
   };
 };
