@@ -1,6 +1,12 @@
-import DeciNumber, { ZERO } from '@decipad/number';
+import { ZERO } from '@decipad/number';
 import type { BuiltinSpec } from '../interfaces';
-import { Value, fromJS, isColumnLike } from '../../value';
+import {
+  Scalar,
+  Value,
+  fromJS,
+  getColumnLike,
+  isColumnLike,
+} from '../../value';
 import { coherceToFraction } from '../../utils/coherceToFraction';
 
 export const reducerOperators: { [fname: string]: BuiltinSpec } = {
@@ -9,7 +15,13 @@ export const reducerOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 1,
     argCardinalities: [2],
     isReducer: true,
-    fn: ([nums]: DeciNumber[][]) => nums.reduce((a, b) => a.add(b), ZERO),
+    fnValues: async ([nums]) => {
+      let acc = ZERO;
+      for await (const v of getColumnLike(nums).values()) {
+        acc = acc.add(coherceToFraction(coherceToFraction(await v.getData())));
+      }
+      return Scalar.fromValue(acc);
+    },
     functionSignature: 'column<number:R> -> R',
     explanation: 'Adds all the elements of a column.`',
     formulaGroup: 'Columns',

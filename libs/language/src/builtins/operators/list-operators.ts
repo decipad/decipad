@@ -110,9 +110,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     fnValues: ([a]) => {
-      return Column.fromGenerator((start, end) => {
+      return Column.fromGenerator(() => {
         let previous = ZERO;
-        return map(getColumnLike(a).values(start, end), async (item) => {
+        return map(getColumnLike(a).values(), async (item) => {
           const current = getInstanceof(await item.getData(), DeciNumber);
           const next = current.sub(previous);
           previous = current;

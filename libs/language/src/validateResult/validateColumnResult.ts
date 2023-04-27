@@ -4,6 +4,7 @@ import { SerializedTypes } from '../type';
 import { Validate } from './types';
 
 const isTesting = process.env.JEST_WORKER_ID;
+
 export const validateColumnResult = (
   type: SerializedTypes.Column | SerializedTypes.MaterializedColumn,
   value: ResultGenerator | null | undefined,

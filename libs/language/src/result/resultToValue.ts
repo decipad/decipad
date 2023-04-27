@@ -14,6 +14,9 @@ import {
   ResultMaterializedColumn,
   ResultMaterializedTable,
 } from '../interpreter/interpreter-types';
+import { ValueGeneratorFunction } from '../value/types';
+
+const isTesting = process.env.JEST_WORKER_ID;
 
 export const resultToValue = async (result: Result.Result): Promise<Value> => {
   const { type, value } = result;
@@ -61,30 +64,37 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       return Table.fromNamedColumns(columns, tableType.columnNames);
     }
 
+    case 'column':
     case 'materialized-column': {
-      const columnValue = value as ResultMaterializedColumn;
-      if (columnValue == null) {
-        return Column.fromValues([fromJS(0)]);
-      }
-      const columnType = type as SerializedTypes.MaterializedColumn;
-      const columnGen = (start?: number, end?: number) =>
-        map(
-          from(columnValue.slice(start, end)),
-          async (cell: Result.OneResult) =>
-            resultToValue({ type: columnType.cellType, value: cell })
-        );
-      return Column.fromGenerator(columnGen);
-    }
-    case 'column': {
-      const columnValue = value as ResultColumn;
+      const columnValue = value as ResultColumn | ResultMaterializedColumn;
       if (columnValue == null) {
         return Column.fromValues([fromJS(0)]);
       }
       const columnType = type as SerializedTypes.Column;
-      const columnGen = (start?: number, end?: number) =>
-        map(columnValue(start, end), async (cell: Result.OneResult) =>
-          resultToValue({ type: columnType.cellType, value: cell })
-        );
+      let columnGen: ValueGeneratorFunction;
+      if (typeof columnValue === 'function') {
+        if (!isTesting && type.kind === 'materialized-column') {
+          console.warn(
+            'Warning: detected a materialized column that is not materialized'
+          );
+        }
+        columnGen = (start?: number, end?: number) =>
+          map(columnValue(start, end), async (cell: Result.OneResult) =>
+            resultToValue({ type: columnType.cellType, value: cell })
+          );
+      } else if (Array.isArray(columnValue)) {
+        if (!isTesting && type.kind === 'column') {
+          console.warn('Warning: detected a column that is materialized');
+        }
+        columnGen = (start?: number, end?: number) =>
+          map(
+            from(columnValue.slice(start, end)),
+            async (cell: Result.OneResult) =>
+              resultToValue({ type: columnType.cellType, value: cell })
+          );
+      } else {
+        throw new Error(`panic: got invalid column: ${typeof value}`);
+      }
       return Column.fromGenerator(columnGen);
     }
 
