@@ -1,6 +1,6 @@
 import { getDefined } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
-import DeciNumber, { ZERO } from '@decipad/number';
+import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import {
   Value,
   Table,
@@ -12,7 +12,7 @@ import {
   Column,
   Scalar,
 } from '../../value';
-import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
+import { createConcatenatedColumn } from '../../lazy';
 import { Type, buildType as t } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 import {
@@ -109,8 +109,9 @@ export const listOperators: Record<string, BuiltinSpec> = {
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: ([a]) => {
-      return Column.fromGenerator(() => {
+    noAutoconvert: true,
+    fnValues: ([a]) =>
+      Column.fromGenerator(() => {
         let previous = ZERO;
         return map(getColumnLike(a).values(), async (item) => {
           const current = getInstanceof(await item.getData(), DeciNumber);
@@ -118,8 +119,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
           previous = current;
           return Scalar.fromValue(next);
         });
-      });
-    },
+      }),
     functionSignature: 'column<number>:A -> A',
     explanation: 'Increments between values in a column.',
     syntax: 'stepgrowth(Table.Column)',
@@ -129,11 +129,21 @@ export const listOperators: Record<string, BuiltinSpec> = {
   grow: {
     argCount: 3,
     argCardinalities: [1, 1, 2],
-    fn: ([initial, growthRate, { length }]) =>
-      Array.from({ length }, (_, i) => {
-        const growth = (1 + growthRate) ** i;
-        return initial * growth;
-      }),
+    noAutoconvert: true,
+    fnValues: async ([_initial, _growthRate, it]) => {
+      const initial = getInstanceof(await _initial.getData(), DeciNumber);
+      const growthRate = getInstanceof(
+        await _growthRate.getData(),
+        DeciNumber
+      ).add(ONE);
+      return Column.fromGenerator(() =>
+        map(getColumnLike(it).values(), (_v, i) => {
+          const growth = growthRate.pow(N(i));
+          const grown = initial.mul(growth);
+          return Scalar.fromValue(grown);
+        })
+      );
+    },
     functor: async ([initial, growthRate, period]) =>
       (
         await Type.combine(

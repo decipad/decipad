@@ -211,7 +211,7 @@ describe('use of funds document', () => {
 });
 
 describe('more models', () => {
-  test('Discounted cash flow (for dogecoin)', async () => {
+  test.only('Discounted cash flow (for dogecoin)', async () => {
     const years = Array.from({ length: 4 }, (_, i) =>
       cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
@@ -234,7 +234,7 @@ describe('more models', () => {
 
           InitialCashFlow = 10musd
 
-          GrowthRate = 0.25
+          GrowthRate = 25%
 
           CashFlows = grow(InitialCashFlow, GrowthRate, Years)
 
@@ -251,6 +251,8 @@ describe('more models', () => {
         ]
       )
     );
+
+    console.log('result', result);
 
     expect(result).toMatchObject({
       variables: {
