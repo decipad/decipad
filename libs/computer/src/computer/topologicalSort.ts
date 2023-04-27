@@ -58,6 +58,7 @@ const drawEdges = (
   namespaces: TableNamespaces
 ): void => {
   const deps = dependencies(node.value.block, namespaces);
+  // Filter out builtin functions etc.
   let edges = deps.flatMap((dep) => allNodes.get(dep)).filter(Boolean);
   const { entity } = node;
   if (entity != null) {
@@ -125,6 +126,14 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     drawEdges(node, identifiersToNode, depNamespaces);
   }
 
+  // Useful for debugging
+  // console.log(
+  //   'NODES',
+  //   nodes.map((x) => ({
+  //     entity: x.entity,
+  //     edges: x.edges?.map((y) => y.entity),
+  //   }))
+  // );
   for (const node of nodes) {
     visit(node);
   }
