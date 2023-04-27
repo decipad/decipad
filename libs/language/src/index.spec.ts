@@ -1768,7 +1768,7 @@ describe('unit conversion', () => {
     });
   });
 
-  it.only('can work accross multi-dimensional operations (1)', async () => {
+  it('can work accross multi-dimensional operations (1)', async () => {
     expect(
       await runCode(`
         Animals = {

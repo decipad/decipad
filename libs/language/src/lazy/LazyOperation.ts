@@ -73,7 +73,10 @@ const LazyOperation = implementColumnLike(
               );
             });
 
-            return arg.lowLevelGet(...keysForThisArg);
+            return arg.lowLevelGet(...keysForThisArg).catch((err) => {
+              console.log('LazyOp arg.lowLevelGet error', err, arg);
+              throw err;
+            });
           } else {
             return Promise.resolve(arg);
           }

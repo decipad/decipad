@@ -50,22 +50,22 @@ export const createLazyAtIndex = async (
   return new LazyAtIndex(innerHC, index);
 };
 
+async function* values(self: ColumnLikeValue, start = 0, end = Infinity) {
+  const rowCount = Math.min(await self.rowCount(), end);
+  for (let index = start; index < rowCount; index++) {
+    // eslint-disable-next-line no-await-in-loop
+    yield (await self.atIndex(index)) as Value;
+  }
+}
+
 /**
  * Extend hypercube-like class `Cls` such that it implements the `ColumnLike` interface
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
-    values = async function* valuesFn(
-      this: ColumnLikeMixin,
-      start = 0,
-      end = Infinity
-    ) {
-      const rowCount = Math.min(await this.rowCount(), end);
-      for (let index = start; index < rowCount; index++) {
-        // eslint-disable-next-line no-await-in-loop
-        yield await this.atIndex(index);
-      }
-    };
+    values(start = 0, end = Infinity): AsyncGenerator<Value> {
+      return values(this, start, end);
+    }
 
     async rowCount() {
       const firstDim = getDefined(

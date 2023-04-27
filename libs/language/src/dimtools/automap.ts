@@ -116,7 +116,7 @@ export const automapValues = async (
       argTypes,
       expectedCardinalities
     );
-    const mapFnAndTypes = (values: Value.Value[]) =>
+    const mapFnAndTypes = async (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
     return createLazyOperation(mapFnAndTypes, argValues, argTypes);
@@ -173,14 +173,14 @@ export const automapValuesForReducer = async (
       argValue,
       'reducers always take columnar arguments'
     );
-    return Value.Column.fromGenerator((start?: number, end?: number) =>
-      map(argCol.values(start, end), async (v) => {
+    return Value.Column.fromGenerator((start?: number, end?: number) => {
+      return map(argCol.values(start, end), async (v) => {
         return automapValuesForReducer(
           await argType.reduced(),
           Value.getColumnLike(v),
           mapFn
         );
-      })
-    );
+      });
+    });
   }
 };

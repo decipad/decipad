@@ -215,6 +215,7 @@ export class Column implements ColumnLikeValue {
   }
 
   values(start = 0, end = Infinity) {
+    console.log('COLUMN values', { start, end });
     return from(this._values.slice(start, end));
   }
 
@@ -258,7 +259,12 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   async lowLevelGet(...keys: number[]) {
-    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1)).catch(
+      (err) => {
+        console.error('GeneratorColumn lowLevelGet error', err, this.gen);
+        throw err;
+      }
+    );
   }
 
   async atIndex(i: number): Promise<Value | undefined> {
