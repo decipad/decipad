@@ -1,9 +1,9 @@
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
-import { Icons } from '../../Icons';
 import { formatResultPreview } from '@decipad/format';
 import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { DragHandle } from 'libs/ui/src/icons';
 
 function Variable({ blockId, onDragStart, onDragEnd }: any) {
   const computer = useComputer();
@@ -37,7 +37,9 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
           <CodeResult {...result.result} variant="inline" />
         </span>
       </p>
-      <Icons type="drag" />
+      <button css={drag_btn}>
+        <DragHandle />
+      </button>
     </div>
   );
 }
@@ -107,5 +109,11 @@ const titleStyles = css(
   setCssVar('currentTextColor', cssVar('weakTextColor')),
   { padding: '4px 2px' }
 );
+
+const drag_btn = css({
+  height: '12px',
+  width: '12px',
+  cursor: 'grab',
+});
 
 export default FormulaList;

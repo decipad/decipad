@@ -18,6 +18,7 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
           },
 
           '[data-slate-editor]': {
+            width: '100%',
             maxWidth: slimBlockWidth,
             margin: '50px auto',
             zIndex: 1,

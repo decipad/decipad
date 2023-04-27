@@ -42,7 +42,7 @@ interface NotebookPageProps {
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
-  notebookIcon,
+  // notebookIcon,
   notebook,
 }) => {
   return (

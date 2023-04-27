@@ -19,6 +19,7 @@ import {
   Chat,
   LightBulb,
 } from '../../icons';
+import { useLocation } from 'react-router-dom';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
@@ -38,8 +39,11 @@ const menuItemSmallTextStyles = css(
 const helpMenuStyles = css({
   position: 'fixed',
   bottom: '16px',
-  right: '16px',
   zIndex: 2,
+
+  '@media (max-width: 1080px)': {
+    right: '16px',
+  },
 });
 
 const pulse = keyframes`
@@ -181,13 +185,23 @@ export const HelpMenu = ({
   onSelectSupport,
   onSelectFeedback,
 }: HelpMenuProps) => {
+  const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
+
   return (
     <MenuList
       root
       dropdown
       trigger={
-        <div css={[helpMenuStyles, hideOnPrint]}>
+        <div
+          css={[
+            helpMenuStyles,
+            hideOnPrint,
+            location.pathname.includes('/w/')
+              ? { right: '16px' }
+              : { right: '416px' },
+          ]}
+        >
           <HelpButton />
         </div>
       }

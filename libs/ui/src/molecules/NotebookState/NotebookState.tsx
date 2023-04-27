@@ -223,7 +223,11 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right: !authed ? '14px' : '80px',
+          right: !authed ? '416px' : '480px',
+
+          '@media (max-width: 1080px)': {
+            right: !authed ? '16px' : '80px',
+          },
         },
         !canUndo && readOnly && { display: 'none' },
       ]}

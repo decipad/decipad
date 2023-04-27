@@ -154,7 +154,7 @@ export const execute = ({
 
   let newElementPath: Path;
 
-  // if the action is excuted from the dynamic sidebar, we don't want to delete the text
+  // if the action is executed from the dynamic sidebar, we don't want to delete the current active block
   if (sidebar) {
     return focusAndSetSelection(editor, [path[0] + 1]);
   }
