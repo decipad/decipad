@@ -1,8 +1,8 @@
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { formatResultPreview } from '@decipad/format';
-import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { DragHandle } from 'libs/ui/src/icons';
 
 function Variable({ blockId, onDragStart, onDragEnd }: any) {
@@ -18,6 +18,7 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
   if (!result?.result) {
     return null;
   }
+
   const asText = formatResultPreview(result.result);
 
   return (
@@ -66,6 +67,7 @@ function FormulaList({ items, onDragStart, onDragEnd }: any) {
             {i !== variables.length - 1 && <div css={divider}></div>}
           </div>
         ))}
+        {variables.length === 0 && <p css={no_formulas}>No formulas found</p>}
       </div>
     </div>
   );
@@ -114,6 +116,12 @@ const drag_btn = css({
   height: '12px',
   width: '12px',
   cursor: 'grab',
+});
+
+const no_formulas = css({
+  padding: '15px',
+  textAlign: 'center',
+  fontSize: '14px',
 });
 
 export default FormulaList;

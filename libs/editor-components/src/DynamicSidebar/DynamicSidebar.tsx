@@ -1,14 +1,3 @@
-import { MyElement, useTEditorRef } from '@decipad/editor-types';
-import { onDragStartSmartRef } from '@decipad/editor-utils';
-import {
-  EditorChangeContext,
-  useComputer,
-  useEditorChange,
-  useIsEditorReadOnly,
-} from '@decipad/react-contexts';
-
-import { NumberCatalog as UINumberCatalog, cssVar } from '@decipad/ui';
-
 import {
   ComponentProps,
   useContext,
@@ -16,7 +5,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-
 import { dequal } from 'dequal';
 import {
   combineLatestWith,
@@ -27,8 +15,19 @@ import {
   map,
   of,
 } from 'rxjs';
+import { Path } from 'slate';
 
 import { css } from '@emotion/react';
+import { getNode, isElement } from '@udecode/plate';
+import { MyElement, useTEditorRef } from '@decipad/editor-types';
+import { onDragStartSmartRef } from '@decipad/editor-utils';
+import {
+  EditorChangeContext,
+  useComputer,
+  useEditorChange,
+  useIsEditorReadOnly,
+} from '@decipad/react-contexts';
+import { NumberCatalog as UINumberCatalog, cssVar } from '@decipad/ui';
 
 import { useOnDragEnd } from '../utils/useDnd';
 import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
@@ -36,9 +35,6 @@ import { catalogItems } from '../NumberCatalog/catalogItems';
 import { toVar } from '../NumberCatalog/toVar';
 
 import Modelling from './Modelling/Modelling';
-
-import { getNode, isElement } from '@udecode/plate';
-import { Path } from 'slate';
 import Insert from './Insert/Insert';
 
 const debounceEditorChangesMs: number = 1_000;
@@ -135,6 +131,7 @@ export const DynamicSidebar = () => {
           {view === 'Modelling' && (
             <Modelling
               items={items}
+              search={search}
               onDragStart={onDragStart}
               onDragEnd={onDragEnd}
             />

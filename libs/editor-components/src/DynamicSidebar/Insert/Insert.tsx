@@ -1,11 +1,11 @@
-import { InlineMenuGroup, InlineMenuItem } from '@decipad/ui';
-import { css } from '@emotion/react';
-import { groups } from 'libs/ui/src/templates/SlashCommandsMenu/SlashCommandsMenu';
 import { useMemo } from 'react';
 import { Path } from 'slate';
-import { execute } from '../../utils';
+import { InlineMenuGroup, InlineMenuItem } from '@decipad/ui';
+import { css } from '@emotion/react';
 import { MyEditor } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
+import { groups } from 'libs/ui/src/templates/SlashCommandsMenu/SlashCommandsMenu';
+import { execute } from '../../utils';
 
 const Insert = ({
   computer,

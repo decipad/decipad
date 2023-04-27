@@ -1,22 +1,37 @@
-import { css } from '@emotion/react';
-import FormulaList from './FormulaList/FormulaList';
-// import TableList from './TableList/TableList';
+import { useMemo } from 'react';
 
-function Modelling({ items, onDragStart, onDragEnd }: any) {
+import { css } from '@emotion/react';
+
+import FormulaList from './FormulaList/FormulaList';
+
+function Modelling({ search, items, onDragStart, onDragEnd }: any) {
+  const filteredItems = useMemo(() => {
+    const formulas = items;
+    if (!search) {
+      return formulas;
+    }
+
+    return formulas.filter((item: any) => {
+      return item.name.toLowerCase().includes(search.toLowerCase());
+    });
+  }, [search]);
+
+  console.log(search, items);
+
   return (
     <div css={fade_up}>
       <FormulaList
-        items={items}
+        items={filteredItems}
         onDragStart={onDragStart}
         onDragEnd={onDragEnd}
       />
-      {/* <TableList /> */}
     </div>
   );
 }
 
 const fade_up = css({
   animation: 'fade-up 0.3s ease',
+
   '@keyframes fade-up': {
     '0%': {
       opacity: '0',

@@ -1,6 +1,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
 import {
@@ -19,7 +20,6 @@ import {
   Chat,
   LightBulb,
 } from '../../icons';
-import { useLocation } from 'react-router-dom';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
