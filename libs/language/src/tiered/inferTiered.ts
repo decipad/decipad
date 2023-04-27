@@ -21,7 +21,7 @@ const inferTieredDef = async (
   ctx: Context,
   def: AST.TieredDef
 ): Promise<Type> => {
-  return ctx.stack.withPushSync(async () => {
+  return ctx.stack.withPush(async () => {
     ctx.stack.set('tier', initialType);
     ctx.stack.set('slice', initialType);
 
@@ -59,6 +59,7 @@ export const inferTiered = async (
   const types = await pSeries(
     tieredDefs.map((def) => async () => inferTieredDef(argTypeNumber, ctx, def))
   );
+  console.log(types.map((t) => t.unit));
   return cleanInferred(
     await types.reduce<PromiseOrType<Type>>(
       async (type, other) => (await type).sameAs(other),
