@@ -110,16 +110,15 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 1,
     argCardinalities: [2],
     fnValues: ([a]) => {
-      let previous = ZERO;
-      return Column.fromGenerator((start, end) =>
-        map(getColumnLike(a).values(start, end), async (item) => {
-          const next = getInstanceof(await item.getData(), DeciNumber).sub(
-            previous
-          );
-          previous = next;
+      return Column.fromGenerator((start, end) => {
+        let previous = ZERO;
+        return map(getColumnLike(a).values(start, end), async (item) => {
+          const current = getInstanceof(await item.getData(), DeciNumber);
+          const next = current.sub(previous);
+          previous = current;
           return Scalar.fromValue(next);
-        })
-      );
+        });
+      });
     },
     functionSignature: 'column<number>:A -> A',
     explanation: 'Increments between values in a column.',
