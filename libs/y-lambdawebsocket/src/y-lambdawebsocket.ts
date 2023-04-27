@@ -9,7 +9,7 @@ import { ws } from '@architect/functions';
 import { Observable } from 'lib0/observable';
 import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
-import { PromiseOrType, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { Subscription } from 'rxjs';
 import { awsRetry, retry } from '@decipad/retry';
 import { MessageSender, sender } from './send';
@@ -251,7 +251,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     );
   }
 
-  private lowLevelSend(message: string, to = this.connId): PromiseOrType<void> {
+  private async lowLevelSend(message: string, to = this.connId): Promise<void> {
     if (this.destroyed) {
       return;
     }

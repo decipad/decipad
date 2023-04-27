@@ -1,16 +1,15 @@
-import { PromiseOrType } from '@decipad/utils';
 import type { AST, Context, Type } from '..';
 import type { Realm } from '../interpreter';
 import type { Value } from '../value';
 
 import { directives } from './directives';
 
-export const expandDirectiveToType = (
+export const expandDirectiveToType = async (
   ctx: Context,
   root: AST.Directive
-): PromiseOrType<Type> => directives[root.args[0]].getType(ctx, root);
+): Promise<Type> => directives[root.args[0]].getType(ctx, root);
 
-export const expandDirectiveToValue = (
+export const expandDirectiveToValue = async (
   realm: Realm,
   root: AST.Directive
-): PromiseOrType<Value> => directives[root.args[0]].getValue(realm, root);
+): Promise<Value> => directives[root.args[0]].getValue(realm, root);

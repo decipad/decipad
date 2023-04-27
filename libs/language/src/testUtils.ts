@@ -147,7 +147,7 @@ export const objectToTableType = (
     columnNames: Object.keys(obj),
   });
 
-export const objectToTableValue = (obj: Record<string, FromJSArg[]>) => {
+export const objectToTableValue = async (obj: Record<string, FromJSArg[]>) => {
   const values = Object.values(obj).map((v) => fromJS(v));
 
   return Table.fromNamedColumns(values, Object.keys(obj)).getData();

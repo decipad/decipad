@@ -36,11 +36,13 @@ export async function autoconvertResult(
   return Promise.resolve(value);
 }
 
-export function autoconvertArguments(
+export async function autoconvertArguments(
   values: Value[],
   types: Type[]
 ): Promise<Value[]> {
   return Promise.all(
-    zip(values, types).map(([value, type]) => autoconvertArgument(value, type))
+    zip(values, types).map(async ([value, type]) =>
+      autoconvertArgument(value, type)
+    )
   );
 }

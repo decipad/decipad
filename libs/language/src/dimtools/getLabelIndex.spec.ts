@@ -7,8 +7,10 @@ it('does nothing by default', async () => {
 });
 
 it('validates indices before returning', async () => {
-  await expect(() => getLabelIndex(jsCol([1, 2, 3]), -2)).rejects.toThrow();
-  await expect(() =>
+  await expect(async () =>
+    getLabelIndex(jsCol([1, 2, 3]), -2)
+  ).rejects.toThrow();
+  await expect(async () =>
     getLabelIndex(jsCol([1, 2, 3]), null as unknown as number)
   ).rejects.toThrow();
 });

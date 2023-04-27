@@ -7,7 +7,7 @@ import { inferExpression, linkToAST } from '../infer';
 import { Context, pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 
-export const inferTable = (ctx: Context, table: AST.Table) => {
+export const inferTable = async (ctx: Context, table: AST.Table) => {
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
@@ -23,7 +23,7 @@ export const inferTable = (ctx: Context, table: AST.Table) => {
     return ret;
   }
 
-  const tableType = pushTableContext(ctx, tableName, async () => {
+  const tableType = await pushTableContext(ctx, tableName, async () => {
     ctx.stack.createNamespace(tableName, 'function');
 
     for (const tableItem of table.args.slice(1)) {
@@ -92,7 +92,7 @@ export async function inferTableColumn(
   return type;
 }
 
-export function inferTableColumnPerCell(
+export async function inferTableColumnPerCell(
   ctx: Context,
   otherColumns: Map<string, Type>,
   columnAst: AST.Expression

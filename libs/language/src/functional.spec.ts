@@ -18,7 +18,7 @@ expect.addSnapshotSerializer(typeSnapshotSerializer);
 // https://observablehq.com/d/0c4bca59558d2985
 describe('use of funds document', () => {
   it('Can MVP the use of funds document', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(`
       InitialInvestment = 300000
       IncomeTax = 20%
@@ -225,7 +225,7 @@ describe('more models', () => {
       },
     ];
 
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCodeForVariables(
         `
           DiscountRate = 0.25
@@ -282,7 +282,7 @@ describe('more models', () => {
       cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           InitialInvestment = 5 thousand eur
@@ -315,7 +315,7 @@ describe('more models', () => {
   });
 
   test('burn spare cash in the supermarket', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           cash = 6.15 GBP
@@ -340,7 +340,7 @@ describe('more models', () => {
 describe('Use cases', () => {
   // https://www.notion.so/decipad/Funding-Needs-037c7eaec6304b029acc74efd734df57
   test('funding needs', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCodeForVariables(
         `
         MonthlyExpenses = 130000 eur
@@ -470,7 +470,7 @@ ${'' /* Get capital needed */}
   });
 
   test('Cars', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           Cars = {
@@ -586,7 +586,7 @@ ${'' /* Get capital needed */}
   });
 
   test('rockets', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       evaluateForVariables(
         `
           Mass = 0.05398 kg
@@ -857,7 +857,7 @@ ${'' /* Get capital needed */}
 
   describe('SaaS growth', () => {
     it('does not hang up converting monthly to yearly rates', async () => {
-      const p = ptime(() =>
+      const p = ptime(async () =>
         runCode(`
         ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
         ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR

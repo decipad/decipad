@@ -105,7 +105,7 @@ export class Type {
     return notErrored ?? types[0];
   }
 
-  mapType(fn: (t: Type) => PromiseOrType<Type>) {
+  async mapType(fn: (t: Type) => PromiseOrType<Type>): Promise<Type> {
     if (this.errorCause) {
       return this;
     } else {
@@ -129,78 +129,78 @@ export class Type {
     }
   }
 
-  expected(expected: Type | string): PromiseOrType<Type> {
+  async expected(expected: Type | string): Promise<Type> {
     return this.mapType(() =>
       this.withErrorCause(InferError.expectedButGot(expected, this))
     );
   }
 
   // Type assertions -- these return a new type possibly with an error
-  sameAs(other: Type | Promise<Type>): PromiseOrType<Type> {
+  async sameAs(other: Type | Promise<Type>): Promise<Type> {
     return sameAs(this, other);
   }
 
-  isScalar(type: PrimitiveTypeName): PromiseOrType<Type> {
+  async isScalar(type: PrimitiveTypeName): Promise<Type> {
     return isScalar(this, type);
   }
 
-  isColumn(): Promise<Type> | Type {
+  async isColumn(): Promise<Type> {
     return isColumn(this);
   }
 
-  isTable(): Promise<Type> | Type {
+  async isTable(): Promise<Type> {
     return isTable(this);
   }
 
-  isTableOrRow(): Promise<Type> | Type {
+  async isTableOrRow(): Promise<Type> {
     return isTableOrRow(this);
   }
 
-  reduced(): Promise<Type> | Type {
+  async reduced(): Promise<Type> {
     return reduced(this);
   }
 
-  reducedToLowest(): Promise<Type> | Type {
+  async reducedToLowest(): Promise<Type> {
     return reducedToLowest(this);
   }
 
-  withAtParentIndex(): Promise<Type> | Type {
+  async withAtParentIndex(): Promise<Type> {
     return withAtParentIndex(this);
   }
 
-  withMinimumColumnCount(colCount = 1): PromiseOrType<Type> {
+  async withMinimumColumnCount(colCount = 1): Promise<Type> {
     return withMinimumColumnCount(this, colCount);
   }
 
-  isPrimitive(): PromiseOrType<Type> {
+  async isPrimitive(): Promise<Type> {
     return isPrimitive(this);
   }
 
-  isRange(): PromiseOrType<Type> {
+  async isRange(): Promise<Type> {
     return isRange(this);
   }
 
-  getRangeOf(): PromiseOrType<Type> {
+  async getRangeOf(): Promise<Type> {
     return getRangeOf(this);
   }
 
-  isTimeQuantity(): PromiseOrType<Type> {
+  async isTimeQuantity(): Promise<Type> {
     return isTimeQuantity(this);
   }
 
-  isDate(specificity?: Time.Specificity): PromiseOrType<Type> {
+  async isDate(specificity?: Time.Specificity): Promise<Type> {
     return isDate(this, specificity);
   }
 
-  multiplyUnit(withUnits: Unit[] | null): PromiseOrType<Type> {
+  async multiplyUnit(withUnits: Unit[] | null): Promise<Type> {
     return multiplyUnit(this, withUnits);
   }
 
-  divideUnit(divideBy: Unit[] | number | null): PromiseOrType<Type> {
+  async divideUnit(divideBy: Unit[] | number | null): Promise<Type> {
     return divideUnit(this, divideBy);
   }
 
-  sharePercentage(other: Type): PromiseOrType<Type> {
+  async sharePercentage(other: Type): Promise<Type> {
     return sharePercentage(this, other);
   }
 }

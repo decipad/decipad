@@ -33,7 +33,7 @@ const LazyAtIndex = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    lowLevelGet(...indices: number[]) {
+    async lowLevelGet(...indices: number[]) {
       return this.innerHC.lowLevelGet(this.index, ...indices);
     }
   }
@@ -83,7 +83,7 @@ export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
       }
     }
 
-    getData(): Promise<Result.OneResult> {
+    async getData(): Promise<Result.OneResult> {
       return materialize(this);
     }
   };

@@ -1,12 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import {
-  unzip,
-  AnyMapping,
-  anyMappingToMap,
-  getDefined,
-  PromiseOrType,
-} from '@decipad/utils';
+import { unzip, AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
 import {
   MappedColumn as MappedColumnBase,
   FilteredColumn as FilteredColumnBase,
@@ -32,7 +26,7 @@ import { columnValueToValueGeneratorFunction } from './columnValueToValueGenerat
 import { OneResult } from '../result';
 
 export const UnknownValue: Value = {
-  getData() {
+  async getData() {
     return Promise.resolve(Unknown);
   },
 };
@@ -70,7 +64,7 @@ export class NumberValue implements Value {
     }
   }
 
-  getData() {
+  async getData() {
     return Promise.resolve(this.value);
   }
 
@@ -89,7 +83,7 @@ export class StringValue implements Value {
     return new StringValue(value);
   }
 
-  getData() {
+  async getData() {
     return Promise.resolve(this.value);
   }
 }
@@ -104,7 +98,7 @@ export class BooleanValue implements Value {
     return new BooleanValue(value);
   }
 
-  getData() {
+  async getData() {
     return Promise.resolve(this.value);
   }
 }
@@ -125,7 +119,7 @@ export class DateValue implements Value {
     return new DateValue(cleanDate(date, specificity), specificity);
   }
 
-  getData() {
+  async getData() {
     return Promise.resolve(this.moment);
   }
 
@@ -224,17 +218,17 @@ export class Column implements ColumnLikeValue {
     return from(this._values.slice(start, end));
   }
 
-  rowCount() {
+  async rowCount() {
     return Promise.resolve(this._values.length);
   }
 
-  atIndex(i: number): Promise<Value> {
+  async atIndex(i: number): Promise<Value> {
     return Promise.resolve(
       getDefined(this._values[i], `no value in position ${i}`)
     );
   }
 
-  getData(): Promise<OneResult> {
+  async getData(): Promise<OneResult> {
     return Promise.resolve(columnValueToResultValue(this));
   }
 }
@@ -259,18 +253,18 @@ export class GeneratorColumn implements ColumnLikeValue {
     }
   }
 
-  getData(): Promise<OneResult> {
-    return Promise.resolve(columnValueToResultValue(this));
+  async getData(): Promise<OneResult> {
+    return columnValueToResultValue(this);
   }
 
   async lowLevelGet(...keys: number[]) {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
-  atIndex(i: number): Promise<Value | undefined> {
+  async atIndex(i: number): Promise<Value | undefined> {
     return firstOrUndefined(this.values(i, i + 1));
   }
-  rowCount(): Promise<number> {
+  async rowCount(): Promise<number> {
     return count(this.values());
   }
 
@@ -296,8 +290,8 @@ export class MappedColumn
     this.sourceColumn = source;
   }
 
-  getData(): Promise<Result.OneResult> {
-    return Promise.resolve(columnValueToResultValue(this));
+  async getData(): Promise<Result.OneResult> {
+    return columnValueToResultValue(this);
   }
 
   async lowLevelGet(...keys: number[]) {
@@ -327,7 +321,7 @@ export class MappedColumn
     );
   }
 
-  indexToLabelIndex(mappedIndex: number) {
+  async indexToLabelIndex(mappedIndex: number) {
     return getLabelIndex(this.sourceColumn, this.map[mappedIndex]);
   }
 }
@@ -343,16 +337,12 @@ export class FilteredColumn
     this.sourceColumn2 = column;
   }
 
-  getData(): Promise<Result.OneResult> {
-    return Promise.resolve(columnValueToResultValue(this));
+  async getData(): Promise<Result.OneResult> {
+    return columnValueToResultValue(this);
   }
 
-  private async _lowLevelGet(...keys: number[]) {
+  async lowLevelGet(...keys: number[]) {
     return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
-  }
-
-  public lowLevelGet(...keys: number[]) {
-    return this._lowLevelGet(...keys);
   }
 
   async dimensions() {
@@ -375,7 +365,7 @@ export class FilteredColumn
     return new FilteredColumn(column, map);
   }
 
-  indexToLabelIndex(filteredIndex: number) {
+  async indexToLabelIndex(filteredIndex: number) {
     const sourceIndex = this.getSourceIndex(filteredIndex);
     return getLabelIndex(this.sourceColumn2, sourceIndex);
   }
@@ -397,7 +387,7 @@ export class Table implements Value {
     );
   }
 
-  tableRowCount(): PromiseOrType<number | undefined> {
+  async tableRowCount(): Promise<number | undefined> {
     return this.columns.at(0)?.rowCount();
   }
 
@@ -414,8 +404,8 @@ export class Table implements Value {
     return this.columns[index];
   }
 
-  getData(): Promise<Result.OneResult> {
-    return Promise.all(this.columns.map((column) => column.getData()));
+  async getData(): Promise<Result.OneResult> {
+    return Promise.all(this.columns.map(async (column) => column.getData()));
   }
 
   async mapColumns(
@@ -461,22 +451,24 @@ export class Row implements Value {
     return this.cells[index];
   }
 
-  getData() {
-    return Promise.all(this.cells.map((v) => v.getData()));
+  async getData() {
+    return Promise.all(this.cells.map(async (v) => v.getData()));
   }
 }
 
-type ValidFromJSArg = string | boolean | number | bigint | Date | DeciNumber;
-
-export type FromJSArg =
-  | symbol
-  | undefined
+type ValidFromJSArg =
+  | string
+  | boolean
+  | number
+  | bigint
+  | Date
+  | DeciNumber
   // eslint-disable-next-line @typescript-eslint/ban-types
-  | Function
-  | FromJSArg[]
-  | ValidFromJSArg;
+  | Function;
 
-const invalidTypes = new Set(['function', 'symbol']);
+export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
+
+const invalidTypes = new Set(['symbol']);
 
 const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   if (thing == null) {
@@ -493,11 +485,14 @@ export const fromJS = (thing: FromJSArg): Value => {
   if (!validateFromJsArg(thing)) {
     throw new TypeError(`invalid result ${thing?.toString()}`);
   }
+  if (typeof thing === 'function') {
+    return Column.fromGenerator(thing as ValueGeneratorFunction);
+  }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);
-  } else if (thing.length === 0) {
-    return Column.fromValues([], []);
-  } else {
-    return Column.fromValues(thing.map((t) => fromJS(t)));
   }
+  if (thing.length === 0) {
+    return Column.fromValues([], []);
+  }
+  return Column.fromValues(thing.map((t) => fromJS(t)));
 };

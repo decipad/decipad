@@ -30,7 +30,7 @@ export async function simpleExpressionEvaluate(
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
       const args = await Promise.all(
-        funcArgs.map((arg) => simpleExpressionEvaluate(realm, arg))
+        funcArgs.map(async (arg) => simpleExpressionEvaluate(realm, arg))
       );
       const argTypes = funcArgs.map((arg) =>
         getDefined(

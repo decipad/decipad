@@ -47,7 +47,7 @@ it('forbids tables inside functions', async () => {
 });
 
 describe('table with formulae', () => {
-  const testComputed = (expression: AST.Expression) =>
+  const testComputed = async (expression: AST.Expression) =>
     inferTableColumnPerCell(
       makeContext(),
       objectToMap({ OtherColumn: t.number() }),

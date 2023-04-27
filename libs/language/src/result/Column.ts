@@ -13,14 +13,14 @@ export class Column<T = Comparable> implements ColumnLike<T> {
   constructor(values: T[]) {
     this._values = values as ReadonlyArray<T>;
   }
-  atIndex(i: number) {
+  async atIndex(i: number) {
     return Promise.resolve(this._values[i] as T);
   }
 
   values(start = 0, end = Infinity) {
     return from(this._values.slice(start, end));
   }
-  rowCount() {
+  async rowCount() {
     return Promise.resolve(this._values.length);
   }
 

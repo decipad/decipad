@@ -22,7 +22,7 @@ const ConcatenatedColumn = implementColumnLike(
       this.column2 = column2;
     }
 
-    dimensions() {
+    async dimensions() {
       return Promise.resolve(this._dimensions);
     }
     setDimensions() {

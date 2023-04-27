@@ -53,7 +53,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       realm
     ): Promise<Value> => {
       const needleVal = await needle.getData();
-      const getNeedleIndexAtTable = (table: Table): Promise<number> => {
+      const getNeedleIndexAtTable = async (table: Table): Promise<number> => {
         const firstColumn = table.columns[0];
 
         return findIndex(
@@ -135,7 +135,9 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
       return Table.fromNamedColumns(
         await Promise.all(
-          zip(cols1, cols2).map(([c1, c2]) => createConcatenatedColumn(c1, c2))
+          zip(cols1, cols2).map(async ([c1, c2]) =>
+            createConcatenatedColumn(c1, c2)
+          )
         ),
         getDefined(columnNames)
       );

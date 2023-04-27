@@ -29,7 +29,7 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       const tableValue = value as ResultMaterializedTable;
       const tableType = type as SerializedTypes.MaterializedTable;
       const columns = await Promise.all(
-        tableType.columnTypes.map((columnType, index) => {
+        tableType.columnTypes.map(async (columnType, index) => {
           return resultToValue({
             type: {
               kind: 'materialized-column',
@@ -47,7 +47,7 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       const tableValue = value as ResultTable;
       const tableType = type as SerializedTypes.Table;
       const columns = await Promise.all(
-        tableType.columnTypes.map((columnType, index) => {
+        tableType.columnTypes.map(async (columnType, index) => {
           return resultToValue({
             type: {
               kind: 'column',
@@ -68,8 +68,10 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       }
       const columnType = type as SerializedTypes.MaterializedColumn;
       const columnGen = (start?: number, end?: number) =>
-        map(from(columnValue.slice(start, end)), (cell: Result.OneResult) =>
-          resultToValue({ type: columnType.cellType, value: cell })
+        map(
+          from(columnValue.slice(start, end)),
+          async (cell: Result.OneResult) =>
+            resultToValue({ type: columnType.cellType, value: cell })
         );
       return Column.fromGenerator(columnGen);
     }
@@ -80,7 +82,7 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       }
       const columnType = type as SerializedTypes.Column;
       const columnGen = (start?: number, end?: number) =>
-        map(columnValue(start, end), (cell: Result.OneResult) =>
+        map(columnValue(start, end), async (cell: Result.OneResult) =>
           resultToValue({ type: columnType.cellType, value: cell })
         );
       return Column.fromGenerator(columnGen);
@@ -120,7 +122,7 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       const rowType = type as SerializedTypes.Row;
       return Row.fromNamedCells(
         await Promise.all(
-          rowValue.map((cell, index) =>
+          rowValue.map(async (cell, index) =>
             resultToValue({ type: rowType.rowCellTypes[index], value: cell })
           )
         ),

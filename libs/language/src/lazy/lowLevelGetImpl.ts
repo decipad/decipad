@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { isColumnLike, Value } from '../value';
 
-export function lowLevelGet(
+export async function lowLevelGet(
   valueHere: Value | undefined,
   keys: number[]
 ): Promise<Value> {

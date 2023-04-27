@@ -16,7 +16,7 @@ const isPredicate = (exp: AST.Expression): boolean => {
   return false;
 };
 
-const inferTieredDef = (
+const inferTieredDef = async (
   initialType: Type,
   ctx: Context,
   def: AST.TieredDef
@@ -57,7 +57,7 @@ export const inferTiered = async (
     return t.impossible('tiered definitions are empty');
   }
   const types = await pSeries(
-    tieredDefs.map((def) => () => inferTieredDef(argTypeNumber, ctx, def))
+    tieredDefs.map((def) => async () => inferTieredDef(argTypeNumber, ctx, def))
   );
   return cleanInferred(
     await types.reduce<PromiseOrType<Type>>(

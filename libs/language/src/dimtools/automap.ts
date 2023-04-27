@@ -155,11 +155,11 @@ export const automapTypesForReducer = async (
   }
 };
 
-export const automapValuesForReducer = (
+export const automapValuesForReducer = async (
   argType: Type,
   argValue: Value.Value,
   mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>
-): PromiseOrType<Value.Value> => {
+): Promise<Value.Value> => {
   if (findInvalidCardinality([argType], [2])) {
     throw new Error('panic: cardinality is too low');
   }

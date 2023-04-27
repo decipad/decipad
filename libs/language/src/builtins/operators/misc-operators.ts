@@ -16,7 +16,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     argCount: 3,
     fnValues: async ([cond, then, otherwise]) =>
       (await cond.getData()) ? then : otherwise,
-    functor: ([cond, then, otherwise]) =>
+    functor: async ([cond, then, otherwise]) =>
       Type.combine(cond.isScalar('boolean'), otherwise.sameAs(then)),
     explanation: 'Select a result based on a condition.',
     formulaGroup: 'Conditions',
@@ -57,7 +57,8 @@ export const miscOperators: Record<string, BuiltinSpec> = {
             aDate <= bDate && getDefined(aEndDate) >= getDefined(bEndDate)
           );
         },
-        functor: ([a, b]) => Type.combine(a.isDate(), b.isDate(), t.boolean()),
+        functor: async ([a, b]) =>
+          Type.combine(a.isDate(), b.isDate(), t.boolean()),
       },
       {
         argTypes: ['range', 'date'],
@@ -73,7 +74,7 @@ export const miscOperators: Record<string, BuiltinSpec> = {
 
           return fromJS(startDate <= dateStart && endDate >= dateEnd);
         },
-        functor: ([range, date]) =>
+        functor: async ([range, date]) =>
           Type.combine(range.isRange(), date.isDate(), t.boolean()),
       },
     ]),

@@ -50,7 +50,7 @@ const internalCallBuiltinFunctor = (
       givenArguments,
       'panic: isReducer used in a function with multiple arguments'
     );
-    return automapTypesForReducer(onlyArg, (types: Type[]) =>
+    return automapTypesForReducer(onlyArg, async (types: Type[]) =>
       lowerDimFunctor(types, givenValues, context)
     );
   }
@@ -62,7 +62,7 @@ const internalCallBuiltinFunctor = (
   return automapTypes(
     givenArguments,
     async ([type, ...rest]) =>
-      (await Type.combine(type, ...rest)).mapType(() =>
+      (await Type.combine(type, ...rest)).mapType(async () =>
         getFunctor(op)([type, ...rest], givenValues, context)
       ),
     op.argCardinalities

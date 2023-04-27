@@ -24,7 +24,7 @@ describe('nesting', () => {
       fromJS(
         simpleCallback(
           ...(await Promise.all(
-            args.map((a) => getInstanceof(a, NumberValue).getData())
+            args.map(async (a) => getInstanceof(a, NumberValue).getData())
           ))
         )
       );

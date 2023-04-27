@@ -35,7 +35,7 @@ export async function evaluateMultidimAssignment(
 
   const assignee = await evaluate(realm, assigneeExp);
 
-  let getAssignee = (): Promise<Value> => Promise.resolve(assignee);
+  let getAssignee = async (): Promise<Value> => Promise.resolve(assignee);
   if (isColumnLike(assignee)) {
     // There must be one item for each match
     if ((await assignee.rowCount()) !== matchCount) {

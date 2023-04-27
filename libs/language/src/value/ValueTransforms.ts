@@ -20,7 +20,7 @@ export const unique = async (
 export const reverse = async (col: ColumnLikeValue): Promise<ColumnLikeValue> =>
   MappedColumn.fromColumnValueAndMap(col, await reverseMap(col));
 
-export const slice = (
+export const slice = async (
   col: ColumnLikeValue,
   begin: number,
   end: number

@@ -114,7 +114,9 @@ export const inferExpression = wrap(
       }
       case 'range': {
         const [start, end] = await pSeries(
-          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
+          expr.args.map(
+            (expr) => async () => inferExpression(ctx, getDefined(expr))
+          )
         );
         const pending = [start, end].find(typeIsPending);
         if (pending) {
@@ -144,7 +146,9 @@ export const inferExpression = wrap(
         const [firstCellNode, ...restCellNodes] = columnItems.args;
         const firstCellType = await inferExpression(ctx, firstCellNode);
         const restCellTypes = await pSeries(
-          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
+          restCellNodes.map(
+            (a) => async () => inferExpression(ctx, a, firstCellType)
+          )
         );
 
         // pending type is contagious

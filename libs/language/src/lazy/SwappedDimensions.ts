@@ -35,7 +35,7 @@ const SwappedDimensions = implementColumnLike(
       this.dominantDimensionIndex = dominantDimensionIndex;
     }
 
-    dimensions() {
+    async dimensions() {
       return Promise.resolve(getDefined(this._dimensions));
     }
 
@@ -43,7 +43,7 @@ const SwappedDimensions = implementColumnLike(
       this._dimensions = dimensions;
     }
 
-    lowLevelGet(...indices: number[]) {
+    async lowLevelGet(...indices: number[]) {
       return this.unswappedHC.lowLevelGet(
         ...undoChooseFirst(this.dominantDimensionIndex, indices)
       );

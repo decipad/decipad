@@ -94,7 +94,7 @@ describe('automapTypes', () => {
 
   /* eslint-disable-next-line jest/no-disabled-tests */
   it.skip('can automap types', async () => {
-    const total = ([a]: Type[]) => a.reduced();
+    const total = async ([a]: Type[]) => a.reduced();
 
     expect(await automapTypes([t.column(num)], total, [2])).toEqual(num);
 
@@ -105,7 +105,7 @@ describe('automapTypes', () => {
     expect(
       await automapTypes(
         [t.column(num), t.column(num)],
-        ([scalar, col]: Type[]) =>
+        async ([scalar, col]: Type[]) =>
           Type.combine(scalar.isScalar('number'), col.isColumn(), str),
         [1, 2]
       )
@@ -117,7 +117,7 @@ describe('automapTypes', () => {
   });
 
   it('Propagates errors from mapFn', async () => {
-    const cond = ([a, b, c]: Type[]) =>
+    const cond = async ([a, b, c]: Type[]) =>
       Type.combine(a.isScalar('boolean'), c.sameAs(b));
     const card = [1, 1, 1];
 
@@ -272,7 +272,7 @@ describe('automapValues', () => {
     `);
     expect(
       await materializeResult(
-        await Promise.all(calledOnValues.map((v) => v.getData()))
+        await Promise.all(calledOnValues.map(async (v) => v.getData()))
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -307,7 +307,9 @@ describe('automapValues', () => {
   describe('automapping', () => {
     const combine = async (values: Values.Value[]) =>
       Values.fromJS(
-        (await Promise.all(values.map((v) => v.getData()))).map(String).join('')
+        (await Promise.all(values.map(async (v) => v.getData())))
+          .map(String)
+          .join('')
       );
 
     it('does not map a column, if mapFn already takes that cardinality', async () => {

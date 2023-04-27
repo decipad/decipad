@@ -58,11 +58,10 @@ export const overloadBuiltin = (
     );
   }
 
-  // eslint-disable-next-line require-await
   const fnValues = async (values: Value[], types?: Type[]): Promise<Value> =>
     getOverload(values).fnValues(values, types);
 
-  const functor = (types: Type[]): PromiseOrType<Type> => {
+  const functor = async (types: Type[]): Promise<Type> => {
     const argTypeNames = types.map(getOverloadedTypeFromType);
     const overload = byArgTypes.get(argTypesKey(argTypeNames));
 

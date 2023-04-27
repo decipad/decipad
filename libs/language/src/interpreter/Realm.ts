@@ -36,7 +36,7 @@ export class Realm {
     );
   }
 
-  withPush<T>(wrapper: () => Promise<T>): Promise<T> {
+  async withPush<T>(wrapper: () => Promise<T>): Promise<T> {
     const parentExpressionCache = this.expressionCache;
     this.expressionCache = new ExpressionCache(parentExpressionCache);
     try {
@@ -46,7 +46,7 @@ export class Realm {
     }
   }
 
-  withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
+  async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
     const parentExpressionCache = this.expressionCache;
     this.expressionCache = new ExpressionCache(parentExpressionCache);
     try {

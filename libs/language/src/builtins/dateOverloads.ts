@@ -45,7 +45,7 @@ export const dateAndTimeQuantityFunctor = async ([
     }
   );
 
-export const subtractDatesFunctor = ([t1, t2]: Type[]) => {
+export const subtractDatesFunctor = async ([t1, t2]: Type[]) => {
   const d1Specificity = getDefined(t1.date);
   const d2Specificity = getDefined(t2.date);
 
@@ -75,8 +75,6 @@ const dateAndNumberFnValues = async (
 ) => {
   const amount = (await getInstanceof(v2, NumberValue).getData()).valueOf();
   const unit = getDefined(t2?.unit);
-  console.log('unit', unit);
-  console.log('amount', amount);
   return addDateAndTimeQuantity(
     getInstanceof(v1, DateValue),
     timeUnitFromUnits(unit),
@@ -89,17 +87,17 @@ export const dateOverloads: Record<string, OverloadedBuiltinSpec[]> = {
     {
       argTypes: ['date', 'number'],
       fnValues: dateAndNumberFnValues,
-      functor: ([t1, t2]) =>
-        Type.combine(t2.isTimeQuantity(), () =>
+      functor: async ([t1, t2]) =>
+        Type.combine(t2.isTimeQuantity(), async () =>
           dateAndTimeQuantityFunctor([t1, t2])
         ),
     },
     {
       argTypes: ['number', 'date'],
-      fnValues: (values, types = []) =>
+      fnValues: async (values, types = []) =>
         dateAndNumberFnValues(values.reverse(), types.reverse()),
-      functor: ([t1, t2]) =>
-        Type.combine(t1.isTimeQuantity(), () =>
+      functor: async ([t1, t2]) =>
+        Type.combine(t1.isTimeQuantity(), async () =>
           dateAndTimeQuantityFunctor([t2, t1])
         ),
     },

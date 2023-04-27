@@ -1,4 +1,3 @@
-import { PromiseOrType } from '@decipad/utils';
 import type { AST, Value } from '..';
 import { buildType } from '..';
 import { isExpression, isNode } from '../utils';
@@ -35,10 +34,10 @@ export const testGetValue = async (
   return getValue(realm, root);
 };
 
-export const testGetType = (
+export const testGetType = async (
   getType: DirectiveImpl['getType'],
   ...args: [Context | AST.Node, ...AST.Node[]]
-): PromiseOrType<Type> => {
+): Promise<Type> => {
   // Allow passing a context along with the args, it's useful for testing
   const [firstArg, ...restArgs] = args;
   const ctx = isNode(firstArg) ? makeContext() : firstArg;

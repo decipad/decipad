@@ -78,7 +78,9 @@ export async function inferMatrixAssign(
     newMatrix = await (
       await (
         await Type.combine(dimension, matchers, assignee)
-      ).mapType(() => inferMultidimAssignment(dimension, assignee, dimension))
+      ).mapType(async () =>
+        inferMultidimAssignment(dimension, assignee, dimension)
+      )
     ).mapType((newMatrix) => dimension.sameAs(newMatrix));
   }
 

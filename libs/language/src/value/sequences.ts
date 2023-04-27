@@ -6,6 +6,7 @@ import { addTime, getSpecificity } from '../date';
 
 import { Column, DateValue, Scalar } from './Value';
 import { Value, ColumnLikeValue } from './types';
+import { getInstanceof } from '../utils';
 
 const MAX_ITERATIONS = 10_000; // Failsafe
 
@@ -15,7 +16,9 @@ export async function columnFromSequence(
   byV?: Value
 ): Promise<ColumnLikeValue> {
   const [start, end] = await Promise.all(
-    [startV, endV].map((val) => val.getData() as Promise<DeciNumber>)
+    [startV, endV].map(async (val) =>
+      getInstanceof(await val.getData(), DeciNumber)
+    )
   );
 
   const by = byV

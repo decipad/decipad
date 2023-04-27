@@ -28,7 +28,7 @@ const ColumnSlice = implementColumnLike(
       ];
     }
 
-    dimensions() {
+    async dimensions() {
       return Promise.resolve(this._dimensions);
     }
     setDimensions() {
@@ -50,7 +50,7 @@ const ColumnSlice = implementColumnLike(
       ]);
     }
 
-    indexToLabelIndex(outIndex: number) {
+    async indexToLabelIndex(outIndex: number) {
       return getLabelIndex(this.sourceColumn, outIndex + this.begin);
     }
   }

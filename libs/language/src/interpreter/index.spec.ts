@@ -74,7 +74,7 @@ describe('ranges', () => {
 
     expect(await runOne(r)).toEqual([d('2020-01-01'), d('2020-12-01') - 1n]);
 
-    const rContains = (...args: Parameters<typeof date>) =>
+    const rContains = async (...args: Parameters<typeof date>) =>
       runOne(c('contains', r, date(...args)));
 
     expect(await rContains('2020-01', 'month')).toEqual(true);

@@ -1,4 +1,6 @@
 import { getDefined } from '@decipad/utils';
+import { map } from '@decipad/generator-utils';
+import DeciNumber, { ZERO } from '@decipad/number';
 import {
   Value,
   Table,
@@ -7,6 +9,8 @@ import {
   sort,
   unique,
   reverse,
+  Column,
+  Scalar,
 } from '../../value';
 import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
 import { Type, buildType as t } from '../../type';
@@ -16,6 +20,7 @@ import {
   deLinearizeType,
   linearizeType,
 } from '../../dimtools/common';
+import { getInstanceof } from '../../utils';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {
@@ -35,7 +40,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     argCount: 2,
     argCardinalities: [2, 2],
     // TODO: make this a varargs function
-    fnValues: ([a, b]: Value[]) =>
+    fnValues: async ([a, b]: Value[]) =>
       createConcatenatedColumn(getColumnLike(a), getColumnLike(b)),
     functionSignature: 'column<A>, column<A> -> column<A>',
     explanation: 'Joins two tables or columns into one.',
@@ -104,11 +109,18 @@ export const listOperators: Record<string, BuiltinSpec> = {
   stepgrowth: {
     argCount: 1,
     argCardinalities: [2],
-    fn: ([a]: number[][]) =>
-      a.map((item, index) => {
-        const previous = a[index - 1] ?? 0;
-        return item - previous;
-      }),
+    fnValues: ([a]) => {
+      let previous = ZERO;
+      return Column.fromGenerator((start, end) =>
+        map(getColumnLike(a).values(start, end), async (item) => {
+          const next = getInstanceof(await item.getData(), DeciNumber).sub(
+            previous
+          );
+          previous = next;
+          return Scalar.fromValue(next);
+        })
+      );
+    },
     functionSignature: 'column<number>:A -> A',
     explanation: 'Increments between values in a column.',
     syntax: 'stepgrowth(Table.Column)',
@@ -139,7 +151,8 @@ export const listOperators: Record<string, BuiltinSpec> = {
   transpose: {
     argCount: 1,
     argCardinalities: [3],
-    fnValues: ([matrix]) => createSwappedDimensions(getColumnLike(matrix), 1),
+    fnValues: async ([matrix]) =>
+      createSwappedDimensions(getColumnLike(matrix), 1),
     functor: async ([matrix]) =>
       (
         await Type.combine(
@@ -147,7 +160,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
             await (await (await matrix.isColumn()).reduced()).isColumn()
           ).reduced()
         )
-      ).mapType(() => {
+      ).mapType(async () => {
         const linear = linearizeType(matrix);
         const secondDimensionFirst = chooseFirst(1, linear);
 
@@ -163,7 +176,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   sort: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: ([column]) => sort(getColumnLike(column)),
+    fnValues: async ([column]) => sort(getColumnLike(column)),
     functionSignature: 'column<A>:R -> R',
     explanation: 'Sorts a column.',
     syntax: 'sort(Table.Column)',
@@ -174,7 +187,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
   unique: {
     argCount: 1,
     argCardinalities: [2],
-    fnValues: ([column]) => unique(getColumnLike(column)),
+    fnValues: async ([column]) => unique(getColumnLike(column)),
     functionSignature: 'column<A> -> column<A>',
     explanation: 'Extracts the unique values of a column.',
     syntax: 'unique(Table.Column)',
@@ -184,11 +197,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
 
   reverse: {
     argCount: 1,
-    functorNoAutomap: ([columnOrTable]) =>
+    functorNoAutomap: async ([columnOrTable]) =>
       Type.either(columnOrTable.isColumn(), columnOrTable.isTable()),
-    fnValuesNoAutomap: ([columnOrTable]) => {
+    fnValuesNoAutomap: async ([columnOrTable]) => {
       if (columnOrTable instanceof Table) {
-        return columnOrTable.mapColumns((column) => reverse(column));
+        return columnOrTable.mapColumns(async (column) => reverse(column));
       } else {
         return reverse(getColumnLike(columnOrTable));
       }

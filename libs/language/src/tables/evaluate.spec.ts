@@ -73,7 +73,7 @@ describe('evaluateTableColumn', () => {
   });
 
   it('ensures columns are consistently sized', async () => {
-    await expect(() =>
+    await expect(async () =>
       runAST(
         block(
           tableDef('Table', {

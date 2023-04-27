@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { PromiseOrType, getOnly } from '@decipad/utils';
+import { getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
@@ -16,7 +16,7 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   }
   if (types.length === 2) {
     const [typeA, typeB] = await Promise.all(
-      types.map((t) => t.reducedToLowest())
+      types.map(async (t) => t.reducedToLowest())
     );
     if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
       return false;
@@ -25,20 +25,22 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   return true;
 }
 
-function callBuiltinAfterAutoconvert(
+async function callBuiltinAfterAutoconvert(
   realm: Realm,
   funcName: string,
   builtin: BuiltinSpec,
   args: Value[],
   argTypes: Type[]
-): PromiseOrType<Value> {
+): Promise<Value> {
   if (builtin.fnValuesNoAutomap) {
     return builtin.fnValuesNoAutomap(args, argTypes, realm);
   }
 
   const lowerDimFn = async (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
-      const argData = await Promise.all(argsLowerDims.map((a) => a.getData()));
+      const argData = await Promise.all(
+        argsLowerDims.map(async (a) => a.getData())
+      );
       try {
         return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {

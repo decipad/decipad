@@ -19,7 +19,7 @@ export const EmptyColumn = implementColumnLike(
       this._dimensions = [{ dimensionLength: 0 }, ...dimensions];
     }
 
-    dimensions() {
+    async dimensions() {
       return Promise.resolve(this._dimensions);
     }
 
@@ -27,11 +27,11 @@ export const EmptyColumn = implementColumnLike(
       throw new Error('not implemented');
     }
 
-    lowLevelGet(): Promise<Value> {
+    async lowLevelGet(): Promise<Value> {
       throw new Error('panic: Attempting to access an empty column');
     }
 
-    indexToLabelIndex(): Promise<number> {
+    async indexToLabelIndex(): Promise<number> {
       throw new Error(
         'panic: Attempting to get source index on an empty column'
       );

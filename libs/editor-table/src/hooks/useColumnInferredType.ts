@@ -9,7 +9,6 @@ import {
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 import { useResolved } from '@decipad/react-utils';
-import { PromiseOrType } from '@decipad/utils';
 
 type UseColumnInferredTypeResult = CellValueType | undefined;
 
@@ -42,11 +41,11 @@ export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  const [typeP, setTypeP] = useState<PromiseOrType<CellValueType | undefined>>(
-    () => element?.cellType
+  const [typeP, setTypeP] = useState<Promise<CellValueType | undefined>>(() =>
+    Promise.resolve(element?.cellType)
   );
   const inferColumnType = useCallback(
-    (editor: MyEditor): PromiseOrType<CellValueType | undefined> => {
+    async (editor: MyEditor): Promise<CellValueType | undefined> => {
       if (element && element.cellType?.kind !== 'anything') {
         return element.cellType;
       }

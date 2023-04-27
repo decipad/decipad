@@ -5,9 +5,9 @@ import { EmptyColumn } from './EmptyColumn';
 import { materializeResult } from '../utils/materializeResult';
 
 it('forbids access into it', () => {
-  expect(() => new EmptyColumn([]).lowLevelGet()).toThrow();
-  expect(() => new EmptyColumn([]).indexToLabelIndex()).toThrow();
-  expect(() =>
+  expect(async () => new EmptyColumn([]).lowLevelGet()).toThrow();
+  expect(async () => new EmptyColumn([]).indexToLabelIndex()).toThrow();
+  expect(async () =>
     new EmptyColumn([{ dimensionLength: 1 }]).lowLevelGet()
   ).toThrow();
 });

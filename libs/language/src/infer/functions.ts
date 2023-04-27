@@ -19,7 +19,7 @@ export function inferFunctionDefinition(
   return t.functionPlaceholder(fName, args.args.length);
 }
 
-export const inferFunction = (
+export const inferFunction = async (
   ctx: Context,
   func: AST.FunctionDefinition,
   givenArguments: Type[]
@@ -58,7 +58,7 @@ const continueInferFunctionCall = async (
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
   const givenArguments = await pSeries(
-    fArgs.map((arg) => () => inferExpression(ctx, arg))
+    fArgs.map((arg) => async () => inferExpression(ctx, arg))
   );
   if (fName === 'previous') {
     return givenArguments[0];
@@ -81,15 +81,18 @@ const continueInferFunctionCall = async (
   }
 };
 
+// eslint-disable-next-line @typescript-eslint/promise-function-async
 const guardFunctionCallInfer = (
   ctx: Context,
   expr: AST.FunctionCall
-): PromiseOrType<Type> => {
+): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const functionDefinition = ctx.functionDefinitions.get(fName);
   if (functionDefinition != null) {
     if (ctx.onGoingFunctionCalls.has(fName)) {
-      return t.impossible(InferError.formulaCannotCallItself(fName));
+      return Promise.resolve(
+        t.impossible(InferError.formulaCannotCallItself(fName))
+      );
     }
   }
   ctx.onGoingFunctionCalls.add(fName);

@@ -7,7 +7,7 @@ import { getInstanceof } from '../../utils';
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   compoundrate: {
     argCount: 2,
-    functor: ([rate, periods]) =>
+    functor: async ([rate, periods]) =>
       Type.combine(periods.isScalar('number'), rate.isScalar('number')),
     fn: ([_rate, _periods]) => {
       const rate = getInstanceof(_rate, DeciNumber);
@@ -22,7 +22,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   futurevalue: {
     argCount: 3,
     noAutoconvert: true,
-    functor: ([periodicInterest, nPer, presentValue]) =>
+    functor: async ([periodicInterest, nPer, presentValue]) =>
       Type.combine(
         periodicInterest.isScalar('number'),
         nPer.isScalar('number'),
@@ -92,7 +92,7 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 3,
     noAutoconvert: true,
     argCardinalities: [1, 1, 1],
-    functor: ([rate, numberOfPayments, loanAmount]) =>
+    functor: async ([rate, numberOfPayments, loanAmount]) =>
       Type.combine(
         rate.isScalar('number'),
         numberOfPayments.isScalar('number'),

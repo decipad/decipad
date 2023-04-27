@@ -31,7 +31,7 @@ export const getType: DirectiveImpl<AST.OfDirective>['getType'] = async (
   });
 };
 
-export const getValue: DirectiveImpl<AST.OfDirective>['getValue'] = (
+export const getValue: DirectiveImpl<AST.OfDirective>['getValue'] = async (
   realm: Realm,
   { args: [, expr] }
 ) => evaluate(realm, expr);

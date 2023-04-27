@@ -160,7 +160,7 @@ export async function narrowFunctionCall({
   const genericSymbols = new Map<string, Type>();
 
   const actualArgs = await Promise.all(
-    zip(args, expectedArgs).map(([arg, expected]) =>
+    zip(args, expectedArgs).map(async ([arg, expected]) =>
       narrowTypes(expected, arg, genericSymbols)
     )
   );

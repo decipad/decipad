@@ -18,7 +18,7 @@ export const run = async (
 
   return pSeries(
     (await evaluateTargets(program, desiredTargets, realm)).map(
-      (v) => () => v.getData()
+      (v) => async () => v.getData()
     )
   );
 };

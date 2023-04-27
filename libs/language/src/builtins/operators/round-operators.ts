@@ -9,7 +9,7 @@ import { isTimeSpecificity } from '../../date/index';
 import { overloadBuiltin } from '../overloadBuiltin';
 import { DateValue, Scalar } from '../../value';
 
-const roundNumberFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
+const roundNumberFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
   Type.combine((precision ?? n).isScalar('number'), n.isScalar('number'));
 
 const roundDateFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>

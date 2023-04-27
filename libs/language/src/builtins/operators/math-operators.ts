@@ -17,7 +17,7 @@ import { simpleExpressionEvaluate } from '../../interpreter/simple-expression-ev
 import { compare } from '../../compare';
 import { coherceToFraction } from '../../utils/coherceToFraction';
 
-const binopFunctor = ([a, b]: Type[]) =>
+const binopFunctor = async ([a, b]: Type[]) =>
   Type.combine(a.isScalar('number'), b.sameAs(a));
 
 const removeUnit = produce((t: Type) => {
@@ -56,7 +56,7 @@ const exponentiationFunctor = async (
   }
 };
 
-const firstArgumentReducedFunctor = ([t]: Type[]) => t.reduced();
+const firstArgumentReducedFunctor = async ([t]: Type[]) => t.reduced();
 
 const max = async ([value]: Value[]): Promise<Value> => {
   let max: Value | undefined;
@@ -264,7 +264,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
       }
       return result;
     },
-    functor: ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
+    functor: async ([n]) => Type.combine(n.isScalar('number'), n.divideUnit(2)),
     explanation: 'Square root of your number.',
     formulaGroup: 'Numbers',
     syntax: 'sqrt(Number)',
@@ -356,7 +356,7 @@ export const mathOperators: Record<string, BuiltinSpec> = {
           Scalar.fromValue(
             String(await n1.getData()) + String(await n2.getData())
           ),
-        functor: ([a, b]) =>
+        functor: async ([a, b]) =>
           Type.combine(a.isScalar('string'), b.isScalar('string')),
       },
       ...dateOverloads['+'],

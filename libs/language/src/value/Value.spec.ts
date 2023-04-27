@@ -33,7 +33,7 @@ it('can represent a range', async () => {
   ).toEqual([N(0), N(10)]);
 
   const r = await Range.fromBounds(fromJS(0), fromJS(10));
-  await expect(() => Range.fromBounds(r, r)).rejects.toThrow();
+  await expect(async () => Range.fromBounds(r, r)).rejects.toThrow();
 });
 
 const d = parseUTCDate;
@@ -63,7 +63,7 @@ it('Can retrieve the original index in a filtered column', async () => {
   const firstTakenOff = new FilteredColumn(values, [false, true, true]);
   expect(await getLabelIndex(firstTakenOff, 0)).toEqual(1);
   expect(await getLabelIndex(firstTakenOff, 1)).toEqual(2);
-  await expect(() => getLabelIndex(firstTakenOff, 2)).rejects.toThrow();
+  await expect(async () => getLabelIndex(firstTakenOff, 2)).rejects.toThrow();
 });
 
 it('Can retrieve the original index in a doubly filtered column', async () => {
@@ -72,7 +72,7 @@ it('Can retrieve the original index in a doubly filtered column', async () => {
   const lastTakenOff = new FilteredColumn(firstTakenOff, [true, false]);
 
   expect(await getLabelIndex(lastTakenOff, 0)).toEqual(1);
-  await expect(() => getLabelIndex(lastTakenOff, 1)).rejects.toThrow(
+  await expect(async () => getLabelIndex(lastTakenOff, 1)).rejects.toThrow(
     /index not found/
   );
 });

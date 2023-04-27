@@ -45,7 +45,7 @@ const LazyOperation = implementColumnLike(
       this._dimensions = dimensions;
     }
 
-    dimensions() {
+    async dimensions() {
       return Promise.resolve(this._dimensions);
     }
 
@@ -59,7 +59,7 @@ const LazyOperation = implementColumnLike(
       }
 
       const operationArgs = await Promise.all(
-        this.args.map(([arg, argDimIds]): Promise<Value> => {
+        this.args.map(async ([arg, argDimIds]): Promise<Value> => {
           if (isColumnLike(arg)) {
             // Key indices match dimensions indices
             const keysForThisArg = argDimIds.map((argDim) => {
@@ -105,7 +105,7 @@ export const createLazyOperationBase = async (
   }
 };
 
-export const createLazyOperation = (
+export const createLazyOperation = async (
   op: OperationFunction,
   argValues: Value[],
   argTypes: Type[]

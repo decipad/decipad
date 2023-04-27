@@ -16,7 +16,7 @@ const recurse = async (
     return materializeResult(() =>
       from(
         Promise.all(
-          Array.from({ length: firstDim.dimensionLength }, (_, i) => {
+          Array.from({ length: firstDim.dimensionLength }, async (_, i) => {
             currentCoordinates[currentDepth] = i;
             return recurse(restDims, currentDepth + 1, currentCoordinates, hc);
           })

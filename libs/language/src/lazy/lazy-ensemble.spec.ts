@@ -24,7 +24,7 @@ import { materializeResult } from '../utils/materializeResult';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
-const testLazyOp = (...args: Parameters<typeof createLazyOperation>) =>
+const testLazyOp = async (...args: Parameters<typeof createLazyOperation>) =>
   createLazyOperation(...args);
 
 const toAdd = jsCol([0, 1, 2]);
