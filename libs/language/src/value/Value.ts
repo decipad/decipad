@@ -215,7 +215,6 @@ export class Column implements ColumnLikeValue {
   }
 
   values(start = 0, end = Infinity) {
-    console.log('COLUMN values', { start, end });
     return from(this._values.slice(start, end));
   }
 
