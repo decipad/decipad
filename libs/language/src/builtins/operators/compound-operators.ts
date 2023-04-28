@@ -1,8 +1,9 @@
-import DeciNumber, { ONE, ZERO, fromNumber } from '@decipad/number';
+import DeciNumber, { ONE, ZERO } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
 import { getInstanceof } from '../../utils';
+import { Scalar, getColumnLike } from '../../value';
 
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {
   compoundrate: {
@@ -63,16 +64,18 @@ export const compoundOperators: { [fname: string]: BuiltinSpec } = {
           (await (await values.isColumn()).reducedToLowest()).isScalar('number')
         )
       ),
-    fn: ([_rate, values]) => {
-      const rate = getInstanceof(_rate, DeciNumber);
+    fnValues: async ([_rate, _column]) => {
+      const rate = getInstanceof(await _rate.getData(), DeciNumber);
       const onePlusRate = ONE.add(rate);
-      return getInstanceof(values, Array).reduce<DeciNumber>(
-        (sum, _value, index) => {
-          const value = getInstanceof(_value, DeciNumber);
-          return sum.add(value.div(onePlusRate.pow(fromNumber(index + 1))));
-        },
-        ZERO
-      );
+      const column = getColumnLike(_column);
+      let sum = ZERO;
+      let index = ZERO;
+      for await (const v of column.values()) {
+        index = index.add(ONE);
+        const value = getInstanceof(await v.getData(), DeciNumber);
+        sum = sum.add(value.div(onePlusRate.pow(index)));
+      }
+      return Scalar.fromValue(sum);
     },
     explanation:
       'Net present value of investment given cash flows and a discount rate.',

@@ -218,7 +218,7 @@ describe('multiplyUnit', () => {
 describe('ranges', () => {
   it('types can check rangeness', async () => {
     const ranged = await t.number().isRange();
-    expect(ranged).toEqual(t.number().expected('range'));
+    expect(ranged).toEqual(await t.number().expected('range'));
   });
 
   it('rangeness is checked with sameAs', async () => {
@@ -248,12 +248,16 @@ describe('dates', () => {
   it('can be checked', async () => {
     expect(await month.isDate('month')).toEqual(month);
 
-    expect(await month.isDate('day')).toEqual(month.expected(t.date('day')));
+    expect(await month.isDate('day')).toEqual(
+      await month.expected(t.date('day'))
+    );
 
-    expect(await day.isDate('month')).toEqual(day.expected(t.date('month')));
+    expect(await day.isDate('month')).toEqual(
+      await day.expected(t.date('month'))
+    );
 
     expect(await t.number().isDate('month')).toEqual(
-      t.number().expected(t.date('month'))
+      await t.number().expected(t.date('month'))
     );
   });
 

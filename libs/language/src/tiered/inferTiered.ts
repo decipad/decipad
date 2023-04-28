@@ -59,7 +59,6 @@ export const inferTiered = async (
   const types = await pSeries(
     tieredDefs.map((def) => async () => inferTieredDef(argTypeNumber, ctx, def))
   );
-  console.log(types.map((t) => t.unit));
   return cleanInferred(
     await types.reduce<PromiseOrType<Type>>(
       async (type, other) => (await type).sameAs(other),
