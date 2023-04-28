@@ -16,8 +16,6 @@ import {
 } from '../interpreter/interpreter-types';
 import { ValueGeneratorFunction } from '../value/types';
 
-const isTesting = process.env.JEST_WORKER_ID;
-
 export const resultToValue = async (result: Result.Result): Promise<Value> => {
   const { type, value } = result;
   switch (type.kind) {
@@ -73,19 +71,11 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
       const columnType = type as SerializedTypes.Column;
       let columnGen: ValueGeneratorFunction;
       if (typeof columnValue === 'function') {
-        if (!isTesting && type.kind === 'materialized-column') {
-          console.warn(
-            'Warning: detected a materialized column that is not materialized'
-          );
-        }
         columnGen = (start?: number, end?: number) =>
           map(columnValue(start, end), async (cell: Result.OneResult) =>
             resultToValue({ type: columnType.cellType, value: cell })
           );
       } else if (Array.isArray(columnValue)) {
-        if (!isTesting && type.kind === 'column') {
-          console.warn('Warning: detected a column that is materialized');
-        }
         columnGen = () =>
           map(from(columnValue.slice()), async (cell: Result.OneResult) =>
             resultToValue({ type: columnType.cellType, value: cell })

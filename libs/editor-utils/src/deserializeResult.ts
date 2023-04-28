@@ -48,11 +48,13 @@ export const deserializeResult = <T extends Result.Result>(
         replaceValue = Result.Unknown;
       }
       break;
+    case 'column':
     case 'materialized-column':
       if (type.cellType.kind === 'number') {
         replaceValue = (value as Result.OneResult[])?.map(fromNumber);
         replaceType = {
           ...type,
+          kind: 'materialized-column',
           cellType: {
             ...type.cellType,
             unit: fixUnit(type.cellType.unit),
@@ -76,6 +78,7 @@ export const deserializeResult = <T extends Result.Result>(
         };
       }
       break;
+    case 'table':
     case 'materialized-table':
       const replacementColumns = type.columnTypes.map((colType, colIndex) => {
         return deserializeResult({
@@ -88,6 +91,7 @@ export const deserializeResult = <T extends Result.Result>(
       });
       replaceType = {
         ...type,
+        kind: 'materialized-table',
         columnTypes: replacementColumns.map((col) =>
           isColumn(col?.type) ? col?.type.cellType : undefined
         ) as SerializedTypes.Table['columnTypes'],

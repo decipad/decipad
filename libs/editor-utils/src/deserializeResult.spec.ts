@@ -111,7 +111,7 @@ describe('deserialize result', () => {
             ],
           },
           "indexedBy": "",
-          "kind": "column",
+          "kind": "materialized-column",
         },
         "value": Array [
           DeciNumber(1),

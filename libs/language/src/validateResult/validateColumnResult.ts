@@ -3,7 +3,7 @@ import { ResultGenerator } from '../interpreter/interpreter-types';
 import { SerializedTypes } from '../type';
 import { Validate } from './types';
 
-const isTesting = process.env.JEST_WORKER_ID;
+const isTesting = !!process.env.JEST_WORKER_ID;
 
 export const validateColumnResult = (
   type: SerializedTypes.Column | SerializedTypes.MaterializedColumn,
