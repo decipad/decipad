@@ -267,9 +267,9 @@ async function testGrowTable({
       NewCol = ${newColumn}
     }
   `;
-  const resultAllInOneTable = await runCode(codeAllInOneExpression, {
-    doNotValidateResults: true,
-  }).catch(String);
+  const resultAllInOneTable = await runCode(codeAllInOneExpression).catch(
+    String
+  );
 
   // Evaluate adding one column
   const codeAddingOneColumn = `
@@ -280,9 +280,9 @@ async function testGrowTable({
     Table.NewCol = ${newColumn}
     Table
   `;
-  const resultAddingOneColumn = await runCode(codeAddingOneColumn, {
-    doNotValidateResults: true,
-  }).catch(String);
+  const resultAddingOneColumn = await runCode(codeAddingOneColumn).catch(
+    String
+  );
   expect(resultAddingOneColumn).toEqual(resultAllInOneTable);
 
   // Evaluate adding preceding columns one by one
@@ -293,9 +293,7 @@ async function testGrowTable({
     Table.NewCol = ${newColumn}
     Table
   `;
-  const resultColByCol = await runCode(codeColByCol, {
-    doNotValidateResults: true,
-  }).catch(String);
+  const resultColByCol = await runCode(codeColByCol).catch(String);
   expect(resultColByCol).toEqual(resultAllInOneTable);
 
   return resultAllInOneTable;

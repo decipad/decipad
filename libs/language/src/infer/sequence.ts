@@ -57,19 +57,19 @@ const toSimpleTimeUnit: Record<string, [SimplerUnit, number]> = {
 
 export const getDateSequenceError = async (
   start: bigint | undefined,
-  end: bigint | undefined,
+  _end: bigint | undefined,
   boundsSpecificity: Time.Specificity,
   by: Time.Unit
 ): Promise<InferError | undefined> => {
   if (start == null) {
     return new InferError('No start date');
   }
-  if (end == null) {
+  if (_end == null) {
     return new InferError('No end date');
   }
   // Get the end of the year, month or day.
-  end = getDefined(
-    await DateValue.fromDateAndSpecificity(end, boundsSpecificity).getEnd()
+  const end = getDefined(
+    await DateValue.fromDateAndSpecificity(_end, boundsSpecificity).getEnd()
   );
 
   const dateUnitAndMultiplier = getJSDateUnitAndMultiplier(by);
@@ -77,7 +77,7 @@ export const getDateSequenceError = async (
     return new InferError('undefined date');
   }
   let [stepUnit, steps] = dateUnitAndMultiplier;
-  if (start > getDefined(end)) {
+  if (start > end) {
     steps = -steps;
   }
 
@@ -100,13 +100,13 @@ export const getDateSequenceError = async (
       // Taken from date-fns differenceInCalendarDays
 
       const differenceInDays = Math.round(
-        Number(getDefined(end) - start) / millisecondsInDay
+        Number(end - start) / millisecondsInDay
       );
 
       return getNumberSequenceErrorN(0, differenceInDays - 1, steps);
     }
     case 'millisecond': {
-      return getNumberSequenceErrorN(start, getDefined(end), steps);
+      return getNumberSequenceErrorN(start, end, steps);
     }
     /* istanbul ignore next */
     default: {

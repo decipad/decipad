@@ -591,6 +591,7 @@ describe('name usage tracking', () => {
       `)
     ).toMatchInlineSnapshot(`
       Array [
+        "Table",
         "Table.Col1",
       ]
     `);
@@ -650,6 +651,7 @@ describe('name usage tracking', () => {
       `)
     ).toMatchInlineSnapshot(`
       Array [
+        "Table",
         "Table.X",
       ]
     `);
