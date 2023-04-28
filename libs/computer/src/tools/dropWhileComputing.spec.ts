@@ -6,7 +6,7 @@ it('drops inputs while computing', async () => {
   const outputs: string[] = [];
 
   inputs
-    .pipe(dropWhileComputing((input) => Promise.resolve(`input was: ${input}`)))
+    .pipe(dropWhileComputing(async (input) => `input was: ${input}`))
     .subscribe((out) => outputs.push(out));
 
   expect(outputs).toMatchInlineSnapshot(`Array []`);
@@ -55,7 +55,7 @@ it('propagates errors and completion', async () => {
   const next = jest.fn();
 
   inputs
-    // eslint-disable-next-line prefer-promise-reject-errors
+    // eslint-disable-next-line prefer-promise-reject-errors, @typescript-eslint/promise-function-async
     .pipe(dropWhileComputing(() => Promise.reject('compute error!')))
     .subscribe({ next, error });
 

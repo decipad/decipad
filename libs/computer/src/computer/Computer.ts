@@ -154,7 +154,7 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing((req) => this.computeRequest(req)),
+        dropWhileComputing(async (req) => this.computeRequest(req)),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
@@ -557,13 +557,13 @@ export class Computer {
     const exp = parseExpressionOrThrow(decilang, true);
 
     return this.results.pipe(
-      switchMap(() => this.expressionResult(exp)),
+      switchMap(async () => this.expressionResult(exp)),
       distinctUntilChanged((cur, next) => dequal(cur, next))
     );
   }
 
   private computationQueue = fnQueue();
-  private enqueueComputation<T>(
+  private async enqueueComputation<T>(
     fn: () => Promise<T>,
     priority = false
   ): Promise<T> {
@@ -582,7 +582,7 @@ export class Computer {
     });
   }
 
-  expressionResult(expression: AST.Expression): Promise<Result.Result> {
+  async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
       const type = await inferExpression(
         this.computationRealm.inferContext,
@@ -649,7 +649,7 @@ export class Computer {
     return sortedParse;
   }
 
-  public computeRequest(
+  public async computeRequest(
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {

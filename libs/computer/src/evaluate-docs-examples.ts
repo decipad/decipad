@@ -65,7 +65,7 @@ const loadStdin = async () => {
   return loadedCode;
 };
 
-function timeout(ms: number, code: string): Promise<never> {
+async function timeout(ms: number, code: string): Promise<never> {
   return new Promise((_resolve, reject) => {
     setTimeout(() => reject(new Error(`timeout evaluating ${code}`)), ms);
   });
