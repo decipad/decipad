@@ -187,7 +187,7 @@ describe('deserialize result', () => {
             },
           ],
           "indexName": "Column1",
-          "kind": "table",
+          "kind": "materialized-table",
         },
         "value": Array [
           Array [
