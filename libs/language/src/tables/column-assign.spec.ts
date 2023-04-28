@@ -6,7 +6,7 @@ import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import { Realm } from '../interpreter';
 import { AST, parseExpressionOrThrow, Table } from '..';
 import { jsCol } from '../lazy/testUtils';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
@@ -118,7 +118,7 @@ describe('Column assignment evaluation', () => {
   it('whole-column assignment', async () => {
     const assigned = await testColumnAssign(col(3, 4));
     expect(
-      (await materializeResult(assigned.getData()))?.toString()
+      (await materializeOneResult(assigned.getData()))?.toString()
     ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
@@ -126,7 +126,7 @@ describe('Column assignment evaluation', () => {
   it('can assign a scalar to a column', async () => {
     const assigned = await testColumnAssign(l(1));
     expect(
-      (await materializeResult(assigned.getData()))?.toString()
+      (await materializeOneResult(assigned.getData()))?.toString()
     ).toMatchInlineSnapshot(`"1,1"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
@@ -134,7 +134,7 @@ describe('Column assignment evaluation', () => {
   it('formula assignment', async () => {
     const assigned = await testColumnAssign(columnFormula);
     expect(
-      (await materializeResult(assigned.getData()))?.toString()
+      (await materializeOneResult(assigned.getData()))?.toString()
     ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
@@ -142,7 +142,7 @@ describe('Column assignment evaluation', () => {
   it('formula with previous', async () => {
     const assigned = await testColumnAssign(columnFormulaWithPrevious);
     expect(
-      (await materializeResult(assigned.getData()))?.toString()
+      (await materializeOneResult(assigned.getData()))?.toString()
     ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });

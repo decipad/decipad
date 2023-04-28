@@ -48,6 +48,8 @@ export {
   simpleValueUnitToString,
   simpleValueToString,
   cleanDate,
+  materializeOneResult,
+  materializeResult,
 } from '@decipad/language';
 
 export {

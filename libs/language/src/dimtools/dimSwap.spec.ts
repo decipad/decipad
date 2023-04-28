@@ -1,5 +1,5 @@
 import { buildType as t } from '..';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 import { ColumnLikeValue, fromJS } from '../value';
 import { dimSwapTypes, dimSwapValues } from './dimSwap';
 
@@ -24,7 +24,7 @@ it('can make a dimension dominant', async () => {
 
 it('can get the value too (1)', async () => {
   expect(
-    await materializeResult(
+    await materializeOneResult(
       (await dimSwapValues('Y', twoDColumn, twoDColumnVal)).getData()
     )
   ).toMatchInlineSnapshot(`
@@ -47,7 +47,7 @@ it('can get the value too (1)', async () => {
 
 it('can get the value too (2)', async () => {
   expect(
-    await materializeResult(
+    await materializeOneResult(
       (await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData()
     )
   ).toMatchInlineSnapshot(`

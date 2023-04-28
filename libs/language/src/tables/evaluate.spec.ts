@@ -1,6 +1,6 @@
 import { AST, runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 import { usesRecursion } from './evaluate';
 
@@ -23,7 +23,7 @@ describe('evaluateTableColumn', () => {
       prop('Table', 'theTestColumn')
     );
 
-    return (await materializeResult(
+    return (await materializeOneResult(
       (
         await runAST(testBlock, { doNotValidateResults: false })
       ).value

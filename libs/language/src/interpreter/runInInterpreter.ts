@@ -7,7 +7,7 @@ import { Realm } from './Realm';
 import type * as Interpreter from './interpreter-types';
 import { evaluate } from './evaluate';
 import { evaluateTargets } from './selective';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 // TODO replace these with the ones in src/run, or move them there
 
 export const run = async (
@@ -19,7 +19,7 @@ export const run = async (
 
   return pSeries(
     (await evaluateTargets(program, desiredTargets, realm)).map(
-      (v) => async () => materializeResult(v.getData())
+      (v) => async () => materializeOneResult(v.getData())
     )
   );
 };

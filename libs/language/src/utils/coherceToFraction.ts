@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { getInstanceof } from '../utils';
+import { getInstanceof } from '.';
 
 export const coherceToFraction = (value: unknown): DeciNumber => {
   return getInstanceof(value, DeciNumber);

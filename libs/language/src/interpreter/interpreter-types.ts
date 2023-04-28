@@ -35,6 +35,8 @@ export type OneResult =
   | ResultDate
   | ResultRange
   | ResultColumn
+  | ResultMaterializedColumn
   | ResultRow
   | ResultTable
+  | ResultMaterializedTable
   | ResultUnknown;

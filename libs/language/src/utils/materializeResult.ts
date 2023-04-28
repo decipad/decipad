@@ -1,18 +1,13 @@
-import { all, map } from '@decipad/generator-utils';
 import { PromiseOrType } from '@decipad/utils';
-import { ResultGenerator } from '../interpreter/interpreter-types';
-import { OneResult } from '../result';
+import { Result } from '../result';
+import { materializeOneResult } from './materializeOneResult';
 
-export const materializeResult = async (
-  _result: PromiseOrType<OneResult>
-): Promise<OneResult> => {
+export const materializeResult = async <T extends Result>(
+  _result: PromiseOrType<T>
+): Promise<T> => {
   const result = await _result;
-  if (Array.isArray(result)) {
-    return Promise.all(result.map(materializeResult)) as Promise<OneResult>;
-  }
-  if (typeof result === 'function') {
-    const gen = result as ResultGenerator;
-    return all(map(gen(), materializeResult));
-  }
-  return result;
+  return {
+    ...result,
+    value: result.value != null ? materializeOneResult(result.value) : null,
+  };
 };

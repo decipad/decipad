@@ -20,7 +20,7 @@ import { buildType as t } from '../type';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 import { createLazyAtIndex } from './LazyAtIndex';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
@@ -54,17 +54,15 @@ describe.each(
   })
 )('One dimensional tests: %s', (_name, lazyThing) => {
   it('can getData()', async () => {
-    expect(await materializeResult((await lazyThing).getData())).toMatchObject([
-      N(1),
-      N(2),
-      N(3),
-    ]);
+    expect(
+      await materializeOneResult((await lazyThing).getData())
+    ).toMatchObject([N(1), N(2), N(3)]);
   });
 
   it('can get its contents with lowLevelGet and atIndex 1', async () => {
     expect(
       (
-        await materializeResult(
+        await materializeOneResult(
           (await getColumnLike(await lazyThing).lowLevelGet(0)).getData()
         )
       )?.valueOf()
@@ -73,7 +71,7 @@ describe.each(
   it('can get its contents with lowLevelGet and atIndex 2', async () => {
     expect(
       (
-        await materializeResult(
+        await materializeOneResult(
           (await getColumnLike(await lazyThing).lowLevelGet(2)).getData()
         )
       )?.valueOf()
@@ -82,7 +80,7 @@ describe.each(
   it('can get its contents with lowLevelGet and atIndex 3', async () => {
     expect(
       (
-        await materializeResult(
+        await materializeOneResult(
           (await getColumnLike(await lazyThing).atIndex(0))?.getData()
         )
       )?.valueOf()
@@ -91,7 +89,7 @@ describe.each(
   it('can get its contents with lowLevelGet and atIndex 4', async () => {
     expect(
       (
-        await materializeResult(
+        await materializeOneResult(
           (await getColumnLike(await lazyThing).atIndex(2))?.getData()
         )
       )?.valueOf()
@@ -158,7 +156,7 @@ const nums = async (
   if (Array.isArray(values)) {
     return Promise.all(values.map(nums));
   } else if (values instanceof NumberValue || isColumnLike(values as Column)) {
-    return nums(materializeResult(await (values as Value).getData()));
+    return nums(materializeOneResult(await (values as Value).getData()));
   } else {
     return values.valueOf();
   }
@@ -219,7 +217,7 @@ describe.each(
   })
 )('Two dimensional tests: %s', (_name, lazyThing) => {
   it('can getData()', async () => {
-    expect(await materializeResult((await lazyThing).getData()))
+    expect(await materializeOneResult((await lazyThing).getData()))
       .toMatchInlineSnapshot(`
       Array [
         Array [
@@ -320,7 +318,7 @@ describe.each(
   it('contains .values', async () => {
     const numericValues = await all(
       map(getColumnLike(await lazyThing).values(), async (v) =>
-        nums(await materializeResult(v.getData()))
+        nums(await materializeOneResult(v.getData()))
       )
     );
     expect(numericValues).toEqual([

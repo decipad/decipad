@@ -2,7 +2,7 @@ import { empty, from } from '@decipad/generator-utils';
 import { PromiseOrType } from '@decipad/utils';
 import type { Dimension, MinimalTensor } from './types';
 import { OneResult } from '../result';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 const recurse = async (
   dims: Dimension[],
@@ -13,7 +13,7 @@ const recurse = async (
   const currentCoordinates = [..._currentCoordinates];
   if (dims.length > 0) {
     const [firstDim, ...restDims] = dims;
-    return materializeResult(() =>
+    return materializeOneResult(() =>
       from(
         Promise.all(
           Array.from({ length: firstDim.dimensionLength }, async (_, i) => {
@@ -24,7 +24,7 @@ const recurse = async (
       )
     );
   } else {
-    return materializeResult(
+    return materializeOneResult(
       (await hc.lowLevelGet(...currentCoordinates)).getData()
     );
   }

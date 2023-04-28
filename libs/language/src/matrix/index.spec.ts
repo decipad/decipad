@@ -9,7 +9,7 @@ import { Realm } from '../interpreter';
 import { fromJS } from '../value';
 import { buildType as t, InferError } from '../type';
 import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 let testRealm: Realm;
 let testContext: Context;
@@ -30,7 +30,7 @@ beforeEach(() => {
 describe('matrix op evaluation', () => {
   it('gets the values of a match', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         (
           await evaluateMatrixRef(
             testRealm,
@@ -46,7 +46,7 @@ describe('matrix op evaluation', () => {
     `);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         (
           await evaluateMatrixRef(
             testRealm,
@@ -63,7 +63,7 @@ describe('matrix op evaluation', () => {
 
   it('can be used to create a variable (runtime)', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await (
           await evaluateMatrixAssign(
             testRealm,
@@ -81,7 +81,7 @@ describe('matrix op evaluation', () => {
 
   it('updates the values of a match', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await (
           await evaluateMatrixAssign(
             testRealm,
@@ -247,7 +247,7 @@ describe('matrix op inference', () => {
 describe('assigning multidimensional values', () => {
   it('can eval simple assignment', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await (
           await evaluateMatrixAssign(
             testRealm,
@@ -265,7 +265,7 @@ describe('assigning multidimensional values', () => {
 
   it('can eval filtered assignment', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await (
           await evaluateMatrixAssign(
             testRealm,

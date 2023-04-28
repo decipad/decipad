@@ -5,7 +5,7 @@ import { buildType as t, Type } from '../../type';
 import { tableOperators as operators } from './table-operators';
 import { U } from '../../utils';
 import { Realm, RuntimeError } from '../../interpreter';
-import { materializeResult } from '../../utils/materializeResult';
+import { materializeOneResult } from '../../utils/materializeOneResult';
 
 describe('table operators', () => {
   it('concatenates tables', async () => {
@@ -71,7 +71,7 @@ describe('table operators', () => {
     expect(
       await (await fnValues!([tableValue, fromJS('The Thing')])).getData()
     ).toEqual(['The Thing', N(12345)]);
-    await expect(() =>
+    await expect(async () =>
       fnValues!([tableValue, fromJS('Not found')])
     ).rejects.toThrow(`Could not find a row with the given condition`);
   });
@@ -103,7 +103,7 @@ describe('table operators', () => {
     expect(
       await (await fnValues!([tableValue, fromJS('The Thing')])).getData()
     ).toEqual(['The Thing', BigInt(new Date('2022-03-01').getTime())]);
-    await expect(() =>
+    await expect(async () =>
       fnValues?.([tableValue, fromJS('Not found')])
     ).rejects.toThrowErrorMatchingInlineSnapshot(
       `"Could not find a row with the given condition"`
@@ -147,7 +147,7 @@ describe('table operators', () => {
       ).getData()
     ).toMatchInlineSnapshot(`true`);
 
-    await expect(() =>
+    await expect(async () =>
       operators.lookup.fnValuesNoAutomap?.(
         [columnValue, fromJS(404)],
         [column],
@@ -197,7 +197,7 @@ describe('table operators', () => {
     );
     const columnValue = tableValue.getColumn('B');
     expect(
-      await materializeResult(
+      await materializeOneResult(
         (await operators.sortby.fnValues!([tableValue, columnValue])).getData()
       )
     ).toMatchInlineSnapshot(`
@@ -240,7 +240,7 @@ describe('table operators', () => {
     );
     const columnValue = tableValue.getColumn('Bools');
     expect(
-      await materializeResult(
+      await materializeOneResult(
         (
           await operators.filter.fnValuesNoAutomap!([tableValue, columnValue])
         ).getData()

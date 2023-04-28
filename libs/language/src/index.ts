@@ -83,6 +83,8 @@ export {
   mutateAst,
   isStatement,
 } from './utils';
+export { materializeResult } from './utils/materializeResult';
+export { materializeOneResult } from './utils/materializeOneResult';
 export { linearizeType } from './dimtools/common';
 export type { Unit };
 export * from './simpleValues';

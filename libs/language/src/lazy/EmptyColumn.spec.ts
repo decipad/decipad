@@ -2,7 +2,7 @@ import { createLazyOperation } from '.';
 import { fromJS, getColumnLike } from '../value';
 import { buildType } from '../type';
 import { EmptyColumn } from './EmptyColumn';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 it('forbids access into it', async () => {
   await expect(async () => new EmptyColumn([]).lowLevelGet()).rejects.toThrow();
@@ -16,7 +16,7 @@ it('forbids access into it', async () => {
 
 it('can be materialized', async () => {
   expect(
-    await materializeResult(await new EmptyColumn([]).getData())
+    await materializeOneResult(await new EmptyColumn([]).getData())
   ).toMatchInlineSnapshot(`Array []`);
 });
 
@@ -28,7 +28,11 @@ it('can be materialized by a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(await materializeResult(await lazyOp.getData())).toEqual([[], [], []]);
+  expect(await materializeOneResult(await lazyOp.getData())).toEqual([
+    [],
+    [],
+    [],
+  ]);
 
   const lazyOpWithInnerDims = getColumnLike(
     await createLazyOperation(
@@ -37,11 +41,9 @@ it('can be materialized by a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(await materializeResult(await lazyOpWithInnerDims.getData())).toEqual([
-    [],
-    [],
-    [],
-  ]);
+  expect(
+    await materializeOneResult(await lazyOpWithInnerDims.getData())
+  ).toEqual([[], [], []]);
 });
 
 it('can be the arg of a lazy operation', async () => {
@@ -52,7 +54,7 @@ it('can be the arg of a lazy operation', async () => {
       [buildType.column(buildType.number())]
     )
   );
-  expect(await materializeResult(await lazyOp.getData())).toEqual([]);
+  expect(await materializeOneResult(await lazyOp.getData())).toEqual([]);
 
   const lazyOp2D = getColumnLike(
     await createLazyOperation(
@@ -74,5 +76,5 @@ it('can be the arg of a lazy operation', async () => {
       },
     ]
   `);
-  expect(await materializeResult(await lazyOp2D.getData())).toEqual([]);
+  expect(await materializeOneResult(await lazyOp2D.getData())).toEqual([]);
 });

@@ -16,7 +16,7 @@ import { parseUTCDate } from '../date';
 import { runAST } from '../testUtils';
 
 import { run, runOne } from './index';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 it('evaluates and returns', async () => {
   const basicProgram = [
@@ -96,7 +96,7 @@ describe('ranges', () => {
 
 describe('sequences', () => {
   it('can be evaluated', async () => {
-    expect(await materializeResult(runOne(seq(l(1), l(5), l(1))))).toEqual([
+    expect(await materializeOneResult(runOne(seq(l(1), l(5), l(1))))).toEqual([
       N(1),
       N(2),
       N(3),
@@ -104,7 +104,7 @@ describe('sequences', () => {
       N(5),
     ]);
 
-    expect(await materializeResult(runOne(seq(l(5), l(1), l(-1))))).toEqual([
+    expect(await materializeOneResult(runOne(seq(l(5), l(1), l(-1))))).toEqual([
       N(5),
       N(4),
       N(3),
@@ -113,7 +113,7 @@ describe('sequences', () => {
     ]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           seq(
             date('2020-01', 'month'),
@@ -125,7 +125,7 @@ describe('sequences', () => {
     ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           seq(
             date('2020-02', 'month'),
@@ -136,7 +136,7 @@ describe('sequences', () => {
       )
     ).toEqual([parseUTCDate('2020-02'), parseUTCDate('2020-01')]);
 
-    const dates = (await materializeResult(
+    const dates = (await materializeOneResult(
       runOne(
         seq(date('2020-01', 'year'), date('2020-01', 'year'), n('ref', 'month'))
       )
@@ -149,23 +149,23 @@ describe('sequences', () => {
 
   it('can omit the increment', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(seq(date('2020-01', 'month'), date('2020-02', 'month')))
       )
     ).toEqual([parseUTCDate('2020-01'), parseUTCDate('2020-02')]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(seq(date('2020-02', 'month'), date('2020-01', 'month')))
       )
     ).toEqual([parseUTCDate('2020-02'), parseUTCDate('2020-01')]);
 
-    expect(await materializeResult(runOne(seq(l(1), l(3))))).toEqual([
+    expect(await materializeOneResult(runOne(seq(l(1), l(3))))).toEqual([
       N(1),
       N(2),
       N(3),
     ]);
-    expect(await materializeResult(runOne(seq(l(3), l(1))))).toEqual([
+    expect(await materializeOneResult(runOne(seq(l(3), l(1))))).toEqual([
       N(3),
       N(2),
       N(1),
@@ -185,7 +185,9 @@ describe('functions', () => {
       c('Function Name', l(1), l(2))
     );
 
-    expect(await materializeResult(run([usingFunctions], [0]))).toEqual([N(3)]);
+    expect(await materializeOneResult(run([usingFunctions], [0]))).toEqual([
+      N(3),
+    ]);
   });
 });
 
@@ -196,7 +198,7 @@ it('Can use variables', async () => {
     n('ref', 'Some Variable')
   );
 
-  expect(await materializeResult(run([withVariables], [0]))).toEqual([N(1)]);
+  expect(await materializeOneResult(run([withVariables], [0]))).toEqual([N(1)]);
 });
 
 describe('columns', () => {
@@ -208,40 +210,40 @@ describe('columns', () => {
       c('+', n('ref', 'Array'), col(3, c('+', l(1), l(1)), 1))
     );
 
-    expect(await materializeResult(run([programWithArray], [0]))).toEqual([
+    expect(await materializeOneResult(run([programWithArray], [0]))).toEqual([
       [N(4), N(4), N(4)],
     ]);
   });
 
   it('can perform calculations between columns and single numbers', async () => {
-    expect(await materializeResult(runOne(c('*', col(1, 2, 3), l(2))))).toEqual(
-      [N(2), N(4), N(6)]
-    );
+    expect(
+      await materializeOneResult(runOne(c('*', col(1, 2, 3), l(2))))
+    ).toEqual([N(2), N(4), N(6)]);
 
-    expect(await materializeResult(runOne(c('/', col(1, 2, 3), l(2))))).toEqual(
-      [N(1, 2), N(1), N(3, 2)]
-    );
+    expect(
+      await materializeOneResult(runOne(c('/', col(1, 2, 3), l(2))))
+    ).toEqual([N(1, 2), N(1), N(3, 2)]);
 
-    expect(await materializeResult(runOne(c('+', l(1), col(1, 2, 3))))).toEqual(
-      [N(2), N(3), N(4)]
-    );
+    expect(
+      await materializeOneResult(runOne(c('+', l(1), col(1, 2, 3))))
+    ).toEqual([N(2), N(3), N(4)]);
   });
 
   it('evaluates columns of ranges', async () => {
     const column = col(range(1, 2), range(3, 4), range(5, 6));
 
-    expect(await materializeResult(runOne(column))).toEqual([
+    expect(await materializeOneResult(runOne(column))).toEqual([
       [N(1), N(2)],
       [N(3), N(4)],
       [N(5), N(6)],
     ]);
 
     expect(
-      await materializeResult(runOne(c('contains', column, l(3))))
+      await materializeOneResult(runOne(c('contains', column, l(3))))
     ).toEqual([false, true, false]);
 
     expect(
-      await materializeResult(runOne(c('contains', column, col(1, 5, 5))))
+      await materializeOneResult(runOne(c('contains', column, col(1, 5, 5))))
     ).toEqual([true, false, true]);
   });
 });
@@ -251,19 +253,19 @@ describe('dates', () => {
 
   it('can evaluate dates', async () => {
     expect(
-      await materializeResult(runOne(date('2021-10-11', 'month')))
+      await materializeOneResult(runOne(date('2021-10-11', 'month')))
     ).toEqual(d('2021-10'));
   });
 
   it('can evaluate date functions', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(c('==', date('2021-10', 'month'), date('2021-11', 'month')))
       )
     ).toEqual(false);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(c('==', date('2021-10', 'month'), date('2021-10', 'month')))
       )
     ).toEqual(true);
@@ -273,7 +275,7 @@ describe('dates', () => {
 describe('Tables', () => {
   it('can evaluate tables', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: col(1, 2, 3),
@@ -289,7 +291,7 @@ describe('Tables', () => {
     ]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: l(1),
@@ -300,7 +302,7 @@ describe('Tables', () => {
     ).toEqual([[N(1)], [N(2)]]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: col(1, 2, 3),
@@ -316,7 +318,7 @@ describe('Tables', () => {
 
   it('Tables with scalar item get turned to tables with 1 row', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: l(101),
@@ -326,7 +328,7 @@ describe('Tables', () => {
     ).toEqual([[N(101)]]);
 
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: c('previous', l(101)),
@@ -345,14 +347,14 @@ describe('Tables', () => {
       prop('Table', 'Col')
     );
 
-    expect(await materializeResult(run([block], [0]))).toEqual([
+    expect(await materializeOneResult(run([block], [0]))).toEqual([
       ['hi', 'there'],
     ]);
   });
 
   it('sets the "previous" reference', async () => {
     expect(
-      await materializeResult(
+      await materializeOneResult(
         runOne(
           tableDef('Table', {
             Col1: col(1, 2, 3),
@@ -392,12 +394,12 @@ describe('higher dimensions', () => {
   it('Can operate upon 2D columns', async () => {
     const column = col(col(l(1), l(2), l(3)), col(l(4), l(5), l(6)));
 
-    expect(await materializeResult(runOne(column))).toEqual([
+    expect(await materializeOneResult(runOne(column))).toEqual([
       [N(1), N(2), N(3)],
       [N(4), N(5), N(6)],
     ]);
 
-    expect(await materializeResult(runOne(c('+', column, column)))).toEqual([
+    expect(await materializeOneResult(runOne(c('+', column, column)))).toEqual([
       [N(2), N(4), N(6)],
       [N(8), N(10), N(12)],
     ]);
@@ -406,17 +408,17 @@ describe('higher dimensions', () => {
   it('can mix columns with other dimensions', async () => {
     const column = col(col(l(1), l(2), l(3)), col(l(4), l(5), l(6)));
 
-    expect(await materializeResult(runOne(c('+', column, l(1))))).toEqual([
+    expect(await materializeOneResult(runOne(c('+', column, l(1))))).toEqual([
       [N(2), N(3), N(4)],
       [N(5), N(6), N(7)],
     ]);
-    expect(await materializeResult(runOne(c('+', l(1), column)))).toEqual([
+    expect(await materializeOneResult(runOne(c('+', l(1), column)))).toEqual([
       [N(2), N(3), N(4)],
       [N(5), N(6), N(7)],
     ]);
 
     expect(
-      await materializeResult(runOne(c('/', column, col(l(1), l(2)))))
+      await materializeOneResult(runOne(c('/', column, col(l(1), l(2)))))
     ).toEqual([
       [N(1), N(2), N(3)],
       [N(2), N(5, 2), N(3)],
@@ -426,7 +428,7 @@ describe('higher dimensions', () => {
 
 it('Can create columns with disparate types / dims', async () => {
   expect(
-    await materializeResult(
+    await materializeOneResult(
       runOne(col(col(l(1), l(2), l(3)), col(l('s'), l(5), l(false), col(l(1)))))
     )
   ).toEqual([

@@ -7,7 +7,7 @@ import {
   automapValues,
   automapValuesForReducer,
 } from './automap';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
@@ -252,7 +252,7 @@ describe('automapValues', () => {
       }
     );
 
-    expect(await materializeResult(result.getData())).toMatchInlineSnapshot(`
+    expect(await materializeOneResult(result.getData())).toMatchInlineSnapshot(`
       Array [
         Array [
           Array [
@@ -271,7 +271,7 @@ describe('automapValues', () => {
       ]
     `);
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await Promise.all(calledOnValues.map(async (v) => v.getData()))
       )
     ).toMatchInlineSnapshot(`
@@ -320,7 +320,7 @@ describe('automapValues', () => {
         [1, 1]
       );
 
-      expect(await materializeResult(result.getData())).toEqual('101');
+      expect(await materializeOneResult(result.getData())).toEqual('101');
     });
 
     it('does not map a column, if mapFn already takes that cardinality (2D)', async () => {
@@ -333,7 +333,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(await materializeResult(result.getData())).toEqual(N(7));
+      expect(await materializeOneResult(result.getData())).toEqual(N(7));
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */
@@ -350,7 +350,7 @@ describe('automapValues', () => {
         [2]
       );
 
-      expect(await materializeResult(result.getData())).toEqual([7, 56]);
+      expect(await materializeOneResult(result.getData())).toEqual([7, 56]);
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */
@@ -376,7 +376,7 @@ describe('automapValues', () => {
         [1, [1, 2, 3]],
         [2, [1, 2, 3]],
       ]);
-      expect(await materializeResult(await result.getData())).toEqual([
+      expect(await materializeOneResult(await result.getData())).toEqual([
         [2, 3, 4],
         [3, 4, 5],
       ]);
@@ -397,7 +397,7 @@ describe('automapValues', () => {
         combine
       );
 
-      expect(await materializeResult(await result.getData())).toEqual([
+      expect(await materializeOneResult(await result.getData())).toEqual([
         ['1-a', '2-b'],
         ['3-a', '4-b'],
       ]);
@@ -406,7 +406,7 @@ describe('automapValues', () => {
     describe('raising a dimension', () => {
       it('supports raising a dimension', async () => {
         expect(
-          await materializeResult(
+          await materializeOneResult(
             (
               await automapValues(
                 [t.column(t.string(), 'Dimone'), t.column(t.number())],
@@ -434,7 +434,7 @@ describe('automapValues', () => {
 
       it('supports not raising all the dimensions', async () => {
         expect(
-          await materializeResult(
+          await materializeOneResult(
             (
               await automapValues(
                 [
@@ -470,7 +470,7 @@ describe('automapValues', () => {
 
       it('supports raising dims deeply', async () => {
         expect(
-          await materializeResult(
+          await materializeOneResult(
             (
               await automapValues(
                 [
@@ -508,7 +508,7 @@ describe('automapValues', () => {
 
       it('can raise the same dimension together in 2 different args', async () => {
         expect(
-          await materializeResult(
+          await materializeOneResult(
             (
               await automapValues(
                 [
@@ -543,7 +543,7 @@ describe('automapValues', () => {
 
     it('can operate between two higher-dimensional arguments', async () => {
       expect(
-        await materializeResult(
+        await materializeOneResult(
           (
             await automapValues(
               [
@@ -607,11 +607,11 @@ describe('automapValues', () => {
     const colVal = Values.Column.fromValues([tableVal]);
     const col = t.column(table);
     expect(
-      await materializeResult(
+      await materializeOneResult(
         await (await automapValues([col], [colVal], callee)).getData()
       )
     ).toEqual(
-      await materializeResult(
+      await materializeOneResult(
         await Values.Column.fromValues([otherTable]).getData()
       )
     );
@@ -699,7 +699,7 @@ describe('automap for reducers', () => {
       const oneDeeValue = Values.fromJS([1, 2]);
 
       expect(
-        await materializeResult(
+        await materializeOneResult(
           (
             await automapValuesForReducer(
               oneDeeType,
@@ -716,7 +716,7 @@ describe('automap for reducers', () => {
       const twoDeeValue = Values.fromJS([[1n], [2n]]);
 
       expect(
-        await materializeResult(
+        await materializeOneResult(
           (
             await automapValuesForReducer(twoDeeType, twoDeeValue, sumOne)
           )?.getData()
@@ -734,7 +734,7 @@ describe('automap for reducers', () => {
       const twoDeeValue = Values.fromJS([[1n, 2n]]);
 
       expect(
-        await materializeResult(
+        await materializeOneResult(
           (
             await automapValuesForReducer(
               twoDeeType,
@@ -773,7 +773,7 @@ describe('automap for reducers', () => {
       const oneDeeValue = Values.fromJS([1n, 2n]);
       const twoDeeValue = Values.Column.fromValues([oneDeeValue]);
 
-      await materializeResult(
+      await materializeOneResult(
         (
           await automapValuesForReducer(
             twoDeeType,

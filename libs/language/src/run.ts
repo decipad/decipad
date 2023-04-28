@@ -4,7 +4,7 @@ import { Context, inferBlock, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
 import { OneResult, Result } from './result';
-import { materializeResult } from './utils/materializeResult';
+import { materializeOneResult } from './utils/materializeOneResult';
 
 export const parseBlockOrThrow = (
   source: string,
@@ -79,7 +79,7 @@ export const runAST = async (
   }
 
   const results = await run([block], [0], new Realm(ctx));
-  const [value] = await Promise.all(results.map(materializeResult));
+  const [value] = await Promise.all(results.map(materializeOneResult));
 
   if (!doNotValidateResults) {
     validateResult(type, value);

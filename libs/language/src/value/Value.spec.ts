@@ -12,7 +12,7 @@ import {
   MappedColumn,
 } from '.';
 import { getLabelIndex } from '../dimtools';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 it('can get from JS for testing', () => {
   expect(fromJS(1)).toEqual(Scalar.fromValue(1));
@@ -49,7 +49,7 @@ it('can represent a column of dates', async () => {
     DateValue.fromDateAndSpecificity(d('2021-06-15'), 'month'),
   ]);
 
-  expect(await materializeResult(await dates.getData())).toEqual([
+  expect(await materializeOneResult(await dates.getData())).toEqual([
     d('2021-02'),
     d('2021-06'),
   ]);

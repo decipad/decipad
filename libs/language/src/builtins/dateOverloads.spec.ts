@@ -9,7 +9,7 @@ import {
   addDateAndTimeQuantity,
 } from './dateOverloads';
 import { U } from '../utils';
-import { materializeResult } from '../utils/materializeResult';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);
@@ -170,7 +170,7 @@ describe('date overloads', () => {
       date2: string,
       date2Specificity: Time.Specificity
     ) =>
-      materializeResult(
+      materializeOneResult(
         (
           await minus.fnValues?.([
             IDate.fromDateAndSpecificity(parseUTCDate(date1), date1Specificity),

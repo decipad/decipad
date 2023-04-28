@@ -18,7 +18,7 @@ import {
   Unit,
 } from './type';
 import { isSerializedType } from './type/SerializedType';
-import { materializeResult } from './utils/materializeResult';
+import { materializeOneResult } from './utils/materializeOneResult';
 
 export const runAST = async (
   block: AST.Block,
@@ -34,7 +34,7 @@ export const runAST = async (
   const [value] = await run([block], [0], new Realm(ctx));
 
   return {
-    value: await materializeResult(value),
+    value: await materializeOneResult(value),
     type: inferResult,
   };
 };
