@@ -3,6 +3,7 @@ import {
   getAllByRole as getAllDescendantsByRole,
   render,
 } from '@testing-library/react';
+import { timeout } from '@decipad/utils';
 import { runCode } from '../../test-utils';
 
 import { TableResult } from '..';
@@ -17,6 +18,7 @@ it('renders a table', async () => {
   const { getAllByRole } = render(
     <TableResult {...await runCode<'table'>(code)} />
   );
+  await timeout(1000);
 
   const headers = getAllByRole('columnheader');
   const cells = getAllByRole('cell');
@@ -35,6 +37,8 @@ it('render side padding on cells with non-tabular content', async () => {
   const { getByText } = render(
     <TableResult {...await runCode<'table'>(code)} />
   );
+
+  await timeout(1000);
 
   const cellPaddings = ['1', '2', 'A', 'B']
     .map((text) => getByText(text))
@@ -59,6 +63,8 @@ describe('dimensions', () => {
     const { container } = render(
       <TableResult {...await runCode<'table'>(dimensionalCode)} />
     );
+
+    await timeout(1000);
 
     const dimensions = getAllDescendantsByRole(
       container.querySelector('table')!,
