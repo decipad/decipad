@@ -37,6 +37,23 @@ interface DatabaseConnectionProps {
   provider?: ExternalProvider;
 }
 
+const placeholderList = {
+  [ExternalProvider.Mysql]: 'mysql://',
+  [ExternalProvider.Oracledb]: 'oracle://',
+  [ExternalProvider.Gsheets]: 'https://',
+  [ExternalProvider.Json]: 'https://',
+  [ExternalProvider.Postgresql]: 'postgresql://',
+  [ExternalProvider.Mariadb]: 'mariadb://',
+  [ExternalProvider.Mongodb]: 'mongodb://',
+  [ExternalProvider.Mssql]: 'mssql://',
+  [ExternalProvider.Redshift]: 'redshift://',
+  [ExternalProvider.Arrow]: 'https://',
+  [ExternalProvider.Csv]: 'https://',
+  [ExternalProvider.Cockroachdb]: 'postgresql://',
+  [ExternalProvider.Decipad]: 'https://',
+  [ExternalProvider.Sqlite]: 'sqlite:///',
+};
+
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   existingConnections,
   error,
@@ -69,7 +86,9 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
             <label css={labelStyles}>URL</label>
             <input
               css={extraInputStyles(values.dbConnType, 'url')}
-              placeholder="mysql://"
+              placeholder={
+                provider ? placeholderList[provider] || 'https://' : 'https://'
+              }
               value={values.connectionString}
               onChange={(e) => setValues({ connectionString: e.target.value })}
               onFocus={() => setValues({ dbConnType: 'url' })}
