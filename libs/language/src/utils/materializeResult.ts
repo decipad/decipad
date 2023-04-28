@@ -8,6 +8,7 @@ export const materializeResult = async <T extends Result>(
   const result = await _result;
   return {
     ...result,
-    value: result.value != null ? materializeOneResult(result.value) : null,
+    value:
+      result.value != null ? await materializeOneResult(result.value) : null,
   };
 };
