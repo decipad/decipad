@@ -58,7 +58,7 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
           title={state === 'error' ? 'Query error: ' : 'Success: '}
           message={
             message ??
-            'An error has occured, check your syntax or contact support'
+            'An error has occurred, check your syntax or contact support'
           }
         />
       ) : (

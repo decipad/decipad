@@ -1,4 +1,4 @@
 export * from './useTextTypeInference';
 export * from './useOnBlurNormalize';
 export * from './useUnnamedResults';
-export * from './useEditorElements';
+export * from '../../../editor-database/src/hooks/useEditorElements';

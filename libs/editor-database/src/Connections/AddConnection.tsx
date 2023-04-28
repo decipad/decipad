@@ -13,21 +13,20 @@ import {
   ImportElementSource,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  fetchQuery,
+  attemptConnection,
+} from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/components/LiveQueryCore';
-import { useEditorElements } from '../hooks';
-import { insertLiveConnection } from '../InteractiveParagraph';
-import { insertLiveQueryBelow } from '../utils';
-import {
-  attemptConnection,
-  fetchQuery,
-  ProviderList,
-  useConnectionStore,
-} from '.';
+import { useEditorElements } from '../hooks/useEditorElements';
+import { insertLiveQueryBelow, insertLiveConnection } from '../utils';
+import { ProviderList } from '.';
 
 // Note: Some of these names were not set, we might need to review this mapping
 const providerTitle = {
@@ -78,7 +77,7 @@ export const AddConnection: FC = () => {
   // Handles creation of connection and queries as the user moves through
   // the dialog.
   const onConnectDb = useCallback(async () => {
-    if (!session.data?.user?.id) return;
+    if (!session.data?.user?.email) return;
 
     if (store.stage === 'connect' && store.connectionType) {
       if (store.dbOptions.dbConnType === 'existing-conn') {
@@ -174,7 +173,7 @@ export const AddConnection: FC = () => {
         store.dbOptions.query
       );
     }
-  }, [computer, editor, session.data?.user?.id, store, liveConnections]);
+  }, [computer, editor, session.data?.user?.email, store, liveConnections]);
 
   const currentQuery = useMemo(
     () =>

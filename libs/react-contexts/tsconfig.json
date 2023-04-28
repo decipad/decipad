@@ -11,6 +11,15 @@
     { "path": "../utils" },
     { "path": "../client-events/" },
     { "path": "../feature-flags" },
-    { "path": "../interfaces" }
+    { "path": "../interfaces" },
+    {
+      "path": "../graphql-client"
+    },
+    {
+      "path": "../import"
+    },
+    {
+      "path": "../utils"
+    }
   ]
 }
