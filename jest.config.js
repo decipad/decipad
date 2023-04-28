@@ -26,7 +26,6 @@ module.exports = {
     '<rootDir>/libs/editor-components',
     '<rootDir>/libs/editor-variable-def',
     '<rootDir>/libs/editor-data-view',
-    '<rootDir>/libs/editor-database',
     '<rootDir>/libs/editor-utils',
     '<rootDir>/libs/editor-tests',
     '<rootDir>/libs/graphql-client',
