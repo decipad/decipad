@@ -19,7 +19,6 @@ const trackHeight = 3;
 const sliderWrapperStyles = css({
   padding: `calc(${thumbSize}px / 2 / 2) 7px`,
   width: '100%', // Specific width is required for Firefox.
-  position: 'absolute',
   marginTop: '-5px',
   height: '0px',
   gap: '0px',
