@@ -36,6 +36,8 @@ const collectColumnData = (
   return columnData;
 };
 
+const EMPTY: Array<never> = [];
+
 const collectColumnsData = (
   editor: MyEditor,
   element: TableElement
@@ -68,5 +70,5 @@ export const useColumnsInferredTypes = (
   );
 
   useEditorChange(setTypesP, inferColumnsTypes);
-  return useResolved(typesP) ?? [];
+  return useResolved(typesP) ?? EMPTY;
 };

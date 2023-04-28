@@ -1,4 +1,4 @@
-import { FC, useMemo } from 'react';
+import { FC } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, setCssVar } from '../../primitives';
 import { TableData } from '../../atoms';
@@ -33,9 +33,7 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
   element,
 }) => {
   const { page, valuesForPage, setPage } = useSimplePagination({
-    all:
-      useMaterializedResult(useMemo(() => ({ type, value }), [type, value]))
-        ?.value ?? [],
+    all: useMaterializedResult(value),
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
 

@@ -19,7 +19,7 @@ interface UsePaginationProps<T> {
 }
 
 export const usePagination = <B, T extends Array<B>>({
-  all = [],
+  all,
   maxRowsPerPage,
 }: UsePaginationProps<T>): UsePaginationResult<T> => {
   const [page, setPage] = useState(1);
@@ -28,7 +28,8 @@ export const usePagination = <B, T extends Array<B>>({
     [maxRowsPerPage, page]
   );
   const valuesForPage = useMemo(
-    () => all.map((col) => col.slice(offset, offset + maxRowsPerPage)),
+    () =>
+      all ? all.map((col) => col.slice(offset, offset + maxRowsPerPage)) : [],
     [all, maxRowsPerPage, offset]
   ) as Array<T>;
 

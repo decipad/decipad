@@ -33,14 +33,15 @@ export function useTableColumnFormulaResultForColumn(
   colIndex?: number
 ): Result.Result<'materialized-column'> | undefined {
   const tableResult = useEditorTableResultContext();
-  const columnResultP = useMemo(
-    () =>
-      tableResult.type.kind === 'table'
-        ? getColumnResult(tableResult as Result.Result<'table'>, colIndex)
-        : undefined,
-    [colIndex, tableResult]
+  const columnResult = useResolved(
+    useMemo(
+      () =>
+        tableResult.type.kind === 'table'
+          ? getColumnResult(tableResult as Result.Result<'table'>, colIndex)
+          : undefined,
+      [colIndex, tableResult]
+    )
   );
-  const columnResult = useResolved(columnResultP);
   return useMemo((): Result.Result<'materialized-column'> | undefined => {
     if (
       tableResult?.type.kind === 'table' &&
