@@ -72,8 +72,8 @@ export const roundOperators: Record<string, BuiltinSpec> = {
         {
           argTypes: ['date', 'number'],
           functor: roundDateFunctor,
-          fnValues: ([date], types) => {
-            const d = date.getData();
+          fnValues: async ([date], types) => {
+            const d = await date.getData();
             if (typeof d !== 'bigint' && typeof d !== 'number') {
               throw new Error(
                 `Expected date to be number or bigint and was ${typeof d}`
