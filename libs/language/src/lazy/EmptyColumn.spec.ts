@@ -4,12 +4,14 @@ import { buildType } from '../type';
 import { EmptyColumn } from './EmptyColumn';
 import { materializeResult } from '../utils/materializeResult';
 
-it('forbids access into it', () => {
-  expect(async () => new EmptyColumn([]).lowLevelGet()).toThrow();
-  expect(async () => new EmptyColumn([]).indexToLabelIndex()).toThrow();
-  expect(async () =>
+it('forbids access into it', async () => {
+  await expect(async () => new EmptyColumn([]).lowLevelGet()).rejects.toThrow();
+  await expect(async () =>
+    new EmptyColumn([]).indexToLabelIndex()
+  ).rejects.toThrow();
+  await expect(async () =>
     new EmptyColumn([{ dimensionLength: 1 }]).lowLevelGet()
-  ).toThrow();
+  ).rejects.toThrow();
 });
 
 it('can be materialized', async () => {

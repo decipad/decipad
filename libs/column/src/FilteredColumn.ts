@@ -1,4 +1,4 @@
-import { filter, slice } from '@decipad/generator-utils';
+import { filter } from '@decipad/generator-utils';
 import { ColumnLike } from './ColumnLike';
 
 export class FilteredColumn<TValue> implements ColumnLike<TValue> {
@@ -13,14 +13,10 @@ export class FilteredColumn<TValue> implements ColumnLike<TValue> {
   values(start = 0, end = Infinity) {
     const { map } = this;
     let cursor = -1;
-    return slice(
-      filter(this.sourceColumn.values(), () => {
-        cursor += 1;
-        return map[cursor];
-      }),
-      start,
-      end
-    );
+    return filter(this.sourceColumn.values(start, end), () => {
+      cursor += 1;
+      return map[cursor];
+    });
   }
 
   static fromColumnAndMap<TV>(

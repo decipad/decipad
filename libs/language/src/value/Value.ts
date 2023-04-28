@@ -239,10 +239,12 @@ export class Column implements ColumnLikeValue {
   }
 }
 
-export class GeneratorColumn implements ColumnLikeValue {
-  private gen: (start?: number, end?: number) => AsyncGenerator<Value>;
+type ValueGenerator = (...args: never) => AsyncGenerator<Value>;
 
-  constructor(gen: (start?: number, end?: number) => AsyncGenerator<Value>) {
+export class GeneratorColumn implements ColumnLikeValue {
+  private gen: ValueGenerator;
+
+  constructor(gen: ValueGenerator) {
     this.gen = gen;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;

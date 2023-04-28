@@ -86,11 +86,9 @@ export const resultToValue = async (result: Result.Result): Promise<Value> => {
         if (!isTesting && type.kind === 'column') {
           console.warn('Warning: detected a column that is materialized');
         }
-        columnGen = (start?: number, end?: number) =>
-          map(
-            from(columnValue.slice(start, end)),
-            async (cell: Result.OneResult) =>
-              resultToValue({ type: columnType.cellType, value: cell })
+        columnGen = () =>
+          map(from(columnValue.slice()), async (cell: Result.OneResult) =>
+            resultToValue({ type: columnType.cellType, value: cell })
           );
       } else {
         throw new Error(`panic: got invalid column: ${typeof value}`);
