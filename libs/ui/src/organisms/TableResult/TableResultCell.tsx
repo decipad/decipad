@@ -17,7 +17,7 @@ interface TableResultCellProps {
   allowsForLookup?: boolean;
   onDragStartCell?: CodeResultProps<'materialized-table'>['onDragStartCell'];
   onDragEnd?: CodeResultProps<'materialized-table'>['onDragEnd'];
-  tableType: SerializedTypes.MaterializedTable;
+  tableType: SerializedTypes.MaterializedTable | SerializedTypes.Table;
   columnName: string;
   columnType: SerializedType;
   value: string;

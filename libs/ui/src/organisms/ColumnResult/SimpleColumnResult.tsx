@@ -1,4 +1,4 @@
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { css } from '@emotion/react';
 import { cssVar, setCssVar } from '../../primitives';
 import { TableData } from '../../atoms';
@@ -7,6 +7,7 @@ import { CodeResult, Table, PaginationControl } from '..';
 import { CodeResultProps } from '../../types';
 import { cellLeftPaddingStyles } from '../../styles/table';
 import { useSimplePagination } from '../../utils/usePagination';
+import { useMaterializedResult } from '../../hooks';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
@@ -32,7 +33,9 @@ export const SimpleColumnResult: FC<CodeResultProps<'materialized-column'>> = ({
   element,
 }) => {
   const { page, valuesForPage, setPage } = useSimplePagination({
-    all: value,
+    all:
+      useMaterializedResult(useMemo(() => ({ type, value }), [type, value]))
+        ?.value ?? [],
     maxRowsPerPage: MAX_CELLS_PER_PAGE,
   });
 
