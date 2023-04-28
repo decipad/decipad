@@ -50,6 +50,8 @@ export {
   cleanDate,
   materializeOneResult,
   materializeResult,
+  serializeType,
+  buildType,
 } from '@decipad/language';
 
 export {

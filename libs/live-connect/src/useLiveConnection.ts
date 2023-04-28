@@ -1,7 +1,14 @@
 import { useCallback, useEffect, Context } from 'react';
-import { astNode, Computer, ProgramBlock, Result } from '@decipad/computer';
+import {
+  astNode,
+  buildType,
+  deserializeType,
+  materializeResult,
+  serializeType,
+  Result,
+} from '@decipad/computer';
+import type { Computer, ProgramBlock } from '@decipad/computer';
 import { PromiseOrType, zip } from '@decipad/utils';
-import { buildType, deserializeType, serializeType } from '@decipad/language';
 import {
   ColIndex,
   ImportElementSource,
@@ -82,8 +89,17 @@ export const useLiveConnection = (
     blockId,
     deleted,
     value: liveConnectionResult,
+    serialize: useCallback(
+      async (importRes: ImportResult | undefined) =>
+        importRes && {
+          ...importRes,
+          result:
+            importRes.result && (await materializeResult(importRes.result)),
+        },
+      []
+    ),
     deserialize: useCallback(
-      (importRes) =>
+      (importRes: ImportResult | undefined) =>
         importRes && {
           ...importRes,
           result: deserializeResult(importRes.result),
