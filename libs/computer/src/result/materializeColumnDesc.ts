@@ -1,6 +1,6 @@
 import { all } from '@decipad/generator-utils';
 import { ColumnDesc } from '../computer';
-import { MaterializedColumnDesc } from '../computer/Computer';
+import { MaterializedColumnDesc } from '../computer/types';
 
 export const materializeColumnDesc = async (
   columnDesc: ColumnDesc

@@ -59,34 +59,18 @@ import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import { ResultStream } from './types';
+import {
+  ColumnDesc,
+  DimensionExplanation,
+  ResultStream,
+  TableDesc,
+} from './types';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { isTable } from '../utils/isTable';
 import { isColumn } from '../utils/isColumn';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
-
-export interface ColumnDesc {
-  tableName: string;
-  columnName: string;
-  result: Result.Result<'column'>;
-  blockId?: string;
-}
-
-export interface MaterializedColumnDesc {
-  tableName: string;
-  columnName: string;
-  result: Result.Result<'materialized-column'>;
-  blockId?: string;
-}
-
-export interface DimensionExplanation {
-  indexedBy: string | undefined;
-  labels: readonly string[] | undefined;
-  dimensionLength: number;
-}
-
 interface ComputerOpts {
   initialProgram?: Program;
 }
@@ -411,7 +395,7 @@ export class Computer {
     }
   );
 
-  getAllTables$ = listenerHelper(this.results, (results) => {
+  getAllTables$ = listenerHelper(this.results, (results): TableDesc[] => {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
@@ -424,7 +408,7 @@ export class Computer {
 
   public getAllColumns$ = listenerHelper(
     this.results,
-    (results: NotebookResults, filterForBlockId?: string) =>
+    (results: NotebookResults, filterForBlockId?: string): ColumnDesc[] =>
       this.getAllColumns(results, filterForBlockId)
   );
 

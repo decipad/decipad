@@ -14,12 +14,12 @@ type UseSimplePaginationResult<T> = Omit<
 >;
 
 interface UsePaginationProps<T> {
-  all: Array<T>;
+  all?: Array<T>;
   maxRowsPerPage: number;
 }
 
 export const usePagination = <B, T extends Array<B>>({
-  all,
+  all = [],
   maxRowsPerPage,
 }: UsePaginationProps<T>): UsePaginationResult<T> => {
   const [page, setPage] = useState(1);
@@ -45,7 +45,7 @@ export const usePagination = <B, T extends Array<B>>({
 };
 
 export const useSimplePagination = <T>({
-  all,
+  all = [],
   maxRowsPerPage,
 }: UsePaginationProps<T>): UseSimplePaginationResult<T> => {
   const [page, setPage] = useState(1);

@@ -33,26 +33,26 @@ export const useDataViewLayoutData = ({
     roundings,
   });
 
-  const dataGroups = useMemo(() => {
-    return layoutPowerData({
-      columns: columns.map((column) => ({
-        ...column,
-        value: ColumnImpl.fromValues(column.value as OneMaterializedResult[]),
-      })),
+  return useResolved(
+    useMemo(() => {
+      return layoutPowerData({
+        columns: columns.map((column) => ({
+          ...column,
+          value: ColumnImpl.fromValues(column.value as OneMaterializedResult[]),
+        })),
+        aggregationTypes,
+        expandedGroups,
+        includeTotal,
+        preventExpansion,
+        rotate,
+      });
+    }, [
       aggregationTypes,
+      columns,
       expandedGroups,
       includeTotal,
       preventExpansion,
       rotate,
-    });
-  }, [
-    aggregationTypes,
-    columns,
-    expandedGroups,
-    includeTotal,
-    preventExpansion,
-    rotate,
-  ]);
-
-  return useResolved(dataGroups);
+    ])
+  );
 };
