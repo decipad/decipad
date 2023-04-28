@@ -24,11 +24,12 @@ export const identifiedResultForTable = (
       null
     );
   }
-  if (!isTableValue(value)) {
-    throw new Error('table does not have table value');
+  if (value && !isTableValue(value)) {
+    throw new Error(`table does not have table value: ${value}`);
   }
 
   if (
+    value &&
     Array.isArray(value.columns) &&
     value.columns.length !== type.columnNames?.length
   ) {
@@ -40,5 +41,5 @@ export const identifiedResultForTable = (
       null
     );
   }
-  return serializeResult(type, tableValueToTableResultValue(value));
+  return serializeResult(type, value && tableValueToTableResultValue(value));
 };

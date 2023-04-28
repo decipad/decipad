@@ -139,7 +139,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
   abs: {
     argCount: 1,
     noAutoconvert: true,
-    fnValues: ([n]) => Scalar.fromValue(coherceToFraction(n).abs()),
+    fnValues: async ([n]) =>
+      Scalar.fromValue(coherceToFraction(await n.getData()).abs()),
     functionSignature: 'number:R -> R',
     explanation: 'Absolute value of a number.',
     formulaGroup: 'Numbers',
@@ -285,8 +286,8 @@ export const mathOperators: Record<string, BuiltinSpec> = {
     fnValues: (() => {
       const lookupTable = Array(100_000);
 
-      return ([n]) => {
-        const frac = getInstanceof(n.getData(), DeciNumber);
+      return async ([n]) => {
+        const frac = getInstanceof(await n.getData(), DeciNumber);
 
         if (frac.compare(ZERO) < 0) {
           throw new RuntimeError(

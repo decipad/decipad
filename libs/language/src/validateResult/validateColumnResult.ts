@@ -3,8 +3,6 @@ import { ResultGenerator } from '../interpreter/interpreter-types';
 import { SerializedTypes } from '../type';
 import { Validate } from './types';
 
-const isTesting = !!process.env.JEST_WORKER_ID;
-
 export const validateColumnResult = (
   type: SerializedTypes.Column | SerializedTypes.MaterializedColumn,
   value: ResultGenerator | null | undefined,
@@ -12,9 +10,6 @@ export const validateColumnResult = (
   validate: Validate
 ): ResultGenerator => {
   if (Array.isArray(value)) {
-    if (type.kind === 'column' && !isTesting) {
-      console.warn('Warning: detected a column that is materialized');
-    }
     value.forEach((cell) => validate(type.cellType, cell));
     return value;
   }
@@ -23,11 +18,6 @@ export const validateColumnResult = (
     typeof value === 'function',
     `column value is not a function: ${value}`
   );
-  if (type.kind === 'materialized-column' && !isTesting) {
-    console.warn(
-      'Warning: detected a materialized column that is not materialized'
-    );
-  }
   const { cellType } = type;
   return async function* validateColumnResult(start?: number, end?: number) {
     for await (const v of getDefined(value)(start, end)) {
