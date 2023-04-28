@@ -16,7 +16,7 @@ export const importFromCsv = (
   computer: Computer,
   source: string,
   options: ImportOptions
-): Promise<Result.Result<'table'>> => {
+): Promise<Result.Result> => {
   return new Promise((resolve, reject) => {
     const data: string[][] = [];
     const parser = parseCSV({
@@ -36,12 +36,12 @@ export const importFromCsv = (
         }
       }
     });
-    parser.once('end', () => {
+    parser.once('end', async () => {
       isDone = true;
       try {
         const sheet = trimSheet(toColumnOriented(data));
         resolve(
-          inferTable(computer, sheet, {
+          await inferTable(computer, sheet, {
             ...options,
             doNotTryExpressionNumbersParse: true,
           })

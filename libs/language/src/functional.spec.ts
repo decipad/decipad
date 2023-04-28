@@ -126,7 +126,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(1000 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(2000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */

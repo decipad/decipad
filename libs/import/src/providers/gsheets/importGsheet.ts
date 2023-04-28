@@ -59,11 +59,11 @@ const getSheet = (response: unknown): Sheet => {
   return response.body as Sheet;
 };
 
-const handleGsheetsResponse = (
+const handleGsheetsResponse = async (
   computer: Computer,
   resp: unknown,
   options: ImportOptions
-): Result.Result => {
+): Promise<Result.Result> => {
   const { identifyIslands = false, maxCellCount } = options;
   const body = getSheet(resp);
   if (maxCellCount) {
@@ -77,7 +77,7 @@ const handleGsheetsResponse = (
   return inferTable(computer, trimmedBody, {
     ...options,
     doNotTryExpressionNumbersParse: true,
-  }) as Result.Result;
+  });
 };
 
 const loadSheet =
