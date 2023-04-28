@@ -102,7 +102,7 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={bottomBarStyles}>
         {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
           <div>
-            <Button type="primary" onClick={onAbort}>
+            <Button type="secondary" onClick={onAbort}>
               Abort
             </Button>
           </div>
