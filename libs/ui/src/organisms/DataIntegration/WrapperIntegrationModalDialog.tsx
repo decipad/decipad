@@ -178,7 +178,6 @@ const titleStyles = css({
   paddingLeft: '5px',
   paddingRight: '15px',
   borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
-  display: 'inline-block',
 });
 
 const iconStyles = css({
