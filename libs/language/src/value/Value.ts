@@ -5,7 +5,13 @@ import {
   MappedColumn as MappedColumnBase,
   FilteredColumn as FilteredColumnBase,
 } from '@decipad/column';
-import { count, first, firstOrUndefined, from } from '@decipad/generator-utils';
+import {
+  count,
+  first,
+  firstOrUndefined,
+  from,
+  slice,
+} from '@decipad/generator-utils';
 import { Result, Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
@@ -273,8 +279,8 @@ export class GeneratorColumn implements ColumnLikeValue {
     return count(this.values());
   }
 
-  values(start?: number, end?: number) {
-    return this.gen(start, end);
+  values(start = 0, end = Infinity) {
+    return slice(this.gen(), start, end);
   }
 
   static fromGenerator(

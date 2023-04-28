@@ -165,7 +165,6 @@ export const automapValuesForReducer = async (
   }
 
   const cardinality = getCardinality(argType);
-
   if (cardinality === 2) {
     return mapFn([argValue], [argType]);
   } else {

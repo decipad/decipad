@@ -12,7 +12,7 @@ import {
   Column,
   Scalar,
 } from '../../value';
-import { createConcatenatedColumn } from '../../lazy';
+import { createConcatenatedColumn, createSwappedDimensions } from '../../lazy';
 import { Type, buildType as t } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 import {

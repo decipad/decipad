@@ -11,6 +11,10 @@ import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
+  // console.log(
+  //   'shouldAutoconvert units',
+  //   types.map((t) => [t.unit, t.cellType?.unit?.map((u) => u.unit)])
+  // );
   if (types.length === 1) {
     return false;
   }
@@ -18,6 +22,7 @@ async function shouldAutoconvert(types: Type[]): Promise<boolean> {
     const [typeA, typeB] = await Promise.all(
       types.map(async (t) => t.reducedToLowest())
     );
+    // console.log({ typeA, typeB });
     if ((typeA.unit && !typeB.unit) || (typeB.unit && !typeA.unit)) {
       return false;
     }
@@ -86,6 +91,8 @@ export const callBuiltin = async (
   argTypes: Type[],
   returnType: Type
 ): Promise<Value> => {
+  // console.log(`builtin ${funcName}`);
+
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`

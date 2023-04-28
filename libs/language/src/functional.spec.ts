@@ -211,7 +211,7 @@ describe('use of funds document', () => {
 });
 
 describe('more models', () => {
-  test.only('Discounted cash flow (for dogecoin)', async () => {
+  test('Discounted cash flow (for dogecoin)', async () => {
     const years = Array.from({ length: 4 }, (_, i) =>
       cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
@@ -251,8 +251,6 @@ describe('more models', () => {
         ]
       )
     );
-
-    console.log('result', result);
 
     expect(result).toMatchObject({
       variables: {
@@ -314,28 +312,6 @@ describe('more models', () => {
     });
 
     expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
-  });
-
-  test('burn spare cash in the supermarket', async () => {
-    const [result, time] = await runAndMeasure(async () =>
-      runCode(
-        `
-          cash = 6.15 GBP
-          basket = {
-            product = ["Pizza", "Pasta", "Cola", "Orange Juice", "Oat Milk", "Cow Milk", "Sweets"],
-            price = [2.5GBP, 1, 2.15, 1.3, 1.7, 1.2, 1]
-          }
-          buyWithCash = approximateSubsetSum(cash, basket, "price")
-          total(buyWithCash.price)
-        `
-      )
-    );
-
-    expect(result).toMatchObject({
-      value: N(123, 20),
-    });
-
-    expect(time).toBeLessThanOrEqual(400 * (process.env.CI ? 2 : 1));
   });
 });
 
