@@ -108,16 +108,18 @@ export const callBuiltin = async (
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
-      args = args.map((value, index) => {
-        const type = argTypes[index];
-        if (type.type === 'number') {
-          const data = value.getData();
-          if (data instanceof DeciNumber) {
-            return fromJS(convertToMultiplierUnit(data, type.unit));
+      args = await Promise.all(
+        args.map(async (value, index) => {
+          const type = argTypes[index];
+          if (type.type === 'number') {
+            const data = await value.getData();
+            if (data instanceof DeciNumber) {
+              return fromJS(convertToMultiplierUnit(data, type.unit));
+            }
           }
-        }
-        return value;
-      });
+          return value;
+        })
+      );
     }
 
     stage += 1;
