@@ -1,5 +1,6 @@
 {
-  "root": "libs/live-connect",
+  "name": "live-connect",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/live-connect/src",
   "projectType": "library",
   "targets": {
@@ -10,11 +11,26 @@
         "maxWarnings": 0
       }
     },
+    "test": {
+      "executor": "@nrwl/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/libs/live-connect"],
+      "options": {
+        "jestConfig": "libs/live-connect/jest.config.js"
+      }
+    },
     "typecheck": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "yarn tsc -b libs/live-connect"
       }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/madge --circular src",
+        "cwd": "libs/live-connect"
+      }
     }
-  }
+  },
+  "tags": []
 }

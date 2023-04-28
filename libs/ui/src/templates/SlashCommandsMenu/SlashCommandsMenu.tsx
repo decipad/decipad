@@ -1,13 +1,17 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, useMemo } from 'react';
 import {
+  AreaChartSlash,
+  BarChartSlash,
   Blockquote,
   Calculations,
   Callout,
-  Chart,
-  CodeBlock,
+  DataView,
   DatePicker,
   Divider,
+  Dropdown,
+  FormulaSlash,
+  Value,
   Heading1,
   Heading2,
   Input,
@@ -16,54 +20,147 @@ import {
   Slider,
   TableSlash,
   Toggle,
-  Dropdown,
+  PieChartSlash,
+  ScatterPlotSlash,
+  LineChartSlash,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
-const dataItems = [
+const dataItems = () => [
+  {
+    command: 'structured-input',
+    title: 'Number Input',
+    description: 'Create a number',
+    icon: <Value />,
+    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+    extraSearchTerms: ['number', 'input'],
+  },
+  {
+    command: 'structured-code-line',
+    title: 'Formula',
+    description: 'Create a calculation',
+    icon: <FormulaSlash />,
+    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+    extraSearchTerms: ['formula', 'calculation'],
+  },
   {
     command: 'calculation-block',
-    title: 'Calculations',
-    description: 'Use formulas to derive insight',
+    title: 'Advanced formula',
+    description: 'Combine formulas',
     icon: <Calculations />,
     enabled: true,
-    extraSearchTerms: [
-      'deci language',
-      'calculation block',
-      'language block',
-      'model block',
-    ],
+    extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
   },
   {
     command: 'table',
     title: 'Table',
-    description: 'A table to structure your data',
+    description: 'Create a table to input data',
     icon: <TableSlash />,
     enabled: true,
     extraSearchTerms: [],
   },
   {
-    command: 'data-view',
-    title: 'Data View',
-    description: 'Analyze, sort and group data using a table',
+    command: 'data-mapping',
+    title: 'Data Mapping',
+    description: 'Map data into variables',
     icon: <TableSlash />,
-    enabled: isFlagEnabled('DATA_VIEW'),
-    extraSearchTerms: ['group', 'sort', 'analyze'],
+    enabled: isFlagEnabled('DATA_MAPPINGS'),
+    extraSearchTerms: [],
   },
   {
-    command: 'plot',
-    title: 'Chart',
-    description: 'Chart some of your data',
-    icon: <Chart />,
-    enabled: true,
-    extraSearchTerms: [],
+    command: 'live-query',
+    title: 'Live Query',
+    description: 'Query a database',
+    icon: <TableSlash />,
+    enabled: isFlagEnabled('LIVE_QUERY'),
+    extraSearchTerms: ['sql', 'db', 'database'],
   },
 ];
 
-const groups = [
+const groups = () => [
   {
-    title: 'Numbers',
-    items: dataItems,
+    title: 'Insert Data',
+    items: dataItems(),
+  },
+  ...(isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
+    ? [
+        {
+          title: 'Integrations',
+          items: [
+            {
+              command: 'open-integration',
+              title: 'Add External Data',
+              description:
+                'Take your existing data and bring it over to Deci seamlessly',
+              icon: <DataView />,
+              enabled: true,
+              extraSearchTerms: [],
+            },
+          ],
+        },
+      ]
+    : []),
+  {
+    title: 'Visualizations',
+    items: [
+      {
+        command: 'data-view',
+        title: 'Data view',
+        description: 'Pivot table data',
+        icon: <DataView />,
+        enabled: true,
+        extraSearchTerms: [
+          'group',
+          'sort',
+          'analyze',
+          'pivot',
+          'data',
+          'view',
+          'filter',
+          'analytic',
+        ],
+      },
+      {
+        command: 'pie-chart',
+        title: 'Pie Chart',
+        description: 'Visualize data on a pie chart',
+        icon: <PieChartSlash />,
+        enabled: true,
+        extraSearchTerms: ['chart', 'visualisation', 'plot'],
+      },
+      {
+        command: 'line-chart',
+        title: 'Line Chart',
+        description: 'Visualise data on a line chart',
+        icon: <LineChartSlash />,
+        enabled: true,
+        extraSearchTerms: ['chart', 'visualisation', 'plot', 'line plot'],
+      },
+      {
+        command: 'bar-chart',
+        title: 'Bar Chart',
+        description: 'Visualise dta on a bar chart',
+        icon: <BarChartSlash />,
+        enabled: true,
+        extraSearchTerms: ['chart', 'visualisation', 'plot', 'bar plot'],
+      },
+      {
+        command: 'area-chart',
+        title: 'Area Chart',
+        description: 'Visualize data on an area chart',
+        icon: <AreaChartSlash />,
+        enabled: true,
+        extraSearchTerms: ['chart', 'visualisation', 'plot', 'area plot'],
+      },
+      {
+        command: 'scatter-plot',
+        title: 'Scatter Plot',
+        description: 'Visualise data on a scatter plot',
+        icon: <ScatterPlotSlash />,
+        enabled: true,
+        extraSearchTerms: ['point plot', 'chart', 'visualisation', 'plot'],
+      },
+    ],
   },
   {
     title: 'Widgets',
@@ -71,15 +168,15 @@ const groups = [
       {
         command: 'input',
         title: 'Input',
-        description: 'A value that others can interact with',
+        description: 'Define values others can update',
         icon: <Input />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'publish'],
+        extraSearchTerms: ['input'],
       },
       {
         command: 'toggle',
         title: 'Toggle',
-        description: 'A yes/no value you can interact with',
+        description: 'Define a switcher for booleans',
         icon: <Toggle />,
         enabled: true,
         extraSearchTerms: ['switch', 'toggle', 'boolean'],
@@ -87,23 +184,23 @@ const groups = [
       {
         command: 'datepicker',
         title: 'Date',
-        description: 'An interactive date',
+        description: 'Define a data picker',
         icon: <DatePicker />,
         enabled: true,
-        extraSearchTerms: ['input', 'date', 'calendar', 'publish'],
+        extraSearchTerms: ['input', 'date', 'calendar', 'pick'],
       },
       {
         command: 'slider',
         title: 'Slider',
-        description: 'A number attached to a slider that others can adjust',
+        description: 'Define a slider others can update',
         icon: <Slider />,
         enabled: true,
-        extraSearchTerms: ['input', 'number', 'slider', 'publish'],
+        extraSearchTerms: ['input', 'slider'],
       },
       {
         command: 'display',
         title: 'Result',
-        description: 'Highlight result in a story',
+        description: 'Highlight a result',
         icon: <Result />,
         enabled: true,
         extraSearchTerms: ['display', 'result', 'show'],
@@ -111,18 +208,10 @@ const groups = [
       {
         command: 'dropdown',
         title: 'Dropdown',
-        description: 'Specify and select from a range of values',
+        description: 'Define pre-selected options',
         icon: <Dropdown />,
         enabled: true,
-        extraSearchTerms: ['dropdown', 'droppy', 'select'],
-      },
-      {
-        command: 'eval',
-        title: 'Javascript',
-        icon: <CodeBlock />,
-        description: 'Let users to run javascript code',
-        enabled: isFlagEnabled('UNSAFE_JS_EVAL'),
-        extraSearchTerms: ['eval', 'javascript', 'js'],
+        extraSearchTerms: ['dropdown', 'list', 'select', 'options'],
       },
     ],
   },
@@ -135,7 +224,7 @@ const groups = [
         description: 'Main text heading',
         icon: <Heading1 />,
         enabled: true,
-        extraSearchTerms: ['h1'],
+        extraSearchTerms: ['h1', '#'],
       },
       {
         command: 'heading2',
@@ -143,7 +232,7 @@ const groups = [
         description: 'Secondary text heading',
         icon: <Heading2 />,
         enabled: true,
-        extraSearchTerms: ['h2'],
+        extraSearchTerms: ['h2', '##'],
       },
       {
         command: 'callout',
@@ -151,7 +240,7 @@ const groups = [
         description: 'Grabs the readers attention',
         icon: <Callout />,
         enabled: true,
-        extraSearchTerms: ['highlight', 'pop', 'hero'],
+        extraSearchTerms: ['highlight', 'hero'],
       },
       {
         command: 'blockquote',
@@ -187,5 +276,7 @@ type SlashCommandsMenuProps = Pick<
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
-  return <InlineMenu {...props} groups={groups} />;
+  // It's a function because feature flags can change for each test.
+  const menuGroups = useMemo(() => groups(), []);
+  return <InlineMenu {...props} groups={menuGroups} />;
 };

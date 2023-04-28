@@ -7,10 +7,14 @@ import {
   useComputer,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useContext, useMemo, useState, useRef } from 'react';
+import { createPlateEditor, Plate } from '@udecode/plate';
+import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
 import { MyValue } from '@decipad/editor-types';
-import { NumberCatalog } from '@decipad/editor-components';
+import {
+  TeleportEditor,
+  NumberCatalog,
+  BlockLengthSynchronizationProvider,
+} from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
 import { Tooltip } from './components';
@@ -59,21 +63,23 @@ export const NoDocSyncEditorInternal: FC = () => {
       >
         <LoadingFilter loading={isWritingLocked}>
           <EditorLayout ref={containerRef}>
-            <Plate<MyValue>
-              editor={editor}
-              onChange={onChange}
-              initialValue={
-                window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-                  ? introNotebook()
-                  : emptyNotebook()
-              }
-              editableProps={{
-                readOnly: isWritingLocked,
-              }}
-            >
-              <NumberCatalog />
-              <Tooltip />
-            </Plate>
+            <BlockLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  initialValue={
+                    window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
+                      ? introNotebook()
+                      : emptyNotebook()
+                  }
+                  readOnly={isWritingLocked}
+                >
+                  <NumberCatalog />
+                  <Tooltip />
+                </Plate>
+              </TeleportEditor>
+            </BlockLengthSynchronizationProvider>
           </EditorLayout>
         </LoadingFilter>
       </EditorReadOnlyContext.Provider>

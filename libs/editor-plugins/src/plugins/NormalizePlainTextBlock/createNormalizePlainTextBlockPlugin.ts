@@ -6,42 +6,41 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
+import { getNodeChildren, isElement } from '@udecode/plate';
 import {
-  getNodeChildren,
-  isElement,
-  isText,
-  unwrapNodes,
-} from '@udecode/plate';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
+  NormalizerReturnValue,
+  createNormalizerPluginFactory,
+} from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
+import { normalizePlainTextChildren } from '../../utils/normalizePlainTextChildren';
 
 const PLAIN_TEXT_BLOCK_TYPES = [ELEMENT_H1, ELEMENT_H2, ELEMENT_H3];
 
-const normalizePlainTextBlock = (editor: MyEditor) => (entry: MyNodeEntry) => {
-  const [node, path] = entry;
+const normalizePlainTextBlock =
+  (editor: MyEditor) =>
+  (entry: MyNodeEntry): NormalizerReturnValue => {
+    const [node, path] = entry;
 
-  if (isElement(node) && PLAIN_TEXT_BLOCK_TYPES.includes(node.type)) {
-    if (normalizeExcessProperties(editor, entry)) {
-      return true;
-    }
-
-    for (const childEntry of getNodeChildren(editor, path)) {
-      const [childNode, childPath] = childEntry;
-
-      if (isElement(childNode)) {
-        unwrapNodes(editor, { at: childPath });
-        return true;
+    if (isElement(node) && PLAIN_TEXT_BLOCK_TYPES.includes(node.type)) {
+      {
+        const normalize = normalizeExcessProperties(editor, entry);
+        if (normalize) {
+          return normalize;
+        }
       }
 
-      if (isText(childNode)) {
-        if (normalizeExcessProperties(editor, childEntry)) {
-          return true;
+      {
+        const normalize = normalizePlainTextChildren(
+          editor,
+          getNodeChildren(editor, path)
+        );
+        if (normalize) {
+          return normalize;
         }
       }
     }
-  }
-  return false;
-};
+    return false;
+  };
 
 export const createNormalizePlainTextBlockPlugin =
   createNormalizerPluginFactory({

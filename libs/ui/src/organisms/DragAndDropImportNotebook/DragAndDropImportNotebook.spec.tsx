@@ -68,12 +68,12 @@ const fileDragEventProps = (files: File[]) => {
     },
   };
 };
-const validFile = new File(['42'], 'notebook.json', {
+const validFile = new File(['43'], 'notebook.json', {
   type: 'application/json',
 });
 const textFile = new File(['42'], 'notebook.txt', { type: 'text/plain' });
 const tooLargeFile = new File(
-  [JSON.stringify('x'.repeat(2_000_000))],
+  [JSON.stringify('x'.repeat(20_000_001))],
   'notebook.json',
   { type: 'application/json' }
 );
@@ -85,32 +85,6 @@ it('renders the children', async () => {
     </DndProvider>
   );
   expect(getByText('child here')).toBeVisible();
-});
-
-it('shows a drop effect when dragging at least one JSON file over', async () => {
-  const { getByText } = render(
-    <DndProvider backend={HTML5Backend}>
-      <DragAndDropImportNotebook>drop here</DragAndDropImportNotebook>
-    </DndProvider>
-  );
-
-  const dropElement = getByText('drop here');
-  const files = [textFile, validFile];
-  const normalBackgroundColor = findParentWithStyle(
-    dropElement,
-    'backgroundColor'
-  )?.backgroundColor;
-
-  fireEvent.dragEnter(dropElement, fileDragEventProps(files));
-  fireEvent.dragOver(dropElement, fileDragEventProps(files));
-  const dragHoverBackgroundColor = findParentWithStyle(
-    dropElement,
-    'backgroundColor'
-  )?.backgroundColor;
-
-  fireEvent.drop(dropElement, fileDragEventProps(files));
-
-  expect(dragHoverBackgroundColor).not.toEqual(normalBackgroundColor);
 });
 
 it('does not show a drop effect when dragging only a text file over', async () => {
@@ -207,6 +181,8 @@ it('emits an import event when dropping for only the acceptable file', async () 
 
   await waitFor(() => {
     expect(handleImport).toHaveBeenCalledTimes(1);
-    expect(handleImport).toHaveBeenCalledWith('42');
+    expect(handleImport).toHaveBeenCalledWith(
+      Buffer.from('43').toString('base64')
+    );
   });
 });

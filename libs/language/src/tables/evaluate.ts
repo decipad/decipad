@@ -1,7 +1,7 @@
-import { getDefined, zip } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, RuntimeError, Table, Value } from '../value';
+import { Column, ColumnLikeValue, Row, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -11,6 +11,7 @@ import {
 } from '../utils';
 import { Realm, evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
+import { shouldEvaluate } from './shouldEvaluate';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -30,11 +31,11 @@ export const usesRecursion = (expr: AST.Expression) => {
 
 export const evaluateTableColumn = async (
   realm: Realm,
-  tableColumns: Map<string, ColumnLike>,
+  tableColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
-): Promise<ColumnLike> => {
+): Promise<ColumnLikeValue> => {
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
     usesRecursion(column)
@@ -58,21 +59,25 @@ export const evaluateTableColumn = async (
 
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
-  otherColumns: Map<string, ColumnLike>,
+  otherColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   rowCount: number
-): Promise<ColumnLike> =>
-  realm.stack.withPush(async () => {
-    const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = 0; index < rowCount; index++) {
-        // Make other cells available
-        for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.set(otherColName, otherCol.atIndex(index));
+): Promise<ColumnLikeValue> =>
+  realm.withPush(async () => {
+    const cells = await mapWithPrevious(
+      realm,
+      otherColumns,
+      async function* mapper() {
+        for (let index = 0; index < rowCount; index++) {
+          // Make other cells available
+          for (const [otherColName, otherCol] of otherColumns) {
+            realm.stack.set(otherColName, otherCol.atIndex(index));
+          }
+          // eslint-disable-next-line no-await-in-loop
+          yield evaluate(realm, column);
         }
-        // eslint-disable-next-line no-await-in-loop
-        yield evaluate(realm, column);
       }
-    });
+    );
 
     return Column.fromValues(cells);
   });
@@ -81,58 +86,61 @@ export const evaluateTable = async (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {
-  const tableColumns = new Map<string, ColumnLike>();
-  const { args: items } = table;
-  const tableName = getDefined(realm.getTypeAt(table).indexName);
+  const tableColumns = new Map<string, ColumnLikeValue>();
+  const {
+    args: [tName, ...items],
+  } = table;
 
-  if (items.length === 0) {
-    return Table.fromMapping({});
-  }
+  const tableName = getIdentifierString(tName);
+  const indexName = getDefined(realm.getTypeAt(table).indexName);
+
+  realm.stack.createNamespace(tableName, 'function');
 
   let tableLength: number | undefined;
-  return realm.stack.withPush(async () => {
-    const addColumn = (name: string, value: ColumnLike) => {
+  return realm.withPush(async () => {
+    const addColumn = (name: string, value: ColumnLikeValue) => {
       tableLength ??= value.rowCount;
 
-      if (tableLength !== value.rowCount) {
-        // UI tables will never place us in this situation
-        throw new RuntimeError('Inconsistent table column sizes');
-      }
-
       tableColumns.set(name, value);
-      realm.stack.set(name, value);
-      realm.stack.set(tableName, Table.fromMapping(tableColumns));
+      realm.stack.setNamespaced(
+        [tableName, name],
+        value,
+        'function',
+        realm.statementId
+      );
     };
 
     for (const item of items) {
       if (item.type === 'table-column') {
         const [def, column] = item.args;
         const colName = getIdentifierString(def);
+
+        if (!shouldEvaluate(realm, tableName, colName)) {
+          // Avoid differing type and value
+          continue;
+        }
+
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
           realm,
           tableColumns,
           column,
-          tableName,
+          indexName,
           tableLength
         );
 
         addColumn(colName, columnData);
       } else if (item.type === 'table-spread') {
-        // eslint-disable-next-line no-await-in-loop
-        const baseTable = await evaluate(realm, item.args[0]);
-
-        const { columnNames, columns } = getInstanceof(baseTable, Table);
-        for (const [name, value] of zip(getDefined(columnNames), columns)) {
-          addColumn(name, value);
-        }
-        // istanbul ignore else
+        throw new Error('unreachable retired feature');
       } else {
         throw new Error('panic: unreachable');
       }
     }
 
-    return Table.fromMapping(tableColumns);
+    return getInstanceof(
+      getDefined(realm.stack.get(tableName, 'function')),
+      Table
+    );
   });
 };
 

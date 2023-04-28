@@ -1,18 +1,10 @@
-import { Result, SerializedTypes } from '@decipad/computer';
-import { zip } from '@decipad/utils';
+import { useMemo, FC } from 'react';
 import { css } from '@emotion/react';
-import { FC, useMemo, useState } from 'react';
-import { CodeResult, Table } from '..';
-import { TableData, TableHeader } from '../../atoms';
-import { DragHandle } from '../../icons/index';
+import pluralize from 'pluralize';
+import { PaginationControl, Table } from '..';
+import { TableHeader } from '../../atoms';
 import { TableHeaderRow, TableRow } from '../../molecules';
-import { cssVar } from '../../primitives';
-import { table } from '../../styles';
-import {
-  defaultMaxRows,
-  tableControlWidth,
-  tableParentStyles,
-} from '../../styles/table';
+import { tableControlWidth } from '../../styles/table';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
 import {
@@ -20,28 +12,11 @@ import {
   tableWrapperStyles,
 } from '../EditorTable/EditorTable';
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
+import { TableResultCell } from './TableResultCell';
+import { cssVar, p13Regular } from '../../primitives';
+import { usePagination } from '../../utils/usePagination';
 
-const recursiveRowCount = (r: Result.Result): number => {
-  if (r.type.kind === 'table') {
-    const { type, value } = r as Result.Result<'table'>;
-
-    const tableLength = Math.max(...value.map((v) => v.length));
-    return (
-      Math.max(
-        ...zip(type.columnTypes, value).map(([ct, cv]) =>
-          recursiveRowCount({ type: ct, value: cv[0] })
-        )
-      ) * tableLength
-    );
-  }
-  if (r.type.kind === 'column') {
-    const { type, value } = r as Result.Result<'column'>;
-    return (
-      recursiveRowCount({ type: type.cellType, value: value[0] }) * value.length
-    );
-  }
-  return 1;
-};
+const MAX_ROWS_PER_PAGE = 10;
 
 const liveTableWrapperStyles = css({
   left: '20px',
@@ -55,57 +30,61 @@ const liveTableEmptyCellStyles = css({
   border: 0,
 });
 
+const paginationControlWrapperTdStyles = css({
+  border: 0,
+  padding: '6px 8px 6px 12px',
+});
+
+const pageDescriptionStyles = css(p13Regular, {
+  color: cssVar('normalTextColor'),
+});
+
+const footerRowStyles = css({
+  backgroundColor: cssVar('tableFooterBackgroundColor'),
+});
+
 export const TableResult = ({
   parentType,
-  type,
-  value,
+  type: _type,
+  value: _value,
   onDragStartCell,
+  onDragEnd,
   tooltip = true,
   isLiveResult = false,
   firstTableRowControls,
   onChangeColumnType,
+  element,
 }: CodeResultProps<'table'>): ReturnType<FC> => {
-  const [showAllRows, setShowAllRows] = useState(false);
+  const result = useMemo(
+    () => ({ type: _type, value: _value }),
+    [_type, _value]
+  );
+
+  const { type, value } = result;
+
   const { columnNames, columnTypes } = type;
+
+  const allowsForLookup = columnTypes && columnTypes[0]?.kind === 'string';
+
   if (value.length !== columnNames.length) {
     throw new Error(
       `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
     );
   }
 
-  const handleSetShowALlRowsButtonPress = () => {
-    setShowAllRows(true);
-  };
-
   const tableLength = value.at(0)?.length;
-
-  const tableRecursiveLength = useMemo(
-    () => recursiveRowCount({ type, value }),
-    [type, value]
-  );
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
-  const hiddenRowsCount = useMemo(() => {
-    if (isNested || showAllRows || !tableLength) {
-      return 0;
-    }
-    if (tableRecursiveLength <= defaultMaxRows) {
-      return 0;
-    }
-    if (tableRecursiveLength === tableLength) {
-      return tableLength - defaultMaxRows;
-    }
-    const recursiveShowLength = tableRecursiveLength - defaultMaxRows;
-    const proportionOfTableToHide = recursiveShowLength / tableRecursiveLength;
-    return Math.floor(tableLength * proportionOfTableToHide);
-  }, [isNested, tableLength, showAllRows, tableRecursiveLength]);
+  const { page, offset, presentRowCount, valuesForPage, setPage } =
+    usePagination({
+      all: value,
+      maxRowsPerPage: MAX_ROWS_PER_PAGE,
+    });
 
   if (tableLength == null) {
     return null;
   }
-
-  const showRowLength = tableLength - hiddenRowsCount;
 
   return (
     <div
@@ -123,12 +102,9 @@ export const TableResult = ({
       />
 
       <Table
-        columnCount={columnNames.length}
         border={isNested ? 'inner' : 'all'}
-        hiddenRowCount={hiddenRowsCount}
         isReadOnly={!isLiveResult}
         isLiveResult={isLiveResult}
-        handleSetShowALlRowsButtonPress={handleSetShowALlRowsButtonPress}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
             {columnNames?.map((columnName, index) =>
@@ -148,7 +124,7 @@ export const TableResult = ({
                 <TableHeader
                   type={toTableHeaderType(columnTypes[index])}
                   key={index}
-                  isEditable={!isLiveResult}
+                  isEditable={false}
                   showIcon={isLiveResult}
                 >
                   {columnName}
@@ -159,7 +135,7 @@ export const TableResult = ({
         }
         body={
           <>
-            {Array.from({ length: showRowLength }, (_, rowIndex) => (
+            {Array.from({ length: presentRowCount }, (_, rowIndex) => (
               <TableRow
                 key={rowIndex}
                 readOnly={!isLiveResult || rowIndex > 0}
@@ -172,79 +148,55 @@ export const TableResult = ({
                 {isLiveResult && rowIndex > 0 && (
                   <th css={liveTableEmptyCellStyles}></th>
                 )}
-                {value.map((column, colIndex) => (
-                  <TableData
+                {valuesForPage.map((column, colIndex) => (
+                  <TableResultCell
                     key={colIndex}
-                    as="td"
-                    isEditable={false}
+                    cellValue={column[rowIndex]}
+                    colIndex={colIndex}
                     isLiveResult={isLiveResult}
-                    showPlaceholder={false}
-                    lastBeforeMoreRowsHidden={
-                      hiddenRowsCount > 0 && rowIndex === showRowLength - 1
-                    }
-                    css={{ ...tableParentStyles }}
-                    draggable={!!onDragStartCell}
-                    firstChildren={
-                      <div
-                        draggable
-                        onDragStart={(e) => {
-                          onDragStartCell?.({
-                            tableName: (type as SerializedTypes.Table)
-                              .indexName as string,
-                            columnName: columnNames[colIndex],
-                            cellValue: value[0][rowIndex] as string,
-                          })(e);
-                        }}
-                        className={onDragStartCell && 'drag-handle'}
-                        css={{
-                          display: 'none',
-                          position: 'absolute',
-                          top: 8,
-                          right: 4,
-                          zIndex: 2,
-                          height: 18,
-                          width: 18,
-                          borderRadius: 6,
-                          ':hover': {
-                            background: cssVar('highlightColor'),
-                          },
-                        }}
-                      >
-                        <button
-                          css={{
-                            width: '8px',
-                            height: 9,
-                            transform: 'translateY(50%)',
-                            display: 'block',
-                            margin: 'auto',
-                            cursor: 'grab',
-                          }}
-                        >
-                          <DragHandle />
-                        </button>
-                      </div>
-                    }
-                  >
-                    <div
-                      css={[
-                        css(table.getCellWrapperStyles(columnTypes[colIndex])),
-                        colIndex === 0 && table.cellLeftPaddingStyles,
-                      ]}
-                    >
-                      <CodeResult
-                        parentType={type}
-                        type={columnTypes[colIndex]}
-                        value={column[rowIndex]}
-                        variant="block"
-                        tooltip={tooltip}
-                        isLiveResult={isLiveResult}
-                      />
-                    </div>
-                  </TableData>
+                    allowsForLookup={allowsForLookup}
+                    onDragStartCell={onDragStartCell}
+                    onDragEnd={onDragEnd}
+                    tableType={type}
+                    columnName={columnNames[colIndex]}
+                    columnType={columnTypes[colIndex]}
+                    value={value[0][rowIndex] as string}
+                    element={element}
+                    tooltip={tooltip}
+                  />
                 ))}
               </TableRow>
             ))}
           </>
+        }
+        footer={
+          tableLength > MAX_ROWS_PER_PAGE && (
+            <TableRow
+              key="pagination"
+              readOnly={true}
+              tableCellControls={false}
+            >
+              {isLiveResult && <th></th>}
+              <td
+                css={[paginationControlWrapperTdStyles, footerRowStyles]}
+                colSpan={columnNames.length}
+              >
+                <PaginationControl
+                  page={page}
+                  onPageChange={setPage}
+                  startAt={1}
+                  maxPages={Math.ceil(tableLength / MAX_ROWS_PER_PAGE)}
+                >
+                  <span css={pageDescriptionStyles}>
+                    {tableLength} {pluralize('row', tableLength)}
+                    {`, previewing rows ${offset + 1} to ${
+                      offset + presentRowCount
+                    }`}
+                  </span>
+                </PaginationControl>
+              </td>
+            </TableRow>
+          )
         }
       ></Table>
     </div>

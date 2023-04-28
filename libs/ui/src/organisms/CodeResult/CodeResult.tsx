@@ -1,5 +1,5 @@
 import { SerializedTypeKind } from '@decipad/computer';
-import { isFractionLike } from '@decipad/fraction';
+import { isDeciNumberInput } from '@decipad/number';
 import {
   ColumnResult,
   InlineColumnResult,
@@ -12,9 +12,11 @@ import {
   AnyResult,
   BooleanResult,
   DateResult,
+  DefaultFunctionResult,
   NumberResult,
+  PendingResult,
 } from '../../atoms';
-import { FunctionResult, InlineCodeError } from '../../molecules';
+import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
 // Simple result components
@@ -40,7 +42,8 @@ interface ResultMatcher {
 const getResultMatchers = (): ResultMatcher[] => [
   {
     component: NumberResult,
-    match: ({ type, value }) => type.kind === 'number' && isFractionLike(value),
+    match: ({ type, value }) =>
+      type.kind === 'number' && isDeciNumberInput(value),
   },
   {
     component: BooleanResult,
@@ -77,7 +80,7 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type, variant }) => type.kind === 'row' && variant === 'inline',
   },
   {
-    component: FunctionResult,
+    component: DefaultFunctionResult,
     match: ({ type }) => type.kind === 'function',
   },
   {
@@ -90,6 +93,10 @@ const getResultMatchers = (): ResultMatcher[] => [
       type.kind === 'type-error' && variant === 'inline',
   },
   {
+    component: PendingResult,
+    match: ({ type }) => type.kind === 'pending',
+  },
+  {
     component: AnyResult,
     match: ({ type }) => type.kind === 'anything' || type.kind === 'nothing',
   },
@@ -98,8 +105,10 @@ const getResultMatchers = (): ResultMatcher[] => [
 function getResultComponent<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): CodeResultComponentType<T> {
-  return (getResultMatchers().find(({ match }) => match(props))?.component ??
-    DefaultResult) as CodeResultComponentType<T>;
+  return (
+    ((getResultMatchers().find(({ match }) => match(props))?.component ??
+      DefaultResult) as CodeResultComponentType<T>) || null
+  );
 }
 
 // Component
@@ -107,11 +116,11 @@ function getResultComponent<T extends SerializedTypeKind>(
 export function CodeResult<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): ReturnType<React.FC> {
-  const { type, value, variant = 'block' } = props;
-  const ResultComponent = getResultComponent({ value, variant, type });
+  const { type, value, variant = 'block', element } = props;
+  const ResultComponent = getResultComponent({ value, variant, type, element });
 
   // Does not present result when result is not present, except for type errors.
-  if (value == null && type.kind !== 'type-error') {
+  if (value == null && type.kind !== 'type-error' && type.kind !== 'date') {
     return null;
   }
 

@@ -1,12 +1,12 @@
 import { BuiltinSpec } from './interfaces';
-import { InferError, Type, build as t } from '../type';
+import { InferError, Type, buildType as t } from '../type';
 import {
   Value,
   DateValue,
   Range,
   StringValue,
   BooleanValue,
-  FractionValue,
+  NumberValue,
 } from '../value';
 import { getDefined } from '../utils';
 import { AST } from '..';
@@ -36,7 +36,7 @@ export type OverloadedBuiltinSpec =
 
 export const overloadBuiltin = (
   fName: string,
-  argCount: number,
+  argCount: number | number[],
   overloads: OverloadedBuiltinSpec[],
   operatorKind?: 'prefix' | 'infix'
 ): BuiltinSpec => {
@@ -89,7 +89,7 @@ export const getOverloadedTypeFromValue = (
     return 'string';
   } else if (val instanceof BooleanValue) {
     return 'boolean';
-  } else if (val instanceof FractionValue) {
+  } else if (val instanceof NumberValue) {
     return 'number';
   } else if (val instanceof DateValue) {
     return 'date';

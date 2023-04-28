@@ -19,7 +19,6 @@ const lines = [
       type: {
         kind: 'column',
         cellType: { kind: 'string' },
-        columnSize: 5,
         indexedBy: null,
       } as SerializedType,
     },

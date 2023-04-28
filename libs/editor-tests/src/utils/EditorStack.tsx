@@ -1,13 +1,13 @@
 import { MyEditor } from '@decipad/editor-types';
 import { Editor } from '@decipad/editor';
 import { FC } from 'react';
-import { BubbleEditor } from '@decipad/editor-components';
+import { TeleportEditor } from '@decipad/editor-components';
 import {
   ComputerContextProvider,
+  EditorPasteInteractionMenuProvider,
   EditorUserInteractionsProvider,
 } from '@decipad/react-contexts';
 import { Computer } from '@decipad/computer';
-import { NotebookStateProvider } from '@decipad/notebook-state';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BehaviorSubject } from 'rxjs';
@@ -33,10 +33,10 @@ export const EditorStack: FC<EditorStackProps> = ({
       }}
     >
       <DndProvider backend={HTML5Backend}>
-        <NotebookStateProvider>
-          <EditorUserInteractionsProvider>
+        <EditorUserInteractionsProvider>
+          <EditorPasteInteractionMenuProvider>
             <ComputerContextProvider computer={computer}>
-              <BubbleEditor>
+              <TeleportEditor editor={editor}>
                 <Editor
                   notebookId={notebookId}
                   editor={editor}
@@ -44,10 +44,10 @@ export const EditorStack: FC<EditorStackProps> = ({
                   readOnly={false}
                   isSavedRemotely={remoteSaved}
                 ></Editor>
-              </BubbleEditor>
+              </TeleportEditor>
             </ComputerContextProvider>
-          </EditorUserInteractionsProvider>
-        </NotebookStateProvider>
+          </EditorPasteInteractionMenuProvider>
+        </EditorUserInteractionsProvider>
       </DndProvider>
     </SessionProvider>
   );

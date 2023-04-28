@@ -184,10 +184,10 @@ function addArrayLoc(node, locArray) {
   }
 }
 
-import Fraction, { toFraction } from '@decipad/fraction';
+import DeciNumber, { N } from '@decipad/number';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
-  const fraction = toFraction(n);
+  const fraction = N(n);
 
   const node = {
     type: 'literal',
@@ -245,6 +245,13 @@ const implicitMultHandler = (d, _l, reject) => {
       if (funcName === 'unary-') {
         return reject;
       }
+    }
+  }
+
+  // also things like `2 -1`
+  if (right.type === 'literal') {
+    if (right.args[0] === 'number' && right.args[1].s == -1) {
+      return reject;
     }
   }
 
@@ -373,7 +380,7 @@ let ParserRules = [
   },
   {
     name: 'assign',
-    symbols: ['assignTarget', 'equalSign', 'assignable'],
+    symbols: ['assignTarget', 'equalSign', 'expression'],
     postprocess: (d) =>
       addArrayLoc(
         {
@@ -383,8 +390,6 @@ let ParserRules = [
         d
       ),
   },
-  { name: 'assignable', symbols: ['expression'], postprocess: id },
-  { name: 'assignable', symbols: ['table'], postprocess: id },
   {
     name: 'assignTarget',
     symbols: ['identifier'],
@@ -399,7 +404,7 @@ let ParserRules = [
     },
   },
   {
-    name: 'column_assign',
+    name: 'columnAssign',
     symbols: [
       'identifier',
       '_',
@@ -605,6 +610,35 @@ let ParserRules = [
   { name: 'number', symbols: ['negPosNumber'], postprocess: id },
   {
     name: 'number',
+    symbols: [
+      tokenizer.has('numberWithScientificNotation')
+        ? { type: 'numberWithScientificNotation' }
+        : numberWithScientificNotation,
+    ],
+    postprocess: (d) => {
+      const [significand, exponent] = d[0].text.split(/e|E/);
+      const n = N(significand).mul(N(10).pow(N(exponent)));
+      return makeNumber(d, n);
+    },
+  },
+  {
+    name: 'number',
+    symbols: [
+      { literal: '-' },
+      tokenizer.has('numberWithScientificNotation')
+        ? { type: 'numberWithScientificNotation' }
+        : numberWithScientificNotation,
+    ],
+    postprocess: (d) => {
+      const [significand, exponent] = d[1].text.split(/e|E/);
+      const n = N(significand)
+        .mul(N(10).pow(N(exponent)))
+        .neg();
+      return makeNumber(d, n);
+    },
+  },
+  {
+    name: 'number',
     symbols: ['currency', 'negPosNumber'],
     postprocess: (d) => {
       const [currency, num] = d;
@@ -672,14 +706,14 @@ let ParserRules = [
     name: 'negPosNumber',
     symbols: [{ literal: '-' }, 'unsignedNumber'],
     postprocess: (d) => {
-      return makeNumber(d, toFraction(d[1].n).neg());
+      return makeNumber(d, N(d[1].n).neg());
     },
   },
   {
     name: 'percentage',
     symbols: [{ literal: '-' }, 'decimal', '_', { literal: '%' }],
     postprocess: (d) => {
-      const n = toFraction(d[1].n.neg()).div(toFraction(100));
+      const n = N(d[1].n.neg()).div(N(100));
       return makeNumber(d, n, 'percentage');
     },
   },
@@ -687,7 +721,7 @@ let ParserRules = [
     name: 'percentage',
     symbols: ['decimal', '_', { literal: '%' }],
     postprocess: (d) => {
-      const n = toFraction(d[0].n).div(toFraction(100));
+      const n = N(d[0].n).div(N(100));
       return makeNumber(d, n, 'percentage');
     },
   },
@@ -695,28 +729,28 @@ let ParserRules = [
     name: 'permille',
     symbols: [{ literal: '-' }, 'decimal', { literal: '‰' }],
     postprocess: (d) => {
-      return makeNumber(d, toFraction(d[1].n.neg()).div(toFraction(1000)));
+      return makeNumber(d, N(d[1].n.neg()).div(N(1000)));
     },
   },
   {
     name: 'permille',
     symbols: ['decimal', { literal: '‰' }],
     postprocess: (d) => {
-      return makeNumber(d, toFraction(d[0].n).div(toFraction(1000)));
+      return makeNumber(d, N(d[0].n).div(N(1000)));
     },
   },
   {
     name: 'permyriad',
     symbols: [{ literal: '-' }, 'decimal', { literal: '‱' }],
     postprocess: (d) => {
-      return makeNumber(d, toFraction(d[1].n.neg()).div(toFraction(10000)));
+      return makeNumber(d, N(d[1].n.neg()).div(N(10000)));
     },
   },
   {
     name: 'permyriad',
     symbols: ['decimal', { literal: '‱' }],
     postprocess: (d) => {
-      return makeNumber(d, toFraction(d[0].n).div(toFraction(10000)));
+      return makeNumber(d, N(d[0].n).div(N(10000)));
     },
   },
   {
@@ -735,16 +769,12 @@ let ParserRules = [
     name: 'int',
     symbols: [tokenizer.has('number') ? { type: 'number' } : number],
     postprocess: ([number], _l, reject) => {
-      if (/[.eE]/.test(number.value)) {
-        return reject;
-      } else {
-        return addLoc(
-          {
-            n: BigInt(number.value),
-          },
-          number
-        );
-      }
+      return addLoc(
+        {
+          n: BigInt(number.value),
+        },
+        number
+      );
     },
   },
   {
@@ -759,16 +789,12 @@ let ParserRules = [
     name: 'decimal',
     symbols: [tokenizer.has('number') ? { type: 'number' } : number],
     postprocess: ([number], _l, reject) => {
-      if (/[eE]/.test(number.value)) {
-        return reject;
-      } else {
-        return addLoc(
-          {
-            n: toFraction(number.value),
-          },
-          number
-        );
-      }
+      return addLoc(
+        {
+          n: N(number.value),
+        },
+        number
+      );
     },
   },
   {
@@ -789,6 +815,24 @@ let ParserRules = [
     symbols: [
       tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
       '_',
+      tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
+    ],
+    postprocess: (d) => {
+      return addLoc(
+        {
+          type: 'date',
+          args: [],
+        },
+        d[0],
+        d[4]
+      );
+    },
+  },
+  {
+    name: 'date',
+    symbols: [
+      tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
+      '_',
       'dateInner',
       '_',
       tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
@@ -797,7 +841,7 @@ let ParserRules = [
       return addLoc(
         {
           type: 'date',
-          args: joinDateParts(d[2]),
+          args: d[2] ? joinDateParts(d[2]) : [],
         },
         d[0],
         d[4]
@@ -819,6 +863,25 @@ let ParserRules = [
       type: 'date',
       args: ['year', d[0].year],
       nextDateInner: d[1],
+    }),
+  },
+  {
+    name: 'dateInner',
+    symbols: ['dateYear', 'dateInnerQuarter'],
+    postprocess: (d) => ({
+      type: 'date',
+      args: ['year', d[0].year],
+      nextDateInner: d[1],
+    }),
+  },
+  { name: 'dateInnerQuarter$subexpression$1', symbols: [{ literal: 'q' }] },
+  { name: 'dateInnerQuarter$subexpression$1', symbols: [{ literal: 'Q' }] },
+  {
+    name: 'dateInnerQuarter',
+    symbols: ['dateInnerQuarter$subexpression$1', 'dateQuarter'],
+    postprocess: (d) => ({
+      type: 'date',
+      args: ['quarter', d[1].quarter],
     }),
   },
   { name: 'dateInnerMonth$ebnf$1', symbols: ['dateInnerDay'], postprocess: id },
@@ -947,6 +1010,11 @@ let ParserRules = [
     name: 'dateYear',
     symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
     postprocess: makeDateFragmentReader('year', 4, 0, 9999),
+  },
+  {
+    name: 'dateQuarter',
+    symbols: [tokenizer.has('digits') ? { type: 'digits' } : digits],
+    postprocess: makeDateFragmentReader('quarter', 1, 1, 4),
   },
   {
     name: 'dateMonth',
@@ -1201,12 +1269,26 @@ let ParserRules = [
   },
   {
     name: 'table',
-    symbols: [{ literal: '{' }, 'tableContents', { literal: '}' }],
+    symbols: [
+      'identifier',
+      'equalSign',
+      { literal: '{' },
+      'tableContents',
+      { literal: '}' },
+    ],
     postprocess: (d) => {
+      const name = addLoc(
+        {
+          type: 'tabledef',
+          args: [d[0].name],
+        },
+        d[0]
+      );
+
       return addArrayLoc(
         {
           type: 'table',
-          args: d[1],
+          args: [name, ...d[3]],
         },
         d
       );
@@ -1752,7 +1834,16 @@ let ParserRules = [
       addArrayLoc(
         {
           type: 'property-access',
-          args: [d[0][0], d[4].value],
+          args: [
+            d[0][0],
+            addLoc(
+              {
+                type: 'colref',
+                args: [d[4].value],
+              },
+              d[4]
+            ),
+          ],
         },
         d
       ),
@@ -2194,7 +2285,8 @@ let ParserRules = [
     },
   },
   { name: 'statement', symbols: ['assign'], postprocess: id },
-  { name: 'statement', symbols: ['column_assign'], postprocess: id },
+  { name: 'statement', symbols: ['table'], postprocess: id },
+  { name: 'statement', symbols: ['columnAssign'], postprocess: id },
   { name: 'statement', symbols: ['matrixAssign'], postprocess: id },
   { name: 'statement', symbols: ['functionDef'], postprocess: id },
   { name: 'statement', symbols: ['expression'], postprocess: id },

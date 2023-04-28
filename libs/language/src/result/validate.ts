@@ -1,6 +1,5 @@
-import Fraction from '@decipad/fraction';
-import { lenientZip, zip } from '@decipad/utils';
-import { equalOrUnknown } from '../utils';
+import DeciNumber from '@decipad/number';
+import { zip } from '@decipad/utils';
 import { Type } from '..';
 import { getSpecificity } from '../date';
 import { Interpreter } from '../interpreter';
@@ -29,14 +28,13 @@ function validate(
 
   switch (type.kind) {
     case 'number': {
-      return getTrue(value instanceof Fraction, 'panic: expected fraction');
+      return getTrue(value instanceof DeciNumber, 'panic: expected fraction');
     }
-    case 'boolean':
+    case 'boolean': {
+      return getTrue(typeof value === 'boolean', 'panic: expected boolean');
+    }
     case 'string': {
-      return getTrue(
-        typeof value === type.kind,
-        `panic: expected ${type.kind}`
-      );
+      return getTrue(typeof value === 'string', 'panic: expected string');
     }
     case 'date': {
       return (
@@ -45,8 +43,11 @@ function validate(
           `invalid date specificity ${type.date}`
         ) &&
         getTrue(
-          typeof value === 'bigint' || value instanceof Fraction,
-          'expected date to be represented as a bigint'
+          typeof value === 'symbol' ||
+            typeof value === 'bigint' ||
+            value === undefined ||
+            value instanceof DeciNumber,
+          'expected date to be represented as a bigint or undefined'
         )
       );
     }
@@ -64,11 +65,10 @@ function validate(
     }
     case 'column': {
       const array = getArray(value as Interpreter.ResultColumn);
-      equalOrUnknown(array.length, type.columnSize);
       return array.every((cell) => validate(type.cellType, cell));
     }
     case 'table': {
-      return lenientZip(
+      return zip(
         type.columnTypes,
         getArray(value as Interpreter.ResultTable)
       ).every(([cellType, value]) => {
@@ -76,7 +76,6 @@ function validate(
           const implicitColumn: SerializedType = {
             kind: 'column',
             cellType,
-            columnSize: 'unknown',
             indexedBy: null,
           };
           validate(implicitColumn, value);
@@ -88,6 +87,9 @@ function validate(
         type.rowCellTypes,
         getArray(value as Interpreter.ResultRow)
       ).every(([type, value]) => validate(type, value));
+    }
+    case 'pending': {
+      return getTrue(value === Unknown, 'expected Unknown');
     }
     case 'nothing': {
       return getTrue(value == null || value === Unknown, 'expected no value');
@@ -101,9 +103,10 @@ function validate(
 
 const reportError = (
   type: SerializedType,
-  value: Interpreter.OneResult | null | undefined
+  value: Interpreter.OneResult | null | undefined,
+  error?: Error
 ) => {
-  console.error('Failed to validate a Result:');
+  console.error('Failed to validate a Result:', error?.message);
   console.error({ type, value });
 };
 
@@ -118,7 +121,7 @@ export function validateResult(
   try {
     return validate(type, value);
   } catch (e) {
-    reportError(type, value);
+    reportError(type, value, e as Error);
     throw e;
   }
 }

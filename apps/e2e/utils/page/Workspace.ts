@@ -1,10 +1,9 @@
-import { getDefined } from '@decipad/utils';
+import Zip from 'adm-zip';
 import { readFile } from 'fs/promises';
 import { nanoid } from 'nanoid';
 import os from 'os';
 import path from 'path';
-import { ElementHandle, Page, BrowserContext } from 'playwright';
-import { URL } from 'url';
+import { BrowserContext, ElementHandle, Page } from 'playwright';
 import { withTestUser } from '../src/with-test-user';
 
 interface Pad {
@@ -15,20 +14,14 @@ interface Pad {
 
 type PadList = Pad[];
 
-function isOnWorkspacePage(page: Page | URL): boolean {
-  const url = page instanceof URL ? page : new URL(page.url());
-  return url.pathname.match(/^\/w\/[^/]+$/) !== null;
+function isOnWorkspacePage(page: Page): boolean {
+  const url = page.url();
+  return url.match(/\/w\//) !== null;
 }
 
 export async function navigateToWorkspacePage(page: Page) {
-  if (!isOnWorkspacePage(page as Page)) {
+  if (!isOnWorkspacePage(page)) {
     await page.goto('/');
-
-    if (!isOnWorkspacePage(page as Page)) {
-      await page.waitForNavigation({
-        url: isOnWorkspacePage,
-      });
-    }
   }
   await page.waitForSelector('.notebookList > li');
 }
@@ -48,6 +41,7 @@ export async function getPadList(page: Page): Promise<PadList> {
   // wait for notebooks to show up
   await page.waitForSelector('//main//li//a//strong');
 
+  // eslint-disable-next-line playwright/no-element-handle
   const names = await page.$$('//main//li//a//strong');
   const pads: PadList = [];
   for (const name of names) {
@@ -82,32 +76,51 @@ function waitForDownload(page: Page): Promise<Buffer> {
 }
 
 export async function clickNewPadButton(page: Page) {
-  await page.locator('text=/create notebook/i').click();
+  await page.locator('text=/New Notebook/').click();
 }
 
+export const ellipsisSelector = (n: number): string => {
+  return `//main//li >> nth=${n} >> div[type=button] svg`;
+};
+
 export async function removePad(page: Page, index = 0) {
-  await page.click(`//main//li[${index + 1}]//button`);
-  const removeButton = (await page.$(`button:has-text("Delete")`))!;
+  await page.click(ellipsisSelector(index));
+  const removeButton = await page.waitForSelector(
+    'div[role="menuitem"] span:has-text("Archive")'
+  );
   await Promise.all([page.waitForRequest('/graphql'), removeButton.click()]);
 }
 
 export async function duplicatePad(page: Page, index = 0) {
-  await page.click(`//main//li[${index + 1}]//button`);
-  const duplicateButton = (await page.$(`button:has-text("Duplicate")`))!;
+  await page.click(ellipsisSelector(index));
+  const duplicateButton = (await page.waitForSelector(
+    'div[role="menuitem"] span:has-text("Duplicate")'
+  ))!;
   await Promise.all([page.waitForRequest('/graphql'), duplicateButton.click()]);
 }
 
 export async function exportPad(page: Page, index = 0): Promise<string> {
-  await page.click(`//main//li[${index + 1}]//button`);
-  const exportButton = (await page.$(`a:has-text("Export")`))!;
+  await page.click(ellipsisSelector(index));
+  const exportButton = (await page.waitForSelector(
+    'div[role="menuitem"] span:has-text("Download")'
+  ))!;
   const [fileContent] = await Promise.all([
     waitForDownload(page),
     exportButton.click(),
   ]);
-  return fileContent.toString('utf8');
+  const zip = new Zip(fileContent);
+  const jsonEntry = zip.getEntry('notebook.json');
+  if (!jsonEntry) {
+    throw new Error('expected a notebook.json entry on the export');
+  }
+  const json = jsonEntry.getData();
+  return json.toString('utf8');
 }
 
 export async function followPad(page: Page, index: number) {
   const pads = await getPadList(page);
-  await page.goto(getDefined(pads[index]?.href));
+  const href = pads[index]?.href;
+  if (href) {
+    await page.goto(href);
+  }
 }

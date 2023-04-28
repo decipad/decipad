@@ -1,103 +1,81 @@
 ---
-sidebar_position: 180
+sidebar_position: 11
 ---
 
 # Formulas for Tables
 
-Built-in functions that operate on tables:
+Built-in functions that operate on tables.
 
-## lookup
+## Table lookups - lookup()
 
-[Here is documentation on the lookup function](/docs/formulas/lookups).
+The `lookup()` formula lets you access rows and values from a table to inspect or reuse.
 
-## select
+**Syntax:** `lookup( Table, Table Column Condition )`
 
-You can use the `select` directive to pick some columns from your table, and create a smaller table.
+- **Table** specifies your target table.
+- **Table Column Condition** defines a searching condition to match.
 
-```deci live
-Flights = {
-  Number = ["TP123", "BA456", "EJ789"]
-  PassengerCount = [100, 150, 200]
-  UnwantedColumn = ["Let's", "keep this", "out"]
-}
+Let's explore an example where we select the **Rent Amount** from the `Expenses` table.
 
-Flights2 = select(Flights, Number, PassengerCount)
-==> {
-  Number = [ 'TP123', 'BA456', 'EJ789' ],
-  PassengerCount = [ 100, 150, 200 ]
-}
-```
+![lookup](./img/lookup0.png)
 
-## sortby
+### 1. Select a table row
 
-This formula sorts a table by the values of a column:
+**To select a table row**, use the formula `lookup()` on a calculation block, where you specify the table name on the first parameter and the condition to search on the second one.
 
-```deci live
-Flights = {
-  FlightNumber = ["EZJ123", "TP456", "BA789", "TP098", "BA765"]
-  DepartureTime = [date(2022-03-11 15:20), date(2022-03-11 16:20), date(2022-03-10 10:05), date(2022-03-13 12:20), date(2022-03-11 15:20)]
-}
+![lookup](./img/lookup0.png)
+![lookup](./img/lookup2.png)
 
-sortby(Flights, Flights.DepartureTime)
-==> {
-  FlightNumber = [ 'BA789', 'EZJ123', 'BA765', 'TP456', 'TP098' ],
-  DepartureTime = [ minute 2022-03-10 10:05, minute 2022-03-11 15:20, minute 2022-03-11 15:20, minute 2022-03-11 16:20, minute 2022-03-13 12:20 ]
-}
-```
+- In the first parameter specify the table name. In this example, the table `Expenses`.
+- In the second parameter specify a condition to match the table column. In this example, the row where `Expenses.Item` is equal to `"Rent"`.
 
-## splitby
+### 2. Select a value from a row
 
-This formula splits the table into several different tables, split by the unique values of a column:
+**To select a value from a row**, add a dot `.` at the end of the formula `lookup()` with the name of the column you want to select.
 
-```deci live
-Flights = {
-  Company = ["EZJ", "TAP", "BA", "TAP", "BA", "EZJ", "TAP"]
-  FlightNumber = ["EZJ123", "TP456", "BA789", "TP098", "BA765", "EZJ432", "TP210"]
-}
+![lookup](./img/lookup3.png)
 
-splitby(Flights, Flights.Company)
-==> {
-  Company = [ 'BA', 'EZJ', 'TAP' ],
-  Values = [ {
-  FlightNumber = [ 'BA789', 'BA765' ]
-}, {
-  FlightNumber = [ 'EZJ123', 'EZJ432' ]
-}, {
-  FlightNumber = [ 'TP456', 'TP098', 'TP210' ]
-} ]
-}
-```
+On this example we specify `.Amount` to select `$1,500`.
 
-## reverse
+## Filter a table - filter()
 
-This formula reverses a table:
+The `filter()` formula lets you filter the values from a table.
 
-```deci live
-Flights = {
-  Company = ["EZJ", "TAP", "BA", "TAP", "BA", "EZJ", "TAP"]
-  FlightNumber = ["EZJ123", "TP456", "BA789", "TP098", "BA765", "EZJ432", "TP210"]
-}
+**Syntax:** `filter( Table, Table Column Condition )`
 
-reverse(Flights)
-==> {
-  Company = [ 'TAP', 'EZJ', 'BA', 'TAP', 'BA', 'TAP', 'EZJ' ],
-  FlightNumber = [ 'TP210', 'EZJ432', 'BA765', 'TP098', 'BA789', 'TP456', 'EZJ123' ]
-}
-```
+- **Table** specifies your target table.
+- **Table Column Condition** defines a searching condition to match.
 
-## filter
+![lookup](./img/filter1.png)
+![lookup](./img/filter0.png)
 
-You can select the elements from a table based on a condition:
+In this example, two rows are returned, since both match `Expense.Amount` less or equal to `$500`.
 
-```deci live
-Flights = {
-  FlightNumber = ["EZJ123", "TP456", "BA789", "TP098", "BA765", "EZJ432", "TP210"]
-  PassengerCount = [100, 200, 150, 125, 210, 240, 80]
-}
+## Reorder table rows
 
-filter(Flights, Flights.PassengerCount <= 140)
-==> {
-  FlightNumber = [ 'EZJ123', 'TP098', 'TP210' ],
-  PassengerCount = [ 100, 125, 80 ]
-}
-```
+### Sort table rows by column - sortby()
+
+The `sortby()` formula lets you reorder table rows based on any column.
+
+**Syntax:** `sorby( Table, Table Column )`
+
+- **Table** specifies your target table.
+- **Table Column** defines the column.
+
+![lookup](./img/filter1.png)
+![lookup](./img/sortby0.png)
+
+Notice how in this example, the returned table has its rows ordered by `Expenses.Item`.
+
+### Reverse table rows order - reverse()
+
+The `reverse()` formula reverts the order of your table rows.
+
+**Syntax:** `reverse( Table)`
+
+- **Table** specifies the table to revert.
+
+![lookup](./img/filter1.png)
+![lookup](./img/reverse0.png)
+
+Notice how in this example, the returned table has its rows order reversed, compared to the original table.

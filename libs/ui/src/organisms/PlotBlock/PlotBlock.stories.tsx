@@ -15,6 +15,13 @@ const plotResult: ComponentProps<typeof PlotBlock>['result'] = {
   spec: {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
     data: { name: 'table' },
+    config: {
+      encoding: {
+        color: {
+          scheme: 'monochrome_purple_light',
+        },
+      },
+    },
     encoding: {
       x: { field: 'aa', type: 'nominal' },
       y: { field: 'bb', type: 'quantitative' },
@@ -47,6 +54,7 @@ const props: ComponentProps<typeof PlotBlock> = {
     markType: 'line',
     xColumnName: 'x column name',
     yColumnName: 'y column name',
+    y2ColumnName: 'y2 column name',
     sizeColumnName: 'size column name',
     colorColumnName: 'color column name',
     thetaColumnName: 'theta column name',
@@ -55,6 +63,7 @@ const props: ComponentProps<typeof PlotBlock> = {
     setMarkType: setter('markType'),
     setXColumnName: setter('xColumnName'),
     setYColumnName: setter('yColumnName'),
+    setY2ColumnName: setter('y2ColumnName'),
     setSizeColumnName: setter('sizeColumnName'),
     setColorColumnName: setter('colorColumnName'),
     setThetaColumnName: setter('thetaColumnName'),

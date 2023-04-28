@@ -37,11 +37,10 @@ it('emits a rename event when typing a new workspace name and submitting', async
 
   await userEvent.type(getByPlaceholderText(/renamed/i), 'new');
   await userEvent.click(getByText(/rename/i, { selector: 'button' }));
-  await act(async () => {
-    await waitFor(() =>
-      expect(handleRename).toHaveBeenCalledWith(expect.stringMatching(/new$/))
-    );
-  });
+
+  await waitFor(() =>
+    expect(handleRename).toHaveBeenCalledWith(expect.stringMatching(/new$/))
+  );
 });
 
 describe('with allowDelete', () => {
@@ -75,9 +74,8 @@ describe('with allowDelete', () => {
 
     await userEvent.type(getByPlaceholderText(/workspace name/i), 'The Name');
     await userEvent.click(getByText(/delete/i, { selector: 'button' }));
-    await act(async () => {
-      await waitFor(() => expect(handleDelete).toHaveBeenCalled());
-    });
+
+    await waitFor(() => expect(handleDelete).toHaveBeenCalled());
   });
 
   it('disables all buttons while deleting', async () => {
@@ -96,20 +94,16 @@ describe('with allowDelete', () => {
       />
     );
 
-    try {
-      await userEvent.type(getByPlaceholderText(/workspace name/i), 'The Name');
-      await userEvent.click(getByText(/delete/i, { selector: 'button' }));
-      expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
-      expect(getByText(/delete/i, { selector: 'button' })).toBeDisabled();
-    } finally {
-      await act(async () => {
-        resolveDeletion();
-        await waitFor(() => {
-          expect(
-            getByText(/delete/i, { selector: 'button' })
-          ).not.toBeDisabled();
-        });
-      });
-    }
+    await userEvent.type(getByPlaceholderText(/workspace name/i), 'The Name');
+    await userEvent.click(getByText(/delete/i, { selector: 'button' }));
+
+    expect(getByText(/rename/i, { selector: 'button' })).toBeDisabled();
+    expect(getByText(/delete/i, { selector: 'button' })).toBeDisabled();
+    await act(async () => {
+      resolveDeletion();
+    });
+    await waitFor(() => {
+      expect(getByText(/delete/i, { selector: 'button' })).not.toBeDisabled();
+    });
   });
 });

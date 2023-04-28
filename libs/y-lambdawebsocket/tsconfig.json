@@ -9,6 +9,6 @@
     { "path": "../fnqueue" },
     { "path": "../services" },
     { "path": "../tables" },
-    { "path": "../backendtypes" }
+    { "path": "../message-packer" }
   ]
 }

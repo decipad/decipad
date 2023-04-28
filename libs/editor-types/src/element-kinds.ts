@@ -29,15 +29,23 @@ export const ELEMENT_FETCH = 'fetch-data';
 export const ELEMENT_IMPORT = 'import';
 export const ELEMENT_PLOT = 'plot';
 export const ELEMENT_VARIABLE_DEF = 'def';
+export const ELEMENT_CODE_LINE_V2 = 'code_line_v2';
+export const ELEMENT_STRUCTURED_VARNAME = 'structured_varname';
+export const ELEMENT_CODE_LINE_V2_CODE = 'code_line_v2_code';
 export const ELEMENT_EXPRESSION = 'exp';
 export const ELEMENT_DROPDOWN = 'dropdown';
 export const ELEMENT_SLIDER = 'slider';
+export const ELEMENT_STRUCTURED_IN = 'structured_input';
+export const ELEMENT_STRUCTURED_IN_CHILD = 'structured_input_child';
+
+// -- Data set elements -- //
+export const ELEMENT_DATA_MAPPING = 'data-set';
+export const ELEMENT_DATA_MAPPING_ROW = 'data-set-row';
 
 export const ELEMENT_DISPLAY = 'display';
 
 // Interactive
 export const DEPRECATED_ELEMENT_INPUT = 'input';
-export const ELEMENT_EVAL = 'eval';
 
 // Inlines
 export const ELEMENT_INLINE_NUMBER = 'inline-number';
@@ -54,12 +62,19 @@ export const ELEMENT_TABLE_VARIABLE_NAME = 'table-var-name';
 
 // data-views
 export const ELEMENT_DATA_VIEW = 'data-view';
+export const ELEMENT_DATA_VIEW_CAPTION = 'data-view-caption';
+export const ELEMENT_DATA_VIEW_NAME = 'data-view-name';
 export const ELEMENT_DATA_VIEW_TR = 'data-view-tr';
 export const ELEMENT_DATA_VIEW_TH = 'data-view-th';
 
 // live connection
 export const ELEMENT_LIVE_CONNECTION = 'live-conn';
 export const ELEMENT_LIVE_CONNECTION_VARIABLE_NAME = 'live-var-name';
+
+// live query
+export const ELEMENT_LIVE_QUERY = 'live-query';
+export const ELEMENT_LIVE_QUERY_VARIABLE_NAME = 'live-query-var-name';
+export const ELEMENT_LIVE_QUERY_QUERY = 'live-query-query';
 
 // smart refs
 export const ELEMENT_SMART_REF = 'smart-ref';

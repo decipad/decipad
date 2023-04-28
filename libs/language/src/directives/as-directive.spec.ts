@@ -1,24 +1,24 @@
-import { build as t } from '../type';
-import { c, col, l, U, u, ne, r, F, n } from '../utils';
+import { N } from '@decipad/number';
+import { buildType as t } from '../type';
+import { c, col, l, U, u, ne, r, n } from '../utils';
 import { date } from '../date';
 import { getType, getValue } from './as-directive';
-import { testGetType, testGetValue, directiveFor } from './testUtils';
+import { testGetType, testGetValue } from './testUtils';
 import { makeContext } from '../infer';
-import * as expand from './expand';
 
 const year = u('years');
 
 describe('getType', () => {
-  it('adds a unit to a unitless type', async () => {
-    expect(await testGetType(getType, l(1), ne(1, 'hours'))).toMatchObject({
+  it('adds a unit to a unitless type', () => {
+    expect(testGetType(getType, l(1), ne(1, 'hours'))).toMatchObject({
       type: 'number',
       unit: U('hours'),
     });
   });
 
-  it('converts to percentage', async () => {
+  it('converts to percentage', () => {
     expect(
-      await testGetType(getType, l(1), n('generic-identifier', '%'))
+      testGetType(getType, l(1), n('generic-identifier', '%'))
     ).toMatchObject({
       type: 'number',
       unit: null,
@@ -26,47 +26,42 @@ describe('getType', () => {
     });
   });
 
-  it('converts a unit to another', async () => {
-    expect(
-      await testGetType(getType, ne(1, 'minute'), ne(1, 'hours'))
-    ).toMatchObject({
-      type: 'number',
-      unit: U('hours'),
-    });
+  it('converts a unit to another', () => {
+    expect(testGetType(getType, ne(1, 'minute'), ne(1, 'hours'))).toMatchObject(
+      {
+        type: 'number',
+        unit: U('hours'),
+      }
+    );
   });
 
-  it('converts unitless column to other unitful column', async () => {
-    expect(
-      await testGetType(getType, col(l(1), l(2)), ne(1, 'years'))
-    ).toMatchObject(t.column(t.number([year]), 2));
+  it('converts unitless column to other unitful column', () => {
+    expect(testGetType(getType, col(l(1), l(2)), ne(1, 'years'))).toMatchObject(
+      t.column(t.number([year]))
+    );
   });
 
-  it('assigns the ref name as the target unit', async () => {
+  it('assigns the ref name as the target unit', () => {
     const ctx = makeContext();
     ctx.stack.set(
       'nuno',
-      t.number(U('g', { known: true, multiplier: F(1000) }))
+      t.number(U('g', { known: true, multiplier: N(1000) }))
     );
     const quantity = ne(2, 'ton');
     const ref = r('nuno');
-    expect(
-      await expand.getType(directiveFor([quantity, ref]), ctx, getType, [
-        quantity,
-        ref,
-      ])
-    ).toMatchObject(
+    expect(testGetType(getType, ctx, quantity, ref)).toMatchObject(
       t.number(
         U(
-          u('nuno', { known: false, aliasFor: U('g', { multiplier: F(1000) }) })
+          u('nuno', { known: false, aliasFor: U('g', { multiplier: N(1000) }) })
         )
       )
     );
   });
 
-  it('converts time imprecisely', async () => {
-    expect(
-      await testGetType(getType, ne(1, 'month'), ne(1, 'days'))
-    ).toMatchObject(t.number(U('days'), undefined, 'month-day-conversion'));
+  it('converts time imprecisely', () => {
+    expect(testGetType(getType, ne(1, 'month'), ne(1, 'days'))).toMatchObject(
+      t.number(U('days'), undefined, 'month-day-conversion')
+    );
   });
 });
 
@@ -74,10 +69,10 @@ describe('getValue', () => {
   it('converts number to number', async () => {
     expect(await testGetValue(getValue, ne(2.5, 'hours'), ne(1, 'minutes')))
       .toMatchInlineSnapshot(`
-        FractionValue {
-          "value": Fraction(150),
-        }
-      `);
+      NumberValue {
+        "value": DeciNumber(150),
+      }
+    `);
   });
 
   it('converts time quantity to number', async () => {
@@ -89,10 +84,10 @@ describe('getValue', () => {
 
     expect(await testGetValue(getValue, subtractDates, ne(1, 'year')))
       .toMatchInlineSnapshot(`
-        FractionValue {
-          "value": Fraction(2),
-        }
-      `);
+      NumberValue {
+        "value": DeciNumber(2),
+      }
+    `);
   });
 
   it('works on a unit-less column', async () => {
@@ -102,16 +97,16 @@ describe('getValue', () => {
       await (await testGetValue(getValue, quantity, ne(1, 'watts'))).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        Fraction(1),
-        Fraction(2),
-        Fraction(3),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
 
   it('converts to percent', async () => {
     const quantity = col(
-      c('implicit*', n('literal', 'number', F(0.1)), r('kilometer'))
+      c('implicit*', n('literal', 'number', N(1, 10)), r('kilometer'))
     );
 
     expect(
@@ -128,25 +123,25 @@ describe('getValue', () => {
       ).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        Fraction(0.1),
+        DeciNumber(0.1),
       ]
     `);
     expect(
       (
         await testGetValue(getValue, l(10), n('generic-identifier', '%'))
       ).getData()
-    ).toMatchInlineSnapshot(`Fraction(10)`);
+    ).toMatchInlineSnapshot(`DeciNumber(10)`);
   });
 
   it('works on a unitful column', async () => {
-    const quantity = col(ne(1, 'km'), ne(2, 'km'), ne(3, 'km'));
+    const quantity = col(ne(1, 'kmeter'), ne(2, 'kmeter'), ne(3, 'kmeter'));
 
     expect((await testGetValue(getValue, quantity, ne(1, 'miles'))).getData())
       .toMatchInlineSnapshot(`
       Array [
-        Fraction(0.6(213711922373339696174341843633182215859381)),
-        Fraction(1.(242742384474667939234868368726636443171876)),
-        Fraction(1.8(641135767120019088523025530899546647578143)),
+        DeciNumber(0.6(213711922373339696174341843633182215859381)),
+        DeciNumber(1.(242742384474667939234868368726636443171876)),
+        DeciNumber(1.8(641135767120019088523025530899546647578143)),
       ]
     `);
   });
@@ -154,6 +149,6 @@ describe('getValue', () => {
   it('converts imprecisely', async () => {
     expect(
       (await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))).getData()
-    ).toMatchInlineSnapshot(`Fraction(1)`);
+    ).toMatchInlineSnapshot(`DeciNumber(1)`);
   });
 });

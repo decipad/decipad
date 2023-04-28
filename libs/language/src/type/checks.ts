@@ -1,8 +1,8 @@
 import { dequal } from 'dequal';
 import { PrimitiveTypeName, Type } from '.';
 import type { Time } from '..';
-import { equalOrUnknown, zip } from '../utils';
-import * as t from './build';
+import { zip } from '../utils';
+import * as t from './buildType';
 import { InferError } from './InferError';
 import { propagatePercentage } from './percentages';
 import { Unit } from './unit-type';
@@ -44,7 +44,6 @@ export const sameScalarnessAs = checker((me: Type, other: Type) => {
     if (!matchingTypes) {
       return me.expected(other);
     }
-
     if (me.type === 'number') {
       return propagateTypeUnits(me, other);
     }
@@ -65,26 +64,12 @@ export const sharePercentage = checker((me: Type, other: Type) => {
 });
 
 export const isColumn = checker((me: Type) => {
-  if (me.columnSize != null) {
+  if (me.cellType != null) {
     return me;
   } else {
     return me.expected('column');
   }
 });
-
-export const withColumnSize = checker(
-  (me: Type, columnSize: number | 'unknown' | null) => {
-    return me.isColumn().mapType((me) => {
-      if (equalOrUnknown(me.columnSize ?? 'unknown', columnSize ?? 'unknown')) {
-        return me;
-      } else {
-        return me.withErrorCause(
-          `Incompatible column sizes: ${me.columnSize} and ${columnSize}`
-        );
-      }
-    });
-  }
-);
 
 export const isTable = checker((me: Type) => {
   if (me.columnNames != null && me.columnTypes != null) {
@@ -92,16 +77,6 @@ export const isTable = checker((me: Type) => {
   } else {
     return me.expected('table');
   }
-});
-
-export const canAddTableColumn = checker((me: Type, colName: string) => {
-  return isTable(me).mapType((table) => {
-    if (table.columnNames?.includes(colName)) {
-      return t.impossible(InferError.duplicateTableColumn(colName));
-    } else {
-      return me;
-    }
-  });
 });
 
 export const isTableOrRow = checker((me: Type) => {
@@ -156,19 +131,9 @@ export const withAtParentIndex = checker((me: Type) => {
 });
 
 export const sameColumnessAs = checker((me: Type, other: Type) => {
-  if (me.columnSize != null && other.columnSize != null) {
-    return me.withColumnSize(other.columnSize).mapType((t) => {
-      if (t.columnSize) {
-        // Recurse to make sure it's a colummn of the same size
-        return t
-          .reduced()
-          .sameAs(other.reduced())
-          .mapType(() => t);
-      } else {
-        return t;
-      }
-    });
-  } else if (me.columnSize == null && other.columnSize == null) {
+  if (me.cellType != null && other.cellType != null) {
+    return me.cellType.sameAs(other.cellType).mapType(() => me);
+  } else if (me.cellType == null && other.cellType == null) {
     return me;
   } else {
     return me.expected(other);
@@ -183,7 +148,7 @@ export const isRange = checker((me: Type) => {
   }
 });
 
-export const getRangeOf = checker((me: Type) => {
+export const getRangeOf = checker((me: Type): Type => {
   return me.rangeOf ?? me.expected('range');
 });
 
@@ -236,7 +201,11 @@ export const isDate = checker((me: Type, specificity?: Time.Specificity) => {
 });
 
 export const sameDatenessAs = checker((me: Type, other: Type) => {
-  if (me.date === other.date) {
+  if (
+    me.date === 'undefined' ||
+    other.date === 'undefined' ||
+    me.date === other.date
+  ) {
     return me;
   } else {
     return me.expected(other);

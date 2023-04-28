@@ -1,23 +1,24 @@
+import { ONE } from '@decipad/number';
 import { ConcatenatedColumn, createLazyOperation } from '.';
 import { OneResult } from '../interpreter/interpreter-types';
 import {
   Column,
-  ColumnLike,
-  FractionValue,
+  ColumnLikeValue,
+  NumberValue,
   fromJS,
   getColumnLike,
   isColumnLike,
   Value,
 } from '../value';
-import { build as t } from '../type';
+import { buildType as t } from '../type';
 import { ColumnSlice } from './ColumnSlice';
-import { HypercubeAtIndex } from './HypercubeAtIndex';
-import { SwappedHypercube } from './SwappedHypercube';
+import { LazyAtIndex } from './LazyAtIndex';
+import { SwappedDimensions } from './SwappedDimensions';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
 
 const addOne: OperationFunction = ([x]) =>
-  fromJS((x as FractionValue).value.add(1));
+  fromJS((x as NumberValue).value.add(ONE));
 const testLazyOp = (...args: Parameters<typeof createLazyOperation>) =>
   getColumnLike(createLazyOperation(...args));
 
@@ -26,43 +27,43 @@ const toAdd = jsCol([0, 1, 2]);
 describe.each(
   Object.entries({
     Column: jsCol([1, 2, 3]),
-    HypercubeAtIndex: new HypercubeAtIndex(
+    LazyAtIndex: new LazyAtIndex(
       jsCol([
         [0n, 0n, 0n],
         [1n, 2n, 3n],
       ]),
       1
     ),
-    'SwappedHypercube (doing nothing because 1D)': new SwappedHypercube(
+    'SwappedDimensions (doing nothing because 1D)': new SwappedDimensions(
       jsCol([1, 2, 3]),
       0
     ),
-    createLazyOperation: testLazyOp(addOne, [toAdd], [t.column(t.number(), 3)]),
+    createLazyOperation: testLazyOp(addOne, [toAdd], [t.column(t.number())]),
     'createLazyOperation with named dims': testLazyOp(
       addOne,
       [toAdd],
-      [t.column(t.number(), 3, 'X')]
+      [t.column(t.number(), 'X')]
     ),
     ConcatenatedColumn: new ConcatenatedColumn(jsCol([1]), jsCol([2, 3])),
     ColumnSlice: new ColumnSlice(jsCol([0, 1, 2, 3, 4]), 1, 4),
   })
-)('One dimensional tests: %s', (_name, lazyThing: ColumnLike) => {
+)('One dimensional tests: %s', (_name, lazyThing: ColumnLikeValue) => {
   it('can getData()', () => {
     expect(lazyThing.getData()).toMatchInlineSnapshot(`
       Array [
-        Fraction(1),
-        Fraction(2),
-        Fraction(3),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
 
   it('can get its contents with lowLevelGet and atIndex', () => {
-    expect(lazyThing.lowLevelGet(0).getData().valueOf()).toEqual(1);
-    expect(lazyThing.lowLevelGet(2).getData().valueOf()).toEqual(3);
+    expect(lazyThing.lowLevelGet(0).getData()?.valueOf()).toEqual(1);
+    expect(lazyThing.lowLevelGet(2).getData()?.valueOf()).toEqual(3);
 
-    expect(lazyThing.atIndex(0).getData().valueOf()).toEqual(1);
-    expect(lazyThing.atIndex(2).getData().valueOf()).toEqual(3);
+    expect(lazyThing.atIndex(0)?.getData()?.valueOf()).toEqual(1);
+    expect(lazyThing.atIndex(2)?.getData()?.valueOf()).toEqual(3);
   });
 
   it('bound checks', () => {
@@ -91,19 +92,19 @@ describe.each(
 
   it('contains .values', () => {
     const numericValues = lazyThing.values.map((value) =>
-      (value as FractionValue).value.valueOf()
+      (value as NumberValue).value.valueOf()
     );
     expect(numericValues).toEqual([1, 2, 3]);
   });
 });
 
-const nums = (values: OneResult | Value): unknown => {
+const nums = (values: OneResult | Value | undefined): unknown => {
+  if (values == null) {
+    return [];
+  }
   if (Array.isArray(values)) {
     return values.map(nums);
-  } else if (
-    values instanceof FractionValue ||
-    isColumnLike(values as Column)
-  ) {
+  } else if (values instanceof NumberValue || isColumnLike(values as Column)) {
     return nums((values as Value).getData());
   } else {
     return values.valueOf();
@@ -121,7 +122,7 @@ describe.each(
       [1n, 2n, 3n],
       [4n, 5n, 6n],
     ]),
-    HypercubeAtIndex: new HypercubeAtIndex(
+    LazyAtIndex: new LazyAtIndex(
       jsCol([
         [
           [0n, 0n, 0n],
@@ -134,7 +135,7 @@ describe.each(
       ]),
       1
     ),
-    SwappedHypercube: new SwappedHypercube(
+    SwappedDimensions: new SwappedDimensions(
       jsCol([
         [1n, 4n],
         [2n, 5n],
@@ -145,37 +146,37 @@ describe.each(
     createLazyOperation: testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3), 2)]
+      [t.column(t.column(t.number()))]
     ),
     'createLazyOperation with named dims': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3, 'X'), 2, 'Y')]
+      [t.column(t.column(t.number(), 'X'), 'Y')]
     ),
     'createLazyOperation with named dims (one unnamed)': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3, 'X'), 2)]
+      [t.column(t.column(t.number(), 'X'))]
     ),
     'createLazyOperation with named dims (other unnamed)': testLazyOp(
       addOne,
       [toAdd2D],
-      [t.column(t.column(t.number(), 3), 2, 'X')]
+      [t.column(t.column(t.number()), 'X')]
     ),
   })
-)('Two dimensional tests: %s', (_name, lazyThing: ColumnLike) => {
+)('Two dimensional tests: %s', (_name, lazyThing: ColumnLikeValue) => {
   it('can getData()', () => {
     expect(lazyThing.getData()).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(1),
-          Fraction(2),
-          Fraction(3),
+          DeciNumber(1),
+          DeciNumber(2),
+          DeciNumber(3),
         ],
         Array [
-          Fraction(4),
-          Fraction(5),
-          Fraction(6),
+          DeciNumber(4),
+          DeciNumber(5),
+          DeciNumber(6),
         ],
       ]
     `);
@@ -187,8 +188,8 @@ describe.each(
     expect(nums(lazyThing.lowLevelGet(1, 0))).toEqual(4);
     expect(nums(lazyThing.lowLevelGet(1, 2))).toEqual(6);
 
-    expect(nums(lazyThing.atIndex(0))).toEqual([1, 2, 3]);
-    expect(nums(lazyThing.atIndex(1))).toEqual([4, 5, 6]);
+    expect(nums(lazyThing?.atIndex(0))).toEqual([1, 2, 3]);
+    expect(nums(lazyThing?.atIndex(1))).toEqual([4, 5, 6]);
 
     expect(nums(getColumnLike(lazyThing.atIndex(0)).atIndex(1))).toEqual(2);
     expect(nums(getColumnLike(lazyThing.atIndex(1)).atIndex(1))).toEqual(5);

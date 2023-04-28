@@ -37,6 +37,7 @@ export const getDefinedSymbol = (
   switch (stmt.type) {
     case 'function-definition':
     case 'assign':
+    case 'table':
     case 'categories':
       return getIdentifierString(stmt.args[0]);
     case 'matrix-assign':
@@ -107,7 +108,9 @@ export const setIntersection = <T>(setA: Set<T>, setB: Set<T>) =>
   new Set([...setA].filter((itemA) => setB.has(itemA)));
 
 export const isSyntaxError = (error: unknown): error is SyntaxError =>
-  error instanceof Object && 'message' in error && 'token' in error;
+  error instanceof Object &&
+  'message' in error &&
+  ('token' in error || 'isEmptyExpressionError' in error);
 
 export const isBracketError = (error: unknown): error is BracketError => {
   return (

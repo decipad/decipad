@@ -12,7 +12,7 @@ const buttonWrapperStyles = css({
 });
 
 const outerBorderStyles = css({
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   boxShadow: `0px 2px 16px ${cssVar('highlightColor')}`,
   borderRadius: '8px',
 });
@@ -39,7 +39,10 @@ const wrapperStyles = css({
 export const VerifyEmail = ({ email }: { email: string }): ReturnType<FC> => {
   return (
     <div css={outerWrapperStyles}>
-      <div css={[wrapperStyles, outerBorderStyles]}>
+      <div
+        data-testid="login-instructions"
+        css={[wrapperStyles, outerBorderStyles]}
+      >
         <AuthContent
           title="Check your inbox!"
           description={`Open the link sent to ${email}`}

@@ -1,5 +1,6 @@
 import {
   ELEMENT_DATA_VIEW,
+  ELEMENT_DATA_VIEW_CAPTION,
   ELEMENT_DATA_VIEW_TH,
   ELEMENT_DATA_VIEW_TR,
 } from '@decipad/editor-types';
@@ -7,6 +8,7 @@ import { createPluginFactory } from '@udecode/plate';
 import { createEventInterceptorPluginFactory } from '@decipad/editor-plugins';
 import {
   DataView,
+  DataViewCaption,
   DataViewColumnHeader,
   DataViewColumnHeaderRow,
 } from '../components';
@@ -17,6 +19,11 @@ export const createDataViewPlugin = createPluginFactory({
   isElement: true,
   component: DataView,
   plugins: [
+    {
+      key: ELEMENT_DATA_VIEW_CAPTION,
+      isElement: true,
+      component: DataViewCaption,
+    },
     {
       key: ELEMENT_DATA_VIEW_TR,
       isElement: true,
@@ -32,9 +39,7 @@ export const createDataViewPlugin = createPluginFactory({
     createEventInterceptorPluginFactory({
       name: 'INTERCEPT_DATA_VIEW',
       elementTypes: [ELEMENT_DATA_VIEW],
-      interceptor: () => {
-        return true;
-      },
+      interceptor: () => true,
     })(),
   ],
 });

@@ -1,3 +1,4 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   DraggableBlock,
   useTextTypeInference,
@@ -7,17 +8,19 @@ import {
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
+  VariableDropdownElement,
   VariableSliderElement,
 } from '@decipad/editor-types';
 import {
-  hasLayoutAncestor,
   assertElementType,
-  safeDelete,
-  useElementMutatorCallback,
-  wrapIntoColumns,
+  hasLayoutAncestor,
   mutateText,
+  safeDelete,
+  usePathMutatorCallback,
   useNodePath,
+  wrapIntoColumns,
 } from '@decipad/editor-utils';
+import { SerializedType } from '@decipad/computer';
 import {
   useEditorStylesContext,
   useIsEditorReadOnly,
@@ -26,16 +29,18 @@ import { VariableEditor } from '@decipad/ui';
 import {
   findNode,
   findNodePath,
-  moveNodes,
   getNodeString,
+  moveNodes,
   PlateEditor,
   serializeHtml,
+  withoutNormalizing,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
 import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { ComponentProps, useCallback, useState } from 'react';
-import { Editor, Path } from 'slate';
+import { ComponentProps, useCallback, useContext, useState } from 'react';
+import { Path } from 'slate';
+import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
 export const VariableDef: PlateComponent = ({
@@ -48,14 +53,15 @@ export const VariableDef: PlateComponent = ({
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const userEvents = useContext(ClientEventsContext);
+  const path = useNodePath(element);
 
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onCopy = useCallback(() => {
     copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
@@ -63,42 +69,83 @@ export const VariableDef: PlateComponent = ({
     });
   }, [editor, element]);
 
+  const sliderElementPath = useNodePath(
+    (element as VariableSliderElement).children[2]
+  );
   // Slider
-  const onChangeMax = useElementMutatorCallback(
+  const onChangeMax = usePathMutatorCallback(editor, sliderElementPath, 'max');
+  const onChangeMin = usePathMutatorCallback(editor, sliderElementPath, 'min');
+  const onChangeStep = usePathMutatorCallback(
     editor,
-    (element as VariableSliderElement).children[2],
-    'max'
-  );
-  const onChangeMin = useElementMutatorCallback(
-    editor,
-    (element as VariableSliderElement).children[2],
-    'min'
-  );
-  const onChangeStep = useElementMutatorCallback(
-    editor,
-    (element as VariableSliderElement).children[2],
+    sliderElementPath,
     'step'
+  );
+
+  const dropDownElementPath = useNodePath(element.children[1]);
+  const onChangeSmartSelection = usePathMutatorCallback(
+    editor,
+    dropDownElementPath,
+    'smartSelection'
   );
 
   const inferredType = useTextTypeInference(element);
 
-  const onChangeType = useElementMutatorCallback(
+  const onChangeTypeMutator = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'coerceToType'
   );
+  const onChangeType = useCallback(
+    (type: SerializedType | 'smart-selection' | undefined): void => {
+      // Analytics
+      userEvents({
+        type: 'action',
+        action: 'widget type changed',
+        props: {
+          variant: element.variant,
+          ...(element.variant === 'date' &&
+            type !== 'smart-selection' &&
+            type?.kind === 'date' && {
+              subVar: type.date,
+            }),
+          isReadOnly: readOnly,
+          newType:
+            type === 'smart-selection' ? 'smart-selection' : type?.kind || '',
+        },
+      });
+
+      // Used for dropdown widget
+      if (type === 'smart-selection') {
+        onChangeSmartSelection(
+          !(element as VariableDropdownElement).children[1].smartSelection
+        );
+        onChangeTypeMutator({
+          kind: 'number',
+          unit: null,
+        });
+      } else {
+        // When dropdown widget changes to text ot input, it is no longer a smart selection
+        if (element.variant === 'dropdown') {
+          onChangeSmartSelection(false);
+        }
+        onChangeTypeMutator(type);
+      }
+    },
+    [onChangeTypeMutator, onChangeSmartSelection, element, userEvents, readOnly]
+  );
+
+  const secondChild = element.children[1];
 
   const onChangeValue = useCallback(
     (value: string | undefined) => {
-      const path = findNodePath(editor, element.children[1]);
-      if (path) {
-        mutateText(editor, path)(value?.toString() ?? '');
+      const textPath = findNodePath(editor, secondChild);
+      if (textPath) {
+        mutateText(editor, textPath)(value?.toString() ?? '');
       }
     },
-    [editor, element]
+    [editor, secondChild]
   );
 
-  const path = useNodePath(element);
   const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
 
   const getAxis = useCallback<
@@ -121,7 +168,7 @@ export const VariableDef: PlateComponent = ({
         return defaultMoveNode(editor, item, element.id, direction);
       }
 
-      Editor.withoutNormalizing(editor as Editor, () => {
+      withoutNormalizing(editor, () => {
         const dragPath = findNode(editor, {
           at: [],
           match: { id: item.id },
@@ -148,6 +195,8 @@ export const VariableDef: PlateComponent = ({
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const turnIntoProps = useTurnIntoProps(element);
+
   if (deleted) {
     return <></>;
   }
@@ -157,7 +206,6 @@ export const VariableDef: PlateComponent = ({
     <DraggableBlock
       blockKind="interactive"
       element={element}
-      onDelete={onDelete}
       accept={
         isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
       }
@@ -166,6 +214,8 @@ export const VariableDef: PlateComponent = ({
       contentEditable={true}
       suppressContentEditableWarning
       id={element.id}
+      dependencyId={element.id}
+      {...turnIntoProps}
       {...attributes}
     >
       <VariableEditorContextProvider
@@ -195,6 +245,12 @@ export const VariableDef: PlateComponent = ({
           onChangeType={onChangeType}
           value={getNodeString(element.children[1])}
           onChangeValue={onChangeValue}
+          smartSelection={
+            element.variant === 'dropdown'
+              ? element.children[1].smartSelection
+              : false
+          }
+          element={element}
         >
           {children}
         </VariableEditor>

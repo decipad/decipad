@@ -4,7 +4,8 @@ import {
   serializeType,
 } from '@decipad/language';
 import produce from 'immer';
-import { formatType, formatTypeToBasicString } from './formatType';
+import { formatType } from './formatType';
+import { formatTypeToBasicString } from './formatTypeBasic';
 import { u, U } from './testUtils';
 
 const locale = 'en-US';
@@ -46,7 +47,7 @@ it('type can be stringified', () => {
     })
   );
   expect(formatType(locale, table)).toEqual(
-    'table (123) { Col1 = meters, Col2 = <string> }'
+    'table { Col1 = meters, Col2 = <string> }'
   );
 
   const row = serializeType(
@@ -56,11 +57,11 @@ it('type can be stringified', () => {
     'row [ Col1 = meters, Col2 = <string> ]'
   );
 
-  const col = serializeType(t.column(t.string(), 4));
-  expect(formatType(locale, col)).toEqual('<string> x 4');
+  const col = serializeType(t.column(t.string()));
+  expect(formatType(locale, col)).toEqual('<string>[]');
 
-  const nestedCol = serializeType(t.column(t.column(t.string(), 4), 6));
-  expect(formatType(locale, nestedCol)).toEqual('<string> x 4 x 6');
+  const nestedCol = serializeType(t.column(t.column(t.string())));
+  expect(formatType(locale, nestedCol)).toEqual('<string>[][]');
 });
 
 it('annotates symbol if present', () => {
@@ -121,7 +122,7 @@ it('can be stringified in basic form', () => {
   );
   expect(formatTypeToBasicString(locale, row)).toEqual('row');
 
-  const col = serializeType(t.column(t.string(), 4));
+  const col = serializeType(t.column(t.string()));
   expect(formatTypeToBasicString(locale, col)).toEqual('column');
 
   expect(() =>

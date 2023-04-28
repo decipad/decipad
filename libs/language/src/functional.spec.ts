@@ -1,17 +1,25 @@
-import { F, u, U } from './utils';
-import { build as t } from './type';
+import { N } from '@decipad/number';
+import ptime from 'p-time';
+import { u, U } from './utils';
+import { buildType as t } from './type';
 import { cleanDate } from './date';
 import {
   runCodeForVariables,
   objectToTableType,
   evaluateForVariables,
+  runAndMeasure,
+  fromDate,
+  typeSnapshotSerializer,
 } from './testUtils';
 import { runCode } from './run';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 // https://observablehq.com/d/0c4bca59558d2985
 describe('use of funds document', () => {
   it('Can MVP the use of funds document', async () => {
-    const result = await runCode(`
+    const [result, time] = await runAndMeasure(() =>
+      runCode(`
       InitialInvestment = 300000
       IncomeTax = 20%
 
@@ -31,7 +39,8 @@ describe('use of funds document', () => {
         Tech = CostToBusiness(Months, StandardSalary, date(2021-03), false),
         FrontEnd = CostToBusiness(Months, StandardSalary, date(2021-03), true)
       }
-    `);
+    `)
+    );
 
     expect(result.type).toMatchObject(
       objectToTableType('SalaryStaff', {
@@ -60,63 +69,64 @@ describe('use of funds document', () => {
           1638316800000n,
         ],
         Array [
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
         Array [
-          Fraction(0),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(0),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
         Array [
-          Fraction(0),
-          Fraction(0),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
-          Fraction(12000),
+          DeciNumber(0),
+          DeciNumber(0),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
+          DeciNumber(12000),
         ],
         Array [
-          Fraction(0),
-          Fraction(0),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
-          Fraction(14000),
+          DeciNumber(0),
+          DeciNumber(0),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
+          DeciNumber(14000),
         ],
       ]
     `);
+    expect(time).toBeLessThanOrEqual(1000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -129,7 +139,7 @@ describe('use of funds document', () => {
 
           Salaries = {
             Title = ["Exec", "Product", "Tech"]
-            Salary = [120000, 80000, 80000]
+            Salary = [0.12 millions, 80 thousands, 80k]
             Department = ["G&A", "R&D", "R&D"]
             StartDate = [date(2021-02), date(2021-01), date(2021-03)]
             Bonus = [false, true, false]
@@ -210,13 +220,13 @@ describe('more models', () => {
         // TODO this unit is million USD,
         // multiplier/exponent should reflect that
         unit: 'usd',
-        exp: F(1),
-        multiplier: F(1, 1000),
+        exp: N(1),
+        multiplier: N(1, 1000),
       },
     ];
 
-    expect(
-      await runCodeForVariables(
+    const [result, time] = await runAndMeasure(() =>
+      runCodeForVariables(
         `
           DiscountRate = 0.25
 
@@ -240,13 +250,15 @@ describe('more models', () => {
           'YearlyCashFlows',
         ]
       )
-    ).toMatchObject({
+    );
+
+    expect(result).toMatchObject({
       variables: {
-        InitialCashFlow: F(1, 100),
+        InitialCashFlow: N(1, 100),
         Years: years,
-        GrowthRate: F(1, 4),
-        CashFlows: [F(1, 100), F(1, 80), F(1, 64), F(5, 256)],
-        YearlyCashFlows: [F(1, 125), F(1, 100), F(1, 80), F(1, 64)],
+        GrowthRate: N(1, 4),
+        CashFlows: [N(1, 100), N(1, 80), N(1, 64), N(5, 256)],
+        YearlyCashFlows: [N(1, 125), N(1, 100), N(1, 80), N(1, 64)],
       },
       types: {
         InitialCashFlow: {
@@ -254,20 +266,15 @@ describe('more models', () => {
           unit,
         },
         Years: {
-          columnSize: 4,
-          cellType: {
-            date: 'year',
-          },
+          cellType: { date: 'year' },
         },
         YearlyCashFlows: {
-          columnSize: 4,
-          cellType: {
-            type: 'number',
-            unit,
-          },
+          cellType: { type: 'number', unit },
         },
       },
     });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('retirement model', async () => {
@@ -275,10 +282,10 @@ describe('more models', () => {
       cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
-    expect(
-      await runCode(
+    const [result, time] = await runAndMeasure(() =>
+      runCode(
         `
-          InitialInvestment = 5000eur
+          InitialInvestment = 5 thousand eur
           YearlyReinforcement = 100eur
           ExpectedYearlyGrowth = 2%
 
@@ -288,8 +295,10 @@ describe('more models', () => {
           }
         `
       )
-    ).toMatchObject({
-      value: [years, [F(5200), F(5404), F(140302, 25)]],
+    );
+
+    expect(result).toMatchObject({
+      value: [years, [N(5200), N(5404), N(140302, 25)]],
       type: {
         columnNames: ['Years', 'Value'],
         columnTypes: [
@@ -301,11 +310,13 @@ describe('more models', () => {
         ],
       },
     });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   test('burn spare cash in the supermarket', async () => {
-    expect(
-      await runCode(
+    const [result, time] = await runAndMeasure(() =>
+      runCode(
         `
           cash = 6.15 GBP
           basket = {
@@ -316,17 +327,21 @@ describe('more models', () => {
           total(buyWithCash.price)
         `
       )
-    ).toMatchObject({
-      value: F(123, 20),
+    );
+
+    expect(result).toMatchObject({
+      value: N(123, 20),
     });
+
+    expect(time).toBeLessThanOrEqual(400 * (process.env.CI ? 2 : 1));
   });
 });
 
 describe('Use cases', () => {
   // https://www.notion.so/decipad/Funding-Needs-037c7eaec6304b029acc74efd734df57
   test('funding needs', async () => {
-    expect(
-      await runCodeForVariables(
+    const [result, time] = await runAndMeasure(() =>
+      runCodeForVariables(
         `
         MonthlyExpenses = 130000 eur
         InitialMonthlyRevenue = 2500 eur
@@ -355,7 +370,7 @@ ${'' /* Get capital needed */}
 
         CapitalNeeded = CumulativeMonthlyRevenue - CumulativeMonthlyExpenses
 
-        IPOTargetMonthlyRevenue = 10000000 eur
+        IPOTargetMonthlyRevenue = 10 million eur
 
         TimeToIPO = ln(IPOTargetMonthlyRevenue / InitialMonthlyRevenue) / ln(1 + MonthlyRevenueGrowthRate)
       `,
@@ -369,14 +384,16 @@ ${'' /* Get capital needed */}
           'TimeToIPO',
         ]
       )
-    ).toMatchObject({
+    );
+
+    expect(result).toMatchObject({
       variables: {
-        MonthlyRevenueGrowthRate: F(1, 20),
+        MonthlyRevenueGrowthRate: N(1, 20),
         TimeToProfitability: expect.toRoundEqual(81),
         CumulativeMonthlyRevenue: expect.toRoundEqual(-43395),
         CumulativeMonthlyExpenses: expect.toRoundEqual(10527976),
         CapitalNeeded: expect.toRoundEqual(-10571371),
-        IPOTargetMonthlyRevenue: F(10000000),
+        IPOTargetMonthlyRevenue: N(10000000),
         TimeToIPO: expect.toRoundEqual(170),
       },
       types: {
@@ -401,6 +418,8 @@ ${'' /* Get capital needed */}
         TimeToIPO: { type: 'number', unit: null },
       },
     });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
@@ -451,8 +470,8 @@ ${'' /* Get capital needed */}
   });
 
   test('Cars', async () => {
-    expect(
-      await runCode(
+    const [result, time] = await runAndMeasure(() =>
+      runCode(
         `
           Cars = {
             Type = ["Electric", "Hybrid"],
@@ -467,10 +486,12 @@ ${'' /* Get capital needed */}
           Cars.Cost + Countries.Tax
         `
       )
-    ).toMatchObject({
+    );
+
+    expect(result).toMatchObject({
       value: [
-        [F(101), F(102)],
-        [F(201), F(202)],
+        [N(101), N(102)],
+        [N(201), N(202)],
       ],
       type: {
         indexedBy: 'Cars',
@@ -482,6 +503,8 @@ ${'' /* Get capital needed */}
         },
       },
     });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/New-Business-Line-556720d7ca974cd9a88456b44302cc1a
@@ -563,41 +586,41 @@ ${'' /* Get capital needed */}
   });
 
   test('rockets', async () => {
-    expect(
-      await evaluateForVariables(
+    const [result, time] = await runAndMeasure(() =>
+      evaluateForVariables(
         `
-          M = 0.05398 kg
+          Mass = 0.05398 kg
 
           g = 9.8 meters / (second ^ 2)
 
           D = 0.976 inches
-          A = pi * (D/2) ^2 in m^2
-          rho = 1.2 kg / (m^3)
+          A = pi * (D/2) ^2 in meter^2
+          rho = 1.2 kg / (meter^3)
 
           Cd = 0.75
-          k = 0.5 * rho * Cd * A
+          kk = 0.5 * rho * Cd * A
 
           I = 9 N s
           T = 6 N
           t = I / T
 
-          gF = (M * g) in N
+          gF = (Mass * g) in N
 
-          q = sqrt((T - gF) / k)
+          q = sqrt((T - gF) / kk)
 
-          x = 2 * k * q / M
+          x = 2 * kk * q / Mass
           temp1 = -x * t
           temp2 = e ** temp1
-          v = q * (1 - temp2) / (1 + temp2) in m / s
+          v = q * (1 - temp2) / (1 + temp2) in meters / s
         `,
         [
-          'M',
+          'Mass',
           'g',
           'D',
           'A',
           'rho',
           'Cd',
-          'k',
+          'kk',
           'I',
           'T',
           't',
@@ -609,65 +632,73 @@ ${'' /* Get capital needed */}
           'v',
         ]
       )
-    ).toMatchObject({
-      M: {
+    );
+
+    expect(result).toMatchObject({
+      Mass: {
         // M = 0.05398 kg
-        type: { type: 'number', unit: U('g', { multiplier: F(1000) }) },
-        value: F(2699n, 50000n), // 0,05398 ✓
+        type: { type: 'number', unit: U('g', { multiplier: N(1000) }) },
+        value: N(2699n, 50000n), // 0,05398 ✓
       },
       g: {
         // g = 9.8 meters / (second ^ 2)
         type: {
           type: 'number',
-          unit: U([u('meters'), u('seconds', { exp: F(-2) })]),
+          unit: U([u('meters'), u('seconds', { exp: N(-2) })]),
         },
-        value: F(98, 10), // 9,8 ✓
+        value: N(98, 10), // 9,8 ✓
       },
       D: {
         // D = 0.976 inches
         type: { type: 'number', unit: U('inches') },
-        value: F(976, 1000), // 0,976 ✓
+        value: N(976, 1000), // 0,976 ✓
       },
       A: {
         // A = pi * (D/2) ^2 in m^2
-        type: { type: 'number', unit: U('m', { exp: F(2) }) },
-        value: F(71929846962599n, 149022617187500000n), // 0,000482677383595 ✓
+        type: { type: 'number', unit: U('meter', { exp: N(2) }) },
+        value: N(188545852972178898996137n, 390625000000000000000000000n),
       },
       rho: {
         // rho = 1.2 kg / (m^3)
         type: {
           type: 'number',
-          unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-3) })]),
+          unit: U([
+            u('g', { multiplier: N(1000) }),
+            u('meters', { exp: N(-3) }),
+          ]),
         },
-        value: F(6, 5), // 1,2 ✓
+        value: N(6, 5), // 1,2 ✓
       },
       Cd: {
         // Cd = 0.75
         type: { type: 'number' },
-        value: F(75, 100), // 0,75 ✓
+        value: N(75, 100), // 0,75 ✓
       },
-      k: {
+      kk: {
         // k = 0.5 * rho * Cd * A
         type: {
           type: 'number',
-          unit: U([u('g', { multiplier: F(1000) }), u('m', { exp: F(-1) })]),
+          unit: U([
+            u('g', { multiplier: N(1000) }),
+            u('meters', { exp: N(-1) }),
+          ]),
         },
-        value: F(647368622663391n, 2980452343750000000n), // 0,000217204822618 ✓
+        value: N(1696912676749610090965233n, 7812500000000000000000000000n),
       },
       I: {
         // I = 9 N s
         type: { type: 'number', unit: U([u('N'), u('s')]) },
-        value: F(9), // 9 ✓
+        value: N(9), // 9 ✓
       },
       T: {
         // T = 6 N
         type: { type: 'number', unit: U('N') },
-        value: F(6), // 6  ✓
+        value: N(6), // 6  ✓
       },
       t: {
         // t = I / T
         type: { type: 'number', unit: U('s') },
-        value: F(3, 2), // 1,5 ✓
+        value: N(3, 2), // 1,5 ✓
       },
       gF: {
         // gF = (M * g) in N
@@ -675,51 +706,57 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U('N'),
         },
-        value: F(132_251, 250_000), // 0,529004 ✓
+        value: N(132_251, 250_000), // 0,529004 ✓
       },
       q: {
         // q = sqrt((T - gF) / k)
         type: {
           type: 'number',
           unit: U([
-            u('N', { exp: F(1, 2) }),
-            u('g', { multiplier: F(1000), exp: F(-1, 2) }),
-            u('m', { exp: F(1, 2) }),
+            u('N', { exp: N(1, 2) }),
+            u('g', { multiplier: N(1000), exp: N(-1, 2) }),
+            u('meters', { exp: N(1, 2) }),
           ]),
         },
-        value: F(132843142604550n, 837029326097n), // 158,707871354863318 ✓
+        value: N(132843142604550n, 837029326097n), // 158,707871354863318 ✓
       },
       x: {
         // x = 2 * k * q / M
         type: {
           type: 'number',
           unit: U([
-            u('N', { exp: F(1, 2) }),
+            u('N', { exp: N(1, 2) }),
             // gram units (g):
-            // k = { multiplier: F(1000) }
-            // q = { multiplier: F(1000), exp: F(-1, 2) }
-            // M = { multiplier: F(1000) }
+            // k = { multiplier: N(1000) }
+            // q = { multiplier: N(1000), exp: N(-1, 2) }
+            // M = { multiplier: N(1000) }
             // x = k * q / M
-            // x = { multiplier: F(1000), exp: F(1) + F(-1, 2) - F(1)}
-            // x = { multiplier: F(1000), exp: F(-1, 2)}
-            u('g', { multiplier: F(1000), exp: F(-1, 2) }),
-            u('m', { exp: F(-1, 2) }),
+            // x = { multiplier: N(1000), exp: N(1) + N(-1, 2) - N(1)}
+            // x = { multiplier: N(1000), exp: N(-1, 2)}
+            u('g', { multiplier: N(1000), exp: N(-1, 2) }),
+            u('meters', { exp: N(-1, 2) }),
           ]),
         },
-        value: F(245709949309097056130500083n, 192379014834774879311093750n), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
+        value: N(
+          4508464254098342209754082899502352203n,
+          3529909611149692187500000000000000000n
+        ), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
       },
       temp1: {
         // -x * t
         type: {
           type: 'number',
           unit: U([
-            u('N', { exp: F(1, 2) }),
-            u('g', { multiplier: F(1000), exp: F(-1, 2) }),
-            u('m', { exp: F(-1, 2) }),
+            u('N', { exp: N(1, 2) }),
+            u('g', { multiplier: N(1000), exp: N(-1, 2) }),
+            u('meters', { exp: N(-1, 2) }),
             u('s'),
           ]),
         },
-        value: F(-737129847927291168391500249n, 384758029669549758622187500n), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
+        value: N(
+          -13525392762295026629262248698507056609n,
+          7059819222299384375000000000000000000n
+        ), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
       },
       temp2: {
         // e ** temp1
@@ -727,16 +764,130 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: null,
         },
-        value: F(537148n, 3648607n), // = 2.7182818284 ** -1,915827068120421 = 0,147220021240181
+        value: N(537148n, 3648607n), // = 2.7182818284 ** -1,915827068120421 = 0,147220021240181
       },
       v: {
         // v = q * (1 - temp2) / (1 + temp2) in m / s
         type: {
           type: 'number',
-          unit: U([u('m', { exp: F(1) }), u('s', { exp: F(-1) })]),
+          unit: U([u('meters', { exp: N(1) }), u('s', { exp: N(-1) })]),
         },
-        value: F(6328251127759379000n, 53640764699238693n), // 117,974662799844137
+        value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
+    });
+    expect(time).toBeLessThanOrEqual(2000 * (process.env.CI ? 2 : 1));
+  });
+
+  test('rounds dates', async () => {
+    expect(
+      await runCodeForVariables(
+        `
+          Date = date(2023-05-14 11:53:32)
+          Second = round(Date, second)
+          Minute = round(Date, minute)
+          Hour = round(Date, hour)
+          Day = round(Date, day)
+          Month = round(Date, month)
+          Quarter = round(Date, quarter)
+          Year = round(Date, year)
+          Year2 = Year + 2 years
+          Quarter2 = date(2023Q2)
+          QuarterMatches = round(Date, quarter) == Quarter2
+          `,
+        [
+          'Second',
+          'Minute',
+          'Hour',
+          'Day',
+          'Quarter',
+          'Month',
+          'Year',
+          'Year2',
+          'Quarter2',
+          'QuarterMatches',
+        ]
+      )
+    ).toMatchObject({
+      types: {
+        Date: {
+          date: 'second',
+        },
+        Day: {
+          date: 'day',
+        },
+        Hour: {
+          date: 'hour',
+        },
+        Minute: {
+          date: 'minute',
+        },
+        Month: {
+          date: 'month',
+        },
+        Quarter: {
+          date: 'quarter',
+        },
+        Quarter2: {
+          date: 'quarter',
+        },
+        Second: {
+          date: 'second',
+        },
+        Year: {
+          date: 'year',
+        },
+        Year2: {
+          date: 'year',
+        },
+      },
+      variables: {
+        Second: fromDate('2023-05-14T11:53:32.000Z'),
+        Minute: fromDate('2023-05-14T11:53:00.000Z'),
+        Hour: fromDate('2023-05-14T11:00:00.000Z'),
+        Day: fromDate('2023-05-14T00:00:00.000Z'),
+        Month: fromDate('2023-05-01T00:00:00.000Z'),
+        Quarter: fromDate('2023-04-01T00:00:00.000Z'),
+        Quarter2: fromDate('2023-04-01T00:00:00.000Z'),
+        Year: fromDate('2023-01-01T00:00:00.000Z'),
+        Year2: fromDate('2025-01-01T00:00:00.000Z'),
+        QuarterMatches: true,
+      },
+    });
+  });
+
+  describe('SaaS growth', () => {
+    it('does not hang up converting monthly to yearly rates', async () => {
+      const p = ptime(async () =>
+        runCode(`
+        ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
+        ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR
+        T = {
+          Year = [date(2015), date(2016), date(2017), date(2018)]
+          Revenue = ExpectedYearlyGrowth(previous(1.2)) + previous(1.2)
+        }
+        `)
+      )();
+
+      expect(await p).toMatchInlineSnapshot(`
+        Object {
+          "type": table<Year = date<year>, Revenue = number>,
+          "value": Array [
+            Array [
+              1420070400000n,
+              1451606400000n,
+              1483228800000n,
+              1514764800000n,
+            ],
+            Array [
+              DeciNumber(58938.968549213337831),
+              DeciNumber(118635.059927825485312),
+              DeciNumber(238755.321533784046940),
+              DeciNumber(480460.886718440223735),
+            ],
+          ],
+        }
+      `);
+      expect(p.time).toBeLessThan(10_000);
     });
   });
 });

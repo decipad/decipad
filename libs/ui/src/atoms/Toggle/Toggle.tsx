@@ -15,6 +15,7 @@ const toggleStyles = (skinny: boolean) => (skinny ? makeCheckbox : makeToggle);
 const BooleanCheckboxSelectedsvgString = encodeURIComponent(
   renderToStaticMarkup(<BooleanCheckboxSelected />)
 );
+
 const BooleanCheckboxSelectedsvgStringdataUri = `url("data:image/svg+xml,${BooleanCheckboxSelectedsvgString}")`;
 
 const BooleanCheckboxUnselectedsvgString = encodeURIComponent(
@@ -96,6 +97,7 @@ export interface ToggleProps {
   active?: boolean;
   onChange?: (newActive: boolean) => void;
   ariaRoleDescription?: string;
+  disabled?: boolean;
 }
 
 export const Toggle = ({
@@ -103,6 +105,7 @@ export const Toggle = ({
   onChange = noop,
   ariaRoleDescription,
   parentType = 'input',
+  disabled = false,
 }: ToggleProps): ReturnType<FC> => {
   const skinny = parentType !== 'input';
   return (
@@ -117,6 +120,7 @@ export const Toggle = ({
       onClick={() => {
         onChange(!active);
       }}
+      disabled={disabled}
     >
       <span
         role="checkbox"

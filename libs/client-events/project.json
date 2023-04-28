@@ -1,5 +1,6 @@
 {
-  "root": "libs/client-events",
+  "name": "client-events",
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
   "sourceRoot": "libs/client-events/src",
   "projectType": "library",
   "targets": {
@@ -11,10 +12,18 @@
       }
     },
     "typecheck": {
-      "executor": "@nrwl/workspace:run-commands",
+      "executor": "nx:run-commands",
       "options": {
         "command": "yarn tsc -b libs/client-events"
       }
+    },
+    "depcheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "../../node_modules/.bin/madge --circular src",
+        "cwd": "libs/client-events"
+      }
     }
-  }
+  },
+  "tags": []
 }

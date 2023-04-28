@@ -1,4 +1,8 @@
-import { ELEMENT_CODE_LINE, MyWithOverride } from '@decipad/editor-types';
+import {
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
+  MyWithOverride,
+} from '@decipad/editor-types';
 import {
   getEditorString,
   getPointBefore,
@@ -9,6 +13,7 @@ import {
   someNode,
 } from '@udecode/plate';
 import { normalizeInsertNodeText } from './normalizeInsertNodeText';
+import { applyCodeLineSelection } from './applyCodeLineSelection';
 
 export const withCodeLine: MyWithOverride = (editor) => {
   const { insertText, apply } = editor;
@@ -19,9 +24,12 @@ export const withCodeLine: MyWithOverride = (editor) => {
       text === '\n' &&
       editor.selection &&
       isCollapsed(editor.selection) &&
-      someNode(editor, {
+      (someNode(editor, {
         match: { type: ELEMENT_CODE_LINE },
-      })
+      }) ||
+        someNode(editor, {
+          match: { type: ELEMENT_CODE_LINE_V2_CODE },
+        }))
     ) {
       const previousChar = getEditorString(
         editor,
@@ -48,6 +56,8 @@ export const withCodeLine: MyWithOverride = (editor) => {
     if (op.type === 'insert_node' && !isVoid(editor, op.node)) {
       normalizeInsertNodeText(editor, op.node);
     }
+
+    applyCodeLineSelection(editor, op);
 
     apply(op);
   };

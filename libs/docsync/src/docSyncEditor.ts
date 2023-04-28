@@ -1,20 +1,22 @@
-import { CursorEditor, YjsEditor } from '@decipad/slate-yjs';
+import { CursorEditor, toSlateDoc, YjsEditor } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
 import { TWebSocketProvider } from '@decipad/y-websocket';
 import EventEmitter from 'events';
-import { Doc as YDoc, encodeStateVector } from 'yjs';
+import { canonicalize } from 'json-canonicalize';
+import md5 from 'md5';
+import { Doc as YDoc } from 'yjs';
 import { BehaviorSubject } from 'rxjs';
 import { MyEditor } from '@decipad/editor-types';
+import { supportBigIntToJSON } from '@decipad/utils';
 import {
   DocSyncEditor,
   OnLoadedCallback,
   OnSavedCallback,
   SyncSource,
+  OnConnectedCallback,
 } from './types';
 
-export interface StatusEvent {
-  status: 'connected' | 'disconnected';
-}
+supportBigIntToJSON();
 
 export function docSyncEditor<E extends MyEditor>(
   editor: E & YjsEditor & CursorEditor,
@@ -23,7 +25,6 @@ export function docSyncEditor<E extends MyEditor>(
   ws?: TWebSocketProvider
 ): E & DocSyncEditor {
   const events = new EventEmitter();
-  let isConnected = false;
 
   store.on('synced', function onStoreSynced() {
     events.emit('loaded', 'local');
@@ -47,13 +48,9 @@ export function docSyncEditor<E extends MyEditor>(
       events.emit('saved', 'remote');
       isSavedRemotely.next(true);
     });
-    ws.on('status', function onWsStatus(event: StatusEvent) {
+    ws.on('status', function onWsStatus(event: { status: string }) {
       if (event.status === 'connected') {
-        isConnected = true;
         events.emit('connected');
-      } else if (event.status === 'disconnected') {
-        isConnected = false;
-        events.emit('disconnected');
       }
     });
     ws.on('error', (err: Error) => {
@@ -67,16 +64,21 @@ export function docSyncEditor<E extends MyEditor>(
 
   store.once('synced', () => {
     let savedCount = 0;
-    events.on('saved', (ev: SyncSource) => {
+    events.on('saved', (source: SyncSource) => {
       savedCount += 1;
       if (savedCount > 1) {
         savedCount = 1;
-        if (ev === 'local') {
+        if (source === 'local') {
           hasLocalChanges.next(true);
           isSavedRemotely.next(false);
         }
       }
     });
+  });
+
+  let destroyed = false;
+  events.once('destroyed', () => {
+    destroyed = true;
   });
 
   const useEditor = Object.assign(editor, {
@@ -92,17 +94,8 @@ export function docSyncEditor<E extends MyEditor>(
     offSaved(cb: OnSavedCallback) {
       events.removeListener('saved', cb);
     },
-    onConnected(cb: OnLoadedCallback) {
+    onConnected(cb: OnConnectedCallback) {
       events.on('connected', cb);
-    },
-    offConnected(cb: OnLoadedCallback) {
-      events.removeListener('connected', cb);
-    },
-    onDisconnected(cb: OnLoadedCallback) {
-      events.on('disconnected', cb);
-    },
-    offDisconnected(cb: OnLoadedCallback) {
-      events.removeListener('disconnected', cb);
     },
     onDestroyed(cb: () => void) {
       events.on('destroyed', cb);
@@ -123,9 +116,6 @@ export function docSyncEditor<E extends MyEditor>(
     disconnect() {
       ws?.disconnect();
     },
-    get connected() {
-      return isConnected;
-    },
     hasLocalChanges() {
       return hasLocalChanges;
     },
@@ -141,8 +131,14 @@ export function docSyncEditor<E extends MyEditor>(
     isDocSyncEnabled: true,
     markVersion: (version: string) => store.markVersion(version),
     sameVersion: (version: string) => store.sameVersion(version),
-    equals: (version: string) => {
-      return Buffer.from(encodeStateVector(doc)).toString('hex') === version;
+    equals: (checksumRemote: string) => {
+      const canonicalizedObj = canonicalize(toSlateDoc(doc.getArray()));
+      const checksumLocal = md5(canonicalizedObj);
+
+      return checksumLocal === checksumRemote;
+    },
+    get destroyed() {
+      return destroyed;
     },
   });
 

@@ -1,16 +1,21 @@
-import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
+import { GraphqlContext, ID } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
-import { UserInputError } from 'apollo-server-lambda';
 import { track } from '@decipad/backend-analytics';
-import { isAuthenticatedAndAuthorized } from '../authorization';
+import { UserInputError } from 'apollo-server-lambda';
+import { resource } from '@decipad/backend-resources';
+
+const notebooks = resource('notebook');
 
 export const setPadPublic = async (
   _: unknown,
   { id, isPublic }: { id: ID; isPublic: boolean },
   context: GraphqlContext
-): Promise<Pad> => {
-  const resource = `/pads/${id}`;
-  const user = await isAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+): Promise<boolean> => {
+  const { user } = await notebooks.expectAuthorizedForGraphql({
+    context,
+    recordId: id,
+    minimumPermissionType: 'ADMIN',
+  });
   const data = await tables();
   const pad = await data.pads.get({ id });
   if (!pad) {
@@ -21,9 +26,9 @@ export const setPadPublic = async (
 
   const event = isPublic ? 'notebook published' : 'notebook unpublished';
   await track(
-    { userId: user.id, event, properties: { notebookdId: id } },
+    { userId: user?.id, event, properties: { notebookdId: id } },
     context
   );
 
-  return pad;
+  return true;
 };

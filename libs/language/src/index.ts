@@ -1,9 +1,9 @@
 /* istanbul ignore file: just config and re-export */
 import { operators } from './builtins';
 import type { Result } from './result';
-import { build as t, SerializedType, serializeType, Unit } from './type';
+import { buildType as t, SerializedType, serializeType, Unit } from './type';
 
-export { parseUTCDate, stringifyDate, Time } from './date';
+export { parseUTCDate, stringifyDate, Time, getDateFromAstForm } from './date';
 export {
   identifierRegExpGlobal,
   STATEMENT_SEP_TOKEN_TYPE,
@@ -20,8 +20,8 @@ export {
   makeContext,
 } from './infer';
 export type { Context } from './infer';
-export type { ColumnLike, Value } from './value';
-export { isColumnLike, CompareValues, getColumnLike } from './value';
+export type { ColumnLikeValue, Value } from './value';
+export { isColumnLike, getColumnLike } from './value';
 export {
   evaluateStatement,
   Realm,
@@ -33,6 +33,7 @@ export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
 export {
   AST,
   parse,
+  decilang,
   parseBlock,
   parseStatement,
   parseExpression,
@@ -40,13 +41,13 @@ export {
   SyntaxError,
 } from './parser';
 export { prettyPrintAST } from './parser/utils';
-export * from './pluralize';
+export * from './langPluralize';
 export { previousRefSymbols } from './previous-ref';
 export { serializeResult, validateResult } from './result';
 export * as Result from './result';
 export * from './run';
 export {
-  build as buildType,
+  buildType,
   convertToMultiplierUnit,
   deserializeType,
   InferError,
@@ -73,17 +74,28 @@ export {
   n as astNode,
   safeNumberForPrecision,
   walkAst,
+  mutateAst,
   isStatement,
 } from './utils';
+export { linearizeType } from './dimtools/common';
 export type { Unit };
+export * from './simpleValues';
+
+export { cleanDate } from './date';
 
 export type ExternalDataMap = Map<string, Result>;
 
 export interface AutocompleteName {
   kind: 'function' | 'variable' | 'column';
+  syntax?: string;
+  example?: string;
+  formulaGroup?: string;
   type: SerializedType;
   name: string;
+  inTable?: string;
+  explanation?: string;
   blockId?: string;
+  columnId?: string;
   isLocal?: boolean;
 }
 
@@ -92,7 +104,7 @@ let cachedBuiltins: AutocompleteName[] | null = null;
 export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
   if (!cachedBuiltins) {
     cachedBuiltins = Object.entries(operators).flatMap(([name, operator]) => {
-      if (operator.operatorKind) {
+      if (operator.operatorKind || operator.hidden) {
         return [];
       }
       return {
@@ -100,6 +112,10 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
         type: serializeType(t.functionPlaceholder(name, undefined)),
         name,
         blockId: undefined,
+        explanation: operator.explanation,
+        example: operator.example,
+        syntax: operator.syntax,
+        formulaGroup: operator.formulaGroup,
       };
     });
   }

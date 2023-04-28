@@ -3,34 +3,37 @@ import {
   DisplayElement,
   ELEMENT_CODE_LINE,
   ELEMENT_DISPLAY,
-  MyElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodeText } from '@decipad/editor-utils';
+import {
+  assertElementType,
+  insertNodes,
+  placeholderForCalculationLine,
+  useNodeText,
+} from '@decipad/editor-utils';
 import {
   useComputer,
-  useEditorChangeState,
+  useEditorTeleportContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
-import { CodeLine as UICodeLine } from '@decipad/ui';
-import {
-  findNodePath,
-  insertNodes,
-  getNextNode,
-  isElement,
-  getPreviousNode,
-} from '@udecode/plate';
+import { CodeLine as UICodeLine, ParagraphFormulaEditor } from '@decipad/ui';
+import { findNodePath } from '@udecode/plate';
+import { Formula } from 'libs/ui/src/icons';
+import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
-import { ReactEditor, useSelected } from 'slate-react';
-import { useCallback } from 'react';
-import { Path } from 'slate';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSelected } from 'slate-react';
 import { DraggableBlock } from '../block-management';
+import { useOnDragEnd } from '../utils/useDnd';
+import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
-import { useOnBlurNormalize } from '../hooks';
+import { useSiblingCodeLines } from './useSiblingCodeLines';
+import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 
 export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_CODE_LINE);
@@ -39,42 +42,28 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
   const isEmpty = !codeLineContent.trim() && element.children.length <= 1;
 
-  const siblingCodeLines = useEditorChangeState(
-    (editor) => {
-      const currentPath = ReactEditor.findPath(editor as ReactEditor, element);
-      const isNearbyCodeLine = (n: unknown, p: Path) =>
-        isElement(n) &&
-        n.type === ELEMENT_CODE_LINE &&
-        (Path.equals(Path.next(currentPath), p) ||
-          Path.equals(Path.previous(currentPath), p));
-
-      return {
-        hasNext: !!getNextNode<MyElement>(editor, {
-          at: currentPath,
-          match: isNearbyCodeLine,
-        }),
-        hasPrevious: !!getPreviousNode<MyElement>(editor, {
-          at: currentPath,
-          match: isNearbyCodeLine,
-        }),
-      };
-    },
-    { hasNext: false, hasPrevious: false }
-  );
+  const siblingCodeLines = useSiblingCodeLines(element);
 
   const editor = useTEditorRef();
+  const computer = useComputer();
 
   useCodeLineClickReference(editor, selected, codeLineContent);
 
-  // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useAutoConvertToSmartRef(element);
 
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line?.result] as const,
     lineId
   );
+
+  useEffect(() => {
+    // refresh decorations when text or result type changes
+    const path = findNodePath(editor, element);
+    if (path) {
+      editor.normalizeNode([element, path]);
+    }
+  }, [editor, element, lineResult?.type]);
 
   const onClickedResult = useCallback(
     (result: Result.Result) => {
@@ -108,31 +97,94 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
 
   const isReadOnly = useIsEditorReadOnly();
 
+  const handleDragStartCell = useMemo(
+    () =>
+      isReadOnly ? undefined : onDragStartTableCellResult(editor, { computer }),
+    [computer, editor, isReadOnly]
+  );
+
+  const handleDragStartInlineResult = useMemo(
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult as Result.Result,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
+  );
+
+  const onDragEnd = useOnDragEnd();
+
+  const {
+    closeEditor,
+    focusNumber,
+    focusCodeLine,
+    portal,
+    editing,
+    useWatchTeleported,
+  } = useEditorTeleportContext();
+
+  useWatchTeleported(lineId, element);
+
+  const teleport = editing?.codeLineId === element.id ? portal : undefined;
+
+  const turnIntoProps = useTurnIntoProps(element, computer, lineId);
+
+  const onTeleportDismiss = useCallback(() => {
+    closeEditor(element.id, focusNumber);
+  }, [focusNumber, closeEditor, element.id]);
+
+  const [aPlaceholder] = useState(placeholderForCalculationLine());
+
+  const isPortalVisible = teleport != null && portal != null;
+
   return (
     <DraggableBlock
       blockKind="codeLine"
       element={element}
+      {...turnIntoProps}
       {...attributes}
+      dependencyId={lineId}
       id={lineId}
+      hasPreviousSibling={siblingCodeLines?.hasPrevious}
     >
-      <UICodeLine
-        highlight={selected}
-        result={lineResult}
-        placeholder="Distance = 60 km/h * Time"
-        syntaxError={syntaxError}
-        isEmpty={isEmpty}
-        onDragStartInlineResult={
-          isReadOnly ? undefined : onDragStartInlineResult(editor, { element })
-        }
-        onDragStartCell={
-          isReadOnly ? undefined : onDragStartTableCellResult(editor)
-        }
-        onClickedResult={isReadOnly ? undefined : onClickedResult}
-        hasNextSibling={siblingCodeLines?.hasNext}
-        hasPreviousSibling={siblingCodeLines?.hasPrevious}
+      <CodeLineTeleport
+        codeLine={teleport}
+        onDismiss={onTeleportDismiss}
+        onBringBack={focusCodeLine}
       >
-        {children}
-      </UICodeLine>
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor
+            formula={children}
+            varName={
+              <div css={codeBlock.pAdvCalcStyles}>
+                <span css={codeBlock.pIconStyles}>
+                  <Formula />
+                </span>
+                <span>Formula</span>
+              </div>
+            }
+          />
+        ) : (
+          <UICodeLine
+            highlight={selected}
+            result={lineResult}
+            placeholder={aPlaceholder}
+            syntaxError={syntaxError}
+            isEmpty={isEmpty}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onDragStartCell={handleDragStartCell}
+            onDragEnd={onDragEnd}
+            onClickedResult={isReadOnly ? undefined : onClickedResult}
+            hasNextSibling={!teleport && siblingCodeLines?.hasNext}
+            hasPreviousSibling={!teleport && siblingCodeLines?.hasPrevious}
+          >
+            {children}
+          </UICodeLine>
+        )}
+      </CodeLineTeleport>
     </DraggableBlock>
   );
 };

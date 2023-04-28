@@ -1,34 +1,53 @@
-import { FC, forwardRef, ReactNode, useCallback, useState } from 'react';
-import type { SerializedType } from '@decipad/computer';
 import { PlateComponentAttributes } from '@decipad/editor-types';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { css } from '@emotion/react';
+import { FC, forwardRef, ReactNode } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
-import { css } from '@emotion/react';
-import { capitalize } from 'lodash';
-import { MenuItem, TriggerMenuItem } from '../../atoms';
-import { MenuList } from '../../molecules';
-import { Caret, Code, Trash } from '../../icons';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 import { useMergedRef } from '../../hooks';
+import { DragHandle as DragHandleIcon } from '../../icons';
+import { DataViewColumnMenu } from '../../molecules';
+import { DataViewColumnMenuProps } from '../../molecules/DataViewColumnMenu/DataViewColumnMenu';
+import { cssVar } from '../../primitives';
 
-export interface DataViewColumnHeaderProps {
+const dragHandleStyles = css({
+  width: '8px',
+  height: 9,
+  transform: 'translateY(50%)',
+  display: 'block',
+  margin: 'auto 0',
+  cursor: 'grab',
+  pointerEvents: 'all',
+  marginTop: 0,
+  mixBlendMode: 'luminosity',
+  'svg > rect': {
+    fill: 'transparent',
+  },
+});
+
+const DragHandle = () => {
+  return (
+    <button css={dragHandleStyles} contentEditable={false}>
+      <DragHandleIcon />
+    </button>
+  );
+};
+
+export interface DataViewColumnHeaderProps extends DataViewColumnMenuProps {
   name: string;
-  type: SerializedType;
   attributes?: PlateComponentAttributes;
   children?: ReactNode;
-  selectedAggregation?: string;
-  availableAggregations: Array<string>;
-  onAggregationChange: (aggregation: string | undefined) => void;
-  onDeleteColumn: (columnName: string) => void;
   connectDragSource?: ConnectDragSource;
   connectDragPreview?: ConnectDragPreview;
   connectDropTarget?: ConnectDropTarget;
   hoverDirection?: 'left' | 'right';
   isOverCurrent?: boolean;
   alignRight?: boolean;
+  global?: boolean;
+  rotate: boolean;
 }
 
 export type Ref = HTMLTableCellElement;
@@ -43,14 +62,11 @@ const dataViewColumnHeaderStyles = css({
     position: 'absolute',
     top: 0,
   },
+  borderBottom: '1px solid',
+  borderBottomColor: cssVar('evenStrongerHighlightColor'),
 });
 
-const triggerStyles = css({
-  display: 'grid',
-  alignItems: 'center',
-  width: '16px',
-});
-const borderLeftStyles = css({
+const dataViewColumnHeaderBorderLeftStyles = css({
   '&::before': {
     background: 'blue',
     translate: '-8px',
@@ -63,13 +79,17 @@ const dataViewColumnHeaderSelectWrapperStyles = css({
   gap: '8px',
 });
 
-const dataViewColumnHeaderNameStyles = css({
-  cursor: 'grab',
-  fontWeight: 'bold',
+const dataViewColumnHeaderAlignRightStyles = css({
+  justifyContent: 'flex-end',
 });
 
-const alignRightStyles = css({
-  justifyContent: 'flex-end',
+const dataViewColumnHeaderGlobalStyles = {
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
+};
+
+const dataViewColumnHeaderRotateStyles = css({
+  borderColor: cssVar('strongerHighlightColor'),
 });
 
 export const DataViewColumnHeader = forwardRef<
@@ -80,25 +100,17 @@ export const DataViewColumnHeader = forwardRef<
     name,
     attributes,
     children,
-    availableAggregations,
-    selectedAggregation,
-    onAggregationChange,
-    onDeleteColumn,
     connectDragSource,
     connectDropTarget,
     hoverDirection,
     isOverCurrent,
     alignRight = false,
+    global = false,
+    rotate,
+    ...rest
   }: DataViewColumnHeaderProps,
   ref
 ): ReturnType<FC> {
-  const [menuListOpened, setMenuListOpened] = useState(false);
-
-  const onTriggerClick = useMouseEventNoEffect(
-    useCallback(() => {
-      setMenuListOpened(!menuListOpened);
-    }, [menuListOpened])
-  );
   const refs = useMergedRef(ref, connectDragSource, connectDropTarget);
 
   const getBorderRightTranslation = () => {
@@ -115,13 +127,19 @@ export const DataViewColumnHeader = forwardRef<
     },
   });
 
+  const readOnly = useIsEditorReadOnly();
+
   return (
     <th
       {...attributes}
       css={[
         dataViewColumnHeaderStyles,
-        isOverCurrent && hoverDirection === 'left' && borderLeftStyles,
+        isOverCurrent &&
+          hoverDirection === 'left' &&
+          dataViewColumnHeaderBorderLeftStyles,
         isOverCurrent && hoverDirection === 'right' && borderRightStyles,
+        global && dataViewColumnHeaderGlobalStyles,
+        rotate && dataViewColumnHeaderRotateStyles,
       ]}
       contentEditable={false}
       ref={refs}
@@ -130,54 +148,14 @@ export const DataViewColumnHeader = forwardRef<
         // eslint-disable-next-line no-sparse-arrays
         css={[
           dataViewColumnHeaderSelectWrapperStyles,
-          alignRight ? alignRightStyles : null,
+          alignRight ? dataViewColumnHeaderAlignRightStyles : null,
         ]}
         contentEditable={false}
       >
-        <span css={dataViewColumnHeaderNameStyles}>{name}</span>
+        {!readOnly && <DragHandle />}
+        <span>{name}</span>
 
-        <MenuList
-          root
-          dropdown
-          open={menuListOpened}
-          onChangeOpen={setMenuListOpened}
-          trigger={
-            <button css={triggerStyles} onClick={onTriggerClick}>
-              <Caret color="normal" variant="down" />
-            </button>
-          }
-        >
-          <MenuItem onSelect={() => onDeleteColumn(name)} icon={<Trash />}>
-            Remove column
-          </MenuItem>
-          {availableAggregations.length > 1 ? (
-            <MenuList
-              itemTrigger={
-                <TriggerMenuItem icon={<Code />}>Aggregate</TriggerMenuItem>
-              }
-            >
-              <MenuItem
-                onSelect={() => onAggregationChange(undefined)}
-                selected={selectedAggregation === undefined}
-              >
-                None
-              </MenuItem>
-              {availableAggregations
-                .filter((n) => n)
-                .map((availableAggregation, index) => {
-                  return (
-                    <MenuItem
-                      onSelect={() => onAggregationChange(availableAggregation)}
-                      selected={availableAggregation === selectedAggregation}
-                      key={index}
-                    >
-                      {capitalize(availableAggregation)}
-                    </MenuItem>
-                  );
-                })}
-            </MenuList>
-          ) : null}
-        </MenuList>
+        {!readOnly && <DataViewColumnMenu columnName={name} {...rest} />}
 
         <div contentEditable={false}>{children}</div>
       </div>

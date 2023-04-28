@@ -1,16 +1,18 @@
+import { AutocompleteName, Computer, getExprRef } from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
-import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
-import type { PlotData, PlotSpec } from './plotUtils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
+import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
+import { colorSchemes } from '@decipad/ui';
+import _ from 'lodash';
+import { useEffect, useMemo } from 'react';
+import { defaultPlotSpec } from './defaultPlotSpec';
+import { normalizePlotSpec } from './normalizePlotSpec';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
-import { defaultPlotSpec } from './defaultPlotSpec';
-import { normalizePlotSpec } from './normalizePlotSpec';
+import type { PlotData, PlotSpec } from './plotUtils.interface';
 
 type StringSetter = (value: string) => void;
 
@@ -26,12 +28,14 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
+  setY2ColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
   spec?: PlotSpec;
   data?: PlotData;
   plotParams: PlotParams;
+  repeatedColumns: string[];
 };
 
 type AutocompleteNameWithExpRef = AutocompleteName & {
@@ -56,17 +60,16 @@ const shapes = ['point', 'circle', 'square', 'tick'] as const;
 export type Shape = typeof shapes[number];
 
 export const usePlot = (element: PlotElement): UsePlotReturn => {
+  const [isDarkMode] = useThemeFromStore();
   const editor = useTEditorRef();
   const computer = useComputer();
+  const path = useNodePath(element);
 
   const names = computer.getNamesDefined$.useWithSelector((n) =>
     n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
   );
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
-
-  const columns =
-    (source?.type.kind === 'table' && source.type.columnNames) || [];
 
   let spec = normalizePlotSpec(
     defaultPlotSpec(
@@ -75,11 +78,12 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       specFromType(computer, source?.type, element)
     )
   );
+
   const data = resultToPlotResultData(source, element);
 
   spec = spec && data && enhanceSpecFromWideData(spec, data);
 
-  const setMarkType = useElementMutatorCallback(editor, element, 'markType');
+  const setMarkType = usePathMutatorCallback(editor, path, 'markType');
 
   const shape = useMemo(() => {
     if (shapes.includes(element.markType as Shape)) {
@@ -88,38 +92,98 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     return undefined;
   }, [element.markType]);
 
-  const plotParams: PlotParams = {
-    sourceVarNameOptions: names.map((name) => name.name),
-    sourceExprRefOptions: names.map((name) => name.exprRef),
-    columnNameOptions: columns,
-    setSourceVarName: useElementMutatorCallback(
-      editor,
-      element,
-      'sourceVarName'
-    ),
-    setMarkType,
-    setXColumnName: useElementMutatorCallback(editor, element, 'xColumnName'),
-    setYColumnName: useElementMutatorCallback(editor, element, 'yColumnName'),
-    setSizeColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'sizeColumnName'
-    ),
-    setColorColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'colorColumnName'
-    ),
-    setThetaColumnName: useElementMutatorCallback(
-      editor,
-      element,
-      'thetaColumnName'
-    ),
-    setColorScheme: useElementMutatorCallback(editor, element, 'colorScheme'),
-    ...element,
-    setShape: setMarkType,
-    shape,
-  };
+  const setSourceVarName = usePathMutatorCallback(
+    editor,
+    path,
+    'sourceVarName'
+  );
+  const setXColumnName = usePathMutatorCallback(editor, path, 'xColumnName');
+  const setYColumnName = usePathMutatorCallback(editor, path, 'yColumnName');
+  const setSizeColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'sizeColumnName'
+  );
+  const setColorColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'colorColumnName'
+  );
+  const setThetaColumnName = usePathMutatorCallback(
+    editor,
+    path,
+    'thetaColumnName'
+  );
+  const setY2ColumnName = usePathMutatorCallback(editor, path, 'y2ColumnName');
+  const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
 
-  return { spec, data, plotParams };
+  const repeatedColumns = useMemo(() => {
+    if (element.markType === 'arc') {
+      return [element.thetaColumnName];
+    }
+    return _.uniq([element.y2ColumnName, element.yColumnName])
+      .filter((word) => word !== 'None')
+      .filter(Boolean);
+  }, [element]);
+
+  const plotParams: PlotParams = useMemo(
+    () => ({
+      sourceVarNameOptions: names.map((name) => name.name),
+      sourceExprRefOptions: names.map((name) => name.exprRef),
+      columnNameOptions:
+        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      setSourceVarName,
+      setMarkType: setMarkType as StringSetter,
+      setXColumnName,
+      setYColumnName,
+      setSizeColumnName,
+      setColorColumnName,
+      setThetaColumnName,
+      setColorScheme,
+      setY2ColumnName,
+      ...element,
+      setShape: setMarkType,
+      shape,
+    }),
+    [
+      element,
+      names,
+      setColorColumnName,
+      setColorScheme,
+      setMarkType,
+      setSizeColumnName,
+      setSourceVarName,
+      setThetaColumnName,
+      setXColumnName,
+      setYColumnName,
+      setY2ColumnName,
+      shape,
+      source,
+    ]
+  );
+
+  // Notebooks with charts that do not have a current color scheme need to be updated or they won't render.
+  useEffect(() => {
+    const colorScheme = plotParams.colorScheme as string;
+    if (colorScheme && !Object.keys(colorSchemes).includes(colorScheme)) {
+      plotParams.setColorScheme(Object.keys(colorSchemes)[0]);
+    }
+  }, [plotParams]);
+
+  if (spec) {
+    // config.encoding.color.scheme
+    _.update(
+      spec,
+      'config.encoding.color.scheme',
+      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+    );
+    // encoding.color.scale.scheme
+    _.update(
+      spec,
+      'encoding.color.scale.scheme',
+      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
+    );
+  }
+
+  return { spec, data, plotParams, repeatedColumns };
 };

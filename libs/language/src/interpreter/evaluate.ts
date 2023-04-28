@@ -31,12 +31,14 @@ import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
+import { getDependencies } from '../dependencies/getDependencies';
+import { CURRENT_COLUMN_SYMBOL } from './previous';
 
 // Gets a single value from an expanded AST.
 
 // exhaustive switch
 // eslint-disable-next-line consistent-return
-export async function evaluate(
+async function internalEvaluate(
   realm: Realm,
   node: AST.Statement
 ): Promise<Value> {
@@ -69,7 +71,7 @@ export async function evaluate(
     case 'assign': {
       const varName = getIdentifierString(node.args[0]);
       const value = await evaluate(realm, node.args[1]);
-      realm.stack.set(varName, value);
+      realm.stack.set(varName, value, 'function', realm.statementId);
       return value;
     }
     case 'ref': {
@@ -111,11 +113,27 @@ export async function evaluate(
       );
 
       if (funcName === 'previous') {
-        return realm.previousValue ?? args[0];
+        if (realm.previousRow === null) {
+          return args[0];
+        }
+
+        if (funcArgs[1] && funcArgs[1].type !== 'ref') {
+          throw new Error(
+            "Second argument to 'previous' must be a column name."
+          );
+        }
+
+        const columnName = funcArgs[1]?.args[0] || CURRENT_COLUMN_SYMBOL;
+        const previousValue = realm.previousRow.get(columnName);
+        if (previousValue) {
+          return previousValue;
+        } else {
+          throw new Error('Column name does not exist.');
+        }
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.stack.withPushCall(async () => {
+        return realm.withPushCall(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
@@ -166,7 +184,7 @@ export async function evaluate(
         );
 
         const step = getDateSequenceIncrement(node.args[2], startUnit, endUnit);
-        return columnFromDateSequence(start, end, step);
+        return getDefined(columnFromDateSequence(start, end, step));
       } else {
         const step = node.args[2]
           ? await evaluate(realm, node.args[2])
@@ -189,8 +207,9 @@ export async function evaluate(
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const tableOrRow = await evaluate(realm, node.args[0]);
-      return getProperty(tableOrRow, node.args[1]);
+      const [base, prop] = node.args;
+      const tableOrRow = await evaluate(realm, base);
+      return getProperty(tableOrRow, getIdentifierString(prop));
     }
     case 'table-column-assign': {
       return evaluateColumnAssign(realm, node);
@@ -213,8 +232,7 @@ export async function evaluate(
       return UnknownValue;
     }
     case 'directive': {
-      const [name, ...args] = node.args;
-      return expandDirectiveToValue(node, realm, name, args);
+      return expandDirectiveToValue(realm, node);
     }
     case 'match': {
       return evaluateMatch(realm, node);
@@ -223,6 +241,25 @@ export async function evaluate(
       return evaluateTiered(realm, node);
     }
   }
+}
+
+export async function evaluate(
+  realm: Realm,
+  node: AST.Statement
+): Promise<Value> {
+  const cachedValue = node.cacheKey
+    ? realm.expressionCache.getCacheResult(node.cacheKey)
+    : undefined;
+  if (cachedValue != null) {
+    return cachedValue;
+  }
+
+  const value = await internalEvaluate(realm, node);
+  if (node.cacheKey) {
+    const dependencies = getDependencies(node);
+    realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
+  }
+  return value;
 }
 
 export async function evaluateStatement(

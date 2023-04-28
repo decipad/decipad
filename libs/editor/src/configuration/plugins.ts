@@ -1,13 +1,16 @@
 import { ClientEventContextType } from '@decipad/client-events';
 import type { Computer } from '@decipad/computer';
 import { createDataViewPlugin } from '@decipad/editor-data-view';
+import { noopPromise } from '@decipad/editor-utils';
 import {
+  createAttachmentPlugin,
   createAutoCompleteMenuPlugin,
   createAutoFormatCodeLinePlugin,
   createAutoPairsPlugin,
   createBlockSelectionPlugin,
   createCalloutPlugin,
   createCodeLinePlugin,
+  createCodeLineV2Plugin,
   createCodeVariableHighlightPlugin,
   createDisplayPlugin,
   createDividerPlugin,
@@ -15,7 +18,6 @@ import {
   createDragOverCursorPlugin,
   createDrawPlugin,
   createEditorApplyErrorReporterPlugin,
-  createEvalPlugin,
   createEventInterceptionSuperHandlerPlugin,
   createExitBreakPlugin,
   createImagePlugin,
@@ -23,6 +25,7 @@ import {
   createLayoutColumnsPlugin,
   createLinkPlugin,
   createLiveConnectionPlugin,
+  createLiveQueryPlugin,
   createMarksPlugins,
   createMediaEmbedPlugin,
   createNavigationPlugin,
@@ -43,15 +46,20 @@ import {
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
+  createRemoteCursorsPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
   createSmartRefPlugin,
   createSoftBreakPlugin,
   createSyntaxErrorHighlightPlugin,
   createTrailingParagraphPlugin,
+  createTypeErrorHighlightPlugin,
   createUpdateComputerPlugin,
   createUserEventPlugin,
   createWithDocSyncHistoryPlugin,
+  createDeduplicateElementIdsPlugin,
+  createDataMappingPlugin,
+  createMigrateStructuredInputs,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -67,7 +75,6 @@ import type { UserInteraction } from '@decipad/react-contexts';
 import {
   createBlockquotePlugin,
   createDeserializeDocxPlugin,
-  createDndPlugin,
   createHeadingPlugin,
   createListPlugin,
   createParagraphPlugin,
@@ -77,6 +84,7 @@ import {
 } from '@udecode/plate';
 import { createJuicePlugin } from '@udecode/plate-juice';
 import { Subject } from 'rxjs';
+import { createDndPlugin } from '@udecode/plate-dnd';
 import { autoformatRules } from './autoformat';
 import { components } from './components';
 import { exitBreakOptions } from './exitBreakOptions';
@@ -84,7 +92,7 @@ import { resetBlockTypeOptions } from './resetBlockTypeOptions';
 
 interface PluginOptions {
   computer: Computer;
-  events: ClientEventContextType;
+  events?: ClientEventContextType;
   readOnly: boolean;
   notebookTitle?: string;
   onNotebookTitleChange?: (newTitle: string) => void;
@@ -93,7 +101,7 @@ interface PluginOptions {
 
 export const plugins = ({
   computer,
-  events,
+  events = noopPromise,
   readOnly,
   notebookTitle,
   onNotebookTitleChange,
@@ -111,6 +119,8 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
+
+      createDataMappingPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,
@@ -132,6 +142,7 @@ export const plugins = ({
       createNormalizeLinkPlugin(),
       createNormalizeImagePlugin(),
       createNormalizeElementIdPlugin(),
+      createDeduplicateElementIdsPlugin(),
       createNormalizeTextPlugin(),
       createTrailingParagraphPlugin(),
       createNormalizeColumnsPlugin(),
@@ -149,6 +160,7 @@ export const plugins = ({
           scrollerProps: { strengthMultiplier: 30 },
         },
       }),
+      createAttachmentPlugin(),
       createDragOverCursorPlugin(),
       createBlockSelectionPlugin(),
 
@@ -168,23 +180,30 @@ export const plugins = ({
       createImagePlugin(),
       createMediaEmbedPlugin(),
       createTAutoformatPlugin({
-        options: { rules: autoformatRules },
+        options: { rules: autoformatRules(computer) },
       }),
-      createAutoFormatCodeLinePlugin(),
+      createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
+      createLiveQueryPlugin(),
 
       // code editing
       createCodeVariableHighlightPlugin(),
       createAutoCompleteMenuPlugin(),
       createSyntaxErrorHighlightPlugin(),
-      createAutoPairsPlugin(),
+      createTypeErrorHighlightPlugin(),
+      createAutoPairsPlugin(computer),
       createNavigationPlugin(),
       createSmartRefPlugin(),
+      // createConvertSmartRefsCursorPlugin(computer, [
+      //   ELEMENT_CODE_LINE,
+      //   ELEMENT_CODE_LINE_V2_CODE,
+      //   ELEMENT_TABLE_COLUMN_FORMULA,
+      // ]),
 
       // language
-      ...createEvalPlugin(computer),
       createCodeLinePlugin(computer),
+      createCodeLineV2Plugin(computer),
       createUpdateComputerPlugin(computer),
       createVariableDefPlugin(),
       createPotentialFormulaHighlightPlugin(readOnly),
@@ -208,7 +227,6 @@ export const plugins = ({
       createWithDocSyncHistoryPlugin(),
 
       createUserEventPlugin(events),
-      createTrailingParagraphPlugin(),
 
       // shortcuts
       createSelectionShortcutPlugin(),
@@ -220,8 +238,14 @@ export const plugins = ({
       // drawings
       createDrawPlugin(),
 
+      // remote cursors,
+      createRemoteCursorsPlugin(),
+
       // event interception
       createEventInterceptionSuperHandlerPlugin(),
+
+      // Migrations
+      createMigrateStructuredInputs(),
     ],
     {
       components: components(computer),

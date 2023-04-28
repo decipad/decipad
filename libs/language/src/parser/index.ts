@@ -4,11 +4,19 @@ import * as Parser from './parser-types';
 import { tokenizer, BracketCounter } from '../grammar/tokenizer';
 import { parse as languageParse } from './parser';
 import { SyntaxError } from './SyntaxError';
+import { annotateWithCacheKeys } from './annotateWithCacheKeys';
+
+export { decilang } from './decilang-tag';
 
 export { AST, Parser, n, SyntaxError };
 
-export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
-  if (source.trim() === '') {
+export function parseBlock(
+  source: string,
+  id?: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): Parser.ParsedBlock {
+  if (source?.trim() === '') {
     return { solution: n('block', n('noop')) };
   } else {
     const bracketError = validateBrackets(source);
@@ -19,13 +27,18 @@ export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
     }
 
     try {
-      const solution = languageParse(source.trimEnd()) as AST.Block;
+      const solution = languageParse(
+        source.trimEnd(),
+        suppressErrorLog
+      ) as AST.Block;
 
       if (id) {
         solution.id = id;
       }
 
-      return { solution };
+      return {
+        solution: addCacheKeys ? annotateWithCacheKeys(solution) : solution,
+      };
     } catch (err) {
       return {
         error: fromParseError(err as Error),
@@ -50,7 +63,9 @@ export function parseExpression(source: string): Parser.ParsedExpression {
   if (parsed.error) return parsed;
 
   if (!isExpression(parsed.solution)) {
-    return { error: { message: 'Expected expression' } };
+    return {
+      error: { message: 'Expected expression', isEmptyExpressionError: true },
+    };
   }
 
   return {

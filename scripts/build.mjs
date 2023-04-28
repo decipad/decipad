@@ -1,6 +1,13 @@
 #!/usr/bin/env node
 import globby from 'globby';
 import esbuild from 'esbuild';
+import { join, dirname } from 'path';
+import { exec } from 'child_process';
+import { promisify } from 'util';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = dirname(__filename);
 
 const envVarNames = [
   'NEXTAUTH_URL',
@@ -30,6 +37,7 @@ const envVarNames = [
   'DISCORD_APP_ID',
   'NODE_OPTIONS',
   'ARC_STATIC_SPA',
+  'INTERCOM_SECRET_ID',
 ];
 
 function getEnvVar(name) {
@@ -52,18 +60,6 @@ function printEnv(env) {
   }
 }
 
-function getWatch() {
-  return {
-    onRebuild(error, result) {
-      if (error) {
-        console.error('Watch build failed:', error);
-      } else {
-        console.log('Watch build succeeded:', result);
-      }
-    },
-  };
-}
-
 function envVarDefines(env) {
   const defines = {};
   for (const key of Object.keys(env)) {
@@ -73,7 +69,7 @@ function envVarDefines(env) {
 }
 
 async function esBuildOptions(env) {
-  const watch = process.env.WATCH ? getWatch() : false;
+  const watch = Boolean(process.env.WATCH);
   return {
     bundle: true,
     entryPoints: await globby([
@@ -85,7 +81,18 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', '@vue/compiler-sfc'],
+    external: [
+      'aws-sdk',
+      'sharp',
+      '@vue/compiler-sfc',
+      'mock-aws-s3',
+      'nock',
+      'sqlite3',
+      'pg-query-stream',
+      'mysql2',
+      'pg-native',
+      'oracledb',
+    ],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',
@@ -100,13 +107,28 @@ const env = getEnv();
 printEnv(env);
 console.log('');
 
-(async () => {
-  const buildOptions = await esBuildOptions(env);
-  // console.log('esbuild options: ', buildOptions);
-  // console.log('');
-  const result = await esbuild.build(buildOptions);
-  console.log('Built successfully', result);
-  if (buildOptions.watch) {
+const installLambdaDependencies = async () => {
+  await promisify(exec)(
+    join(__dirname, '..', 'apps', 'backend', 'scripts', 'build.mjs')
+  );
+};
+
+const buildLambdas = async () => {
+  const { watch, ...buildOptions } = await esBuildOptions(env);
+
+  if (watch) {
     console.log('Now watching for changes...');
+    const ctx = await esbuild.context({ ...buildOptions });
+    await ctx.watch();
+  } else {
+    // console.log('esbuild options: ', buildOptions);
+    // console.log('');
+    const result = await esbuild.build(buildOptions);
+    console.log('Built successfully', result);
   }
+};
+
+(async () => {
+  await installLambdaDependencies();
+  await buildLambdas();
 })();

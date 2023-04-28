@@ -1,4 +1,4 @@
-import * as SerializedTypes from './SerializedTypes';
+import type * as SerializedTypes from './SerializedTypes';
 import { Type } from '.';
 
 export type { SerializedTypes };
@@ -17,6 +17,7 @@ export type SerializedType =
   | SerializedTypes.Range
 
   // Oddball
+  | SerializedTypes.Pending
   | SerializedTypes.Nothing // No-op
   | SerializedTypes.Anything
   | SerializedTypes.Function
@@ -26,9 +27,9 @@ export type SerializedTypeKind = SerializedType['kind'];
 
 export const isSerializedType = (thing: unknown): thing is SerializedType => {
   return (
+    thing != null &&
     !(thing instanceof Type) &&
     typeof thing === 'object' &&
-    thing !== null &&
     'kind' in thing
   );
 };

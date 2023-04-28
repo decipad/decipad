@@ -1,28 +1,23 @@
+import { noop } from '@decipad/utils';
 import { css, CSSObject } from '@emotion/react';
-import { ReactNode } from 'react';
+import { MouseEvent, ReactNode, useCallback } from 'react';
 import {
+  cssVar,
+  grey400,
+  grey700,
   offBlack,
-  brand500,
+  orange300,
+  orange800,
   p13Bold,
+  red200,
+  red400,
+  red500,
+  red800,
+  setCssVar,
   transparency,
   white,
-  setCssVar,
-  red200,
-  grey700,
-  grey600,
-  grey400,
-  brand300,
-  brand200,
-  red500,
-  grey200,
-  grey100,
-  red400,
-  red800,
-  orange800,
-  orange300,
 } from '../../primitives';
 import { Anchor } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
 
 const styles = css(p13Bold, {
   flexGrow: 1,
@@ -39,43 +34,62 @@ const typeStyles: Record<
   NonNullable<ButtonProps['type']>,
   { enabled: CSSObject; disabled: CSSObject }
 > = {
-  primary: {
+  minimal: {
     enabled: {
-      backgroundColor: offBlack.rgb,
-      ...setCssVar('currentTextColor', white.rgb),
+      border: 0,
+      borderRadius: 0,
+      boxShadow: '',
+      backgroundColor: cssVar('backgroundColor'),
+      ...setCssVar('currentTextColor', cssVar('normalTextColor')),
       ':hover, :focus': {
-        backgroundColor: grey600.rgb,
+        backgroundColor: cssVar('tintedBackgroundColor'),
       },
     },
     disabled: {
-      backgroundColor: grey400.rgb,
-      ...setCssVar('currentTextColor', white.rgb),
+      border: 0,
+      borderRadius: 0,
+      boxShadow: '',
+      backgroundColor: cssVar('backgroundColor'),
+      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    },
+  },
+  primary: {
+    enabled: {
+      backgroundColor: cssVar('buttonPrimaryBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonPrimaryText')),
+      ':hover, :focus': {
+        backgroundColor: cssVar('buttonPrimaryHover'),
+      },
+    },
+    disabled: {
+      backgroundColor: cssVar('buttonPrimaryDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonPrimaryDisabledText')),
     },
   },
   primaryBrand: {
     enabled: {
-      backgroundColor: brand500.rgb,
-      ...setCssVar('currentTextColor', offBlack.rgb),
+      backgroundColor: cssVar('buttonBrandBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonBrandText')),
       ':hover, :focus': {
-        backgroundColor: brand300.rgb,
+        backgroundColor: cssVar('buttonBrandHover'),
       },
     },
     disabled: {
-      backgroundColor: brand200.rgb,
-      ...setCssVar('currentTextColor', grey400.rgb),
+      backgroundColor: cssVar('buttonBrandDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonBrandDisabledText')),
     },
   },
   secondary: {
     enabled: {
-      backgroundColor: grey200.rgb,
-      ...setCssVar('currentTextColor', offBlack.rgb),
+      backgroundColor: cssVar('buttonSecondaryBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonSecondaryText')),
       ':hover, :focus': {
-        backgroundColor: grey100.rgb,
+        backgroundColor: cssVar('buttonSecondaryHover'),
       },
     },
     disabled: {
-      backgroundColor: grey200.rgb,
-      ...setCssVar('currentTextColor', grey400.rgb),
+      backgroundColor: cssVar('buttonSecondaryDisabledBackground'),
+      ...setCssVar('currentTextColor', cssVar('buttonSecondaryDisabledText')),
     },
   },
   danger: {
@@ -137,6 +151,9 @@ const sizeStyles: Record<NonNullable<ButtonProps['size']>, CSSObject> = {
   extraLarge: {
     padding: '12px 24px',
   },
+  extraExtraSlim: {
+    padding: '4px 10px 4px 8px',
+  },
 };
 
 const enabledStyles = css({ cursor: 'pointer' });
@@ -144,6 +161,7 @@ const disabledStyles = css({ cursor: 'unset' });
 
 type ButtonProps = {
   readonly type?:
+    | 'minimal'
     | 'primary'
     | 'primaryBrand'
     | 'secondary'
@@ -154,9 +172,11 @@ type ButtonProps = {
     | 'darkWarningText';
   readonly children: ReactNode;
   readonly disabled?: boolean;
-  readonly size?: 'normal' | 'extraSlim' | 'extraLarge';
-
+  readonly size?: 'normal' | 'extraSlim' | 'extraLarge' | 'extraExtraSlim';
+  readonly testId?: string;
   readonly href?: string;
+  readonly tabIndex?: number;
+  readonly autoFocus?: boolean;
   readonly onClick?: () => void;
   readonly submit?: boolean;
 };
@@ -166,12 +186,21 @@ export const Button = ({
   size = 'normal',
   submit = type === 'primary' || type === 'primaryBrand',
   disabled = false,
-
+  autoFocus,
+  testId = '',
+  tabIndex,
   children,
-  onClick,
+  onClick = noop,
   href,
 }: ButtonProps): ReturnType<React.FC> => {
-  const onButtonClick = useMouseEventNoEffect(onClick);
+  const onButtonClick = useCallback(
+    (ev: MouseEvent) => {
+      ev.stopPropagation();
+      ev.preventDefault();
+      onClick();
+    },
+    [onClick]
+  );
 
   return href ? (
     <Anchor
@@ -188,6 +217,7 @@ export const Button = ({
     </Anchor>
   ) : (
     <button
+      autoFocus={autoFocus}
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
       css={css([
@@ -196,7 +226,9 @@ export const Button = ({
         sizeStyles[size],
         disabled ? disabledStyles : enabledStyles,
       ])}
+      tabIndex={tabIndex}
       onClick={submit ? onClick : onButtonClick}
+      data-testid={testId}
     >
       {children}
     </button>

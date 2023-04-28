@@ -6,11 +6,7 @@ import {
   banner,
   cssVar,
   largestDesktop,
-  lavender000,
-  offBlack,
-  p16Regular,
   p18Regular,
-  setCssVar,
   smallestMobile,
 } from '../../primitives';
 import { viewportClampCalc } from '../../utils';
@@ -31,27 +27,31 @@ const styles = css({
   right: 0,
   top: 0,
 
-  background: `no-repeat bottom url(${gridTile})`,
+  background: `
+    radial-gradient(
+      ellipse at center,
+      ${cssVar('backgroundColor')} 0%,
+      transparent 100%
+    ),
+    center repeat url(${gridTile}),
+    linear-gradient(
+      180deg, ${cssVar('backgroundColor')} 30.41%, ${cssVar(
+    'errorPageGradientEnd'
+  )} 90.69%
+    )
+  `,
 });
 
-const headingStyles = css(banner, setCssVar('currentTextColor', offBlack.rgb));
-const subHeadingStyles = css(
-  p18Regular,
-  setCssVar('currentTextColor', lavender000.rgb)
-);
-const errorCodeStyles = css(
-  p16Regular,
-  setCssVar('currentTextColor', cssVar('weakerTextColor')),
-  { paddingTop: '8px' }
-);
-const buttonStyles = css({ paddingTop: '24px' });
+const headingStyles = css(banner);
+const subHeadingStyles = css(p18Regular, { paddingTop: '20px' });
+const buttonStyles = css({ paddingTop: '36px', display: 'flex', gap: '12px' });
 
 const message = (errorCode: ErrorPageProps['wellKnown']): string => {
   switch (errorCode) {
     case '403':
-      return 'Forbidden';
+      return "You don't have permissions to access this page";
     case '404':
-      return 'Not found';
+      return 'The requested URL was not found';
     default:
       return 'Sorry, we did something wrong';
   }
@@ -88,10 +88,7 @@ export const ErrorPage = ({
           <Heading css={headingStyles}>{message(wellKnown)}</Heading>
           {wellKnown === '403' ? (
             <>
-              <p css={subHeadingStyles}>
-                You don't have permissions to access this page.
-              </p>
-              <p css={errorCodeStyles}>The geeks call this a 403 error</p>
+              <p css={subHeadingStyles}>Contact the owner for access</p>
             </>
           ) : wellKnown === '404' ? (
             <>
@@ -99,7 +96,6 @@ export const ErrorPage = ({
                 The link you tried may be broken, or the page may have been
                 removed
               </p>
-              <p css={errorCodeStyles}>The geeks call this a 404 error</p>
             </>
           ) : (
             <>
@@ -107,14 +103,11 @@ export const ErrorPage = ({
                 Decipad isn't accessible right now. We're probably fixing this
                 right now
               </p>
-              {wellKnown === '500' && (
-                <p css={errorCodeStyles}>The geeks call this a 500 error</p>
-              )}
             </>
           )}
         </>
       )}
-      <div css={buttonStyles}>
+      <div css={buttonStyles} data-testid="errorPageBacklink">
         <Button
           type="primaryBrand"
           size="extraLarge"
@@ -122,6 +115,13 @@ export const ErrorPage = ({
         >
           {backCall ||
             (authenticated ? 'Back to workspace' : 'Back to our website')}
+        </Button>
+        <Button
+          type="secondary"
+          size="extraLarge"
+          href={'mailto:support@decipad.com'}
+        >
+          Contact support
         </Button>
       </div>
     </main>

@@ -1,16 +1,27 @@
+import { BlocksInUseInformation } from '@decipad/computer';
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
-import { ComponentProps, FC, Fragment, ReactNode, Ref, useState } from 'react';
-import { ConnectDragSource } from 'react-dnd';
 import { css, SerializedStyles } from '@emotion/react';
+import {
+  ComponentProps,
+  FC,
+  Fragment,
+  HTMLProps,
+  ReactNode,
+  Ref,
+  useState,
+} from 'react';
+import { ConnectDragSource } from 'react-dnd';
 import { BlockDragHandle } from '..';
-import { DropLine, EditorBlock } from '../../atoms';
+import { DropLine, EditorBlock, MenuItem, TriggerMenuItem } from '../../atoms';
+import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
+import { CircularArrow } from '../../icons';
+import { MenuList } from '../../molecules';
 import {
   mouseMovingOverTransitionDelay,
   Opacity,
   shortAnimationDuration,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
-import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 import { slimBlockWidth } from '../../styles/editor-layout';
 
 const handleWidth = 16;
@@ -56,20 +67,31 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly dragSource?: ConnectDragSource;
   readonly blockRef?: Ref<HTMLDivElement>;
   readonly previewRef?: Ref<HTMLDivElement>;
+  readonly dependenciesForBlock?: BlocksInUseInformation[];
 
   readonly draggableCss?: SerializedStyles;
 
+  readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onShowHide?: (action: 'show' | 'hide') => void;
-  readonly onDelete?: (() => void) | false;
+  readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onAdd?: () => void;
   readonly onPlus?: () => void;
   readonly onCopyHref?: () => void;
   readonly showLine?: boolean;
 
+  readonly onTurnInto?: (value: string) => void;
+  readonly turnInto?: { title: string; value: string }[];
+
   readonly children: ReactNode;
 
   readonly disableDrag?: boolean;
+
+  /** Should the icons on the left be centered?
+   * Tables for example shouldnt be
+   */
+  readonly isCentered?: boolean;
+  readonly hasPreviousSibling?: boolean;
 }
 export const DraggableBlock = ({
   isSelected = false,
@@ -83,6 +105,7 @@ export const DraggableBlock = ({
 
   draggableCss,
 
+  onMouseDown,
   onDelete,
   onDuplicate,
   onAdd,
@@ -91,10 +114,17 @@ export const DraggableBlock = ({
   onShowHide,
   onCopyHref,
 
+  dependenciesForBlock,
+
+  onTurnInto,
+  turnInto,
+
   blockKind,
   children,
 
   disableDrag = false,
+  isCentered = false,
+  hasPreviousSibling,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -124,7 +154,12 @@ export const DraggableBlock = ({
   );
 
   return (
-    <EditorBlock blockKind={blockKind} ref={blockRef} {...props}>
+    <EditorBlock
+      isHidden={isHidden}
+      blockKind={blockKind}
+      ref={blockRef}
+      {...props}
+    >
       <div
         css={{
           display: 'grid',
@@ -163,6 +198,12 @@ export const DraggableBlock = ({
               // Draw over following blocks instead of increasing the current block's height
               height: 0,
             },
+            isCentered && {
+              display: 'flex',
+              alignItems: 'center',
+              height: '100%',
+              marginLeft: '-32px',
+            },
             draggableCss,
           ]}
         >
@@ -170,6 +211,8 @@ export const DraggableBlock = ({
             <BlockDragHandle
               menuOpen={menuOpen}
               isHidden={isHidden}
+              dependenciesForBlock={dependenciesForBlock}
+              onMouseDown={onMouseDown}
               onChangeMenuOpen={setMenuOpen}
               onPlus={onPlus}
               onDelete={onDelete}
@@ -178,7 +221,26 @@ export const DraggableBlock = ({
               showEyeLabel={showEyeLabel}
               showAddBlock={!isHidden}
               onCopyHref={onCopyHref}
-            />
+            >
+              {turnInto != null && turnInto.length > 0 && (
+                <MenuList
+                  itemTrigger={
+                    <TriggerMenuItem icon={<CircularArrow />}>
+                      Turn into
+                    </TriggerMenuItem>
+                  }
+                >
+                  {turnInto.map((option) => (
+                    <MenuItem
+                      key={option.value}
+                      onSelect={() => onTurnInto?.(option.value)}
+                    >
+                      {option.title}
+                    </MenuItem>
+                  ))}
+                </MenuList>
+              )}
+            </BlockDragHandle>
           )}
         </div>
         <div
@@ -192,8 +254,11 @@ export const DraggableBlock = ({
           ref={previewRef}
         >
           {(dropLine === 'top' || dropLine === 'left') && dropLineEl}
-
-          <NewElementLine onAdd={onAdd} show={showLine} />
+          <NewElementLine
+            onAdd={onAdd}
+            show={showLine}
+            hasPreviousSibling={hasPreviousSibling}
+          />
           <BlockActiveProvider>{children}</BlockActiveProvider>
           {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>

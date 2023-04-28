@@ -5,11 +5,20 @@ import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
 import { OneResult, Result, validateResult } from './result';
 
-export const parseBlockOrThrow = (source: string): AST.Block => {
-  const parsed = parseBlock(source);
+export const parseBlockOrThrow = (
+  source: string,
+  id?: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): AST.Block => {
+  const parsed = parseBlock(source, id, addCacheKeys, suppressErrorLog);
 
   if (parsed.error) {
     throw new TypeError(parsed.error.message);
+  }
+
+  if (id != null) {
+    parsed.solution.id = id;
   }
 
   return parsed.solution;
@@ -22,8 +31,17 @@ export const parseStatementOrThrow = (source: string): AST.Statement => {
   return item;
 };
 
-export const parseExpressionOrThrow = (source: string): AST.Expression => {
-  const block = parseBlockOrThrow(source);
+export const parseExpressionOrThrow = (
+  source: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): AST.Expression => {
+  const block = parseBlockOrThrow(
+    source,
+    undefined,
+    addCacheKeys,
+    suppressErrorLog
+  );
   const item = block.args[0];
   if (!isExpression(item)) {
     throw new TypeError('Expected expression');
@@ -50,7 +68,7 @@ export const runAST = async (
     throwOnError,
   }: RunAstOptions = {}
 ): Promise<RunAstResult> => {
-  const type = await inferBlock(block, ctx);
+  const type = inferBlock(block, ctx);
 
   const erroredType = type.errorCause != null ? type : null;
   if (erroredType && throwOnError) {

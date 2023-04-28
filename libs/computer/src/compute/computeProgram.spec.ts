@@ -15,6 +15,7 @@ it('creates a result from an error', () => {
         "errType": "free-form",
         "message": "Message!",
       },
+      "errorLocation": undefined,
       "kind": "type-error",
     }
   `);
@@ -26,6 +27,7 @@ it('creates a result from an error', () => {
         "errType": "free-form",
         "message": "Internal Error: Message!. Please contact support",
       },
+      "errorLocation": undefined,
       "kind": "type-error",
     }
   `);
@@ -52,9 +54,9 @@ it('returns type errors', async () => {
   expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
     Array [
       "block-0 -> 1",
-      "block-1 -> The function + cannot be called with (number, string)",
+      "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
       "block-2 -> 2",
-      "block-3 -> The function + cannot be called with (number, string)",
+      "block-3 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
     ]
   `);
 });

@@ -1,9 +1,11 @@
 import { getExprRef, parseStatement } from '@decipad/computer';
 import {
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_PARAGRAPH,
   ELEMENT_SMART_REF,
   ELEMENT_TABLE_COLUMN_FORMULA,
+  ELEMENT_LIC,
   MARK_MAGICNUMBER,
   MyElement,
   RichText,
@@ -50,10 +52,12 @@ const surroundWithPlusSigns = (
 export function insertSmartRef(
   blockType: MyElement['type'],
   blockId: string,
+  columnId: string | null,
   precedingText = '',
   followingText = ''
 ): (MyElement | Text)[] | undefined {
   switch (blockType) {
+    case ELEMENT_CODE_LINE_V2_CODE:
     case ELEMENT_CODE_LINE:
     case ELEMENT_TABLE_COLUMN_FORMULA: {
       const { textBefore, textAfter } = surroundWithPlusSigns(
@@ -65,12 +69,14 @@ export function insertSmartRef(
         id: nanoid(),
         type: ELEMENT_SMART_REF,
         blockId,
+        columnId,
         children: [{ text: '' }],
       };
 
       return [{ text: textBefore }, smartRef, { text: textAfter }];
     }
 
+    case ELEMENT_LIC:
     case ELEMENT_PARAGRAPH: {
       const magicNum: RichText = {
         text: getExprRef(blockId),

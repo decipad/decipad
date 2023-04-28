@@ -1,25 +1,21 @@
-import {
-  TRange,
-  getAboveNode,
-  getNodeString,
-  getPointAfter,
-} from '@udecode/plate';
+import { TRange, getNodeString, getPointAfter } from '@udecode/plate';
 import {
   MyDecorate,
   MyElementEntry,
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
   DECORATE_CODE_VARIABLE,
   ELEMENT_TABLE_COLUMN_FORMULA,
-  ELEMENT_TABLE,
-  TableElement,
   MyNodeEntry,
   MyEditor,
   MyDecorateEntry,
   DECORATE_AUTO_COMPLETE_MENU,
   ELEMENT_SMART_REF,
+  CodeLineV2Element,
 } from '@decipad/editor-types';
 import { BasePoint, Path, Range } from 'slate';
-import { parseStatement } from '@decipad/computer';
+import { Computer, parseStatement } from '@decipad/computer';
 import { isExprRef } from 'libs/computer/src/exprRefs';
 import { getVariableRanges } from './getVariableRanges';
 import type { RangeWithVariableInfo } from './getVariableRanges';
@@ -27,7 +23,9 @@ import { getSyntaxErrorRanges } from './getSyntaxErrorRanges';
 import { isElementOfType } from './isElementOfType';
 import { filterDecorate } from './filterDecorate';
 import { getCodeLineSource } from './getCodeLineSource';
-import { memoizeDecorate } from './memoizeDecorate';
+import { memoizeDecorateWithSelection } from './memoizeDecorate';
+import { getAboveNodeSafe } from './getAboveNodeSafe';
+import { getTypeErrorRanges } from './getTypeErrorRanges';
 
 const isNotExpreRef = (range: RangeWithVariableInfo) =>
   !isExprRef(range.variableName);
@@ -79,17 +77,36 @@ export interface AutocompleteDecorationProps {
 }
 
 export const decorateCode = (
-  elementType: typeof ELEMENT_CODE_LINE | typeof ELEMENT_TABLE_COLUMN_FORMULA
+  computer: Computer,
+  elementType:
+    | typeof ELEMENT_CODE_LINE
+    | typeof ELEMENT_TABLE_COLUMN_FORMULA
+    | typeof ELEMENT_CODE_LINE_V2_CODE
 ): MyDecorate =>
   filterDecorate(
-    memoizeDecorate((editor: MyEditor): MyDecorateEntry => {
+    memoizeDecorateWithSelection((editor: MyEditor): MyDecorateEntry => {
       const syntaxErrorDecorations = (
         [, path]: MyElementEntry,
         source: string
       ): TRange[] => {
         const { error } = parseStatement(source);
-        const ranges = getSyntaxErrorRanges(path, error);
-        return ranges;
+        return getSyntaxErrorRanges(path, error);
+      };
+
+      const typeErrorDecorations = ([
+        element,
+        path,
+      ]: MyElementEntry): TRange[] => {
+        const { id } = element;
+        const result = computer.getBlockIdResult(id);
+        if (!result || !result.result) {
+          return [];
+        }
+        const { type } = result.result;
+        if (type.kind !== 'type-error') {
+          return [];
+        }
+        return getTypeErrorRanges(path, type);
       };
 
       const variableDecorations = (
@@ -146,17 +163,7 @@ export const decorateCode = (
           return [];
         }
 
-        let nodeId = node.id as string;
-        if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
-          const table = getAboveNode<TableElement>(editor, {
-            at: path,
-            match: (n) => isElementOfType(n, ELEMENT_TABLE),
-          });
-          if (table) {
-            nodeId = table[0].id;
-          }
-        }
-
+        const nodeId = getRootNodeId(editor, entry);
         const sourceString = getCodeLineSource(node);
 
         // Slate seems to have an issue with decorators on empty lines so we're skipping them.
@@ -194,6 +201,7 @@ export const decorateCode = (
           ...syntaxErrorDecorations(entry, sourceString).map((range) =>
             simpleRangeToSubNodeRange(range, subNodes)
           ),
+          ...typeErrorDecorations(entry),
           ...variableDecorations(variableRanges),
           ...autoCompleteMenuDecoration(entry, variableRanges),
         ];
@@ -205,6 +213,25 @@ export const decorateCode = (
     }),
     ([node]) => node.type === elementType
   );
+
+/** Get the node representing "this" element. To be fed into the Computer and avoid recursive references. */
+export function getRootNodeId(editor: MyEditor, [node, path]: MyElementEntry) {
+  if (node.type === ELEMENT_TABLE_COLUMN_FORMULA) {
+    return node.columnId;
+  }
+
+  if (node.type === ELEMENT_CODE_LINE_V2_CODE) {
+    const codeLine = getAboveNodeSafe<CodeLineV2Element>(editor, {
+      at: path,
+      match: (n) => isElementOfType(n, ELEMENT_CODE_LINE_V2),
+    });
+    if (codeLine) {
+      return codeLine[0].id;
+    }
+  }
+
+  return node.id;
+}
 
 function getVariableUnderCursor(
   cursor: BasePoint,

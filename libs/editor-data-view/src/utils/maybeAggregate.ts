@@ -1,21 +1,30 @@
-import aggregations from '../aggregators';
+import {
+  columnAggregationTypes,
+  TotalAggregationExpressions,
+} from '@decipad/editor-table';
+import { SerializedType } from '@decipad/computer';
+import { TableCellType } from '@decipad/editor-types';
 import { AggregationKind } from '../types';
 
 export const maybeAggregate = (
   expressionFilter: string,
-  columnType: string,
-  aggregation: AggregationKind | undefined
+  columnType: SerializedType,
+  aggregation: AggregationKind | undefined,
+  totalAggregationExpressions: TotalAggregationExpressions
 ): string | Error | undefined => {
   try {
     if (!aggregation) {
       return undefined;
     }
-    const aggregator = aggregations[aggregation];
+    const aggregations = columnAggregationTypes(columnType as TableCellType);
+    const aggregator = aggregations.find((agg) => agg.name === aggregation);
     if (!aggregator) {
-      throw new Error(`No aggregator named ${aggregation} found`);
+      throw new Error(
+        `No aggregator named ${aggregation} for column type ${columnType.kind} found`
+      );
     }
 
-    return aggregator({ expressionFilter, columnType });
+    return aggregator.expression(expressionFilter, totalAggregationExpressions);
   } catch (err) {
     return err as Error;
   }

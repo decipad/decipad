@@ -1,13 +1,9 @@
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { formatResultPreview } from '@decipad/format';
+import { CodeResult } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { ArrowOutlined, Caret } from '../../icons';
 import { cssVar, p14Regular, p24Medium } from '../../primitives';
-import {
-  AutoCompleteMenu,
-  Identifier,
-} from '../AutoCompleteMenu/AutoCompleteMenu';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -31,7 +27,7 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     marginTop: '4px',
     ...(selected && { backgroundColor: cssVar('highlightColor') }),
     ...(!readOnly && {
-      border: `1px solid ${cssVar('strongerHighlightColor')}`,
+      border: `1px solid ${cssVar('borderColor')}`,
       ':hover': {
         backgroundColor: cssVar('highlightColor'),
       },
@@ -55,18 +51,9 @@ const iconStyles = css({
   },
 });
 
-interface DropdownWidgetOptions {
-  type: 'var' | 'calc';
-  id: string;
-  text: string;
-}
-
 interface DisplayWidgetDropdownProps {
-  readonly dropdownContent: Array<DropdownWidgetOptions>;
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
-  readonly selectedId: string;
-  readonly setSelectedId: (arg0: string) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
   readonly result: string | null;
   readonly readOnly: boolean;
@@ -74,10 +61,8 @@ interface DisplayWidgetDropdownProps {
 }
 
 export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
-  dropdownContent,
   openMenu,
   onChangeOpen,
-  setSelectedId,
   lineResult,
   result,
   readOnly,
@@ -107,9 +92,12 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
             !lineResult?.result && { color: cssVar('weakerTextColor') },
           ]}
         >
-          {lineResult?.result?.type.kind !== 'type-error' && lineResult?.result
-            ? formatResultPreview(lineResult.result)
-            : 'Select'}
+          {lineResult?.result?.type.kind !== 'type-error' &&
+          lineResult?.result ? (
+            <CodeResult {...lineResult.result} />
+          ) : (
+            '0'
+          )}
         </span>
         {!readOnly && (
           <div css={{ width: 20, height: 20 }}>
@@ -117,21 +105,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           </div>
         )}
       </div>
-      {openMenu && !readOnly && (
-        <AutoCompleteMenu
-          top={false}
-          result={result}
-          identifiers={dropdownContent.map<Identifier>((item) => ({
-            kind: 'variable',
-            identifier: item.text,
-            type: item.id,
-          }))}
-          onExecuteItem={(i) => {
-            setSelectedId(i.type);
-            onChangeOpen(false);
-          }}
-        />
-      )}
     </>
   );
 };

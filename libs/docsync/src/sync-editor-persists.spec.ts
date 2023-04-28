@@ -2,6 +2,7 @@ import waitForExpect from 'wait-for-expect';
 import { getDefined } from '@decipad/utils';
 import { TElement } from '@udecode/plate';
 import { createTPlateEditor } from '@decipad/editor-types';
+import { disable } from '@decipad/feature-flags';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
@@ -21,11 +22,16 @@ describe('pad editor persistence', () => {
 
   beforeAll(() => {
     editor = createDocSyncEditor('docid', {
+      protocolVersion: 2,
       ws: false,
       editor: createTPlateEditor(),
     });
     editor.onLoaded(onLoaded);
     editor.onSaved(onSaved);
+  });
+
+  beforeEach(() => {
+    disable('POPULATED_NEW_NOTEBOOK');
   });
 
   afterEach(() => {
@@ -107,6 +113,7 @@ describe('pad editor persistence', () => {
     const editor2 = createDocSyncEditor('docid', {
       ws: false,
       editor: createTPlateEditor(),
+      protocolVersion: 2,
     });
     editor2.onLoaded(onLoaded2);
 

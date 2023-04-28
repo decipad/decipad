@@ -1,9 +1,15 @@
 import { SmartRefDragCallback } from '@decipad/editor-utils';
-import { useEditorStylesContext } from '@decipad/react-contexts';
+import {
+  useEditorStylesContext,
+  useThemeFromStore,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode, useState } from 'react';
+import { Counter } from '../../atoms';
 import { Chevron } from '../../icons';
 import {
+  black,
+  normalOpacity,
   p14Bold,
   smallestDesktop,
   strongOpacity,
@@ -11,7 +17,7 @@ import {
   white,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { AvailableSwatchColor, baseSwatches, colorSwatches } from '../../utils';
+import { AvailableSwatchColor, Swatch, swatchesThemed } from '../../utils';
 import { NumberCatalogHeading } from './NumberCatalogHeading';
 import { NumberCatalogItem } from './NumberCatalogItem';
 
@@ -23,6 +29,7 @@ type NumberCatalogItemType = {
 
 interface NumberCatalogProps {
   onDragStart: SmartRefDragCallback;
+  onDragEnd: (e: React.DragEvent) => void;
   items: NumberCatalogItemType[];
   alignment?: 'right' | 'left';
   startCollapsed?: boolean;
@@ -30,12 +37,15 @@ interface NumberCatalogProps {
 
 export const NumberCatalog = ({
   onDragStart,
+  onDragEnd,
   items = [],
   alignment = 'left',
-  startCollapsed = true,
+  startCollapsed = false,
 }: NumberCatalogProps) => {
   const [collapsed, setCollapsed] = useState(startCollapsed);
   const { color } = useEditorStylesContext();
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   function getNumberCatalogItemComponent(
     item: NumberCatalogItemType
@@ -58,6 +68,7 @@ export const NumberCatalog = ({
             color={color}
             blockId={item.blockId}
             onDragStart={onDragStart}
+            onDragEnd={onDragEnd}
           />
         );
     }
@@ -79,7 +90,12 @@ export const NumberCatalog = ({
         alignment === 'left' ? css({ left: '32px' }) : css({ right: '-12px' }),
       ]}
     >
-      <div css={numberCatalogMenuStyles(color as AvailableSwatchColor)}>
+      <div
+        css={numberCatalogMenuStyles(
+          color as AvailableSwatchColor,
+          baseSwatches
+        )}
+      >
         <div
           css={[
             gridHeaderNumberCatStyles,
@@ -93,8 +109,17 @@ export const NumberCatalog = ({
           onClick={handleCollapsedClick}
         >
           <div css={menuHeaderStyles}>
-            <span css={numberFontStyles(color as AvailableSwatchColor)}>
-              Numbers
+            <span css={numberFontStyles(darkTheme)}>Numbers</span>
+
+            <span
+              css={css({
+                marginLeft: '6px',
+              })}
+            >
+              <Counter
+                variant
+                n={items.filter((item) => item.type === 'var').length}
+              ></Counter>
             </span>
           </div>
           <div
@@ -103,6 +128,7 @@ export const NumberCatalog = ({
               {
                 'svg > path': {
                   stroke: baseSwatches[color as AvailableSwatchColor].rgb,
+                  fill: baseSwatches[color as AvailableSwatchColor].rgb,
                 },
               },
             ]}
@@ -111,7 +137,10 @@ export const NumberCatalog = ({
           </div>
         </div>
         <div
-          css={[menuBodyStyles, collapsed ? css({ display: 'none' }) : null]}
+          css={[
+            menuBodyStyles(darkTheme),
+            collapsed ? css({ display: 'none' }) : null,
+          ]}
         >
           {items.map((item) => getNumberCatalogItemComponent(item))}
         </div>
@@ -140,10 +169,14 @@ const gridHeaderNumberCatStyles = css({
   gridColumnGap: '16px',
 });
 
-const numberCatalogMenuStyles = (color: AvailableSwatchColor) =>
+const numberCatalogMenuStyles = (
+  color: AvailableSwatchColor,
+  baseSwatches: Swatch
+) =>
   css({
     borderRadius,
-    backgroundColor: colorSwatches[color].light.rgb,
+    backgroundColor: transparency(baseSwatches[color], 0.4).rgba,
+
     padding: '8px',
     width: '300px',
     userSelect: 'none',
@@ -161,16 +194,20 @@ const menuHeaderChevronStyles = css({
   padding: '14.5px 12px',
 });
 
-const numberFontStyles = (color: AvailableSwatchColor) =>
+const numberFontStyles = (darkTheme: boolean) =>
   css({
-    color: colorSwatches[color].highlight.rgb,
+    color: transparency(darkTheme ? white : black, normalOpacity).rgba,
   });
 
-const menuBodyStyles = css({
-  backgroundColor: transparency(white, strongOpacity).rgba,
-  borderRadius: '10px',
-  maxHeight: '54vh',
-  minHeight: '40px',
-  overflowY: 'auto',
-  overflowX: 'hidden',
-});
+const menuBodyStyles = (darkTheme: boolean) =>
+  css({
+    backgroundColor: transparency(
+      darkTheme ? black : white,
+      darkTheme ? normalOpacity : strongOpacity
+    ).rgba,
+    borderRadius: '10px',
+    maxHeight: '54vh',
+    minHeight: '40px',
+    overflowY: 'auto',
+    overflowX: 'hidden',
+  });

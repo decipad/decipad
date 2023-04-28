@@ -1,4 +1,5 @@
-import FFraction from '@decipad/fraction';
+import DeciNumber from '@decipad/number';
+import { getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
@@ -35,13 +36,14 @@ function callBuiltinAfterAutoconvert(
 
   const lowerDimFn = (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
-      const argData = argsLowerDims.map((a) => getDefined(a.getData()));
+      const argData = argsLowerDims.map((a) => a.getData());
       try {
         return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {
         if (err instanceof RuntimeError) {
           throw err;
         }
+        console.error('Error calling fromJS with ', argData, typesLowerDims);
         console.error(err);
         throw new TypeError(
           `Error calling builtin ${funcName}: ${(err as Error).message}`
@@ -56,7 +58,16 @@ function callBuiltinAfterAutoconvert(
   };
 
   if (builtin.isReducer) {
-    return automapValuesForReducer(argTypes[0], args[0], lowerDimFn);
+    const onlyArgType = getOnly(
+      argTypes,
+      'panic: isReducer used in a function with multiple arguments'
+    );
+    const onlyArg = getOnly(
+      args,
+      'panic: isReducer used in a function with multiple arguments'
+    );
+
+    return automapValuesForReducer(onlyArgType, onlyArg, lowerDimFn);
   }
 
   return automapValues(argTypes, args, lowerDimFn, builtin.argCardinalities);
@@ -90,7 +101,7 @@ export function callBuiltin(
         const type = argTypes[index];
         if (type.type === 'number') {
           const data = value.getData();
-          if (data instanceof FFraction) {
+          if (data instanceof DeciNumber) {
             return fromJS(convertToMultiplierUnit(data, type.unit));
           }
         }
@@ -111,7 +122,13 @@ export function callBuiltin(
       ? autoconvertResult(resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
   } catch (err) {
-    console.error(`Error at stage ${stages[stage]}`, err);
+    if (
+      process.env.NODE_ENV !== 'test' &&
+      typeof jest === 'undefined' &&
+      !(err instanceof RuntimeError)
+    ) {
+      console.error(`Error at stage ${stages[stage]}`, err);
+    }
     throw new RuntimeError((err as Error)?.message || 'Unknown error');
   }
 }

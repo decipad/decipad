@@ -1,8 +1,7 @@
 import { immerable, produce } from 'immer';
 import type { AST, Time } from '..';
-import * as t from './build';
+import * as t from './buildType';
 import {
-  canAddTableColumn,
   divideUnit,
   getRangeOf,
   isColumn,
@@ -19,7 +18,6 @@ import {
   sameAs,
   sharePercentage,
   withAtParentIndex,
-  withColumnSize,
   withMinimumColumnCount,
 } from './checks';
 import { InferError } from './InferError';
@@ -50,13 +48,13 @@ export class Type {
 
   // Column
   cellType: Type | null = null;
-  columnSize: number | 'unknown' | null = null;
   atParentIndex: number | null = null;
 
   // Table
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
 
+  rowIndexName: string | null = null;
   rowCellTypes: Type[] | null = null;
   rowCellNames: string[] | null = null;
 
@@ -64,6 +62,9 @@ export class Type {
   functionness = false;
   functionName: string | undefined;
   functionArgCount: number | undefined;
+
+  // Set to true when the type is still pending inference
+  pending = false;
 
   // Set to true when no data will be present. Used for empty blocks
   nothingness = false;
@@ -74,16 +75,16 @@ export class Type {
   // Associates the type to a symbol
   symbol: string | null = null;
 
-  // Return the first type that has an error, or the last one.
+  // Return the first type that has an error or is pending, or the last one.
   static combine(initialType: Type, ...types: CombineArg[]): Type {
     let lastNonErrorType = initialType;
-    if (lastNonErrorType.errorCause != null) {
+    if (lastNonErrorType.errorCause != null || lastNonErrorType.pending) {
       return lastNonErrorType;
     }
     for (const type of types) {
       const resultingType =
         typeof type === 'function' ? lastNonErrorType.mapType(type) : type;
-      if (resultingType.errorCause != null) {
+      if (resultingType.errorCause != null || resultingType.pending) {
         return resultingType;
       }
       lastNonErrorType = resultingType;
@@ -145,10 +146,6 @@ export class Type {
     return isTable(this);
   }
 
-  canAddTableColumn(colName: string): Type {
-    return canAddTableColumn(this, colName);
-  }
-
   isTableOrRow(): Type {
     return isTableOrRow(this);
   }
@@ -159,10 +156,6 @@ export class Type {
 
   reducedToLowest(): Type {
     return reducedToLowest(this);
-  }
-
-  withColumnSize(columnSize: number | 'unknown' | null): Type {
-    return withColumnSize(this, columnSize);
   }
 
   withAtParentIndex(): Type {

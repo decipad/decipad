@@ -1,137 +1,105 @@
-import { getDefined, unzip, zip } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 
 import type { AST } from '..';
-import { Type, build as t, InferError } from '../type';
-import { getIdentifierString, getOfType, walkAst } from '../utils';
+import { Type, buildType as t, InferError } from '../type';
+import { getIdentifierString, walkAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
-import { Context, pushStackAndPrevious } from '../infer/context';
+import { Context, pushTableContext } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
 
-const getIndexName = async (ctx: Context, table: AST.Table) => {
-  const spread = table.args.find((col) => col.type === 'table-spread');
-  if (spread) {
-    // If the table doesn't exist or isn't a table, this is dealt with in inferTable
-    return getIdentifierString(spread.args[0]);
-  }
-
-  return ctx.inAssignment;
-};
-
-export const inferTable = async (ctx: Context, table: AST.Table) => {
+export const inferTable = (ctx: Context, table: AST.Table) => {
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
-  const indexName = await getIndexName(ctx, table);
+  const tableName = getIdentifierString(table.args[0]);
+  if (ctx.stack.has(tableName, 'function')) {
+    return t.impossible(InferError.duplicatedName(tableName));
+  }
 
-  return pushStackAndPrevious(ctx, async () => {
-    const columns = new Map<string, Type>();
+  if (table.args.some((a) => a.type === 'table-spread')) {
+    const ret = t.impossible(InferError.retiredFeature('table-spread'));
+    ctx.stack.set(tableName, ret, 'function', ctx.statementId);
+    return ret;
+  }
 
-    const getCurrentTable = () => {
-      const [columnNames, columnTypes] = unzip(columns.entries());
+  const tableType = pushTableContext(ctx, tableName, () => {
+    ctx.stack.createNamespace(tableName, 'function');
 
-      if (columnTypes.length === 0) {
-        return t.table({
-          indexName,
-          columnTypes: [],
-          columnNames: [],
-        });
-      } else {
-        const [firstType, ...rest] = columnTypes.map((col) => col.reduced());
-
-        return Type.combine(firstType, ...rest).mapType(() =>
-          t.table({
-            indexName,
-            columnTypes: [firstType, ...rest],
-            columnNames,
-          })
-        );
-      }
-    };
-
-    const addColumn = (name: string, type: Type) => {
-      columns.set(name, type);
-      ctx.stack.set(getDefined(indexName), getCurrentTable());
-    };
-
-    for (const tableItem of table.args) {
+    for (const tableItem of table.args.slice(1)) {
       if (tableItem.type === 'table-column') {
-        const name = getIdentifierString(tableItem.args[0]);
-
         // eslint-disable-next-line no-await-in-loop
-        const type = await inferTableColumn(ctx, {
-          indexName: getDefined(indexName),
-          otherColumns: columns,
+        inferTableColumn(ctx, {
+          tableName,
           columnAst: tableItem,
+          columnName: getIdentifierString(tableItem.args[0]),
         });
-
-        // Bail on error
-        if (type.errorCause) return type;
-
-        addColumn(name, type);
-      } else if (tableItem.type === 'table-spread') {
-        const ref = getOfType('ref', tableItem.args[0]);
-
-        // eslint-disable-next-line no-await-in-loop
-        const source = (await inferExpression(ctx, ref)).isTable();
-        const { columnNames, columnTypes } = source;
-
-        if (source.errorCause) return source;
-
-        for (const [name, type] of zip(
-          getDefined(columnNames),
-          getDefined(columnTypes)
-        )) {
-          addColumn(name, t.column(type, 'unknown', indexName));
-        }
       } else {
         throw new Error('panic: unreachable');
       }
     }
 
-    return getCurrentTable();
+    return getDefined(ctx.stack.get(tableName, 'function'));
   });
+
+  return tableType;
 };
 
-export async function inferTableColumn(
+export function inferTableColumn(
   ctx: Context,
   {
-    otherColumns,
     columnAst,
-    indexName,
+    tableName,
+    columnName,
   }: {
-    otherColumns: Map<string, Type>;
     columnAst: AST.TableColumnAssign | AST.TableColumn;
-    indexName: string;
+    tableName: string;
+    columnName: string;
   }
-): Promise<Type> {
+): Type {
+  ctx.stack.createNamespace(tableName, 'function');
+  const otherColumns = getDefined(
+    ctx.stack.getNamespace(tableName, 'function')
+  );
+
   const exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  const type = refersToOtherColumnsByName(exp, otherColumns)
-    ? await inferTableColumnPerCell(ctx, otherColumns, exp)
-    : coerceTableColumnTypeIndices(await inferExpression(ctx, exp), indexName);
+  const type = pushTableContext(ctx, tableName, () => {
+    if (refersToOtherColumnsByName(exp, otherColumns)) {
+      return inferTableColumnPerCell(ctx, otherColumns, exp);
+    } else {
+      return coerceTableColumnTypeIndices(inferExpression(ctx, exp), tableName);
+    }
+  });
 
   linkToAST(ctx, columnAst, type);
+
+  if (type.errorCause) {
+    return type;
+  }
+
+  ctx.stack.setNamespaced(
+    [tableName, columnName],
+    type,
+    'function',
+    ctx.statementId
+  );
 
   return type;
 }
 
-export async function inferTableColumnPerCell(
+export function inferTableColumnPerCell(
   ctx: Context,
   otherColumns: Map<string, Type>,
   columnAst: AST.Expression
 ) {
-  const cellType = await pushStackAndPrevious(ctx, async () => {
-    // Make other cells in this row available
-    for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
-      ctx.stack.set(otherColumnName, otherColumn.reduced());
-    }
+  // Make other cells in this row available
+  for (const [otherColumnName, otherColumn] of otherColumns.entries()) {
+    ctx.stack.set(otherColumnName, otherColumn);
+  }
 
-    return inferExpression(ctx, columnAst);
-  });
-
-  return t.column(cellType, 'unknown');
+  return inferExpression(ctx, columnAst);
 }
 
 export function refersToOtherColumnsByName(

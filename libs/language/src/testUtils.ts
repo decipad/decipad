@@ -1,5 +1,6 @@
-import FFraction, { toFraction } from '@decipad/fraction';
-import { AnyMapping, zip } from '@decipad/utils';
+import DeciNumber, { N } from '@decipad/number';
+import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
@@ -7,7 +8,7 @@ import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
 import { parseBlockOrThrow } from './run';
 import {
-  build as t,
+  buildType as t,
   convertToMultiplierUnit,
   getErrSpec,
   normalizeUnits,
@@ -24,7 +25,7 @@ export const runAST = async (
 ) => {
   const ctx = makeContext({ externalData });
 
-  const inferResult = await inferBlock(block, ctx);
+  const inferResult = inferBlock(block, ctx);
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
@@ -43,14 +44,18 @@ export const runCodeForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const inferResult = inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -63,7 +68,7 @@ export const runCodeForVariables = async (
 };
 
 const userValue = (type: Type, value: OneResult): OneResult => {
-  if (value instanceof FFraction) {
+  if (value instanceof DeciNumber) {
     const units = normalizeUnits(type.unit);
     return convertToMultiplierUnit(value, units);
   }
@@ -107,14 +112,18 @@ export const evaluateForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = await inferProgram(program);
+  const inferResult = inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -160,7 +169,7 @@ export function dataUrl(data: Buffer | string, contentType: string): string {
 export const snapshotUnit = (unit: Unit[]) => {
   return unit
     .map((u) => {
-      const exp = toFraction(u.exp).valueOf();
+      const exp = N(u.exp).valueOf();
 
       if (exp !== 1) {
         return `${u.unit}^${exp}`;
@@ -185,6 +194,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'string':
     case 'boolean':
     case 'nothing':
+    case 'pending':
     case 'function': {
       return type.kind;
     }
@@ -209,10 +219,6 @@ export const snapshotType = (type: Type | SerializedType): string => {
 
     case 'column': {
       let contents = snapshotType(type.cellType);
-
-      if (type.columnSize !== 'unknown') {
-        contents += `, ${type.columnSize}`;
-      }
 
       if (type.indexedBy != null) {
         contents += `, indexed by ${type.indexedBy}`;
@@ -239,9 +245,25 @@ export const snapshotType = (type: Type | SerializedType): string => {
   }
 };
 
+export const fromDate = (s: string): bigint => {
+  try {
+    return BigInt(new Date(s).getTime());
+  } catch (err) {
+    console.error(err);
+    throw new Error(`Error caught converting "${s}" to date`);
+  }
+};
+
 export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   test: (item) => item instanceof Type || isSerializedType(item),
   serialize: (item: Type) => {
     return snapshotType(item);
   },
+};
+
+export const runAndMeasure = async <T>(
+  fn: () => Promise<T>
+): Promise<[T, number]> => {
+  const p = pTime(fn)();
+  return [await p, getDefined(p.time)];
 };

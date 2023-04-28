@@ -1,48 +1,37 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
+import { getExprRef } from '@decipad/computer';
 import {
-  ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
-  ELEMENT_TR,
+  ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  TableCellElement,
-  TableRowElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
+  assertElementType,
   isElementOfType,
   useSelection,
-  useTableColumnFormulaResultForElement,
+  useTableColumnFormulaResultForCell,
 } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
-import {
-  CodeResult,
-  ColumnDropLine,
-  FormulaTableData,
-  RowDropLine,
-  TableData,
-} from '@decipad/ui';
+import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
 import {
   findNodePath,
   getNodeString,
   insertText,
   isCollapsed,
-  useElement,
 } from '@udecode/plate';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSelected } from 'slate-react';
-import { NewElementLine } from '@decipad/ui/src/atoms/NewElementLine/NewElementLine';
+import { useTableStore } from '../../contexts/tableStore';
 import {
-  addRowFromCell,
   useCellType,
-  useColumnDropDirection,
   useDropColumn,
   useIsCellSelected,
   useIsColumnSelected,
 } from '../../hooks';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
-import { useTableRowStore, useTableStore } from '../../contexts/tableStore';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -54,20 +43,7 @@ export const TableCell: PlateComponent = ({
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
-  const dropLine = useTableRowStore().get.dropLine();
-
   const [, dropTarget] = useDropColumn(editor, element!);
-  const direction = useColumnDropDirection(editor, element!);
-  const hoveredRowId = useTableStore().get.hoveredRowId();
-  const setHoveredRowId = useTableStore().set.hoveredRowId();
-  const hoveredRowBottomId = useTableStore().get.hoveredRowBottomId();
-  const setHoveredRowBottomId = useTableStore().set.hoveredRowBottomId();
-  const table = useElement(ELEMENT_TABLE);
-  const row = useElement<TableRowElement>(ELEMENT_TR);
-
-  const isRowHovered = hoveredRowId === row.id;
-  const isLastRow = table.children[table.children.length - 1] === row;
-  const isLastRowHovered = hoveredRowBottomId === row.id && isLastRow;
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -78,15 +54,13 @@ export const TableCell: PlateComponent = ({
     );
   }
 
-  const formulaResult = useTableColumnFormulaResultForElement(element);
+  const formulaResult = useTableColumnFormulaResultForCell(element);
 
   // series
   const cellType = useCellType(element);
+
   const isColumnSelected = useIsColumnSelected(element);
-  const isSeriesColumn = useMemo(
-    () => cellType && cellType.kind === 'series',
-    [cellType]
-  );
+  const isSeriesColumn = useMemo(() => cellType?.kind === 'series', [cellType]);
   const editable = useMemo(() => {
     const path = findNodePath(editor, element);
     if (path && path[path.length - 2] !== 2 && isSeriesColumn) {
@@ -117,8 +91,9 @@ export const TableCell: PlateComponent = ({
       ? computer.formatUnit(cellType.unit)
       : undefined;
 
-  const parseError = computer.getImperativeParseError$.useWithSelector(
-    (elm) => elm?.error,
+  // Cell parse error (present for all cells, but only displayed in the series cell)
+  const parseError = computer.getBlockIdResult$.useWithSelector(
+    (elm) => (hasText && cellType?.kind === 'series' ? elm?.error : undefined),
     element.id
   );
   const parseErrorMessage =
@@ -148,50 +123,23 @@ export const TableCell: PlateComponent = ({
     }
   }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
-  const DropLine = (
-    <>
-      {!dropLine && (
-        <NewElementLine
-          onMouseEnter={() => setHoveredRowId(row.id)}
-          onMouseLeave={() => setHoveredRowId(null)}
-          onClick={() => setHoveredRowId(null)}
-          onAdd={() =>
-            addRowFromCell(editor, {
-              cellElement: element as TableCellElement,
-            })
-          }
-          show={isRowHovered}
-          isTable
-        />
-      )}
+  const dropdownResult = computer.getVarResult$.use(nodeText)?.result;
+  const dropdownOptions = useMemo(() => {
+    if (!cellType || cellType.kind !== 'dropdown') return [];
 
-      {!dropLine && isLastRow && (
-        <NewElementLine
-          onMouseEnter={() => {
-            setHoveredRowBottomId(row.id);
-          }}
-          onMouseLeave={() => {
-            setHoveredRowBottomId(null);
-          }}
-          onClick={() => setHoveredRowBottomId(null)}
-          onAdd={() =>
-            addRowFromCell(editor, {
-              offset: 1,
-              cellElement: element as TableCellElement,
-            })
-          }
-          show={isLastRowHovered}
-          isTable
-          reverse
-        />
-      )}
+    const dropdown = editor.children.find((child) => child.id === cellType.id);
+    if (!dropdown) {
+      return [];
+    }
+    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
+    if (dropdown.variant !== 'dropdown') return [];
+    const { options } = dropdown.children[1];
 
-      {dropLine === 'top' && <RowDropLine dropLine={dropLine} />}
-      {direction === 'left' && <ColumnDropLine dropDirection={direction} />}
-      {direction === 'right' && <ColumnDropLine dropDirection={direction} />}
-      {dropLine === 'bottom' && <RowDropLine dropLine={dropLine} />}
-    </>
-  );
+    return options.map((o) => ({
+      ...o,
+      focused: nodeText === getExprRef(o.id),
+    }));
+  }, [cellType, editor.children, nodeText]);
 
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.
@@ -201,11 +149,10 @@ export const TableCell: PlateComponent = ({
     // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
     return (
       <FormulaTableData
-        result={<CodeResult {...formulaResult} />}
+        result={<CodeResult {...formulaResult} element={element} />}
         resultType={formulaResult.type.kind}
         {...attributes}
         selected={selected}
-        firstChildren={DropLine}
       >
         {children}
       </FormulaTableData>
@@ -229,7 +176,11 @@ export const TableCell: PlateComponent = ({
       onChangeValue={onChangeValue}
       alignRight={forceAlignRight || isCellAlignRight(cellType)}
       parseError={showParseError ? parseErrorMessage : undefined}
-      firstChildren={DropLine}
+      dropdownOptions={{
+        dropdownOptions,
+        dropdownResult,
+      }}
+      element={element}
     >
       {children}
     </TableData>

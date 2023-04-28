@@ -1,0 +1,19 @@
+{
+  "fileExtensions": [
+    "js",
+    "ts",
+    "jsx",
+    "tsx"
+  ],
+  "detectiveOptions": {
+    "ts": {
+      "skipTypeImports": true
+    }
+  },
+  "excludeRegExp": [
+    "debug.ts",
+    "meta/authentication/next-auth.d.ts",
+    "\\.d\\.ts$"
+  ],
+  "tsConfig": "./tsconfig.json"
+}

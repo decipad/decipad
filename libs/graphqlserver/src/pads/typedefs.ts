@@ -5,6 +5,8 @@ export default gql`
     name: String
     icon: String
     status: String
+    archived: Boolean
+    section_id: String
     tags: [String!]
   }
 
@@ -34,6 +36,8 @@ export default gql`
     isPublic: Boolean
     icon: String
     status: String
+    archived: Boolean
+    section: Section
     padConnectionParams: PadConnectionParams!
     initialState: String
     snapshots: [PadSnapshot!]!
@@ -63,16 +67,18 @@ export default gql`
   extend type Query {
     getPadById(id: ID!, snapshotName: String): Pad
     pads(workspaceId: ID!, page: PageInput!): PagedPadResult!
+    padsSharedWithMe(page: PageInput!): PagedPadResult!
   }
 
   extend type Mutation {
-    createPad(workspaceId: ID!, pad: PadInput!): Pad!
+    createPad(workspaceId: ID!, pad: PadInput!, sectionId: ID): Pad!
     updatePad(id: ID!, pad: PadInput!): Pad!
     removePad(id: ID!): Boolean
     duplicatePad(id: ID!, targetWorkspace: ID!, document: String): Pad!
     importPad(workspaceId: ID!, source: String!): Pad!
+    movePad(id: ID!, workspaceId: ID!): Pad!
 
-    setPadPublic(id: ID!, isPublic: Boolean!): Pad!
+    setPadPublic(id: ID!, isPublic: Boolean!): Boolean!
 
     sharePadWithRole(
       id: ID!
@@ -88,16 +94,16 @@ export default gql`
       userId: ID!
       permissionType: PermissionType!
       canComment: Boolean!
-    ): Boolean
+    ): Pad
 
-    unsharePadWithUser(id: ID!, userId: ID!): Boolean
+    unsharePadWithUser(id: ID!, userId: ID!): Pad
 
     sharePadWithEmail(
       id: ID!
       email: String!
       permissionType: PermissionType!
       canComment: Boolean!
-    ): Boolean
+    ): Pad!
 
     sharePadWithSecret(
       id: ID!
@@ -107,10 +113,14 @@ export default gql`
 
     unshareNotebookWithSecret(id: ID!, secret: String!): Boolean
 
-    createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Pad!
+    createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Boolean!
   }
 
   extend type Subscription {
     padsChanged(workspaceId: ID!): PadChanges!
+  }
+
+  extend type Section {
+    pads: [Pad!]!
   }
 `;

@@ -1,12 +1,14 @@
 import {
   AST,
   buildType as t,
+  Context,
   evaluateStatement,
   inferStatement,
   RuntimeError,
   serializeResult,
   validateResult,
   Value,
+  Result,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -14,6 +16,8 @@ import { IdentifiedResult } from '../types';
 import { getStatement } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
+import { getExprRef } from '../exprRefs';
+import { identifiedResultForTable } from './identifiedResultForTable';
 
 /*
  - Skip cached stuff
@@ -33,13 +37,17 @@ const computeStatement = async (
   }
 
   const statement = getStatement(program, blockId);
-  const valueType = await inferStatement(
+
+  realm.inferContext.statementId = getExprRef(blockId);
+  const [valueType, usedNames] = inferWhileRetrievingNames(
     realm.inferContext,
-    statement,
-    undefined
+    statement
   );
 
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
+  if (valueType.pending) {
+    value = Result.UnknownValue;
+  } else if (valueType.errorCause == null || valueType.functionness) {
+    realm.interpreterRealm.statementId = getExprRef(blockId);
     value = await evaluateStatement(realm.interpreterRealm, statement);
   }
 
@@ -48,26 +56,23 @@ const computeStatement = async (
   }
 
   const variableName =
-    statement.type === 'assign' ? statement.args[0].args[0] : undefined;
+    statement.type === 'assign' || statement.type === 'table'
+      ? statement.args[0].args[0]
+      : undefined;
 
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
     get result() {
-      if (statement.type === 'assign' && statement.args[1].type === 'table') {
-        const type = getDefined(
-          realm.inferContext.stack.get(getDefined(variableName))
-        );
-        const value = realm.interpreterRealm.stack.get(
-          getDefined(variableName)
-        );
-        return serializeResult(type, value?.getData());
+      if (statement.type === 'table') {
+        return identifiedResultForTable(realm, variableName, statement);
       }
       return serializeResult(valueType, value?.getData());
     },
     get visibleVariables() {
       return getVisibleVariables(program, blockId, realm.inferContext);
     },
+    usedNames,
   };
   return [result, value];
 };
@@ -90,6 +95,7 @@ export const resultFromError = (
     type: 'computer-result',
     id: blockId,
     result: serializeResult(t.impossible(message), null),
+    usedNames: [],
   };
 };
 
@@ -132,4 +138,15 @@ export const computeProgram = async (
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);
+};
+
+const inferWhileRetrievingNames = (ctx: Context, statement: AST.Statement) => {
+  try {
+    ctx.usedNames = [];
+    const valueType = inferStatement(ctx, statement);
+    const { usedNames } = ctx;
+    return [valueType, usedNames] as const;
+  } finally {
+    ctx.usedNames = undefined;
+  }
 };

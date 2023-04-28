@@ -1,11 +1,9 @@
 import { CSSReset as ChakraCssReset } from '@chakra-ui/css-reset';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { Global } from '@emotion/react';
 import emotionNormalize from 'emotion-normalize';
 import emotionReset from 'emotion-reset';
 import { FC } from 'react';
-import { fromEvent } from 'rxjs';
-import { useObservable } from 'rxjs-hooks';
-import { delay, map } from 'rxjs/operators';
 import {
   cssVar,
   darkTheme,
@@ -15,21 +13,13 @@ import {
   p13Medium,
   p14Medium,
 } from '../../primitives';
-import { ALLOW_DARK_THEME_LOCAL_STORAGE_KEY } from '../../utils';
 
-const allowDarkTheme = () =>
-  window.localStorage.getItem(ALLOW_DARK_THEME_LOCAL_STORAGE_KEY) === 'true';
 const DarkThemeStyles = (): ReturnType<React.FC> => {
-  const darkThemeAllowed = useObservable(
-    () => fromEvent(window, 'storage').pipe(delay(0), map(allowDarkTheme)),
-    allowDarkTheme()
-  );
+  const [darkThemeAllowed] = useThemeFromStore();
   return darkThemeAllowed ? (
     <Global
       styles={{
-        '@media (prefers-color-scheme: dark)': {
-          ':root': darkTheme,
-        },
+        ':root': darkTheme,
       }}
     />
   ) : null;
@@ -59,7 +49,7 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker': {
           padding: '8px 0',
           borderRadius: '8px',
-          border: `1px solid ${cssVar('strongerHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
         },
         'button.react-datepicker__navigation': {
           width: '4px',
@@ -128,7 +118,7 @@ const DatePickerStyles: FC = () => {
         'div.react-datepicker__time-container.react-datepicker__time-container--with-today-button > div.react-datepicker__time':
           {
             borderRadius: '8px',
-            border: `1px solid ${cssVar('strongerHighlightColor')}`,
+            border: `1px solid ${cssVar('borderColor')}`,
           },
         'div.react-datepicker__month-container > div.react-datepicker__header > div.react-datepicker__day-names':
           {
@@ -174,6 +164,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         },
         'html, body, #root': {
           width: '100%',
+          minWidth: '320px',
           minHeight: '100%',
           margin: '0 !important',
           padding: '0 !important',
@@ -181,6 +172,8 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           display: 'grid',
           gridTemplateRows: '100%',
           overflowX: 'hidden',
+
+          position: 'relative',
 
           backgroundColor: cssVar('backgroundColor'),
         },
@@ -230,11 +223,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
             backgroundColor: 'transparent',
           },
         '.excalidraw button.ToolIcon': {
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
         },
         '.excalidraw .Island.App-toolbar': {
           padding: '4px',
-          border: `1px solid ${cssVar('strongHighlightColor')}`,
+          border: `1px solid ${cssVar('borderColor')}`,
           boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
           borderRadius: '8px',
         },

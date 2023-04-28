@@ -1,0 +1,66 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Column as ColumnImpl } from '@decipad/column';
+import { AggregationKind, Column, DataGroup } from '../../types';
+import { layoutPowerData } from './layoutPowerData';
+import { useReplacingColumns } from './useReplacingColumns';
+
+interface UseDataViewLayoutDataProps {
+  tableName: string;
+  columns: Column[];
+  aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
+  expandedGroups: string[] | undefined;
+  includeTotal?: boolean;
+  preventExpansion: boolean;
+  rotate: boolean;
+}
+
+export const useDataViewLayoutData = ({
+  tableName,
+  columns: _columns,
+  aggregationTypes,
+  roundings,
+  expandedGroups,
+  includeTotal = true,
+  preventExpansion = false,
+  rotate,
+}: UseDataViewLayoutDataProps): DataGroup[] => {
+  const columns = useReplacingColumns({
+    tableName,
+    columns: _columns,
+    roundings,
+  });
+
+  const dataGroups = useMemo(
+    () =>
+      layoutPowerData({
+        columns: columns.map((column) => ({
+          ...column,
+          value: ColumnImpl.fromValues(column.value),
+        })),
+        aggregationTypes,
+        expandedGroups,
+        includeTotal,
+        preventExpansion,
+        rotate,
+      }),
+    [
+      aggregationTypes,
+      columns,
+      expandedGroups,
+      includeTotal,
+      preventExpansion,
+      rotate,
+    ]
+  );
+
+  const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);
+
+  useEffect(() => {
+    (async () => {
+      setResolvedDataGroups(await dataGroups);
+    })();
+  }, [dataGroups]);
+
+  return resolvedDataGroups;
+};

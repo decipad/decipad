@@ -11,13 +11,17 @@ import {
 import {
   getNotebook,
   getURLComponents,
+  insertNodes,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
 import { tryImport } from '@decipad/import';
 import { getDefined, noop, timeout } from '@decipad/utils';
-import { insertNodes, isCollapsed, withoutNormalizing } from '@udecode/plate';
+import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { ExternalProvider } from '@decipad/graphql-client';
+import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
+import { insertExternalData } from '../utils/insertExternalData';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;
@@ -32,11 +36,14 @@ export interface InsertLiveConnectionProps {
   identifyIslands?: boolean;
 }
 
-const justInsertLiveData = async ({
+/**
+ * returns the ID of the live connection block or undefined if error.
+ */
+const justInsertLiveConnection = async ({
   editor,
   source,
   url,
-}: InsertLiveConnectionProps) => {
+}: InsertLiveConnectionProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
     const { hasAccess, exists, isPublic } = await getNotebook(docId);
@@ -51,11 +58,14 @@ const justInsertLiveData = async ({
       throw new Error(error);
     }
   }
-  const selection = getDefined(editor.selection);
+  const { selection } = editor;
+  if (selection == null || url == null) {
+    return;
+  }
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,
-    url: getDefined(url),
+    url,
     source,
     isFirstRowHeaderRow: false,
     columnTypeCoercions: [],
@@ -70,13 +80,14 @@ const justInsertLiveData = async ({
   insertNodes(editor, liveConnEl, {
     at: requirePathBelowBlock(editor, selection.anchor.path),
   });
+  return liveConnEl.id;
 };
 
-const insertLiveConnectionToGsheets = async ({
+const identifyIslandsAndThenInsertLiveConnection = async ({
   computer,
   editor,
   source,
-  url: _url,
+  url,
   identifyIslands,
 }: InsertLiveConnectionProps): Promise<void> => {
   const selection = getDefined(editor.selection);
@@ -88,11 +99,20 @@ const insertLiveConnectionToGsheets = async ({
     return blockPath;
   };
 
-  const url = getDefined(_url, 'undefined url');
+  if (!url) {
+    return;
+  }
 
-  const imports = await tryImport(computer, new URL(url), source, {
-    identifyIslands,
-  });
+  const imports = await tryImport(
+    {
+      computer,
+      url: new URL(url),
+      provider: source,
+    },
+    {
+      identifyIslands,
+    }
+  );
 
   return Promise.all(
     imports.map(async (imp) => {
@@ -130,15 +150,32 @@ const insertLiveConnectionToGsheets = async ({
   ).then(noop);
 };
 
+/**
+ * Returns the ID of the live connection or undefined.
+ */
 export const insertLiveConnection = async (
   props: InsertLiveConnectionProps
-): Promise<void> => {
-  const { editor, source, url } = props;
+): Promise<string | undefined> => {
+  const { editor, url, identifyIslands } = props;
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
-    if (source !== 'gsheets') {
-      return justInsertLiveData(props);
+    if (identifyIslands) {
+      await identifyIslandsAndThenInsertLiveConnection(props);
+      return;
     }
-    return insertLiveConnectionToGsheets(props);
+    if (needsToCreateExternalData(props)) {
+      const externalData = await insertExternalData({
+        name: `data-source/${props.editor.id}/${props.source}/${props.url}`,
+        padId: props.editor.id,
+        externalId: props.url ?? '',
+        provider: getDefined(props.source) as ExternalProvider,
+      });
+      return justInsertLiveConnection({
+        ...props,
+        url: getDefined(externalData.dataUrl),
+      });
+    }
+    return justInsertLiveConnection(props);
   }
+  return undefined;
 };

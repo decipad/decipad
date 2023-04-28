@@ -1,15 +1,16 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, InputHTMLAttributes } from 'react';
 import * as SliderUI from '@radix-ui/react-slider';
+import { FC, InputHTMLAttributes } from 'react';
 import {
-  offBlack,
+  brand400,
   cssVar,
   grey700,
+  offBlack,
   transparency,
-  brand400,
 } from '../../primitives';
-import { AvailableSwatchColor, baseSwatches } from '../../utils';
+import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 
 const thumbBorderWidth = 1.28;
 const thumbSize = 16;
@@ -53,13 +54,13 @@ const thumbStyles = css({
   boxShadow: `0px 2px 20px ${transparency(grey700, 1)},
   0px 2px 8px ${transparency(offBlack, 0.02)}`,
 
-  border: `${thumbBorderWidth}px solid ${cssVar('strongerHighlightColor')}`,
+  border: `${thumbBorderWidth}px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
 
   height: `10px`,
   width: `25px`,
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('iconColorLight'),
 
   cursor: 'pointer',
   display: 'block',
@@ -73,17 +74,22 @@ interface SliderProps {
   readonly step?: number;
   readonly value?: number;
   readonly color?: AvailableSwatchColor;
+  /** Callback for when the user is no longer dragging */
+  readonly onCommit?: () => void;
 }
 
 export const Slider = ({
   onChange = noop,
   onFocus = noop,
+  onCommit = noop,
   max = 10,
   min = 0,
   step = 1,
   value = 0,
   color: colorName,
 }: SliderProps): ReturnType<FC> => {
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
   const color = baseSwatches[colorName || 'Sulu'];
   return (
     <div css={sliderWrapperStyles}>
@@ -95,6 +101,7 @@ export const Slider = ({
         min={min}
         max={Math.max(Number(max), Number(value))}
         step={step}
+        onValueCommit={onCommit}
       >
         <SliderUI.Track css={trackStyles}>
           <SliderUI.Range

@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   ELEMENT_DATA_VIEW,
@@ -7,22 +7,21 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
+  useNodePath,
 } from '@decipad/editor-utils';
 import {
   AvailableSwatchColor,
   UserIconKey,
   DataView as UIDataView,
   DataViewMenu,
+  VoidBlock,
 } from '@decipad/ui';
-import { AutocompleteName } from '@decipad/computer';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { DataViewData } from '../DataViewData';
 import { useDataView } from '../../hooks';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
-
-const isTable = (name: AutocompleteName): boolean => name.type.kind === 'table';
-const varName = (name: AutocompleteName): string => name.name;
+import { DataViewColumnHeader } from '../DataViewColumnHeader';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -33,12 +32,19 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
-  const saveCollapsedGroups = useElementMutatorCallback(
+  const path = useNodePath(element);
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const saveColor = usePathMutatorCallback(editor, path, 'color');
+  const saveExpandedGroups = usePathMutatorCallback(
     editor,
-    element,
-    'collapsedGroups'
+    path,
+    'expandedGroups'
+  );
+  const saveRotated = usePathMutatorCallback(editor, path, 'rotate');
+  const saveAlternateRotation = usePathMutatorCallback(
+    editor,
+    path,
+    'alternateRotation'
   );
 
   const {
@@ -48,6 +54,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
+    selectedRoundings,
     onInsertColumn,
     availableColumns,
   } = useDataView({
@@ -55,7 +62,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     element,
   });
 
-  const wideTable = (sortedColumns?.[0].length || 0) >= WIDE_MIN_COL_COUNT;
+  const wideTable = (sortedColumns?.length || 0) >= WIDE_MIN_COL_COUNT;
 
   const { color: defaultColor } = useEditorStylesContext();
 
@@ -63,6 +70,25 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     setDeleted(true);
     onDelete();
   }, [onDelete]);
+
+  const rotate = element.rotate ?? false;
+  const headers = useMemo((): ReactNode[] => {
+    // optimization: these headers are only used on rotated data views
+    if (!rotate || !path) {
+      return [];
+    }
+    return element.children[1].children.map((header, index) => (
+      <DataViewColumnHeader
+        element={header}
+        attributes={{
+          'data-slate-node': 'element',
+          'data-slate-void': true,
+          ref: undefined,
+        }}
+        overridePath={[...path, 1, index]}
+      />
+    ));
+  }, [element.children, rotate, path]);
 
   return !deleted ? (
     <DraggableBlock
@@ -72,33 +98,41 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
       {...attributes}
     >
       <UIDataView
-        availableVariableNames={variableNames.filter(isTable).map(varName)}
+        availableVariableNames={variableNames}
         variableName={element.varName || ''}
         onChangeVariableName={onVariableNameChange}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
         icon={(element.icon ?? 'Table') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
+        onRotated={saveRotated}
+        rotate={rotate}
+        alternateRotation={element.alternateRotation ?? false}
+        onChangeAlternateRotation={saveAlternateRotation}
         data={
-          (sortedColumns && (
+          (sortedColumns && tableName && (
             <DataViewData
               tableName={tableName}
-              columnNames={sortedColumns[0]}
-              values={sortedColumns[2]}
-              types={sortedColumns[1]}
+              columns={sortedColumns}
               aggregationTypes={selectedAggregationTypes}
-              collapsedGroups={element.collapsedGroups}
-              onChangeCollapsedGroups={saveCollapsedGroups}
+              roundings={selectedRoundings}
+              expandedGroups={element.expandedGroups}
+              onChangeExpandedGroups={saveExpandedGroups}
+              rotate={rotate}
+              headers={headers}
+              alternateRotation={element.alternateRotation ?? false}
             />
           )) ||
           null
         }
       >
         {children}
-        <DataViewMenu
-          availableColumns={availableColumns}
-          onInsertColumn={onInsertColumn}
-        />
+        <VoidBlock>
+          <DataViewMenu
+            availableColumns={availableColumns}
+            onInsertColumn={onInsertColumn}
+          />
+        </VoidBlock>
       </UIDataView>
     </DraggableBlock>
   ) : null;

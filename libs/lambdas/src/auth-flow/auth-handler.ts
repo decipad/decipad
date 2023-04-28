@@ -1,17 +1,17 @@
+import { createHmac } from 'crypto';
+import { identify, track } from '@decipad/backend-analytics';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
 import { jwt } from '@decipad/services/authentication';
-import { identify, track } from '@decipad/backend-analytics';
-import NextAuth, { NextAuthOptions } from 'next-auth';
-import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import tables from '@decipad/tables';
+import Boom from '@hapi/boom';
+import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
+import { extend, pick } from 'lodash';
+import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
-import {
-  Email,
-  // Github // uncommment this when enabling Github logins
-} from './providers';
 import { signInEmail } from './email';
+import { Email } from './providers';
 
 const {
   // providers: { github: githubConfig }, // uncommment this when enabling Github logins
@@ -31,8 +31,14 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
       //   return signInGithub(user, account, metadata);
       // }
       if (account?.type === 'email') {
-        return signInEmail(user as UserWithSecret, account);
+        if (!(await signInEmail(user as UserWithSecret, account))) {
+          throw Boom.forbidden(
+            `It looks like your email isn't allowed yet. We are in closed beta, so hopefully your turn is coming up soon.`
+          );
+        }
+        return true;
       }
+
       return false;
     },
 
@@ -47,13 +53,51 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
       return token;
     },
 
-    async session({ session, user, token }) {
-      if (!user && token.email && session.user) {
+    async session({ session, token }) {
+      if (token.accessToken) {
         const data = await tables();
-        const userKey = await data.userkeys.get({ id: `email:${token.email}` });
-        if (userKey) {
-          (session.user as { id?: string }).id = userKey.user_id;
+        const users = (
+          await data.users.query({
+            IndexName: 'bySecret',
+            KeyConditionExpression: 'secret = :secret',
+            ExpressionAttributeValues: {
+              ':secret': token.accessToken as string,
+            },
+          })
+        ).Items;
+        if (users.length !== 1) {
+          return session;
         }
+        const [user] = users;
+        const hmac = createHmac('sha256', process.env.INTERCOM_SECRET_ID || '');
+        hmac.update(user.email!);
+
+        extend(
+          session.user,
+          { intercomUserHash: hmac.digest('hex') },
+          pick(user, 'id', 'email', 'name', 'image', 'description')
+        );
+
+        const userKeys = (
+          await data.userkeys.query({
+            IndexName: 'byUserId',
+            KeyConditionExpression: 'user_id = :user_id',
+            ExpressionAttributeValues: {
+              ':user_id': user.id,
+            },
+          })
+        ).Items.filter((key) => key.id.startsWith('username:'));
+
+        if (userKeys.length) {
+          const [userKey] = userKeys;
+          const username = userKey.id.split(':')[1];
+          if (username) {
+            extend(session.user, {
+              username: `@${username}`,
+            });
+          }
+        }
+        console.log(userKeys);
       }
       return session;
     },

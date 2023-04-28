@@ -1,19 +1,24 @@
-import { Interpreter, SerializedType } from '@decipad/language';
+import { SerializedType } from '@decipad/language';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactElement, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Add } from '../../icons';
-import { grey100 } from '../../primitives';
+import { cssVar } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { MenuList } from '../MenuList/MenuList';
+import { getTypeIcon } from '../../utils/table';
 
 // Data
 
-export type ColumnNames = string[];
-export type ColumnTypes = SerializedType[];
-export type Columns = [ColumnNames, ColumnTypes, Interpreter.ResultTable];
+export type Column = {
+  name: string;
+  blockId?: string;
+  type: SerializedType;
+};
 
 export interface DataViewMenuProps {
-  availableColumns: Columns | undefined;
+  availableColumns: Column[] | undefined;
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
 }
 
@@ -22,7 +27,7 @@ const dataViewMenuWrapperStyles = css({
 });
 
 const menuButtonStyles = css({
-  backgroundColor: grey100.rgb,
+  backgroundColor: `${cssVar('highlightColor')}`,
   width: '36px',
   height: '36px',
   borderRadius: '8px',
@@ -35,6 +40,16 @@ const menuButtonStyles = css({
   },
 });
 
+const iconTypeStyles = css({
+  display: 'inline-block',
+  marginRight: '10px',
+  verticalAlign: 'middle',
+  svg: {
+    width: '16px',
+    height: '16px',
+  },
+});
+
 export const DataViewMenu = ({
   availableColumns,
   onInsertColumn,
@@ -44,14 +59,21 @@ export const DataViewMenu = ({
   const handleMenuClick = () => {
     setMenuIsOpen(!menuIsOpen);
   };
+  const readOnly = useIsEditorReadOnly();
 
   return (
-    <div css={{}}>
-      {menuIsOpen ? null : (
-        <button onClick={() => handleMenuClick()} css={menuButtonStyles}>
-          <Add />
-        </button>
-      )}
+    <div>
+      {!readOnly &&
+        (menuIsOpen ? null : (
+          <button
+            data-testid="add-data-view-column-button"
+            aria-roledescription="Add column"
+            onClick={() => handleMenuClick()}
+            css={[menuButtonStyles, hideOnPrint]}
+          >
+            <Add />
+          </button>
+        ))}
       <div css={dataViewMenuWrapperStyles}>
         <MenuList
           root
@@ -61,27 +83,29 @@ export const DataViewMenu = ({
           dropdown
         >
           {availableColumns &&
-            availableColumns[0].map((availableColumnName, index) => {
-              const matchingColumnIndex = availableColumns[0].findIndex(
-                (columnName) => columnName === availableColumnName
-              );
+            availableColumns.map((availableColumn, index) => {
+              const Icon = getTypeIcon(availableColumn.type);
 
-              if (matchingColumnIndex !== -1) {
-                return (
-                  <MenuItem
-                    key={index}
-                    onSelect={() =>
-                      onInsertColumn(
-                        availableColumnName,
-                        availableColumns[1][matchingColumnIndex]
-                      )
-                    }
-                  >
-                    {availableColumnName}
-                  </MenuItem>
-                );
-              }
-              return null;
+              return (
+                <MenuItem
+                  testid={`data-view-menu-item-${availableColumn.name}`}
+                  key={index}
+                  onSelect={() =>
+                    onInsertColumn(
+                      availableColumn.blockId ?? availableColumn.name,
+                      availableColumn.type
+                    )
+                  }
+                >
+                  {availableColumn.type.kind !== 'anything' && (
+                    <div css={iconTypeStyles}>
+                      {' '}
+                      <Icon />
+                    </div>
+                  )}
+                  {availableColumn.name}
+                </MenuItem>
+              );
             })}
         </MenuList>
       </div>

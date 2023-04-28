@@ -1,6 +1,7 @@
 import { track } from '@decipad/backend-analytics';
 import {
   PadRecord,
+  SectionRecord,
   User,
   UserInput,
   UserWithSecret,
@@ -20,6 +21,7 @@ export interface UserCreationResult {
   user: UserWithSecret;
   workspaces: WorkspaceRecord[];
   notebooks: PadRecord[];
+  sections: SectionRecord[];
 }
 
 async function createInitialWorkspace(
@@ -54,21 +56,38 @@ async function createInitialWorkspace(
   }
   /* eslint-enable no-await-in-loop */
 
+  const data = await tables();
+
+  const sections = [];
+  /* eslint-disable no-await-in-loop */
+  for (const section of initialWorkspace.sections) {
+    const newSection = {
+      ...section,
+      id: nanoid(),
+      workspace_id: workspace.id,
+      createdAt: timestamp(),
+    };
+    await data.sections.put(newSection);
+    sections.push(newSection);
+  }
+
   return {
     workspaces: [workspace],
     notebooks,
+    sections,
   };
 }
 
 export async function create(user: UserInput): Promise<UserCreationResult> {
   const data = await tables();
+  const email = user.email?.toLowerCase();
 
   const newUser = {
+    email,
     id: nanoid(),
     name: user.name,
     last_login: timestamp(),
     image: user.image,
-    email: user.email,
     secret: nanoid(),
   };
 
@@ -83,9 +102,9 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
     await data.userkeys.create(newUserKey);
   }
 
-  if (user.email) {
+  if (email) {
     const newEmailUserKey = {
-      id: `email:${user.email}`,
+      id: `email:${email}`,
       user_id: newUser.id,
     };
 
@@ -103,13 +122,14 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
   await track({
     event: 'user created',
     userId: newUser.id,
-    properties: { email: user.email, firstName },
+    properties: { email, firstName },
   });
 
   return {
     user: newUser,
     workspaces,
     notebooks,
+    sections: [],
   };
 }
 

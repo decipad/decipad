@@ -5,13 +5,21 @@ export default gql`
     name: String!
   }
 
+  type WorkspaceAccess {
+    roles: [RoleAccess!]
+    users: [UserAccess!]
+  }
+
   type Workspace {
     id: ID!
     name: String!
     roles: [Role!]!
     pads(page: PageInput!): PagedPadResult!
+    sections: [Section!]!
     createdAt: DateTime
     isPublic: Boolean
+    myPermissionType: PermissionType
+    access: WorkspaceAccess
   }
 
   type WorkspacesChanges {
@@ -29,6 +37,13 @@ export default gql`
     createWorkspace(workspace: WorkspaceInput!): Workspace!
     updateWorkspace(id: ID!, workspace: WorkspaceInput!): Workspace!
     removeWorkspace(id: ID!): Boolean
+    shareWorkspaceWithEmail(
+      id: ID!
+      email: String!
+      permissionType: PermissionType!
+      canComment: Boolean!
+    ): Workspace!
+    unshareWorkspaceWithUser(id: ID!, userId: ID!): Workspace
   }
 
   extend type Subscription {

@@ -1,12 +1,13 @@
 import { css } from '@emotion/react';
 import { Meta } from '@storybook/react';
-import * as textExports from './text';
 import {
   banner,
   code,
   display,
   h1,
   h2,
+  p10Regular,
+  p10Medium,
   p12Medium,
   p12Regular,
   p13Medium,
@@ -24,7 +25,6 @@ import {
   p8Medium,
 } from './text';
 // eslint-disable-next-line import/no-self-import
-import * as storyExports from './text.stories';
 
 export default {
   title: 'Primitives / Text',
@@ -58,6 +58,12 @@ export const P8Regular: React.FC<React.PropsWithChildren<unknown>> = ({
 export const P8Medium: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
 }) => <p css={css(p8Medium)}>{children}</p>;
+export const P10Regular: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => <p css={css(p10Regular)}>{children}</p>;
+export const P10Medium: React.FC<React.PropsWithChildren<unknown>> = ({
+  children,
+}) => <p css={css(p10Medium)}>{children}</p>;
 export const P12Medium: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
 }) => <p css={css(p12Medium)}>{children}</p>;
@@ -101,13 +107,3 @@ export const P32Medium: React.FC<React.PropsWithChildren<unknown>> = ({
 export const Code: React.FC<React.PropsWithChildren<unknown>> = ({
   children,
 }) => <p css={css(code)}>{children}</p>;
-
-// make sure all types of text are covered by stories
-if (
-  Object.keys(storyExports).filter((name) => name !== 'default').length !==
-  Object.keys(textExports).filter((name) => name !== 'GlobalTextStyles').length
-)
-  console.error(
-    'Not all text styles covered by stories! Text style exports:',
-    Object.keys(textExports)
-  );

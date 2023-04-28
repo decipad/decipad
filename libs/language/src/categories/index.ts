@@ -1,15 +1,14 @@
-import { getDefined } from '@decipad/utils';
 import { AST, Context } from '..';
 import { inferExpression } from '../infer';
 import { evaluate, Realm } from '../interpreter';
-import { ColumnLike, getColumnLike } from '../value';
-import { build as t, InferError, Type } from '../type';
+import { ColumnLikeValue, getColumnLike } from '../value';
+import { buildType as t, InferError, Type } from '../type';
 import { getIdentifierString } from '../utils';
 
-export const inferCategories = async (
+export const inferCategories = (
   ctx: Context,
   category: AST.Categories
-): Promise<Type> => {
+): Type => {
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('category'));
   }
@@ -17,30 +16,27 @@ export const inferCategories = async (
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
-  const contents = await inferExpression(ctx, contentsExp);
+  const contents = inferExpression(ctx, contentsExp);
 
   const theSet = contents
     .isColumn()
     .reduced()
     .isPrimitive()
     .mapType((setCell) => {
-      if (contents.columnSize === 'unknown') {
-        return t.impossible('Expected column with known length');
-      }
       if (ctx.stack.has(name)) {
         return t.impossible(InferError.duplicatedName(name));
       }
-      return t.column(setCell, getDefined(contents.columnSize), name);
+      return t.column(setCell, name);
     });
 
-  ctx.stack.set(name, theSet);
+  ctx.stack.set(name, theSet, 'function', ctx.statementId);
   return theSet;
 };
 
 export const evaluateCategories = async (
   realm: Realm,
   category: AST.Categories
-): Promise<ColumnLike> => {
+): Promise<ColumnLikeValue> => {
   const [nameExp, contentsExp] = category.args;
 
   const name = getIdentifierString(nameExp);
@@ -48,6 +44,6 @@ export const evaluateCategories = async (
 
   const theSet = getColumnLike(contents);
 
-  realm.stack.set(name, theSet);
+  realm.stack.set(name, theSet, 'function', realm.statementId);
   return theSet;
 };

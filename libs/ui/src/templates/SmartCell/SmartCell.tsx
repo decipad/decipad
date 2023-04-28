@@ -1,28 +1,43 @@
-import { FC, useCallback } from 'react';
-import { css } from '@emotion/react';
 import type { Result } from '@decipad/computer';
+import { AnyElement } from '@decipad/editor-types';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
-import { ErrorMessage } from '../../atoms';
-import { cssVar, p12Medium, p14Medium } from '../../primitives';
+import { css } from '@emotion/react';
+import { DragEvent, FC, useCallback } from 'react';
 import { CodeResult } from '../../organisms';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 
 const smartCellStyles = css(p14Medium, {
+  position: 'relative',
   whiteSpace: 'nowrap',
   textAlign: 'left',
   fontWeight: '700',
 });
 
-const hoverCellStyles = css({
+const smartCellHoverCellStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const labelStyles = css(p12Medium, {
+const smartCellLabelStyles = css(p12Medium, {
   color: cssVar('weakerTextColor'),
-  textTransform: 'capitalize',
 });
 
-const alignRightStyles = css({
+const smartCellAlignRightStyles = css({
   textAlign: 'right',
+});
+
+const smartCellGlobalStyles = css({
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
+  fontWeight: 'bold',
+});
+
+const smartCellDraggableStyles = css({
+  cursor: 'grab',
+
+  ':active': {
+    cursor: 'grabbing',
+  },
 });
 
 export interface ColumnAggregation {
@@ -36,47 +51,56 @@ export interface SmartRowProps {
   rowSpan?: number;
   colSpan?: number;
   onHover?: (hover: boolean) => void;
+  onDragStart?: (e: DragEvent) => void;
+  onDragEnd?: (e: DragEvent) => void;
   hover?: boolean;
   alignRight?: boolean;
+  global?: boolean;
+  rotate: boolean;
+  element?: AnyElement;
 }
 
 export function SmartCell({
   result,
   aggregationType,
+  onDragStart,
+  onDragEnd,
   rowSpan = 1,
   colSpan = 1,
   onHover = noop,
   hover = false,
   alignRight = false,
+  global = false,
+  rotate,
+  element,
 }: SmartRowProps): ReturnType<FC> {
   const onMouseOver = useCallback(() => onHover(true), [onHover]);
   const onMouseOut = useCallback(() => onHover(false), [onHover]);
+  const readOnly = useIsEditorReadOnly();
 
-  if (result instanceof Error) {
-    return (
-      <td rowSpan={rowSpan} colSpan={colSpan}>
-        <ErrorMessage message={result.message}></ErrorMessage>
-      </td>
-    );
-  }
   return (
     <td
       css={[
         smartCellStyles,
-        hover && hoverCellStyles,
-        alignRight && alignRightStyles,
+        !readOnly && onDragStart && smartCellDraggableStyles,
+        hover && smartCellHoverCellStyles,
+        alignRight && smartCellAlignRightStyles,
+        !rotate && global && smartCellGlobalStyles,
       ]}
       rowSpan={rowSpan}
       colSpan={colSpan}
+      draggable
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
     >
-      <>
-        <span css={labelStyles}>
-          {(aggregationType && `${aggregationType}: `) || null}
-        </span>
-        {result ? <CodeResult variant="inline" {...result} /> : null}
-      </>
+      <span css={smartCellLabelStyles}>
+        {(aggregationType && `${aggregationType}: `) || null}
+      </span>
+      {result ? (
+        <CodeResult variant="inline" {...result} element={element} />
+      ) : null}
     </td>
   );
 }

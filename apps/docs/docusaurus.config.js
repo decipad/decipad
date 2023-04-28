@@ -1,7 +1,21 @@
 const lightCodeTheme = require('prism-react-renderer/themes/github').default;
 const darkCodeTheme = require('prism-react-renderer/themes/dracula').default;
 
-const plugins = [];
+const plugins = [
+  [
+    './plugins/blog-plugin.js',
+    {
+      showReadingTime: false,
+      routeBasePath: '/releases',
+      blogSidebarCount: 'ALL',
+      postsPerPage: 5,
+      blogTitle: 'Decipad Releases',
+      blogSidebarTitle: 'Recent Releases',
+      blogDescription: 'Decipad Releases',
+      /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
+    },
+  ],
+];
 
 // Reverse the sidebar items ordering (including nested category items)
 function removeAcceptanceTests(items) {
@@ -58,17 +72,7 @@ const config = {
             return removeAcceptanceTests(sidebarItems);
           },
         },
-        blog: {
-          showReadingTime: false,
-          routeBasePath: '/release-notes',
-          blogSidebarCount: 'ALL',
-          postsPerPage: 20,
-          blogTitle: 'Decipad Releases',
-          blogSidebarTitle: 'All Releases',
-          blogDescription:
-          'Keep yourself up-to-date about new features in every release',
-          /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
-        },
+        blog: false,
         theme: {
           customCss: require.resolve('./src/css/custom.css'),
         },
@@ -78,6 +82,7 @@ const config = {
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
+  plugins: plugins,
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
@@ -104,19 +109,23 @@ const config = {
             label: 'Getting started',
           },
           {
-            type: 'doc',
-            docId: 'gallery',
+            to: 'videos',
             position: 'left',
-            label: 'Gallery',
+            label: 'Videos',
           },
           {
             type: 'doc',
-            docId: 'help-and-support',
+            docId: 'gallery',
+            position: 'left',
+            label: 'Templates',
+          },
+          {
+            to: 'help',
             position: 'left',
             label: 'Support',
           },
           {
-            to: 'release-notes',
+            to: 'releases',
             position: 'left',
             label: 'Releases',
           },
@@ -155,11 +164,11 @@ const config = {
             title: 'Community',
             items: [
               {
-                label: 'Join our Discord',
+                label: 'Discord',
                 href: 'https://discordapp.com/invite/HwDMqwbGmc',
               },
               {
-                label: 'Follow our Twitter',
+                label: 'Twitter',
                 href: 'https://twitter.com/decipad',
               },
             ],
@@ -168,16 +177,8 @@ const config = {
             title: 'More',
             items: [
               {
-                label: 'Decipad.com',
-                href: 'https://decipad.com',
-              },
-              {
-                label: 'Read our Blog',
+                label: 'Blog',
                 href: 'https://decipad.com/blog',
-              },
-              {
-                label: 'Subscribe our Newsletter',
-                href: 'https://www.getrevue.co/profile/Decipad',
               },
             ],
           },

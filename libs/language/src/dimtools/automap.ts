@@ -1,10 +1,8 @@
 import * as Value from '../value';
 import { createLazyOperation } from '../lazy';
-import { build as t, Type } from '../type';
-import { allMatch } from '../utils';
+import { buildType as t, Type, typeIsPending } from '../type';
 import {
   arrayOfOnes,
-  compareDimensions,
   deLinearizeType,
   getCardinality,
   linearizeType,
@@ -28,6 +26,13 @@ export const automapTypes = (
   mapFn: (types: Type[]) => Type,
   expectedCardinalities = arrayOfOnes(argTypes.length)
 ): Type => {
+  // pending is contagious
+  {
+    const pending = argTypes.find(typeIsPending);
+    if (pending) {
+      return pending;
+    }
+  }
   const invalidCardinality = findInvalidCardinality(
     argTypes,
     expectedCardinalities
@@ -41,13 +46,18 @@ export const automapTypes = (
     // Expand dimensions by returning the union of all arguments' dims
     const linearTypedArgs = argTypes.map((t) => linearizeType(t));
     const scalarArgs = linearTypedArgs.map((types) => types[types.length - 1]);
+
+    // pending is contagious
+    {
+      const pending = scalarArgs.find(typeIsPending);
+      if (pending) {
+        return pending;
+      }
+    }
+
     const allDimensions = groupTypesByDimension(
       ...linearTypedArgs.map((item) => item.slice(0, -1))
     );
-
-    if (!allDimensions.every((types) => allMatch(types, compareDimensions))) {
-      return t.impossible('Mismatched dimensions');
-    }
 
     return deLinearizeType([
       ...allDimensions.map((t) => t[0]),
@@ -133,10 +143,9 @@ export const automapTypesForReducer = (
 
   if (getCardinality(argType) === 2) {
     return mapFn([argType]);
-  } else if (argType.columnSize != null) {
+  } else if (argType.cellType != null) {
     return t.column(
-      automapTypesForReducer(argType.reduced(), mapFn),
-      argType.columnSize,
+      automapTypesForReducer(argType.cellType, mapFn),
       argType.indexedBy
     );
   } else {

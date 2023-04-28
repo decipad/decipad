@@ -3,6 +3,7 @@
 set -euo pipefail
 
 export DECI_E2E=1
+export REACT_APP_E2E=1
 
 # Load our local nx binary into the PATH, and the lib to start up the services
 export PATH="${PATH}:${PWD}/node_modules/.bin"
@@ -23,4 +24,10 @@ services_setup
 
 echo "running E2E tests and snapshots..."
 cd apps/e2e
-npx percy exec -- npx playwright test --retries=3
+if [ -n "${CI:-}" ]; then
+  npx percy exec -- npx playwright test --retries=3 $@
+else
+  npx playwright test --retries=3 $@
+fi
+
+services_teardown

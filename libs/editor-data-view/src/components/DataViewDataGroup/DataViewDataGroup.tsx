@@ -1,9 +1,13 @@
 import { isCellAlignRight } from 'libs/editor-table/src/components';
 import { FC, useCallback, useEffect, useState } from 'react';
-import { Subscription } from 'rxjs';
-import { AggregationKind, DataGroup } from '../../types';
-import { Element as GroupElement } from '../../utils/treeToTable';
-import { HeaderProps, SmartProps } from '../DataViewDataLayout';
+import type { Subscription } from 'rxjs';
+import type {
+  AggregationKind,
+  DataGroup,
+  HeaderProps,
+  SmartProps,
+} from '../../types';
+import type { Element as GroupElement } from '../../utils/types';
 
 interface DataViewDataGroupElementProps {
   tableName: string;
@@ -11,11 +15,15 @@ interface DataViewDataGroupElementProps {
   Header: FC<HeaderProps>;
   SmartCell: FC<SmartProps>;
   aggregationType: AggregationKind | undefined;
+  roundings: Array<string | undefined>;
   isFullWidthRow: boolean;
-  collapsedGroups: string[] | undefined;
-  onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (expandedGroups: string[]) => void;
   groupLength: number;
   index: number;
+  rotate: boolean;
+  isFirstLevel: boolean;
+  alignRight?: boolean;
 }
 
 export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
@@ -24,12 +32,15 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
   Header,
   SmartCell,
   aggregationType,
+  roundings,
   isFullWidthRow,
-  collapsedGroups,
-  onChangeCollapsedGroups,
+  expandedGroups,
+  onChangeExpandedGroups,
   groupLength,
-
   index,
+  rotate,
+  isFirstLevel,
+  alignRight,
 }) => {
   const [parentHover, setParentHover] = useState(false);
   const [selfHover, setSelfHover] = useState(false);
@@ -69,13 +80,16 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       collapsible={element.collapsible}
       onHover={onHover}
       hover={parentHover || selfHover}
-      alignRight={isCellAlignRight(element.type)}
+      alignRight={alignRight ?? isCellAlignRight(element.type)}
       isFullWidthRow={isFullWidthRow}
-      collapsedGroups={collapsedGroups}
-      onChangeCollapsedGroups={onChangeCollapsedGroups}
+      expandedGroups={expandedGroups}
+      onChangeExpandedGroups={onChangeExpandedGroups}
       groupId={element.id || ''}
       groupLength={groupLength}
       index={index}
+      global={element.global}
+      rotate={rotate}
+      isFirstLevelHeader={isFirstLevel}
     />
   ) : (
     <SmartCell
@@ -83,11 +97,14 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       rowSpan={element.rowspan}
       colSpan={element.colspan}
       column={element.column}
+      roundings={roundings}
       aggregationType={aggregationType}
       onHover={onHover}
       hover={parentHover || selfHover}
-      alignRight={isCellAlignRight(element.column.type)}
-      subproperties={element.subproperties}
+      alignRight={alignRight ?? isCellAlignRight(element.column?.type)}
+      previousColumns={element.previousColumns}
+      global={element.global}
+      rotate={rotate}
     />
   );
 };

@@ -6,7 +6,14 @@
   },
   "include": ["src", "types"],
   "references": [
-    { "path": "../../libs/utils" },
-    { "path": "../../libs/fraction" }
+    {
+      "path": "../utils"
+    },
+    {
+      "path": "../number"
+    },
+    {
+      "path": "../column"
+    }
   ]
 }

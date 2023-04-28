@@ -4,7 +4,7 @@ import { ImportElementSource } from '@decipad/editor-types';
 export interface Provider {
   name: ImportElementSource;
   matchUrl: (url: URL) => boolean;
-  import: (url: URL) => Promise<Result.Result>;
+  import: (url: URL) => Promise<ImportResult[]>;
 }
 
 export interface SheetMeta {
@@ -39,10 +39,18 @@ export interface ImportResultMeta {
   sourceMeta?: SheetMeta;
 }
 
+type JSON = Record<string, unknown>;
+
 export interface ImportResult {
   meta?: ImportResultMeta;
-  result: Result.Result;
+  result?: Result.Result;
+  rawResult?: string | JSON;
+  loading: boolean;
 }
+
+export type ImportResultWithMandatoryResult = ImportResult & {
+  result: Result.Result;
+};
 
 export interface SourceUrlParseResponse {
   subsheetName?: string;

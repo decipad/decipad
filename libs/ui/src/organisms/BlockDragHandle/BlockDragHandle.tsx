@@ -1,7 +1,8 @@
+import { BlocksInUseInformation } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
-import { FC, useCallback, useState } from 'react';
+import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -12,11 +13,11 @@ import {
   Plus,
   Show,
 } from '../../icons';
-import { MenuList } from '../../molecules';
+import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const gridStyles = once(() =>
   css({
@@ -32,7 +33,6 @@ const gridStyles = once(() =>
 
 const handleButtonStyle = css({
   borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
   ':hover': {
     background: cssVar('highlightColor'),
@@ -69,29 +69,35 @@ const plusStyle = css(handleButtonStyle, {
 });
 
 interface BlockDragHandleProps {
+  readonly children?: ReactNode;
   readonly menuOpen?: boolean;
+  readonly dependenciesForBlock?: BlocksInUseInformation[];
+  readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;
   readonly showEyeLabel?: boolean;
   readonly showAddBlock?: boolean;
   readonly onPlus?: () => void;
-  readonly onDelete?: (() => void) | false;
+  readonly onDelete?: (() => void) | 'none';
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
 }
 
 export const BlockDragHandle = ({
+  children,
   menuOpen = false,
   isHidden = false,
   onShowHide = noop,
   showEyeLabel = false,
+  onMouseDown,
   showAddBlock = true,
   onChangeMenuOpen = noop,
   onPlus = noop,
   onDelete = noop,
   onDuplicate = noop,
   onCopyHref,
+  dependenciesForBlock,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -101,12 +107,15 @@ export const BlockDragHandle = ({
   const setNotHovered = useCallback(() => setIsHovered(false), [setIsHovered]);
 
   const onClick = useCallback(() => {
-    onDelete !== false && onChangeMenuOpen(!menuOpen);
+    onDelete !== 'none' && onChangeMenuOpen(!menuOpen);
   }, [menuOpen, onChangeMenuOpen, onDelete]);
+
+  const isThisBlockUsedInCalculations =
+    Array.isArray(dependenciesForBlock) && dependenciesForBlock.length !== 0;
 
   const showHidden = showEyeLabel && !isHovered;
   const menuButton = (
-    <button
+    <div
       data-testid="drag-handle"
       onMouseEnter={setHovered}
       onMouseLeave={setNotHovered}
@@ -114,7 +123,7 @@ export const BlockDragHandle = ({
       css={[handleStyle, !showHidden && css({ padding: '5px' })]}
     >
       {showHidden ? <EyeLabel /> : <DragHandle />}
-    </button>
+    </div>
   );
 
   const showHideButton = isHidden ? (
@@ -128,19 +137,17 @@ export const BlockDragHandle = ({
   );
 
   const plusButton = (
-    <button onClick={useMouseEventNoEffect(onPlus)} css={plusStyle}>
+    <button onClick={useEventNoEffect(onPlus)} css={plusStyle}>
       <Plus />
     </button>
   );
 
   return (
-    <div css={[gridStyles(), hideOnPrint]}>
+    <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>
       {showAddBlock && (
         <Tooltip trigger={plusButton} side="bottom" hoverOnly>
-          <span
-            css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
-          >
-            <strong css={css(p12Medium)}>Click</strong> to add block below
+          <span css={css({ whiteSpace: 'nowrap', textAlign: 'center' })}>
+            <strong>Click</strong> to add block below
           </span>
         </Tooltip>
       )}
@@ -155,37 +162,59 @@ export const BlockDragHandle = ({
           side="left"
         >
           {showHideButton}
-
           <MenuItem icon={<Duplicate />} onSelect={onDuplicate}>
             Duplicate
           </MenuItem>
-
           {onCopyHref && (
             <MenuItem icon={<Link />} onSelect={onCopyHref}>
               Copy reference
             </MenuItem>
           )}
-
+          {children}
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
-
-          {/* onDelete is only false when disabled by the parent component */}
-          {onDelete !== false && (
+          {/* onDelete can be disabled by the parent component */}
+          {isThisBlockUsedInCalculations ? (
+            <DeleteWithDepsMenuItem
+              blockInfo={dependenciesForBlock[0]}
+              onSelect={typeof onDelete === 'function' ? onDelete : noop}
+            />
+          ) : typeof onDelete === 'function' ? ( // dependency graph
             <MenuItem icon={<Delete />} onSelect={onDelete}>
               Delete
             </MenuItem>
-          )}
+          ) : null}
         </MenuList>
       )}
 
       <Tooltip trigger={menuButton} side="bottom" hoverOnly>
         <span
-          css={css(p12Regular, { whiteSpace: 'nowrap', textAlign: 'center' })}
+          css={css([
+            p12Regular,
+            setCssVar('currentTextColor', cssVar('backgroundColor')),
+            { whiteSpace: 'nowrap', textAlign: 'center' },
+          ])}
         >
-          <strong css={css(p12Medium)}>Drag</strong> to move
+          <strong
+            css={css([
+              p12Medium,
+              setCssVar('currentTextColor', cssVar('backgroundColor')),
+            ])}
+          >
+            Drag
+          </strong>{' '}
+          to move
           <br />
-          <strong css={css(p12Medium)}>Click</strong> for options
+          <strong
+            css={css([
+              p12Medium,
+              setCssVar('currentTextColor', cssVar('backgroundColor')),
+            ])}
+          >
+            Click
+          </strong>{' '}
+          for options
         </span>
       </Tooltip>
     </div>

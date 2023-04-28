@@ -4,7 +4,7 @@ import { OpaqueColor } from './color';
 
 type ColorId = Exclude<
   keyof typeof import('./color'),
-  'color' | 'transparency'
+  'color' | 'transparency' | 'hexToOpaqueColor' | 'opaqueColorToHex'
 >;
 
 const wrapperStyle = {
@@ -70,6 +70,7 @@ const colorNames: Record<ColorId, string> = {
   orange800: 'Orange 800',
   orange900: 'Orange 900',
 
+  purple50: 'Purple 50',
   purple100: 'Purple 100',
   purple200: 'Purple 200',
   purple300: 'Purple 300',
@@ -101,6 +102,14 @@ const colorNames: Record<ColorId, string> = {
   blue700: 'Blue 700',
   blue800: 'Blue 800',
   blue900: 'Blue 900',
+
+  dark100: 'Dark 100',
+  dark200: 'Dark 200',
+  dark300: 'Dark 300',
+  dark400: 'Dark 400',
+  dark500: 'Dark 500',
+  dark600: 'Dark 600',
+  dark700: 'Dark 700',
 
   sulu700: 'Color Swatch Sulu 700',
   sulu900: 'Color Swatch Sulu 900',

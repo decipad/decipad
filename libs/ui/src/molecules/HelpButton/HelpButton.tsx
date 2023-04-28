@@ -1,58 +1,63 @@
 import { css } from '@emotion/react';
+import { useContext } from 'react';
+import { ClientEventsContext } from '@decipad/client-events';
 import { Tooltip } from '../../atoms';
 import { QuestionMark } from '../../icons';
-import {
-  cssVar,
-  offBlack,
-  p13Medium,
-  transparency,
-  weakOpacity,
-} from '../../primitives';
+import { cssVar, p13Bold } from '../../primitives';
 
-const styles = css(p13Medium, {
+const styles = css(p13Bold, {
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: '8px',
-  padding: '4px',
+  borderRadius: '6px',
+  padding: '0px 8px 0px 10px',
 
-  backgroundColor: cssVar('backgroundColor'),
+  backgroundColor: cssVar('buttonHoverBackground'),
+  ':hover': {
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+  },
 
   fontWeight: 900,
 });
 
-const innerStyles = css({
+const innerStyles = css(p13Bold, {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
+  color: cssVar('normalTextColor'),
 
   borderRadius: '6px',
   height: '32px',
-  width: '32px',
-  backgroundColor: cssVar('highlightColor'),
-
-  'button:hover > &': {
-    boxShadow: `inset 0 0 0 1px ${transparency(offBlack, weakOpacity).rgba}`,
-  },
+  gap: '6px',
 
   '> svg': {
-    width: '16px',
-    height: '16px',
+    width: '12px',
+    height: '12px',
   },
 });
 
 export const HelpButton = (): ReturnType<React.FC> => {
+  const clientEvent = useContext(ClientEventsContext);
   return (
-    <Tooltip
-      trigger={
-        <button css={styles}>
-          <span css={innerStyles}>
-            <QuestionMark />
-          </span>
-        </button>
-      }
-      align="end"
-    >
-      Help and resources ✨
-    </Tooltip>
+    <span id="HelpButton">
+      <Tooltip
+        trigger={
+          <button
+            css={styles}
+            onClick={() => {
+              clientEvent({
+                type: 'action',
+                action: 'help button clicked',
+              });
+            }}
+          >
+            <span css={innerStyles}>
+              <QuestionMark /> <span>Help</span>
+            </span>
+          </button>
+        }
+        align="end"
+      >
+        Help and resources ✨
+      </Tooltip>
+    </span>
   );
 };

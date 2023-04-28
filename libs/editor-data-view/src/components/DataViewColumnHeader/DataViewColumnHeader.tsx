@@ -3,25 +3,30 @@ import {
   PlateComponent,
   DataViewElement,
   useTEditorRef,
+  TableCellType,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  usePathMutatorCallback,
   useNodePath,
 } from '@decipad/editor-utils';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { Path } from 'slate';
-import { getNodeEntry } from '@udecode/plate';
+import { getNodeEntry, isFirstChild } from '@udecode/plate';
 import { useCallback, useMemo, useRef } from 'react';
-import { getDefined } from '@decipad/utils';
-import { isCellAlignRight } from 'libs/editor-table/src/components';
-import { useDataView, useDragColumn, useDropColumn } from '../../hooks';
-import { availableAggregationTypesForColumnOf } from '../../utils/availableAggregationTypesForColumnOf';
+import {
+  columnAggregationTypes,
+  isCellAlignRight,
+} from '@decipad/editor-table';
+import { useComputer } from '@decipad/react-contexts';
+import { useDataViewActions, useDragColumn, useDropColumn } from '../../hooks';
+import { availableRoundings } from './availableRoundings';
 
-export const DataViewColumnHeader: PlateComponent = ({
+export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   attributes,
   children,
   element,
+  overridePath,
 }) => {
   assertElementType(element, ELEMENT_DATA_VIEW_TH);
   const editor = useTEditorRef();
@@ -30,11 +35,14 @@ export const DataViewColumnHeader: PlateComponent = ({
     element.id,
     'DataViewColumn'
   );
-  const path = getDefined(useNodePath(element));
-  const dataView = useMemo(() => {
-    const dataViewPath = Path.parent(Path.parent(path));
-    return getNodeEntry<DataViewElement>(editor, dataViewPath)[0];
-  }, [editor, path]);
+  const path = useNodePath(element);
+  const actualPath = overridePath ?? path;
+  const dataView: DataViewElement | undefined = useMemo(() => {
+    const dataViewPath = actualPath && Path.parent(Path.parent(actualPath));
+    return (
+      dataViewPath && getNodeEntry<DataViewElement>(editor, dataViewPath)?.[0]
+    );
+  }, [editor, actualPath]);
   const columnHeaderRef = useRef<HTMLTableCellElement>(null);
 
   const [{ isOverCurrent }, connectDropTarget, hoverDirection] = useDropColumn(
@@ -45,33 +53,56 @@ export const DataViewColumnHeader: PlateComponent = ({
     'DataViewColumn'
   );
 
-  const availableAggregations = useMemo(
-    () => [''].concat(availableAggregationTypesForColumnOf(element.cellType)),
-    [element.cellType]
-  );
+  const availableAggregations = useMemo(() => {
+    if (!actualPath || isFirstChild(actualPath)) {
+      // first column: do not present aggregation choices
+      return [];
+    }
+    return columnAggregationTypes(element.cellType as TableCellType).map(
+      (agg) => agg.name
+    );
+  }, [element.cellType, actualPath]);
 
-  const onAggregationChange = useElementMutatorCallback(
+  const onAggregationChange = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'aggregation'
   );
 
-  const { onDeleteColumn } = useDataView({ editor, element: dataView });
+  const { onDeleteColumn } = useDataViewActions(editor, dataView);
 
   const handleColumnDelete = useCallback(() => {
-    if (path) {
-      onDeleteColumn(path);
+    if (actualPath) {
+      onDeleteColumn(actualPath);
     }
-  }, [onDeleteColumn, path]);
+  }, [onDeleteColumn, actualPath]);
+
+  const computer = useComputer();
+  const columnName =
+    computer.getColumnNameDefinedInBlock$.use(element.name) || element.name;
+
+  // roundings
+  const roundings = useMemo(
+    () => (element ? availableRoundings(element.cellType) : []),
+    [element]
+  );
+  const onRoundingChange = usePathMutatorCallback(editor, path, 'rounding');
+
+  if (!columnName) {
+    return null;
+  }
 
   return (
     <UIDataViewColumnHeader
-      name={element.name}
+      name={columnName}
       type={element.cellType}
       attributes={attributes}
       selectedAggregation={element.aggregation}
       availableAggregations={availableAggregations}
-      onAggregationChange={onAggregationChange}
+      onAggregationChange={onAggregationChange as (agg?: string) => void}
+      availableRoundings={roundings}
+      onRoundingChange={onRoundingChange}
+      selectedRounding={element.rounding}
       onDeleteColumn={handleColumnDelete}
       connectDragSource={connectDragSource}
       connectDragPreview={connectDragPreview}
@@ -80,6 +111,7 @@ export const DataViewColumnHeader: PlateComponent = ({
       isOverCurrent={isOverCurrent}
       alignRight={isCellAlignRight(element.cellType)}
       ref={columnHeaderRef}
+      rotate={dataView?.rotate ?? false}
     >
       {children}
     </UIDataViewColumnHeader>

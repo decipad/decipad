@@ -5,22 +5,19 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
-import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
-import { useMemo, useState } from 'react';
 import {
   EditorTableContext,
   EditorTableContextValue,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
-import {
-  MAX_UNCOLLAPSED_TABLE_ROWS,
-  WIDE_MIN_COL_COUNT,
-} from '../../constants';
-import { useTable, useTableActions } from '../../hooks';
-import { useSelectedCells } from './useSelectedCells';
-import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
-import { SmartRow } from '../SmartRow';
+import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
+import { useMemo, useState } from 'react';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableStore } from '../../contexts/tableStore';
+import { useTable, useTableActions } from '../../hooks';
+import { SmartRow } from '../SmartRow';
+import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
+import { useSelectedCells } from './useSelectedCells';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -42,7 +39,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   useSelectedCells();
 
-  const { name, columns, headers, formulas, rowCount } = useTable(element);
+  const { name, columns, headers } = useTable(element);
 
   const blockId = element.id;
 
@@ -50,13 +47,9 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
     return {
       blockId,
       cellTypes: columns.map((col) => col.cellType),
-      columnBlockIds: columns.map((col) =>
-        col.cellType?.kind === 'table-formula'
-          ? formulas.find((f) => f.columnId === col.blockId)?.id ?? ''
-          : col.blockId
-      ),
+      columnBlockIds: columns.map((col) => col.blockId),
     };
-  }, [blockId, columns, formulas]);
+  }, [blockId, columns]);
 
   const tablePath = useNodePath(element);
 
@@ -76,10 +69,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         {...attributes}
         suppressContentEditableWarning
         id={blockId}
+        dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
           <TableDndProvider editor={editor} table={element}>
             <EditorTable
+              id={element.id}
               onChangeIcon={onSaveIcon}
               onChangeColor={onSaveColor}
               onSetCollapsed={onSetCollapsed}
@@ -90,14 +85,8 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
               isCollapsed={element.isCollapsed}
               onAddRow={onAddRow}
               onAddColumn={onAddColumn}
-              columns={columns}
               tableWidth={wideTable ? 'WIDE' : 'SLIM'}
               isSelectingCell={!!selectedCells}
-              hiddenRowCount={
-                element.isCollapsed
-                  ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
-                  : 0
-              }
               smartRow={
                 <SmartRow
                   onAggregationTypeNameChange={onChangeColumnAggregation}
@@ -105,6 +94,7 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
                   tableName={name}
                   tablePath={tablePath}
                   columns={columns}
+                  element={element}
                 />
               }
             >

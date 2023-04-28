@@ -3,11 +3,13 @@ import { ComponentProps } from 'react';
 import { NotebookAvatars } from './NotebookAvatars';
 
 const args: ComponentProps<typeof NotebookAvatars> = {
+  notebook: {} as any,
   usersWithAccess: [
     {
       user: {
         id: '0',
         name: 'Doe John',
+        email: 'dough@nar.com',
       },
       permission: 'READ',
     },
@@ -15,6 +17,7 @@ const args: ComponentProps<typeof NotebookAvatars> = {
       user: {
         id: '0',
         name: 'John Doe',
+        email: 'foo@nar.com',
       },
       permission: 'ADMIN',
     },

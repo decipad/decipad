@@ -3,29 +3,61 @@ import { useToast } from '@decipad/toast';
 import {
   Dashboard,
   DashboardSidebarPlaceholder,
+  NotebookListItem,
   NotebookListPlaceholder,
+  TColorKeys,
+  TColorStatus,
   TopbarPlaceholder,
+  DashboardPlaceholder,
+  WorkspaceMembersProps,
 } from '@decipad/ui';
-import { TColorStatus } from 'libs/ui/src/atoms/ColorStatus/ColorStatus';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
-import { FC, lazy, useCallback, useMemo, useState } from 'react';
-import { Outlet, Route, Routes, useNavigate } from 'react-router-dom';
-import { loadNotebooks } from '../../App';
 import {
+  ComponentProps,
+  FC,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  matchPath,
+  Outlet,
+  Route,
+  Routes,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import { useIntercom } from 'react-use-intercom';
+import {
+  useChangeWorkspaceAccessLevelMutation,
   useCreateNotebookMutation,
+  useCreateSectionMutation,
   useCreateWorkspaceMutation,
   useDeleteNotebookMutation,
+  useDeleteSectionMutation,
   useDeleteWorkspaceMutation,
   useDuplicateNotebookMutation,
   useGetWorkspacesQuery,
   useImportNotebookMutation,
+  useMoveNotebookMutation,
   useRenameWorkspaceMutation,
+  useSetUsernameMutation,
+  useShareWorkspaceWithEmailMutation,
+  useUnarchiveNotebookMutation,
+  useUnshareWorkspaceWithUserMutation,
+  useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
-} from '../../graphql';
+  useUpdateSectionAddNotebookMutation,
+  useUpdateSectionMutation,
+  useUpdateUserMutation,
+  useUserQuery,
+} from '@decipad/graphql-client';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { exportNotebook } from '../../utils/exportNotebook';
-import { parseIconColorFromIdentifier } from '../../utils/parseIconColorFromIdentifier';
+import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
+import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -43,32 +75,127 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
+const loadEditUserModal = () =>
+  import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
+const EditUserModal = lazy(loadEditUserModal);
+
+export const loadNotebooks = () =>
+  import(/* webpackChunkName: "notebooks" */ '../../notebooks/Notebooks');
 
 // prefetch
 loadTopbar().then(loadNotebookList).then(loadSidebar);
 
-const workspaceCtaDismissKey = 'workspace-cta-dismiss';
-
 const Workspace: FC = () => {
-  const { workspaceId } = useRouteParams(workspaces({}).workspace);
-  const navigate = useNavigate();
-  const { data: session } = useSession();
-  const toast = useToast();
-  const [result] = useGetWorkspacesQuery();
+  const { show, showNewMessage } = useIntercom();
 
-  const createNotebook = useCreateNotebookMutation()[1];
-  const deleteNotebook = useDeleteNotebookMutation()[1];
-  const duplicateNotebook = useDuplicateNotebookMutation()[1];
-  const importNotebook = useImportNotebookMutation()[1];
-  const createWorkspace = useCreateWorkspaceMutation()[1];
-  const renameWorkspace = useRenameWorkspaceMutation()[1];
-  const deleteWorkspace = useDeleteWorkspaceMutation()[1];
-  const changeNotebookStatus = useUpdateNotebookStatusMutation()[1];
+  const showFeedback = useCallback(() => {
+    show();
+    showNewMessage();
+  }, [show, showNewMessage]);
+
+  const { workspaceId } = useRouteParams(workspaces({}).workspace);
+  const currentWorkspaceRoute = workspaces({}).workspace({
+    workspaceId,
+  });
+  const navigate = useNavigate();
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const { params } = (maybeWorkspaceFolder &&
+    matchPath(
+      currentWorkspaceRoute.section.templateWithQuery,
+      `/${maybeWorkspaceFolder}`
+    )) || { params: { sectionId: null } };
+  const sectionId = params?.sectionId;
+  const isArchivePage = maybeWorkspaceFolder === 'archived';
+  const isSharedPage = maybeWorkspaceFolder === 'shared';
+
+  const { data: session } = useSession();
+  const { data: user } = useUserQuery()[0];
+
+  const toast = useToast();
+
+  const [userSettings, setUserSettings] = useState(false);
+
+  const [name, setName] = useState(user?.self?.name || '');
+  const [username, setUsername] = useState(user?.self?.username || '');
+  const [description, setDescription] = useState(user?.self?.description || '');
+  const [result, refetch] = useGetWorkspacesQuery({
+    requestPolicy: 'network-only',
+  });
+
+  const createNotebook = useMutationResultHandler(
+    useCreateNotebookMutation()[1],
+    'Failed to create notebook'
+  );
+  const deleteNotebook = useMutationResultHandler(
+    useUpdateNotebookArchiveMutation()[1],
+    'Failed to remove notebook'
+  ); // soft delete
+  const finalDeleteNotebook = useMutationResultHandler(
+    useDeleteNotebookMutation()[1],
+    'Failed to remove notebook'
+  );
+  const duplicateNotebook = useMutationResultHandler(
+    useDuplicateNotebookMutation()[1],
+    'Failed to duplicate notebook'
+  );
+  const moveNotebook = useMutationResultHandler(
+    useMoveNotebookMutation()[1],
+    'Failed to move notebook to workspace.'
+  );
+  const importNotebook = useMutationResultHandler(
+    useImportNotebookMutation()[1],
+    'Failed to import notebook.'
+  );
+  const createWorkspace = useMutationResultHandler(
+    useCreateWorkspaceMutation()[1],
+    'Failed to create workspace'
+  );
+  const renameWorkspace = useMutationResultHandler(
+    useRenameWorkspaceMutation()[1],
+    'Failed to rename workspace'
+  );
+  const deleteWorkspace = useMutationResultHandler(
+    useDeleteWorkspaceMutation()[1],
+    'Failed to remove workspace'
+  );
+  const changeNotebookStatus = useMutationResultHandler(
+    useUpdateNotebookStatusMutation()[1]
+  );
+  const updateUser = useMutationResultHandler(
+    useUpdateUserMutation()[1],
+    'Failed to save user'
+  );
+  const setUsernameMutation = useMutationResultHandler(
+    useSetUsernameMutation()[1],
+    'Could not change your username'
+  );
+  const unarchiveNotebook = useMutationResultHandler(
+    useUnarchiveNotebookMutation()[1]
+  );
+  const createSection = useMutationResultHandler(
+    useCreateSectionMutation()[1],
+    'Failed to create section'
+  );
+  const deleteSection = useMutationResultHandler(
+    useDeleteSectionMutation()[1],
+    'Failed to remove section'
+  );
+  const editSection = useMutationResultHandler(
+    useUpdateSectionMutation()[1],
+    'Failed to save section'
+  );
+  const movePadToSection = useMutationResultHandler(
+    useUpdateSectionAddNotebookMutation()[1],
+    'Failed to move notebook to section'
+  );
 
   const signoutCallback = useCallback(() => {
     // Checklist show is stored in db, no longer needed on logout.
     // Because after any refresh it persists.
-    signOut();
+
+    signOut({ redirect: false }).then(() => {
+      window.location.pathname = '/';
+    });
   }, []);
 
   const [ctaDismissed, setCtaDismissed] = useState(
@@ -79,246 +206,474 @@ const Workspace: FC = () => {
     setCtaDismissed(true);
   }, []);
 
-  const { data: workspaceData } = result;
+  const { data: workspaceData, fetching: isFetching } = result;
+  const fetching = isFetching || !workspaceData;
 
   const currentWorkspace = useMemo(
     () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
     [workspaceData?.workspaces, workspaceId]
   );
-  if (!currentWorkspace || !session) {
+
+  const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
+    useMemo(() => {
+      const sections = currentWorkspace?.sections || [];
+
+      if (isArchivePage) return { type: 'archived', sections };
+      if (isSharedPage) return { type: 'shared', sections };
+
+      return {
+        type: sectionId ? 'section' : 'workspace',
+        sections,
+      };
+    }, [isArchivePage, isSharedPage, sectionId, currentWorkspace]);
+
+  const filterNotebooks = useMemo(() => {
+    return filterPads({ page: pageInfo.type });
+  }, [pageInfo]);
+
+  useEffect(() => {
+    if (!isSharedPage) return;
+
+    refetch();
+  }, [refetch, isSharedPage]);
+
+  const allSectionNotebooks = useMemo(
+    () =>
+      currentWorkspace?.sections
+        .find((sct) => sct.id === sectionId)
+        ?.pads?.filter(filterNotebooks)
+        .map(makeIcons),
+    [currentWorkspace?.sections, filterNotebooks, sectionId]
+  );
+
+  const allNotebooks = useMemo(
+    () =>
+      sortBy(
+        currentWorkspace?.pads?.items,
+        (item) => -Date.parse(item.createdAt)
+      )
+        .filter(filterNotebooks)
+        .map(makeIcons),
+    [currentWorkspace?.pads?.items, filterNotebooks]
+  );
+
+  const sharedNotebooks = useMemo(
+    () =>
+      sortBy(
+        workspaceData?.padsSharedWithMe?.items,
+        (item) => -Date.parse(item.createdAt)
+      ).map(makeIcons),
+    [workspaceData?.padsSharedWithMe?.items]
+  );
+
+  const [, shareWorkspace] = useShareWorkspaceWithEmailMutation();
+  const [, unshareWorkspace] = useUnshareWorkspaceWithUserMutation();
+  const [, changeWorkspaceAccess] = useChangeWorkspaceAccessLevelMutation();
+
+  const showNotebooks = useMemo(
+    () =>
+      isSharedPage
+        ? sharedNotebooks
+        : sectionId
+        ? allSectionNotebooks && allSectionNotebooks.length > 0
+          ? allSectionNotebooks
+          : []
+        : allNotebooks,
+    [
+      allNotebooks,
+      allSectionNotebooks,
+      sharedNotebooks,
+      isSharedPage,
+      sectionId,
+    ]
+  );
+
+  const workspaceMembers: WorkspaceMembersProps | null = useMemo(
+    () =>
+      !currentWorkspace
+        ? null
+        : {
+            workspaceId: currentWorkspace.id,
+            workspaceMembers: [
+              ...(currentWorkspace.access?.users ?? []),
+              ...(currentWorkspace.access?.roles?.flatMap((access) =>
+                access.role.users?.map((roleUser) => ({
+                  permission: access.permission,
+                  user: roleUser,
+                  canComment: true,
+                }))
+              ) ?? []),
+            ],
+            currentUserId: session?.user?.id,
+
+            onInvite: async (id, email, permissionType) =>
+              shareWorkspace({
+                workspaceId: id,
+                email,
+                permissionType: permissionType as any,
+                canComment: true,
+              })
+                .catch((err) => {
+                  console.error('Failed to share workspace. Error:', err);
+                  toast('Failed to share workspace.', 'error');
+                })
+                .then(() => {}),
+            onRevoke: async (id, userId) =>
+              unshareWorkspace({
+                workspaceId: id,
+                userId,
+              })
+                .catch((err) => {
+                  console.error(
+                    'Failed to revoke workspace access. Error:',
+                    err
+                  );
+                  toast('Failed to revoke workspace access.', 'error');
+                })
+                .then(() => {}),
+            onPermissionChange: async (id, userId, email, permissionType) =>
+              changeWorkspaceAccess({
+                workspaceId: id,
+                userId,
+                email,
+                permissionType: permissionType as any,
+                canComment: true,
+              })
+                .catch((err) => {
+                  console.error(
+                    'Failed to change workspace permission. Error:',
+                    err
+                  );
+                  toast('Failed to change workspace permission.', 'error');
+                })
+                .then(() => {}),
+          },
+    [
+      currentWorkspace,
+      shareWorkspace,
+      unshareWorkspace,
+      changeWorkspaceAccess,
+      session?.user?.id,
+      toast,
+    ]
+  );
+
+  if (fetching) {
+    return <DashboardPlaceholder />;
+  }
+
+  if (!currentWorkspace || !workspaceMembers || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
-  const currentWorkspaceRoute = workspaces({}).workspace({
-    workspaceId,
-  });
-
-  const allNotebooks = sortBy(
-    currentWorkspace?.pads?.items,
-    (item) => -Date.parse(item.createdAt)
-  ).map((notebook) => {
-    const { icon = 'Rocket', iconColor = 'Catskill' } =
-      parseIconColorFromIdentifier(notebook?.icon);
-    const status: string = notebook?.status || 'No Status';
-
-    return {
-      ...notebook,
-      icon,
-      iconColor,
-      status: status as TColorStatus,
-      onExport: exportNotebook(notebook.id),
-      creationDate: new Date(notebook.createdAt),
-    };
-  });
-
-  const allOtherWorkspaces = workspaceData?.workspaces.filter(
-    (w) => w.id !== workspaceId
-  );
-
   const handleCreateNotebook = async () => {
-    try {
-      const { data: createdNotebookData, error } = await createNotebook({
-        workspaceId,
-        name: 'My notebook title',
-      });
-      if (error) {
-        console.error('Failed to create notebook. Error:', error);
-        toast('Failed to create notebook.', 'error');
-      } else if (!createdNotebookData) {
-        console.error('Failed to create notebook. Received empty response.');
-        toast('Failed to create notebook.', 'error');
-      } else {
-        navigate(
-          notebooks({}).notebook({ notebook: createdNotebookData.createPad }).$
-        );
-      }
-    } catch (err) {
-      console.error('Failed to create notebook. Error:', err);
-      toast('Failed to create notebook.', 'error');
+    const args = {
+      workspaceId,
+      sectionId,
+      name: 'My notebook title',
+    };
+
+    const createdNotebookData = await createNotebook(args);
+    if (createdNotebookData != null) {
+      navigate(
+        notebooks({}).notebook({
+          notebook: createdNotebookData.createPad,
+        }).$
+      );
     }
   };
 
-  return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <LazyRoute title={currentWorkspace.name}>
-            <Dashboard
-              sidebar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<DashboardSidebarPlaceholder />}
-                >
-                  <Sidebar
-                    Heading="h1"
-                    activeWorkspace={{
-                      ...currentWorkspace,
-                      numberOfMembers: 1,
-                    }}
-                    otherWorkspaces={
-                      allOtherWorkspaces?.map((workspace) => ({
-                        ...workspace,
-                        href: workspaces({}).workspace({
-                          workspaceId: workspace.id,
-                        }).$,
-                        numberOfMembers: 1,
-                      })) ?? []
-                    }
-                    onCreateWorkspace={() =>
-                      navigate(currentWorkspaceRoute.createNew({}).$)
-                    }
-                    onEditWorkspace={(id) => {
-                      navigate(
-                        workspaces({}).workspace({ workspaceId: id }).edit({}).$
-                      );
-                    }}
-                    onPointerEnter={() =>
-                      loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
-                    }
-                  />
-                </Frame>
-              }
-              topbar={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<TopbarPlaceholder />}
-                >
-                  <Topbar
-                    name={session.user.name || 'Me'}
-                    email={session.user.email || 'me@example.com'}
-                    numberOfNotebooks={currentWorkspace.pads.items.length}
-                    onCreateNotebook={handleCreateNotebook}
-                    onLogout={signoutCallback}
-                    onPointerEnter={loadNotebooks}
-                  />
-                </Frame>
-              }
-              notebookList={
-                <Frame
-                  Heading="h1"
-                  title={null}
-                  suspenseFallback={<NotebookListPlaceholder />}
-                >
-                  <NotebookList
-                    Heading="h1"
-                    notebooks={allNotebooks}
-                    onCreateNotebook={handleCreateNotebook}
-                    onDelete={(id) =>
-                      deleteNotebook({ id }).catch((err) => {
-                        console.error('Failed to delete notebook. Error:', err);
-                        toast('Failed to delete notebook.', 'error');
-                      })
-                    }
-                    onDuplicate={(id) =>
-                      duplicateNotebook({
-                        id,
-                        targetWorkspace: workspaceId,
-                      }).catch((err) => {
-                        console.error(
-                          'Failed to duplicate notebook. Error:',
-                          err
-                        );
-                        toast('Failed to duplicate notebook.', 'error');
-                      })
-                    }
-                    onChangeStatus={(id, status: TColorStatus) => {
-                      changeNotebookStatus({
-                        id,
-                        status,
-                      }).catch((err) => {
-                        console.error('Failed to change status. Error:', err);
-                        toast('Failed to change notebook status', 'error');
-                      });
-                    }}
-                    onImport={(source) =>
-                      importNotebook({ workspaceId, source }).catch((err) => {
-                        console.error('Failed to import notebook. Error:', err);
-                        toast('Failed to import notebook.', 'error');
-                      })
-                    }
-                    onCTADismiss={onCTADismiss}
-                    showCTA={!ctaDismissed}
-                    onPointerEnter={loadNotebooks}
-                  />
-                </Frame>
-              }
-            />
-            <Outlet />
-          </LazyRoute>
+  const allWorkspaces =
+    workspaceData?.workspaces?.map((workspace) => ({
+      ...workspace,
+      href: workspaces({}).workspace({
+        workspaceId: workspace.id,
+      }).$,
+      numberOfMembers: 1,
+    })) ?? [];
+
+  const sidebarWrapper = (
+    <Frame
+      Heading="h1"
+      title={null}
+      suspenseFallback={<DashboardSidebarPlaceholder />}
+    >
+      <Sidebar
+        showFeedback={showFeedback}
+        Heading="h1"
+        name={user?.self?.name || 'Me'}
+        email={session.user?.email || 'me@example.com'}
+        onLogout={signoutCallback}
+        activeWorkspace={{
+          ...currentWorkspace,
+          numberOfMembers: 1,
+        }}
+        allWorkspaces={allWorkspaces}
+        onCreateWorkspace={() =>
+          navigate(currentWorkspaceRoute.createNew({}).$)
         }
-      >
-        <Route
-          path={currentWorkspaceRoute.createNew.template}
-          element={
-            <CreateWorkspaceModal
-              Heading="h2"
-              closeHref={currentWorkspaceRoute.$}
-              onCreate={(name) => {
-                createWorkspace({ name })
-                  .then((res) => {
-                    if (res.data) {
-                      navigate(
-                        workspaces({}).workspace({
-                          workspaceId: res.data.createWorkspace.id,
-                        }).$
-                      );
-                    } else {
-                      console.error(
-                        'Failed to create workspace. Received empty response.',
-                        res
-                      );
-                      toast('Failed to create workspace.', 'error');
-                    }
-                  })
-                  .catch((err) => {
-                    console.error('Failed to create workspace. Error:', err);
-                    toast('Failed to create workspace.', 'error');
-                  });
-              }}
-            />
-          }
-        />
-        <Route
-          path={currentWorkspaceRoute.edit.template}
-          element={
-            <EditWorkspaceModal
-              Heading="h1"
-              name={currentWorkspace.name}
-              allowDelete={
-                workspaceData?.workspaces &&
-                workspaceData?.workspaces?.length > 1
+        onEditWorkspace={(id) => {
+          navigate(workspaces({}).workspace({ workspaceId: id }).edit({}).$);
+        }}
+        onClickWorkspace={(id) => {
+          navigate(workspaces({}).workspace({ workspaceId: id }).$);
+        }}
+        onCreateSection={createSection}
+        onUpdateSection={editSection}
+        onDeleteSection={(sId: string) => {
+          deleteSection({
+            workspaceId,
+            sectionId: sId,
+          })
+            .then((res) => {
+              if (res) {
+                toast('Section removed', 'success');
               }
-              closeHref={currentWorkspaceRoute.$}
-              onRename={(newName) =>
-                renameWorkspace({ id: currentWorkspace.id, name: newName })
-                  .then(() => {
+            })
+            .catch((err) => {
+              console.error('Failed to remove section. Error:', err);
+              toast('Failed to remove section.', 'error');
+            });
+        }}
+        onPointerEnter={() =>
+          loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
+        }
+        onOpenSettings={setUserSettings}
+      />
+    </Frame>
+  );
+
+  const topBarWrapper = (
+    <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
+      <Topbar
+        onCreateNotebook={handleCreateNotebook}
+        onPointerEnter={loadNotebooks}
+      />
+    </Frame>
+  );
+
+  const notebookListWrapper = (
+    <Frame
+      Heading="h1"
+      title={null}
+      suspenseFallback={<NotebookListPlaceholder />}
+    >
+      <NotebookList
+        Heading="h1"
+        notebooks={showNotebooks}
+        page={pageInfo}
+        mainWorkspaceRoute={!maybeWorkspaceFolder}
+        onCreateNotebook={handleCreateNotebook}
+        otherWorkspaces={allWorkspaces.filter(
+          (workspace) => workspace.id !== currentWorkspace.id
+        )}
+        onMoveToSection={(pId, sId) => {
+          return movePadToSection({ sectionId: sId, notebookId: pId }).catch(
+            (err) => {
+              console.error(`Failed to add notebook to section. Error:`, err);
+              toast('Failed to add notebook to section', 'error');
+            }
+          );
+        }}
+        onDelete={(id) => {
+          const fn =
+            pageInfo.type === 'archived' ? finalDeleteNotebook : deleteNotebook;
+          return fn({ id }).catch((err) => {
+            console.error(
+              `Failed to ${
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
+              } notebook. Error:`,
+              err
+            );
+            toast(
+              `Failed to ${
+                pageInfo.type === 'archived' ? 'delete' : 'archive'
+              } notebook`,
+              'error'
+            );
+          });
+        }}
+        onDuplicate={(id) =>
+          duplicateNotebook({
+            id,
+            targetWorkspace: workspaceId,
+          }).catch((err) => {
+            console.error('Failed to duplicate notebook. Error:', err);
+            toast('Failed to duplicate notebook.', 'error');
+          })
+        }
+        onMoveToWorkspace={async (id, targetWorkspaceId) => {
+          await moveNotebook({ id, workspaceId: targetWorkspaceId });
+        }}
+        onChangeStatus={(id, st: TColorStatus) => {
+          if (TColorKeys.includes(st)) {
+            changeNotebookStatus({
+              id,
+              status: st,
+            }).catch((err) => {
+              console.error('Failed to change status. Error:', err);
+              toast('Failed to change notebook status', 'error');
+            });
+          } else {
+            console.error(
+              `Bad status. Error: ${st} is not valid ${JSON.stringify(
+                TColorKeys,
+                null,
+                2
+              )}`
+            );
+            toast('Failed to change notebook status', 'error');
+          }
+        }}
+        onImport={(source) =>
+          importNotebook({ workspaceId, source }).catch((err) => {
+            console.error('Failed to import notebook. Error:', err);
+            toast('Failed to import notebook.', 'error');
+          })
+        }
+        onUnarchive={(id: string) =>
+          unarchiveNotebook({
+            id,
+          }).catch((err) => {
+            console.error('Failed to un-archive notebook. Error:', err);
+            toast('Failed to move notebook to all notebooks.', 'error');
+          })
+        }
+        onCTADismiss={onCTADismiss}
+        showCTA={!ctaDismissed}
+        onPointerEnter={loadNotebooks}
+      />
+    </Frame>
+  );
+
+  return (
+    <>
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <LazyRoute title={currentWorkspace.name}>
+              <Dashboard
+                sidebar={sidebarWrapper}
+                topbar={topBarWrapper}
+                notebookList={notebookListWrapper}
+              />
+              <Outlet />
+            </LazyRoute>
+          }
+        >
+          <Route
+            path={currentWorkspaceRoute.section.templateWithQuery}
+            element={<></>}
+          />
+          <Route
+            path={currentWorkspaceRoute.archived.template}
+            element={<></>}
+          />
+          <Route path={currentWorkspaceRoute.shared.template} element={<></>} />
+          <Route
+            path={currentWorkspaceRoute.createNew.template}
+            element={
+              <CreateWorkspaceModal
+                Heading="h2"
+                closeHref={currentWorkspaceRoute.$}
+                onCreate={async (workspaceName) => {
+                  const data = await createWorkspace({ name: workspaceName });
+                  if (data) {
+                    navigate(
+                      workspaces({}).workspace({
+                        workspaceId: data.createWorkspace.id,
+                      }).$
+                    );
+                  }
+                }}
+              />
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.edit.template}
+            element={
+              <EditWorkspaceModal
+                Heading="h1"
+                workspaceMembers={workspaceMembers}
+                name={currentWorkspace.name}
+                allowDelete={
+                  workspaceData?.workspaces &&
+                  workspaceData?.workspaces?.length > 1
+                }
+                closeHref={currentWorkspaceRoute.$}
+                onRename={async (newName) => {
+                  const success = await renameWorkspace({
+                    id: currentWorkspace.id,
+                    name: newName,
+                  });
+                  if (success) {
                     navigate(currentWorkspaceRoute.$);
-                  })
-                  .catch((err) => {
-                    console.error('Failed to rename workspace. Error:', err);
-                    toast('Failed to rename workspace.', 'error');
-                  })
-              }
-              onDelete={() => {
-                navigate(workspaces({}).$);
-                return deleteWorkspace({ id: currentWorkspace.id })
-                  .then(() => {
-                    toast('Workspace deleted.', 'success');
-                  })
-                  .catch((err) => {
-                    console.error('Failed to delete workspace. Error:', err);
-                    toast('Failed to delete workspace.', 'error');
+                  }
+                }}
+                onDelete={async () => {
+                  navigate(workspaces({}).$);
+                  const success = await deleteWorkspace({
+                    id: currentWorkspace.id,
                   });
-              }}
-            />
-          }
+                  if (success) {
+                    toast('Workspace deleted.', 'success');
+                    navigate('/');
+                  }
+                }}
+              />
+            }
+          />
+        </Route>
+        <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
+      </Routes>
+      <div style={{ display: userSettings ? 'block' : 'none' }}>
+        <EditUserModal
+          name={name}
+          username={username}
+          description={description}
+          // closeHref={currentWorkspaceRoute.$}
+          onClose={() => setUserSettings(false)}
+          onChangeName={(newName) => {
+            setName(newName);
+            updateUser({
+              props: {
+                name: newName,
+              },
+            }).catch((err) => {
+              console.error('Failed to update user. Error:', err);
+              toast('Could not change your name', 'error');
+            });
+          }}
+          onChangeUsername={async (newUsername) => {
+            const data = await setUsernameMutation({
+              props: {
+                username: newUsername,
+              },
+            });
+            if (data) {
+              const { setUsername: usenameChangeSuccessful } = data;
+              if (usenameChangeSuccessful) {
+                toast(`You are now ${newUsername}`, 'success');
+                setUsername(newUsername);
+              } else {
+                toast(`Username ${newUsername} is already taken`, 'error');
+              }
+            }
+          }}
+          onChangeDescription={async (newDescription) => {
+            const data = await updateUser({
+              props: {
+                description: newDescription,
+              },
+            });
+            if (data) {
+              setDescription(newDescription);
+            }
+          }}
         />
-      </Route>
-      <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
-    </Routes>
+      </div>
+    </>
   );
 };
 export default Workspace;

@@ -4,14 +4,18 @@ import {
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
 import { TEditor } from '@udecode/plate';
+import { noop } from 'lodash';
+import { Computer } from '@decipad/computer';
 import { commitPotentialFormula } from './PotentialFormulaHighlight';
 import { createInlineNumberPlugin } from '../../MagicNumber/createInlineNumberPlugin';
 
 let editor: TEditor;
+let computer: Computer;
 beforeEach(() => {
   editor = createTPlateEditor({
     plugins: [createInlineNumberPlugin()],
   });
+  computer = new Computer();
 });
 
 it('turns a decoration into a magic number and a code line', () => {
@@ -24,6 +28,7 @@ it('turns a decoration into a magic number and a code line', () => {
 
   commitPotentialFormula(
     editor as any,
+    computer,
     [0, 0],
     {
       [DECORATE_POTENTIAL_FORMULA]: true,
@@ -31,23 +36,44 @@ it('turns a decoration into a magic number and a code line', () => {
       location: { anchor: 3, focus: 8 },
     },
     'inline',
+    noop,
     'id-of-thingy'
   );
 
   expect(editor.children.length).toBeLessThan(3);
 
   // It has code line in the end
-  expect(editor.children[1]).toMatchInlineSnapshot(`
+  expect(editor.children[1]).toMatchInlineSnapshot(
+    {
+      children: [{ id: expect.any(String) }, { id: expect.any(String) }],
+    },
+    `
     Object {
       "children": Array [
         Object {
-          "text": "1 + 1",
+          "children": Array [
+            Object {
+              "text": "Unnamed1",
+            },
+          ],
+          "id": Any<String>,
+          "type": "structured_varname",
+        },
+        Object {
+          "children": Array [
+            Object {
+              "text": "1 + 1",
+            },
+          ],
+          "id": Any<String>,
+          "type": "code_line_v2_code",
         },
       ],
       "id": "id-of-thingy",
-      "type": "code_line",
+      "type": "code_line_v2",
     }
-  `);
+  `
+  );
 
   // It has an inline element instead of an expression
   expect(editor.children[0]).toMatchInlineSnapshot(

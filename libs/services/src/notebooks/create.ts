@@ -6,17 +6,18 @@ import {
 } from '@decipad/backendtypes';
 import { nanoid } from 'nanoid';
 import tables from '@decipad/tables';
+import { timestamp } from '@decipad/backend-utils';
 import { create as createResourcePermission } from '../permissions';
-import timestamp from '../utils/timestamp';
 
 export async function create(
   workspaceId: ID,
   pad: PadInput,
-  user: TableRecordIdentifier
+  user: TableRecordIdentifier,
+  padId?: string
 ): Promise<PadRecord> {
   const newPad = {
     ...pad,
-    id: nanoid(),
+    id: padId ?? nanoid(),
     workspace_id: workspaceId,
     createdAt: timestamp(),
   };

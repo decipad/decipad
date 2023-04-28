@@ -6,13 +6,17 @@ import {
   DataViewHeader,
   DataViewHeaderRowElement,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback, withPath } from '@decipad/editor-utils';
+import {
+  usePathMutatorCallback,
+  withPath,
+  insertNodes,
+  useNodePath,
+} from '@decipad/editor-utils';
 import { useCallback, useMemo } from 'react';
 import {
   deleteText,
   findNodePath,
   getNode,
-  insertNodes,
   isText,
   setNodes,
   withoutNormalizing,
@@ -22,14 +26,9 @@ import {
 } from '@udecode/plate';
 import { SerializedType } from '@decipad/computer';
 import { nanoid } from 'nanoid';
-import { dequal } from 'dequal';
 import { Observable, Subject } from 'rxjs';
 import { Path } from 'slate';
-
-interface Column {
-  name: string;
-  type: SerializedType;
-}
+import { Column } from '../types';
 
 export interface TableActions {
   onDelete: () => void;
@@ -43,7 +42,7 @@ export interface TableActions {
 
 export const useDataViewActions = (
   editor: MyEditor,
-  element: DataViewElement
+  element: DataViewElement | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
@@ -57,16 +56,11 @@ export const useDataViewActions = (
     [editor, element]
   );
 
-  const onVariableNameChange = useElementMutatorCallback(
-    editor,
-    element,
-    'varName'
-  );
-
   const setDataColumns = useCallback(
     (columns: Column[]) => {
-      const headerRow: DataViewHeaderRowElement | null = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow: DataViewHeaderRowElement | undefined =
+        element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
       if (!headerRowPath) {
         return;
       }
@@ -74,35 +68,87 @@ export const useDataViewActions = (
         headerRow.children.filter((node) => !isText(node));
 
       withoutNormalizing(editor, () => {
+        const setColumnTypes = () => {
+          if (!existingColumns) {
+            return;
+          }
+          for (const existingColumn of existingColumns) {
+            const matchingDataColumn = columns.find((column) =>
+              column.blockId != null
+                ? column.blockId === existingColumn.name
+                : column.name === existingColumn.name
+            );
+            const columnPath = findNodePath(editor, existingColumn);
+            if (
+              matchingDataColumn &&
+              columnPath &&
+              hasNode(editor, columnPath)
+            ) {
+              if (
+                matchingDataColumn.type.kind !== 'anything' &&
+                matchingDataColumn.type.kind !== 'type-error' &&
+                existingColumn.cellType.kind !== matchingDataColumn.type.kind
+              ) {
+                setNodes<DataViewHeader>(
+                  editor,
+                  {
+                    cellType: matchingDataColumn.type,
+                    aggregation: undefined,
+                    rounding: undefined,
+                  },
+                  { at: columnPath }
+                );
+              }
+            }
+          }
+        };
+        if (editor.withoutCapturingUndo) {
+          editor.withoutCapturingUndo(setColumnTypes);
+        } else {
+          setColumnTypes();
+        }
+      });
+    },
+    [editor, element?.children]
+  );
+
+  const path = useNodePath(element);
+  const setVarName = usePathMutatorCallback(editor, path, 'varName');
+
+  const clearColumns = useCallback(() => {
+    if (!editor.withoutCapturingUndo) {
+      return;
+    }
+    editor.withoutCapturingUndo(() => {
+      withoutNormalizing(editor, () => {
+        const headerRow = element?.children[1];
+        const headerRowPath = headerRow && findNodePath(editor, headerRow);
+        if (!headerRowPath) {
+          return;
+        }
+        const existingColumns: DataViewHeader[] | undefined =
+          headerRow.children.filter((node) => !isText(node));
         if (!existingColumns) {
           return;
         }
         for (const existingColumn of existingColumns) {
-          const matchingDataColumn = columns.find(
-            (column) => column.name === existingColumn.name
-          );
           const columnPath = findNodePath(editor, existingColumn);
-          // remove columns not present
-          if (!matchingDataColumn) {
-            if (columnPath && hasNode(editor, columnPath)) {
-              removeNodes(editor, { at: columnPath });
-            }
-          } else if (columnPath && hasNode(editor, columnPath)) {
-            if (!dequal(existingColumn.cellType, matchingDataColumn.type)) {
-              setNodes<DataViewHeader>(
-                editor,
-                {
-                  cellType: matchingDataColumn.type,
-                  aggregation: undefined,
-                },
-                { at: columnPath }
-              );
-            }
+          if (columnPath && hasNode(editor, columnPath)) {
+            removeNodes(editor, { at: columnPath });
           }
         }
       });
+    });
+  }, [editor, element?.children]);
+
+  const onVariableNameChange = useCallback(
+    (varName: string) => {
+      withoutNormalizing(editor, () => {
+        clearColumns();
+        setVarName(varName);
+      });
     },
-    [editor, element.children]
+    [clearColumns, editor, setVarName]
   );
 
   const onMoveColumn = useCallback(
@@ -110,8 +156,8 @@ export const useDataViewActions = (
       if (fromColIndex === toColIndex) {
         return;
       }
-      const headerRow = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow = element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
       if (headerRowPath) {
         const fromPath = [...headerRowPath, fromColIndex];
         const toPath = [...headerRowPath, toColIndex];
@@ -123,13 +169,13 @@ export const useDataViewActions = (
         }
       }
     },
-    [columnChanges$, editor, element.children]
+    [columnChanges$, editor, element?.children]
   );
 
   const onInsertColumn = useCallback(
     (columnName: string, serializedType: SerializedType) => {
-      const headerRow = element.children[1];
-      const headerRowPath = findNodePath(editor, headerRow);
+      const headerRow = element?.children[1];
+      const headerRowPath = headerRow && findNodePath(editor, headerRow);
 
       if (headerRowPath) {
         const maybeRemoveFirstText = () => {
@@ -147,7 +193,7 @@ export const useDataViewActions = (
           if (maybeRemoveFirstText()) {
             childLength -= 1;
           }
-          const path = [...headerRowPath, childLength];
+          const newColumnPath = [...headerRowPath, childLength];
           insertNodes(
             editor,
             {
@@ -157,12 +203,12 @@ export const useDataViewActions = (
               name: columnName,
               children: [{ text: '' }],
             },
-            { at: path }
+            { at: newColumnPath }
           );
         });
       }
     },
-    [editor, element.children]
+    [editor, element?.children]
   );
 
   const onDeleteColumn = useCallback(
@@ -179,6 +225,9 @@ export const useDataViewActions = (
     onMoveColumn,
     onInsertColumn,
     onDeleteColumn,
-    columnChanges$: columnChanges$.asObservable(),
+    columnChanges$: useMemo(
+      () => columnChanges$.asObservable(),
+      [columnChanges$]
+    ),
   };
 };

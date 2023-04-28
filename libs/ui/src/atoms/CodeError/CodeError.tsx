@@ -4,14 +4,7 @@ import { css } from '@emotion/react';
 import { FC, useContext } from 'react';
 import { Tooltip } from '..';
 import { Warning } from '../../icons';
-import {
-  p12Medium,
-  p12Regular,
-  red100,
-  red500,
-  setCssVar,
-  white,
-} from '../../primitives';
+import { red100, red500, setCssVar } from '../../primitives';
 import { Anchor } from '../../utils';
 
 const iconWrapperStyles = css({
@@ -32,21 +25,21 @@ const iconWrapperStyles = css({
   cursor: 'pointer',
 });
 
-const messageStyles = css(p12Medium, {
-  color: white.rgb,
+const messageStyles = css({
   textAlign: 'center',
 });
 
-const urlStyles = css(p12Regular, {
+const urlStyles = css({
   textDecoration: 'underline',
 });
 
 interface CodeErrorProps {
   message: string;
-  url: string;
+  url?: string;
   detailMessage?: string;
   bracketError?: BracketError;
   defaultDocsMessage?: string;
+  isEmptyExpressionError?: boolean;
 }
 
 const bracketErrorMessage = (err: BracketError) => {
@@ -60,13 +53,13 @@ const bracketErrorMessage = (err: BracketError) => {
   }
 };
 
-export const CodeError = ({
+export const CodeError: FC<CodeErrorProps> = ({
   message,
   detailMessage,
-  url,
+  url = '/docs',
   bracketError,
   defaultDocsMessage = 'Check our docs',
-}: CodeErrorProps): ReturnType<FC> => {
+}) => {
   const clientEvent = useContext(ClientEventsContext);
   return (
     <Tooltip

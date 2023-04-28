@@ -1,14 +1,14 @@
-import { FC, useEffect, useReducer, useRef } from 'react';
-import { css } from '@emotion/react';
-import { noop } from '@decipad/utils';
 import type { Unit } from '@decipad/computer';
-import { cssVar, p12Medium, p13Medium, setCssVar } from '../../primitives';
+import { noop } from '@decipad/utils';
+import { css } from '@emotion/react';
+import { FC, useEffect, useReducer, useRef } from 'react';
 import { MenuItem } from '../../atoms';
+import { cssVar, p12Medium, p13Medium, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
   background: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '6px',
   ':hover, :focus-within': {
     borderColor: `${cssVar('strongerHighlightColor')}`,
@@ -68,26 +68,24 @@ function reducer(state: UnitsState, action: UnitsAction): UnitsState {
 
 interface UnitMenuItemProps {
   readonly onSelect?: (unit: Unit[] | null) => void;
-  readonly parseUnit?: (value: string) => Promise<Unit[] | null>;
+  readonly parseUnit?: (value: string) => Unit[] | null;
   readonly placeholder?: string;
 }
 
-export const UnitMenuItem = ({
+export const UnitMenuItem: FC<UnitMenuItemProps> = ({
   onSelect = noop,
-  parseUnit = () => Promise.resolve(null),
+  parseUnit = () => null,
   placeholder = 'Create a custom unit',
-}: UnitMenuItemProps): ReturnType<FC> => {
+}) => {
   const [state, dispatch] = useReducer(reducer, initialState);
   useEffect(() => {
     if (state.text.length > 0) {
-      (async () => {
-        try {
-          const unit = await parseUnit(state.text);
-          dispatch({ type: 'unit', value: unit });
-        } catch {
-          dispatch({ type: 'unit', value: null });
-        }
-      })();
+      try {
+        const unit = parseUnit(state.text);
+        dispatch({ type: 'unit', value: unit });
+      } catch {
+        dispatch({ type: 'unit', value: null });
+      }
     }
   }, [state.text, parseUnit]);
 

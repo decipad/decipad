@@ -7,36 +7,34 @@ import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
-import { insertText } from '@udecode/plate';
-import type { ComponentProps } from 'react';
-import { useCallback, useState } from 'react';
-import { BaseEditor, Transforms } from 'slate';
+import sortBy from 'lodash/sortBy';
+import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
-
-const compareNames = (a: AutocompleteName, b: AutocompleteName) => {
-  const aScore = a.isLocal ? 1 : 0;
-  const bScore = b.isLocal ? 1 : 0;
-
-  return aScore - bScore;
-};
+import { commitAutocompleteItem } from './commitAutocompleteItem';
 
 const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
-  names.sort(compareNames);
+  sortBy(names, (name) => (name.isLocal ? 0 : 1));
 
 const selectNames = (
   names: AutocompleteName[]
 ): ComponentProps<typeof UIAutoCompleteMenu>['identifiers'] => {
-  return [...localNamesFirst(names), ...getBuiltinsForAutocomplete()].map(
+  return [...localNamesFirst(names), ...getBuiltinsForAutocomplete()].flatMap(
     (n) => ({
-      kind:
-        n.kind === 'variable' ? ('variable' as const) : ('function' as const),
-      identifier: n.kind === 'function' ? `${n.name}(` : n.name,
+      kind: n.kind,
+      identifier: n.name,
+      inTable: n.inTable,
       type: n.type.kind,
+      blockId: n.blockId,
+      columnId: n.columnId,
+      explanation: n.explanation,
+      syntax: n.syntax,
+      example: n.example,
+      formulaGroup: n.formulaGroup,
     })
   );
 };
 
-type MenuItem = Parameters<
+export type MenuItem = Parameters<
   NonNullable<ComponentProps<typeof UIAutoCompleteMenu>['onExecuteItem']>
 >[0];
 
@@ -45,7 +43,6 @@ export const AutoCompleteMenu: PlateComponent<{
 }> = ({ attributes, children, leaf: { variableInfo } }) => {
   const word = variableInfo.variableName;
 
-  const computer = useComputer();
   const selected = useSelected();
   const focused = useFocused();
   const editor = useTEditorRef();
@@ -71,30 +68,19 @@ export const AutoCompleteMenu: PlateComponent<{
 
   const onExecuteItem = useCallback(
     (item: MenuItem) => {
-      if (showAutoComplete) {
-        Transforms.select(editor as BaseEditor, variableInfo);
-        Transforms.delete(editor as BaseEditor);
-      }
-      insertText(editor, item.identifier);
+      if (!showAutoComplete || !variableInfo) return;
 
-      if (item.kind !== 'function') {
-        insertText(editor, ' ');
-      }
+      commitAutocompleteItem(editor, variableInfo, item);
     },
     [editor, showAutoComplete, variableInfo]
   );
 
-  const identifiers = computer.getNamesDefined$.useWithSelector(
-    selectNames,
-    variableInfo.blockId
-  );
-
-  if (showAutoComplete && identifiers?.length) {
+  if (showAutoComplete) {
     return (
       <span {...attributes}>
-        <UIAutoCompleteMenu
+        <AutoCompleteWrapper
           search={word}
-          identifiers={identifiers}
+          blockId={variableInfo?.blockId ?? ''}
           onExecuteItem={onExecuteItem}
         />
         {children}
@@ -103,4 +89,35 @@ export const AutoCompleteMenu: PlateComponent<{
   }
 
   return <span {...attributes}>{children}</span>;
+};
+
+/** Subscribes to getNamesDefined$ only when necessary */
+const AutoCompleteWrapper = ({
+  blockId,
+  search,
+  onExecuteItem,
+}: { blockId: string } & Omit<
+  ComponentProps<typeof UIAutoCompleteMenu>,
+  'identifiers'
+>) => {
+  const identifiers = useComputer().getNamesDefined$.useWithSelector(
+    selectNames,
+    blockId
+  );
+  const isInTable = useComputer().getAllColumns$.useWithSelector(
+    (cols) => cols.find((t) => t.blockId === blockId)?.tableName
+  );
+
+  if (!identifiers.length) {
+    return null;
+  }
+
+  return (
+    <UIAutoCompleteMenu
+      isInTable={isInTable}
+      search={search}
+      identifiers={identifiers}
+      onExecuteItem={onExecuteItem}
+    />
+  );
 };

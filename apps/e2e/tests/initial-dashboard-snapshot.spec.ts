@@ -31,7 +31,11 @@ test.describe('Dashboard snapshot', () => {
   test('should display the initial notebooks', async () => {
     const pads = await (await getPadList(page)).sort(byName);
     expect(pads).toMatchObject(
-      ['Meet Decipad! Learn the basics', 'Weekend Trip - Example Notebook']
+      [
+        'Welcome to Decipad!',
+        'Starting a Business - Example Notebook',
+        'Weekend Trip - Example Notebook',
+      ]
         .map((notebook) => ({
           name: notebook,
         }))
@@ -58,10 +62,11 @@ test.describe('Dashboard operations', () => {
   });
 
   test('creates a new pad and navigates to pad detail', async () => {
-    await clickNewPadButton(page);
-    await expect(
-      page.waitForNavigation({ url: '/n/*' })
-    ).resolves.not.toThrow();
+    await Promise.all([
+      clickNewPadButton(page),
+      page.waitForNavigation({ url: '/n/*' }),
+    ]);
+
     await page.goBack();
   });
 
@@ -72,18 +77,20 @@ test.describe('Dashboard operations', () => {
     expect(padIndex).toBeGreaterThanOrEqual(0);
     await removePad(page, padIndex);
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     const pads = await getPadList(page);
-    expect(pads).toHaveLength(2);
+    expect(pads).toHaveLength(3);
   });
 
   test('can duplicate pad', async () => {
     await duplicatePad(page, 0);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
 
     let pads = await getPadList(page);
 
-    expect(pads).toHaveLength(3);
+    expect(pads).toHaveLength(4);
 
     pads = await getPadList(page);
     const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));

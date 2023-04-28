@@ -1,21 +1,32 @@
-import { css } from '@emotion/react';
-import { FC } from 'react';
 import { noop } from '@decipad/utils';
-import { cssVar, p14Regular, setCssVar } from '../../primitives';
+import { css } from '@emotion/react';
+import { FC, useState } from 'react';
+import { nanoid } from 'nanoid';
+import { cssVar, p14Regular, setCssVar, p13Medium } from '../../primitives';
 
 const inputStyles = css({
   padding: '12px',
 
   backgroundColor: cssVar('backgroundColor'),
 
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: '6px',
-
   ...p14Regular,
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   '&::placeholder': {
     ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   },
+});
+
+const inputStylesSmall = css(inputStyles, {
+  height: '32px',
+  padding: '10px 12px',
+  backgroundColor: cssVar('backgroundColor'),
+
+  ...p13Medium,
+});
+
+const labelStyles = css(p13Medium, {
+  color: cssVar('weakTextColor'),
+  marginBottom: '8px',
 });
 
 type FieldType =
@@ -30,32 +41,72 @@ export type InputFieldProps = {
   readonly type?: FieldType;
   readonly required?: boolean;
   readonly autoFocus?: boolean;
+  readonly disabled?: boolean;
+  readonly small?: boolean;
 
+  readonly label?: string;
   readonly placeholder?: string;
 
   readonly value: string;
+  readonly tabIndex?: number;
   readonly onChange?: (newValue: string) => void;
+  readonly onEnter?: () => void;
 };
 
 export const InputField = ({
   type = 'text',
   required = false,
   autoFocus = false,
+  disabled = false,
+  small,
 
+  label,
   placeholder,
 
   value,
+  tabIndex,
   onChange = noop,
+  onEnter = noop,
 }: InputFieldProps): ReturnType<FC> => {
-  return (
+  const id = `input-${useState(nanoid)[0]}`;
+  const labelEl = label ? (
+    <label htmlFor={id} css={labelStyles}>
+      {label}
+    </label>
+  ) : null;
+
+  const inputEl = (
     <input
+      id={id}
       autoFocus={autoFocus}
-      css={inputStyles}
+      disabled={disabled}
+      css={[
+        small ? inputStylesSmall : inputStyles,
+        type !== 'search'
+          ? {
+              border: `1px solid ${cssVar('borderColor')}`,
+              borderRadius: '6px',
+            }
+          : { width: '100%', padding: 0 },
+      ]}
       type={type}
       required={required}
       placeholder={placeholder}
       value={value}
+      tabIndex={tabIndex}
       onChange={(event) => onChange(event.currentTarget.value)}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') {
+          onEnter();
+        }
+      }}
     />
+  );
+
+  return (
+    <div css={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+      {labelEl}
+      {inputEl}
+    </div>
   );
 };

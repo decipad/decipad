@@ -1,15 +1,16 @@
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import {
-  cssVar,
+  black,
   p14Regular,
   setCssVar,
   shortAnimationDuration,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
-import { AvailableSwatchColor, baseSwatches, UserIconKey } from '../../utils';
+import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
 
 const blockStyles = css({
   display: 'grid',
@@ -32,7 +33,7 @@ const iconWrapperStyles = css({
 });
 
 const iconStyles = css(p14Regular, {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', black.rgb),
   width: '24px',
   height: '24px',
   mixBlendMode: 'luminosity',
@@ -53,9 +54,12 @@ export const EditorIcon = ({
   ...props
 }: EditorIconProps): ReturnType<FC> => {
   const Icon = icons[icon];
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   const iconElement = (
     <button
+      data-testid="notebook-icon"
       css={[
         iconWrapperStyles,
         {

@@ -1,13 +1,12 @@
-import Fraction from '@decipad/fraction';
+import DeciNumber, { N } from '@decipad/number';
 import * as Values from '../value';
-import { Type, build as t } from '../type';
+import { Type, buildType as t } from '../type';
 import {
   automapTypes,
   automapTypesForReducer,
   automapValues,
   automapValuesForReducer,
 } from './automap';
-import { F } from '../utils';
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =
@@ -33,7 +32,7 @@ describe('automapTypes', () => {
   });
 
   it('columns can be mapped with single type mapFns', () => {
-    const type = t.column(str, 10);
+    const type = t.column(str);
 
     const calledOnTypes: Type[][] = [];
     const result = automapTypes([type, type], ([t1, t2]) => {
@@ -46,7 +45,7 @@ describe('automapTypes', () => {
   });
 
   it('can bump dimensions recursively', () => {
-    const type = t.column(t.column(t.column(str, 10), 11), 12);
+    const type = t.column(t.column(t.column(str)));
 
     const calledOnTypes: Type[][] = [];
     const result = automapTypes([type, str], ([t1, t2]) => {
@@ -59,7 +58,7 @@ describe('automapTypes', () => {
   });
 
   it('compares columns and scalars on equal footing', () => {
-    const type = t.column(str, 10);
+    const type = t.column(str);
 
     const calledOnTypes: Type[][] = [];
     const result = automapTypes([type, str], ([t1, t2]) => {
@@ -81,32 +80,24 @@ describe('automapTypes', () => {
     });
   });
 
-  it('errors with incompatible dims', () => {
-    const diffColLengths = automapTypes(
-      [t.column(num, 1), t.column(num, 2)],
-      typeId
-    );
-    expect(diffColLengths.errorCause).not.toBeNull();
-  });
-
   /* eslint-disable-next-line jest/no-disabled-tests */
   it.skip('can automap types', () => {
     const total = ([a]: Type[]) => a.reduced();
 
-    expect(automapTypes([t.column(num, 5)], total, [2])).toEqual(num);
+    expect(automapTypes([t.column(num)], total, [2])).toEqual(num);
 
-    expect(automapTypes([t.column(t.column(num, 5), 1)], total, [2])).toEqual(
-      t.column(num, 1)
+    expect(automapTypes([t.column(t.column(num))], total, [2])).toEqual(
+      t.column(num)
     );
 
     expect(
       automapTypes(
-        [t.column(num, 4), t.column(num, 5)],
+        [t.column(num), t.column(num)],
         ([scalar, col]: Type[]) =>
           Type.combine(scalar.isScalar('number'), col.isColumn(), str),
         [1, 2]
       )
-    ).toEqual(t.column(str, 4));
+    ).toEqual(t.column(str));
 
     expect(automapTypes([num], total, [2])).toEqual(
       t.impossible('A column is required')
@@ -119,25 +110,19 @@ describe('automapTypes', () => {
     const card = [1, 1, 1];
 
     expect(
-      automapTypes(
-        [t.column(bool, 3), t.column(str, 3), t.column(num, 3)],
-        cond,
-        card
-      ).errorCause
+      automapTypes([t.column(bool), t.column(str), t.column(num)], cond, card)
+        .errorCause
     ).toBeDefined();
   });
 
   it('takes indexedBy of operands into account', () => {
     expect(
-      automapTypes(
-        [t.column(num, 5, 'Idx1'), t.column(num, 5, 'Idx1')],
-        () => str
-      )
+      automapTypes([t.column(num, 'Idx1'), t.column(num, 'Idx1')], () => str)
     ).toMatchObject({
       indexedBy: 'Idx1',
     });
 
-    const twoIndices = t.column(t.column(str, 1, 'Idx2d'), 5, 'Idx1');
+    const twoIndices = t.column(t.column(str, 'Idx2d'), 'Idx1');
     expect(automapTypes([twoIndices], () => str)).toMatchObject({
       indexedBy: 'Idx1',
       cellType: {
@@ -145,12 +130,10 @@ describe('automapTypes', () => {
       },
     });
 
-    const indicesTwo = t.column(t.column(str, 1, 'Idx2d'), 5, 'Idx1');
+    const indicesTwo = t.column(t.column(str, 'Idx2d'), 'Idx1');
     expect(automapTypes([indicesTwo], () => str)).toMatchObject({
       indexedBy: 'Idx1',
-      columnSize: 5,
       cellType: {
-        columnSize: 1,
         indexedBy: 'Idx2d',
       },
     });
@@ -160,8 +143,8 @@ describe('automapTypes', () => {
     expect(
       automapTypes(
         [
-          t.column(t.column(num, 3, 'Index2'), 2, 'Index1'),
-          t.column(t.column(num, 2, 'Index1'), 3, 'Index2'),
+          t.column(t.column(num, 'Index2'), 'Index1'),
+          t.column(t.column(num, 'Index1'), 'Index2'),
         ],
         ([a, b]) => Type.combine(a.sameAs(b).isScalar('number'), str)
       )
@@ -177,7 +160,7 @@ describe('automapTypes', () => {
   it('Can heighten dimensions when it sees two index names', () => {
     expect(
       automapTypes(
-        [t.column(num, 2, 'Index1'), t.column(num, 3, 'Index2')],
+        [t.column(num, 'Index1'), t.column(num, 'Index2')],
         () => str
       )
     ).toMatchObject({
@@ -190,9 +173,9 @@ describe('automapTypes', () => {
     expect(
       automapTypes(
         [
-          t.column(num, 2, 'Index1'),
-          t.column(num, 3, 'Index2'),
-          t.column(num, 1, 'Index3'),
+          t.column(num, 'Index1'),
+          t.column(num, 'Index2'),
+          t.column(num, 'Index3'),
         ],
         () => str
       )
@@ -215,7 +198,7 @@ describe('automapTypes', () => {
     expect(callee).toHaveBeenCalledWith([table]);
     callee.mockClear();
 
-    const col = t.column(table, 123);
+    const col = t.column(table);
     expect(automapTypes([col], callee)).toEqual(col);
     expect(callee).toHaveBeenCalledWith([table]);
     callee.mockClear();
@@ -236,12 +219,12 @@ describe('automapValues', () => {
 
     const calledOnValues: Values.Value[] = [];
     const result = automapValues(
-      [t.column(t.column(t.column(t.number(), 2), 3), 1), t.number()],
+      [t.column(t.column(t.column(t.number()))), t.number()],
       [multiDim, scalar],
       ([v1, v2]) => {
         calledOnValues.push(Values.Column.fromValues([v1, v2]));
         return Values.fromJS(
-          (v1.getData() as Fraction).mul(v2.getData() as Fraction)
+          (v1.getData() as DeciNumber).mul(v2.getData() as DeciNumber)
         );
       }
     );
@@ -250,16 +233,16 @@ describe('automapValues', () => {
       Array [
         Array [
           Array [
-            Fraction(4),
-            Fraction(8),
+            DeciNumber(4),
+            DeciNumber(8),
           ],
           Array [
-            Fraction(16),
-            Fraction(32),
+            DeciNumber(16),
+            DeciNumber(32),
           ],
           Array [
-            Fraction(64),
-            Fraction(128),
+            DeciNumber(64),
+            DeciNumber(128),
           ],
         ],
       ]
@@ -267,28 +250,28 @@ describe('automapValues', () => {
     expect(calledOnValues.map((v) => v.getData())).toMatchInlineSnapshot(`
       Array [
         Array [
-          Fraction(2),
-          Fraction(2),
+          DeciNumber(2),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(4),
-          Fraction(2),
+          DeciNumber(4),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(8),
-          Fraction(2),
+          DeciNumber(8),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(16),
-          Fraction(2),
+          DeciNumber(16),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(32),
-          Fraction(2),
+          DeciNumber(32),
+          DeciNumber(2),
         ],
         Array [
-          Fraction(64),
-          Fraction(2),
+          DeciNumber(64),
+          DeciNumber(2),
         ],
       ]
     `);
@@ -296,7 +279,7 @@ describe('automapValues', () => {
 
   describe('automapping', () => {
     const sumOne = ([val]: Values.Value[]) =>
-      Values.fromJS((val.getData() as Fraction[]).reduce((a, b) => a.add(b)));
+      Values.fromJS((val.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
 
     const combine = (values: Values.Value[]) =>
       Values.fromJS(
@@ -320,14 +303,11 @@ describe('automapValues', () => {
     it('does not map a column, if mapFn already takes that cardinality (2D)', () => {
       const values = Values.fromJS([1, 2, 4]);
 
-      const result = automapValues(
-        [t.column(t.number(), 3)],
-        [values],
-        sumOne,
-        [2]
-      );
+      const result = automapValues([t.column(t.number())], [values], sumOne, [
+        2,
+      ]);
 
-      expect(result.getData()).toEqual(F(7));
+      expect(result.getData()).toEqual(N(7));
     });
 
     /* eslint-disable-next-line jest/no-disabled-tests */
@@ -338,7 +318,7 @@ describe('automapValues', () => {
       ]);
 
       const result = automapValues(
-        [t.column(t.column(t.number(), 3), 2)],
+        [t.column(t.column(t.number()))],
         [deepValues],
         sumOne,
         [2]
@@ -353,11 +333,11 @@ describe('automapValues', () => {
 
       const calls: unknown[] = [];
       const result = automapValues(
-        [t.column(t.number(), 2), t.column(t.number(), 3)],
+        [t.column(t.number()), t.column(t.number())],
         args,
         ([a1, a2]: Values.Value[]) => {
-          const v1 = a1.getData() as Fraction;
-          const v2 = a2.getData() as Fraction[];
+          const v1 = a1.getData() as DeciNumber;
+          const v2 = a2.getData() as DeciNumber[];
 
           calls.push([v1, v2]);
 
@@ -386,10 +366,7 @@ describe('automapValues', () => {
       ];
 
       const result = automapValues(
-        [
-          t.column(t.column(t.number(), 2, 'X'), 2),
-          t.column(t.number(), 2, 'X'),
-        ],
+        [t.column(t.column(t.number(), 'X')), t.column(t.number(), 'X')],
         args,
         combine
       );
@@ -404,7 +381,7 @@ describe('automapValues', () => {
       it('supports raising a dimension', () => {
         expect(
           automapValues(
-            [t.column(t.string(), 2, 'Dimone'), t.column(t.number(), 3)],
+            [t.column(t.string(), 'Dimone'), t.column(t.number())],
             [Values.fromJS(['A', 'B']), Values.fromJS([1, 2, 3])],
             combine,
             [1, 1]
@@ -429,9 +406,9 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
-              t.column(t.string(), 2, 'IndexOne'),
+              t.column(t.string(), 'IndexOne'),
               t.string(),
-              t.column(t.number(), 3, 'IndexTwo'),
+              t.column(t.number(), 'IndexTwo'),
             ],
             [
               Values.fromJS(['A', 'B']),
@@ -461,9 +438,9 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
-              t.column(t.string(), 1, 'DimZero'),
-              t.column(t.number(), 2, 'DimOne'),
-              t.column(t.string(), 3, 'DimTwo'),
+              t.column(t.string(), 'DimZero'),
+              t.column(t.number(), 'DimOne'),
+              t.column(t.string(), 'DimTwo'),
             ],
             [
               Values.fromJS(['A']),
@@ -495,9 +472,9 @@ describe('automapValues', () => {
         expect(
           automapValues(
             [
-              t.column(t.string(), 2, 'Index1'),
-              t.column(t.string(), 2, 'DiffIndex'),
-              t.column(t.number(), 2, 'Index1'),
+              t.column(t.string(), 'Index1'),
+              t.column(t.string(), 'DiffIndex'),
+              t.column(t.number(), 'Index1'),
             ],
             [
               Values.fromJS(['A', 'B']),
@@ -526,8 +503,8 @@ describe('automapValues', () => {
       expect(
         automapValues(
           [
-            t.column(t.column(str, 3, 'Letters'), 2, 'Numbers'),
-            t.column(t.column(str, 2, 'Numbers'), 3, 'Letters'),
+            t.column(t.column(str, 'Letters'), 'Numbers'),
+            t.column(t.column(str, 'Numbers'), 'Letters'),
           ],
           [
             Values.fromJS([
@@ -580,7 +557,7 @@ describe('automapValues', () => {
     callee.mockClear();
 
     const colVal = Values.Column.fromValues([tableVal]);
-    const col = t.column(table, 1);
+    const col = t.column(table);
     expect(automapValues([col], [colVal], callee).getData()).toEqual(
       Values.Column.fromValues([otherTable]).getData()
     );
@@ -603,7 +580,7 @@ describe('automapValues', () => {
     const mapFn = jest.fn(() => Values.fromJS(1n));
 
     const reducedType = t.number();
-    const type = t.column(reducedType, 1);
+    const type = t.column(reducedType);
     const reducedValue = Values.fromJS(1n);
     const value = Values.Column.fromValues([reducedValue]);
 
@@ -617,12 +594,12 @@ describe('automapValues', () => {
 
 describe('automap for reducers', () => {
   const sum = ([value]: Values.Value[]) =>
-    Values.fromJS((value.getData() as Fraction[]).reduce((a, b) => a.add(b)));
+    Values.fromJS((value.getData() as DeciNumber[]).reduce((a, b) => a.add(b)));
   const sumFunctor = ([type]: Type[]) => type.reduced().isScalar('number');
 
   describe('automapTypesForReducer', () => {
     it('automapTypesForReducer can call a reducer', () => {
-      const oneDeeType = t.column(t.number(), 1, 'X');
+      const oneDeeType = t.column(t.number(), 'X');
 
       expect(automapTypesForReducer(oneDeeType, sumFunctor)).toMatchObject({
         type: 'number',
@@ -630,10 +607,9 @@ describe('automap for reducers', () => {
     });
 
     it('automapTypesForReducer can reduce', () => {
-      const twoDeeType = t.column(t.column(t.number(), 1, 'X'), 2, 'Y');
+      const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
 
       expect(automapTypesForReducer(twoDeeType, sumFunctor)).toMatchObject({
-        columnSize: 2,
         indexedBy: 'Y',
         cellType: {
           type: 'number',
@@ -642,13 +618,12 @@ describe('automap for reducers', () => {
     });
 
     it('automapTypesForReducer can reduce the other way', () => {
-      const twoDeeType = t.column(t.column(t.number(), 2, 'X'), 1, 'Y');
+      const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
 
       expect(automapTypesForReducer(twoDeeType, sumFunctor)).toMatchObject({
         cellType: {
           type: 'number',
         },
-        columnSize: 1,
         indexedBy: 'Y',
       });
     });
@@ -664,7 +639,7 @@ describe('automap for reducers', () => {
 
   describe('automapValuesForReducer', () => {
     it('automapValuesForReducer can call a reducer', () => {
-      const oneDeeType = t.column(t.number(), 1, 'X');
+      const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = Values.fromJS([1, 2]);
 
       expect(
@@ -673,11 +648,11 @@ describe('automap for reducers', () => {
           oneDeeValue as Values.Column,
           sum
         )?.getData()
-      ).toMatchInlineSnapshot(`Fraction(3)`);
+      ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
     it('automapValuesForReducer can reduce', () => {
-      const twoDeeType = t.column(t.column(t.number(), 1, 'X'), 2, 'Y');
+      const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
       const twoDeeValue = Values.fromJS([[1n], [2n]]);
 
       expect(
@@ -688,14 +663,14 @@ describe('automap for reducers', () => {
         )?.getData()
       ).toMatchInlineSnapshot(`
         Array [
-          Fraction(1),
-          Fraction(2),
+          DeciNumber(1),
+          DeciNumber(2),
         ]
       `);
     });
 
     it('automapValuesForReducer can reduce the other way', () => {
-      const twoDeeType = t.column(t.column(t.number(), 2, 'X'), 1, 'Y');
+      const twoDeeType = t.column(t.column(t.number(), 'X'), 'Y');
       const twoDeeValue = Values.fromJS([[1n, 2n]]);
 
       expect(
@@ -706,7 +681,7 @@ describe('automap for reducers', () => {
         )?.getData()
       ).toMatchInlineSnapshot(`
         Array [
-          Fraction(3),
+          DeciNumber(3),
         ]
       `);
     });
@@ -714,7 +689,7 @@ describe('automap for reducers', () => {
     it('can pass the correct types to the function', () => {
       const mapFn = jest.fn(() => Values.fromJS(1));
 
-      const oneDeeType = t.column(t.number(), 2, 'X');
+      const oneDeeType = t.column(t.number(), 'X');
       const oneDeeValue = Values.fromJS([1n, 2n]);
 
       automapValuesForReducer(oneDeeType, oneDeeValue as Values.Column, mapFn);
@@ -725,8 +700,8 @@ describe('automap for reducers', () => {
     it('can pass the correct types to the function (with higher-dimensional args)', () => {
       const mapFn = jest.fn(() => Values.fromJS(1));
 
-      const oneDeeType = t.column(t.number(), 2, 'X');
-      const twoDeeType = t.column(oneDeeType, 1, 'Y');
+      const oneDeeType = t.column(t.number(), 'X');
+      const twoDeeType = t.column(oneDeeType, 'Y');
       const oneDeeValue = Values.fromJS([1n, 2n]);
       const twoDeeValue = Values.Column.fromValues([oneDeeValue]);
 

@@ -1,6 +1,6 @@
-import { FC, ReactNode } from 'react';
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { FC, ReactNode } from 'react';
 import { cssVar } from '../../primitives';
 
 interface TableRowProps {
@@ -8,42 +8,33 @@ interface TableRowProps {
   readonly children?: ReactNode;
   readonly isFullWidth: boolean;
   readonly isBeforeFullWidthRow: boolean;
+  readonly global: boolean;
+  readonly rotate: boolean;
 }
 
 const dataViewRowStyles = css({
-  borderBottom: `1px solid ${cssVar('strongHighlightColor')}`,
+  borderBottom: `1px solid ${cssVar('borderColor')}`,
 
   '&:last-of-type': {
     borderBottomColor: cssVar('normalTextColor'),
   },
 });
 
-const dataViewRowFullWidthStyles = css({
-  '& > *:first-of-type': {
-    fontWeight: '700',
-  },
-
-  borderTop: `1px solid ${cssVar('normalTextColor')}`,
-});
-
-const dataViewBeforeFullWidthRowStyles = css({
-  border: 'none',
+const dataViewRowGlobalStyles = css({
+  color: cssVar('weakTextColor'),
+  backgroundColor: cssVar('highlightColor'),
 });
 
 export const DataViewRow = ({
   attributes,
   children,
-  isFullWidth,
-  isBeforeFullWidthRow,
+  global = false,
+  rotate,
 }: TableRowProps): ReturnType<FC> => {
   return (
     <tr
       {...attributes}
-      css={[
-        dataViewRowStyles,
-        isBeforeFullWidthRow ? dataViewBeforeFullWidthRowStyles : null,
-        isFullWidth ? dataViewRowFullWidthStyles : null,
-      ]}
+      css={[dataViewRowStyles, !rotate && global && dataViewRowGlobalStyles]}
     >
       {children}
     </tr>

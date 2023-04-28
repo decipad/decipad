@@ -1,13 +1,14 @@
+/* eslint-disable playwright/no-force-option */
 import { Page } from 'playwright';
 
 export async function createTable(page: Page) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/table');
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.click('text=tableslashTableA table to structure your data');
+  await page.click('[data-testid="menu-item-table"]');
   await page.waitForSelector('[data-slate-editor] table');
 }
 
@@ -40,7 +41,7 @@ export async function getFromTable(
 }
 
 export function clickCell(page: Page, line: number, col = 0) {
-  return page.locator(tableCellLocator(line, col)).click();
+  return page.locator(tableCellLocator(line, col)).click({ force: true });
 }
 
 export async function writeInTable(
@@ -55,7 +56,13 @@ export async function writeInTable(
 
 export function openRowMenu(page: Page, line: number) {
   return page
-    .locator(`${tableRowLocator(line)} > th > div > button:nth-child(2)`)
+    .locator(`${tableRowLocator(line)} > th > div > button`)
+    .click({ force: true });
+}
+
+export function focusOnTable(page: Page) {
+  return page
+    .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
     .click();
 }
 
@@ -66,13 +73,27 @@ export function addRow(page: Page) {
 }
 
 export async function addColumn(page: Page) {
+  // eslint-disable-next-line playwright/no-force-option
   await page.locator('button[title="Add Column"]').click({ force: true });
 }
 
 export function openColumnMenu(page: Page, col: number) {
-  return page.click(
-    `${tableRowLocator(0)} > th:nth-child(${
-      col + 2
-    }) button:has-text("Caret down")`
-  );
+  return page
+    .locator(
+      `${tableRowLocator(0)} > th:nth-child(${
+        col + 2
+      }) button:has-text("Caret down")`
+    )
+    .click();
+}
+
+export async function focusOnTableColumnFormula(
+  page: Page,
+  filterText?: string
+) {
+  if (!filterText) {
+    await page.getByRole('code').click();
+  } else {
+    await page.getByRole('code').filter({ hasText: filterText }).click();
+  }
 }

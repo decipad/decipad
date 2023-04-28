@@ -1,9 +1,13 @@
-import { TableColumn } from '../hooks';
+import { TableCellType } from '@decipad/editor-types';
+import { TotalAggregationExpressions } from '../types';
 
 export interface AggregationType {
   name: string;
   shortName?: string;
-  expression: (colRef: string) => string;
+  expression: (
+    colRef: string,
+    totalAggregationExpressions: TotalAggregationExpressions
+  ) => string;
 }
 
 const aggregationTypes: { [type: string]: AggregationType[] } = {
@@ -75,6 +79,17 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       shortName: 'Unique',
       expression: (colRef) => `count(unique(${colRef}))`,
     },
+    {
+      name: 'Count values',
+      shortName: 'Count',
+      expression: (colRef) => `count(${colRef})`,
+    },
+    {
+      name: '% of total',
+      shortName: 'Percent',
+      expression: (colDef, totalAggregationExpressions) =>
+        `sum(${colDef}) / (${totalAggregationExpressions.sum}) in %`,
+    },
   ],
   string: [
     {
@@ -82,14 +97,17 @@ const aggregationTypes: { [type: string]: AggregationType[] } = {
       shortName: 'Unique',
       expression: (colRef) => `count(unique(${colRef}))`,
     },
+    {
+      name: 'Count values',
+      shortName: 'Count',
+      expression: (colRef) => `count(${colRef})`,
+    },
   ],
 };
 
 export const columnAggregationTypes = (
-  column: TableColumn
+  type: TableCellType
 ): AggregationType[] => {
-  let type = column.cellType?.kind;
-  if (type === 'series') type = 'date';
-
-  return aggregationTypes[type];
+  const kind = type.kind === 'series' ? 'date' : type.kind;
+  return aggregationTypes[kind] ?? [];
 };

@@ -1,13 +1,56 @@
-import { Result, SerializedType, Interpreter } from '@decipad/computer';
+import { ColumnLike } from '@decipad/column';
+import { Result, SerializedType } from '@decipad/computer';
+import { Comparable } from '@decipad/universal-compare';
 import { Subject } from 'rxjs';
 
 // Row layout
 
-export type ValueCell = Result.Comparable;
+export type ValueCell = Comparable;
+
+export interface SmartProps {
+  tableName: string;
+  column: {
+    type: SerializedType;
+    value: ColumnLike<Comparable>;
+    name: string;
+  };
+  roundings: Array<string | undefined>;
+  columnIndex?: number;
+  aggregationType: AggregationKind | undefined;
+  rowSpan?: number;
+  colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
+  previousColumns: PreviousColumns;
+  alignRight?: boolean;
+  global?: boolean;
+  rotate: boolean;
+}
+
+export interface HeaderProps {
+  type?: SerializedType;
+  value?: ValueCell;
+  rowSpan?: number;
+  colSpan?: number;
+  collapsible?: boolean;
+  onHover?: (hover: boolean) => void;
+  hover?: boolean;
+  alignRight?: boolean;
+  isFullWidthRow?: boolean;
+  groupId: string;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  groupLength: number;
+  index: number;
+  global?: boolean;
+  rotate: boolean;
+  isFirstLevelHeader: boolean;
+}
+
 export interface SmartRowColumn {
   name: string;
   type: SerializedType;
-  value: Result.ColumnLike<Result.Comparable>;
+  value: ColumnLike<Comparable>;
 }
 
 interface BaseElement {
@@ -24,7 +67,12 @@ export interface SmartRowElement extends BaseElement {
   children: DataGroup[];
   column: SmartRowColumn;
   columnIndex: number;
-  subproperties: { value: Result.Comparable; name: string }[];
+  previousColumns: {
+    type: SerializedType;
+    value: Comparable | undefined;
+    name: string;
+  }[];
+  global?: boolean;
 }
 
 export interface DataGroupElement extends BaseElement {
@@ -35,6 +83,7 @@ export interface DataGroupElement extends BaseElement {
   children: DataGroup[];
   collapsible?: boolean;
   column?: never;
+  global?: boolean;
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;
@@ -43,21 +92,31 @@ export type DataViewDataLayout = DataGroup[];
 
 // Data
 
-export type ColumnNames = string[];
-export type ColumnTypes = SerializedType[];
-export type Columns = [ColumnNames, ColumnTypes, Interpreter.ResultTable];
+export interface Column {
+  name: string;
+  blockId?: string;
+  type: SerializedType;
+  value: Result.OneResult[];
+}
+
+export interface VirtualColumn {
+  name: string;
+  blockId?: string;
+  type: SerializedType;
+  value: ColumnLike<Comparable>;
+}
 
 // Aggregations
 
-export type AggregationKind =
-  | 'min'
-  | 'max'
-  | 'average'
-  | 'median'
-  | 'sum'
-  | 'span';
+export type AggregationKind = string;
 
 export type Aggregator = (params: {
   expressionFilter: string;
   columnType: string;
 }) => string | undefined;
+
+export type PreviousColumns = Array<{
+  type: SerializedType;
+  value: Comparable | undefined;
+  name: string;
+}>;

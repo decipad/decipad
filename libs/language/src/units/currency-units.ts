@@ -1,5 +1,5 @@
 import { identity } from '../utils';
-import { UnitOfMeasure } from './known-units';
+import type { UnitOfMeasure } from './known-units';
 
 const superBaseQuantity = 'currency';
 
@@ -178,6 +178,7 @@ export const units: UnitOfMeasure[] = [
     name: 'canadiandollar',
     symbols: ['C$', 'CAN$', 'cad'],
     baseQuantity: 'CAD',
+    pretty: 'C$',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,
@@ -325,9 +326,9 @@ export const units: UnitOfMeasure[] = [
   },
   {
     name: 'ukrainianhryvnia',
-    symbols: ['₴', 'uah'],
+    symbols: ['₴', 'ua', 'uah'],
     baseQuantity: 'UAH',
-    pretty: 'ua',
+    pretty: '₴',
     toBaseQuantity: identity,
     fromBaseQuantity: identity,
     superBaseQuantity,

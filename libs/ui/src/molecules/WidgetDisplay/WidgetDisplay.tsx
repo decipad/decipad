@@ -1,7 +1,9 @@
-import { FC, ReactNode } from 'react';
+import { Result } from '@decipad/computer';
 import { css } from '@emotion/react';
-import { cssVar, p24Medium } from '../../primitives';
+import { FC, ReactNode } from 'react';
 import { Caret } from '../../icons';
+import { CodeResult } from '../../organisms';
+import { cssVar, p24Medium } from '../../primitives';
 
 const mainStyles = (readOnly: boolean, selected: boolean) =>
   css(p24Medium, {
@@ -18,7 +20,7 @@ const mainStyles = (readOnly: boolean, selected: boolean) =>
     transition: 'all 0.2s ease-in-out',
     ...(selected && { backgroundColor: cssVar('highlightColor') }),
     ...(!readOnly && {
-      border: `1px solid ${cssVar('strongerHighlightColor')}`,
+      border: `1px solid ${cssVar('borderColor')}`,
       ':hover': {
         backgroundColor: cssVar('highlightColor'),
       },
@@ -27,7 +29,6 @@ const mainStyles = (readOnly: boolean, selected: boolean) =>
   });
 
 const lineStyles = css({
-  width: '100%',
   overflow: 'hidden',
   whiteSpace: 'nowrap',
   scrollSnapAlign: 'start',
@@ -40,6 +41,7 @@ export interface WidgetDisplayProps {
   readonly readOnly: boolean;
   readonly allowOpen: boolean;
   readonly children: ReactNode;
+  readonly result?: Result.Result;
 }
 
 export const WidgetDisplay: FC<WidgetDisplayProps> = ({
@@ -48,6 +50,7 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
   readOnly,
   allowOpen,
   children,
+  result,
 }) => {
   const showMenu = !readOnly || allowOpen;
   return (
@@ -55,7 +58,13 @@ export const WidgetDisplay: FC<WidgetDisplayProps> = ({
       css={mainStyles(!allowOpen && readOnly, openMenu)}
       onClick={() => showMenu && setOpenMenu(!openMenu)}
     >
-      <span css={lineStyles}>{children}</span>
+      {result ? (
+        <span css={lineStyles}>
+          <CodeResult value={result.value} type={result.type} />
+        </span>
+      ) : (
+        <span css={lineStyles}>{children}</span>
+      )}
       {showMenu && (
         <div css={{ width: '20px' }}>
           <div css={{ width: 20, height: 20 }}>

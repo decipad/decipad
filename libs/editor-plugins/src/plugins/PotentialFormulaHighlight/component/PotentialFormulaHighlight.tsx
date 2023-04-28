@@ -1,29 +1,37 @@
-import { getExprRef } from '@decipad/computer';
+import { ClientEventsContext } from '@decipad/client-events';
+import { Computer, getExprRef } from '@decipad/computer';
 import {
-  CodeLineElement,
   ELEMENT_INLINE_NUMBER,
-  ELEMENT_CODE_LINE,
   ELEMENT_PARAGRAPH,
+  InlineNumberElement,
+  MARK_MAGICNUMBER,
+  MyEditor,
   PlateComponent,
   RichText,
   useTEditorRef,
-  InlineNumberElement,
-  MyEditor,
-  MARK_MAGICNUMBER,
 } from '@decipad/editor-types';
-import { getAboveNodeSafe, isElementOfType } from '@decipad/editor-utils';
+import {
+  createStructuredCodeLine,
+  getAboveNodeSafe,
+  insertNodes,
+  isElementOfType,
+} from '@decipad/editor-utils';
+import {
+  ShadowCalcReference,
+  useComputer,
+  useEditorTeleportContext,
+} from '@decipad/react-contexts';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import {
   findNodePath,
   getEndPoint,
   getNodeString,
-  insertNodes,
+  toDOMNode,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useContext, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
-
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -31,7 +39,11 @@ export const PotentialFormulaHighlight: PlateComponent<{
   leaf: PotentialFormulaDecoration & RichText;
 }> = ({ attributes, children, text, leaf }) => {
   const editor = useTEditorRef();
+  const computer = useComputer();
   const selected = useIsPotentialFormulaSelected(editor, leaf);
+
+  const { openEditor } = useEditorTeleportContext();
+  const clientEvent = useContext(ClientEventsContext);
 
   const onCommit = useCallback(() => {
     const path = text && findNodePath(editor, text);
@@ -40,9 +52,16 @@ export const PotentialFormulaHighlight: PlateComponent<{
       return;
     }
 
-    // FIXME: Opt out to use inline numbers in ENG-1293
-    commitPotentialFormula(editor, path, leaf, 'magic');
-  }, [editor, text, leaf]);
+    const afterCommit = openEditor;
+
+    // FIXME: Opt out to use inline numbers in ENG-1401
+    commitPotentialFormula(editor, computer, path, leaf, 'magic', afterCommit);
+
+    clientEvent({
+      type: 'action',
+      action: 'number converted to code line',
+    });
+  }, [editor, text, leaf, clientEvent, computer, openEditor]);
 
   useEffect(() => {
     if (!selected) {
@@ -76,10 +95,12 @@ export const PotentialFormulaHighlight: PlateComponent<{
 
 export const commitPotentialFormula = (
   editor: MyEditor,
+  computer: Computer,
   path: Path,
   leaf: RichText & PotentialFormulaDecoration,
   mode: 'magic' | 'inline',
-  id = nanoid()
+  onCommit: (ref: ShadowCalcReference) => void,
+  id?: string
 ) => {
   const insertionPath = getAboveNodeSafe(editor as MyEditor, {
     at: path,
@@ -88,21 +109,21 @@ export const commitPotentialFormula = (
 
   if (!insertionPath) return;
 
-  const codeLineBelow: CodeLineElement = {
-    type: ELEMENT_CODE_LINE,
+  const codeLineBelow = createStructuredCodeLine({
     id,
-    children: [{ text: getNodeString(leaf as RichText) }],
-  };
+    varName: computer.getAvailableIdentifier('Unnamed', 1),
+    code: getNodeString(leaf as RichText),
+  });
 
   const magicNumberInstead = {
     [MARK_MAGICNUMBER]: true,
-    text: getExprRef(id),
+    text: getExprRef(codeLineBelow.id),
   };
 
   const inlineNumberInstead: InlineNumberElement = {
     type: ELEMENT_INLINE_NUMBER,
     id: nanoid(),
-    blockId: id,
+    blockId: codeLineBelow.id,
     children: [{ text: '' }],
   };
 
@@ -122,4 +143,19 @@ export const commitPotentialFormula = (
   const currentBlockEnd: Point = getEndPoint(editor, [path[0]]);
 
   insertNodes(editor, codeLineBelow, { at: currentBlockEnd });
+
+  setTimeout(() => {
+    const domNode = toDOMNode(editor, magicNumberInstead);
+    const dataNode = domNode?.querySelector<HTMLElement>('[data-number-id]');
+    const numberId = dataNode?.dataset.numberId;
+
+    if (!numberId) return;
+
+    onCommit({
+      numberId,
+      codeLineId: codeLineBelow.id,
+      numberNode: magicNumberInstead,
+      codeLineNode: codeLineBelow,
+    });
+  }, 100);
 };

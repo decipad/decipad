@@ -1,6 +1,5 @@
 import arc from '@architect/functions';
 import { nanoid } from 'nanoid';
-import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -12,11 +11,14 @@ import {
 } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import { auth as authConfig, app as appConfig } from '@decipad/config';
+import { timestamp } from '@decipad/backend-utils';
+import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
+import { resource } from '@decipad/backend-resources';
 import { isAuthenticatedAndAuthorized, isAuthorized } from '../authorization';
-import timestamp from '../utils/timestamp';
 
 const { urlBase } = appConfig();
 const { inviteExpirationSeconds } = authConfig();
+const workspaces = resource('workspace');
 
 async function checkIfCanRemoveUserFromRole(
   {
@@ -110,7 +112,7 @@ async function removeUserFromRole(
   ).Items;
 
   if (permissions.length < 1) {
-    throw new UserInputError('user not in role');
+    throw new ForbiddenError('user not in role');
   }
 
   await checkIfCanRemoveUserFromRole({ role, userId }, context);
@@ -129,8 +131,11 @@ export default {
       { role }: { role: RoleInput },
       context: GraphqlContext
     ): Promise<RoleRecord> {
-      const workspaceResource = `/workspaces/${role.workspaceId}`;
-      await isAuthenticatedAndAuthorized(workspaceResource, context, 'ADMIN');
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        recordId: role.workspaceId,
+        minimumPermissionType: 'ADMIN',
+      });
 
       const newRole = {
         id: nanoid(),
@@ -155,7 +160,7 @@ export default {
       }
 
       if (role.system) {
-        throw new UserInputError('cannot remove a system role');
+        throw new ForbiddenError('cannot remove a system role');
       }
 
       const roleResource = `/roles/${role.id}`;
@@ -197,7 +202,7 @@ export default {
       const data = await tables();
       const role = await data.workspaceroles.get({ id: roleId });
       if (!role) {
-        throw new UserInputError('no such role');
+        throw new ForbiddenError('no such role');
       }
 
       const workspaceResource = `/workspaces/${role.workspace_id}`;

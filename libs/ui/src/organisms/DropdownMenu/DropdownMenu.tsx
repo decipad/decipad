@@ -1,10 +1,15 @@
 import { useWindowListener } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useCallback, useEffect, useRef, useState } from 'react';
-import { SelectItem, SelectItems } from '../../atoms';
+import * as Popover from '@radix-ui/react-popover';
+import { FC, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { EditItemsOptions, SelectItems } from '../../atoms';
 import { Plus } from '../../icons';
 import { DropdownOption } from '../../molecules';
 import { cssVar, mediumShadow, p13Medium, setCssVar } from '../../primitives';
+import { DropdownMenuGroup } from '../DropdownMenuGroup/DropdownMenuGroup';
+
+export type { SelectItems } from '../../atoms';
 
 const styles = css({
   display: 'flex',
@@ -15,15 +20,15 @@ const styles = css({
   left: 0,
   userSelect: 'none',
 
+  marginTop: '8px',
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '12px',
   boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-  position: 'absolute',
   width: '100%',
   maxWidth: '244px',
+  minWidth: '244px',
   boxSizing: 'border-box',
-  zIndex: 3,
 });
 
 const mainStyles = css({
@@ -31,6 +36,8 @@ const mainStyles = css({
   marginTop: '2px',
   marginBottom: '2px',
   width: '100%',
+  overflowY: 'auto',
+  maxHeight: '300px',
 });
 
 const footerStyles = css(
@@ -42,7 +49,7 @@ const footerStyles = css(
     height: '32px',
     lineHeight: '24px',
     background: cssVar('highlightColor'),
-    boxShadow: `0px -1px 0px ${cssVar('strongHighlightColor')}`,
+    boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
     display: 'flex',
     alignItems: 'center',
     gap: '4px',
@@ -63,53 +70,75 @@ const hotKeyStyle = css({
   color: cssVar('weakTextColor'),
 });
 
-interface DropdownMenuProps {
+export type DropdownMenuProps = EditItemsOptions & {
   readonly open: boolean;
-  readonly isReadOnly: boolean;
-  readonly items: Array<SelectItems>;
-  readonly addOption: (a: string) => void;
-  readonly removeOption: (a: string) => void;
-  readonly editOptions: (a: string, b: string) => void;
-  readonly onExecute: (a: string) => void;
-  readonly dropdownOpen: (b: boolean) => void;
-}
+  readonly setOpen: (a: boolean) => void;
+  readonly isReadOnly?: boolean;
+  /** The title will define a category for the items */
+  readonly groups: Array<SelectItems>;
+  readonly isEditingAllowed?: boolean;
+  readonly addOption?: (a: string) => void;
+  readonly children: JSX.Element;
+};
 
+/**
+ * A general purpose dropdown component, mostly used by the result and dropdown widget.
+ */
 export const DropdownMenu: FC<DropdownMenuProps> = ({
   open,
-  isReadOnly,
-  items,
-  addOption,
-  removeOption,
-  editOptions,
+  setOpen,
+  isReadOnly = false,
+  groups,
+  addOption = noop,
   onExecute,
-  dropdownOpen,
+  onEditOption,
+  onRemoveOption,
+  isEditingAllowed = false,
+  children,
 }) => {
   const ref = useRef<HTMLInputElement>(null);
 
   const [inputValue, setInputValue] = useState('');
   const [addingNew, setAddingNew] = useState(false);
   const [error, setError] = useState(false);
-  const [focusedIndex, setFocusedIndex] = useState<number>(-1);
+  const [focusedItem, setFocusedItem] = useState(0);
 
-  const showInput = items.length === 0 || addingNew;
+  const showInput = isEditingAllowed && (addingNew || groups.length === 0);
+
+  /**
+   * Splits the given content into various groups.
+   */
+  const splitGroups = useMemo(
+    () =>
+      groups.reduce((prev, next) => {
+        if (!next.group) {
+          if (!prev['']) {
+            /* eslint no-param-reassign: "error" */
+            prev[''] = [];
+          }
+          prev[''].push(next);
+          return prev;
+        }
+
+        if (next.group! in prev) {
+          prev[next.group].push(next);
+          return prev;
+        }
+        /* eslint no-param-reassign: "error" */
+        prev[next.group] = [next];
+        return prev;
+      }, {} as Record<string, Array<SelectItems>>),
+    [groups]
+  );
 
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (!open) return;
       switch (true) {
-        case event.key === 'ArrowDown' && !event.shiftKey:
-          setFocusedIndex(
-            focusedIndex === items.length - 1 ? 0 : focusedIndex + 1
-          );
-          break;
-        case event.key === 'ArrowUp' && !event.shiftKey:
-          setFocusedIndex(
-            focusedIndex === 0 ? items.length - 1 : focusedIndex - 1
-          );
-          break;
-        case event.key === 'Enter' && showInput && inputValue.length > 0:
-          if (items.some((i) => i.item === inputValue)) {
+        case event.key === 'Enter' && inputValue.length > 0 && showInput:
+          if (groups.some((i) => i.item === inputValue)) {
             setError(true);
           } else {
             addOption(inputValue);
@@ -120,13 +149,23 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
           }
           break;
         case event.key === 'Escape':
-          dropdownOpen(false);
+          setOpen(false);
+          break;
+        case event.key === 'ArrowDown':
+          setFocusedItem((focusedItem + 1) % groups.length);
+          break;
+        case event.key === 'ArrowUp':
+          if (focusedItem === 0) {
+            setFocusedItem(groups.length - 1);
+            break;
+          }
+          setFocusedItem(focusedItem - 1);
       }
     },
-    [addOption, inputValue, items, focusedIndex, showInput, dropdownOpen]
+    [open, addOption, inputValue, groups, showInput, setOpen, focusedItem]
   );
 
-  useWindowListener('keydown', onKeyDown, true);
+  useWindowListener('keydown', onKeyDown);
 
   useEffect(() => {
     if (showInput && open) {
@@ -134,70 +173,64 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     }
   }, [showInput, open]);
 
-  useEffect(() => {
-    if (error && !items.some((i) => i.item === inputValue)) {
-      setError(false);
-    }
-  }, [error, inputValue, items]);
-
-  if (!open) return null;
-
   return (
-    <div css={[styles, !open && { display: 'none' }]}>
-      <div
-        css={[
-          mainStyles,
-          items.length > 5 && {
-            height: '200px',
-            overflowY: 'scroll',
-          },
-        ]}
-      >
-        {items.map((item, index) => (
-          <SelectItem
-            key={item.item}
-            item={item}
-            focused={!addingNew && index === focusedIndex}
-            onSelect={onExecute}
-            removeOption={removeOption}
-            editOption={editOptions}
-          />
-        ))}
-        {!isReadOnly && (
-          <DropdownOption
-            ref={ref}
-            value={inputValue}
-            setValue={setInputValue}
-            show={showInput}
-            error={error}
-          />
-        )}
-      </div>
-      <div
-        css={footerStyles}
-        onClick={() => {
-          if (addingNew) {
-            addOption(inputValue);
-            setInputValue('');
-            setAddingNew(false);
-          } else {
-            setAddingNew(true);
-          }
-        }}
-      >
-        {addingNew ? (
-          <>
-            Press <span css={hotKeyStyle}>Enter</span> to save
-          </>
-        ) : (
-          <>
-            <div css={{ width: 16, height: 16 }}>
-              <Plus />
+    <Popover.Root open={open} onOpenChange={setOpen}>
+      <Popover.Trigger css={{ width: '100%', cursor: 'inherit' }}>
+        {children}
+      </Popover.Trigger>
+      <Popover.Content>
+        <div css={styles}>
+          <div css={mainStyles}>
+            {Object.entries(splitGroups).map(([key, items]) => (
+              <DropdownMenuGroup
+                key={key}
+                title={key.length === 0 ? undefined : key}
+                items={items}
+                onExecute={onExecute}
+                onEditOption={onEditOption}
+                onRemoveOption={onRemoveOption}
+                isEditingAllowed={!isReadOnly && isEditingAllowed}
+                focusedItem={focusedItem}
+              />
+            ))}
+            {!isReadOnly && showInput && (
+              <DropdownOption
+                value={inputValue}
+                setValue={setInputValue}
+                error={error}
+              />
+            )}
+          </div>
+
+          {!isReadOnly && isEditingAllowed && (
+            <div
+              css={footerStyles}
+              onClick={() => {
+                if (addingNew) {
+                  addOption(inputValue);
+                  setInputValue('');
+                  setAddingNew(false);
+                } else {
+                  setAddingNew(true);
+                }
+              }}
+            >
+              {addingNew ? (
+                <>
+                  Press <span css={hotKeyStyle}>Enter</span> to save
+                </>
+              ) : (
+                <>
+                  <div css={{ width: 16, height: 16 }}>
+                    <Plus />
+                  </div>
+                  Add new
+                </>
+              )}
             </div>
-            Add new
-          </>
-        )}
-      </div>
-    </div>
+          )}
+        </div>
+      </Popover.Content>
+    </Popover.Root>
   );
 };

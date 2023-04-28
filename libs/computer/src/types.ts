@@ -1,11 +1,13 @@
+import type { AST, Parser, Result } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
-import type { AST, Result, Parser } from '@decipad/language';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
 export interface IdentifiedBlock {
   type: 'identified-block';
   id: string;
   block: AST.Block;
+  definesVariable?: string;
+  definesTableColumn?: [string, string];
 }
 
 /** A parse error */
@@ -15,8 +17,11 @@ type BaseParseError = {
   // So we can use it interchangeably with IdentifiedResult
   result?: undefined;
   visibleVariables?: undefined;
+  usedNames?: undefined;
   // So we can use it interchangeably with IdentifiedBlock
   block?: undefined;
+  definesVariable?: string;
+  definesTableColumn?: [string, string];
 };
 export type IdentifiedError =
   | (BaseParseError & {
@@ -36,6 +41,8 @@ export interface IdentifiedResult {
   id: string;
   result: Result.Result;
   visibleVariables?: VisibleVariables;
+  /** What names were retrieved while evaluating this result? */
+  usedNames?: (readonly [string, string])[];
   // So we can use it interchangeably with IdentifiedError
   error?: undefined;
 }
@@ -43,12 +50,13 @@ export interface IdentifiedResult {
 export type ProgramBlock = IdentifiedBlock | IdentifiedError;
 export type Program = ProgramBlock[];
 
-export interface UserParseError {
-  elementId: string;
-  error: Parser.ParserError | string;
-}
 export interface ComputeRequest {
   program: Program;
+}
+export interface BlocksInUseInformation {
+  varName: string;
+  usedInBlockId: string[];
+  inBlockId?: string;
 }
 
 export type ComputeRequestWithExternalData = ComputeRequest & {
@@ -56,18 +64,6 @@ export type ComputeRequestWithExternalData = ComputeRequest & {
 };
 
 // User facing
-export interface ComputePanic {
-  type: 'compute-panic';
-  message?: string;
-}
-
-// User facing
-export interface ComputeResponse {
-  type: 'compute-response';
-  updates: (IdentifiedResult | IdentifiedError)[];
-  indexLabels: Map<string, string[]>;
-}
-
 export interface NotebookResults {
   readonly blockResults: {
     readonly [blockId: string]: Readonly<IdentifiedResult | IdentifiedError>;

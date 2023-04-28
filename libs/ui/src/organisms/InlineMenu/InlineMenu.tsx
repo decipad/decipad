@@ -14,7 +14,7 @@ import {
 
 const styles = css({
   maxWidth: '80vw',
-  maxHeight: '40vh',
+  maxHeight: '33vh',
   overflowX: 'hidden',
   overflowY: 'scroll',
   display: 'grid',
@@ -22,7 +22,7 @@ const styles = css({
   padding: '12px',
 
   backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
   boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
 
@@ -60,16 +60,9 @@ export const InlineMenu: FC<InlineMenuProps> = ({
   search = '',
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
-    const groupMatchesSearch = group.title
-      ?.toLowerCase()
-      .includes(search.toLowerCase());
-    const matchingItems = groupMatchesSearch
-      ? items
-      : items.filter(({ command, title, description, extraSearchTerms }) =>
-          [command, title, description, ...extraSearchTerms].some((term) =>
-            term.toLowerCase().includes(search.toLowerCase())
-          )
-        );
+    const matchingItems = items.filter(({ title }) =>
+      title.toLowerCase().match(`\\b${search.toLowerCase()}\\w*`)
+    );
     return { ...group, matchingItems };
   });
   const matchingCommands = groupsWithItemsFiltered
@@ -128,6 +121,7 @@ export const InlineMenu: FC<InlineMenuProps> = ({
             {matchingItems.map(({ command, extraSearchTerms, ...item }) => (
               <InlineMenuItem
                 {...item}
+                data-testid={`menu-item-${command}`}
                 key={command}
                 focused={focusedCommand === command}
                 onExecute={() => onExecute(command)}

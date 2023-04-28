@@ -1,65 +1,66 @@
-import { FC, MouseEvent, useCallback } from 'react';
-import { CodeResult, DataViewTableHeader } from '@decipad/ui';
-import { Result, SerializedType } from '@decipad/computer';
+import { FC, useCallback } from 'react';
+import {
+  CodeResult,
+  DataViewTableHeader as DataViewTableHeaderUI,
+  useEventNoEffect,
+} from '@decipad/ui';
+import { Result } from '@decipad/computer';
 import { Folder, FolderOpen } from 'libs/ui/src/icons';
 import { css } from '@emotion/react';
-import { ValueCell } from '../../types';
+import { AnyElement, useTEditorRef } from '@decipad/editor-types';
+import { deselect } from '@udecode/plate';
+import { HeaderProps } from '../../types';
 
 const iconStyles = css({
   height: '24px',
   width: '24px',
 });
 
-interface DataViewTableHeaderProps {
-  type?: SerializedType;
-  value?: ValueCell;
-  rowSpan?: number;
-  colSpan?: number;
-  collapsible?: boolean;
-  onHover: (hover: boolean) => void;
-  hover: boolean;
-  alignRight?: boolean;
-  collapsedGroups: string[] | undefined;
-  onChangeCollapsedGroups: (collapsedGroups: string[]) => void;
-  groupId: string;
+interface DataViewTableHeaderProps extends HeaderProps {
+  element?: AnyElement;
 }
 
-export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
+export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   type,
   value,
   rowSpan = 1,
   colSpan = 1,
   onHover,
-  hover,
+  hover = false,
   alignRight,
-  collapsedGroups = [],
-  onChangeCollapsedGroups,
+  expandedGroups = [],
+  onChangeExpandedGroups,
   groupId,
   collapsible,
+  global,
+  element,
+  rotate,
+  isFirstLevelHeader,
 }) => {
-  const handleCollapseGroupButtonPress = useCallback(
-    (e: MouseEvent): void => {
-      e.stopPropagation();
-      e.preventDefault();
-
-      const matchingGroupIndex = collapsedGroups.indexOf(groupId);
+  const editor = useTEditorRef();
+  const handleCollapseGroupButtonPress = useEventNoEffect(
+    useCallback((): void => {
+      const { selection } = editor;
+      if (selection) {
+        deselect(editor);
+      }
+      const matchingGroupIndex = expandedGroups.indexOf(groupId);
 
       if (matchingGroupIndex !== -1) {
-        return onChangeCollapsedGroups(
-          collapsedGroups.filter((id) => id !== groupId)
+        return onChangeExpandedGroups(
+          expandedGroups.filter((id) => id !== groupId)
         );
       }
 
-      return onChangeCollapsedGroups([...collapsedGroups, groupId]);
-    },
-    [collapsedGroups, groupId, onChangeCollapsedGroups]
+      return onChangeExpandedGroups([...expandedGroups, groupId]);
+    }, [expandedGroups, editor, groupId, onChangeExpandedGroups])
   );
 
-  if (type == null || value == null) {
+  if (type == null) {
     return null;
   }
 
-  const groupIsCollapsed = collapsedGroups.includes(groupId);
+  const groupIsExpanded = !collapsible || expandedGroups.includes(groupId);
 
   const resultWrapperStyles = css({
     display: 'inline-flex',
@@ -74,31 +75,31 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
   });
 
   return (
-    <DataViewTableHeader
+    <DataViewTableHeaderUI
       hover={hover}
       rowSpan={rowSpan}
-      colSpan={groupIsCollapsed ? 1 : colSpan}
+      colSpan={groupIsExpanded ? colSpan : 1}
       onHover={onHover}
       alignRight={alignRight}
+      global={global}
+      rotate={rotate}
+      isFirstLevelHeader={isFirstLevelHeader}
     >
-      {collapsible ? (
-        <div onClick={handleCollapseGroupButtonPress} css={resultWrapperStyles}>
+      <div onClick={handleCollapseGroupButtonPress} css={resultWrapperStyles}>
+        <>
           <CodeResult
             value={value as Result.Result['value']}
             variant="inline"
             type={type}
+            element={element}
           />
-          <span css={iconStyles}>
-            {groupIsCollapsed ? <Folder /> : <FolderOpen />}
-          </span>
-        </div>
-      ) : (
-        <CodeResult
-          value={value as Result.Result['value']}
-          variant="inline"
-          type={type}
-        />
-      )}
-    </DataViewTableHeader>
+          {collapsible && (
+            <span css={iconStyles} data-test-id="data-view-row-expander">
+              {groupIsExpanded ? <FolderOpen /> : <Folder />}
+            </span>
+          )}
+        </>
+      </div>
+    </DataViewTableHeaderUI>
   );
 };

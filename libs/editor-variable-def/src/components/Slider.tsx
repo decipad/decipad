@@ -1,13 +1,15 @@
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { Slider as UISlider } from '@decipad/ui';
 import {
   ELEMENT_SLIDER,
   PlateComponent,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { ReactEditor } from 'slate-react';
 import { setSelection } from '@udecode/plate';
+import { ClientEventsContext } from '@decipad/client-events';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
@@ -28,9 +30,10 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     });
   }, [editor, element]);
 
-  const onValueChange = useElementMutatorCallback(
+  const path = useNodePath(element);
+  const onValueChange = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'value',
     selectElement
   );
@@ -41,6 +44,20 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
     },
     [onValueChange]
   );
+
+  // Analytics
+  const userEvents = useContext(ClientEventsContext);
+  const isReadOnly = useIsEditorReadOnly();
+  const onCommit = useCallback(() => {
+    userEvents({
+      type: 'action',
+      action: 'widget value updated',
+      props: {
+        variant: 'slider',
+        isReadOnly,
+      },
+    });
+  }, [isReadOnly, userEvents]);
 
   const { color } = useVariableEditorContext();
 
@@ -56,6 +73,7 @@ export const Slider: PlateComponent = ({ attributes, element, children }) => {
         value={Number(element.value)}
         onFocus={selectElement}
         color={color}
+        onCommit={onCommit}
       />
     </div>
   );

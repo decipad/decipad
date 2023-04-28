@@ -30,6 +30,7 @@ export const startNotebook = async (
   const syncEditor = createDocSyncEditor(docId, {
     readOnly: true,
     editor,
+    protocolVersion: 2,
   });
 
   const computer = new Computer();
@@ -37,17 +38,18 @@ export const startNotebook = async (
     .pipe(
       map((result) => result.blockResults[blockId]),
       debounceTime(250),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     )
     .subscribe((result: IdentifiedResult | IdentifiedError | undefined) => {
       if (result) {
-        const identifier = computer.getDefinedSymbolInBlock(blockId);
+        const identifier = computer.getSymbolDefinedInBlock(blockId);
         if (result.type === 'identified-error') {
           onError(new Error(identifiedErrorToMessage(result)));
         } else if (result.type === 'computer-result') {
           subscription.notify({
             meta: { title: identifier },
             result: result.result,
+            loading: false,
           });
         }
       }

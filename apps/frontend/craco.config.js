@@ -22,6 +22,26 @@ const shouldIncludePlugin = (plugin) => {
       !excludeInProductionPlugins.includes(pluginName))
   );
 };
+
+const shouldOpen = !process.env.DECI_E2E;
+let devServer;
+if (shouldOpen) {
+  devServer = {
+    open: {
+      target: [
+        'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
+      ],
+      app: {
+        name: open.apps.chrome,
+      },
+    },
+  };
+} else {
+  devServer = {
+    open: false,
+  };
+}
+
 module.exports = {
   webpack: {
     configure: (config) => {
@@ -42,24 +62,13 @@ module.exports = {
           mainFields: ['module', 'main'],
         })
       );
-
-      // add service worker plugin
-      if (process.env.NODE_ENV === 'production') {
-        config.plugins.push(serviceWorkerConfig());
-
-        if (process.env.SENTRY_DSN) {
-          config.plugins.push(
-            new SentryPlugin({
-              release: process.env.GIT_COMMIT_HASH,
-              dsn: process.env.SENTRY_DSN,
-              include: '../../dist/apps/frontend',
-            })
-          );
-        }
-      }
-
       // Configure babel-loader to handle workspace projects as well.
-      const babelRule = config.module.rules[1].oneOf.find((r) => {
+      const babelRuleOneOf = config.module.rules.find((rule) =>
+        Object.keys(rule).includes('oneOf')
+      );
+      if (!babelRuleOneOf) throw new Error('Cannot find babel rules');
+
+      const babelRule = babelRuleOneOf.oneOf.find((r) => {
         if (r.loader && r.loader.includes('babel')) {
           return r;
         }
@@ -104,27 +113,39 @@ module.exports = {
           );
         },
       ];
-
       // workaround while react-dnd@^15 is still in our transitive dependency tree
       // https://github.com/react-dnd/react-dnd/issues/3433#issuecomment-1102144912
       config.resolve.alias = {
         'react/jsx-runtime.js': 'react/jsx-runtime',
         'react/jsx-dev-runtime.js': 'react/jsx-dev-runtime',
+        'styled-components': path.resolve(
+          '..',
+          '..',
+          'node_modules',
+          'styled-components'
+        ),
       };
+
+      if (process.env.NODE_ENV === 'production') {
+        if (process.env.SENTRY_DSN) {
+          config.plugins.push(
+            new SentryPlugin({
+              release: process.env.GIT_COMMIT_HASH,
+              dsn: process.env.SENTRY_DSN,
+              include: '../../dist/apps/frontend',
+            })
+          );
+        }
+        // }
+
+        // add service worker plugin
+        config.plugins.push(serviceWorkerConfig());
+      }
 
       return config;
     },
   },
   eslint: { enable: false },
   typescript: { enableTypeChecking: false },
-  devServer: {
-    open: {
-      target: [
-        'http://localhost:3000/api/auth/8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
-      ],
-      app: {
-        name: open.apps.chrome,
-      },
-    },
-  },
+  devServer,
 };

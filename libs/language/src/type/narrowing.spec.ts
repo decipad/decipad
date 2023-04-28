@@ -1,4 +1,4 @@
-import { build as t } from '.';
+import { buildType as t } from '.';
 import { typeSnapshotSerializer } from '../testUtils';
 import { parseUnit } from '../units';
 import { narrowFunctionCall, narrowTypes } from './narrowing';
@@ -33,14 +33,11 @@ it('can narrow percentages', () => {
 
 it('can narrow `anything`', () => {
   expect(
-    narrowTypes(parseType('column<number, 2>'), parseType('anything'))
-  ).toMatchInlineSnapshot(`column<number, 2>`);
+    narrowTypes(parseType('column<number>'), parseType('anything'))
+  ).toMatchInlineSnapshot(`column<number>`);
   expect(
-    narrowTypes(
-      parseType('column<number, 2>'),
-      parseType('column<anything, 2>')
-    )
-  ).toMatchInlineSnapshot(`column<number, 2>`);
+    narrowTypes(parseType('column<number>'), parseType('column<anything>'))
+  ).toMatchInlineSnapshot(`column<number>`);
 });
 
 it('can narrow units', () => {
@@ -84,22 +81,6 @@ it('can narrow dates', () => {
   expect(
     narrowTypes(t.date('day'), t.date('hour')).errorCause
   ).toMatchInlineSnapshot(`[Error: Inference Error: expected-but-got]`);
-});
-
-it('can narrow columns', () => {
-  expect(
-    narrowTypes(parseType('column<number>'), parseType('column<number, 2>'))
-      .columnSize
-  ).toMatchInlineSnapshot(`2`);
-  expect(
-    narrowTypes(parseType('column<number, 2>'), parseType('column<number>'))
-      .columnSize
-  ).toMatchInlineSnapshot(`2`);
-
-  expect(
-    narrowTypes(parseType('column<number, 2>'), parseType('column<number, 3>'))
-      .errorCause
-  ).toMatchInlineSnapshot(`[Error: Inference Error: free-form]`);
 });
 
 it('explains where the error came from', () => {
@@ -150,17 +131,17 @@ describe('narrow func call', () => {
 
     expect(
       narrowFunctionCall({
-        args: [parseType('column<boolean, 2>')],
+        args: [parseType('column<boolean>')],
         ...parseFunctionSignature('column<A> -> A'),
       })
     ).toMatchInlineSnapshot(`boolean`);
 
     expect(
       narrowFunctionCall({
-        args: [parseType('column<number, 2>')],
+        args: [parseType('column<number>')],
         ...parseFunctionSignature('column<A>:B -> B'),
       })
-    ).toMatchInlineSnapshot(`column<number, 2>`);
+    ).toMatchInlineSnapshot(`column<number>`);
   });
 
   it('propagates symbols to other args', () => {

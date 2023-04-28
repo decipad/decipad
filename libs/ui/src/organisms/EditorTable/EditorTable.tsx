@@ -1,4 +1,7 @@
-import { useEditorStylesContext } from '@decipad/react-contexts';
+import {
+  useDndPreviewSelectors,
+  useEditorStylesContext,
+} from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
@@ -6,16 +9,15 @@ import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { Add } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
-import { cssVar, smallestDesktop } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { tableControlWidth } from '../../styles/table';
-import { Column } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
-import { useMouseEventNoEffect } from '../../utils/useMouseEventNoEffect';
+import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import { TableWidth } from '../Table/Table';
 
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
@@ -27,8 +29,6 @@ const wideToSlimBlockWidthDifference = `${
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
-
-const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 const scrollRightOffset = `(((100vw - 610px) / 2) + ${tableControlWidth})`;
 
@@ -47,8 +47,17 @@ const tableCaptionWrapperStyles = css({
   },
 });
 
-export const tableWrapperStyles = css({
+const tableWrapperTransformStyles = css({
+  position: 'relative',
   transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 ))`,
+  left: tableControlWidth,
+});
+
+const tableWrapperDraggingStyles = css({
+  left: `-${tableControlWidth}`,
+});
+
+const tableWrapperDefaultStyles = css({
   width: '100vw',
   minWidth: editorLayout.slimBlockWidth,
   overflowX: 'auto',
@@ -57,7 +66,6 @@ export const tableWrapperStyles = css({
   msOverflowStyle: 'none',
   position: 'relative',
   whiteSpace: 'nowrap',
-  left: tableControlWidth,
   display: 'flex',
   '&:hover': {
     scrollbarWidth: 'inherit',
@@ -110,6 +118,11 @@ export const tableWrapperStyles = css({
   },
 });
 
+export const tableWrapperStyles = css([
+  tableWrapperTransformStyles,
+  tableWrapperDefaultStyles,
+]);
+
 export const tableScroll = css({
   paddingRight: `calc(${scrollRightOffset})`,
   [smallScreenQuery]: {
@@ -151,6 +164,7 @@ const mouseOverAddColumnButtonStyles = css({
 });
 
 interface EditorTableProps {
+  readonly id?: string;
   readonly icon: UserIconKey;
   readonly color: AvailableSwatchColor;
   readonly isCollapsed?: boolean;
@@ -158,7 +172,6 @@ interface EditorTableProps {
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
-  readonly columns: Column[];
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
@@ -167,7 +180,6 @@ interface EditorTableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly showAllRows?: boolean;
-  readonly hiddenRowCount?: number;
   readonly onSetCollapsed?: (collapsed: boolean) => void;
   readonly onSetHideFormulas?: (isHidden: boolean) => void;
 
@@ -175,9 +187,9 @@ interface EditorTableProps {
 }
 
 export const EditorTable: FC<EditorTableProps> = ({
+  id,
   onAddRow,
   onAddColumn,
-  columns,
   children,
   dropRef,
   icon,
@@ -190,11 +202,12 @@ export const EditorTable: FC<EditorTableProps> = ({
   onChangeColor = noop,
   onSetCollapsed = noop,
   onSetHideFormulas = noop,
-  hiddenRowCount = 0,
   smartRow,
   previewMode,
 }: EditorTableProps): ReturnType<FC> => {
   const [caption, thead, ...tbody] = Children.toArray(children);
+
+  useDndPreviewSelectors().previewText();
 
   const { color: defaultColor } = useEditorStylesContext();
 
@@ -226,7 +239,11 @@ export const EditorTable: FC<EditorTableProps> = ({
   const onMouseEnter = useCallback(() => setMouseOver(true), []);
   const onMouseLeave = useCallback(() => setMouseOver(false), []);
 
-  const onAddColumnClick = useMouseEventNoEffect(onAddColumn);
+  const onAddColumnClick = useEventNoEffect(onAddColumn);
+
+  const draggingId = useDndPreviewSelectors().draggingId();
+
+  const isDragging = draggingId === id;
 
   return (
     <TableStyleContext.Provider value={tableStyleContextValue}>
@@ -235,16 +252,23 @@ export const EditorTable: FC<EditorTableProps> = ({
           {!previewMode && <div css={tableCaptionWrapperStyles}>{caption}</div>}
 
           {!isCollapsed ? (
-            <div css={tableWrapperStyles}>
-              <div css={tableOverflowStyles} contentEditable={false} />
+            <div
+              css={[
+                !isDragging
+                  ? tableWrapperTransformStyles
+                  : tableWrapperDraggingStyles,
+                tableWrapperDefaultStyles,
+              ]}
+            >
+              {!isDragging && (
+                <div css={tableOverflowStyles} contentEditable={false} />
+              )}
               <div css={tableScroll}>
                 <Table
                   isReadOnly={false}
-                  columnCount={columns.length}
                   dropRef={dropRef}
                   tableWidth={tableWidth}
                   isSelectingCell={isSelectingCell}
-                  hiddenRowCount={hiddenRowCount}
                   head={thead}
                   body={tbody}
                   previewMode={previewMode}
@@ -261,6 +285,7 @@ export const EditorTable: FC<EditorTableProps> = ({
               {!previewMode && (
                 <div
                   css={tableAddColumnButtonWrapperStyles}
+                  contentEditable={false}
                   onMouseEnter={onMouseEnter}
                   onMouseLeave={onMouseLeave}
                 >

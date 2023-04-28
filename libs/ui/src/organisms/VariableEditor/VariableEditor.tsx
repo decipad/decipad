@@ -1,40 +1,42 @@
+import { SerializedType } from '@decipad/computer';
+import { AnyElement } from '@decipad/editor-types';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
-import { CellValueType } from '@decipad/editor-types';
 import { noop } from 'lodash';
+import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
-import { CellEditor } from '../../molecules';
+import { VariableEditorMenu } from '..';
 import { Ellipsis, Virus } from '../../icons';
+import { CellEditor } from '../../molecules';
 import {
-  offBlack,
   cssVar,
   grey300,
   grey700,
+  offBlack,
   setCssVar,
+  smallestDesktop,
   transparency,
   white,
-  smallestDesktop,
 } from '../../primitives';
-import { VariableEditorMenu } from '..';
-import { AvailableSwatchColor, baseSwatches, getTypeIcon } from '../../utils';
+import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
 
 const leftBarSize = 2;
 const smallScreenQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
 
 type Variant = Pick<ComponentProps<typeof VariableEditorMenu>, 'variant'>;
 
-const wrapperStyles = ({ variant }: Variant, color: string) =>
-  css({
+const wrapperStyles = ({ variant }: Variant, color: string) => {
+  const bgColor = cssVar('backgroundColor');
+  const targetColor = variant === 'display' ? grey300.rgb : color;
+  const finalColor = cssVar('borderColor');
+  const gradient = `linear-gradient(${bgColor}, ${bgColor}), linear-gradient(to right, ${targetColor} 0%, ${finalColor} 18.71%)`;
+  return css({
     // Because `borderImage` with a linear gradient and `borderRadius` cannot
     // work together, we mimic a border by setting a linear gradient in the
     // background and clipping the content box.
     border: '1px solid transparent',
     borderRadius: '8px',
-    backgroundImage: `linear-gradient(${cssVar('backgroundColor')}, ${cssVar(
-      'backgroundColor'
-    )}), linear-gradient(to right, ${
-      variant === 'display' ? grey300.rgb : color
-    } 0%, ${grey300.rgb} 18.71%)`,
+    backgroundImage: gradient,
     backgroundOrigin: 'border-box',
     backgroundClip: 'content-box, border-box',
 
@@ -48,6 +50,7 @@ const wrapperStyles = ({ variant }: Variant, color: string) =>
     minWidth: '175px',
     width: '100%',
   });
+};
 
 const widgetWrapperStyles = css({
   alignItems: 'center',
@@ -132,12 +135,14 @@ interface VariableEditorProps
   children?: ReactNode;
   color?: AvailableSwatchColor;
   readOnly?: boolean;
-  type?: CellValueType;
-  onChangeType?: (type: CellValueType | undefined) => void;
+  type?: SerializedType;
+  onChangeType?: (type: SerializedType | 'smart-selection' | undefined) => void;
   value?: string;
   onChangeValue?: (
     value: string | undefined // only booleans for now
   ) => void;
+  smartSelection?: boolean;
+  element?: AnyElement;
 }
 
 export const VariableEditor = ({
@@ -148,9 +153,12 @@ export const VariableEditor = ({
   onChangeType = noop,
   value,
   onChangeValue = noop,
+  element,
   ...menuProps
 }: VariableEditorProps): ReturnType<FC> => {
   const childrenArray = Children.toArray(children);
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
 
   const Icon = useMemo(
     () => (type && getTypeIcon(type, true)) ?? Virus,
@@ -163,6 +171,7 @@ export const VariableEditor = ({
         { variant: menuProps.variant },
         menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
       )}
+      data-testid="widget-editor"
     >
       <div css={widgetWrapperStyles}>
         <div
@@ -222,6 +231,7 @@ export const VariableEditor = ({
             value={value}
             onChangeValue={onChangeValue}
             focused={selected}
+            element={element}
           >
             <div css={{ display: 'flex', flexDirection: 'column', gap: '0px' }}>
               {childrenArray.slice(1)}

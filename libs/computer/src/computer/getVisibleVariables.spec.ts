@@ -2,9 +2,9 @@ import { inferProgram } from '@decipad/language';
 import { getVisibleVariables } from './getVisibleVariables';
 import { testBlocks } from '../testUtils';
 
-it('finds variables that are in the context', async () => {
+it('finds variables that are in the context', () => {
   const program = testBlocks('MissingVar', 'A = 1', 'Table = { Col = Ref }');
-  const inferContext = await inferProgram(program);
+  const inferContext = inferProgram(program);
 
   expect(getVisibleVariables(program, 'block-2', inferContext))
     .toMatchInlineSnapshot(`
@@ -19,6 +19,29 @@ it('finds variables that are in the context', async () => {
         },
         "local": Set {
           "Col",
+        },
+      }
+    `);
+});
+
+it('finds variables visible in a table column assign', () => {
+  const program = testBlocks('Table = {}', 'Table.Col = 2', 'Table.Col2 = 2');
+  const inferContext = inferProgram(program);
+
+  expect(getVisibleVariables(program, 'block-1', inferContext))
+    .toMatchInlineSnapshot(`
+      Object {
+        "global": Set {
+          "exprRef_block_0",
+          "Table",
+          "Table.Col",
+          "Table.Col2",
+          "exprRef_block_1",
+          "exprRef_block_2",
+        },
+        "local": Set {
+          "Col",
+          "Col2",
         },
       }
     `);

@@ -1,4 +1,3 @@
-import { UserInputError } from 'apollo-server-lambda';
 import {
   ID,
   GraphqlContext,
@@ -7,8 +6,10 @@ import {
   PermissionType,
 } from '@decipad/backendtypes';
 import { create as createResourcePermission } from '@decipad/services/permissions';
+import { UserInputError } from 'apollo-server-lambda';
 import { expectAuthenticatedAndAuthorized, requireUser } from './authorization';
-import { Resource } from './';
+import { Resource } from '.';
+import { getResources } from './utils/getResources';
 
 export type ShareWithRoleArgs = {
   id: ID;
@@ -18,7 +19,7 @@ export type ShareWithRoleArgs = {
 };
 
 export type ShareWithRoleFunction = (
-  _: any,
+  _: unknown,
   args: ShareWithRoleArgs,
   context: GraphqlContext
 ) => Promise<void>;
@@ -31,14 +32,15 @@ export function shareWithRole<
 >(
   resourceType: Resource<RecordT, GraphqlT, CreateInputT, UpdateInputT>
 ): ShareWithRoleFunction {
-  return async function (
-    _: any,
+  return async (
+    _: unknown,
     args: ShareWithRoleArgs,
     context: GraphqlContext
-  ) {
-    const resource = `/${resourceType.resourceTypeName}/${args.id}`;
-
-    await expectAuthenticatedAndAuthorized(resource, context, 'ADMIN');
+  ) => {
+    const resources = await getResources(resourceType, args.id);
+    if (!resourceType.skipPermissions) {
+      await expectAuthenticatedAndAuthorized(resources, context, 'ADMIN');
+    }
     const actingUser = requireUser(context);
 
     const data = await resourceType.dataTable();
@@ -50,7 +52,8 @@ export function shareWithRole<
     const permission: Parameters<typeof createResourcePermission>[0] = {
       roleId: args.roleId,
       givenByUserId: actingUser.id,
-      resourceUri: resource,
+      resourceUri: resources[0],
+      parentResourceUri: resources[1],
       type: args.permissionType,
       canComment: !!args.canComment,
     };

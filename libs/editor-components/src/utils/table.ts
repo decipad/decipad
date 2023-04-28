@@ -8,11 +8,10 @@ import {
   MyEditor,
   TableElement,
 } from '@decipad/editor-types';
-import { requirePathBelowBlock } from '@decipad/editor-utils';
-import { insertNodes } from '@udecode/plate';
+import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { GetAvailableIdentifier } from './slashCommands';
+import type { GetAvailableIdentifier } from './slashCommands';
 
 const initialTableElement = () => {
   return {
@@ -38,19 +37,19 @@ const initialTableElement = () => {
             id: nanoid(),
             type: ELEMENT_TH,
             cellType: { kind: 'anything' },
-            children: [{ text: 'Property1' }],
+            children: [{ text: 'Column1' }],
           },
           {
             id: nanoid(),
             type: ELEMENT_TH,
             cellType: { kind: 'anything' },
-            children: [{ text: 'Property2' }],
+            children: [{ text: 'Column2' }],
           },
           {
             id: nanoid(),
             type: ELEMENT_TH,
             cellType: { kind: 'anything' },
-            children: [{ text: 'Property3' }],
+            children: [{ text: 'Column3' }],
           },
         ],
       },

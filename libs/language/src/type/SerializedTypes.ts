@@ -4,6 +4,7 @@ import type { AST } from '../parser';
 import type { Unit } from '.';
 import type { ErrSpec } from './InferError';
 import type { SerializedType } from './SerializedType';
+import type { Pos } from '../parser/ast-types';
 
 type Common = { symbol?: string; node?: AST.Statement | AST.Expression };
 
@@ -12,7 +13,6 @@ export type Column = {
   readonly kind: 'column';
   readonly indexedBy: string | null;
   readonly cellType: SerializedType;
-  readonly columnSize: number | 'unknown';
 } & Common;
 export type Table = {
   readonly kind: 'table';
@@ -22,6 +22,7 @@ export type Table = {
 } & Common;
 export type Row = {
   readonly kind: 'row';
+  readonly rowIndexName: string | null;
   readonly rowCellTypes: SerializedType[];
   readonly rowCellNames: string[];
 } & Common;
@@ -54,6 +55,7 @@ export type Range = {
 // Oddball
 export type Nothing = { readonly kind: 'nothing' } & Common; // No-op
 export type Anything = { readonly kind: 'anything' } & Common; // Top type
+export type Pending = { readonly kind: 'pending' } & Common; // Top type
 export type Function = {
   readonly kind: 'function';
   readonly name: string;
@@ -63,4 +65,8 @@ export type Function = {
 export type TypeError = {
   readonly kind: 'type-error';
   readonly errorCause: ErrSpec;
+  readonly errorLocation?: {
+    start?: Pos;
+    end?: Pos;
+  };
 } & Common;

@@ -2,6 +2,8 @@ import {
   createTPlateEditor,
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+  ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_H1,
   ELEMENT_H2,
   ELEMENT_LI,
@@ -38,11 +40,13 @@ describe('the title normalization', () => {
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([h1Element()]);
   });
+
   it('forces the first H1 to exist', () => {
     editor.children = [];
     normalizeEditor(editor, { force: true });
     expect(editor.children).toMatchObject([h1Element()]);
   });
+
   it('forbids H1s in the second to last elements and converts them to paragraphs', () => {
     editor.children = [h1Element(), h1Element()];
     normalizeEditor(editor, { force: true });
@@ -54,6 +58,7 @@ describe('the title normalization', () => {
       },
     ] as MyElement[]);
   });
+
   it('applies to moved but unchanged blocks', () => {
     editor.children = [{ type: ELEMENT_H1, children: [{ text: 'text' }] }];
     select(editor, { path: [0, 0], offset: 0 });
@@ -68,24 +73,27 @@ describe('the title normalization', () => {
   });
 });
 
-it.each([ELEMENT_H2, ELEMENT_UL, ELEMENT_BLOCKQUOTE, ELEMENT_CODE_LINE])(
-  'allows the %s element at top level',
-  (type) => {
-    editor.children = [
-      h1Element(),
-      {
-        type,
-        children: [{ text: '' }],
-      },
-    ];
-    normalizeEditor(editor, { force: true });
-    expect(editor.children).toMatchObject([
-      expect.anything(),
-      { type, children: [{ text: '' }] },
-    ] as MyElement[]);
-  }
-);
-it.each([ELEMENT_LI, ELEMENT_LINK, 'asdf'])(
+it.each([
+  ELEMENT_H2,
+  ELEMENT_UL,
+  ELEMENT_BLOCKQUOTE,
+  ELEMENT_CODE_LINE,
+  ELEMENT_CODE_LINE_V2,
+])('allows the %s element at top level', (type) => {
+  editor.children = [
+    h1Element(),
+    {
+      type,
+      children: [{ text: '' }],
+    },
+  ];
+  normalizeEditor(editor, { force: true });
+  expect(editor.children).toMatchObject([
+    expect.anything(),
+    { type, children: [{ text: '' }] },
+  ] as MyElement[]);
+});
+it.each([ELEMENT_LI, ELEMENT_LINK, ELEMENT_CODE_LINE_V2_CODE, 'asdf'])(
   'converts the %s element forbidden at top level to a paragraph',
   (type) => {
     editor.children = [

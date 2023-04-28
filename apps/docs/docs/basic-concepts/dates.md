@@ -12,21 +12,21 @@ A time value has a granularity, which can be a year, a month, a day, or a specif
 
 ```deci live
 date(2022-06-30)
-==> day 2022-06-30
+==> 2022-06-30
 ```
 
 You can specify a time value to the hour:
 
 ```deci live
 date(2022-06-30 16)
-==> hour 2022-06-30 16:00
+==> 2022-06-30 16:00
 ```
 
 Or to the minute:
 
 ```deci live
 date(2022-06-30 16:45)
-==> minute 2022-06-30 16:45
+==> 2022-06-30 16:45
 ```
 
 A time value can have any of the following granularities:
@@ -55,7 +55,7 @@ You can add a time duration to a date:
 ```deci live
 Start = date(2021-01-01)
 End = Start + 1 year + 6 months + 5 days
-==> day 2022-07-06
+==> 2022-07-06
 ```
 
 Or subtract two dates to get a time duration:
@@ -77,7 +77,7 @@ That means that Decipad cannot convert months into weeks:
 
 ```deci live
 1 month in weeks
-==> Don't know how to convert between units months and weeks
+==> 4.(285714) weeks
 ```
 
 You can create a custom unit, in case you know how many days the specific month has:
@@ -102,7 +102,7 @@ However, you need to be mindful. Now, `year` is defined as a number of days. So 
 ```deci live
 year = 365 days
 1 year in decades
-==> Don't know how to convert between units days and decades
+==> 0.1013(8) decades
 ```
 
 But you still can convert a decade into years, since the definition of `decade` is unchanged and it will ignore your user defined `year`.

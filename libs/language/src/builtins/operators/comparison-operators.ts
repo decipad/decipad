@@ -1,6 +1,6 @@
 import { BuiltinSpec } from '../interfaces';
-import { Type, build as t, InferError } from '../../type';
-import { compare } from '../../value';
+import { Type, buildType as t, InferError } from '../../type';
+import { compare } from '../../compare';
 
 const cmpFunctor = ([left, right]: Type[]): Type => {
   if (left.type === 'boolean') {

@@ -1,7 +1,6 @@
 /* eslint-disable no-loop-func */
 import { Path } from 'slate';
 import { nanoid } from 'nanoid';
-import { insertNodes } from '@udecode/plate';
 import { format } from 'date-fns';
 import {
   ELEMENT_TABLE,
@@ -19,6 +18,7 @@ import {
 import { Computer, Result, SerializedType } from '@decipad/computer';
 import { ImportResult } from '@decipad/import';
 import { varNamify } from '@decipad/utils';
+import { insertNodes } from '@decipad/editor-utils';
 
 interface ImportTableProps {
   editor: MyEditor;
@@ -41,6 +41,9 @@ const valueToString = (result: Result.Result): string => {
       case 'year':
         fmt = 'yyyy';
         break;
+      case 'quarter':
+        fmt = "yyyy'Q'q";
+        break;
       case 'month':
         fmt = 'yyyy/MM';
         break;
@@ -56,6 +59,10 @@ const valueToString = (result: Result.Result): string => {
       case 'second':
       case 'millisecond':
         fmt = 'yyyy/MM/dd HH:mm:ss';
+        break;
+      case 'undefined':
+        fmt = '';
+        break;
     }
     const tof = typeof value;
     if (tof !== 'bigint') {
@@ -172,7 +179,7 @@ export const importTable = ({
   computer,
 }: ImportTableProps): void => {
   const tableResult = result.result;
-  if (tableResult.type.kind === 'table') {
+  if (tableResult?.type.kind === 'table') {
     const t = tableElement(
       computer,
       tableResult as Result.Result<'table'>,

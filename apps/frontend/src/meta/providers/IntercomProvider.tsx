@@ -6,14 +6,15 @@ export const IntercomProvider: FC<{ readonly children: ReactNode }> = ({
   children,
 }) => {
   const session = useSession();
+
   return (
     <Provider
       appId={process.env.REACT_APP_INTERCOM_APP_ID!}
       autoBoot
       autoBootProps={{
-        email: session.data?.user.email,
-        name: session.data?.user.name,
-        userId: session.data?.user.id,
+        email: session.data?.user?.email,
+        name: session.data?.user?.name,
+        userHash: session.data?.user?.intercomUserHash,
       }}
       shouldInitialize={session.status === 'authenticated'}
     >

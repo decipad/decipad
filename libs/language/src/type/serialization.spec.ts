@@ -1,5 +1,6 @@
+import { N } from '@decipad/number';
 import { buildType as t, Unit } from '..';
-import { F, U } from '../utils';
+import { U } from '../utils';
 import { InferError } from './InferError';
 import {
   deserializeType,
@@ -7,7 +8,7 @@ import {
   serializeType,
 } from './serialization';
 
-const meter: Unit = { unit: 'meter', exp: F(1), multiplier: F(1), known: true };
+const meter: Unit = { unit: 'meter', exp: N(1), multiplier: N(1), known: true };
 const errorCause = InferError.expectedButGot('A', 'B');
 
 it('can stringify a type', () => {
@@ -22,9 +23,9 @@ it('can stringify a type', () => {
       "kind": "number",
       "unit": Array [
         Object {
-          "exp": Fraction(1),
+          "exp": DeciNumber(1),
           "known": true,
-          "multiplier": Fraction(1),
+          "multiplier": DeciNumber(1),
           "unit": "meter",
         },
       ],
@@ -44,14 +45,12 @@ it('can stringify a type', () => {
       },
     }
   `);
-  expect(serializeType(t.column(t.number(), 2, 'Index')))
-    .toMatchInlineSnapshot(`
+  expect(serializeType(t.column(t.number(), 'Index'))).toMatchInlineSnapshot(`
       Object {
         "cellType": Object {
           "kind": "number",
           "unit": null,
         },
-        "columnSize": 2,
         "indexedBy": "Index",
         "kind": "column",
       }
@@ -80,7 +79,7 @@ it('can stringify a type', () => {
       "kind": "table",
     }
   `);
-  expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'])))
+  expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'], 'Index')))
     .toMatchInlineSnapshot(`
       Object {
         "kind": "row",
@@ -97,6 +96,7 @@ it('can stringify a type', () => {
             "kind": "string",
           },
         ],
+        "rowIndexName": "Index",
       }
     `);
   expect(serializeType(t.date('month'))).toMatchInlineSnapshot(`
@@ -116,7 +116,11 @@ it('can stringify a type', () => {
     `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
     Object {
-      "errorCause": ErrSpec:expected-but-got("expectedButGot" => ["A","B"]),
+      "errorCause": ErrSpec:expected-but-got("expectedButGot" => Array [
+        "A",
+        "B",
+      ]),
+      "errorLocation": undefined,
       "kind": "type-error",
     }
   `);
@@ -171,10 +175,8 @@ it('can parse a type', () => {
       kind: 'column',
       indexedBy: null,
       cellType: unitlessNumber,
-      columnSize: 123,
     })
   ).toMatchObject({
-    columnSize: 123,
     cellType: {
       type: 'number',
     },
@@ -185,10 +187,12 @@ it('can parse a type', () => {
       kind: 'row',
       rowCellTypes: [unitlessNumber, unitlessNumber],
       rowCellNames: ['Hi', 'Hi2'],
+      rowIndexName: 'Index',
     })
   ).toMatchObject({
     rowCellNames: ['Hi', 'Hi2'],
     rowCellTypes: [{ type: 'number' }, { type: 'number' }],
+    rowIndexName: 'Index',
   });
 
   expect(

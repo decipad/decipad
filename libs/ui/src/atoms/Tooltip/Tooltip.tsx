@@ -8,45 +8,74 @@ import {
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
 import { noop } from 'lodash';
-import { FC } from 'react';
+import { FC, MouseEventHandler, useCallback } from 'react';
 import {
   cssVar,
-  darkTheme,
   offBlack,
   p12Medium,
-  setCssVar,
-  white,
+  transparency,
+  weakOpacity,
 } from '../../primitives';
 import { useIsDragging } from './useIsDragging';
 
 const contentWrapperStyles = css({
-  background: offBlack.rgb,
-
-  outline: `1px solid ${white.rgb}`,
   borderRadius: '6px',
 
   maxWidth: '300px',
   padding: '12px 16px',
-  wordBreak: 'break-all',
+  wordBreak: 'break-word',
   zIndex: '1000',
 });
 
-const smallVariantStyles = css({
-  padding: '8px 12px',
+const darkContentWrapperStyles = css(contentWrapperStyles, {
+  background: cssVar('tooltipBackground'),
 });
 
-const contentStyles = css(p12Medium, {
-  ...darkTheme,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+const lightWrapperStyles = css(contentWrapperStyles, {
+  background: cssVar('backgroundColor'),
+  border: '1px solid',
+  borderColor: cssVar('borderHighlightColor'),
+  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, weakOpacity).rgba}`,
+});
 
+const smallVariantStyles = (
+  side: 'top' | 'right' | 'bottom' | 'left' | undefined
+) =>
+  css([
+    {
+      padding: '8px 12px',
+    },
+    side === 'left' && { marginLeft: '-1px' },
+    side === 'top' && { marginTop: '-1px' },
+    side === 'right' && { marginRight: '-1px' },
+    side === 'bottom' && { marginBottom: '-1px' },
+  ]);
+
+const contentStyles = css(p12Medium, {
   display: 'flex',
   alignItems: 'center',
   flexDirection: 'column',
   gap: '4px',
 });
 
-const arrowStyles = css({
-  fill: cssVar('strongTextColor'),
+const lightContentStyles = css(contentStyles, {
+  color: cssVar('normalTextColor'),
+});
+
+const darkContentStyles = css(contentStyles, {
+  color: cssVar('backgroundColor'),
+});
+
+const lightArrowStyles = css({
+  polygon: {
+    fill: cssVar('backgroundColor'),
+    stroke: cssVar('borderHighlightColor'),
+  },
+
+  borderColor: 'black',
+});
+const darkArrowStyles = css({
+  fill: cssVar('tooltipBackground'),
 });
 
 const clickableStyles = css({
@@ -61,8 +90,11 @@ interface TooltipProps {
 
   readonly variant?: 'normal' | 'small';
   readonly side?: 'top' | 'right' | 'bottom' | 'left';
+  readonly theme?: 'dark' | 'light';
+
   readonly hoverOnly?: boolean;
-  readonly onClick?: () => void;
+  readonly onClick?: MouseEventHandler<HTMLDivElement>;
+  readonly stopClickPropagation?: boolean;
 
   readonly open?: boolean;
   readonly onChangeOpen?: (open: boolean) => void;
@@ -78,7 +110,9 @@ export const Tooltip = ({
   hoverOnly = false,
   variant,
   onClick,
+  stopClickPropagation = false,
   side,
+  theme = 'dark',
   align,
   wrapperStyles = css(),
 }: TooltipProps): ReturnType<FC> => {
@@ -88,6 +122,16 @@ export const Tooltip = ({
     prop: open,
     onChange: onChangeOpen,
   });
+
+  const handleClick = useCallback(
+    (e: React.MouseEvent<HTMLDivElement>) => {
+      if (stopClickPropagation) {
+        e.stopPropagation();
+      }
+      onClick?.(e);
+    },
+    [onClick, stopClickPropagation]
+  );
 
   return (
     <Root
@@ -121,15 +165,22 @@ export const Tooltip = ({
           side={side}
           align={align}
           css={[
-            contentWrapperStyles,
-            variant === 'small' && smallVariantStyles,
+            theme === 'light' ? lightWrapperStyles : darkContentWrapperStyles,
+            variant === 'small' && smallVariantStyles(side),
             onClick && clickableStyles,
             wrapperStyles,
           ]}
-          onClick={onClick}
+          onClick={handleClick}
         >
-          <Arrow css={arrowStyles} width={18} height={9} offset={6} />
-          <div css={contentStyles}>{children}</div>
+          <Arrow
+            css={theme === 'dark' ? darkArrowStyles : lightArrowStyles}
+            width={18}
+            height={9}
+            offset={6}
+          />
+          <div css={theme === 'dark' ? darkContentStyles : lightContentStyles}>
+            {children}
+          </div>
         </Content>
       </Portal>
     </Root>

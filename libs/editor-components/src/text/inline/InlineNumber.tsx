@@ -1,31 +1,62 @@
 import { css } from '@emotion/react';
-import { InlineNumberElement, PlateComponent } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
-import { brand700, cssVar } from '@decipad/ui';
+import {
+  ElementAttributes,
+  ELEMENT_INLINE_NUMBER,
+  PlateComponent,
+} from '@decipad/editor-types';
+import { brand700, CodeResult, cssVar } from '@decipad/ui';
+import { useComputer, useShadowCodeLine } from '@decipad/react-contexts';
+import { useMergedRef } from '@decipad/ui/src/hooks/useMergedRef';
 import { useSelected } from 'slate-react';
+import { useCallback } from 'react';
+import { assertElementType } from '@decipad/editor-utils';
 
 export const InlineNumber: PlateComponent = ({
   attributes,
   children,
-  ...rest
+  element,
 }) => {
-  const element = getDefined(rest?.element as InlineNumberElement);
+  assertElementType(element, ELEMENT_INLINE_NUMBER);
   const blockId = element.id;
 
+  const elementRef = (attributes as ElementAttributes).ref;
+
+  const calcId = element.blockId || '';
+  const result = useComputer().getBlockIdResult$.use(calcId);
+
   const isSelected = useSelected();
+  const shadow = useShadowCodeLine(element.id);
+
+  const { editSource } = shadow;
+
+  const openEditor = useCallback(() => {
+    editSource(calcId, element);
+  }, [editSource, element, calcId]);
 
   return (
     <>
       <span
-        data-highlight-changes
         {...attributes}
         id={blockId}
-        css={css(containerStyle, [isSelected && selectedStyle])}
+        data-highlight-changes
+        onClick={openEditor}
+        css={css(containerStyle, [
+          isSelected && selectedStyle,
+          shadow.isEditing && { cursor: 'pointer' },
+        ])}
         data-testid="inline-number-element"
+        ref={useMergedRef(shadow.numberRef, elementRef)}
       >
-        <span contentEditable={false}>🚧</span>
+        {result?.result ? (
+          <span contentEditable={false}>
+            <CodeResult {...result.result} element={element} />
+          </span>
+        ) : (
+          '...'
+        )}
         {children}
       </span>
+      {shadow.portal}
     </>
   );
 };

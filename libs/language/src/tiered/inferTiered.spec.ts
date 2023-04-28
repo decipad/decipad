@@ -1,95 +1,90 @@
+import { N } from '@decipad/number';
 import { makeContext } from '../infer';
-import { build as T } from '../type';
-import { c, F, n, r, tiered, tieredDef, U } from '../utils';
+import { buildType as T } from '../type';
+import { c, n, r, tiered, tieredDef, U } from '../utils';
 import { inferTiered } from './inferTiered';
 
 describe('inferTiered', () => {
-  it('infers to error if empty', async () => {
+  it('infers to error if empty', () => {
     expect(
-      (await inferTiered(makeContext(), tiered(n('literal', 'number', F(1)))))
+      inferTiered(makeContext(), tiered(n('literal', 'number', N(1))))
         .errorCause
     ).toBeDefined();
   });
 
-  it('errors if tiered arg is not number', async () => {
+  it('errors if tiered arg is not number', () => {
     expect(
-      (await inferTiered(makeContext(), tiered(n('literal', 'boolean', true))))
+      inferTiered(makeContext(), tiered(n('literal', 'boolean', true)))
         .errorCause
     ).toBeDefined();
   });
 
-  it('errors if tier is not a number', async () => {
+  it('errors if tier is not a number', () => {
     expect(
-      (
-        await inferTiered(
-          makeContext(),
-          tiered(
-            tiered(
-              n('literal', 'number', F(1)),
-              tieredDef(
-                n('literal', 'boolean', true),
-                n('literal', 'number', F(1))
-              )
-            )
-          )
-        )
-      ).errorCause
-    ).toBeDefined();
-  });
-
-  it('errors if tier value is not number', async () => {
-    expect(
-      (
-        await inferTiered(
-          makeContext(),
-          tiered(
-            tiered(
-              n('literal', 'number', F(1)),
-              tieredDef(
-                n('literal', 'number', F(1)),
-                n('literal', 'boolean', true)
-              )
-            )
-          )
-        )
-      ).errorCause
-    ).toBeDefined();
-  });
-
-  it('infers to type of value', async () => {
-    expect(
-      await inferTiered(
+      inferTiered(
         makeContext(),
         tiered(
-          n('literal', 'number', F(1)),
+          tiered(
+            n('literal', 'number', N(1)),
+            tieredDef(
+              n('literal', 'boolean', true),
+              n('literal', 'number', N(1))
+            )
+          )
+        )
+      ).errorCause
+    ).toBeDefined();
+  });
+
+  it('errors if tier value is not number', () => {
+    expect(
+      inferTiered(
+        makeContext(),
+        tiered(
+          tiered(
+            n('literal', 'number', N(1)),
+            tieredDef(
+              n('literal', 'number', N(1)),
+              n('literal', 'boolean', true)
+            )
+          )
+        )
+      ).errorCause
+    ).toBeDefined();
+  });
+
+  it('infers to type of value', () => {
+    expect(
+      inferTiered(
+        makeContext(),
+        tiered(
+          n('literal', 'number', N(1)),
           tieredDef(
-            n('literal', 'number', F(1)),
-            c('*', n('literal', 'number', F(2)), r('USD'))
+            n('literal', 'number', N(1)),
+            c('*', n('literal', 'number', N(2)), r('USD'))
           ),
           tieredDef(
-            n('literal', 'number', F(2)),
-            c('*', n('literal', 'number', F(2)), r('USD'))
+            n('literal', 'number', N(2)),
+            c('*', n('literal', 'number', N(2)), r('USD'))
           )
         )
       )
     ).toMatchObject(T.number(U('USD', { known: true })));
   });
 
-  it('tier defs must be congruous', async () => {
+  it('tier defs must be congruous', () => {
     expect(
-      (
-        await inferTiered(
-          makeContext(),
-          tiered(
-            n('literal', 'number', F(1)),
-            tieredDef(
-              n('literal', 'number', F(1)),
-              c('*', n('literal', 'number', F(2)), r('USD'))
-            ),
-            tieredDef(
-              n('literal', 'number', F(1)),
-              c('*', n('literal', 'number', F(2)), r('EUR'))
-            )
+      inferTiered(
+        makeContext(),
+        tiered(
+          n('literal', 'number', N(1)),
+          tieredDef(
+            n('literal', 'number', N(1)),
+            c('*', n('literal', 'number', N(2)), r('USD'))
+          ),
+          tieredDef(
+            n('literal', 'number', N(1)),
+            c('*', n('literal', 'number', N(2)), r('EUR'))
           )
         )
       ).errorCause

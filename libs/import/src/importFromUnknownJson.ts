@@ -1,10 +1,12 @@
 import { Result } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
-import { toFraction } from '@decipad/fraction';
+import { N } from '@decipad/number';
 import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
-import { ImportOptions } from './import';
+import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
 import { sameType } from './utils/sameType';
+import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
+import { rowsToColumns } from './utils/rowsToColumns';
 
 const importTableFromArray = (
   arr: Array<unknown>,
@@ -45,7 +47,6 @@ const importFromArray = (
       kind: 'column',
       indexedBy: null,
       cellType: results[0].type,
-      columnSize: results.length,
     },
     value: results.map((r) => r.value) as Result.Result<'column'>['value'],
   };
@@ -55,12 +56,12 @@ const importTableFromObject = (
   obj: Record<string, unknown>,
   options: ImportOptions
 ): Result.Result => {
-  const entries = Object.entries(obj);
-  if (entries.length < 0) {
+  const values = Object.values(obj);
+  if (values.length < 0) {
     return errorResult('Don`t know how to import an empty object');
   }
-  const results = entries
-    .map(([, value], index) => [index, value])
+  const results = values
+    .map((value, index) => [index, value])
     .map(([index, value]) =>
       importFromUnknownJson(
         value,
@@ -68,7 +69,6 @@ const importTableFromObject = (
         options.columnTypeCoercions?.[index as ColIndex]
       )
     );
-
   const value = results.map((res) => {
     if (res.value == null) {
       return Result.UnknownValue.getData();
@@ -106,15 +106,17 @@ interface ToStringable {
   toString: () => string;
 }
 
-export const importFromUnknownJson = (
-  json: unknown,
-  options: ImportOptions,
+const internalImportFromUnknownJson = (
+  _json: unknown,
+  { jsonPath, ...options }: ImportOptions,
   cohersion?: TableCellType
 ): Result.Result => {
+  const json = jsonPath ? selectUsingJsonPath(_json, jsonPath) : _json;
   if (Array.isArray(json)) {
     return importFromArray(json, options);
   }
   const tof = typeof json;
+
   if (cohersion?.kind === 'string') {
     return {
       type: {
@@ -143,7 +145,7 @@ export const importFromUnknownJson = (
         kind: 'number',
         unit: null,
       },
-      value: toFraction(json as number | bigint | string),
+      value: N(json as number | bigint | string),
     };
   }
   if (
@@ -185,12 +187,15 @@ export const importFromUnknownJson = (
     };
   }
   if (tof === 'object' && json != null) {
-    return importTableFromObject(json as Record<string, unknown>, options);
+    const res = importTableFromObject(json as Record<string, unknown>, options);
+    return res;
   }
-  return {
-    type: {
-      kind: 'anything',
-    },
-    value: Result.UnknownValue.getData(),
-  };
+  throw new Error(`Don't know what to do with ${JSON.stringify(_json)}`);
 };
+
+export const importFromUnknownJson = (
+  json: unknown,
+  options: ImportOptions,
+  cohersion?: TableCellType
+): Result.Result =>
+  rowsToColumns(internalImportFromUnknownJson(json, options, cohersion));

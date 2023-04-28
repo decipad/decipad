@@ -31,12 +31,16 @@ get /api/userkeyvalidations/:userkeyvalidationid/validate
 get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
+any /api/externaldatasources/db/:id/data
 get /api/pads/:padid/attachments/:attachmentid
+post /api/pads/:padid/images
 any /api/pads/:padid/export
+get /api/pads/:padid/backups/export
 get /api/pads/:padid
 post /api/discord
 get /api/ws
 get /api/import/url
+get /api/clear
 
 @static
 folder public
@@ -47,12 +51,14 @@ folder public
 users
   id *String
   name String
+  description String
   last_login Number
   image String
   email String
   secret String
   encrypt true
   hide_checklist Boolean
+  onboarded Boolean
 
 userprofiles
   user_id *String
@@ -77,6 +83,7 @@ connections
   room String
   user_id String
   encrypt true
+  expires_at TTL
 
 collabs
   id *String
@@ -150,6 +157,12 @@ pads
   icon String
   workspace_id String
 
+sections
+  id *String
+  name String
+  color String
+  workspace_id String
+
 tags
   id *String
   tag String
@@ -186,6 +199,7 @@ fileattachments
 
 externaldatasources
   id *String
+  padId: String
 
 externaldatasourcekeys
   id *String
@@ -250,6 +264,18 @@ pads
   workspace_id *String
   sequence **Number
   name byWorkspace
+
+pads
+  workspace_id *String
+  name byWorkspaceOnly
+
+sections
+  workspace_id *String
+  name byWorkspace
+
+pads
+  section_id *String
+  name bySection
 
 permissions
   resource_uri *String
@@ -336,6 +362,10 @@ fileattachments
   resource_uri *String
   name byResource
 
+externaldatasources
+  padId *String
+  name byPadId
+
 externaldatasourcekeys
   resource_uri *String
   name byResource
@@ -372,5 +402,5 @@ custom-domain
 
 @aws
 region eu-west-2
-timeout 30
+timeout 60
 runtime nodejs16.x

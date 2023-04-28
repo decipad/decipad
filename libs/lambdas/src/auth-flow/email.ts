@@ -5,8 +5,9 @@ import {
   create as createUser,
   maybeEnrich as maybeEnrichUser,
 } from '@decipad/services/users';
+import { track } from '@decipad/backend-analytics';
+import { timestamp } from '@decipad/backend-utils';
 import { isAllowedToLogIn } from './is-allowed';
-import timestamp from '../common/timestamp';
 
 export async function signInEmail(
   user: UserWithSecret & { provider?: string; providerId?: string },
@@ -14,6 +15,7 @@ export async function signInEmail(
 ) {
   const { email } = user;
   if (!email || !(await isAllowedToLogIn(email))) {
+    track({ event: 'user denied logging in', properties: { email } });
     console.log(`user ${email} not allowed to log in`);
     return false;
   }

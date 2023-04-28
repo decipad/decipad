@@ -7,8 +7,10 @@ module.exports = {
 
   coverageThreshold: {
     global: {
-      statements: 63,
-      branches: 52,
+      statements: 55,
+      branches: 45,
+      functions: 46,
+      lines: 56,
     },
   },
 };

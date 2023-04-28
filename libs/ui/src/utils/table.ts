@@ -41,6 +41,8 @@ export function getTypeIcon(
       return Formula;
     case 'series':
       return Calendar; // only calendar for now
+    case 'dropdown':
+      return type.type === 'number' ? Number : Text;
     case 'anything':
       return onExpressionEditor ? Code : 'span';
     case 'type-error':
@@ -109,7 +111,7 @@ interface TableStyleContextValue {
   readonly hideAddDataViewButton?: boolean;
 }
 export const TableStyleContext = createContext<TableStyleContextValue>({
-  icon: 'Table',
+  icon: 'TableSmall',
   color: undefined,
   hideAddDataViewButton: false,
   isCollapsed: false,

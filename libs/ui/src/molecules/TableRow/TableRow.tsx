@@ -1,6 +1,6 @@
 import { ElementAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { DropLineDirection } from '@udecode/plate';
+import { DropLineDirection } from '@udecode/plate-dnd';
 import { FC, forwardRef, ReactNode, RefCallback, RefObject } from 'react';
 import { noop } from 'rxjs';
 import { useMergedRef } from '../../hooks';
@@ -56,6 +56,8 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
       isBeingDragged = false,
       isVisible = true,
       tableCellControls,
+      onAddRowAbove = noop,
+      onAddRowBelow = noop,
     },
     ref
   ): ReturnType<FC> => {
@@ -79,6 +81,8 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(
               readOnly={readOnly}
               onSelect={onSelect}
               onRemove={onRemove}
+              onAddRowAbove={onAddRowAbove}
+              onAddRowBelow={onAddRowBelow}
             />
           ))}
         {children}

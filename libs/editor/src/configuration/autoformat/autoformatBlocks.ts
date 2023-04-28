@@ -9,14 +9,15 @@ import {
 } from '@decipad/editor-types';
 import { deleteText } from '@udecode/plate';
 import {
-  insertCodeLineBelowOrReplace,
+  insertStructuredCodeLineBelowOrReplace,
   insertDividerBelow,
   requireCollapsedSelection,
 } from '@decipad/editor-utils';
 import { Path } from 'slate';
+import { Computer } from '@decipad/computer';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
 
-export const autoformatBlocks: MyAutoformatRule[] = [
+export const autoformatBlocks = (computer: Computer): MyAutoformatRule[] => [
   {
     mode: 'block',
     type: ELEMENT_H2,
@@ -59,10 +60,12 @@ export const autoformatBlocks: MyAutoformatRule[] = [
     query: doesSelectionAllowTextStyling,
     triggerAtBlockStart: false,
     format: (editor): void =>
-      insertCodeLineBelowOrReplace(
+      insertStructuredCodeLineBelowOrReplace({
         editor,
-        requireCollapsedSelection(editor).path,
-        true
-      ),
+        path: requireCollapsedSelection(editor).path,
+        select: true,
+        code: '14 * 3',
+        getAvailableIdentifier: computer.getAvailableIdentifier.bind(computer),
+      }),
   },
 ];

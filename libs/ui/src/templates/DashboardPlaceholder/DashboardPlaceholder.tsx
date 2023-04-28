@@ -1,13 +1,14 @@
 import {
   Dashboard,
+  DashboardSidebarPlaceholder,
   DashboardTopbar,
   NotebookListPlaceholder,
 } from '@decipad/ui';
 
 export const DashboardPlaceholder: React.FC = () => (
   <Dashboard
-    topbar={<DashboardTopbar name="" email="" />}
-    sidebar={<></>}
+    topbar={<DashboardTopbar />}
+    sidebar={<DashboardSidebarPlaceholder />}
     notebookList={<NotebookListPlaceholder />}
   />
 );

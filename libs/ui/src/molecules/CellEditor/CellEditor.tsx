@@ -1,4 +1,5 @@
-import { CellValueType } from '@decipad/editor-types';
+import { AnyElement, CellValueType } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import React, {
   FC,
@@ -11,6 +12,7 @@ import React, {
 } from 'react';
 import { BooleanEditor } from './BooleanEditor';
 import { DateEditor } from './DateEditor';
+import { DropdownEditor } from './DropdownEditor';
 
 interface SpecificEditorProps {
   open: boolean;
@@ -21,15 +23,18 @@ interface SpecificEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
+  element?: AnyElement;
 }
 
 const editorComponents: Record<string, FC<SpecificEditorProps>> = {
   boolean: BooleanEditor,
   date: DateEditor,
+  dropdown: DropdownEditor,
 };
 
 interface CellEditorProps {
   focused?: boolean;
+  isEditable?: boolean;
   children: ReactNode;
   type?: CellValueType;
   unit?: string;
@@ -38,16 +43,23 @@ interface CellEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
+  dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
+  dropdownResult?: Result.Result;
+  element?: AnyElement;
 }
 
 export const CellEditor: FC<CellEditorProps> = ({
   focused = false,
+  isEditable = false,
   value,
   type,
   unit,
   onChangeValue: _onChangeValue,
   children,
+  dropdownOptions,
+  dropdownResult,
   parentType = 'input',
+  element,
 }) => {
   const [opened, setOpened] = useState(false);
 
@@ -118,20 +130,27 @@ export const CellEditor: FC<CellEditorProps> = ({
     [toggleOpened]
   );
 
-  const EditorComponent = useMemo(
-    () => (type && editorComponents[type.kind]) || DateEditor,
-    [type]
-  );
+  const EditorComponent = useMemo(() => {
+    if (type?.kind === 'dropdown') {
+      return DropdownEditor;
+    }
+    return (type && editorComponents[type.kind]) || DateEditor;
+  }, [type]);
 
   return (
     <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
       <EditorComponent
         open={opened}
+        focused={focused}
+        isEditable={isEditable}
         type={type}
         value={value}
         unit={unit}
         onChangeValue={onChangeValue}
         parentType={parentType}
+        dropdownOptions={dropdownOptions}
+        dropdownResult={dropdownResult}
+        element={element}
       >
         {children}
       </EditorComponent>

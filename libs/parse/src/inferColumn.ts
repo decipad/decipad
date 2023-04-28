@@ -15,12 +15,14 @@ interface InferColumnOptions {
   doNotTryExpressionNumbersParse?: boolean;
 }
 
+const INFER_MAX_ROWS = 20;
+
 export const inferColumn = memoize(
-  async (
+  (
     computer: Computer,
     column: SpreadsheetColumn,
     options: InferColumnOptions = {}
-  ): Promise<CellValueType> => {
+  ): CellValueType => {
     let lastType: CellValueType | undefined = options.userType;
 
     if (lastType && lastType?.kind !== 'anything') {
@@ -75,7 +77,7 @@ export const inferColumn = memoize(
       }
     };
 
-    for (const value of column) {
+    for (const value of column.slice(0, INFER_MAX_ROWS)) {
       switch (typeof value) {
         case 'boolean':
           coalesce({ kind: 'boolean' });
@@ -88,9 +90,11 @@ export const inferColumn = memoize(
           }
           break;
         case 'string': {
-          // eslint-disable-next-line no-await-in-loop
-          const inferredType = await inferType(computer, value, options);
+          const inferredType = inferType(computer, value, options);
           coalesce(inferredType.type);
+          if (inferredType.type.kind === 'string') {
+            continue;
+          }
           break;
         }
         case 'undefined':

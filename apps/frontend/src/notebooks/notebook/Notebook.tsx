@@ -3,6 +3,7 @@ import { MyEditor } from '@decipad/editor-types';
 import {
   EditorStylesContext,
   EditorStylesContextValue,
+  DeciEditorContextProvider,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
@@ -13,10 +14,13 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { FC, lazy, useCallback, useMemo, useState } from 'react';
-import { useRenameNotebookMutation } from '../../graphql';
-import { ErrorPage, Frame } from '../../meta';
+import {
+  useGetWorkspacesIDsQuery,
+  useRenameNotebookMutation,
+} from '@decipad/graphql-client';
+import { ErrorPage, Frame, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
-import { useChecklist } from './hooks/useChecklist';
+import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
 
 const loadTopbar = () =>
@@ -49,7 +53,7 @@ const Notebook: FC = () => {
     hasLocalChanges,
     hasUnpublishedChanges,
     isReadOnly,
-    isPublic,
+    isPublishing,
     icon,
     iconColor,
     updateIcon,
@@ -58,42 +62,37 @@ const Notebook: FC = () => {
     removeLocalChanges,
     publishNotebook,
     unpublishNotebook,
+    inviteEditorByEmail,
+    removeEditorById,
+    changeEditorAccess,
+    getAttachmentForm,
+    onAttached,
   } = useNotebookStateAndActions({
     notebookId,
     editor,
     docsync,
   });
 
+  const [userWorkspaces] = useGetWorkspacesIDsQuery();
+
   const [, renameNotebook] = useRenameNotebookMutation();
-
-  const { checklistState, handleChecklistStateChange } = useChecklist({
-    isPublic,
-  });
-
-  const duplicateNotebook = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Duplicate this notebook',
-    });
-    duplicate();
-  }, [handleChecklistStateChange, duplicate]);
-
-  const publishNotebookWithMetrics = useCallback(() => {
-    handleChecklistStateChange({
-      type: 'newGoal',
-      goalName: 'Share this notebook',
-    });
-    publishNotebook();
-  }, [handleChecklistStateChange, publishNotebook]);
 
   useAnimateMutations();
 
   const onNotebookTitleChange = useCallback(
     (newName: string) => {
+      const nameTrimmed = newName.trim();
       renameNotebook({
         id: notebookId,
-        name: newName,
+        name: nameTrimmed,
       });
+      window.history.replaceState(
+        {},
+        nameTrimmed,
+        notebooks({}).notebook({
+          notebook: { id: notebookId, name: nameTrimmed },
+        }).$
+      );
     },
     [notebookId, renameNotebook]
   );
@@ -107,75 +106,88 @@ const Notebook: FC = () => {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
     if (/forbidden/i.test(error?.message)) {
-      return <ErrorPage Heading="h1" wellKnown="403" />;
+      return (
+        <RequireSession>
+          <ErrorPage Heading="h1" wellKnown="403" />
+        </RequireSession>
+      );
     }
     throw error;
   }
 
   return (
-    <EditorStylesContext.Provider value={styles}>
-      <Frame
-        Heading="h1"
-        title={notebook?.name ?? ''}
-        suspenseFallback={<LoadingLogo />}
-      >
-        <NotebookPage
-          notebook={
-            <Frame
-              Heading="h1"
-              title={null}
-              suspenseFallback={<EditorPlaceholder />}
-            >
-              <Editor
-                notebookTitle={notebook?.name ?? ''}
-                onNotebookTitleChange={onNotebookTitleChange}
-                notebookId={notebookId}
-                readOnly={isReadOnly}
-                secret={secret}
-                connectionParams={connectionParams}
-                initialState={initialState}
-                onEditor={setEditor}
-                onDocsync={setDocsync}
-                checklistState={checklistState}
-                onChecklistStateChange={handleChecklistStateChange}
-              />
-            </Frame>
-          }
-          notebookIcon={
-            <Frame
-              Heading="h1"
-              title={null}
-              suspenseFallback={<NotebookIconPlaceholder />}
-            >
-              <EditorIcon
-                color={iconColor}
-                icon={icon ?? 'Rocket'}
-                onChangeIcon={updateIcon}
-                onChangeColor={updateIconColor}
-                readOnly={isReadOnly}
-              />
-            </Frame>
-          }
-          topbar={
-            <Frame
-              Heading="h1"
-              title={null}
-              suspenseFallback={<TopbarPlaceholder />}
-            >
-              <Topbar
-                notebook={notebook}
-                hasLocalChanges={hasLocalChanges}
-                hasUnpublishedChanges={hasUnpublishedChanges}
-                duplicateNotebook={duplicateNotebook}
-                removeLocalChanges={removeLocalChanges}
-                publishNotebook={publishNotebookWithMetrics}
-                unpublishNotebook={unpublishNotebook}
-              />
-            </Frame>
-          }
-        />
-      </Frame>
-    </EditorStylesContext.Provider>
+    <DeciEditorContextProvider value={docsync}>
+      <EditorStylesContext.Provider value={styles}>
+        <Frame
+          Heading="h1"
+          title={notebook?.name ?? ''}
+          suspenseFallback={<LoadingLogo />}
+        >
+          <NotebookPage
+            notebook={
+              <Frame
+                Heading="h1"
+                title={null}
+                suspenseFallback={<EditorPlaceholder />}
+              >
+                <Editor
+                  notebookMetaLoaded={notebook != null}
+                  notebookTitle={notebook?.name ?? ''}
+                  onNotebookTitleChange={onNotebookTitleChange}
+                  notebookId={notebookId}
+                  readOnly={isReadOnly}
+                  secret={secret}
+                  connectionParams={connectionParams}
+                  initialState={initialState}
+                  onEditor={setEditor}
+                  onDocsync={setDocsync}
+                  getAttachmentForm={getAttachmentForm}
+                  onAttached={onAttached}
+                  useExternalDataSources={useExternalDataSources}
+                />
+              </Frame>
+            }
+            notebookIcon={
+              <Frame
+                Heading="h1"
+                title={null}
+                suspenseFallback={<NotebookIconPlaceholder />}
+              >
+                <EditorIcon
+                  color={iconColor}
+                  icon={icon ?? 'Rocket'}
+                  onChangeIcon={updateIcon}
+                  onChangeColor={updateIconColor}
+                  readOnly={isReadOnly}
+                />
+              </Frame>
+            }
+            topbar={
+              <Frame
+                Heading="h1"
+                title={null}
+                suspenseFallback={<TopbarPlaceholder />}
+              >
+                <Topbar
+                  userWorkspaces={userWorkspaces.data?.workspaces}
+                  notebook={notebook}
+                  hasLocalChanges={hasLocalChanges}
+                  hasUnpublishedChanges={hasUnpublishedChanges}
+                  isPublishing={isPublishing}
+                  duplicateNotebook={duplicate}
+                  removeLocalChanges={removeLocalChanges}
+                  publishNotebook={publishNotebook}
+                  unpublishNotebook={unpublishNotebook}
+                  inviteEditorByEmail={inviteEditorByEmail}
+                  removeEditorById={removeEditorById}
+                  changeEditorAccess={changeEditorAccess}
+                />
+              </Frame>
+            }
+          />
+        </Frame>
+      </EditorStylesContext.Provider>
+    </DeciEditorContextProvider>
   );
 };
 

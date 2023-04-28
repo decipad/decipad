@@ -3,7 +3,7 @@ import { Computer, Result } from '@decipad/computer';
 import { inferTable } from '@decipad/parse';
 import { pivot } from './utils/pivot';
 import { Sheet, SpreadsheetValue } from './types';
-import { ImportOptions } from './import';
+import type { ImportOptions } from './import';
 import { trimSheet } from './utils/trimSheet';
 
 const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
@@ -14,13 +14,19 @@ const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
 
 export const importFromCsv = async (
   computer: Computer,
-  resp: Response,
+  source: string,
   options: ImportOptions
 ): Promise<Result.Result<'table'>> => {
-  const source = await resp.text();
   return new Promise((resolve, reject) => {
     const data: string[][] = [];
-    const parser = parseCSV({ cast: true, trim: true });
+    const parser = parseCSV({
+      cast: true,
+      trim: true,
+      delimiter: options.delimiter ?? [',', ';'],
+      relax_quotes: true,
+      relax_column_count: true,
+      skip_empty_lines: true,
+    });
     let isDone = false;
     parser.on('readable', () => {
       let row;
@@ -30,11 +36,12 @@ export const importFromCsv = async (
         }
       }
     });
-    parser.once('end', async () => {
+    parser.once('end', () => {
       isDone = true;
       try {
+        const sheet = trimSheet(toColumnOriented(data));
         resolve(
-          await inferTable(computer, trimSheet(toColumnOriented(data)), {
+          inferTable(computer, sheet, {
             ...options,
             doNotTryExpressionNumbersParse: true,
           })

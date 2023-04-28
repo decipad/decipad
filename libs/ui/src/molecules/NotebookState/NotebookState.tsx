@@ -1,8 +1,17 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { FC } from 'react';
+import { FC, useState, useCallback } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
-import { cssVar, grey500, mediumShadow, p12Medium } from '../../primitives';
+import {
+  cssVar,
+  grey500,
+  red100,
+  red200,
+  red500,
+  mediumShadow,
+  p13Bold,
+} from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const wrapperStyles = css({
@@ -12,18 +21,16 @@ const wrapperStyles = css({
   gap: '4px',
   position: 'fixed',
   height: '42px',
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
   boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
   borderRadius: '8px',
-  bottom: '16px',
+  bottom: '11px',
   zIndex: 2,
 });
 
 const buttonStyles = css({
   width: '32px',
   height: '32px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('buttonHoverBackground'),
   borderRadius: 6,
   display: 'flex',
   justifyContent: 'center',
@@ -39,14 +46,14 @@ const activeStyles = {
 };
 
 const activeButtonStyles = css({
-  transition: 'all 1.25s ease-in-out',
+  backgroundColor: cssVar('buttonHoverBackground'),
   ':hover': {
-    border: `1px solid ${cssVar('strongHighlightColor')}`,
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
   },
 });
 
 const revertChangesStyles = css([
-  p12Medium,
+  p13Bold,
   {
     display: 'flex',
     justifyContent: 'center',
@@ -57,13 +64,17 @@ const revertChangesStyles = css([
     borderRadius: '6px',
     height: '32px',
     color: cssVar('weakerTextColor'),
+    backgroundColor: cssVar('buttonHoverBackground'),
+    ':hover': {
+      backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    },
   },
 ]);
 
 const activeRevertChangesStyles = css({
   color: cssVar('normalTextColor'),
   ':hover': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('buttonHoverBackgroundHover'),
   },
 });
 
@@ -111,6 +122,7 @@ const stateStyles = (state: State) => {
     justifyContent: 'center',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
+    backgroundColor: cssVar('buttonHoverBackground'),
     ':hover': {
       backgroundColor: colours.background,
     },
@@ -128,12 +140,14 @@ export interface NotebookStateProps {
   undo: () => void;
   redo: () => void;
   revertChanges: () => void;
+  clearNotebook: () => void;
   canUndo: boolean;
   canRedo: boolean;
   readOnly: boolean;
   saved: boolean;
   isOffline: boolean;
   authed: boolean;
+  isNewNotebook: boolean;
 }
 
 const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
@@ -143,7 +157,8 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
         <p>Play with this notebook 🕹️</p>
         <p>
           <span css={{ color: grey500.rgb }}>
-            Duplicate if you have an account. Or sign up for early access.
+            Duplicate if you have an account. <br /> Or sign up for early
+            access.
           </span>
         </p>
       </>
@@ -156,7 +171,7 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
         <p>
           <span css={{ color: grey500.rgb }}>
             We're saving your work and your changes will sync when you are back
-            online. If you think something is wrong contact support.
+            online. <br /> If you think something is wrong contact support.
           </span>
         </p>
       </>
@@ -174,61 +189,118 @@ const getText = (readOnly: boolean, saved: boolean, isOffline: boolean) => {
       </>
     );
   }
-  return <p>Saved</p>;
+  return <p>Notebook saved</p>;
 };
 
 export const NotebookState: FC<NotebookStateProps> = ({
   undo,
   redo,
   revertChanges,
+  clearNotebook,
   canUndo,
   canRedo,
   readOnly,
   saved,
   isOffline,
   authed,
+  isNewNotebook,
 }) => {
   const state = isOffline
     ? 'offline'
     : readOnly || !saved
     ? 'unsaved'
     : 'saved';
+
+  const onMouseLeave = useCallback(() => {
+    setShowClearAllDirection(false);
+  }, []);
+
+  const [showClearAllDirection, setShowClearAllDirection] = useState(true);
+
   return (
     <div
       css={[
         wrapperStyles,
         hideOnPrint,
         {
-          right: readOnly && authed ? '16px' : '64px',
+          right: !authed ? '14px' : '80px',
         },
+        !canUndo && readOnly && { display: 'none' },
       ]}
     >
-      <div css={[buttonStyles, canUndo && activeButtonStyles]}>
-        <button
-          css={[
-            { width: 24, height: 24 },
-            inactiveStyles,
-            canUndo && activeStyles,
-          ]}
-          onClick={undo}
-          title={canUndo ? 'Undo ⌘ + Z' : ''}
-        >
-          <CurvedArrow direction="left" active={canUndo} />
-        </button>
-      </div>
-      <div css={[buttonStyles, canRedo && activeButtonStyles]}>
-        <button
-          css={[
-            { width: 24, height: 24 },
-            inactiveStyles,
-            canRedo && activeStyles,
-          ]}
-          onClick={redo}
-          title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
-        >
-          <CurvedArrow direction="right" active={canRedo} />
-        </button>
-      </div>
+      {!readOnly &&
+        isNewNotebook &&
+        !canUndo &&
+        isFlagEnabled('POPULATED_NEW_NOTEBOOK') && (
+          <span id="ClearAllButton" onMouseLeave={onMouseLeave}>
+            {/*
+            We want to temporarily control the tooltip, but after the user
+            hovered it, we want to hand the control back to Radix.
+          */}
+            <Tooltip
+              {...(showClearAllDirection && { open: true })}
+              trigger={
+                <button
+                  onClick={clearNotebook}
+                  css={[
+                    revertChangesStyles,
+                    activeStyles,
+                    activeRevertChangesStyles,
+                    {
+                      backgroundColor: red100.rgb,
+                      color: red500.rgb,
+                      ':hover': {
+                        backgroundColor: red200.rgb,
+                      },
+                    },
+                  ]}
+                >
+                  Clear All
+                </button>
+              }
+              align="center"
+            >
+              <>
+                <p>Clear All Content</p>
+                <p>
+                  <span css={{ color: grey500.rgb }}>
+                    Click to start from an empty notebook.
+                  </span>
+                </p>
+              </>
+            </Tooltip>
+          </span>
+        )}
+      {(canRedo || canUndo) && (
+        <>
+          <div css={[buttonStyles, canUndo && activeButtonStyles]}>
+            <button
+              css={[
+                { width: 24, height: 24 },
+                inactiveStyles,
+                canUndo && activeStyles,
+              ]}
+              onClick={undo}
+              title={canUndo ? 'Undo ⌘ + Z' : ''}
+            >
+              <CurvedArrow direction="left" active={canUndo} />
+            </button>
+          </div>
+          <div css={[buttonStyles, canRedo && activeButtonStyles]}>
+            <button
+              css={[
+                { width: 24, height: 24 },
+                inactiveStyles,
+                canRedo && activeStyles,
+              ]}
+              onClick={redo}
+              title={canRedo ? 'Redo ⌘ + SHIFT + Z' : ''}
+            >
+              <CurvedArrow direction="right" active={canRedo} />
+            </button>
+          </div>
+        </>
+      )}
       {readOnly && (
         <button
           css={[
@@ -241,7 +313,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           title={!canUndo ? 'Reset all changes to the document' : ''}
         >
           <div css={{ width: 16, height: 16 }}>
-            <CircularArrow active={!canUndo} />
+            <CircularArrow />
           </div>
           Reset Changes
         </button>
@@ -255,7 +327,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           borderRadius: '8px',
         })}
       >
-        <div css={[p12Medium, { maxWidth: '200px' }]}>
+        <div css={[{ maxWidth: '200px' }]}>
           {getText(readOnly, saved, isOffline)}
         </div>
       </Tooltip>

@@ -1,10 +1,11 @@
 /* eslint-disable no-underscore-dangle */
-import Fraction, { toFraction } from '@decipad/fraction';
+import DeciNumber, { N } from '@decipad/number';
+import { getDefined } from '@decipad/utils';
 import { RuntimeError, Time } from '..';
 import { addTime, getSpecificity } from '../date';
 
 import { Column, DateValue, Scalar } from './Value';
-import { Value, ColumnLike } from './types';
+import { Value, ColumnLikeValue } from './types';
 
 const MAX_ITERATIONS = 10_000; // Failsafe
 
@@ -12,19 +13,19 @@ export function columnFromSequence(
   startV: Value,
   endV: Value,
   byV?: Value
-): ColumnLike {
-  const [start, end] = [startV, endV].map((val) => val.getData() as Fraction);
+): ColumnLikeValue {
+  const [start, end] = [startV, endV].map((val) => val.getData() as DeciNumber);
 
   const by = byV
-    ? (byV.getData() as Fraction)
+    ? (byV.getData() as DeciNumber)
     : start.compare(end) < 0
-    ? toFraction(1)
-    : toFraction(-1);
+    ? N(1)
+    : N(-1);
 
   const array = [];
 
   // helper to allow decreasing sequences
-  const cmpFn = (s: Fraction, e: Fraction, i: Fraction) => {
+  const cmpFn = (s: DeciNumber, e: DeciNumber, i: DeciNumber) => {
     return s.compare(e) < 0 ? i.compare(e) <= 0 : i.compare(e) >= 0;
   };
 
@@ -45,13 +46,19 @@ export function columnFromDateSequence(
   startD: DateValue,
   endD: DateValue,
   by: Time.Unit
-): ColumnLike {
+): ColumnLikeValue | undefined {
   let start = startD.getData();
   let end = endD.getData();
+  if (start == null || end == null) {
+    return undefined;
+  }
   if (end >= start) {
     end = endD.getEnd();
   } else {
     start = startD.getEnd();
+  }
+  if (start == null || end == null) {
+    return undefined;
   }
 
   const spec = getSpecificity(by);
@@ -68,9 +75,9 @@ export function columnFromDateSequence(
 
   let iterations = 0;
   for (
-    let cur = start;
+    let cur: bigint = start;
     cmpFn(start, end, cur);
-    cur = addTime(cur, by, BigInt(step))
+    cur = getDefined(addTime(cur, by, BigInt(step)))
   ) {
     if (++iterations > MAX_ITERATIONS) {
       throw new RuntimeError(

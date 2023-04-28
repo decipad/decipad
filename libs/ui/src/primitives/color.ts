@@ -6,6 +6,7 @@ interface Color {
 
 export interface OpaqueColor extends Color {
   readonly rgb: string;
+  readonly hex: string;
 }
 export function color(red: number, green: number, blue: number): OpaqueColor {
   return {
@@ -13,7 +14,38 @@ export function color(red: number, green: number, blue: number): OpaqueColor {
     green,
     blue,
     rgb: `rgb(${red}, ${green}, ${blue})`,
+    hex: opaqueColorToHex({ red, green, blue }),
   };
+}
+
+function componentToHex(c: number): string {
+  const hex = c.toString(16);
+  return hex.length === 1 ? `0${hex}` : hex;
+}
+
+export function hexToOpaqueColor(hex: string): OpaqueColor | null {
+  const result = /#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})/i.exec(hex);
+  if (!result) return null;
+  const [red, green, blue] = [
+    parseInt(result[1], 16),
+    parseInt(result[2], 16),
+    parseInt(result[3], 16),
+  ];
+  return {
+    red,
+    green,
+    blue,
+    rgb: `rgb(${red}, ${green}, ${blue})`,
+    hex,
+  };
+}
+
+export function opaqueColorToHex(
+  clr: Pick<OpaqueColor, 'red' | 'green' | 'blue'>
+): string {
+  return `#${componentToHex(clr.red)}${componentToHex(
+    clr.green
+  )}${componentToHex(clr.blue)}`;
 }
 
 export interface TransparentColor extends Color {
@@ -27,7 +59,9 @@ export type Opacity =
   | 0.04
   | 0.06
   | 0.08
+  | 0.1
   | 0.16
+  | 0.2
   | 0.3
   | 0.4
   | 0.5
@@ -80,6 +114,7 @@ export const brand900 = color(39, 50, 21);
 //
 // purple
 //
+export const purple50 = color(241, 240, 255);
 export const purple100 = color(227, 225, 254);
 export const purple200 = color(199, 195, 253);
 export const purple300 = color(171, 165, 252);
@@ -87,8 +122,8 @@ export const purple400 = color(143, 135, 251);
 export const purple500 = color(115, 105, 250);
 export const purple600 = color(92, 84, 200);
 export const purple700 = color(69, 63, 150);
-export const purple800 = color(46, 42, 100);
-export const purple900 = color(23, 21, 50);
+export const purple800 = color(41, 40, 58);
+export const purple900 = color(27, 26, 40);
 
 //
 // blue
@@ -172,6 +207,17 @@ export const sulu900 = color(59, 97, 2);
 export const pink200 = color(251, 218, 225);
 export const pink700 = color(145, 102, 111);
 export const pink900 = color(78, 45, 52);
+
+//
+// dark shades
+//
+export const dark100 = color(242, 241, 248);
+export const dark200 = color(229, 228, 241);
+export const dark300 = color(198, 197, 221);
+export const dark400 = color(155, 154, 172);
+export const dark500 = color(106, 104, 133);
+export const dark600 = color(41, 40, 58);
+export const dark700 = color(27, 26, 40);
 
 //
 // perfume

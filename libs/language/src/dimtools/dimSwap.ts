@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
-import { SwappedHypercube } from '../lazy';
-import { ColumnLike, getColumnLike } from '../value';
-import { build as t, InferError, Type } from '../type';
+import { SwappedDimensions } from '../lazy';
+import { ColumnLikeValue, getColumnLike } from '../value';
+import { buildType as t, InferError, Type } from '../type';
 import { chooseFirst, deLinearizeType, linearizeType } from './common';
 
 export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
@@ -21,7 +21,7 @@ export const dimSwapTypes = (dominantIndexName: string, type: Type) => {
 export const dimSwapValues = (
   dominantIndexName: string,
   type: Type,
-  value: ColumnLike
+  value: ColumnLikeValue
 ) => {
   const linear = linearizeType(type).slice(0, -1);
 
@@ -41,7 +41,7 @@ export const dimSwapValues = (
     throw new Error('panic: dominant dimension not found');
   }
 
-  const swapped = new SwappedHypercube(
+  const swapped = new SwappedDimensions(
     getColumnLike(value),
     indexOfDominantDimension
   );

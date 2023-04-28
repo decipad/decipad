@@ -1,15 +1,80 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, useCallback, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Button } from '../../atoms';
-import { AccountAvatar, NotebookListHeader } from '../../molecules';
-import { AccountMenu } from '../../organisms';
-import { cssVar, smallestDesktop } from '../../primitives';
+import { Plus } from '../../icons';
+import { SearchBar } from '../../molecules';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
 
-const mobileQuery = `@media (max-width: ${smallestDesktop.portrait.width}px)`;
+type DashboardTopbarProps = {
+  readonly onCreateNotebook?: () => void;
 
-const styles = css({
+  readonly onPointerEnter?: () => void;
+};
+
+export const DashboardTopbar = ({
+  onCreateNotebook = noop,
+
+  onPointerEnter,
+}: DashboardTopbarProps): ReturnType<React.FC> => {
+  const { '*': maybeWorkspaceFolder } = useParams();
+  const displaySearchBoxBorder =
+    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
+  return (
+    <div
+      css={css({
+        [smallScreenQuery]: {
+          backgroundColor: cssVar('highlightColor'),
+        },
+      })}
+    >
+      <div
+        css={[
+          dashboardTopbarWrapperStyles,
+          displaySearchBoxBorder && {
+            borderBottom: `1px solid ${cssVar('borderColor')}`,
+            [smallScreenQuery]: {
+              borderBottom: 0,
+            },
+          },
+        ]}
+        onPointerEnter={onPointerEnter}
+      >
+        <div css={leftStyles}>
+          <SearchBar />
+        </div>
+        <div css={rightStyles}>
+          <Button
+            type="primaryBrand"
+            size="extraSlim"
+            onClick={onCreateNotebook}
+          >
+            <div
+              css={{
+                display: 'inline-flex',
+                gap: 8,
+                flexDirection: 'row',
+                flexWrap: 'nowrap',
+                alignItems: 'center',
+                alignContent: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span css={{ height: '18px', width: '18px' }}>
+                <Plus />
+              </span>
+              <span>New Notebook</span>
+            </div>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const dashboardTopbarWrapperStyles = css({
   padding: `
     ${dashboard.topPadding}
     ${notebookList.horizontalPadding}
@@ -21,91 +86,28 @@ const styles = css({
 
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
+  [smallScreenQuery]: {
+    borderTop: `1px solid ${cssVar('borderColor')}`,
+    borderTopLeftRadius: '20px',
+    borderTopRightRadius: '20px',
+    backgroundColor: cssVar('backgroundColor'),
+  },
 });
 const leftStyles = css({
-  flexGrow: 9999,
-
   display: 'grid',
-  alignItems: 'end',
-  [mobileQuery]: {
-    backgroundColor: cssVar('highlightColor'),
+  width: 'calc(100% - 180px)',
+  alignItems: 'baseline',
+  [smallScreenQuery]: {
     padding: '16px 16.5px',
-    boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
     borderRadius: '6px',
   },
 });
 const rightStyles = css({
-  flexGrow: 1,
-
   display: 'grid',
   gridAutoFlow: 'column',
-  justifyContent: 'space-between',
   alignItems: 'center',
   columnGap: '16px',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     display: 'none',
   },
 });
-
-type DashboardTopbarProps = Pick<
-  ComponentProps<typeof NotebookListHeader>,
-  'numberOfNotebooks'
-> &
-  Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
-  ComponentProps<typeof AccountMenu> & {
-    readonly onCreateNotebook?: () => void;
-
-    readonly onPointerEnter?: () => void;
-  };
-
-export const DashboardTopbar = ({
-  numberOfNotebooks,
-
-  onCreateNotebook = noop,
-
-  name,
-  email,
-  onLogout,
-
-  onPointerEnter,
-}: DashboardTopbarProps): ReturnType<React.FC> => {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const toggleMenuOpen = useCallback(() => setMenuOpen((o) => !o), []);
-
-  return (
-    <div css={styles} onPointerEnter={onPointerEnter}>
-      <div css={leftStyles}>
-        <NotebookListHeader
-          Heading="h1"
-          numberOfNotebooks={numberOfNotebooks}
-        />
-      </div>
-      <div css={rightStyles}>
-        <Button type="primary" size="extraSlim" onClick={onCreateNotebook}>
-          Create Notebook
-        </Button>
-        <div css={{ position: 'relative' }}>
-          <AccountAvatar
-            menuOpen={menuOpen}
-            name={name}
-            onClick={toggleMenuOpen}
-          />
-          {menuOpen && (
-            <div
-              css={{
-                position: 'absolute',
-                minWidth: '120px',
-                width: 'max-content',
-                maxWidth: '50vw',
-                top: 'calc(100% + 8px)',
-                right: 0,
-              }}
-            >
-              <AccountMenu name={name} email={email} onLogout={onLogout} />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-};

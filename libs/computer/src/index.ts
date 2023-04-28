@@ -10,6 +10,8 @@ export type {
   Time,
   Token,
   UnitOfMeasure,
+  SimpleValue,
+  SimpleValueAST,
 } from '@decipad/language';
 
 export {
@@ -17,6 +19,7 @@ export {
   identifierRegExpGlobal,
   InferError,
   isExpression,
+  astNode,
   parseBlockOrThrow,
   parseStatementOrThrow,
   parseExpressionOrThrow,
@@ -30,16 +33,21 @@ export {
   normalizeUnits,
   serializeResult,
   tokenize,
-  CompareValues,
   getBuiltinsForAutocomplete,
   deserializeType,
   Table,
+  decilang,
   Column,
   areUnitsConvertible,
   convertBetweenUnits,
   getUnitByName,
   currencyUnits,
   isStatement,
+  parseSimpleValue,
+  parseSimpleValueUnit,
+  simpleValueUnitToString,
+  simpleValueToString,
+  cleanDate,
 } from '@decipad/language';
 
 export {
@@ -48,7 +56,10 @@ export {
   hasBracketError,
   identifiedErrorToMessage,
   isTypeError,
+  getDefinedSymbol,
 } from './utils';
+
+export { unnestTableRows } from './tools';
 
 export type { AutocompleteName, ErrSpec } from '@decipad/language';
 export * from './computer';
@@ -56,3 +67,4 @@ export * from './computer';
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
+export type { IdentifiedBlock, BlocksInUseInformation } from './types';

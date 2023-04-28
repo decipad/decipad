@@ -9,126 +9,136 @@ import {
   MyEditor,
   MyNodeEntry,
 } from '@decipad/editor-types';
+import { insertNodes } from '@decipad/editor-utils';
 import {
   ChildOf,
-  deleteText,
   getNodeChildren,
-  insertNodes,
   isElement,
   isText,
+  removeNodes,
+  TElement,
+  TNodeEntry,
   unwrapNodes,
+  wrapNodeChildren,
   wrapNodes,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { createNormalizerPluginFactory } from '../../pluginFactories';
+import {
+  NormalizerReturnValue,
+  createNormalizerPluginFactory,
+} from '../../pluginFactories';
 import { normalizeExcessProperties } from '../../utils/normalize';
 
-const normalizeList = (editor: MyEditor) => (entry: MyNodeEntry) => {
-  const [node, path] = entry;
+const normalizeList =
+  (editor: MyEditor) =>
+  (entry: MyNodeEntry): NormalizerReturnValue => {
+    const [node, path] = entry;
 
-  if (
-    isElement(node) &&
-    (node.type === ELEMENT_UL || node.type === ELEMENT_OL)
-  ) {
-    if (normalizeExcessProperties(editor, entry)) {
-      return true;
-    }
-
-    for (const childEntry of getNodeChildren<ChildOf<ListElement>>(
-      editor,
-      path
-    )) {
-      const [childNode, childPath] = childEntry;
-
-      if (isElement(childNode) && childNode.type !== ELEMENT_LI) {
-        unwrapNodes(editor, { at: childPath });
-        return true;
+    if (
+      isElement(node) &&
+      (node.type === ELEMENT_UL || node.type === ELEMENT_OL)
+    ) {
+      const normalize = normalizeExcessProperties(editor, entry);
+      if (normalize) {
+        return normalize;
       }
 
-      if (isText(childNode)) {
-        wrapNodes(
-          editor,
-          {
-            id: nanoid(),
-            type: ELEMENT_LI,
-            children: [],
-          } as unknown as ListItemElement,
-          { at: childPath }
-        );
-        return true;
+      for (const liEntry of getNodeChildren<ChildOf<ListElement>>(
+        editor,
+        path
+      )) {
+        const [liNode, liPath] = liEntry;
+
+        if (isElement(liNode) && liNode.type !== ELEMENT_LI) {
+          return () => unwrapNodes(editor, { at: liPath });
+        }
+
+        if (isText(liNode)) {
+          return () =>
+            wrapNodes(
+              editor,
+              {
+                id: nanoid(),
+                type: ELEMENT_LI,
+                children: [],
+              } as unknown as ListItemElement,
+              { at: liPath }
+            );
+        }
       }
     }
-  }
 
-  if (isElement(node) && node.type === ELEMENT_LI) {
-    if (normalizeExcessProperties(editor, entry)) {
-      return true;
-    }
+    if (isElement(node) && node.type === ELEMENT_LI) {
+      const normalize = normalizeExcessProperties(editor, entry);
+      if (normalize) {
+        return normalize;
+      }
 
-    const [licChild, listChild, ...furtherChildren] = getNodeChildren<
-      ChildOf<ListItemElement>
-    >(editor, path);
+      const [licEntry, _listChildEntry, ..._furtherChildren] = getNodeChildren<
+        ChildOf<ListItemElement>
+      >(editor, path);
+      const listChildEntry =
+        _listChildEntry as unknown as TNodeEntry<ListElement>;
+      const furtherChildren = _furtherChildren as TNodeEntry<TElement>[];
 
-    // LIC child
-    if (!licChild) {
-      insertNodes(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_LIC,
-          children: [{ text: '' }],
-        },
-        { at: [...path, 0] }
-      );
-      return true;
-    }
+      // LIC child
+      if (!licEntry) {
+        return () =>
+          insertNodes(
+            editor,
+            {
+              id: nanoid(),
+              type: ELEMENT_LIC,
+              children: [{ text: '' }],
+            },
+            { at: [...path, 0] }
+          );
+      }
+      const [licChildNode, licChildPath] = licEntry;
 
-    const [licChildNode, licChildPath] = licChild;
+      if (isElement(licChildNode) && licChildNode.type !== ELEMENT_LIC) {
+        return () => unwrapNodes(editor, { at: licChildPath });
+      }
 
-    if (isElement(licChildNode) && licChildNode.type !== ELEMENT_LIC) {
-      unwrapNodes(editor, { at: licChildPath });
-      return true;
-    }
+      if (isText(licChildNode)) {
+        return () =>
+          wrapNodeChildren(
+            editor,
+            {
+              id: nanoid(),
+              type: ELEMENT_LIC,
+              children: [],
+            },
+            {
+              at: path,
+            }
+          );
+      }
 
-    if (isText(licChildNode)) {
-      wrapNodes(
-        editor,
-        {
-          id: nanoid(),
-          type: ELEMENT_LIC,
-          children: [],
-        },
-        { at: licChildPath }
-      );
-      return true;
-    }
-
-    // Optional list child
-    if (listChild) {
-      const [listChildNode, listChildPath] = listChild;
-      if (
-        !(
-          isElement(listChildNode) &&
-          ((listChildNode.type as string) === ELEMENT_UL ||
-            (listChildNode.type as string) === ELEMENT_OL)
-        )
-      ) {
-        deleteText(editor, { at: listChildPath });
-        return true;
+      // Optional list child
+      if (listChildEntry) {
+        const [listChildNode, listChildPath] = listChildEntry;
+        if (
+          !(
+            isElement(listChildNode) &&
+            ((listChildNode.type as string) === ELEMENT_UL ||
+              (listChildNode.type as string) === ELEMENT_OL)
+          )
+        ) {
+          return () => removeNodes(editor, { at: listChildPath });
+        }
       }
 
       if (furtherChildren.length) {
         // Further children not allowed
         const furtherChildEntry = furtherChildren[0];
         const [, furtherChildPath] = furtherChildEntry;
-        deleteText(editor, { at: furtherChildPath });
-        return true;
+        return () => removeNodes(editor, { at: furtherChildPath });
       }
     }
-  }
 
-  return false;
-};
+    return false;
+  };
 export const createNormalizeListPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_LIST_PLUGIN',
   plugin: normalizeList,

@@ -1,6 +1,6 @@
-import Fraction, { toFraction } from '@decipad/fraction';
+import { N } from '@decipad/number';
 import { Result, Value, Table, Column, SerializedTypes } from '..';
-import { Range, Row, Scalar } from '../value';
+import { DateValue, fromJS, Range, Row, Scalar, UnknownValue } from '../value';
 import {
   ResultBoolean,
   ResultColumn,
@@ -16,6 +16,7 @@ export const resultToValue = (result: Result.Result): Value => {
   const { type, value } = result;
   switch (type.kind) {
     case 'type-error':
+    case 'pending':
     case 'nothing':
     case 'function':
     case 'anything':
@@ -30,7 +31,6 @@ export const resultToValue = (result: Result.Result): Value => {
             kind: 'column',
             indexedBy: tableType.columnNames[0],
             cellType: columnType,
-            columnSize: 'unknown',
           },
           value: tableValue[index],
         });
@@ -40,6 +40,9 @@ export const resultToValue = (result: Result.Result): Value => {
 
     case 'column': {
       const columnValue = value as ResultColumn;
+      if (columnValue == null) {
+        return Column.fromValues([fromJS(0)]);
+      }
       const columnType = type as SerializedTypes.Column;
       return Column.fromValues(
         columnValue.map((cell) =>
@@ -49,23 +52,25 @@ export const resultToValue = (result: Result.Result): Value => {
     }
 
     case 'number': {
-      let numberValue = value as ResultNumber;
-      if (!(numberValue instanceof Fraction)) {
-        numberValue = toFraction(numberValue);
-      }
-      return Scalar.fromValue(numberValue);
+      return Scalar.fromValue(N(value as ResultNumber));
     }
 
     case 'date': {
       let dateValue = value as ResultDate;
+      if (dateValue == null || typeof dateValue === 'symbol') {
+        return UnknownValue;
+      }
       if (typeof dateValue !== 'bigint') {
         dateValue = BigInt(dateValue);
       }
-      return Scalar.fromValue(dateValue);
+      return DateValue.fromDateAndSpecificity(
+        dateValue,
+        (result.type as SerializedTypes.Date).date
+      );
     }
 
     case 'boolean':
-      return Scalar.fromValue(value as ResultBoolean | ResultDate);
+      return Scalar.fromValue(value as ResultBoolean);
 
     case 'string':
       return Scalar.fromValue((value as ResultString).toString());

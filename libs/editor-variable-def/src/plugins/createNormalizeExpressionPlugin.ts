@@ -4,40 +4,52 @@ import {
   MyElement,
   MyNodeEntry,
 } from '@decipad/editor-types';
-import { createNormalizerPluginFactory } from '@decipad/editor-plugins';
 import {
-  deleteText,
+  NormalizerReturnValue,
+  createNormalizerPluginFactory,
+} from '@decipad/editor-plugins';
+import {
+  hasNode,
   insertText,
   isElement,
   isText,
+  removeNodes,
   unwrapNodes,
 } from '@udecode/plate';
 
-const normalize =
+const normalizeExpression =
   (editor: MyEditor) =>
-  ([node, path]: MyNodeEntry): boolean => {
+  ([node, path]: MyNodeEntry): NormalizerReturnValue => {
     if ((node as MyElement)?.type !== ELEMENT_EXPRESSION) {
       return false;
     }
 
     if (!isElement(node)) {
-      unwrapNodes(editor, { at: path });
-      return true;
+      return () => unwrapNodes(editor, { at: path });
     }
 
     if (node.children.length > 1) {
-      deleteText(editor, { at: [...path, 1] });
-      return true;
+      const p = [...path, 1];
+      if (hasNode(editor, p)) {
+        return () => removeNodes(editor, { at: p });
+      }
     }
 
     if (!isText(node.children[0])) {
-      deleteText(editor, { at: [...path, 0] });
-      return true;
+      const p = [...path, 0];
+      if (hasNode(editor, p)) {
+        return () => removeNodes(editor, { at: p });
+      }
     }
 
     if (node.children.length < 1) {
-      insertText(editor, '', { at: path });
-      return true;
+      return () => {
+        try {
+          insertText(editor, '', { at: path });
+        } catch (err) {
+          // do nothing
+        }
+      };
     }
 
     return false;
@@ -47,5 +59,5 @@ export const createNormalizeExpressionPlugin = createNormalizerPluginFactory({
   name: 'NORMALIZE_EXPRESSION_PLUGIN',
   elementType: ELEMENT_EXPRESSION,
   acceptableElementProperties: [],
-  plugin: normalize,
+  plugin: normalizeExpression,
 });
