@@ -67,8 +67,8 @@ export const WrapperIntegrationModalDialog: FC<
 }) => {
   return (
     <div css={wrapperStyles}>
-      <div css={titleStyles}>
-        <span>{title}</span>
+      <div css={titleWrapperStyles}>
+        <div css={titleStyles}>{title}</div>
         {showTabs && (
           <div css={tabStyles}>
             <div
@@ -162,7 +162,7 @@ const tabStyles = css({
   },
 });
 
-const titleStyles = css(p15Medium, {
+const titleWrapperStyles = css(p15Medium, {
   color: cssVar('normalTextColor'),
   height: '30px',
 
@@ -170,14 +170,15 @@ const titleStyles = css(p15Medium, {
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'end',
+});
 
-  span: {
-    lineHeight: '30px',
-    verticalAlign: 'center',
-    flexShrink: 0,
-    flexBasis: '120px',
-    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
-  },
+const titleStyles = css({
+  lineHeight: '30px',
+  flexShrink: 0,
+  paddingLeft: '5px',
+  paddingRight: '15px',
+  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+  display: 'inline-block',
 });
 
 const iconStyles = css({
