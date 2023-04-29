@@ -55,8 +55,9 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   }, [blockId, columns]);
 
   const computer = useComputer();
-  const tableResult =
-    computer.getBlockIdResult$.useWithSelector(selectTableResult);
+  const tableResult = selectTableResult(
+    computer.getBlockIdResult$.use(blockId)
+  );
 
   const tablePath = useNodePath(element);
 
