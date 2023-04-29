@@ -53,7 +53,12 @@ import type {
   Program,
   ProgramBlock,
 } from '../types';
-import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import {
+  getDefinedSymbol,
+  getGoodBlocks,
+  getIdentifierString,
+  isTableResult,
+} from '../utils';
 import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
@@ -405,7 +410,7 @@ export class Computer {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
-      if (isTable(b.result.type)) {
+      if (isTableResult(b.result)) {
         return { id, tableName: b.result.type.indexName || '' };
       }
       return [];
@@ -425,7 +430,7 @@ export class Computer {
     return Object.values(results.blockResults)
       .flatMap((b) => {
         if (b.type === 'computer-result') {
-          if (isTable(b.result.type)) {
+          if (isTableResult(b.result)) {
             if (filterForBlockId && b.id !== filterForBlockId) {
               return [];
             }

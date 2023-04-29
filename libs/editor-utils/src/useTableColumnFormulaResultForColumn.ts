@@ -1,5 +1,5 @@
 import { findNodePath } from '@udecode/plate';
-import { Result, isTable } from '@decipad/computer';
+import { Result, isTableResult } from '@decipad/computer';
 import {
   MyReactEditor,
   TableCellElement,
@@ -36,7 +36,7 @@ export function useTableColumnFormulaResultForColumn(
   return useResolved(
     useMemo(
       async () =>
-        isTable(tableResult?.type)
+        isTableResult(tableResult)
           ? getColumnResult(
               tableResult as Result.Result<'table' | 'materialized-table'>,
               colIndex

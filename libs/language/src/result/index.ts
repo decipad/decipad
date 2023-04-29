@@ -11,7 +11,7 @@ export { UnknownValue, Unknown };
 
 // Can be used as Result to represent the entire spectrum of possible result values and types or
 // Result<'number'> to represent a specific kind of result value and type.
-export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
+export type Result<T extends SerializedTypeKind = SerializedTypeKind> = {
   value: T extends 'number'
     ? Interpreter.ResultNumber
     : T extends 'boolean'
@@ -40,7 +40,9 @@ export interface Result<T extends SerializedTypeKind = SerializedTypeKind> {
     ? Interpreter.ResultUnknown
     : never;
   type: T extends SerializedTypeKind ? Extract<SerializedType, { kind: T }> : T;
-}
+};
+
+export type AnyResult = Result<SerializedTypeKind>;
 
 export * from './resultToValue';
 export { Column } from './Column';

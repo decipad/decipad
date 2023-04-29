@@ -6,7 +6,7 @@ import {
   materializeResult,
   serializeType,
   Result,
-  isTable,
+  isTableResult,
 } from '@decipad/computer';
 import type { Computer, ProgramBlock } from '@decipad/computer';
 import { PromiseOrType, zip } from '@decipad/utils';
@@ -203,7 +203,7 @@ export function pushResultToComputer(
     computerResult?.value != null &&
     typeof computerResult.value !== 'symbol'
   ) {
-    if (isTable(computerResult.type)) {
+    if (isTableResult(computerResult)) {
       const { type, value } = computerResult as Result.Result<
         'table' | 'materialized-table'
       >;

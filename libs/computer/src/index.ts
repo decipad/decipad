@@ -63,6 +63,7 @@ export {
   getDefinedSymbol,
   isColumn,
   isTable,
+  isTableResult,
 } from './utils';
 
 export { unnestTableRows } from './tools';

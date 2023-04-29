@@ -14,7 +14,7 @@ import {
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
-import { Result } from '@decipad/computer';
+import { Result, isTableResult } from '@decipad/computer';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableStore } from '../../contexts/tableStore';
 import { useMaterializedResult, useTable, useTableActions } from '../../hooks';
@@ -86,7 +86,11 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
       >
         <EditorTableContext.Provider value={contextValue}>
           <EditorTableResultContext.Provider
-            value={materializedTableResult ?? defaultTableResultValue}
+            value={
+              isTableResult(materializedTableResult)
+                ? materializedTableResult
+                : defaultTableResultValue
+            }
           >
             <TableDndProvider editor={editor} table={element}>
               <EditorTable
