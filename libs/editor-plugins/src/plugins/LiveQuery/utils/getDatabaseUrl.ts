@@ -1,8 +1,8 @@
-import { Result } from '@decipad/computer';
+import { Result, isTable } from '@decipad/computer';
 
 export const getDatabaseUrl = (result: Result.Result): string | undefined => {
   const { type } = result;
-  if (type.kind === 'table') {
+  if (isTable(type)) {
     const urlColumnIndex = type.columnNames.indexOf('url');
     if (urlColumnIndex >= 0) {
       const value =

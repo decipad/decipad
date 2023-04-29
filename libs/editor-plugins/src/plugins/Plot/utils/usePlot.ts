@@ -1,4 +1,10 @@
-import { AutocompleteName, Computer, getExprRef } from '@decipad/computer';
+import {
+  AutocompleteName,
+  Computer,
+  SerializedType,
+  getExprRef,
+  isTable as isComputerTable,
+} from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
@@ -53,7 +59,7 @@ const autocompleteNameToExprRef = (
 };
 
 const isTable = (name: AutocompleteName) =>
-  !name.name.includes('.') && name.type.kind === 'table';
+  !name.name.includes('.') && isComputerTable(name.type);
 
 const shapes = ['point', 'circle', 'square', 'tick'] as const;
 
@@ -70,6 +76,7 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   );
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
+  const sourceType: SerializedType | undefined = source?.type;
 
   let spec = normalizePlotSpec(
     defaultPlotSpec(
@@ -130,8 +137,9 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
       sourceExprRefOptions: names.map((name) => name.exprRef),
-      columnNameOptions:
-        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      columnNameOptions: isComputerTable(sourceType)
+        ? sourceType.columnNames
+        : [],
       setSourceVarName,
       setMarkType: setMarkType as StringSetter,
       setXColumnName,
@@ -146,19 +154,19 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       shape,
     }),
     [
-      element,
       names,
-      setColorColumnName,
-      setColorScheme,
-      setMarkType,
-      setSizeColumnName,
+      sourceType,
       setSourceVarName,
-      setThetaColumnName,
+      setMarkType,
       setXColumnName,
       setYColumnName,
+      setSizeColumnName,
+      setColorColumnName,
+      setThetaColumnName,
+      setColorScheme,
       setY2ColumnName,
+      element,
       shape,
-      source,
     ]
   );
 
