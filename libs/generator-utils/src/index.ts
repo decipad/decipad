@@ -12,6 +12,7 @@ export * from './generate';
 export * from './generatorOfPromisesToGenerator';
 export * from './map';
 export * from './maxOf';
+export * from './memoizing';
 export * from './one';
 export * from './transform';
 export * from './skip';

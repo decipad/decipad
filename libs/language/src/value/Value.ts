@@ -10,6 +10,7 @@ import {
   first,
   firstOrUndefined,
   from,
+  memoizing,
   slice,
 } from '@decipad/generator-utils';
 import { Result, Time } from '..';
@@ -243,6 +244,7 @@ type ValueGenerator = (...args: never) => AsyncGenerator<Value>;
 
 export class GeneratorColumn implements ColumnLikeValue {
   private gen: ValueGenerator;
+  private memo: undefined | Array<Value>;
 
   constructor(gen: ValueGenerator) {
     this.gen = gen;
@@ -275,6 +277,9 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   async atIndex(i: number): Promise<Value | undefined> {
+    if (this.memo) {
+      return this.memo[i];
+    }
     return firstOrUndefined(this.values(i, i + 1));
   }
   async rowCount(): Promise<number> {
@@ -282,7 +287,16 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   values(start = 0, end = Infinity) {
-    return slice(this.gen(), start, end);
+    if (this.memo != null) {
+      return slice(from(this.memo), start, end);
+    }
+    return slice(
+      memoizing(this.gen(), (all) => {
+        this.memo = all;
+      }),
+      start,
+      end
+    );
   }
 
   static fromGenerator(
