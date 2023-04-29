@@ -1,7 +1,6 @@
 import { Result } from '@decipad/computer';
-import { all } from '@decipad/generator-utils';
-import { useResolved } from '@decipad/react-utils';
 import { useMemo } from 'react';
+import { useMaterializedColumnResultValue } from './useMaterializedColumnResultValue';
 
 export const useMaterializedColumnResult = (
   result: Result.Result<'column'> | undefined,
@@ -11,22 +10,18 @@ export const useMaterializedColumnResult = (
   if (end < start) {
     throw new Error('end needs to be >= start');
   }
-  const columnP = useMemo(
-    () => (result != null ? all(result.value(start, end)) : undefined),
-    [end, result, start]
-  );
 
-  const column = useResolved(columnP);
+  const newValue = useMaterializedColumnResultValue(result?.value);
 
   return useMemo(
     () =>
-      result != null && column != null
+      result != null && newValue != null
         ? {
             type: {
               ...result.type,
               kind: 'materialized-column',
             },
-            value: column,
+            value: newValue,
           }
         : {
             type: {
@@ -34,6 +29,6 @@ export const useMaterializedColumnResult = (
             },
             value: Result.Unknown,
           },
-    [column, result]
+    [newValue, result]
   );
 };

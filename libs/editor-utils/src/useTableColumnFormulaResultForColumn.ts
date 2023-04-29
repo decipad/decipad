@@ -7,8 +7,8 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useEditorTableResultContext } from '@decipad/react-contexts';
-import { all } from '@decipad/generator-utils';
 import { useMemo } from 'react';
+import { all } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
 
 export function useTableColumnFormulaResultForCell(
@@ -17,12 +17,15 @@ export function useTableColumnFormulaResultForCell(
   const editor = useTEditorRef();
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
   const columnResult = useTableColumnFormulaResultForColumn(colIndex);
+  console.log('columnResult', colIndex, columnResult);
   return useMemo(
     () =>
-      rowIndex != null && columnResult != null
+      rowIndex != null && columnResult?.type.kind === 'materialized-column'
         ? {
             type: columnResult.type,
-            value: columnResult.value[colIndex],
+            value: (
+              columnResult.value as Result.Result<'materialized-column'>['value']
+            )[colIndex],
           }
         : undefined,
     [colIndex, columnResult, rowIndex]
@@ -33,32 +36,15 @@ export function useTableColumnFormulaResultForColumn(
   colIndex?: number
 ): Result.Result<'materialized-column'> | undefined {
   const tableResult = useEditorTableResultContext();
-  const columnResult = useResolved(
+  return useResolved(
     useMemo(
-      () =>
+      async () =>
         tableResult.type.kind === 'table'
           ? getColumnResult(tableResult as Result.Result<'table'>, colIndex)
           : undefined,
       [colIndex, tableResult]
     )
   );
-  return useMemo((): Result.Result<'materialized-column'> | undefined => {
-    if (
-      tableResult?.type.kind === 'table' &&
-      columnResult != null &&
-      colIndex != null
-    ) {
-      return {
-        type: {
-          kind: 'materialized-column',
-          cellType: tableResult.type.columnTypes[colIndex],
-          indexedBy: tableResult.type.indexName,
-        },
-        value: columnResult,
-      };
-    }
-    return undefined;
-  }, [colIndex, columnResult, tableResult?.type]);
 }
 
 const findFormulaCoordinates = (
@@ -76,15 +62,34 @@ const findFormulaCoordinates = (
   return [rowIndex, colIndex] as const;
 };
 
-const getColumnResult = (
+const getColumnResult = async (
   result: Result.Result<'table'>,
   columnIndex?: number
-): Promise<Result.OneResult[]> | undefined => {
+): Promise<Result.Result<'materialized-column'> | undefined> => {
   if (columnIndex != null) {
-    const column = result.value[columnIndex];
-    if (column) {
-      return all(column());
+    const value = await getColumnResultValue(result, columnIndex);
+    if (value != null) {
+      return {
+        type: {
+          kind: 'materialized-column',
+          indexedBy: result.type.indexName,
+          cellType: result.type.columnTypes[columnIndex],
+        },
+        value,
+      };
     }
+  }
+  return undefined;
+};
+
+const getColumnResultValue = async (
+  result: Result.Result<'table'>,
+  columnIndex?: number
+): Promise<Result.Result<'materialized-column'>['value'] | undefined> => {
+  const columnValue =
+    columnIndex != null ? result.value[columnIndex] : undefined;
+  if (columnValue != null) {
+    return typeof columnValue === 'function' ? all(columnValue()) : columnValue;
   }
   return undefined;
 };

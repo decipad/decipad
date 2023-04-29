@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
+import isPromise from 'is-promise';
 import type { PromiseOrType } from '@decipad/utils';
-import { isPromise } from 'util/types';
 
 export const useResolved = <T>(p?: PromiseOrType<T>): T | undefined => {
   const [resolved, setResolved] = useState<T | undefined>(undefined);
