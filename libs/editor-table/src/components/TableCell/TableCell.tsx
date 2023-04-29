@@ -56,8 +56,6 @@ export const TableCell: PlateComponent = ({
 
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
-  console.log('formulaResult:', formulaResult);
-
   // series
   const cellType = useCellType(element);
 
