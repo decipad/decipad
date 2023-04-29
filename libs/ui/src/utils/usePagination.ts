@@ -29,7 +29,9 @@ export const usePagination = <B, T extends Array<B>>({
   );
   const valuesForPage = useMemo(
     () =>
-      all ? all.map((col) => col.slice(offset, offset + maxRowsPerPage)) : [],
+      all != null
+        ? all.map((col) => col.slice(offset, offset + maxRowsPerPage))
+        : [],
     [all, maxRowsPerPage, offset]
   ) as Array<T>;
 
@@ -49,6 +51,10 @@ export const useSimplePagination = <T>({
   all = [],
   maxRowsPerPage,
 }: UsePaginationProps<T>): UseSimplePaginationResult<T> => {
+  if (!Array.isArray(all)) {
+    console.log(all);
+    throw new Error('all is not an array');
+  }
   const [page, setPage] = useState(1);
   const offset = useMemo(
     () => (page - 1) * maxRowsPerPage,

@@ -16,6 +16,7 @@ import {
 } from '../../primitives';
 import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 import { CodeResult } from '../CodeResult/CodeResult';
+import { isTable } from '@decipad/computer';
 
 interface NumberProps {
   name: string;
@@ -103,7 +104,7 @@ export const NumberCatalogItem = ({
                 color: cssVar('weakTextColor'),
               })}
             >
-              {result.result.type.kind === 'table' ? (
+              {isTable(result.result.type) ? (
                 'Table'
               ) : (
                 <CodeResult {...result.result} />
