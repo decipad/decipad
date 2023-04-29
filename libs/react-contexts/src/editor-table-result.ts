@@ -2,10 +2,10 @@ import { createContext, useContext } from 'react';
 import { Result } from '@decipad/computer';
 
 export type EditorTableResultContextValue =
-  | Result.Result<'table'>
+  | Result.Result<'materialized-table'>
   | Result.Result<'pending'>;
 
-const defaultValue: Result.Result<'pending'> = {
+export const defaultTableResultValue: Result.Result<'pending'> = {
   type: {
     kind: 'pending',
   },
@@ -13,7 +13,7 @@ const defaultValue: Result.Result<'pending'> = {
 };
 
 export const EditorTableResultContext =
-  createContext<EditorTableResultContextValue>(defaultValue);
+  createContext<EditorTableResultContextValue>(defaultTableResultValue);
 
 export const useEditorTableResultContext =
   (): EditorTableResultContextValue => {

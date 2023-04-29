@@ -21,13 +21,11 @@ export function useTableColumnFormulaResultForCell(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
         ? {
-            type: columnResult.type,
-            value: (
-              columnResult.value as Result.Result<'materialized-column'>['value']
-            )[colIndex],
+            type: columnResult.type.cellType,
+            value: columnResult.value[rowIndex] as Result.OneResult,
           }
         : undefined,
-    [colIndex, columnResult, rowIndex]
+    [columnResult, rowIndex]
   );
 }
 
@@ -38,7 +36,7 @@ export function useTableColumnFormulaResultForColumn(
   return useResolved(
     useMemo(
       async () =>
-        isTable(tableResult.type)
+        isTable(tableResult?.type)
           ? getColumnResult(
               tableResult as Result.Result<'table' | 'materialized-table'>,
               colIndex

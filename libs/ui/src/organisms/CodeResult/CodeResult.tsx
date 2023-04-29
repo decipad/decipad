@@ -1,4 +1,4 @@
-import { SerializedTypeKind } from '@decipad/computer';
+import { SerializedTypeKind, isColumn, isTable } from '@decipad/computer';
 import { isDeciNumberInput } from '@decipad/number';
 import {
   ColumnResult,
@@ -56,20 +56,19 @@ const getResultMatchers = (): ResultMatcher[] => [
   },
   {
     component: TableResult,
-    match: ({ type, variant }) => type.kind === 'table' && variant === 'block',
+    match: ({ type, variant }) => isTable(type) && variant === 'block',
   },
   {
     component: InlineTableResult,
-    match: ({ type, variant }) => type.kind === 'table' && variant === 'inline',
+    match: ({ type, variant }) => isTable(type) && variant === 'inline',
   },
   {
     component: ColumnResult,
-    match: ({ type, variant }) => type.kind === 'column' && variant === 'block',
+    match: ({ type, variant }) => isColumn(type) && variant === 'block',
   },
   {
     component: InlineColumnResult,
-    match: ({ type, variant }) =>
-      type.kind === 'column' && variant === 'inline',
+    match: ({ type, variant }) => isColumn(type) && variant === 'inline',
   },
   {
     component: RowResult,

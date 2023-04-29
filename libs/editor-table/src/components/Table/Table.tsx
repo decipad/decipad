@@ -14,13 +14,15 @@ import {
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
 import { useMemo, useState } from 'react';
+import { Result } from '@decipad/computer';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableStore } from '../../contexts/tableStore';
-import { useTable, useTableActions } from '../../hooks';
+import { useMaterializedResult, useTable, useTableActions } from '../../hooks';
 import { SmartRow } from '../SmartRow';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { useSelectedCells } from './useSelectedCells';
 import { selectTableResult } from '../../utils/selectTableResult';
+import { defaultTableResultValue } from '../../../../react-contexts/src/editor-table-result';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -58,6 +60,9 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const tableResult = selectTableResult(
     computer.getBlockIdResult$.use(blockId)
   );
+  const materializedTableResult = useMaterializedResult(
+    tableResult as Result.Result | undefined
+  );
 
   const tablePath = useNodePath(element);
 
@@ -80,7 +85,9 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
-          <EditorTableResultContext.Provider value={tableResult}>
+          <EditorTableResultContext.Provider
+            value={materializedTableResult ?? defaultTableResultValue}
+          >
             <TableDndProvider editor={editor} table={element}>
               <EditorTable
                 id={element.id}
