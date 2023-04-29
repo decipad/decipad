@@ -15,7 +15,7 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { Computer, Result, SerializedType } from '@decipad/computer';
+import { Computer, Result, SerializedType, isTable } from '@decipad/computer';
 import { ImportResult } from '@decipad/import';
 import { varNamify } from '@decipad/utils';
 import { insertNodes } from '@decipad/editor-utils';
@@ -181,7 +181,7 @@ export const importTable = ({
   computer,
 }: ImportTableProps): void => {
   const tableResult = result.result;
-  if (tableResult?.type.kind === 'table') {
+  if (isTable(tableResult?.type)) {
     const t = tableElement(
       computer,
       tableResult as Result.Result<'materialized-table'>,
