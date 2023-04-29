@@ -3,6 +3,7 @@ import {
   Result,
   SerializedType,
   SerializedTypes,
+  isTable,
   memoizedColumnResultGenerator,
 } from '@decipad/computer';
 import { N } from '@decipad/number';
@@ -116,7 +117,7 @@ const evaluateCell = (cell: unknown): Result.OneResult => {
 };
 
 const evaluateData = (
-  _type: SerializedTypes.Table,
+  _type: SerializedTypes.Table | SerializedTypes.MaterializedTable,
   data: Table
 ): Result.Result<'table'>['value'] => {
   const colValues: Interpreter.ResultColumn[] = [];
@@ -150,7 +151,7 @@ export const importFromArrow = async (
 ): Promise<Result.Result> => {
   const arrowTable = await tableFromIPC(resp);
   const type = inferData(arrowTable);
-  if (type.kind === 'table') {
+  if (isTable(type)) {
     return {
       type,
       value: evaluateData(type, arrowTable),

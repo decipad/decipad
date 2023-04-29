@@ -1,4 +1,4 @@
-import { Result } from '@decipad/computer';
+import { Result, isColumn } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
 import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
@@ -75,7 +75,7 @@ const importTableFromObject = (
     if (res.value == null) {
       return Result.UnknownValue.getData();
     }
-    if (res.type.kind === 'column') {
+    if (isColumn(res.type)) {
       return res.value as Result.Result['value'];
     }
     if (res.type.kind === 'type-error') {
@@ -91,7 +91,7 @@ const importTableFromObject = (
       kind: 'materialized-table',
       columnNames,
       columnTypes: results.map((res) => {
-        if (res.type.kind === 'column') {
+        if (isColumn(res.type)) {
           return res.type.cellType;
         }
         return res.type;

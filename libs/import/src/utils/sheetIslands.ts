@@ -1,5 +1,5 @@
 /* eslint-disable no-param-reassign */
-import { Result } from '@decipad/computer';
+import { Result, isTable } from '@decipad/computer';
 import { getDefined } from '@decipad/utils';
 import { dequal } from 'dequal';
 import { getDataRangeUrlFromSheetAndIslands } from '../providers/gsheets/getDataRangeUrlFromSheet';
@@ -80,7 +80,7 @@ const partition = (
   sheetName: string,
   imported: ImportResult
 ): ImportResult[] => {
-  if (imported.result?.type.kind !== 'table') {
+  if (!isTable(imported.result?.type)) {
     return [];
   }
   const sheet = imported.result as Result.Result<'materialized-table'>;
