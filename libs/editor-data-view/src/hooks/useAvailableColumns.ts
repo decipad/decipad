@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
-import { SerializedType } from '@decipad/computer';
+import { SerializedType, isColumn } from '@decipad/computer';
 import { dequal } from 'dequal';
 import {
   debounceTime,
@@ -14,7 +14,7 @@ import { materializeColumn } from '../utils/materializeColumn';
 const DEBOUNCE_RESULT_MS = 100;
 
 const getColumnType = (type: SerializedType): SerializedType => {
-  if (type.kind === 'column') {
+  if (isColumn(type)) {
     return type.cellType;
   }
   return type;
