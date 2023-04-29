@@ -180,10 +180,16 @@ export class Computer {
     this.getVarBlockId(varName)
   );
 
-  getVarResult$ = listenerHelper(this.results, (results, varName: string) => {
-    const blockId = this.getVarBlockId(varName);
-    return blockId ? results.blockResults[blockId] : undefined;
-  });
+  getVarResult$ = listenerHelper(
+    this.results,
+    (
+      results,
+      varName: string
+    ): IdentifiedError | IdentifiedResult | undefined => {
+      const blockId = this.getVarBlockId(varName);
+      return blockId ? results.blockResults[blockId] : undefined;
+    }
+  );
 
   getAllColumnsIndexedBy$ = listenerHelper(
     this.results,
@@ -191,7 +197,7 @@ export class Computer {
       return Object.values(results.blockResults).flatMap((br) => {
         if (
           br.type === 'computer-result' &&
-          br.result.type.kind === 'column' &&
+          isColumn(br.result.type) &&
           br.result.type.indexedBy === tableName
         ) {
           return [br];
@@ -399,7 +405,7 @@ export class Computer {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
-      if (b.result.type.kind === 'table') {
+      if (isTable(b.result.type)) {
         return { id, tableName: b.result.type.indexName || '' };
       }
       return [];
@@ -426,7 +432,7 @@ export class Computer {
             // external data results in a single table
             if (this.latestExternalData.has(b.id)) {
               const extData = getDefined(this.latestExternalData.get(b.id));
-              if (extData.type.kind !== 'table') {
+              if (isTable(extData.type)) {
                 return [];
               }
               return b.result.type.columnNames.map(
@@ -516,7 +522,7 @@ export class Computer {
     this.results,
     (results, blockId: string): string | undefined => {
       const block = results.blockResults[blockId];
-      if (block?.result?.type.kind === 'column') {
+      if (isColumn(block?.result?.type)) {
         const statement = this.latestProgram.find((p) => p.id === block.id)
           ?.block?.args[0];
         if (statement?.type === 'table-column-assign') {
