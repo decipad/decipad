@@ -1,5 +1,5 @@
 import { findNodePath } from '@udecode/plate';
-import { Result } from '@decipad/computer';
+import { Result, isTable } from '@decipad/computer';
 import {
   MyReactEditor,
   TableCellElement,
@@ -17,7 +17,6 @@ export function useTableColumnFormulaResultForCell(
   const editor = useTEditorRef();
   const [rowIndex, colIndex] = findFormulaCoordinates(editor, element);
   const columnResult = useTableColumnFormulaResultForColumn(colIndex);
-  console.log('columnResult', colIndex, columnResult);
   return useMemo(
     () =>
       rowIndex != null && columnResult?.type.kind === 'materialized-column'
@@ -39,8 +38,11 @@ export function useTableColumnFormulaResultForColumn(
   return useResolved(
     useMemo(
       async () =>
-        tableResult.type.kind === 'table'
-          ? getColumnResult(tableResult as Result.Result<'table'>, colIndex)
+        isTable(tableResult.type)
+          ? getColumnResult(
+              tableResult as Result.Result<'table' | 'materialized-table'>,
+              colIndex
+            )
           : undefined,
       [colIndex, tableResult]
     )
@@ -63,7 +65,7 @@ const findFormulaCoordinates = (
 };
 
 const getColumnResult = async (
-  result: Result.Result<'table'>,
+  result: Result.Result<'table' | 'materialized-table'>,
   columnIndex?: number
 ): Promise<Result.Result<'materialized-column'> | undefined> => {
   if (columnIndex != null) {
@@ -83,7 +85,7 @@ const getColumnResult = async (
 };
 
 const getColumnResultValue = async (
-  result: Result.Result<'table'>,
+  result: Result.Result<'table' | 'materialized-table'>,
   columnIndex?: number
 ): Promise<Result.Result<'materialized-column'>['value'] | undefined> => {
   const columnValue =
