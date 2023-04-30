@@ -242,9 +242,12 @@ export class Column implements ColumnLikeValue {
 
 type ValueGenerator = (...args: never) => AsyncGenerator<Value>;
 
+const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
+
 export class GeneratorColumn implements ColumnLikeValue {
   private gen: ValueGenerator;
   private memo: undefined | Array<Value>;
+  private partialMemo: undefined | boolean;
 
   constructor(gen: ValueGenerator) {
     this.gen = gen;
@@ -277,7 +280,7 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   async atIndex(i: number): Promise<Value | undefined> {
-    if (this.memo) {
+    if (this.memo && i < this.memo.length) {
       return this.memo[i];
     }
     return firstOrUndefined(this.values(i, i + 1));
@@ -287,13 +290,21 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   values(start = 0, end = Infinity) {
-    if (this.memo != null) {
+    if (
+      this.memo != null &&
+      (end < this.memo.length || !getDefined(this.partialMemo))
+    ) {
       return slice(from(this.memo), start, end);
     }
     return slice(
-      memoizing(this.gen(), (all) => {
-        this.memo = all;
-      }),
+      memoizing(
+        this.gen(),
+        (all, partial) => {
+          this.memo = all;
+          this.partialMemo = partial;
+        },
+        MAX_GENERATOR_MEMO_ELEMENTS
+      ),
       start,
       end
     );
