@@ -60,7 +60,6 @@ export const TableResult: FC<TableResultProps> = ({
   onChangeColumnType,
   element,
 }) => {
-  console.log('TableResult');
   const value = useMaterializedResult(_value) as
     | undefined
     | CodeResultProps<'materialized-table'>['value'];

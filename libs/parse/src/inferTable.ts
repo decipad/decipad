@@ -82,7 +82,7 @@ export const inferTable = async (
   computer: Computer,
   data: Sheet,
   options: InferTableOptions
-): Promise<Result.Result> => {
+): Promise<Result.Result<'table'>> => {
   const { columnNames, columnValues } = withColumnNames(data, options);
   const columnTypes = await Promise.all(
     columnValues.map(

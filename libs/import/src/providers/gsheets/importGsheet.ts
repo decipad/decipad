@@ -77,7 +77,7 @@ const handleGsheetsResponse = async (
   return inferTable(computer, trimmedBody, {
     ...options,
     doNotTryExpressionNumbersParse: true,
-  });
+  }) as Promise<Result.Result>;
 };
 
 const loadSheet =

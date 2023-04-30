@@ -16,7 +16,7 @@ export const importFromCsv = (
   computer: Computer,
   source: string,
   options: ImportOptions
-): Promise<Result.Result> => {
+): Promise<Result.Result<'table'>> => {
   return new Promise((resolve, reject) => {
     const data: string[][] = [];
     const parser = parseCSV({
