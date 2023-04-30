@@ -47,7 +47,7 @@ export async function evaluateMultidimAssignment(
   }
 
   const gen = (start?: number, end?: number) =>
-    map(dimension.values(start, end), (valueInCol, index) => {
+    map(dimension.values(start, end), async (valueInCol, index) => {
       if (matches[index]) {
         return getAssignee();
       } else {

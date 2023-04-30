@@ -3,6 +3,7 @@ import { formatResultPreview } from '@decipad/format';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
+import { isTable } from '@decipad/computer';
 import { DragHandle, NestIndicator } from '../../icons';
 import {
   black,
@@ -16,7 +17,6 @@ import {
 } from '../../primitives';
 import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 import { CodeResult } from '../CodeResult/CodeResult';
-import { isTable } from '@decipad/computer';
 
 interface NumberProps {
   name: string;

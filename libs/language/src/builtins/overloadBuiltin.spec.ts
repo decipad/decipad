@@ -28,7 +28,7 @@ it('chooses the correct overload for a value', async () => {
   expect(await plus.fnValues!([fromJS('hello '), fromJS('world')])).toEqual(
     fromJS('hello world')
   );
-  await expect(() =>
+  await expect(async () =>
     plus.fnValues!([fromJS('notnumberpls'), fromJS(1)])
   ).rejects.toThrow();
 });

@@ -19,7 +19,7 @@ import {
 const checker = <Args extends unknown[]>(
   fn: (...args: Args) => PromiseOrType<Type>
 ): typeof fn => {
-  return function typeChecker(...args: Args) {
+  return async function typeChecker(...args: Args) {
     const errored = args.find(
       (a) => a instanceof Type && a.errorCause != null
     ) as Type | undefined;
@@ -28,7 +28,7 @@ const checker = <Args extends unknown[]>(
   };
 };
 
-export const isScalar = checker((me: Type, type: PrimitiveTypeName) => {
+export const isScalar = checker(async (me: Type, type: PrimitiveTypeName) => {
   if (type === me.type) {
     return me;
   } else {
@@ -36,7 +36,7 @@ export const isScalar = checker((me: Type, type: PrimitiveTypeName) => {
   }
 });
 
-export const sameScalarnessAs = checker((me: Type, other: Type) => {
+export const sameScalarnessAs = checker(async (me: Type, other: Type) => {
   const meScalar = me.type != null;
   const theyScalar = me.type != null;
 
@@ -64,7 +64,7 @@ export const sharePercentage = checker((me: Type, other: Type) => {
   return me;
 });
 
-export const isColumn = checker((me: Type) => {
+export const isColumn = checker(async (me: Type) => {
   if (me.cellType != null) {
     return me;
   } else {
@@ -72,7 +72,7 @@ export const isColumn = checker((me: Type) => {
   }
 });
 
-export const isTable = checker((me: Type) => {
+export const isTable = checker(async (me: Type) => {
   if (me.columnNames != null && me.columnTypes != null) {
     return me;
   } else {
@@ -80,7 +80,7 @@ export const isTable = checker((me: Type) => {
   }
 });
 
-export const isTableOrRow = checker((me: Type) => {
+export const isTableOrRow = checker(async (me: Type) => {
   if (
     (me.columnNames != null && me.columnTypes != null) ||
     (me.rowCellTypes != null && me.rowCellNames != null)
@@ -91,7 +91,7 @@ export const isTableOrRow = checker((me: Type) => {
   }
 });
 
-export const reduced = checker((me: Type) => {
+export const reduced = checker(async (me: Type) => {
   if (me.cellType != null) {
     return me.cellType;
   } else {
@@ -141,7 +141,7 @@ export const sameColumnessAs = checker(async (me: Type, other: Type) => {
   }
 });
 
-export const isRange = checker((me: Type) => {
+export const isRange = checker(async (me: Type) => {
   if (me.rangeOf != null) {
     return me;
   } else {
@@ -150,7 +150,7 @@ export const isRange = checker((me: Type) => {
 });
 
 export const getRangeOf = checker(
-  (me: Type) => me.rangeOf ?? me.expected('range')
+  async (me: Type) => me.rangeOf ?? me.expected('range')
 );
 
 export const sameRangenessAs = checker(async (me: Type, other: Type) => {
@@ -187,7 +187,7 @@ export const sameTablenessAs = checker(async (me: Type, other: Type) => {
   }
 });
 
-export const isTimeQuantity = checker((me: Type) => {
+export const isTimeQuantity = checker(async (me: Type) => {
   if (
     me.unit == null ||
     me.unit.length === 0 ||
@@ -198,15 +198,17 @@ export const isTimeQuantity = checker((me: Type) => {
   return me;
 });
 
-export const isDate = checker((me: Type, specificity?: Time.Specificity) => {
-  if (me.date != null && (specificity == null || me.date === specificity)) {
-    return me;
-  } else {
-    return me.expected(specificity ? t.date(specificity) : 'date');
+export const isDate = checker(
+  async (me: Type, specificity?: Time.Specificity) => {
+    if (me.date != null && (specificity == null || me.date === specificity)) {
+      return me;
+    } else {
+      return me.expected(specificity ? t.date(specificity) : 'date');
+    }
   }
-});
+);
 
-export const sameDatenessAs = checker((me: Type, other: Type) => {
+export const sameDatenessAs = checker(async (me: Type, other: Type) => {
   if (
     me.date === 'undefined' ||
     other.date === 'undefined' ||

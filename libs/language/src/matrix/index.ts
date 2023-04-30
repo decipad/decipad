@@ -81,7 +81,7 @@ export async function inferMatrixAssign(
       ).mapType(async () =>
         inferMultidimAssignment(dimension, assignee, dimension)
       )
-    ).mapType((newMatrix) => dimension.sameAs(newMatrix));
+    ).mapType(async (newMatrix) => dimension.sameAs(newMatrix));
   }
 
   context.stack.set(varName, newMatrix, 'function', context.statementId);

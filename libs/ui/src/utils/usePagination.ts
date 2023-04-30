@@ -52,7 +52,6 @@ export const useSimplePagination = <T>({
   maxRowsPerPage,
 }: UsePaginationProps<T>): UseSimplePaginationResult<T> => {
   if (!Array.isArray(all)) {
-    console.log(all);
     throw new Error('all is not an array');
   }
   const [page, setPage] = useState(1);
