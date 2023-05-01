@@ -7,7 +7,6 @@ import {
   cssVar,
   display,
   p24Medium,
-  p32Medium,
   setCssVar,
   smallScreenQuery,
 } from '../../primitives';
@@ -104,8 +103,11 @@ export const Expression = ({
     >
       <div
         css={[
-          type?.kind !== 'date' ? p32Medium : p24Medium,
           expressionInputStyles,
+          type?.kind === 'date' && {
+            fontSize: 24,
+            color: cssVar('normalTextColor'),
+          },
           placeholderStyles,
           focused && focusedExpressionInputStyles,
         ]}
