@@ -22,5 +22,5 @@ it('shows the active workspace name', () => {
       activeWorkspace={{ ...props.activeWorkspace, name: 'My WS' }}
     />
   );
-  expect(getByText('Decipad')).toBeVisible();
+  expect(getByText('My WS')).toBeVisible();
 });
