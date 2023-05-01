@@ -3,9 +3,9 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useEffect, useRef } from 'react';
 import { CodeError } from '../../atoms';
 import {
+  Opacity,
   cssVar,
   display,
-  Opacity,
   p24Medium,
   p32Medium,
   setCssVar,
@@ -25,7 +25,7 @@ const expressionInputStyles = css({
   borderRadius: '8px',
   minWidth: 0,
   padding: '0 8px',
-  fontSize: '24px',
+  fontSize: '14px',
   minHeight: '40px',
   alignItems: 'center',
   ':hover': {
