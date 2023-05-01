@@ -1,5 +1,5 @@
 import { typeToDimensionIds } from '../dimtools/common';
-import { HypercubeArg, HypercubeArgLoose } from './LazyOperation';
+import type { HypercubeArg, HypercubeArgLoose } from './LazyOperation';
 
 export const getHypercubeArg = ([
   value,
