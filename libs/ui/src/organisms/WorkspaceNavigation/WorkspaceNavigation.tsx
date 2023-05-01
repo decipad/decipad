@@ -400,9 +400,12 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      <NavDivider />
-
-      <WorkspaceAccount />
+      {showSettingsAndMembers && (
+        <>
+          <NavDivider />
+          <WorkspaceAccount />
+        </>
+      )}
 
       {openRenameMenu && (
         <div key="div-section-modal" role="presentation">
