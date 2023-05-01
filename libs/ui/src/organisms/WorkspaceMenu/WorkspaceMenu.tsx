@@ -8,14 +8,13 @@ import { cssVar, p14Medium } from '../../primitives';
 import { card } from '../../styles';
 import { WorkspaceItemCreate } from '../../molecules/WorkspaceItemCreate/WorkspaceItemCreate';
 
-const styles = css({
-  ...card.styles,
-
+const styles = css(card.styles, {
   padding: '16px',
 
   display: 'grid',
   rowGap: '8px',
-  borderRadius: '16px',
+
+  border: 0,
 });
 
 const headerStyles = css({
@@ -58,22 +57,19 @@ export const WorkspaceMenu = ({
         <Heading css={headingStyles}>Workspaces</Heading>
       </div>
       {allWorkspaces.length ? (
-        <>
-          {/* <Divider /> */}
-          <NavigationList>
-            {allWorkspaces.map((workspace) => (
-              <WorkspaceItem
-                key={workspace.id}
-                onClickEdit={onEditWorkspace}
-                onClose={onClose}
-                {...workspace}
-                isActive={workspace.id === activeWorkspace.id}
-              />
-            ))}
+        <NavigationList>
+          {allWorkspaces.map((workspace) => (
+            <WorkspaceItem
+              key={workspace.id}
+              onClickEdit={onEditWorkspace}
+              onClose={onClose}
+              {...workspace}
+              isActive={workspace.id === activeWorkspace.id}
+            />
+          ))}
 
-            <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
-          </NavigationList>
-        </>
+          <WorkspaceItemCreate key="create-new" onClick={onCreateWorkspace} />
+        </NavigationList>
       ) : null}
     </nav>
   );

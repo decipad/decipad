@@ -72,6 +72,9 @@ const loadCreateWorkspaceModal = () =>
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
   );
 const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
+const loadEditMembersModal = () =>
+  import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
+const EditMembersModal = lazy(loadEditMembersModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -594,13 +597,13 @@ const Workspace: FC = () => {
             element={
               <EditWorkspaceModal
                 Heading="h1"
-                workspaceMembers={workspaceMembers}
                 name={currentWorkspace.name}
                 allowDelete={
                   workspaceData?.workspaces &&
                   workspaceData?.workspaces?.length > 1
                 }
                 closeHref={currentWorkspaceRoute.$}
+                membersHref={currentWorkspaceRoute.members({}).$}
                 onRename={async (newName) => {
                   const success = await renameWorkspace({
                     id: currentWorkspace.id,
@@ -620,6 +623,17 @@ const Workspace: FC = () => {
                     navigate('/');
                   }
                 }}
+              />
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.members.template}
+            element={
+              <EditMembersModal
+                Heading="h1"
+                name={currentWorkspace.name}
+                workspaceMembers={workspaceMembers}
+                closeHref={currentWorkspaceRoute.$}
               />
             }
           />

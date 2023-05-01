@@ -19,6 +19,8 @@ const gridStyles = css({
 
   width: '228px',
   maxWidth,
+  marginTop: '-4px',
+  marginBottom: '-4px',
 });
 
 const styles = css({

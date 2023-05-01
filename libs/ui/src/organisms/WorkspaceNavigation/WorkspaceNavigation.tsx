@@ -17,11 +17,11 @@ import {
   Archive,
   Chat,
   Docs,
+  Gear,
   Home,
-  People,
   Plus,
-  Settings,
   Sparkles,
+  Users,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
@@ -40,14 +40,11 @@ import {
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 
-const workspaceNavContainerStyles = (flagEnabled: boolean) =>
-  css({
-    display: 'grid',
-    gridTemplateRows: `auto ${
-      flagEnabled ? 'auto auto' : ''
-    } auto 1fr auto auto auto`,
-    gap: '2px',
-  });
+const workspaceNavContainerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+});
 
 const itemTextStyles = css({ padding: '8px 0' });
 const hrStyles = css({
@@ -134,7 +131,35 @@ export const WorkspaceNavigation = ({
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
 
   return (
-    <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
+    <nav css={workspaceNavContainerStyles}>
+      {showSettingsAndMembers && (
+        <>
+          <NavigationList key={'workspace-nav-SM'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.members({}).$}
+              isActive={isSharedPage}
+              icon={<Users />}
+            >
+              <span css={itemTextStyles}>Manage members</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavigationList key={'workspace-nav-ST'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.edit({}).$}
+              isActive={isSharedPage}
+              icon={<Gear />}
+            >
+              <span css={itemTextStyles}>Workspace settings</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavDivider />
+        </>
+      )}
+
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
@@ -309,19 +334,6 @@ export const WorkspaceNavigation = ({
           ]
         : null}
 
-      {isSharedSectionEnabled && (
-        <NavigationList key={'workspace-nav-S'}>
-          <NavigationItem
-            key={'folder-0'}
-            href={activeWorkspaceRoute.shared({}).$}
-            isActive={isSharedPage}
-            icon={<People />}
-          >
-            <span css={itemTextStyles}>Shared with me</span>
-          </NavigationItem>
-        </NavigationList>
-      )}
-
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
           key={'archive-3'}
@@ -333,20 +345,20 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      {showSettingsAndMembers && (
-        <NavigationList key={'workspace-nav-SM'}>
+      <NavSpacer />
+
+      {isSharedSectionEnabled && (
+        <NavigationList key={'workspace-nav-S'}>
           <NavigationItem
             key={'folder-0'}
-            href={activeWorkspaceRoute.edit({}).$}
+            href={activeWorkspaceRoute.shared({}).$}
             isActive={isSharedPage}
-            icon={<Settings />}
+            icon={<Users />}
           >
-            <span css={itemTextStyles}>Settings & members</span>
+            <span css={itemTextStyles}>Shared with me</span>
           </NavigationItem>
         </NavigationList>
       )}
-
-      <NavSpacer />
 
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
