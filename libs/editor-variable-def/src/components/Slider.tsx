@@ -1,15 +1,15 @@
-import { useCallback, useContext } from 'react';
-import { Slider as UISlider } from '@decipad/ui';
+import { ClientEventsContext } from '@decipad/client-events';
 import {
   ELEMENT_SLIDER,
   PlateComponent,
   useTPlateEditorRef,
 } from '@decipad/editor-types';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
-import { ReactEditor } from 'slate-react';
-import { setSelection } from '@udecode/plate';
-import { ClientEventsContext } from '@decipad/client-events';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { Slider as UISlider } from '@decipad/ui';
+import { setSelection } from '@udecode/plate';
+import { useCallback, useContext } from 'react';
+import { ReactEditor } from 'slate-react';
 import { useVariableEditorContext } from './VariableEditorContext';
 
 export const Slider: PlateComponent = ({ attributes, element, children }) => {
