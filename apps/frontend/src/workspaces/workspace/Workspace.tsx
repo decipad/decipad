@@ -415,9 +415,6 @@ const Workspace: FC = () => {
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
-        onEditWorkspace={(id) => {
-          navigate(workspaces({}).workspace({ workspaceId: id }).edit({}).$);
-        }}
         onClickWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}

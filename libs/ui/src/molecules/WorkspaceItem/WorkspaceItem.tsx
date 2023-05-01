@@ -1,8 +1,7 @@
 import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useCallback } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { FC } from 'react';
 import { Avatar, NavigationItem } from '../../atoms';
 import { Check } from '../../icons';
 import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
@@ -50,7 +49,6 @@ export interface WorkspaceItemProps {
   readonly name: string;
   readonly isActive?: boolean;
   readonly numberOfMembers: number;
-  readonly onClickEdit?: (id: string) => void;
   readonly onClose?: () => void;
 }
 
@@ -61,17 +59,12 @@ export const WorkspaceItem = ({
   numberOfMembers,
   onClose = noop,
 }: WorkspaceItemProps): ReturnType<FC> => {
-  const navigate = useNavigate();
   const workspacePath = workspaces({}).workspace({ workspaceId: id });
-
-  const onClickEvent = useCallback(() => {
-    onClose();
-    navigate(workspacePath.$);
-  }, [onClose, navigate, workspacePath]);
 
   return (
     <NavigationItem
-      onClick={onClickEvent}
+      href={workspacePath.$}
+      onLinkClick={onClose}
       icon={<Avatar name={name} />}
       iconStyles={avatarStyles}
     >
