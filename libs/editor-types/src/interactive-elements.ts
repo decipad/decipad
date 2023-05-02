@@ -42,6 +42,8 @@ export type ImportElementSource =
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
+  | 'mongodb'
+  | 'mssql'
   | 'mariadb';
 
 export interface ImportElement extends BaseElement {

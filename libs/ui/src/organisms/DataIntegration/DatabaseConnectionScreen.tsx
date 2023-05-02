@@ -1,6 +1,6 @@
 import { FC, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
-import { ExternalProvider } from '@decipad/graphql-client';
+import { ImportElementSource } from '@decipad/editor-types';
 import { dividerStyles, inputStyles, MessageBlock } from '.';
 import { brand500, grey500, p13Bold } from '../../primitives';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
@@ -34,24 +34,24 @@ interface DatabaseConnectionProps {
   error?: string;
   values: DbOptions;
   setValues: (v: Partial<DbOptions>) => void;
-  provider?: ExternalProvider;
+  provider?: ImportElementSource;
 }
 
 const placeholderList = {
-  [ExternalProvider.Mysql]: 'mysql://',
-  [ExternalProvider.Oracledb]: 'oracle://',
-  [ExternalProvider.Gsheets]: 'https://',
-  [ExternalProvider.Json]: 'https://',
-  [ExternalProvider.Postgresql]: 'postgresql://',
-  [ExternalProvider.Mariadb]: 'mariadb://',
-  [ExternalProvider.Mongodb]: 'mongodb://',
-  [ExternalProvider.Mssql]: 'mssql://',
-  [ExternalProvider.Redshift]: 'redshift://',
-  [ExternalProvider.Arrow]: 'https://',
-  [ExternalProvider.Csv]: 'https://',
-  [ExternalProvider.Cockroachdb]: 'postgresql://',
-  [ExternalProvider.Decipad]: 'https://',
-  [ExternalProvider.Sqlite]: 'sqlite:///',
+  mysql: 'mysql://',
+  oracledb: 'oracle://',
+  gsheets: 'https://',
+  json: 'https://',
+  postgresql: 'postgresql://',
+  mariadb: 'mariadb://',
+  mongodb: 'mongodb://',
+  mssql: 'mssql://',
+  redshift: 'redshift://',
+  arrow: 'https://',
+  csv: 'https://',
+  cockroachdb: 'postgresql://',
+  decipad: 'https://',
+  sqlite: 'sqlite:///',
 };
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({

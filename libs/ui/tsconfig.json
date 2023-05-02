@@ -48,9 +48,6 @@
     },
     {
       "path": "../number"
-    },
-    {
-      "path": "../graphql-client"
     }
   ]
 }

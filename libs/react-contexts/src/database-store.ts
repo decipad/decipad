@@ -1,15 +1,16 @@
-import { Computer } from '@decipad/computer';
-import {
-  createClient,
-  CreateExternalDataSourceDocument,
-  CreateExternalDataSourceMutation,
-  CreateExternalDataSourceMutationVariables,
-  ExternalProvider,
-} from '@decipad/graphql-client';
-import { tryImport } from '@decipad/import';
-import { getDefined } from '@decipad/utils';
+// import { Computer } from '@decipad/computer';
+// import {
+//   createClient,
+//   CreateExternalDataSourceDocument,
+//   CreateExternalDataSourceMutation,
+//   CreateExternalDataSourceMutationVariables,
+//   ExternalProvider,
+// } from '@decipad/graphql-client';
+// import { tryImport } from '@decipad/import';
+// import { getDefined } from '@decipad/utils';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
+import { ImportElementSource } from '@decipad/editor-types';
 
 type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
 type States = {
@@ -41,8 +42,8 @@ interface CreateDataStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
 
-  connectionType?: ExternalProvider;
-  setConnectionType: (v: ExternalProvider | undefined) => void;
+  connectionType?: ImportElementSource;
+  setConnectionType: (v: ImportElementSource | undefined) => void;
 
   dbOptions: DbOptions;
   setDbOptions: (v: Partial<DbOptions>) => void;
@@ -63,13 +64,13 @@ interface CreateDataStore {
   abort: () => void;
 }
 
-type InsertExternalDataProps =
-  CreateExternalDataSourceMutationVariables['dataSource'];
+// type InsertExternalDataProps =
+//   CreateExternalDataSourceMutationVariables['dataSource'];
 
 export type EasyExternalDataProps = {
   editorId: string;
   url: string;
-  provider: ExternalProvider;
+  provider: ImportElementSource;
 };
 
 /**
@@ -80,37 +81,37 @@ export type EasyExternalDataProps = {
  * EasyExternalDataProps allows you to send the editorId, url and provider,
  * and we handle the string formatting for you.
  */
-export const insertExternalData = async (
-  props: InsertExternalDataProps | EasyExternalDataProps
-) => {
-  const client = createClient();
+// export const insertExternalData = async (
+//   props: InsertExternalDataProps | EasyExternalDataProps
+// ) => {
+//   const client = createClient();
 
-  const internalProps: InsertExternalDataProps =
-    'editorId' in props
-      ? {
-          name: `data-source/${props.editorId}/${props.provider}/${props.url}`,
-          padId: props.editorId,
-          externalId: props.url,
-          provider: props.provider,
-        }
-      : props;
+//   const internalProps: InsertExternalDataProps =
+//     'editorId' in props
+//       ? {
+//           name: `data-source/${props.editorId}/${props.provider}/${props.url}`,
+//           padId: props.editorId,
+//           externalId: props.url,
+//           provider: props.provider,
+//         }
+//       : props;
 
-  const result = await client
-    .mutation<
-      CreateExternalDataSourceMutation,
-      CreateExternalDataSourceMutationVariables
-    >(CreateExternalDataSourceDocument, {
-      dataSource: internalProps,
-    })
-    .toPromise();
-  if (result.error) {
-    throw result.error;
-  }
-  return getDefined(
-    result.data?.createExternalDataSource,
-    'expected response data'
-  );
-};
+//   const result = await client
+//     .mutation<
+//       CreateExternalDataSourceMutation,
+//       CreateExternalDataSourceMutationVariables
+//     >(CreateExternalDataSourceDocument, {
+//       dataSource: internalProps,
+//     })
+//     .toPromise();
+//   if (result.error) {
+//     throw result.error;
+//   }
+//   return getDefined(
+//     result.data?.createExternalDataSource,
+//     'expected response data'
+//   );
+// };
 
 const initialDbOptions: CreateDataStore['dbOptions'] = {
   query: '',
@@ -186,65 +187,65 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
  * and then importing it. Returns the ID of the external data,
  * or undefined if it was unsuccessful.
  */
-export async function attemptConnection(
-  props: EasyExternalDataProps,
-  computer: Computer
-): Promise<string | undefined> {
-  const newExternalData = await insertExternalData(props);
-  if (newExternalData.dataUrl == null) return undefined;
+// export async function attemptConnection(
+//   props: EasyExternalDataProps,
+//   computer: Computer
+// ): Promise<string | undefined> {
+//   const newExternalData = await insertExternalData(props);
+//   if (newExternalData.dataUrl == null) return undefined;
 
-  // We simply need to check if we can import or not.
-  try {
-    await tryImport({
-      computer,
-      url: new URL(newExternalData.dataUrl ?? ''),
-    });
-    return newExternalData.dataUrl;
-  } catch (error) {
-    // Do nothing
-  }
-  return undefined;
-}
+//   // We simply need to check if we can import or not.
+//   try {
+//     await tryImport({
+//       computer,
+//       url: new URL(newExternalData.dataUrl ?? ''),
+//     });
+//     return newExternalData.dataUrl;
+//   } catch (error) {
+//     // Do nothing
+//   }
+//   return undefined;
+// }
 
 /**
  * Queries the backend for the external data, to check if query is valid.
  * Returns an error State @see States.
  */
-export async function fetchQuery(
-  url: string,
-  query: string
-): Promise<States['queryState']> {
-  const queryRes = await fetch(url, {
-    body: query,
-    method: 'POST',
-  });
+// export async function fetchQuery(
+//   url: string,
+//   query: string
+// ): Promise<States['queryState']> {
+//   const queryRes = await fetch(url, {
+//     body: query,
+//     method: 'POST',
+//   });
 
-  if (!queryRes.ok) {
-    const err = await errorFromFetchResult(queryRes);
-    return {
-      type: 'error',
-      message: err ?? 'There was an error with your query',
-    };
-  }
+//   if (!queryRes.ok) {
+//     const err = await errorFromFetchResult(queryRes);
+//     return {
+//       type: 'error',
+//       message: err ?? 'There was an error with your query',
+//     };
+//   }
 
-  return {
-    type: 'success',
-    message: 'Query executed successfully',
-  };
-}
+//   return {
+//     type: 'success',
+//     message: 'Query executed successfully',
+//   };
+// }
 
 // Helper function to extract error message from result.
-export async function errorFromFetchResult(
-  resp: Response
-): Promise<string | undefined> {
-  const respText = await resp.text();
-  try {
-    const respJson = JSON.parse(respText);
-    if ('message' in respJson) {
-      return respJson.message;
-    }
-  } catch (err) {
-    // Do nothing
-  }
-  return undefined;
-}
+// export async function errorFromFetchResult(
+//   resp: Response
+// ): Promise<string | undefined> {
+//   const respText = await resp.text();
+//   try {
+//     const respJson = JSON.parse(respText);
+//     if ('message' in respJson) {
+//       return respJson.message;
+//     }
+//   } catch (err) {
+//     // Do nothing
+//   }
+//   return undefined;
+// }

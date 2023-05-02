@@ -13,38 +13,37 @@ import {
   ImportElementSource,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  useComputer,
-  useConnectionStore,
-  fetchQuery,
-  attemptConnection,
-} from '@decipad/react-contexts';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { ExternalProvider } from '@decipad/graphql-client';
 import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/components/LiveQueryCore';
 import { useEditorElements } from '../hooks/useEditorElements';
-import { insertLiveQueryBelow, insertLiveConnection } from '../utils';
+import {
+  insertLiveQueryBelow,
+  insertLiveConnection,
+  fetchQuery,
+  attemptConnection,
+} from '../utils';
 import { ProviderList } from '.';
 
 // Note: Some of these names were not set, we might need to review this mapping
 const providerTitle = {
   default: 'Import Data',
-  [ExternalProvider.Gsheets]: 'GSheetDataSet',
-  [ExternalProvider.Mysql]: 'MySQLDataSet',
-  [ExternalProvider.Csv]: 'FileDataSet',
-  [ExternalProvider.Json]: 'WebAPIDataSet',
-  [ExternalProvider.Mariadb]: 'MariaDBDataSet',
-  [ExternalProvider.Mongodb]: 'MongoDBDataSet',
-  [ExternalProvider.Mssql]: 'MSSQLDataSet',
-  [ExternalProvider.Redshift]: 'RedshiftDataSet',
-  [ExternalProvider.Postgresql]: 'PostGresDataSet',
-  [ExternalProvider.Oracledb]: 'OracleDBDataSet',
-  [ExternalProvider.Arrow]: 'OtherSQLDataSet',
-  [ExternalProvider.Cockroachdb]: 'OtherSQLDataSet',
-  [ExternalProvider.Decipad]: 'DecipadDataSet',
-  [ExternalProvider.Sqlite]: 'OtherSQLDataSet',
+  gsheets: 'GSheetDataSet',
+  mysql: 'MySQLDataSet',
+  csv: 'FileDataSet',
+  json: 'WebAPIDataSet',
+  mariadb: 'MariaDBDataSet',
+  mongodb: 'MongoDBDataSet',
+  mssql: 'MSSQLDataSet',
+  redshift: 'RedshiftDataSet',
+  postgresql: 'PostGresDataSet',
+  oracledb: 'OracleDBDataSet',
+  arrow: 'OtherSQLDataSet',
+  cockroachdb: 'OtherSQLDataSet',
+  decipad: 'DecipadDataSet',
+  sqlite: 'OtherSQLDataSet',
 };
 
 export const AddConnection: FC = () => {
@@ -201,7 +200,7 @@ export const AddConnection: FC = () => {
           <IntegrationModalDialog
             onSelectSource={(provider) => {
               if (provider) {
-                store.setConnectionType(provider as ExternalProvider);
+                store.setConnectionType(provider as ImportElementSource);
               } else {
                 store.setConnectionType(undefined);
               }
