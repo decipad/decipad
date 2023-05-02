@@ -115,7 +115,7 @@
     "@sentry/browser": "7.50.0",
     "@sentry/react": "7.50.0",
     "@sentry/serverless": "7.50.0",
-    "@sentry/tracing": "7.49.0",
+    "@sentry/tracing": "7.50.0",
     "@storybook/addon-actions": "6.5.12",
     "@storybook/addon-essentials": "6.5.15",
     "@storybook/core-server": "6.5.15",
