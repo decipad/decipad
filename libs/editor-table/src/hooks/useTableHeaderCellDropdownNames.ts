@@ -4,7 +4,7 @@ import {
   ELEMENT_VARIABLE_DEF,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useEditorChange } from '@decipad/react-contexts';
 import {
   assertElementType,
@@ -19,23 +19,29 @@ export const useTableHeaderCellDropdownNames = (
   const editor = useTEditorRef();
   const [dropDownNames, setDropDownNames] = useState<ColumnMenuDropdown[]>([]);
 
-  useEditorChange(setDropDownNames, () => {
-    return editor.children
-      .filter(
-        (c) => c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
-      )
-      .map((d) => {
-        assertElementType(d, ELEMENT_VARIABLE_DEF);
-        return {
-          id: d.id,
-          value: d.children[0].children[0].text,
-          type:
-            d.coerceToType?.kind === 'string'
-              ? ('string' as const)
-              : ('number' as const),
-        };
-      });
-  });
+  useEditorChange(
+    setDropDownNames,
+    useCallback(() => {
+      if (element.cellType.kind !== 'dropdown') {
+        return [];
+      }
+      return editor.children
+        .filter(
+          (c) => c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
+        )
+        .map((d) => {
+          assertElementType(d, ELEMENT_VARIABLE_DEF);
+          return {
+            id: d.id,
+            value: d.children[0].children[0].text,
+            type:
+              d.coerceToType?.kind === 'string'
+                ? ('string' as const)
+                : ('number' as const),
+          };
+        });
+    }, [editor.children, element.cellType.kind])
+  );
 
   const mutateDropdownType = usePathMutatorCallback(editor, path, 'cellType');
   useEffect(() => {

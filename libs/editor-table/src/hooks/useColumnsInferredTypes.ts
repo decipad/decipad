@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useCallback } from 'react';
+import { useComputer, useEditorSelector } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -50,9 +50,6 @@ export const useColumnsInferredTypes = (
   element: TableElement
 ): CellValueType[] => {
   const computer = useComputer();
-  const [typesP, setTypesP] = useState<Promise<CellValueType[]>>(() =>
-    Promise.resolve(element.children[1].children.map((th) => th.cellType))
-  );
 
   const inferColumnsTypes = useCallback(
     (editor: MyEditor): Promise<CellValueType[]> => {
@@ -69,6 +66,5 @@ export const useColumnsInferredTypes = (
     [computer, element]
   );
 
-  useEditorChange(setTypesP, inferColumnsTypes);
-  return useResolved(typesP) ?? EMPTY;
+  return useResolved(useEditorSelector(inferColumnsTypes)) ?? EMPTY;
 };

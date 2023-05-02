@@ -49,7 +49,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   useSelectedCells();
 
   const { name, columns, headers } = useTable(element);
-
   const blockId = element.id;
 
   const contextValue: EditorTableContextValue = useMemo(() => {
