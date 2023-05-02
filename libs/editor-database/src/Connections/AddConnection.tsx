@@ -29,7 +29,7 @@ import { ProviderList } from '.';
 
 // Note: Some of these names were not set, we might need to review this mapping
 const providerTitle = {
-  default: 'Import Data',
+  default: 'Import External Data',
   gsheets: 'GSheetDataSet',
   mysql: 'MySQLDataSet',
   csv: 'FileDataSet',
