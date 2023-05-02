@@ -9,7 +9,6 @@ import {
 import {
   getNextNode,
   getNode,
-  getNodeEntry,
   getNodeString,
   getParentNode,
   getPreviousNode,
@@ -21,6 +20,7 @@ import {
 import { parseNumberWithUnit } from '@decipad/computer';
 import { Path } from 'slate';
 import { mutateText } from '@decipad/editor-utils';
+import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
 
 const isExpression = (n: TNode) =>
   isElement(n) && n.type === ELEMENT_EXPRESSION;
@@ -42,7 +42,7 @@ export const createSliderExpressionSyncPlugin =
 
         const entry = isText(getNode<MyElement>(editor, op.path))
           ? getParentNode<MyElement>(editor, op.path)
-          : getNodeEntry<MyElement>(editor, op.path);
+          : getNodeEntrySafe(editor, op.path);
         if (!entry) {
           return;
         }
