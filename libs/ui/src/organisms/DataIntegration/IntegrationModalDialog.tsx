@@ -20,16 +20,12 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
   onSelectSource,
   dataSources,
 }) => {
-  // TODO remove this when these databases are actually supported
-  const unsupportedDatabases = ['mongodb'];
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
         {Object.values(dataSources).map((source) => {
-          const isDbSupported =
-            (source.provider &&
-              !unsupportedDatabases.includes(source.provider)) ||
-            !source.provider;
+          // TODO remove this when these databases are actually supported
+          const isDbSupported = !!source.provider || source.name !== 'MongoDB';
           return (
             <div
               css={[dataCardStyles, isDbSupported ? {} : disabledDb]}

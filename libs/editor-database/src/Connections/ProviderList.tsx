@@ -38,7 +38,7 @@ export const ProviderList: Array<DataSource> = [
   {
     name: 'MongoDB',
     icon: <img alt="Mongo DB" src={MongoDb} />,
-    provider: ExternalProvider.Mongodb,
+    provider: undefined,
   },
   {
     name: 'MSSQL',

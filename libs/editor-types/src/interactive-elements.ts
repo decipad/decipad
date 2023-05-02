@@ -42,7 +42,6 @@ export type ImportElementSource =
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
-  | 'mongodb'
   | 'mssql'
   | 'mariadb';
 
