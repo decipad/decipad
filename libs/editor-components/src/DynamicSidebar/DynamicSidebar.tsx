@@ -25,7 +25,6 @@ import {
   EditorChangeContext,
   useComputer,
   useEditorChange,
-  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { NumberCatalog as UINumberCatalog, cssVar } from '@decipad/ui';
 
@@ -50,7 +49,6 @@ export const DynamicSidebar = () => {
     ComponentProps<typeof UINumberCatalog>['items']
   >([]);
 
-  const readOnly = useIsEditorReadOnly();
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
@@ -97,8 +95,6 @@ export const DynamicSidebar = () => {
   const lastElemPath: Path | undefined = [editor.children.length - 1];
   const MENU: string[] = ['Insert', 'Modelling', 'Style', 'Settings'];
 
-  if (readOnly) return;
-
   return (
     <div css={dynamic_sidebar}>
       <div css={dynamic_sidebar__content}>
@@ -128,6 +124,7 @@ export const DynamicSidebar = () => {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
+
           {view === 'Modelling' && (
             <Modelling
               items={items}

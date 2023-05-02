@@ -39,7 +39,6 @@ export interface EditorProps {
 const InsidePlate = ({
   containerRef,
   children,
-  readOnly,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
 }) => {
@@ -125,7 +124,7 @@ export const Editor = (props: EditorProps) => {
                       history: true,
                     }}
                   >
-                    <DynamicSidebar />
+                    {!readOnly && <DynamicSidebar />}
                     <InsidePlate {...props} containerRef={containerRef} />
                     <AddConnection />
                     <NotebookState
