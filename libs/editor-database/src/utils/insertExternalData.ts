@@ -85,27 +85,6 @@ export type DbOptions = {
 };
 
 /**
- * Inserts the database entry needed to query databases.
- * It takes 2 different parameter types
- * @see EasyExternalDataProps and InsertExternalDataProps
- *
- * EasyExternalDataProps allows you to send the editorId, url and provider,
- * and we handle the string formatting for you.
- */
-
-/**
- * Returns the zustand store for the data integrations creation.
- *
- * The store handles connection options, errors and current stages of the modal.
- *
- * @dbOptions -> Handles everything database related, except errors.
- * @states -> Is the connection ok? is the query ok? each one is undefined
- * if it hasn't been attempted yet.
- *
- * @stage -> Which part of the modal should you click? And what should the 'connect' button do.
- */
-
-/**
  * Attempts to connect to backend by inserting external data,
  * and then importing it. Returns the ID of the external data,
  * or undefined if it was unsuccessful.
