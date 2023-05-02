@@ -104,7 +104,7 @@ export const Expression = ({
       <div
         css={[
           expressionInputStyles,
-          type?.kind === 'date' && {
+          (type?.kind === 'date' || type?.kind === 'string') && {
             fontWeight: 500,
             fontSize: 24,
             color: cssVar('strongTextColor'),
