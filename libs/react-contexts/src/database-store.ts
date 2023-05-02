@@ -179,6 +179,7 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
       states: cloneDeep(initialStates),
       dbOptions: cloneDeep(initialDbOptions),
       open: false,
+      connectionType: undefined,
     })),
 }));
 
