@@ -19,8 +19,7 @@ import {
 } from '@udecode/plate';
 import { parseNumberWithUnit } from '@decipad/computer';
 import { Path } from 'slate';
-import { mutateText } from '@decipad/editor-utils';
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
+import { mutateText, getNodeEntrySafe } from '@decipad/editor-utils';
 
 const isExpression = (n: TNode) =>
   isElement(n) && n.type === ELEMENT_EXPRESSION;

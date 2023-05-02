@@ -12,6 +12,7 @@ import {
 import type { Token } from 'moo';
 import {
   assertElementType,
+  getNodeEntrySafe,
   isElementOfType,
   isEntryOfType,
 } from '@decipad/editor-utils';
@@ -24,7 +25,6 @@ import {
   TNodeEntry,
 } from '@udecode/plate';
 import { BaseEditor, Range, Transforms } from 'slate';
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
 import {
   NormalizerReturnValue,
   createNormalizerPluginFactory,
