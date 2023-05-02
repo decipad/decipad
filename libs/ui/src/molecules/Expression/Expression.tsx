@@ -105,8 +105,9 @@ export const Expression = ({
         css={[
           expressionInputStyles,
           type?.kind === 'date' && {
+            fontWeight: 500,
             fontSize: 24,
-            color: cssVar('normalTextColor'),
+            color: cssVar('strongTextColor'),
           },
           placeholderStyles,
           focused && focusedExpressionInputStyles,
