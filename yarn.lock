@@ -27949,6 +27949,11 @@ react-use-intercom@^3.0.0:
   resolved "https://registry.yarnpkg.com/react-use-intercom/-/react-use-intercom-3.0.2.tgz#55ffb76ea63ca59b800c8c21ea0442e78b29cf9c"
   integrity sha512-1zp97bK3Hx9W6NJZS2wO6gA+eGlWZf1J+nj8+P22a8ORsnWiUYpZ12Kzco8vv9Qn+0Gbb6eX9lkkrLXf5noXyg==
 
+react-use-promise@^0.5.0:
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/react-use-promise/-/react-use-promise-0.5.0.tgz#1abe26f73a9d55415c081ef5be74087840bac0a8"
+  integrity sha512-kpmnwDsXILLsEe4lxMT2iaJKQq1Wt4KuW2t6YPXwulAWSvnqwPAlj8wrRMQ5d/0+SutKR2qk41yJpeaV49bvUQ==
+
 react-use@^17.3.2:
   version "17.4.0"
   resolved "https://registry.yarnpkg.com/react-use/-/react-use-17.4.0.tgz#cefef258b0a6c534a5c8021c2528ac6e1a4cdc6d"

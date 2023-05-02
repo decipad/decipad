@@ -4,7 +4,6 @@ import { isElementOfType } from '@decipad/editor-utils';
 import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { useTableCell } from '../../hooks/useTableCell';
-import { useRef } from 'react';
 
 export const TableCell: PlateComponent = ({
   attributes,
@@ -39,14 +38,6 @@ export const TableCell: PlateComponent = ({
     dropdownOptions,
     dropdownResult,
   } = useTableCell(element);
-
-  console.log('cellType', cellType);
-
-  const cellTypeRef = useRef(cellType);
-  if (cellTypeRef.current !== cellType) {
-    console.log('cellTypeRef changed', cellType);
-    cellTypeRef.current = cellType;
-  }
 
   if (formulaResult != null) {
     // IMPORTANT NOTE: do not remove the children elements from rendering.

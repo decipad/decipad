@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useCallback } from 'react';
+import { useComputer } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -9,6 +9,7 @@ import {
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 import { useResolved } from '@decipad/react-utils';
+import { useEditorSelector } from '../../../react-contexts/src/editor-change';
 
 type UseColumnInferredTypeResult = CellValueType | undefined;
 
@@ -41,9 +42,7 @@ export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  const [typeP, setTypeP] = useState<Promise<CellValueType | undefined>>(() =>
-    Promise.resolve(element?.cellType)
-  );
+
   const inferColumnType = useCallback(
     async (editor: MyEditor): Promise<CellValueType | undefined> => {
       if (element && element.cellType?.kind !== 'anything') {
@@ -59,6 +58,5 @@ export const useColumnInferredType = (
     [computer, element]
   );
 
-  useEditorChange(setTypeP, inferColumnType);
-  return useResolved(typeP);
+  return useResolved(useEditorSelector(inferColumnType));
 };
