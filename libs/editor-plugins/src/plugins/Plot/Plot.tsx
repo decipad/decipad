@@ -1,4 +1,5 @@
-import { ComponentProps } from 'react';
+import { ComponentProps, useMemo } from 'react';
+import { once } from 'ramda';
 import {
   ELEMENT_PLOT,
   PlateComponent,
@@ -20,13 +21,29 @@ const DEFAULT_TITLE = 'Plot';
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
 type PlotParamsProps = PlotBlockProps['plotParams'];
 
+const initialize = once(() => initializeVega());
+
 const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
+  initialize();
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
-  const { spec, data, plotParams, repeatedColumns } = usePlot(element);
+  const plot = usePlot(element);
   const path = useNodePath(element);
   const onTitleChange = usePathMutatorCallback(editor, path, 'title');
+  const result = useMemo(
+    () =>
+      (plot != null &&
+        plot.spec &&
+        plot.data &&
+        ({
+          spec: plot.spec,
+          data: plot.data,
+          repeatedColumns: plot.repeatedColumns,
+        } as PlotBlockProps['result'])) ||
+      undefined,
+    [plot]
+  );
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -41,21 +58,15 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       contentEditable={false}
       {...attributes}
     >
-      <PlotBlock
-        readOnly={readOnly}
-        plotParams={plotParams as unknown as PlotParamsProps}
-        result={
-          spec &&
-          data &&
-          ({
-            spec,
-            data,
-            repeatedColumns,
-          } as PlotBlockProps['result'])
-        }
-        title={element.title || DEFAULT_TITLE}
-        onTitleChange={onTitleChange}
-      />
+      {plot != null && result != null && (
+        <PlotBlock
+          readOnly={readOnly}
+          plotParams={plot.plotParams as unknown as PlotParamsProps}
+          result={result}
+          title={element.title || DEFAULT_TITLE}
+          onTitleChange={onTitleChange}
+        />
+      )}
       {children}
     </DraggableBlock>
   );
@@ -63,5 +74,3 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 
 // Default export so we can use React.lazy
 export default Plot;
-
-initializeVega();

@@ -11,6 +11,7 @@ import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
 import _ from 'lodash';
 import { useEffect, useMemo } from 'react';
+import { useResolved } from '@decipad/react-utils';
 import { defaultPlotSpec } from './defaultPlotSpec';
 import { normalizePlotSpec } from './normalizePlotSpec';
 import {
@@ -65,7 +66,7 @@ const shapes = ['point', 'circle', 'square', 'tick'] as const;
 
 export type Shape = typeof shapes[number];
 
-export const usePlot = (element: PlotElement): UsePlotReturn => {
+export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const [isDarkMode] = useThemeFromStore();
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -78,17 +79,23 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
   const sourceType: SerializedType | undefined = source?.type;
 
-  let spec = normalizePlotSpec(
-    defaultPlotSpec(
-      computer,
-      source?.type,
-      specFromType(computer, source?.type, element)
-    )
+  const data = useResolved(
+    useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
-  const data = resultToPlotResultData(source, element);
-
-  spec = spec && data && enhanceSpecFromWideData(spec, data);
+  const spec = useMemo(() => {
+    const normalizedSpec = normalizePlotSpec(
+      defaultPlotSpec(
+        computer,
+        source?.type,
+        specFromType(computer, source?.type, element)
+      )
+    );
+    if (normalizedSpec && data) {
+      return enhanceSpecFromWideData(normalizedSpec, data);
+    }
+    return normalizedSpec;
+  }, [computer, data, element, source?.type]);
 
   const setMarkType = usePathMutatorCallback(editor, path, 'markType');
 
@@ -193,5 +200,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     );
   }
 
-  return { spec, data, plotParams, repeatedColumns };
+  return useMemo(
+    () => ({ spec, data, plotParams, repeatedColumns }),
+    [data, plotParams, repeatedColumns, spec]
+  );
 };
