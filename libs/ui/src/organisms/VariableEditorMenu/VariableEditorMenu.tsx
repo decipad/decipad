@@ -1,10 +1,9 @@
-import { ComponentProps, ReactNode, useCallback } from 'react';
-import { noop } from '@decipad/utils';
+import { CellValueType } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { SerializedType, tokenRules } from '@decipad/language';
-import { CellValueType } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
+import { ComponentProps, ReactNode, useCallback } from 'react';
 import { MenuItem, MenuSeparator, TriggerMenuItem } from '../../atoms';
-import { InputMenuItem, MenuList } from '../../molecules';
 import {
   Calendar,
   Number as NumberIcon,
@@ -12,6 +11,7 @@ import {
   Table,
   Text,
 } from '../../icons';
+import { InputMenuItem, MenuList } from '../../molecules';
 import { getDateType, getNumberType, getStringType } from '../../utils';
 
 type VariableEditorMenuProps = {
@@ -142,13 +142,13 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           >
             Text
           </MenuItem>
-          {variant === 'dropdown' && (
+          {variant === 'dropdown' && false && (
             <MenuItem
               icon={<Table />}
               onSelect={onSmartSelection}
               selected={smartSelection}
             >
-              Smart Selection
+              From Table
             </MenuItem>
           )}
         </MenuList>

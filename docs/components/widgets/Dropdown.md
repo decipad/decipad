@@ -7,4 +7,4 @@ The dropdown widget allows users to create their own categories (Tax rates, subj
 ## Features
 
 - Display an element from a category the user defines
-- Take a category from a table (Click on top right menu, smart selection).
+- Take a category from a table (Click on top right menu, from table).

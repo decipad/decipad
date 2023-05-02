@@ -7,8 +7,8 @@ import {
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  usePathMutatorCallback,
   useNodePath,
+  usePathMutatorCallback,
 } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import {
@@ -189,7 +189,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     );
     return [
       ...columns.map((c) => ({
-        group: 'Table category',
+        group: 'Table column',
         item: `${c.tableName}.${c.columnName}`,
         blockId: c.blockId,
         type: 'column',
@@ -226,7 +226,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         onRemoveOption={removeOption}
         onEditOption={onEditOption}
         onExecute={onExecute}
-        isEditingAllowed
+        isEditingAllowed={!element.smartSelection}
       >
         <WidgetDisplay
           openMenu={dropdownOpen}
