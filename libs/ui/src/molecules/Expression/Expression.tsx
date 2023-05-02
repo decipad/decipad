@@ -113,7 +113,7 @@ export const Expression = ({
         ]}
         aria-placeholder={placeholder}
       >
-        <span css={lineStyles} ref={inputRef}>
+        <span data-test-id="widget-input" css={lineStyles} ref={inputRef}>
           {children}
         </span>
       </div>
