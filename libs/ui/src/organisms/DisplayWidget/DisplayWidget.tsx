@@ -12,7 +12,6 @@ import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { Caret } from '../../icons';
 import { cssVar, p14Regular, p24Medium, setCssVar } from '../../primitives';
-import { callout } from '../../styles/block-alignment';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -54,8 +53,8 @@ const iconWrapperStyles = css({
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   alignItems: 'center',
   display: 'grid',
-  height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,
-  width: '16px',
+  height: `20px`,
+  width: '20px',
   mixBlendMode: 'luminosity',
 });
 
