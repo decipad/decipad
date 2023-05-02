@@ -23,6 +23,10 @@ import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { useSelectedCells } from './useSelectedCells';
 import { selectTableResult } from '../../utils/selectTableResult';
 import { defaultTableResultValue } from '../../../../react-contexts/src/editor-table-result';
+import {
+  ColumnInferredTypeContext,
+  createDefaultColumnInferredTypeContextValue,
+} from '../../contexts/ColumnInferredTypeContext';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -70,6 +74,11 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
+  const columnInferredTypesContextValue = useMemo(
+    createDefaultColumnInferredTypeContextValue,
+    []
+  );
+
   return (
     (!deleted && (
       <DraggableBlock
@@ -85,39 +94,45 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
         dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
-          <EditorTableResultContext.Provider
-            value={materializedTableResult ?? defaultTableResultValue}
+          <ColumnInferredTypeContext.Provider
+            value={columnInferredTypesContextValue}
           >
-            <TableDndProvider editor={editor} table={element}>
-              <EditorTable
-                id={element.id}
-                onChangeIcon={onSaveIcon}
-                onChangeColor={onSaveColor}
-                onSetCollapsed={onSetCollapsed}
-                hideFormulas={element.hideFormulas}
-                onSetHideFormulas={onSetHideFormulas}
-                icon={(element.icon ?? 'Table') as UserIconKey}
-                color={(element.color ?? defaultColor) as AvailableSwatchColor}
-                isCollapsed={element.isCollapsed}
-                onAddRow={onAddRow}
-                onAddColumn={onAddColumn}
-                tableWidth={wideTable ? 'WIDE' : 'SLIM'}
-                isSelectingCell={!!selectedCells}
-                smartRow={
-                  <SmartRow
-                    onAggregationTypeNameChange={onChangeColumnAggregation}
-                    aggregationTypeNames={headers.map((h) => h.aggregation)}
-                    tableName={name}
-                    tablePath={tablePath}
-                    columns={columns}
-                    element={element}
-                  />
-                }
-              >
-                {children}
-              </EditorTable>
-            </TableDndProvider>
-          </EditorTableResultContext.Provider>
+            <EditorTableResultContext.Provider
+              value={materializedTableResult ?? defaultTableResultValue}
+            >
+              <TableDndProvider editor={editor} table={element}>
+                <EditorTable
+                  id={element.id}
+                  onChangeIcon={onSaveIcon}
+                  onChangeColor={onSaveColor}
+                  onSetCollapsed={onSetCollapsed}
+                  hideFormulas={element.hideFormulas}
+                  onSetHideFormulas={onSetHideFormulas}
+                  icon={(element.icon ?? 'Table') as UserIconKey}
+                  color={
+                    (element.color ?? defaultColor) as AvailableSwatchColor
+                  }
+                  isCollapsed={element.isCollapsed}
+                  onAddRow={onAddRow}
+                  onAddColumn={onAddColumn}
+                  tableWidth={wideTable ? 'WIDE' : 'SLIM'}
+                  isSelectingCell={!!selectedCells}
+                  smartRow={
+                    <SmartRow
+                      onAggregationTypeNameChange={onChangeColumnAggregation}
+                      aggregationTypeNames={headers.map((h) => h.aggregation)}
+                      tableName={name}
+                      tablePath={tablePath}
+                      columns={columns}
+                      element={element}
+                    />
+                  }
+                >
+                  {children}
+                </EditorTable>
+              </TableDndProvider>
+            </EditorTableResultContext.Provider>
+          </ColumnInferredTypeContext.Provider>
         </EditorTableContext.Provider>
       </DraggableBlock>
     )) ||

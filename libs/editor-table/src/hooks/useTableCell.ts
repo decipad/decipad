@@ -1,5 +1,6 @@
 import { Result } from '@decipad/computer';
 import {
+  CellValueType,
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
@@ -31,6 +32,7 @@ import { useDropdownConsumer } from './useDropdownConsumer';
 import { DropdownOption } from '../types';
 
 interface UseTableCellResult {
+  cellType: CellValueType | undefined;
   selected: boolean;
   focused: boolean;
   collapsed: boolean;
@@ -45,6 +47,8 @@ interface UseTableCellResult {
   onChangeValue: (newValue: string | undefined) => void;
   dropdownResult: Result.Result | undefined;
   dropdownOptions: DropdownOption[];
+  nodeText: string;
+  forceAlignRight: boolean;
 }
 
 export const useTableCell = (
@@ -137,6 +141,7 @@ export const useTableCell = (
 
   return useMemo(
     () => ({
+      cellType,
       selected,
       focused,
       collapsed,
@@ -151,8 +156,11 @@ export const useTableCell = (
       onChangeValue,
       dropdownResult,
       dropdownOptions,
+      nodeText,
+      forceAlignRight,
     }),
     [
+      cellType,
       collapsed,
       disabled,
       dropTarget,
@@ -167,6 +175,8 @@ export const useTableCell = (
       selectedCells,
       showParseError,
       unit,
+      nodeText,
+      forceAlignRight,
     ]
   );
 };
