@@ -59,7 +59,7 @@ const thumbStyles = css({
   height: `10px`,
   width: `25px`,
 
-  backgroundColor: cssVar('iconColorLight'),
+  backgroundColor: cssVar('thumbColor'),
 
   cursor: 'pointer',
   display: 'block',

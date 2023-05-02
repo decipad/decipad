@@ -57,6 +57,7 @@ const widgetWrapperStyles = css({
   display: 'grid',
   gap: '5px',
   padding: '6px 6px 10px',
+  minHeight: '84px',
 });
 
 const headerWrapperStyles = css({
