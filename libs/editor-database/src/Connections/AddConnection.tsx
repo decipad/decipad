@@ -76,7 +76,7 @@ export const AddConnection: FC = () => {
   // Handles creation of connection and queries as the user moves through
   // the dialog.
   const onConnectDb = useCallback(async () => {
-    if (!session.data?.user?.email) return;
+    if (session.status !== 'authenticated') return;
 
     if (store.stage === 'connect' && store.connectionType) {
       if (store.dbOptions.dbConnType === 'existing-conn') {
@@ -172,7 +172,7 @@ export const AddConnection: FC = () => {
         store.dbOptions.query
       );
     }
-  }, [computer, editor, session.data?.user?.email, store, liveConnections]);
+  }, [computer, editor, session.status, store, liveConnections]);
 
   const currentQuery = useMemo(
     () =>

@@ -21,7 +21,7 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
   dataSources,
 }) => {
   // TODO remove this when these databases are actually supported
-  const unsupportedDatabases = ['mongodb', 'mssql'];
+  const unsupportedDatabases = ['mongodb'];
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
