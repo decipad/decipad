@@ -18,10 +18,10 @@ import { Path } from 'slate';
 import { useMemo } from 'react';
 import {
   createStructuredCodeLine,
+  getNodeEntrySafe,
   insertNodes,
   isElementOfType,
 } from '@decipad/editor-utils';
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
 
 export const defaultWidgetConversions: { title: string; value: string }[] = [
   { title: 'Input', value: 'expression' },

@@ -6,7 +6,7 @@ import {
   isText,
   setSelection,
 } from '@udecode/plate';
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
+import { getNodeEntrySafe } from '@decipad/editor-utils';
 import { createOnCursorChangePluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
 

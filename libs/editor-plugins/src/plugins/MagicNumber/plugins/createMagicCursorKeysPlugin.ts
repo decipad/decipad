@@ -7,7 +7,7 @@ import {
   removeNodes,
   setSelection,
 } from '@udecode/plate';
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
+import { getNodeEntrySafe } from '@decipad/editor-utils';
 import { createOnKeyDownPluginFactory } from '../../../pluginFactories';
 import { isMagicNumber } from '../utils/isMagicNumber';
 

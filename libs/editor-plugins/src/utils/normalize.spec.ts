@@ -1,7 +1,6 @@
 import { createTEditor, TEditor, TText } from '@udecode/plate';
 import { mockConsoleError } from '@decipad/testutils';
-
-import { getNodeEntrySafe } from 'libs/editor-utils/src/getNodeEntrySafe';
+import { getNodeEntrySafe } from '@decipad/editor-utils';
 import { getDefined } from '@decipad/utils';
 import {
   normalizeExcessProperties,
