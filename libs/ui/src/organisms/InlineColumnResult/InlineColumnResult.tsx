@@ -1,5 +1,5 @@
 import { Fragment } from 'react';
-import { Interpreter } from '@decipad/computer';
+import { useMaterializedColumnResultValue } from '@decipad/editor-utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CodeResultProps } from '../../types';
 
@@ -10,14 +10,15 @@ export const InlineColumnResult = ({
 }: CodeResultProps<'materialized-column'>): ReturnType<React.FC> => {
   const { cellType } = type;
 
+  const materializedValue = useMaterializedColumnResultValue(value);
+
   if (!cellType) {
     return null;
   }
 
-  const columnValue = value as Interpreter.ResultMaterializedColumn;
   return (
     <span>
-      {columnValue?.map((row, rowIndex) => {
+      {materializedValue?.map((row, rowIndex) => {
         return (
           <Fragment key={rowIndex}>
             <CodeResult
@@ -26,7 +27,7 @@ export const InlineColumnResult = ({
               type={cellType}
               element={element}
             />
-            {rowIndex < columnValue.length - 1 && ', '}
+            {rowIndex < materializedValue.length - 1 && ', '}
           </Fragment>
         );
       })}
