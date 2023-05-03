@@ -3,6 +3,7 @@ import welcomeNotebook from './welcomeNotebook.json';
 import tutorialNotebook from './tutorialNotebook.json';
 import businessNotebook from './businessNotebook.json';
 import veryWeirdLoadingWhenEditing from './veryWeirdLoadingWhenEditing.json';
+import everything from './everything.json';
 
 export interface Notebook {
   title: string;
@@ -26,6 +27,12 @@ const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
   {
     title: 'Very weird loading when editing',
     content: veryWeirdLoadingWhenEditing as Document,
+    icon: 'Beach-Sulu',
+    status: 'draft',
+  },
+  {
+    title: 'Everything, everywhere, all at once',
+    content: everything as Document,
     icon: 'Beach-Sulu',
     status: 'draft',
   },
