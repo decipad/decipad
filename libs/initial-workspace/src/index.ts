@@ -22,6 +22,8 @@ export interface InitialWorkspace {
 }
 
 const isTesting = !!process.env.JEST_WORKER_ID || !!process.env.CI;
+const shouldCreateDevNotebooks =
+  !isTesting && process.env.NODE_ENV !== 'production';
 
 const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
   {
@@ -64,6 +66,6 @@ export const initialWorkspace = (): InitialWorkspace => ({
       icon: 'Message-Sun',
       status: 'draft',
     },
-    ...(isTesting ? [] : devOnlyNotebooks()),
+    ...(shouldCreateDevNotebooks ? devOnlyNotebooks() : []),
   ],
 });
