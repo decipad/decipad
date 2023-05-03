@@ -40,6 +40,7 @@ export interface CssVariables {
   readonly errorColor: Property.Color;
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
+  readonly errorBlockAnnotationWarning: Property.Color;
   readonly errorBlockError: Property.Color;
 
   //
@@ -119,6 +120,7 @@ export interface CssVariables {
   readonly borderColor: Property.Color;
   readonly borderHighlightColor: Property.Color;
   readonly borderTable: Property.Color;
+  readonly thumbColor: Property.Color;
 
   //
   // Hover UI Buttons
