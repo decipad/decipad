@@ -22,8 +22,7 @@ export interface InitialWorkspace {
 }
 
 const isTesting = !!process.env.JEST_WORKER_ID || !!process.env.CI;
-const shouldCreateDevNotebooks =
-  !isTesting && process.env.NODE_ENV !== 'production';
+const shouldCreateDevNotebooks = !isTesting && process.env.NODE_ENV == null;
 
 const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
   {
