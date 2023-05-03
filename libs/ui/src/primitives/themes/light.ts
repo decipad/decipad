@@ -166,8 +166,8 @@ export const theme: CssVariables = {
 
   magicNumberTextColor: teal600.hex,
 
-  tableSelectionBackgroundColor: grey100.hex,
-  tableFocusColor: grey300.hex,
+  tableSelectionBackgroundColor: blue100.hex,
+  tableFocusColor: blue300.hex,
   tableFooterBackgroundColor: grey100.hex,
 
   liveDataBackgroundColor: yellow400.hex,
