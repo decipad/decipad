@@ -2,6 +2,8 @@ import type { Document } from '@decipad/editor-types';
 import welcomeNotebook from './welcomeNotebook.json';
 import tutorialNotebook from './tutorialNotebook.json';
 import businessNotebook from './businessNotebook.json';
+import veryWeirdLoadingWhenEditing from './veryWeirdLoadingWhenEditing.json';
+import everything from './everything.json';
 
 export interface Notebook {
   title: string;
@@ -19,7 +21,26 @@ export interface InitialWorkspace {
   sections: Array<Section>;
 }
 
-export const initialWorkspace: InitialWorkspace = {
+const isTesting = !!process.env.JEST_WORKER_ID || !!process.env.CI;
+const shouldCreateDevNotebooks =
+  !isTesting && process.env.NODE_ENV !== 'production';
+
+const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
+  {
+    title: 'Very weird loading when editing',
+    content: veryWeirdLoadingWhenEditing as Document,
+    icon: 'Beach-Sulu',
+    status: 'draft',
+  },
+  {
+    title: 'Everything, everywhere, all at once',
+    content: everything as Document,
+    icon: 'Beach-Sulu',
+    status: 'draft',
+  },
+];
+
+export const initialWorkspace = (): InitialWorkspace => ({
   sections: [
     {
       name: 'Personal',
@@ -45,5 +66,6 @@ export const initialWorkspace: InitialWorkspace = {
       icon: 'Message-Sun',
       status: 'draft',
     },
+    ...(shouldCreateDevNotebooks ? devOnlyNotebooks() : []),
   ],
-};
+});
