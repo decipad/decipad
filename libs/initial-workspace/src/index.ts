@@ -1,4 +1,5 @@
 import type { Document } from '@decipad/editor-types';
+import { once } from 'ramda';
 import welcomeNotebook from './welcomeNotebook.json';
 import tutorialNotebook from './tutorialNotebook.json';
 import businessNotebook from './businessNotebook.json';
@@ -21,8 +22,17 @@ export interface InitialWorkspace {
   sections: Array<Section>;
 }
 
-const isTesting = !!process.env.JEST_WORKER_ID || !!process.env.CI;
-const shouldCreateDevNotebooks = !isTesting && process.env.NODE_ENV == null;
+const isTesting = once(() => !!process.env.JEST_WORKER_ID || !!process.env.CI);
+// eslint-disable-next-line no-underscore-dangle
+const isLocalDev = once(() => {
+  const url = process.env.DECI_APP_URL_BASE;
+  return (
+    url == null ||
+    url.startsWith('http://localhost') ||
+    url.startsWith('http://127.0.0.1')
+  );
+});
+const shouldCreateDevNotebooks = once(() => !isTesting() && isLocalDev());
 
 const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
   {
@@ -65,6 +75,6 @@ export const initialWorkspace = (): InitialWorkspace => ({
       icon: 'Message-Sun',
       status: 'draft',
     },
-    ...(shouldCreateDevNotebooks ? devOnlyNotebooks() : []),
+    ...(shouldCreateDevNotebooks() ? devOnlyNotebooks() : []),
   ],
 });
