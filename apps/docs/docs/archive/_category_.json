@@ -1,5 +1,4 @@
 {
-  "label": "Archive",
-  "position": 600,
-  "className": "basic-icon"
+  "label": "--Archive",
+  "position": 600
 }
