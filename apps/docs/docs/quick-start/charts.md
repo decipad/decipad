@@ -1,9 +1,9 @@
 ---
-sidebar_position: 11
+sidebar_position: 5
 draft: true
 ---
 
-# Create a Chart
+# Create Charts
 
 ## Add a Chart
 
@@ -13,8 +13,8 @@ draft: true
 
 Each time your table is updated, the chart will be automatically refreshed.
 
-* add a chart from a table
-* add a chart
-* types of charts
-* colors
-* editing labels
+- add a chart from a table
+- add a chart
+- types of charts
+- colors
+- editing labels

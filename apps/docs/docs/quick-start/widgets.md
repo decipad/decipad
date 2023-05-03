@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# Create a Widget
+# Create Interactive Inputs
 
 Widgets are blocks everyone can interact with. <br />
 They create notebooks with assumptions readers can explore.

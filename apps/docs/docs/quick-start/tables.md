@@ -1,9 +1,9 @@
 ---
-sidebar_position: 8
+sidebar_position: 4
 toc_min_heading_level: 2
 ---
 
-# Create a Table
+# Create Tables
 
 Tables help you organize your numbers.
 

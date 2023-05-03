@@ -104,7 +104,7 @@ const config = {
         items: [
           {
             type: 'doc',
-            docId: 'quick-start/get-started-with-decipad',
+            docId: 'get-started-with-decipad',
             position: 'left',
             label: 'Getting started',
           },
@@ -139,7 +139,7 @@ const config = {
             items: [
               {
                 label: 'Getting Started',
-                to: '/docs/quick-start/get-started-with-decipad',
+                to: '/docs/get-started-with-decipad',
               },
               {
                 label: 'Create a Notebook',
