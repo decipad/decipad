@@ -29,17 +29,6 @@ const createEmptyTableHeaderCell = () => ({
   children: [{ text: '' }],
 });
 
-function parseExcelNumber(str: string) {
-  // Replace any commas with dots
-  str = str.replace(/,/g, '.');
-
-  // Remove any thousand separators
-  str = str.replace(/\.(?=.*\.)/g, '');
-
-  // Parse the resulting string as a float
-  return parseFloat(str);
-}
-
 export const withTable: MyWithOverride = (editor, plugin) => {
   editor = withDeleteTable<MyValue>(editor);
   editor = withGetFragmentTable<MyValue>(editor);
@@ -92,9 +81,7 @@ export const withTable: MyWithOverride = (editor, plugin) => {
               const cellCores = td.children;
               cellCores.map((core) => {
                 if (core.text && typeof core.text === 'string') {
-                  const coreText = core.text.trim();
-                  const coreNumber = parseExcelNumber(coreText);
-                  core.text = coreNumber ? coreNumber.toString() : coreText;
+                  core.text = core.text.trim();
                 }
               });
             });
