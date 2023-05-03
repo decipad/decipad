@@ -316,8 +316,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         <div
           css={css({
             '> div': {
-              borderRadius: 8,
-              padding: '0px 2px',
+              borderRadius: '6px',
             },
             '*::selection': {
               background: cssVar('tableSelectionBackgroundColor'),

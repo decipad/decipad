@@ -192,7 +192,8 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
               strongOpacity
             ).rgba
           }`,
-          borderRadius: 8,
+          mixBlendMode: 'luminosity',
+          borderRadius: 6,
           opacity: strongOpacity,
         },
         // further resets
