@@ -131,6 +131,7 @@ export const AddConnection: FC = () => {
         editor,
         source: store.connectionType as ImportElementSource,
         url: connectionString,
+        connectionName: connectionTitle,
       });
 
       if (liveConId) {
@@ -171,7 +172,14 @@ export const AddConnection: FC = () => {
         store.dbOptions.query
       );
     }
-  }, [computer, editor, session.status, store, liveConnections]);
+  }, [
+    computer,
+    editor,
+    session.status,
+    store,
+    liveConnections,
+    connectionTitle,
+  ]);
 
   const currentQuery = useMemo(
     () =>

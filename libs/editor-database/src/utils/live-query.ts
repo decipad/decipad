@@ -40,6 +40,7 @@ export interface InsertLiveConnectionProps {
   source?: ImportElementSource;
   url?: string;
   identifyIslands?: boolean;
+  connectionName?: string;
 }
 
 const getInitialLiveQueryElement = (
@@ -100,6 +101,7 @@ const justInsertLiveConnection = async ({
   editor,
   source,
   url,
+  connectionName,
 }: InsertLiveConnectionProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
@@ -130,7 +132,7 @@ const justInsertLiveConnection = async ({
       {
         id: nanoid(),
         type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-        children: [{ text: '' }],
+        children: [{ text: connectionName || '' }],
       },
     ],
   };
@@ -146,6 +148,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
   source,
   url,
   identifyIslands,
+  connectionName,
 }: InsertLiveConnectionProps): Promise<void> => {
   const selection = getDefined(editor.selection);
 
@@ -189,7 +192,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
           {
             id: nanoid(),
             type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-            children: [{ text: '' }],
+            children: [{ text: connectionName || '' }],
           },
         ],
       };
