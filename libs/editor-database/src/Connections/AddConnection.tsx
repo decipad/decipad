@@ -9,12 +9,12 @@ import {
 } from '@decipad/ui';
 import {
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_QUERY,
   ImportElementSource,
-  LiveQueryElement,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useComputer, useConnectionStore } from '@decipad/react-contexts';
-import { findNode, getNodeString } from '@udecode/plate';
+import { getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/components/LiveQueryCore';
@@ -60,6 +60,7 @@ export const AddConnection: FC = () => {
   const session = useSession();
 
   const liveConnections = useEditorElements(ELEMENT_LIVE_CONNECTION);
+  const liveQueries = useEditorElements(ELEMENT_LIVE_QUERY);
 
   const liveConnectionIDs: Array<[string, string]> = useMemo(
     () => liveConnections.map((v) => [v.id, getNodeString(v.children[0])]),
@@ -183,11 +184,11 @@ export const AddConnection: FC = () => {
 
   const currentQuery = useMemo(
     () =>
-      findNode(editor, {
-        at: [],
-        match: { id: store.dbOptions.existingConn.id },
-      }) as unknown as LiveQueryElement,
-    [store, editor]
+      liveQueries.find(
+        (liveCon) =>
+          liveCon.connectionBlockId === store.dbOptions.existingConn.id
+      ),
+    [store, liveQueries]
   );
 
   return (

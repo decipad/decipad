@@ -74,6 +74,19 @@ export interface LiveConnectionElement extends BaseElement {
   children: [LiveConnectionVarNameElement];
 }
 
+export interface LiveDataSetElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION;
+  url: string;
+  proxy?: string;
+  source?: ImportElementSource;
+  externalDataSourceId?: string;
+  isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
+  children: [LiveConnectionVarNameElement, LiveQueryQueryElement];
+}
+
 // Live Query
 
 export interface LiveQueryVarNameElement extends BaseElement {
