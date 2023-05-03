@@ -1,7 +1,7 @@
 import { Fragment } from 'react';
-import { useMaterializedColumnResultValue } from '@decipad/editor-utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 import { CodeResultProps } from '../../types';
+import { useMaterializedColumnResultValue } from '../../utils/useMaterializedColumnResultValue';
 
 const maxElements = 3;
 
