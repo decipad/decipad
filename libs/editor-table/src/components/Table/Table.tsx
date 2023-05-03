@@ -13,8 +13,8 @@ import {
   useEditorStylesContext,
 } from '@decipad/react-contexts';
 import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
-import { useMemo, useState } from 'react';
 import { Result } from '@decipad/computer';
+import { useMemo, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableStore } from '../../contexts/tableStore';
 import { useMaterializedResult, useTable, useTableActions } from '../../hooks';
@@ -51,21 +51,24 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const { name, columns, headers } = useTable(element);
   const blockId = element.id;
 
-  const contextValue: EditorTableContextValue = useMemo(() => {
-    return {
+  const contextValue: EditorTableContextValue = useMemo(
+    () => ({
       blockId,
       cellTypes: columns.map((col) => col.cellType),
       columnBlockIds: columns.map((col) => col.blockId),
-    };
-  }, [blockId, columns]);
+    }),
+    [blockId, columns]
+  );
 
   const computer = useComputer();
-  const tableResult = selectTableResult(
-    computer.getBlockIdResult$.use(blockId)
+  const blockResult = computer.getBlockIdResult$.use(blockId)?.result;
+  const tableResult = useMemo(
+    () => selectTableResult(blockResult, columns),
+    [blockResult, columns]
   );
   const materializedTableResult = useMaterializedResult(
-    tableResult as Result.Result | undefined
-  ) as Result.Result<'materialized-table'> | undefined;
+    tableResult as Result.Result<'table' | 'materialized-table'>
+  ) as Result.Result<'materialized-table'>;
 
   const tablePath = useNodePath(element);
 
