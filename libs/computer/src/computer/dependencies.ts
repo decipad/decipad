@@ -84,12 +84,12 @@ export const dependencies = (
         const column = getIdentifierString(columnRef);
 
         if (table.type === 'ref') {
-          return unique([...findRefs(table), `${table.args[0]}::${column}`]);
+          return unique([`${table.args[0]}::${column}`]);
         }
 
         const derivedTableRef = deriveTableExpressionRef(table);
         if (derivedTableRef) {
-          return unique([...findRefs(table), `${derivedTableRef}::${column}`]);
+          return unique([`${derivedTableRef}::${column}`]);
         }
         const tableRefs = findRefs(table);
         const columnRefs = findRefs(columnRef);

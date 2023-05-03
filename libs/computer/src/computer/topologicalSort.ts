@@ -60,6 +60,11 @@ const drawEdges = (
   const deps = dependencies(node.value.block, namespaces);
   // Filter out builtin functions etc.
   let edges = deps.flatMap((dep) => allNodes.get(dep)).filter(Boolean);
+
+  // if (node.entity === 'Table1::Column2') {
+  //   console.log(JSON.stringify(node.value.block));
+  // }
+
   const { entity } = node;
   if (entity != null) {
     edges = edges.filter(notSelf(entity)) as Node[];
@@ -89,7 +94,9 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     return map;
   }, new Map());
 
+  const visits: any[] = [];
   const visit = (n: Node): void | boolean => {
+    visits.push([n.entity, n.edges?.map((x) => x.entity)]);
     if (n.permanentMark) {
       return;
     }
@@ -126,17 +133,47 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     drawEdges(node, identifiersToNode, depNamespaces);
   }
 
+  // Make a dictionary of all the tables and their columns
+  const tables: { [tableName: string]: Node[] } = {};
+  for (const node of nodes) {
+    const split = node.entity?.split('::');
+    if (split?.length !== 2) continue;
+
+    const [table] = split;
+    if (tables[table] === undefined) {
+      tables[table] = [node];
+    } else {
+      tables[table].push(node);
+    }
+  }
+
+  // if some node A has a table as a dep, and A is not a property of that table, add all the table's columns as a dep
+  for (const node of nodes) {
+    if (!node.edges) continue;
+    for (const edge of node.edges) {
+      const cols = edge.entity !== null && tables[edge.entity];
+      if (!cols) continue;
+
+      // if node is a column declaration, and edge is the table of that column then we skip
+      let match: RegExpExecArray | null;
+      if (node.entity && (match = /^(.+)::.+$/.exec(node.entity))) {
+        const [, tableName] = match;
+        if (tableName === edge.entity) {
+          continue;
+        }
+      }
+
+      for (const col of cols) {
+        node.edges.push(col);
+      }
+    }
+  }
+
   // Useful for debugging
-  // console.log(
-  //   'NODES',
-  //   nodes.map((x) => ({
-  //     entity: x.entity,
-  //     edges: x.edges?.map((y) => y.entity),
-  //   }))
-  // );
   for (const node of nodes) {
     visit(node);
   }
+  // console.log(JSON.stringify(visits));
 
   return [...sorted, ...errored];
 };

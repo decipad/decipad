@@ -114,17 +114,20 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
   concatenate: {
     argCount: 2,
-    functor: ([tab1, tab2]) =>
-      Type.combine(tab1.isTable(), tab2.isTable()).mapType(() => {
+    functor: ([tab1, tab2]) => {
+      return Type.combine(tab1.isTable(), tab2.isTable()).mapType(() => {
+        console.log('names', tab1.columnNames, tab2.columnNames);
+
         if (
-          !dequal(tab1.columnNames, tab2.columnNames) ||
+          !dequal(new Set(tab1.columnNames), new Set(tab2.columnNames)) ||
           !dequal(tab1.columnTypes, tab2.columnTypes)
         ) {
           return t.impossible('Incompatible tables');
         } else {
           return tab1;
         }
-      }),
+      });
+    },
     fnValues: ([tab1, tab2]) => {
       const { columns: cols1, columnNames } = getInstanceof(tab1, Table);
       const { columns: cols2 } = getInstanceof(tab2, Table);

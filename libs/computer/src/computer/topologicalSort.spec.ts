@@ -1,5 +1,6 @@
 import { getIdentifiedBlocks } from '../testUtils';
 import { topologicalSort } from './topologicalSort';
+import { flattenTableDeclarations } from './transformTables';
 
 it('sorts two dependencies', async () => {
   const program = getIdentifiedBlocks('A = B + 1', 'B = 42');
@@ -62,5 +63,47 @@ it('can sort dependencies in column formulae', () => {
     'block-1',
     'block-3',
     'block-2',
+  ]);
+});
+
+it.only('can sort complex column dependencies correctly', () => {
+  const program = getIdentifiedBlocks(
+    'Table1 = {}', // 0
+    'Table1.Column1 = [1, 2, 3]', // 1
+    'Table1.Column2 = Table2.Column2', // 2
+    'Table3 = concatenate(Table1, Table2)', // 3
+    `Table2 = {
+      Column1 = Table1.Column1,
+      Column2 = [4,5,6]
+    }` // 4, 4_0, 4_1
+  );
+
+  const transformed = flattenTableDeclarations(program);
+
+  expect(
+    transformed.map((b) => b.definesTableColumn || b.definesVariable)
+  ).toMatchObject([
+    'Table1',
+    ['Table1', 'Column1'],
+    ['Table1', 'Column2'],
+    'Table3',
+    'Table2',
+    ['Table2', 'Column1'],
+    ['Table2', 'Column2'],
+  ]);
+
+  const sorted = topologicalSort(transformed);
+
+  expect(sorted).toHaveLength(transformed.length);
+  expect(
+    sorted.map((b) => b.definesTableColumn || b.definesVariable)
+  ).toMatchObject([
+    'Table1',
+    ['Table1', 'Column1'],
+    'Table2',
+    ['Table2', 'Column2'],
+    ['Table1', 'Column2'],
+    ['Table2', 'Column1'],
+    'Table3',
   ]);
 });

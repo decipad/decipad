@@ -1,6 +1,5 @@
 import {
   TableColumn,
-  TableSpread,
   TableColumnAssign,
 } from 'libs/language/src/parser/ast-types';
 import { ProgramBlock } from '../types';
@@ -8,8 +7,22 @@ import { groupBy } from 'lodash';
 import { decilang } from '..';
 import { statementToIdentifiedBlock } from 'libs/editor-language-elements/src/utils/statementToIdentifiedBlock';
 
-/** Takes a list of programs, finds columns defined inside tables, pulls them out and inlines them. */
-export const transformTables = (programs: ProgramBlock[]) => {
+/** Takes a list of programs, finds columns defined inside tables, pulls them out and inlines them.
+ * For example
+ * ```
+ * Table = {
+ *   Column1 = [1, 2, 3]
+ *   Column2 = [4, 5, 6]
+ * }
+ * ```
+ * Becomes
+ * ```
+ * Table = {}
+ * Table.Column1 = [1, 2, 3]
+ * Table.Column2 = [4, 5, 6]
+ * ```
+ */
+export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
   return programs.flatMap((program) => {
     const { block } = program;
     if (!block) return program;
@@ -22,7 +35,6 @@ export const transformTables = (programs: ProgramBlock[]) => {
 
     // curse lodash and its poor type safety
     const tableColumns = (grouped['table-column'] || []) as TableColumn[];
-    const _tableSpreads = (grouped['table-spread'] || []) as TableSpread[];
 
     const [tableName] = tableDef.args;
 
