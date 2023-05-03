@@ -128,6 +128,9 @@ const dashboardSidebarStyles = css({
   backgroundColor: cssVar('backgroundColor'),
   [smallScreenQuery]: {
     padding: `${dashboard.topPadding} 24px 0px`,
+
+    minHeight: '100vh',
+    height: '100%',
   },
 });
 

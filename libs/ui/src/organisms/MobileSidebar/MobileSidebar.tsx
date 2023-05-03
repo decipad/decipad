@@ -12,21 +12,32 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
   trigger,
 }) => {
   const [isOpen, setIsOpen] = useState(false);
-  const { isSmallScreen } = useTrackWindowSize();
+  const { isSmallScreen, isLoading } = useTrackWindowSize();
 
   const toggle = useCallback(() => {
     setIsOpen((prev) => !prev);
   }, [setIsOpen]);
 
-  if (!isSmallScreen) return <>{children}</>;
+  if (isLoading || !isSmallScreen) return <>{children}</>;
 
   return (
-    <div onClick={toggle}>
-      {trigger}
+    <div>
+      <div onClick={toggle}>{trigger}</div>
       {isOpen && (
         <div css={pageCoverStyles}>
-          {children}
-          <div css={overlayStyles} children={<Overlay />} />
+          <div
+            css={{
+              minHeight: 'min-content',
+              maxWidth: '272px',
+              overflow: 'visible',
+            }}
+          >
+            {children}
+          </div>
+          <div
+            css={overlayStyles}
+            children={<Overlay closeAction={toggle} />}
+          />
         </div>
       )}
     </div>
@@ -40,8 +51,6 @@ const pageCoverStyles = css({
   top: 0,
   left: 0,
 
-  display: 'grid',
-  gridTemplate: '100% / 100%',
   overflow: 'scroll',
 });
 
@@ -49,6 +58,8 @@ const overlayStyles = css({
   position: 'fixed',
   width: '100%',
   height: '100%',
+  top: 0,
+  left: 0,
   zIndex: -1,
 
   button: {
@@ -59,10 +70,12 @@ const overlayStyles = css({
 });
 
 const useTrackWindowSize = () => {
+  const [isLoading, setIsLoading] = useState(true);
   const [isSmallScreen, setIsSmallScreen] = useState(false);
 
   useEffect(() => {
     const update = () => {
+      setIsLoading(false);
       setIsSmallScreen(window.innerWidth < smallestDesktop.portrait.width);
     };
 
@@ -74,5 +87,5 @@ const useTrackWindowSize = () => {
     };
   }, []);
 
-  return { isSmallScreen };
+  return { isSmallScreen, isLoading };
 };
