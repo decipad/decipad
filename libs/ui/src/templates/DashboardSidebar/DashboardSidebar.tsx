@@ -1,6 +1,7 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
+import { mediumShadow } from '@decipad/ui';
 import { AccountAvatar } from '../../molecules';
 
 import {
@@ -13,6 +14,8 @@ import {
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard } from '../../styles';
 import { useEditUserModalStore } from '../EditUserModal/EditUserModal';
+import { MobileSidebar } from '../../organisms/MobileSidebar/MobileSidebar';
+import { Sidebar } from '../../icons/Sidebar/Sidebar';
 
 type DashboardSidebarProps = ComponentProps<typeof WorkspaceOptions> &
   Pick<ComponentProps<typeof AccountAvatar>, 'name'> &
@@ -34,7 +37,7 @@ export const DashboardSidebar = ({
   const showSwitcher = !isFlagEnabled('NO_WORKSPACE_SWITCHER');
   const openUserSettings = useEditUserModalStore((state) => state.open);
 
-  return (
+  const dashboardEl = (
     <div css={dashboardMainSidebarStyles} onPointerEnter={onPointerEnter}>
       {showSwitcher && (
         <WorkspaceSwitcher
@@ -75,6 +78,42 @@ export const DashboardSidebar = ({
       </div>
     </div>
   );
+
+  if (isFlagEnabled('NO_WORKSPACE_SWITCHER')) {
+    return (
+      <MobileSidebar trigger={<MobileSidebarButton />}>
+        {dashboardEl}
+      </MobileSidebar>
+    );
+  }
+
+  return dashboardEl;
+};
+
+const MobileSidebarButton: React.FC = () => {
+  return (
+    <div
+      css={{
+        height: '48px',
+        width: '48px',
+        borderRadius: '50%',
+        margin: '16px',
+
+        boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
+
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+
+        svg: {
+          height: '24px',
+          width: '24px',
+        },
+      }}
+    >
+      <Sidebar />
+    </div>
+  );
 };
 
 const dashboardSidebarStyles = css({
@@ -94,7 +133,8 @@ const dashboardSidebarStyles = css({
 
 const dashboardPartHideOnMobile = css({
   [smallScreenQuery]: {
-    display: 'none',
+    minWidth: '272px',
+    //   display: 'none',
   },
 });
 
@@ -108,3 +148,5 @@ const dashboardMainSidebarStyles = css({
     gap: '20px',
   },
 });
+
+// TODO: edit me
