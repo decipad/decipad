@@ -22,7 +22,8 @@ export interface InitialWorkspace {
 }
 
 const isTesting = !!process.env.JEST_WORKER_ID || !!process.env.CI;
-const shouldCreateDevNotebooks = !isTesting && process.env.NODE_ENV == null;
+// eslint-disable-next-line no-underscore-dangle
+const shouldCreateDevNotebooks = !isTesting && !process.env._X_AMZN_TRACE_ID;
 
 const devOnlyNotebooks = (): InitialWorkspace['notebooks'] => [
   {
