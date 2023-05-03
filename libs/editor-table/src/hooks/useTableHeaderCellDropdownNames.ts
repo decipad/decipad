@@ -22,9 +22,6 @@ export const useTableHeaderCellDropdownNames = (
   useEditorChange(
     setDropDownNames,
     useCallback(() => {
-      if (element.cellType.kind !== 'dropdown') {
-        return [];
-      }
       return editor.children
         .filter(
           (c) => c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
@@ -40,7 +37,7 @@ export const useTableHeaderCellDropdownNames = (
                 : ('number' as const),
           };
         });
-    }, [editor.children, element.cellType.kind])
+    }, [editor.children])
   );
 
   const mutateDropdownType = usePathMutatorCallback(editor, path, 'cellType');

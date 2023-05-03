@@ -11,7 +11,7 @@ import { useResolved } from '@decipad/react-utils';
 import { DropdownOption } from '../types';
 
 interface UseDropDownConsumerProps {
-  nodeText: string;
+  varName: string;
   cellType: CellValueType | undefined;
 }
 
@@ -21,13 +21,13 @@ interface UseDropDownConsumerResults {
 }
 
 export const useDropdownConsumer = ({
-  nodeText,
+  varName,
   cellType,
 }: UseDropDownConsumerProps): UseDropDownConsumerResults => {
   const computer = useComputer();
   const editor = useTEditorRef();
 
-  const dropdownResult = computer.getVarResult$.use(nodeText)?.result;
+  const dropdownResult = computer.getVarResult$.use(varName)?.result;
   const materializedDropdownResult = useResolved(
     useMemo(
       () =>
@@ -48,9 +48,9 @@ export const useDropdownConsumer = ({
 
     return options.map((o) => ({
       ...o,
-      focused: nodeText === getExprRef(o.id),
+      focused: varName === getExprRef(o.id),
     }));
-  }, [cellType, editor.children, nodeText]);
+  }, [cellType, editor.children, varName]);
 
   return useMemo(
     () => ({

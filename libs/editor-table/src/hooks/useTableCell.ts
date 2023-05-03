@@ -135,7 +135,7 @@ export const useTableCell = (
   }, [cellType?.kind, isColumnSelected, forceAlignRight]);
 
   const { dropdownOptions, dropdownResult } = useDropdownConsumer({
-    nodeText,
+    varName: nodeText,
     cellType,
   });
 
