@@ -1,8 +1,8 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { DraggableBlock, useUnnamedResults } from '@decipad/editor-components';
 import {
+  COLUMN_KINDS,
   ELEMENT_DISPLAY,
-  ELEMENT_VARIABLE_DEF,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -126,9 +126,9 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
   >(
     (_, monitor) => ({
-      horizontal:
-        monitor.getItemType() === ELEMENT_VARIABLE_DEF ||
-        monitor.getItemType() === ELEMENT_DISPLAY,
+      horizontal: COLUMN_KINDS.includes(
+        (monitor.getItemType()?.toString() as string) || ''
+      ),
       vertical: !isHorizontal,
     }),
     [isHorizontal]
@@ -211,9 +211,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        accept={
-          isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
-        }
+        accept={isHorizontal ? COLUMN_KINDS : undefined}
         getAxis={getAxis}
         onDrop={onDrop}
       >

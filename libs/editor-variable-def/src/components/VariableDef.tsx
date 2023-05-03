@@ -1,37 +1,38 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import { SerializedType } from '@decipad/computer';
 import {
   DraggableBlock,
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
+  COLUMN_KINDS,
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  useTEditorRef,
   VariableDropdownElement,
   VariableSliderElement,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
   hasLayoutAncestor,
   mutateText,
   safeDelete,
-  usePathMutatorCallback,
   useNodePath,
+  usePathMutatorCallback,
   wrapIntoColumns,
 } from '@decipad/editor-utils';
-import { SerializedType } from '@decipad/computer';
 import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
 import {
+  PlateEditor,
   findNode,
   findNodePath,
   getNodeString,
   moveNodes,
-  PlateEditor,
   serializeHtml,
   withoutNormalizing,
 } from '@udecode/plate';
@@ -152,9 +153,9 @@ export const VariableDef: PlateComponent = ({
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
   >(
     (_, monitor) => ({
-      horizontal:
-        monitor.getItemType() === ELEMENT_VARIABLE_DEF ||
-        monitor.getItemType() === ELEMENT_DISPLAY,
+      horizontal: COLUMN_KINDS.includes(
+        (monitor.getItemType()?.toString() as string) || ''
+      ),
       vertical: !isHorizontal,
     }),
     [isHorizontal]

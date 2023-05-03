@@ -1,0 +1,3 @@
+import { ELEMENT_DISPLAY, ELEMENT_VARIABLE_DEF } from './element-kinds';
+
+export const COLUMN_KINDS = [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY];
