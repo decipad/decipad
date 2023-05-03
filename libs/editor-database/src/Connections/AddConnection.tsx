@@ -183,65 +183,69 @@ export const AddConnection: FC = () => {
   );
 
   return (
-    <Dialog open={store.open} setOpen={store.changeOpen}>
-      <WrapperIntegrationModalDialog
-        onConnect={onConnectDb}
-        isConnectShown={true}
-        isConnectDisabled={false}
-        title={connectionTitle}
-        showTabs={store.stage !== 'pick-source'}
-        tabStage={store.stage}
-        onTabClick={store.setStage}
-        onAbort={store.abort}
-        dbOptions={store.dbOptions}
-      >
-        {store.stage === 'pick-source' ? (
-          <IntegrationModalDialog
-            onSelectSource={(provider) => {
-              if (provider) {
-                store.setConnectionType(provider as ImportElementSource);
-              } else {
-                store.setConnectionType(undefined);
-              }
-              store.setStage('connect');
-            }}
-            dataSources={ProviderList}
-          />
-        ) : store.stage === 'connect' ? (
-          <DatabaseConnectionScreen
-            error={
-              store.states.connectionState?.type === 'error'
-                ? store.states.connectionState?.message
-                : undefined
-            }
-            existingConnections={liveConnectionIDs}
-            values={store.dbOptions}
-            setValues={store.setDbOptions}
-            provider={store.connectionType}
-          />
-        ) : ['create-query', 'execute-query'].includes(store.stage) ? (
-          <DatabaseQuery
-            connection={store.states.connectionState?.type}
-            query={store.dbOptions.query}
-            setQuery={(q) =>
-              store.setDbOptions({
-                query: q,
-              })
-            }
-            message={store.states.queryState?.message}
-            state={store.states.queryState?.type}
-          />
-        ) : store.stage === 'map' && currentQuery ? (
-          <div css={liveResultWrapperStyles}>
-            <LiveQueryCore
-              element={currentQuery}
-              deleted={false}
-            ></LiveQueryCore>
-          </div>
-        ) : (
-          <></>
-        )}
-      </WrapperIntegrationModalDialog>
-    </Dialog>
+    <>
+      {store.open && (
+        <Dialog open={store.open} setOpen={store.changeOpen}>
+          <WrapperIntegrationModalDialog
+            onConnect={onConnectDb}
+            isConnectShown={true}
+            isConnectDisabled={false}
+            title={connectionTitle}
+            showTabs={store.stage !== 'pick-source'}
+            tabStage={store.stage}
+            onTabClick={store.setStage}
+            onAbort={store.abort}
+            dbOptions={store.dbOptions}
+          >
+            {store.stage === 'pick-source' ? (
+              <IntegrationModalDialog
+                onSelectSource={(provider) => {
+                  if (provider) {
+                    store.setConnectionType(provider as ImportElementSource);
+                  } else {
+                    store.setConnectionType(undefined);
+                  }
+                  store.setStage('connect');
+                }}
+                dataSources={ProviderList}
+              />
+            ) : store.stage === 'connect' ? (
+              <DatabaseConnectionScreen
+                error={
+                  store.states.connectionState?.type === 'error'
+                    ? store.states.connectionState?.message
+                    : undefined
+                }
+                existingConnections={liveConnectionIDs}
+                values={store.dbOptions}
+                setValues={store.setDbOptions}
+                provider={store.connectionType}
+              />
+            ) : ['create-query', 'execute-query'].includes(store.stage) ? (
+              <DatabaseQuery
+                connection={store.states.connectionState?.type}
+                query={store.dbOptions.query}
+                setQuery={(q) =>
+                  store.setDbOptions({
+                    query: q,
+                  })
+                }
+                message={store.states.queryState?.message}
+                state={store.states.queryState?.type}
+              />
+            ) : store.stage === 'map' && currentQuery ? (
+              <div css={liveResultWrapperStyles}>
+                <LiveQueryCore
+                  element={currentQuery}
+                  deleted={false}
+                ></LiveQueryCore>
+              </div>
+            ) : (
+              <></>
+            )}
+          </WrapperIntegrationModalDialog>
+        </Dialog>
+      )}
+    </>
   );
 };
