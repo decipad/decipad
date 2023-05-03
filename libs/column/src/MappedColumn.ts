@@ -1,5 +1,5 @@
 import { empty, generate } from '@decipad/generator-utils';
-import { getDefined, getDefinedPromise } from '@decipad/utils';
+import { getDefined } from '@decipad/utils';
 import { ColumnLike } from './ColumnLike';
 
 /* eslint-disable no-underscore-dangle */
@@ -8,26 +8,33 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
   readonly source: ColumnLike<TValue>;
 
   constructor(col: ColumnLike<TValue>, map: number[]) {
+    if (map.length < 1) {
+      throw new TypeError('map contains no entries');
+    }
     this.source = col;
     this.map = map;
   }
 
   values(start = 0, end = Infinity): AsyncGenerator<TValue> {
+    if (this.map.length < 1) {
+      return empty();
+    }
     let index = start - 1;
     const stopAt = Math.min(this.map.length, end) - 1;
     if (index > stopAt) {
       return empty();
     }
-    return generate<TValue>((done): Promise<TValue> => {
+    return generate<TValue>(async (done): Promise<TValue | undefined> => {
       index += 1;
       if (index === stopAt) {
         done();
       }
       const pos = getDefined(this.map[index], `no map at position ${index}`);
-      return getDefinedPromise(
-        this.source.atIndex(pos),
-        `no value at position ${pos}`
-      );
+      const value = await this.source.atIndex(pos);
+      if (value == null) {
+        done();
+      }
+      return value;
     });
   }
 
@@ -35,8 +42,12 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
     return Math.min(this.map.length, await this.source.rowCount());
   }
 
-  atIndex(index: number) {
-    return this.source.atIndex(this.map[index]);
+  async atIndex(index: number) {
+    const pos = this.map[index];
+    if (pos == null) {
+      return undefined;
+    }
+    return this.source.atIndex(pos);
   }
 
   static fromColumnAndMap<TV>(

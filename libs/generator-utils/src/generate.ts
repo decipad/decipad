@@ -1,7 +1,7 @@
 import { PromiseOrType } from '@decipad/utils';
 
 /* eslint-disable no-await-in-loop */
-type GenerateFunction<T> = (done: () => void) => PromiseOrType<T>;
+type GenerateFunction<T> = (done: () => void) => PromiseOrType<T | undefined>;
 
 export const generate = async function* generate<T>(
   generateFn: GenerateFunction<T>
@@ -11,6 +11,9 @@ export const generate = async function* generate<T>(
     done = true;
   };
   do {
-    yield await generateFn(setDone);
+    const value = await generateFn(setDone);
+    if (value != null) {
+      yield value;
+    }
   } while (!done);
 };
