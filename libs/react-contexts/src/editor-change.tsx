@@ -89,7 +89,10 @@ export function useEditorSelector<T>(
   const editorChanges = useContext(EditorChangeContext);
 
   const selectorRef = useRef(selector);
-  selectorRef.current = selector;
+
+  useEffect(() => {
+    selectorRef.current = selector;
+  }, [selector]);
 
   const subscribe = useCallback(
     (onStoreChange: () => void) => {
