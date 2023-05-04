@@ -1,5 +1,6 @@
 // eslint-disable-next-line no-restricted-imports
-import Fraction, { F, isFractionLike, pow } from '../../fraction/src';
+import Fraction, { F, isFractionLike } from '../../fraction/src';
+import { pow } from './pow';
 import {
   DeciNumberInput,
   DeciNumberInputWithNumerator,
@@ -230,7 +231,7 @@ export class DeciNumber {
   }
 
   private fractionPow(n: Fraction): Fraction {
-    return pow(this as unknown as Fraction, n);
+    return pow(this, n as unknown as DeciNumber);
   }
 
   private excelLikeRound(n?: number) {
