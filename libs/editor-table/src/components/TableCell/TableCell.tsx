@@ -41,7 +41,7 @@ export const TableCell: PlateComponent = ({
 
   if (cellType?.kind === 'table-formula') {
     if (!formulaResult) {
-      return <></>;
+      return <td></td>;
     }
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers
