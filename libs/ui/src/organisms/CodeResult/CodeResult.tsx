@@ -103,10 +103,12 @@ const getResultMatchers = (): ResultMatcher[] => [
 
 function getResultComponent<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
-): CodeResultComponentType<T> {
+): CodeResultComponentType<T> | undefined {
   return (
-    ((getResultMatchers().find(({ match }) => match(props))?.component ??
-      DefaultResult) as CodeResultComponentType<T>) || null
+    (props.type &&
+      ((getResultMatchers().find(({ match }) => match(props))?.component ??
+        DefaultResult) as CodeResultComponentType<T>)) ||
+    undefined
   );
 }
 
@@ -119,8 +121,11 @@ export function CodeResult<T extends SerializedTypeKind>(
   const ResultComponent = getResultComponent({ value, variant, type, element });
 
   // Does not present result when result is not present, except for type errors.
-  if (value == null && type.kind !== 'type-error' && type.kind !== 'date') {
-    return null;
+  if (
+    !ResultComponent ||
+    (value == null && type.kind !== 'type-error' && type.kind !== 'date')
+  ) {
+    return <></>;
   }
 
   return <ResultComponent {...props} />;

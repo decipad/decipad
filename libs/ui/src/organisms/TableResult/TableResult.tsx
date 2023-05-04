@@ -67,12 +67,6 @@ export const TableResult: FC<TableResultProps> = ({
   const allowsForLookup =
     type.columnTypes && type.columnTypes[0]?.kind === 'string';
 
-  if (value && value.length !== type.columnNames.length) {
-    throw new Error(
-      `There are ${type.columnNames.length} column names. Expected values for ${type.columnNames.length} columns, but received values for ${value.length} columns.`
-    );
-  }
-
   const tableLength = value?.at(0)?.length ?? 0;
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
