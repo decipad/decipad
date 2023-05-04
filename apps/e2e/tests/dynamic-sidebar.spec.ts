@@ -23,14 +23,14 @@ test.describe('Dynamic sidebar', () => {
     await page.close();
   });
 
-  test('navigation has 4 buttons', async ({ page }) => {
-    const nav_btns = await page.locator(
+  test('navigation has 4 buttons', async () => {
+    const navBtns = await page.locator(
       '[data-testid="dynamic-sidebar_nav"] > button'
     );
-    expect(nav_btns).toHaveCount(4);
+    await expect(navBtns).toHaveCount(4);
   });
 
-  test('can search commands', async ({ page }) => {
+  test('can search commands', async () => {
     await page.getByTestId('dynamic-sidebar_nav').nth(0).click();
     await expect(
       page.locator('[data-testid="sidebar-menu-item-table"]')
