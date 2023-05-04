@@ -172,5 +172,3 @@ const dashboardMainSidebarStyles = css({
     gap: '20px',
   },
 });
-
-// TODO: edit me

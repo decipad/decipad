@@ -8,7 +8,6 @@ const styles = css({
   height: 0,
   minHeight: '100%',
 
-  // TODO: edit me
   position: 'relative',
   display: 'grid',
   gridTemplate: `

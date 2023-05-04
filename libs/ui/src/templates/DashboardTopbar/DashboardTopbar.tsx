@@ -87,9 +87,6 @@ const dashboardTopbarWrapperStyles = css({
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
   [smallScreenQuery]: {
-    // borderTop: `1px solid ${cssVar('borderColor')}`,
-    // borderTopLeftRadius: '20px',
-    // borderTopRightRadius: '20px',
     backgroundColor: cssVar('backgroundColor'),
   },
 });
