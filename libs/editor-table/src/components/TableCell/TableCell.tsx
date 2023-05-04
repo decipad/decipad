@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { ELEMENT_TD, ELEMENT_TH, PlateComponent } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
-import { CodeResult, FormulaTableData, Spinner, TableData } from '@decipad/ui';
+import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { useTableCell } from '../../hooks/useTableCell';
 
@@ -41,11 +41,7 @@ export const TableCell: PlateComponent = ({
 
   if (cellType?.kind === 'table-formula') {
     if (!formulaResult) {
-      return (
-        <div {...attributes} css={{ width: '16px' }}>
-          <Spinner />
-        </div>
-      );
+      return <></>;
     }
     // IMPORTANT NOTE: do not remove the children elements from rendering.
     // Even though they're one element with an empty text property, their absence triggers

@@ -29,7 +29,7 @@ const fixTableResult = (
     return columnIndex != null
       ? {
           name: col.name,
-          cellType: col.cellType,
+          cellType: result.type.columnTypes[columnIndex] ?? col.cellType,
           value: result.value[columnIndex],
         }
       : createEmptyColumnResult(col);
