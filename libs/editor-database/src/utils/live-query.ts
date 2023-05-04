@@ -7,10 +7,10 @@ import {
   LiveQueryElement,
   MyEditor,
   ImportElementSource,
-  LiveConnectionElement,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ParagraphElement,
+  LiveDataSetElement,
 } from '@decipad/editor-types';
 import {
   insertNodes,
@@ -23,7 +23,6 @@ import { tryImport } from '@decipad/import';
 import { getDefined, noop, timeout } from '@decipad/utils';
 import {
   findNode,
-  focusEditor,
   nanoid,
   TEditor,
   isCollapsed,
@@ -65,9 +64,8 @@ const getInitialLiveQueryElement = (
   ],
 });
 
-export const insertLiveQueryBelow = (
+export const addQueryToLiveDataSet = (
   editor: TEditor,
-  path: Path,
   getAvailableIdentifier: Computer['getAvailableIdentifier'],
   connectionBlockId?: string,
   query?: string
@@ -80,21 +78,14 @@ export const insertLiveQueryBelow = (
     liveQuery.children[1].children[0].text = query;
   }
 
-  const newPath = requirePathBelowBlock(editor, path);
+  const node = findNode(editor, {
+    at: [],
+    match: { id: connectionBlockId },
+  });
 
-  insertNodes<LiveQueryElement>(editor, liveQuery, { at: newPath });
-
-  setTimeout(() => {
-    const findPath = [...newPath, 0];
-    const node = findNode(editor, {
-      at: findPath,
-      block: true,
-      match: (_e, p) => Path.equals(findPath, p),
-    });
-    if (node) {
-      focusEditor(editor as MyEditor, { path: findPath, offset: 0 });
-    }
-  }, 0);
+  if (node) {
+    node[0].liveQuery = liveQuery;
+  }
 };
 
 const justInsertLiveConnection = async ({
@@ -121,7 +112,7 @@ const justInsertLiveConnection = async ({
   if (selection == null || url == null) {
     return;
   }
-  const liveConnEl: LiveConnectionElement = {
+  const liveConnEl: LiveDataSetElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,
     url,
@@ -181,7 +172,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
 
   return Promise.all(
     imports.map(async (imp) => {
-      const liveConnEl: LiveConnectionElement = {
+      const liveConnEl: LiveDataSetElement = {
         id: nanoid(),
         type: ELEMENT_LIVE_CONNECTION,
         url: imp.meta?.sourceUrl?.toString() ?? getDefined(url),

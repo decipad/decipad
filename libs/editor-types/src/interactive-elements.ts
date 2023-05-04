@@ -60,6 +60,11 @@ export interface LiveConnectionVarNameElement extends BaseElement {
   children: [PlainText];
 }
 
+export interface LiveDataSetVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
 export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
@@ -84,7 +89,8 @@ export interface LiveDataSetElement extends BaseElement {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   jsonPath?: string;
   delimiter?: string;
-  children: [LiveConnectionVarNameElement, LiveQueryQueryElement];
+  children: [LiveConnectionVarNameElement];
+  liveQuery?: LiveQueryElement;
 }
 
 // Live Query
