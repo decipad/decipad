@@ -24,17 +24,13 @@ export class MappedColumn<TValue> implements ColumnLike<TValue> {
     if (index > stopAt) {
       return empty();
     }
-    return generate<TValue>(async (done): Promise<TValue | undefined> => {
+    return generate<TValue>(async (done): Promise<TValue> => {
       index += 1;
       if (index === stopAt) {
         done();
       }
       const pos = getDefined(this.map[index], `no map at position ${index}`);
-      const value = await this.source.atIndex(pos);
-      if (value == null) {
-        done();
-      }
-      return value;
+      return this.source.atIndex(pos) as TValue;
     });
   }
 
