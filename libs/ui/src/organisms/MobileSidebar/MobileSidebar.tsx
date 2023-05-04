@@ -1,7 +1,7 @@
-import { PropsWithChildren, useCallback, useState, useEffect } from 'react';
+import { PropsWithChildren, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { Overlay } from '../../atoms';
-import { smallestDesktop } from '../../primitives/viewport';
+import { useTrackWindowSize } from './useTrackWindowSize';
 
 export type MobileSidebarProps = PropsWithChildren<{
   readonly trigger: React.ReactNode;
@@ -18,26 +18,18 @@ export const MobileSidebar: React.FC<MobileSidebarProps> = ({
     setIsOpen((prev) => !prev);
   }, [setIsOpen]);
 
-  if (isLoading || !isSmallScreen) return <>{children}</>;
+  if (isLoading) return null;
+  if (!isSmallScreen) return <>{children}</>;
 
   return (
     <div>
       <div onClick={toggle}>{trigger}</div>
       {isOpen && (
         <div css={pageCoverStyles}>
-          <div
-            css={{
-              minHeight: 'min-content',
-              maxWidth: '272px',
-              overflow: 'visible',
-            }}
-          >
-            {children}
+          <div css={sidebarContentStyles}>{children}</div>
+          <div css={overlayStyles}>
+            <Overlay closeAction={toggle} />
           </div>
-          <div
-            css={overlayStyles}
-            children={<Overlay closeAction={toggle} />}
-          />
         </div>
       )}
     </div>
@@ -69,23 +61,8 @@ const overlayStyles = css({
   },
 });
 
-const useTrackWindowSize = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const [isSmallScreen, setIsSmallScreen] = useState(false);
-
-  useEffect(() => {
-    const update = () => {
-      setIsLoading(false);
-      setIsSmallScreen(window.innerWidth < smallestDesktop.portrait.width);
-    };
-
-    update();
-    window.addEventListener('resize', update);
-
-    return () => {
-      window.removeEventListener('resize', update);
-    };
-  }, []);
-
-  return { isSmallScreen, isLoading };
-};
+const sidebarContentStyles = css({
+  minHeight: 'min-content',
+  maxWidth: '272px',
+  overflow: 'visible',
+});

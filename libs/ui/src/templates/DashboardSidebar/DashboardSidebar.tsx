@@ -2,6 +2,7 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
 import { mediumShadow } from '@decipad/ui';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { AccountAvatar } from '../../molecules';
 
 import {
@@ -11,7 +12,12 @@ import {
   WorkspaceOptions,
   WorkspaceSwitcher,
 } from '../../organisms';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import {
+  cssVar,
+  smallScreenQuery,
+  transparency,
+  black,
+} from '../../primitives';
 import { dashboard } from '../../styles';
 import { useEditUserModalStore } from '../EditUserModal/EditUserModal';
 import { MobileSidebar } from '../../organisms/MobileSidebar/MobileSidebar';
@@ -54,8 +60,8 @@ export const DashboardSidebar = ({
             gridColumn: 'action',
             display: 'grid',
           },
-          dashboardSidebarStyles,
-          dashboardPartHideOnMobile,
+          dashboardSidebarStyles(showSwitcher),
+          dashboardPartHideOnMobile(showSwitcher),
           { padding: '12px 16px' },
         ]}
       >
@@ -91,55 +97,70 @@ export const DashboardSidebar = ({
 };
 
 const MobileSidebarButton: React.FC = () => {
+  const [isDarkMode] = useThemeFromStore();
+
   return (
-    <div
-      css={{
-        height: '48px',
-        width: '48px',
-        borderRadius: '50%',
-        margin: '16px',
-
-        boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
-
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-
-        svg: {
-          height: '24px',
-          width: '24px',
-        },
-      }}
-    >
+    <div css={dashboardButtonStyles(isDarkMode)}>
       <Sidebar />
     </div>
   );
 };
 
-const dashboardSidebarStyles = css({
-  padding: dashboard.topPadding,
+const dashboardButtonStyles = (isDarkMode: boolean) =>
+  css({
+    height: '48px',
+    width: '48px',
+    borderRadius: '50%',
+    margin: '16px',
 
-  display: 'grid',
-  gridTemplateRows: '[switcher] auto [navigation] 1fr',
-  rowGap: '20px',
-  borderLeft: `1px solid ${cssVar('borderColor')}`,
-  borderTopLeftRadius: '20px',
-  borderBottomLeftRadius: '20px',
-  backgroundColor: cssVar('backgroundColor'),
-  [smallScreenQuery]: {
-    padding: `${dashboard.topPadding} 24px 0px`,
+    boxShadow: isDarkMode
+      ? `0px 2px 6px 0px ${transparency(black, 0.5).rgba}`
+      : `0px 3px 24px -4px ${mediumShadow.rgba}`,
 
-    minHeight: '100vh',
-    height: '100%',
-  },
-});
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
 
-const dashboardPartHideOnMobile = css({
-  [smallScreenQuery]: {
-    minWidth: '272px',
-    //   display: 'none',
-  },
-});
+    svg: {
+      height: '24px',
+      width: '24px',
+    },
+  });
+
+const dashboardSidebarStyles = (rounded: boolean) =>
+  css(
+    {
+      padding: dashboard.topPadding,
+
+      display: 'grid',
+      gridTemplateRows: '[switcher] auto [navigation] 1fr',
+      rowGap: '20px',
+      backgroundColor: cssVar('backgroundColor'),
+      [smallScreenQuery]: {
+        padding: `${dashboard.topPadding} 24px 0px`,
+
+        minHeight: '100vh',
+        height: '100%',
+      },
+    },
+    rounded && {
+      borderTopLeftRadius: '20px',
+      borderBottomLeftRadius: '20px',
+      borderLeft: `1px solid ${cssVar('borderColor')}`,
+    }
+  );
+
+const dashboardPartHideOnMobile = (legacySwitcher: boolean) =>
+  css({
+    [smallScreenQuery]: legacySwitcher
+      ? {
+          display: 'none',
+        }
+      : {
+          minWidth: '272px',
+          padding: '16px',
+        },
+  });
 
 const dashboardMainSidebarStyles = css({
   display: 'grid',
