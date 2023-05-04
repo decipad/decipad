@@ -3,7 +3,10 @@ import {
   createTPluginFactory,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   LiveConnectionVarNameElement,
+  LiveDataSetVarNameElement,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -16,6 +19,7 @@ import {
 } from '../../pluginFactories';
 import { lazyElementComponent } from '../../utils/lazyElement';
 import { LiveConnectionVarName } from './components/LiveConnectionVarName';
+import { LiveDataSetVarName } from './components/LiveDataSetVarName';
 
 const LazyLiveConnection = lazyElementComponent(
   () =>
@@ -62,6 +66,51 @@ export const createLiveConnectionPlugin = createTPluginFactory({
     createNormalizerPlugin({
       name: 'NORMALIZE_LIVE_CONN_VAR_NAME',
       elementType: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+      plugin: (editor) => (entry) => {
+        return normalizeIdentifierElement(editor, getChildren(entry)[0]);
+      },
+    }),
+  ],
+});
+
+export const createLiveDataSetPlugin = createTPluginFactory({
+  key: ELEMENT_LIVE_DATASET,
+  isElement: true,
+  component: LazyLiveConnection,
+  plugins: [
+    {
+      key: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+      isElement: true,
+      component: LiveDataSetVarName,
+    },
+    createNormalizerPlugin({
+      name: 'LIVE_DATASET_NORMALIZER',
+      elementType: ELEMENT_LIVE_DATASET,
+      plugin:
+        (editor) =>
+        ([element, path]): NormalizerReturnValue => {
+          assertElementType(element, ELEMENT_LIVE_DATASET);
+          if (element.children.length < 1) {
+            return () =>
+              insertNodes<LiveDataSetVarNameElement>(
+                editor,
+                {
+                  id: nanoid(),
+                  type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+                  children: [{ text: '' }],
+                },
+                { at: [...path, 1] }
+              );
+          }
+          if (element.children.length > 1) {
+            return () => removeNodes(editor, { at: [...path, 1] });
+          }
+          return false;
+        },
+    }),
+    createNormalizerPlugin({
+      name: 'NORMALIZE_LIVE_DS_VAR_NAME',
+      elementType: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
       plugin: (editor) => (entry) => {
         return normalizeIdentifierElement(editor, getChildren(entry)[0]);
       },

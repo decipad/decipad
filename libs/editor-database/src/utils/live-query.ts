@@ -7,10 +7,9 @@ import {
   LiveQueryElement,
   MyEditor,
   ImportElementSource,
-  ELEMENT_LIVE_CONNECTION,
-  ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
-  ParagraphElement,
   LiveDataSetElement,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
 } from '@decipad/editor-types';
 import {
   insertNodes,
@@ -26,7 +25,6 @@ import {
   nanoid,
   TEditor,
   isCollapsed,
-  ELEMENT_PARAGRAPH,
   withoutNormalizing,
 } from '@udecode/plate';
 import { needsToCreateExternalData } from 'libs/editor-components/src/utils/needsToCreateExternalData';
@@ -114,7 +112,7 @@ const justInsertLiveConnection = async ({
   }
   const liveConnEl: LiveDataSetElement = {
     id: nanoid(),
-    type: ELEMENT_LIVE_CONNECTION,
+    type: ELEMENT_LIVE_DATASET,
     url,
     source,
     isFirstRowHeaderRow: false,
@@ -122,10 +120,11 @@ const justInsertLiveConnection = async ({
     children: [
       {
         id: nanoid(),
-        type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+        type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
         children: [{ text: connectionName || '' }],
       },
     ],
+    liveQuery: undefined,
   };
   insertNodes(editor, liveConnEl, {
     at: requirePathBelowBlock(editor, selection.anchor.path),
@@ -174,7 +173,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
     imports.map(async (imp) => {
       const liveConnEl: LiveDataSetElement = {
         id: nanoid(),
-        type: ELEMENT_LIVE_CONNECTION,
+        type: ELEMENT_LIVE_DATASET,
         url: imp.meta?.sourceUrl?.toString() ?? getDefined(url),
         source,
         isFirstRowHeaderRow: false,
@@ -182,20 +181,21 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
         children: [
           {
             id: nanoid(),
-            type: ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+            type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
             children: [{ text: connectionName || '' }],
           },
         ],
+        liveQuery: undefined,
       };
-      const paragraphEl: ParagraphElement = {
-        id: nanoid(),
-        type: ELEMENT_PARAGRAPH,
-        children: [{ text: 'Add your explanation here', italic: true }],
-      };
+      // const paragraphEl: ParagraphElement = {
+      //   id: nanoid(),
+      //   type: ELEMENT_PARAGRAPH,
+      //   children: [{ text: 'Add your explanation here', italic: true }],
+      // };
       withoutNormalizing(editor, () => {
-        insertNodes(editor, paragraphEl, {
-          at: nextPath(),
-        });
+        // insertNodes(editor, paragraphEl, {
+        //   at: nextPath(),
+        // });
         insertNodes(editor, liveConnEl, {
           at: nextPath(),
         });

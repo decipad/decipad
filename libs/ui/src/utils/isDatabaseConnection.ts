@@ -1,7 +1,10 @@
-import type {
+import {
   ImportElementSource,
   LiveConnectionElement,
+  LiveDataSetElement,
   LiveQueryElement,
+  ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_DATASET,
 } from '@decipad/editor-types';
 
 const databaseSources = new Set<ImportElementSource | undefined>([
@@ -15,6 +18,7 @@ const databaseSources = new Set<ImportElementSource | undefined>([
 ]);
 
 export const isDatabaseConnection = (
-  element: LiveConnectionElement | LiveQueryElement
+  element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement
 ): boolean =>
-  element.type === 'live-conn' && databaseSources.has(element.source);
+  [ELEMENT_LIVE_CONNECTION, ELEMENT_LIVE_DATASET].includes(element.type) &&
+  databaseSources.has(element.source as ImportElementSource);

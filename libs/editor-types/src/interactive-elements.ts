@@ -16,6 +16,8 @@ import {
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   ELEMENT_LIVE_QUERY,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
@@ -61,7 +63,7 @@ export interface LiveConnectionVarNameElement extends BaseElement {
 }
 
 export interface LiveDataSetVarNameElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  type: typeof ELEMENT_LIVE_DATASET_VARIABLE_NAME;
   children: [PlainText];
 }
 
@@ -80,7 +82,7 @@ export interface LiveConnectionElement extends BaseElement {
 }
 
 export interface LiveDataSetElement extends BaseElement {
-  type: typeof ELEMENT_LIVE_CONNECTION;
+  type: typeof ELEMENT_LIVE_DATASET;
   url: string;
   proxy?: string;
   source?: ImportElementSource;
@@ -89,7 +91,7 @@ export interface LiveDataSetElement extends BaseElement {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   jsonPath?: string;
   delimiter?: string;
-  children: [LiveConnectionVarNameElement];
+  children: [LiveDataSetVarNameElement];
   liveQuery?: LiveQueryElement;
 }
 
@@ -262,6 +264,7 @@ export type InteractiveElement =
   | FetchElement
   | ImportElement
   | LiveConnectionElement
+  | LiveDataSetElement
   | PlotElement
   | DisplayElement
   | DeprecatedInputElement

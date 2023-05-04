@@ -1,6 +1,7 @@
 import { Result } from '@decipad/computer';
 import {
   LiveConnectionElement,
+  LiveDataSetElement,
   LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
@@ -17,7 +18,7 @@ interface LiveConnectionResultProps {
   isFirstRowHeaderRow?: boolean;
   setIsFirstRowHeader?: (is: boolean) => void;
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
-  element: LiveConnectionElement | LiveQueryElement;
+  element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement;
 }
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
