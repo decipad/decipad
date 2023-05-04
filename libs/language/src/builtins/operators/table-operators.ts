@@ -116,25 +116,55 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
     argCount: 2,
     functor: ([tab1, tab2]) => {
       return Type.combine(tab1.isTable(), tab2.isTable()).mapType(() => {
-        console.log('names', tab1.columnNames, tab2.columnNames);
-
-        if (
-          !dequal(new Set(tab1.columnNames), new Set(tab2.columnNames)) ||
-          !dequal(tab1.columnTypes, tab2.columnTypes)
-        ) {
+        if (!dequal(new Set(tab1.columnNames), new Set(tab2.columnNames))) {
           return t.impossible('Incompatible tables');
-        } else {
-          return tab1;
         }
+        if (tab1.columnTypes?.length !== tab2.columnTypes?.length) {
+          return t.impossible('Incompatible tables');
+        }
+
+        // Check that column types match, even though we don't care about column order
+        for (const tab1ColIndex in tab1.columnNames as string[]) {
+          const tab1ColName = (tab1.columnNames as string[])[tab1ColIndex];
+          const tab2ColIndex = tab2.columnNames?.indexOf(tab1ColName);
+          if (tab2ColIndex === undefined) {
+            throw 'Something went wrong comparing tables.';
+          }
+          const tab1ColType = (tab1.columnTypes as Type[])[tab1ColIndex];
+          const tab2ColType = (tab2.columnTypes as Type[])[tab2ColIndex];
+
+          if (!dequal(tab1ColType, tab2ColType)) {
+            return t.impossible('Incompatible tables');
+          }
+        }
+
+        return tab1;
       });
     },
     fnValues: ([tab1, tab2]) => {
-      const { columns: cols1, columnNames } = getInstanceof(tab1, Table);
-      const { columns: cols2 } = getInstanceof(tab2, Table);
+      const { columns: cols1, columnNames: names1 } = getInstanceof(
+        tab1,
+        Table
+      );
+      const { columns: cols2, columnNames: names2 } = getInstanceof(
+        tab2,
+        Table
+      );
+
+      const tab2Sorted = zip(names2, cols2).sort((a, b) => {
+        const aIndex = names1.indexOf(a[0]);
+        const bIndex = names1.indexOf(b[0]);
+        if (aIndex < bIndex) return -1;
+        if (aIndex > bIndex) return 1;
+        return 0;
+      });
 
       return Table.fromNamedColumns(
-        zip(cols1, cols2).map(([c1, c2]) => new ConcatenatedColumn(c1, c2)),
-        getDefined(columnNames)
+        zip(
+          cols1,
+          tab2Sorted.map((x) => x[1])
+        ).map(([c1, c2]) => new ConcatenatedColumn(c1, c2)),
+        getDefined(names1)
       );
     },
     explanation: 'Joins two tables or columns into one.',
