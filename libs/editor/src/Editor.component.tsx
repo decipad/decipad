@@ -1,7 +1,6 @@
 import {
   TeleportEditor,
   BlockLengthSynchronizationProvider,
-  AddConnection,
   DynamicSidebar,
 } from '@decipad/editor-components';
 import { AddConnection } from '@decipad/editor-database';

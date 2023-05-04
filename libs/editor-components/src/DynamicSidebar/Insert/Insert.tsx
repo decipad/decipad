@@ -43,7 +43,7 @@ const Insert = ({
               {group.items.map(({ ...item }) => (
                 <InlineMenuItem
                   {...item}
-                  data-testid={`menu-item-${item.command}`}
+                  data-testid={`sidebar-menu-item-${item.command}`}
                   key={item.command}
                   focused={false}
                   onExecute={() => {

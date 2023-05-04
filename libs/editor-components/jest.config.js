@@ -6,10 +6,10 @@ module.exports = {
   displayName: 'editor-components',
   coverageThreshold: {
     global: {
-      statements: 30,
-      branches: 21,
-      functions: 23,
-      lines: 31,
+      statements: 31.3,
+      branches: 21.6,
+      functions: 23.1,
+      lines: 31.1,
     },
   },
 };

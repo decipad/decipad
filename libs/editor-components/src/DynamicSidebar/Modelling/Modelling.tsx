@@ -16,8 +16,6 @@ function Modelling({ search, items, onDragStart, onDragEnd }: any) {
     });
   }, [search]);
 
-  console.log(search, items);
-
   return (
     <div css={fade_up}>
       <FormulaList

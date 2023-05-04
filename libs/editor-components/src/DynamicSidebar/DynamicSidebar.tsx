@@ -98,13 +98,14 @@ export const DynamicSidebar = () => {
   return (
     <div css={dynamic_sidebar}>
       <div css={dynamic_sidebar__content}>
-        <div css={dynamic_sidebar__nav}>
+        <div data-testid="dynamic-sidebar_nav" css={dynamic_sidebar__nav}>
           {MENU.map((option) => (
             <button
               css={css(
                 dynamic_sidebar__nav__btn,
                 view === option && { opacity: 1 }
               )}
+              data-testid={'sidebar-nav-btn-' + option}
               onClick={() => {
                 setView(option);
                 setSearch('');
@@ -119,6 +120,7 @@ export const DynamicSidebar = () => {
         <div css={dynamic_sidebar__items}>
           <input
             type="text"
+            data-testid="dynamic-sidebar__search"
             css={dynamic_sidebar__search}
             placeholder="Search"
             value={search}
