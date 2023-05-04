@@ -4,6 +4,7 @@ import {
   AddConnection,
   DynamicSidebar,
 } from '@decipad/editor-components';
+import { AddConnection } from '@decipad/editor-database';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,

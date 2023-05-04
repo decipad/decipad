@@ -1,3 +1,4 @@
+/* eslint-disable playwright/no-skipped-test */
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { createTable, writeInTable, getFromTable } from '../utils/page/Table';
@@ -61,7 +62,6 @@ test.describe('Charts', () => {
     await page.waitForTimeout(1000);
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('pie chart looks ok', async () => {
     const dataViewContent = await page
       .locator('[class*=plotBlockStyles]')
@@ -82,7 +82,6 @@ test.describe('Charts', () => {
     await page.isVisible("text='Chart'");
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('test pie chart menu', async () => {
     await page.getByTestId('chart-settings-button').click();
     const pieChartMenu = await page
@@ -92,7 +91,6 @@ test.describe('Charts', () => {
     expect(pieChartMenu).toMatchSnapshot('pie-chart-menu.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('change color scheme', async () => {
     await page.getByText('Color scheme').click();
     await page.getByText('Monochrome').click();
@@ -105,7 +103,6 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('purple-pie-chart.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('convert to bar chart', async () => {
     await page.getByTestId('chart-settings-button').click();
     await page.getByText('Chart type').click();
@@ -118,7 +115,6 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('bar-chart.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('bar chart menu', async () => {
     await page.getByTestId('chart-settings-button').click();
     const pieChartMenu = await page
@@ -128,13 +124,12 @@ test.describe('Charts', () => {
     expect(pieChartMenu).toMatchSnapshot('bar-chart-menu.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('swap axes', async () => {
     await page.getByText('label').click();
     await page.getByTestId('chart__settings__label__Column2').click();
 
     await page.getByTestId('chart-settings-button').click();
-    await page.getByText('value').click();
+    await page.getByRole('menuitem', { name: 'Value Column2' }).click();
     await page.getByTestId('chart__settings__value__Column1').click();
 
     const dataViewContent = await page
@@ -144,7 +139,6 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('swapped-bar-chart.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('convert to scatter chart', async () => {
     await page.getByTestId('chart-settings-button').click();
     await page.getByText('Chart type').click();
@@ -157,7 +151,6 @@ test.describe('Charts', () => {
     expect(dataViewContent).toMatchSnapshot('scatter-plot.png');
   });
 
-  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('scatter plot menu', async () => {
     await page.getByTestId('chart-settings-button').click();
     const pieChartMenu = await page
