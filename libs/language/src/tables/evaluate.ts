@@ -76,7 +76,8 @@ export const evaluateTableColumnIteratively = async (
           // eslint-disable-next-line no-await-in-loop
           yield evaluate(realm, column);
         }
-      }
+      },
+      rowCount
     );
 
     return Column.fromValues(cells);

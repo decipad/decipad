@@ -10,22 +10,25 @@ export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
 export const mapWithPrevious = async (
   realm: Realm,
   otherColumns: Map<string, ColumnLikeValue>,
-  iter: () => AsyncIterable<Value>
+  iter: () => AsyncIterable<Value>,
+  rowCount?: number
 ) => {
-  const ret: Value[] = [];
+  const ret: Value[] = new Array(rowCount);
 
   // mapWithPrevious can be called again during iter()
   // For example with nested `given`
   const savedPreviousRow = realm.previousRow;
   realm.previousRow = null;
 
+  let i = -1;
   for await (const result of iter()) {
+    i += 1;
     const previousRow = new Map<string | symbol, Value>();
     otherColumns.forEach((value, key) => {
       previousRow.set(key, value.values[ret.length]);
     });
 
-    ret.push(result);
+    ret[i] = result;
     previousRow.set(CURRENT_COLUMN_SYMBOL, result);
     realm.previousRow = previousRow;
   }
