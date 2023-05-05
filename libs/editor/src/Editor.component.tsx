@@ -10,6 +10,7 @@ import {
   EditorChangeContextProvider,
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useWindowListener } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
@@ -25,7 +26,6 @@ import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 export interface EditorProps {
   notebookId: string;
