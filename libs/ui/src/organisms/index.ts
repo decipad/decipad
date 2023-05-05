@@ -26,6 +26,7 @@ export { InlineMenu } from './InlineMenu/InlineMenu';
 export { InlineRowResult } from './InlineRowResult/InlineRowResult';
 export { LiveConnectionParams } from './LiveConnectionParams/LiveConnectionParams';
 export { MediaEmbed } from './MediaEmbed/MediaEmbed';
+export { MobileSidebar } from './MobileSidebar/MobileSidebar';
 export { NotebookListItem } from './NotebookListItem/NotebookListItem';
 export { NotebookInvitationPopUp } from './NotebookInvitationPopUp/NotebookInvitationPopUp';
 export { NotebookPublishingPopUp } from './NotebookPublishingPopUp/NotebookPublishingPopUp';
@@ -47,8 +48,10 @@ export { VariableEditorMenu } from './VariableEditorMenu/VariableEditorMenu';
 export { WorkspaceMembers } from './WorkspaceMembers/WorkspaceMembers';
 export type { WorkspaceMembersProps } from './WorkspaceMembers/WorkspaceMembers';
 export { WorkspaceMenu } from './WorkspaceMenu/WorkspaceMenu';
+export { WorkspaceLogo } from './WorkspaceLogo/WorkspaceLogo';
 export { WorkspaceNavigation } from './WorkspaceNavigation/WorkspaceNavigation';
 export { WorkspaceOptions } from './WorkspaceOptions/WorkspaceOptions';
 export { WorkspaceSelector } from './WorkspaceSelector/WorkspaceSelector';
+export { WorkspaceSwitcher } from './WorkspaceSwitcher/WorkspaceSwitcher';
 
 export * from './DataIntegration';

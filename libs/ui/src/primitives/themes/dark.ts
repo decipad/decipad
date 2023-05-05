@@ -120,6 +120,7 @@ export const theme: CssVariables = {
 
   iconColorDark: offBlack.hex,
   iconColorLight: offWhite.hex,
+  thumbColor: offWhite.hex,
 
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
@@ -157,6 +158,7 @@ export const theme: CssVariables = {
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
+  errorBlockAnnotationWarning: yellow200.hex,
   errorBlockError: red700.hex,
 
   errorPageGradientEnd: dark500.hex,
