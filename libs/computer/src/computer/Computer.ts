@@ -659,7 +659,8 @@ export class Computer {
         );
 
         // Topological sort shuffles the order of results, which is bad for tables whose
-        // columns were declared inline, so we need re-sort back to the initial order
+        // columns were declared inline, so we need re-sort back to the initial order. I
+        // hate this code. If anyone can think of a better way to rewrite it please do.
         const sortedResults = computeResults.map((res): IdentifiedResult => {
           if (res.type !== 'computer-result') return res;
           const { result, id } = res;
