@@ -29,16 +29,4 @@ test.describe('Dynamic sidebar', () => {
     );
     await expect(navBtns).toHaveCount(4);
   });
-
-  test('can search commands', async () => {
-    await page.getByTestId('dynamic-sidebar_nav').nth(0).click();
-    await expect(
-      page.locator('[data-testid="sidebar-menu-item-table"]')
-    ).toBeVisible();
-    await page.getByTestId('dynamic-sidebar__search').focus;
-    await page.keyboard.type('formula');
-    await expect(
-      page.locator('[data-testid="sidebar-menu-item-table"]')
-    ).toBeHidden();
-  });
 });

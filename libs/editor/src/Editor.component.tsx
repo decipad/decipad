@@ -25,6 +25,7 @@ import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export interface EditorProps {
   notebookId: string;
@@ -101,6 +102,8 @@ export const Editor = (props: EditorProps) => {
     return <EditorPlaceholder />;
   }
 
+  const DynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
+
   return (
     <EditorReadOnlyContext.Provider
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
@@ -124,7 +127,7 @@ export const Editor = (props: EditorProps) => {
                       history: true,
                     }}
                   >
-                    {!readOnly && <DynamicSidebar />}
+                    {!readOnly && DynamicSidebarEnabled && <DynamicSidebar />}
                     <InsidePlate {...props} containerRef={containerRef} />
                     <AddConnection />
                     <NotebookState
