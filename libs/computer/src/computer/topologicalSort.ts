@@ -61,10 +61,6 @@ const drawEdges = (
   // Filter out builtin functions etc.
   let edges = deps.flatMap((dep) => allNodes.get(dep)).filter(Boolean);
 
-  // if (node.entity === 'Table1::Column2') {
-  //   console.log(JSON.stringify(node.value.block));
-  // }
-
   const { entity } = node;
   if (entity != null) {
     edges = edges.filter(notSelf(entity)) as Node[];
