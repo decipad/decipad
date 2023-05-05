@@ -8,6 +8,7 @@ export const useAuthenticationState = () => {
 
   const userName = user?.self?.name || 'Me';
   const userEmail = session?.user?.email || 'me@example.com';
+  const userBio = user?.self?.description || '';
   const userId = 'me'; // TODO: fix user id
 
   const signOutCallback = useCallback(() => {
@@ -25,9 +26,10 @@ export const useAuthenticationState = () => {
         id: userId,
         name: userName,
         email: userEmail,
+        bio: userBio,
       },
       signOutCallback,
     }),
-    [userId, userName, userEmail, signOutCallback]
+    [userId, userName, userEmail, userBio, signOutCallback]
   );
 };

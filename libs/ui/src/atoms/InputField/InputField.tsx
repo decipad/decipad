@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { nanoid } from 'nanoid';
 import { cssVar, p14Regular, setCssVar, p13Medium } from '../../primitives';
+import { inputLabel } from '../../primitives/text';
 
 const inputStyles = css({
   padding: '12px',
@@ -22,11 +23,6 @@ const inputStylesSmall = css(inputStyles, {
   backgroundColor: cssVar('backgroundColor'),
 
   ...p13Medium,
-});
-
-const labelStyles = css(p13Medium, {
-  color: cssVar('weakTextColor'),
-  marginBottom: '8px',
 });
 
 type FieldType =
@@ -70,7 +66,7 @@ export const InputField = ({
 }: InputFieldProps): ReturnType<FC> => {
   const id = `input-${useState(nanoid)[0]}`;
   const labelEl = label ? (
-    <label htmlFor={id} css={labelStyles}>
+    <label htmlFor={id} css={inputLabel}>
       {label}
     </label>
   ) : null;
