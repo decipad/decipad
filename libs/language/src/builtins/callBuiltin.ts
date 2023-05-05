@@ -75,6 +75,34 @@ function callBuiltinAfterAutoconvert(
 
 const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
 
+function callBuiltinNoAutoconvert(
+  op: BuiltinSpec,
+  realm: Realm,
+  funcName: string,
+  _args: Value[],
+  argTypes: Type[],
+  returnType: Type
+): Value {
+  const args =
+    op.absoluteNumberInput && !returnType.unit
+      ? argsForAbsoluteNumberInput(_args, argTypes)
+      : _args;
+  return callBuiltinAfterAutoconvert(realm, funcName, op, args, argTypes);
+}
+
+function argsForAbsoluteNumberInput(args: Value[], argTypes: Type[]): Value[] {
+  return args.map((value, index) => {
+    const type = argTypes[index];
+    if (type.type === 'number') {
+      const data = value.getData();
+      if (data instanceof DeciNumber) {
+        return fromJS(convertToMultiplierUnit(data, type.unit));
+      }
+    }
+    return value;
+  });
+}
+
 export function callBuiltin(
   realm: Realm,
   funcName: string,
@@ -88,25 +116,25 @@ export function callBuiltin(
   );
 
   let stage = 0;
+  const autoConvert =
+    !!op.autoConvertArgs || (shouldAutoconvert(argTypes) && !op.noAutoconvert);
+  if (!autoConvert) {
+    return callBuiltinNoAutoconvert(
+      op,
+      realm,
+      funcName,
+      argsBeforeConvert,
+      argTypes,
+      returnType
+    );
+  }
   try {
-    const autoConvert =
-      !!op.autoConvertArgs ||
-      (!op.noAutoconvert && shouldAutoconvert(argTypes));
     let args = autoConvert
       ? autoconvertArguments(argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
-      args = args.map((value, index) => {
-        const type = argTypes[index];
-        if (type.type === 'number') {
-          const data = value.getData();
-          if (data instanceof DeciNumber) {
-            return fromJS(convertToMultiplierUnit(data, type.unit));
-          }
-        }
-        return value;
-      });
+      args = argsForAbsoluteNumberInput(args, argTypes);
     }
 
     stage += 1;

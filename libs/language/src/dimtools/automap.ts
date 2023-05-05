@@ -76,6 +76,12 @@ export const automapTypes = (
     }
   }
 };
+const typesWereNotReduced = (argTypes: Type[], reducedArgTypes: Type[]) => {
+  if (argTypes.length !== reducedArgTypes.length) {
+    return false;
+  }
+  return argTypes.every((t, i) => t === reducedArgTypes[i]);
+};
 
 // Extremely symmetrical with the above function
 export const automapValues = (
@@ -93,6 +99,10 @@ export const automapValues = (
       argTypes,
       expectedCardinalities
     );
+    if (typesWereNotReduced(argTypes, reducedArgTypes)) {
+      return mapFn(argValues, argTypes);
+    }
+
     const mapFnAndTypes = (values: Value.Value[]) =>
       mapFn(values, reducedArgTypes);
 
