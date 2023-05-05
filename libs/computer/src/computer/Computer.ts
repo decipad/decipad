@@ -61,6 +61,8 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
+import { TableColumn } from 'libs/language/src/parser/ast-types';
+import { zip as _zip, unzip } from 'lodash';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -656,6 +658,56 @@ export class Computer {
           this.computationRealm
         );
 
+        // Topological sort shuffles the order of results, which is bad for tables whose
+        // columns were declared inline, so we need re-sort back to the initial order
+        const sortedResults = computeResults.map((res): IdentifiedResult => {
+          if (res.type !== 'computer-result') return res;
+          const { result, id } = res;
+          if (result.type.kind !== 'table') return res;
+
+          // Find where the table was declared
+          const declaration = req.program.find((block) => block.id === id);
+
+          // Checking that declaration is a table
+          if (!declaration || declaration.type !== 'identified-block')
+            return res;
+          const table = declaration.block.args[0];
+          if (table.type !== 'table') return res;
+
+          const colNames = table.args
+            .filter((arg): arg is TableColumn => arg.type === 'table-column')
+            .map((col) => col.args[0].args[0]);
+
+          if (colNames.length === 0) return res;
+
+          const { value } = result;
+          if (!Array.isArray(value)) return res;
+
+          const sorted = _zip(
+            value,
+            result.type.columnNames,
+            result.type.columnTypes
+          ).sort(([, name1], [, name2]) => {
+            const indexA = colNames.indexOf(name1 as string);
+            const indexB = colNames.indexOf(name2 as string);
+            return indexA - indexB;
+          });
+          const [sortedValue, sortedColumnNames, sortedColumnTypes] =
+            unzip(sorted);
+
+          return {
+            ...res,
+            result: {
+              value: sortedValue as typeof value,
+              type: {
+                ...result.type,
+                columnNames: sortedColumnNames as string[],
+                columnTypes: sortedColumnTypes as SerializedType[],
+              },
+            },
+          };
+        });
+
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 
         for (const block of blocks) {
@@ -664,7 +716,7 @@ export class Computer {
           }
         }
 
-        updates.push(...computeResults);
+        updates.push(...sortedResults);
 
         return {
           blockResults: Object.fromEntries(

@@ -85,7 +85,7 @@ describe('concatenate', () => {
     });
   });
 
-  it.only('functor erros when given incorrect inputs whose order looks correct', () => {
+  it('functor erros when given incorrect inputs whose order looks correct', () => {
     const t1 = t.table({
       columnNames: ['str', 'num'],
       columnTypes: [t.string(), t.number()],
