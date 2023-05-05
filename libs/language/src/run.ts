@@ -55,6 +55,7 @@ interface RunAstOptions {
   ctx?: Context;
   throwOnError?: boolean;
   doNotValidateResults?: boolean;
+  doNotMaterialiseResults?: boolean;
 }
 
 interface RunAstResult {
@@ -69,6 +70,7 @@ export const runAST = async (
     ctx = makeContext({ externalData }),
     throwOnError,
     doNotValidateResults,
+    doNotMaterialiseResults,
   }: RunAstOptions = {}
 ): Promise<RunAstResult> => {
   const type = await inferBlock(block, ctx);
@@ -78,7 +80,15 @@ export const runAST = async (
     throw new TypeError(`Type error: ${JSON.stringify(erroredType)}`);
   }
 
-  const results = await run([block], [0], new Realm(ctx));
+  const results = await run(
+    [block],
+    [0],
+    new Realm(ctx),
+    doNotMaterialiseResults
+  );
+  if (doNotMaterialiseResults) {
+    return { type, value: results[0] };
+  }
   const [value] = await Promise.all(results.map(materializeOneResult));
 
   if (!doNotValidateResults) {

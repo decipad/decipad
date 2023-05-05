@@ -13,13 +13,17 @@ import { materializeOneResult } from '../utils/materializeOneResult';
 export const run = async (
   program: AST.Block[],
   desiredTargets: Array<string | number | [number, number]>,
-  realm?: Realm
+  realm?: Realm,
+  doNotMaterialiseResults?: boolean
 ): Promise<Interpreter.OneResult[]> => {
   realm = realm ?? new Realm(await inferProgram(program));
 
   return pSeries(
     (await evaluateTargets(program, desiredTargets, realm)).map(
-      (v) => async () => materializeOneResult(v.getData())
+      (v) => async () =>
+        doNotMaterialiseResults
+          ? v.getData()
+          : materializeOneResult(v.getData())
     )
   );
 };
