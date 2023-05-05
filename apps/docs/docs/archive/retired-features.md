@@ -1,6 +1,7 @@
 ---
 sidebar_position: 13
 sidebar_class_name: hide-from-sidebar
+draft: true
 ---
 
 # Retired features

@@ -1,5 +1,6 @@
 ---
 sidebar_position: 12
+draft: true
 ---
 
 # Formulas for Table Columns

@@ -1,6 +1,8 @@
 ---
 sidebar_position: 20
+draft: true
 ---
+
 # Formulas for Dates
 
 These are built-in formulas that can help you operate on dates.
@@ -9,7 +11,7 @@ These are built-in formulas that can help you operate on dates.
 
 **Syntax:** `max(Column)`
 
-**Example:** 
+**Example:**
 
 `max([date(2050-Jan-01), date(2025-Jun-01)])`
 
@@ -19,7 +21,7 @@ These are built-in formulas that can help you operate on dates.
 
 **Syntax:** `min(Column)`
 
-**Example:** 
+**Example:**
 
 `min([date(2050-Jan-01), date(2025-Jun-01)])`
 
@@ -31,7 +33,7 @@ This operator allows you to check whether a certain range contains a specific da
 
 **Syntax:** `[Range] contains [Date]`
 
-**Example:** 
+**Example:**
 
 `Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
 
@@ -44,7 +46,6 @@ Use the `pick()` formula to extract the year, month, or day from a given date.
 **Syntax:** `pick(Date, [year/month/day])`
 
 **Example:** `pick(date(2050-Jan-01), year)`
-
 
 ## Control a date precision - round()
 

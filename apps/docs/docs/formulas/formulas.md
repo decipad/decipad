@@ -1,6 +1,7 @@
 ---
 sidebar_position: 80
 sidebar_class_name: formula-icon
+draft: true
 ---
 
 # Formulas

@@ -1,5 +1,6 @@
 ---
 sidebar_position: 320
+draft: true
 ---
 
 # Define a Decision Table

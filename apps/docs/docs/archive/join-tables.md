@@ -1,5 +1,6 @@
 ---
 sidebar_position: 440
+draft: true
 ---
 
 # Join Tables
