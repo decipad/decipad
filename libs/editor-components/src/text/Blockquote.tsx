@@ -1,4 +1,8 @@
-import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
+import {
+  COLUMN_KINDS,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import {
   assertElementType,
   isDragAndDropHorizontal,
@@ -28,6 +32,7 @@ export const Blockquote: PlateComponent = ({
       blockKind="blockquote"
       element={element}
       getAxis={getAxis}
+      accept={isHorizontal ? COLUMN_KINDS : undefined}
       onDrop={onDrop}
       {...turnIntoProps}
       {...attributes}
