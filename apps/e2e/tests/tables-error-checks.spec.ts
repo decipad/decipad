@@ -57,7 +57,7 @@ test.describe('Number Parcing Checks', () => {
     await page.waitForTimeout(Timeouts.syncDelay);
   });
 
-  test('Create table', async () => {
+  test('create table', async () => {
     await createTable(page);
     await writeInTable(page, 'Thousand', 1, 0);
     expect(await getFromTable(page, 1, 0)).toBe('Thousand');
