@@ -1,5 +1,4 @@
 import { ComponentProps, useMemo } from 'react';
-import { once } from 'ramda';
 import {
   ELEMENT_PLOT,
   PlateComponent,
@@ -20,11 +19,8 @@ const DEFAULT_TITLE = 'Plot';
 type PlotBlockProps = ComponentProps<typeof PlotBlock>;
 type PlotParamsProps = PlotBlockProps['plotParams'];
 
-const initialize = once(() => initializeVega());
-
 const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
-  initialize();
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
   const plot = usePlot(element);
