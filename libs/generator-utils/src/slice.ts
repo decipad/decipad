@@ -6,10 +6,7 @@ export const slice = async function* slice<T>(
   let n = -1;
   for await (const v of gen) {
     n += 1;
-    if (n === end) {
-      break;
-    }
-    if (n >= start) {
+    if (n >= start && n < end) {
       yield v;
     }
   }
