@@ -14,7 +14,6 @@ import {
   usePathMutatorCallback,
 } from '@decipad/editor-utils';
 import { usePlot } from './utils/usePlot';
-import { initializeVega } from './initializeVega';
 
 const DEFAULT_TITLE = 'Plot';
 
