@@ -112,6 +112,7 @@ export const listOperators: Record<string, BuiltinSpec> = {
     noAutoconvert: true,
     fnValues: ([a]) =>
       Column.fromGenerator(() => {
+        console.log('stepgrowth gen', a);
         let previous = ZERO;
         return map(getColumnLike(a).values(), async (item) => {
           console.log('previous', previous.toString());

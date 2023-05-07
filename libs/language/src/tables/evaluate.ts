@@ -33,23 +33,28 @@ export const usesRecursion = (expr: AST.Expression) => {
   return result;
 };
 
+const isTableColumnIterable = (
+  column: AST.Expression,
+  iterableTableColumns: Map<string, ColumnLikeValue>
+): boolean =>
+  refersToOtherColumnsByName(column, iterableTableColumns) ||
+  usesRecursion(column);
+
 export const evaluateTableColumn = async (
   columnName: string,
   realm: Realm,
-  tableColumns: Map<string, ColumnLikeValue>,
+  iterableTableColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
-  rowCount?: number
+  rowCount?: number,
+  isIterable?: boolean
 ): Promise<ColumnLikeValue> => {
   console.log('evaluateTableColumn', columnName);
-  if (
-    refersToOtherColumnsByName(column, tableColumns) ||
-    usesRecursion(column)
-  ) {
+  if (isIterable) {
     return evaluateTableColumnIteratively(
       columnName,
       realm,
-      tableColumns,
+      iterableTableColumns,
       column,
       rowCount
     );
@@ -120,7 +125,7 @@ export const evaluateTable = async (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {
-  const tableColumns = new Map<string, ColumnLikeValue>();
+  const iterableTableColumns = new Map<string, ColumnLikeValue>();
   const {
     args: [tName, ...items],
   } = table;
@@ -132,10 +137,17 @@ export const evaluateTable = async (
 
   let tableLength: number | undefined;
   return realm.withPush(async () => {
-    const addColumn = async (name: string, value: ColumnLikeValue) => {
+    const addColumn = async (
+      name: string,
+      value: ColumnLikeValue,
+      iterable: boolean
+    ) => {
+      console.log('add column', name, iterable);
       tableLength ??= await value.rowCount();
 
-      tableColumns.set(name, value);
+      if (iterable) {
+        iterableTableColumns.set(name, value);
+      }
       realm.stack.setNamespaced(
         [tableName, name],
         value,
@@ -155,18 +167,22 @@ export const evaluateTable = async (
           continue;
         }
 
+        const otherIterableColumns = new Map(iterableTableColumns);
+
+        const isIterable = isTableColumnIterable(column, otherIterableColumns);
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
           colName,
           realm,
-          new Map(tableColumns),
+          otherIterableColumns,
           column,
           indexName,
-          tableLength
+          tableLength,
+          isIterable
         );
 
         // eslint-disable-next-line no-await-in-loop
-        await addColumn(colName, columnData);
+        await addColumn(colName, columnData, isIterable);
         console.log('<<<<<<< done processing column ', colName);
       } else if (item.type === 'table-spread') {
         throw new Error('unreachable retired feature');
