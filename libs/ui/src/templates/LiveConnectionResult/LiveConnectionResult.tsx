@@ -1,6 +1,5 @@
 import { Result } from '@decipad/computer';
 import {
-  ELEMENT_LIVE_QUERY,
   LiveConnectionElement,
   LiveDataSetElement,
   LiveQueryElement,
@@ -48,7 +47,7 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
       <div
         css={[
           css(code),
-          element.type === ELEMENT_LIVE_QUERY ? isDataSetResult : undefined,
+          //element.type === ELEMENT_LIVE_QUERY ? isDataSetResult : undefined,
           !store.dbOptions.showResults ? hideResults : undefined,
         ]}
       >
