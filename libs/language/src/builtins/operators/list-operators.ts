@@ -114,8 +114,11 @@ export const listOperators: Record<string, BuiltinSpec> = {
       Column.fromGenerator(() => {
         let previous = ZERO;
         return map(getColumnLike(a).values(), async (item) => {
+          console.log('previous', previous.toString());
           const current = getInstanceof(await item.getData(), DeciNumber);
+          console.log('current', current.toString());
           const next = current.sub(previous);
+          console.log('next', next.toString());
           previous = current;
           return Scalar.fromValue(next);
         });

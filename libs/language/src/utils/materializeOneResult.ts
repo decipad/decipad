@@ -1,5 +1,6 @@
 import { all, map } from '@decipad/generator-utils';
 import type { PromiseOrType } from '@decipad/utils';
+import pSeries from 'p-series';
 import type { ResultGenerator } from '../interpreter/interpreter-types';
 import type { OneResult } from '../result';
 
@@ -8,7 +9,9 @@ export const materializeOneResult = async (
 ): Promise<OneResult> => {
   const result = await _result;
   if (Array.isArray(result)) {
-    return Promise.all(result.map(materializeOneResult)) as Promise<OneResult>;
+    // this has to be series because the language runtime is not prepared
+    // for real concurrency
+    return pSeries(result.map((r) => async () => materializeOneResult(r)));
   }
   if (typeof result === 'function') {
     const gen = result as ResultGenerator;

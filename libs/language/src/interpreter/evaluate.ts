@@ -32,7 +32,7 @@ import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
 import { getDependencies } from '../dependencies/getDependencies';
-import { CURRENT_COLUMN_SYMBOL } from './previous';
+import { CURRENT_COLUMN_SYMBOL } from './consts';
 
 // Gets a single value from an expanded AST.
 
@@ -124,7 +124,9 @@ async function internalEvaluate(
         if (previousValue) {
           return previousValue;
         } else {
-          throw new Error('Column name does not exist.');
+          throw new Error(
+            `Column name ${columnName.toString()} does not exist.`
+          );
         }
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));

@@ -5,6 +5,21 @@ import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
 import { getDefined } from '../utils';
 import { ExpressionCache } from '../expression-cache';
 
+async function* withPushGen<T>(
+  realm: Realm,
+  wrapper: () => AsyncGenerator<T>
+): AsyncGenerator<T> {
+  const parentExpressionCache = realm.expressionCache;
+  realm.expressionCache = new ExpressionCache(parentExpressionCache);
+  try {
+    for await (const v of wrapper()) {
+      yield v;
+    }
+  } finally {
+    realm.expressionCache = parentExpressionCache;
+  }
+}
+
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
 // contains a stack of variables and a map of
@@ -12,7 +27,7 @@ import { ExpressionCache } from '../expression-cache';
 export class Realm {
   stack = new Stack<Value>(undefined, tableItemsToTable, tableToTableItems);
   functions = new Map<string, AST.FunctionDefinition>();
-  previousRow: Map<string | symbol, Value> | null = null;
+  previousRow: ReadonlyMap<string | symbol, Value | undefined> | null = null;
   inferContext: Context;
   previousStatementValue?: Value;
   statementId?: string;
@@ -44,6 +59,10 @@ export class Realm {
     } finally {
       this.expressionCache = parentExpressionCache;
     }
+  }
+
+  withPushGen<T>(wrapper: () => AsyncGenerator<T>): AsyncGenerator<T> {
+    return this.stack.withPushGen(() => withPushGen(this, wrapper));
   }
 
   async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {

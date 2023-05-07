@@ -1,8 +1,10 @@
+/* eslint-disable no-await-in-loop */
 import { getDefined } from '@decipad/utils';
+import pSeries from 'p-series';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
 import { Column, ColumnLikeValue, Row, Table, Value } from '../value';
-import { mapWithPrevious } from '../interpreter/previous';
+import { CURRENT_COLUMN_SYMBOL } from '../interpreter/consts';
 import {
   walkAst,
   getIdentifierString,
@@ -26,27 +28,34 @@ export const usesRecursion = (expr: AST.Expression) => {
     }
   });
 
+  console.log('usesRecursion', result);
+
   return result;
 };
 
 export const evaluateTableColumn = async (
+  columnName: string,
   realm: Realm,
   tableColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
 ): Promise<ColumnLikeValue> => {
+  console.log('evaluateTableColumn', columnName);
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
     usesRecursion(column)
   ) {
     return evaluateTableColumnIteratively(
+      columnName,
       realm,
       tableColumns,
       column,
-      rowCount ?? 1
+      rowCount
     );
   }
+
+  console.log('NOT');
 
   // Evaluate the column as a whole
   return coerceTableColumnIndices(
@@ -57,31 +66,55 @@ export const evaluateTableColumn = async (
   );
 };
 
-export const evaluateTableColumnIteratively = async (
-  realm: Realm,
-  otherColumns: Map<string, ColumnLikeValue>,
-  column: AST.Expression,
-  rowCount: number
-): Promise<ColumnLikeValue> =>
-  realm.withPush(async () => {
-    const cells = await mapWithPrevious(
-      realm,
-      otherColumns,
-      async function* mapper() {
-        for (let index = 0; index < rowCount; index++) {
-          // Make other cells available
-          for (const [otherColName, otherCol] of otherColumns) {
-            // eslint-disable-next-line no-await-in-loop
-            realm.stack.set(otherColName, await otherCol.atIndex(index));
-          }
-          // eslint-disable-next-line no-await-in-loop
-          yield evaluate(realm, column);
-        }
-      }
-    );
+type ColumnNameAndValue = [string | symbol, Value];
 
-    return Column.fromValues(cells);
-  });
+const columnNameAndValues = async (
+  [colName, colValue]: [string | symbol, ColumnLikeValue],
+  row: number
+): Promise<ColumnNameAndValue | undefined> => {
+  if (colName !== CURRENT_COLUMN_SYMBOL) {
+    return [colName, (await colValue.atIndex(row)) as Value];
+  }
+  return undefined;
+};
+
+export const evaluateTableColumnIteratively = (
+  colName: string,
+  realm: Realm,
+  otherColumns: Map<string | symbol, ColumnLikeValue>,
+  column: AST.Expression,
+  rowCount = 1
+): ColumnLikeValue => {
+  console.log(`>>>>>> evaluateTableColumnIteratively ${colName}`);
+  return Column.fromGenerator(() =>
+    realm.withPushGen(async function* generateColumn() {
+      console.log(`>>>>>> evaluateTableColumnIteratively gen ${colName}`);
+      const savedPreviousRow = realm.previousRow;
+
+      for (let index = 0; index < rowCount; index++) {
+        const otherColumnValues = (
+          await pSeries(
+            Array.from(otherColumns.entries()).map(
+              (col) => async () => columnNameAndValues(col, index)
+            )
+          )
+        ).filter(Boolean) as ColumnNameAndValue[];
+        for (const [otherColumnName, otherColumnValue] of otherColumnValues) {
+          realm.stack.set(otherColumnName as string, otherColumnValue);
+        }
+        const value = await evaluate(realm, column);
+        const previousRow = new Map(otherColumnValues);
+        previousRow.set(CURRENT_COLUMN_SYMBOL, value);
+        realm.previousRow = previousRow;
+
+        yield value;
+      }
+
+      realm.previousRow = savedPreviousRow;
+      console.log(`<<<<<<< evaluateTableColumnIteratively${colName}`);
+    })
+  );
+};
 
 export const evaluateTable = async (
   realm: Realm,
@@ -115,6 +148,7 @@ export const evaluateTable = async (
       if (item.type === 'table-column') {
         const [def, column] = item.args;
         const colName = getIdentifierString(def);
+        console.log('>>>>>> processing column ', colName);
 
         if (!shouldEvaluate(realm, tableName, colName)) {
           // Avoid differing type and value
@@ -123,8 +157,9 @@ export const evaluateTable = async (
 
         // eslint-disable-next-line no-await-in-loop
         const columnData = await evaluateTableColumn(
+          colName,
           realm,
-          tableColumns,
+          new Map(tableColumns),
           column,
           indexName,
           tableLength
@@ -132,6 +167,7 @@ export const evaluateTable = async (
 
         // eslint-disable-next-line no-await-in-loop
         await addColumn(colName, columnData);
+        console.log('<<<<<<< done processing column ', colName);
       } else if (item.type === 'table-spread') {
         throw new Error('unreachable retired feature');
       } else {

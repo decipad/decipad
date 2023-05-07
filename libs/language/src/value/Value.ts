@@ -294,20 +294,20 @@ export class GeneratorColumn implements ColumnLikeValue {
       this.memo != null &&
       (end < this.memo.length || !getDefined(this.partialMemo))
     ) {
-      return slice(from(this.memo), start, end);
+      return from(this.memo.slice(start, end));
     }
-    return slice(
-      memoizing(
-        this.gen(),
-        (all, partial) => {
-          this.memo = all;
-          this.partialMemo = partial;
-        },
-        MAX_GENERATOR_MEMO_ELEMENTS
-      ),
-      start,
-      end
+    this.memo = [];
+    this.partialMemo = true;
+    const gen = memoizing(
+      this.gen(),
+      this.memo,
+      (all, partial) => {
+        this.memo = all;
+        this.partialMemo = partial;
+      },
+      MAX_GENERATOR_MEMO_ELEMENTS
     );
+    return start === 0 && end === Infinity ? gen : slice(gen, start, end);
   }
 
   static fromGenerator(

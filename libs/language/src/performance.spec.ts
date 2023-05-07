@@ -92,6 +92,7 @@ const createProgram = (op: string): AST.Block => ({
     },
   ],
 });
+
 describe('language performance', () => {
   it.each(OPS)('performs', async (op) => {
     const columnValues: Result = {
@@ -117,7 +118,7 @@ describe('language performance', () => {
     const startTime = Date.now();
     const r = await runAST(program, {
       externalData,
-      doNotMaterialiseResults: true,
+      // doNotMaterialiseResults: true,
       doNotValidateResults: true,
     });
     const timeSpan = Date.now() - startTime;
@@ -134,6 +135,9 @@ describe('language performance', () => {
       throw new Error('Expected result to be table');
     }
     expect(result.value).toHaveLength(3);
+    for (const colValue of result.value as Array<unknown>) {
+      expect(colValue).toHaveLength(TEST_COLUMN_LENGTH);
+    }
 
     // validate the time
     const rowPerSec = (TEST_COLUMN_LENGTH / timeSpan) * 1000;

@@ -121,5 +121,7 @@ export function refersToOtherColumnsByName(
     }
   });
 
+  console.log('isReferringToOtherColumnByName', isReferringToOtherColumnByName);
+
   return isReferringToOtherColumnByName;
 }

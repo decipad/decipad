@@ -3,6 +3,9 @@ export const slice = async function* slice<T>(
   start: number,
   end: number
 ): AsyncGenerator<T> {
+  // if (start === 0 && end === Infinity) {
+  //   return gen;
+  // }
   let n = -1;
   for await (const v of gen) {
     n += 1;

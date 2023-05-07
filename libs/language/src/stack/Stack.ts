@@ -28,6 +28,21 @@ export type StackNamespaceRetrieverHackForTypesystemTables<T> = (
   container: T
 ) => T;
 
+async function* withPushGen<T>(
+  stack: Stack<unknown>,
+  wrapper: () => AsyncGenerator<T>
+): AsyncGenerator<T> {
+  stack.temporaryScopes.push(new Map());
+
+  try {
+    for await (const v of wrapper()) {
+      yield v;
+    }
+  } finally {
+    getDefined(stack.temporaryScopes.pop());
+  }
+}
+
 /**
  * Holds scopes, which are maps of variable names to things like Type,
  * Value or whatever!
@@ -45,7 +60,7 @@ export class Stack<T> {
   /** Current function scope. Cannot be lexically nested */
   private functionScope: Map<string, Map<string, T>> | undefined = undefined;
   /** Non-call scopes that can be pushed and popped. Used within tables for storing column names */
-  private temporaryScopes: Map<string, Map<string, T>>[] = [];
+  temporaryScopes: Map<string, Map<string, T>>[] = [];
   private namespaceJoiner: StackNamespaceJoiner<T>;
   private namespaceSplitter: StackNamespaceSplitter<T>;
   private namespaceRetriever: StackNamespaceRetrieverHackForTypesystemTables<T>;
@@ -283,6 +298,10 @@ export class Stack<T> {
     } finally {
       getDefined(this.temporaryScopes.pop());
     }
+  }
+
+  withPushGen<T>(wrapper: () => AsyncGenerator<T>): AsyncGenerator<T> {
+    return withPushGen<T>(this as Stack<unknown>, wrapper) as AsyncGenerator<T>;
   }
 
   async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
