@@ -13,9 +13,9 @@ import { editorLayout } from '../../styles';
 import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
 
 const blockStyles = css({
-  position: 'absolute',
-  paddingTop: '60px',
-  maxWidth: '500px',
+  width: '100%',
+  maxWidth: '580px',
+  margin: '0 auto',
   display: 'grid',
   gridTemplateRows: '32px',
   gridTemplateColumns: `min(100%, ${editorLayout.slimBlockWidth}px)`,

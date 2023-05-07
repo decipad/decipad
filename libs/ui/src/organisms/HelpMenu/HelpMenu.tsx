@@ -20,6 +20,7 @@ import {
   Chat,
   LightBulb,
 } from '../../icons';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
@@ -187,6 +188,7 @@ export const HelpMenu = ({
 }: HelpMenuProps) => {
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
+  const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
   return (
     <MenuList
@@ -197,7 +199,7 @@ export const HelpMenu = ({
           css={[
             helpMenuStyles,
             hideOnPrint,
-            location.pathname.includes('/w/')
+            location.pathname.includes('/w/') || !isDynamicSidebarEnabled
               ? { right: '16px' }
               : { right: '416px' },
           ]}

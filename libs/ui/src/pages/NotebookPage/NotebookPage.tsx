@@ -9,7 +9,7 @@ const styles = css({
   alignContent: 'start',
 
   [mobileQuery]: {
-    padding: '0 24px',
+    padding: '0',
   },
 });
 
@@ -23,7 +23,7 @@ const notebookStyles = css({
   gridTemplateColumns: `minmax(100%, ${editorLayout.wideBlockWidth}px)`,
   justifyContent: 'center',
   [smallScreenQuery]: {
-    paddingTop: '24px',
+    padding: '24px',
   },
 });
 
@@ -42,15 +42,11 @@ interface NotebookPageProps {
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
-  // notebookIcon,
   notebook,
 }) => {
   return (
     <article css={styles}>
-      <main css={notebookStyles}>
-        {/* {notebookIcon} */}
-        {notebook}
-      </main>
+      <main css={notebookStyles}>{notebook}</main>
       {topbar && <header css={headerStyles}>{topbar}</header>}
     </article>
   );

@@ -21,6 +21,7 @@ import { css } from '@emotion/react';
 import { getNode, isElement } from '@udecode/plate';
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+
 import {
   EditorChangeContext,
   useComputer,
@@ -118,14 +119,16 @@ export const DynamicSidebar = () => {
         </div>
 
         <div css={dynamic_sidebar__items}>
-          <input
-            type="text"
-            data-testid="dynamic-sidebar__search"
-            css={dynamic_sidebar__search}
-            placeholder="Search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+          {view !== 'Settings' && (
+            <input
+              type="text"
+              data-testid="dynamic-sidebar__search"
+              css={dynamic_sidebar__search}
+              placeholder="Search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          )}
 
           {view === 'Modelling' && (
             <Modelling
