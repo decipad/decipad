@@ -31,6 +31,7 @@ test.describe('Number Parcing Checks', () => {
   });
 
   // can't make copy and paste work on our tests
+  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('copy google sheet table', async () => {
     url = await page.url();
     await page.goto(
