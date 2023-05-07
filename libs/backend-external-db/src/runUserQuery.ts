@@ -3,6 +3,14 @@ import { Knex } from 'knex';
 import { createDatabaseClient } from './createDatabaseClient';
 import { rowsToColumns } from './rowsToColumns';
 
+export interface Range {
+  start: number;
+  end: number;
+}
+
+const isCompleteRange = (range: Range): boolean =>
+  range.start === 0 && range.end === Infinity;
+
 const parseResponse = (resp: unknown, clientConfig: Knex.Config): unknown => {
   switch (clientConfig.client) {
     case 'pg':
@@ -19,7 +27,23 @@ const parseResponse = (resp: unknown, clientConfig: Knex.Config): unknown => {
   return resp;
 };
 
-export const runUserQuery = async (url: string, query: string) => {
+const rangeReply = (resp: unknown, range: Range) => {
+  if (isCompleteRange(range)) {
+    return resp;
+  }
+  if (Array.isArray(resp)) {
+    return resp.slice(range.start, range.end);
+  }
+  // eslint-disable-next-line no-console
+  console.error(resp);
+  throw new Error(`Unexpected on-array return of type ${typeof resp}`);
+};
+
+export const runUserQuery = async (
+  url: string,
+  query: string,
+  range: Range
+) => {
   const [client, clientConfig] = createDatabaseClient(url);
   let response;
   try {
@@ -29,5 +53,5 @@ export const runUserQuery = async (url: string, query: string) => {
   } finally {
     await client.destroy();
   }
-  return parseResponse(response, clientConfig);
+  return rangeReply(parseResponse(response, clientConfig), range);
 };

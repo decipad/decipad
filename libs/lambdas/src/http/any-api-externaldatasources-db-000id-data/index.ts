@@ -38,6 +38,12 @@ export const handler = handle(async (event) => {
   if (event.isBase64Encoded && requestBody) {
     requestBody = Buffer.from(requestBody, 'base64').toString('utf8');
   }
+
+  const resultRange = {
+    start: event.queryStringParameters?.start ?? 0,
+    end: event.queryStringParameters?.end ?? Infinity,
+  };
+
   return {
     statusCode: 200,
     headers: {
@@ -45,7 +51,10 @@ export const handler = handle(async (event) => {
     },
     body: JSON.stringify(
       requestBody
-        ? await runUserQuery(externalDataSource.externalId, requestBody)
+        ? await runUserQuery(externalDataSource.externalId, requestBody, {
+            start: Number(resultRange.start),
+            end: Number(resultRange.end),
+          })
         : {
             url: app().urlBase + event.rawPath,
             ...(await pingDatabase(externalDataSource.externalId)),
