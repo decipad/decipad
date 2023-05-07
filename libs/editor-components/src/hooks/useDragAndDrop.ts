@@ -4,6 +4,8 @@ import { wrapIntoColumns } from '@decipad/editor-utils';
 import { findNode, moveNodes, withoutNormalizing } from '@udecode/plate';
 import { ComponentProps, useCallback } from 'react';
 import { Path } from 'slate';
+import { DropTargetMonitor } from 'react-dnd';
+import { Axis, DragItemNode } from '../utils/useDnd';
 
 interface useDragAndDropGetAxisProps {
   isHorizontal?: boolean;
@@ -18,7 +20,7 @@ interface useDragAndDropOnDropProps {
 export const useDragAndDropGetAxis = ({
   isHorizontal,
 }: useDragAndDropGetAxisProps) => {
-  return useCallback<
+  const getAxis = useCallback<
     NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
   >(
     (_, monitor) => ({
@@ -29,6 +31,11 @@ export const useDragAndDropGetAxis = ({
     }),
     [isHorizontal]
   );
+
+  return getAxis as (
+    item: DragItemNode,
+    monitor: DropTargetMonitor<DragItemNode, unknown>
+  ) => Axis;
 };
 
 export const useDragAndDropOnDrop = ({
