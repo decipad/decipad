@@ -5,8 +5,12 @@ import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+  ELEMENT_LIVE_QUERY,
+  ELEMENT_LIVE_QUERY_QUERY,
+  ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   LiveConnectionVarNameElement,
   LiveDataSetVarNameElement,
+  LiveQueryElement,
 } from '@decipad/editor-types';
 import {
   assertElementType,
@@ -102,8 +106,35 @@ export const createLiveDataSetPlugin = createTPluginFactory({
                 { at: [...path, 1] }
               );
           }
-          if (element.children.length > 1) {
-            return () => removeNodes(editor, { at: [...path, 1] });
+
+          if (element.children.length < 2) {
+            return () =>
+              insertNodes<LiveQueryElement>(
+                editor,
+                {
+                  type: ELEMENT_LIVE_QUERY,
+                  id: nanoid(),
+                  connectionBlockId: element.id,
+                  columnTypeCoercions: {},
+                  children: [
+                    {
+                      type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+                      id: nanoid(),
+                      children: [{ text: '' }],
+                    },
+                    {
+                      type: ELEMENT_LIVE_QUERY_QUERY,
+                      id: nanoid(),
+                      children: [{ text: 'SELECT 1 + 1 as result' }],
+                    },
+                  ],
+                },
+                { at: [...path, 1] }
+              );
+          }
+
+          if (element.children.length > 2) {
+            return () => removeNodes(editor, { at: [...path, 2] });
           }
           return false;
         },

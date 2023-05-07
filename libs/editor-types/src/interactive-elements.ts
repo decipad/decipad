@@ -91,8 +91,14 @@ export interface LiveDataSetElement extends BaseElement {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   jsonPath?: string;
   delimiter?: string;
-  children: [LiveDataSetVarNameElement];
-  liveQuery?: LiveQueryElement;
+  children: [LiveDataSetVarNameElement, LiveQueryElement]; // hide results
+  //usar context isVisible // toggle visibility on document
+  //liveQuery: LiveQueryElement;
+}
+
+export interface LiveDataSetQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
 }
 
 // Live Query
@@ -100,11 +106,13 @@ export interface LiveDataSetElement extends BaseElement {
 export interface LiveQueryVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
   children: [PlainText];
+  isHidden?: boolean;
 }
 
 export interface LiveQueryQueryElement extends BaseElement {
   type: typeof ELEMENT_LIVE_QUERY_QUERY;
   children: [PlainText];
+  isHidden?: boolean;
 }
 
 export interface LiveQueryElement extends BaseElement {

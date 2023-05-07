@@ -1,10 +1,12 @@
 import { Result } from '@decipad/computer';
 import {
+  ELEMENT_LIVE_QUERY,
   LiveConnectionElement,
   LiveDataSetElement,
   LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
+import { useConnectionStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
@@ -12,6 +14,15 @@ import { ImportTableRowControls } from '../../molecules';
 import { CodeResult, DatabaseConnection } from '../../organisms';
 import { code } from '../../primitives';
 import { isDatabaseConnection } from '../../utils/isDatabaseConnection';
+
+// to compensate the default padding from each block
+const isDataSetResult = css({
+  marginTop: '-40px',
+});
+
+const hideResults = css({
+  display: 'none',
+});
 
 interface LiveConnectionResultProps {
   result: Result.Result;
@@ -28,11 +39,19 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   onChangeColumnType = noop,
   element,
 }) => {
+  const store = useConnectionStore();
+
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : (
     result && (
-      <div css={css(code)}>
+      <div
+        css={[
+          css(code),
+          element.type === ELEMENT_LIVE_QUERY ? isDataSetResult : undefined,
+          !store.dbOptions.showResults ? hideResults : undefined,
+        ]}
+      >
         <CodeResult
           type={result.type}
           value={result.value}

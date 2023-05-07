@@ -172,12 +172,12 @@ export const AddConnection: FC = () => {
       );
     }
   }, [
-    computer,
-    editor,
     session.status,
     store,
-    liveConnections,
+    editor,
+    computer,
     connectionTitle,
+    liveConnections,
   ]);
 
   const currentQuery = useMemo(() => {
@@ -186,7 +186,7 @@ export const AddConnection: FC = () => {
       match: { id: store.dbOptions.existingConn.id },
     });
 
-    return node ? (node[0] as LiveDataSetElement).liveQuery : undefined;
+    return node ? (node[0] as LiveDataSetElement).children[1] : undefined;
   }, [store, editor]);
 
   return (

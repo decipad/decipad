@@ -1,15 +1,15 @@
 import { Computer } from '@decipad/computer';
 import { insertExternalData } from '@decipad/editor-components';
 import {
-  ELEMENT_LIVE_QUERY,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-  LiveQueryElement,
   MyEditor,
   ImportElementSource,
   LiveDataSetElement,
   ELEMENT_LIVE_DATASET,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+  ELEMENT_LIVE_QUERY,
+  LiveQueryElement,
 } from '@decipad/editor-types';
 import {
   insertNodes,
@@ -23,12 +23,13 @@ import { getDefined, noop, timeout } from '@decipad/utils';
 import {
   findNode,
   nanoid,
-  TEditor,
   isCollapsed,
   withoutNormalizing,
+  setNodes,
+  TEditor,
+  getChildren,
 } from '@udecode/plate';
 import { needsToCreateExternalData } from 'libs/editor-components/src/utils/needsToCreateExternalData';
-import { clone } from 'lodash';
 import { Path } from 'slate';
 
 export interface InsertLiveConnectionProps {
@@ -40,27 +41,27 @@ export interface InsertLiveConnectionProps {
   connectionName?: string;
 }
 
-const getInitialLiveQueryElement = (
-  blockId: string | undefined,
-  varName: string | undefined
-): LiveQueryElement => ({
-  type: ELEMENT_LIVE_QUERY,
-  id: nanoid(),
-  connectionBlockId: blockId,
-  columnTypeCoercions: {},
-  children: [
-    {
-      type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-      id: nanoid(),
-      children: [{ text: varName ?? '' }],
-    },
-    {
-      type: ELEMENT_LIVE_QUERY_QUERY,
-      id: nanoid(),
-      children: [{ text: 'SELECT 1 + 1 as result' }],
-    },
-  ],
-});
+// const getInitialLiveQueryElement = (
+//   blockId: string | undefined,
+//   varName: string | undefined
+// ): LiveQueryElement => ({
+//   type: ELEMENT_LIVE_QUERY,
+//   id: nanoid(),
+//   connectionBlockId: blockId,
+//   columnTypeCoercions: {},
+//   children: [
+//     {
+//       type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+//       id: nanoid(),
+//       children: [{ text: varName ?? '' }],
+//     },
+//     {
+//       type: ELEMENT_LIVE_QUERY_QUERY,
+//       id: nanoid(),
+//       children: [{ text: 'SELECT 1 + 1 as result' }],
+//     },
+//   ],
+//  });
 
 export const addQueryToLiveDataSet = (
   editor: TEditor,
@@ -68,21 +69,31 @@ export const addQueryToLiveDataSet = (
   connectionBlockId?: string,
   query?: string
 ): void => {
-  const varName = getAvailableIdentifier('LiveQuery', 1);
-  const liveQuery = clone(
-    getInitialLiveQueryElement(connectionBlockId, varName)
-  );
-  if (query) {
-    liveQuery.children[1].children[0].text = query;
-  }
-
-  const node = findNode(editor, {
+  const liveQuery = findNode(editor, {
     at: [],
-    match: { id: connectionBlockId },
+    match: { connectionBlockId },
   });
 
-  if (node) {
-    node[0].liveQuery = liveQuery;
+  if (liveQuery) {
+    const [_, path] = getChildren(liveQuery)[1];
+
+    setNodes<LiveQueryElement>(
+      editor,
+      {
+        children: [
+          {
+            type: ELEMENT_LIVE_QUERY_QUERY,
+            id: nanoid(),
+            children: [{ text: query }],
+          },
+        ],
+      },
+      { at: path }
+    );
+
+    //liveQuery[0].children[1].children[0].text = query;
+    // passar para o children
+    //node[0].liveQuery = liveQuery;
   }
 };
 
@@ -110,8 +121,9 @@ const justInsertLiveConnection = async ({
   if (selection == null || url == null) {
     return;
   }
+  const blockId = nanoid();
   const liveConnEl: LiveDataSetElement = {
-    id: nanoid(),
+    id: blockId,
     type: ELEMENT_LIVE_DATASET,
     url,
     source,
@@ -123,8 +135,27 @@ const justInsertLiveConnection = async ({
         type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
         children: [{ text: connectionName || '' }],
       },
+      {
+        type: ELEMENT_LIVE_QUERY,
+        id: nanoid(),
+        connectionBlockId: blockId,
+        columnTypeCoercions: {},
+        children: [
+          {
+            type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+            id: nanoid(),
+            children: [{ text: '' }],
+            isHidden: true,
+          },
+          {
+            type: ELEMENT_LIVE_QUERY_QUERY,
+            id: nanoid(),
+            children: [{ text: 'SELECT 1 + 1 as result' }],
+            isHidden: true,
+          },
+        ],
+      },
     ],
-    liveQuery: undefined,
   };
   insertNodes(editor, liveConnEl, {
     at: requirePathBelowBlock(editor, selection.anchor.path),
@@ -171,8 +202,9 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
 
   return Promise.all(
     imports.map(async (imp) => {
+      const blockId = nanoid();
       const liveConnEl: LiveDataSetElement = {
-        id: nanoid(),
+        id: blockId,
         type: ELEMENT_LIVE_DATASET,
         url: imp.meta?.sourceUrl?.toString() ?? getDefined(url),
         source,
@@ -184,18 +216,27 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
             type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
             children: [{ text: connectionName || '' }],
           },
+          {
+            type: ELEMENT_LIVE_QUERY,
+            id: nanoid(),
+            connectionBlockId: blockId,
+            columnTypeCoercions: {},
+            children: [
+              {
+                type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
+                id: nanoid(),
+                children: [{ text: '' }],
+              },
+              {
+                type: ELEMENT_LIVE_QUERY_QUERY,
+                id: nanoid(),
+                children: [{ text: 'SELECT 1 + 1 as result' }],
+              },
+            ],
+          },
         ],
-        liveQuery: undefined,
       };
-      // const paragraphEl: ParagraphElement = {
-      //   id: nanoid(),
-      //   type: ELEMENT_PARAGRAPH,
-      //   children: [{ text: 'Add your explanation here', italic: true }],
-      // };
       withoutNormalizing(editor, () => {
-        // insertNodes(editor, paragraphEl, {
-        //   at: nextPath(),
-        // });
         insertNodes(editor, liveConnEl, {
           at: nextPath(),
         });

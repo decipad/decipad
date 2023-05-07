@@ -10,14 +10,13 @@ import {
 import {
   assertElementType,
   isDatabaseConnection,
-  usePathMutatorCallback,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
-  LiveConnectionParams,
+  LiveDataSetParams,
   Spinner,
   TableButton,
   Tooltip,
@@ -25,20 +24,19 @@ import {
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { insertLiveQueryBelow } from '@decipad/editor-components';
-import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 
 const captionWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
   gap: '8px',
+  // marginBottom: '-40px', // to compensate the default padding each block has
 });
 
 const tableButtonWrapperStyles = css({
   marginBottom: '8px',
   marginTop: '-5px',
-  marginLeft: '-5px',
+  marginLeft: 'auto',
 });
 
 export const LiveDataSetVarName: PlateComponent = ({
@@ -47,6 +45,8 @@ export const LiveDataSetVarName: PlateComponent = ({
   children,
 }) => {
   assertElementType(element, ELEMENT_LIVE_DATASET_VARIABLE_NAME);
+
+  const store = useConnectionStore();
   const editor = useTEditorRef();
   const [parent, setParent] = useState<
     NodeEntry<LiveDataSetElement> | undefined
@@ -93,64 +93,55 @@ export const LiveDataSetVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
-  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
-  const setJsonPath = usePathMutatorCallback(editor, parent?.[1], 'jsonPath');
-  const setUrl = usePathMutatorCallback(editor, parent?.[1], 'url');
-  const setSource = usePathMutatorCallback(editor, parent?.[1], 'source');
-  const setDelimiter = usePathMutatorCallback(editor, parent?.[1], 'delimiter');
+  const [showData, setShowData] = useState(false);
 
-  const computer = useComputer();
+  const onShowDataPress = () => {
+    setShowData(!showData);
+    store.setDbOptions({ showResults: !showData });
+  };
 
-  const onCreateQueryPress = useCallback(() => {
-    if (parent) {
-      insertLiveQueryBelow(
-        editor,
-        parent[1],
-        computer.getAvailableIdentifier.bind(computer),
-        parent[0].id
-      );
-    }
-  }, [computer, editor, parent]);
+  const onOptionsPress = () => {
+    //store.setConnectionType(sourceName as ImportElementSource);
+    //store.setStage('connect');
+    store.changeOpen(true);
+  };
 
   const [{ loading }] = useLiveConnectionStore(parent?.[0]) ?? {};
 
   const caption = (
-    <div {...attributes} css={captionWrapperStyles}>
-      <EditableLiveDataCaption
-        source={sourceName}
-        url={url}
-        empty={getNodeString(element).length === 0}
-        range={returnRange}
-      >
-        {children}
-      </EditableLiveDataCaption>
-      {isFlagEnabled('LIVE_QUERY') &&
-        parent &&
-        isDatabaseConnection(parent[0]) && (
-          <div css={tableButtonWrapperStyles}>
-            <TableButton
-              onClick={onCreateQueryPress}
-              captions={['Create querieeee']}
-            />
+    <>
+      <div {...attributes} css={captionWrapperStyles}>
+        <EditableLiveDataCaption
+          source={sourceName}
+          url={url}
+          empty={getNodeString(element).length === 0}
+          range={returnRange}
+          isUiIntegration={true}
+        >
+          {children}
+        </EditableLiveDataCaption>
+        {isFlagEnabled('LIVE_QUERY') &&
+          parent &&
+          isDatabaseConnection(parent[0]) && (
+            <>
+              <div css={tableButtonWrapperStyles}>
+                <TableButton
+                  isInState={showData}
+                  isToggleButton={true}
+                  onClick={onShowDataPress}
+                  captions={['Hide Data', 'Show Data']}
+                />
+              </div>
+            </>
+          )}
+        {isFlagEnabled('LIVE_CONN_OPTIONS') && (
+          <div contentEditable={false}>
+            <LiveDataSetParams onClick={onOptionsPress} />
           </div>
         )}
-      {isFlagEnabled('LIVE_CONN_OPTIONS') && (
-        <div contentEditable={false}>
-          <LiveConnectionParams
-            jsonPath={parent?.[0].jsonPath ?? ''}
-            possibleJsonPaths={possibleJsonPaths}
-            setJsonPath={setJsonPath}
-            url={parent?.[0].url ?? ''}
-            setUrl={setUrl}
-            source={parent?.[0].source}
-            setSource={setSource}
-            delimiter={parent?.[0].delimiter}
-            setDelimiter={setDelimiter}
-          />
-        </div>
-      )}
-      {loading && <Spinner />}
-    </div>
+        {loading && <Spinner />}
+      </div>
+    </>
   );
 
   return tooltip ? (

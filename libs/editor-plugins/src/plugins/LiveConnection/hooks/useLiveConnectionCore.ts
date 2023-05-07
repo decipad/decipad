@@ -3,6 +3,7 @@ import { getNodeString } from '@udecode/plate';
 import {
   LiveConnectionElement,
   LiveDataSetElement,
+  LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
 import { useNodePath } from '@decipad/editor-utils';
@@ -61,6 +62,7 @@ export const useLiveConnectionCore = ({
     deleted,
     beforeAuthenticate,
     externalDataSourceContext: ExternalDataSourceContext,
+    liveQuery: element.liveQuery as LiveQueryElement,
   });
   useSyncLiveConnectionMetadata({ path, element, result });
   useLiveConnectionPersistResult({ element, result, error });

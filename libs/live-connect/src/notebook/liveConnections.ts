@@ -3,17 +3,21 @@ import {
   LiveConnectionElement,
   ELEMENT_LIVE_CONNECTION,
   MyValue,
+  LiveDataSetElement,
+  LiveQueryElement,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { BehaviorSubject, SubscriptionLike } from 'rxjs';
 import { ConnectionResult, Observe } from '../types';
 
-type LiveConnectionElementWithConnections = LiveConnectionElement & {
-  result?: {
-    subject: BehaviorSubject<ConnectionResult | undefined>;
-    subscription: SubscriptionLike;
-  };
-};
+type LiveConnectionElementWithConnections =
+  | LiveConnectionElement
+  | (LiveDataSetElement & {
+      result?: {
+        subject: BehaviorSubject<ConnectionResult | undefined>;
+        subscription: SubscriptionLike;
+      };
+    });
 
 type BlockId = string;
 
@@ -45,6 +49,7 @@ const diffAndProcessNew = async (
           source: conn.source,
           useFirstRowAsHeader: conn.isFirstRowHeaderRow,
           columnTypeCoercions: conn.columnTypeCoercions,
+          liveQuery: conn.liveQuery as LiveQueryElement,
         },
         notify: (result) => {
           subject.next({ source: conn, result });
