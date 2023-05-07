@@ -3,15 +3,15 @@ import { Result, serializeResult } from './result';
 import { AST } from './parser';
 import { runAST } from '.';
 
-const TEST_COLUMN_LENGTH = 1_000;
+const TEST_COLUMN_LENGTH = 10_000;
 const OPS = ['+', '-', '/', '*', 'mod', '^'] as const;
 
 const CI_SUCKINESS_FACTOR = 5;
-const MIN_ROWS_PER_SEC = 1_000 / (process.env.CI ? CI_SUCKINESS_FACTOR : 1);
+const MIN_ROWS_PER_SEC = 3_500 / (process.env.CI ? CI_SUCKINESS_FACTOR : 1);
 const OPS_MIN_ROWS_PER_SEC_SPECIAL_CASES: Record<string, number> =
   Object.fromEntries(
     Object.entries({
-      '^': 1000,
+      '^': 1500,
     }).map(([op, minRowsPerSec]) => [
       op,
       minRowsPerSec / (process.env.CI ? CI_SUCKINESS_FACTOR : 1),
@@ -46,32 +46,6 @@ const createProgram = (op: string): AST.Block => ({
         {
           type: 'table-column',
           args: [
-            { type: 'coldef', args: ['Col1'] },
-            {
-              type: 'property-access',
-              args: [
-                { type: 'ref', args: ['external1'] },
-                { type: 'colref', args: ['Col1'] },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'table-column',
-          args: [
-            { type: 'coldef', args: ['Col2'] },
-            {
-              type: 'property-access',
-              args: [
-                { type: 'ref', args: ['external1'] },
-                { type: 'colref', args: ['Col2'] },
-              ],
-            },
-          ],
-        },
-        {
-          type: 'table-column',
-          args: [
             { type: 'coldef', args: ['Col3'] },
             {
               type: 'function-call',
@@ -80,8 +54,20 @@ const createProgram = (op: string): AST.Block => ({
                 {
                   type: 'argument-list',
                   args: [
-                    { type: 'ref', args: ['Col1'] },
-                    { type: 'ref', args: ['Col2'] },
+                    {
+                      type: 'property-access',
+                      args: [
+                        { type: 'ref', args: ['external1'] },
+                        { type: 'colref', args: ['Col1'] },
+                      ],
+                    },
+                    {
+                      type: 'property-access',
+                      args: [
+                        { type: 'ref', args: ['external1'] },
+                        { type: 'colref', args: ['Col2'] },
+                      ],
+                    },
                   ],
                 },
               ],
@@ -133,7 +119,10 @@ describe('language performance', () => {
     } else {
       throw new Error('Expected result to be table');
     }
-    expect(result.value).toHaveLength(3);
+    expect(result.value).toHaveLength(1);
+    for (const colValue of result.value as Array<unknown>) {
+      expect(colValue).toHaveLength(TEST_COLUMN_LENGTH);
+    }
 
     // validate the time
     const rowPerSec = (TEST_COLUMN_LENGTH / timeSpan) * 1000;
