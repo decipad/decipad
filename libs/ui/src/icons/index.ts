@@ -175,3 +175,6 @@ export { BarChart } from './BarChart/BarChart';
 export { LineChart } from './LineChart/LineChart';
 export { PieChart } from './PieChart/PieChart';
 export { ScatterPlot } from './ScatterPlot/ScatterPlot';
+
+export { DecipadLogoBlack } from './DecipadLogoBlack/DecipadLogoBlack';
+export { GoogleLogo } from './GoogleLogo/GoogleLogo';

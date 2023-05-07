@@ -20,13 +20,11 @@ import {
 import { Anchor } from '../../utils';
 
 const styles = css(p13Bold, {
-  flexGrow: 1,
-
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'center',
-
-  borderRadius: '6px',
+  transition: '0.2s ease',
+  borderRadius: '8px',
   boxShadow: `0px 1px 12px -4px ${transparency(grey700, 0.04).rgba}`,
 });
 
