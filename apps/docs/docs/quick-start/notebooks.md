@@ -16,7 +16,7 @@ Notebooks are a place where you can combine numbers and narrative to share insig
 
 ## Create Notebooks to Share Insights
 
-Go to your workspace and click on `+ New Notebook` on the top right.
+**To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right.
 
 1. **Add Formulas**: You can use formulas to perform calculations on data, such as adding or multiplying numbers together. Formulas are useful for displaying information in a clear and organized way.
 2. **Add Tables**: Tables are a way to organize data in rows and columns, making it easier to read and understand. You can use tables to display data and also to perform calculations using formulas.

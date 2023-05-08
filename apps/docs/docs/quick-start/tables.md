@@ -13,63 +13,20 @@ Tables help you organize your numbers.
   <iframe src="https://www.loom.com/embed/cb7d3e18401d4f289ea7e7c9eeaf08d9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
 
-## Create a new Table
+## Create Tables to display data and perform calculations
 
-To **add a new table** to your notebook:
+**To create a new table**, go to your notebook, click the `+` button next to an empty line and select `Table` from the menu, or you can open the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys`, and press `enter`.
 
-1.  Click the `+` button next to an empty line,
-2.  Select `Table` from the menu.
+1. **Add formulas to a table**: You can add formulas to a table by clicking on any cell and starting with the equals sign (=). Alternatively, you can formulas to a column clicking on the column `▼` and add selecting `Formula`.
 
-Alternatively, to add a table with the keyboard, open up the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys`, and press `enter`.
+2. **Add units to table values**: To add units to table values, you can simply include them as text in the cell. For example, you can enter "10 cm" or "5 kg" in a cell to indicate a length or weight measurement. Alternatively, you can format the column to display units by clicking on the column `▼` and add your unit on the `add custom` field.
 
-To **delete a table**, hover over the table, click the **`⸬`** button that appears on the left, and then click `Delete`.
+3. **Update the table name and column names**: Once you have created your table, it will be assigned a default name (Table1, Table2, etc.) which you can update by replacing the old name on the top left of the table. You can also update column names by clicking on the old name and picking a new one.
 
-<br />
+4. **Change the table color and icon**: To give your table a unique personality, you can change its color and icon by clicking the grid icon next to the table name and selecting a new color and icon from the menu.
 
-## Update a Table Name
+5. **Add and delete columns**: To add new columns to your table, click the `+` button on the right of the table. To delete a column, click the upside-down triangle button on a column and select `Delete column`.
 
-New tables are assigned default names when created(Table1, Table2, ... ) <br />
-Update your table name, so it is easy to identify.
+6. **Add and delete rows**: To add new rows to your table, click the `+ Add row` button at the end of the table. To delete a row, hover over the row, click the **`⸬`** button that appears on the left, and then click `Delete row`.
 
-- To **update a table name**, replace the old name on the top left of the table.
-
-## Update a Column Name
-
-New columns are always assigned default names (Column1, Column2, ... ) <br />
-Update your column names to make them easier to identify on your calculations.
-
-- To **update a column name**, replace the old name by clicking it and picking a new one.
-
-## Update a Table Color and Icon
-
-New tables are assigned default colors and icons. <br />
-Pick new table colors and icons to give personality to your notebook without impacting your model.
-
-- To **update a table color and icon**, click the grid icon next to the table name, and choose a new color and icon from the menu.
-
-## Add Table Columns and Rows
-
-Expand your table size with new columns and rows.
-
-- To **add a column**, click the `+` button on the right of the table.
-
-To **delete a column**, click the upside-down triangle button on a column and select `Delete column`.
-
-- To **add a row**, click the `+ Add row` button at the end of the table.
-
-To **delete a row**, hover a row, click the **`⸬`** button that appears on the left, and then click `Delete row`.
-
-## Rearrange Table Columns and Rows
-
-Move your table columns and rows to rearrange your table.
-
-- To **move a row**, hover over any row, click and hold the **`⸬`** button that appears on the left, and drag them to a new position inside the same table.
-- To **move a column**, click and hold the **`⸬`** button on the left of any column name and drag them to a new position inside the same table.
-
-<br />
-
----
-
-# Continue Exploring:
-
-- Create more advanced tables with [Language Tables](/docs/advanced-concepts/language-tables)
+7. **Rearrange table columns and rows**: Finally, you can rearrange table columns and rows by dragging and dropping them to a new position inside the same table. To move a row, hover over any row, click and hold the **`⸬`** button that appears on the left, and drag it to a new position. To move a column, click and hold the **`⸬`** button on the left of any column name and drag it to a new position.
