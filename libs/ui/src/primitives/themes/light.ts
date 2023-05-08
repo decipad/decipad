@@ -163,7 +163,7 @@ export const theme: CssVariables = {
   variableHighlightColor: grey200.hex,
   variableHighlightTextColor: teal600.hex,
 
-  selectionColor: blue100.hex,
+  selectionColor: grey300.hex,
 
   structuredCalculationVariableColor: teal200.hex,
   structuredCalculationSimpleColor: brand400.hex,
