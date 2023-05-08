@@ -183,7 +183,6 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   for (const node of nodes) {
     visit(node);
   }
-  // console.log(JSON.stringify(visits));
 
   return [...sorted, ...errored];
 };
