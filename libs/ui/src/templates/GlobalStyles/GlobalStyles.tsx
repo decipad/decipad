@@ -182,13 +182,15 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           WebkitAppearance: 'none',
         },
         '::selection': {
-          background: cssVar('selectionColor'),
+          backgroundColor: cssVar('selectionColor'),
         },
+
         '.slate-selection-area': {
           background: cssVar('selectionColor'),
           borderRadius: 8,
           opacity: strongOpacity,
         },
+
         // further resets
         '*:focus-visible': {
           outline: 'none',

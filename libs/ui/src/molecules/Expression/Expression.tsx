@@ -27,6 +27,14 @@ const expressionInputStyles = css({
   fontSize: '14px',
   minHeight: '40px',
   alignItems: 'center',
+  transition: 'background-color 0.2s ease',
+  ':hover': {
+    backgroundColor: cssVar('highlightColor'),
+  },
+});
+
+const focusedExpressionInputStyles = css({
+  backgroundColor: cssVar('highlightColor'),
 });
 
 const placeholderOpacity: Opacity = 0.4;
@@ -103,6 +111,7 @@ export const Expression = ({
             color: cssVar('strongTextColor'),
           },
           placeholderStyles,
+          focused && focusedExpressionInputStyles,
         ]}
         aria-placeholder={placeholder}
       >
