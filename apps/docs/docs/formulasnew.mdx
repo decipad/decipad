@@ -5,3 +5,171 @@ sidebar_class_name: formula-icon
 ---
 
 # Build-in Formulas
+
+## Table Formulas
+
+## Finance Formulas
+
+### Compound
+
+**Syntax:** `compound( Rate,  Number of Periods)`
+
+This formula helps you calculate the compound rate of a given `Number of Periods` based on a constant `Rate`.
+
+### Future Value
+
+**Syntax:** `futurevalue( Rate, Number of Periods , Initial Amount )` <br />
+**Alternative Syntax:** `fv( Rate, Number of Periods , Initial Amount )`
+
+This formula helps you calculate the `Future Value` of an investment based on the total `Number of Periods` (periodic payments, or a single lump sum payment) and `Initial Amount` given a constant interest `Rate`.
+
+### Net Present Value
+
+**Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List or Column )` <br />
+**Alternative Syntax:** `npv( Discount Rate, Future Cashflows List or Column )`
+
+This formula helps you calculate the `Net Present Value` of an investment based on a `List or Column of Periodic Cash Flows` and a `Discount Rate`.
+
+### Payment Amounts
+
+**Syntax:** `paymentamounts( Rate, Number of Periods, Amount )` <br />
+**Alternative Syntax:** `pmt( Rate, Number of Periods, Amount )`
+
+This formula helps you calculate the anual `Payment Amount` of a loan based on the borrowed `Amount`, the `Number of Periods` of repayment and a constant interest `Rate`.
+
+## Math Formulas
+
+### Square root
+
+The `sqrt()` formula gives you the square root of your number.
+
+**Syntax:** `sqrt( Number )`
+
+Take a look at this example, `3 feet` is the square root of `9 square feet`.
+
+![sqroot formula](/img/docs/SQROOT.png)
+
+### Absolute number
+
+The `abs()` formula gives you the absolute value of a number. <br /> It is useful when you need to remove the negative sign from a number.
+If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
+
+**Syntax:** `abs( Number )`
+
+Take a look at this example, `20$` is the absolute value of `-$20`.
+
+![abs formula](/img/docs/ABS.png)
+
+Take a look at this practical example, where you check how much money you would need to get a positive balance back.
+
+![abs formula](/img/docs/ABS2.png)
+
+### Trignometric formulas
+
+[Trigonometric formulas](https://en.wikipedia.org/wiki/List_of_trigonometric_identities) relate an angle of a righ-angled triangle with the ratios of two side lengths. Decipad supports adians and degrees. These can be used to triangulate distances for example.
+
+#### sin() / asin()
+
+```deci live
+sin(90degrees)
+==> 1
+```
+
+```deci live
+asin(1) in degrees
+==> 90.0000 °
+```
+
+#### cos() / acos()
+
+```deci live
+cos(2*pi)
+==> 1
+```
+
+```deci live
+acos(1)
+==> 0 rad
+```
+
+#### tan() / atan()
+
+```deci live
+tan(45degrees)
+==> 1
+```
+
+```deci live
+round(atan(1) in degrees)
+==> 45 °
+```
+
+### Factorial
+
+Compute factorials with the `factorial()` formula. Factorials are commonly used with probabilities.
+
+```deci live
+factorial(5)
+==> 120
+```
+
+### Natural logarithm
+
+The `ln()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
+
+**Syntax:** `ln( Number )`
+
+```deci live
+ln(12)
+==> 2.4849
+```
+
+## Dates Formulas
+
+### Youngest date from a column
+
+**Syntax:** `max(Column)`
+
+**Example:**
+
+`max([date(2050-Jan-01), date(2025-Jun-01)])`
+
+`max(Sales.Dates)`
+
+### Oldest date from a column
+
+**Syntax:** `min(Column)`
+
+**Example:**
+
+`min([date(2050-Jan-01), date(2025-Jun-01)])`
+
+`min(Sales.Dates)`
+
+### Check if a range contains a date
+
+**Syntax:** `[Range] contains [Date]`
+
+This operator allows you to check whether a certain range contains a specific date:
+
+**Example:**
+
+`Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
+
+`Range contains date(2050-Feb-02 15:30)`
+
+### Extract the year, month, or day
+
+**Syntax:** `pick(Date, [year/month/day])`
+
+Use the `pick()` formula to extract the year, month, or day from a given date.
+
+**Example:** `pick(date(2050-Jan-01), year)`
+
+### Control a date precision
+
+**Syntax:** `round(Date, [year/month/day])`
+
+Use the `round()` formula to control the precision of a given date. This formula is useful when you have a date for a specific day and you want to perform a calculation referring to its month or year instead.
+
+**Example:** `round(date(2050-Jan-01), month)`
