@@ -176,7 +176,7 @@ export const theme: CssVariables = {
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
 
-  selectionColor: dark500.hex,
+  selectionColor: blue700.hex,
 
   magicNumberTextColor: dark100.hex,
 
