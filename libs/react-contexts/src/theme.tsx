@@ -60,6 +60,8 @@ export const useThemeFromStore = (): [
     const matchMedia = window.matchMedia('(prefers-color-scheme: dark)');
     const resetTheme = () => setTheme(defaultTheme());
 
+    if (!matchMedia || !('addEventListener' in matchMedia)) return;
+
     matchMedia.addEventListener('change', resetTheme);
     return () => matchMedia.removeEventListener('change', resetTheme);
   }, [setTheme]);
