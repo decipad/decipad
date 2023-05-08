@@ -5,29 +5,35 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useEditorSelector } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/react-contexts';
 import { findNodePath, getParentNode } from '@udecode/plate';
 import { useCallback, useState } from 'react';
 import { LiveQueryCore } from './LiveQueryCore';
 
-const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
+const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_LIVE_QUERY);
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
 
-  const parent = useEditorSelector(
+  const [parent, setParent] = useState<LiveDataSetElement | undefined>();
+
+  useEditorChange(
+    setParent,
     useCallback(
       (editor) => {
         const path = findNodePath(editor, element);
         if (path) {
-          return getParentNode<LiveDataSetElement>(editor, path);
+          const parentEntry = getParentNode<LiveDataSetElement>(
+            editor,
+            path
+          )?.[0];
+          return parentEntry;
         }
         return undefined;
       },
       [element]
     )
   );
-  console.log('parent?.[0]: ', parent?.[0]);
 
   return (
     <DraggableBlock
@@ -41,11 +47,11 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       <LiveQueryCore
         element={element}
         deleted={deleted}
-        showLiveQueryResults={!parent?.[0].hideLiveryQueryResults}
+        showLiveQueryResults={!parent?.hideLiveryQueryResults}
       />
     </DraggableBlock>
   );
 };
 
 // use export default for React.lazy
-export default LiveConnection;
+export default LiveQuery;

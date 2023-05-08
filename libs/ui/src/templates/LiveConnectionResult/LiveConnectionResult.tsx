@@ -1,11 +1,12 @@
 import { Result } from '@decipad/computer';
 import {
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_QUERY,
   LiveConnectionElement,
   LiveDataSetElement,
   LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
-import { useConnectionStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
@@ -40,7 +41,14 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   element,
   showLiveQueryResults = true,
 }) => {
-  const store = useConnectionStore();
+  // const store = useConnectionStore();
+  if (element.type === ELEMENT_LIVE_QUERY) {
+    console.log('LiveConnectionResult with query', {
+      result,
+      element,
+      showLiveQueryResults,
+    });
+  }
 
   // const showResults = useMemo(() => {
   //   if (showLiveQueryResults) return true;
@@ -57,9 +65,9 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   //   //r//eturn !store.dbOptions.showQueryResults;
 
   // };
-  console.log('showLiveQueryResults: ', showLiveQueryResults);
+  // console.log('showLiveQueryResults: ', showLiveQueryResults);
 
-  console.log('element: ', element);
+  // console.log('element: ', element);
 
   // return element.type === ELEMENT_LIVE_QUERY ? (
   //   result && (
@@ -93,7 +101,7 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : (
-    result && showLiveQueryResults && (
+    element.type !== ELEMENT_LIVE_DATASET && result && showLiveQueryResults && (
       <div
         css={[
           css(code),

@@ -51,7 +51,7 @@ export const addQueryToLiveDataSet = (
   });
 
   if (liveQuery && query) {
-    const [_, path] = getChildren(liveQuery);
+    const [, path] = getChildren(liveQuery);
 
     insertText(editor, query, { at: path[1] });
   }
