@@ -244,6 +244,7 @@ export const AddConnection: FC = () => {
                 message={store.states.queryState?.message}
                 state={store.states.queryState?.type}
                 connectionType={store.connectionType}
+                onReconfigure={() => store.setStage('connect')}
               />
             ) : store.stage === 'map' && currentQuery ? (
               <div css={liveResultWrapperStyles}>
