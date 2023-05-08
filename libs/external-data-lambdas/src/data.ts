@@ -47,10 +47,16 @@ const markKeyAsErrored = async (key: ExternalKeyRecord, error: string) => {
   await data.externaldatasourcekeys.put(key);
 };
 
+interface Range {
+  start: number;
+  end: number;
+}
+
 const proxy = async (
   dataSource: ExternalDataSourceRecord,
   key: ExternalKeyRecord,
-  url?: string
+  url: string | undefined,
+  range: Range
 ): Promise<APIGatewayProxyResultV2> => {
   const req = {
     headers: {
@@ -96,5 +102,10 @@ export const data: Handler = async (event) => {
 
   const url = event.queryStringParameters?.url;
 
-  return proxy(externalDataSource, key, url);
+  const resultRange = {
+    start: Number(event.queryStringParameters?.start ?? 0),
+    end: Number(event.queryStringParameters?.end ?? Infinity),
+  };
+
+  return proxy(externalDataSource, key, url, resultRange);
 };
