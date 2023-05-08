@@ -56,12 +56,13 @@ export const addQueryToLiveDataSet = (
     insertText(editor, query, { at: path[1] });
   }
 };
-//getAvailableIdentifier: Computer['getAvailableIdentifier'],
+
 const justInsertLiveConnection = async ({
   editor,
   source,
   url,
   connectionName,
+  computer,
 }: InsertLiveConnectionProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
@@ -82,7 +83,10 @@ const justInsertLiveConnection = async ({
     return;
   }
   const blockId = nanoid();
-  //const varName = getAvailableIdentifier(connectionName, 1);
+  const availableIdentifier = computer.getAvailableIdentifier(
+    connectionName || 'LiveConnection',
+    1
+  );
   const liveConnEl: LiveDataSetElement = {
     id: blockId,
     type: ELEMENT_LIVE_DATASET,
@@ -95,7 +99,7 @@ const justInsertLiveConnection = async ({
       {
         id: nanoid(),
         type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
-        children: [{ text: connectionName || '' }],
+        children: [{ text: availableIdentifier }],
       },
       {
         type: ELEMENT_LIVE_QUERY,

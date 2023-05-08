@@ -158,7 +158,6 @@ export const AddConnection: FC = () => {
         store.externalDataSource,
         store.dbOptions.query
       );
-
       store.setStates({
         queryState,
       });
