@@ -33,6 +33,7 @@ export const DashboardTopbar = ({
       css={css({
         [smallScreenQuery]: {
           backgroundColor: cssVar('highlightColor'),
+          display: 'none',
         },
       })}
     >

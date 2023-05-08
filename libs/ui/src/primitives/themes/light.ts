@@ -49,6 +49,8 @@ import {
   teal100,
   teal200,
   teal300,
+  teal50,
+  teal500,
   teal600,
   teal700,
   teal800,
@@ -74,6 +76,7 @@ export const theme: CssVariables = {
   cellDateSelected: brand300.hex,
 
   formulaUnitBackground: white.hex,
+  thumbColor: white.hex,
 
   errorColor: red500.hex,
 
@@ -146,6 +149,7 @@ export const theme: CssVariables = {
 
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
+  errorBlockAnnotationWarning: yellow100.hex,
   errorBlockError: red50.hex,
 
   errorPageGradientEnd: grey200.hex,
@@ -165,8 +169,8 @@ export const theme: CssVariables = {
 
   magicNumberTextColor: teal600.hex,
 
-  tableSelectionBackgroundColor: blue100.hex,
-  tableFocusColor: blue300.hex,
+  tableSelectionBackgroundColor: teal50.hex,
+  tableFocusColor: teal500.hex,
   tableFooterBackgroundColor: grey100.hex,
 
   liveDataBackgroundColor: yellow400.hex,
