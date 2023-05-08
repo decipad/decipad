@@ -17,6 +17,7 @@ export interface LiveConnectionCoreProps {
   element: LiveQueryElement;
   deleted: boolean;
   showLiveQueryResults?: boolean;
+  overrideStyles?: boolean;
 }
 
 export interface StoreResult {
@@ -29,6 +30,7 @@ const createStore = () => new WeakMap<LiveQueryElement, StoreResult>();
 export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   element,
   showLiveQueryResults = false,
+  overrideStyles = true,
 }) => {
   const editor = useTEditorRef();
   const computer = useComputer();
@@ -104,8 +106,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     retry();
   }, [element, retry, store]);
 
-  console.log('persistedResult @ LiveQueryCore: ', persistedResult);
-
   return (
     <div contentEditable={false}>
       {persistedResult && (
@@ -114,6 +114,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
           onChangeColumnType={onChangeColumnType}
           element={element}
           showLiveQueryResults={showLiveQueryResults}
+          overrideStyles={overrideStyles}
         ></LiveConnectionResult>
       )}
       {persistedError ? (

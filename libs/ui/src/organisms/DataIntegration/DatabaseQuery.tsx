@@ -1,6 +1,6 @@
 import { FC, useState } from 'react';
 import { css } from '@emotion/react';
-import { InteractiveElement } from '@decipad/editor-types';
+import { ImportElementSource } from '@decipad/editor-types';
 import { inputStyles, MessageBlock } from '.';
 import { AnnotationWarning, Sparkles, Warning } from '../../icons';
 import { cssVar, p13Medium } from '../../primitives';
@@ -13,7 +13,7 @@ interface DatabaseQueryProps {
 
   state?: 'error' | 'success';
   message?: string;
-  connectionType?: InteractiveElement;
+  connectionType?: ImportElementSource;
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
