@@ -42,6 +42,7 @@ export type InputFieldProps = {
 
   readonly label?: string;
   readonly placeholder?: string;
+  readonly name?: string;
 
   readonly value: string;
   readonly tabIndex?: number;
@@ -58,6 +59,7 @@ export const InputField = ({
 
   label,
   placeholder,
+  name,
 
   value,
   tabIndex,
@@ -88,6 +90,7 @@ export const InputField = ({
       type={type}
       required={required}
       placeholder={placeholder}
+      name={name}
       value={value}
       tabIndex={tabIndex}
       onChange={(event) => onChange(event.currentTarget.value)}

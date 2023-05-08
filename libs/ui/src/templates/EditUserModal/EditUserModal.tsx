@@ -1,21 +1,25 @@
 import { useSafeState } from '@decipad/react-utils';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { create } from 'zustand';
+import { useAccountSettingsState } from '@decipad/graphql-client';
+import { useCallback } from 'react';
 import { ClosableModal } from '../../organisms';
 import { cssVar, p13Regular } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 import { Button } from '../../atoms';
 import { ColorThemeSwitch } from '../../molecules/ColorThemeSwitch/ColorThemeSwitch';
-import { AccountSettingsForm } from '../../molecules/AccountSettingsForm/AccountSettingsForm';
+import {
+  AccountSettingsForm,
+  serializeAccountSettingsForm,
+} from '../../molecules/AccountSettingsForm/AccountSettingsForm';
 
 type EditUserModalProps = {
   readonly name: string;
-  readonly onChangeName: (newName: string) => void;
+  readonly onChangeName: (newName: string) => Promise<void>;
   readonly username?: string;
-  readonly onChangeUsername?: (newUsername: string) => void;
+  readonly onChangeUsername?: (newUsername: string) => Promise<void>;
   readonly description?: string;
-  readonly onChangeDescription?: (newDescription: string) => void;
+  readonly onChangeDescription?: (newDescription: string) => Promise<void>;
 };
 
 export const useEditUserModalStore = create<{
@@ -28,13 +32,15 @@ export const useEditUserModalStore = create<{
   close: () => set({ isOpened: false }),
 }));
 
+const emptyPromise = Promise.resolve;
+
 export const EditUserModal = ({
   name,
   username,
   description,
-  onChangeName = noop,
-  onChangeUsername = noop,
-  onChangeDescription = noop,
+  onChangeName = emptyPromise,
+  onChangeUsername = emptyPromise,
+  onChangeDescription = emptyPromise,
 
   ...props
 }: EditUserModalProps): ReturnType<React.FC> => {
@@ -43,10 +49,28 @@ export const EditUserModal = ({
   const isOpened = useEditUserModalStore((state) => state.isOpened);
   const closeModal = useEditUserModalStore((state) => state.close);
 
-  const handleSubmit = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setIsSubmitting(true);
-  };
+  const { currentUser } = useAccountSettingsState();
+
+  const handleSubmit = useCallback(
+    async (event: React.FormEvent) => {
+      event.preventDefault();
+      const form = event.target as HTMLFormElement;
+      const data = serializeAccountSettingsForm(form);
+
+      if (currentUser.name !== data.name) {
+        setIsSubmitting(true);
+        await onChangeName(data.name);
+        setIsSubmitting(false);
+      }
+
+      if (currentUser.username !== data.username) {
+        setIsSubmitting(true);
+        await onChangeUsername(data.username);
+        setIsSubmitting(false);
+      }
+    },
+    [currentUser, setIsSubmitting, onChangeUsername, onChangeName]
+  );
 
   if (!isOpened) {
     return null;
@@ -60,7 +84,7 @@ export const EditUserModal = ({
       closeAction={closeModal}
     >
       <form css={{ display: 'grid', rowGap: '24px' }} onSubmit={handleSubmit}>
-        <AccountSettingsForm />
+        <AccountSettingsForm currentUser={currentUser} />
 
         <div>
           <h3 css={inputLabel}>Profile picture</h3>
