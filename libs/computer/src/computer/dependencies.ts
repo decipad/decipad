@@ -87,6 +87,7 @@ export const dependencies = (
           return unique([`${table.args[0]}::${column}`]);
         }
 
+        // If the table isn't referred to by name try to derive the table
         const derivedTableRef = deriveTableExpressionRef(table);
         if (derivedTableRef) {
           return unique([`${derivedTableRef}::${column}`]);

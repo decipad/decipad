@@ -58,8 +58,22 @@ const drawEdges = (
   namespaces: TableNamespaces
 ): void => {
   const deps = dependencies(node.value.block, namespaces);
+
   // Filter out builtin functions etc.
-  let edges = deps.flatMap((dep) => allNodes.get(dep)).filter(Boolean);
+  let edges = deps
+    .flatMap((dep) => {
+      const node = allNodes.get(dep);
+      if (node) {
+        return node;
+      }
+
+      // If a table is derived from a function like "filter" or "lookup" then its column
+      // declarations won't exist so we just add the table declaration as a dep instead.
+      const tableName = dep.includes('::') && dep.split('::')[0];
+      if (!tableName) return undefined;
+      return allNodes.get(tableName);
+    })
+    .filter(Boolean);
 
   const { entity } = node;
   if (entity != null) {
@@ -171,5 +185,6 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   }
   // console.log(JSON.stringify(visits));
 
+  console.log(sorted.map((n) => n.definesTableColumn || n.definesVariable));
   return [...sorted, ...errored];
 };
