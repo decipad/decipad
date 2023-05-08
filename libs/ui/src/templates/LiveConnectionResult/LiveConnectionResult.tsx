@@ -14,11 +14,6 @@ import { CodeResult, DatabaseConnection } from '../../organisms';
 import { code } from '../../primitives';
 import { isDatabaseConnection } from '../../utils/isDatabaseConnection';
 
-// to compensate the default padding from each block
-const isDataSetResult = css({
-  marginTop: '-40px',
-});
-
 interface LiveConnectionResultProps {
   result: Result.Result;
   isFirstRowHeaderRow?: boolean;
@@ -26,7 +21,6 @@ interface LiveConnectionResultProps {
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
   element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement;
   showLiveQueryResults?: boolean;
-  overrideStyles?: boolean;
 }
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
@@ -36,13 +30,12 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   onChangeColumnType = noop,
   element,
   showLiveQueryResults = true,
-  overrideStyles = true,
 }) => {
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : element.type !== ELEMENT_LIVE_DATASET && showLiveQueryResults ? (
     result && (
-      <div css={[css(code), overrideStyles ? isDataSetResult : undefined]}>
+      <div css={css(code)}>
         <CodeResult
           type={result.type}
           value={result.value}

@@ -251,7 +251,6 @@ export const AddConnection: FC = () => {
                   element={currentQuery}
                   deleted={false}
                   showLiveQueryResults={true}
-                  overrideStyles={false}
                 ></LiveQueryCore>
               </div>
             ) : (

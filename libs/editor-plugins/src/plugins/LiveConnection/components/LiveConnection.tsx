@@ -17,8 +17,6 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
 
-  console.log('LiveConnection', element);
-
   return (
     <DraggableBlock
       blockKind="editorTable"

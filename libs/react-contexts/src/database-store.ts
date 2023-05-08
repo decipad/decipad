@@ -73,7 +73,6 @@ const initialDbOptions: CreateDataStore['dbOptions'] = {
     name: '',
     id: '',
   },
-  showQueryResults: false,
 };
 
 const initialStates: CreateDataStore['states'] = {

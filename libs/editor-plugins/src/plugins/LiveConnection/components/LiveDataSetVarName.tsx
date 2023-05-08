@@ -35,7 +35,6 @@ const captionWrapperStyles = css({
   display: 'flex',
   flexDirection: 'row',
   gap: '8px',
-  // marginBottom: '-40px', // to compensate the default padding each block has
 });
 
 const tableButtonWrapperStyles = css({
@@ -107,9 +106,6 @@ export const LiveDataSetVarName: PlateComponent = ({
         { hideLiveryQueryResults: !elem.hideLiveryQueryResults },
         { at: path }
       );
-      // store.setDbOptions({
-      //   showQueryResults: !store.dbOptions.showQueryResults,
-      // });
     }
   };
 
