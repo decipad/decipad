@@ -8,7 +8,7 @@ Widgets are interactive blocks that allow readers to explore your notebook assum
 
 ![Add Slider](https://user-images.githubusercontent.com/12210180/198076697-455cf53e-09b1-4cac-96a2-3a6e32c8ed4b.gif)
 
-## Create a New Widget
+## Create Widgets Readers can Explore
 
 To **create a new widget**, click on the `+` button next to an empty line and select the type of widget you want to create from the dropdown menu. You can also create a widget with the keyboard by typing `/` on an empty paragraph, selecting the widget type using the arrow keys, and pressing enter.
 
