@@ -5,7 +5,7 @@ toc_min_heading_level: 2
 
 # Create Tables
 
-Tables help you organize your numbers.
+Tables help you organize data, making it easier to read and understand. You can also use tables to perform calculations using formulas.
 
 ## Learn Decipad tables in 3 minutes
 

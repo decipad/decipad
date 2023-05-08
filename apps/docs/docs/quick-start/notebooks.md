@@ -19,11 +19,17 @@ Notebooks are a place where you can combine numbers and narrative to share insig
 **To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right.
 
 1. **Add Formulas**: You can use formulas to perform calculations on data, such as adding or multiplying numbers together. Formulas are useful for displaying information in a clear and organized way.
-2. **Add Tables**: Tables are a way to organize data in rows and columns, making it easier to read and understand. You can use tables to display data and also to perform calculations using formulas.
+
+2. **Add Tables**: Tables help you organize data, making it easier to read and understand. You can also use tables to perform calculations using formulas.
+
 3. **Add Charts**: Charts are visual representations of data that can help you understand trends or patterns in the data. You can add charts to display table data in a way that is easy to read and interpret.
+
 4. **Add Data Views**: Data Views allows you to group and pivot your table data in various ways. This feature is particularly useful when dealing with large data sets, as it allows you to quickly identify the information that is most relevant to your analysis.
+
 5. **Drag Numbers Inline to Explain**: You can drag numbers into your text to provide additional context or explanation about how they are used in the formulas. This helps to make your explanations more clear and understandable.
+
 6. **Add Interactive Widgets**: Interactive widgets are elements within the notebook that allow you to input or change data in real-time. You can use these widgets to create interactive applications or simulations.
+
 7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
 ## Notebook Management
