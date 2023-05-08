@@ -29,6 +29,7 @@ interface LiveConnectionResultProps {
   setIsFirstRowHeader?: (is: boolean) => void;
   onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
   element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement;
+  showLiveQueryResults?: boolean;
 }
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
@@ -37,20 +38,21 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   setIsFirstRowHeader = noop,
   onChangeColumnType = noop,
   element,
+  showLiveQueryResults = false,
 }) => {
   const store = useConnectionStore();
+
+  const showResults = () => {
+    if (showLiveQueryResults) return true;
+
+    return store.dbOptions.showResults;
+  };
 
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : (
     result && (
-      <div
-        css={[
-          css(code),
-          //element.type === ELEMENT_LIVE_QUERY ? isDataSetResult : undefined,
-          !store.dbOptions.showResults ? hideResults : undefined,
-        ]}
-      >
+      <div css={[css(code), showResults() ? undefined : hideResults]}>
         <CodeResult
           type={result.type}
           value={result.value}

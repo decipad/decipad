@@ -91,9 +91,8 @@ export interface LiveDataSetElement extends BaseElement {
   columnTypeCoercions: Record<ColIndex, TableCellType>;
   jsonPath?: string;
   delimiter?: string;
-  children: [LiveDataSetVarNameElement, LiveQueryElement]; // hide results
-  //usar context isVisible // toggle visibility on document
-  //liveQuery: LiveQueryElement;
+  children: [LiveDataSetVarNameElement, LiveQueryElement];
+  hideLiveryQueryResults?: boolean;
 }
 
 export interface LiveDataSetQueryElement extends BaseElement {

@@ -93,11 +93,8 @@ export const LiveDataSetVarName: PlateComponent = ({
   // ensure var name is unique
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
-  const [showData, setShowData] = useState(false);
-
   const onShowDataPress = () => {
-    setShowData(!showData);
-    store.setDbOptions({ showResults: !showData });
+    store.setDbOptions({ showResults: !store.dbOptions.showResults });
   };
 
   const onOptionsPress = () => {
@@ -126,7 +123,7 @@ export const LiveDataSetVarName: PlateComponent = ({
             <>
               <div css={tableButtonWrapperStyles}>
                 <TableButton
-                  isInState={showData}
+                  isInState={store.dbOptions.showResults}
                   isToggleButton={true}
                   onClick={onShowDataPress}
                   captions={['Hide Data', 'Show Data']}

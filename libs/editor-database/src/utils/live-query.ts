@@ -9,7 +9,6 @@ import {
   ELEMENT_LIVE_DATASET,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   ELEMENT_LIVE_QUERY,
-  LiveQueryElement,
 } from '@decipad/editor-types';
 import {
   insertNodes,
@@ -25,9 +24,9 @@ import {
   nanoid,
   isCollapsed,
   withoutNormalizing,
-  setNodes,
   TEditor,
   getChildren,
+  insertText,
 } from '@udecode/plate';
 import { needsToCreateExternalData } from 'libs/editor-components/src/utils/needsToCreateExternalData';
 import { Path } from 'slate';
@@ -41,31 +40,8 @@ export interface InsertLiveConnectionProps {
   connectionName?: string;
 }
 
-// const getInitialLiveQueryElement = (
-//   blockId: string | undefined,
-//   varName: string | undefined
-// ): LiveQueryElement => ({
-//   type: ELEMENT_LIVE_QUERY,
-//   id: nanoid(),
-//   connectionBlockId: blockId,
-//   columnTypeCoercions: {},
-//   children: [
-//     {
-//       type: ELEMENT_LIVE_QUERY_VARIABLE_NAME,
-//       id: nanoid(),
-//       children: [{ text: varName ?? '' }],
-//     },
-//     {
-//       type: ELEMENT_LIVE_QUERY_QUERY,
-//       id: nanoid(),
-//       children: [{ text: 'SELECT 1 + 1 as result' }],
-//     },
-//   ],
-//  });
-
 export const addQueryToLiveDataSet = (
   editor: TEditor,
-  getAvailableIdentifier: Computer['getAvailableIdentifier'],
   connectionBlockId?: string,
   query?: string
 ): void => {
@@ -74,26 +50,10 @@ export const addQueryToLiveDataSet = (
     match: { connectionBlockId },
   });
 
-  if (liveQuery) {
-    const [_, path] = getChildren(liveQuery)[1];
+  if (liveQuery && query) {
+    const [_, path] = getChildren(liveQuery);
 
-    setNodes<LiveQueryElement>(
-      editor,
-      {
-        children: [
-          {
-            type: ELEMENT_LIVE_QUERY_QUERY,
-            id: nanoid(),
-            children: [{ text: query }],
-          },
-        ],
-      },
-      { at: path }
-    );
-
-    //liveQuery[0].children[1].children[0].text = query;
-    // passar para o children
-    //node[0].liveQuery = liveQuery;
+    insertText(editor, query, { at: path[1] });
   }
 };
 

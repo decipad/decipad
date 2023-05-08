@@ -13,7 +13,11 @@ import {
   LiveDataSetElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useConnectionStore,
+  useEditorSelector,
+} from '@decipad/react-contexts';
 import { findNode, getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
@@ -166,7 +170,6 @@ export const AddConnection: FC = () => {
 
       addQueryToLiveDataSet(
         editor,
-        computer.getAvailableIdentifier.bind(computer),
         store.dbOptions.existingConn.id,
         store.dbOptions.query
       );
@@ -180,14 +183,16 @@ export const AddConnection: FC = () => {
     liveConnections,
   ]);
 
-  const currentQuery = useMemo(() => {
-    const node = findNode(editor, {
-      at: [],
-      match: { id: store.dbOptions.existingConn.id },
-    });
+  const currentQuery = useEditorSelector(
+    useCallback(() => {
+      const node = findNode(editor, {
+        at: [],
+        match: { id: store.dbOptions.existingConn.id },
+      });
 
-    return node ? (node[0] as LiveDataSetElement).children[1] : undefined;
-  }, [store, editor]);
+      return node ? (node[0] as LiveDataSetElement).children[1] : undefined;
+    }, [store, editor])
+  );
 
   return (
     <>
@@ -245,6 +250,7 @@ export const AddConnection: FC = () => {
                 <LiveQueryCore
                   element={currentQuery}
                   deleted={false}
+                  showLiveQueryResults={true}
                 ></LiveQueryCore>
               </div>
             ) : (
