@@ -30,6 +30,7 @@ import {
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
+import LiveDataSetCaption from './LiveDataSetCaption';
 
 const captionWrapperStyles = css({
   display: 'flex',
@@ -127,6 +128,7 @@ export const LiveDataSetVarName: PlateComponent = ({
         >
           {children}
         </EditableLiveDataCaption>
+        <LiveDataSetCaption source={sourceName} />
         {isFlagEnabled('LIVE_QUERY') &&
           parent &&
           isDatabaseConnection(parent[0]) && (
