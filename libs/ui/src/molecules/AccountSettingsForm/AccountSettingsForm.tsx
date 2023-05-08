@@ -33,7 +33,6 @@ export const AccountSettingsForm = ({
         value={name}
         onChange={setName}
       />
-
       <InputField
         required
         small
@@ -43,13 +42,12 @@ export const AccountSettingsForm = ({
         value={username}
         onChange={setUsername}
       />
-
       {!DISABLE_BIO && (
         <TextareaField
           required
           label="Bio"
           name="bio"
-          placeholder="I'm a software engineer from the Bay Area."
+          placeholder="I'm a passionate personal finance enthusiast with a strong background in mathematics and economics."
           value={bio}
           onChange={setBio}
         />
