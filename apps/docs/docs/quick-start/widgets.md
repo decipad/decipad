@@ -2,7 +2,7 @@
 sidebar_position: 6
 ---
 
-# Create Interactive Inputs
+# Create Interactive Widgets
 
 Widgets are interactive blocks that allow readers to explore your notebook assumptions.
 
