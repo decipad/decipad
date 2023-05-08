@@ -104,6 +104,8 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     retry();
   }, [element, retry, store]);
 
+  console.log('persistedResult @ LiveQueryCore: ', persistedResult);
+
   return (
     <div contentEditable={false}>
       {persistedResult && (

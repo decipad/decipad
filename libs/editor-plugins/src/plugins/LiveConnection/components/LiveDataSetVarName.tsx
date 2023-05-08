@@ -21,7 +21,12 @@ import {
   TableButton,
   Tooltip,
 } from '@decipad/ui';
-import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  getParentNode,
+  setNodes,
+} from '@udecode/plate';
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
@@ -48,6 +53,7 @@ export const LiveDataSetVarName: PlateComponent = ({
 
   const store = useConnectionStore();
   const editor = useTEditorRef();
+  // refactor to useeditorselector
   const [parent, setParent] = useState<
     NodeEntry<LiveDataSetElement> | undefined
   >();
@@ -94,12 +100,20 @@ export const LiveDataSetVarName: PlateComponent = ({
   const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
 
   const onShowDataPress = () => {
-    store.setDbOptions({ showResults: !store.dbOptions.showResults });
+    if (parent) {
+      const [elem, path] = parent;
+      setNodes(
+        editor,
+        { hideLiveryQueryResults: !elem.hideLiveryQueryResults },
+        { at: path }
+      );
+      // store.setDbOptions({
+      //   showQueryResults: !store.dbOptions.showQueryResults,
+      // });
+    }
   };
 
   const onOptionsPress = () => {
-    //store.setConnectionType(sourceName as ImportElementSource);
-    //store.setStage('connect');
     store.changeOpen(true);
   };
 
@@ -123,7 +137,7 @@ export const LiveDataSetVarName: PlateComponent = ({
             <>
               <div css={tableButtonWrapperStyles}>
                 <TableButton
-                  isInState={store.dbOptions.showResults}
+                  isInState={!parent?.[0].hideLiveryQueryResults}
                   isToggleButton={true}
                   onClick={onShowDataPress}
                   captions={['Hide Data', 'Show Data']}

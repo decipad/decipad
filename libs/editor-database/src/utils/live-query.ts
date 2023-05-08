@@ -56,7 +56,7 @@ export const addQueryToLiveDataSet = (
     insertText(editor, query, { at: path[1] });
   }
 };
-
+//getAvailableIdentifier: Computer['getAvailableIdentifier'],
 const justInsertLiveConnection = async ({
   editor,
   source,
@@ -82,6 +82,7 @@ const justInsertLiveConnection = async ({
     return;
   }
   const blockId = nanoid();
+  //const varName = getAvailableIdentifier(connectionName, 1);
   const liveConnEl: LiveDataSetElement = {
     id: blockId,
     type: ELEMENT_LIVE_DATASET,
@@ -89,6 +90,7 @@ const justInsertLiveConnection = async ({
     source,
     isFirstRowHeaderRow: false,
     columnTypeCoercions: [],
+    hideLiveryQueryResults: true,
     children: [
       {
         id: nanoid(),
@@ -180,6 +182,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
             type: ELEMENT_LIVE_QUERY,
             id: nanoid(),
             connectionBlockId: blockId,
+            hideLiveryQueryResults: true,
             columnTypeCoercions: {},
             children: [
               {

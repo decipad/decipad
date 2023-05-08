@@ -1,5 +1,6 @@
 import { FC, useState } from 'react';
 import { css } from '@emotion/react';
+import { InteractiveElement } from '@decipad/editor-types';
 import { inputStyles, MessageBlock } from '.';
 import { AnnotationWarning, Sparkles, Warning } from '../../icons';
 import { cssVar, p13Medium } from '../../primitives';
@@ -12,6 +13,7 @@ interface DatabaseQueryProps {
 
   state?: 'error' | 'success';
   message?: string;
+  connectionType?: InteractiveElement;
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
@@ -22,6 +24,7 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
 
   state,
   message,
+  connectionType,
 }) => {
   const [locked, setLocked] = useState(state === 'success');
 
@@ -31,14 +34,14 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         <MessageBlock
           type="success"
           icon={<Sparkles />}
-          title="Connection active"
+          title={`${connectionType} Connection active`}
         />
       )}
       {connection === 'error' && (
         <MessageBlock
           type="error"
           icon={<Sparkles />}
-          title="Connected failed"
+          title={`${connectionType} Connection active`}
         />
       )}
       <textarea

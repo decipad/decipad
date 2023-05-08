@@ -26,7 +26,7 @@ export type DbOptions = {
   dbConnType?: 'url' | 'credentials' | 'existing-conn';
 
   query: string;
-  showResults: boolean;
+  showQueryResults?: boolean;
 };
 
 interface CreateDataStore {
@@ -73,7 +73,7 @@ const initialDbOptions: CreateDataStore['dbOptions'] = {
     name: '',
     id: '',
   },
-  showResults: false,
+  showQueryResults: false,
 };
 
 const initialStates: CreateDataStore['states'] = {

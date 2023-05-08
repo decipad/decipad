@@ -38,21 +38,69 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   setIsFirstRowHeader = noop,
   onChangeColumnType = noop,
   element,
-  showLiveQueryResults = false,
+  showLiveQueryResults = true,
 }) => {
   const store = useConnectionStore();
 
-  const showResults = () => {
-    if (showLiveQueryResults) return true;
+  // const showResults = useMemo(() => {
+  //   if (showLiveQueryResults) return true;
 
-    return store.dbOptions.showResults;
-  };
+  //   return !element.hideLiveryQueryResults;
+  // }, [element.hideLiveryQueryResults, showLiveQueryResults]);
+
+  //console.log('showResults: ', showResults);
+
+  // const showResults = () => {
+  //   if (showLiveQueryResults) return true;
+
+  //   return !element.hideLiveryQueryResults;
+  //   //r//eturn !store.dbOptions.showQueryResults;
+
+  // };
+  console.log('showLiveQueryResults: ', showLiveQueryResults);
+
+  console.log('element: ', element);
+
+  // return element.type === ELEMENT_LIVE_QUERY ? (
+  //   result && (
+  //     <div
+  //       css={[
+  //         css(code),
+  //         showLiveQueryResults ? undefined : hideResults,
+  //         !showLiveQueryResults ? isDataSetResult : undefined,
+  //       ]}
+  //     >
+  //       <CodeResult
+  //         type={result.type}
+  //         value={result.value}
+  //         variant="block"
+  //         isLiveResult
+  //         firstTableRowControls={
+  //           <ImportTableRowControls
+  //             isFirstRow={!isFirstRowHeaderRow}
+  //             toggleFirstRowIsHeader={setIsFirstRowHeader}
+  //           />
+  //         }
+  //         onChangeColumnType={onChangeColumnType}
+  //         element={element}
+  //       ></CodeResult>
+  //     </div>
+  //   )
+  // ) : (
+  //   <DatabaseConnection result={result} />
+  // );
 
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
   ) : (
-    result && (
-      <div css={[css(code), showResults() ? undefined : hideResults]}>
+    result && showLiveQueryResults && (
+      <div
+        css={[
+          css(code),
+          // showLiveQueryResults ? undefined : hideResults,
+          !showLiveQueryResults ? isDataSetResult : undefined,
+        ]}
+      >
         <CodeResult
           type={result.type}
           value={result.value}
