@@ -4,27 +4,15 @@ sidebar_position: 7
 
 # Publish your Notebooks
 
-Publish your Notebook, so anyone with the link can follow your calculations.
-
-## Make a Notebook Public
-
-Make a notebook public with a link.
-
 ![Publish](https://user-images.githubusercontent.com/12210180/198083883-9ce40254-d19d-4176-b93d-fa6b4e2565c0.gif)
 
-- To **make a notebook public**, click the `Publish` button on the top right of your notebook and **enable** the `Publish Notebook` switch. You can now share the link with anyone.
+## Make Your Notebooks Public
 
-## Publish New Changes
-
-Make updates to notebooks you already published.
-
-- To **publish new changes**, click the `Publish` button on the top right of your notebook, and then press `Publish New Changes`.
-
-## Make a Notebook Private
-
-Make your notebook private, so only you can access it.
-
-- To **make a notebook private**, click the `Publish` button on the top right of your notebook and **disable** the `Publish Notebook` switch.
+1. Open the notebook you want to publish.
+2. Click on the `Publish` button located in the top right-hand corner of the screen.
+3. To make the notebook public, toggle the `Publish Notebook` switch to the `on` position. This will generate a link that you can share with anyone who wants to access the notebook.
+4. To publish any new changes to an already published notebook, click the `Publish New Changes` button.
+5. To make the notebook private again, toggle the `Publish Notebook` switch to the `off` position.
 
 <br />
 
