@@ -4,7 +4,9 @@ import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;
 
-const deriveTableExpressionRef = (node: AST.Expression): string | undefined => {
+const deriveTableExpressionRef = (
+  node: AST.Expression
+): { tableRef: string; otherRefs: string[] } | undefined => {
   if (node.type !== 'function-call') return;
 
   const [funcRef, argList] = node.args;
@@ -13,7 +15,7 @@ const deriveTableExpressionRef = (node: AST.Expression): string | undefined => {
   const firstArg = argList.args[0];
   if (firstArg.type !== 'ref') return;
   const firstArgRefString = getIdentifierString(firstArg);
-  return firstArgRefString;
+  return { tableRef: firstArgRefString, otherRefs: dependencies(node) };
 };
 
 /** Finds what `node` depends on. `namespaces` can be built in the `findAllTables` function.
@@ -89,8 +91,12 @@ export const dependencies = (
 
         // If the table isn't referred to by name try to derive the table
         const derivedTableRef = deriveTableExpressionRef(table);
+
         if (derivedTableRef) {
-          return unique([`${derivedTableRef}::${column}`]);
+          return unique([
+            `${derivedTableRef.tableRef}::${column}`,
+            ...derivedTableRef.otherRefs,
+          ]);
         }
         const tableRefs = findRefs(table);
         const columnRefs = findRefs(columnRef);

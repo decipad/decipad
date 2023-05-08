@@ -185,6 +185,5 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   }
   // console.log(JSON.stringify(visits));
 
-  console.log(sorted.map((n) => n.definesTableColumn || n.definesVariable));
   return [...sorted, ...errored];
 };
