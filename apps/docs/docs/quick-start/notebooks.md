@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Create a Notebook
 
-Notebooks are a place where you can combine numbers and narrative.
+Notebooks are a place where you can combine numbers and narrative to share insights on data.
 
 ## Video: Create Your First Notebook
 
@@ -14,43 +14,22 @@ Notebooks are a place where you can combine numbers and narrative.
 
 <br />
 
-## Create a New Notebook
+## Create Notebooks to Share Insights
 
-- To **create a notebook**, go to your workspace and click `Create Notebook` on the top right.
+Go to your workspace and click on `+ New Notebook` on the top right.
 
-## Duplicate a Published Notebook
+1. **Add Formulas**: You can use formulas to perform calculations on data, such as adding or multiplying numbers together. Formulas are useful for displaying information in a clear and organized way.
+2. **Add Tables**: Tables are a way to organize data in rows and columns, making it easier to read and understand. You can use tables to display data and also to perform calculations using formulas.
+3. **Add Charts**: Charts are visual representations of data that can help you understand trends or patterns in the data. You can add charts to display table data in a way that is easy to read and interpret.
+4. **Add Data Views**: Data Views allows you to group and pivot your table data in various ways. This feature is particularly useful when dealing with large data sets, as it allows you to quickly identify the information that is most relevant to your analysis.
+5. **Drag Numbers Inline to Explain**: You can drag numbers into your text to provide additional context or explanation about how they are used in the formulas. This helps to make your explanations more clear and understandable.
+6. **Add Interactive Widgets**: Interactive widgets are elements within the notebook that allow you to input or change data in real-time. You can use these widgets to create interactive applications or simulations.
+7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
-- To **duplicate a published notebook**, make sure you're signed in and visit the notebook you want to duplicate, then click `Duplicate Notebook` on the top right. <br />
-  Take a look at our [Gallery of examples](/gallery) to find notebooks to duplicate.
+## Notebook Management
 
-## Duplicate Your Notebook
-
-- To **duplicate your notebook**, on your workspace, hover the notebook you wish to duplicate, click the `•••` button on the right, and click `Duplicate`.
-
-## Archive a Notebook
-
-Archive a notebook.
-
-- To **archive a notebook**, on your workspace, hover the notebook you wish to delete, click the `•••` button on the right, and click `Archive`.
-
-## Delete a Notebook
-
-Delete a notebook forever. You can only delete notebooks that have been archived, to prevent accidental loss of data.
-
-- To **delete a notebook**, in the dashboard, on your archived notebooks section, hover the notebook you wish to delete, click the `•••` button on the right, and click `Delete`.
-
-## Export a Notebook
-
-Download a copy of the contents of your notebook as a `json` file.
-
-- To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Download`.
-
-- To **import a notebook**, drag the `.json` file from your computer to any Decipad workspace.
-
-<br />
-
----
-
-# Continue Exploring:
-
-- [Add blocks to your notebook](/docs/quick-start/blocks)
+- **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
+- **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
+- **Archive a notebook**: Go to your workspace, hover over the notebook you want to archive, click the `•••` button on the right, and select `Archive`.
+- **Delete a notebook**: Go to your workspace, click on the archived notebooks section, hover over the notebook you want to delete, click the `•••` button on the right, and select `Delete`.
+- **Export a notebook**: Go to your workspace, hover over the notebook you want to export, click the `•••` button, and click `Download`. To import a notebook, drag the `.zip` file into any Decipad workspace.
