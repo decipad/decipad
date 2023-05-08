@@ -8,6 +8,312 @@ sidebar_class_name: formula-icon
 
 ## Table Formulas
 
+### Table lookups
+
+**Syntax:** `lookup( Table, Table Column Condition )`
+
+The `lookup()` formula lets you access rows and values from a table to inspect or reuse.
+
+- **Table** specifies your target table.
+- **Table Column Condition** defines a searching condition to match.
+
+Let's explore an example where we select the **Rent Amount** from the `Expenses` table.
+
+![lookup](/img/docs/lookup0.png)
+
+#### 1. Select a table row
+
+**To select a table row**, use the formula `lookup()` on a calculation block, where you specify the table name on the first parameter and the condition to search on the second one.
+
+![lookup](/img/docs/lookup0.png)
+![lookup](/img/docs/lookup2.png)
+
+- In the first parameter specify the table name. In this example, the table `Expenses`.
+- In the second parameter specify a condition to match the table column. In this example, the row where `Expenses.Item` is equal to `"Rent"`.
+
+#### 2. Select a value from a row
+
+**To select a value from a row**, add a dot `.` at the end of the formula `lookup()` with the name of the column you want to select.
+
+![lookup](/img/docs/lookup3.png)
+
+On this example we specify `.Amount` to select `$1,500`.
+
+### Filter a table
+
+The `filter()` formula lets you filter the values from a table.
+
+**Syntax:** `filter( Table, Table Column Condition )`
+
+- **Table** specifies your target table.
+- **Table Column Condition** defines a searching condition to match.
+
+![lookup](/img/docs/filter1.png)
+![lookup](/img/docs/filter0.png)
+
+In this example, two rows are returned, since both match `Expense.Amount` less or equal to `$500`.
+
+### Reorder table rows
+
+#### Sort table rows by column
+
+**Syntax:** `sorby( Table, Table Column )`
+
+The `sortby()` formula lets you reorder table rows based on any column.
+
+- **Table** specifies your target table.
+- **Table Column** defines the column.
+
+![lookup](/img/docs/filter1.png)
+![lookup](/img/docs/sortby0.png)
+
+Notice how in this example, the returned table has its rows ordered by `Expenses.Item`.
+
+#### Reverse table rows order
+
+**Syntax:** `reverse( Table)`
+
+The `reverse()` formula reverts the order of your table rows.
+
+- **Table** specifies the table to revert.
+
+![lookup](/img/docs/filter1.png)
+![lookup](/img/docs/reverse0.png)
+
+Notice how in this example, the returned table has its rows order reversed, compared to the original table.
+
+You can also revert the order of the items on a column:
+
+**Syntax:** `reverse( Column )`
+
+```deci live
+reverse([1 duck, 2 ducks, 3 ducks])
+==> [ 3 ducks, 2 ducks, 1 ducks ]
+```
+
+### count()
+
+You may simply want to count number of entries on a list or column:
+
+```deci live
+Errands = ["make bread", "walk dog", "do homework"]
+
+count(Errands)
+==> 3
+```
+
+### countif()
+
+You may simply want to count the number of entries that respect a certain condition:
+
+```deci live
+Flights = {
+  Number = ["TP123", "BA456", "EJ789"]
+  PassengerCount = [100, 150, 200]
+}
+
+
+countif(Flights.PassengerCount > 100)
+==> 2
+```
+
+### sum() / total()
+
+You may want to sum up an entire column:
+
+```deci live
+Flights = {
+  Number = ["TP123", "BA456", "EJ789"]
+  PassengerCount = [100, 150, 200]
+}
+
+sum(Flights.PassengerCount)
+==> 450
+```
+
+> `total` is the name of the function that does exactly the same as `sum`, so you can use that instead.
+
+### sumif()
+
+You may want to sum up an entire column only for the elements that respect a certain condition:
+
+```deci live
+Flights = {
+  Operator = ["TP", "EJ", "BA", "TP"]
+  Number = ["TP123", "BA456", "EJ789", "TP101"]
+  PassengerCount = [100, 150, 200, 75]
+}
+
+sumif(Flights.PassengerCount, Flights.Operator == "TP")
+==> 175
+```
+
+### max()
+
+This formula gives you the maximum value of a list or table column:
+
+```deci live
+max([1, 3, 2])
+==> 3
+```
+
+### min()
+
+This formula gives you the minimum value of a list or table column:
+
+```deci live
+min([3, 1, 2])
+==> 1
+```
+
+### sum() / total()
+
+This formula gives you the sum of all numbers in a list or a table column:
+
+```deci live
+my_table = {
+  column_A = [1, 2, 3]
+  column_B = [4, 5, 6]
+}
+
+total(my_table.column_B)
+==> 15
+```
+
+### average() / mean() / avg()
+
+This formula gives you the mean of a list of numbers:
+
+```deci live
+average([1, 2, 3, 4])
+==> 2.5
+```
+
+### averageif() / meanif() / avgif()
+
+This formula gives you the mean of a list of numbers that respect a certain condition:
+
+```deci live
+Table = {
+  A = [1, 2, 3]
+  B = [4, 5, 6]
+}
+
+averageif(Table.A, Table.B < 6)
+==> 1.5
+```
+
+### grow()
+
+This formula compounds an initial value by a specific rate over any sequence or list of values.
+
+```deci live
+Years = [date(2022), date(2023), date(2024), date(2025)]
+
+grow(500, 10%, Years)
+==> [ 500, 550, 605, 665.5 ]
+```
+
+### stepgrowth()
+
+This formula gives you the increments (or decrements) between values in a sequence or list.
+
+```deci live
+BooksRead = {
+  Year = [date(2018), date(2019), date(2020), date(2021)]
+  Total = [15, 12, 25, 20]
+}
+
+stepgrowth(BooksRead.Total)
+==> [ 15, -3, 13, -5 ]
+```
+
+### len()
+
+You can know the number of elements a list has by using the `len` operator.
+
+**Syntax:** `len( List )`
+
+```deci live
+len([1, 2, 3])
+==> 3
+```
+
+### cat()
+
+Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
+
+> (`cat` is an abbreviation of `concatenate`).
+
+**Syntax:** `cat( List, List )`
+
+**Alternative Syntax:** `cat( Item, List )`
+
+```deci live
+cat([1, 2, 3], [4, 5, 6])
+==> [ 1, 2, 3, 4, 5, 6 ]
+```
+
+You can also use this formula to push an element to the end of a list, resulting in a new list:
+
+```deci live
+cat([1, 2, 3], [4])
+==> [ 1, 2, 3, 4 ]
+```
+
+> In Decipad, every operation returns a new value. Here, `cat` returns a new list and leaves the arguments untouched.
+
+Or add an element to the beginning of a list:
+
+```deci live
+cat([1], [2, 3, 4])
+==> [ 1, 2, 3, 4 ]
+```
+
+### first()
+
+If you have a list and want to extract the first element, you can use the `first` formula:
+
+**Syntax:** `first( List )`
+
+```deci live
+first([1 apples, 2 apples, 3 apples])
+==> 1 apples
+```
+
+### last()
+
+Conversely, if you want to extract the last element of a list, you can use the `last` formula:
+
+**Syntax:** `last( List )`
+
+```deci live
+last([1 apples, 2 apples, 3 apples])
+==> 3 apples
+```
+
+### sort()
+
+You can generate a new list that contains all the elements in the source list sorted:
+
+**Syntax:** `sort( List )`
+
+```deci live
+sort([date(2021-03), date(2020-12), date(2023-01)])
+==> [ 2020-12, 2021-03, 2023-01 ]
+```
+
+### unique()
+
+You can generate a new list that contains all the unique elements in the source list sorted:
+
+**Syntax:** `unique( List )`
+
+```deci live
+unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
+==> [ 1 $, 3 $, 4 $ ]
+```
+
 ## Finance Formulas
 
 ### Compound
@@ -41,9 +347,9 @@ This formula helps you calculate the anual `Payment Amount` of a loan based on t
 
 ### Square root
 
-The `sqrt()` formula gives you the square root of your number.
-
 **Syntax:** `sqrt( Number )`
+
+The `sqrt()` formula gives you the square root of your number.
 
 Take a look at this example, `3 feet` is the square root of `9 square feet`.
 
@@ -51,10 +357,10 @@ Take a look at this example, `3 feet` is the square root of `9 square feet`.
 
 ### Absolute number
 
+**Syntax:** `abs( Number )`
+
 The `abs()` formula gives you the absolute value of a number. <br /> It is useful when you need to remove the negative sign from a number.
 If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
-
-**Syntax:** `abs( Number )`
 
 Take a look at this example, `20$` is the absolute value of `-$20`.
 
@@ -63,6 +369,13 @@ Take a look at this example, `20$` is the absolute value of `-$20`.
 Take a look at this practical example, where you check how much money you would need to get a positive balance back.
 
 ![abs formula](/img/docs/ABS2.png)
+
+You can also use the `abs()` formula to get the absolute values from a column of numbers:
+
+```deci live
+abs([-1, 2, -3])
+==> [ 1, 2, 3 ]
+```
 
 ### Trignometric formulas
 
@@ -115,9 +428,9 @@ factorial(5)
 
 ### Natural logarithm
 
-The `ln()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
-
 **Syntax:** `ln( Number )`
+
+The `ln()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
 
 ```deci live
 ln(12)
