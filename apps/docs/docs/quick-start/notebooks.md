@@ -2,7 +2,7 @@
 sidebar_position: 0
 ---
 
-# Create a Notebook
+# Create Notebooks
 
 Notebooks are a place where you can combine numbers and narrative to share insights on data.
 
