@@ -110,9 +110,9 @@ export const LiveDataSetVarName: PlateComponent = ({
     }
   }, [parent, editor]);
 
-  const onOptionsPress = () => {
+  const onOptionsPress = useCallback(() => {
     store.changeOpen(true);
-  };
+  }, [store]);
 
   const [{ loading }] = useLiveConnectionStore(parent?.[0]) ?? {};
 
