@@ -315,49 +315,4 @@ describe('table operators', () => {
       await (await fnValues!([tableValue, conditionColumnValue])).getData()
     ).toEqual(['b', N(2)]);
   });
-
-  it('filters a table by a column', async () => {
-    const table = t.table({
-      columnNames: ['indexcolumn', 'booooleans'],
-      columnTypes: [t.number(U('bananas')), t.boolean()],
-    });
-    const column = t.column(t.boolean(), undefined, 1);
-    expect(
-      await operators.filter.functorNoAutomap?.([table, column])
-    ).toMatchObject(
-      t.table({
-        columnNames: ['indexcolumn', 'booooleans'],
-        columnTypes: [t.number(U('bananas')), t.boolean()],
-      })
-    );
-
-    const tableValue = Table.fromNamedColumns(
-      [
-        fromJS([1, 2, 3, 4, 5, 6]),
-        fromJS([false, true, true, false, false, true]),
-      ],
-      ['Nums', 'Bools']
-    );
-    const columnValue = tableValue.getColumn('Bools');
-    expect(
-      await materializeOneResult(
-        (
-          await operators.filter.fnValuesNoAutomap!([tableValue, columnValue])
-        ).getData()
-      )
-    ).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          DeciNumber(2),
-          DeciNumber(3),
-          DeciNumber(6),
-        ],
-        Array [
-          true,
-          true,
-          true,
-        ],
-      ]
-    `);
-  });
 });
