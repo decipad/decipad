@@ -4,7 +4,6 @@ import { mobileQuery, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const styles = css({
-  padding: '0 32px',
   display: 'grid',
   gridTemplateColumns: '100%',
   alignContent: 'start',
