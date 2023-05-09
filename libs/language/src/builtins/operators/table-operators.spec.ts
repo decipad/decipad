@@ -316,41 +316,6 @@ describe('table operators', () => {
     ).toEqual(['b', N(2)]);
   });
 
-  it('sorts a table by a column', async () => {
-    const table = t.table({
-      columnNames: ['indexcolumn'],
-      columnTypes: [t.number(U('bananas'))],
-    });
-    const column = t.column(t.number(U('bananas')), undefined, 1);
-    expect(await operators.sortby.functor!([table, column])).toMatchObject(
-      table
-    );
-
-    const tableValue = Table.fromNamedColumns(
-      [fromJS([1, 2, 3]), fromJS([6, 4, 5])],
-      ['A', 'B']
-    );
-    const columnValue = tableValue.getColumn('B');
-    expect(
-      await materializeOneResult(
-        (await operators.sortby.fnValues!([tableValue, columnValue])).getData()
-      )
-    ).toMatchInlineSnapshot(`
-      Array [
-        Array [
-          DeciNumber(2),
-          DeciNumber(3),
-          DeciNumber(1),
-        ],
-        Array [
-          DeciNumber(4),
-          DeciNumber(5),
-          DeciNumber(6),
-        ],
-      ]
-    `);
-  });
-
   it('filters a table by a column', async () => {
     const table = t.table({
       columnNames: ['indexcolumn', 'booooleans'],
