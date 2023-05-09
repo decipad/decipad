@@ -83,13 +83,13 @@ export const DynamicSidebar = () => {
     return () => sub.unsubscribe();
   }, [computer, editor, editorChanges]);
 
-  useEditorChange(setBlock, (editor): MyElement | undefined => {
-    const path = editor.selection?.focus?.path;
+  useEditorChange(setBlock, (edt): MyElement | undefined => {
+    const path = edt.selection?.focus?.path;
 
     if (path) {
       const firstBlockPath = [path[0]];
       setActiveBlockPath(firstBlockPath);
-      const node = getNode(editor, firstBlockPath);
+      const node = getNode(edt, firstBlockPath);
       if (node && isElement(node)) {
         return node;
       }
@@ -101,33 +101,30 @@ export const DynamicSidebar = () => {
   const MENU: string[] = ['Insert', 'Modelling', 'Style', 'Settings'];
 
   return (
-    <div css={dynamic_sidebar}>
-      <div css={dynamic_sidebar__content}>
-        <div data-testid="dynamic-sidebar_nav" css={dynamic_sidebar__nav}>
+    <div css={dynamicSidebar}>
+      <div css={dynamicSidebarContent}>
+        <div data-testid="dynamic-sidebar_nav" css={dynamicSidebarNav}>
           {MENU.map((option) => (
             <button
-              css={css(
-                dynamic_sidebar__nav__btn,
-                view === option && { opacity: 1 }
-              )}
-              data-testid={'sidebar-nav-btn-' + option}
+              css={css(dynamicSidebarNavBtn, view === option && { opacity: 1 })}
+              data-testid={`sidebar-nav-btn-${option}`}
               onClick={() => {
                 setView(option);
                 setSearch('');
               }}
-              key={'sidebar-nav-btn-' + option}
+              key={`sidebar-nav-btn-${option}`}
             >
               {option}
             </button>
           ))}
         </div>
 
-        <div css={dynamic_sidebar__items}>
+        <div css={dynamicSidebarItems}>
           {view !== 'Settings' && (
             <input
               type="text"
               data-testid="dynamic-sidebar__search"
-              css={dynamic_sidebar__search}
+              css={dynamicSidebarSearch}
               placeholder="Search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -157,7 +154,7 @@ export const DynamicSidebar = () => {
   );
 };
 
-const dynamic_sidebar = css({
+const dynamicSidebar = css({
   position: 'fixed',
   width: '400px',
   minWidth: ' 400px',
@@ -169,7 +166,7 @@ const dynamic_sidebar = css({
   },
 });
 
-const dynamic_sidebar__content = css({
+const dynamicSidebarContent = css({
   position: 'fixed',
   width: 'inherit',
   borderLeft: `solid 1px ${cssVar('strongHighlightColor')}`,
@@ -178,7 +175,7 @@ const dynamic_sidebar__content = css({
   backgroundColor: cssVar('backgroundColor'),
 });
 
-const dynamic_sidebar__nav = css({
+const dynamicSidebarNav = css({
   position: 'fixed',
   display: 'flex',
   flexDirection: 'row',
@@ -191,7 +188,7 @@ const dynamic_sidebar__nav = css({
   cursor: 'pointer',
 });
 
-const dynamic_sidebar__nav__btn = {
+const dynamicSidebarNavBtn = {
   fontWeight: '500',
   opacity: '0.5',
   transition: '0.3s ease',
@@ -202,7 +199,7 @@ const dynamic_sidebar__nav__btn = {
 };
 
 // add search icon
-const dynamic_sidebar__search = css({
+const dynamicSidebarSearch = css({
   backgroundRepeat: 'no-repeat',
   backgroundSize: '14px 14px',
   backgroundPosition: '15px 50%',
@@ -215,7 +212,7 @@ const dynamic_sidebar__search = css({
   transition: '0.3s ease',
 });
 
-const dynamic_sidebar__items = css({
+const dynamicSidebarItems = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '1rem',
