@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { BuiltinSpec } from './interfaces';
 import { InferError, Type, buildType as t } from '../type';
 import {
@@ -8,7 +9,6 @@ import {
   BooleanValue,
   NumberValue,
 } from '../value';
-import { getDefined } from '../utils';
 import { AST } from '..';
 import { parseFunctor } from './parseFunctor';
 
@@ -44,18 +44,22 @@ export const overloadBuiltin = (
     overloads.map((o) => [argTypesKey(o.argTypes), o])
   );
 
-  function getOverload(values: Value[]): OverloadedBuiltinSpec {
-    const argTypeNames = values.map(getOverloadedTypeFromValue);
-    return getDefined(
-      byArgTypes.get(argTypesKey(argTypeNames)),
-      `panic: did not find version of function ${fName} for arg types ${argTypeNames.join(
-        ', '
-      )}`
-    );
-  }
+  const getArgTypeKey = (types: Type[]): string =>
+    argTypesKey(types.map(getOverloadedTypeFromType));
+
+  const getOverload = (types: Type[]): OverloadedBuiltinSpec | undefined =>
+    byArgTypes.get(getArgTypeKey(types));
 
   const fnValues = (values: Value[], types?: Type[]) => {
-    return getOverload(values).fnValues(values, types);
+    const overload = getOverload(getDefined(types));
+    if (!overload) {
+      throw new Error(
+        `panic: could not find overload for ${fName}(${getArgTypeKey(
+          getDefined(types)
+        )})`
+      );
+    }
+    return overload.fnValues(values, types);
   };
 
   const functor = (types: Type[]) => {
