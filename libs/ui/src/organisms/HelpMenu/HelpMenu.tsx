@@ -1,26 +1,27 @@
 import { ClientEventsContext } from '@decipad/client-events';
-import { css, keyframes } from '@emotion/react';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
+import {
+  ArrowDiagonalTopRight,
+  Chat,
+  Discord,
+  Docs,
+  LightBulb,
+} from '../../icons';
 import { HelpButton, MenuList } from '../../molecules';
 import {
+  offBlack,
   p12Regular,
   p14Medium,
   setCssVar,
+  smallDesktopLandscapeQuery,
   transparency,
   weakOpacity,
-  offBlack,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
-import {
-  ArrowDiagonalTopRight,
-  Docs,
-  Discord,
-  Chat,
-  LightBulb,
-} from '../../icons';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
@@ -42,7 +43,7 @@ const helpMenuStyles = css({
   bottom: '16px',
   zIndex: 2,
 
-  '@media (max-width: 1080px)': {
+  [smallDesktopLandscapeQuery]: {
     right: '16px',
   },
 });

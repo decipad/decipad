@@ -1,3 +1,4 @@
+import { dequal } from 'dequal';
 import {
   ComponentProps,
   useContext,
@@ -5,7 +6,6 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { dequal } from 'dequal';
 import {
   combineLatestWith,
   concat,
@@ -17,25 +17,29 @@ import {
 } from 'rxjs';
 import { Path } from 'slate';
 
-import { css } from '@emotion/react';
-import { getNode, isElement } from '@udecode/plate';
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
+import { css } from '@emotion/react';
+import { getNode, isElement } from '@udecode/plate';
 
 import {
   EditorChangeContext,
   useComputer,
   useEditorChange,
 } from '@decipad/react-contexts';
-import { NumberCatalog as UINumberCatalog, cssVar } from '@decipad/ui';
+import {
+  NumberCatalog as UINumberCatalog,
+  cssVar,
+  smallDesktopLandscapeQuery,
+} from '@decipad/ui';
 
-import { useOnDragEnd } from '../utils/useDnd';
-import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
 import { catalogItems } from '../NumberCatalog/catalogItems';
+import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
 import { toVar } from '../NumberCatalog/toVar';
+import { useOnDragEnd } from '../utils/useDnd';
 
-import Modelling from './Modelling/Modelling';
 import Insert from './Insert/Insert';
+import Modelling from './Modelling/Modelling';
 
 const debounceEditorChangesMs: number = 1_000;
 
@@ -154,12 +158,13 @@ export const DynamicSidebar = () => {
 };
 
 const dynamic_sidebar = css({
-  position: 'relative',
+  position: 'fixed',
   width: '400px',
   minWidth: ' 400px',
+  right: 0,
+  top: 66,
   zIndex: '1',
-  backgroundColor: cssVar('backgroundColor'),
-  '@media (max-width: 1080px)': {
+  [smallDesktopLandscapeQuery]: {
     display: 'none',
   },
 });
@@ -170,6 +175,7 @@ const dynamic_sidebar__content = css({
   borderLeft: `solid 1px ${cssVar('strongHighlightColor')}`,
   height: '100%',
   overflowY: 'scroll',
+  backgroundColor: cssVar('backgroundColor'),
 });
 
 const dynamic_sidebar__nav = css({

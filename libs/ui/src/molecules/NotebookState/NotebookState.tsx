@@ -1,16 +1,17 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
-import { FC, useState, useCallback } from 'react';
+import { FC, useCallback, useState } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
 import {
   cssVar,
   grey500,
+  mediumShadow,
+  p13Bold,
   red100,
   red200,
   red500,
-  mediumShadow,
-  p13Bold,
+  smallScreenQuery,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -226,7 +227,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
         {
           right: !authed || !isDynamicSidebarEnabled ? '416px' : '480px',
 
-          '@media (max-width: 1080px)': {
+          [smallScreenQuery]: {
             right: !authed || !isDynamicSidebarEnabled ? '16px' : '80px',
           },
         },
