@@ -25,9 +25,23 @@ export class ResultStreams {
   }
 
   pushResults(results: NotebookResults) {
+    const existingBlockIds = new Map(
+      Array.from(this.blocks.keys()).map((key) => [key, true])
+    );
     for (const [blockId, blockResult] of Object.entries(results.blockResults)) {
+      existingBlockIds.delete(blockId);
       this.block(blockId).next(blockResult);
     }
     this.global.next(results);
+    // remove blocks that no longer exist
+    for (const toDeleteBlockId of existingBlockIds.keys()) {
+      this.close(toDeleteBlockId);
+    }
+  }
+
+  close(blockId: string) {
+    const $ = this.block(blockId);
+    $.complete();
+    this.blocks.delete(blockId);
   }
 }
