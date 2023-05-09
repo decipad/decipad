@@ -15,6 +15,9 @@ test.describe('Dynamic sidebar', () => {
       { page, context },
       {
         createAndNavigateToNewPad: true,
+        featureFlags: {
+          DYNAMIC_SIDEBAR: true,
+        },
       }
     );
   });
