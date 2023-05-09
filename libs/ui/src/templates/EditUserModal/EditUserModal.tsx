@@ -68,8 +68,10 @@ export const EditUserModal = ({
         await onChangeUsername(data.username);
         setIsSubmitting(false);
       }
+
+      closeModal();
     },
-    [currentUser, setIsSubmitting, onChangeUsername, onChangeName]
+    [currentUser, setIsSubmitting, onChangeUsername, onChangeName, closeModal]
   );
 
   if (!isOpened) {

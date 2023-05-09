@@ -106,6 +106,8 @@ const themePreviewStyles = css({
 
   border: `1px solid ${cssVar('borderColor')}`,
   backgroundColor: grey100.rgb,
+
+  cursor: 'pointer',
 });
 
 const darkModeStyles = css(themePreviewStyles, {
