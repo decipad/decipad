@@ -1,7 +1,9 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { BracketError } from '@decipad/computer';
 import { css } from '@emotion/react';
-import { FC, useContext } from 'react';
+import { FC, useContext, useCallback } from 'react';
+import { useSession } from 'next-auth/react';
+import { useIntercom } from 'react-use-intercom';
 import { Tooltip } from '..';
 import { Warning } from '../../icons';
 import { red100, red500, setCssVar } from '../../primitives';
@@ -31,6 +33,7 @@ const messageStyles = css({
 
 const urlStyles = css({
   textDecoration: 'underline',
+  cursor: 'pointer',
 });
 
 interface CodeErrorProps {
@@ -61,6 +64,15 @@ export const CodeError: FC<CodeErrorProps> = ({
   defaultDocsMessage = 'Check our docs',
 }) => {
   const clientEvent = useContext(ClientEventsContext);
+  const session = useSession();
+
+  const { show, showNewMessage } = useIntercom();
+
+  const showFeedback = useCallback(() => {
+    show();
+    showNewMessage();
+  }, [show, showNewMessage]);
+
   return (
     <Tooltip
       trigger={
@@ -87,6 +99,11 @@ export const CodeError: FC<CodeErrorProps> = ({
       >
         {defaultDocsMessage}
       </Anchor>
+      {session.status === 'authenticated' && (
+        <span css={urlStyles} onClick={showFeedback}>
+          Ask help from the Team
+        </span>
+      )}
     </Tooltip>
   );
 };
