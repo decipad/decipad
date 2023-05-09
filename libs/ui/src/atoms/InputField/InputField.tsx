@@ -5,6 +5,12 @@ import { nanoid } from 'nanoid';
 import { cssVar, p14Regular, setCssVar, p13Medium } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
+const containerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  width: '100%',
+});
+
 const inputStyles = css({
   padding: '12px',
 
@@ -103,7 +109,7 @@ export const InputField = ({
   );
 
   return (
-    <div css={{ width: '100%', display: 'flex', flexDirection: 'column' }}>
+    <div css={containerStyles}>
       {labelEl}
       {inputEl}
     </div>
