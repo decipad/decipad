@@ -15,6 +15,7 @@ import {
   DateValue,
   isColumnLike,
   UnknownValue,
+  Unknown,
 } from '../value';
 
 export type CompareResult = -1 | 0 | 1;
@@ -25,17 +26,34 @@ export type Comparable =
   | boolean
   | number
   | bigint
+  | symbol
   | DeciNumber
   | DeciNumberInput
   | ReadonlyArray<Comparable>;
 
 /** Returns the sign of a comparison between two things, whatever they may be */
 function compareToNumber(a: Comparable, b: Comparable): number | bigint {
-  if (a === UnknownValue) {
-    return -1;
+  if (
+    a === UnknownValue ||
+    a === Unknown ||
+    b === UnknownValue ||
+    b === Unknown
+  ) {
+    if (a === b) {
+      return 0;
+    }
+    if (a === UnknownValue || a === Unknown) {
+      return -1;
+    }
+    if (b === UnknownValue || b === Unknown) {
+      return 1;
+    }
   }
-  if (b === UnknownValue) {
-    return 1;
+  if (typeof a === 'symbol' && typeof b === 'symbol') {
+    if (a === b) {
+      return 0;
+    }
+    return compare(a.toString(), b.toString());
   }
   if (isDeciNumberInput(a) && isDeciNumberInput(b)) {
     return N(a).compare(N(b));
@@ -90,7 +108,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
   }
   console.log(a, b);
   throw new RuntimeError(
-    `Don't know how to compare ${a} (${typeof a}) against ${b} (${typeof b})`
+    `Don't know how to compare ${a.toString()} (${typeof a}) against ${b.toString()} (${typeof b})`
   );
 }
 

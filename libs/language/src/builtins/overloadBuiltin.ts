@@ -8,6 +8,8 @@ import {
   StringValue,
   BooleanValue,
   NumberValue,
+  isUnknownValue,
+  UnknownValue,
 } from '../value';
 import { AST } from '..';
 import { parseFunctor } from './parseFunctor';
@@ -51,6 +53,9 @@ export const overloadBuiltin = (
     byArgTypes.get(getArgTypeKey(types));
 
   const fnValues = (values: Value[], types?: Type[]) => {
+    if (values.find(isUnknownValue)) {
+      return UnknownValue;
+    }
     const overload = getOverload(getDefined(types));
     if (!overload) {
       throw new Error(

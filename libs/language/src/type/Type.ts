@@ -6,6 +6,7 @@ import {
   getRangeOf,
   isColumn,
   isDate,
+  isNothing,
   isPrimitive,
   isRange,
   isScalar,
@@ -132,6 +133,10 @@ export class Type {
   // Type assertions -- these return a new type possibly with an error
   sameAs(other: Type): Type {
     return sameAs(this, other);
+  }
+
+  isNothing(): Type {
+    return isNothing(this);
   }
 
   isScalar(type: PrimitiveTypeName): Type {
