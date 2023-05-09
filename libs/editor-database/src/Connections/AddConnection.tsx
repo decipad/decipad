@@ -25,7 +25,7 @@ import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/compone
 import { useEditorElements } from '../hooks/useEditorElements';
 import {
   addQueryToLiveDataSet,
-  insertLiveConnection,
+  insertLiveDataSet,
   fetchQuery,
   attemptConnection,
 } from '../utils';
@@ -130,7 +130,7 @@ export const AddConnection: FC = () => {
       }
 
       store.setExternalDataSource(externalDataId);
-      const liveConId = await insertLiveConnection({
+      const liveConId = await insertLiveDataSet({
         computer,
         editor,
         source: store.connectionType as ImportElementSource,

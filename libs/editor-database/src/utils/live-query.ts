@@ -31,7 +31,7 @@ import {
 import { needsToCreateExternalData } from 'libs/editor-components/src/utils/needsToCreateExternalData';
 import { Path } from 'slate';
 
-export interface InsertLiveConnectionProps {
+export interface InsertLiveDataSetProps {
   computer: Computer;
   editor: MyEditor;
   source?: ImportElementSource;
@@ -57,13 +57,13 @@ export const addQueryToLiveDataSet = (
   }
 };
 
-const justInsertLiveConnection = async ({
+const justInsertLiveDataSet = async ({
   editor,
   source,
   url,
   connectionName,
   computer,
-}: InsertLiveConnectionProps): Promise<string | undefined> => {
+}: InsertLiveDataSetProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
     const { hasAccess, exists, isPublic } = await getNotebook(docId);
@@ -129,15 +129,19 @@ const justInsertLiveConnection = async ({
   return liveConnEl.id;
 };
 
-const identifyIslandsAndThenInsertLiveConnection = async ({
+const identifyIslandsAndThenInsertLiveDataSet = async ({
   computer,
   editor,
   source,
   url,
   identifyIslands,
   connectionName,
-}: InsertLiveConnectionProps): Promise<void> => {
+}: InsertLiveDataSetProps): Promise<void> => {
   const selection = getDefined(editor.selection);
+  const availableIdentifier = computer.getAvailableIdentifier(
+    connectionName || 'LiveConnection',
+    1
+  );
 
   let blockPath = [selection.anchor.path[0]];
 
@@ -180,7 +184,7 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
           {
             id: nanoid(),
             type: ELEMENT_LIVE_DATASET_VARIABLE_NAME,
-            children: [{ text: connectionName || '' }],
+            children: [{ text: availableIdentifier }],
           },
           {
             type: ELEMENT_LIVE_QUERY,
@@ -217,14 +221,14 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
 /**
  * Returns the ID of the live connection or undefined.
  */
-export const insertLiveConnection = async (
-  props: InsertLiveConnectionProps
+export const insertLiveDataSet = async (
+  props: InsertLiveDataSetProps
 ): Promise<string | undefined> => {
   const { editor, url, identifyIslands } = props;
   const { selection } = editor;
   if (isCollapsed(selection) && selection?.anchor && url) {
     if (identifyIslands) {
-      await identifyIslandsAndThenInsertLiveConnection(props);
+      await identifyIslandsAndThenInsertLiveDataSet(props);
       return;
     }
     if (needsToCreateExternalData(props)) {
@@ -234,12 +238,12 @@ export const insertLiveConnection = async (
         externalId: props.url ?? '',
         provider: getDefined(props.source) as ExternalProvider,
       });
-      return justInsertLiveConnection({
+      return justInsertLiveDataSet({
         ...props,
         url: getDefined(externalData.dataUrl),
       });
     }
-    return justInsertLiveConnection(props);
+    return justInsertLiveDataSet(props);
   }
   return undefined;
 };
