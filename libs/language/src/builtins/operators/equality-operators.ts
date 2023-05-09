@@ -1,5 +1,5 @@
 import { compare } from '../../compare';
-import { Type, buildType as t } from '../../type';
+import { Type, narrowFunctionCall, buildType as t } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -10,12 +10,20 @@ const isEqual = (a: any, b: any) => {
   return compare(a, b) === 0;
 };
 
-const equalityFunctor: BuiltinSpec['functor'] = ([a, b]) =>
-  Type.either(
+const equalityFunctor: BuiltinSpec['functor'] = ([a, b]) => {
+  const isUnknown = Type.either(
     a.isNothing().mapType(() => t.boolean()),
-    b.isNothing().mapType(() => t.boolean()),
-    a.sameAs(b)
+    b.isNothing().mapType(() => t.boolean())
   );
+  if (!isUnknown.errorCause) {
+    return isUnknown;
+  }
+  return narrowFunctionCall({
+    args: [a, b],
+    expectedArgs: [t.symbol('A'), t.symbol('A')],
+    returnType: t.boolean(),
+  });
+};
 
 export const equalityOperators: Record<string, BuiltinSpec> = {
   '==': {
