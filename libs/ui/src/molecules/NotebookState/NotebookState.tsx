@@ -218,16 +218,20 @@ export const NotebookState: FC<NotebookStateProps> = ({
   const [showClearAllDirection, setShowClearAllDirection] = useState(true);
   const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
+  let position;
+  if (isDynamicSidebarEnabled) {
+    position = 'right';
+  }
   return (
     <div
       css={[
         wrapperStyles,
         hideOnPrint,
         {
-          right: !authed || !isDynamicSidebarEnabled ? '416px' : '480px',
+          right: !authed ? '416px' : '480px',
 
           '@media (max-width: 1080px)': {
-            right: !authed || !isDynamicSidebarEnabled ? '16px' : '80px',
+            right: !authed ? '16px' : '80px',
           },
         },
         !canUndo && readOnly && { display: 'none' },

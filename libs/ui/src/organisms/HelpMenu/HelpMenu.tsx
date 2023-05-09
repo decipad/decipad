@@ -199,7 +199,7 @@ export const HelpMenu = ({
           css={[
             helpMenuStyles,
             hideOnPrint,
-            location.pathname.includes('/w/') || !isDynamicSidebarEnabled
+            !location.pathname.includes('/n/') || !isDynamicSidebarEnabled
               ? { right: '16px' }
               : { right: '416px' },
           ]}
