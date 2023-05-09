@@ -22,7 +22,7 @@ export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
   defBlockId,
   provideDefinitionLink,
   onGoToDefinition = noop,
-}): ReturnType<FC> => {
+}) => {
   const hasValue = useComputer().getBlockIdResult$.useWithSelector(
     (result) => result?.result?.value != null,
     defBlockId

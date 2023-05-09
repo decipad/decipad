@@ -171,7 +171,10 @@ export class Computer {
   }
 
   getBlockIdResult$ = listenerHelper(
-    (blockId: string) => this.resultStreams.blockSubject(blockId),
+    (blockId?: string | null) =>
+      blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject(),
     (
       result,
       blockId?: string | null

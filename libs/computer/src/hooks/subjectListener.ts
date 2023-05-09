@@ -1,6 +1,6 @@
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import { dequal } from 'dequal';
-import { BehaviorSubject, EMPTY, Observable } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { identity } from '@decipad/utils';
 
@@ -26,14 +26,14 @@ export interface ListenerHelper<Args extends unknown[], Ret> {
 
 type ListenerHelperSubject<SubjectContents, MoreArgs extends unknown[]> =
   | BehaviorSubject<SubjectContents>
-  | ((...args: MoreArgs) => BehaviorSubject<SubjectContents> | undefined);
+  | ((...args: MoreArgs) => BehaviorSubject<SubjectContents>);
 
 const getSubject = <SubjectContents, MoreArgs extends unknown[]>(
   subject: ListenerHelperSubject<SubjectContents, MoreArgs>,
   args: MoreArgs
 ): BehaviorSubject<SubjectContents> => {
   if (typeof subject === 'function') {
-    return subject(...args) ?? EMPTY;
+    return subject(...args);
   }
   return subject;
 };
