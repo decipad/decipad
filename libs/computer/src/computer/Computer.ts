@@ -64,15 +64,11 @@ import { ComputationRealm } from './ComputationRealm';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
-import {
-  ColumnDesc,
-  DimensionExplanation,
-  ResultStream,
-  TableDesc,
-} from './types';
+import { ColumnDesc, DimensionExplanation, TableDesc } from './types';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { isTable } from '../utils/isTable';
 import { isColumn } from '../utils/isColumn';
+import { ResultStreams } from '../resultStreams';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -95,7 +91,8 @@ export class Computer {
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
-  public results: ResultStream = new BehaviorSubject(defaultComputerResults);
+  public resultStreams = new ResultStreams();
+  public results = this.resultStreams.global;
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -147,7 +144,7 @@ export class Computer {
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe(this.results);
+      .subscribe((results) => this.resultStreams.pushResults(results));
   }
 
   getVarBlockId(varName: string) {
