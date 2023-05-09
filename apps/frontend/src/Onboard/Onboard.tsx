@@ -112,7 +112,7 @@ export const Onboard = () => {
                   updateUser({ props: { name } }),
                   updateUsername({ props: { username } }),
                 ])
-                  .then(([userUpdate]) => {
+                  .then(([userUpdate, usernameUpdate]) => {
                     if (
                       userUpdate.status === 'rejected' ||
                       (userUpdate.status === 'fulfilled' &&
@@ -124,6 +124,14 @@ export const Onboard = () => {
                           : userUpdate.value.error;
                       console.error('Failed to update name. Error:', error);
                       toast('Could not change your name', 'error');
+                    } else if (
+                      usernameUpdate.status === 'fulfilled' &&
+                      !usernameUpdate.value?.data?.setUsername
+                    ) {
+                      toast(
+                        'That username is already taken, please change it',
+                        'error'
+                      );
                     } else {
                       next();
                     }
