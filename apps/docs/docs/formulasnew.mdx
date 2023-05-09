@@ -8,7 +8,7 @@ sidebar_class_name: formula-icon
 
 ## Table Formulas
 
-### Sum Column Rows
+### Sum Rows
 
 sum() / total()
 
@@ -55,7 +55,7 @@ sumif(Flights.PassengerCount, Flights.Operator == "TP")
 ==> 175
 ```
 
-### Column Averages
+### Row Averages
 
 average() / mean() / avg()
 
@@ -80,7 +80,7 @@ averageif(Table.A, Table.B < 6)
 ==> 1.5
 ```
 
-### Count Columns Rows
+### Count Rows
 
 You may simply want to count number of entries on a list or column:
 
@@ -104,39 +104,6 @@ Flights = {
 
 countif(Flights.PassengerCount > 100)
 ==> 2
-```
-
-### Column Maximum or Minimum Values
-
-max()
-
-This formula gives you the maximum value of a list or table column:
-
-```deci live
-max([1, 3, 2])
-==> 3
-```
-
-min()
-
-This formula gives you the minimum value of a list or table column:
-
-```deci live
-min([3, 1, 2])
-==> 1
-```
-
-### Size of a Column
-
-len()
-
-You can know the number of elements a list has by using the `len` operator.
-
-**Syntax:** `len( List )`
-
-```deci live
-len([1, 2, 3])
-==> 3
 ```
 
 ### Get First or Last Rows
@@ -206,6 +173,52 @@ sort([date(2021-03), date(2020-12), date(2023-01)])
 ==> [ 2020-12, 2021-03, 2023-01 ]
 ```
 
+### Get Column Size
+
+len()
+
+You can know the number of elements a list has by using the `len` operator.
+
+**Syntax:** `len( List )`
+
+```deci live
+len([1, 2, 3])
+==> 3
+```
+
+### Column Max or Min Values
+
+max()
+
+This formula gives you the maximum value of a list or table column:
+
+```deci live
+max([1, 3, 2])
+==> 3
+```
+
+min()
+
+This formula gives you the minimum value of a list or table column:
+
+```deci live
+min([3, 1, 2])
+==> 1
+```
+
+### Get Column Unique Values
+
+unique()
+
+You can generate a new list that contains all the unique elements in the source list sorted:
+
+**Syntax:** `unique( List )`
+
+```deci live
+unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
+==> [ 1 $, 3 $, 4 $ ]
+```
+
 ### Columns Growth and Step Growth
 
 #### grow()
@@ -233,7 +246,9 @@ stepgrowth(BooksRead.Total)
 ==> [ 15, -3, 13, -5 ]
 ```
 
-### Combine Columns and Tables
+### Reference Previous Values
+
+### Combine Columns or Tables
 
 cat()
 
@@ -266,19 +281,6 @@ cat([1], [2, 3, 4])
 ==> [ 1, 2, 3, 4 ]
 ```
 
-### Get Column Unique Values
-
-unique()
-
-You can generate a new list that contains all the unique elements in the source list sorted:
-
-**Syntax:** `unique( List )`
-
-```deci live
-unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
-==> [ 1 $, 3 $, 4 $ ]
-```
-
 ### Table Lookups
 
 **Syntax:** `lookup( Table, Table Column Condition )`
@@ -294,9 +296,11 @@ The `lookup()` formula lets you access rows and values from a table to inspect o
 
 ### Compound
 
-**Syntax:** `compound( Rate,  Number of Periods)`
+**Syntax:** `compoundrate( Rate,  Number of Periods)`
 
 This formula helps you calculate the compound rate of a given `Number of Periods` based on a constant `Rate`.
+
+**Example:** `compoundrate(5%, 36 months)`
 
 ### Future Value
 
@@ -305,12 +309,16 @@ This formula helps you calculate the compound rate of a given `Number of Periods
 
 This formula helps you calculate the `Future Value` of an investment based on the total `Number of Periods` (periodic payments, or a single lump sum payment) and `Initial Amount` given a constant interest `Rate`.
 
+**Example:** `futurevalue(5%, 36 months, $50k)`
+
 ### Net Present Value
 
 **Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List or Column )` <br />
 **Alternative Syntax:** `npv( Discount Rate, Future Cashflows List or Column )`
 
 This formula helps you calculate the `Net Present Value` of an investment based on a `List or Column of Periodic Cash Flows` and a `Discount Rate`.
+
+**Example:** `netpresentvalue(5%, Table.Column)`
 
 ### Payment Amounts
 
@@ -319,9 +327,13 @@ This formula helps you calculate the `Net Present Value` of an investment based 
 
 This formula helps you calculate the anual `Payment Amount` of a loan based on the borrowed `Amount`, the `Number of Periods` of repayment and a constant interest `Rate`.
 
+**Example:** `paymentamounts(3%, 36 months, $10k)`
+
 ## Math Formulas
 
-### Square root
+### Round
+
+### Square Root
 
 **Syntax:** `sqrt( Number )`
 
@@ -331,7 +343,7 @@ Take a look at this example, `3 feet` is the square root of `9 square feet`.
 
 ![sqroot formula](/img/docs/SQROOT.png)
 
-### Absolute number
+### Absolute Number
 
 **Syntax:** `abs( Number )`
 
@@ -353,7 +365,7 @@ abs([-1, 2, -3])
 ==> [ 1, 2, 3 ]
 ```
 
-### Trignometric formulas
+### Trignometric Formulas
 
 [Trigonometric formulas](https://en.wikipedia.org/wiki/List_of_trigonometric_identities) relate an angle of a righ-angled triangle with the ratios of two side lengths. Decipad supports adians and degrees. These can be used to triangulate distances for example.
 
@@ -402,7 +414,7 @@ factorial(5)
 ==> 120
 ```
 
-### Natural logarithm
+### Natural Logarithm
 
 **Syntax:** `ln( Number )`
 
@@ -415,7 +427,7 @@ ln(12)
 
 ## Dates Formulas
 
-### Youngest date from a column
+### Get Youngest Date from a Column
 
 **Syntax:** `max(Column)`
 
@@ -425,7 +437,7 @@ ln(12)
 
 `max(Sales.Dates)`
 
-### Oldest date from a column
+### Get Oldest Date from a Column
 
 **Syntax:** `min(Column)`
 
@@ -435,7 +447,7 @@ ln(12)
 
 `min(Sales.Dates)`
 
-### Check if a range contains a date
+### Check if a Range Contains a Date
 
 **Syntax:** `[Range] contains [Date]`
 
@@ -447,7 +459,7 @@ This operator allows you to check whether a certain range contains a specific da
 
 `Range contains date(2050-Feb-02 15:30)`
 
-### Extract the year, month, or day
+### Get Year, Month, or Day from Date
 
 **Syntax:** `pick(Date, [year/month/day])`
 
@@ -455,7 +467,7 @@ Use the `pick()` formula to extract the year, month, or day from a given date.
 
 **Example:** `pick(date(2050-Jan-01), year)`
 
-### Control a date precision
+### Control a Date Precision
 
 **Syntax:** `round(Date, [year/month/day])`
 
