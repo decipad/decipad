@@ -69,6 +69,7 @@ import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { isTable } from '../utils/isTable';
 import { isColumn } from '../utils/isColumn';
 import { ResultStreams } from '../resultStreams';
+import { emptyBlockResultSubject } from './emptyBlockSubject';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -91,7 +92,7 @@ export class Computer {
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
-  public resultStreams = new ResultStreams();
+  private resultStreams = new ResultStreams();
   public results = this.resultStreams.global;
 
   constructor({ initialProgram }: ComputerOpts = {}) {
@@ -170,12 +171,16 @@ export class Computer {
   }
 
   getBlockIdResult$ = listenerHelper(
-    this.results,
+    (blockId: string) => this.resultStreams.blockSubject(blockId),
     (
-      results,
+      result,
       blockId?: string | null
-    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
-      results.blockResults[blockId ?? '']
+    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
+      if (result && result.id !== blockId) {
+        throw new Error('panic: wrong block id in block result');
+      }
+      return result;
+    }
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
@@ -183,13 +188,14 @@ export class Computer {
   );
 
   getVarResult$ = listenerHelper(
-    this.results,
-    (
-      results,
-      varName: string
-    ): IdentifiedError | IdentifiedResult | undefined => {
+    (varName: string) => {
       const blockId = this.getVarBlockId(varName);
-      return blockId ? results.blockResults[blockId] : undefined;
+      return blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject();
+    },
+    (result): IdentifiedError | IdentifiedResult | undefined => {
+      return result;
     }
   );
 
@@ -521,9 +527,8 @@ export class Computer {
   }
 
   public getColumnNameDefinedInBlock$ = listenerHelper(
-    this.results,
-    (results, blockId: string): string | undefined => {
-      const block = results.blockResults[blockId];
+    (blockId: string) => this.resultStreams.blockSubject(blockId),
+    (block): string | undefined => {
       if (isColumn(block?.result?.type)) {
         const statement = this.latestProgram.find((p) => p.id === block.id)
           ?.block?.args[0];
