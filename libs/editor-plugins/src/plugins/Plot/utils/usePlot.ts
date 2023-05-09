@@ -20,6 +20,7 @@ import {
   specFromType,
 } from './plotUtils';
 import type { PlotData, PlotSpec } from './plotUtils.interface';
+import { fixColorScheme } from './fixColorScheme';
 
 type StringSetter = (value: string) => void;
 
@@ -83,19 +84,26 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
     useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
-  const spec = useMemo(() => {
-    const normalizedSpec = normalizePlotSpec(
-      defaultPlotSpec(
-        computer,
-        source?.type,
-        specFromType(computer, source?.type, element)
-      )
-    );
-    if (normalizedSpec && data) {
-      return enhanceSpecFromWideData(normalizedSpec, data);
-    }
-    return normalizedSpec;
-  }, [computer, data, element, source?.type]);
+  const spec = useMemo(
+    () =>
+      fixColorScheme(
+        (() => {
+          const normalizedSpec = normalizePlotSpec(
+            defaultPlotSpec(
+              computer,
+              source?.type,
+              specFromType(computer, source?.type, element)
+            )
+          );
+          if (normalizedSpec && data) {
+            return enhanceSpecFromWideData(normalizedSpec, data);
+          }
+          return normalizedSpec;
+        })(),
+        isDarkMode
+      ),
+    [computer, data, element, isDarkMode, source?.type]
+  );
 
   const setMarkType = usePathMutatorCallback(editor, path, 'markType');
 
@@ -184,21 +192,6 @@ export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
       plotParams.setColorScheme(Object.keys(colorSchemes)[0]);
     }
   }, [plotParams]);
-
-  if (spec) {
-    // config.encoding.color.scheme
-    _.update(
-      spec,
-      'config.encoding.color.scheme',
-      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
-    );
-    // encoding.color.scale.scheme
-    _.update(
-      spec,
-      'encoding.color.scale.scheme',
-      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
-    );
-  }
 
   return useMemo(
     () => ({ spec, data, plotParams, repeatedColumns }),
