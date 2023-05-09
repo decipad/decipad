@@ -55,7 +55,7 @@ describe('table operators', () => {
       await operators.concatenate.fnValues?.([t1, t2])
     )?.getData();
 
-    expect(result).toMatchInlineSnapshot(`
+    expect(await result).toMatchInlineSnapshot(`
       Array [
         Array [
           DeciNumber(1),
@@ -112,15 +112,20 @@ describe('table operators', () => {
       columnTypes: [t.number(U('bananas'))],
     });
     const column = t.column(t.number(U('bananas')), undefined, 1);
-    expect(operators.sortby.functor!([table, column])).toMatchObject(table);
+    expect(await operators.sortby.functor!([table, column])).toMatchObject(
+      table
+    );
 
     const tableValue = Table.fromNamedColumns(
       [fromJS([1, 2, 3]), fromJS([6, 4, 5])],
       ['A', 'B']
     );
     const columnValue = tableValue.getColumn('B');
+
     expect(
-      (await operators.sortby.fnValues?.([tableValue, columnValue]))?.getData()
+      await materializeOneResult(
+        (await operators.sortby.fnValues!([tableValue, columnValue])).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         Array [
@@ -143,7 +148,9 @@ describe('table operators', () => {
       columnTypes: [t.number(U('bananas')), t.boolean()],
     });
     const column = t.column(t.boolean(), undefined, 1);
-    expect(operators.filter.functorNoAutomap?.([table, column])).toMatchObject(
+    expect(
+      await operators.filter.functorNoAutomap!([table, column])
+    ).toMatchObject(
       t.table({
         columnNames: ['indexcolumn', 'booooleans'],
         columnTypes: [t.number(U('bananas')), t.boolean()],
@@ -159,9 +166,11 @@ describe('table operators', () => {
     );
     const columnValue = tableValue.getColumn('Bools');
     expect(
-      (
-        await operators.filter.fnValuesNoAutomap?.([tableValue, columnValue])
-      )?.getData()
+      await materializeOneResult(
+        (
+          await operators.filter.fnValuesNoAutomap!([tableValue, columnValue])
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         Array [
