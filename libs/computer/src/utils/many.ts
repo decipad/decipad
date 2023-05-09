@@ -1,11 +1,12 @@
-import { AST, SyntaxError, BracketError, walkAst } from '@decipad/language';
+import { walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
-import {
+import type { AST, SyntaxError, BracketError } from '@decipad/language';
+import type {
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   ProgramBlock,
-} from './types';
+} from '../types';
 
 export const getStatement = (
   program: AST.Block[],
