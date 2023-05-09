@@ -33,6 +33,7 @@ import {
   shareReplay,
   switchMap,
 } from 'rxjs/operators';
+import { zip as _zip, unzip } from 'lodash';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import {
@@ -62,7 +63,6 @@ import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
 import { TableColumn } from 'libs/language/src/parser/ast-types';
-import { zip as _zip, unzip } from 'lodash';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';

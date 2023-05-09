@@ -104,9 +104,7 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     return map;
   }, new Map());
 
-  const visits: any[] = [];
   const visit = (n: Node): void | boolean => {
-    visits.push([n.entity, n.edges?.map((x) => x.entity)]);
     if (n.permanentMark) {
       return;
     }

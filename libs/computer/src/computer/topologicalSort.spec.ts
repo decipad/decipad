@@ -66,7 +66,7 @@ it('can sort dependencies in column formulae', () => {
   ]);
 });
 
-it.only('can sort complex column dependencies correctly', () => {
+it('can sort complex column dependencies correctly', () => {
   const program = getIdentifiedBlocks(
     'Table1 = {}', // 0
     'Table1.Column1 = [1, 2, 3]', // 1

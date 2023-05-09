@@ -1,9 +1,9 @@
+import { groupBy } from 'lodash';
 import {
   TableColumn,
   TableColumnAssign,
 } from 'libs/language/src/parser/ast-types';
 import { ProgramBlock } from '../types';
-import { groupBy } from 'lodash';
 import { decilang } from '..';
 import { statementToIdentifiedBlock } from '../utils';
 
