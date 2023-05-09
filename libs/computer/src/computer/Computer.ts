@@ -176,12 +176,8 @@ export class Computer {
         ? this.resultStreams.blockSubject(blockId)
         : emptyBlockResultSubject(),
     (
-      result,
-      blockId?: string | null
+      result
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
-      if (result && result.id !== blockId) {
-        throw new Error('panic: wrong block id in block result');
-      }
       return result;
     }
   );
