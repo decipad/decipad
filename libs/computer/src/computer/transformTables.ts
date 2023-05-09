@@ -5,7 +5,7 @@ import {
 import { ProgramBlock } from '../types';
 import { groupBy } from 'lodash';
 import { decilang } from '..';
-import { statementToIdentifiedBlock } from 'libs/editor-language-elements/src/utils/statementToIdentifiedBlock';
+import { statementToIdentifiedBlock } from '../utils';
 
 /** Takes a list of programs, finds columns defined inside tables, pulls them out and inlines them.
  * For example

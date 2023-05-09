@@ -57,6 +57,7 @@ export {
   identifiedErrorToMessage,
   isTypeError,
   getDefinedSymbol,
+  statementToIdentifiedBlock,
 } from './utils';
 
 export { unnestTableRows } from './tools';
