@@ -34,6 +34,7 @@ import {
   switchMap,
 } from 'rxjs/operators';
 import { zip as _zip, unzip } from 'lodash';
+import { TableColumn } from 'libs/language/src/parser/ast-types';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import {
@@ -62,7 +63,6 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
-import { TableColumn } from 'libs/language/src/parser/ast-types';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';

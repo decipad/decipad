@@ -125,16 +125,18 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
 
         // Check that column types match, even though we don't care about column order
         for (const tab1ColIndex in tab1.columnNames as string[]) {
-          const tab1ColName = (tab1.columnNames as string[])[tab1ColIndex];
-          const tab2ColIndex = tab2.columnNames?.indexOf(tab1ColName);
-          if (tab2ColIndex === undefined) {
-            throw 'Something went wrong comparing tables.';
-          }
-          const tab1ColType = (tab1.columnTypes as Type[])[tab1ColIndex];
-          const tab2ColType = (tab2.columnTypes as Type[])[tab2ColIndex];
+          if (typeof tab1ColIndex === 'number') {
+            const tab1ColName = (tab1.columnNames as string[])[tab1ColIndex];
+            const tab2ColIndex = tab2.columnNames?.indexOf(tab1ColName);
+            if (tab2ColIndex === undefined) {
+              throw new Error('Something went wrong comparing tables.');
+            }
+            const tab1ColType = (tab1.columnTypes as Type[])[tab1ColIndex];
+            const tab2ColType = (tab2.columnTypes as Type[])[tab2ColIndex];
 
-          if (!dequal(tab1ColType, tab2ColType)) {
-            return t.impossible('Incompatible tables');
+            if (!dequal(tab1ColType, tab2ColType)) {
+              return t.impossible('Incompatible tables');
+            }
           }
         }
 
