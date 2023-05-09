@@ -10,7 +10,7 @@ import {
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { dndStore } from '@udecode/plate-ui-dnd';
+import { dndStore } from '@udecode/plate-dnd';
 import {
   CellDndProps,
   ColumnDropLine,
@@ -81,8 +81,10 @@ export const TableDndProvider = ({
 
   const onCellDragEnd = useCallback(() => {
     dndStore.set.isDragging(false);
+    // eslint-disable-next-line no-param-reassign
+    editor.isDragging = false;
     setColumnDropLine(null);
-  }, [setColumnDropLine]);
+  }, [editor]);
 
   const tableDndContextValue = {
     onCellHover,

@@ -1,8 +1,9 @@
+import { PromiseOrType } from '@decipad/utils';
 import pSeries from 'p-series';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
-import { build as t, InferError, Type } from '../type';
+import { buildType as t, InferError, Type, typeIsPending } from '../type';
 import { getDefined, getIdentifierString, getOfType, zip } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 
@@ -50,35 +51,59 @@ export const inferFunction = async (
   });
 };
 
-/** set while calling a function to avoid infinite recursion */
-const isCurrentlyCallingFunctions = new Set<string>();
-
-export async function inferFunctionCall(ctx: Context, expr: AST.FunctionCall) {
+const continueInferFunctionCall = async (
+  ctx: Context,
+  expr: AST.FunctionCall
+): Promise<Type> => {
   const fName = getIdentifierString(expr.args[0]);
   const fArgs = getOfType('argument-list', expr.args[1]).args;
-  const givenArguments: Type[] = await pSeries(
-    fArgs.map((arg) => () => inferExpression(ctx, arg))
+  const givenArguments = await pSeries(
+    fArgs.map((arg) => async () => inferExpression(ctx, arg))
   );
-
-  logRetrievedFunctionName(ctx, fName);
-
   if (fName === 'previous') {
     return givenArguments[0];
   }
 
+  // pending is contagious
+  const pending = givenArguments.find(typeIsPending);
+  if (pending) {
+    return pending;
+  }
+
+  logRetrievedFunctionName(ctx, fName);
+
   const functionDefinition = ctx.functionDefinitions.get(fName);
 
   if (functionDefinition != null) {
-    if (isCurrentlyCallingFunctions.has(fName)) {
-      return t.impossible(InferError.formulaCannotCallItself(fName));
-    }
-    try {
-      isCurrentlyCallingFunctions.add(fName);
-      return await inferFunction(ctx, functionDefinition, givenArguments);
-    } finally {
-      isCurrentlyCallingFunctions.delete(fName);
-    }
+    return inferFunction(ctx, functionDefinition, givenArguments);
   } else {
     return callBuiltinFunctor(ctx, fName, givenArguments, fArgs);
   }
-}
+};
+
+// eslint-disable-next-line @typescript-eslint/promise-function-async
+const guardFunctionCallInfer = (
+  ctx: Context,
+  expr: AST.FunctionCall
+): Promise<Type> => {
+  const fName = getIdentifierString(expr.args[0]);
+  const functionDefinition = ctx.functionDefinitions.get(fName);
+  if (functionDefinition != null) {
+    if (ctx.onGoingFunctionCalls.has(fName)) {
+      return Promise.resolve(
+        t.impossible(InferError.formulaCannotCallItself(fName))
+      );
+    }
+  }
+  ctx.onGoingFunctionCalls.add(fName);
+  return continueInferFunctionCall(ctx, expr).finally(() => {
+    ctx.onGoingFunctionCalls.delete(fName);
+  });
+};
+
+export const inferFunctionCall = (
+  ctx: Context,
+  expr: AST.FunctionCall
+): PromiseOrType<Type> => {
+  return guardFunctionCallInfer(ctx, expr);
+};

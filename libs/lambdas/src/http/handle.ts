@@ -2,10 +2,12 @@ import { boomify } from '@hapi/boom';
 import {
   APIGatewayProxyEventV2 as APIGatewayProxyEvent,
   APIGatewayProxyResultV2,
+  APIGatewayProxyStructuredResultV2,
 } from 'aws-lambda';
-import { trace } from '@decipad/backend-trace';
-
-type Handler = (req: APIGatewayProxyEvent) => Promise<any>;
+import { Handler } from '@decipad/backendtypes';
+import { captureException, trace } from '@decipad/backend-trace';
+import chalk from 'chalk';
+import { inspect } from 'util';
 
 export default (handler: Handler) => {
   return trace(
@@ -20,17 +22,15 @@ export default (handler: Handler) => {
         const headers = {
           'content-type': 'application/json; charset=utf-8',
         };
-        if (body === null || body === undefined) {
+        if (body == null) {
           statusCode = 404;
-        }
-
-        if (body && typeof body !== 'string') {
+        } else if (typeof body !== 'string') {
           body = JSON.stringify(body);
         }
 
         return {
           statusCode,
-          body,
+          body: body ?? '',
           headers,
         };
       } catch (_err) {
@@ -40,8 +40,16 @@ export default (handler: Handler) => {
           console.error((_err as Error).message);
           console.error((_err as Error).stack);
           console.log(_err);
+          await captureException(err);
           throw err; // throw error for wrapper to log and handle
         }
+        console.error(
+          chalk.yellow(
+            `User error caught while processing request:\n${inspect(
+              req
+            )}\nErr:\n${inspect(err)}`
+          )
+        );
         return {
           statusCode: err.output.statusCode,
           headers: getErrorHeaders(err.output.headers),
@@ -52,8 +60,14 @@ export default (handler: Handler) => {
   );
 };
 
-function isFullReturnObject(result: any) {
-  return result && (!!result.statusCode || !!result.body);
+function isFullReturnObject(
+  result: unknown
+): result is APIGatewayProxyStructuredResultV2 {
+  return (
+    result != null &&
+    typeof result === 'object' &&
+    ('statusCode' in result || 'body' in result)
+  );
 }
 
 function okStatusCodeFor(req: APIGatewayProxyEvent) {

@@ -5,6 +5,7 @@ import md5 from 'md5';
 import Gravatar from 'react-gravatar';
 import { isEmpty } from 'lodash';
 import { useThemeFromStore } from '@decipad/react-contexts';
+import { FormEvent, useCallback } from 'react';
 import { Button, TextareaField } from '../../atoms';
 import {
   h1,
@@ -12,7 +13,6 @@ import {
   p16Regular,
   cssVar,
   setCssVar,
-  blue400,
   p10Regular,
   purple300,
   p14Medium,
@@ -21,7 +21,7 @@ import {
 import { AccountSetup } from '../../templates';
 import modelDark from './model3_dark.png';
 import model3Light from './model3_light.png';
-import { Date, Sheet } from '../../icons';
+import { Date, Sheet, Loading } from '../../icons';
 import { backgroundStyles } from './styles';
 
 const leftStyles = css({
@@ -44,16 +44,12 @@ const linkStyles = css({
   textDecoration: 'underline',
 });
 
-const blueLinkStyles = css({
-  color: blue400.rgb,
-});
-
 const avatarStyles = css({
   position: 'relative',
 
   boxShadow: `0px 2px 16px -4px rgba(0, 0, 0, 0.06)`,
   border: `1px solid ${cssVar('backgroundColor')}`,
-  borderRadius: '8px',
+  borderRadius: '100px',
 
   '& + &': {
     marginLeft: '-6px',
@@ -141,6 +137,7 @@ const backCardStyles = css({
   flexDirection: 'column',
 
   background: cssVar('highlightColor'),
+  boxShadow: '0px 3px 24px -10px black',
 });
 
 const nameStyles = css(
@@ -175,6 +172,7 @@ const frontCardStyles = css({
   gap: '6px',
 
   background: cssVar('highlightColor'),
+  boxShadow: '0px 3px 24px -10px black',
 });
 
 const descriptionStyles = css(
@@ -213,21 +211,36 @@ interface AccountSetupFlow2Props {
   name?: string;
   username?: string;
   description?: string;
+  isSubmitting?: boolean;
   onChangeDescription?: (newDescription: string) => void;
   finish?: () => void;
   previous?: () => void;
 }
+
+const LoadingDots = () => (
+  <Loading width="16px" style={{ marginRight: '6px' }} />
+);
 
 export const AccountSetupFlow3 = ({
   email = 'decipad@decipad.com',
   name = 'Your Name',
   username = '@username',
   description = '',
+  isSubmitting = false,
   onChangeDescription = noop,
   finish = noop,
   previous = noop,
 }: AccountSetupFlow2Props) => {
   const [isDarkMode] = useThemeFromStore();
+  const handleSubmit = useCallback(
+    (ev: FormEvent) => {
+      if (isSubmitting) return;
+
+      ev.preventDefault();
+      finish();
+    },
+    [finish, isSubmitting]
+  );
 
   const placeholder = 'Share something about yourself';
   const avatar = (
@@ -240,23 +253,15 @@ export const AccountSetupFlow3 = ({
     </div>
   );
   return (
-    <div css={backgroundStyles}>
+    <form css={backgroundStyles} onSubmit={handleSubmit}>
       <AccountSetup
         left={
           <div css={leftStyles}>
             <div css={groupStyles}>
               <h2 css={h1}>Create a new Profile</h2>
               <p css={p16Regular}>
-                Add your account image. If you use{' '}
-                <a
-                  css={blueLinkStyles}
-                  href="https://pt.gravatar.com/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
-                  gravatar.com
-                </a>
-                , we'll take your image from there, or you can upload it here
+                Your profile will be visible when you publish or share a
+                notebook.
               </p>
               {avatar}
             </div>
@@ -264,9 +269,15 @@ export const AccountSetupFlow3 = ({
               <label css={inputStyles}>
                 <span>Tell us about yourself in a few sentences</span>
                 <TextareaField
+                  autoFocus
                   onChange={onChangeDescription}
                   value={description}
                   placeholder={placeholder}
+                  onKeyDown={(ev) => {
+                    if (ev.key === 'Enter') {
+                      handleSubmit(ev);
+                    }
+                  }}
                 />
               </label>
               <p css={termsAndPrivacyStyles}>
@@ -276,6 +287,7 @@ export const AccountSetupFlow3 = ({
                   href={docs({}).page({ name: 'terms' }).$}
                   target="_blank"
                   rel="noreferrer"
+                  tabIndex={-1}
                 >
                   Terms of Service
                 </a>{' '}
@@ -285,13 +297,15 @@ export const AccountSetupFlow3 = ({
                   href={docs({}).page({ name: 'privacy' }).$}
                   target="_blank"
                   rel="noreferrer"
+                  tabIndex={-1}
                 >
                   Privacy policy
                 </a>
               </p>
             </div>
             <div css={bottomStyles}>
-              <Button type="primaryBrand" onClick={finish}>
+              <Button submit type="primaryBrand">
+                {isSubmitting && <LoadingDots />}
                 Create Profile
               </Button>
               <Button type="secondary" onClick={previous}>
@@ -333,6 +347,6 @@ export const AccountSetupFlow3 = ({
           </div>
         }
       />
-    </div>
+    </form>
   );
 };

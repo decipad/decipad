@@ -1,13 +1,13 @@
 import { AST, Context } from '..';
 import { Realm, RuntimeError } from '../interpreter';
 import { isColumnLike } from '../value';
-import { build as t, Type, InferError } from '../type';
+import { buildType as t, Type, InferError } from '../type';
 import { getIdentifierString } from '../utils';
 
 export const getIndexName = (type: Type) =>
   type.indexedBy ?? type.indexName ?? null;
 
-export const inferVariable = (
+export const inferVariable = async (
   context: Context,
   varName: RefLike,
   expectedDim?: string | null

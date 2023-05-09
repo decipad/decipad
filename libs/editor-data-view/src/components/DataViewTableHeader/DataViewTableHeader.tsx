@@ -4,41 +4,29 @@ import {
   DataViewTableHeader as DataViewTableHeaderUI,
   useEventNoEffect,
 } from '@decipad/ui';
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { Folder, FolderOpen } from 'libs/ui/src/icons';
 import { css } from '@emotion/react';
 import { AnyElement, useTEditorRef } from '@decipad/editor-types';
 import { deselect } from '@udecode/plate';
-import { ValueCell } from '../../types';
+import { HeaderProps } from '../../types';
 
 const iconStyles = css({
   height: '24px',
   width: '24px',
 });
 
-interface DataViewTableHeaderProps {
-  type?: SerializedType;
-  value?: ValueCell;
-  rowSpan?: number;
-  colSpan?: number;
-  collapsible?: boolean;
-  onHover: (hover: boolean) => void;
-  hover: boolean;
-  alignRight?: boolean;
-  expandedGroups: string[] | undefined;
-  onChangeExpandedGroups: (collapsedGroups: string[]) => void;
-  groupId: string;
-  global?: boolean;
+interface DataViewTableHeaderProps extends HeaderProps {
   element?: AnyElement;
 }
 
-export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
+export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   type,
   value,
   rowSpan = 1,
   colSpan = 1,
   onHover,
-  hover,
+  hover = false,
   alignRight,
   expandedGroups = [],
   onChangeExpandedGroups,
@@ -46,6 +34,8 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
   collapsible,
   global,
   element,
+  rotate,
+  isFirstLevelHeader,
 }) => {
   const editor = useTEditorRef();
   const handleCollapseGroupButtonPress = useEventNoEffect(
@@ -66,7 +56,7 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
     }, [expandedGroups, editor, groupId, onChangeExpandedGroups])
   );
 
-  if (type == null || value == null) {
+  if (type == null) {
     return null;
   }
 
@@ -92,31 +82,24 @@ export const DataViewHeader: FC<DataViewTableHeaderProps> = ({
       onHover={onHover}
       alignRight={alignRight}
       global={global}
+      rotate={rotate}
+      isFirstLevelHeader={isFirstLevelHeader}
     >
-      {collapsible ? (
-        <div onClick={handleCollapseGroupButtonPress} css={resultWrapperStyles}>
-          <>
-            {value != null && (
-              <CodeResult
-                value={value as Result.Result['value']}
-                variant="inline"
-                type={type}
-                element={element}
-              />
-            )}
-            <span css={iconStyles}>
+      <div onClick={handleCollapseGroupButtonPress} css={resultWrapperStyles}>
+        <>
+          <CodeResult
+            value={value as Result.Result['value']}
+            variant="inline"
+            type={type}
+            element={element}
+          />
+          {collapsible && (
+            <span css={iconStyles} data-test-id="data-view-row-expander">
               {groupIsExpanded ? <FolderOpen /> : <Folder />}
             </span>
-          </>
-        </div>
-      ) : (
-        <CodeResult
-          value={value as Result.Result['value']}
-          variant="inline"
-          type={type}
-          element={element}
-        />
-      )}
+          )}
+        </>
+      </div>
     </DataViewTableHeaderUI>
   );
 };

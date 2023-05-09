@@ -1,5 +1,5 @@
 import { TElement, TImageElement, TMediaEmbedElement } from '@udecode/plate';
-import { Unit } from '@decipad/language';
+import { AST, Unit } from '@decipad/language';
 import {
   DEPRECATED_ELEMENT_CODE_BLOCK,
   DEPRECATED_ELEMENT_TABLE_INPUT,
@@ -8,7 +8,6 @@ import {
   ELEMENT_CALLOUT,
   ELEMENT_CODE_LINE,
   ELEMENT_COLUMNS,
-  ELEMENT_EVAL,
   ELEMENT_FETCH,
   ELEMENT_H1,
   ELEMENT_H2,
@@ -25,7 +24,6 @@ import {
   ELEMENT_PLOT,
   ELEMENT_TABLE,
   ELEMENT_UL,
-  EvalElement,
   InteractiveElement,
   MarkKind,
 } from '.';
@@ -48,6 +46,10 @@ import {
   ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_DATA_MAPPING_ROW,
+  ELEMENT_DATA_MAPPING,
+  ELEMENT_LIVE_QUERY,
+  ELEMENT_LIVE_DATASET,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -55,6 +57,9 @@ import {
   DropdownElement,
   ExpressionElement,
   LiveConnectionVarNameElement,
+  LiveDataSetVarNameElement,
+  LiveQueryQueryElement,
+  LiveQueryVarNameElement,
   SliderElement,
   VariableDefinitionElement,
 } from './interactive-elements';
@@ -196,6 +201,8 @@ export interface SmartRefElement extends BaseElement {
   type: typeof ELEMENT_SMART_REF;
   lastSeenVariableName?: string;
   blockId: string;
+  /** Identifies the "column" part of the smart ref, if any. */
+  columnId: string | null;
   children: [PlainText];
 }
 
@@ -207,6 +214,22 @@ export interface ColumnsElement extends BaseElement {
     VariableDefinitionElement,
     ...Array<VariableDefinitionElement>
   ];
+}
+
+// -- Data set elements -- //
+export interface DataMappingElement extends BaseElement {
+  type: typeof ELEMENT_DATA_MAPPING;
+  sourceType?: 'notebook-table' | 'live-connection' | 'notebook-var';
+  source?: string;
+  unit?: AST.Expression | '%' | undefined;
+  children: [StructuredVarnameElement, ...Array<DataMappingRowElement>];
+}
+
+export interface DataMappingRowElement extends BaseElement {
+  type: typeof ELEMENT_DATA_MAPPING_ROW;
+  sourceColumn: string | null;
+  unit?: AST.Expression | '%' | undefined;
+  children: [StructuredVarnameElement];
 }
 
 // Overall node types
@@ -246,6 +269,9 @@ export type BlockElement =
   // Special elements
   | InteractiveElement
   | LiveConnectionVarNameElement
+  | LiveDataSetVarNameElement
+  | LiveQueryVarNameElement
+  | LiveQueryQueryElement
   // Table elements
   | DeprecatedTableInputElement
   | TableElement
@@ -267,7 +293,9 @@ export type BlockElement =
   | StructuredInputElementChildren
   | TableColumnFormulaElement
   // Draw Elements
-  | DrawElementDescendant;
+  | DrawElementDescendant
+  | DataMappingElement
+  | DataMappingRowElement;
 
 type InlineElement = LinkElement | InlineNumberElement | SmartRefElement;
 
@@ -286,7 +314,6 @@ export type MyValue = [
     | CodeLineV2Element
     | StructuredInputElement
     | DividerElement
-    | EvalElement
     | ImageElement
     | MediaEmbedElement
     | DrawElement
@@ -296,6 +323,7 @@ export type MyValue = [
     | ColumnsElement
     | InteractiveElement
     | DataViewElement
+    | DataMappingElement
   >
 ];
 
@@ -337,9 +365,11 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_FETCH,
   ELEMENT_PLOT,
   ELEMENT_COLUMNS,
-  ELEMENT_EVAL,
   ELEMENT_VARIABLE_DEF,
   ELEMENT_LIVE_CONNECTION,
+  ELEMENT_LIVE_DATASET,
   ELEMENT_IMPORT,
   ELEMENT_DRAW,
+  ELEMENT_DATA_MAPPING,
+  ELEMENT_LIVE_QUERY,
 ];

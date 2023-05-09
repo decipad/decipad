@@ -21,8 +21,9 @@ import {
 } from '@udecode/plate';
 import React from 'react';
 import { BasePoint, Path } from 'slate';
-import { dndStore } from '@udecode/plate-ui-dnd';
+import { dndStore } from '@udecode/plate-dnd';
 import { insertSmartRef } from './insertSmartRef';
+import { cursorStore } from '../../../stores/cursorStore';
 
 export const onDropSmartRef =
   (computer: Computer) => (editor: MyEditor) => (event: React.DragEvent) => {
@@ -30,6 +31,7 @@ export const onDropSmartRef =
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
 
+      cursorStore.set.reset();
       dndStore.set.isDragging(false);
       event.preventDefault();
       event.stopPropagation();
@@ -53,7 +55,8 @@ export const onDropSmartRef =
       }
 
       const result = computer.getBlockIdResult$.get(blockId);
-      if (!result) {
+      const smartId = computer.getBlockIdAndColumnId$.get(blockId);
+      if (!result || !smartId) {
         return;
       }
 
@@ -65,12 +68,7 @@ export const onDropSmartRef =
         return;
       }
 
-      const nodes = insertSmartRef(
-        blockAbove.type,
-        blockId,
-        textBefore,
-        textAfter
-      );
+      const nodes = insertSmartRef(blockAbove.type, ...smartId, textAfter);
 
       if (nodes != null) {
         insertNodes(editor, nodes);

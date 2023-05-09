@@ -1,22 +1,24 @@
+import { formatUTCDate } from '@decipad/utils';
 import { FC } from 'react';
-import { DateTime } from 'luxon';
 import { CodeResultProps } from '../../types';
-
-export const formatUTCDate = (date: Date, form: string, tz = false): string => {
-  const dateTime = DateTime.fromMillis(date.valueOf()).toUTC();
-  return dateTime.toFormat(form) + (tz ? ' UTC' : '');
-};
 
 export const DateResult = ({
   type,
   value,
 }: CodeResultProps<'date'>): ReturnType<FC> => {
+  if (typeof value === 'symbol' || value == null) {
+    return <span>?</span>;
+  }
   const date = new Date(Number(value));
   let fullUTC = false;
   let format;
   switch (type.date) {
     case 'year': {
       format = 'yyyy';
+      break;
+    }
+    case 'quarter': {
+      format = "yyyy'Q'q";
       break;
     }
     case 'month': {

@@ -10,9 +10,11 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     }
 
     case 'anything':
+    case 'materialized-table':
     case 'table':
     case 'row':
     case 'function':
+    case 'pending':
     case 'nothing': {
       // Rarely seen in the wild
       return type.kind;
@@ -31,6 +33,10 @@ export function formatResultPreview({ type, value }: Result.Result): string {
     }
 
     case 'column': {
+      return `column of ${type.cellType.kind}`;
+    }
+
+    case 'materialized-column': {
       /* eslint-disable-next-line no-use-before-define */
       return limitedColumnSizePreview(
         type.cellType,

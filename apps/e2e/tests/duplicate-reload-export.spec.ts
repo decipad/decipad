@@ -20,10 +20,8 @@ test.describe('Duplicating a notebook', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
-    await setUp({ page, context }, { showChecklist: false });
-    await waitForEditorToLoad(page, {
-      showChecklist: true,
-    });
+    await setUp({ page, context });
+    await waitForEditorToLoad(page);
   });
 
   test.afterAll(async () => {
@@ -69,7 +67,9 @@ test.describe('Duplicating a notebook', () => {
     await expect(
       page.locator('text=this is the third paragraph')
     ).toBeVisible();
-    await expect(page.locator('[data-slate-editor] p')).toHaveCount(4);
+    await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
+      4
+    );
     await navigateToWorkspacePage(page);
   });
 
@@ -105,7 +105,9 @@ test.describe('Duplicating a notebook', () => {
         })
         .getByText('Copy of My notebook titlepad title here')
     ).toBeVisible();
-    await expect(page.locator('[data-slate-editor] p')).toHaveCount(4);
+    await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
+      4
+    );
     await navigateToWorkspacePage(page);
   });
 

@@ -1,7 +1,7 @@
 import { zip } from '@decipad/utils';
 import { AST } from '..';
 import { Context } from '../infer';
-import { build as t, InferError } from '../type';
+import { buildType as t, InferError, Type } from '../type';
 import { getDefined, getIdentifierString, getInstanceof } from '../utils';
 import { Realm } from '../interpreter';
 import { Table, UnknownValue, Value } from '../value';
@@ -12,7 +12,7 @@ import { shouldEvaluate } from './shouldEvaluate';
 export const inferColumnAssign = async (
   ctx: Context,
   assign: AST.TableColumnAssign
-) => {
+): Promise<Type> => {
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
@@ -21,7 +21,7 @@ export const inferColumnAssign = async (
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
 
-  const table = ctx.stack.get(tableName)?.isTable();
+  const table = await ctx.stack.get(tableName)?.isTable();
 
   if (table == null || table?.errorCause) {
     return table ?? t.impossible(InferError.missingVariable(tableName));
@@ -43,7 +43,7 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  return t.column(newColumn, 'unknown', tableName, newColumnAtParentIndex);
+  return t.column(newColumn, tableName, newColumnAtParentIndex);
 };
 
 export async function evaluateColumnAssign(
@@ -68,7 +68,7 @@ export async function evaluateColumnAssign(
     columns,
     expAst,
     tableName,
-    table.tableRowCount
+    await table.tableRowCount()
   );
 
   realm.stack.setNamespaced(

@@ -1,7 +1,7 @@
 /* eslint-disable no-restricted-globals */
 import './utils/workerPolyfills';
 import { ImportResult, tryImport } from '@decipad/import';
-import { Computer } from '@decipad/computer';
+import { Computer, setErrorReporter } from '@decipad/computer';
 import { getNotebook, getURLComponents } from '@decipad/editor-utils';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
@@ -13,6 +13,11 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import { materializeImportResult } from './utils/materializeImportResult';
+
+setErrorReporter((err) => {
+  console.error('Error caught on computer', err);
+});
 
 const rpc = new RPC({
   target: {
@@ -32,6 +37,26 @@ const rpc = new RPC({
   serviceId: 'live-connect',
 });
 
+const reply = async (
+  subscriptionId: string,
+  error?: Error,
+  newResponse?: ImportResult
+) => {
+  // eslint-disable-next-line no-console
+  console.debug('Live connect worker replying', { error, newResponse });
+  if (error) {
+    await rpc.call('notify', {
+      subscriptionId,
+      error: error?.message,
+    });
+  } else {
+    await rpc.call('notify', {
+      subscriptionId,
+      newResponse: newResponse && (await materializeImportResult(newResponse)),
+    });
+  }
+};
+
 interface UnsubscribeParams {
   subscriptionId: SubscriptionId;
 }
@@ -45,14 +70,20 @@ const tryImportHere = async (
   const sub = subscriptions.get(subscriptionId);
   if (sub) {
     try {
+      sub.notify({ loading: true });
       const results = await tryImport(
-        computer,
-        new URL(sub.params.url),
-        sub.params.source,
+        {
+          computer,
+          url: new URL(sub.params.url),
+          proxy: sub.params.proxy ? new URL(sub.params.proxy) : undefined,
+          provider: sub.params.source,
+        },
         {
           useFirstRowAsHeader: sub.params.useFirstRowAsHeader,
           columnTypeCoercions: sub.params.columnTypeCoercions,
           maxCellCount: sub.params.maxCellCount,
+          jsonPath: sub.params.jsonPath,
+          delimiter: sub.params.delimiter,
         }
       );
       for (const result of results) {
@@ -75,7 +106,7 @@ const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
   if (sub) {
     setTimeout(
       () => tryImportHere(computer, subscriptionId),
-      (sub.params.pollIntervalSeconds || 30) * 1000
+      (sub.params.pollIntervalSeconds || 60) * 1000
     );
   }
 };
@@ -86,7 +117,7 @@ const notify = (subscriptionId: string) => {
     if (!dequal(lastResult, result)) {
       lastResult = result;
       const newResponse = createRPCResponse(result);
-      await rpc.call('notify', { subscriptionId, newResponse });
+      await reply(subscriptionId, undefined, newResponse);
     }
   };
 };
@@ -109,7 +140,8 @@ const hasCircularDependency = (subscriptionRequest: Subscription): boolean => {
   for (const subscription of subscriptions.values()) {
     if (
       subscription.params.source === subscriptionRequest.params.source &&
-      subscription.params.url === subscriptionRequest.params.url
+      subscription.params.url === subscriptionRequest.params.url &&
+      subscription.params.proxy === subscriptionRequest.params.proxy
     ) {
       return true;
     }
@@ -142,25 +174,18 @@ const observe =
       if (throwOnError) {
         throw err;
       }
-      rpc.call('notify', {
-        subscriptionId: parentSubscriptionId,
-        error: (err as Error).message,
-      });
+      await reply(parentSubscriptionId, err as Error);
     }
     return undefined;
   };
 
 const onError =
-  (subscriptionId: string, params: SubscribeParams) =>
-  (err: Error): void => {
+  (subscriptionId: string, params: SubscribeParams) => async (err: Error) => {
     console.error(
       `Worker: error caught on worker ${params.url}: ${(err as Error).message}`,
       err
     );
-    rpc.call('notify', {
-      subscriptionId,
-      error: err.message,
-    });
+    await reply(subscriptionId, err);
   };
 
 const deferringError =
@@ -214,7 +239,7 @@ const subscribe = async (params: SubscribeParams) => {
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
-rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+rpc.expose<UnsubscribeParams>('unsubscribe', ({ subscriptionId }) => {
   unsubscribe(subscriptionId);
 });
 

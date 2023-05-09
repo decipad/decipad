@@ -12,6 +12,7 @@ import {
   p12Medium,
   p13Medium,
   p14Medium,
+  strongOpacity,
 } from '../../primitives';
 
 const DarkThemeStyles = (): ReturnType<React.FC> => {
@@ -164,6 +165,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         },
         'html, body, #root': {
           width: '100%',
+          minWidth: '320px',
           minHeight: '100%',
           margin: '0 !important',
           padding: '0 !important',
@@ -179,10 +181,16 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
         },
-        '.slate-selection-area': {
-          background: '#4f90f22d',
-          border: '1px solid #4f90f2',
+        '::selection': {
+          backgroundColor: cssVar('selectionColor'),
         },
+
+        '.slate-selection-area': {
+          background: cssVar('selectionColor'),
+          borderRadius: 8,
+          opacity: strongOpacity,
+        },
+
         // further resets
         '*:focus-visible': {
           outline: 'none',

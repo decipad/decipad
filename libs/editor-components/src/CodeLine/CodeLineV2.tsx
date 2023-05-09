@@ -1,18 +1,24 @@
-import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
+import type {
+  IdentifiedError,
+  IdentifiedResult,
+  Result,
+  SimpleValue,
+} from '@decipad/computer';
 import {
+  CodeLineV2Element,
   DisplayElement,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DISPLAY,
-  ELEMENT_STRUCTURED_IN,
   ELEMENT_STRUCTURED_VARNAME,
   MyElement,
   PlateComponent,
   useTEditorRef,
+  useTPlateEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  getAboveNodeSafe,
+  getCodeLineSource,
   insertNodes,
   isStructuredElement,
   useEnsureValidVariableName,
@@ -26,27 +32,47 @@ import {
 import {
   CodeLineStructured,
   CodeVariableDefinition,
+  ParagraphFormulaEditor,
+  StructuredInputUnits,
   Tooltip,
 } from '@decipad/ui';
-import { findNodePath, getNodeString, getPreviousNode } from '@udecode/plate';
+import {
+  findNodePath,
+  getNodeString,
+  getPreviousNode,
+  useElement,
+  useEventEditorSelectors,
+} from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
   Children,
   createContext,
+  MouseEvent,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useState,
 } from 'react';
 import { useSelected } from 'slate-react';
+import { css } from '@emotion/react';
+import {
+  focusMouseEventLocation,
+  shouldResetContentEditable,
+} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
-import { useOnBlurNormalize } from '../hooks';
 import { CodeLineTeleport } from './CodeLineTeleport';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
+import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
+import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
+
+export type Variant = 'error' | 'calculation' | 'value';
 
 export const CodeLineV2: PlateComponent = ({
   attributes,
@@ -55,17 +81,22 @@ export const CodeLineV2: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2);
 
+  const computer = useComputer();
+  const editor = useTEditorRef();
+  const sourceCode = getCodeLineSource(element.children[1]);
+
+  useAutoConvertToSmartRef(element);
+
+  const { simpleValue, onChangeUnit } = useSimpleValueInfo(
+    computer,
+    element,
+    sourceCode
+  );
+
   const selected = useSelected();
   const codeLineContent = useNodeText(element, { debounceTimeMs: 0 }) ?? '';
-
-  const editor = useTEditorRef();
-
   useCodeLineClickReference(editor, selected, codeLineContent);
 
-  // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
-
-  const computer = useComputer();
   const { id: lineId } = element;
   const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
     (line) => [getSyntaxError(line), line] as const,
@@ -117,7 +148,7 @@ export const CodeLineV2: PlateComponent = ({
         : onDragStartInlineResult(editor, {
             element,
             computer,
-            result: lineResult as any,
+            result: lineResult?.result as any,
           }),
     [computer, editor, element, isReadOnly, lineResult]
   );
@@ -146,10 +177,26 @@ export const CodeLineV2: PlateComponent = ({
     throw new Error('panic: expected only 2 children');
   }
 
-  const isNameUsed = computer.isInUse$.use(element.id);
-
   const path = findNodePath(editor, element);
   const prevElement = getPreviousNode<MyElement>(editor, { at: path });
+
+  const isPortalVisible = teleport != null && portal != null;
+
+  const unitPicker = simpleValue != null && (
+    <StructuredInputUnits
+      unit={simpleValue.unit}
+      onChangeUnit={onChangeUnit}
+      readOnly={isReadOnly}
+    />
+  );
+
+  const varNameElem = (
+    <SimpleValueContext.Provider value={simpleValue}>
+      <VarResultContext.Provider value={lineResult}>
+        {childrenArray[0]}
+      </VarResultContext.Provider>
+    </SimpleValueContext.Provider>
+  );
 
   return (
     <DraggableBlock
@@ -157,7 +204,7 @@ export const CodeLineV2: PlateComponent = ({
       element={element}
       {...turnIntoProps}
       {...attributes}
-      onDelete={isNameUsed ? 'name-used' : undefined}
+      dependencyId={lineId}
       id={lineId}
       isCentered={true}
       hasPreviousSibling={isStructuredElement(prevElement?.[0])}
@@ -167,20 +214,27 @@ export const CodeLineV2: PlateComponent = ({
         onDismiss={onTeleportDismiss}
         onBringBack={focusCodeLine}
       >
-        <CodeLineStructured
-          highlight={selected}
-          result={lineResult?.result}
-          syntaxError={syntaxError}
-          onDragStartInlineResult={handleDragStartInlineResult}
-          onDragStartCell={handleDragStartCell}
-          onClickedResult={isReadOnly ? undefined : onClickedResult}
-          variableNameChild={
-            <VarResultContext.Provider value={lineResult}>
-              {childrenArray[0]}
-            </VarResultContext.Provider>
-          }
-          codeChild={childrenArray[1]}
-        />
+        {isPortalVisible ? (
+          <ParagraphFormulaEditor
+            type={simpleValue ? 'input' : 'formula'}
+            varName={varNameElem}
+            formula={childrenArray[1]}
+            units={unitPicker}
+          />
+        ) : (
+          <CodeLineStructured
+            highlight={selected}
+            result={lineResult?.result}
+            syntaxError={syntaxError}
+            onDragStartInlineResult={handleDragStartInlineResult}
+            onDragStartCell={handleDragStartCell}
+            onClickedResult={isReadOnly ? undefined : onClickedResult}
+            variableNameChild={varNameElem}
+            codeChild={childrenArray[1]}
+            unitPicker={unitPicker}
+            readOnly={isReadOnly}
+          />
+        )}
       </CodeLineTeleport>
     </DraggableBlock>
   );
@@ -190,21 +244,66 @@ export const VarResultContext = createContext<
   IdentifiedResult | IdentifiedError | undefined
 >(undefined);
 
+export const SimpleValueContext = createContext<SimpleValue | undefined>(
+  undefined
+);
+
 export const CodeLineV2Varname: PlateComponent = (props) => {
   assertElementType(props.element, ELEMENT_STRUCTURED_VARNAME);
 
+  const [contentEditable, setContentEditable] = useState(false);
+  const element = useElement<CodeLineV2Element>(ELEMENT_CODE_LINE_V2);
+  const editor = useTPlateEditorRef();
+  const computer = useComputer();
   const varResult = useContext(VarResultContext);
+  const simpleValue = useContext(SimpleValueContext);
+  const isReadOnly = useIsEditorReadOnly();
 
-  const errorMessage = useEnsureValidVariableName(props.element, varResult?.id);
+  const { id: lineId } = element;
+  const lineResult = computer.getBlockIdResult$.use(lineId);
 
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, props.element);
-  const structuredInputParent = getAboveNodeSafe(editor, {
-    at: path,
-    match: (e) => e.type === ELEMENT_STRUCTURED_IN,
-  });
-
+  const errorMessage = useEnsureValidVariableName(props.element, [
+    varResult?.id,
+  ]);
   const empty = getNodeString(props.element).trim() === '';
+
+  const blurred = useEventEditorSelectors.blur();
+  useEffect(() => {
+    if (blurred) {
+      setContentEditable(false);
+    }
+  }, [blurred]);
+
+  const handleDragStartInlineResult = useMemo(
+    () =>
+      isReadOnly
+        ? undefined
+        : onDragStartInlineResult(editor, {
+            element,
+            computer,
+            result: lineResult?.result as any,
+          }),
+    [computer, editor, element, isReadOnly, lineResult]
+  );
+
+  const onEditorChange = useCallback(() => {
+    const shouldReset = shouldResetContentEditable(
+      editor,
+      props.element.id as string,
+      contentEditable
+    );
+    if (shouldReset !== null) {
+      setContentEditable(shouldReset);
+    }
+  }, [contentEditable, editor, props.element.id, setContentEditable]);
+
+  const handleCodeVariableDefinitionClick = useCallback(
+    (event: MouseEvent<HTMLSpanElement>) => {
+      setContentEditable(true);
+      focusMouseEventLocation(editor, element, event);
+    },
+    [editor, element]
+  );
 
   return (
     <Tooltip
@@ -221,13 +320,17 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
             <CodeVariableDefinition
               empty={empty}
               type={
-                structuredInputParent
-                  ? varResult?.type === 'identified-error'
-                    ? { kind: 'number', unit: null }
-                    : varResult?.result.type
-                  : { kind: 'table-formula' }
+                varResult?.type === 'identified-error'
+                  ? { kind: 'number', unit: null }
+                  : varResult?.result.type
               }
+              isValue={simpleValue != null}
+              contentEditable={contentEditable}
+              readOnly={isReadOnly}
+              onClick={handleCodeVariableDefinitionClick}
+              onDragStartInlineResult={handleDragStartInlineResult}
             >
+              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
               {props.children}
             </CodeVariableDefinition>
           </BlockLengthSynchronizationReceiver>
@@ -240,6 +343,8 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   );
 };
 
+const avoidUnclickableZeroWidth = css({ paddingRight: '20px' });
+
 export const CodeLineV2Code: PlateComponent = ({
   element,
   attributes,
@@ -247,10 +352,14 @@ export const CodeLineV2Code: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_CODE_LINE_V2_CODE);
 
-  const editor = useTEditorRef();
-
   // transform variable references into smart refs on blur
-  useOnBlurNormalize(editor, element);
+  useAutoConvertToSmartRef(element);
 
-  return <span {...attributes}>{children}</span>;
+  const isEmpty = getCodeLineSource(element) === '';
+
+  return (
+    <span {...attributes} css={isEmpty && avoidUnclickableZeroWidth}>
+      {children}
+    </span>
+  );
 };

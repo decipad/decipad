@@ -1,11 +1,10 @@
 import { N } from '@decipad/number';
-import { build as t } from '../type';
+import { buildType as t } from '../type';
 import { c, col, l, U, u, ne, r, n } from '../utils';
 import { date } from '../date';
 import { getType, getValue } from './as-directive';
-import { testGetType, testGetValue, directiveFor } from './testUtils';
+import { testGetType, testGetValue } from './testUtils';
 import { makeContext } from '../infer';
-import * as expand from './expand';
 
 const year = u('years');
 
@@ -39,7 +38,7 @@ describe('getType', () => {
   it('converts unitless column to other unitful column', async () => {
     expect(
       await testGetType(getType, col(l(1), l(2)), ne(1, 'years'))
-    ).toMatchObject(t.column(t.number([year]), 2));
+    ).toMatchObject(t.column(t.number([year])));
   });
 
   it('assigns the ref name as the target unit', async () => {
@@ -50,12 +49,7 @@ describe('getType', () => {
     );
     const quantity = ne(2, 'ton');
     const ref = r('nuno');
-    expect(
-      await expand.getType(directiveFor([quantity, ref]), ctx, getType, [
-        quantity,
-        ref,
-      ])
-    ).toMatchObject(
+    expect(await testGetType(getType, ctx, quantity, ref)).toMatchObject(
       t.number(
         U(
           u('nuno', { known: false, aliasFor: U('g', { multiplier: N(1000) }) })
@@ -124,7 +118,7 @@ describe('getValue', () => {
     });
 
     expect(
-      (
+      await (
         await testGetValue(getValue, quantity, n('generic-identifier', '%'))
       ).getData()
     ).toMatchInlineSnapshot(`
@@ -133,17 +127,18 @@ describe('getValue', () => {
       ]
     `);
     expect(
-      (
+      await (
         await testGetValue(getValue, l(10), n('generic-identifier', '%'))
       ).getData()
     ).toMatchInlineSnapshot(`DeciNumber(10)`);
   });
 
   it('works on a unitful column', async () => {
-    const quantity = col(ne(1, 'km'), ne(2, 'km'), ne(3, 'km'));
+    const quantity = col(ne(1, 'kmeter'), ne(2, 'kmeter'), ne(3, 'kmeter'));
 
-    expect((await testGetValue(getValue, quantity, ne(1, 'miles'))).getData())
-      .toMatchInlineSnapshot(`
+    expect(
+      await (await testGetValue(getValue, quantity, ne(1, 'miles'))).getData()
+    ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(0.6(213711922373339696174341843633182215859381)),
         DeciNumber(1.(242742384474667939234868368726636443171876)),
@@ -154,7 +149,9 @@ describe('getValue', () => {
 
   it('converts imprecisely', async () => {
     expect(
-      (await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))).getData()
+      await (
+        await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))
+      ).getData()
     ).toMatchInlineSnapshot(`DeciNumber(1)`);
   });
 });

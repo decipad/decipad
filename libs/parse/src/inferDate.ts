@@ -13,6 +13,8 @@ export const coerceToDate = (
   switch (specificity) {
     case 'year':
       return `date(${formatDate(d, 'yyyy')})`;
+    case 'quarter':
+      return `date(${formatDate(d, "yyyy'Q'q")})`;
     case 'month':
       return `date(${formatDate(d, 'yyyy-MM')})`;
     case 'day':
@@ -31,6 +33,14 @@ export const inferDate = (
   granularity?: DateGranularity,
   allowedFormats?: string[]
 ): CoercibleType | undefined => {
+  if (!text.trim()) {
+    return {
+      type: {
+        kind: 'date',
+        date: 'day',
+      },
+    };
+  }
   const parsed = parseDate(text, granularity, allowedFormats);
   if (parsed) {
     return {

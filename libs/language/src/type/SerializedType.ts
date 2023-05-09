@@ -1,4 +1,4 @@
-import * as SerializedTypes from './SerializedTypes';
+import type * as SerializedTypes from './SerializedTypes';
 import { Type } from '.';
 
 export type { SerializedTypes };
@@ -6,7 +6,9 @@ export type { SerializedTypes };
 export type SerializedType =
   // Groups
   | SerializedTypes.Column
+  | SerializedTypes.MaterializedColumn
   | SerializedTypes.Table
+  | SerializedTypes.MaterializedTable
   | SerializedTypes.Row
 
   // Non-groups
@@ -17,6 +19,7 @@ export type SerializedType =
   | SerializedTypes.Range
 
   // Oddball
+  | SerializedTypes.Pending
   | SerializedTypes.Nothing // No-op
   | SerializedTypes.Anything
   | SerializedTypes.Function

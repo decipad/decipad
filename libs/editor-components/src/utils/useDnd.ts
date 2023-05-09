@@ -9,6 +9,7 @@ import {
   createPathRef,
   createStore,
   findNode,
+  findNodePath,
   focusEditor,
   getNode,
   getNodeEntries,
@@ -16,16 +17,19 @@ import {
   moveNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { DropTargetMonitor, useDrop, XYCoord } from 'react-dnd';
 import { Path, PathRef } from 'slate';
 import {
   blockSelectionActions,
   blockSelectionSelectors,
 } from '@udecode/plate-selection';
-import { ReactEditor } from 'slate-react';
 import { getAnalytics } from '@decipad/client-events';
-import { useDragNode, UseDropNodeOptions } from '@udecode/plate-ui-dnd';
+import {
+  dndStore as plateDndStore,
+  useDragNode,
+  UseDropNodeOptions,
+} from '@udecode/plate-dnd';
 
 export declare type DropDirection =
   | 'top'
@@ -36,14 +40,14 @@ export declare type DropDirection =
 
 type ChangeDropDirection = (direction: DropDirection) => void;
 
-interface DragItemNode {
+export interface DragItemNode {
   id: string;
   selectedIds: Set<string>;
   type: ElementKind;
   [key: string]: unknown;
 }
 
-interface Axis {
+export interface Axis {
   horizontal?: boolean;
   vertical?: boolean;
 }
@@ -67,6 +71,7 @@ const DEFAULT_AXIS: Axis = { horizontal: false, vertical: true };
 
 export const dndStore = createStore('dnd')({
   draggingIds: new Set<string>(),
+  canDrop: false,
 });
 
 export const useDnd = ({
@@ -101,8 +106,7 @@ export const useDnd = ({
         selectedIds,
         // The `item` object is set only once when the component renders so we need `getPath` to be
         // a function to account for path changes.
-        getPath: () =>
-          ReactEditor.findPath(editor as ReactEditor, elementRef.current),
+        getPath: () => findNodePath(editor, elementRef.current),
       };
     },
   });
@@ -415,4 +419,8 @@ export const getDirection = ({
   }
 
   return undefined;
+};
+
+export const useOnDragEnd = () => {
+  return useCallback(() => plateDndStore.set.isDragging(false), []);
 };

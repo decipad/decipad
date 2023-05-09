@@ -1,11 +1,12 @@
 import { inferStatement, makeContext } from '../infer';
-import { build as t } from '../type';
+import { buildType as t } from '../type';
 import { c, col, l, r, tableColAssign } from '../utils';
 import { typeSnapshotSerializer } from '../testUtils';
 import { evaluateColumnAssign, inferColumnAssign } from './column-assign';
 import { Realm } from '../interpreter';
 import { AST, parseExpressionOrThrow, Table } from '..';
 import { jsCol } from '../lazy/testUtils';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
@@ -13,7 +14,7 @@ let ctx = makeContext();
 beforeEach(() => {
   ctx = makeContext();
   ctx.stack.setNamespaced(['Table', 'Col1'], t.number(), 'function');
-  ctx.stack.set('ColumnOfUnknownLength', t.column(t.number(), 'unknown'));
+  ctx.stack.set('ColumnOfUnknownLength', t.column(t.number()));
   ctx.stack.createNamespace('Empty');
 });
 
@@ -54,7 +55,7 @@ describe('Column assignment inference', () => {
   });
 
   it('only works in global scope', async () => {
-    ctx.stack.withPushCall(async () => {
+    await ctx.stack.withPushCall(async () => {
       const error = await inferColumnAssign(
         ctx,
         tableColAssign('Table', 'Col2', col(1, 2))
@@ -116,30 +117,40 @@ describe('Column assignment evaluation', () => {
 
   it('whole-column assignment', async () => {
     const assigned = await testColumnAssign(col(3, 4));
-    expect(assigned.getData().toString()).toMatchInlineSnapshot(`"3,4"`);
+    expect(
+      (await materializeOneResult(assigned.getData()))?.toString()
+    ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('can assign a scalar to a column', async () => {
     const assigned = await testColumnAssign(l(1));
-    expect(assigned.getData().toString()).toMatchInlineSnapshot(`"1,1"`);
+    expect(
+      (await materializeOneResult(assigned.getData()))?.toString()
+    ).toMatchInlineSnapshot(`"1,1"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('formula assignment', async () => {
     const assigned = await testColumnAssign(columnFormula);
-    expect(assigned.getData().toString()).toMatchInlineSnapshot(`"3,4"`);
+    expect(
+      (await materializeOneResult(assigned.getData()))?.toString()
+    ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('formula with previous', async () => {
     const assigned = await testColumnAssign(columnFormulaWithPrevious);
-    expect(assigned.getData().toString()).toMatchInlineSnapshot(`"3,4"`);
+    expect(
+      (await materializeOneResult(assigned.getData()))?.toString()
+    ).toMatchInlineSnapshot(`"3,4"`);
     expect(getColNames()).toEqual(['Col1', 'Col2']);
   });
 
   it('can add errors', async () => {
-    const assigned = await testColumnAssign(parseExpressionOrThrow('1m + 1s'));
+    const assigned = await testColumnAssign(
+      parseExpressionOrThrow('1meter + 1s')
+    );
     expect(assigned).toMatchInlineSnapshot(`
       Object {
         "getData": [Function],

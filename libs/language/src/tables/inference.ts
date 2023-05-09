@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 
 import type { AST } from '..';
-import { Type, build as t, InferError } from '../type';
+import { Type, buildType as t, InferError } from '../type';
 import { getIdentifierString, walkAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { Context, pushTableContext } from '../infer/context';
@@ -23,7 +23,7 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     return ret;
   }
 
-  const tableType = pushTableContext(ctx, tableName, async () => {
+  const tableType = await pushTableContext(ctx, tableName, async () => {
     ctx.stack.createNamespace(tableName, 'function');
 
     for (const tableItem of table.args.slice(1)) {

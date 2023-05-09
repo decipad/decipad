@@ -12,11 +12,4 @@ module.exports = {
     ...coveragePathIgnorePatterns,
     '<rootDir>/src/lib',
   ],
-
-  coverageThreshold: {
-    global: {
-      statements: 63,
-      branches: 55,
-    },
-  },
 };

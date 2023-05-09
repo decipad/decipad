@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { UnitOfMeasure } from './known-units';
+import type { UnitOfMeasure } from './known-units';
 import { identity, invert } from '../utils';
 
 export const oneInch = N(254, 10 ** 4);
@@ -56,7 +56,6 @@ const pica: Converter = (x) =>
 export const units: UnitOfMeasure[] = [
   {
     name: 'meter',
-    symbols: ['m'],
     aliases: ['metre'],
     baseQuantity: 'length',
     toBaseQuantity: identity,

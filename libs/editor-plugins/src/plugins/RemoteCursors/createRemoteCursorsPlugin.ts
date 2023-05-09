@@ -1,5 +1,6 @@
 import { MyEditor, MyPlatePlugin } from '@decipad/editor-types';
 import { CursorEditor } from '@decipad/slate-yjs';
+import { jsonify } from 'libs/slate-yjs/src/utils/jsonify';
 import { debounce } from 'lodash';
 import { cursorStore } from '../../stores/cursorStore';
 import { cursorColor } from './cursorColor';
@@ -16,8 +17,18 @@ const schedule = (_editor: MyEditor) => {
     editor.awareness.on(
       'update',
       debounce(() => {
+        const clientIds: Record<string, boolean> = {};
+
         const newCursorData = Array.from(editor.awareness.getStates())
-          .filter(([clientId]) => clientId !== editor.sharedType.doc?.clientID)
+          .filter(([clientId]) => {
+            if (clientIds[clientId]) {
+              return false;
+            }
+
+            clientIds[clientId] = true;
+
+            return clientId !== editor.sharedType.doc?.clientID;
+          })
           .map(([clientID, awareness]) => {
             const { anchor, focus } = awareness;
             const color = cursorColor(clientID);
@@ -29,7 +40,7 @@ const schedule = (_editor: MyEditor) => {
                 focus,
               },
               data: {
-                ...awareness,
+                ...jsonify(awareness),
                 style: {
                   _backgroundColor: color,
                   backgroundColor: color.rgb,

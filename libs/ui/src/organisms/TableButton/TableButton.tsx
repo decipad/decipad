@@ -20,6 +20,7 @@ interface TableButtonProps {
   readonly isInState?: boolean;
   readonly captions: string[];
   readonly isExpandButton?: boolean;
+  readonly isToggleButton?: boolean;
 }
 
 export const TableButton: FC<TableButtonProps> = ({
@@ -28,6 +29,7 @@ export const TableButton: FC<TableButtonProps> = ({
   onClick,
   captions,
   isExpandButton = false,
+  isToggleButton = false,
 }) => {
   const handleClick = useCallback(() => {
     onClick?.();
@@ -35,13 +37,13 @@ export const TableButton: FC<TableButtonProps> = ({
   }, [isInState, onClick, setState]);
 
   const textToShow = captions[1]
-    ? isInState && isExpandButton
+    ? isInState && (isExpandButton || isToggleButton)
       ? captions[0]
       : captions[1]
     : captions[0];
 
   return (
-    <div
+    <div // please don't change this to a button, as bad things will happen, like breaking the layout *only* on headless chrome, (which runs on E2E tests). That would not be fun!!!!
       css={[showMoreButtonWrapperStyles, hideOnPrint]}
       data-testid={`table-button-${captions
         .map((a) => a.replace(/\W/g, '').toLocaleLowerCase())

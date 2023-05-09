@@ -1,41 +1,27 @@
-import { useOnBlurNormalize } from '@decipad/editor-components';
+import { IdentifiedError, IdentifiedResult, Result } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   PlateComponent,
-  TableElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, isElementOfType } from '@decipad/editor-utils';
-import { useResult } from '@decipad/react-contexts';
+import { assertElementType } from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import { CodeLine, CodeVariable } from '@decipad/ui';
-import { ELEMENT_TABLE, findNodePath, getAboveNode } from '@udecode/plate';
 import { Node } from 'slate';
+import { useAutoConvertToSmartRef } from '@decipad/editor-components';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
 
 export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   assertElementType(element, ELEMENT_TABLE_COLUMN_FORMULA);
   const header = useTableColumnHeaderOfTableAbove(element, element.columnId);
-  const perhapsErrorTypedResult = useResult(element.id);
+  const errorResult = useComputer().getBlockIdResult$.useWithSelector(
+    selectErrors,
+    element.columnId
+  );
 
-  const isTypeError =
-    perhapsErrorTypedResult?.result?.type.kind === 'type-error';
-
-  const editor = useTEditorRef();
-  const path = findNodePath(editor, element)!;
-  const entry = getAboveNode<TableElement>(editor, {
-    at: path,
-    match: (n) => isElementOfType(n, ELEMENT_TABLE),
-  })!;
-
-  // transform variable references in column formulas into smart refs on blur
-  useOnBlurNormalize(editor, element, entry[0]);
+  useAutoConvertToSmartRef(element);
 
   return (
-    <CodeLine
-      variant="table"
-      result={(isTypeError && perhapsErrorTypedResult.result) || undefined}
-      element={element}
-    >
+    <CodeLine variant="table" result={errorResult} element={element}>
       <span contentEditable={false}>
         <CodeVariable type={{ kind: 'table-formula' }} showTooltip={false}>
           {header && Node.string(header)}
@@ -45,4 +31,35 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
       {children}
     </CodeLine>
   );
+};
+
+const errorMessage = (message?: string): string => {
+  if (message === 'No solutions') {
+    return 'Syntax error';
+  }
+  return message ?? 'Unknown error';
+};
+
+const selectErrors = (
+  blockResult?: IdentifiedResult | IdentifiedError
+): Result.Result | undefined => {
+  if (blockResult?.type === 'identified-error') {
+    return {
+      type: {
+        kind: 'type-error',
+        errorCause: {
+          errType: 'free-form',
+          message: errorMessage(blockResult.error?.message),
+        },
+      },
+      value: Result.Unknown,
+    };
+  }
+  if (
+    blockResult?.type === 'computer-result' &&
+    blockResult?.result?.type.kind === 'type-error'
+  ) {
+    return blockResult.result;
+  }
+  return undefined;
 };

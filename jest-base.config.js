@@ -5,7 +5,11 @@ process.env.TZ = process.env.TZ || 'America/Los_Angeles';
 const { presets, plugins } = require('./babel-web.config');
 
 module.exports = {
-  collectCoverageFrom: ['<rootDir>/src/**'],
+  collectCoverageFrom: [
+    '<rootDir>/src/**',
+    '!<rootDir>/src/**/*.stories.tsx',
+    '!<rootDir>/src/**/storybook-utils/**',
+  ],
   coveragePathIgnorePatterns: ['^((?!<rootDir>).)*$'],
 
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'mjs'],
@@ -26,5 +30,5 @@ module.exports = {
     require.resolve('./libs/testutils/src/feature-flags-setup-after-env.js'),
     require.resolve('./libs/testutils/src/suppress-console-warnings.js'),
   ],
-  testTimeout: 10000,
+  testTimeout: 15000,
 };

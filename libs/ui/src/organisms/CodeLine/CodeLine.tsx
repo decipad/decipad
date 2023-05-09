@@ -19,7 +19,6 @@ import { codeBlock } from '../../styles';
 import { resultBubbleStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
@@ -118,21 +117,25 @@ const placeholderStyles = css(codeStyles, {
   },
 });
 
-const inlineResultStyles = css(p14Regular, resultBubbleStyles, {
-  ':empty': { display: 'none' },
+const inlineResultStyles = (bubble: boolean) =>
+  css(p14Regular, bubble && resultBubbleStyles, {
+    ':empty': { display: 'none' },
 
-  overflow: 'hidden',
-  textOverflow: 'ellipsis',
-  whiteSpace: 'nowrap',
+    textOverflow: 'ellipsis',
+    padding: '2px 8px',
 
-  padding: '2px 8px',
+    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...(!bubble && {
+      paddingTop: '4px',
+      display: 'flex',
+      alignItems: 'center',
+    }),
 
-  [smallScreenQuery]: {
-    width: '100%',
-  },
-});
+    [smallScreenQuery]: {
+      width: '100%',
+    },
+  });
 
 const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
@@ -159,7 +162,7 @@ const grabbingStyles = css({
 });
 
 interface CodeLineProps {
-  readonly variant?: 'table' | 'standalone';
+  readonly variant?: 'table' | 'standalone' | 'inline';
   readonly children: ReactNode;
   readonly highlight?: boolean;
   readonly placeholder?: string;
@@ -168,6 +171,7 @@ interface CodeLineProps {
   readonly isEmpty?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
+  readonly onDragEnd?: (e: React.DragEvent) => void;
   readonly onClickedResult?: (arg0: Result.Result) => void;
   readonly hasNextSibling?: boolean;
   readonly hasPreviousSibling?: boolean;
@@ -184,6 +188,7 @@ export const CodeLine = ({
   isEmpty = false,
   onDragStartInlineResult,
   onDragStartCell,
+  onDragEnd,
   onClickedResult,
   hasNextSibling,
   hasPreviousSibling,
@@ -232,7 +237,10 @@ export const CodeLine = ({
             onDragStartInlineResult?.(e);
             setGrabbing(true);
           }}
-          onDragEnd={() => setGrabbing(false)}
+          onDragEnd={(e) => {
+            onDragEnd?.(e);
+            setGrabbing(false);
+          }}
         >
           {inline}
         </div>
@@ -243,29 +251,35 @@ export const CodeLine = ({
 };
 
 export function useResultInfo({
+  variant,
   result,
   syntaxError,
   onDragStartCell,
+  onDragEnd,
   onClickedResult,
   element,
 }: Pick<
   CodeLineProps,
-  'result' | 'syntaxError' | 'onDragStartCell' | 'onClickedResult' | 'element'
+  | 'variant'
+  | 'result'
+  | 'syntaxError'
+  | 'onDragStartCell'
+  | 'onDragEnd'
+  | 'onClickedResult'
+  | 'element'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
-  const onOutputClick = useEventNoEffect(
-    useCallback(() => {
-      if (onClickedResult && result) {
-        onClickedResult(result);
-      }
-    }, [onClickedResult, result])
-  );
-
+  const onOutputClick = useCallback(() => {
+    if (onClickedResult && result) {
+      onClickedResult(result);
+    }
+  }, [onClickedResult, result]);
+  //
   // Return early when syntax errors
   if (syntaxError) {
     if (syntaxError.isEmptyExpressionError) {
       return {
         inline: (
-          <output css={inlineResultStyles}>
+          <output css={inlineResultStyles(variant !== 'inline')}>
             <CodeError {...syntaxError} message="There is an empty variable" />
           </output>
         ),
@@ -274,7 +288,7 @@ export function useResultInfo({
     }
     return {
       inline: (
-        <output css={inlineResultStyles}>
+        <output css={inlineResultStyles(variant !== 'inline')}>
           <CodeError {...syntaxError} />
         </output>
       ),
@@ -295,6 +309,7 @@ export function useResultInfo({
             {...result}
             variant="block"
             onDragStartCell={onDragStartCell}
+            onDragEnd={onDragEnd}
             element={element}
           />
         </output>
@@ -305,7 +320,10 @@ export function useResultInfo({
   // Any other result
   return {
     inline: (
-      <output css={inlineResultStyles} onClick={onOutputClick}>
+      <output
+        css={inlineResultStyles(variant !== 'inline')}
+        onClick={onOutputClick}
+      >
         <CodeResult {...result} variant="inline" element={element} />
       </output>
     ),

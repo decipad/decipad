@@ -17,9 +17,11 @@ export { Time };
 /**
  * Create a Luxon DateTime without a timezone offset from a date-like arg
  */
-export const toLuxonUTC = (date: bigint | number | DateValue | DateTime) => {
+export const toLuxonUTC = async (
+  date: bigint | undefined | number | DateValue | DateTime
+) => {
   if (date instanceof DateValue) {
-    date = date.getData();
+    date = await date.getData();
   }
   if (typeof date === 'bigint') {
     date = Number(date);
@@ -33,6 +35,17 @@ export const toLuxonUTC = (date: bigint | number | DateValue | DateTime) => {
   return DateTime.fromMillis(date).toUTC();
 };
 
+const allSpecificities = [
+  'year',
+  'quarter',
+  'month',
+  'day',
+  'hour',
+  'minute',
+  'second',
+  'millisecond',
+];
+
 const specificities: Time.Specificity[] = [
   'year',
   'month',
@@ -45,8 +58,9 @@ const specificities: Time.Specificity[] = [
 
 export const timeUnitToJSDateUnit: Record<
   Time.Unit,
-  [Time.JSDateUnit, bigint]
+  [Time.JSDateUnit, bigint] | undefined
 > = {
+  undefined,
   millennium: ['year', 1000n],
   century: ['year', 100n],
   decade: ['year', 10n],
@@ -87,6 +101,7 @@ export const jsIndexToUnit: Record<number, Time.JSDateUnit> = {
 };
 
 const timeUnitToIndex: Record<Time.Unit, number> = {
+  undefined: -1,
   millennium: 0,
   century: 1,
   decade: 2,
@@ -101,6 +116,22 @@ const timeUnitToIndex: Record<Time.Unit, number> = {
   millisecond: 11,
 };
 
+const timeUnitToJSTimeIndex: Record<Time.Unit, number> = {
+  undefined: -1,
+  millennium: 0,
+  century: 0,
+  decade: 0,
+  year: 0,
+  quarter: 1,
+  month: 1,
+  week: 2,
+  day: 2,
+  hour: 3,
+  minute: 4,
+  second: 5,
+  millisecond: 6,
+};
+
 export const timeUnitFromUnit = (unit: Unit | string): Time.Unit => {
   const u = singular((unit as Unit).unit ?? unit);
   if (!timeUnits.has(u)) {
@@ -113,24 +144,23 @@ export const getSpecificity = (thing?: string | Unit): Time.Specificity => {
   let unit = typeof thing === 'string' ? thing : thing && thing.unit;
   if (unit) {
     unit = singular(unit);
-
+    if (unit === 'undefined') return 'undefined';
     if (unit === 'millennium') return 'year';
     if (unit === 'century') return 'year';
     if (unit === 'decade') return 'year';
-
-    if (unit === 'quarter') return 'month';
-
     if (unit === 'week') return 'day';
 
-    if (specificities.includes(unit as Time.Specificity)) {
+    if (allSpecificities.includes(unit as Time.Specificity)) {
       return unit as Time.Specificity;
     }
+  } else {
+    return 'undefined';
   }
 
   throw new Error(`panic: Expected Time.JSDateUnit, got ${unit}`);
 };
 
-export const getTimeUnit = (thing: string) => {
+export const getTimeUnit = (thing: string): Time.Unit => {
   if (thing in timeUnitToJSDateUnit) {
     return thing as Time.Unit;
   } else {
@@ -138,9 +168,12 @@ export const getTimeUnit = (thing: string) => {
   }
 };
 
+export const isTimeSpecificity = (thing: string): thing is Time.Specificity =>
+  allSpecificities.includes(thing);
+
 export const cmpSpecificities = (left: string, right: string): number => {
-  const leftIdx = specificities.indexOf(getSpecificity(left));
-  const rightIdx = specificities.indexOf(getSpecificity(right));
+  const leftIdx = allSpecificities.indexOf(getSpecificity(left));
+  const rightIdx = allSpecificities.indexOf(getSpecificity(right));
 
   return Math.sign(leftIdx - rightIdx);
 };
@@ -175,18 +208,31 @@ const cmpJSDateUnits = (left: Time.JSDateUnit, right: Time.JSDateUnit) => {
 
 // Dates are ranges -- this function cuts up a date to its closest specificity
 export const cleanDate = (
-  date: bigint | number,
+  date: bigint | number | undefined,
   specificity: Time.Specificity
-): bigint => {
+): bigint | undefined => {
   const necessarySegments = dateToArray(date).slice(
     0,
-    jsUnitToIndex[specificity] + 1
+    timeUnitToJSTimeIndex[specificity] + 1
   );
 
+  if (specificity === 'quarter') {
+    // we must treat quarters specially because
+    // they must end on the beginning of the first month
+    // otherwise, comparisons with roundings will fail.
+    const dateTime = DateTime.fromMillis(Number(date)).toUTC();
+    const startOfQuarter = dateTime.startOf('quarter');
+    return BigInt(startOfQuarter.toMillis());
+  }
   return arrayToDate(necessarySegments);
 };
 
-export const dateToArray = (date: Date | number | bigint) => {
+export const dateToArray = (
+  date: Date | number | bigint | undefined
+): Array<bigint> => {
+  if (date == null) {
+    return [];
+  }
   const d = new Date(Number(date));
 
   return [
@@ -217,7 +263,7 @@ const getDateSegment = (
 
 export function arrayToDate(
   segments: (string | bigint | AST.TZInfo | undefined)[]
-): bigint {
+): bigint | undefined {
   const nameAndNumber: [string, string | bigint | AST.TZInfo | undefined][] = [
     ['year', segments[0]],
     ['month', segments[1]],
@@ -245,6 +291,8 @@ export function arrayToDate(
     ...dateArgs.slice(2).map(Number),
   ];
   const d = Date.UTC(utcArgs[0], utcArgs[1], ...utcArgs.slice(2));
+  if (Number.isNaN(d)) return undefined;
+
   return BigInt(d);
 }
 
@@ -252,7 +300,7 @@ export function arrayToDate(
 export function parseUTCDate(iso: string) {
   const segments = iso.match(/(\d+)/g)?.map((n) => BigInt(n));
 
-  return arrayToDate(getDefined(segments, `bad date ${iso}`));
+  return getDefined(arrayToDate(getDefined(segments, `bad date ${iso}`)));
 }
 
 export function getUTCDateSpecificity(iso: string): Time.Specificity {
@@ -283,11 +331,13 @@ export function date(
 const pad = (x: bigint | string) => String(x).padStart(2, '0');
 
 export function stringifyDate(
-  date: bigint,
+  date: bigint | undefined | symbol,
   specificity: Time.Specificity
 ): string {
+  if (date == null || typeof date === 'symbol') {
+    return '?';
+  }
   const segments = dateToArray(date);
-
   let out = String(segments[0]);
   if (specificity === 'year') return out;
 
@@ -307,7 +357,7 @@ export const dateNodeToSpecificity = (
 ): Time.Specificity => getSpecificity(dateNodeToTimeUnit(nodeArgs));
 
 export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
-  let lowestSegment: Time.Unit = 'year';
+  let lowestSegment: Time.Unit = 'undefined';
 
   for (const [segment] of pairwise<Time.Unit, unknown>(nodeArgs)) {
     lowestSegment = segment;
@@ -318,7 +368,17 @@ export const dateNodeToTimeUnit = (nodeArgs: AST.Date['args']): Time.Unit => {
 
 export const getDateFromAstForm = (
   segments: AST.Date['args']
-): [bigint, Time.Specificity] => {
+): [bigint | undefined, Time.Specificity] => {
+  if (segments[2] === 'quarter') {
+    const quarter = (Number(segments[3]) - 1) * 3 + 1;
+    const [dateNum] = getDateFromAstForm([
+      'year',
+      segments[1],
+      'month',
+      BigInt(quarter),
+    ]);
+    return [dateNum, 'quarter'];
+  }
   const dateNum = arrayToDate([
     segments[1],
     segments[3],
@@ -331,13 +391,13 @@ export const getDateFromAstForm = (
   return [dateNum, dateNodeToSpecificity(segments)];
 };
 
-export const subtractDates = (
+export const subtractDates = async (
   d1: DateValue,
   d2: DateValue,
   specificity: Time.Specificity
-): DeciNumber => {
-  const dateTime1 = toLuxonUTC(d1.getData());
-  const dateTime2 = toLuxonUTC(d2.getData());
+): Promise<DeciNumber> => {
+  const dateTime1 = await toLuxonUTC(await d1.getData());
+  const dateTime2 = await toLuxonUTC(await d2.getData());
 
   switch (specificity) {
     case 'year': {

@@ -1,7 +1,7 @@
 import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
 import { dequal } from 'dequal';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { distinctUntilChanged, map } from 'rxjs/operators';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs/operators';
 import { identity } from '@decipad/utils';
 
 /**
@@ -16,6 +16,11 @@ export interface ListenerHelper<Args extends unknown[], Ret> {
   observeWithSelector<T>(selector: (item: Ret) => T, ...a: Args): Observable<T>;
   use(...a: Args): Ret;
   useWithSelector<T>(selector: (item: Ret) => T, ...a: Args): T;
+  useWithSelectorDebounced<T>(
+    debounceTimeMs: number,
+    selector: (item: Ret) => T,
+    ...a: Args
+  ): T;
   get(...a: Args): Ret;
 }
 
@@ -32,6 +37,14 @@ export function listenerHelper<
     return () => sub.unsubscribe();
   };
 
+  const rootSubscribeDebounced =
+    (debounceTimeMs: number) => (callback: () => void) => {
+      const sub = subject
+        .pipe(debounceTime(debounceTimeMs))
+        .subscribe(callback);
+      return () => sub.unsubscribe();
+    };
+
   const rootGet = () => subject.getValue();
 
   const get = (...a: MoreArgs) => select(subject.getValue(), ...a);
@@ -39,7 +52,7 @@ export function listenerHelper<
   const observe = (...a: MoreArgs) =>
     subject.pipe(
       map((item) => select(item, ...a)),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
 
   const observeWithSelector = <T>(
@@ -48,7 +61,7 @@ export function listenerHelper<
   ): Observable<T> =>
     subject.pipe(
       map((item) => pick(select(item, ...a))),
-      distinctUntilChanged(dequal)
+      distinctUntilChanged((cur, next) => dequal(cur, next))
     );
 
   const use = (...a: MoreArgs) => useWithSelector(identity, ...a);
@@ -62,5 +75,25 @@ export function listenerHelper<
       dequal
     );
 
-  return { get, observe, observeWithSelector, use, useWithSelector };
+  const useWithSelectorDebounced = <T>(
+    debounceTimeMs: number,
+    pick: (item: Ret) => T,
+    ...a: MoreArgs
+  ): T =>
+    useSyncExternalStoreWithSelector(
+      rootSubscribeDebounced(debounceTimeMs),
+      rootGet,
+      undefined,
+      (item) => pick(select(item, ...a)),
+      dequal
+    );
+
+  return {
+    get,
+    observe,
+    observeWithSelector,
+    use,
+    useWithSelector,
+    useWithSelectorDebounced,
+  };
 }

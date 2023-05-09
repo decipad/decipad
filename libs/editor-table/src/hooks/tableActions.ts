@@ -1,5 +1,6 @@
 /* eslint-disable no-underscore-dangle */
 import {
+  ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
@@ -9,20 +10,20 @@ import {
   TableCellType,
   TableElement,
   TableHeaderElement,
-  TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import {
+  getNodeEntrySafe,
   insertNodes,
-  useElementMutatorCallback,
+  isElementOfType,
+  useNodePath,
+  usePathMutatorCallback,
   withPath,
 } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import {
-  findNodePath,
   getNodeChildren,
-  getNodeEntry,
   hasNode,
   InsertNodesOptions,
   insertText,
@@ -31,7 +32,7 @@ import {
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { Path } from 'slate';
+import { BaseEditor, Path, Transforms } from 'slate';
 import { useComputer } from '@decipad/react-contexts';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
@@ -51,11 +52,12 @@ export interface TableActions {
   ) => void;
   onAddColumn: () => void;
   onRemoveColumn: (columnId: string) => void;
+  onAddRowHere: (rowNumber: number, below?: boolean) => void;
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
   onMoveColumn: (fromColumnIndex: number, toColumnIndex: number) => void;
-  onSaveIcon: (icon: unknown) => void;
-  onSaveColor: (color: unknown) => void;
+  onSaveIcon: (icon?: string) => void;
+  onSaveColor: (color?: string) => void;
 }
 
 export const addColumn = (
@@ -69,15 +71,18 @@ export const addColumn = (
   }
 ) => {
   const headerRowPath = [...tablePath, 1];
-  const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
-    editor,
-    headerRowPath
-  );
-  const headerRow = headerRowEntry[0];
-  const columnCount = headerRow.children.length;
+  const headerRowEntry = getNodeEntrySafe(editor, headerRowPath);
+  const headerRow = headerRowEntry?.[0];
+  if (!isElementOfType(headerRow, ELEMENT_TR)) {
+    return;
+  }
+  const columnCount = headerRow?.children.length;
 
-  const tableEntry = getNodeEntry<TableRowElement>(editor, tablePath);
-  const table = tableEntry[0];
+  const tableEntry = getNodeEntrySafe(editor, tablePath);
+  const table = tableEntry?.[0];
+  if (!isElementOfType(table, ELEMENT_TABLE)) {
+    return;
+  }
   const [, , ...body] = table.children;
   const columnName = getColumnName(editor, tablePath, columnCount + 1);
   withoutNormalizing(editor, () => {
@@ -116,11 +121,25 @@ export const addRow = (
   options?: InsertNodesOptions<MyValue>
 ) => {
   const headerRowPath = [...tablePath, 1];
-  const [table] = getNodeEntry(editor, tablePath);
-  const elementCount = (table as TableElement).children.length;
-  const headerRowEntry = getNodeEntry(editor, headerRowPath);
-  const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+  const tableEntry = getNodeEntrySafe(editor, tablePath);
+  if (!tableEntry) {
+    return;
+  }
+  const [table] = tableEntry;
+  if (!isElementOfType(table, ELEMENT_TABLE)) {
+    return;
+  }
+  const elementCount = table.children.length;
+  const headerRowEntry = getNodeEntrySafe(editor, headerRowPath);
+  if (!headerRowEntry) {
+    return;
+  }
+  const headerRow = headerRowEntry[0];
+  if (!isElementOfType(headerRow, ELEMENT_TR)) {
+    return;
+  }
   const columnCount = headerRow.children.length;
+
   const emptyCells: TableCellElement[] = Array.from(
     { length: columnCount },
     (): TableCellElement => ({
@@ -129,11 +148,13 @@ export const addRow = (
       children: [{ text: '' }],
     })
   );
+
   const newRow: TableRowElement = {
     id: nanoid(),
     type: ELEMENT_TR,
     children: emptyCells,
   };
+
   // @ts-ignore
   insertNodes<TableRowElement>(editor, newRow, {
     at: [...tablePath, elementCount],
@@ -141,29 +162,9 @@ export const addRow = (
   });
 };
 
-export const addRowFromCell = (
-  editor: MyEditor,
-  {
-    cellElement,
-    offset = 0,
-  }: { cellElement: TableCellElement; offset?: number }
-) => {
-  const cellPath = findNodePath(editor, cellElement);
-  if (!cellPath) return;
-
-  const rowPath = cellPath.slice(0, cellPath.length - 1);
-  const rowIndex = rowPath[rowPath.length - 1];
-  const tablePath = rowPath.slice(0, rowPath.length - 1);
-
-  addRow(editor, tablePath, {
-    at: [...tablePath, rowIndex + offset],
-    select: true,
-  });
-};
-
 export const useTableActions = (
   editor: MyEditor,
-  element: TableElement
+  element: TableElement | null | undefined
 ): TableActions => {
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
@@ -188,139 +189,178 @@ export const useTableActions = (
   );
 
   const computer = useComputer();
+
+  const path = useNodePath(element ?? undefined);
+  const onSetHideFormulas = usePathMutatorCallback(
+    editor,
+    path,
+    'hideFormulas'
+  );
+
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
-      withPath(editor, element, (path) => {
-        withoutNormalizing(editor, () => {
+      withoutNormalizing(editor, () => {
+        onSetHideFormulas(false);
+        if (path) {
           changeColumnType(editor, path, cellType, columnIndex, computer);
-        });
+        }
       });
     },
-    [editor, element, computer]
+    [editor, onSetHideFormulas, path, computer]
   );
 
   const onChangeColumnAggregation = useCallback(
     (columnIndex: number, aggregation: string | undefined) => {
-      withPath(editor, element, (path) => {
-        const columnHeaderPath = [...path, 1, columnIndex];
-        if (hasNode(editor, columnHeaderPath)) {
-          withoutNormalizing(editor, () => {
-            setNodes<TableHeaderElement>(
-              editor,
-              { aggregation },
-              {
-                at: columnHeaderPath,
-              }
-            );
-          });
-        }
-      });
+      if (!path) {
+        return;
+      }
+      const columnHeaderPath = [...path, 1, columnIndex];
+      if (hasNode(editor, columnHeaderPath)) {
+        withoutNormalizing(editor, () => {
+          setNodes<TableHeaderElement>(
+            editor,
+            { aggregation },
+            {
+              at: columnHeaderPath,
+            }
+          );
+        });
+      }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onAddColumn = useCallback(() => {
-    withPath(editor, element, (path) => {
-      withoutNormalizing(editor, () => {
-        addColumn(editor, {
-          tablePath: path,
-        });
+    if (!path) {
+      return;
+    }
+    withoutNormalizing(editor, () => {
+      addColumn(editor, {
+        tablePath: path,
       });
     });
-  }, [editor, element]);
+  }, [editor, path]);
 
-  const onSetCollapsed = useElementMutatorCallback(
-    editor,
-    element,
-    'isCollapsed'
+  // here is the crash i think
+  const mutateIsCollapsed = usePathMutatorCallback(editor, path, 'isCollapsed');
+  const onSetCollapsed = useCallback(
+    (newValue: boolean | undefined) => {
+      if (newValue === true) {
+        // Prevent a crash caused by the cursor being in a table cell
+        Transforms.deselect(editor as BaseEditor);
+      }
+      mutateIsCollapsed(newValue);
+    },
+    [mutateIsCollapsed, editor]
   );
 
-  const onSetHideFormulas = useElementMutatorCallback(
-    editor,
-    element,
-    'hideFormulas'
-  );
-
-  const onSaveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const onSaveColor = useElementMutatorCallback(editor, element, 'color');
+  const onSaveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const onSaveColor = usePathMutatorCallback(editor, path, 'color');
 
   const onRemoveColumn = useCallback(
     (columnHeaderId: string) => {
-      withPath(editor, element, (path) => {
-        const headerRowPath = [...path, 1];
+      if (!path) {
+        return;
+      }
+      const headerRowPath = [...path, 1];
 
-        const columns = Array.from(getNodeChildren(editor, headerRowPath));
-        const columnIndex = columns.findIndex(
-          ([column]) => (column as unknown as Element).id === columnHeaderId
-        );
+      const columns = Array.from(getNodeChildren(editor, headerRowPath));
+      const columnIndex = columns.findIndex(
+        ([column]) => (column as unknown as Element).id === columnHeaderId
+      );
 
-        if (columnIndex >= 0) {
-          withoutNormalizing(editor, () => {
-            const children = Array.from(getNodeChildren(editor, path));
-            children.forEach(([, childPath], childIndex) => {
-              if (childIndex === 0) {
-                // caption
-                return;
-              }
-              const cellToDeletePath = [...childPath, columnIndex];
-              removeNodes(editor, {
-                at: cellToDeletePath,
-              });
+      if (columnIndex >= 0) {
+        withoutNormalizing(editor, () => {
+          const children = Array.from(getNodeChildren(editor, path));
+          children.forEach(([, childPath], childIndex) => {
+            if (childIndex === 0) {
+              // caption
+              return;
+            }
+            const cellToDeletePath = [...childPath, columnIndex];
+            removeNodes(editor, {
+              at: cellToDeletePath,
             });
           });
-        }
+        });
+      }
+    },
+    [editor, path]
+  );
+
+  /**
+   * Action for adding row above or below the current row.
+   * @param above, if you want to add below send true, otherwise
+   * it will default to adding above.
+   */
+  const onAddRowHere = useCallback(
+    (rowNumber: number, below?: boolean) => {
+      if (!path) {
+        return;
+      }
+      withoutNormalizing(editor, () => {
+        addRow(editor, path, {
+          at: [...path, below ? rowNumber + 1 : rowNumber],
+        });
       });
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onAddRow = useCallback(() => {
-    withPath(editor, element, (path) => {
-      withoutNormalizing(editor, () => {
-        addRow(editor, path);
-      });
+    if (!path) {
+      return;
+    }
+    withoutNormalizing(editor, () => {
+      addRow(editor, path);
     });
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onRemoveRow = useCallback(
     (id: string) => {
-      withPath(editor, element, (path) => {
-        const [table] = getNodeEntry(editor, path);
-        const rows = (table as TableElement).children;
-        const rowIndex = rows.findIndex((row) => row.id === id);
-        const rowPath = [...path, rowIndex];
-        if (hasNode(editor, rowPath)) {
-          withoutNormalizing(editor, () => {
-            removeNodes(editor, { at: rowPath });
-          });
-        }
-      });
+      if (!path) {
+        return;
+      }
+      const tableEntry = getNodeEntrySafe(editor, path);
+      if (!tableEntry) {
+        return;
+      }
+      const [table] = tableEntry;
+      const rows = (table as TableElement).children;
+      const rowIndex = rows.findIndex((row) => row.id === id);
+      const rowPath = [...path, rowIndex];
+      if (hasNode(editor, rowPath)) {
+        withoutNormalizing(editor, () => {
+          removeNodes(editor, { at: rowPath });
+        });
+      }
     },
-    [editor, element]
+    [editor, path]
   );
 
   const onMoveColumn = useCallback(
     (fromIndex: number, toIndex: number) => {
-      withPath(editor, element, (path) => {
-        withoutNormalizing(editor, () => {
-          let childIndex = -1;
-          // eslint-disable-next-line @typescript-eslint/no-unused-vars
-          for (const _row of getNodeChildren(editor, path)) {
-            childIndex += 1;
-            if (childIndex < 1) {
-              // skip caption element
-              continue;
-            }
-            const sourcePath = [...path, childIndex, fromIndex];
-            const targetPath = [...path, childIndex, toIndex];
-            if (hasNode(editor, sourcePath) && hasNode(editor, targetPath)) {
-              moveNodes(editor, { at: sourcePath, to: targetPath });
-            }
+      if (!path) {
+        return;
+      }
+      withoutNormalizing(editor, () => {
+        let childIndex = -1;
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
+        for (const _row of getNodeChildren(editor, path)) {
+          childIndex += 1;
+          if (childIndex < 1) {
+            // skip caption element
+            continue;
           }
-        });
+          const sourcePath = [...path, childIndex, fromIndex];
+          const targetPath = [...path, childIndex, toIndex];
+          if (hasNode(editor, sourcePath) && hasNode(editor, targetPath)) {
+            moveNodes(editor, { at: sourcePath, to: targetPath });
+          }
+        }
       });
     },
-    [editor, element]
+    [editor, path]
   );
 
   return {
@@ -330,6 +370,7 @@ export const useTableActions = (
     onChangeColumnAggregation,
     onAddColumn,
     onRemoveColumn,
+    onAddRowHere,
     onAddRow,
     onRemoveRow,
     onMoveColumn,

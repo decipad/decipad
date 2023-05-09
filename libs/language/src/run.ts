@@ -1,15 +1,25 @@
 import { AnyMapping } from '@decipad/utils';
-import { AST, isExpression, Type } from '.';
+import { AST, isExpression, Type, validateResult } from '.';
 import { Context, inferBlock, makeContext } from './infer';
 import { Realm, run } from './interpreter';
 import { parseBlock } from './parser';
-import { OneResult, Result, validateResult } from './result';
+import { OneResult, Result } from './result';
+import { materializeOneResult } from './utils/materializeOneResult';
 
-export const parseBlockOrThrow = (source: string): AST.Block => {
-  const parsed = parseBlock(source);
+export const parseBlockOrThrow = (
+  source: string,
+  id?: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): AST.Block => {
+  const parsed = parseBlock(source, id, addCacheKeys, suppressErrorLog);
 
   if (parsed.error) {
     throw new TypeError(parsed.error.message);
+  }
+
+  if (id != null) {
+    parsed.solution.id = id;
   }
 
   return parsed.solution;
@@ -22,8 +32,17 @@ export const parseStatementOrThrow = (source: string): AST.Statement => {
   return item;
 };
 
-export const parseExpressionOrThrow = (source: string): AST.Expression => {
-  const block = parseBlockOrThrow(source);
+export const parseExpressionOrThrow = (
+  source: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): AST.Expression => {
+  const block = parseBlockOrThrow(
+    source,
+    undefined,
+    addCacheKeys,
+    suppressErrorLog
+  );
   const item = block.args[0];
   if (!isExpression(item)) {
     throw new TypeError('Expected expression');
@@ -35,6 +54,8 @@ interface RunAstOptions {
   externalData?: AnyMapping<Result>;
   ctx?: Context;
   throwOnError?: boolean;
+  doNotValidateResults?: boolean;
+  doNotMaterialiseResults?: boolean;
 }
 
 interface RunAstResult {
@@ -48,6 +69,8 @@ export const runAST = async (
     externalData,
     ctx = makeContext({ externalData }),
     throwOnError,
+    doNotValidateResults,
+    doNotMaterialiseResults,
   }: RunAstOptions = {}
 ): Promise<RunAstResult> => {
   const type = await inferBlock(block, ctx);
@@ -57,9 +80,20 @@ export const runAST = async (
     throw new TypeError(`Type error: ${JSON.stringify(erroredType)}`);
   }
 
-  const [value] = await run([block], [0], new Realm(ctx));
+  const results = await run(
+    [block],
+    [0],
+    new Realm(ctx),
+    doNotMaterialiseResults
+  );
+  if (doNotMaterialiseResults) {
+    return { type, value: results[0] };
+  }
+  const [value] = await Promise.all(results.map(materializeOneResult));
 
-  validateResult(type, value);
+  if (!doNotValidateResults) {
+    validateResult(type, value);
+  }
 
   return { type, value };
 };

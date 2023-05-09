@@ -2,16 +2,16 @@
 import { getDefined } from '@decipad/utils';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type, build as T } from '../type';
+import { Type, buildType as T } from '../type';
 
 const inferMatchDef = async (
   ctx: Context,
   def: AST.MatchDef
 ): Promise<Type> => {
   const [condition, result] = def.args;
-  const conditionType = (await inferExpression(ctx, condition)).isScalar(
-    'boolean'
-  );
+  const conditionType = await (
+    await inferExpression(ctx, condition)
+  ).isScalar('boolean');
   if (conditionType.errorCause) {
     return conditionType;
   }
@@ -28,12 +28,15 @@ export const inferMatch = async (
   let resultType: Type | undefined;
   for (const matchDef of node.args) {
     const matchDefType = await inferMatchDef(ctx, matchDef);
+    if (matchDefType.pending || matchDefType.errorCause) {
+      return matchDefType;
+    }
     if (resultType) {
-      resultType = resultType.sameAs(matchDefType);
+      resultType = await resultType.sameAs(matchDefType);
     } else {
       resultType = matchDefType;
     }
-    if (resultType.errorCause) {
+    if (resultType.errorCause || resultType.pending) {
       return resultType;
     }
   }

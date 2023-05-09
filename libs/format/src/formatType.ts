@@ -27,6 +27,8 @@ export function formatTypeInner(
       return '<boolean>';
     case 'date':
       return type.date;
+    case 'pending':
+      return 'pending';
     case 'nothing':
       return 'nothing';
     case 'anything':
@@ -39,6 +41,7 @@ export function formatTypeInner(
       return `range of ${formatType(locale, type.rangeOf)}`;
     case 'number':
       return type.unit ? formatUnit(locale, type.unit) : '<number>';
+    case 'materialized-table':
     case 'table': {
       const columnStrings = zip(type.columnNames, type.columnTypes).map(
         ([name, col]) =>
@@ -54,6 +57,7 @@ export function formatTypeInner(
 
       return `row [ ${rowCellStrings.join(', ')} ]`;
     }
+    case 'materialized-column':
     case 'column': {
       const columnStr = `${formatType(locale, type.cellType)}[]`;
 
@@ -66,19 +70,3 @@ export function formatTypeInner(
       return `Error: ${formatError(locale, type.errorCause)}`;
   }
 }
-
-export const formatTypeToBasicString = (
-  locale: string,
-  type: SerializedType
-): string => {
-  switch (type.kind) {
-    case 'type-error':
-      throw new Error('toBasicString: errors not supported');
-    case 'number':
-      return type.unit ? formatUnit(locale, type.unit) : 'number';
-    case 'date':
-      return `date(${type.date})`;
-    default:
-      return type.kind;
-  }
-};

@@ -11,6 +11,7 @@ import tables from '@decipad/tables';
 import { fnQueue } from '@decipad/fnqueue';
 import { noop } from '@decipad/utils';
 import { Subscription } from 'rxjs';
+import { awsRetry, retry } from '@decipad/retry';
 import { MessageSender, sender } from './send';
 
 interface Options {
@@ -182,7 +183,7 @@ export const trySend = async (
   payload: string
 ): Promise<void> => {
   try {
-    await ws.send({ id: connId, payload });
+    await retry(() => ws.send({ id: connId, payload }), awsRetry);
   } catch (err) {
     if (err instanceof Error && isSeriousError(err)) {
       throw err;
@@ -270,7 +271,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     sub.unsubscribe();
   }
 
-  private async _updateHandler(update: Uint8Array, origin: unknown) {
+  private _updateHandler(update: Uint8Array, origin: unknown) {
     if (origin !== this) {
       this.mux.push(async () => {
         const encoder = encoding.createEncoder();
@@ -318,7 +319,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
     }
   }
 
-  async receive(message: Uint8Array): Promise<void> {
+  receive(message: Uint8Array): void {
     this.mux.push(async () => {
       this.wsLastMessageReceived = Date.now();
       const encoder = readMessage(this, message, true);
@@ -329,7 +330,7 @@ export class LambdaWebsocketProvider extends Observable<string> {
   }
 
   onOpen(): void {
-    this.mux.push(async () => {
+    this.mux.push(() => {
       this.emit('status', [
         {
           status: 'connected',

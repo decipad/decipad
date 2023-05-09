@@ -1,12 +1,5 @@
 import { createOnCursorChangePluginFactory } from '@decipad/editor-plugins';
-import {
-  getAboveNode,
-  getNodeEntry,
-  hasNode,
-  isCollapsed,
-  isElement,
-  removeNodes,
-} from '@udecode/plate';
+import { hasNode, isCollapsed, isElement, removeNodes } from '@udecode/plate';
 import { Path, Selection } from 'slate';
 import {
   ELEMENT_TD,
@@ -17,7 +10,12 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { nanoid } from 'nanoid';
-import { insertNodes } from '@decipad/editor-utils';
+import {
+  getAboveNodeSafe,
+  getNodeEntrySafe,
+  insertNodes,
+  isElementOfType,
+} from '@decipad/editor-utils';
 import { getTableColumnCount } from '../utils/getTableColumnCount';
 import { isTableColumnEmpty } from '../utils/isTableColumnEmpty';
 
@@ -35,7 +33,7 @@ const withAtLastColumn =
       id: nanoid(),
       type: ELEMENT_TH,
       cellType: { kind: 'string' },
-      children: [{ text: `Property${tableColumnCount + 1}` }],
+      children: [{ text: `Column${tableColumnCount + 1}` }],
     };
     insertNodes(editor, newTh, { at: newThPath });
   };
@@ -47,11 +45,12 @@ const withNotAtLastColumn =
     if (!hasNode(editor, lastHeaderPath)) {
       return;
     }
-    const [headerEntry] = getNodeEntry<TableHeaderElement>(
-      editor,
-      lastHeaderPath
-    );
-    if (!headerEntry.autoCreated) {
+    const headerEntry = getNodeEntrySafe(editor, lastHeaderPath);
+    if (!headerEntry) {
+      return;
+    }
+    const [header] = headerEntry;
+    if (!isElementOfType(header, ELEMENT_TH) || !header.autoCreated) {
       return;
     }
     if (isTableColumnEmpty(editor, tablePath, tableColumnIndex)) {
@@ -66,7 +65,7 @@ const onCursorChange = (editor: MyEditor) => {
     if (!isCollapsed(selection)) {
       return;
     }
-    const cell = getAboveNode<TableCellElement>(editor, {
+    const cell = getAboveNodeSafe<TableCellElement>(editor, {
       match: isInsideTableCell,
     });
     if (!cell) {

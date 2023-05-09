@@ -18,8 +18,8 @@ describe('stringify', () => {
     ).toMatchInlineSnapshot(`"<10>%"`);
 
     expect(
-      formatResult(locale, N(10), t.number([parseUnit('m')]), highlight)
-    ).toMatchInlineSnapshot(`"<10> m"`);
+      formatResult(locale, N(10), t.number([parseUnit('meters')]), highlight)
+    ).toMatchInlineSnapshot(`"<10> meters"`);
 
     expect(
       formatResult(locale, [N(1), N(10)], t.range(t.number()), highlight)
@@ -27,10 +27,10 @@ describe('stringify', () => {
 
     expect(
       formatResult(locale, parseUTCDate('2020-01'), t.date('month'), highlight)
-    ).toMatchInlineSnapshot(`"month <2020-01>"`);
+    ).toMatchInlineSnapshot(`"<2020-01>"`);
 
     expect(
-      formatResult(locale, [N(1n), N(2n)], t.column(t.number(), 2), highlight)
+      formatResult(locale, [N(1n), N(2n)], t.column(t.number()), highlight)
     ).toMatchInlineSnapshot(`"[ <1>, <2> ]"`);
 
     expect(

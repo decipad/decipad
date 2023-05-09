@@ -1,16 +1,16 @@
 import { AST } from '..';
 import { inferStatement, makeContext } from '../infer';
 import { table, col, n, c, l, r } from '../utils';
-import { build as t } from '../type';
+import { buildType as t } from '../type';
 import { objectToMap } from '../testUtils';
 import { inferTable, inferTableColumnPerCell } from './inference';
 
 const nilCtx = makeContext({
-  initialGlobalScope: new Map([['SomeCol', t.column(t.number(), 2)]]),
+  initialGlobalScope: new Map([['SomeCol', t.column(t.number())]]),
 });
 nilCtx.stack.setNamespaced(
   ['SomeExistingTable', 'Col'],
-  t.column(t.number(), 1234, 'SomeExistingTable'),
+  t.column(t.number(), 'SomeExistingTable'),
   'global'
 );
 
@@ -47,7 +47,7 @@ it('forbids tables inside functions', async () => {
 });
 
 describe('table with formulae', () => {
-  const testComputed = (expression: AST.Expression) =>
+  const testComputed = async (expression: AST.Expression) =>
     inferTableColumnPerCell(
       makeContext(),
       objectToMap({ OtherColumn: t.number() }),
@@ -56,9 +56,7 @@ describe('table with formulae', () => {
 
   it('can run a formula', async () => {
     expect(await testComputed(l('a string'))).toEqual(t.string());
-    expect(await testComputed(col('one', 'two'))).toEqual(
-      t.column(t.string(), 2)
-    );
+    expect(await testComputed(col('one', 'two'))).toEqual(t.column(t.string()));
   });
 
   it('can run a formula with previous', async () => {

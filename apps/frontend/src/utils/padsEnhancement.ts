@@ -1,4 +1,4 @@
-import { exportNotebook } from './exportNotebook';
+import { exportNotebook, exportNotebookBackups } from './exportNotebook';
 import { parseIconColorFromIdentifier } from './parseIconColorFromIdentifier';
 
 export const makeIcons = (notebook: any) => {
@@ -11,12 +11,13 @@ export const makeIcons = (notebook: any) => {
     iconColor,
     status,
     onExport: exportNotebook(notebook.id),
+    onExportBackups: exportNotebookBackups(notebook.id),
     creationDate: new Date(notebook.createdAt),
   };
 };
 
 export const filterPads =
-  ({ page }: { page: 'archived' | 'workspace' | 'section' }) =>
+  ({ page }: { page: 'archived' | 'shared' | 'workspace' | 'section' }) =>
   (notebook: any) => {
     const archived = page === 'archived';
 

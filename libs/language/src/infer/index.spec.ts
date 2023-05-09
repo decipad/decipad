@@ -14,7 +14,7 @@ import {
   objectToTableType,
   typeSnapshotSerializer,
 } from '../testUtils';
-import { build as t, InferError } from '../type';
+import { buildType as t, InferError } from '../type';
 import {
   as,
   assign,
@@ -61,9 +61,7 @@ afterEach(() => {
 it('infers literals', async () => {
   expect(await inferExpression(nilCtx, l(1.1))).toEqual(t.number());
   expect(await inferExpression(nilCtx, l(1))).toEqual(t.number());
-
   expect(await inferExpression(nilCtx, l('one'))).toEqual(t.string());
-
   expect(await inferExpression(nilCtx, l(true))).toEqual(t.boolean());
 });
 
@@ -76,7 +74,8 @@ describe('variables', () => {
     );
 
     expect(
-      (await inferProgram([reassigning])).stack.get('Reassigned')?.errorCause
+      await (await inferProgram([reassigning])).stack.get('Reassigned')
+        ?.errorCause
     ).not.toBeNull();
   });
 });
@@ -151,11 +150,11 @@ describe('dates', () => {
 describe('columns', () => {
   it('infers columns', async () => {
     expect(await inferExpression(nilCtx, col(1, 2, 3))).toEqual(
-      t.column(t.number(), 3)
+      t.column(t.number())
     );
 
     expect(await inferExpression(nilCtx, col(c('+', l(1), l(1))))).toEqual(
-      t.column(t.number(), 1)
+      t.column(t.number())
     );
 
     const mixedCol = col(l(1), l('hi'));
@@ -173,7 +172,7 @@ describe('columns', () => {
     expect(
       await inferExpression(
         nilCtx,
-        col(c('*', l(1), r('cm')), c('*', l(1), r('ft')))
+        col(c('*', l(1), r('centimeter')), c('*', l(1), r('ft')))
       )
     ).toMatchObject({
       errorCause: { spec: { errType: 'column-contains-inconsistent-type' } },
@@ -182,10 +181,10 @@ describe('columns', () => {
 
   it('column-ness is infectious', async () => {
     expect(await inferExpression(nilCtx, c('+', col(1, 2, 3), l(1)))).toEqual(
-      t.column(t.number(), 3)
+      t.column(t.number())
     );
     expect(await inferExpression(nilCtx, c('+', l(1), col(1, 2, 3)))).toEqual(
-      t.column(t.number(), 3)
+      t.column(t.number())
     );
   });
 
@@ -195,7 +194,7 @@ describe('columns', () => {
         nilCtx,
         col(date('2020-01', 'month'), date('2020-02', 'month'))
       )
-    ).toEqual(t.column(t.date('month'), 2));
+    ).toEqual(t.column(t.date('month')));
   });
 
   it('can be reduced with the total function', async () => {
@@ -248,15 +247,11 @@ describe('tables', () => {
     const block = n(
       'block',
       tableDef('Table', { Col1: col(1, 2, 3) }),
-      n(
-        'assign',
-        n('def', 'Col'),
-        n('property-access', n('ref', 'Table'), 'Col1')
-      )
+      n('assign', n('def', 'Col'), prop('Table', 'Col1'))
     );
 
     expect((await inferProgram([block])).stack.get('Col')).toEqual(
-      t.column(t.number(), 'unknown', 'Table', 0)
+      t.column(t.number(), 'Table', 0)
     );
   });
 
@@ -408,7 +403,9 @@ describe('Property access', () => {
 
     expect(
       await inferExpression(scopeWithTable, prop('Row', 'Name'))
-    ).toMatchObject({ type: 'string' });
+    ).toMatchObject({
+      type: 'string',
+    });
   });
 
   it('Property access errors', async () => {
@@ -511,7 +508,7 @@ describe('inferProgram', () => {
         'block',
         assign('A', l(1)),
         assign('Error', errorNode),
-        assign('B', l(2))
+        assign('C', l(2))
       ),
     ];
 
@@ -524,7 +521,7 @@ describe('inferProgram', () => {
           errorCause: expect.anything(),
           node: errorNode,
         }),
-        B: t.number(),
+        C: t.number(),
       })
     );
   });
@@ -592,7 +589,12 @@ describe('name usage tracking', () => {
         Table.Col1 = 1
         Table.Col2 = Table.Col1 + 1
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table",
+        "Table.Col1",
+      ]
+    `);
   });
 
   it('does not mix up function args and local scopes with global scope', async () => {
@@ -647,7 +649,12 @@ describe('name usage tracking', () => {
           Y = Table.X + 1
         }
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table",
+        "Table.X",
+      ]
+    `);
 
     expect(
       await track(`

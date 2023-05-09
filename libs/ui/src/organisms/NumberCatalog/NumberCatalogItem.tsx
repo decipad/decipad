@@ -3,6 +3,7 @@ import { formatResultPreview } from '@decipad/format';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
+import { isTable } from '@decipad/computer';
 import { DragHandle, NestIndicator } from '../../icons';
 import {
   black,
@@ -22,6 +23,7 @@ interface NumberProps {
   blockId: string;
   color: string;
   onDragStart: SmartRefDragCallback;
+  onDragEnd?: (e: React.DragEvent) => void;
 }
 
 export const NumberCatalogItem = ({
@@ -29,6 +31,7 @@ export const NumberCatalogItem = ({
   blockId,
   color,
   onDragStart,
+  onDragEnd,
 }: NumberProps) => {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
@@ -56,6 +59,7 @@ export const NumberCatalogItem = ({
           computer,
           result: result.result,
         })}
+        onDragEnd={onDragEnd}
         css={numberCatalogListItemStyles(darkTheme)}
       >
         <span
@@ -100,7 +104,7 @@ export const NumberCatalogItem = ({
                 color: cssVar('weakTextColor'),
               })}
             >
-              {result.result.type.kind === 'table' ? (
+              {isTable(result.result.type) ? (
                 'Table'
               ) : (
                 <CodeResult {...result.result} />

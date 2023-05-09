@@ -18,6 +18,7 @@ export interface DataViewHeader extends BaseElement {
   type: typeof ELEMENT_DATA_VIEW_TH;
   cellType: SerializedType;
   aggregation?: 'average' | 'max' | 'median' | 'min' | 'span' | 'sum';
+  rounding?: string;
   name: string;
   children: [EmptyText];
 }
@@ -36,6 +37,8 @@ export interface DataViewElement extends BaseElement {
   type: typeof ELEMENT_DATA_VIEW;
   children: [DataViewCaptionElement, DataViewHeaderRowElement];
   expandedGroups?: string[];
+  rotate?: boolean;
+  alternateRotation?: boolean;
   varName?: string;
   color?: string;
   icon?: string;

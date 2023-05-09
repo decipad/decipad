@@ -7,6 +7,7 @@ import {
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
 import { getOnly, timeout } from '@decipad/utils';
+import { all } from '@decipad/generator-utils';
 import { Result } from 'libs/language/src/result';
 import { AST, Computer, prettyPrintAST } from '.';
 import {
@@ -16,6 +17,11 @@ import {
   NotebookResults,
   ProgramBlock,
 } from './types';
+import {
+  getDefinedSymbol,
+  getIdentifierString,
+  getResultGenerator,
+} from './utils';
 
 export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
   return blocks.map((item, index) => {
@@ -50,8 +56,7 @@ export const testProgram = (
 };
 
 export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
-  const computer = new Computer({ requestDebounceMs: 0 });
-  computer.pushCompute({ program: testProgram(...blocks) });
+  const computer = new Computer({ initialProgram: testProgram(...blocks) });
   await timeout(0); // debounceMs
   return computer;
 };
@@ -59,18 +64,18 @@ export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
 export const program = testBlocks(
   'A = 1',
   'Unused = 123',
-  'B = 2',
+  'B1 = 2',
   'A + 1',
-  'A + B'
+  'A + B1'
 );
 
-export const deeperProgram = testBlocks(...program, 'C = B', 'D = C');
+export const deeperProgram = testBlocks(...program, 'C = B1', 'D = C');
 
 export const implicitDepProgram = testBlocks(
   'A = 1',
   'Unused = 123',
   '1',
-  '_ + B',
+  '_ + B1',
   'C = _',
   'D = _',
   'E = C',
@@ -103,9 +108,8 @@ export function getIdentifiedBlock(
   source: string,
   i = 0
 ): IdentifiedBlock | IdentifiedError {
-  const { solution: block, error } = parseBlock(source);
-
   const id = `block-${i}`;
+  const { solution: block, error } = parseBlock(source);
 
   if (error) {
     return {
@@ -119,13 +123,28 @@ export function getIdentifiedBlock(
 
   block.id = id;
 
-  return { type: 'identified-block', id, block };
+  const ret: IdentifiedBlock = { type: 'identified-block', id, block };
+
+  if (block.args[0]?.type === 'table-column-assign') {
+    ret.definesTableColumn = [
+      getIdentifierString(block.args[0].args[0]),
+      getIdentifierString(block.args[0].args[1]),
+    ];
+  } else {
+    ret.definesVariable = getDefinedSymbol(block.args[0]) ?? undefined;
+  }
+
+  return ret;
 }
 
-export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
-  const numberToString = (value: Result['value']): string => {
+export const simplifyInBlockResults = async (results: IdentifiedResult[]) => {
+  const numberToString = async (value: Result['value']): Promise<string> => {
     if (Array.isArray(value))
-      return `[${value.map(numberToString).join(', ')}]`;
+      return `[${(await Promise.all(value.map(numberToString))).join(', ')}]`;
+    if (typeof value === 'function') {
+      const materializedResults = await all(getResultGenerator(value)());
+      return numberToString(materializedResults);
+    }
     return value instanceof DeciNumber
       ? value.toString()
       : JSON.stringify(value);
@@ -141,24 +160,27 @@ export const simplifyInBlockResults = (results: IdentifiedResult[]) => {
     if (type.kind === 'type-error') {
       simpleUpdates.push(`${prefix}${formatError('en-us', type.errorCause)}`);
     } else {
-      simpleUpdates.push(prefix + numberToString(value));
+      // eslint-disable-next-line no-await-in-loop
+      simpleUpdates.push(prefix + (await numberToString(value)));
     }
   }
   return simpleUpdates;
 };
 
-export const simplifyComputeResponse = (res: NotebookResults | null) => {
+export const simplifyComputeResponse = async (
+  res: NotebookResults | null
+): Promise<string[]> => {
   if (res == null) return [`panic`];
 
-  const simpleUpdates = [];
-
-  for (const [, up] of Object.entries(res.blockResults)) {
-    if (up.type === 'identified-error') {
-      simpleUpdates.push(`${up.id} -> Syntax Error`);
-    } else {
-      simpleUpdates.push(...simplifyInBlockResults([up]));
-    }
-  }
-
-  return simpleUpdates;
+  return (
+    await Promise.all(
+      Object.entries(res.blockResults).map(async ([, up]) => {
+        if (up.type === 'identified-error') {
+          return `${up.id} -> Syntax Error`;
+        } else {
+          return simplifyInBlockResults([up]);
+        }
+      })
+    )
+  ).flat();
 };

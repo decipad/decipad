@@ -1,67 +1,41 @@
-import { getDefined } from '@decipad/utils';
 import { N } from '@decipad/number';
-import { fromJS } from '../../value';
-import { InferError, build as t } from '../../type';
-import { col, c, n, l, U } from '../../utils';
-import { mathOperators, mathOperators as operators } from './math-operators';
-import { makeContext, inferExpression } from '../../infer';
+import { getDefined } from '@decipad/utils';
+import { inferExpression, makeContext } from '../../infer';
 import { AST } from '../../parser';
+import { buildType as t, InferError } from '../../type';
+import { c, col, l, n, U } from '../../utils';
+import { fromJS } from '../../value';
+import { mathOperators, mathOperators as operators } from './math-operators';
 
 describe('math operators', () => {
-  it('rounds a number', () => {
-    expect(operators.round.functor?.([t.number(U('bananas'))])).toEqual(
-      t.number(U('bananas'))
-    );
-    expect(
-      operators.round.fn?.([N(1127, 1000), N(2)], [t.number()]).valueOf()
-    ).toBe(1.13);
-    expect(
-      operators.round.fn?.([N(1127, 10), N(0)], [t.number()]).valueOf()
-    ).toBe(113);
-  });
-
-  it('rounds a number and decimal units default to 0', () => {
-    expect(operators.round.fn?.([N(1127, 10)], [t.number()]).valueOf()).toBe(
-      113
+  it('max of a list of numbers', async () => {
+    expect(await operators.max.fnValues?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(4)
     );
   });
 
-  it('rounds down a number with decimal units', () => {
-    expect(
-      operators.rounddown.fn?.([N(112799, 1000), N(1)], [t.number()]).valueOf()
-    ).toBe(112.7);
+  it('min of a list of numbers', async () => {
+    expect(await operators.min.fnValues?.([fromJS([2, 4, 3])])).toEqual(
+      fromJS(2)
+    );
   });
 
-  it('rounds down a number', () => {
-    expect(
-      operators.rounddown.fn?.([N(1127, 10)], [t.number()]).valueOf()
-    ).toBe(112);
-  });
-
-  it('max of a list of numbers', () => {
-    expect(operators.max.fnValues?.([fromJS([2, 4, 3])])).toEqual(fromJS(4));
-  });
-
-  it('min of a list of numbers', () => {
-    expect(operators.min.fnValues?.([fromJS([2, 4, 3])])).toEqual(fromJS(2));
-  });
-
-  it('average of a list of numbers', () => {
-    expect(operators.average.fnValues?.([fromJS([2, 4, 3])])).toEqual(
+  it('average of a list of numbers', async () => {
+    expect(await operators.average.fnValues?.([fromJS([2, 4, 3])])).toEqual(
       fromJS(3)
     );
   });
 
-  it('averageif: averages the elements against boolean elements in a second list', () => {
+  it('averageif: averages the elements against boolean elements in a second list', async () => {
     expect(
-      operators.averageif.functor!([
-        t.column(t.number(), 3),
-        t.column(t.boolean(), 3),
+      await operators.averageif.functor!([
+        t.column(t.number()),
+        t.column(t.boolean()),
       ])
     ).toMatchObject(t.number());
 
     expect(
-      operators.averageif.fnValues?.([
+      await operators.averageif.fnValues?.([
         fromJS([1, 2, 3]),
         fromJS([true, false, true]),
       ])
@@ -72,23 +46,25 @@ describe('math operators', () => {
     `);
   });
 
-  it('median of a list of numbers', () => {
-    expect(operators.median.fnValues?.([fromJS([3, 4, 2])])).toEqual(fromJS(3));
-    expect(operators.median.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
+  it('median of a list of numbers', async () => {
+    expect(await operators.median.fnValues?.([fromJS([3, 4, 2])])).toEqual(
+      fromJS(3)
+    );
+    expect(await operators.median.fnValues?.([fromJS([3, 4, 2, 5])])).toEqual(
       fromJS(3.5)
     );
   });
 
-  it('calculates sqrt', () => {
-    expect(operators.sqrt.functor?.([t.number()])).toEqual(t.number());
-    expect(operators.sqrt.functor?.([t.number(U('W'))])).toEqual(
+  it('calculates sqrt', async () => {
+    expect(await operators.sqrt.functor?.([t.number()])).toEqual(t.number());
+    expect(await operators.sqrt.functor?.([t.number(U('W'))])).toEqual(
       t.number(U('W', { exp: N(1, 2) }))
     );
-    expect(operators.sqrt.fn?.([N(4)])).toMatchObject(N(2));
+    expect(await operators.sqrt.fn?.([N(4)])).toMatchObject(N(2));
   });
 
-  it("calculates a number's ln", () => {
-    expect(operators.ln.fn?.([Math.E])).toBe(1);
+  it("calculates a number's ln", async () => {
+    expect(await operators.ln.fn?.([Math.E])).toBe(1);
   });
 
   const exponentTestHelper = async (expArg: AST.Expression) => {
@@ -100,7 +76,7 @@ describe('math operators', () => {
   it('exponentiates number with unit (1)', async () => {
     const { ctx, expArg } = await exponentTestHelper(l(2));
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([
             {
@@ -123,7 +99,7 @@ describe('math operators', () => {
   it('exponentiates number with unit (2)', async () => {
     const { ctx, expArg } = await exponentTestHelper(l('hey'));
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([
             {
@@ -148,7 +124,7 @@ describe('math operators', () => {
       n('function-call', n('funcref', '+'), n('argument-list', l(2), l(2)))
     );
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([
             {
@@ -178,7 +154,7 @@ describe('math operators', () => {
   it('exponentiation allows simple expressions as exponents of unit-ed values', async () => {
     const { ctx, expArg } = await exponentTestHelper(c('/', l(1), l(2)));
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([
             {
@@ -210,7 +186,7 @@ describe('math operators', () => {
       c('*', col(1, 2, 3), l(2))
     );
     expect(
-      operators['**'].functor?.(
+      await operators['**'].functor?.(
         [
           t.number([
             {
@@ -220,7 +196,7 @@ describe('math operators', () => {
               known: false,
             },
           ]),
-          t.column(t.number(), 3),
+          t.column(t.number()),
         ],
         [l(30), expArg],
         ctx
@@ -228,9 +204,9 @@ describe('math operators', () => {
     ).toMatchObject(t.impossible(InferError.complexExpressionExponent()));
   });
 
-  it('implements the smooth operator', () => {
+  it('implements the smooth operator', async () => {
     const smooth = getDefined(mathOperators.smooth);
-    expect(smooth.functor?.([])).toMatchObject({
+    expect(await smooth.functor?.([])).toMatchObject({
       type: 'number',
     });
     expect(smooth.fn?.([1, 2])).toMatchInlineSnapshot(`69`);

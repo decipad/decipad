@@ -5,30 +5,34 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, useNodePath } from '@decipad/editor-utils';
-import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
-import { useMemo, useState } from 'react';
 import {
   EditorTableContext,
   EditorTableContextValue,
+  EditorTableResultContext,
   useComputer,
   useEditorStylesContext,
 } from '@decipad/react-contexts';
-import {
-  MAX_UNCOLLAPSED_TABLE_ROWS,
-  WIDE_MIN_COL_COUNT,
-} from '../../constants';
-import { useTable, useTableActions } from '../../hooks';
-import { useSelectedCells } from './useSelectedCells';
-import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
-import { SmartRow } from '../SmartRow';
+import { AvailableSwatchColor, EditorTable, UserIconKey } from '@decipad/ui';
+import { Result } from '@decipad/computer';
+import { useMemo, useState } from 'react';
+import { WIDE_MIN_COL_COUNT } from '../../constants';
 import { useTableStore } from '../../contexts/tableStore';
+import { useMaterializedResult, useTable, useTableActions } from '../../hooks';
+import { SmartRow } from '../SmartRow';
+import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
+import { useSelectedCells } from './useSelectedCells';
+import { selectTableResult } from '../../utils/selectTableResult';
+import { defaultTableResultValue } from '../../../../react-contexts/src/editor-table-result';
+import {
+  ColumnInferredTypeContext,
+  createDefaultColumnInferredTypeContextValue,
+} from '../../contexts/ColumnInferredTypeContext';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
   const [deleted, setDeleted] = useState(false);
 
   const editor = useTEditorRef();
-  const computer = useComputer();
 
   const {
     onDelete,
@@ -44,21 +48,27 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   useSelectedCells();
 
-  const { name, columns, headers, formulas, rowCount } = useTable(element);
-
+  const { name, columns, headers } = useTable(element);
   const blockId = element.id;
 
-  const contextValue: EditorTableContextValue = useMemo(() => {
-    return {
+  const contextValue: EditorTableContextValue = useMemo(
+    () => ({
       blockId,
       cellTypes: columns.map((col) => col.cellType),
-      columnBlockIds: columns.map((col) =>
-        col.cellType?.kind === 'table-formula'
-          ? formulas.find((f) => f.columnId === col.blockId)?.id ?? ''
-          : col.blockId
-      ),
-    };
-  }, [blockId, columns, formulas]);
+      columnBlockIds: columns.map((col) => col.blockId),
+    }),
+    [blockId, columns]
+  );
+
+  const computer = useComputer();
+  const blockResult = computer.getBlockIdResult$.use(blockId)?.result;
+  const tableResult = useMemo(
+    () => selectTableResult(blockResult, columns),
+    [blockResult, columns]
+  );
+  const materializedTableResult = useMaterializedResult(
+    tableResult as Result.Result<'table' | 'materialized-table'>
+  ) as Result.Result<'materialized-table'>;
 
   const tablePath = useNodePath(element);
 
@@ -66,61 +76,65 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const { color: defaultColor } = useEditorStylesContext();
 
-  const isNameUsed = computer.isInUse$.use(element.id);
+  const columnInferredTypesContextValue = useMemo(
+    createDefaultColumnInferredTypeContextValue,
+    []
+  );
 
   return (
     (!deleted && (
       <DraggableBlock
         element={element}
         blockKind={wideTable ? 'editorWideTable' : 'editorTable'}
-        onDelete={
-          isNameUsed
-            ? 'name-used'
-            : () => {
-                setDeleted(true);
-                onDelete();
-              }
-        }
+        onDelete={() => {
+          setDeleted(true);
+          onDelete();
+        }}
         {...attributes}
         suppressContentEditableWarning
         id={blockId}
+        dependencyId={blockId}
       >
         <EditorTableContext.Provider value={contextValue}>
-          <TableDndProvider editor={editor} table={element}>
-            <EditorTable
-              id={element.id}
-              onChangeIcon={onSaveIcon}
-              onChangeColor={onSaveColor}
-              onSetCollapsed={onSetCollapsed}
-              hideFormulas={element.hideFormulas}
-              onSetHideFormulas={onSetHideFormulas}
-              icon={(element.icon ?? 'Table') as UserIconKey}
-              color={(element.color ?? defaultColor) as AvailableSwatchColor}
-              isCollapsed={element.isCollapsed}
-              onAddRow={onAddRow}
-              onAddColumn={onAddColumn}
-              columns={columns}
-              tableWidth={wideTable ? 'WIDE' : 'SLIM'}
-              isSelectingCell={!!selectedCells}
-              hiddenRowCount={
-                element.isCollapsed
-                  ? Math.max(0, rowCount - MAX_UNCOLLAPSED_TABLE_ROWS)
-                  : 0
-              }
-              smartRow={
-                <SmartRow
-                  onAggregationTypeNameChange={onChangeColumnAggregation}
-                  aggregationTypeNames={headers.map((h) => h.aggregation)}
-                  tableName={name}
-                  tablePath={tablePath}
-                  columns={columns}
-                  element={element}
-                />
-              }
+          <ColumnInferredTypeContext.Provider
+            value={columnInferredTypesContextValue}
+          >
+            <EditorTableResultContext.Provider
+              value={materializedTableResult ?? defaultTableResultValue}
             >
-              {children}
-            </EditorTable>
-          </TableDndProvider>
+              <TableDndProvider editor={editor} table={element}>
+                <EditorTable
+                  id={element.id}
+                  onChangeIcon={onSaveIcon}
+                  onChangeColor={onSaveColor}
+                  onSetCollapsed={onSetCollapsed}
+                  hideFormulas={element.hideFormulas}
+                  onSetHideFormulas={onSetHideFormulas}
+                  icon={(element.icon ?? 'Table') as UserIconKey}
+                  color={
+                    (element.color ?? defaultColor) as AvailableSwatchColor
+                  }
+                  isCollapsed={element.isCollapsed}
+                  onAddRow={onAddRow}
+                  onAddColumn={onAddColumn}
+                  tableWidth={wideTable ? 'WIDE' : 'SLIM'}
+                  isSelectingCell={!!selectedCells}
+                  smartRow={
+                    <SmartRow
+                      onAggregationTypeNameChange={onChangeColumnAggregation}
+                      aggregationTypeNames={headers.map((h) => h.aggregation)}
+                      tableName={name}
+                      tablePath={tablePath}
+                      columns={columns}
+                      element={element}
+                    />
+                  }
+                >
+                  {children}
+                </EditorTable>
+              </TableDndProvider>
+            </EditorTableResultContext.Provider>
+          </ColumnInferredTypeContext.Provider>
         </EditorTableContext.Provider>
       </DraggableBlock>
     )) ||

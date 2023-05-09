@@ -1,5 +1,6 @@
 import DeciNumber, { N } from '@decipad/number';
-import { AnyMapping, zip } from '@decipad/utils';
+import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
 import { Realm, run } from './interpreter';
@@ -7,7 +8,7 @@ import { fromJS, FromJSArg, Table } from './value';
 import { OneResult, Result } from './result';
 import { parseBlockOrThrow } from './run';
 import {
-  build as t,
+  buildType as t,
   convertToMultiplierUnit,
   getErrSpec,
   normalizeUnits,
@@ -17,6 +18,7 @@ import {
   Unit,
 } from './type';
 import { isSerializedType } from './type/SerializedType';
+import { materializeOneResult } from './utils/materializeOneResult';
 
 export const runAST = async (
   block: AST.Block,
@@ -32,7 +34,7 @@ export const runAST = async (
   const [value] = await run([block], [0], new Realm(ctx));
 
   return {
-    value,
+    value: await materializeOneResult(value),
     type: inferResult,
   };
 };
@@ -50,7 +52,11 @@ export const runCodeForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -114,7 +120,11 @@ export const evaluateForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${erroredType.toString()}`
+      `runCodeForVariables found an error\n${JSON.stringify(
+        erroredType,
+        null,
+        '\t'
+      )}`
     );
   }
 
@@ -137,7 +147,7 @@ export const objectToTableType = (
     columnNames: Object.keys(obj),
   });
 
-export const objectToTableValue = (obj: Record<string, FromJSArg[]>) => {
+export const objectToTableValue = async (obj: Record<string, FromJSArg[]>) => {
   const values = Object.values(obj).map((v) => fromJS(v));
 
   return Table.fromNamedColumns(values, Object.keys(obj)).getData();
@@ -185,6 +195,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'string':
     case 'boolean':
     case 'nothing':
+    case 'pending':
     case 'function': {
       return type.kind;
     }
@@ -200,6 +211,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       }
     }
 
+    case 'materialized-table':
     case 'table': {
       const colsPairs = zip(type.columnNames, type.columnTypes).map(
         ([name, colType]) => `${name} = ${snapshotType(colType)}`
@@ -207,6 +219,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       return `table<${colsPairs.join(', ')}>`;
     }
 
+    case 'materialized-column':
     case 'column': {
       let contents = snapshotType(type.cellType);
 
@@ -235,9 +248,25 @@ export const snapshotType = (type: Type | SerializedType): string => {
   }
 };
 
+export const fromDate = (s: string): bigint => {
+  try {
+    return BigInt(new Date(s).getTime());
+  } catch (err) {
+    console.error(err);
+    throw new Error(`Error caught converting "${s}" to date`);
+  }
+};
+
 export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
   test: (item) => item instanceof Type || isSerializedType(item),
   serialize: (item: Type) => {
     return snapshotType(item);
   },
+};
+
+export const runAndMeasure = async <T>(
+  fn: () => Promise<T>
+): Promise<[T, number]> => {
+  const p = pTime(fn)();
+  return [await p, getDefined(p.time)];
 };

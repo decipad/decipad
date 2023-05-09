@@ -1,3 +1,4 @@
+/* eslint-disable no-console */
 import { Buffer } from 'buffer';
 import {
   encodeStateAsUpdate,
@@ -8,12 +9,12 @@ import {
 import { Observable } from 'lib0/observable';
 import { getDefined, noop } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
-import { DocSyncRecord, DocSyncUpdateRecord } from '@decipad/backendtypes';
 import tables, { allPages } from '@decipad/tables';
 import { nanoid } from 'nanoid';
+import { pick } from 'lodash';
 
 const DYNAMODB_PERSISTENCE_ORIGIN = 'ddb';
-const MAX_ALLOWED_RECORD_SIZE_BYTES = 60_000;
+const MAX_ALLOWED_RECORD_SIZE_BYTES = 150_000;
 
 export class DynamodbPersistence extends Observable<string> {
   public db: IDBDatabase | null = null;
@@ -25,6 +26,7 @@ export class DynamodbPersistence extends Observable<string> {
 
   private _mux = fnQueue();
   private _readOnly: boolean;
+  private _pendingSaves = 0;
 
   constructor(name: string, doc: YDoc, version?: string, readOnly = false) {
     super();
@@ -44,9 +46,7 @@ export class DynamodbPersistence extends Observable<string> {
     try {
       await data.docsync.withLock(
         this.name,
-        async (
-          docsync = { id: this.name, _version: 0, data: '' }
-        ): Promise<DocSyncRecord> => {
+        (docsync = { id: this.name, _version: 0, data: '' }) => {
           return {
             id: docsync.id,
             _version: docsync._version + 1,
@@ -83,7 +83,6 @@ export class DynamodbPersistence extends Observable<string> {
         ':docsync_id': this.name,
         ':name': getDefined(this.version),
       },
-      ConsistentRead: true,
     })) {
       if (snapshot && snapshot.data) {
         updates.push(Buffer.from(snapshot.data, 'base64'));
@@ -140,18 +139,28 @@ export class DynamodbPersistence extends Observable<string> {
     ) {
       return;
     }
+    this._pendingSaves += 1;
     await this._mux.push(async () => {
-      await this.whenSynced;
-      const data = await tables();
-      await data.docsyncupdates.put(
-        {
-          id: this.name,
-          seq: `${Date.now()}:${Math.floor(Math.random() * 10000)}:${nanoid()}`,
-          data: Buffer.from(update).toString('base64'),
-        },
-        skipNotif ? 0 : 0.2
-      );
-      this.emit('saved', [this]);
+      try {
+        await this.whenSynced;
+        const data = await tables();
+        await data.docsyncupdates.put(
+          {
+            id: this.name,
+            seq: `${Date.now()}:${Math.floor(
+              Math.random() * 10000
+            )}:${nanoid()}`,
+            data: Buffer.from(update).toString('base64'),
+          },
+          skipNotif ? 0 : 0.2
+        );
+        this.emit('saved', [this]);
+      } finally {
+        this._pendingSaves -= 1;
+        if (this._pendingSaves === 0) {
+          this.emit('flushed', [this]);
+        }
+      }
     });
   }
 
@@ -161,62 +170,58 @@ export class DynamodbPersistence extends Observable<string> {
     }
     await this.whenSynced;
     const data = await tables();
-    const updates = (
-      await data.docsyncupdates.query({
-        KeyConditionExpression: 'id = :id',
-        ExpressionAttributeValues: {
-          ':id': this.name,
-        },
-        ConsistentRead: true,
-      })
-    ).Items;
-    if (updates.length > 1) {
-      let merged: Uint8Array | undefined;
-      let toDelete: DocSyncUpdateRecord[] = [];
+    console.log('getting all updates');
+    const updates = allPages(data.docsyncupdates, {
+      KeyConditionExpression: 'id = :id',
+      ExpressionAttributeValues: {
+        ':id': this.name,
+      },
+    });
+    console.log('got all updates');
+    let merged: Uint8Array | undefined;
+    let toDelete: Array<{ id: string; seq: string }> = [];
 
-      const mergedSize = () => merged?.length ?? 0;
+    const mergedSize = () => merged?.length ?? 0;
 
-      const pushToDataBase = async () => {
-        if (toDelete.length > 1) {
-          await this.storeUpdate(getDefined(merged), 'compaction', true);
-          await Promise.all(
-            toDelete.map((update) =>
-              data.docsyncupdates.delete(
-                { id: update.id, seq: update.seq },
-                true
-              )
-            )
-          );
-        }
-        merged = undefined;
-        toDelete = [];
-      };
-
-      for (const update of updates) {
-        const { data: dataString } = update;
-        if (!dataString) {
-          continue;
-        }
-        const dataBuffer = Buffer.from(dataString, 'base64');
-        if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
-          merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
-          toDelete.push(update);
-        } else {
-          // eslint-disable-next-line no-await-in-loop
-          await pushToDataBase();
-          merged = dataBuffer;
-          toDelete.push(update);
-        }
+    const pushToDataBase = async () => {
+      console.log(
+        `compaction: will compact ${toDelete.length} records`,
+        toDelete
+      );
+      if (toDelete.length > 1) {
+        await this.storeUpdate(getDefined(merged), 'compaction', true);
+        data.docsyncupdates.batchDelete(toDelete);
       }
-      await pushToDataBase();
+      console.log(`compaction: compacted ${toDelete.length} records`);
+      merged = undefined;
+      toDelete = [];
+    };
+
+    for await (const update of updates) {
+      if (!update?.data) {
+        continue;
+      }
+      const updateId = pick(update, ['id', 'seq']);
+      const { data: dataString } = update;
+      const dataBuffer = Buffer.from(dataString, 'base64');
+      if (mergedSize() + dataString.length < MAX_ALLOWED_RECORD_SIZE_BYTES) {
+        merged = merged ? mergeUpdates([merged, dataBuffer]) : dataBuffer;
+        toDelete.push(updateId);
+      } else {
+        // eslint-disable-next-line no-await-in-loop
+        await pushToDataBase();
+        merged = dataBuffer;
+        toDelete.push(updateId);
+      }
     }
+    await pushToDataBase();
   }
 
   flush(): Promise<void> {
     return this._mux.flush().then(noop);
   }
 
-  async destroy(): Promise<void> {
+  destroy() {
     this.doc.off('destroy', this.destroy);
   }
 }

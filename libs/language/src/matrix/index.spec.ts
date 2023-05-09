@@ -7,17 +7,18 @@ import {
 import { Context, makeContext } from '..';
 import { Realm } from '../interpreter';
 import { fromJS } from '../value';
-import { build as t, InferError } from '../type';
+import { buildType as t, InferError } from '../type';
 import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 let testRealm: Realm;
 let testContext: Context;
-beforeEach(async () => {
+beforeEach(() => {
   testContext = makeContext({
     initialGlobalScope: {
-      City: t.column(t.string(), 2, 'City'),
-      OtherDimension: t.column(t.string(), 2, 'OtherDimension'),
-      CoffeePrice: t.column(t.number(), 2, 'City'),
+      City: t.column(t.string(), 'City'),
+      OtherDimension: t.column(t.string(), 'OtherDimension'),
+      CoffeePrice: t.column(t.number(), 'City'),
     },
   });
 
@@ -29,12 +30,14 @@ beforeEach(async () => {
 describe('matrix op evaluation', () => {
   it('gets the values of a match', async () => {
     expect(
-      (
-        await evaluateMatrixRef(
-          testRealm,
-          matrixRef('CoffeePrice', [r('City')])
-        )
-      ).getData()
+      await materializeOneResult(
+        (
+          await evaluateMatrixRef(
+            testRealm,
+            matrixRef('CoffeePrice', [r('City')])
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(70),
@@ -43,12 +46,14 @@ describe('matrix op evaluation', () => {
     `);
 
     expect(
-      (
-        await evaluateMatrixRef(
-          testRealm,
-          matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
-        )
-      ).getData()
+      await materializeOneResult(
+        (
+          await evaluateMatrixRef(
+            testRealm,
+            matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(70),
@@ -58,12 +63,14 @@ describe('matrix op evaluation', () => {
 
   it('can be used to create a variable (runtime)', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('UnknownVar', [r('City')], l(123))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign('UnknownVar', [r('City')], l(123))
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(123),
@@ -74,12 +81,18 @@ describe('matrix op evaluation', () => {
 
   it('updates the values of a match', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [c('==', r('City'), l('Lisbon'))], l(123))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign(
+              'CoffeePrice',
+              [c('==', r('City'), l('Lisbon'))],
+              l(123)
+            )
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(123),
@@ -97,7 +110,6 @@ describe('matrix op inference', () => {
         matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
       )
     ).toMatchObject({
-      columnSize: 'unknown',
       cellType: { type: 'number' },
     });
   });
@@ -235,12 +247,14 @@ describe('matrix op inference', () => {
 describe('assigning multidimensional values', () => {
   it('can eval simple assignment', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [r('City')], col(1, 2))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign('CoffeePrice', [r('City')], col(1, 2))
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(1),
@@ -251,12 +265,18 @@ describe('assigning multidimensional values', () => {
 
   it('can eval filtered assignment', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(150))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign(
+              'CoffeePrice',
+              [c('==', r('City'), l('Faro'))],
+              col(150)
+            )
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
         DeciNumber(70),

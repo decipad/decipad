@@ -1,61 +1,43 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import {
-  ComponentProps,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
+  DraggableBlock,
+  useDragAndDropGetAxis,
+  useDragAndDropOnDrop,
+  useUnnamedResults,
+} from '@decipad/editor-components';
 import {
+  COLUMN_KINDS,
   ELEMENT_DISPLAY,
-  ELEMENT_SMART_REF,
-  ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useFocused, useSelected } from 'slate-react';
 import {
-  ELEMENT_CODE_LINE,
-  findNode,
-  findNodePath,
-  getNodeString,
-  moveNodes,
-  PlateEditor,
-  serializeHtml,
-} from '@udecode/plate';
+  isDragAndDropHorizontal,
+  safeDelete,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
   useResult,
 } from '@decipad/react-contexts';
-import { DisplayWidget, VariableEditor } from 'libs/ui/src/organisms';
-import { DraggableBlock } from '@decipad/editor-components';
 import {
-  assertElementType,
-  hasLayoutAncestor,
-  safeDelete,
-  useElementMutatorCallback,
-  useNodePath,
-  wrapIntoColumns,
-} from '@decipad/editor-utils';
-import { Editor, Path } from 'slate';
-import copy from 'copy-to-clipboard';
-import { ClientEventsContext } from '@decipad/client-events';
-import { defaultMoveNode } from '../utils/useDnd';
-
-interface DropdownWidgetOptions {
-  type: 'var' | 'calc';
-  id: string;
-  text: string;
-}
+  DisplayWidget,
+  DropdownMenu,
+  SelectItems,
+  UserIconKey,
+  VariableEditor,
+} from '@decipad/ui';
+import { noop } from '@decipad/utils';
+import { Number } from 'libs/ui/src/icons';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 export const Display: PlateComponent = ({ attributes, element, children }) => {
   if (element?.type !== ELEMENT_DISPLAY) {
     throw new Error(`Expression is meant to render expression elements`);
   }
   const [openMenu, setOpenMenu] = useState(false);
-  const [deleted, setDeleted] = useState(false);
 
   // Because we only calculate results when the dropdown is open,
   // we must have the exception for this when the component hasn't yet rendered.
@@ -63,47 +45,33 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   // the name of the variable/result.
   const [loaded, setLoaded] = useState(false);
 
-  const selected = useSelected();
-  const focused = useFocused();
   const userEvents = useContext(ClientEventsContext);
   const readOnly = useIsEditorReadOnly();
 
-  // Avoids flickers, if the user clicked away when menu is open,
-  // the state still thinks it is open, so if the user clicked again,
-  // the menu would open and instanly close.
-  useEffect(() => {
-    if (!(selected && focused)) {
-      setOpenMenu(false);
-    }
-  }, [selected, focused]);
-
   const editor = useTEditorRef();
-  const changeBlockId = useElementMutatorCallback(editor, element, 'blockId');
-  const changeVarName = useElementMutatorCallback(editor, element, 'varName');
+  const path = useNodePath(element);
+
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const changeBlockId = usePathMutatorCallback(editor, path, 'blockId');
+  const changeVarName = usePathMutatorCallback(editor, path, 'varName');
 
   const res = useResult(element.blockId);
   const computer = useComputer();
 
+  const [deleted, setDeleted] = useState(false);
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
-
-  const onCopy = useCallback(() => {
-    copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
-      format: 'text/html',
-    });
-  }, [editor, element]);
+  }, [editor, path]);
 
   // Results from computer are NOT calculated until the menu is actually open.
   // Saving a lot of CPU when the editor is re-rendering when the user is busy
   // doing other work.
   const namesDefined = computer.getNamesDefined$
     .useWithSelector((names) =>
-      Object.values(names).map((name): DropdownWidgetOptions | undefined => {
+      Object.values(names).map((name, i): SelectItems | undefined => {
         if (!openMenu && loaded) return undefined;
         const { kind } = name.type;
         if (
@@ -118,108 +86,45 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
           return undefined;
         }
         return {
-          type: 'var',
-          text: name.name,
-          id: name.blockId || '',
+          index: i,
+          item: name.name,
+          blockId: name.blockId || '',
+          group: 'Variables',
+          icon: <Number />,
         };
       })
     )
-    .filter((n): n is DropdownWidgetOptions => n !== undefined);
+    .filter((n): n is SelectItems => n !== undefined);
 
   // Decilang codelines do not need to have a name defining them.
   // But we still want to add them.
-  const resultsWithNoName = editor.children
-    .filter((n) => n.type === ELEMENT_CODE_LINE)
-    .filter((n) => !computer.getSymbolDefinedInBlock(n.id))
-    .filter((n) => {
-      assertElementType(n, ELEMENT_CODE_LINE);
-      const codelineResult = computer.getBlockIdResult$.get(n.id);
-      const kind = codelineResult?.result?.type.kind;
-      return (
-        (kind === 'string' || kind === 'number' || kind === 'boolean') &&
-        codelineResult?.type !== 'identified-error'
-      );
-    })
-    .map((codeline): DropdownWidgetOptions | undefined => {
-      assertElementType(codeline, ELEMENT_CODE_LINE);
-      let text = '';
-      for (const c of codeline.children) {
-        if ((c as SmartRefElement)?.type === 'smart-ref') {
-          assertElementType(c, ELEMENT_SMART_REF);
-          const varName = computer.getSymbolDefinedInBlock(c.blockId);
-          if (!varName) return undefined;
-          text += varName;
-        }
-        text += getNodeString(c);
-      }
-      return {
-        type: 'calc',
-        text,
-        id: codeline.id,
-      };
-    })
-    .filter((n): n is DropdownWidgetOptions => n !== undefined);
+  const unnamedResults = useUnnamedResults();
 
   const allResults = useMemo(
-    () => [...namesDefined, ...resultsWithNoName],
-    [namesDefined, resultsWithNoName]
+    (): SelectItems[] => [
+      ...namesDefined,
+      ...unnamedResults.map((r, i) => ({
+        index: i + namesDefined.length,
+        item: r.sourceCode,
+        blockId: r.blockId,
+        group: 'Calculations',
+        icon: <Number />,
+      })),
+    ],
+    [namesDefined, unnamedResults]
   );
 
-  const path = useNodePath(element);
-  const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
-
-  const getAxis = useCallback<
-    NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
-  >(
-    (_, monitor) => ({
-      horizontal:
-        monitor.getItemType() === ELEMENT_VARIABLE_DEF ||
-        monitor.getItemType() === ELEMENT_DISPLAY,
-      vertical: !isHorizontal,
-    }),
-    [isHorizontal]
-  );
-
-  const onDrop = useCallback<
-    NonNullable<ComponentProps<typeof DraggableBlock>['onDrop']>
-  >(
-    (item, _, direction) => {
-      if (!path || (direction !== 'left' && direction !== 'right')) {
-        return defaultMoveNode(editor, item, element.id, direction);
-      }
-
-      Editor.withoutNormalizing(editor as Editor, () => {
-        const dragPath = findNode(editor, {
-          at: [],
-          match: { id: item.id },
-        })?.[1];
-        let dropPath: Path = [];
-
-        if (isHorizontal) {
-          if (direction === 'left') {
-            dropPath = path;
-          }
-          if (direction === 'right') {
-            dropPath = Path.next(path);
-          }
-        } else {
-          dropPath = [...path, direction === 'left' ? 0 : 1];
-          wrapIntoColumns(editor, path);
-        }
-
-        moveNodes(editor, { at: dragPath, to: dropPath });
-      });
-    },
-    [editor, element.id, isHorizontal, path]
-  );
+  const isHorizontal = isDragAndDropHorizontal(deleted, editor, path);
+  const getAxis = useDragAndDropGetAxis({ isHorizontal });
+  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
 
   // Performance improvement: Because results are only calculated when
   // menu is open, we no longer have access to them all the time. So we
   // need to store a bit more information about it.
   const changeResult = useCallback(
     (blockId: string) => {
-      const newRes = allResults.find((i) => i.id === blockId);
-      changeVarName(newRes?.text || '');
+      const newRes = allResults.find((i) => i.blockId === blockId);
+      changeVarName(newRes?.item || '');
       changeBlockId(blockId);
       setOpenMenu(false);
 
@@ -236,6 +141,13 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     [changeBlockId, changeVarName, allResults, readOnly, userEvents]
   );
 
+  const onExecute = useCallback(
+    (option: SelectItems) => {
+      changeResult(option.blockId || '');
+    },
+    [changeResult]
+  );
+
   // When the component is mounted, and the result has not yet been loaded,
   // we set the result name and value, this only happens once.
   useEffect(() => {
@@ -245,38 +157,40 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
     }
   }, [changeResult, element.blockId, allResults.length, loaded]);
 
-  if (deleted) return <></>;
-
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock
         blockKind="interactive"
         element={element}
-        accept={
-          isHorizontal ? [ELEMENT_VARIABLE_DEF, ELEMENT_DISPLAY] : undefined
-        }
+        accept={isHorizontal ? COLUMN_KINDS : undefined}
         getAxis={getAxis}
         onDrop={onDrop}
       >
         <VariableEditor
           variant="display"
-          onCopy={onCopy}
-          onDelete={onDelete}
           readOnly={readOnly}
           element={element}
+          onDelete={onDelete}
         >
-          <DisplayWidget
-            dropdownContent={allResults}
-            openMenu={openMenu && focused && selected}
-            onChangeOpen={setOpenMenu}
-            selectedId={element.blockId}
-            setSelectedId={changeResult}
-            lineResult={res}
-            result={element.varName || 'Name'}
-            readOnly={readOnly}
+          <DropdownMenu
+            open={openMenu}
+            setOpen={!readOnly ? setOpenMenu : noop}
+            onExecute={onExecute}
+            groups={allResults}
+            isReadOnly={readOnly}
           >
-            {children}
-          </DisplayWidget>
+            <DisplayWidget
+              openMenu={openMenu}
+              onChangeOpen={setOpenMenu}
+              lineResult={res}
+              result={element.varName || 'Unnamed'}
+              readOnly={readOnly}
+              icon={element.icon as UserIconKey}
+              saveIcon={saveIcon}
+            >
+              {children}
+            </DisplayWidget>
+          </DropdownMenu>
         </VariableEditor>
       </DraggableBlock>
     </div>

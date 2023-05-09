@@ -1,83 +1,82 @@
-import { FC, useMemo } from 'react';
-import { Result, SerializedType } from '@decipad/computer';
-import { DataViewRow } from '@decipad/ui';
-import {
-  AggregationKind,
-  Column,
-  PreviousColumns,
-  ValueCell,
-} from '../../types';
+import { FC, ReactNode, useEffect, useMemo, useState } from 'react';
+import { DataViewRow, PaginationControl, p13Medium } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { AggregationKind, Column } from '../../types';
 import { treeToTable } from '../../utils/treeToTable';
 import { useDataViewLayoutData } from '../../hooks';
 import { DataViewDataGroupElement } from '../DataViewDataGroup';
-import { DataViewHeader } from '..';
+import { DataViewTableHeader } from '..';
 import { SmartCell } from '../SmartCell';
-
-export interface HeaderProps {
-  type?: SerializedType;
-  value?: ValueCell;
-  rowSpan?: number;
-  colSpan?: number;
-  collapsible?: boolean;
-  onHover: (hover: boolean) => void;
-  hover: boolean;
-  alignRight?: boolean;
-  isFullWidthRow: boolean;
-  groupId: string;
-  expandedGroups: string[] | undefined;
-  onChangeExpandedGroups: (expandedGroups: string[]) => void;
-  groupLength: number;
-  index: number;
-  global?: boolean;
-}
-
-export interface SmartProps {
-  tableName: string;
-  column: {
-    type: SerializedType;
-    value: Result.ColumnLike<Result.Comparable>;
-    name: string;
-  };
-  columnIndex?: number;
-  aggregationType: AggregationKind | undefined;
-  rowSpan?: number;
-  colSpan?: number;
-  onHover: (hover: boolean) => void;
-  hover: boolean;
-  previousColumns: PreviousColumns;
-  alignRight?: boolean;
-  global?: boolean;
-}
 
 export interface DataViewLayoutProps {
   tableName: string;
   columns: Column[];
   aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
   expandedGroups: string[] | undefined;
   onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  rotate: boolean;
+  headers: ReactNode[];
 }
+
+const MAX_PAGE_SIZE = 60;
+const paginationExplanationStyles = css(p13Medium, {
+  lineHeight: '24px',
+});
+const paginationWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+});
 
 export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
   tableName,
   columns,
   aggregationTypes,
+  roundings,
   expandedGroups = [],
   onChangeExpandedGroups,
+  rotate,
+  headers,
 }: DataViewLayoutProps) => {
-  const groups = useDataViewLayoutData(
+  const groups = useDataViewLayoutData({
+    tableName,
     columns,
     aggregationTypes,
-    expandedGroups
-  );
+    roundings,
+    expandedGroups,
+    includeTotal: true,
+    preventExpansion: rotate,
+    rotate,
+  });
+
+  const [page, setPage] = useState(1);
+  const pageGroups = useMemo(() => {
+    if (!groups) {
+      return [];
+    }
+    const offset = (page - 1) * MAX_PAGE_SIZE;
+    return groups.slice(offset, offset + MAX_PAGE_SIZE);
+  }, [groups, page]);
+
+  useEffect(() => {
+    if (pageGroups.length === 0 && page > 1) {
+      setPage(1);
+    }
+  }, [page, pageGroups.length]);
 
   const table = useMemo(
     () =>
-      treeToTable({
-        elementType: 'group',
-        children: groups,
-        columnIndex: -1,
-      }),
-    [groups]
+      treeToTable(
+        {
+          elementType: 'group',
+          children: pageGroups,
+          columnIndex: -1,
+        },
+        {
+          rotate,
+        }
+      ),
+    [pageGroups, rotate]
   );
 
   const cols = useMemo(
@@ -93,6 +92,11 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
 
   const maxCols = Math.max(...cols);
 
+  const maxPages = useMemo(
+    () => (groups ? Math.ceil(groups.length / MAX_PAGE_SIZE) : 0),
+    [groups]
+  );
+
   return (
     <>
       {table.map((row, index) => {
@@ -104,25 +108,47 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
               table[index + 1] && table[index + 1].length === maxCols
             }
             global={row.some((r) => r.global)}
+            rotate={rotate}
           >
+            {rotate && headers[index]}
             {row.map((element, elementIndex) => (
               <DataViewDataGroupElement
                 key={`${table.indexOf(row)}-${index}-${elementIndex}}`}
                 index={index}
                 tableName={tableName}
                 element={element}
+                roundings={roundings}
                 aggregationType={aggregationTypes[element.columnIndex]}
-                Header={DataViewHeader}
+                Header={DataViewTableHeader}
                 SmartCell={SmartCell}
                 isFullWidthRow={row.length === maxCols}
                 expandedGroups={expandedGroups}
                 onChangeExpandedGroups={onChangeExpandedGroups}
                 groupLength={row.length}
+                rotate={rotate}
+                isFirstLevel={index === 0}
               />
             ))}
           </DataViewRow>
         );
       })}
+      {groups && groups.length > MAX_PAGE_SIZE && (
+        <tr>
+          <td colSpan={maxCols}>
+            <div css={paginationWrapperStyles}>
+              <PaginationControl
+                page={page}
+                startAt={1}
+                maxPages={maxPages}
+                onPageChange={setPage}
+              />
+              <span css={paginationExplanationStyles}>
+                Page {page} of {maxPages}
+              </span>
+            </div>
+          </td>
+        </tr>
+      )}
     </>
   );
 };

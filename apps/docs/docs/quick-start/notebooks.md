@@ -9,7 +9,7 @@ Notebooks are a place where you can combine numbers and narrative.
 ## Video: Create Your First Notebook
 
 <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/27c131850ed54615b246773895147596" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+  <iframe src="https://www.loom.com/embed/340dbd581995498ead89262b1a1bdad9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
 
 <br />
@@ -43,7 +43,7 @@ Delete a notebook forever. You can only delete notebooks that have been archived
 
 Download a copy of the contents of your notebook as a `json` file.
 
-- To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Export`.
+- To **export a notebook**, go to your workspace, hover the notebook you want to export, click the `•••` button on the right and click `Download`.
 
 - To **import a notebook**, drag the `.json` file from your computer to any Decipad workspace.
 

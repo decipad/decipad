@@ -35,9 +35,11 @@ async function createInitialWorkspace(
     user
   );
 
+  const initialWorkspaceSpec = initialWorkspace();
+
   const notebooks = [];
   /* eslint-disable no-await-in-loop */
-  for (const notebook of initialWorkspace.notebooks) {
+  for (const notebook of initialWorkspaceSpec.notebooks) {
     const pad = await createPad(
       workspace.id,
       {
@@ -60,7 +62,7 @@ async function createInitialWorkspace(
 
   const sections = [];
   /* eslint-disable no-await-in-loop */
-  for (const section of initialWorkspace.sections) {
+  for (const section of initialWorkspaceSpec.sections) {
     const newSection = {
       ...section,
       id: nanoid(),
@@ -80,13 +82,14 @@ async function createInitialWorkspace(
 
 export async function create(user: UserInput): Promise<UserCreationResult> {
   const data = await tables();
+  const email = user.email?.toLowerCase();
 
   const newUser = {
+    email,
     id: nanoid(),
     name: user.name,
     last_login: timestamp(),
     image: user.image,
-    email: user.email,
     secret: nanoid(),
   };
 
@@ -101,9 +104,9 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
     await data.userkeys.create(newUserKey);
   }
 
-  if (user.email) {
+  if (email) {
     const newEmailUserKey = {
-      id: `email:${user.email}`,
+      id: `email:${email}`,
       user_id: newUser.id,
     };
 
@@ -121,7 +124,7 @@ export async function create(user: UserInput): Promise<UserCreationResult> {
   await track({
     event: 'user created',
     userId: newUser.id,
-    properties: { email: user.email, firstName },
+    properties: { email, firstName },
   });
 
   return {

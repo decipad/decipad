@@ -6,13 +6,10 @@ export const inferExpression = async (
   text: string
 ): Promise<CoercibleType | undefined> => {
   try {
-    const parsed = parseExpressionOrThrow(text);
+    const parsed = parseExpressionOrThrow(text, false, true);
     const type = await computer.expressionType(parsed);
     if (parsed.type !== 'noop') {
-      return {
-        type,
-        coerced: text,
-      };
+      return { type, coerced: text };
     }
   } catch {
     // Parse error

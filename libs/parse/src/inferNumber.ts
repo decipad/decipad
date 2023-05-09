@@ -29,11 +29,8 @@ export const inferNumber = async (
     try {
       const exp = parseExpressionOrThrow(text);
       const type = await computer.expressionType(exp);
-      if ((await type).kind === 'number') {
-        return {
-          type,
-          coerced: text,
-        };
+      if (type.kind === 'number') {
+        return { type, coerced: text };
       }
     } catch (err) {
       // do nothing

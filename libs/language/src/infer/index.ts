@@ -1,7 +1,13 @@
+/* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
-
 import { AST } from '..';
-import { InferError, Type, build as t, deserializeType } from '../type';
+import {
+  InferError,
+  Type,
+  buildType as t,
+  deserializeType,
+  typeIsPending,
+} from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
@@ -40,7 +46,7 @@ const wrap =
   async (ctx: Context, thing: T, cohercingTo?: Type): Promise<Type> => {
     let type = await fn(ctx, thing);
     if (cohercingTo) {
-      type = type.sameAs(cohercingTo);
+      type = await type.sameAs(cohercingTo);
     }
     return linkToAST(ctx, thing, type);
   };
@@ -108,20 +114,25 @@ export const inferExpression = wrap(
       }
       case 'range': {
         const [start, end] = await pSeries(
-          expr.args.map((expr) => () => inferExpression(ctx, getDefined(expr)))
+          expr.args.map(
+            (expr) => async () => inferExpression(ctx, getDefined(expr))
+          )
         );
+        const pending = [start, end].find(typeIsPending);
+        if (pending) {
+          return pending;
+        }
 
-        return Type.combine(start, end).mapType(() => {
-          const rangeOf =
-            start.date != null
-              ? start.sameAs(end)
-              : start.isScalar('number').sameAs(end);
+        return (await Type.combine(start, end)).mapType(async () => {
+          const rangeOf = await (start.date != null
+            ? start.sameAs(end)
+            : (await start.isScalar('number')).sameAs(end));
 
           return t.range(rangeOf);
         });
       }
       case 'sequence': {
-        return inferSequence(ctx, expr);
+        return inferSequence(ctx, expr, inferExpression);
       }
       case 'date': {
         const [, specificity] = getDateFromAstForm(expr.args);
@@ -135,8 +146,16 @@ export const inferExpression = wrap(
         const [firstCellNode, ...restCellNodes] = columnItems.args;
         const firstCellType = await inferExpression(ctx, firstCellNode);
         const restCellTypes = await pSeries(
-          restCellNodes.map((a) => () => inferExpression(ctx, a, firstCellType))
+          restCellNodes.map(
+            (a) => async () => inferExpression(ctx, a, firstCellType)
+          )
         );
+
+        // pending type is contagious
+        const pending = [firstCellType, ...restCellTypes].find(typeIsPending);
+        if (pending) {
+          return pending;
+        }
 
         const erroredCell = [firstCellType, ...restCellTypes].find(
           (cell) => cell.errorCause != null
@@ -146,8 +165,8 @@ export const inferExpression = wrap(
         for (const restCell of restCellTypes) {
           if (
             !matchUnitArraysForColumn(
-              firstCellType.reducedToLowest().unit,
-              restCell.reducedToLowest().unit
+              (await firstCellType.reducedToLowest()).unit,
+              (await restCell.reducedToLowest()).unit
             )
           ) {
             return t.impossible(
@@ -155,15 +174,18 @@ export const inferExpression = wrap(
             );
           }
         }
-        return t.column(
-          firstCellType,
-          columnItems.args.length,
-          optionalIndex?.args[0]
-        );
+        return t.column(firstCellType, optionalIndex?.args[0]);
       }
       case 'property-access': {
-        const [thing, propName] = expr.args;
-        const table = (await inferExpression(ctx, thing)).isTableOrRow();
+        const [thing, prop] = expr.args;
+        const propName = getIdentifierString(prop);
+        const potentialTable = await inferExpression(ctx, thing);
+        // pending is contagious
+        if (potentialTable.pending) {
+          return potentialTable;
+        }
+        const table = await potentialTable.isTableOrRow();
+
         const tableName =
           thing.type === 'ref' ? thing.args[0] : table.indexName;
 
@@ -195,7 +217,7 @@ export const inferExpression = wrap(
             table.columnNames,
             table.columnTypes
           );
-          return t.column(column, 'unknown', table.indexName, columnIndex);
+          return t.column(column, table.indexName, columnIndex);
         } else {
           const { rowCellNames, rowCellTypes } = table;
           const [type] = getFromTableOrRow(
@@ -212,8 +234,7 @@ export const inferExpression = wrap(
         return inferFunctionCall(ctx, expr);
       }
       case 'directive': {
-        const [name, ...args] = expr.args;
-        return expandDirectiveToType(expr, ctx, name, args);
+        return expandDirectiveToType(ctx, expr);
       }
       case 'match':
         return inferMatch(ctx, expr);
@@ -267,7 +288,7 @@ const inferStatementInternal = wrap(
 
 export const inferStatement = async (
   ...args: Parameters<typeof inferStatementInternal>
-) => {
+): Promise<Type> => {
   const [ctx] = args;
   const { usedNames: previoususedNames } = ctx;
 

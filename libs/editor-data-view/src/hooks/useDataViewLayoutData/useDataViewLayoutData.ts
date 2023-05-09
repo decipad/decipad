@@ -1,58 +1,58 @@
-import { Result } from '@decipad/computer';
-import { useEffect, useMemo, useState } from 'react';
-import { AggregationKind, Column, DataGroup, VirtualColumn } from '../../types';
-import { generateGroups } from './generateGroups';
-import { generateTotalGroup } from './generateTotalGroup';
+import { useMemo } from 'react';
+import { useResolved } from '@decipad/react-utils';
+import { Column as ColumnImpl } from '@decipad/column';
+import { OneMaterializedResult } from 'libs/language/src/interpreter/interpreter-types';
+import { AggregationKind, Column, DataGroup } from '../../types';
+import { layoutPowerData } from './layoutPowerData';
+import { useReplacingColumns } from './useReplacingColumns';
 
-export const layoutPowerData = async (
-  columns: VirtualColumn[],
-  aggregationTypes: (AggregationKind | undefined)[],
-  expandedGroups: string[] | undefined
-): Promise<DataGroup[]> => {
-  const rootGroups = await generateGroups({
-    columns,
-    aggregationTypes,
-    expandedGroups,
-    columnIndex: 0,
-    previousColumns: [],
+interface UseDataViewLayoutDataProps {
+  tableName: string;
+  columns: Column[];
+  aggregationTypes: Array<AggregationKind | undefined>;
+  roundings: Array<string | undefined>;
+  expandedGroups: string[] | undefined;
+  includeTotal?: boolean;
+  preventExpansion: boolean;
+  rotate: boolean;
+}
+
+export const useDataViewLayoutData = ({
+  tableName,
+  columns: _columns,
+  aggregationTypes,
+  roundings,
+  expandedGroups,
+  includeTotal = true,
+  preventExpansion = false,
+  rotate,
+}: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
+  const columns = useReplacingColumns({
+    tableName,
+    columns: _columns,
+    roundings,
   });
 
-  const totalGroup = generateTotalGroup({
-    columns,
-    aggregationTypes,
-  });
-
-  return Promise.all([
-    ...rootGroups,
-    ...(totalGroup != null ? [totalGroup] : []),
-  ]);
-};
-
-export const useDataViewLayoutData = (
-  columns: Column[],
-  aggregationTypes: (AggregationKind | undefined)[],
-  expandedGroups: string[] | undefined
-): DataGroup[] => {
-  const dataGroups = useMemo(
-    () =>
-      layoutPowerData(
-        columns.map((column) => ({
+  return useResolved(
+    useMemo(() => {
+      return layoutPowerData({
+        columns: columns.map((column) => ({
           ...column,
-          value: Result.Column.fromValues(column.value as Result.Comparable[]),
+          value: ColumnImpl.fromValues(column.value as OneMaterializedResult[]),
         })),
         aggregationTypes,
-        expandedGroups
-      ),
-    [aggregationTypes, columns, expandedGroups]
+        expandedGroups,
+        includeTotal,
+        preventExpansion,
+        rotate,
+      });
+    }, [
+      aggregationTypes,
+      columns,
+      expandedGroups,
+      includeTotal,
+      preventExpansion,
+      rotate,
+    ])
   );
-
-  const [resolvedDataGroups, setResolvedDataGroups] = useState<DataGroup[]>([]);
-
-  useEffect(() => {
-    (async () => {
-      setResolvedDataGroups(await dataGroups);
-    })();
-  }, [dataGroups]);
-
-  return resolvedDataGroups;
 };

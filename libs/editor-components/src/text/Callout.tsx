@@ -1,16 +1,20 @@
 import {
+  COLUMN_KINDS,
   ELEMENT_CALLOUT,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  isDragAndDropHorizontal,
+  useNodePath,
+  usePathMutatorCallback,
 } from '@decipad/editor-utils';
 import { useEditorStylesContext } from '@decipad/react-contexts';
 import { Callout as UICallout } from '@decipad/ui';
 import { AvailableSwatchColor, UserIconKey } from 'libs/ui/src/utils';
 import { DraggableBlock } from '../block-management';
+import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
 
 export const Callout: PlateComponent = ({ attributes, children, element }) => {
@@ -18,16 +22,24 @@ export const Callout: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
+  const path = useNodePath(element);
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const saveColor = usePathMutatorCallback(editor, path, 'color');
   const { color: defaultColor } = useEditorStylesContext();
 
   const turnIntoProps = useTurnIntoProps(element);
+
+  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
+  const getAxis = useDragAndDropGetAxis({ isHorizontal });
+  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
 
   return (
     <DraggableBlock
       blockKind="callout"
       element={element}
+      accept={isHorizontal ? COLUMN_KINDS : undefined}
+      getAxis={getAxis}
+      onDrop={onDrop}
       {...turnIntoProps}
       {...attributes}
     >

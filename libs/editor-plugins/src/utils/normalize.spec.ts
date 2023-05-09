@@ -1,10 +1,20 @@
-import { createTEditor, getNodeEntry, TEditor, TText } from '@udecode/plate';
+import { createTEditor, TEditor, TText } from '@udecode/plate';
 import { mockConsoleError } from '@decipad/testutils';
-
+import { getNodeEntrySafe } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 import {
   normalizeExcessProperties,
   normalizeMissingProperties,
 } from './normalize';
+import { NormalizerReturnValue } from '../pluginFactories';
+
+const applyNormalization = (norm: NormalizerReturnValue): boolean => {
+  if (norm) {
+    norm();
+    return true;
+  }
+  return false;
+};
 
 describe('normalizeExcessProperties', () => {
   let editor!: TEditor;
@@ -22,18 +32,22 @@ describe('normalizeExcessProperties', () => {
 
   it('removes excess properties from a text node', () => {
     expect(editor).toHaveProperty('children.0.children.0.extraProp');
-    normalizeExcessProperties(
-      editor,
-      getNodeEntry(editor, { path: [0, 0], offset: 0 })
+    applyNormalization(
+      normalizeExcessProperties(
+        editor,
+        getDefined(getNodeEntrySafe(editor, { path: [0, 0], offset: 0 }))
+      )
     );
     expect(editor).not.toHaveProperty('children.0.children.0.extraProp');
   });
 
   it('removes excess properties from an element node', () => {
     expect(editor).toHaveProperty('children.0.extraProp');
-    normalizeExcessProperties(
-      editor,
-      getNodeEntry(editor, { path: [0], offset: 0 })
+    applyNormalization(
+      normalizeExcessProperties(
+        editor,
+        getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 }))
+      )
     );
     expect(editor).not.toHaveProperty('children.0.extraProp');
   });
@@ -41,9 +55,11 @@ describe('normalizeExcessProperties', () => {
   it('returns false if no properties were removed', () => {
     editor.children = [{ type: 'p', children: [{ text: '' }] }];
     expect(
-      normalizeExcessProperties(
-        editor,
-        getNodeEntry(editor, { path: [0], offset: 0 })
+      applyNormalization(
+        normalizeExcessProperties(
+          editor,
+          getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 }))
+        )
       )
     ).toBe(false);
   });
@@ -52,9 +68,11 @@ describe('normalizeExcessProperties', () => {
       { type: 'p', extraProp: 'hi', children: [{ text: '' }] },
     ];
     expect(
-      normalizeExcessProperties(
-        editor,
-        getNodeEntry(editor, { path: [0], offset: 0 })
+      applyNormalization(
+        normalizeExcessProperties(
+          editor,
+          getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 }))
+        )
       )
     ).toBe(true);
   });
@@ -64,9 +82,11 @@ describe('normalizeExcessProperties', () => {
     it('does not allow a node to be neither element nor text', () => {
       editor.children = [{ type: 'p', children: [{} as TText] }];
       expect(() =>
-        normalizeExcessProperties(
-          editor,
-          getNodeEntry(editor, { path: [0, 0], offset: 0 })
+        applyNormalization(
+          normalizeExcessProperties(
+            editor,
+            getDefined(getNodeEntrySafe(editor, { path: [0, 0], offset: 0 }))
+          )
         )
       ).toThrow(/element.+text/i);
     });
@@ -75,9 +95,11 @@ describe('normalizeExcessProperties', () => {
         { type: 'p', children: [{ text: '', children: [{ text: '' }] }] },
       ];
       expect(() =>
-        normalizeExcessProperties(
-          editor,
-          getNodeEntry(editor, { path: [0, 0], offset: 0 })
+        applyNormalization(
+          normalizeExcessProperties(
+            editor,
+            getDefined(getNodeEntrySafe(editor, { path: [0, 0], offset: 0 }))
+          )
         )
       ).toThrow(/element.+text/i);
     });
@@ -85,10 +107,12 @@ describe('normalizeExcessProperties', () => {
 
   describe('allowedPropKeys', () => {
     it('exempts additional properties from removal', () => {
-      normalizeExcessProperties(
-        editor,
-        getNodeEntry(editor, { path: [0], offset: 0 }),
-        ['extraProp']
+      applyNormalization(
+        normalizeExcessProperties(
+          editor,
+          getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 })),
+          ['extraProp']
+        )
       );
       expect(editor).toHaveProperty('children.0.extraProp');
     });
@@ -98,21 +122,25 @@ describe('normalizeExcessProperties', () => {
     mockConsoleError();
 
     it('adds missing mandatory property', () => {
-      normalizeMissingProperties(
-        editor,
-        getNodeEntry(editor, { path: [0], offset: 0 }),
-        ['mandatoryProp'],
-        { mandatoryProp: () => 'val' }
+      applyNormalization(
+        normalizeMissingProperties(
+          editor,
+          getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 })),
+          ['mandatoryProp'],
+          { mandatoryProp: () => 'val' }
+        )
       );
       expect(editor).toHaveProperty('children.0.mandatoryProp', 'val');
     });
 
     it('deletes the element if there is a missing mandatory property that we cannot generate', () => {
-      normalizeMissingProperties(
-        editor,
-        getNodeEntry(editor, { path: [0], offset: 0 }),
-        ['missingProp'],
-        {}
+      applyNormalization(
+        normalizeMissingProperties(
+          editor,
+          getDefined(getNodeEntrySafe(editor, { path: [0], offset: 0 })),
+          ['missingProp'],
+          {}
+        )
       );
       expect(editor.children).toHaveLength(0);
     });

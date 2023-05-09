@@ -1,18 +1,18 @@
-import { ComponentProps } from 'react';
+import { ComponentProps, useMemo } from 'react';
 import {
   ELEMENT_PLOT,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
-import { PlotBlock } from '@decipad/ui';
+import { PlotBlock } from '@decipad/ui/src/organisms/PlotBlock/PlotBlock';
 import { DraggableBlock } from '@decipad/editor-components';
 import {
   assertElementType,
-  useElementMutatorCallback,
+  useNodePath,
+  usePathMutatorCallback,
 } from '@decipad/editor-utils';
 import { usePlot } from './utils/usePlot';
-import { initializeVega } from './initializeVega';
 
 const DEFAULT_TITLE = 'Plot';
 
@@ -23,8 +23,22 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
   assertElementType(element, ELEMENT_PLOT);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
-  const { spec, data, plotParams } = usePlot(element);
-  const onTitleChange = useElementMutatorCallback(editor, element, 'title');
+  const plot = usePlot(element);
+  const path = useNodePath(element);
+  const onTitleChange = usePathMutatorCallback(editor, path, 'title');
+  const result = useMemo(
+    () =>
+      (plot != null &&
+        plot.spec &&
+        plot.data &&
+        ({
+          spec: plot.spec,
+          data: plot.data,
+          repeatedColumns: plot.repeatedColumns,
+        } as PlotBlockProps['result'])) ||
+      undefined,
+    [plot]
+  );
 
   // IMPORTANT NOTE: do not remove the children elements from rendering.
   // Even though they're one element with an empty text property, their absence triggers
@@ -39,20 +53,15 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       contentEditable={false}
       {...attributes}
     >
-      <PlotBlock
-        readOnly={readOnly}
-        plotParams={plotParams as unknown as PlotParamsProps}
-        result={
-          spec &&
-          data &&
-          ({
-            spec,
-            data,
-          } as PlotBlockProps['result'])
-        }
-        title={element.title || DEFAULT_TITLE}
-        onTitleChange={onTitleChange}
-      />
+      {plot != null && result != null && (
+        <PlotBlock
+          readOnly={readOnly}
+          plotParams={plot.plotParams as unknown as PlotParamsProps}
+          result={result}
+          title={element.title || DEFAULT_TITLE}
+          onTitleChange={onTitleChange}
+        />
+      )}
       {children}
     </DraggableBlock>
   );
@@ -60,5 +69,3 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
 
 // Default export so we can use React.lazy
 export default Plot;
-
-initializeVega();

@@ -1,5 +1,3 @@
-import produce from 'immer';
-
 import { getOnly } from '@decipad/utils';
 
 import { AST, Context, Type } from '..';
@@ -12,30 +10,31 @@ import {
 } from './assignMultidim';
 import { evaluateVariable, inferVariable } from './getVariable';
 import { inferMatchers, matchTargets, readSimpleMatchers } from './matcher';
-import { ColumnLike, ValueTransforms } from '../value';
+import { ColumnLikeValue, applyFilterMap } from '../value';
+import { typeIsPending } from '../type';
 
 export async function inferMatrixRef(
   context: Context,
   ref: AST.MatrixRef
 ): Promise<Type> {
-  const {
-    args: [varExp, matchersExp],
-  } = ref;
+  const [varExp, matchersExp] = ref.args;
 
-  const variable = inferVariable(context, getIdentifierString(varExp));
+  const variable = await inferVariable(context, getIdentifierString(varExp));
   const matchers = await inferMatchers(context, matchersExp);
 
-  return Type.combine(variable, matchers).mapType(() =>
-    produce(variable, (returned) => {
-      returned.columnSize = 'unknown';
-    })
-  );
+  // pending is contagious
+  const pending = [variable, matchers].find(typeIsPending);
+  if (pending) {
+    return pending;
+  }
+
+  return Type.combine(matchers, variable);
 }
 
 export async function evaluateMatrixRef(
   realm: Realm,
   ref: AST.MatrixRef
-): Promise<ColumnLike> {
+): Promise<ColumnLikeValue> {
   const {
     args: [varName, matchers],
   } = ref;
@@ -45,7 +44,7 @@ export async function evaluateMatrixRef(
   const [, matches] = await matchTargets(realm.inferContext, realm, matchers);
 
   // Let's run the matcher against every item in Column
-  return ValueTransforms.applyFilterMap(variable, matches);
+  return applyFilterMap(variable, matches);
 }
 
 export async function inferMatrixAssign(
@@ -63,25 +62,26 @@ export async function inferMatrixAssign(
   const matcher = getOnly(matchersExp.args);
   const [dimName, needle] = readSimpleMatchers(context, matcher);
 
-  const dimension =
-    needle == null
-      ? // Variable[DimName] = ...
-        inferVariable(context, dimName)
-      : // variable[dimname == needle] = ...
-        inferVariable(context, varName, dimName);
+  const dimension = await (needle == null
+    ? // Variable[DimName] = ...
+      inferVariable(context, dimName)
+    : // variable[dimname == needle] = ...
+      inferVariable(context, varName, dimName));
 
   let newMatrix: Type;
   if (needle == null) {
     // variable[DimName]
-    newMatrix = Type.combine(matchers, dimension).mapType((dim) =>
-      inferMultidimAssignment(dim, assignee)
-    );
+    newMatrix = await (
+      await Type.combine(matchers, dimension)
+    ).mapType(async (dim) => inferMultidimAssignment(await dim, assignee));
   } else {
-    newMatrix = Type.combine(dimension, matchers, assignee)
-      .mapType(() =>
-        inferMultidimAssignment(dimension, assignee, 'unknown', dimension)
+    newMatrix = await (
+      await (
+        await Type.combine(dimension, matchers, assignee)
+      ).mapType(async () =>
+        inferMultidimAssignment(dimension, assignee, dimension)
       )
-      .mapType((newMatrix) => dimension.sameAs(newMatrix));
+    ).mapType(async (newMatrix) => dimension.sameAs(newMatrix));
   }
 
   context.stack.set(varName, newMatrix, 'function', context.statementId);
@@ -91,7 +91,7 @@ export async function inferMatrixAssign(
 export async function evaluateMatrixAssign(
   realm: Realm,
   assign: AST.MatrixAssign
-): Promise<ColumnLike> {
+): Promise<ColumnLikeValue> {
   const [varRef, matchers] = assign.args;
 
   const varName = getIdentifierString(varRef);

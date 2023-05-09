@@ -1,9 +1,10 @@
 import { enableMapSet } from 'immer';
 
 enableMapSet();
-export { createLazyOperation } from './Hypercube';
+export { createLazyOperation } from './LazyOperation';
 export { EmptyColumn } from './EmptyColumn';
-export { SwappedHypercube } from './SwappedHypercube';
+export { createSwappedDimensions } from './SwappedDimensions';
 export { lowLevelGet } from './lowLevelGetImpl';
-export { ConcatenatedColumn } from './ConcatenatedColumn';
+export { createConcatenatedColumn } from './ConcatenatedColumn';
 export type { Dimension, DimensionId } from './types';
+export * from './ColumnSlice';

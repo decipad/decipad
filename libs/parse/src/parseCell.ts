@@ -13,14 +13,14 @@ import {
   isExpression,
 } from '@decipad/computer';
 import { formatUnit, formatError } from '@decipad/format';
-import { containsNumber } from '@decipad/utils';
+import { PromiseOrType, containsNumber } from '@decipad/utils';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
 import { inferType } from './inferType';
 import { memoize } from './utils/memoize';
 
-type ParseCellResult = Promise<AST.Expression | Error | null>;
+type ParseCellResult = AST.Expression | Error | null;
 
 const defaultLocale = 'en-US'; // TODO: make this dynamic
 
@@ -28,7 +28,7 @@ const parsing = async (
   computer: Computer,
   type: SerializedType,
   text: string,
-  afterParse: (result: Result.Result) => ParseCellResult
+  afterParse: (result: Result.Result) => PromiseOrType<ParseCellResult>
 ): Promise<ParseCellResult> => {
   const inferred = await inferType(computer, text, { type });
   if (inferred.type.kind === 'type-error') {
@@ -120,7 +120,7 @@ export const parseCell = memoize(
         computer,
         cellType,
         text,
-        async (result: Result.Result) => {
+        (result: Result.Result): ParseCellResult => {
           const { type } = result;
           switch (type.kind) {
             case 'number': {
@@ -212,7 +212,7 @@ export const getNullReplacementValue = (
   cellType: CellValueType
 ): AST.Expression => {
   if (cellType.kind === 'date') {
-    return dateToAST(cellType, new Date('2020-01-01'));
+    return dateToAST(cellType, undefined);
   }
   if (cellType.kind === 'number') {
     return astNode('literal', 'number', ZERO);

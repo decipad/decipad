@@ -1,22 +1,27 @@
 /* eslint-disable import/no-import-module-exports */
-import { expectAuthenticated } from '@decipad/services/authentication';
-import { expectAuthorized } from '@decipad/services/authorization';
 import { getURL } from '@decipad/services/blobs/attachments';
-import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
+import { resource } from '@decipad/backend-resources';
+import { getAuthenticatedUser } from '@decipad/services/authentication';
+import tables from '@decipad/tables';
 import handle from '../handle';
 
-exports.handler = handle(async (event: APIGatewayProxyEvent) => {
-  const [{ user }] = await expectAuthenticated(event);
-  if (!event.pathParameters) {
+const notebooks = resource('notebook');
+
+export const handler = handle(async (event: APIGatewayProxyEvent) => {
+  const padId = event.pathParameters?.padid;
+  if (!padId) {
     throw Boom.notAcceptable('missing parameters');
   }
-  const padId = event.pathParameters.padid;
-  const resource = `/pads/${padId}`;
-  await expectAuthorized({ resource, user, permissionType: 'READ' });
+  const user = await getAuthenticatedUser(event);
+  await notebooks.expectAuthorized({
+    user,
+    recordId: padId,
+    minimumPermissionType: 'READ',
+  });
 
-  const attachmentId = event.pathParameters.attachmentid;
+  const attachmentId = event.pathParameters?.attachmentid;
   if (!attachmentId) {
     return {
       statusCode: 400,
@@ -27,6 +32,9 @@ exports.handler = handle(async (event: APIGatewayProxyEvent) => {
   const attachment = await data.fileattachments.get({ id: attachmentId });
   if (!attachment) {
     throw Boom.notFound('No such attachment');
+  }
+  if (attachment.resource_uri !== `/pads/${padId}`) {
+    throw Boom.forbidden('Forbidden');
   }
   const url = await getURL(attachment.filename);
   return {

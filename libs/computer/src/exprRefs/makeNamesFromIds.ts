@@ -1,13 +1,15 @@
 import {
-  astNode,
-  walkAst,
+  mutateAst,
   isIdentifier,
   isExpression,
+  AST,
+  decilang,
 } from '@decipad/language';
 import { memoizePrimitive } from '@decipad/utils';
 import produce from 'immer';
 import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
+import { removeLegacyTableColumnReferences } from './makeNamesFromIdsTechDebt';
 import { assertIsExprRef, getExprRef, isExprRef } from '.';
 
 /**
@@ -19,11 +21,19 @@ export const replaceExprRefsWithPrettyRefs = (
   // 1 + 1  --->  exprRef_1234 = 1 + 1
   const autoAssigned = plainExpressionsToAssignments(program);
 
+  // TODO -- make sure nobody refers to exprRef_columnID but actually means the whole column!
+  // Then delete this
+  const noLegacyTableColumnReferences =
+    removeLegacyTableColumnReferences(autoAssigned);
+
   // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
   // exprRef_1234 = 1  --->  Value_1 = 1
-  const [renamed, generatedNames] = replaceAllBlockIdReferences(autoAssigned);
+  // exprRef_Table_Column_ID  --->  Table.Column
+  const [renamed, generatedNames] = replaceAllBlockIdReferences(
+    noLegacyTableColumnReferences
+  );
 
-  return [renamed, generatedNames];
+  return [renamed, new Set(generatedNames)];
 };
 
 /** Make sure every non-assignment is an assignment to a block ID */
@@ -35,11 +45,9 @@ function plainExpressionsToAssignments(program: Program) {
 
         if (isExpression(stats[0])) {
           // 1 + 1 --> Value_1 = 1 + 1
-          stats[0] = astNode(
-            'assign',
-            astNode('def', getExprRef(block.id)),
+          stats[0] = decilang<AST.Assign>`${{ name: getExprRef(block.id) }} = ${
             stats[0]
-          );
+          }`;
         } else if (
           stats[0].type === 'assign' &&
           !getIdentifierString(stats[0].args[0]).trim()
@@ -59,7 +67,7 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
   const newProgram = program.map(
     produce((block) => {
       if (block.type === 'identified-block') {
-        walkAst(block.block, (thing) => {
+        mutateAst(block.block, (thing) => {
           if (isIdentifier(thing)) {
             const varName = getIdentifierString(thing);
             if (isExprRef(varName)) {
@@ -70,6 +78,8 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
               }
             }
           }
+
+          return thing;
         });
       }
     })
@@ -81,64 +91,79 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
 const makeVarNameLookup = (program: Program) => {
   const [idsToPretty, prettyToIds] = gatherAllVarNames(program);
 
-  let i = 0;
-
   return memoizePrimitive((asBlockRef: string) => {
     assertIsExprRef(asBlockRef);
 
     // First, attempt to use the variable's non-ambiguous name
     const prettyName = idsToPretty.get(asBlockRef);
-    if (prettyName && prettyToIds.get(prettyName)?.size === 1) {
+    if (prettyName && prettyToIds.has(prettyName)) {
       return { newName: prettyName, wasGenerated: false };
     }
 
     // Generate a new name that's non-ambiguous
-    const prefix = prettyName ? `${prettyName}_`.replace(/_+$/, '_') : 'Value_';
+    const newName = tryVarNames(prettyName, (name) => !prettyToIds.has(name));
 
-    let proposal;
-    do {
-      i++;
-      proposal = prefix + i;
-    } while (prettyToIds.get(proposal)?.size);
+    prettyToIds.set(newName, asBlockRef);
 
-    return { newName: proposal, wasGenerated: true };
+    return { newName, wasGenerated: true };
   });
+};
+
+/** Try original, original_1, original_2, etc. */
+const tryVarNames = (
+  original: string | undefined,
+  isNameGood: (name: string) => boolean
+) => {
+  if (original && isNameGood(original)) {
+    return original;
+  }
+
+  let i = 1;
+  let proposal;
+  const prefix = original ? `${original.replace(/_+\d*$/, '')}_` : 'Value_';
+  do {
+    proposal = `${prefix}${i}`;
+    i++;
+  } while (!isNameGood(proposal));
+
+  return proposal;
 };
 
 function gatherAllVarNames(program: Program) {
   const idsToPretty = new Map<string, string>();
-  const prettyToIds = new Map<string, Set<string>>();
+  const prettyToIds = new Map<string, string>();
 
-  for (const block of program) {
-    if (block.type === 'identified-block') {
-      const exprRef = getExprRef(block.id);
-      let symbol =
-        getDefinedSymbol(
-          block.block.args[0] ?? { type: 'noop', args: [] },
-          false
-        ) ?? '';
+  program.map(
+    produce((block: ProgramBlock) => {
+      if (block.type === 'identified-block') {
+        const exprRef = getExprRef(block.id);
+        let symbol =
+          getDefinedColumn(block.block.args[0] ?? { type: 'noop', args: [] }) ??
+          getDefinedSymbol(
+            block.block.args[0] ?? { type: 'noop', args: [] },
+            false
+          ) ??
+          '';
 
-      if (isExprRef(symbol)) {
-        symbol = '';
+        if (isExprRef(symbol)) {
+          symbol = '';
+        }
+
+        if (symbol) {
+          prettyToIds.set(symbol, exprRef);
+        }
+        idsToPretty.set(exprRef, symbol);
       }
-
-      idsToPretty.set(exprRef, symbol);
-      if (symbol) {
-        mapOfSetsAdd(prettyToIds, symbol, exprRef);
-      }
-    }
-  }
+    })
+  );
 
   return [idsToPretty, prettyToIds] as const;
 }
 
-function mapOfSetsAdd<MapKey, Value>(
-  map: Map<MapKey, Set<Value>>,
-  mapKey: MapKey,
-  addedValue: Value
-) {
-  const set = map.get(mapKey) ?? new Set();
-
-  map.set(mapKey, set);
-  set.add(addedValue);
+function getDefinedColumn(arg0: AST.Statement) {
+  switch (arg0.type) {
+    case 'table-column-assign':
+      return arg0.args[1].args[0];
+  }
+  return undefined;
 }

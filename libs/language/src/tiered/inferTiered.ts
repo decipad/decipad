@@ -1,8 +1,11 @@
 /* eslint-disable no-await-in-loop */
+import { PromiseOrType } from '@decipad/utils';
+import pSeries from 'p-series';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
-import { Type, build as t } from '../type';
+import { Type, buildType as t } from '../type';
 import { getIdentifierString } from '../utils';
+import { cleanInferred } from './cleanInferred';
 
 export const predicateSymbols = new Set(['rest', 'max', 'min']);
 
@@ -25,15 +28,14 @@ const inferTieredDef = async (
     const [condition, result] = def.args;
     let conditionType: Type | undefined;
     if (!isPredicate(condition)) {
-      conditionType = (await inferExpression(ctx, condition))
-        .isScalar('number')
-        .sameAs(initialType);
+      conditionType = await (
+        await (await inferExpression(ctx, condition)).isScalar('number')
+      ).sameAs(initialType);
     }
-    const resultType = await inferExpression(ctx, result);
     if (conditionType?.errorCause) {
       return conditionType;
     }
-    return resultType;
+    return cleanInferred(await inferExpression(ctx, result));
   });
 };
 
@@ -42,14 +44,25 @@ export const inferTiered = async (
   node: AST.Tiered
 ): Promise<Type> => {
   const [initial, ...tieredDefs] = node.args;
-  const argType = (await inferExpression(ctx, initial)).isScalar('number');
+  const argType = await inferExpression(ctx, initial);
+  if (argType.errorCause || argType.pending) {
+    return argType;
+  }
+  const argTypeNumber = await argType.isScalar('number');
+  if (argTypeNumber.errorCause) {
+    return argTypeNumber;
+  }
 
   if (!tieredDefs.length) {
     return t.impossible('tiered definitions are empty');
   }
-  return (
-    await Promise.all(
-      tieredDefs.map((def) => inferTieredDef(argType, ctx, def))
+  const types = await pSeries(
+    tieredDefs.map((def) => async () => inferTieredDef(argTypeNumber, ctx, def))
+  );
+  return cleanInferred(
+    await types.reduce<PromiseOrType<Type>>(
+      async (type, other) => (await type).sameAs(other),
+      types[0]
     )
-  ).reduce((type, other) => type.sameAs(other));
+  );
 };

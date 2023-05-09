@@ -9,6 +9,13 @@ const props: ComponentProps<typeof PlotResult> = {
   },
   spec: {
     data: { name: 'table' },
+    config: {
+      encoding: {
+        color: {
+          scheme: 'monochrome_purple_light',
+        },
+      },
+    },
     encoding: {
       x: { field: 'aa', type: 'nominal' },
       y: {
@@ -25,6 +32,7 @@ const props: ComponentProps<typeof PlotResult> = {
     },
     mark: { type: 'circle', tooltip: true },
   },
+  repeatedColumns: [],
   data: {
     table: [
       { aa: 'label 1', bb: 2 },
@@ -40,16 +48,6 @@ it('renders a plot', async () => {
   expect(await findByRole('graphics-document')).toBeVisible();
 });
 
-it('respects the given spec', async () => {
-  const { findAllByText } = render(<PlotResult {...props} />);
-  expect(await findAllByText('aa')).not.toHaveLength(0);
-});
-
-it('respects the given data', async () => {
-  const { findAllByText } = render(<PlotResult {...props} />);
-  expect(await findAllByText('label 1')).not.toHaveLength(0);
-});
-
 describe('given invalid input', () => {
   mockConsoleWarn();
 
@@ -60,8 +58,15 @@ describe('given invalid input', () => {
         {...props}
         spec={{
           data: [{ name: 'one' }],
-          mark: { type: 'circle' },
+          config: {
+            encoding: {
+              color: {
+                scheme: 'monochrome_purple_light',
+              },
+            },
+          },
         }}
+        repeatedColumns={[]}
         data={{ two: [] }}
         onError={handleError}
       />

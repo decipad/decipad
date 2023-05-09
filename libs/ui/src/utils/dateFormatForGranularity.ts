@@ -2,7 +2,9 @@ import { SerializedTypes } from '@decipad/computer';
 import { CellValueType } from '@decipad/editor-types';
 
 const dateFormatsForType: Record<SerializedTypes.Date['date'], string> = {
+  undefined: '',
   year: 'yyyy',
+  quarter: "yyyy'Q'q",
   month: 'yyyy-MM',
   day: 'yyyy-MM-dd',
   hour: 'yyyy-MM-dd HH',

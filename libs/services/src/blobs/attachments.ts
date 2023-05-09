@@ -2,7 +2,7 @@ import { CreateAttachmentFormResult } from '@decipad/backendtypes';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import S3 from 'aws-sdk/clients/s3';
 import { nanoid } from 'nanoid';
-import { s3 as s3Config, app as appConfig } from '@decipad/config';
+import { s3 as s3Config, app as getAppConfig } from '@decipad/config';
 import { URL } from 'url';
 
 const { buckets, ...config } = s3Config();
@@ -31,15 +31,44 @@ const {
     maxAttachmentUploadTokenExpirationSeconds,
     maxAttachmentDownloadTokenExpirationSeconds,
   },
-} = appConfig();
+} = getAppConfig();
 
-export async function getCreateAttachmentForm(
+export const attachmentFilePath = (
+  padId: string,
+  fileName: string,
+  attachmentId: string
+): string => `pads/${padId}/${fileName}/${attachmentId}`;
+
+export const attachmentUrl = (padId: string, attachmentId: string): string => {
+  const appConfig = getAppConfig();
+  return `${appConfig.urlBase}${appConfig.apiPathBase}/pads/${padId}/attachments/${attachmentId}`;
+};
+
+export const getAttachmentContent = async (
+  fileName: string
+): Promise<Buffer> => {
+  const result = await s3
+    .getObject({
+      Bucket,
+      Key: fileName,
+    })
+    .promise();
+
+  const content = result.Body;
+  if (!Buffer.isBuffer(content)) {
+    throw new Error('Expected buffer as response from s3.getObject');
+  }
+
+  return content;
+};
+
+export function getCreateAttachmentForm(
   padId: string,
   fileName: string,
   fileType: string
 ): Promise<CreateAttachmentFormResult> {
   return new Promise((resolve, reject) => {
-    const key = `pads/${padId}/${fileName}/${nanoid()}`;
+    const key = attachmentFilePath(padId, fileName, nanoid());
     try {
       s3.createPresignedPost(
         {
@@ -70,7 +99,7 @@ export async function getCreateAttachmentForm(
   });
 }
 
-export async function getSize(fileName: string): Promise<number> {
+export const getSize = (fileName: string): Promise<number> => {
   return new Promise((resolve, reject) => {
     try {
       s3.headObject(
@@ -94,9 +123,9 @@ export async function getSize(fileName: string): Promise<number> {
       reject(err);
     }
   });
-}
+};
 
-export async function getURL(fileName: string): Promise<string> {
+export const getURL = (fileName: string): Promise<string> => {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
@@ -107,9 +136,9 @@ export async function getURL(fileName: string): Promise<string> {
       Expires: maxAttachmentDownloadTokenExpirationSeconds,
     })
     .then(fixURL);
-}
+};
 
-export async function remove(fileName: string) {
+export const remove = async (fileName: string) => {
   if (fileName.startsWith('/')) {
     fileName = fileName.substring(1);
   }
@@ -118,4 +147,14 @@ export async function remove(fileName: string) {
     Bucket,
     Key: fileName,
   });
-}
+};
+
+export const duplicate = (from: string, to: string) => {
+  return s3
+    .copyObject({
+      Bucket,
+      CopySource: `${Bucket}/${from}`,
+      Key: to,
+    })
+    .promise();
+};

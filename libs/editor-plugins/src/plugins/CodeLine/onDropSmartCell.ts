@@ -1,6 +1,7 @@
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
   MARK_MAGICNUMBER,
   MyEditor,
@@ -9,7 +10,8 @@ import {
 import React from 'react';
 import { getBlockAbove } from '@udecode/plate';
 import { getSlateFragment, selectEventRange } from '@decipad/editor-utils';
-import { dndStore } from '@udecode/plate-ui-dnd';
+import { dndStore } from '@udecode/plate-dnd';
+import { cursorStore } from '../../stores/cursorStore';
 
 export const DRAG_SMART_CELL = 'smart-cell';
 
@@ -19,6 +21,7 @@ export const onDropSmartCell =
       // eslint-disable-next-line no-param-reassign
       editor.dragging = null;
 
+      cursorStore.set.reset();
       dndStore.set.isDragging(false);
       event.preventDefault();
       event.stopPropagation();
@@ -37,7 +40,6 @@ export const onDropSmartCell =
       if (!block) return;
 
       const filteredFragment: MyText[] = [];
-
       if (
         block.type === ELEMENT_CODE_LINE ||
         block.type === ELEMENT_CODE_LINE_V2_CODE
@@ -45,7 +47,10 @@ export const onDropSmartCell =
         filteredFragment.push({
           text,
         });
-      } else if (block.type === ELEMENT_PARAGRAPH) {
+      } else if (
+        block.type === ELEMENT_PARAGRAPH ||
+        block.type === ELEMENT_LIC
+      ) {
         filteredFragment.push({
           text,
           [MARK_MAGICNUMBER]: true,

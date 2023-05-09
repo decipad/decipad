@@ -1,8 +1,9 @@
 /* eslint-disable playwright/no-force-option */
 import { Page } from 'playwright';
+import { Timeouts } from '../src';
 
 export async function createTable(page: Page) {
-  await page.click('[data-slate-editor] p >> nth=-1');
+  await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
 
   await page.keyboard.insertText('/table');
 
@@ -33,6 +34,8 @@ export async function getFromTable(
   col = 0,
   formula = false
 ) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
   return page
     .locator(
       formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
@@ -40,8 +43,12 @@ export async function getFromTable(
     .textContent();
 }
 
-export function clickCell(page: Page, line: number, col = 0) {
-  return page.locator(tableCellLocator(line, col)).click();
+export async function clickCell(page: Page, line: number, col = 0) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  return page
+    .locator(tableCellLocator(line, col))
+    .click({ force: true, delay: 100 });
 }
 
 export async function writeInTable(
@@ -51,13 +58,16 @@ export async function writeInTable(
   col = 0
 ) {
   await clickCell(page, line, col);
+  await clickCell(page, line, col);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.type(text);
 }
 
 export function openRowMenu(page: Page, line: number) {
   return page
-    .locator(`${tableRowLocator(line)} > th > div > button:nth-child(2)`)
-    .click();
+    .locator(`${tableRowLocator(line)} > th > div > button`)
+    .click({ force: true });
 }
 
 export function focusOnTable(page: Page) {
@@ -72,15 +82,40 @@ export function addRow(page: Page) {
     .click({ force: true });
 }
 
+export async function insertRowAbove(page: Page, line: number) {
+  await openRowMenu(page, line);
+  await page.locator('span', { hasText: 'Insert Above' }).click();
+}
+
+export async function insertRowBelow(page: Page, line: number) {
+  await openRowMenu(page, line);
+  await page.locator('span', { hasText: 'Insert Below' }).click();
+}
+
 export async function addColumn(page: Page) {
   // eslint-disable-next-line playwright/no-force-option
-  await page.locator('button[title="Add Column"]').click({ force: true });
+  await page
+    .locator('button[title="Add Column"]')
+    .click({ force: true, timeout: 500 });
 }
 
 export function openColumnMenu(page: Page, col: number) {
-  return page.click(
-    `${tableRowLocator(0)} > th:nth-child(${
-      col + 2
-    }) button:has-text("Caret down")`
-  );
+  return page
+    .locator(
+      `${tableRowLocator(0)} > th:nth-child(${
+        col + 2
+      }) button:has-text("Caret down")`
+    )
+    .click();
+}
+
+export async function focusOnTableColumnFormula(
+  page: Page,
+  filterText?: string
+) {
+  if (!filterText) {
+    await page.getByRole('code').click();
+  } else {
+    await page.getByRole('code').filter({ hasText: filterText }).click();
+  }
 }

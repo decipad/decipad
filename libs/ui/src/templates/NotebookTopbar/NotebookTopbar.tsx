@@ -8,7 +8,7 @@ import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, LeftArrow, Cards } from '../../icons';
+import { Deci, Cards, LeftArrowShort } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
@@ -92,24 +92,33 @@ export type NotebookTopbarProps = Pick<
 > &
   ComponentProps<typeof NotebookPublishingPopUp> & {
     permission?: PermissionType | null;
+    userWorkspaces?: Array<{ id: string; name: string }>;
     workspace?: { id: string; name: string } | null;
+    workspaceAccess?: PermissionType | null;
+    isSharedNotebook?: boolean;
     onDuplicateNotebook?: () => void;
     onRevertChanges?: () => void;
-    onInvite?: (email: string) => Promise<void>;
+    onRemove?: (userId: string) => Promise<void>;
+    onInvite?: (email: string, permission: PermissionType) => Promise<void>;
+    onChange?: (userId: string, permission: PermissionType) => Promise<void>;
     hasLocalChanges?: BehaviorSubject<boolean>;
   };
 
 export const NotebookTopbar = ({
+  userWorkspaces,
   workspace,
   notebook,
   onDuplicateNotebook = noop,
   onRevertChanges = noop,
   usersWithAccess,
   permission,
+  isSharedNotebook,
+  workspaceAccess,
   hasLocalChanges: hasLocalChanges$,
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
+  const isAdmin = permission === 'ADMIN';
   const isWriter = permission === 'ADMIN' || permission === 'WRITE';
   const allowInvitation =
     permission === 'ADMIN' && isFlagEnabled('SHARE_PAD_WITH_EMAIL');
@@ -131,22 +140,48 @@ export const NotebookTopbar = ({
   }, [clientEvent]);
 
   const navigate = useNavigate();
+
+  const workspaceName = isSharedNotebook
+    ? 'Shared with me'
+    : isWriter && workspace
+    ? workspace?.name
+    : undefined;
+
   const onBack = useCallback(() => {
-    if (workspace) {
-      navigate(workspaces({}).workspace({ workspaceId: workspace.id }).$);
+    const redirectToWorkspace =
+      workspace && workspaceAccess
+        ? workspaces({}).workspace({
+            workspaceId: workspace.id,
+          }).$
+        : null;
+
+    const hasWorkspaces = userWorkspaces && userWorkspaces.length > 0;
+    const redirectToShared =
+      isSharedNotebook && hasWorkspaces
+        ? workspaces({})
+            .workspace({
+              workspaceId: userWorkspaces[0].id,
+            })
+            .shared({}).$
+        : null;
+
+    if (redirectToWorkspace) {
+      navigate(redirectToWorkspace);
+    } else if (redirectToShared) {
+      navigate(redirectToShared);
     } else {
-      navigate('/');
+      navigate('/w');
     }
-  }, [navigate, workspace]);
+  }, [navigate, workspace, userWorkspaces, workspaceAccess, isSharedNotebook]);
 
   return (
     <div css={wrapperStyles}>
       {/* Left side */}
       <div css={leftSideStyles}>
-        {isWriter && workspace ? (
+        {workspaceAccess || isSharedNotebook ? (
           <div css={{ width: '32px', display: 'grid' }}>
             <IconButton onClick={onBack}>
-              <LeftArrow />
+              <LeftArrowShort />
             </IconButton>
           </div>
         ) : (
@@ -160,7 +195,7 @@ export const NotebookTopbar = ({
           notebookName={
             isWriter ? notebook.name : 'Decipad — interactive notebook'
           }
-          workspaceName={isWriter ? workspace?.name : undefined}
+          workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
         />
         <BetaBadge />
@@ -210,7 +245,7 @@ export const NotebookTopbar = ({
         />
 
         {sessionStatus === 'authenticated' ? (
-          isWriter ? (
+          isAdmin ? (
             <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
             <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>

@@ -2,7 +2,6 @@ import type { SerializedType } from '@decipad/computer';
 import {
   BaseElement,
   BlockElement,
-  ELEMENT_EVAL,
   ELEMENT_FETCH,
   DEPRECATED_ELEMENT_INPUT,
   ELEMENT_PLOT,
@@ -17,6 +16,11 @@ import {
   ELEMENT_IMPORT,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+  ELEMENT_LIVE_QUERY,
+  ELEMENT_LIVE_QUERY_QUERY,
+  ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -33,29 +37,88 @@ export type ImportElementSource =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite'
+  | 'postgresql'
+  | 'mysql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mssql'
+  | 'mariadb';
+
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
+  createdByUserId: string;
   url: string;
   children: [EmptyText];
 }
+
+// Live Connection
 
 export interface LiveConnectionVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
   children: [PlainText];
 }
 
-// live connection
+export interface LiveDataSetVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET_VARIABLE_NAME;
+  children: [PlainText];
+}
 
 export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION;
   url: string;
+  proxy?: string;
   source?: ImportElementSource;
+  externalDataSourceId?: string;
   isFirstRowHeaderRow: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
   children: [LiveConnectionVarNameElement];
+}
+
+export interface LiveDataSetElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET;
+  url: string;
+  proxy?: string;
+  source?: ImportElementSource;
+  externalDataSourceId?: string;
+  isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
+  children: [LiveDataSetVarNameElement, LiveQueryElement];
+  hideLiveryQueryResults?: boolean;
+}
+
+export interface LiveDataSetQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
+// Live Query
+
+export interface LiveQueryVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
+  children: [PlainText];
+  isHidden?: boolean;
+}
+
+export interface LiveQueryQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_QUERY;
+  children: [PlainText];
+  isHidden?: boolean;
+}
+
+export interface LiveQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY;
+  connectionBlockId?: string;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  children: [LiveQueryVarNameElement, LiveQueryQueryElement];
 }
 
 // legacy FetchElement
@@ -92,6 +155,7 @@ export interface PlotElement extends BaseElement {
   colorColumnName: string;
   thetaColumnName: string;
   children: [EmptyText];
+  y2ColumnName: string;
 }
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
@@ -100,12 +164,6 @@ export interface DeprecatedInputElement extends BaseElement {
   variableName: string;
   icon: string;
   color: string;
-}
-
-export interface EvalElement extends BaseElement {
-  type: typeof ELEMENT_EVAL;
-  result: string;
-  children: [PlainText];
 }
 
 export interface CaptionElement extends BaseElement {
@@ -213,10 +271,11 @@ export type InteractiveElement =
   | FetchElement
   | ImportElement
   | LiveConnectionElement
+  | LiveDataSetElement
   | PlotElement
-  | EvalElement
   | DisplayElement
   | DeprecatedInputElement
-  | VariableDefinitionElement;
+  | VariableDefinitionElement
+  | LiveQueryElement;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;
