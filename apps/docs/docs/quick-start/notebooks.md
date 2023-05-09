@@ -24,15 +24,15 @@ Notebooks are a place where you can combine numbers and narrative to share insig
 
 3. **Add Charts**: Charts are visual representations of data that can help you understand trends or patterns in the data. You can add charts to display table data in a way that is easy to read and interpret.
 
-4. **Add Data Views**: Data Views allows you to group and pivot your table data in various ways. This feature is particularly useful when dealing with large data sets, as it allows you to quickly identify the information that is most relevant to your analysis.
+4. **Add Data Views**: Data Views allow you to group and pivot your table data in various ways. This feature is particularly useful when dealing with large data sets, as it allows you to quickly identify the information that is most relevant to your analysis.
 
 5. **Drag Numbers Inline to Explain**: You can drag numbers into your text to provide additional context or explanation about how they are used in the formulas. This helps to make your explanations more clear and understandable.
 
-6. **Add Interactive Widgets**: Interactive widgets are elements within the notebook that allow you to input or change data in real-time. You can use these widgets to create interactive applications or simulations.
+6. **Add Interactive Widgets**: Interactive widgets are elements within the notebook that allow you to input or change data in real-time. You can use these widgets to create interactive notebooks or explore scenarios.
 
 7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
-## Notebook Management
+## Manage Notebooks
 
 - **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
 - **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.

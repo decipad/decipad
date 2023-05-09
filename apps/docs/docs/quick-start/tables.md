@@ -17,9 +17,9 @@ Tables help you organize data, making it easier to read and understand. You can 
 
 **To create a new table**, go to your notebook, click the `+` button next to an empty line and select `Table` from the menu, or you can open the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys`, and press `enter`.
 
-1. **Add formulas to a table**: You can add formulas to a table by clicking on any cell and starting with the equals sign (=). Alternatively, you can formulas to a column clicking on the column `▼` and add selecting `Formula`.
+1. **Add formulas to a table**: You can add formulas to a table by clicking on any cell and starting with the equals sign (=). Alternatively, you can add formulas to a column clicking on the column `▼` and add selecting `Formula`.
 
-2. **Add units to table values**: To add units to table values, you can simply include them as text in the cell. For example, you can enter "10 cm" or "5 kg" in a cell to indicate a length or weight measurement. Alternatively, you can format the column to display units by clicking on the column `▼` and add your unit on the `add custom` field.
+2. **Add units to table values**: To add units to table values, you can simply include them as text in the cell. For example, you can enter "$10" or "5oz" in a cell to indicate a length or weight measurement. Alternatively, you can format the column to display units by clicking on the column `▼` and add your unit on the `add custom` field.
 
 3. **Update the table name and column names**: Once you have created your table, it will be assigned a default name (Table1, Table2, etc.) which you can update by replacing the old name on the top left of the table. You can also update column names by clicking on the old name and picking a new one.
 
