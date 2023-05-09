@@ -9,9 +9,10 @@ const deriveTableExpressionRef = (
 ): { tableRef: string; otherRefs: string[] } | undefined => {
   if (node.type !== 'function-call') return;
 
-  const [funcRef, argList] = node.args;
-  // We should really be using this to get some function that works out what the correct return value is
-  const funcName = getIdentifierString(funcRef);
+  const [, argList] = node.args;
+  // It just so happens that all table-returning functions currently return a table with the same
+  // type as their first arg, but this might not always be the case. Really we need a more systematic
+  // approach to deciding which arg to use as the table's type.
   const firstArg = argList.args[0];
   if (firstArg.type !== 'ref') return;
   const firstArgRefString = getIdentifierString(firstArg);

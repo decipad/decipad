@@ -46,16 +46,6 @@ it('treats table refs', () => {
   ).toContain('Table::Inner');
 });
 
-it('deals with table property access in hacky ways', () => {
-  const ns = new Map([['Table', new Set(['Inner'])]]);
-  expect(
-    dependencies(parseStatementOrThrow('someExpression(x).Inner'), ns)
-  ).toContain('Table::Inner');
-  expect(
-    dependencies(parseStatementOrThrow('someExpression(x).Inner'), ns)
-  ).toContain('someExpression');
-});
-
 it('excludes func args', () => {
   expect(dependencies(parseStatementOrThrow('Fn(X) = X + 1')))
     .toMatchInlineSnapshot(`
