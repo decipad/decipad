@@ -1,6 +1,5 @@
 import { Result } from '@decipad/computer';
-import {
-  ELEMENT_LIVE_DATASET,
+import type {
   LiveConnectionElement,
   LiveDataSetElement,
   LiveQueryElement,
@@ -33,7 +32,7 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
 }) => {
   return isDatabaseConnection(element) ? (
     <DatabaseConnection result={result} />
-  ) : element.type !== ELEMENT_LIVE_DATASET && showLiveQueryResults ? (
+  ) : element.type !== 'live-dataset' && showLiveQueryResults ? (
     result && (
       <div css={css(code)}>
         <CodeResult
