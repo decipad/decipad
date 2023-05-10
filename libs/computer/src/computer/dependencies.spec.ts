@@ -12,7 +12,7 @@ it('Finds variables depended upon by a statement', () => {
   `);
 });
 
-it.only('Finds variables depended upon by a coulumn assignment', () => {
+it('Finds variables depended upon by a coulumn assignment', () => {
   expect(dependencies(parseStatementOrThrow('Table1.Col1 = 1')))
     .toMatchInlineSnapshot(`
       Array [
