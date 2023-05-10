@@ -5,6 +5,7 @@ import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { getNode, isElement } from '@udecode/plate';
+import { AutocompleteName } from '@decipad/computer';
 
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { cssVar, smallDesktopLandscapeQuery } from '@decipad/ui';
@@ -16,7 +17,6 @@ import { useOnDragEnd } from '../utils/useDnd';
 
 import Insert from './Insert/Insert';
 import Modelling from './Modelling/Modelling';
-import { AutocompleteName } from '@decipad/computer';
 
 const catalogDebounceTimeMs: number = 1_000;
 
