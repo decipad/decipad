@@ -58,11 +58,11 @@ export const createProgramFromMultipleStatements = (
         }}`;
         const reassginmentVarBlock: ProgramBlock = {
           type: 'identified-block',
-          id: String(index) + '_hack',
+          id: `${String(index)}_hack`,
           source: '',
           block: {
             ...astNode('block', reassignmentVarStatement),
-            id: String(index) + '_hack',
+            id: `${String(index)}_hack`,
           },
         };
         return [programBlock, reassginmentVarBlock];

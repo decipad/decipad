@@ -1,5 +1,6 @@
 /* istanbul ignore file */
 import { formatError, formatResult } from '@decipad/format';
+import { maxBy } from 'lodash';
 import {
   deserializeType,
   materializeOneResult,
@@ -14,7 +15,6 @@ import {
   NotebookResults,
 } from '.';
 import { createProgramFromMultipleStatements } from './computer/parseUtils';
-import { maxBy } from 'lodash';
 
 type EvaluatedDoc = string | { crash: string };
 
@@ -23,7 +23,7 @@ const DEFAULT_LOCALE = 'en-US';
 export const getMaxIdObject = (
   objects: Readonly<IdentifiedError | IdentifiedResult>[]
 ): Readonly<IdentifiedError | IdentifiedResult> | undefined => {
-  return maxBy(objects, (obj) => parseInt(obj.id.split('_')[0]));
+  return maxBy(objects, (obj) => Number(obj.id.split('_')[0]));
 };
 
 async function resultFromComputerResult(
