@@ -7,9 +7,9 @@ import { buildType as t } from '../../type';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
-it('knows whether a range contains a value', () => {
+it('knows whether a range contains a value', async () => {
   expect(
-    operators.contains.fnValues?.(
+    await operators.contains.fnValues?.(
       [new Range({ start: fromJS(1), end: fromJS(2) }), fromJS(1)],
       [t.range(t.number()), t.number()]
     )
@@ -20,7 +20,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    operators.contains.fnValues?.(
+    await operators.contains.fnValues?.(
       [new Range({ start: fromJS(1), end: fromJS(2) }), fromJS(3)],
       [t.range(t.number()), t.number()]
     )
@@ -31,7 +31,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    operators.contains.fnValues?.(
+    await operators.contains.fnValues?.(
       [
         LanguageDate.fromDateAndSpecificity(
           parseUTCDate('2021-01-01'),
@@ -48,7 +48,7 @@ it('knows whether a range contains a value', () => {
   `);
 
   expect(
-    operators.contains.fnValues?.(
+    await operators.contains.fnValues?.(
       [
         LanguageDate.fromDateAndSpecificity(parseUTCDate('2021-01-01'), 'day'),
         LanguageDate.fromDateAndSpecificity(

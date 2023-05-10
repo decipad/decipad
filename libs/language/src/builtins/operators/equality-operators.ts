@@ -10,10 +10,10 @@ const isEqual = (a: any, b: any) => {
   return compare(a, b) === 0;
 };
 
-const equalityFunctor: BuiltinSpec['functor'] = ([a, b]) => {
-  const isUnknown = Type.either(
-    a.isNothing().mapType(() => t.boolean()),
-    b.isNothing().mapType(() => t.boolean())
+const equalityFunctor: BuiltinSpec['functor'] = async ([a, b]) => {
+  const isUnknown = await Type.either(
+    (await a.isNothing()).mapType(() => t.boolean()),
+    (await b.isNothing()).mapType(() => t.boolean())
   );
   if (!isUnknown.errorCause) {
     return isUnknown;

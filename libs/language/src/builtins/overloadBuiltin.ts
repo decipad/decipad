@@ -1,4 +1,5 @@
 import { getDefined } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
 import { BuiltinSpec } from './interfaces';
 import { InferError, Type, buildType as t } from '../type';
 import {
@@ -25,13 +26,16 @@ export type OverloadTypeName =
 export type OverloadedBuiltinSpec =
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value;
-      functor: (types: Type[], values?: AST.Expression[]) => Type;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
+      functor: (
+        types: Type[],
+        values?: AST.Expression[]
+      ) => Type | Promise<Type>;
       functionSignature?: undefined;
     }
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
       functor?: undefined;
       functionSignature: string;
     };
@@ -52,7 +56,7 @@ export const overloadBuiltin = (
   const getOverload = (types: Type[]): OverloadedBuiltinSpec | undefined =>
     byArgTypes.get(getArgTypeKey(types));
 
-  const fnValues = (values: Value[], types?: Type[]) => {
+  const fnValues = async (values: Value[], types?: Type[]): Promise<Value> => {
     if (values.find(isUnknownValue)) {
       return UnknownValue;
     }
@@ -67,7 +71,7 @@ export const overloadBuiltin = (
     return overload.fnValues(values, types);
   };
 
-  const functor = (types: Type[]) => {
+  const functor = async (types: Type[]): Promise<Type> => {
     const argTypeNames = types.map(getOverloadedTypeFromType);
     const overload = byArgTypes.get(argTypesKey(argTypeNames));
 
