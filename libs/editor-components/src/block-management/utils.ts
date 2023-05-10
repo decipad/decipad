@@ -18,6 +18,7 @@ const utils = {
             c.id = nanoid();
           }
         }
+        break;
       }
     }
     return newElement;
