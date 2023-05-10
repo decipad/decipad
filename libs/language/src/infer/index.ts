@@ -31,7 +31,12 @@ export { makeContext, logRetrievedName };
 export type { Context };
 
 export const linkToAST = (node: Writable<AST.Node>, type: Type) => {
-  node.inferredType = type;
+  try {
+    node.inferredType = type;
+  } catch (err) {
+    console.error(`Error setting inferred type on node of type ${node.type}`);
+    throw err;
+  }
 
   if (type.errorCause != null && type.node == null) {
     return type.inNode(node);
@@ -65,6 +70,7 @@ export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
   async (ctx: Context, expr: Writable<AST.Expression>): Promise<Type> => {
+    console.log('inferExpression', expr.type);
     switch (expr.type) {
       case 'noop': {
         return t.nothing();
@@ -250,6 +256,7 @@ const inferStatementInternal = wrap(
     /* Mutable! */ ctx: Context,
     statement: AST.Statement
   ): Promise<Type> => {
+    console.log('inferStatementInternal', statement.type);
     switch (statement.type) {
       case 'assign': {
         const [nName, nValue] = statement.args;

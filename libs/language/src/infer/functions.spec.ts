@@ -15,7 +15,7 @@ describe('function inference', () => {
     ).toEqual(t.boolean());
   });
 
-  it('cannot infinitely recurse', async () => {
+  it.only('cannot infinitely recurse', async () => {
     const selfReferringProgram = [
       block(funcDef('Fn', ['A'], c('Fn', l(true)))),
       block(assign('Error', c('Fn', l(true)))),
