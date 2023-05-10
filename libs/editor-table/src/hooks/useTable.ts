@@ -3,10 +3,10 @@ import {
   TableElement,
   TableHeaderElement,
 } from '@decipad/editor-types';
-import { useEditorSelector } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/react-contexts';
 import { ELEMENT_TABLE, findNode, getNodeString } from '@udecode/plate';
 import { isElementOfType } from '@decipad/editor-utils';
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import { useColumnsInferredTypes } from './useColumnsInferredTypes';
 
 export interface TableColumn {
@@ -31,7 +31,9 @@ const defaultTableInfo: TableInfo = {
 
 export const useTable = (el: TableElement): TableInfo => {
   const columnTypes = useColumnsInferredTypes(el);
-  return useEditorSelector(
+  const [tableInfo, setTableInfo] = useState<TableInfo>(defaultTableInfo);
+  useEditorChange(
+    setTableInfo,
     useCallback(
       (editor) => {
         const entry = findNode(editor, { match: { id: el.id } });
@@ -57,4 +59,5 @@ export const useTable = (el: TableElement): TableInfo => {
       [columnTypes, el.id]
     )
   );
+  return tableInfo;
 };
