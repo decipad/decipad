@@ -6,7 +6,7 @@ import { applyUpdate, Doc, mergeUpdates } from 'yjs';
 
 export const snapshot = async (
   notebookId: string
-): Promise<{ data: Buffer; version: string }> => {
+): Promise<{ data: Buffer; version: string; value: Document }> => {
   const data = await tables();
 
   const updates: Buffer[] = [];
@@ -28,9 +28,11 @@ export const snapshot = async (
   if (mergedUpdates.length) {
     applyUpdate(doc, mergedUpdates);
   }
-  const canonicalizedObj = canonicalize(toSlateDoc(doc.getArray()));
+  const value = { children: toSlateDoc(doc.getArray()) };
+  const canonicalizedObj = canonicalize(value);
 
   return {
+    value,
     data: Buffer.from(mergedUpdates),
     version: md5(canonicalizedObj),
   };

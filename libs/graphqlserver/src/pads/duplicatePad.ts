@@ -5,6 +5,7 @@ import {
   duplicate as duplicateSharedDoc,
   importNotebookContent,
   duplicateNotebookAttachments,
+  snapshot,
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
@@ -17,7 +18,7 @@ export const duplicatePad = async (
   {
     id,
     targetWorkspace,
-    document,
+    document: _document,
   }: { id: ID; targetWorkspace?: string; document?: string },
   context: GraphqlContext
 ): Promise<Pad> => {
@@ -59,6 +60,9 @@ export const duplicatePad = async (
     previousPad.id,
     clonedPad.id
   );
+
+  const document =
+    _document != null ? _document : JSON.stringify((await snapshot(id)).value);
 
   if (document) {
     return importNotebookContent({
