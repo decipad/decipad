@@ -4,7 +4,7 @@ import {
   UseEditorChangeOptions,
 } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 
 export const useNodeText = (
   node: MyNode,
@@ -13,7 +13,11 @@ export const useNodeText = (
   const [text, setText] = useState<string | undefined>(() =>
     getNodeString(node)
   );
-  useEditorChange(setText, () => getNodeString(node), options);
+  useEditorChange(
+    setText,
+    useCallback(() => getNodeString(node), [node]),
+    options
+  );
 
   return text;
 };
