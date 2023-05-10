@@ -95,7 +95,6 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
         computer.pushCompute({
           program: createProgramFromMultipleStatements(code),
         });
-        console.log(createProgramFromMultipleStatements(code));
       } catch (err) {
         // eslint-disable-next-line no-console
         console.error(err);
