@@ -3,6 +3,7 @@ import {
   NumberCatalog,
   BlockLengthSynchronizationProvider,
 } from '@decipad/editor-components';
+import { AddConnection } from '@decipad/editor-database';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
@@ -130,6 +131,7 @@ export const Editor = (props: EditorProps) => {
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
+                    <AddConnection />
                     <NotebookState
                       isSavedRemotely={isSavedRemotely}
                       isNewNotebook={!!isNewNotebook}

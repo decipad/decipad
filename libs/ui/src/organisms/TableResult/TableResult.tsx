@@ -1,4 +1,4 @@
-import { useState, useMemo, FC } from 'react';
+import { useMemo, FC } from 'react';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { PaginationControl, Table } from '..';
@@ -14,6 +14,8 @@ import {
 import { TableColumnHeader } from '../TableColumnHeader/TableColumnHeader';
 import { TableResultCell } from './TableResultCell';
 import { cssVar, p13Regular } from '../../primitives';
+import { usePagination } from '../../utils/usePagination';
+import { useMaterializedResult } from '../../hooks/useMaterializedResult';
 
 const MAX_ROWS_PER_PAGE = 10;
 
@@ -42,9 +44,13 @@ const footerRowStyles = css({
   backgroundColor: cssVar('tableFooterBackgroundColor'),
 });
 
-export const TableResult = ({
+type TableResultProps =
+  | CodeResultProps<'table'>
+  | CodeResultProps<'materialized-table'>;
+
+export const TableResult: FC<TableResultProps> = ({
   parentType,
-  type: _type,
+  type,
   value: _value,
   onDragStartCell,
   onDragEnd,
@@ -53,41 +59,32 @@ export const TableResult = ({
   firstTableRowControls,
   onChangeColumnType,
   element,
-}: CodeResultProps<'table'>): ReturnType<FC> => {
-  const result = useMemo(
-    () => ({ type: _type, value: _value }),
-    [_type, _value]
-  );
+}) => {
+  const value = useMaterializedResult(_value) as
+    | undefined
+    | CodeResultProps<'materialized-table'>['value'];
 
-  const { type, value } = result;
+  const allowsForLookup =
+    type.columnTypes && type.columnTypes[0]?.kind === 'string';
 
-  const { columnNames, columnTypes } = type;
-
-  const allowsForLookup = columnTypes && columnTypes[0]?.kind === 'string';
-
-  if (value.length !== columnNames.length) {
-    throw new Error(
-      `There are ${columnNames.length} column names. Expected values for ${columnNames.length} columns, but received values for ${value.length} columns.`
-    );
-  }
-
-  const tableLength = value.at(0)?.length;
+  const tableLength = value?.at(0)?.length ?? 0;
 
   const isNested = useMemo(() => isTabularType(parentType), [parentType]);
 
-  // pagination
-  const [page, setPage] = useState(1);
-  const totalRowCount = useMemo(() => value[0]?.length, [value]);
-  const rowOffset = useMemo(() => (page - 1) * MAX_ROWS_PER_PAGE, [page]);
-  const presentRowCount = Math.min(
-    totalRowCount - rowOffset,
-    MAX_ROWS_PER_PAGE
-  );
-  const valuesForPage = useMemo(
-    () =>
-      value.map((col) => col.slice(rowOffset, rowOffset + MAX_ROWS_PER_PAGE)),
-    [rowOffset, value]
-  );
+  if (
+    value &&
+    (!Array.isArray(value) ||
+      !(value as Array<unknown>).every((col: unknown) => Array.isArray(col)))
+  ) {
+    console.error(value);
+    throw new Error('invalid table value');
+  }
+
+  const { page, offset, presentRowCount, valuesForPage, setPage } =
+    usePagination({
+      all: value,
+      maxRowsPerPage: MAX_ROWS_PER_PAGE,
+    });
 
   if (tableLength == null) {
     return null;
@@ -114,11 +111,11 @@ export const TableResult = ({
         isLiveResult={isLiveResult}
         head={
           <TableHeaderRow readOnly={!isLiveResult}>
-            {columnNames?.map((columnName, index) =>
+            {type.columnNames?.map((columnName, index) =>
               isLiveResult ? (
                 <TableColumnHeader
                   key={index}
-                  type={toTableHeaderType(columnTypes[index])}
+                  type={toTableHeaderType(type.columnTypes[index])}
                   isFirst={index === 0}
                   isForImportedColumn={isLiveResult}
                   onChangeColumnType={(columnType) =>
@@ -129,7 +126,7 @@ export const TableResult = ({
                 </TableColumnHeader>
               ) : (
                 <TableHeader
-                  type={toTableHeaderType(columnTypes[index])}
+                  type={toTableHeaderType(type.columnTypes[index])}
                   key={index}
                   isEditable={false}
                   showIcon={isLiveResult}
@@ -142,62 +139,63 @@ export const TableResult = ({
         }
         body={
           <>
-            {Array.from({ length: presentRowCount }, (_, rowIndex) => (
-              <TableRow
-                key={rowIndex}
-                readOnly={!isLiveResult || rowIndex > 0}
-                tableCellControls={
-                  (isLiveResult && rowIndex === 0 && firstTableRowControls) ||
-                  (isLiveResult && <th></th>) ||
-                  false
-                }
-              >
-                {isLiveResult && rowIndex > 0 && (
-                  <th css={liveTableEmptyCellStyles}></th>
-                )}
-                {valuesForPage.map((column, colIndex) => (
-                  <TableResultCell
-                    key={colIndex}
-                    cellValue={column[rowIndex]}
-                    colIndex={colIndex}
-                    isLiveResult={isLiveResult}
-                    allowsForLookup={allowsForLookup}
-                    onDragStartCell={onDragStartCell}
-                    onDragEnd={onDragEnd}
-                    tableType={type}
-                    columnName={columnNames[colIndex]}
-                    columnType={columnTypes[colIndex]}
-                    value={value[0][rowIndex] as string}
-                    element={element}
-                    tooltip={tooltip}
-                  />
-                ))}
-              </TableRow>
-            ))}
+            {value &&
+              Array.from({ length: presentRowCount }, (_, rowIndex) => (
+                <TableRow
+                  key={rowIndex}
+                  readOnly={!isLiveResult || rowIndex > 0}
+                  tableCellControls={
+                    (isLiveResult && rowIndex === 0 && firstTableRowControls) ||
+                    (isLiveResult && <th></th>) ||
+                    false
+                  }
+                >
+                  {isLiveResult && rowIndex > 0 && (
+                    <th css={liveTableEmptyCellStyles}></th>
+                  )}
+                  {valuesForPage.map((column, colIndex) => (
+                    <TableResultCell
+                      key={colIndex}
+                      cellValue={column[rowIndex]}
+                      colIndex={colIndex}
+                      isLiveResult={isLiveResult}
+                      allowsForLookup={allowsForLookup}
+                      onDragStartCell={onDragStartCell}
+                      onDragEnd={onDragEnd}
+                      tableType={type}
+                      columnName={type.columnNames[colIndex]}
+                      columnType={type.columnTypes[colIndex]}
+                      value={value[0][rowIndex] as string}
+                      element={element}
+                      tooltip={tooltip}
+                    />
+                  ))}
+                </TableRow>
+              ))}
           </>
         }
         footer={
-          totalRowCount > MAX_ROWS_PER_PAGE && (
+          tableLength > MAX_ROWS_PER_PAGE && (
             <TableRow
               key="pagination"
               readOnly={true}
               tableCellControls={false}
             >
-              <th></th>
+              {isLiveResult && <th></th>}
               <td
                 css={[paginationControlWrapperTdStyles, footerRowStyles]}
-                colSpan={columnNames.length}
+                colSpan={type.columnNames.length}
               >
                 <PaginationControl
                   page={page}
                   onPageChange={setPage}
                   startAt={1}
-                  maxPages={Math.ceil(totalRowCount / MAX_ROWS_PER_PAGE)}
+                  maxPages={Math.ceil(tableLength / MAX_ROWS_PER_PAGE)}
                 >
                   <span css={pageDescriptionStyles}>
-                    {totalRowCount} {pluralize('row', totalRowCount)}
-                    {`, previewing rows ${rowOffset + 1} to ${
-                      rowOffset + presentRowCount
+                    {tableLength} {pluralize('row', tableLength)}
+                    {`, previewing rows ${offset + 1} to ${
+                      offset + presentRowCount
                     }`}
                   </span>
                 </PaginationControl>

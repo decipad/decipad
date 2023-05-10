@@ -12,7 +12,7 @@ const toColumnOriented = (rowOrientedData: SpreadsheetValue[][]): Sheet => {
   };
 };
 
-export const importFromCsv = async (
+export const importFromCsv = (
   computer: Computer,
   source: string,
   options: ImportOptions
@@ -22,7 +22,7 @@ export const importFromCsv = async (
     const parser = parseCSV({
       cast: true,
       trim: true,
-      delimiter: [',', ';'],
+      delimiter: options.delimiter ?? [',', ';'],
       relax_quotes: true,
       relax_column_count: true,
       skip_empty_lines: true,
@@ -36,12 +36,12 @@ export const importFromCsv = async (
         }
       }
     });
-    parser.once('end', () => {
+    parser.once('end', async () => {
       isDone = true;
       try {
         const sheet = trimSheet(toColumnOriented(data));
         resolve(
-          inferTable(computer, sheet, {
+          await inferTable(computer, sheet, {
             ...options,
             doNotTryExpressionNumbersParse: true,
           })

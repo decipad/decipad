@@ -13,6 +13,7 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import { materializeImportResult } from './utils/materializeImportResult';
 
 setErrorReporter((err) => {
   console.error('Error caught on computer', err);
@@ -51,7 +52,7 @@ const reply = async (
   } else {
     await rpc.call('notify', {
       subscriptionId,
-      newResponse,
+      newResponse: newResponse && (await materializeImportResult(newResponse)),
     });
   }
 };
@@ -69,6 +70,7 @@ const tryImportHere = async (
   const sub = subscriptions.get(subscriptionId);
   if (sub) {
     try {
+      sub.notify({ loading: true });
       const results = await tryImport(
         {
           computer,
@@ -81,6 +83,7 @@ const tryImportHere = async (
           columnTypeCoercions: sub.params.columnTypeCoercions,
           maxCellCount: sub.params.maxCellCount,
           jsonPath: sub.params.jsonPath,
+          delimiter: sub.params.delimiter,
         }
       );
       for (const result of results) {
@@ -103,7 +106,7 @@ const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
   if (sub) {
     setTimeout(
       () => tryImportHere(computer, subscriptionId),
-      (sub.params.pollIntervalSeconds || 30) * 1000
+      (sub.params.pollIntervalSeconds || 60) * 1000
     );
   }
 };
@@ -236,7 +239,7 @@ const subscribe = async (params: SubscribeParams) => {
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
-rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+rpc.expose<UnsubscribeParams>('unsubscribe', ({ subscriptionId }) => {
   unsubscribe(subscriptionId);
 });
 

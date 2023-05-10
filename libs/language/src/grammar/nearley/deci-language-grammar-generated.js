@@ -248,6 +248,13 @@ const implicitMultHandler = (d, _l, reject) => {
     }
   }
 
+  // also things like `2 -1`
+  if (right.type === 'literal') {
+    if (right.args[0] === 'number' && right.args[1].s == -1) {
+      return reject;
+    }
+  }
+
   return addArrayLoc(
     {
       type: 'function-call',
@@ -808,6 +815,24 @@ let ParserRules = [
     symbols: [
       tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
       '_',
+      tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
+    ],
+    postprocess: (d) => {
+      return addLoc(
+        {
+          type: 'date',
+          args: [],
+        },
+        d[0],
+        d[4]
+      );
+    },
+  },
+  {
+    name: 'date',
+    symbols: [
+      tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
+      '_',
       'dateInner',
       '_',
       tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
@@ -816,7 +841,7 @@ let ParserRules = [
       return addLoc(
         {
           type: 'date',
-          args: joinDateParts(d[2]),
+          args: d[2] ? joinDateParts(d[2]) : [],
         },
         d[0],
         d[4]

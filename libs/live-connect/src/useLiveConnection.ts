@@ -1,10 +1,19 @@
 import { useCallback, useEffect, Context } from 'react';
-import { astNode, Computer, ProgramBlock, Result } from '@decipad/computer';
-import { zip } from '@decipad/utils';
-import { buildType, deserializeType, serializeType } from '@decipad/language';
+import {
+  astNode,
+  buildType,
+  deserializeType,
+  materializeResult,
+  serializeType,
+  Result,
+  isTableResult,
+} from '@decipad/computer';
+import type { Computer, ProgramBlock } from '@decipad/computer';
+import { PromiseOrType, zip } from '@decipad/utils';
 import {
   ColIndex,
   ImportElementSource,
+  LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
 import { ImportResult } from '@decipad/import';
@@ -19,7 +28,7 @@ import { useLiveConnectionAuth } from './useLiveConnectionAuth';
 
 export interface LiveConnectionResult {
   error?: Error;
-  result?: ImportResult;
+  result: ImportResult;
   retry: () => void;
   authenticate: () => void;
 }
@@ -36,8 +45,10 @@ export interface LiveConnectionProps {
   maxCellCount: number;
   deleted: boolean;
   jsonPath?: string;
+  delimiter?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
-  beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
+  beforeAuthenticate: (source: ExternalDataSource) => PromiseOrType<void>;
+  liveQuery?: LiveQueryElement;
 }
 
 export const useLiveConnection = (
@@ -54,8 +65,10 @@ export const useLiveConnection = (
     maxCellCount,
     deleted,
     jsonPath: _jsonPath,
+    delimiter,
     beforeAuthenticate,
     externalDataSourceContext,
+    liveQuery,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const [jsonPath] = useDebounce(_jsonPath, 2000);
@@ -70,17 +83,28 @@ export const useLiveConnection = (
     options,
     source,
     jsonPath,
+    delimiter,
     useFirstRowAsHeader,
     columnTypeCoercions,
     maxCellCount,
+    liveQuery,
   });
 
   const [result, clearCache] = useCache<ImportResult | undefined>({
     blockId,
     deleted,
     value: liveConnectionResult,
+    serialize: useCallback(
+      async (importRes: ImportResult | undefined) =>
+        importRes && {
+          ...importRes,
+          result:
+            importRes.result && (await materializeResult(importRes.result)),
+        },
+      []
+    ),
     deserialize: useCallback(
-      (importRes) =>
+      (importRes: ImportResult | undefined) =>
         importRes && {
           ...importRes,
           result: deserializeResult(importRes.result),
@@ -91,12 +115,16 @@ export const useLiveConnection = (
 
   useEffect(() => {
     const computerResult = result?.result;
-    pushTableResultToComputer(computer, blockId, variableName, computerResult);
-  }, [blockId, computer, variableName, result]);
+    if (!computerResult) {
+      pushPendingResultToComputer(computer, blockId, variableName);
+    } else {
+      pushResultToComputer(computer, blockId, variableName, computerResult);
+    }
+  }, [blockId, computer, result, variableName]);
 
   useEffect(() => {
     return () => {
-      pushTableResultToComputer(computer, blockId, variableName, undefined);
+      pushResultToComputer(computer, blockId, variableName, undefined);
     };
   }, [computer, blockId, variableName]);
 
@@ -113,77 +141,159 @@ export const useLiveConnection = (
     beforeAuthenticate,
   });
 
-  return { error, result, retry: clearCacheAndRetry, authenticate };
+  return {
+    error,
+    result: {
+      ...result,
+      ...liveConnectionResult,
+      result:
+        result?.result != null || liveConnectionResult?.result != null
+          ? ({
+              ...result?.result,
+              ...liveConnectionResult?.result,
+            } as Result.Result)
+          : undefined,
+      loading: liveConnectionResult?.loading || result?.loading || false,
+    },
+    retry: clearCacheAndRetry,
+    authenticate,
+  };
 };
 
+function pushPendingResultToComputer(
+  computer: Computer,
+  blockId: string,
+  variableName: string
+) {
+  computer.pushExternalDataUpdate(blockId, [
+    [
+      blockId,
+      {
+        type: {
+          kind: 'pending',
+        },
+        value: Result.Unknown,
+      },
+    ],
+  ]);
+  computer.pushExtraProgramBlocks(blockId, [
+    {
+      type: 'identified-block',
+      id: blockId,
+      block: {
+        id: blockId,
+        type: 'block',
+        args: [
+          astNode(
+            'assign',
+            astNode('def', variableName),
+            astNode('externalref', blockId)
+          ),
+        ],
+      },
+    },
+  ]);
+}
+
 /** Inject a table into the computer so the rest of the notebook can read it */
-export function pushTableResultToComputer(
+export function pushResultToComputer(
   computer: Computer,
   blockId: string,
   variableName: string,
   computerResult: Result.Result | undefined
 ) {
   if (
+    computerResult?.type &&
     computerResult?.value != null &&
-    typeof computerResult.value !== 'symbol' &&
-    computerResult?.type.kind === 'table'
+    typeof computerResult.value !== 'symbol'
   ) {
-    const { type, value } = computerResult as Result.Result<'table'>;
+    if (isTableResult(computerResult)) {
+      const { type, value } = computerResult as Result.Result<
+        'table' | 'materialized-table'
+      >;
 
-    const externalDatas = [] as [string, Result.Result][];
-    const programBlocks: ProgramBlock[] = [
-      // Table = {}
-      {
-        type: 'identified-block',
-        id: blockId,
-        block: {
-          id: blockId,
-          type: 'block',
-          args: [astNode('table', astNode('tabledef', variableName))],
-        },
-        definesVariable: variableName,
-      },
-    ];
-
-    for (const [index, [colName, colType]] of zip(
-      type.columnNames,
-      type.columnTypes
-    ).entries()) {
-      const dataRef = `${blockId}--${index}`;
-
-      // Table.Column = {Data}
-      programBlocks.push({
-        type: 'identified-block',
-        id: dataRef,
-        block: {
-          id: dataRef,
-          type: 'block',
-          args: [
-            astNode(
-              'table-column-assign',
-              astNode('tablepartialdef', variableName),
-              astNode('coldef', colName),
-              astNode('externalref', dataRef)
-            ),
-          ],
-        },
-        definesTableColumn: [variableName, colName],
-      });
-
-      // the {Data} for the thing above
-      externalDatas.push([
-        dataRef,
+      const externalDatas = [] as [string, Result.Result][];
+      const programBlocks: ProgramBlock[] = [
+        // Table = {}
         {
-          type: serializeType(
-            buildType.column(deserializeType(colType), variableName, index)
-          ),
-          value: value[index],
+          type: 'identified-block',
+          id: blockId,
+          block: {
+            id: blockId,
+            type: 'block',
+            args: [astNode('table', astNode('tabledef', variableName))],
+          },
+          definesVariable: variableName,
+        },
+      ];
+
+      for (const [index, [colName, colType]] of zip(
+        type.columnNames,
+        type.columnTypes
+      ).entries()) {
+        const dataRef = `${blockId}--${index}`;
+
+        // Table.Column = {Data}
+        programBlocks.push({
+          type: 'identified-block',
+          id: dataRef,
+          block: {
+            id: dataRef,
+            type: 'block',
+            args: [
+              astNode(
+                'table-column-assign',
+                astNode('tablepartialdef', variableName),
+                astNode('coldef', colName),
+                astNode('externalref', dataRef)
+              ),
+            ],
+          },
+          definesTableColumn: [variableName, colName],
+        });
+
+        // the {Data} for the thing above
+        externalDatas.push([
+          dataRef,
+          {
+            type: serializeType(
+              buildType.column(deserializeType(colType), variableName, index)
+            ),
+            value: value[index],
+          },
+        ]);
+      }
+
+      computer.pushExternalDataUpdate(blockId, externalDatas);
+      computer.pushExtraProgramBlocks(blockId, programBlocks);
+    } else {
+      computer.pushExternalDataUpdate(blockId, [
+        [
+          blockId,
+          {
+            type: serializeType(computerResult.type),
+            value: computerResult.value,
+          },
+        ],
+      ]);
+      computer.pushExtraProgramBlocks(blockId, [
+        {
+          type: 'identified-block',
+          id: blockId,
+          block: {
+            id: blockId,
+            type: 'block',
+            args: [
+              astNode(
+                'assign',
+                astNode('def', variableName),
+                astNode('externalref', blockId)
+              ),
+            ],
+          },
         },
       ]);
     }
-
-    computer.pushExternalDataUpdate(blockId, externalDatas);
-    computer.pushExtraProgramBlocks(blockId, programBlocks);
   } else {
     computer.pushExternalDataDelete(blockId);
     computer.pushExtraProgramBlocksDelete(blockId);

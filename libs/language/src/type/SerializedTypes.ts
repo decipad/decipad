@@ -14,8 +14,19 @@ export type Column = {
   readonly indexedBy: string | null;
   readonly cellType: SerializedType;
 } & Common;
+export type MaterializedColumn = {
+  readonly kind: 'materialized-column';
+  readonly indexedBy: string | null;
+  readonly cellType: SerializedType;
+} & Common;
 export type Table = {
   readonly kind: 'table';
+  readonly indexName: string | null;
+  readonly columnTypes: SerializedType[];
+  readonly columnNames: string[];
+} & Common;
+export type MaterializedTable = {
+  readonly kind: 'materialized-table';
   readonly indexName: string | null;
   readonly columnTypes: SerializedType[];
   readonly columnNames: string[];
@@ -55,6 +66,7 @@ export type Range = {
 // Oddball
 export type Nothing = { readonly kind: 'nothing' } & Common; // No-op
 export type Anything = { readonly kind: 'anything' } & Common; // Top type
+export type Pending = { readonly kind: 'pending' } & Common; // Top type
 export type Function = {
   readonly kind: 'function';
   readonly name: string;

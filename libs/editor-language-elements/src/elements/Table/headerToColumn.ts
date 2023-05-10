@@ -16,6 +16,7 @@ import {
   getNullReplacementValue,
 } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate';
+import { PromiseOrType } from '@decipad/utils';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleError } from './common';
@@ -143,15 +144,12 @@ const dataColumnToColumn = async ({
 
   const columnType =
     !th.cellType || th.cellType.kind === 'anything'
-      ? inferColumn(computer, cellTexts, { userType: th.cellType })
+      ? await inferColumn(computer, cellTexts, { userType: th.cellType })
       : th.cellType;
 
   const items = await Promise.all(
     cellTexts.map(async (text, index) => {
       let parsed = await parseCell(computer, columnType, text);
-      if (!parsed) {
-        errors.push(simpleError(cellIds[index], `Invalid ${columnType.kind}`));
-      }
       if (parsed instanceof Error) {
         errors.push(simpleError(cellIds[index], parsed.message));
         parsed = null;
@@ -163,6 +161,7 @@ const dataColumnToColumn = async ({
     })
   );
   const expression = astColumn(...items);
+
   return {
     expression,
     errors,
@@ -171,9 +170,9 @@ const dataColumnToColumn = async ({
   };
 };
 
-export const headerToColumn = async (
+export const headerToColumn = (
   props: HeaderToColumnProps
-): Promise<ColumnParseReturn> => {
+): PromiseOrType<ColumnParseReturn> => {
   const { th, dataRows } = props;
   const { cellType } = th;
   return cellType.kind === 'table-formula'

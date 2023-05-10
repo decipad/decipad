@@ -1,15 +1,16 @@
-import { Computer, Result } from '@decipad/computer';
+import { Computer, Result, isColumn } from '@decipad/computer';
 import type { ImportOptions } from './import';
 import { importFromArrow } from './importFromArrow';
 import { importFromCsv } from './importFromCsv';
 import { importFromUnknownJson } from './importFromUnknownJson';
 import { ImportResult } from './types';
+import { sanitizeRawResult } from './utils/sanitizeRawResult';
 
 const unnestOneColumnOneCellIfNecessary = (
   result: Result.Result
 ): Result.Result => {
   if (
-    result.type.kind === 'column' &&
+    isColumn(result.type) &&
     Array.isArray(result.value) &&
     result.value.length === 1
   ) {
@@ -36,7 +37,9 @@ const importFromUnknownResponse = async (
   let rawResult: ImportResult['rawResult'] | undefined;
   let result: Result.Result;
   if (contentType?.startsWith('application/json')) {
-    rawResult = await resp.json();
+    rawResult = sanitizeRawResult(await resp.json()) as
+      | ImportResult['rawResult']
+      | undefined;
     result = importFromUnknownJson(rawResult, options);
   } else if (contentType?.startsWith('text/csv')) {
     rawResult = await resp.text();
@@ -64,6 +67,7 @@ const importFromUnknownResponse = async (
       },
       result: unnestOneColumnOneCellIfNecessary(result),
       rawResult,
+      loading: false,
     },
   ];
 };
@@ -85,7 +89,7 @@ const importFromUnknownUrl = async (
 export const importFromUnknown = async (
   computer: Computer,
   source: URL | Response,
-  options: ImportOptions
+  options: ImportOptions = {}
 ): Promise<ImportResult[]> => {
   if (source instanceof URL) {
     const res = await importFromUnknownUrl(computer, source, options);

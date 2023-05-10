@@ -1,6 +1,11 @@
-import { SerializedTypes, Unit, Result } from '@decipad/computer';
+import {
+  SerializedTypes,
+  Unit,
+  Result,
+  Interpreter,
+  isColumn,
+} from '@decipad/computer';
 import { fromNumber } from '@decipad/number';
-import { OneResult } from 'libs/language/src/result';
 import { getDefined } from '@decipad/utils';
 
 const fixUnit = (unit: Unit[] | undefined | null): Unit[] | null =>
@@ -32,15 +37,24 @@ export const deserializeResult = <T extends Result.Result>(
       } as typeof type;
       break;
     case 'date':
-      if (typeof value !== 'symbol' && typeof value !== 'object') {
-        replaceValue = BigInt(value ?? 0);
+      if (
+        value != null &&
+        typeof value !== 'symbol' &&
+        typeof value !== 'object' &&
+        typeof value !== 'symbol'
+      ) {
+        replaceValue = BigInt(value as string | number | bigint | boolean);
+      } else {
+        replaceValue = Result.Unknown;
       }
       break;
     case 'column':
+    case 'materialized-column':
       if (type.cellType.kind === 'number') {
-        replaceValue = (value as OneResult[])?.map(fromNumber);
+        replaceValue = (value as Result.OneResult[])?.map(fromNumber);
         replaceType = {
           ...type,
+          kind: 'materialized-column',
           cellType: {
             ...type.cellType,
             unit: fixUnit(type.cellType.unit),
@@ -48,14 +62,14 @@ export const deserializeResult = <T extends Result.Result>(
         } as typeof type;
         break;
       }
-      const replacements = (value as OneResult[])?.map((v) =>
+      const replacements = (value as Result.OneResult[])?.map((v) =>
         deserializeResult({
           type: type.cellType,
           value: v,
         })
       );
       replaceValue = replacements?.map((r) => r?.value) as
-        | OneResult
+        | Result.OneResult
         | undefined;
       if (replacements?.length) {
         replaceType = {
@@ -65,22 +79,26 @@ export const deserializeResult = <T extends Result.Result>(
       }
       break;
     case 'table':
+    case 'materialized-table':
       const replacementColumns = type.columnTypes.map((colType, colIndex) => {
         return deserializeResult({
           type: {
-            kind: 'column',
+            kind: 'materialized-column',
             cellType: colType,
-          } as SerializedTypes.Column,
-          value: (value as OneResult[][])?.[colIndex],
+          } as SerializedTypes.MaterializedColumn,
+          value: (value as Interpreter.ResultMaterializedColumn)?.[colIndex],
         });
       });
       replaceType = {
         ...type,
+        kind: 'materialized-table',
         columnTypes: replacementColumns.map((col) =>
-          col?.type.kind === 'column' ? col.type.cellType : undefined
+          isColumn(col?.type) ? col?.type.cellType : undefined
         ) as SerializedTypes.Table['columnTypes'],
       };
-      replaceValue = replacementColumns.map((col) => col?.value) as OneResult;
+      replaceValue = replacementColumns.map(
+        (col) => col?.value
+      ) as Result.OneResult;
   }
   if ((replaceType ?? type) != null || (replaceValue ?? value) != null) {
     return { type: replaceType ?? type, value: replaceValue ?? value } as T;

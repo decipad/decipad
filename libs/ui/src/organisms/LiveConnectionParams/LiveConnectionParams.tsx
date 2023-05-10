@@ -11,19 +11,17 @@ import { MenuItem, TriggerMenuItem } from '../../atoms';
 const wrapperContainerStyles = css({
   marginBottom: '20px',
 });
-
 const buttonStyles = css({
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
   padding: '4px',
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderColor')}`,
+  backgroundColor: cssVar('tintedBackgroundColor'),
+  ':hover, :focus': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
 
 const iconStyles = css({
@@ -42,12 +40,15 @@ const labelStyles = css({
 
 export interface LiveConnectionParamsProps {
   jsonPath: string;
+  delimiter?: string | string[];
   possibleJsonPaths: JsonPath[];
   setJsonPath: (jsonPath: string) => void;
   url: string;
   setUrl: (url: string) => void;
   source?: ImportElementSource;
   setSource: (source: ImportElementSource) => void;
+  setDelimiter: (delimiter: string) => void;
+  isUiIntegration?: boolean;
 }
 
 const sourceTypes: ImportElementSource[] = [
@@ -65,6 +66,8 @@ const sourceTypes: ImportElementSource[] = [
   'mariadb',
 ];
 
+const delimiters = [',', ';'];
+
 export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
   url,
   setUrl,
@@ -73,10 +76,12 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
   jsonPath,
   possibleJsonPaths,
   setJsonPath,
+  delimiter,
+  setDelimiter,
 }) => {
   const [open, setOpen] = useState<boolean>(false);
   const [subMenuOpen, setSubmenuOpen] = useState<
-    'source' | 'jsonPath' | undefined
+    'source' | 'jsonPath' | 'delimiter' | undefined
   >();
   const onChangeOpen = useCallback((newOpen: boolean) => {
     setSubmenuOpen(undefined);
@@ -91,7 +96,7 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
         onChangeOpen={onChangeOpen}
         open={open}
         // Width hard coded to deal with "Monochrome Yellow", the longest color name :(
-        styles={css({ width: '290px' })}
+        styles={css({ width: '300px' })}
         trigger={
           <button css={buttonStyles}>
             <span css={iconStyles}>{<Settings />}</span>
@@ -139,6 +144,29 @@ export const LiveConnectionParams: FC<LiveConnectionParamsProps> = ({
               />
             )}
           </>
+        )}
+        {(!source || source === 'csv') && (
+          <MenuItem>
+            <MenuList
+              onChangeOpen={() => setSubmenuOpen('delimiter')}
+              open={open && subMenuOpen === 'delimiter'}
+              itemTrigger={
+                <TriggerMenuItem>
+                  <span css={labelStyles}>Delimiter</span>
+                </TriggerMenuItem>
+              }
+            >
+              {delimiters.map((delimtierCandidate) => (
+                <MenuItem
+                  key={delimtierCandidate}
+                  selected={delimtierCandidate === delimiter}
+                  onSelect={() => setDelimiter(delimtierCandidate)}
+                >
+                  {delimtierCandidate}
+                </MenuItem>
+              ))}
+            </MenuList>
+          </MenuItem>
         )}
       </MenuList>
     </div>

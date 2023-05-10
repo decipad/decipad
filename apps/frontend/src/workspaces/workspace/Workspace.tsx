@@ -9,6 +9,7 @@ import {
   TColorStatus,
   TopbarPlaceholder,
   DashboardPlaceholder,
+  WorkspaceMembersProps,
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
@@ -31,6 +32,7 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import {
+  useChangeWorkspaceAccessLevelMutation,
   useCreateNotebookMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
@@ -43,7 +45,9 @@ import {
   useMoveNotebookMutation,
   useRenameWorkspaceMutation,
   useSetUsernameMutation,
+  useShareWorkspaceWithEmailMutation,
   useUnarchiveNotebookMutation,
+  useUnshareWorkspaceWithUserMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
   useUpdateSectionAddNotebookMutation,
@@ -68,6 +72,9 @@ const loadCreateWorkspaceModal = () =>
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
   );
 const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
+const loadEditMembersModal = () =>
+  import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
+const EditMembersModal = lazy(loadEditMembersModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -108,8 +115,6 @@ const Workspace: FC = () => {
   const { data: user } = useUserQuery()[0];
 
   const toast = useToast();
-
-  const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(user?.self?.name || '');
   const [username, setUsername] = useState(user?.self?.username || '');
@@ -262,6 +267,10 @@ const Workspace: FC = () => {
     [workspaceData?.padsSharedWithMe?.items]
   );
 
+  const [, shareWorkspace] = useShareWorkspaceWithEmailMutation();
+  const [, unshareWorkspace] = useUnshareWorkspaceWithUserMutation();
+  const [, changeWorkspaceAccess] = useChangeWorkspaceAccessLevelMutation();
+
   const showNotebooks = useMemo(
     () =>
       isSharedPage
@@ -280,11 +289,81 @@ const Workspace: FC = () => {
     ]
   );
 
+  const workspaceMembers: WorkspaceMembersProps | null = useMemo(
+    () =>
+      !currentWorkspace
+        ? null
+        : {
+            workspaceId: currentWorkspace.id,
+            workspaceMembers: [
+              ...(currentWorkspace.access?.users ?? []),
+              ...(currentWorkspace.access?.roles?.flatMap((access) =>
+                access.role.users?.map((roleUser) => ({
+                  permission: access.permission,
+                  user: roleUser,
+                  canComment: true,
+                }))
+              ) ?? []),
+            ],
+            currentUserId: session?.user?.id,
+
+            onInvite: (id, email, permissionType) =>
+              shareWorkspace({
+                workspaceId: id,
+                email,
+                permissionType: permissionType as any,
+                canComment: true,
+              })
+                .catch((err) => {
+                  console.error('Failed to share workspace. Error:', err);
+                  toast('Failed to share workspace.', 'error');
+                })
+                .then(() => {}),
+            onRevoke: (id, userId) =>
+              unshareWorkspace({
+                workspaceId: id,
+                userId,
+              })
+                .catch((err) => {
+                  console.error(
+                    'Failed to revoke workspace access. Error:',
+                    err
+                  );
+                  toast('Failed to revoke workspace access.', 'error');
+                })
+                .then(() => {}),
+            onPermissionChange: (id, userId, email, permissionType) =>
+              changeWorkspaceAccess({
+                workspaceId: id,
+                userId,
+                email,
+                permissionType: permissionType as any,
+                canComment: true,
+              })
+                .catch((err) => {
+                  console.error(
+                    'Failed to change workspace permission. Error:',
+                    err
+                  );
+                  toast('Failed to change workspace permission.', 'error');
+                })
+                .then(() => {}),
+          },
+    [
+      currentWorkspace,
+      shareWorkspace,
+      unshareWorkspace,
+      changeWorkspaceAccess,
+      session?.user?.id,
+      toast,
+    ]
+  );
+
   if (fetching) {
     return <DashboardPlaceholder />;
   }
 
-  if (!currentWorkspace || !session) {
+  if (!currentWorkspace || !workspaceMembers || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
@@ -311,7 +390,9 @@ const Workspace: FC = () => {
       href: workspaces({}).workspace({
         workspaceId: workspace.id,
       }).$,
-      numberOfMembers: 1,
+      numberOfMembers:
+        (workspace.access?.users?.length || 0) +
+        (workspace.access?.roles?.length || 0),
     })) ?? [];
 
   const sidebarWrapper = (
@@ -334,9 +415,6 @@ const Workspace: FC = () => {
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
-        onEditWorkspace={(id) => {
-          navigate(workspaces({}).workspace({ workspaceId: id }).edit({}).$);
-        }}
         onClickWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
@@ -360,7 +438,6 @@ const Workspace: FC = () => {
         onPointerEnter={() =>
           loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
         }
-        onOpenSettings={setUserSettings}
       />
     </Frame>
   );
@@ -523,6 +600,7 @@ const Workspace: FC = () => {
                   workspaceData?.workspaces?.length > 1
                 }
                 closeHref={currentWorkspaceRoute.$}
+                membersHref={currentWorkspaceRoute.members({}).$}
                 onRename={async (newName) => {
                   const success = await renameWorkspace({
                     id: currentWorkspace.id,
@@ -545,55 +623,63 @@ const Workspace: FC = () => {
               />
             }
           />
+          <Route
+            path={currentWorkspaceRoute.members.template}
+            element={
+              <EditMembersModal
+                Heading="h1"
+                name={currentWorkspace.name}
+                workspaceMembers={workspaceMembers}
+                closeHref={currentWorkspaceRoute.$}
+              />
+            }
+          />
         </Route>
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
-      <div style={{ display: userSettings ? 'block' : 'none' }}>
-        <EditUserModal
-          name={name}
-          username={username}
-          description={description}
-          // closeHref={currentWorkspaceRoute.$}
-          onClose={() => setUserSettings(false)}
-          onChangeName={(newName) => {
-            setName(newName);
-            updateUser({
-              props: {
-                name: newName,
-              },
-            }).catch((err) => {
-              console.error('Failed to update user. Error:', err);
-              toast('Could not change your name', 'error');
-            });
-          }}
-          onChangeUsername={async (newUsername) => {
-            const data = await setUsernameMutation({
-              props: {
-                username: newUsername,
-              },
-            });
-            if (data) {
-              const { setUsername: usenameChangeSuccessful } = data;
-              if (usenameChangeSuccessful) {
-                toast(`You are now ${newUsername}`, 'success');
-                setUsername(newUsername);
-              } else {
-                toast(`Username ${newUsername} is already taken`, 'error');
-              }
+      <EditUserModal
+        name={name}
+        username={username}
+        description={description}
+        // closeHref={currentWorkspaceRoute.$}
+        onChangeName={(newName) => {
+          setName(newName);
+          updateUser({
+            props: {
+              name: newName,
+            },
+          }).catch((err) => {
+            console.error('Failed to update user. Error:', err);
+            toast('Could not change your name', 'error');
+          });
+        }}
+        onChangeUsername={async (newUsername) => {
+          const data = await setUsernameMutation({
+            props: {
+              username: newUsername,
+            },
+          });
+          if (data) {
+            const { setUsername: usenameChangeSuccessful } = data;
+            if (usenameChangeSuccessful) {
+              toast(`You are now ${newUsername}`, 'success');
+              setUsername(newUsername);
+            } else {
+              toast(`Username ${newUsername} is already taken`, 'error');
             }
-          }}
-          onChangeDescription={async (newDescription) => {
-            const data = await updateUser({
-              props: {
-                description: newDescription,
-              },
-            });
-            if (data) {
-              setDescription(newDescription);
-            }
-          }}
-        />
-      </div>
+          }
+        }}
+        onChangeDescription={async (newDescription) => {
+          const data = await updateUser({
+            props: {
+              description: newDescription,
+            },
+          });
+          if (data) {
+            setDescription(newDescription);
+          }
+        }}
+      />
     </>
   );
 };

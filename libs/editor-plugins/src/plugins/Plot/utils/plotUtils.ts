@@ -1,6 +1,7 @@
 import {
   Computer,
   convertToMultiplierUnit,
+  materializeResult,
   Result,
   SerializedType,
 } from '@decipad/computer';
@@ -8,7 +9,7 @@ import { PlotElement } from '@decipad/editor-types';
 import { formatResult } from '@decipad/format';
 import DeciNumber from '@decipad/number';
 import { cssVarHex } from '@decipad/ui';
-import { ResultTable } from 'libs/language/src/interpreter/interpreter-types';
+import { ResultMaterializedTable } from 'libs/language/src/interpreter/interpreter-types';
 import {
   AllowedPlotValue,
   comparableChartTypes,
@@ -84,7 +85,7 @@ function relevantColumnNames(displayProps: DisplayProps): string[] {
   ].filter(Boolean);
 }
 
-function displayTimeUnitType(type: SerializedType): TimeUnit {
+function displayTimeUnitType(type: SerializedType): TimeUnit | undefined {
   if (type.kind !== 'date') {
     throw new Error('expected column to be of date type');
   }
@@ -111,6 +112,7 @@ function displayTimeUnitType(type: SerializedType): TimeUnit {
       return 'utcyearmonthdatehoursminutesseconds';
     }
   }
+  return undefined;
 }
 
 export function encodingFor(
@@ -202,9 +204,20 @@ export function specFromType(
       field: encoding.x?.field,
       type: 'nominal',
       title: '',
+    };
+  }
+
+  //
+  // all charts of comparable type need this,
+  // but unlike above this is not specific
+  // to ones that have a y2 column name
+  //
+  if (comparableChartTypes.includes(displayProps.markType)) {
+    encoding.x = {
+      ...encoding.x,
       axis: {
         labelAngle: 0,
-        labelLimit: 100,
+        labelOverlap: true,
       },
     };
   }
@@ -307,22 +320,23 @@ function makeWide(
   return rows.map((row) => Object.fromEntries(row));
 }
 
-export function resultToPlotResultData(
-  result: undefined | Result.Result,
+export async function resultToPlotResultData(
+  _result: undefined | Result.Result,
   displayProps: DisplayProps
-): undefined | PlotData {
-  if (!result || result.type.kind !== 'table') {
+): Promise<undefined | PlotData> {
+  if (!_result || _result.type.kind !== 'table') {
     return;
   }
-  const type = result?.type;
+  const type = _result?.type;
   if (!type || type.kind !== 'table') {
     return undefined;
   }
+  const result = await materializeResult(_result);
   const value = result?.value;
   if (!value) {
     return;
   }
-  const tableValue = value as ResultTable;
+  const tableValue = value as ResultMaterializedTable;
   const columnNames = relevantColumnNames(displayProps);
 
   const columnsTypesAndResults: Array<[SerializedType, Result.OneResult[]]> =

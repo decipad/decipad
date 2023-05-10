@@ -3,10 +3,10 @@ import { DateTime } from 'luxon';
 import { Type, buildType } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 import { isTimeSpecificity } from '../../date/index';
-import { NumberValue } from '../../value';
+import { NumberValue, RuntimeError } from '../../value';
 
-const extractFunctor: BuiltinSpec['functor'] = ([n, precision]) =>
-  Type.combine(precision.isTimeQuantity(), n.isDate()).mapType((t) => {
+const extractFunctor: BuiltinSpec['functor'] = async ([n, precision]) =>
+  (await Type.combine(precision.isTimeQuantity(), n.isDate())).mapType((t) => {
     if (!precision.unit || precision.unit.length !== 1) {
       return t.withErrorCause(`round: invalid time unit`);
     }
@@ -22,8 +22,8 @@ export const dateOperators: Record<string, BuiltinSpec> = {
   pick: {
     argCount: 2,
     functor: extractFunctor,
-    fnValues: ([date], types) => {
-      const d = date.getData();
+    fnValues: async ([date], types) => {
+      const d = await date.getData();
       if (typeof d !== 'bigint' && typeof d !== 'number') {
         throw new Error(
           `Expected date to be number or bigint and was ${typeof d}`
@@ -37,6 +37,9 @@ export const dateOperators: Record<string, BuiltinSpec> = {
         throw new Error(
           `Expected unit name to be time precision and was ${unitName}`
         );
+      }
+      if (unitName === 'undefined') {
+        throw new RuntimeError('undefined date');
       }
       const luxonDate = DateTime.fromMillis(Number(d), { zone: 'UTC' });
       return NumberValue.fromValue(luxonDate.get(unitName));
