@@ -1,20 +1,4 @@
-import { dequal } from 'dequal';
-import {
-  ComponentProps,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import {
-  combineLatestWith,
-  concat,
-  debounceTime,
-  distinctUntilChanged,
-  filter,
-  map,
-  of,
-} from 'rxjs';
+import { useCallback, useMemo, useState } from 'react';
 import { Path } from 'slate';
 
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
@@ -22,16 +6,8 @@ import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { getNode, isElement } from '@udecode/plate';
 
-import {
-  EditorChangeContext,
-  useComputer,
-  useEditorChange,
-} from '@decipad/react-contexts';
-import {
-  NumberCatalog as UINumberCatalog,
-  cssVar,
-  smallDesktopLandscapeQuery,
-} from '@decipad/ui';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { cssVar, smallDesktopLandscapeQuery } from '@decipad/ui';
 
 import { catalogItems } from '../NumberCatalog/catalogItems';
 import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
@@ -40,8 +16,9 @@ import { useOnDragEnd } from '../utils/useDnd';
 
 import Insert from './Insert/Insert';
 import Modelling from './Modelling/Modelling';
+import { AutocompleteName } from '@decipad/computer';
 
-const debounceEditorChangesMs: number = 1_000;
+const catalogDebounceTimeMs: number = 1_000;
 
 export const DynamicSidebar = () => {
   const [view, setView] = useState<string>('Insert');
@@ -50,9 +27,6 @@ export const DynamicSidebar = () => {
   const [activeBlockPath, setActiveBlockPath] = useState<Path | undefined>(
     undefined
   );
-  const [items, setItems] = useState<
-    ComponentProps<typeof UINumberCatalog>['items']
-  >([]);
 
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
@@ -60,28 +34,16 @@ export const DynamicSidebar = () => {
 
   const computer = useComputer();
 
-  const editorChanges = useContext(EditorChangeContext);
-
-  useEffect(() => {
-    const catalog = catalogItems(editor);
-    const editorChanges$ = concat(of(undefined), editorChanges);
-    const sub = editorChanges$
-      .pipe(
-        combineLatestWith(
-          concat(
-            of(undefined),
-            computer.getNamesDefined$.observeWithSelector(selectCatalogNames)
-          )
-        ),
-        debounceTime(debounceEditorChangesMs),
-        map(([, e]) => Array.isArray(e) && e.map(toVar)),
-        filter(Boolean),
-        map(catalog),
-        distinctUntilChanged((cur, next) => dequal(cur, next))
-      )
-      .subscribe(setItems);
-    return () => sub.unsubscribe();
-  }, [computer, editor, editorChanges]);
+  const catalog = useMemo(() => catalogItems(editor), [editor]);
+  const items = computer.getNamesDefined$.useWithSelectorDebounced(
+    catalogDebounceTimeMs,
+    useCallback(
+      (_items: AutocompleteName[]) => {
+        return catalog(selectCatalogNames(_items).map(toVar));
+      },
+      [catalog]
+    )
+  );
 
   useEditorChange(setBlock, (edt): MyElement | undefined => {
     const path = edt.selection?.focus?.path;
