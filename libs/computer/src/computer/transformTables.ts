@@ -30,8 +30,8 @@ export const flattenTableDeclarations = (programs: ProgramBlock[]) => {
     const [statement] = block.args;
     if (statement.type !== 'table') return program;
 
-    const [tableDef, ...columnDefsOrTableSpreads] = statement.args;
-    const grouped = groupBy(columnDefsOrTableSpreads, 'type');
+    const [tableDef, ...columnDefs] = statement.args;
+    const grouped = groupBy(columnDefs, 'type');
 
     // curse lodash and its poor type safety
     const tableColumns = (grouped['table-column'] || []) as TableColumn[];
