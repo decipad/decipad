@@ -176,7 +176,9 @@ export class Computer {
         ? this.resultStreams.blockSubject(blockId)
         : emptyBlockResultSubject(),
     (
-      result
+      result,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _blockId?: string | null
     ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
       return result;
     }
