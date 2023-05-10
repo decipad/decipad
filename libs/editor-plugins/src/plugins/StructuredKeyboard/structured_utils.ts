@@ -1,5 +1,6 @@
 import { CodeLineV2Element } from '@decipad/editor-types';
 
+// Utils can be expanded to work with any code that has smart refs + text nodes.
 const utils = {
   getTextLength(element: CodeLineV2Element): number {
     let length = 0;
@@ -17,6 +18,9 @@ const utils = {
     }
     return length;
   },
+
+  // Gets the "absolute" length of the selection, this means it will ignore paths
+  // and others and just give you how long the UI thinks this line is
   getSelectionLength(
     element: CodeLineV2Element,
     cursorPath: number,
@@ -49,6 +53,11 @@ const utils = {
     return length;
   },
 
+  // Given an absolute offset (Obtained by the getSelectionLength), you can
+  // select a specific part of the code line V2
+  // @returns [number, number] where the 1st number is the element number (Text + SmartRef + Text)
+  // if you select the smart ref the 1st number is 1
+  // 2nd number of return statement is the offset within that text node.
   getTargetSelection(
     nextElement: CodeLineV2Element,
     offset: number
