@@ -15,6 +15,7 @@ import {
   getFirstNode,
   getLastNode,
   getNode,
+  getNodeString,
   getStartPoint,
 } from '@udecode/plate';
 import { KeyboardEvent } from 'react';
@@ -138,16 +139,32 @@ export function createStructuredKeyboard(computer: Computer) {
             event.preventDefault();
             event.stopPropagation();
 
-            const x = utils.getSelectionLength(
+            if (anchorPath[1] === 0) {
+              const nextNameLength = getNodeString(nextNode.children[0]).length;
+              const newSelectionPoint = {
+                offset: Math.min(nextNameLength, anchorOffset),
+                path: anchorPath,
+              };
+              setSelection(editor, {
+                anchor: newSelectionPoint,
+                focus: newSelectionPoint,
+              });
+              return true;
+            }
+
+            const selectionLength = utils.getSelectionLength(
               node,
               anchorPath[2],
               anchorOffset
             );
-            const [newP, newO] = utils.getTargetSelection(nextNode, x);
+            const [newPath, newOffset] = utils.getTargetSelection(
+              nextNode,
+              selectionLength
+            );
 
             const newSelectionPoint = {
-              offset: newO,
-              path: [anchorPath[0], anchorPath[1], newP],
+              offset: newOffset,
+              path: [anchorPath[0], anchorPath[1], newPath],
             };
             setSelection(editor, {
               anchor: newSelectionPoint,
