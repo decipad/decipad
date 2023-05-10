@@ -69,7 +69,9 @@ export const dependencies = (
       case 'generic-list':
       case 'matrix-matchers':
       case 'range':
-      case 'table-column-assign':
+      case 'table-column-assign': {
+        return unique(node.args.flatMap(findRefs));
+      }
       case 'assign':
       case 'table':
       case 'categories': {
