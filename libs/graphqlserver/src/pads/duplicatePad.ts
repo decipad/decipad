@@ -2,7 +2,6 @@ import { GraphqlContext, ID, Pad } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import {
   create as createPad2,
-  duplicate as duplicateSharedDoc,
   importNotebookContent,
   duplicateNotebookAttachments,
   snapshot,
@@ -61,18 +60,16 @@ export const duplicatePad = async (
     clonedPad.id
   );
 
-  const document =
-    _document != null ? _document : JSON.stringify((await snapshot(id)).value);
+  const doc = (await snapshot(id)).value;
+  // set new title
+  doc.children[0].children = [{ text: newName }];
+  const document = _document != null ? _document : JSON.stringify(doc);
 
-  if (document) {
-    return importNotebookContent({
-      workspaceId,
-      source: document,
-      user,
-      pad: clonedPad,
-      replaceList,
-    });
-  }
-  await duplicateSharedDoc(id, clonedPad.id, previousPad.name);
-  return clonedPad;
+  return importNotebookContent({
+    workspaceId,
+    source: document,
+    user,
+    pad: clonedPad,
+    replaceList,
+  });
 };
