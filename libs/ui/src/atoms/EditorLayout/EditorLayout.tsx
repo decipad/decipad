@@ -1,5 +1,6 @@
 import { FC, forwardRef, ReactNode } from 'react';
 import { slimBlockWidth } from '../../styles/editor-layout';
+import { mobileQuery } from '../../primitives/viewport';
 
 export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
   ({ children }, ref): ReturnType<FC> => {
@@ -15,12 +16,16 @@ export const EditorLayout = forwardRef<HTMLDivElement, { children: ReactNode }>(
             flexDirection: 'row',
             justifyContent: 'space-between',
             gap: '30px',
+
+            [mobileQuery]: {
+              padding: '0 24px',
+            },
           },
 
           '[data-slate-editor]': {
             width: '100%',
             maxWidth: slimBlockWidth,
-            margin: '50px auto',
+            margin: '0px auto',
             zIndex: 1,
           },
         }}

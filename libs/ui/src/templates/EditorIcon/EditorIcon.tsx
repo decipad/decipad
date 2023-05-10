@@ -5,6 +5,7 @@ import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import {
   black,
+  mobileQuery,
   p14Regular,
   setCssVar,
   shortAnimationDuration,
@@ -21,8 +22,11 @@ const blockStyles = css({
   gridTemplateColumns: `min(100%, ${editorLayout.slimBlockWidth}px)`,
   justifyContent: 'center',
   alignItems: 'center',
-
   borderRadius: '6px',
+
+  [mobileQuery]: {
+    padding: '0 24px',
+  },
 });
 
 const iconWrapperStyles = css({

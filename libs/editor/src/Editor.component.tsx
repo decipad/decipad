@@ -102,7 +102,7 @@ export const Editor = (props: EditorProps) => {
     return <EditorPlaceholder />;
   }
 
-  const DynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
+  const isDynamicSidebarEnabled: boolean = isFlagEnabled('DYNAMIC_SIDEBAR');
 
   return (
     <EditorReadOnlyContext.Provider
@@ -127,7 +127,7 @@ export const Editor = (props: EditorProps) => {
                       history: true,
                     }}
                   >
-                    {!readOnly && DynamicSidebarEnabled && <DynamicSidebar />}
+                    {!readOnly && isDynamicSidebarEnabled && <DynamicSidebar />}
                     <InsidePlate {...props} containerRef={containerRef} />
                     <AddConnection />
                     <NotebookState
