@@ -34,6 +34,8 @@ const tdBaseStyles = css(p14Medium, {
   position: 'relative',
   alignItems: 'center',
 
+  caretColor: cssVar('tableFocusColor'),
+
   background: cssVar('backgroundColor'),
 
   minHeight: table.tdMinHeight,
