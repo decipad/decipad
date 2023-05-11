@@ -7,13 +7,13 @@ import {
   Tooltip,
   UserIconKey,
 } from '@decipad/ui';
+import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { Caret } from '../../icons';
 import { cssVar, p14Regular, p24Medium, setCssVar } from '../../primitives';
-import { AnyElement } from '@decipad/editor-types';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -89,7 +89,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
 
   const fullVarName = (
     <span css={[p14Regular, { color: cssVar('weakTextColor') }]}>
-      {result?.slice(0, charLimit) + '…'}
+      {`${result?.slice(0, charLimit)}…`}
     </span>
   );
 

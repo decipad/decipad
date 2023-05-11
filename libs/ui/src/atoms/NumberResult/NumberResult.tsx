@@ -29,7 +29,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const fullResult = (
     <span css={numberResultStyles}>
       {element?.type === 'display' && formatted.asString.length > charLimit
-        ? formatted.asString.slice(0, charLimit) + '…'
+        ? `${formatted.asString.slice(0, charLimit)}…`
         : formatted.asString}
     </span>
   );

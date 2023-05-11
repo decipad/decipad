@@ -14,7 +14,7 @@ function TextResult({
   const trigger = (
     <span>
       {element?.type === 'display' && value.length > charLimit
-        ? value.slice(0, charLimit) + '…'
+        ? `${value.slice(0, charLimit)}…`
         : value}
     </span>
   );
