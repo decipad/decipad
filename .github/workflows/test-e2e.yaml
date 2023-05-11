@@ -11,12 +11,21 @@ on:
 jobs:
   build:
     timeout-minutes: 45
-    runs-on: ubuntu-latest
 
     strategy:
       matrix:
         node-version: [16.x]
+        runs-on:
+          [
+            buildjet-2vcpu-ubuntu-2204,
+            buildjet-4vcpu-ubuntu-2204,
+            buildjet-8vcpu-ubuntu-2204,
+            buildjet-16vcpu-ubuntu-2204,
+          ]
+
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+    name: E2E Test - ${{matrix.runs-on}}
+    runs-on: ${{matrix.runs-on}}
 
     steps:
       - uses: actions/checkout@v3
