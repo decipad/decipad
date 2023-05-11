@@ -22,7 +22,6 @@ export interface SmartProps {
   onHover: (hover: boolean) => void;
   hover: boolean;
   previousColumns: PreviousColumns;
-  alignRight?: boolean;
   global?: boolean;
   rotate: boolean;
 }
@@ -35,7 +34,6 @@ export interface HeaderProps {
   collapsible?: boolean;
   onHover?: (hover: boolean) => void;
   hover?: boolean;
-  alignRight?: boolean;
   isFullWidthRow?: boolean;
   groupId: string;
   expandedGroups: string[] | undefined;

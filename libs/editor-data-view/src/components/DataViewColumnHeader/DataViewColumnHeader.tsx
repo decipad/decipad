@@ -1,24 +1,21 @@
+import { columnAggregationTypes } from '@decipad/editor-table';
 import {
+  DataViewElement,
   ELEMENT_DATA_VIEW_TH,
   PlateComponent,
-  DataViewElement,
-  useTEditorRef,
   TableCellType,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  usePathMutatorCallback,
   useNodePath,
+  usePathMutatorCallback,
 } from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
-import { Path } from 'slate';
 import { getNodeEntry, isFirstChild } from '@udecode/plate';
 import { useCallback, useMemo, useRef } from 'react';
-import {
-  columnAggregationTypes,
-  isCellAlignRight,
-} from '@decipad/editor-table';
-import { useComputer } from '@decipad/react-contexts';
+import { Path } from 'slate';
 import { useDataViewActions, useDragColumn, useDropColumn } from '../../hooks';
 import { availableRoundings } from './availableRoundings';
 
@@ -109,7 +106,6 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       connectDropTarget={connectDropTarget}
       hoverDirection={hoverDirection}
       isOverCurrent={isOverCurrent}
-      alignRight={isCellAlignRight(element.cellType)}
       ref={columnHeaderRef}
       rotate={dataView?.rotate ?? false}
     >

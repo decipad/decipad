@@ -45,7 +45,6 @@ export interface DataViewColumnHeaderProps extends DataViewColumnMenuProps {
   connectDropTarget?: ConnectDropTarget;
   hoverDirection?: 'left' | 'right';
   isOverCurrent?: boolean;
-  alignRight?: boolean;
   global?: boolean;
   rotate: boolean;
 }
@@ -104,7 +103,6 @@ export const DataViewColumnHeader = forwardRef<
     connectDropTarget,
     hoverDirection,
     isOverCurrent,
-    alignRight = false,
     global = false,
     rotate,
     ...rest
@@ -146,10 +144,7 @@ export const DataViewColumnHeader = forwardRef<
     >
       <div
         // eslint-disable-next-line no-sparse-arrays
-        css={[
-          dataViewColumnHeaderSelectWrapperStyles,
-          alignRight ? dataViewColumnHeaderAlignRightStyles : null,
-        ]}
+        css={[dataViewColumnHeaderSelectWrapperStyles]}
         contentEditable={false}
       >
         {!readOnly && <DragHandle />}

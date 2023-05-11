@@ -54,7 +54,6 @@ export interface SmartRowProps {
   onDragStart?: (e: DragEvent) => void;
   onDragEnd?: (e: DragEvent) => void;
   hover?: boolean;
-  alignRight?: boolean;
   global?: boolean;
   rotate: boolean;
   element?: AnyElement;
@@ -69,7 +68,6 @@ export function SmartCell({
   colSpan = 1,
   onHover = noop,
   hover = false,
-  alignRight = false,
   global = false,
   rotate,
   element,
@@ -84,7 +82,6 @@ export function SmartCell({
         smartCellStyles,
         !readOnly && onDragStart && smartCellDraggableStyles,
         hover && smartCellHoverCellStyles,
-        alignRight && smartCellAlignRightStyles,
         !rotate && global && smartCellGlobalStyles,
       ]}
       rowSpan={rowSpan}

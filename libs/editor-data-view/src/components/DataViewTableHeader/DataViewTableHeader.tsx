@@ -27,7 +27,6 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   colSpan = 1,
   onHover,
   hover = false,
-  alignRight,
   expandedGroups = [],
   onChangeExpandedGroups,
   groupId,
@@ -80,7 +79,6 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       rowSpan={rowSpan}
       colSpan={groupIsExpanded ? colSpan : 1}
       onHover={onHover}
-      alignRight={alignRight}
       global={global}
       rotate={rotate}
       isFirstLevelHeader={isFirstLevelHeader}

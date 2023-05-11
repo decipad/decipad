@@ -9,16 +9,16 @@ import {
   ComponentProps,
   ElementType,
   FC,
-  forwardRef,
   HTMLAttributes,
   ReactNode,
+  forwardRef,
 } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
 import {
-  cssVar,
   Opacity,
+  cssVar,
   p12Medium,
   p14Medium,
   purple100,
@@ -83,10 +83,6 @@ const tdDisabledStyles = css({
   ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
 });
 
-const alignRightStyles = css({
-  textAlign: 'right',
-});
-
 const liveResultOpacity: Opacity = 0.4;
 
 const liveResultStyles = css({
@@ -115,7 +111,6 @@ const nonContentEditableStyles = css({
 
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
-  alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
   isLiveResult?: boolean;
@@ -162,7 +157,6 @@ export const TableData = forwardRef(
       unit,
       value,
       onChangeValue = noop,
-      alignRight,
       children,
       parseError,
       firstChildren,
@@ -191,7 +185,6 @@ export const TableData = forwardRef(
           disabled && tdDisabledStyles,
           selected && selectedStyles,
           focused && focusedStyles,
-          alignRight && alignRightStyles,
           isLiveResult && liveResultStyles,
           draggable && draggableStyles,
           !isEditable && nonContentEditableStyles,

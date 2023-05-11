@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { DataGroup, AggregationKind } from '../../types';
+import { AggregationKind, DataGroup } from '../../types';
 import { DataViewDataGroupElement } from '../DataViewDataGroup/DataViewDataGroup';
 import { DataViewTableHeader } from '../DataViewTableHeader';
 import { SmartCell } from '../SmartCell';
@@ -45,7 +45,6 @@ export const NestedGroups: FC<NestedGroupsProps> = ({
                 isFirstLevel
                 Header={DataViewTableHeader}
                 SmartCell={SmartCell}
-                alignRight={false}
               />
             ))}
           </tr>

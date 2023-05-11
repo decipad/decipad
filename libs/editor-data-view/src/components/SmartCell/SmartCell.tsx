@@ -37,7 +37,6 @@ export const SmartCell: FC<SmartProps> = ({
   colSpan,
   onHover,
   hover,
-  alignRight,
   previousColumns,
   global = false,
   rotate,
@@ -121,7 +120,6 @@ export const SmartCell: FC<SmartProps> = ({
       colSpan={colSpan}
       onHover={onHover}
       hover={hover}
-      alignRight={alignRight}
       global={global}
       rotate={rotate}
       onDragStart={onDragStart}
