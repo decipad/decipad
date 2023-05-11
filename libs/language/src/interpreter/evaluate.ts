@@ -152,11 +152,11 @@ async function internalEvaluate(
       } else {
         const argTypes = funcArgs.map((arg) =>
           getDefined(
-            arg.inferredType,
+            realm.inferContext.nodeTypes.get(arg),
             () => `Could not get type for node ${prettyPrintAST(arg)}`
           )
         );
-        const returnType = getDefined(node.inferredType);
+        const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
         return callBuiltin(realm, funcName, args, argTypes, returnType);
       }
     }

@@ -76,7 +76,7 @@ export async function inferTableColumn(
     }
   });
 
-  linkToAST(columnAst, type);
+  linkToAST(ctx, columnAst, type);
 
   if (type.errorCause) {
     return type;

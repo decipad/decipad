@@ -2,11 +2,8 @@
 
 set -euo pipefail
 
-for bucketName in "${@:-}"
-do
-  bucket="s3://$bucketName"
-  echo "removing $bucket"
+bucket="s3://$1"
+echo "removing $bucket"
 
-  aws s3 rm --recursive $bucket
-  aws s3 rb $bucket
-done
+aws s3 rm --recursive $bucket
+aws s3 rb $bucket

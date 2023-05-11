@@ -26,7 +26,7 @@ export class Realm {
   }
 
   maybeGetTypeAt(node: AST.Node) {
-    return node.inferredType;
+    return this.inferContext.nodeTypes.get(node);
   }
 
   getTypeAt(node: AST.Node) {

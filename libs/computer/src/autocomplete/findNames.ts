@@ -12,6 +12,7 @@ export function* findNames(
   inBlockId?: string
 ): Iterable<AutocompleteName> {
   const seenSymbols = new Set<string>();
+  const { nodeTypes } = realm.inferContext;
 
   const [ownTableName, ownVariableName] =
     realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
@@ -30,7 +31,7 @@ export function* findNames(
   for (const block of program) {
     for (const statement of block.args) {
       const symbol = getSymbolOrColumn(statement);
-      const type = statement.inferredType;
+      const type = nodeTypes.get(statement);
 
       if (
         !symbol ||
@@ -62,7 +63,7 @@ export function* findNames(
         };
 
         for (const col of colItems) {
-          const colType = col.inferredType;
+          const colType = nodeTypes.get(col);
 
           if (colType) {
             const tableName = statement.args[0].args[0];

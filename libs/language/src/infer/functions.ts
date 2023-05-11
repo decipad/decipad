@@ -1,5 +1,5 @@
-import pSeries from 'p-series';
 import { PromiseOrType } from '@decipad/utils';
+import pSeries from 'p-series';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
@@ -81,7 +81,6 @@ const continueInferFunctionCall = async (
   }
 };
 
-// IMPORTANT: keep this function below synchronous, otherwise the guard is not guaranteed.
 // eslint-disable-next-line @typescript-eslint/promise-function-async
 const guardFunctionCallInfer = (
   ctx: Context,
