@@ -5,18 +5,15 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useRef,
   useState,
+  useRef,
 } from 'react';
 import {
   distinctUntilChanged,
   map,
   Observable,
-  concat,
   debounceTime,
-  of,
   merge,
-  filter,
 } from 'rxjs';
 import { dequal } from 'dequal';
 import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
@@ -52,20 +49,20 @@ export function useEditorChange<T>(
   const editorChanges = useContext(EditorChangeContext);
 
   useEffect(() => {
-    const editorChanges$ = concat(of(undefined), editorChanges);
+    callback(selector(editor));
+  }, [callback, editor, selector]);
+
+  useEffect(() => {
     const observable = injectObservable
-      ? merge(editorChanges$, injectObservable)
-      : editorChanges$;
+      ? merge(editorChanges, injectObservable)
+      : editorChanges;
     const subscription = observable
       .pipe(
         debounceTime(debounceTimeMs),
         map(() => selector(editor)),
-        filter((v) => v != null),
         distinctUntilChanged((cur, next) => dequal(cur, next))
       )
-      .subscribe((value) => {
-        callback(value);
-      });
+      .subscribe(callback);
 
     return () => {
       subscription.unsubscribe();
