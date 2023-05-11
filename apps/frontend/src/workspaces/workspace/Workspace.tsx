@@ -307,7 +307,7 @@ const Workspace: FC = () => {
             ],
             currentUserId: session?.user?.id,
 
-            onInvite: async (id, email, permissionType) =>
+            onInvite: (id, email, permissionType) =>
               shareWorkspace({
                 workspaceId: id,
                 email,
@@ -319,7 +319,7 @@ const Workspace: FC = () => {
                   toast('Failed to share workspace.', 'error');
                 })
                 .then(() => {}),
-            onRevoke: async (id, userId) =>
+            onRevoke: (id, userId) =>
               unshareWorkspace({
                 workspaceId: id,
                 userId,
@@ -332,7 +332,7 @@ const Workspace: FC = () => {
                   toast('Failed to revoke workspace access.', 'error');
                 })
                 .then(() => {}),
-            onPermissionChange: async (id, userId, email, permissionType) =>
+            onPermissionChange: (id, userId, email, permissionType) =>
               changeWorkspaceAccess({
                 workspaceId: id,
                 userId,
@@ -641,17 +641,21 @@ const Workspace: FC = () => {
         name={name}
         username={username}
         description={description}
-        // closeHref={currentWorkspaceRoute.$}
-        onChangeName={(newName) => {
+        onChangeName={async (newName) => {
           setName(newName);
-          updateUser({
-            props: {
-              name: newName,
-            },
-          }).catch((err) => {
+
+          try {
+            await updateUser({
+              props: {
+                name: newName,
+              },
+            });
+
+            toast(`Your name changed to ${newName}`, 'success');
+          } catch (err) {
             console.error('Failed to update user. Error:', err);
             toast('Could not change your name', 'error');
-          });
+          }
         }}
         onChangeUsername={async (newUsername) => {
           const data = await setUsernameMutation({
