@@ -47,7 +47,7 @@ const providerTitle = {
   arrow: 'Arrow',
   cockroachdb: 'Cockroach',
   decipad: 'Decipad',
-  sqlite: 'SQL (Generic)',
+  sqlite: 'SQL',
 };
 
 export const AddConnection: FC = () => {
@@ -71,9 +71,11 @@ export const AddConnection: FC = () => {
   );
 
   const connectionTitle = useMemo(() => {
-    return store.connectionType
-      ? providerTitle[store.connectionType] || providerTitle.default
-      : providerTitle.default;
+    return (
+      store.connectionType
+        ? providerTitle[store.connectionType] || providerTitle.default
+        : providerTitle.default
+    ).replace(' ', '');
   }, [store.connectionType]);
 
   // Handles creation of connection and queries as the user moves through
