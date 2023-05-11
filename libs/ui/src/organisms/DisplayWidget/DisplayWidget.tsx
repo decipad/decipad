@@ -12,6 +12,7 @@ import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
 import { Caret } from '../../icons';
 import { cssVar, p14Regular, p24Medium, setCssVar } from '../../primitives';
+import { AnyElement } from '@decipad/editor-types';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -62,6 +63,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
+  readonly element: AnyElement;
   readonly result: string | null;
   readonly readOnly: boolean;
   readonly children: ReactNode;
@@ -75,6 +77,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   onChangeOpen,
   lineResult,
   result,
+  element,
   readOnly,
   children,
   icon = 'Paperclip',
@@ -112,15 +115,10 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         onClick={() => !readOnly && onChangeOpen(!openMenu)}
         data-testid="result-widget"
       >
-        <span
-          css={[
-            p24Medium,
-            !lineResult?.result && { color: cssVar('weakerTextColor') },
-          ]}
-        >
+        <span css={[p24Medium, { color: cssVar('strongTextColor') }]}>
           {lineResult?.result?.type.kind !== 'type-error' &&
           lineResult?.result ? (
-            <CodeResult {...lineResult.result} />
+            <CodeResult {...lineResult.result} element={element} />
           ) : (
             '0'
           )}

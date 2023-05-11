@@ -124,7 +124,6 @@ export function CodeResult<T extends SerializedTypeKind>(
 ): ReturnType<React.FC> {
   const { type, value, variant = 'block', element } = props;
   const ResultComponent = getResultComponent({ value, variant, type, element });
-  console.log('CodeResult', { ResultComponent, props });
   // Does not present result when result is not present, except for type errors.
   if (
     !ResultComponent ||

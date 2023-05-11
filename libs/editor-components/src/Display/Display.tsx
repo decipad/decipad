@@ -185,6 +185,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
               openMenu={openMenu}
               onChangeOpen={setOpenMenu}
               lineResult={res}
+              element={element}
               result={element.varName || 'Unnamed'}
               readOnly={readOnly}
               icon={element.icon as UserIconKey}
