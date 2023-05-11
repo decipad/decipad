@@ -1,5 +1,6 @@
 import { ComponentProps } from 'react';
 import { noop } from '@decipad/utils';
+import { AnyElement } from '@decipad/editor-types';
 import { render } from '@testing-library/react';
 import { runCode } from '../../test-utils';
 import { DisplayWidget } from './DisplayWidget';
@@ -9,6 +10,7 @@ const props: ComponentProps<typeof DisplayWidget> = {
   onChangeOpen: noop,
   result: 'Result',
   readOnly: false,
+  element: {} as AnyElement,
   children: [],
 };
 
