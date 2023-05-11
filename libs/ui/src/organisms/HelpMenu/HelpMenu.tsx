@@ -84,7 +84,6 @@ interface CustomMenuItemProps
   to?: string;
   chat?: boolean;
   external?: boolean;
-  readonly onClick: () => void;
 }
 
 const CustomMenuItem = ({
@@ -94,7 +93,6 @@ const CustomMenuItem = ({
   to,
   chat,
   external,
-  onClick,
   icon,
 }: CustomMenuItemProps) => {
   const followLink = useCallback(() => {
@@ -155,7 +153,7 @@ const CustomMenuItem = ({
     >
       <MenuItem onSelect={onSelect ?? followLink}>
         {to !== undefined ? (
-          <Link css={linkStyles} href={to} onClick={onClick}>
+          <Link css={linkStyles} href={to}>
             {children}
           </Link>
         ) : (
@@ -167,11 +165,11 @@ const CustomMenuItem = ({
 };
 
 interface HelpMenuProps {
-  readonly discordUrl?: string;
-  readonly docsUrl?: string;
-  readonly releaseUrl?: string;
-  readonly onSelectSupport?: () => void;
-  readonly onSelectFeedback?: () => void;
+  readonly discordUrl: string;
+  readonly docsUrl: string;
+  readonly releaseUrl: string;
+  readonly onSelectSupport: () => void;
+  readonly onSelectFeedback: () => void;
 }
 
 export const HelpMenu = ({
@@ -195,67 +193,67 @@ export const HelpMenu = ({
       sideOffset={8}
     >
       <CustomMenuItem
-        onSelect={onSelectSupport}
-        title="Contact Live Support"
-        description="Chat with our team"
-        icon={statusIcon}
-        onClick={() =>
+        onSelect={() => {
           clientEvent({
             type: 'action',
             action: 'contact live support',
-          })
-        }
+          });
+          onSelectSupport();
+        }}
+        title="Contact Live Support"
+        description="Chat with our team"
+        icon={statusIcon}
       />
       <MenuSeparator />
       <CustomMenuItem
+        onSelect={() => {
+          clientEvent({
+            type: 'action',
+            action: 'visit releases',
+          });
+        }}
         to={releaseUrl}
         external
         title="What's New"
         icon={<LightBulb background />}
-        onClick={() =>
-          clientEvent({
-            type: 'action',
-            action: 'visit releases',
-          })
-        }
       />
       <CustomMenuItem
-        to={docsUrl}
-        external
-        title="Docs & Examples"
-        icon={<Docs />}
-        onClick={() =>
+        onSelect={() => {
           clientEvent({
             type: 'action',
             action: 'visit docs',
             props: {
               source: 'Help Button',
             },
-          })
-        }
+          });
+        }}
+        to={docsUrl}
+        external
+        title="Docs & Examples"
+        icon={<Docs />}
       />
       <CustomMenuItem
-        onSelect={onSelectFeedback}
-        title="Share Feedback"
-        icon={<Chat />}
-        onClick={() => {
+        onSelect={() => {
           clientEvent({
             type: 'action',
             action: 'send feedback',
           });
+          onSelectFeedback();
         }}
+        title="Share Feedback"
+        icon={<Chat />}
       />
       <CustomMenuItem
+        onSelect={() => {
+          clientEvent({
+            type: 'action',
+            action: 'join discord',
+          });
+        }}
         to={discordUrl}
         external
         title="Join Discord"
         icon={<Discord />}
-        onClick={() =>
-          clientEvent({
-            type: 'action',
-            action: 'join discord',
-          })
-        }
       />
     </MenuList>
   );
