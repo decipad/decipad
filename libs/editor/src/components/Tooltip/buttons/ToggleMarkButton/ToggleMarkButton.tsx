@@ -1,5 +1,5 @@
 import { isMarkActive, toggleMark } from '@udecode/plate';
-import { FC, useCallback, useState } from 'react';
+import { FC, useState } from 'react';
 import { MyMark, useTEditorRef } from '@decipad/editor-types';
 import { FloatingButton } from '@decipad/ui';
 import { useEditorChange } from '@decipad/react-contexts';
@@ -23,11 +23,10 @@ export const ToggleMarkButton = ({
   );
 
   useEditorChange(
-    setActive,
-    useCallback(
-      () => !!editor?.selection && isMarkActive(editor, type),
-      [editor, type]
-    )
+    (result: boolean) => {
+      setActive(result);
+    },
+    () => !!editor?.selection && isMarkActive(editor, type)
   );
 
   return (
