@@ -4,11 +4,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
 import {
-  assertElementType,
-  usePathMutatorCallback,
   useEnsureValidVariableName,
-} from '@decipad/editor-utils';
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import { useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,

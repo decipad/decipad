@@ -4,11 +4,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useNodePath,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { parseSimpleValue } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { cssVar, MenuItem, MenuList, StructuredInputUnits } from '@decipad/ui';

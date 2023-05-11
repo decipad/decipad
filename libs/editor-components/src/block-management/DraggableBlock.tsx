@@ -17,9 +17,8 @@ import {
   getCodeLineSource,
   insertNodes,
   requirePathBelowBlock,
-  useNodePath,
-  usePathMutatorCallback,
 } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,

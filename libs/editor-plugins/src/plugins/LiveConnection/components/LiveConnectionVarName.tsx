@@ -7,12 +7,11 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
 import {
-  assertElementType,
-  isDatabaseConnection,
-  usePathMutatorCallback,
   useEnsureValidVariableName,
-} from '@decipad/editor-utils';
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import {

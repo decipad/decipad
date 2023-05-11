@@ -7,11 +7,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  isDatabaseConnection,
-  useEnsureValidVariableName,
-} from '@decipad/editor-utils';
+import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
+import { useEnsureValidVariableName } from '@decipad/editor-hooks';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
 import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
 import {

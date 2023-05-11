@@ -4,7 +4,7 @@ import {
   SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
 import {
   getNextNode,

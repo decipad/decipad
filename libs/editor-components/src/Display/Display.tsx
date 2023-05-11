@@ -11,12 +11,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  isDragAndDropHorizontal,
-  safeDelete,
-  useNodePath,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
+import { isDragAndDropHorizontal, safeDelete } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   useComputer,
   useIsEditorReadOnly,

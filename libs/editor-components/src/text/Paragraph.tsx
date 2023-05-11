@@ -5,11 +5,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  getRangeSafe,
-  isDragAndDropHorizontal,
-  useNodePath,
-} from '@decipad/editor-utils';
+import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
+import { useNodePath } from '@decipad/editor-hooks';
 import {
   useEditorChangeState,
   useIsEditorReadOnly,

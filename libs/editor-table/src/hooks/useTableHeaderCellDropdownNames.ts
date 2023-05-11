@@ -6,11 +6,9 @@ import {
 } from '@decipad/editor-types';
 import { useCallback, useEffect, useState } from 'react';
 import { useEditorChange } from '@decipad/react-contexts';
-import {
-  assertElementType,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
-import { Path } from 'slate';
+import { assertElementType } from '@decipad/editor-utils';
+import { usePathMutatorCallback } from '@decipad/editor-hooks';
+import type { Path } from 'slate';
 
 export const useTableHeaderCellDropdownNames = (
   element: TableHeaderElement,

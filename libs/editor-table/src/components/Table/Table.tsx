@@ -4,7 +4,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType, useNodePath } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
+import { useNodePath } from '@decipad/editor-hooks';
 import {
   EditorTableContext,
   EditorTableContextValue,

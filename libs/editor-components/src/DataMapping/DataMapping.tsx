@@ -6,12 +6,8 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  insertNodes,
-  useNodePath,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
+import { assertElementType, insertNodes } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
 import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
 import {
