@@ -2,9 +2,9 @@ import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { formatResultPreview } from '@decipad/format';
 import { css } from '@emotion/react';
+import { Path } from 'slate';
 import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { DragHandle } from 'libs/ui/src/icons';
-import { Path } from 'slate';
 
 interface ItemInterface {
   blockId: string;
