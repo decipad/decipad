@@ -3,12 +3,11 @@ import { AST } from '..';
 
 type Arg = AST.Node['args'][number];
 const areArgsEqual = (a: Arg, b: Arg) => {
-  const typeOfA = typeof a;
   if (a == null) {
     return b == null;
   }
+  const typeOfA = typeof a;
   if (typeOfA !== typeof b) {
-    console.log('different types', typeOfA, typeof b);
     return false;
   }
   if (typeOfA === 'object') {
