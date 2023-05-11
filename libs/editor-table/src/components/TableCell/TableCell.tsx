@@ -31,7 +31,6 @@ export const TableCell: PlateComponent = ({
     nodeText,
     onChangeValue,
     collapsed,
-    forceAlignRight,
     showParseError,
     parseErrorMessage,
     dropdownOptions,
