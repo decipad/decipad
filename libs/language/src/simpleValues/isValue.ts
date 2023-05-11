@@ -88,5 +88,7 @@ function isArgListValue(
 }
 
 function isPlainNumber(exp: AST.Expression) {
-  return exp.type === 'literal' && exp.args[0] === 'number' && !exp.args[2];
+  return (
+    exp && exp.type === 'literal' && exp.args[0] === 'number' && !exp.args[2]
+  );
 }
