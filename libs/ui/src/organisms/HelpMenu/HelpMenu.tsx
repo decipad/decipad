@@ -1,7 +1,7 @@
+import { ComponentProps, useCallback, useContext, useState } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { css, keyframes } from '@emotion/react';
-import { ComponentProps, useCallback, useContext } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import {
@@ -189,12 +189,23 @@ export const HelpMenu = ({
 }: HelpMenuProps) => {
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
+  const [open, setOpen] = useState(false);
   const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
   return (
     <MenuList
       root
       dropdown
+      open={open}
+      onChangeOpen={() => {
+        if (!open) {
+          clientEvent({
+            type: 'action',
+            action: 'help button clicked',
+          });
+        }
+        setOpen(!open);
+      }}
       trigger={
         <div
           css={[
