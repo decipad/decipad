@@ -1,6 +1,4 @@
 import { css } from '@emotion/react';
-import { useContext } from 'react';
-import { ClientEventsContext } from '@decipad/client-events';
 import { Tooltip } from '../../atoms';
 import { QuestionMark } from '../../icons';
 import { cssVar, p13Bold } from '../../primitives';
@@ -35,20 +33,11 @@ const innerStyles = css(p13Bold, {
 });
 
 export const HelpButton = (): ReturnType<React.FC> => {
-  const clientEvent = useContext(ClientEventsContext);
   return (
     <span id="HelpButton">
       <Tooltip
         trigger={
-          <button
-            css={styles}
-            onClick={() => {
-              clientEvent({
-                type: 'action',
-                action: 'help button clicked',
-              });
-            }}
-          >
+          <button css={styles}>
             <span css={innerStyles}>
               <QuestionMark /> <span>Help</span>
             </span>
