@@ -1,4 +1,4 @@
-import { immerable, produce } from 'immer';
+import { immerable } from 'immer';
 import { PromiseOrType } from '@decipad/utils';
 import type { AST, Time } from '..';
 import * as t from './buildType';
@@ -7,6 +7,7 @@ import {
   getRangeOf,
   isColumn,
   isDate,
+  isNothing,
   isPrimitive,
   isRange,
   isScalar,
@@ -114,9 +115,10 @@ export class Type {
   }
 
   inNode(node: AST.Node) {
-    return produce(this, (newType) => {
-      newType.node = node;
-    });
+    const t = new Type();
+    Object.assign(t, this);
+    t.node = node;
+    return t;
   }
 
   withErrorCause(error: InferError | string): Type {
@@ -138,6 +140,10 @@ export class Type {
   // Type assertions -- these return a new type possibly with an error
   async sameAs(other: Type | Promise<Type>): Promise<Type> {
     return sameAs(this, other);
+  }
+
+  async isNothing(): Promise<Type> {
+    return isNothing(this);
   }
 
   async isScalar(type: PrimitiveTypeName): Promise<Type> {
