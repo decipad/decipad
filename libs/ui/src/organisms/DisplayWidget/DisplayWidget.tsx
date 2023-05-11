@@ -114,7 +114,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          {result && result.length > charLimit ? varNameWithToolTip : result}
+          {result && result.length > charLimit
+            ? varNameWithToolTip
+            : result ?? 'Name'}
         </div>
       </div>
       {children}
