@@ -24,7 +24,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   const formatted = computer.formatNumber(type, N(value));
 
-  const charLimit = 15;
+  const charLimit = 12;
 
   const fullResult = (
     <span css={numberResultStyles}>

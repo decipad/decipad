@@ -4,6 +4,7 @@ import {
   AvailableSwatchColor,
   CodeResult,
   IconPopover,
+  Tooltip,
   UserIconKey,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
@@ -84,6 +85,15 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   saveIcon = noop,
 }) => {
   const Icon = icons[icon];
+  const charLimit = 20;
+
+  const fullVarName = (
+    <span css={[p14Regular, { color: cssVar('weakTextColor') }]}>
+      {result?.slice(0, charLimit) + '…'}
+    </span>
+  );
+
+  const varNameWithToolTip = <Tooltip trigger={fullVarName}>{result}</Tooltip>;
 
   return (
     <>
@@ -104,9 +114,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          <span css={[p14Regular, { color: cssVar('weakTextColor') }]}>
-            {result ?? 'Name'}
-          </span>
+          {result && result.length > charLimit ? varNameWithToolTip : result}
         </div>
       </div>
       {children}
