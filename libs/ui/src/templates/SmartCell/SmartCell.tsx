@@ -22,10 +22,6 @@ const smartCellLabelStyles = css(p12Medium, {
   color: cssVar('weakerTextColor'),
 });
 
-const smartCellAlignRightStyles = css({
-  textAlign: 'right',
-});
-
 const smartCellGlobalStyles = css({
   color: cssVar('weakTextColor'),
   backgroundColor: cssVar('highlightColor'),

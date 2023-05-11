@@ -78,10 +78,6 @@ const dataViewColumnHeaderSelectWrapperStyles = css({
   gap: '8px',
 });
 
-const dataViewColumnHeaderAlignRightStyles = css({
-  justifyContent: 'flex-end',
-});
-
 const dataViewColumnHeaderGlobalStyles = {
   color: cssVar('weakTextColor'),
   backgroundColor: cssVar('highlightColor'),
