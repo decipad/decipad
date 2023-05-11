@@ -4,11 +4,18 @@ import { formatResultPreview } from '@decipad/format';
 import { css } from '@emotion/react';
 import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { DragHandle } from 'libs/ui/src/icons';
+import { Path } from 'slate';
+
+interface ItemInterface {
+  blockId: string;
+  name: string;
+  type: string;
+  path: Path;
+}
 
 function Variable({ blockId, onDragStart, onDragEnd }: any) {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
-  // const undebouncedResult = computer.results$.use();
 
   const result = useDelayedValue(
     undebouncedResult,
@@ -34,9 +41,7 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
       onDragEnd={onDragEnd}
     >
       <p>
-        <span>
-          <CodeResult {...result.result} variant="inline" />
-        </span>
+        <CodeResult {...result.result} variant="inline" />
       </p>
       <button css={drag_btn}>
         <DragHandle />
@@ -46,7 +51,9 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
 }
 
 function FormulaList({ items, onDragStart, onDragEnd }: any) {
-  const variables: any = items.filter((item: any) => item.type === 'var');
+  const variables: any = items.filter(
+    (item: ItemInterface) => item.type === 'var'
+  );
 
   return (
     <div>
