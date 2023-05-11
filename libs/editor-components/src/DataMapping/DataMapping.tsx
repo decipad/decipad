@@ -9,7 +9,11 @@ import {
 import { assertElementType, insertNodes } from '@decipad/editor-utils';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
-import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
+import {
+  IdentifiedResult,
+  NotebookResults,
+  parseSimpleValue,
+} from '@decipad/computer';
 import {
   DataMapping as UIDataMapping,
   StructuredInputLines,
@@ -21,6 +25,25 @@ import { getSyntaxError } from '../CodeLine/getSyntaxError';
 import { SimpleValueContext, VarResultContext } from '../CodeLine';
 
 const dataMappingResultsDebounceMs = 500;
+
+const getRelevantBlockResults = ({ blockResults }: NotebookResults) =>
+  Object.values(blockResults)
+    .map((blockResult) => {
+      const kind = blockResult.result?.type.kind;
+      if (blockResult.type === 'identified-error') return undefined;
+      if (
+        !(
+          kind === 'string' ||
+          kind === 'number' ||
+          kind === 'boolean' ||
+          kind === 'type-error'
+        )
+      ) {
+        return undefined;
+      }
+      return blockResult;
+    })
+    .filter((n): n is IdentifiedResult => n !== undefined);
 
 export const DataMapping: PlateComponent = ({
   attributes,
@@ -42,41 +65,35 @@ export const DataMapping: PlateComponent = ({
 
   const results = computer.results$.useWithSelectorDebounced(
     dataMappingResultsDebounceMs,
-    ({ blockResults }) =>
-      Object.values(blockResults)
-        .map((blockResult) => {
-          const kind = blockResult.result?.type.kind;
-          if (blockResult.type === 'identified-error') return undefined;
-          if (
-            !(
-              kind === 'string' ||
-              kind === 'number' ||
-              kind === 'boolean' ||
-              kind === 'type-error'
-            )
-          ) {
-            return undefined;
-          }
-          return blockResult;
-        })
-        .filter((n): n is IdentifiedResult => n !== undefined)
+    getRelevantBlockResults
   );
   const bareResults: ComponentProps<typeof UIDataMapping>['results'] =
-    results.map((res) => ({
-      id: res.id,
-      name: computer.getSymbolDefinedInBlock(res.id) ?? '',
-      type: 'notebook-var',
-    }));
+    results.map(
+      useCallback(
+        (res) => ({
+          id: res.id,
+          name: computer.getSymbolDefinedInBlock(res.id) ?? '',
+          type: 'notebook-var',
+        }),
+        [computer]
+      )
+    );
 
   const tables: ComponentProps<typeof UIDataMapping>['results'] =
-    computer.getAllTables$.use().map((table) => ({
-      id: table.id,
-      name:
-        table.tableName.length === 0
-          ? computer.getSymbolDefinedInBlock(table.id) ?? ''
-          : table.tableName,
-      type: table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
-    }));
+    computer.getAllTables$.use().map(
+      useCallback(
+        (table) => ({
+          id: table.id,
+          name:
+            table.tableName.length === 0
+              ? computer.getSymbolDefinedInBlock(table.id) ?? ''
+              : table.tableName,
+          type:
+            table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
+        }),
+        [computer]
+      )
+    );
 
   const allResults = useMemo(
     () =>
