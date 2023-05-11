@@ -5,8 +5,8 @@ import {
   useCallback,
   useContext,
   useEffect,
-  useState,
   useRef,
+  useState,
 } from 'react';
 import {
   distinctUntilChanged,
@@ -51,14 +51,6 @@ export function useEditorChange<T>(
   const editor = getDefined(usePlateEditorRef<MyValue>());
   const editorChanges = useContext(EditorChangeContext);
 
-  const callbackRef = useRef(callback);
-  const selectorRef = useRef(selector);
-
-  useEffect(() => {
-    callbackRef.current = callback;
-    selectorRef.current = selector;
-  }, [callback, selector]);
-
   useEffect(() => {
     const editorChanges$ = concat(of(undefined), editorChanges);
     const observable = injectObservable
@@ -67,18 +59,25 @@ export function useEditorChange<T>(
     const subscription = observable
       .pipe(
         debounceTime(debounceTimeMs),
-        map(() => selectorRef.current(editor)),
+        map(() => selector(editor)),
         filter((v) => v != null),
         distinctUntilChanged((cur, next) => dequal(cur, next))
       )
       .subscribe((value) => {
-        callbackRef.current(value);
+        callback(value);
       });
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [editor, debounceTimeMs, injectObservable, editorChanges]);
+  }, [
+    editor,
+    debounceTimeMs,
+    injectObservable,
+    editorChanges,
+    selector,
+    callback,
+  ]);
 }
 
 export function useEditorSelector<T>(
