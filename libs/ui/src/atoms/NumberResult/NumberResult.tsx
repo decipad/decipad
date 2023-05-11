@@ -17,13 +17,25 @@ const numberResultStyles = css({
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
+  variant,
   tooltip = true,
 }) => {
   const computer = useComputer();
 
   const formatted = computer.formatNumber(type, N(value));
 
-  const fullResult = <span css={numberResultStyles}>{formatted.asString}</span>;
+  let charLimit = 12;
+  if (variant === 'inline') {
+    charLimit = 20;
+  }
+
+  const fullResult = (
+    <span css={numberResultStyles}>
+      {formatted.asString.length > charLimit
+        ? formatted.asString.slice(0, charLimit) + '...'
+        : formatted.asString}
+    </span>
+  );
 
   const trigger = (
     <span
@@ -38,10 +50,9 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   if (!tooltip || formatted.asString === formatted.asStringPrecise) {
     return trigger;
   }
-
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {formatted.asStringPrecise}
+      {formatted.asString}
     </Tooltip>
   );
 };
