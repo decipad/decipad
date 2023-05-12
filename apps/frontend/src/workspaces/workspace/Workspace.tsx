@@ -8,7 +8,6 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
-  DashboardPlaceholder,
   WorkspaceMembersProps,
 } from '@decipad/ui';
 import { sortBy } from 'lodash';
@@ -359,10 +358,6 @@ const Workspace: FC = () => {
     ]
   );
 
-  if (fetching && showNotebooks.length === 0) {
-    return <DashboardPlaceholder />;
-  }
-
   if (!currentWorkspace || !workspaceMembers || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
@@ -461,6 +456,7 @@ const Workspace: FC = () => {
         Heading="h1"
         notebooks={showNotebooks}
         page={pageInfo}
+        isLoading={fetching}
         mainWorkspaceRoute={!maybeWorkspaceFolder}
         onCreateNotebook={handleCreateNotebook}
         otherWorkspaces={allWorkspaces.filter(
