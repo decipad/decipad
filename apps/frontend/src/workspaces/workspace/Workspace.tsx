@@ -11,6 +11,7 @@ import {
   DashboardPlaceholder,
   WorkspaceMembersProps,
 } from '@decipad/ui';
+import { timeout } from '@decipad/utils';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import {
@@ -85,8 +86,16 @@ const EditUserModal = lazy(loadEditUserModal);
 export const loadNotebooks = () =>
   import(/* webpackChunkName: "notebooks" */ '../../notebooks/Notebooks');
 
+const preloadModals = () => {
+  timeout(3000)
+    .then(loadCreateWorkspaceModal)
+    .then(loadEditMembersModal)
+    .then(loadEditWorkspaceModal)
+    .then(loadEditUserModal);
+};
+
 // prefetch
-loadTopbar().then(loadNotebookList).then(loadSidebar);
+loadTopbar().then(loadNotebookList).then(loadSidebar).then(preloadModals);
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
