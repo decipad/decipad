@@ -22,7 +22,7 @@ Tables help you organize data, making it easier to read and understand. You can 
    - You can add formulas to a table by clicking on any cell and starting with the equals sign (`=`).
    - Alternatively, you can add formulas to a column by clicking on the column `▼` and selecting `Formula`.
 
-2. **Add Quick Calculations Summaries**:
+2. **Add Quick Calculation Insights**:
 
    - Click the `Calculate` button at the end of your table to perform quick calculations.
    - Select the desired calculation based on the data type in the column (e.g., sum, count).
