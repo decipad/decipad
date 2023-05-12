@@ -2,7 +2,7 @@
 sidebar_position: 10
 ---
 
-# Importing Data into Decipad
+# Import Data into Decipad
 
 This is how you can bring data into Decipad:
 
