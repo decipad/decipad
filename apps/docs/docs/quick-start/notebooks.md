@@ -4,7 +4,7 @@ sidebar_position: 0
 
 # Create Notebooks
 
-Notebooks are a place where you can combine numbers and narrative to share insights on data.
+Decipad Notebooks combine numbers and narrative to share insights on data.
 
 ## Video: Create Your First Notebook
 
@@ -14,11 +14,11 @@ Notebooks are a place where you can combine numbers and narrative to share insig
 
 <br />
 
-## Create Notebooks to Share Insights
+## Create a Notebook
 
 **To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right.
 
-Once you have created a notebook, you can start adding blocks to explore and showcase your data. Here are some key blocks and types of content you can take advantage to create data stories:
+Once you have created a notebook, you can start adding blocks to explore and showcase your data. Here are the key blocks and types of content you can add to create your data story:
 
 1. **Add Formulas**: You can use formulas to perform calculations on data, such as adding or multiplying numbers together. Formulas are useful for displaying information in a clear and organized way.
 
@@ -34,17 +34,15 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 
 7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
-## Decipad Building Blocks
+## Decipad Blocks
 
-On Decipad everything is a block, you can combine them to present and analyze your data.
-
-A block is a fundamental element in Decipad notebooks that allows you to add and organize various types of content. Here's how you can work with blocks:
+On Decipad everything is a block, that you can combine them to present and analyze your data. Here's how you can work with blocks:
 
 **Add a Block**:
 
 1. Click the `+` button located next to an empty line.
 2. Select the desired block from the menu that appears.
-   - Alternatively, use the keyboard shortcut by typing `/` on a new empty line, writing the name of the block, and pressing Enter to add it to your notebook.
+   - Alternatively, use the keyboard shortcut by typing `/` on a new empty line, writing the name of the block, and pressing `Enter` to add it to your notebook.
 
 **Move a Block**:
 
@@ -66,8 +64,6 @@ A block is a fundamental element in Decipad notebooks that allows you to add and
 3. Select `Duplicate` from the options.
 
 ## Manage Notebooks
-
-In addition to working with blocks, it's important to know how to manage your notebooks.
 
 - **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
 - **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
