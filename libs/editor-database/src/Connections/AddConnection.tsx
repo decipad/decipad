@@ -16,7 +16,7 @@ import {
 import {
   useComputer,
   useConnectionStore,
-  useEditorSelector,
+  useEditorChange,
 } from '@decipad/react-contexts';
 import { findNode, getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
@@ -182,7 +182,7 @@ export const AddConnection: FC = () => {
     liveConnections,
   ]);
 
-  const currentQuery = useEditorSelector(
+  const currentQuery = useEditorChange(
     useCallback(() => {
       const node = findNode(editor, {
         at: [],

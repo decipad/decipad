@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
+import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -7,7 +7,6 @@ import {
   CellValueType,
   TableElement,
   TableHeaderElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 import { useResolved } from '@decipad/react-utils';
@@ -65,9 +64,5 @@ export const useColumnsInferredTypes = (
     [computer, element]
   );
 
-  const editor = useTEditorRef();
-
-  return useResolved(
-    useEditorChangeState(inferColumnsTypes, inferColumnsTypes(editor))
-  );
+  return useResolved(useEditorChange(inferColumnsTypes));
 };

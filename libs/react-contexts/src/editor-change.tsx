@@ -2,11 +2,9 @@ import {
   createContext,
   FC,
   ReactNode,
-  useCallback,
   useContext,
   useEffect,
   useState,
-  useRef,
 } from 'react';
 import {
   distinctUntilChanged,
@@ -16,10 +14,8 @@ import {
   merge,
 } from 'rxjs';
 import { dequal } from 'dequal';
-import { PlateEditor, usePlateEditorRef } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
-import { useSyncExternalStoreWithSelector } from 'use-sync-external-store/shim/with-selector';
-import type { MyValue } from '../../editor-types/src';
+import { PlateEditor } from '@udecode/plate';
+import { MyValue, useTEditorRef } from '../../editor-types/src';
 
 export const EditorChangeContext = createContext<Observable<undefined>>(
   new Observable<undefined>()
@@ -41,16 +37,12 @@ export interface UseEditorChangeOptions {
 }
 
 export function useEditorChange<T>(
-  callback: (val: T) => void,
   selector: (editor: PlateEditor<MyValue>) => T,
   { debounceTimeMs = 100, injectObservable }: UseEditorChangeOptions = {}
-): void {
-  const editor = getDefined(usePlateEditorRef<MyValue>());
+): T {
+  const editor = useTEditorRef();
   const editorChanges = useContext(EditorChangeContext);
-
-  useEffect(() => {
-    callback(selector(editor));
-  }, [callback, editor, selector]);
+  const [state, setState] = useState(selector(editor));
 
   useEffect(() => {
     const observable = injectObservable
@@ -62,77 +54,24 @@ export function useEditorChange<T>(
         map(() => selector(editor)),
         distinctUntilChanged((cur, next) => dequal(cur, next))
       )
-      .subscribe(callback);
+      .subscribe(setState);
 
     return () => {
       subscription.unsubscribe();
     };
-  }, [
-    editor,
-    debounceTimeMs,
-    injectObservable,
-    editorChanges,
-    selector,
-    callback,
-  ]);
+  }, [debounceTimeMs, editor, editorChanges, injectObservable, selector]);
+
+  return state;
 }
 
-export function useEditorSelector<T>(
-  selector: (editor: PlateEditor<MyValue>) => T
-): T {
-  const editor = getDefined(usePlateEditorRef<MyValue>());
-
-  const editorChanges = useContext(EditorChangeContext);
-
-  const selectorRef = useRef(selector);
+export function useEditorChangeCallback<T>(
+  selector: (editor: PlateEditor<MyValue>) => T,
+  callback: (v: T) => void,
+  options?: UseEditorChangeOptions
+) {
+  const v = useEditorChange(selector, options);
 
   useEffect(() => {
-    selectorRef.current = selector;
-  }, [selector]);
-
-  const subscribe = useCallback(
-    (onStoreChange: () => void) => {
-      const sub = editorChanges
-        .pipe(
-          map(() => selectorRef.current(editor)),
-          distinctUntilChanged(dequal),
-          map(() => undefined) // We only want to minimize onStoreChange() calls
-        )
-        .subscribe(onStoreChange);
-
-      return () => sub.unsubscribe();
-    },
-    [editorChanges, editor]
-  );
-
-  const getSnapshot = useCallback(() => editor, [editor]);
-
-  return useSyncExternalStoreWithSelector(
-    subscribe,
-    getSnapshot,
-    getSnapshot,
-    selector
-  );
-}
-
-export function useEditorChangeState<T>(
-  selector: Parameters<typeof useEditorChange<T>>[1],
-  initialState: T,
-  options: Parameters<typeof useEditorChange<T>>[2] = {}
-) {
-  const [value, setValue] = useState<T>(initialState);
-  useEditorChange<T>(
-    useCallback<Parameters<typeof useEditorChange<T>>[0]>(
-      (newValue) => {
-        if (!dequal(value, newValue)) {
-          setValue(newValue);
-        }
-      },
-      [value]
-    ),
-    selector,
-    options
-  );
-
-  return value;
+    callback(v);
+  }, [callback, v]);
 }

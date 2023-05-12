@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
+import { useCallback, useMemo } from 'react';
 import { css } from '@emotion/react';
 import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
@@ -48,11 +47,8 @@ export const LiveConnectionVarName: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
   const editor = useTEditorRef();
-  const [parent, setParent] = useState<
-    NodeEntry<LiveConnectionElement> | undefined
-  >();
-  useEditorChange(
-    setParent,
+
+  const parent = useEditorChange(
     useCallback(
       (ed) => {
         const path = findNodePath(ed, element);

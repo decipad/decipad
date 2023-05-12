@@ -22,7 +22,6 @@ const catalogDebounceTimeMs: number = 1_000;
 
 export const DynamicSidebar = () => {
   const [view, setView] = useState<string>('Insert');
-  const [, setBlock] = useState<MyElement | undefined>();
   const [search, setSearch] = useState<string>('');
   const [activeBlockPath, setActiveBlockPath] = useState<Path | undefined>(
     undefined
@@ -45,7 +44,7 @@ export const DynamicSidebar = () => {
     )
   );
 
-  useEditorChange(setBlock, (edt): MyElement | undefined => {
+  useEditorChange((edt): MyElement | undefined => {
     const path = edt.selection?.focus?.path;
 
     if (path) {

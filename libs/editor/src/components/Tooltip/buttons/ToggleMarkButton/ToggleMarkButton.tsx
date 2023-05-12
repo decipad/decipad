@@ -17,24 +17,17 @@ export const ToggleMarkButton = ({
   divider,
 }: ToggleMarkButtonProps): ReturnType<FC> => {
   const editor = useTEditorRef();
-
-  const [active, setActive] = useState(
-    !!editor?.selection && isMarkActive(editor, type)
-  );
-
-  useEditorChange(
-    (result: boolean) => {
-      setActive(result);
-    },
+  const editorActive = useEditorChange(
     () => !!editor?.selection && isMarkActive(editor, type)
   );
+  const [active, setActive] = useState(editorActive);
 
   return (
     <>
       {divider && <div css={dividerStyle} />}
       <FloatingButton
         className="toggle"
-        isActive={active}
+        isActive={editorActive || active}
         onMouseDown={(e) => {
           if (editor) {
             setActive(!active);

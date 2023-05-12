@@ -12,7 +12,7 @@ import {
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useEditorSelector,
+  useEditorChange,
   useIsEditorReadOnly,
   useResult,
   useShadowCodeLine,
@@ -203,7 +203,7 @@ export const MagicNumber: PlateComponent = ({
 
 /** Get the ID of the magic number, comprised of paragraph and index */
 function useMagicNumberId(text: RichText) {
-  return useEditorSelector((editor) => {
+  return useEditorChange((editor) => {
     const path = findNodePath(editor, text);
     if (!path) return '';
 

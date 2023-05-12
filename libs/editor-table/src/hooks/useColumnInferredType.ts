@@ -9,7 +9,7 @@ import {
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 import { useResolved } from '@decipad/react-utils';
-import { useEditorSelector } from '../../../react-contexts/src/editor-change';
+import { useEditorChange } from '../../../react-contexts/src/editor-change';
 
 type UseColumnInferredTypeResult = CellValueType | undefined;
 
@@ -58,5 +58,5 @@ export const useColumnInferredType = (
     [computer, element]
   );
 
-  return useResolved(useEditorSelector(inferColumnType));
+  return useResolved(useEditorChange(inferColumnType));
 };

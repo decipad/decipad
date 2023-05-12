@@ -8,7 +8,7 @@ import { assertElementType, matchNodeType } from '@decipad/editor-utils';
 import {
   useComputer,
   useEditorChange,
-  useEditorSelector,
+  useEditorChangeCallback,
 } from '@decipad/react-contexts';
 import { SerializedType, AutocompleteName } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
@@ -98,18 +98,18 @@ export const useDataView = ({
     sortColumns(selectColumnOrder());
   }, [selectColumnOrder, sortColumns]);
 
-  useEditorChange(sortColumns, selectColumnOrder, {
+  useEditorChangeCallback(selectColumnOrder, sortColumns, {
     injectObservable: columnChanges$,
   });
 
-  const selectedAggregationTypes = useEditorSelector(
+  const selectedAggregationTypes = useEditorChange(
     useCallback(
       () => element.children[1]?.children?.map((th) => th.aggregation),
       [element.children]
     )
   );
 
-  const selectedRoundings = useEditorSelector(
+  const selectedRoundings = useEditorChange(
     useCallback(
       () => element.children[1]?.children?.map((th) => th.rounding),
       [element.children]

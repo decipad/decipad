@@ -15,10 +15,7 @@ const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
 
-  const [parent, setParent] = useState<LiveDataSetElement | undefined>();
-
-  useEditorChange(
-    setParent,
+  const parent = useEditorChange(
     useCallback(
       (editor) => {
         const path = findNodePath(editor, element);

@@ -1,5 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
+import { useCallback, useMemo } from 'react';
 import { css } from '@emotion/react';
 import {
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
@@ -53,12 +52,7 @@ export const LiveDataSetVarName: PlateComponent = ({
 
   const store = useConnectionStore();
   const editor = useTEditorRef();
-  // refactor to useeditorselector
-  const [parent, setParent] = useState<
-    NodeEntry<LiveDataSetElement> | undefined
-  >();
-  useEditorChange(
-    setParent,
+  const parent = useEditorChange(
     useCallback(
       (ed) => {
         const path = findNodePath(ed, element);

@@ -1,5 +1,5 @@
 import { CellValueType, TableElement } from '@decipad/editor-types';
-import { useEditorChangeState } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/react-contexts';
 import { getNodeString } from '@udecode/plate';
 import { useCallback } from 'react';
 import { TableInfo } from '../types';
@@ -25,5 +25,5 @@ export const useTableInfo = (
     };
   }, [columnTypes, element.children]);
 
-  return useEditorChangeState(getTableInfo, getTableInfo());
+  return useEditorChange(getTableInfo);
 };
