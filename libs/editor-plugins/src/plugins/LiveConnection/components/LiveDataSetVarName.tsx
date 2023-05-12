@@ -12,7 +12,7 @@ import {
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
+import { useConnectionStore } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveDataSetParams,
@@ -28,6 +28,7 @@ import {
 } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 import LiveDataSetCaption from './LiveDataSetCaption';
 

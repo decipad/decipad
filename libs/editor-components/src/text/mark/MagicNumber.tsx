@@ -12,7 +12,6 @@ import {
 } from '@decipad/editor-utils';
 import {
   useComputer,
-  useEditorChange,
   useIsEditorReadOnly,
   useResult,
   useShadowCodeLine,
@@ -32,6 +31,7 @@ import { dequal } from 'dequal';
 import { useCallback, useEffect, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
 
 export const MagicNumber: PlateComponent = ({

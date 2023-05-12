@@ -1,7 +1,7 @@
 import { findNodePath, isCollapsed } from '@udecode/plate';
 import { TableCellElement, TableHeaderElement } from '@decipad/editor-types';
 import { Path } from 'slate';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 
 export const useIsColumnSelected = (
   element: TableCellElement | TableHeaderElement

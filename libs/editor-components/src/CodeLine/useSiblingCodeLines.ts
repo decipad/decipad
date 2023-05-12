@@ -1,5 +1,5 @@
 import { ELEMENT_CODE_LINE, MyElement } from '@decipad/editor-types';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import {
   getNextNode,
   isElement,

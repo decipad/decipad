@@ -1,5 +1,5 @@
 import { CellValueType, TableElement } from '@decipad/editor-types';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { getNodeString } from '@udecode/plate';
 import { useCallback } from 'react';
 import { TableInfo } from '../types';

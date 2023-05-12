@@ -1,4 +1,4 @@
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { Selection } from 'slate';
 import { useSelected } from 'slate-react';
 

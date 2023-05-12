@@ -2,7 +2,7 @@ import { isMarkActive, toggleMark } from '@udecode/plate';
 import { FC, useState } from 'react';
 import { MyMark, useTEditorRef } from '@decipad/editor-types';
 import { FloatingButton } from '@decipad/ui';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { dividerStyle } from '../../styles/divider';
 
 interface ToggleMarkButtonProps {

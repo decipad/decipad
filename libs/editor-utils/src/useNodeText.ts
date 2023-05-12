@@ -1,6 +1,6 @@
 import { MyNode } from '@decipad/editor-types';
-import { useEditorChange } from '@decipad/react-contexts';
-import type { UseEditorChangeOptions } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
+import type { UseEditorChangeOptions } from '@decipad/editor-hooks';
 import { getNodeString } from '@udecode/plate';
 
 export const useNodeText = (

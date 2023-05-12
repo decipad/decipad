@@ -9,7 +9,7 @@ import {
   usePathMutatorCallback,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import {
   EditableLiveDataCaption,
   Tooltip,

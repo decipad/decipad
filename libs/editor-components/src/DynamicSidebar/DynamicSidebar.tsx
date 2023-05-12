@@ -1,15 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Path } from 'slate';
-
 import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 import { getNode, isElement } from '@udecode/plate';
 import { AutocompleteName } from '@decipad/computer';
-
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { cssVar, smallDesktopLandscapeQuery } from '@decipad/ui';
-
+import { useEditorChange } from '@decipad/editor-hooks';
 import { catalogItems } from '../NumberCatalog/catalogItems';
 import { selectCatalogNames } from '../NumberCatalog/selectCatalogNames';
 import { toVar } from '../NumberCatalog/toVar';

@@ -13,15 +13,12 @@ import {
   LiveDataSetElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  useComputer,
-  useConnectionStore,
-  useEditorChange,
-} from '@decipad/react-contexts';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import { findNode, getNodeString } from '@udecode/plate';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { LiveQueryCore } from 'libs/editor-plugins/src/plugins/LiveQuery/components/LiveQueryCore';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { useEditorElements } from '../hooks/useEditorElements';
 import {
   addQueryToLiveDataSet,

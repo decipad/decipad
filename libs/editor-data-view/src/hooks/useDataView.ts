@@ -5,11 +5,11 @@ import {
   DataViewElement,
 } from '@decipad/editor-types';
 import { assertElementType, matchNodeType } from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import {
-  useComputer,
   useEditorChange,
   useEditorChangeCallback,
-} from '@decipad/react-contexts';
+} from '@decipad/editor-hooks';
 import { SerializedType, AutocompleteName } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { Path } from 'slate';

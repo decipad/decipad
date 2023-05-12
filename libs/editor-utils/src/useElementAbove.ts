@@ -1,5 +1,5 @@
 import { EditorAboveOptions, Element, NodeEntry } from 'slate';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { findNodePath } from '@udecode/plate';
 import { MyElement, MyNode } from '@decipad/editor-types';
 import { getAboveNodeSafe } from './getAboveNodeSafe';

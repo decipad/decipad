@@ -4,7 +4,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { useCallback, useEffect } from 'react';
-import { useEditorChange } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import {
   assertElementType,
   usePathMutatorCallback,
