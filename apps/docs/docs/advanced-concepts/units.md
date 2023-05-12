@@ -362,11 +362,9 @@ The default unit is Lumen (`steraradian`, `sr`).
 
 The default unit for angles is radians (`radian`, `rad`). Alternatively, you can use degrees (`degree`, `°`).
 
-## Currency
+## Currencies
 
 Currencies can be expressed as their symbol or by their name.
-
-### List of supported currencies
 
 | Currency                | Name | Symbol |
 | ----------------------- | ---- | ------ |
