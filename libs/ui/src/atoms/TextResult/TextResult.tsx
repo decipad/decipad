@@ -10,7 +10,7 @@ function TextResult({
   variant: string;
   tooltip: boolean;
 }) {
-  if (!tooltip || value.length < 15) {
+  if (!tooltip) {
     return <p>{value}</p>;
   }
 

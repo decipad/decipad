@@ -36,7 +36,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     </span>
   );
 
-  if (!tooltip || formatted.asString.length < 15) {
+  if (!tooltip || formatted.asString === formatted.asStringPrecise) {
     return trigger;
   }
 
