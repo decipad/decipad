@@ -21,7 +21,6 @@ import { useMaterializedResult, useTable, useTableActions } from '../../hooks';
 import { SmartRow } from '../SmartRow';
 import { TableDndProvider } from '../TableDndProvider/TableDndProvider';
 import { useSelectedCells } from './useSelectedCells';
-import { selectTableResult } from '../../utils/selectTableResult';
 import { defaultTableResultValue } from '../../../../react-contexts/src/editor-table-result';
 import {
   ColumnInferredTypeContext,
@@ -62,13 +61,14 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(blockId)?.result;
-  const tableResult = useMemo(
-    () => selectTableResult(blockResult, columns),
-    [blockResult, columns]
-  );
+  // const tableResult = useMemo(
+  //   () => selectTableResult(blockResult, columns),
+  //   [blockResult, columns]
+  // );
   const materializedTableResult = useMaterializedResult(
-    tableResult as Result.Result<'table' | 'materialized-table'>
+    blockResult as Result.Result<'table' | 'materialized-table'>
   ) as Result.Result<'materialized-table'>;
+  // console.log('tableResult:', materializedTableResult);
 
   const tablePath = useNodePath(element);
 

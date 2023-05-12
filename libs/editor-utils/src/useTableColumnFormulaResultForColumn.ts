@@ -102,6 +102,5 @@ const getColumnResultValue = async (
 
 const useIsTableColumnFormula = (colIndex?: number): boolean => {
   const { cellTypes } = useEditorTableContext();
-
   return colIndex != null && cellTypes[colIndex]?.kind === 'table-formula';
 };

@@ -94,12 +94,9 @@ export const useDataView = ({
     return undefined;
   }, [availableColumns, editor, element]);
 
-  useEffect(() => {
-    sortColumns(selectColumnOrder());
-  }, [selectColumnOrder, sortColumns]);
-
   useEditorChangeCallback(selectColumnOrder, sortColumns, {
     injectObservable: columnChanges$,
+    debounceTimeMs: 2000,
   });
 
   const selectedAggregationTypes = useEditorChange(
