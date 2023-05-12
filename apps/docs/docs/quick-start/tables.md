@@ -72,3 +72,5 @@ Tables help you organize data, making it easier to read and understand. You can 
 
     - Change the color and icon of your table by clicking the grid icon next to the table name.
     - Select a new color and icon from the menu to give your table a unique personality.
+
+## Reference Tables on Caculations
