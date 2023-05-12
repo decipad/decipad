@@ -30,6 +30,7 @@ import {
   ColumnInferredTypeContext,
   createDefaultColumnInferredTypeContextValue,
 } from '../../contexts/ColumnInferredTypeContext';
+import { selectTableResult } from '../../utils/selectTableResult';
 
 export const Table: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_TABLE);
@@ -65,12 +66,12 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
 
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(blockId)?.result;
-  // const tableResult = useMemo(
-  //   () => selectTableResult(blockResult, columns),
-  //   [blockResult, columns]
-  // );
+  const tableResult = useMemo(
+    () => selectTableResult(blockResult, columns),
+    [blockResult, columns]
+  );
   const materializedTableResult = useMaterializedResult(
-    blockResult as Result.Result<'table' | 'materialized-table'>
+    tableResult as Result.Result<'table' | 'materialized-table'>
   ) as Result.Result<'materialized-table'>;
   // console.log('tableResult:', materializedTableResult);
 
