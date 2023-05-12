@@ -1,13 +1,7 @@
-import { CellValueType, TableElement } from '@decipad/editor-types';
+import { TableElement } from '@decipad/editor-types';
 import { useColumnsInferredTypes } from './useColumnsInferredTypes';
 import { TableInfo } from '../types';
 import { useTableInfo } from './useTableInfo';
-
-export interface TableColumn {
-  blockId: string;
-  name: string;
-  cellType: CellValueType;
-}
 
 const defaultTableInfo: TableInfo = {
   name: '',

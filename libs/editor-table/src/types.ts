@@ -1,7 +1,6 @@
-import { Range } from 'slate';
-import { TableHeaderElement } from '@decipad/editor-types';
+import type { Range } from 'slate';
+import type { CellValueType, TableHeaderElement } from '@decipad/editor-types';
 import { DECORATION_CELL_UNIT } from './constants';
-import { TableColumn } from './hooks/useTable';
 
 export interface DecorationCellUnit extends Range {
   [DECORATION_CELL_UNIT]: true;
@@ -23,6 +22,12 @@ export interface DropdownOption {
   id: string;
   value: string;
   focused: boolean;
+}
+
+export interface TableColumn {
+  blockId: string;
+  name: string;
+  cellType: CellValueType;
 }
 
 export interface TableInfo {
