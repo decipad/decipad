@@ -7,7 +7,6 @@ import {
   Tooltip,
   UserIconKey,
 } from '@decipad/ui';
-import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
@@ -60,11 +59,17 @@ const iconWrapperStyles = css({
   mixBlendMode: 'luminosity',
 });
 
+const charLimit = css({
+  maxWidth: '200px',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+});
+
 interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
-  readonly element: AnyElement;
   readonly result: string | null;
   readonly readOnly: boolean;
   readonly children: ReactNode;
@@ -78,19 +83,17 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   onChangeOpen,
   lineResult,
   result,
-  element,
   readOnly,
   children,
   icon = 'Paperclip',
   saveIcon = noop,
 }) => {
   const Icon = icons[icon];
-  const charLimit = 20;
 
   const fullVarName = (
-    <span css={[p14Regular, { color: cssVar('weakTextColor') }]}>
-      {`${result?.slice(0, charLimit)}…`}
-    </span>
+    <p css={[p14Regular, charLimit, { color: cssVar('weakTextColor') }]}>
+      {result}
+    </p>
   );
 
   const varNameWithToolTip = <Tooltip trigger={fullVarName}>{result}</Tooltip>;
@@ -114,9 +117,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          {result && result.length > charLimit
-            ? varNameWithToolTip
-            : result ?? 'Name'}
+          {result && result?.length > 20 ? varNameWithToolTip : fullVarName}
         </div>
       </div>
       {children}
@@ -128,7 +129,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         <span css={[p24Medium, { color: cssVar('strongTextColor') }]}>
           {lineResult?.result?.type.kind !== 'type-error' &&
           lineResult?.result ? (
-            <CodeResult {...lineResult.result} element={element} />
+            <CodeResult {...lineResult.result} />
           ) : (
             '0'
           )}

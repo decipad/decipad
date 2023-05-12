@@ -1,25 +1,37 @@
-import { AnyElement } from '@decipad/editor-types';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { css } from '@emotion/react';
 
 function TextResult({
   value,
-  element,
+  variant,
+  tooltip = true,
 }: {
   value: string;
   variant: string;
-  element: AnyElement;
+  tooltip: boolean;
 }) {
-  const charLimit = 15;
+  if (!tooltip) {
+    return <p>{value}</p>;
+  }
 
   const trigger = (
-    <span>
-      {element?.type === 'display' && value.length > charLimit
-        ? `${value.slice(0, charLimit)}…`
-        : value}
-    </span>
+    <p
+      css={[
+        charLimit,
+        variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '210px' },
+      ]}
+    >
+      {value}
+    </p>
   );
 
   return <Tooltip trigger={trigger}>{value}</Tooltip>;
 }
+
+const charLimit = css({
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+});
 
 export default TextResult;

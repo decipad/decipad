@@ -1,6 +1,5 @@
 import { noop } from '@decipad/utils';
 import { Result } from '@decipad/language';
-import { AnyElement } from '@decipad/editor-types';
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps } from 'react';
 import { withCode } from '../../storybook-utils';
@@ -11,7 +10,6 @@ const args: ComponentProps<typeof DisplayWidget> = {
   onChangeOpen: noop,
   result: 'Result',
   readOnly: false,
-  element: {} as AnyElement,
   children: [],
 };
 
