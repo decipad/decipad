@@ -76,7 +76,6 @@ export const useAccountSettingsState = () => {
       } else {
         toast('Could not update your bio', 'error');
       }
-
       setIsSubmitting(false);
     },
     [toast, updateUser]
