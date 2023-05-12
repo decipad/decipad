@@ -54,7 +54,7 @@ The `match()` formula allows you to test a group of conditions and return a valu
 
 Tiers allow you to slice a number into different levels and perform calculations using formulas on each tier. The results are then added up. They simplify complex scenarios such as tiered sales commission structures or progressive tax systems.
 
-## Add Verification Conditions to Check your Model
+## Add Verification Conditions
 
 To ensure that certain conditions are met during execution, you can use the `assert()` function. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
 
