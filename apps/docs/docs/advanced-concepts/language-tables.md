@@ -228,7 +228,7 @@ Initial = 7
 
 Table = {
   Id = [1 .. 10]
-  Total = if first then Initial else previous(Total) + Initial
+  Total = if first then Initial else previous(0) + Initial
 }
 ==> {
   Id = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ],
