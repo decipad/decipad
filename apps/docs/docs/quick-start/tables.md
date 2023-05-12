@@ -22,7 +22,7 @@ Tables help you organize data, making it easier to read and understand. You can 
    - You can add formulas to a table by clicking on any cell and starting with the equals sign (`=`).
    - Alternatively, you can add formulas to a column by clicking on the column `▼` and selecting `Formula`.
 
-2. **Perform Quick Calculations**:
+2. **Add Quick Calculations Summaries**:
 
    - Click the `Calculate` button at the end of your table to perform quick calculations.
    - Select the desired calculation based on the data type in the column (e.g., sum, count).
@@ -56,18 +56,19 @@ Tables help you organize data, making it easier to read and understand. You can 
    - To move a row, click and hold the **`⸬`** button on the left side of the row and drag it to a new position.
    - To move a column, click and hold the **`⸬`** button on the left side of the column name and drag it to a new position.
 
-8. **Customizing Table Appearance**:
-
-   - Change the color and icon of your table by clicking the grid icon next to the table name.
-   - Select a new color and icon from the menu to give your table a unique personality.
-
-9. **Update Column Types**:
+8. **Update Column Data Types**:
 
    - Click the down triangle button on a column, select `Change type`, and choose a new column type from the list.
 
-10. **Add Column Series**:
+9. **Add Column Series**:
 
-    - Create a column series by selecting `Series` and then `Date` in the column's `Change type` menu. Specify the starting point, and subsequent dates will be calculated automatically.
+   - Create a column series by selecting `Series` and then `Date` in the column's `Change type` menu. Specify the starting point, and subsequent dates will be calculated automatically.
 
-11. **Hide Table Formulas**:
+10. **Hide Table Formulas**:
+
     - Click the `Hide formulas` button on top of the table to hide table formulas. Click the `Show formulas` button to display them again.
+
+11. **Customizing Table Appearance**:
+
+    - Change the color and icon of your table by clicking the grid icon next to the table name.
+    - Select a new color and icon from the menu to give your table a unique personality.
