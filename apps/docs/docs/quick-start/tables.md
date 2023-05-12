@@ -13,7 +13,7 @@ Tables help you organize data, making it easier to read and understand. You can 
   <iframe src="https://www.loom.com/embed/cb7d3e18401d4f289ea7e7c9eeaf08d9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
 
-## Create a new Table
+## Create a New Table
 
 **To create a new table**, go to your notebook, click the `+` button next to an empty line and select `Table` from the menu, or you can open the block menu by typing `/` on an empty paragraph, select `Table` using the `arrow keys`, and press `enter`.
 

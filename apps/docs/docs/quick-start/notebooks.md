@@ -36,7 +36,7 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 
 ## Decipad Blocks
 
-On Decipad everything is a block, that you can combine them to present and analyze your data. Here's how you can work with blocks:
+On Decipad everything is a block, that you can combine to present and analyze your data. Here's how you can work with blocks:
 
 **Add a Block**:
 

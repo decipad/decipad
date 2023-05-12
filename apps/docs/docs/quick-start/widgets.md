@@ -6,7 +6,7 @@ sidebar_position: 6
 
 Widgets are interactive blocks that allow readers to explore your notebook assumptions.
 
-## Create Widgets Readers can Explore
+## Create a New Widget
 
 To **create a new widget**, click on the `+` button next to an empty line and select the type of widget you want to create from the dropdown menu. You can also create a widget with the keyboard by typing `/` on an empty paragraph, selecting the widget type using the arrow keys, and pressing enter.
 
