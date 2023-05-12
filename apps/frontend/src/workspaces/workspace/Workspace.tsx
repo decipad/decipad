@@ -359,7 +359,7 @@ const Workspace: FC = () => {
     ]
   );
 
-  if (fetching) {
+  if (fetching && showNotebooks.length === 0) {
     return <DashboardPlaceholder />;
   }
 
