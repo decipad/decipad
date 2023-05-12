@@ -1,5 +1,5 @@
-import { Tooltip } from '../Tooltip/Tooltip';
 import { css } from '@emotion/react';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 function TextResult({
   value,
