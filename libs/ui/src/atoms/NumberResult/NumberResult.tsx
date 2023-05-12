@@ -1,9 +1,9 @@
 import { useComputer } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
 import { FC } from 'react';
 import { N } from '@decipad/number';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { characterLimitStyles } from '../../styles/results';
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
@@ -19,8 +19,8 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     <p
       css={
         tooltip && [
-          charLimit,
-          variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '210px' },
+          characterLimitStyles,
+          variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
         ]
       }
     >
@@ -36,19 +36,13 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
     </span>
   );
 
-  if (!tooltip || formatted.asString.length < 20) {
+  if (!tooltip || formatted.asString.length < 15) {
     return trigger;
   }
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {formatted.asString}
+      {formatted.asStringPrecise}
     </Tooltip>
   );
 };
-
-const charLimit = css({
-  textOverflow: 'ellipsis',
-  overflow: 'hidden',
-  whiteSpace: 'nowrap',
-});

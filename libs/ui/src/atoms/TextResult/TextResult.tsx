@@ -1,5 +1,5 @@
-import { css } from '@emotion/react';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { characterLimitStyles } from '../../styles/results';
 
 function TextResult({
   value,
@@ -10,15 +10,15 @@ function TextResult({
   variant: string;
   tooltip: boolean;
 }) {
-  if (!tooltip || value.length < 20) {
+  if (!tooltip || value.length < 15) {
     return <p>{value}</p>;
   }
 
   const trigger = (
     <p
       css={[
-        charLimit,
-        variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '210px' },
+        characterLimitStyles,
+        variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
       ]}
     >
       {value}
@@ -27,11 +27,5 @@ function TextResult({
 
   return <Tooltip trigger={trigger}>{value}</Tooltip>;
 }
-
-const charLimit = css({
-  textOverflow: 'ellipsis',
-  overflow: 'hidden',
-  whiteSpace: 'nowrap',
-});
 
 export default TextResult;

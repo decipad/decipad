@@ -91,7 +91,13 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   const Icon = icons[icon];
 
   const fullVarName = (
-    <p css={[p14Regular, charLimit, { color: cssVar('weakTextColor') }]}>
+    <p
+      css={[
+        p14Regular,
+        charLimit,
+        !lineResult?.result && { color: cssVar('weakerTextColor') },
+      ]}
+    >
       {result}
     </p>
   );
@@ -117,7 +123,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          {result && result?.length > 20 ? varNameWithToolTip : fullVarName}
+          {result && result?.length > 15 ? varNameWithToolTip : fullVarName}
         </div>
       </div>
       {children}
