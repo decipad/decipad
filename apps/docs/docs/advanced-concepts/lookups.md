@@ -4,47 +4,40 @@ sidebar_position: 2
 
 # Lookups & Filters
 
-## Table lookups - lookup()
+Lookups and filters are powerful techniques for accessing specific data within tables.
 
-The `lookup()` formula lets you access rows and values from a table to inspect or reuse.
+## Table Lookups
 
-**Syntax:** `lookup( Table, Table Column Condition )`
+The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
 
-- **Table** specifies your target table.
-- **Table Column Condition** defines a searching condition to match.
+**Syntax:** `lookup(Table, Table Column Condition)`
 
-Let's explore an example where we select the **Rent Amount** from the `Expenses` table.
+- `Table` specifies the target table.
+- `Table Column Condition` defines the search condition.
 
-![lookup](./img/lookup0.png)
+Here's an example that demonstrates selecting the "Rent Amount" from the `Expenses` table:
 
-### 1. Select a table row
+1. Selecting a Table Row:
 
-**To select a table row**, use the formula `lookup()` on a calculation block, where you specify the table name on the first parameter and the condition to search on the second one.
+   - Use the `lookup()` formula in a calculation block.
+   - Specify the table name as the first parameter (e.g., `Expenses`).
+   - Specify the condition to match the table column as the second parameter (e.g., `Expenses.Item == "Rent"`).
 
-![lookup](./img/lookup0.png)
-![lookup](./img/lookup2.png)
+2. Selecting a Value from a Row:
+   - Add a dot (`.`) after the `lookup()` formula.
+   - Specify the column name to select the desired value (e.g., `.Amount`).
 
-- In the first parameter specify the table name. In this example, the table `Expenses`.
-- In the second parameter specify a condition to match the table column. In this example, the row where `Expenses.Item` is equal to `"Rent"`.
+## Table Filtering
 
-### 2. Select a value from a row
+The `filter()` formula enables you to extract specific values from a table based on specified conditions.
 
-**To select a value from a row**, add a dot `.` at the end of the formula `lookup()` with the name of the column you want to select.
+**Syntax:** `filter(Table, Table Column Condition)`
 
-![lookup](./img/lookup3.png)
+- `Table` refers to the target table.
+- `Table Column Condition` defines the filtering condition.
 
-On this example we specify `.Amount` to select `$1,500`.
+In the example below, the `filter()` formula is used to filter values from a table:
 
-## Filter a table - filter()
+- The resulting table contains only the rows that match the condition `Expense.Amount <= $500`.
 
-The `filter()` formula lets you filter the values from a table.
-
-**Syntax:** `filter( Table, Table Column Condition )`
-
-- **Table** specifies your target table.
-- **Table Column Condition** defines a searching condition to match.
-
-![lookup](./img/filter1.png)
-![lookup](./img/filter0.png)
-
-In this example, two rows are returned, since both match `Expense.Amount` less or equal to `$500`.
+Using `lookup()` and `filter()` functions allows you to efficiently retrieve and manipulate data within tables, enabling you to perform advanced operations and analysis.
