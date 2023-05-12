@@ -3,7 +3,7 @@ sidebar_position: 7
 sidebar_class_name: new
 ---
 
-# Share your Notebooks
+# Share with Others
 
 ![Invites](./img/image_collab.png)
 
