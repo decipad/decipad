@@ -66,7 +66,7 @@ test.describe('Turn Into', () => {
     ).toContainText('false');
   });
 
-  test.only('Converts a Date Widget into a Code Line with proper syntax', async () => {
+  test('Converts a Date Widget into a Code Line with proper syntax', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
