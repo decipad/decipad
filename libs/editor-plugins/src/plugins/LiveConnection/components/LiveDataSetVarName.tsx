@@ -1,6 +1,3 @@
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
-import { css } from '@emotion/react';
 import {
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   LiveDataSetElement,
@@ -12,7 +9,8 @@ import {
   isDatabaseConnection,
   useEnsureValidVariableName,
 } from '@decipad/editor-utils';
-import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
@@ -21,6 +19,7 @@ import {
   TableButton,
   Tooltip,
 } from '@decipad/ui';
+import { css } from '@emotion/react';
 import {
   findNodePath,
   getNodeString,
@@ -28,7 +27,8 @@ import {
   setNodes,
 } from '@udecode/plate';
 import pluralize from 'pluralize';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { useCallback, useMemo, useState } from 'react';
+import { NodeEntry } from 'slate';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 import LiveDataSetCaption from './LiveDataSetCaption';
 
@@ -118,16 +118,19 @@ export const LiveDataSetVarName: PlateComponent = ({
 
   const caption = (
     <div {...attributes} css={captionWrapperStyles}>
-      <EditableLiveDataCaption
-        source={sourceName}
-        url={url}
-        empty={getNodeString(element).length === 0}
-        range={returnRange}
-        isUiIntegration
-      >
-        {children}
-      </EditableLiveDataCaption>
-      <LiveDataSetCaption source={sourceName} />
+      <div css={{ display: 'flex' }}>
+        <EditableLiveDataCaption
+          source={sourceName}
+          url={url}
+          empty={getNodeString(element).length === 0}
+          range={returnRange}
+          isUiIntegration
+        >
+          {children}
+        </EditableLiveDataCaption>
+        <LiveDataSetCaption source={sourceName} />
+      </div>
+
       {isFlagEnabled('LIVE_QUERY') &&
         parent &&
         isDatabaseConnection(parent[0]) && (
