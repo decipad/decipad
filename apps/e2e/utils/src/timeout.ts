@@ -10,4 +10,5 @@ export const Timeouts = {
   chartsDelay: 8000,
   tableDelay: 250,
   computerDelay: 1000,
+  menuOpenDelay: 1000,
 };
