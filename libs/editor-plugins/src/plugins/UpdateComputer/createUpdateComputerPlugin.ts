@@ -1,6 +1,6 @@
 import { Subject } from 'rxjs';
 import { Computer, ComputeRequest, ProgramBlock } from '@decipad/computer';
-import { MyElement, MyPlatePlugin, dirtyBlocks } from '@decipad/editor-types';
+import { MyElement, MyPlatePlugin } from '@decipad/editor-types';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { debounce } from 'lodash';
 import { getNode, isElement } from '@udecode/plate';
@@ -19,13 +19,16 @@ export const createUpdateComputerPlugin = (
     const { onChange, apply } = editor;
     const programCache = new Map<string, ProgramBlock>();
 
-    let dirtyBlocksSet = new Set<MyElement>();
+    let dirtyBlocksSet = new Map<string, MyElement>();
     const compute = debounce(async () => {
       const dirty = dirtyBlocksSet;
-      dirtyBlocksSet = new Set();
+      dirtyBlocksSet = new Map();
       // eslint-disable-next-line no-param-reassign
-      editor[dirtyBlocks] = dirtyBlocksSet;
-      const programUpdates = await editorToProgram(editor, dirty, computer);
+      const programUpdates = await editorToProgram(
+        editor,
+        dirty.values(),
+        computer
+      );
       for (const update of programUpdates) {
         programCache.set(update.id, update);
       }
@@ -33,11 +36,8 @@ export const createUpdateComputerPlugin = (
       computer.pushCompute(newRequest);
     }, DEBOUNCE_UPDATE_COMPUTER_MS);
 
-    // eslint-disable-next-line no-param-reassign
-    editor[dirtyBlocks] = dirtyBlocksSet;
-
     for (const block of editor.children) {
-      dirtyBlocksSet.add(block);
+      dirtyBlocksSet.set(block.id, block);
     }
 
     // eslint-disable-next-line no-param-reassign
@@ -49,8 +49,9 @@ export const createUpdateComputerPlugin = (
         if (isElement(node)) {
           if (op.type === 'remove_node') {
             programCache.delete(node.id);
+            dirtyBlocksSet.delete(node.id);
           } else {
-            dirtyBlocksSet.add(node);
+            dirtyBlocksSet.set(node.id, node);
           }
         }
       }
