@@ -73,7 +73,6 @@ export const Table: PlateComponent = ({ attributes, children, element }) => {
   const materializedTableResult = useMaterializedResult(
     tableResult as Result.Result<'table' | 'materialized-table'>
   ) as Result.Result<'materialized-table'>;
-  // console.log('tableResult:', materializedTableResult);
 
   const tablePath = useNodePath(element);
 
