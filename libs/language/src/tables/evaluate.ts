@@ -10,8 +10,8 @@ import {
   getInstanceof,
 } from '../utils';
 import { Realm, evaluate } from '../interpreter';
-import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';
+import { coerceTableColumnIndices } from './dimensionCoersion';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&

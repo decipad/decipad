@@ -1,7 +1,6 @@
 import {
   getChildren,
   getNodeString,
-  hasNode,
   insertText,
   isElement,
   setSelection,
@@ -30,7 +29,6 @@ import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
-import { insertNodes } from '@decipad/editor-utils';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -68,33 +66,6 @@ const normalizeFormulaColumns = (
 
   if (formulaColIndices.length === 0) {
     return false;
-  }
-
-  // Prevent formula columns from being the first column
-  if (formulaColIndices[0] === 0) {
-    const normalizers: Array<() => void> = [];
-    for (const [rowIndex, row] of enumerate(table.children)) {
-      if (row.type !== ELEMENT_TR) {
-        continue;
-      }
-
-      const newCellPath = [...tablePath, rowIndex, 0];
-
-      if (hasNode(editor, newCellPath)) {
-        const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
-
-        normalizers.push(() =>
-          insertNodes(editor, [newCell], { at: newCellPath })
-        );
-      }
-    }
-    if (normalizers.length) {
-      return () => {
-        for (const n of normalizers) {
-          n();
-        }
-      };
-    }
   }
 
   // Empty formula cells. They must have no text (results come from off-document)
