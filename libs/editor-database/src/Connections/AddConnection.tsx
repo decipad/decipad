@@ -53,6 +53,8 @@ const providerTitle = {
 export const AddConnection: FC = () => {
   const liveResultWrapperStyles = css({
     width: '740px',
+    maxHeight: '600px',
+    overflow: 'scroll',
     paddingLeft: '32px',
     paddingRight: '32px',
   });
