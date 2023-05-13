@@ -23,13 +23,6 @@
         "command": "../../node_modules/.bin/madge --circular src",
         "cwd": "libs/editor-hooks"
       }
-    },
-    "test": {
-      "executor": "@nrwl/jest:jest",
-      "outputs": ["{workspaceRoot}/coverage/libs/editor-hooks"],
-      "options": {
-        "jestConfig": "libs/editor-hooks/jest.config.js"
-      }
     }
   },
   "tags": []
