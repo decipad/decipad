@@ -1,6 +1,7 @@
 import {
   useDndPreviewSelectors,
   useEditorStylesContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -210,6 +211,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   useDndPreviewSelectors().previewText();
 
   const { color: defaultColor } = useEditorStylesContext();
+  const readOnly = useIsEditorReadOnly();
 
   const tableStyleContextValue = useMemo(
     () => ({
@@ -263,9 +265,10 @@ export const EditorTable: FC<EditorTableProps> = ({
               {!isDragging && (
                 <div css={tableOverflowStyles} contentEditable={false} />
               )}
-              <div css={tableScroll}>
+              <div contentEditable={false} css={tableScroll}>
                 <Table
                   isReadOnly={false}
+                  setContentEditable={true} // avoid bugs with shadow cursors
                   dropRef={dropRef}
                   tableWidth={tableWidth}
                   isSelectingCell={isSelectingCell}
@@ -282,7 +285,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseOver={setMouseOver}
                 ></Table>
               </div>
-              {!previewMode && (
+              {!previewMode && !readOnly && (
                 <div
                   css={tableAddColumnButtonWrapperStyles}
                   contentEditable={false}
