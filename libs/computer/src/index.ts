@@ -61,9 +61,11 @@ export {
   identifiedErrorToMessage,
   isTypeError,
   getDefinedSymbol,
+  statementToIdentifiedBlock,
   isColumn,
   isTable,
   isTableResult,
+  getResultGenerator,
 } from './utils';
 
 export { unnestTableRows } from './tools';

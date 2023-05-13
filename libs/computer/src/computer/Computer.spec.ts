@@ -7,9 +7,9 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import produce from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
+import { clone } from 'lodash';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -67,9 +67,8 @@ describe('caching', () => {
     await computeOnTestComputer({ program: testProgram });
 
     // Change C
-    const changedC = produce(testProgram, (program) => {
-      program[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
-    });
+    const changedC = clone(testProgram);
+    changedC[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
     expect(await computeOnTestComputer({ program: changedC }))
       .toMatchInlineSnapshot(`
         Array [
@@ -83,10 +82,9 @@ describe('caching', () => {
     computer.reset();
 
     // Break it by removing B
-    const broken = produce(testProgram, (program) => {
-      program[0] = getIdentifiedBlock('A = 0.5', 0);
-      program.splice(1, 1);
-    });
+    const broken = clone(testProgram);
+    broken[0] = getIdentifiedBlock('A = 0.5', 0);
+    broken.splice(1, 1);
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
         Array [
@@ -96,9 +94,8 @@ describe('caching', () => {
         ]
       `);
 
-    const noD = produce(testProgram, (program) => {
-      program[3] = getIdentifiedBlock('', 3);
-    });
+    const noD = clone(testProgram);
+    noD[3] = getIdentifiedBlock('', 3);
     expect(await computeOnTestComputer({ program: noD }))
       .toMatchInlineSnapshot(`
         Array [
@@ -608,6 +605,7 @@ it('can list tables and columns', async () => {
     .toMatchInlineSnapshot(`
     Array [
       Object {
+        "blockId": "block-0_0",
         "columnName": "A",
         "result": Object {
           "type": Object {
@@ -615,6 +613,7 @@ it('can list tables and columns', async () => {
               "kind": "number",
               "unit": null,
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [
@@ -624,12 +623,14 @@ it('can list tables and columns', async () => {
         "tableName": "table",
       },
       Object {
+        "blockId": "block-0_1",
         "columnName": "B",
         "result": Object {
           "type": Object {
             "cellType": Object {
               "kind": "string",
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [

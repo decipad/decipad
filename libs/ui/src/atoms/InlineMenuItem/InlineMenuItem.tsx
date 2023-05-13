@@ -1,21 +1,16 @@
-import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, ReactNode, useCallback, useRef } from 'react';
 import { noop } from '@decipad/utils';
-import {
-  cssVar,
-  p12Regular,
-  p14Medium,
-  p8Medium,
-  setCssVar,
-} from '../../primitives';
+import { css } from '@emotion/react';
+import { FC, ReactNode, useCallback, useRef } from 'react';
+import { cssVar, p12Regular, p14Medium, setCssVar } from '../../primitives';
+import { soonStyles } from '../../styles/menu';
 
 const styles = css({
   display: 'grid',
   gridTemplateColumns: 'auto 1fr',
   alignItems: 'center',
   columnGap: '12px',
-
+  transition: '0.2s ease',
   clipPath: 'inset(-8px -8px -8px -8px round 8px)',
   ':hover, &[data-focused="true"]': {
     backgroundColor: cssVar('highlightColor'),
@@ -34,16 +29,9 @@ const iconStyles = css({
 });
 
 const textStyles = css({
-  display: 'grid',
+  display: 'flex',
+  flexDirection: 'column',
   textAlign: 'start',
-  rowGap: '6px',
-});
-
-const soonStyles = css(p8Medium, {
-  padding: '2px 4px',
-  borderRadius: '3px',
-  backgroundColor: cssVar('strongHighlightColor'),
-  height: '14px',
 });
 
 const inlineStyles = css({
@@ -55,6 +43,7 @@ const titleStyles = css(
   p14Medium,
   setCssVar('currentTextColor', 'strongTextColor')
 );
+
 const descriptionStyles = css(p12Regular);
 
 const disabledStyles = css(
@@ -111,9 +100,7 @@ export const InlineMenuItem = ({
       inline: 'nearest',
     });
   }
-  if (!enabled) {
-    return <></>;
-  }
+
   return (
     <button
       role="menuitem"
