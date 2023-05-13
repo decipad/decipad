@@ -34,7 +34,7 @@ export type UndoEditor = {
 
 export const dirtyBlocks = Symbol('dirtyblocks');
 export type DirtyBlocksEditor = {
-  [dirtyBlocks]: Set<MyElement> | undefined;
+  [dirtyBlocks]?: Set<MyElement>;
 };
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
