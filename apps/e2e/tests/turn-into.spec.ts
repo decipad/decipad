@@ -70,7 +70,7 @@ test.describe('Turn Into', () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
-    await page.click('[data-testid=drag-handle] >> nth=0');
+    await page.click('[data-testid=drag-handle] >> nth=2');
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
