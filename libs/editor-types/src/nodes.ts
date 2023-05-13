@@ -31,11 +31,17 @@ export type UndoEditor = {
   undoManager?: UndoManager;
   withoutCapturingUndo?: (cb: () => void) => void;
 };
+
+export const dirtyBlocks = Symbol('dirtyblocks');
+export type DirtyBlocksEditor = {
+  [dirtyBlocks]: Set<MyElement> | undefined;
+};
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
   previewRef?: RefObject<HTMLDivElement>;
-} & UndoEditor;
+} & UndoEditor &
+  DirtyBlocksEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 
 /**
