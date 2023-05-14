@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { blue100, blue200, cssVar, p13Medium } from '../../primitives';
+import { black, cssVar, p13Medium, transparency } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
@@ -28,10 +28,20 @@ const buttonTextStyles = css(p13Medium, {
 });
 
 const blueBackgroundStyles = css({
-  backgroundColor: blue100.rgb,
+  backgroundColor: cssVar('weakerSlashIconColor'),
+  border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
   ':hover, :focus': {
-    backgroundColor: blue200.rgb,
+    backgroundColor: cssVar('weakSlashIconColor'),
+  },
+});
+
+const redBackgroundStyles = css({
+  backgroundColor: cssVar('notebookStateDangerLight'),
+  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('notebookStateDangerHeavy'),
   },
 });
 
@@ -51,7 +61,7 @@ const iconStyles = css({
 type IconButtonProps = {
   readonly children: ReactNode;
   readonly text: TextChildren;
-  readonly color?: 'default' | 'blue' | 'transparent';
+  readonly color?: 'default' | 'blue' | 'transparent' | 'red';
   readonly iconPosition?: 'left' | 'right';
   readonly href?: string;
   readonly onClick?: () => void;
@@ -75,6 +85,7 @@ export const TextAndIconButton = ({
           css={[
             styles,
             color === 'blue' && blueBackgroundStyles,
+            color === 'red' && redBackgroundStyles,
             color === 'transparent' && transparentBackgroundStyles,
           ]}
           onClick={onButtonClick}

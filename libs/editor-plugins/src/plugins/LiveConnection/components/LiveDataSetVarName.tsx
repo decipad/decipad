@@ -15,7 +15,6 @@ import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveDataSetParams,
-  Spinner,
   TableButton,
   Tooltip,
 } from '@decipad/ui';
@@ -124,6 +123,7 @@ export const LiveDataSetVarName: PlateComponent = ({
           url={url}
           empty={getNodeString(element).length === 0}
           range={returnRange}
+          loading={loading}
           isUiIntegration
         >
           {children}
@@ -148,7 +148,6 @@ export const LiveDataSetVarName: PlateComponent = ({
           <LiveDataSetParams onClick={onOptionsPress} />
         </div>
       )}
-      {loading && <Spinner />}
     </div>
   );
 

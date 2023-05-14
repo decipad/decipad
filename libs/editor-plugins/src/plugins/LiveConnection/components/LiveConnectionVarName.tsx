@@ -1,6 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
-import { css } from '@emotion/react';
+import { insertLiveQueryBelow } from '@decipad/editor-components';
 import {
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   LiveConnectionElement,
@@ -10,22 +8,23 @@ import {
 import {
   assertElementType,
   isDatabaseConnection,
-  usePathMutatorCallback,
   useEnsureValidVariableName,
+  usePathMutatorCallback,
 } from '@decipad/editor-utils';
-import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useComputer, useEditorChange } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveConnectionParams,
-  Spinner,
   TableButton,
   Tooltip,
 } from '@decipad/ui';
+import { css } from '@emotion/react';
 import { findNodePath, getNodeString, getParentNode } from '@udecode/plate';
 import pluralize from 'pluralize';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { insertLiveQueryBelow } from '@decipad/editor-components';
+import { useCallback, useMemo, useState } from 'react';
+import { NodeEntry } from 'slate';
 import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 
@@ -121,6 +120,7 @@ export const LiveConnectionVarName: PlateComponent = ({
         url={url}
         empty={getNodeString(element).length === 0}
         range={returnRange}
+        loading={loading}
       >
         {children}
       </EditableLiveDataCaption>
@@ -149,7 +149,6 @@ export const LiveConnectionVarName: PlateComponent = ({
             />
           </div>
         )}
-      {loading && <Spinner />}
     </div>
   );
 
