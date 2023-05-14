@@ -73,20 +73,20 @@ export const Login: FC = () => {
 
   return (
     <>
-      <img src={gridBackground} css={grid__bg} />
+      <img src={gridBackground} css={gridBg} />
 
-      <div css={login__container}>
+      <div css={loginContainer}>
         <div>
-          <div css={login__container__top}>
+          <div css={loginContainerTop}>
             <DecipadLogoBlack />
-            <h2 css={login__container__title}>
+            <h2 css={loginContainerTitle}>
               {status.kind === 'success'
                 ? 'Check your email'
                 : 'Welcome to Decipad!'}
             </h2>
           </div>
 
-          <div css={[login__container__content, fade_up]} key={status.kind}>
+          <div css={[loginContainerContent, fadeUp]} key={status.kind}>
             {status.kind === 'initial' && (
               <>
                 <Button type="secondary" size="extraLarge">
@@ -172,7 +172,7 @@ export const Login: FC = () => {
   );
 };
 
-const login__container = css({
+const loginContainer = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
@@ -180,7 +180,7 @@ const login__container = css({
   zIndex: 1,
 });
 
-const login__container__top = css({
+const loginContainerTop = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
@@ -188,24 +188,25 @@ const login__container__top = css({
   marginBottom: '20px',
 });
 
-const login__container__content = css({
+const loginContainerContent = css({
   display: 'flex',
   flexDirection: 'column',
   gap: '20px',
   height: '300px',
 });
-const grid__bg = css({
+
+const gridBg = css({
   position: 'absolute',
   width: '100%',
   marginTop: '200px',
 });
 
-const login__container__title = css(
+const loginContainerTitle = css(
   p24Medium,
   setCssVar('currentTextColor', cssVar('strongTextColor'))
 );
 
-const fade_up = css({
+const fadeUp = css({
   animation: 'fade-up 0.3s ease',
   '@keyframes fade-up': {
     '0%': {

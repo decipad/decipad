@@ -1,215 +1,142 @@
-import { onboard } from '@decipad/routing';
-import { ClientEventsContext } from '@decipad/client-events';
-import {
-  AccountSetupFlow1,
-  AccountSetupFlow2,
-  AccountSetupFlow3,
-  ErrorPage,
-} from '@decipad/ui';
-import { useSession } from 'next-auth/react';
-import { useCallback, useState, useContext } from 'react';
-import {
-  Navigate,
-  Route,
-  Routes,
-  useNavigate,
-  useParams,
-} from 'react-router-dom';
-import { useToast } from '@decipad/toast';
-import {
-  useUpdateUserMutation,
-  useSetUsernameMutation,
-  useUserQuery,
-} from '@decipad/graphql-client';
-import { isEmpty } from 'lodash';
-import { LazyRoute } from '../meta';
-import { useRequiresOnboarding } from './useRequiresOnboarding';
-import { PreOnboardingPath } from './RequireOnboard';
+import { InputField, h2, grey200, Button, h1 } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { useState } from 'react';
+import { AddTeamMembers } from './AddTeamMembers/AddTeamMembers';
+import gridBackground from './grid-lg.png';
+import { DecipadLogoBlack } from 'libs/ui/src/icons';
 
 export const Onboard = () => {
-  const navigate = useNavigate();
-  const session = useSession();
-  const toast = useToast();
+  const [step, setStep] = useState(1);
+  const [fullname, setFullname] = useState('');
+  const [teamMembers, setTeamMembers] = useState([{ id: 1, email: '' }]);
 
-  const [userResult] = useUserQuery();
+  const next = () => setStep(step + 1);
+  const prev = () => setStep(step - 1);
 
-  const updateUser = useUpdateUserMutation()[1];
-  const updateUsername = useSetUsernameMutation()[1];
+  const addMoreTeamMembers = () => {
+    setTeamMembers([...teamMembers, { id: teamMembers.length + 1, email: '' }]);
+  };
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  // Keep retrieved values as local state so they can be edited and submitted
-  // only when navigating to the next step.
-  const [name, setName] = useState(() => {
-    const userEmail = session.data?.user?.email;
-    const fullName = userResult.data?.self?.name;
-    const hasValidName = fullName && fullName !== userEmail;
-
-    return hasValidName ? fullName : '';
-  });
-
-  const [username, setUsername] = useState(session?.data?.user?.username ?? '');
-
-  const [description, setDescription] = useState(
-    userResult.data?.self?.description ?? ''
-  );
-
-  // Browser navigation between steps.
-  const step = useParams()['*'];
-  const clientEvent = useContext(ClientEventsContext);
-  const next = useCallback(() => {
-    navigate(onboard({}).step({ step: Number(step) + 1 }).$);
-    clientEvent({
-      type: 'action',
-      action: 'onboarding screen',
-      props: {
-        screen: `Screen ${Number(step)} finished`,
-      },
+  const handleTeamMemberChange = (id: number, email: string) => {
+    console.log('id', email, id);
+    const newTeamMembers = teamMembers.map((member) => {
+      if (member.id === id) {
+        return { ...member, email };
+      }
+      return member;
     });
-  }, [navigate, step, clientEvent]);
-  const previous = useCallback(() => {
-    navigate(onboard({}).step({ step: Number(step) - 1 }).$);
-  }, [navigate, step]);
-
-  const requiresOnboarding = useRequiresOnboarding();
-  const redirectPath = PreOnboardingPath.value;
-
-  if (!requiresOnboarding) {
-    return <Navigate replace to={redirectPath} />;
-  }
+    setTeamMembers(newTeamMembers);
+  };
 
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <LazyRoute>
-            <Navigate replace to={onboard({}).step({ step: 1 }).$} />
-          </LazyRoute>
-        }
-      />
-      <Route
-        path="/1"
-        element={
-          <LazyRoute>
-            <AccountSetupFlow1 next={next} />
-          </LazyRoute>
-        }
-      />
-      <Route
-        path="/2"
-        element={
-          <LazyRoute>
-            <AccountSetupFlow2
-              name={name}
-              username={username}
-              onChangeName={setName}
-              onChangeUsername={setUsername}
-              isSubmitting={isSubmitting}
-              next={() => {
-                setIsSubmitting(true);
+    <>
+      <img src={gridBackground} css={gridBg} />
+      <div css={onboardStyle}>
+        {step === 1 && (
+          <div css={welcomeStyle}>
+            <DecipadLogoBlack />
+            <h2 css={h1}>Welcome to Decipad!</h2>
+            <p>Decipad is a collaborative data science platform.</p>
+            <p>Let's get started.</p>
+            <Button type="primary" size="extraLarge" onClick={() => next()}>
+              Get started
+            </Button>
+          </div>
+        )}
 
-                Promise.allSettled([
-                  updateUser({ props: { name } }),
-                  updateUsername({ props: { username } }),
-                ])
-                  .then(([userUpdate, usernameUpdate]) => {
-                    if (
-                      userUpdate.status === 'rejected' ||
-                      (userUpdate.status === 'fulfilled' &&
-                        userUpdate.value.error)
-                    ) {
-                      const error =
-                        userUpdate.status === 'rejected'
-                          ? userUpdate.reason
-                          : userUpdate.value.error;
-                      console.error('Failed to update name. Error:', error);
-                      toast('Could not change your name', 'error');
-                    } else if (
-                      usernameUpdate.status === 'rejected' ||
-                      (usernameUpdate.status === 'fulfilled' &&
-                        usernameUpdate.value.error)
-                    ) {
-                      const error =
-                        usernameUpdate.status === 'rejected'
-                          ? usernameUpdate.reason
-                          : usernameUpdate.value.error;
-                      console.error('Failed to update username. Error:', error);
-                      toast(
-                        usernameUpdate.status === 'rejected' ||
-                          isEmpty(error.graphQLErrors)
-                          ? 'Could not change your username'
-                          : error.graphQLErrors.toString(), // this are created by us, not generic error messages.
-                        'error'
-                      );
-                    } else {
-                      next();
-                    }
-                  })
-                  .finally(() => {
-                    setIsSubmitting(false);
-                  });
-              }}
-              previous={previous}
-            />
-          </LazyRoute>
-        }
-      />
-      <Route
-        path="/3"
-        element={
-          <LazyRoute>
-            <AccountSetupFlow3
-              email={session.data?.user?.email}
-              name={name}
-              username={username}
-              description={description}
-              isSubmitting={isSubmitting}
-              onChangeDescription={setDescription}
-              finish={() => {
-                setIsSubmitting(true);
+        {step > 1 && (
+          <div css={onboardContainer}>
+            <div css={onboardItem}>
+              {step === 2 && (
+                <>
+                  <h2 css={h2}>Create a profile</h2>
+                  <p>
+                    At Decipad, you can build models and reports and collaborate
+                    with your team, colleagues and friends.
+                  </p>
+                  <p>To start with, what is your full name?</p>
+                  <InputField
+                    autoFocus
+                    placeholder="Full name"
+                    type="email"
+                    required
+                    value={fullname}
+                    onChange={(e) => setFullname(e.target.value)}
+                  />
+                </>
+              )}
 
-                Promise.allSettled([
-                  updateUser({ props: { description, onboarded: true } }),
-                ])
-                  .then(([result]) => {
-                    if (
-                      result.status === 'rejected' ||
-                      (result.status === 'fulfilled' && result.value.error)
-                    ) {
-                      const error =
-                        result.status === 'rejected'
-                          ? result.reason
-                          : result.value.error;
-                      console.error(
-                        'Failed to onboard the user. Error:',
-                        error
-                      );
-                      toast(
-                        'Could not get you fully onboarded for now',
-                        'error'
-                      );
-                    } else {
-                      navigate(redirectPath);
-                      clientEvent({
-                        type: 'action',
-                        action: 'onboarding screen',
-                        props: {
-                          screen: `Screen 3 finished`,
-                        },
-                      });
-                    }
-                  })
-                  .finally(() => {
-                    setIsSubmitting(false);
-                  });
+              {step === 3 && (
+                <AddTeamMembers
+                  teamMembers={teamMembers}
+                  handleTeamMemberChange={handleTeamMemberChange}
+                  addMoreTeamMembers={addMoreTeamMembers}
+                />
+              )}
+
+              {step === 4 && <div>Step 3</div>}
+            </div>
+
+            <div
+              css={{
+                display: 'flex',
+                flexDirection: 'column',
+                gap: '20px',
               }}
-              previous={previous}
-            />
-          </LazyRoute>
-        }
-      />
-      <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
-    </Routes>
+            >
+              <Button type="primary" onClick={() => next()}>
+                Next
+              </Button>
+              {step > 1 && (
+                <Button type="text" onClick={() => prev()}>
+                  i'll do this later
+                </Button>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+    </>
   );
 };
+
+const onboardStyle = css({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  zIndex: 1,
+});
+
+const onboardContainer = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+  justifyContent: 'space-between',
+  backgroundColor: 'white',
+  width: '400px',
+  height: '400px',
+  padding: '30px',
+  borderRadius: '30px',
+  border: `1px solid ${grey200.hex}`,
+  boxShadow: '0px 2px 24px -4px rgba(0, 0, 0, 0.1)',
+});
+
+const onboardItem = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+});
+
+const welcomeStyle = css({
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+  gap: '10px',
+  marginBottom: '20px',
+});
+
+const gridBg = css({
+  position: 'absolute',
+  width: '100%',
+  marginTop: '200px',
+});
