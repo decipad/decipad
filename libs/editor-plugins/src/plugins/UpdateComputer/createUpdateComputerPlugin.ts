@@ -21,10 +21,11 @@ export const createUpdateComputerPlugin = (
   key: 'UPDATE_COMPUTER_PLUGIN',
   withOverrides: (editor) => {
     const { onChange, apply } = editor;
-    const programCache = new Map<string, ProgramBlock>();
 
+    const programCache = new Map<string, ProgramBlock>();
     let dirtyBlocksSet = new Map<string, MyElement>();
-    const compute = debounce(async () => {
+
+    const compute = async () => {
       const dirty = dirtyBlocksSet;
       dirtyBlocksSet = new Map();
       // eslint-disable-next-line no-param-reassign
@@ -38,13 +39,34 @@ export const createUpdateComputerPlugin = (
       }
       const newRequest = { program: Array.from(programCache.values()) };
       computer.pushCompute(newRequest);
-    }, DEBOUNCE_UPDATE_COMPUTER_MS);
+    };
+
+    let computing: Promise<void> | undefined;
+    let next: (() => void) | undefined;
+
+    const pushCompute = () => {
+      if (computing) {
+        next = pushCompute;
+      } else {
+        computing = compute().then(() => {
+          computing = undefined;
+          if (next) {
+            const n = next;
+            next = undefined;
+            n();
+          }
+        });
+      }
+    };
+
+    const maybeCompute = debounce(pushCompute, DEBOUNCE_UPDATE_COMPUTER_MS);
 
     for (const block of editor.children) {
       dirtyBlocksSet.set(block.id, block);
     }
 
     const removeNode = (id: string) => {
+      console.log('remove node', id);
       programCache.delete(id);
       dirtyBlocksSet.delete(id);
     };
@@ -69,11 +91,11 @@ export const createUpdateComputerPlugin = (
 
     // eslint-disable-next-line no-param-reassign
     editor.onChange = () => {
-      compute();
+      maybeCompute();
       onChange();
     };
 
-    compute();
+    maybeCompute();
 
     return editor;
   },
