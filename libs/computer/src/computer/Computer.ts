@@ -108,6 +108,7 @@ export class Computer {
   }
 
   public pushCompute(req: ComputeRequest): void {
+    console.log('pushCompute', JSON.stringify(req, null, '\t'));
     this.computeRequests.next(req);
   }
 
