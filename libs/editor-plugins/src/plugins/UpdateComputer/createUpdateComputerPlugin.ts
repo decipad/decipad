@@ -66,7 +66,6 @@ export const createUpdateComputerPlugin = (
     }
 
     const removeNode = (id: string) => {
-      console.log('remove node', id);
       programCache.delete(id);
       dirtyBlocksSet.delete(id);
     };
