@@ -1,9 +1,13 @@
 import { Subject } from 'rxjs';
 import { Computer, ComputeRequest, ProgramBlock } from '@decipad/computer';
 import { MyElement, MyPlatePlugin } from '@decipad/editor-types';
-import { editorToProgram } from '@decipad/editor-language-elements';
+import {
+  editorToProgram,
+  interactiveElementTypes,
+} from '@decipad/editor-language-elements';
 import { debounce } from 'lodash';
 import { getNode, isElement } from '@udecode/plate';
+import { affectedBlocks } from './affectedBlocks';
 
 export interface UpdateComputerPluginProps {
   computeRequests: Subject<ComputeRequest>;
@@ -40,17 +44,23 @@ export const createUpdateComputerPlugin = (
       dirtyBlocksSet.set(block.id, block);
     }
 
+    const removeNode = (id: string) => {
+      programCache.delete(id);
+      dirtyBlocksSet.delete(id);
+    };
+
     // eslint-disable-next-line no-param-reassign
     editor.apply = (op) => {
       apply(op);
-      const { path } = op;
-      if (Array.isArray(path) && path.length > 0) {
-        const node = getNode(editor, [path[0]]);
+      for (const block of affectedBlocks(op)) {
+        let node = getNode(editor, [block]);
+        if (!node && op.type === 'remove_node') {
+          node = op.node as MyElement;
+        }
         if (isElement(node)) {
           if (op.type === 'remove_node') {
-            programCache.delete(node.id);
-            dirtyBlocksSet.delete(node.id);
-          } else {
+            removeNode(node.id);
+          } else if (interactiveElementTypes.has(node.type)) {
             dirtyBlocksSet.set(node.id, node);
           }
         }

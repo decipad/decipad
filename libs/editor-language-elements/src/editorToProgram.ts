@@ -1,6 +1,11 @@
 import { MyEditor, MyElement } from '@decipad/editor-types';
 import type { Computer, Program } from '@decipad/computer';
-import { elementToLanguageBlocks } from './elementToLanguageBlock';
+import {
+  elementToLanguageBlocks,
+  interactiveElementTypes,
+} from './elementToLanguageBlock';
+
+export { interactiveElementTypes };
 
 export const editorToProgram = async (
   editor: MyEditor,
