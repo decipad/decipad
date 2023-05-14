@@ -80,10 +80,10 @@ export const withUpdateComputerOverride =
         if (!node && op.type === 'remove_node') {
           node = op.node as MyElement;
         }
-        if (isElement(node)) {
+        if (isElement(node) && interactiveElementTypes.has(node.type)) {
           if (op.type === 'remove_node') {
             removeNode(node.id);
-          } else if (interactiveElementTypes.has(node.type)) {
+          } else {
             dirtyBlocksSet.set(node.id, node);
           }
         }
