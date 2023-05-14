@@ -48,7 +48,7 @@ export const createUpdateComputerPlugin = (
       if (computing) {
         next = pushCompute;
       } else {
-        computing = compute().then(() => {
+        computing = compute().finally(() => {
           computing = undefined;
           if (next) {
             const n = next;
