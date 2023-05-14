@@ -8,13 +8,19 @@
   "include": ["src"],
   "references": [
     {
+      "path": "../utils"
+    },
+    {
+      "path": "../react-contexts"
+    },
+    {
       "path": "../editor-types"
     },
     {
       "path": "../editor-utils"
     },
     {
-      "path": "../react-contexts"
+      "path": "../react-utils"
     }
   ]
 }

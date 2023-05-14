@@ -55,3 +55,4 @@ export * from './turnInto';
 export * from './useCache';
 export * from './useIsOffline';
 export * from './withPath';
+export * from './useMaterializedResult';

@@ -10,3 +10,4 @@ export * from './usePathMutatorCallback';
 export * from './useSelection';
 export * from './useTableColumnFormulaResultForColumn';
 export * from './useWasSelected';
+export * from './useEditorChange';
