@@ -17,9 +17,9 @@ import {
   p12Regular,
   p14Medium,
   setCssVar,
-  smallDesktopLandscapeQuery,
   transparency,
   weakOpacity,
+  smallDesktopLandscapeQuery,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -42,7 +42,7 @@ const helpMenuStyles = css({
   position: 'fixed',
   bottom: '16px',
   zIndex: 2,
-
+  right: '16px',
   [smallDesktopLandscapeQuery]: {
     right: '16px',
   },
@@ -211,6 +211,7 @@ export const HelpMenu = ({
           css={[
             helpMenuStyles,
             hideOnPrint,
+            // State missing: logged in checking a published notebook when sidebar is enabled will break the help button
             !location.pathname.includes('/n/') || !isDynamicSidebarEnabled
               ? { right: '16px' }
               : { right: '416px' },
