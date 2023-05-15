@@ -1,26 +1,20 @@
 import {
   TableHeaderElement,
-  ColumnMenuDropdown,
   ELEMENT_VARIABLE_DEF,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useCallback, useEffect, useState } from 'react';
-import { useEditorChange } from '@decipad/react-contexts';
-import {
-  assertElementType,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
-import { Path } from 'slate';
+import { useCallback, useEffect } from 'react';
+import { useEditorChange, usePathMutatorCallback } from '@decipad/editor-hooks';
+import { assertElementType } from '@decipad/editor-utils';
+import type { Path } from 'slate';
 
 export const useTableHeaderCellDropdownNames = (
   element: TableHeaderElement,
   path?: Path
 ) => {
   const editor = useTEditorRef();
-  const [dropDownNames, setDropDownNames] = useState<ColumnMenuDropdown[]>([]);
 
-  useEditorChange(
-    setDropDownNames,
+  const dropDownNames = useEditorChange(
     useCallback(() => {
       return editor.children
         .filter(
