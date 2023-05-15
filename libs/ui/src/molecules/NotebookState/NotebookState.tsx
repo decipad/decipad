@@ -221,16 +221,11 @@ export const NotebookState: FC<NotebookStateProps> = ({
 
   let position: string;
 
-  if (!isDynamicSidebarEnabled) {
-    if (!authed) {
-      position = '16px';
-    } else {
-      position = '80px';
-    }
-  } else if (!authed) {
-    position = '16px';
-  } else if (readOnly) {
+  if (!authed || !isDynamicSidebarEnabled) {
     position = '80px';
+    if (readOnly) {
+      position = '16px';
+    }
   } else {
     position = '480px';
   }
@@ -242,8 +237,9 @@ export const NotebookState: FC<NotebookStateProps> = ({
         hideOnPrint,
         {
           right: position,
+
           [smallDesktopLandscapeQuery]: {
-            right: !authed ? '16px' : '80px',
+            right: !authed || !isDynamicSidebarEnabled ? '16px' : '80px',
           },
         },
         !canUndo && readOnly && { display: 'none' },
