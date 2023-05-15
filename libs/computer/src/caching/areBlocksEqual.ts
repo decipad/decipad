@@ -52,6 +52,9 @@ export const areBlocksEqual = (
   if (b == null) {
     return false;
   }
+  if (a === b) {
+    return true;
+  }
   return (
     a.id === b.id &&
     a.args.length === b.args.length &&
