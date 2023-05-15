@@ -33,11 +33,11 @@ export const TableRow: PlateComponent = ({ attributes, children, element }) => {
     path &&
     (!isCollapsed || path[path.length - 1] <= MAX_UNCOLLAPSED_TABLE_ROWS + 1);
   const tablePath = path && Path.parent(path);
-  const tableEntry =
-    tablePath &&
-    (getNodeEntrySafe(editor, tablePath) as
-      | TNodeEntry<TableElement>
-      | undefined);
+  const tableEntry = tablePath
+    ? (getNodeEntrySafe(editor, tablePath) as
+        | TNodeEntry<TableElement>
+        | undefined)
+    : undefined;
   const table = tableEntry?.[0];
   const { onRemoveRow, onAddRowHere } = useTableActions(editor, table);
 
