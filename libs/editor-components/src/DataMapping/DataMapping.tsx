@@ -180,10 +180,10 @@ export const DataMapping: PlateComponent = ({
     [
       changeSource,
       changeSourceType,
-      path,
-      element.children.length,
       computer.getAllColumns$,
       editor,
+      element.children.length,
+      path,
     ]
   );
 
