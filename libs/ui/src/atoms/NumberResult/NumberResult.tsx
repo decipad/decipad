@@ -16,7 +16,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   const formatted = computer.formatNumber(type, N(value));
 
   const fullResult = (
-    <p
+    <span
       css={
         tooltip && [
           characterLimitStyles,
@@ -25,7 +25,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
       }
     >
       {formatted.asString}
-    </p>
+    </span>
   );
   const trigger = (
     <span

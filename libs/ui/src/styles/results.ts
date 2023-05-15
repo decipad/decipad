@@ -15,6 +15,7 @@ export const resultBubbleStyles: CSSObject = {
 };
 
 export const characterLimitStyles = css({
+  display: 'block',
   textOverflow: 'ellipsis',
   overflow: 'hidden',
   whiteSpace: 'nowrap',

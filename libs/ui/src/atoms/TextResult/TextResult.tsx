@@ -11,18 +11,18 @@ function TextResult({
   tooltip: boolean;
 }) {
   if (!tooltip) {
-    return <p>{value}</p>;
+    return <span>{value}</span>;
   }
 
   const trigger = (
-    <p
+    <span
       css={[
         characterLimitStyles,
         variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
       ]}
     >
       {value}
-    </p>
+    </span>
   );
 
   return <Tooltip trigger={trigger}>{value}</Tooltip>;
