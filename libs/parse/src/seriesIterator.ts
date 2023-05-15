@@ -1,8 +1,8 @@
-import type { SeriesType } from '@decipad/editor-types';
 import type { Time } from '@decipad/computer';
 import { add as addDate, Duration, format as formatDate } from 'date-fns';
 import { N, ONE } from '@decipad/number';
 import { formatNumber } from '@decipad/format';
+import { SeriesType } from '@decipad/editor-types';
 import { parseDate } from './parseDate';
 
 const dateGranularityToDateFnsDuration: Record<Time.Specificity, Duration> = {
@@ -17,6 +17,10 @@ const dateGranularityToDateFnsDuration: Record<Time.Specificity, Duration> = {
   millisecond: { seconds: 0.001 },
 };
 
+/**
+ * Returns a date iterator from a string initial value .
+ * The initial value should be a string that contains a parsable date (as defined in ./parseDate.ts)
+ */
 export const dateIterator = (
   granularity: Time.Specificity,
   initialValue: string
@@ -40,6 +44,10 @@ export const dateIterator = (
   };
 };
 
+/**
+ * Returns a number iterator from a string initial value .
+ * The initial value should be a string that contains a parsable JS number
+ */
 export const numberIterator = (initialValue: string): Iterable<string> => {
   const parseResult = Number(initialValue);
   if (Number.isNaN(parseResult)) {
