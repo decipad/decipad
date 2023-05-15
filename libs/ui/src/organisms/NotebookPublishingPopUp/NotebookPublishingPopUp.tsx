@@ -21,7 +21,7 @@ import {
 
 const wrapperStyles = css({
   position: 'relative',
-  zIndex: 3,
+  zIndex: 4,
 });
 
 /**

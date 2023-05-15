@@ -12,7 +12,7 @@ const styles = css({
 const notebookStyles = css({
   order: 2,
 
-  paddingTop: '100px',
+  paddingTop: '66px',
   paddingBottom: '200px',
 
   display: 'grid',

@@ -117,12 +117,11 @@ export const DynamicSidebar = () => {
 };
 
 const dynamicSidebar = css({
-  position: 'fixed',
   width: '400px',
   minWidth: ' 400px',
   right: 0,
   top: 66,
-  zIndex: '1',
+  zIndex: '3',
   [smallDesktopLandscapeQuery]: {
     display: 'none',
   },
@@ -146,8 +145,8 @@ const dynamicSidebarNav = css({
   width: 'inherit',
   borderBottom: `solid 1px ${cssVar('strongHighlightColor')}`,
   backgroundColor: cssVar('backgroundColor'),
-  zIndex: '1',
   cursor: 'pointer',
+  zIndex: '1',
 });
 
 const dynamicSidebarNavBtn = {

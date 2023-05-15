@@ -37,13 +37,13 @@ const avatarsWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   marginLeft: '6px',
-  zIndex: 2,
 });
 
 const popupWrapperStyles = css({
   position: 'absolute',
   top: '42px',
   right: '-88px',
+  zIndex: 4,
 });
 
 const avatarStyles = css({

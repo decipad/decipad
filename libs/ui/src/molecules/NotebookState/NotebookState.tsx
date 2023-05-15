@@ -239,7 +239,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           right: position,
 
           [smallDesktopLandscapeQuery]: {
-            right: !authed || !isDynamicSidebarEnabled ? '16px' : '80px',
+            right: !authed ? '16px' : '80px',
           },
         },
         !canUndo && readOnly && { display: 'none' },
