@@ -110,6 +110,19 @@ Harvest = {
 }
 ```
 
+You can also access previous values from other columns by using the word `previous`, providing a value for the first cell and the name of the column you want to access. Like this:
+
+```deci live
+Table = {
+  Column1 = [1, 2, 3, 4]
+  Column2 = previous(0, Column1)
+}
+==> {
+  Column1 = [ 1, 2, 3, 4 ],
+  Column2 = [ 0, 1, 2, 3 ]
+}
+```
+
 ## Access columns
 
 You can access the table columns individually:
@@ -204,6 +217,23 @@ Flights = {
 
 Flights.PassengerCount - 100
 ==> [ 0, 50, 100 ]
+```
+
+## Defining a first value in a column
+
+If you want to set an initial value in a column you can use the `first` keyword. This only works in table formulas.
+
+```deci live
+Initial = 7
+
+Table = {
+  Id = [1 .. 10]
+  Total = if first then Initial else previous(0) + Initial
+}
+==> {
+  Id = [ 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 ],
+  Total = [ 7, 14, 21, 28, 35, 42, 49, 56, 63, 70 ]
+}
 ```
 
 ## Functions on tables

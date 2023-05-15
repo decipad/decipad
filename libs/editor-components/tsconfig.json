@@ -14,7 +14,13 @@
       "path": "../editor-types"
     },
     {
+      "path": "../editor-hooks"
+    },
+    {
       "path": "../editor-utils"
+    },
+    {
+      "path": "../editor-hooks"
     },
     {
       "path": "../client-events"

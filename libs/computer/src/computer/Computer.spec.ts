@@ -7,8 +7,9 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import produce from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
+import { all } from '@decipad/generator-utils';
+import { clone } from 'lodash';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -18,6 +19,8 @@ import {
 } from '../testUtils';
 import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
+import { ColumnDesc } from './types';
+import { getResultGenerator } from '../utils';
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',
@@ -30,7 +33,9 @@ beforeEach(() => {
   computer = new Computer();
 });
 
-const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
+const computeOnTestComputer = async (
+  req: ComputeRequestWithExternalData
+): Promise<string[]> => {
   const res = await computer.computeRequest(req);
   return simplifyComputeResponse(res);
 };
@@ -62,9 +67,8 @@ describe('caching', () => {
     await computeOnTestComputer({ program: testProgram });
 
     // Change C
-    const changedC = produce(testProgram, (program) => {
-      program[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
-    });
+    const changedC = clone(testProgram);
+    changedC[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
     expect(await computeOnTestComputer({ program: changedC }))
       .toMatchInlineSnapshot(`
         Array [
@@ -78,10 +82,9 @@ describe('caching', () => {
     computer.reset();
 
     // Break it by removing B
-    const broken = produce(testProgram, (program) => {
-      program[0] = getIdentifiedBlock('A = 0.5', 0);
-      program.splice(1, 1);
-    });
+    const broken = clone(testProgram);
+    broken[0] = getIdentifiedBlock('A = 0.5', 0);
+    broken.splice(1, 1);
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
         Array [
@@ -91,9 +94,8 @@ describe('caching', () => {
         ]
       `);
 
-    const noD = produce(testProgram, (program) => {
-      program[3] = getIdentifiedBlock('', 3);
-    });
+    const noD = clone(testProgram);
+    noD[3] = getIdentifiedBlock('', 3);
     expect(await computeOnTestComputer({ program: noD }))
       .toMatchInlineSnapshot(`
         Array [
@@ -404,8 +406,8 @@ describe('tooling data', () => {
     ]);
   });
 
-  it('can get a statement', () => {
-    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
+  it('can get a statement', async () => {
+    await computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
     expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
       type: 'function-call',
@@ -578,6 +580,14 @@ describe('can retrieve columns indexed by a table', () => {
   });
 });
 
+const materializeColumnDesc = async (desc: ColumnDesc) => ({
+  ...desc,
+  result: {
+    ...desc.result,
+    value: await all(getResultGenerator(desc.result.value)()),
+  },
+});
+
 it('can list tables and columns', async () => {
   const computer = new Computer({
     initialProgram: getIdentifiedBlocks(
@@ -591,9 +601,11 @@ it('can list tables and columns', async () => {
 
   const columns = computer.getAllColumns$.get();
   const tables = computer.getAllTables$.get();
-  expect(columns).toMatchInlineSnapshot(`
+  expect(await Promise.all(columns.map(materializeColumnDesc)))
+    .toMatchInlineSnapshot(`
     Array [
       Object {
+        "blockId": "block-0_0",
         "columnName": "A",
         "result": Object {
           "type": Object {
@@ -601,6 +613,7 @@ it('can list tables and columns', async () => {
               "kind": "number",
               "unit": null,
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [
@@ -610,12 +623,14 @@ it('can list tables and columns', async () => {
         "tableName": "table",
       },
       Object {
+        "blockId": "block-0_1",
         "columnName": "B",
         "result": Object {
           "type": Object {
             "cellType": Object {
               "kind": "string",
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [

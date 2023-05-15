@@ -1,9 +1,12 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
-import { Warning } from '../../icons';
-import { cssVar, p12Medium, p13Bold } from '../../primitives';
+import { AnnotationWarning } from '../../icons';
+import { cssVar, p12Medium, p13Bold, p14Medium } from '../../primitives';
+import { soonStyles } from '../../styles/menu';
 import { MessageBlock } from './MessageBlock';
+
+const notSupportedYet = ['Google Sheet', 'Web API', 'MongoDB'];
 
 interface DataSource {
   name: string;
@@ -23,43 +26,57 @@ export const IntegrationModalDialog: FC<IntegrationModalDialogProps> = ({
   return (
     <div css={wrapperStyles}>
       <div css={dataGridStyles}>
-        {Object.values(dataSources).map((source) => (
-          <div
-            css={dataCardStyles}
-            key={source.name}
-            onClick={() => onSelectSource(source.provider)}
-          >
-            {source.icon}
-            <span>{source.name}</span>
-          </div>
-        ))}
+        {Object.values(dataSources).map((source) => {
+          // TODO remove this when these databases are actually supported
+          const isDbSupported = !notSupportedYet.includes(source.name);
+          return (
+            <div
+              css={[dataCardStyles, isDbSupported ? {} : disabledDb]}
+              key={source.name}
+              onClick={() => isDbSupported && onSelectSource(source.provider)}
+            >
+              {source.icon}
+              <span>
+                {source.name}
+                {!isDbSupported && <span css={soonStyles}>SOON</span>}
+              </span>
+            </div>
+          );
+        })}
       </div>
-      <div css={importFileWrapperStyles}>
-        <div css={importFileTopbarStyles}>
-          <span>
-            <span css={p13Bold}>Import from File</span>
-            <span css={p12Medium}>(you can also drag & drop)</span>
-          </span>
-          <span>
-            <span css={p12Medium}>
-              We currently support CSV or XLS up to a file size of 10MB.
+      {false && ( // not supported yet
+        <div css={importFileWrapperStyles}>
+          <div css={importFileTopbarStyles}>
+            <span>
+              <span css={p13Bold}>Import from File</span>
+              <span css={p12Medium}>(you can also drag & drop)</span>
             </span>
-          </span>
+            <span>
+              <span css={p12Medium}>
+                We currently support CSV or XLS up to a file size of 10MB.
+              </span>
+            </span>
+          </div>
+          <div css={importFileActionStyles}>
+            <input css={inputStyles} />
+            <Button type="primary">Choose file...</Button>
+          </div>
         </div>
-        <div css={importFileActionStyles}>
-          <input css={inputStyles} />
-          <Button type="primary">Choose file...</Button>
-        </div>
-      </div>
+      )}
       <MessageBlock
-        type="warning"
-        icon={<Warning />}
+        type="annotationWarning"
+        icon={<AnnotationWarning />}
         title="Current Data Import Limits"
         message="We support data up to a maximum size of 200.000 cells (e.g. 10.000 rows by 20 columns, or 20.000 rows by 10 columns, etc.). If you want to import a larger dataset, contact us directly."
+        overrideTextColor={true}
       />
     </div>
   );
 };
+
+const disabledDb = css({
+  opacity: 0.6,
+});
 
 const wrapperStyles = css({
   width: '100%',
@@ -76,7 +93,7 @@ const dataGridStyles = css({
   gap: '10px',
 });
 
-const dataCardStyles = css({
+const dataCardStyles = css(p14Medium, {
   display: 'flex',
   flexDirection: 'column',
   justifyContent: 'center',

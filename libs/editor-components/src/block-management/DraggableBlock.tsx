@@ -1,26 +1,24 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer, parseSimpleValue } from '@decipad/computer';
 import {
-  alwaysWritableElementTypes,
-  ELEMENT_PARAGRAPH,
-  ELEMENT_TABLE,
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
+  ELEMENT_PARAGRAPH,
+  ELEMENT_TABLE,
   MyEditor,
   MyElement,
-  MyReactEditor,
-  useTEditorRef,
   MyElementOrText,
+  MyReactEditor,
+  alwaysWritableElementTypes,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import {
-  clone,
-  insertNodes,
-  requirePathBelowBlock,
-  usePathMutatorCallback,
   createStructuredCodeLine,
   getCodeLineSource,
-  useNodePath,
+  insertNodes,
+  requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,
@@ -28,10 +26,11 @@ import {
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import {
-  DraggableBlock as UIDraggableBlock,
   EditorBlock,
+  DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
+import { css } from '@emotion/react';
 import {
   findNodePath,
   focusEditor,
@@ -52,8 +51,8 @@ import { noop } from 'lodash';
 import { nanoid } from 'nanoid';
 import {
   ComponentProps,
-  forwardRef,
   ReactNode,
+  forwardRef,
   useCallback,
   useContext,
   useEffect,
@@ -63,7 +62,8 @@ import {
 import { useSelected } from 'slate-react';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
-import { dndStore, useDnd, UseDndNodeOptions } from '../utils/useDnd';
+import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';
+import utils from './utils';
 
 type DraggableBlockProps = {
   readonly element: MyElement;
@@ -188,7 +188,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     const onDuplicate = useCallback(() => {
       if (path) {
-        const newEl = clone(computer, element);
+        const newEl = utils.cloneProxy(computer, element);
         insertElements(editor, newEl, {
           at: requirePathBelowBlock(editor, path),
         });
@@ -261,7 +261,7 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
 
     // Only show the Blue line to add element on these conditions.
     // If its a nested element (Such as a list, don't show it in between).
-    const nodePath = findNodePath(editor, element);
+    const nodePath = useNodePath(element);
     const showLine =
       nodePath &&
       nodePath.length === 1 &&
@@ -311,9 +311,19 @@ export const DraggableBlock: React.FC<DraggableBlockProps> = forwardRef<
         isCentered={isCentered}
         hasPreviousSibling={hasPreviousSibling}
       >
-        <BlockSelectable element={element}>
-          <BlockErrorBoundary element={element}>{children}</BlockErrorBoundary>
-        </BlockSelectable>
+        <div
+          css={css({
+            '> div': {
+              borderRadius: 8,
+            },
+          })}
+        >
+          <BlockSelectable element={element}>
+            <BlockErrorBoundary element={element}>
+              {children}
+            </BlockErrorBoundary>
+          </BlockSelectable>
+        </div>
       </UIDraggableBlock>
     );
   }

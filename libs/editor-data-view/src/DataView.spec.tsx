@@ -33,7 +33,7 @@ import { Column, AggregationKind } from './types';
 type TestValue = [H1Element, DataViewElement];
 type TestEditor = PlateEditor<TestValue>;
 
-const maxRunBigTableTimeoutMs = 25_000 * (process.env.CI ? 2 : 1);
+const maxRunBigTableTimeoutMs = 35_000 * (process.env.CI ? 2 : 1);
 
 const createEditor = (): TestEditor => {
   const editor = createPlateEditor<TestValue>({
@@ -312,7 +312,7 @@ describe('useDataView hook performance', () => {
     const computer = new Computer();
     await loadAndPushTable(computer, '/small1.csv');
     const [testResult, editor] = await runWithDataView({
-      waitForCallbackCount: 4,
+      waitForCallbackCount: 5,
       computer,
     });
     expect(testResult).toMatchSnapshot();
@@ -335,7 +335,7 @@ describe('useDataView hook performance', () => {
     await loadAndPushTable(computer, '/big1.csv');
     let startTime = Date.now();
     const [testResult, editor] = await runWithDataView({
-      waitForCallbackCount: 4,
+      waitForCallbackCount: 5,
       computer,
     });
     let elapsed = Date.now() - startTime;

@@ -5,7 +5,8 @@ import {
   TableCellType,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { pluginStore, useNodePath } from '@decipad/editor-utils';
+import { pluginStore } from '@decipad/editor-utils';
+import { useNodePath } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
 import { LiveConnectionResult, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
@@ -16,6 +17,7 @@ import { useLiveQuery } from '../hooks/useLiveQuery';
 export interface LiveConnectionCoreProps {
   element: LiveQueryElement;
   deleted: boolean;
+  showLiveQueryResults?: boolean;
 }
 
 export interface StoreResult {
@@ -25,7 +27,10 @@ export interface StoreResult {
 
 const createStore = () => new WeakMap<LiveQueryElement, StoreResult>();
 
-export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({ element }) => {
+export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
+  element,
+  showLiveQueryResults = false,
+}) => {
   const editor = useTEditorRef();
   const computer = useComputer();
   const path = useNodePath(element);
@@ -107,6 +112,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({ element }) => {
           result={persistedResult}
           onChangeColumnType={onChangeColumnType}
           element={element}
+          showLiveQueryResults={showLiveQueryResults}
         ></LiveConnectionResult>
       )}
       {persistedError ? (

@@ -1,10 +1,11 @@
 import DeciNumber from '@decipad/number';
-import { Time } from '..';
+import { Time, Type } from '..';
 
 interface BasicNode {
   cacheKey?: string;
   start?: Pos;
   end?: Pos;
+  inferredType?: Type;
 }
 
 export interface Pos {
@@ -163,15 +164,9 @@ export interface TableColumn extends BasicNode {
   args: [name: ColDef, column: Expression];
 }
 
-/** @deprecated */
-export interface TableSpread extends BasicNode {
-  type: 'table-spread';
-  args: [spreadTableRef: Ref];
-}
-
 export interface Table extends BasicNode {
   type: 'table';
-  args: [TableDef, ...(TableColumn | TableSpread)[]];
+  args: [TableDef, ...TableColumn[]];
 }
 
 export interface MatchDef extends BasicNode {
@@ -326,6 +321,5 @@ export type Node =
   | Identifier
   | Lists
   | TableColumn
-  | TableSpread
   | MatchDef
   | TieredDef;

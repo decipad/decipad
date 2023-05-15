@@ -11,6 +11,7 @@ import {
   DashboardPlaceholder,
   WorkspaceMembersProps,
 } from '@decipad/ui';
+import { timeout } from '@decipad/utils';
 import { sortBy } from 'lodash';
 import { signOut, useSession } from 'next-auth/react';
 import {
@@ -72,6 +73,9 @@ const loadCreateWorkspaceModal = () =>
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
   );
 const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
+const loadEditMembersModal = () =>
+  import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
+const EditMembersModal = lazy(loadEditMembersModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -82,8 +86,16 @@ const EditUserModal = lazy(loadEditUserModal);
 export const loadNotebooks = () =>
   import(/* webpackChunkName: "notebooks" */ '../../notebooks/Notebooks');
 
+const preloadModals = () => {
+  timeout(3000)
+    .then(loadCreateWorkspaceModal)
+    .then(loadEditMembersModal)
+    .then(loadEditWorkspaceModal)
+    .then(loadEditUserModal);
+};
+
 // prefetch
-loadTopbar().then(loadNotebookList).then(loadSidebar);
+loadTopbar().then(loadNotebookList).then(loadSidebar).then(preloadModals);
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -112,8 +124,6 @@ const Workspace: FC = () => {
   const { data: user } = useUserQuery()[0];
 
   const toast = useToast();
-
-  const [userSettings, setUserSettings] = useState(false);
 
   const [name, setName] = useState(user?.self?.name || '');
   const [username, setUsername] = useState(user?.self?.username || '');
@@ -306,7 +316,7 @@ const Workspace: FC = () => {
             ],
             currentUserId: session?.user?.id,
 
-            onInvite: async (id, email, permissionType) =>
+            onInvite: (id, email, permissionType) =>
               shareWorkspace({
                 workspaceId: id,
                 email,
@@ -318,7 +328,7 @@ const Workspace: FC = () => {
                   toast('Failed to share workspace.', 'error');
                 })
                 .then(() => {}),
-            onRevoke: async (id, userId) =>
+            onRevoke: (id, userId) =>
               unshareWorkspace({
                 workspaceId: id,
                 userId,
@@ -331,7 +341,7 @@ const Workspace: FC = () => {
                   toast('Failed to revoke workspace access.', 'error');
                 })
                 .then(() => {}),
-            onPermissionChange: async (id, userId, email, permissionType) =>
+            onPermissionChange: (id, userId, email, permissionType) =>
               changeWorkspaceAccess({
                 workspaceId: id,
                 userId,
@@ -389,7 +399,9 @@ const Workspace: FC = () => {
       href: workspaces({}).workspace({
         workspaceId: workspace.id,
       }).$,
-      numberOfMembers: 1,
+      numberOfMembers:
+        (workspace.access?.users?.length || 0) +
+        (workspace.access?.roles?.length || 0),
     })) ?? [];
 
   const sidebarWrapper = (
@@ -412,9 +424,6 @@ const Workspace: FC = () => {
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
         }
-        onEditWorkspace={(id) => {
-          navigate(workspaces({}).workspace({ workspaceId: id }).edit({}).$);
-        }}
         onClickWorkspace={(id) => {
           navigate(workspaces({}).workspace({ workspaceId: id }).$);
         }}
@@ -438,7 +447,6 @@ const Workspace: FC = () => {
         onPointerEnter={() =>
           loadEditWorkspaceModal().then(loadCreateWorkspaceModal)
         }
-        onOpenSettings={setUserSettings}
       />
     </Frame>
   );
@@ -574,76 +582,96 @@ const Workspace: FC = () => {
           <Route
             path={currentWorkspaceRoute.createNew.template}
             element={
-              <CreateWorkspaceModal
-                Heading="h2"
-                closeHref={currentWorkspaceRoute.$}
-                onCreate={async (workspaceName) => {
-                  const data = await createWorkspace({ name: workspaceName });
-                  if (data) {
-                    navigate(
-                      workspaces({}).workspace({
-                        workspaceId: data.createWorkspace.id,
-                      }).$
-                    );
-                  }
-                }}
-              />
+              <LazyRoute>
+                <CreateWorkspaceModal
+                  Heading="h2"
+                  closeHref={currentWorkspaceRoute.$}
+                  onCreate={async (workspaceName) => {
+                    const data = await createWorkspace({ name: workspaceName });
+                    if (data) {
+                      navigate(
+                        workspaces({}).workspace({
+                          workspaceId: data.createWorkspace.id,
+                        }).$
+                      );
+                    }
+                  }}
+                />
+              </LazyRoute>
             }
           />
           <Route
             path={currentWorkspaceRoute.edit.template}
             element={
-              <EditWorkspaceModal
-                Heading="h1"
-                workspaceMembers={workspaceMembers}
-                name={currentWorkspace.name}
-                allowDelete={
-                  workspaceData?.workspaces &&
-                  workspaceData?.workspaces?.length > 1
-                }
-                closeHref={currentWorkspaceRoute.$}
-                onRename={async (newName) => {
-                  const success = await renameWorkspace({
-                    id: currentWorkspace.id,
-                    name: newName,
-                  });
-                  if (success) {
-                    navigate(currentWorkspaceRoute.$);
+              <LazyRoute>
+                <EditWorkspaceModal
+                  Heading="h1"
+                  name={currentWorkspace.name}
+                  allowDelete={
+                    workspaceData?.workspaces &&
+                    workspaceData?.workspaces?.length > 1
                   }
-                }}
-                onDelete={async () => {
-                  navigate(workspaces({}).$);
-                  const success = await deleteWorkspace({
-                    id: currentWorkspace.id,
-                  });
-                  if (success) {
-                    toast('Workspace deleted.', 'success');
-                    navigate('/');
-                  }
-                }}
-              />
+                  closeHref={currentWorkspaceRoute.$}
+                  membersHref={currentWorkspaceRoute.members({}).$}
+                  onRename={async (newName) => {
+                    const success = await renameWorkspace({
+                      id: currentWorkspace.id,
+                      name: newName,
+                    });
+                    if (success) {
+                      navigate(currentWorkspaceRoute.$);
+                    }
+                  }}
+                  onDelete={async () => {
+                    navigate(workspaces({}).$);
+                    const success = await deleteWorkspace({
+                      id: currentWorkspace.id,
+                    });
+                    if (success) {
+                      toast('Workspace deleted.', 'success');
+                      navigate('/');
+                    }
+                  }}
+                />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.members.template}
+            element={
+              <LazyRoute>
+                <EditMembersModal
+                  Heading="h1"
+                  name={currentWorkspace.name}
+                  workspaceMembers={workspaceMembers}
+                  closeHref={currentWorkspaceRoute.$}
+                />
+              </LazyRoute>
             }
           />
         </Route>
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
-      <div style={{ display: userSettings ? 'block' : 'none' }}>
+      <LazyRoute>
         <EditUserModal
           name={name}
           username={username}
           description={description}
-          // closeHref={currentWorkspaceRoute.$}
-          onClose={() => setUserSettings(false)}
-          onChangeName={(newName) => {
+          onChangeName={async (newName) => {
             setName(newName);
-            updateUser({
-              props: {
-                name: newName,
-              },
-            }).catch((err) => {
+
+            try {
+              await updateUser({
+                props: {
+                  name: newName,
+                },
+              });
+
+              toast(`Your name changed to ${newName}`, 'success');
+            } catch (err) {
               console.error('Failed to update user. Error:', err);
               toast('Could not change your name', 'error');
-            });
+            }
           }}
           onChangeUsername={async (newUsername) => {
             const data = await setUsernameMutation({
@@ -672,7 +700,7 @@ const Workspace: FC = () => {
             }
           }}
         />
-      </div>
+      </LazyRoute>
     </>
   );
 };

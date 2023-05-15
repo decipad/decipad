@@ -4,8 +4,12 @@ import {
   SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
-import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
+import {
+  useNodePath,
+  usePathMutatorCallback,
+  useEditorChange,
+} from '@decipad/editor-hooks';
+import { useComputer } from '@decipad/react-contexts';
 import {
   getNextNode,
   getNodeString,
@@ -25,8 +29,10 @@ interface UseSmartRefResult {
   isSelected: boolean;
 }
 
+const smartRefDebounceTimeMs = 500;
+
 export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
-  const siblingContent = useEditorChangeState(
+  const siblingContent = useEditorChange(
     (editor) => {
       const previousNode = getPreviousNode<MyElement>(editor, {
         at: ReactEditor.findPath(editor as ReactEditor, element),
@@ -59,7 +65,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
         hasNext,
       };
     },
-    { hasNext: false, hasPrevious: false }
+    { debounceTimeMs: smartRefDebounceTimeMs }
   );
 
   const editor = useTEditorRef();

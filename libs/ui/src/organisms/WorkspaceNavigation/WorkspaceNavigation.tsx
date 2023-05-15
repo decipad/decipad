@@ -11,15 +11,24 @@ import {
   ExternalHrefIcon,
   MenuItem,
   NavigationItem,
-  Tooltip,
 } from '../../atoms';
-import { Archive, Chat, Docs, Home, People, Plus, Sparkles } from '../../icons';
+import {
+  Archive,
+  Chat,
+  Docs,
+  Gear,
+  Home,
+  Plus,
+  Sparkles,
+  Users,
+} from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
   cssVar,
   hexToOpaqueColor,
   OpaqueColor,
   opaqueColorToHex,
+  smallScreenQuery,
 } from '../../primitives';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
@@ -29,15 +38,13 @@ import {
   hexBaseSwatches,
   swatchNames,
 } from '../../utils';
+import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
 
-const workspaceNavContainerStyles = (flagEnabled: boolean) =>
-  css({
-    display: 'grid',
-    gridTemplateRows: `auto ${
-      flagEnabled ? 'auto auto' : ''
-    } auto 1fr auto auto auto`,
-    gap: '2px',
-  });
+const workspaceNavContainerStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '2px',
+});
 
 const itemTextStyles = css({ padding: '8px 0' });
 const hrStyles = css({
@@ -74,6 +81,24 @@ interface WorkspaceNavigationProps {
   };
   readonly showFeedback?: () => void;
 }
+
+const NavSpacer = () => (
+  <div
+    css={{
+      flex: 1,
+      [smallScreenQuery]: {
+        flex: 0,
+        minHeight: '24px',
+      },
+    }}
+  />
+);
+const NavDivider = () => (
+  <div role="presentation" css={hrStyles}>
+    <Divider />
+  </div>
+);
+
 export const WorkspaceNavigation = ({
   activeWorkspace,
   onDeleteSection,
@@ -84,7 +109,10 @@ export const WorkspaceNavigation = ({
   const activeWorkspaceRoute = workspaces({}).workspace({
     workspaceId: activeWorkspace.id,
   });
+
   const { sections } = activeWorkspace;
+
+  const showSettingsAndMembers = isFlagEnabled('NO_WORKSPACE_SWITCHER');
 
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
@@ -113,7 +141,35 @@ export const WorkspaceNavigation = ({
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
 
   return (
-    <nav css={workspaceNavContainerStyles(sectionsEnabled)}>
+    <nav css={workspaceNavContainerStyles}>
+      {showSettingsAndMembers && (
+        <>
+          <NavigationList key={'workspace-nav-SM'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.members({}).$}
+              isActive={isSharedPage}
+              icon={<Users />}
+            >
+              <span css={itemTextStyles}>Manage members</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavigationList key={'workspace-nav-ST'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.edit({}).$}
+              isActive={isSharedPage}
+              icon={<Gear />}
+            >
+              <span css={itemTextStyles}>Workspace settings</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavDivider />
+        </>
+      )}
+
       <NavigationList key={'workspace-nav-0'}>
         <NavigationItem
           key={'folder-0'}
@@ -222,84 +278,62 @@ export const WorkspaceNavigation = ({
               })}
             </NavigationList>,
             <div role="presentation" key="sections-part-0">
-              <Tooltip
-                side="right"
-                variant="small"
-                trigger={
-                  <span ref={ref}>
-                    <NavigationList key={'sections-new'}>
-                      <NavigationItem
-                        key={'section-new'}
-                        wrapperStyles={css({
-                          'div[aria-label="lefty"]': { paddingLeft: 16 },
-                          'button div': {
-                            color: cssVar('weakerTextColor'),
-                          },
-                          'button div span svg path': {
-                            stroke: cssVar('weakerTextColor'),
-                          },
-                        })}
-                        iconStyles={css({ width: 12, height: 12 })}
-                        onClick={() => setOpenMenu(!openMenu)}
-                        icon={<Plus />}
-                      >
-                        <span css={itemTextStyles}>New Section</span>
-                      </NavigationItem>
-                    </NavigationList>
+              <span ref={ref}>
+                <NavigationList key={'sections-new'}>
+                  <NavigationItem
+                    key={'section-new'}
+                    wrapperStyles={css({
+                      'div[aria-label="lefty"]': { paddingLeft: 16 },
+                      'button div': {
+                        color: cssVar('weakerTextColor'),
+                      },
+                      'button div span svg path': {
+                        stroke: cssVar('weakerTextColor'),
+                      },
+                    })}
+                    iconStyles={css({ width: 12, height: 12 })}
+                    onClick={() => setOpenMenu(!openMenu)}
+                    icon={<Plus />}
+                  >
+                    <span css={itemTextStyles}>New Section</span>
+                  </NavigationItem>
+                </NavigationList>
 
-                    {openMenu && (
-                      <CreateOrEditSectionModal
-                        onClose={() => setOpenMenu(!openMenu)}
-                        onSubmit={(sectionName: string, color: OpaqueColor) => {
-                          onCreateSection({
-                            workspaceId: activeWorkspace.id,
-                            name: sectionName,
-                            color: opaqueColorToHex(color),
-                          })
-                            .then((res) => {
-                              if (res.data) {
-                                if (res.data.addSectionToWorkspace?.id) {
-                                  navigate(
-                                    activeWorkspaceRoute.section({
-                                      sectionId:
-                                        res.data.addSectionToWorkspace.id,
-                                    }).$
-                                  );
-                                }
-                              } else {
-                                console.error('Failed to create section.', res);
-                              }
-                            })
-                            .catch((err) => {
-                              console.error(
-                                'Failed to create section. Error:',
-                                err
+                {openMenu && (
+                  <CreateOrEditSectionModal
+                    onClose={() => setOpenMenu(!openMenu)}
+                    onSubmit={(sectionName: string, color: OpaqueColor) => {
+                      onCreateSection({
+                        workspaceId: activeWorkspace.id,
+                        name: sectionName,
+                        color: opaqueColorToHex(color),
+                      })
+                        .then((res) => {
+                          if (res.data) {
+                            if (res.data.addSectionToWorkspace?.id) {
+                              navigate(
+                                activeWorkspaceRoute.section({
+                                  sectionId: res.data.addSectionToWorkspace.id,
+                                }).$
                               );
-                            });
-                        }}
-                      />
-                    )}
-                  </span>
-                }
-              >
-                Create a new section
-              </Tooltip>
+                            }
+                          } else {
+                            console.error('Failed to create section.', res);
+                          }
+                        })
+                        .catch((err) => {
+                          console.error(
+                            'Failed to create section. Error:',
+                            err
+                          );
+                        });
+                    }}
+                  />
+                )}
+              </span>
             </div>,
           ]
         : null}
-
-      {isSharedSectionEnabled && (
-        <NavigationList key={'workspace-nav-S'}>
-          <NavigationItem
-            key={'folder-0'}
-            href={activeWorkspaceRoute.shared({}).$}
-            isActive={isSharedPage}
-            icon={<People />}
-          >
-            <span css={itemTextStyles}>Shared with me</span>
-          </NavigationItem>
-        </NavigationList>
-      )}
 
       <NavigationList key={'workspace-nav-01'}>
         <NavigationItem
@@ -311,6 +345,23 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Archived</span>
         </NavigationItem>
       </NavigationList>
+
+      <NavSpacer />
+
+      <NavDivider />
+
+      {isSharedSectionEnabled && (
+        <NavigationList key={'workspace-nav-S'}>
+          <NavigationItem
+            key={'folder-0'}
+            href={activeWorkspaceRoute.shared({}).$}
+            isActive={isSharedPage}
+            icon={<Users />}
+          >
+            <span css={itemTextStyles}>Shared with me</span>
+          </NavigationItem>
+        </NavigationList>
+      )}
 
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
@@ -324,9 +375,9 @@ export const WorkspaceNavigation = ({
           </span>
         </NavigationItem>
       </NavigationList>
-      <div key="div-1" role="presentation" css={hrStyles}>
-        <Divider />
-      </div>
+
+      <NavDivider />
+
       <NavigationList key={'settings-0'}>
         <NavigationItem
           href={docs({}).$}
@@ -351,6 +402,14 @@ export const WorkspaceNavigation = ({
           <span css={itemTextStyles}>Feedback</span>
         </NavigationItem>
       </NavigationList>
+
+      {showSettingsAndMembers && (
+        <>
+          <NavDivider />
+          <WorkspaceAccount />
+        </>
+      )}
+
       {openRenameMenu && (
         <div key="div-section-modal" role="presentation">
           <CreateOrEditSectionModal
