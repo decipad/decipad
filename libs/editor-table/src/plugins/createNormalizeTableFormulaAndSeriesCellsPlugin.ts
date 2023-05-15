@@ -13,18 +13,15 @@ import {
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
-  ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
   MyNodeEntry,
-  TableCellElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import { enumerate, getDefined } from '@decipad/utils';
-import { nanoid } from 'nanoid';
 import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
 import { dequal } from 'dequal';
@@ -35,20 +32,6 @@ const tableIsSquare = ({
 }: TableElement) =>
   headerRow?.children?.length > 0 &&
   dataRows.every((tr) => tr.children?.length === headerRow.children?.length);
-
-const getBlankCell = (isHeader: boolean) => {
-  const id = nanoid();
-  const children = [{ text: '' }];
-
-  return isHeader
-    ? ({
-        id,
-        type: ELEMENT_TH,
-        children,
-        cellType: { kind: 'string' },
-      } as TableHeaderElement)
-    : ({ id, type: ELEMENT_TD, children } as TableCellElement);
-};
 
 const normalizeFormulaColumns = (
   editor: MyEditor,
