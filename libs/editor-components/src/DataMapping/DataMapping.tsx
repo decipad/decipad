@@ -67,40 +67,35 @@ export const DataMapping: PlateComponent = ({
     dataMappingResultsDebounceMs,
     getRelevantBlockResults
   );
-  const bareResults: ComponentProps<typeof UIDataMapping>['results'] =
-    results.map(
-      useCallback(
-        (res) => ({
-          id: res.id,
-          name: computer.getSymbolDefinedInBlock(res.id) ?? '',
-          type: 'notebook-var',
-        }),
-        [computer]
-      )
-    );
+  const bareResults: ComponentProps<typeof UIDataMapping>['results'] = useMemo(
+    () =>
+      results.map((res) => ({
+        id: res.id,
+        name: computer.getSymbolDefinedInBlock(res.id) ?? '',
+        type: 'notebook-var',
+      })),
+    [computer, results]
+  );
 
-  const tables: ComponentProps<typeof UIDataMapping>['results'] =
-    computer.getAllTables$.use().map(
-      useCallback(
-        (table) => ({
-          id: table.id,
-          name:
-            table.tableName.length === 0
-              ? computer.getSymbolDefinedInBlock(table.id) ?? ''
-              : table.tableName,
-          type:
-            table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
-        }),
-        [computer]
-      )
+  const allTables: ComponentProps<typeof UIDataMapping>['results'] =
+    computer.getAllTables$.useWithSelector((tables) =>
+      tables.map((table) => ({
+        id: table.id,
+        name:
+          table.tableName.length === 0
+            ? computer.getSymbolDefinedInBlock(table.id) ?? ''
+            : table.tableName,
+        type:
+          table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
+      }))
     );
 
   const allResults = useMemo(
     () =>
-      [...bareResults, ...tables]
+      [...bareResults, ...allTables]
         .filter((r) => r.name.length > 0)
         .filter((r) => r.id !== element.id),
-    [bareResults, tables, element.id]
+    [bareResults, allTables, element.id]
   );
 
   const tableColumns = computer.getAllColumns$.use(element.source);
@@ -198,8 +193,8 @@ export const DataMapping: PlateComponent = ({
     element.sourceType === 'notebook-var'
       ? bareResults.find((res) => res.id === element.source)?.name
       : element.sourceType === 'live-connection'
-      ? tables.find((res) => res.name === element.source)?.name
-      : tables.find((res) => res.id === element.source)?.name;
+      ? allTables.find((res) => res.name === element.source)?.name
+      : allTables.find((res) => res.id === element.source)?.name;
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
   const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
