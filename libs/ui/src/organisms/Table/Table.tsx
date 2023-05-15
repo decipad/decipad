@@ -147,7 +147,6 @@ interface TableProps {
   readonly setCollapsed?: (collapsed: boolean) => void;
   readonly isCollapsed?: boolean;
   readonly isReadOnly?: boolean;
-  readonly setContentEditable?: true;
   readonly isLiveResult?: boolean;
   readonly onMouseOver?: (over: boolean) => void;
 }
@@ -163,7 +162,6 @@ export const Table = ({
   dropRef,
   tableWidth,
   isSelectingCell,
-  setContentEditable,
   isReadOnly = false,
   isLiveResult = false,
   onMouseOver = noop,
@@ -175,7 +173,6 @@ export const Table = ({
 
   return (
     <table
-      contentEditable={setContentEditable}
       ref={dropRef}
       css={[
         tableBaseStyles,

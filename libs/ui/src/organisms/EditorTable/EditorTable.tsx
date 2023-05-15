@@ -265,10 +265,9 @@ export const EditorTable: FC<EditorTableProps> = ({
               {!isDragging && (
                 <div css={tableOverflowStyles} contentEditable={false} />
               )}
-              <div contentEditable={false} css={tableScroll}>
+              <div css={tableScroll}>
                 <Table
                   isReadOnly={false}
-                  setContentEditable={true} // avoid bugs with shadow cursors
                   dropRef={dropRef}
                   tableWidth={tableWidth}
                   isSelectingCell={isSelectingCell}
@@ -285,7 +284,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseOver={setMouseOver}
                 ></Table>
               </div>
-              {!previewMode && !readOnly && (
+              {
                 <div
                   css={tableAddColumnButtonWrapperStyles}
                   contentEditable={false}
@@ -297,13 +296,17 @@ export const EditorTable: FC<EditorTableProps> = ({
                     css={[
                       tableAddColumnButtonStyles,
                       mouseOver && mouseOverAddColumnButtonStyles,
+                      // this is deliberately coded like this
+                      // to prevent a unfixable rogue cursor from slate
+                      // that otherwise would render
+                      (previewMode || readOnly) && { visibility: 'hidden' },
                     ]}
                     title="Add Column"
                   >
                     <Add />
                   </button>
                 </div>
-              )}
+              }
             </div>
           ) : null}
         </div>
