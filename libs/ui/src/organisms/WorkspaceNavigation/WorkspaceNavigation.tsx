@@ -74,7 +74,7 @@ interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
     record: SectionRecord
-  ) => Promise<CreateSectionMutation>;
+  ) => Promise<void | CreateSectionMutation | undefined>;
   readonly onUpdateSection: (
     record: SectionRecord & { sectionId: string }
   ) => Promise<any>;
