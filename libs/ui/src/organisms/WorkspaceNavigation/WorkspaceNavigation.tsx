@@ -72,7 +72,9 @@ interface SectionRecord {
 
 interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
-  readonly onCreateSection: (record: SectionRecord) => Promise<CreateSectionMutation>;
+  readonly onCreateSection: (
+    record: SectionRecord
+  ) => Promise<CreateSectionMutation>;
   readonly onUpdateSection: (
     record: SectionRecord & { sectionId: string }
   ) => Promise<any>;
@@ -183,157 +185,157 @@ export const WorkspaceNavigation = ({
       </NavigationList>
       {sectionsEnabled
         ? [
-          <NavigationList
-            wrapperStyles={
-              // see why below
-              css([
-                { paddingTop: 6 },
-                sections.length > 5 && {
-                  overflow: 'hidden',
-                  overflowY: 'auto',
-                  height: '185px', // about five items
-                },
-              ])
-            }
-            key={'sections-list'}
-          >
-            {sections.map((section) => {
-              const selected =
-                location.pathname ===
-                activeWorkspaceRoute.section({
-                  sectionId: section.id,
-                }).$;
-              return (
-                <NavigationItem
-                  key={`section-${section.id}`}
-                  dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
-                  href={
-                    selected
-                      ? activeWorkspaceRoute.$
-                      : activeWorkspaceRoute.section({
-                        sectionId: section.id,
-                      }).$
-                  }
-                  iconStyles={css({ width: 12, height: 12 })}
-                  wrapperStyles={css({
-                    'div[aria-label="lefty"]': { paddingLeft: 16 },
-                  })}
-                  isActive={selected}
-                  icon={
-                    selected ? (
-                      <Dot
-                        color={
-                          hexToOpaqueColor(section.color) ||
-                          colorSwatches.Catskill.base
-                        }
-                        size={12}
-                        variant
-                        square
-                        drunkMode
-                      />
-                    ) : (
-                      <Dot
-                        color={
-                          hexToOpaqueColor(section.color) ||
-                          colorSwatches.Catskill.base
-                        }
-                        size={12}
-                        variant
-                        square
-                      />
-                    )
-                  }
-                  backgroundColor={
-                    hexToOpaqueColor(section.color) ||
-                    colorSwatches.Catskill.base
-                  }
-                  menuItems={[
-                    <MenuItem
-                      key={`menu-item-rename-${section.id}`}
-                      onSelect={() => {
-                        const updateStore = {
-                          name: section.name,
-                          id: section.id,
-                          color: 'Malibu' as AvailableSwatchColor,
-                        };
-                        const colorName = hexBaseSwatches[section.color];
-                        if (swatchNames.includes(colorName))
-                          updateStore.color = colorName;
-                        setSectionStore(updateStore);
-                        setOpenRenameMenu(!openRenameMenu);
-                      }}
-                    >
-                      <div css={{ minWidth: '132px' }}>Edit</div>
-                    </MenuItem>,
-                    <MenuItem
-                      key={`menu-item-delete-${section.id}`}
-                      onSelect={() => onDeleteSection(section.id)}
-                    >
-                      <div css={{ minWidth: '132px' }}>Delete</div>
-                    </MenuItem>,
-                  ]}
-                >
-                  <span css={itemTextStyles}>{section.name}</span>
-                </NavigationItem>
-              );
-            })}
-          </NavigationList>,
-          <div role="presentation" key="sections-part-0">
-            <span ref={ref}>
-              <NavigationList key={'sections-new'}>
-                <NavigationItem
-                  key={'section-new'}
-                  wrapperStyles={css({
-                    'div[aria-label="lefty"]': { paddingLeft: 16 },
-                    'button div': {
-                      color: cssVar('weakerTextColor'),
-                    },
-                    'button div span svg path': {
-                      stroke: cssVar('weakerTextColor'),
-                    },
-                  })}
-                  iconStyles={css({ width: 12, height: 12 })}
-                  onClick={() => setOpenMenu(!openMenu)}
-                  icon={<Plus />}
-                >
-                  <span css={itemTextStyles}>New Section</span>
-                </NavigationItem>
-              </NavigationList>
-
-              {openMenu && (
-                <CreateOrEditSectionModal
-                  onClose={() => setOpenMenu(!openMenu)}
-                  onSubmit={(sectionName: string, color: OpaqueColor) => {
-                    onCreateSection({
-                      workspaceId: activeWorkspace.id,
-                      name: sectionName,
-                      color: opaqueColorToHex(color),
-                    })
-                      .then((res) => {
-                        if (res) {
-                          if (res.addSectionToWorkspace?.id) {
-                            navigate(
-                              activeWorkspaceRoute.section({
-                                sectionId: res.addSectionToWorkspace.id,
-                              }).$
-                            );
+            <NavigationList
+              wrapperStyles={
+                // see why below
+                css([
+                  { paddingTop: 6 },
+                  sections.length > 5 && {
+                    overflow: 'hidden',
+                    overflowY: 'auto',
+                    height: '185px', // about five items
+                  },
+                ])
+              }
+              key={'sections-list'}
+            >
+              {sections.map((section) => {
+                const selected =
+                  location.pathname ===
+                  activeWorkspaceRoute.section({
+                    sectionId: section.id,
+                  }).$;
+                return (
+                  <NavigationItem
+                    key={`section-${section.id}`}
+                    dndInfo={{ target: DNDItemTypes.ICON, id: section.id }}
+                    href={
+                      selected
+                        ? activeWorkspaceRoute.$
+                        : activeWorkspaceRoute.section({
+                            sectionId: section.id,
+                          }).$
+                    }
+                    iconStyles={css({ width: 12, height: 12 })}
+                    wrapperStyles={css({
+                      'div[aria-label="lefty"]': { paddingLeft: 16 },
+                    })}
+                    isActive={selected}
+                    icon={
+                      selected ? (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
                           }
-                        } else {
-                          console.error('Failed to create section.', res);
-                        }
+                          size={12}
+                          variant
+                          square
+                          drunkMode
+                        />
+                      ) : (
+                        <Dot
+                          color={
+                            hexToOpaqueColor(section.color) ||
+                            colorSwatches.Catskill.base
+                          }
+                          size={12}
+                          variant
+                          square
+                        />
+                      )
+                    }
+                    backgroundColor={
+                      hexToOpaqueColor(section.color) ||
+                      colorSwatches.Catskill.base
+                    }
+                    menuItems={[
+                      <MenuItem
+                        key={`menu-item-rename-${section.id}`}
+                        onSelect={() => {
+                          const updateStore = {
+                            name: section.name,
+                            id: section.id,
+                            color: 'Malibu' as AvailableSwatchColor,
+                          };
+                          const colorName = hexBaseSwatches[section.color];
+                          if (swatchNames.includes(colorName))
+                            updateStore.color = colorName;
+                          setSectionStore(updateStore);
+                          setOpenRenameMenu(!openRenameMenu);
+                        }}
+                      >
+                        <div css={{ minWidth: '132px' }}>Edit</div>
+                      </MenuItem>,
+                      <MenuItem
+                        key={`menu-item-delete-${section.id}`}
+                        onSelect={() => onDeleteSection(section.id)}
+                      >
+                        <div css={{ minWidth: '132px' }}>Delete</div>
+                      </MenuItem>,
+                    ]}
+                  >
+                    <span css={itemTextStyles}>{section.name}</span>
+                  </NavigationItem>
+                );
+              })}
+            </NavigationList>,
+            <div role="presentation" key="sections-part-0">
+              <span ref={ref}>
+                <NavigationList key={'sections-new'}>
+                  <NavigationItem
+                    key={'section-new'}
+                    wrapperStyles={css({
+                      'div[aria-label="lefty"]': { paddingLeft: 16 },
+                      'button div': {
+                        color: cssVar('weakerTextColor'),
+                      },
+                      'button div span svg path': {
+                        stroke: cssVar('weakerTextColor'),
+                      },
+                    })}
+                    iconStyles={css({ width: 12, height: 12 })}
+                    onClick={() => setOpenMenu(!openMenu)}
+                    icon={<Plus />}
+                  >
+                    <span css={itemTextStyles}>New Section</span>
+                  </NavigationItem>
+                </NavigationList>
+
+                {openMenu && (
+                  <CreateOrEditSectionModal
+                    onClose={() => setOpenMenu(!openMenu)}
+                    onSubmit={(sectionName: string, color: OpaqueColor) => {
+                      onCreateSection({
+                        workspaceId: activeWorkspace.id,
+                        name: sectionName,
+                        color: opaqueColorToHex(color),
                       })
-                      .catch((err) => {
-                        console.error(
-                          'Failed to create section. Error:',
-                          err
-                        );
-                      });
-                  }}
-                />
-              )}
-            </span>
-          </div>,
-        ]
+                        .then((res) => {
+                          if (res) {
+                            if (res.addSectionToWorkspace?.id) {
+                              navigate(
+                                activeWorkspaceRoute.section({
+                                  sectionId: res.addSectionToWorkspace.id,
+                                }).$
+                              );
+                            }
+                          } else {
+                            console.error('Failed to create section.', res);
+                          }
+                        })
+                        .catch((err) => {
+                          console.error(
+                            'Failed to create section. Error:',
+                            err
+                          );
+                        });
+                    }}
+                  />
+                )}
+              </span>
+            </div>,
+          ]
         : null}
 
       <NavigationList key={'workspace-nav-01'}>
