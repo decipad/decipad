@@ -76,16 +76,19 @@ export const withUpdateComputerOverride =
     editor.apply = (op) => {
       apply(op);
       for (const block of affectedBlocks(op)) {
+        if (op.type === 'remove_node' && op.path.length <= 1) {
+          const node = op;
+          if (isElement(node)) {
+            removeNode((node as unknown as MyElement).id);
+            return;
+          }
+        }
         let node = getNode(editor, [block]);
         if (!node && op.type === 'remove_node') {
           node = op.node as MyElement;
         }
         if (isElement(node) && interactiveElementTypes.has(node.type)) {
-          if (op.type === 'remove_node') {
-            removeNode(node.id);
-          } else {
-            dirtyBlocksSet.set(node.id, node);
-          }
+          dirtyBlocksSet.set(node.id, node);
         }
       }
     };
