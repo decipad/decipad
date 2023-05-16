@@ -1,14 +1,15 @@
 import type { AST, Parser, Result } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
+import type { BehaviorSubject } from 'rxjs';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
-export interface IdentifiedBlock {
+export type IdentifiedBlock = {
   type: 'identified-block';
   id: string;
   block: AST.Block;
   definesVariable?: string;
   definesTableColumn?: [string, string];
-}
+};
 
 /** A parse error */
 type BaseParseError = {
@@ -70,3 +71,5 @@ export interface NotebookResults {
   };
   readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
 }
+
+export type NotebookResultStream = BehaviorSubject<NotebookResults>;

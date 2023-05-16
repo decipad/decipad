@@ -5,29 +5,21 @@ import * as icons from '../../icons';
 import { IconPopover } from '../../molecules';
 import {
   black,
-  mobileQuery,
   p14Regular,
   setCssVar,
   shortAnimationDuration,
-  smallDesktopLandscapeQuery,
 } from '../../primitives';
+import { editorLayout } from '../../styles';
 import { AvailableSwatchColor, swatchesThemed, UserIconKey } from '../../utils';
-import { slimBlockWidth } from '../../styles/editor-layout';
-import { isFlagEnabled } from '@decipad/feature-flags';
-
-const isDynamicSidebarEnabled: boolean = isFlagEnabled('DYNAMIC_SIDEBAR');
 
 const blockStyles = css({
-  position: 'absolute',
-  width: '100%',
-  paddingTop: '90px',
-  display: 'flex',
-  flexDirection: 'row',
-  justifyContent: 'space-between',
-  zIndex: 2,
-  [mobileQuery]: {
-    padding: '0 24px',
-  },
+  display: 'grid',
+  gridTemplateRows: '32px',
+  gridTemplateColumns: `min(100%, ${editorLayout.slimBlockWidth}px)`,
+  justifyContent: 'center',
+  alignItems: 'center',
+
+  borderRadius: '6px',
 });
 
 const iconWrapperStyles = css({
@@ -37,6 +29,7 @@ const iconWrapperStyles = css({
   placeItems: 'center',
   borderRadius: '8px',
   transition: `background-color ${shortAnimationDuration} ease-out`,
+  zIndex: 2,
 });
 
 const iconStyles = css(p14Regular, {
@@ -45,20 +38,6 @@ const iconStyles = css(p14Regular, {
   height: '24px',
   mixBlendMode: 'luminosity',
   opacity: '90%',
-});
-
-const iconBlockStyle = css({
-  width: slimBlockWidth,
-  margin: '0 auto',
-});
-
-const spacer = css({
-  display: isDynamicSidebarEnabled ? 'block' : 'none',
-  width: '400px',
-
-  [smallDesktopLandscapeQuery]: {
-    display: 'none',
-  },
 });
 
 type EditorIconProps = {
@@ -95,18 +74,11 @@ export const EditorIcon = ({
     </button>
   );
   if (readOnly) {
-    return (
-      <div css={blockStyles}>
-        <div css={iconBlockStyle}>{iconElement}</div>
-      </div>
-    );
+    return <div css={blockStyles}>{iconElement}</div>;
   }
   return (
     <div css={blockStyles}>
-      <div css={iconBlockStyle}>
-        <IconPopover {...props} trigger={iconElement} />
-      </div>
-      <div css={spacer}></div>
+      <IconPopover {...props} trigger={iconElement} />
     </div>
   );
 };
