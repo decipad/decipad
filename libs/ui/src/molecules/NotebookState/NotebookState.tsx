@@ -11,7 +11,6 @@ import {
   red100,
   red200,
   red500,
-  smallDesktopLandscapeQuery,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -237,10 +236,6 @@ export const NotebookState: FC<NotebookStateProps> = ({
         hideOnPrint,
         {
           right: position,
-
-          [smallDesktopLandscapeQuery]: {
-            right: !authed || !isDynamicSidebarEnabled ? '16px' : '80px',
-          },
         },
         !canUndo && readOnly && { display: 'none' },
       ]}
