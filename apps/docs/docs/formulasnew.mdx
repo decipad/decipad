@@ -10,35 +10,45 @@ sidebar_class_name: formula-icon
 
 ### Sum Rows
 
-sum() / total()
-
-You may want to sum up an entire column:
-
-> `total` is the name of the function that does exactly the same as `sum`, so you can use that instead.
-
-#### sum() / total()
+**Syntax:** `sum(Column)` or `sum(Table.Column)` <br />
+**Alternative Syntax:** `total(Column)` or `total(Table.Column)`
 
 This formula gives you the sum of all numbers in a list or a table column:
 
-#### sumif()
+**Example:** `sum(Sales.Prices)`
+
+#### Sum Rows where condition matches
+
+**Syntax**: `sumif(Table.Column, Table Column Condition)`
 
 You may want to sum up an entire column only for the elements that respect a certain condition:
 
+**Example** `sumif(Prices.Amount, Prices.Discount > 10)`
+
 ### Column Averages
 
-average() / mean() / avg()
+**Syntax:** `average(Column)` or `average(Table.Column)` / `avg(Column)` or `avg(Table.Column)` <br />
+**Alternative Syntax:** `mean(Column)` or `mean(Table.Column)`
 
 This formula gives you the mean of a list of numbers:
 
-#### averageif() / meanif() / avgif()
+#### Average Rows where condition matches
+
+**Syntax:** `averageif(Column, Column Condition)` or `averageif(Table.Column, Table Column Condition)` <br />
+**Compact Syntax:** `avgif(Column, Column Condition)` or `avgif(Table.Column, Table Column Condition)` <br />
+**Alternative Syntax:** `meanif(Column, Column Condition)` or `meanif(Table.Column, Table Column Condition)`
 
 This formula gives you the mean of a list of numbers that respect a certain condition:
 
 ### Count Rows
 
+**Syntax:** `count(Column)`
+
 You may simply want to count number of entries on a list or column:
 
-#### countif()
+#### Count rows where condition matches
+
+**Syntax:** `countif(Column, Condition )`
 
 You may simply want to count the number of entries that respect a certain condition:
 
@@ -46,27 +56,25 @@ You may simply want to count the number of entries that respect a certain condit
 
 #### Get First Row
 
-first()
+**Syntax:** `first( List )`
 
 If you have a list and want to extract the first element, you can use the `first` formula:
 
-**Syntax:** `first( List )`
-
 #### Get Last Row
-
-last()
-
-Conversely, if you want to extract the last element of a list, you can use the `last` formula:
 
 **Syntax:** `last( List )`
 
-The `filter()` formula lets you filter the values from a table.
-
-**Syntax:** `filter( Table, Table Column Condition )`
+Conversely, if you want to extract the last element of a list, you can use the `last` formula:
 
 ### Reorder Table Rows
 
-#### Sort table rows by column
+#### Sort table rows
+
+**Syntax:** `sort( Column )`
+
+You can generate a new list that contains all the elements in the source list sorted:
+
+**\* Sort table rows by column**
 
 **Syntax:** `sorby( Table, Table Column )`
 
@@ -77,7 +85,7 @@ The `sortby()` formula lets you reorder table rows based on any column.
 
 #### Reverse table rows order
 
-**Syntax:** `reverse( Table)`
+**Syntax:** `reverse(Table)` or `reverse(Column )`
 
 The `reverse()` formula reverts the order of your table rows.
 
@@ -85,25 +93,15 @@ The `reverse()` formula reverts the order of your table rows.
 
 You can also revert the order of the items on a column:
 
-**Syntax:** `reverse( Column )`
-
-#### sort()
-
-You can generate a new list that contains all the elements in the source list sorted:
-
-**Syntax:** `sort( List )`
-
 ### Get Column Size
 
-len()
+**Syntax:** `len( Column )`
 
 You can know the number of elements a list has by using the `len` operator.
 
-**Syntax:** `len( List )`
-
 ### Column Max or Min Values
 
-max()
+**Syntax:** `max( Column )`
 
 This formula gives you the maximum value of a list or table column:
 
@@ -113,11 +111,9 @@ This formula gives you the minimum value of a list or table column:
 
 ### Get Column Unique Values
 
-unique()
+**Syntax:** `unique( Column )`
 
 You can generate a new list that contains all the unique elements in the source list sorted:
-
-**Syntax:** `unique( List )`
 
 ### Columns Growth and Step Growth
 
@@ -131,17 +127,29 @@ This formula gives you the increments (or decrements) between values in a sequen
 
 ### Reference Previous Values
 
-### Combine Columns or Tables
+### Combine Columns
 
-cat()
+**Syntax:** `cat( Column, Colum )` <br />
+**Alternative Syntax:** `cat( Item, List )`
 
 Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
 
 > (`cat` is an abbreviation of `concatenate`).
 
-**Syntax:** `cat( List, List )`
+You can also use this formula to push an element to the end of a list, resulting in a new list:
 
+> In Decipad, every operation returns a new value. Here, `cat` returns a new list and leaves the arguments untouched.
+
+Or add an element to the beginning of a list:
+
+### Combine Tables
+
+**Syntax:** `cat( Table, Table )` <br />
 **Alternative Syntax:** `cat( Item, List )`
+
+Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
+
+> (`cat` is an abbreviation of `concatenate`).
 
 You can also use this formula to push an element to the end of a list, resulting in a new list:
 
@@ -159,6 +167,10 @@ The `lookup()` formula lets you access rows and values from a table to inspect o
 - **Table Column Condition** defines a searching condition to match.
 
 ### Filter a Table
+
+**Syntax:** `filter( Table, Table Column Condition )`
+
+The `filter()` formula lets you filter the values from a table.
 
 ### Reference Previous Value
 
