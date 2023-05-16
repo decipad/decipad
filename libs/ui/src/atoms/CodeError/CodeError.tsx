@@ -29,6 +29,14 @@ const messageStyles = css({
   textAlign: 'center',
 });
 
+const smolStylez = css({
+  '> svg': {
+    height: 12,
+    width: 12,
+    marginTop: -2,
+  },
+});
+
 const urlStyles = css({
   textDecoration: 'underline',
 });
@@ -67,16 +75,7 @@ export const CodeError: FC<CodeErrorProps> = ({
     <Tooltip
       trigger={
         <span
-          css={[
-            iconWrapperStyles,
-            variant === 'smol' && {
-              '> svg': {
-                height: 12,
-                width: 12,
-                marginTop: -2,
-              },
-            },
-          ]}
+          css={[iconWrapperStyles, variant === 'smol' && smolStylez]}
           title={message}
         >
           <Warning />
