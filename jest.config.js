@@ -28,6 +28,7 @@ module.exports = {
     '<rootDir>/libs/editor-data-view',
     '<rootDir>/libs/editor-utils',
     '<rootDir>/libs/editor-tests',
+    '<rootDir>/libs/editor-hooks',
     '<rootDir>/libs/graphql-client',
     '<rootDir>/libs/y-websocket',
     '<rootDir>/libs/format',
@@ -38,5 +39,6 @@ module.exports = {
     '<rootDir>/libs/number',
     '<rootDir>/libs/message-packer',
     '<rootDir>/libs/live-connect',
+    '<rootDir>/libs/column',
   ],
 };

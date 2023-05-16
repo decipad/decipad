@@ -58,6 +58,7 @@
       "@decipad/editor-data-view": ["libs/editor-data-view/src/index.ts"],
       "@decipad/editor-database": ["libs/editor-database/src/index.ts"],
       "@decipad/editor-draw": ["libs/editor-draw/src/index.ts"],
+      "@decipad/editor-hooks": ["libs/editor-hooks/src/index.ts"],
       "@decipad/editor-language-elements": [
         "libs/editor-language-elements/src/index.ts"
       ],
@@ -78,6 +79,7 @@
       "@decipad/fnqueue": ["libs/fnqueue/src/index.ts"],
       "@decipad/format": ["libs/format/src/index.ts"],
       "@decipad/fraction": ["libs/fraction/src/index.ts"],
+      "@decipad/generator-utils": ["libs/generator-utils/src/index.ts"],
       "@decipad/graphql-client": ["libs/graphql-client/src/index.ts"],
       "@decipad/graphqlresource": ["libs/graphqlresource/src/index.ts"],
       "@decipad/graphqlserver": ["libs/graphqlserver/src/index.ts"],

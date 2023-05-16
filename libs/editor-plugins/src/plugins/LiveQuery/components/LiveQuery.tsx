@@ -1,13 +1,19 @@
-import { DraggableBlock } from '@decipad/editor-components';
-import { ELEMENT_LIVE_QUERY, PlateComponent } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { useCallback, useState } from 'react';
+import { DraggableBlock } from '@decipad/editor-components';
+import {
+  ELEMENT_LIVE_QUERY,
+  LiveDataSetElement,
+  PlateComponent,
+} from '@decipad/editor-types';
+import { assertElementType } from '@decipad/editor-utils';
+import { useParentNode } from '@decipad/editor-hooks';
 import { LiveQueryCore } from './LiveQueryCore';
 
-const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
+const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_LIVE_QUERY);
   const [deleted, setDeleted] = useState(false);
   const onceDeleted = useCallback(() => setDeleted(true), []);
+  const parent = useParentNode<LiveDataSetElement>(element);
 
   return (
     <DraggableBlock
@@ -18,10 +24,14 @@ const LiveConnection: PlateComponent = ({ attributes, children, element }) => {
       dependencyId={element.id}
     >
       {children}
-      <LiveQueryCore element={element} deleted={deleted} />
+      <LiveQueryCore
+        element={element}
+        deleted={deleted}
+        showLiveQueryResults={!parent?.hideLiveQueryResults}
+      />
     </DraggableBlock>
   );
 };
 
 // use export default for React.lazy
-export default LiveConnection;
+export default LiveQuery;

@@ -1,12 +1,17 @@
-import { Result } from '@decipad/computer';
+import { Result, isTableResult } from '@decipad/computer';
 
-export const getDatabaseUrl = (result: Result.Result): string | undefined => {
-  const { type } = result;
-  if (type.kind === 'table') {
+export const getDatabaseUrl = async (
+  result: Result.Result
+): Promise<string | undefined> => {
+  if (isTableResult(result)) {
+    const { type } = result;
     const urlColumnIndex = type.columnNames.indexOf('url');
     if (urlColumnIndex >= 0) {
       const value = result.value as Result.Result<'table'>['value'];
-      return value[urlColumnIndex]?.[0]?.toString();
+      const valueGen = value?.[urlColumnIndex];
+      if (!valueGen) return undefined;
+      const myThing = await valueGen().next();
+      return myThing.value;
     }
   }
   return undefined;

@@ -48,6 +48,10 @@ export {
   simpleValueUnitToString,
   simpleValueToString,
   cleanDate,
+  materializeOneResult,
+  materializeResult,
+  serializeType,
+  buildType,
 } from '@decipad/language';
 
 export {
@@ -57,6 +61,11 @@ export {
   identifiedErrorToMessage,
   isTypeError,
   getDefinedSymbol,
+  statementToIdentifiedBlock,
+  isColumn,
+  isTable,
+  isTableResult,
+  getResultGenerator,
 } from './utils';
 
 export { unnestTableRows } from './tools';
@@ -68,3 +77,5 @@ export * from './reporting';
 
 export { getExprRef } from './exprRefs';
 export type { IdentifiedBlock, BlocksInUseInformation } from './types';
+
+export * from './result';
