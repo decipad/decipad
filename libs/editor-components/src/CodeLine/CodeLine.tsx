@@ -19,7 +19,6 @@ import {
 import { useNodeText } from '@decipad/editor-hooks';
 import { CodeLine as UICodeLine, ParagraphFormulaEditor } from '@decipad/ui';
 import { findNodePath } from '@udecode/plate';
-import { SafeJs } from '@decipad_org/safejs';
 import { Formula } from 'libs/ui/src/icons';
 import { codeBlock } from 'libs/ui/src/styles';
 import { nanoid } from 'nanoid';
@@ -68,16 +67,6 @@ export const CodeLine: PlateComponent = ({ attributes, children, element }) => {
     if (path) {
       editor.normalizeNode([element, path]);
     }
-    const worker = new SafeJs(
-      (msg) => {
-        console.log('heres the message: ', msg);
-      },
-      (err) => {
-        console.log('heres an error: ', err);
-      }
-    );
-
-    worker.execute('for(var i =0; i < 10000; i++) { console.log(i) }');
   }, [editor, element, lineResult?.type]);
 
   const onClickedResult = useCallback(

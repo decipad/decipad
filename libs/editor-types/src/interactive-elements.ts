@@ -14,6 +14,7 @@ import {
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
+  ELEMENT_JS_BLOCK,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET,
@@ -46,6 +47,11 @@ export type ImportElementSource =
   | 'redshift'
   | 'mssql'
   | 'mariadb';
+
+export interface JavaScriptBlock extends BaseElement {
+  type: typeof ELEMENT_JS_BLOCK;
+  children: [PlainText];
+}
 
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
@@ -276,6 +282,7 @@ export type InteractiveElement =
   | DisplayElement
   | DeprecatedInputElement
   | VariableDefinitionElement
-  | LiveQueryElement;
+  | LiveQueryElement
+  | JavaScriptBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

@@ -61,6 +61,7 @@ import {
   createDataMappingPlugin,
   createMigrateStructuredInputs,
   createLiveDataSetPlugin,
+  createJSBlockPlugin,
 } from '@decipad/editor-plugins';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
@@ -248,6 +249,8 @@ export const plugins = ({
 
       // Migrations
       createMigrateStructuredInputs(),
+      // JavaScript plugin
+      createJSBlockPlugin(),
     ],
     {
       components: components(computer),

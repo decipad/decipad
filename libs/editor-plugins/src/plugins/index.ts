@@ -57,3 +57,4 @@ export * from './TypeErrorHighlight';
 export * from './UpdateComputer';
 export * from './UserEvent';
 export * from './WithDocSyncHistory';
+export * from './JavaScriptBlock';

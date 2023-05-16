@@ -5,6 +5,7 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  ELEMENT_JS_BLOCK,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -60,6 +61,9 @@ export const execute = ({
   const { changeOpen } = useConnectionStore.getState();
 
   switch (command) {
+    case 'javascript-block':
+      insertBlockOfTypeBelow(editor, path, ELEMENT_JS_BLOCK);
+      break;
     case 'structured-input':
       insertStructuredCodeLineBelow({
         editor,
