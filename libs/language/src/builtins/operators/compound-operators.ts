@@ -1,8 +1,7 @@
 import DeciNumber, { ONE, ZERO } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { BuiltinSpec } from '../interfaces';
 import { Type } from '../../type';
-import { getInstanceof } from '../../utils';
 import { Scalar, getColumnLike } from '../../value';
 
 export const compoundOperators: { [fname: string]: BuiltinSpec } = {

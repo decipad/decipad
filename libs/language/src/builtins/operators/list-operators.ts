@@ -1,4 +1,4 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { map } from '@decipad/generator-utils';
 import DeciNumber, { N, ONE, ZERO } from '@decipad/number';
 import {
@@ -20,7 +20,6 @@ import {
   deLinearizeType,
   linearizeType,
 } from '../../dimtools/common';
-import { getInstanceof } from '../../utils';
 
 export const listOperators: Record<string, BuiltinSpec> = {
   len: {

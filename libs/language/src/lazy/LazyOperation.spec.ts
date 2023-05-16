@@ -1,7 +1,7 @@
 import DeciNumber, { N } from '@decipad/number';
+import { getInstanceof } from '@decipad/utils';
 import { createLazyOperationBase, HypercubeArg } from './LazyOperation';
 import { NumberValue, fromJS, Value, getColumnLike } from '../value';
-import { getInstanceof } from '../utils';
 
 import { hcArg } from './testUtils';
 import { uniqDimensions } from './uniqDimensions';

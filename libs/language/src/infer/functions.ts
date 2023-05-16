@@ -1,9 +1,10 @@
 import pSeries from 'p-series';
+import { PromiseOrType, getDefined } from '@decipad/utils';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
 import { buildType as t, InferError, Type, typeIsPending } from '../type';
-import { getDefined, getIdentifierString, getOfType, zip } from '../utils';
+import { getIdentifierString, getOfType, zip } from '../utils';
 import { Context, logRetrievedFunctionName } from './context';
 
 export function inferFunctionDefinition(
@@ -101,10 +102,7 @@ const guardFunctionCallInfer = (
   });
 };
 
-export const inferFunctionCall = async (
+export const inferFunctionCall = (
   ctx: Context,
   expr: AST.FunctionCall
-): Promise<Type> => {
-  const ret = await guardFunctionCallInfer(ctx, expr);
-  return ret;
-};
+): PromiseOrType<Type> => guardFunctionCallInfer(ctx, expr);

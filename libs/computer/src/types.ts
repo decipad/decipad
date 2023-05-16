@@ -41,6 +41,7 @@ export interface IdentifiedResult {
   type: 'computer-result';
   id: string;
   result: Result.Result;
+  epoch: bigint;
   visibleVariables?: VisibleVariables;
   /** What names were retrieved while evaluating this result? */
   usedNames?: (readonly [string, string])[];
@@ -75,3 +76,8 @@ export interface NotebookResults {
 export type NotebookResultStream = BehaviorSubject<NotebookResults>;
 
 export type ProgramByBlock = Map<string, AST.Block>;
+
+export interface Blocks {
+  map: ProgramByBlock;
+  array: AST.Block[];
+}

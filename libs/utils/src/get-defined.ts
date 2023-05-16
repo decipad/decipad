@@ -1,9 +1,14 @@
-export function getDefined<T>(
-  o: T | null | undefined | void,
-  message = 'is not defined'
-): T {
-  if (o == null) {
-    throw new TypeError(message);
+export type ErrorMessage = string | (() => string);
+
+export const getDefined = <T>(
+  anything: T | null | undefined,
+  message: ErrorMessage = 'getDefined did not expect null or undefined'
+): T => {
+  if (anything == null) {
+    throw new Error(
+      `panic: ${typeof message === 'function' ? message() : message}`
+    );
+  } else {
+    return anything;
   }
-  return o;
-}
+};

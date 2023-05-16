@@ -10,7 +10,7 @@ import {
   setIntersection,
 } from '../utils';
 import { areBlocksEqual } from './areBlocksEqual';
-import { ProgramByBlock } from '../types';
+import { Blocks, ProgramByBlock } from '../types';
 
 const getChangedMapKeys = <T>(
   oldMap: Map<string, T>,
@@ -85,8 +85,8 @@ export const findSymbolsAffectedByChange = (
 };
 
 export interface GetStatementsToEvictArgs {
-  oldBlocks: ProgramByBlock;
-  newBlocks: ProgramByBlock;
+  oldBlocks: Blocks;
+  newBlocks: Blocks;
   oldExternalData?: ExternalDataMap;
   newExternalData?: ExternalDataMap;
 }
@@ -97,19 +97,22 @@ export const getStatementsToEvict = ({
   oldExternalData = new Map(),
   newExternalData = new Map(),
 }: GetStatementsToEvictArgs) => {
-  const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
+  const changedBlockIds = getChangedBlocks(oldBlocks.map, newBlocks.map);
 
-  const dirtyLocs = new Set(getExistingBlockIds(oldBlocks, changedBlockIds));
+  const dirtyLocs = new Set(
+    getExistingBlockIds(oldBlocks.map, changedBlockIds)
+  );
 
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
-    ...findSymbolsAffectedByChange(oldBlocks, newBlocks),
-    ...findSymbolErrors(oldBlocks),
-    ...findSymbolErrors(newBlocks),
+    ...findSymbolsAffectedByChange(oldBlocks.map, newBlocks.map),
+    ...findSymbolErrors(oldBlocks.array),
+    ...findSymbolErrors(newBlocks.array),
   ]);
 
   const dependentsOfBlocksAndSymbols = getDependents(
-    oldBlocks,
+    oldBlocks.array,
+    oldBlocks.map,
     Array.from(dirtyLocs),
     dirtySymbols
   );
@@ -118,7 +121,9 @@ export const getStatementsToEvict = ({
     dirtyLocs.add(dep);
   }
 
-  const toEvict = oldBlocks.flatMap((b) => (dirtyLocs.has(b.id) ? b.id : []));
+  const toEvict = oldBlocks.array.flatMap((b) =>
+    dirtyLocs.has(b.id) ? b.id : []
+  );
 
   return toEvict;
 };

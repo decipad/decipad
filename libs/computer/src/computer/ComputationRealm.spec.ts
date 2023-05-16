@@ -10,29 +10,31 @@ import {
 } from '@decipad/language';
 import { testBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
+import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
 
 let realm: ComputationRealm;
 beforeEach(() => {
   realm = new ComputationRealm();
 });
 
-const program = testBlocks('A = 1', 'Unused = 1', 'Func(x) = 1');
-
 it('evictStatement', () => {
-  realm.locCache.set('block-1', 'something' as any);
+  const program = testBlocks('A = 1', 'Unused = 1', 'Func(x) = 1');
+  const programMap = blocksToProgramByBlock(program);
+  program[0].runtimeValue = 'something';
+
   realm.inferContext.stack.set('A', 'something' as any);
   realm.inferContext.functionDefinitions.set('Func', 'something' as any);
 
   // Delete from locCache
-  realm.evictStatement(program, 'block-1');
+  realm.evictStatement(programMap, 'block-1');
 
-  expect(realm.locCache.get('block-1')).toEqual(undefined);
+  expect(program[0].runtimeValue).toEqual(undefined);
   expect(realm.inferContext.stack.has('A')).toBe(true);
   expect(realm.inferContext.functionDefinitions.has('Func')).toBe(true);
 
   // Delete var A
-  realm.evictStatement(program, 'block-0');
-  realm.evictStatement(program, 'block-2');
+  realm.evictStatement(programMap, 'block-0');
+  realm.evictStatement(programMap, 'block-2');
   expect(realm.inferContext.stack.has('A')).toBe(false);
   expect(realm.inferContext.functionDefinitions.has('Func')).toBe(false);
 });

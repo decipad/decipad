@@ -1,10 +1,9 @@
 import DeciNumber from '@decipad/number';
-import { getOnly } from '@decipad/utils';
+import { getDefined, getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
 import { Value, fromJS } from '../value';
-import { getDefined } from '../utils';
 import { Realm, RuntimeError } from '../interpreter';
 import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';

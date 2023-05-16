@@ -1,6 +1,6 @@
 import DeciNumber, { N } from '@decipad/number';
 import produce from 'immer';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { evaluate, RuntimeError } from '../interpreter';
 import { automapTypes, automapValues } from '../dimtools';
 import { NumberValue, fromJS, Value } from '../value';
@@ -15,7 +15,7 @@ import {
 import { matchUnitArrays } from '../type/units';
 import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { DirectiveImpl } from './types';
-import { getIdentifierString, getInstanceof, U } from '../utils';
+import { getIdentifierString, U } from '../utils';
 import { inferExpression } from '../infer';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {

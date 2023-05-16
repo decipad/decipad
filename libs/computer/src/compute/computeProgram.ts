@@ -13,12 +13,14 @@ import {
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
-import { IdentifiedResult } from '../types';
+import { IdentifiedResult, ProgramByBlock } from '../types';
 import { getStatement } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
+import { getCachedResult } from '../utils/getCachedResult';
+import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
 
 /*
  - Skip cached stuff
@@ -27,17 +29,18 @@ import { identifiedResultForTable } from './identifiedResultForTable';
  */
 const computeStatement = async (
   program: AST.Block[],
+  programMap: ProgramByBlock,
   blockId: string,
   realm: ComputationRealm
 ): Promise<[IdentifiedResult, Value | undefined]> => {
-  const cachedResult = realm.getFromCache(blockId);
+  const cachedResult = getCachedResult(programMap.get(blockId));
   let value: Value | undefined;
 
   if (cachedResult) {
     return [getDefined(cachedResult.result), cachedResult.value];
   }
 
-  const statement = getStatement(program, blockId);
+  const statement = getStatement(programMap, blockId);
 
   realm.inferContext.statementId = getExprRef(blockId);
   const [valueType, usedNames] = await inferWhileRetrievingNames(
@@ -65,6 +68,7 @@ const computeStatement = async (
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
+    epoch: realm.epoch,
     get result() {
       if (statement.type === 'table') {
         return identifiedResultForTable(realm, variableName, statement);
@@ -81,7 +85,8 @@ const computeStatement = async (
 
 export const resultFromError = (
   error: Error,
-  blockId: string
+  blockId: string,
+  realm: ComputationRealm
 ): IdentifiedResult => {
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
@@ -96,6 +101,7 @@ export const resultFromError = (
   return {
     type: 'computer-result',
     id: blockId,
+    epoch: realm.epoch,
     result: serializeResult(t.impossible(message), null),
     usedNames: [],
   };
@@ -105,6 +111,7 @@ export const computeProgram = async (
   program: AST.Block[],
   realm: ComputationRealm
 ): Promise<IdentifiedResult[]> => {
+  const programMap = blocksToProgramByBlock(program);
   realm.inferContext.previousStatement = undefined;
   realm.interpreterRealm.previousStatementValue = undefined;
 
@@ -114,14 +121,21 @@ export const computeProgram = async (
   for (const block of program) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, block.id, realm);
+      const [result, value] = await computeStatement(
+        program,
+        programMap,
+        block.id,
+        realm
+      );
 
       realm.inferContext.previousStatement = result.result.type;
       realm.interpreterRealm.previousStatementValue = value;
 
       resultsToCache.push({ result, value });
     } catch (err) {
-      resultsToCache.push({ result: resultFromError(err as Error, block.id) });
+      resultsToCache.push({
+        result: resultFromError(err as Error, block.id, realm),
+      });
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
     }

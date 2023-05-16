@@ -1,6 +1,6 @@
+import { getDefined } from '@decipad/utils';
 import { DateValue, fromJS } from '../value';
 import { InferError, buildType as t } from '../type';
-import { getDefined } from '../utils';
 import {
   getOverloadedTypeFromType,
   getOverloadedTypeFromValue,

@@ -1,12 +1,11 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { RuntimeError, Time } from '..';
 import { addTime, getSpecificity } from '../date';
 
 import { Column, DateValue, Scalar } from './Value';
 import { Value, ColumnLikeValue } from './types';
-import { getInstanceof } from '../utils';
 
 const MAX_ITERATIONS = 10_000; // Failsafe
 

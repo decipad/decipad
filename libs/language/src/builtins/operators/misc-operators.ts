@@ -1,5 +1,5 @@
 import DeciNumber from '@decipad/number';
-import { getDefined, getInstanceof } from '../../utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { DateValue, Range, fromJS, NumberValue, Value } from '../../value';
 import { Type, buildType as t } from '../../type';
 import { overloadBuiltin } from '../overloadBuiltin';

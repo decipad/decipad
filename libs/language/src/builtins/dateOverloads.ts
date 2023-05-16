@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { DateValue, NumberValue, Value } from '../value';
 import {
   addTime,
@@ -8,7 +9,6 @@ import {
   Time,
   timeUnitFromUnits,
 } from '../date';
-import { getDefined, getInstanceof } from '../utils';
 import { Type, buildType as t, InferError } from '../type';
 import { OverloadedBuiltinSpec } from './overloadBuiltin';
 

@@ -1,8 +1,7 @@
-import { zip } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import { isColumnLike, ColumnLikeValue, Table, Value } from '../value';
 import type { AST, ExternalDataMap, Context } from '..';
 import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
-import { getDefined } from '../utils';
 import { ExpressionCache } from '../expression-cache';
 
 // The name "realm" comes from V8.

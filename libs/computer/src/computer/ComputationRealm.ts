@@ -27,6 +27,7 @@ export class ComputationRealm {
   inferContext = makeInferContext();
   interpreterRealm = new Realm(this.inferContext);
   errorLocs = new Set<string>();
+  epoch = 0n;
 
   setExternalData(externalData: ExternalDataMap) {
     this.interpreterRealm.externalData = externalData;
@@ -35,11 +36,11 @@ export class ComputationRealm {
 
   evictCache({ oldBlocks, ...rest }: GetStatementsToEvictArgs) {
     for (const loc of this.errorLocs) {
-      this.evictStatement(oldBlocks, loc);
+      this.evictStatement(oldBlocks.map, loc);
     }
 
     for (const blockId of getStatementsToEvict({ oldBlocks, ...rest })) {
-      this.evictStatement(oldBlocks, blockId);
+      this.evictStatement(oldBlocks.map, blockId);
     }
   }
 

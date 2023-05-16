@@ -73,6 +73,7 @@ import { isTable } from '../utils/isTable';
 import { isColumn } from '../utils/isColumn';
 import { ResultStreams } from '../resultStreams';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
+import { blockArrayToBlocks } from '../utils/blockArrayToBlocks';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -638,8 +639,8 @@ export class Computer {
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
-      oldBlocks: getGoodBlocks(this.latestProgram),
-      newBlocks: getGoodBlocks(sortedParse),
+      oldBlocks: blockArrayToBlocks(getGoodBlocks(this.latestProgram)),
+      newBlocks: blockArrayToBlocks(getGoodBlocks(sortedParse)),
       oldExternalData: this.latestExternalData,
       newExternalData,
     });
@@ -655,6 +656,7 @@ export class Computer {
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
+      this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
         const programWithFlattenedTables = flattenTableDeclarations(
