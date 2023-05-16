@@ -103,7 +103,7 @@ export default function Terms() {
                     color: '#5f6486',
                   }}
                 >
-                  Last Updated: May 15, 2023
+                  Last Updated: May 16, 2023
                 </p>
               </center>
             </div>
