@@ -1,27 +1,45 @@
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import { HTMLPropsAs } from '@udecode/plate';
-import { malibu700 } from '../../primitives';
+import { malibu700, red500, red600 } from '../../primitives';
 import { Anchor } from '../../utils';
 
-const styles = css({
-  display: 'inline',
-  color: malibu700.rgb,
-  textDecoration: 'underline',
+type LinkColor = 'default' | 'danger';
 
-  ':hover,:visited:hover': {
-    color: malibu700.rgb,
-  },
-  ':visited': { color: malibu700.rgb },
+const styles = css({
+  cursor: 'pointer',
+  display: 'inline',
+  textDecoration: 'underline',
 });
 
-interface LinkProps extends HTMLPropsAs<'a'> {}
+const styleColors: Record<LinkColor, SerializedStyles> = {
+  default: css({
+    color: malibu700.rgb,
+    ':hover,:visited:hover': {
+      color: malibu700.rgb,
+    },
+    ':visited': { color: malibu700.rgb },
+  }),
+  danger: css({
+    color: red500.rgb,
+    ':hover,:visited:hover': {
+      color: red600.rgb,
+    },
+    ':visited': { color: red500.rgb },
+  }),
+};
+
+interface LinkProps extends HTMLPropsAs<'a'> {
+  color?: LinkColor;
+}
 
 export const Link = ({
   children,
+  color = 'default',
   ...props
 }: LinkProps): ReturnType<React.FC> => {
+  const paint = styleColors[color];
   return (
-    <Anchor css={styles} {...(props as any)}>
+    <Anchor css={css(styles, paint)} {...(props as any)}>
       {children}
     </Anchor>
   );
