@@ -284,29 +284,28 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseOver={setMouseOver}
                 ></Table>
               </div>
-              {
-                <div
-                  css={tableAddColumnButtonWrapperStyles}
-                  contentEditable={false}
-                  onMouseEnter={onMouseEnter}
-                  onMouseLeave={onMouseLeave}
+
+              <div
+                css={tableAddColumnButtonWrapperStyles}
+                contentEditable={false}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+              >
+                <button
+                  onClick={onAddColumnClick}
+                  css={[
+                    tableAddColumnButtonStyles,
+                    mouseOver && mouseOverAddColumnButtonStyles,
+                    // this is deliberately coded like this
+                    // to prevent a unfixable rogue cursor from slate
+                    // that otherwise would render
+                    (previewMode || readOnly) && { visibility: 'hidden' },
+                  ]}
+                  title="Add Column"
                 >
-                  <button
-                    onClick={onAddColumnClick}
-                    css={[
-                      tableAddColumnButtonStyles,
-                      mouseOver && mouseOverAddColumnButtonStyles,
-                      // this is deliberately coded like this
-                      // to prevent a unfixable rogue cursor from slate
-                      // that otherwise would render
-                      (previewMode || readOnly) && { visibility: 'hidden' },
-                    ]}
-                    title="Add Column"
-                  >
-                    <Add />
-                  </button>
-                </div>
-              }
+                  <Add />
+                </button>
+              </div>
             </div>
           ) : null}
         </div>
