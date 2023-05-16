@@ -61,14 +61,14 @@ function isArgListValue(
         );
       }
 
-      if (isPlainNumber(leftArg) && leftArg.args[1] === root) {
+      if (leftArg && isPlainNumber(leftArg) && leftArg.args[1] === root) {
         return (
           fname === 'implicit*' &&
           isArgListValue(rightArg, root, definedVariables, depth + 1)
         );
       }
 
-      if (isPlainNumber(rightArg) && rightArg.args[1] === root) {
+      if (rightArg && isPlainNumber(rightArg) && rightArg.args[1] === root) {
         return (
           fname === 'implicit*' &&
           isArgListValue(leftArg, root, definedVariables, depth + 1)
