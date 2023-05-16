@@ -77,9 +77,9 @@ export const withUpdateComputerOverride =
       apply(op);
       for (const block of affectedBlocks(op)) {
         if (op.type === 'remove_node' && op.path.length <= 1) {
-          const node = op;
+          const { node } = op;
           if (isElement(node)) {
-            removeNode((node as unknown as MyElement).id);
+            removeNode((node as MyElement).id);
             return;
           }
         }

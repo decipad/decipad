@@ -177,7 +177,7 @@ describe('withUpdateComputerOverride', () => {
       },
     ]);
     await timeout(200);
-    removeNodes(editor, { at: [1] });
+    removeNodes(editor, { at: [2] });
     await timeout(200);
     expect(computer.results.getValue().blockResults).toMatchInlineSnapshot(`
       Object {
