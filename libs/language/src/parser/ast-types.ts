@@ -1,11 +1,12 @@
-import DeciNumber from '@decipad/number';
-import { Time, Type } from '..';
+import type DeciNumber from '@decipad/number';
+import type { Time, Type } from '..';
 
 interface BasicNode {
   cacheKey?: string;
   start?: Pos;
   end?: Pos;
   inferredType?: Type;
+  runtimeValue?: unknown;
 }
 
 export interface Pos {

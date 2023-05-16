@@ -6,14 +6,15 @@ import type {
   IdentifiedError,
   IdentifiedResult,
   ProgramBlock,
+  ProgramByBlock,
 } from '../types';
 
 export const getStatement = (
-  program: AST.Block[],
+  program: ProgramByBlock,
   blockId: string
 ): AST.Statement => {
   return getDefined(
-    program.find((b) => b.id === blockId)?.args[0],
+    program.get(blockId)?.args[0],
     `ComputationGraph: Could not find code line at ${blockId}`
   );
 };
@@ -28,10 +29,18 @@ export const iterProgram = (
 };
 
 export const getExistingBlockIds = (
-  blocks: AST.Block[],
+  blocks: ProgramByBlock,
   blockIds: Set<string>
-): string[] =>
-  blocks.flatMap((block) => (blockIds.has(block.id) ? [block.id] : []));
+): string[] => {
+  const existingBlockIds: string[] = [];
+  for (const block of blocks.values()) {
+    const { id } = block;
+    if (blockIds.has(id)) {
+      existingBlockIds.push(id);
+    }
+  }
+  return existingBlockIds;
+};
 
 export const getIdentifierString = (ident: AST.Identifier): string =>
   ident.args[0];
@@ -75,7 +84,7 @@ export const getAllSymbolsDefined = (blocks: AST.Block[]) =>
   );
 
 export function* getSymbolsDefinedInBlocks(
-  program: AST.Block[],
+  program: ProgramByBlock,
   blockIds: string[]
 ) {
   for (const loc of blockIds) {

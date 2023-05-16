@@ -73,3 +73,5 @@ export interface NotebookResults {
 }
 
 export type NotebookResultStream = BehaviorSubject<NotebookResults>;
+
+export type ProgramByBlock = Map<string, AST.Block>;

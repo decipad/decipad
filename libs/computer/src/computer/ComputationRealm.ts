@@ -1,5 +1,4 @@
 import {
-  AST,
   ColumnLikeValue,
   ExternalDataMap,
   isColumnLike,
@@ -15,7 +14,7 @@ import {
   getStatementsToEvict,
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
-import type { IdentifiedResult } from '../types';
+import { IdentifiedResult, ProgramByBlock } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 
@@ -27,7 +26,6 @@ export type CacheContents = {
 export class ComputationRealm {
   inferContext = makeInferContext();
   interpreterRealm = new Realm(this.inferContext);
-  locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
 
   setExternalData(externalData: ExternalDataMap) {
@@ -45,22 +43,21 @@ export class ComputationRealm {
     }
   }
 
-  evictStatement(program: AST.Block[], blockId: string) {
+  evictStatement(program: ProgramByBlock, blockId: string) {
     this.errorLocs.delete(blockId);
-    this.locCache.delete(blockId);
+    const block = program.get(blockId);
+    if (block) {
+      block.runtimeValue = undefined;
 
-    const sym = getDefinedSymbol(getStatement(program, blockId));
-    if (sym) {
-      this.interpreterRealm.stack.delete(sym, 'global');
-      this.inferContext.stack.delete(sym, 'global');
-      this.interpreterRealm.functions.delete(sym);
-      this.interpreterRealm.clearCacheForSymbols([sym]);
-      this.inferContext.functionDefinitions.delete(sym);
+      const sym = getDefinedSymbol(getStatement(program, blockId));
+      if (sym) {
+        this.interpreterRealm.stack.delete(sym, 'global');
+        this.inferContext.stack.delete(sym, 'global');
+        this.interpreterRealm.functions.delete(sym);
+        this.interpreterRealm.clearCacheForSymbols([sym]);
+        this.inferContext.functionDefinitions.delete(sym);
+      }
     }
-  }
-
-  getFromCache(loc: string) {
-    return this.locCache.get(loc) ?? null;
   }
 
   /** Retrieve labels (first column) for each table, indexed by table name. */
@@ -111,13 +108,5 @@ export class ComputationRealm {
     }
 
     return labels;
-  }
-
-  addToCache(loc: string, result: CacheContents) {
-    if (result.result?.result?.type?.kind !== 'type-error') {
-      this.locCache.set(loc, result);
-    } else {
-      this.errorLocs.add(loc);
-    }
   }
 }

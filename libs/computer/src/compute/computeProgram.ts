@@ -136,7 +136,7 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program, resultsToCache)) {
-    realm.addToCache(block.id, result);
+    block.runtimeValue = result;
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);

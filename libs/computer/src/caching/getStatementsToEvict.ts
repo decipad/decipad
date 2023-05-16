@@ -1,5 +1,5 @@
-import { dequal } from 'dequal';
 import { AST, ExternalDataMap } from '@decipad/language';
+import { dequal } from 'dequal';
 import { getDependents } from './dependents';
 import {
   findSymbolsUsed,
@@ -9,10 +9,13 @@ import {
   iterProgram,
   setIntersection,
 } from '../utils';
+import { areBlocksEqual } from './areBlocksEqual';
+import { ProgramByBlock } from '../types';
 
 const getChangedMapKeys = <T>(
   oldMap: Map<string, T>,
-  newMap: Map<string, T>
+  newMap: Map<string, T>,
+  equals: (a: T | undefined, b: T | undefined) => boolean
 ): string[] => {
   const allKeys = new Set(
     Array.from(oldMap.keys()).concat(Array.from(newMap.keys()))
@@ -22,15 +25,14 @@ const getChangedMapKeys = <T>(
     const oldVal = oldMap.get(key);
     const newVal = newMap.get(key);
 
-    return !dequal(oldVal, newVal);
+    return !equals(oldVal, newVal);
   });
 };
 
-const mapify = (blocks: AST.Block[]) => new Map(blocks.map((b) => [b.id, b]));
 export const getChangedBlocks = (
-  oldBlocks: AST.Block[],
-  newBlocks: AST.Block[]
-) => new Set(getChangedMapKeys(mapify(oldBlocks), mapify(newBlocks)));
+  oldBlocks: ProgramByBlock,
+  newBlocks: ProgramByBlock
+) => new Set(getChangedMapKeys(oldBlocks, newBlocks, areBlocksEqual));
 
 /**
  * Find reassigned variables, variables being used before being defined
@@ -67,17 +69,15 @@ export const findSymbolErrors = (program: AST.Block[]) => {
 };
 
 export const findSymbolsAffectedByChange = (
-  oldBlocks: AST.Block[],
-  newBlocks: AST.Block[]
+  oldBlocks: ProgramByBlock,
+  newBlocks: ProgramByBlock
 ) => {
   const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
 
-  const codeWhichChanged = Array.from(oldBlocks)
-    .concat(Array.from(newBlocks))
+  const codeWhichChanged = Array.from(oldBlocks.values())
+    .concat(Array.from(newBlocks.values()))
     .filter(
-      (block) =>
-        changedBlockIds.has(block.id) ||
-        !oldBlocks.some((b) => b.id === block.id)
+      (block) => changedBlockIds.has(block.id) || !oldBlocks.has(block.id)
     );
   const affectedSymbols = new Set(getAllSymbolsDefined(codeWhichChanged));
 
@@ -85,8 +85,8 @@ export const findSymbolsAffectedByChange = (
 };
 
 export interface GetStatementsToEvictArgs {
-  oldBlocks: AST.Block[];
-  newBlocks: AST.Block[];
+  oldBlocks: ProgramByBlock;
+  newBlocks: ProgramByBlock;
   oldExternalData?: ExternalDataMap;
   newExternalData?: ExternalDataMap;
 }
@@ -102,7 +102,7 @@ export const getStatementsToEvict = ({
   const dirtyLocs = new Set(getExistingBlockIds(oldBlocks, changedBlockIds));
 
   const dirtySymbols = new Set([
-    ...getChangedMapKeys(oldExternalData, newExternalData),
+    ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
     ...findSymbolsAffectedByChange(oldBlocks, newBlocks),
     ...findSymbolErrors(oldBlocks),
     ...findSymbolErrors(newBlocks),
