@@ -6,7 +6,7 @@ interface BasicNode {
   start?: Pos;
   end?: Pos;
   inferredType?: Type;
-  runtimeValue?: unknown;
+  runtimeValue?: never;
 }
 
 export interface Pos {

@@ -19,8 +19,8 @@ import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
-import { getCachedResult } from '../utils/getCachedResult';
 import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
+import { getCachedResult, setCachedResult } from '../caching/cache';
 
 /*
  - Skip cached stuff
@@ -150,7 +150,7 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program, resultsToCache)) {
-    block.runtimeValue = result;
+    setCachedResult(block, result);
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);

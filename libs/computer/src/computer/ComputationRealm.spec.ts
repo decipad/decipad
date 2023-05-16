@@ -11,6 +11,7 @@ import {
 import { testBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
 import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
+import { setCachedResult } from '../caching/cache';
 
 let realm: ComputationRealm;
 beforeEach(() => {
@@ -20,7 +21,7 @@ beforeEach(() => {
 it('evictStatement', () => {
   const program = testBlocks('A = 1', 'Unused = 1', 'Func(x) = 1');
   const programMap = blocksToProgramByBlock(program);
-  program[0].runtimeValue = 'something';
+  setCachedResult(program[0], 'something' as any);
 
   realm.inferContext.stack.set('A', 'something' as any);
   realm.inferContext.functionDefinitions.set('Func', 'something' as any);
