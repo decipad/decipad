@@ -5,6 +5,7 @@ import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { CreateSectionMutation } from '@decipad/graphql-client';
 import {
   Divider,
   Dot,
@@ -39,7 +40,6 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
-import { CreateSectionMutation } from '@decipad/graphql-client';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
