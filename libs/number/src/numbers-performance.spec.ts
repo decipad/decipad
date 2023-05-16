@@ -20,6 +20,7 @@ const OPS_MIN_ROWS_PER_SEC_SPECIAL_CASES: Record<string, number> =
 const randomNumber = (max = 100_000) => BigInt(Math.floor(Math.random() * max));
 const randomDeciNumber = () => N(randomNumber(), randomNumber());
 
+// eslint-disable-next-line jest/no-disabled-tests
 describe.skip('numbers performance', () => {
   beforeAll(() => {
     jest.retryTimes(RETRIES);
