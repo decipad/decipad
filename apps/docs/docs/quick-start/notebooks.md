@@ -63,6 +63,15 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 2. Click the `⸬` button that appears on the left of the block.
 3. Select `Duplicate` from the options.
 
+**Stack Blocks Side-by-Side**
+
+You can stack widgets, paragraphs, callouts, quotes, and images.
+
+1. Hover over the block you want to stack.
+2. Hold the `⸬` button that appears on the left of the block.
+3. Drag the block to the desired position indicated by a blue line.
+4. When you see a vertical line indicating alignment, release the block.
+
 ## Manage Notebooks
 
 - **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
