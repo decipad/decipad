@@ -62,15 +62,11 @@ import {
 
 Formulas are dynamic calculations on your notebook that are easy to follow and update. They let you create calculations that reference other result variables to build your model.
 
-## Create a New Formula
+## Create a New Formula Block
 
-1. **Add a Formula Block**:
+**To create a new Formula Block**, Click the `+` button next to an empty line in your notebook and select `Formula` from the menu that appears Alternatively, you can use the shortcut by typing `=` on an empty paragraph.
 
-   - Click the `+` button next to an empty line in your notebook.
-   - Select `Formula` from the menu that appears.
-   - Alternatively, you can use the shortcut by typing `=` on an empty paragraph.
-
-2. **Define a Variable Name**:
+1. **Define a Variable Name**:
 
    - Assign variable names to your formulas to make them easier to read and reuse.
    - Variable names following these rules:
@@ -79,13 +75,13 @@ Formulas are dynamic calculations on your notebook that are easy to follow and u
      - Variable names cannot start with a number.
      - Variable names must be unique.
 
-3. **Supported Operations**:
+2. **Supported Operations**:
 
    - Formulas support common mathematical operations such as addition `+`, subtraction `-`, multiplication `*`, division `/`, and exponents `**`.
    - You can use these operations in your formulas to perform calculations on your data.
    - Parentheses can be used to group operators and define evaluation order. Example: `($100 + 5%) / $200`.
 
-4. **Percentages**:
+3. **Percentages**:
 
    - Percentages are fully supported in formulas. Simply add a `%` symbol to any number to define a percentage. Example: `5%`
    - Convert a calculation result into a percentage with the keyword `in`. Example: ` 30/200 in %`.
@@ -95,25 +91,40 @@ Formulas are dynamic calculations on your notebook that are easy to follow and u
      - Subtract a percentage using subtraction. Example: `400$ - 5%`
      - Combine percentages using addition or subtraction. Example: `10% + 5%`
 
-5. **Shorthand Notation**:
+4. **Shorthand Notation**:
 
    - Formulas now support abbreviated ways of representing numbers and writing expressions:
      - You can use number multipliers, including thousands `K`, millions `M`, and billions `B`.
      - You can use currency symbols such as `$5` or `5$` to represent different currencies. <br/>
        [Check Supported Currencies →](/docs/basic-concepts/data-views)
 
-6. **Built-in Formulas**:
+5. **Built-in Formulas**:
 
    - Decipad has a series of built-in formulas that you can use to simplify your calculations. <br/>
      [Learn more about Built-in Formulas →](/docs/basic-concepts/data-views)
 
-7. **Add Units**:
-   wip
+6. **Add Units**:
+
+   - To add units you can just type them. For example enter `$10` or `5oz` to indicate a currency or measurement.
+     [Learn more about Units →](/docs/basic-concepts/data-views)
+
+7. **Referece Results**:
+
+   - You can easily drag and drop these calculations results:
+     - Into your text to explain them. [Learn more about Inline Numbers →](/docs/basic-concepts/data-views)
+     - Into your formulas to reuse them. [Learn more about Formulas →](/docs/basic-concepts/data-views)
+
+8. **Create a Result Widget**:
+   - Click the formula result to create a result widget that showcases an important number.
 
 ## Create Number Inputs
 
 wip
 
+## Create Formulas on Tables
+
 ## Create Advanced Formulas
 
 wip
+
+** Define your custom formulas**

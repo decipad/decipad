@@ -36,7 +36,7 @@ Tables help you organize data, making it easier to read and understand. You can 
 3. **Add Units to Table Values**:
 
    - To add units to table values, include them as text in the respective cell.
-   - For example, you can enter "$10" or "5oz" to indicate a currency or measurement.
+   - For example, you can enter `$10` or `5oz` to indicate a currency or measurement.
    - Alternatively, you can format a column to display units by clicking on the column `▼` and adding your custom unit.
 
 4. **Add Units to Columns**:
