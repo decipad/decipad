@@ -72,6 +72,13 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 3. Drag the block to the desired position indicated by a blue line.
 4. When you see a vertical line indicating alignment, release the block.
 
+**Hide a Block from a Reader**
+
+1. Hover over the block you want to hide.
+2. Click the `⸬` button that appears on the left of the block.
+3. Select `Hide from reader` from the options.
+   - The block will fade, and a hidden icon will appear on the left of the block.
+
 ## Manage Notebooks
 
 - **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
