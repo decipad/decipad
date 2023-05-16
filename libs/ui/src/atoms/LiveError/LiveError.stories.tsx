@@ -17,3 +17,6 @@ export default {
 } as Meta;
 
 export const Normal: Story<typeof args> = (props) => <LiveError {...props} />;
+export const ConnectionError: Story<typeof args> = (props) => (
+  <LiveError error={new Error('Failed to fetch the thing')} />
+);

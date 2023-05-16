@@ -148,6 +148,9 @@ export const theme: CssVariables = {
   buttonBrandDisabledText: purple300.hex,
   buttonBrandDisabledBackground: purple600.hex,
 
+  buttonDangerLight: red700.hex,
+  buttonDangerHeavy: red500.hex,
+
   // hover ui buttons
   buttonHoverBackground: dark600.hex,
   buttonHoverBackgroundHover: dark500.hex,
