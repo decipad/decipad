@@ -1,6 +1,6 @@
 import { SerializedStyles, css } from '@emotion/react';
 import { HTMLPropsAs } from '@udecode/plate';
-import { malibu700, red500, red600 } from '../../primitives';
+import { cssVar } from '../../primitives';
 import { Anchor } from '../../utils';
 
 type LinkColor = 'default' | 'danger';
@@ -16,18 +16,18 @@ const underlineStyles = css({
 
 const styleColors: Record<LinkColor, SerializedStyles> = {
   default: css({
-    color: malibu700.rgb,
+    color: cssVar('linkNormalColor'),
     ':hover,:visited:hover': {
-      color: malibu700.rgb,
+      color: cssVar('linkNormalHoverColor'),
     },
-    ':visited': { color: malibu700.rgb },
+    ':visited': { color: cssVar('linkNormalHoverColor') },
   }),
   danger: css({
-    color: red500.rgb,
+    color: cssVar('linkDangerColor'),
     ':hover,:visited:hover': {
-      color: red600.rgb,
+      color: cssVar('linkDangerHoverColor'),
     },
-    ':visited': { color: red500.rgb },
+    ':visited': { color: cssVar('linkDangerColor') },
   }),
 };
 
