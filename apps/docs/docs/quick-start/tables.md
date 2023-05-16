@@ -28,6 +28,11 @@ Tables help you organize data, making it easier to read and understand. You can 
    - Select the desired calculation based on the data type in the column (e.g., sum, count).
    - The available calculations depend on the type of data in your table.
 
+   You can easily drag and drop these calculations results:
+
+   - Into your text to explain them. [Learn more about Inline Numbers →](/docs/basic-concepts/data-views)
+   - Into your formulas to reuse them. [Learn more about Formulas →](/docs/basic-concepts/data-views)
+
 3. **Add Units to Table Values**:
 
    - To add units to table values, include them as text in the respective cell.
@@ -73,4 +78,4 @@ Tables help you organize data, making it easier to read and understand. You can 
     - Change the color and icon of your table by clicking the grid icon next to the table name.
     - Select a new color and icon from the menu to give your table a unique personality.
 
-## Reference Tables on Caculations
+## Reference Columns on Caculations
