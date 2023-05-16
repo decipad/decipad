@@ -11,7 +11,11 @@ export const WorkspaceAccount: React.FC = () => {
 
   return (
     <div css={buttonsContainerStyles}>
-      <div css={accountButtonStyles} onClick={openUserSettings}>
+      <div
+        css={accountButtonStyles}
+        onClick={openUserSettings}
+        data-testid="account-settings-button"
+      >
         <CollabMember
           avatar={{
             user: authState.currentUser,
