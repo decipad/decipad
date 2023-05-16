@@ -140,7 +140,7 @@ export const EditUserModal = ({
 
           <div css={spacerStyle} />
 
-          <Link color="danger" onClick={signOutCallback}>
+          <Link noUnderline color="danger" onClick={signOutCallback}>
             Log out
           </Link>
         </div>

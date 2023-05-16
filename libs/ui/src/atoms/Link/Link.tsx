@@ -8,6 +8,9 @@ type LinkColor = 'default' | 'danger';
 const styles = css({
   cursor: 'pointer',
   display: 'inline',
+});
+
+const underlineStyles = css({
   textDecoration: 'underline',
 });
 
@@ -30,16 +33,19 @@ const styleColors: Record<LinkColor, SerializedStyles> = {
 
 interface LinkProps extends HTMLPropsAs<'a'> {
   color?: LinkColor;
+  noUnderline?: boolean;
 }
 
 export const Link = ({
   children,
   color = 'default',
+  noUnderline,
   ...props
 }: LinkProps): ReturnType<React.FC> => {
   const paint = styleColors[color];
+  const underline = noUnderline ? undefined : underlineStyles;
   return (
-    <Anchor css={css(styles, paint)} {...(props as any)}>
+    <Anchor css={css(styles, paint, underline)} {...(props as any)}>
       {children}
     </Anchor>
   );
