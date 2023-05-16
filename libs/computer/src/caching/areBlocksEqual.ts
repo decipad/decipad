@@ -16,13 +16,17 @@ const areArgsEqual = (a: Arg, b: Arg) => {
   return dequal(a, b);
 };
 
+const ignoredKeys: Set<keyof AST.Node> = new Set([
+  'args',
+  'inferredType',
+  'runtimeValue',
+]);
+
 const areNodesEqual = (a: AST.Node, b: AST.Node): boolean => {
-  for (const [key, value] of Object.entries(a)) {
-    if (
-      key !== 'inferredType' &&
-      key !== 'args' &&
-      !dequal(value, b[key as keyof typeof b])
-    ) {
+  for (const [key, value] of Object.entries(a) as Array<
+    [keyof AST.Node, unknown]
+  >) {
+    if (!ignoredKeys.has(key) && !dequal(value, b[key])) {
       return false;
     }
   }
