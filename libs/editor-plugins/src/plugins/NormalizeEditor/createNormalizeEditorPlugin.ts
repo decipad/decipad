@@ -45,7 +45,6 @@ const normalizeEditor =
       }
       for (const blockEntry of getNodeChildren(editor, path)) {
         const [blockNode, blockPath] = blockEntry;
-        console.log('blockNode.type: ', blockNode.type);
 
         if (blockPath[0] === 0) {
           // Enforce leading H1

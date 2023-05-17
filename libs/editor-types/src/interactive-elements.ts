@@ -50,6 +50,7 @@ export type ImportElementSource =
 
 export interface JavaScriptBlock extends BaseElement {
   type: typeof ELEMENT_JS_BLOCK;
+  code: string;
   children: [PlainText];
 }
 
