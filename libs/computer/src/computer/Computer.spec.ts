@@ -7,7 +7,7 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import produce, { setAutoFreeze } from 'immer';
+import { setAutoFreeze } from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
 import { getExprRef } from '../exprRefs';
@@ -24,12 +24,8 @@ import { getResultGenerator } from '../utils';
 
 setAutoFreeze(false);
 
-const testProgram = getIdentifiedBlocks(
-  'A = 0',
-  'B1 = A + 1',
-  'C = B1 + 10',
-  'D = C + 100'
-);
+const testProgram = () =>
+  getIdentifiedBlocks('A = 0', 'B1 = A + 1', 'C = B1 + 10', 'D = C + 100');
 let computer: Computer;
 beforeEach(() => {
   computer = new Computer();
@@ -43,7 +39,7 @@ const computeOnTestComputer = async (
 };
 
 it('computes a thing', async () => {
-  const res = await computeOnTestComputer({ program: testProgram });
+  const res = await computeOnTestComputer({ program: testProgram() });
 
   expect(res).toMatchInlineSnapshot(`
     Array [
@@ -65,15 +61,20 @@ it('retrieves syntax errors', async () => {
 
 describe('caching', () => {
   it('honours cache', async () => {
+    const program = testProgram();
     // Fill in cache
-    await computeOnTestComputer({ program: testProgram });
+    expect(await computeOnTestComputer({ program })).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> 0",
+        "block-1 -> 1",
+        "block-2 -> 11",
+        "block-3 -> 111",
+      ]
+    `);
 
+    program[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
     // Change C
-    const changedC = produce(testProgram, (program) => {
-      program[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
-    });
-    expect(await computeOnTestComputer({ program: changedC }))
-      .toMatchInlineSnapshot(`
+    expect(await computeOnTestComputer({ program })).toMatchInlineSnapshot(`
         Array [
           "block-0 -> 0",
           "block-1 -> 1",
@@ -82,46 +83,40 @@ describe('caching', () => {
         ]
       `);
 
-    computer.reset();
-
+    program[0] = getIdentifiedBlock('A = 0.5', 0);
     // Break it by removing B
-    const broken = produce(testProgram, (program) => {
-      program[0] = getIdentifiedBlock('A = 0.5', 0);
-      program.splice(1, 1);
-    });
-    expect(await computeOnTestComputer({ program: broken }))
-      .toMatchInlineSnapshot(`
-        Array [
-          "block-0 -> 0.5",
-          "block-2 -> 11",
-          "block-3 -> 111",
-        ]
-      `);
+    expect(await computeOnTestComputer({ program })).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> 0.5",
+        "block-1 -> 1.5",
+        "block-2 -> 11.6",
+        "block-3 -> 111.6",
+      ]
+    `);
 
-    const noD = produce(testProgram, (program) => {
-      program[3] = getIdentifiedBlock('', 3);
-    });
-    expect(await computeOnTestComputer({ program: noD }))
-      .toMatchInlineSnapshot(`
-        Array [
-          "block-0 -> 0",
-          "block-1 -> 1",
-          "block-2 -> 11",
-          "block-3 -> undefined",
-        ]
-      `);
+    program[3] = getIdentifiedBlock('', 3);
+    expect(await computeOnTestComputer({ program })).toMatchInlineSnapshot(`
+      Array [
+        "block-0 -> 0.5",
+        "block-1 -> 1.5",
+        "block-2 -> 11.6",
+        "block-3 -> undefined",
+      ]
+    `);
   });
 
   it('tricky caching problems', async () => {
+    const program = getIdentifiedBlocks('= 1', 'A + 1');
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks('= 1', 'A + 1'),
+        program,
       })
     ).toContain('block-1 -> 2');
 
+    program[0] = getIdentifiedBlock('A = 1', 0);
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks('A = 1', 'A + 1'),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -132,10 +127,11 @@ describe('caching', () => {
   });
 
   it('tricky caching problems (2)', async () => {
+    const program = getIdentifiedBlocks('A = 1', '', 'A + 1 + C');
     // Use a missing variable B
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks('A = 1', '', 'A + 1 + C'),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -146,9 +142,10 @@ describe('caching', () => {
     `);
 
     // Define it out of order
+    program[3] = getIdentifiedBlock('C = 1', 3);
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks('A = 1', '', 'A + 1 + C', 'C = 1'),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -160,16 +157,17 @@ describe('caching', () => {
     `);
   });
 
-  it.only('tricky caching problems (3)', async () => {
+  it('tricky caching problems (3)', async () => {
     // Use a missing variable B
+    const program = getIdentifiedBlocks(
+      'Table = {}',
+      'Table.A = [1]',
+      'Table.B = A + C',
+      'C = 1'
+    );
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks(
-          'Table = {}',
-          'Table.A = [1]',
-          'Table.B = A + C',
-          'C = 1'
-        ),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -180,15 +178,12 @@ describe('caching', () => {
       ]
     `);
 
+    program[3] = getIdentifiedBlock('C = 2', 3);
+
     // Define it out of order
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks(
-          'Table = {}',
-          'Table.A = [1]',
-          'Table.B = A + C',
-          'C = 2'
-        ),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -199,14 +194,11 @@ describe('caching', () => {
       ]
     `);
 
+    program[2] = getIdentifiedBlock('Table.B = A + C + 1', 2);
+
     expect(
       await computeOnTestComputer({
-        program: getIdentifiedBlocks(
-          'Table = {}',
-          'Table.A = [1]',
-          'Table.B = A + C + 1',
-          'C = 2'
-        ),
+        program,
       })
     ).toMatchInlineSnapshot(`
       Array [
@@ -304,7 +296,7 @@ describe('uses previous value', () => {
 
 it('can reset itself', async () => {
   // Make the cache dirty
-  computer.pushCompute({ program: testProgram });
+  computer.pushCompute({ program: testProgram() });
   await timeout(0); // give time to compute
   expect(computer.results.getValue().blockResults).not.toEqual({});
 

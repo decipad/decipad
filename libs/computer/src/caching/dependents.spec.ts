@@ -30,7 +30,7 @@ describe('getDependents', () => {
     const p = deeperProgram();
     expect(
       getDependents(
-        [],
+        p,
         blocksToProgramByBlock(p),
         ['block-0'],
         new Set(['Unused'])
