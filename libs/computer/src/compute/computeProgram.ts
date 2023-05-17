@@ -20,7 +20,6 @@ import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
 import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
-import { getCachedResult, setCachedResult } from '../caching/cache';
 
 /*
  - Skip cached stuff
@@ -33,7 +32,7 @@ const computeStatement = async (
   blockId: string,
   realm: ComputationRealm
 ): Promise<[IdentifiedResult, Value | undefined]> => {
-  const cachedResult = getCachedResult(programMap.get(blockId));
+  const cachedResult = realm.getFromCache(programMap.get(blockId));
   let value: Value | undefined;
 
   if (cachedResult) {
@@ -150,7 +149,7 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program, resultsToCache)) {
-    setCachedResult(block, result);
+    realm.addToCache(block, result);
   }
   // same here:
   return resultsToCache.map((resultToCache) => resultToCache.result);

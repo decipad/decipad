@@ -61,37 +61,34 @@ export const computerWithBlocks = async (...blocks: (AST.Block | string)[]) => {
   return computer;
 };
 
-export const program = testBlocks(
-  'A = 1',
-  'Unused = 123',
-  'B1 = 2',
-  'A + 1',
-  'A + B1'
-);
+export const program = () =>
+  testBlocks('A = 1', 'Unused = 123', 'B1 = 2', 'A + 1', 'A + B1');
 
-export const deeperProgram = testBlocks(...program, 'C = B1', 'D = C');
+export const deeperProgram = () => testBlocks(...program(), 'C = B1', 'D = C');
 
-export const implicitDepProgram = testBlocks(
-  'A = 1',
-  'Unused = 123',
-  '1',
-  '_ + B1',
-  'C = _',
-  'D = _',
-  'E = C',
-  'F = A'
-);
+export const implicitDepProgram = () =>
+  testBlocks(
+    'A = 1',
+    'Unused = 123',
+    '1',
+    '_ + B1',
+    'C = _',
+    'D = _',
+    'E = C',
+    'F = A'
+  );
 
-export const pillProgram = testBlocks('A = 1', 'exprRef_block_0');
+export const pillProgram = () => testBlocks('A = 1', 'exprRef_block_0');
 
-export const programContainingReassign = testBlocks('A = 1', 'A = 2');
+export const programContainingReassign = () => testBlocks('A = 1', 'A = 2');
 
-export const programContainingError = testBlocks(
-  'A = 1',
-  'Error = A + "hi i was supposed to be a number"',
-  'A + 1',
-  'Error + 1'
-);
+export const programContainingError = () =>
+  testBlocks(
+    'A = 1',
+    'Error = A + "hi i was supposed to be a number"',
+    'A + 1',
+    'Error + 1'
+  );
 
 export function getIdentifiedBlocks(...sources: string[]) {
   return sources.map((source, i) => getIdentifiedBlock(source, i));

@@ -11,7 +11,7 @@ import {
 import { testBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
 import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
-import { getCachedResult, setCachedResult } from '../caching/cache';
+import { setCachedResult } from '../caching/cache';
 
 let realm: ComputationRealm;
 beforeEach(() => {
@@ -31,7 +31,7 @@ it('evictStatement', () => {
   // Delete from locCache
   realm.evictStatement(programMap, 'block-1');
 
-  expect(getCachedResult(program[1])).toEqual(undefined);
+  expect(realm.getFromCache(program[1])).toEqual(undefined);
   expect(realm.inferContext.stack.has('A')).toBe(true);
   expect(realm.inferContext.functionDefinitions.has('Func')).toBe(true);
 

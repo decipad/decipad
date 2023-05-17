@@ -1,4 +1,5 @@
 import {
+  AST,
   ColumnLikeValue,
   ExternalDataMap,
   isColumnLike,
@@ -17,7 +18,11 @@ import {
 import { IdentifiedResult, ProgramByBlock } from '../types';
 import { getDefinedSymbol } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
-import { clearCachedResult } from '../caching/cache';
+import {
+  clearCachedResult,
+  getCachedResult,
+  setCachedResult,
+} from '../caching/cache';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -59,6 +64,18 @@ export class ComputationRealm {
         this.interpreterRealm.clearCacheForSymbols([sym]);
         this.inferContext.functionDefinitions.delete(sym);
       }
+    }
+  }
+
+  getFromCache(block: AST.Block | undefined) {
+    return getCachedResult(block);
+  }
+
+  addToCache(block: AST.Block, result: CacheContents) {
+    if (result.result?.result?.type?.kind !== 'type-error') {
+      setCachedResult(block, result);
+    } else {
+      this.errorLocs.add(block.id);
     }
   }
 

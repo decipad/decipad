@@ -4,11 +4,9 @@ import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
 
 describe('getDependents', () => {
   it('finds dependents of a set of locs', () => {
-    expect(
-      getDependents(deeperProgram, blocksToProgramByBlock(deeperProgram), [
-        'block-0',
-      ])
-    ).toMatchInlineSnapshot(`
+    const p = deeperProgram();
+    expect(getDependents(p, blocksToProgramByBlock(p), ['block-0']))
+      .toMatchInlineSnapshot(`
       Array [
         "block-0",
         "block-3",
@@ -16,11 +14,9 @@ describe('getDependents', () => {
       ]
     `);
 
-    expect(
-      getDependents(deeperProgram, blocksToProgramByBlock(deeperProgram), [
-        'block-2',
-      ])
-    ).toMatchInlineSnapshot(`
+    const p2 = deeperProgram();
+    expect(getDependents(p2, blocksToProgramByBlock(p2), ['block-2']))
+      .toMatchInlineSnapshot(`
       Array [
         "block-2",
         "block-4",
@@ -31,10 +27,11 @@ describe('getDependents', () => {
   });
 
   it('additionally finds symbols which are passed in', () => {
+    const p = deeperProgram();
     expect(
       getDependents(
-        deeperProgram,
-        blocksToProgramByBlock(deeperProgram),
+        [],
+        blocksToProgramByBlock(p),
         ['block-0'],
         new Set(['Unused'])
       )
@@ -73,13 +70,9 @@ describe('getDependents', () => {
   });
 
   it('finds implicit previous dependencies', () => {
-    expect(
-      getDependents(
-        implicitDepProgram,
-        blocksToProgramByBlock(implicitDepProgram),
-        ['block-1']
-      )
-    ).toMatchInlineSnapshot(`
+    const p = implicitDepProgram();
+    expect(getDependents(p, blocksToProgramByBlock(p), ['block-1']))
+      .toMatchInlineSnapshot(`
         Array [
           "block-1",
           "block-3",

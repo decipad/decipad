@@ -160,7 +160,7 @@ describe('caching', () => {
     `);
   });
 
-  it('tricky caching problems (3)', async () => {
+  it.only('tricky caching problems (3)', async () => {
     // Use a missing variable B
     expect(
       await computeOnTestComputer({

@@ -40,7 +40,7 @@ const testCompute = async (program: AST.Block[]) =>
   simplifyInBlockResults(await computeProgram(program, new ComputationRealm()));
 
 it('infers+evaluates a deep program', async () => {
-  expect(await testCompute(deeperProgram)).toMatchInlineSnapshot(`
+  expect(await testCompute(deeperProgram())).toMatchInlineSnapshot(`
     Array [
       "block-0 -> 1",
       "block-1 -> 123",
@@ -54,7 +54,7 @@ it('infers+evaluates a deep program', async () => {
 });
 
 it('returns type errors', async () => {
-  expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
+  expect(await testCompute(programContainingError())).toMatchInlineSnapshot(`
     Array [
       "block-0 -> 1",
       "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
