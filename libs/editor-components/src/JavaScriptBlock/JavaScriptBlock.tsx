@@ -115,7 +115,7 @@ export const JavaScriptBlock: PlateComponent = ({
         setStopExecution('Completed!');
       } catch (error) {
         // do-nothing
-        // setErrorExecution(error as string);
+        // setErrorExecution((error as Error).message);
       }
 
       mutateCodeResult(encodedMsg);
