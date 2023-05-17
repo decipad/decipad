@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { ChangeEvent, useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_JS_BLOCK,
   PlateComponent,
@@ -7,7 +7,7 @@ import {
 import { css } from '@emotion/react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { assertElementType } from '@decipad/editor-utils';
-import { Button, cssVar, DraggableBlock } from '@decipad/ui';
+import { Button, cssVar, DraggableBlock, icons } from '@decipad/ui';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { importFromUnknownJson } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
@@ -15,20 +15,58 @@ import { useWorker } from './useWorker';
 
 const wrapperStyles = css({
   position: 'relative',
+  width: '660px',
+  height: '524px',
 });
 
 const buttonStyles = css({
   position: 'absolute',
-  right: '10px',
-  bottom: '10px',
+  right: '0',
+  bottom: '0',
+});
+
+const outputWrapperStyles = css({
+  borderRadius: '0 0 12px 12px',
+  height: '113px', // as per design
+  backgroundColor: cssVar('highlightColor'),
+  marginTop: '-3px',
+  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+  padding: '10px',
 });
 
 const blockAreaStyles = css({
-  width: '400px',
-  height: '400px',
+  width: '100%',
+  height: '351px', // as per design
   overflow: 'scroll',
-  backgroundColor: cssVar('tintedBackgroundColor'),
   padding: '10px',
+  resize: 'none',
+  backgroundColor: cssVar('highlightColor'),
+  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+});
+
+const iconWrapper = css({
+  width: '16px',
+  height: '16px',
+  display: 'inline-block',
+  marginTop: '-2px',
+  verticalAlign: 'middle',
+});
+
+const outputStyles = css({
+  padding: '2px 0',
+});
+
+const stopExecutionStyles = css({
+  color: cssVar('variableHighlightTextColor'),
+});
+
+const outputLabelStyles = css({
+  marginBottom: '10px',
+  display: 'inline-block',
+});
+
+const outputErrorLabel = css({
+  color: cssVar('errorColor'),
 });
 
 export const JavaScriptBlock: PlateComponent = ({
@@ -49,6 +87,18 @@ export const JavaScriptBlock: PlateComponent = ({
   // makes the selection of the text area jump, so we need some
   // middleman to set the code.
   const [code, setCode] = useState(element.code);
+
+  const [startExecution, setStartExecution] = useState('');
+  const [stopExecution, setStopExecution] = useState('');
+  const [errorExecution, setErrorExecution] = useState('');
+
+  const handleCode = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
+    setCode(e.target?.value);
+    setStartExecution('');
+    setStopExecution('');
+    setErrorExecution('');
+  }, []);
+
   useEffect(() => {
     mutateCode(code);
   }, [code, mutateCode]);
@@ -58,10 +108,14 @@ export const JavaScriptBlock: PlateComponent = ({
       const encodedMsg = Buffer.from(msg).toString('base64');
 
       try {
+        // TODO: fix this was it is throwing an error trying to parse the initial message from the webworker
         const res = importFromUnknownJson(JSON.parse(msg), {});
         pushResultToComputer(computer, element.id, 'jsblocky', res);
+
+        setStopExecution('Completed!');
       } catch (error) {
         // do-nothing
+        // setErrorExecution(error as string);
       }
 
       mutateCodeResult(encodedMsg);
@@ -72,6 +126,7 @@ export const JavaScriptBlock: PlateComponent = ({
   const worker = useWorker(element.id, [msgStream, (_err) => {}]);
 
   const runCode = useCallback(() => {
+    setStartExecution('Starting...');
     worker.execute(element.code);
   }, [element.code, worker]);
 
@@ -81,11 +136,25 @@ export const JavaScriptBlock: PlateComponent = ({
         <div css={wrapperStyles} contentEditable={false}>
           <textarea
             rows={6}
-            placeholder="Enter your JavaScript code here"
+            placeholder="const response = await fetch('https://myapi.com/endpoint');"
             value={code}
-            onChange={(e) => setCode(e.target.value)}
+            onChange={handleCode}
             css={blockAreaStyles}
           />
+          <div css={outputWrapperStyles}>
+            <div css={iconWrapper}>
+              <icons.Code />
+            </div>
+            <span css={outputLabelStyles}>Output</span>
+            <div css={outputStyles}>{startExecution}</div>
+            {errorExecution && (
+              <div css={outputStyles}>
+                <span css={outputErrorLabel}>[Error] </span>
+                {errorExecution}
+              </div>
+            )}
+            <div css={[outputStyles, stopExecutionStyles]}>{stopExecution}</div>
+          </div>
           <div css={buttonStyles}>
             <Button type="primaryBrand" onClick={runCode}>
               Run Code
