@@ -7,11 +7,8 @@ import {
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { PlotBlock } from '@decipad/ui/src/organisms/PlotBlock/PlotBlock';
 import { DraggableBlock } from '@decipad/editor-components';
-import {
-  assertElementType,
-  useNodePath,
-  usePathMutatorCallback,
-} from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { usePlot } from './utils/usePlot';
 
 const DEFAULT_TITLE = 'Plot';
@@ -53,7 +50,7 @@ const Plot: PlateComponent = ({ attributes, element, children }) => {
       contentEditable={false}
       {...attributes}
     >
-      {plot != null && result != null && (
+      {plot != null && (
         <PlotBlock
           readOnly={readOnly}
           plotParams={plot.plotParams as unknown as PlotParamsProps}
