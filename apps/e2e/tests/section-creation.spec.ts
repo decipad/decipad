@@ -23,44 +23,17 @@ test.describe('Section creation', () => {
   });
 
   test('Creating a new section', async () => {
-    await page
-      .getByRole('listitem')
-      .filter({ hasText: 'PlusNew Section' })
-      .getByRole('button', { name: 'lefty' })
-      .click();
-    await page.getByPlaceholder('My section').click();
-    await page.getByPlaceholder('My section').fill('Test');
-    await page
-      .locator(
-        '.css-1wbwt3h--ColorPicker--styles--ColorPicker--ColorPicker > .css-1dxf72u--ColorPicker--iconWrapperStyles'
-      )
-      .click();
+    await page.locator('[data-testid="new-section-button"]').click();
+    await page.getByPlaceholder('My section').fill('Section Creation Test 1');
+    await page.locator('[data-testid="color-section-button"]').nth(2).click();
     await page.getByRole('button', { name: 'Create Section' }).click();
-    await expect(
-      page
-        .getByRole('listitem')
-        .filter({ hasText: 'Test' })
-        .getByRole('link', { name: 'lefty' })
-    ).toBeVisible();
+    await expect(page.locator('text="Section Creation Test 1"')).toBeVisible();
   });
 
   test('Cancelling a new section', async () => {
-    await page
-      .getByRole('listitem')
-      .filter({ hasText: 'PlusNew Section' })
-      .getByRole('button', { name: 'lefty' })
-      .click();
-    await page.getByPlaceholder('My section').click();
-    await page.getByPlaceholder('My section').fill('Test2');
-    await page
-      .locator('.css-1wbwt3h--ColorPicker--styles--ColorPicker--ColorPicker')
-      .click();
-    await page.getByRole('button').filter({ hasText: 'Close' }).click();
-    await expect(
-      page
-        .getByRole('listitem')
-        .filter({ hasText: 'Test2' })
-        .getByRole('link', { name: 'lefty' })
-    ).toBeHidden();
+    await page.locator('[data-testid="new-section-button"]').click();
+    await page.getByPlaceholder('My section').fill('Section Creation Test 2');
+    await page.locator('[data-testid="closable-modal"]').click();
+    await expect(page.locator('text="Section Creation Test 2"')).toBeHidden();
   });
 });
