@@ -54,6 +54,7 @@ export const areBlocksEqual = (
     return b === null;
   }
   if (b == null) {
+    console.log('blocks are not equal 1');
     return false;
   }
   if (a === b) {
