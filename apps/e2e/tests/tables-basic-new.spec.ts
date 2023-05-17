@@ -1,6 +1,12 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
-import { createTable, writeInTable, getFromTable } from '../utils/page/Table';
+import {
+  createTable,
+  writeInTable,
+  getFromTable,
+  addColumn,
+  removeColumn,
+} from '../utils/page/Table';
 
 test.describe('Basic Table', () => {
   test.describe.configure({ mode: 'serial' });
@@ -55,4 +61,18 @@ test.describe('Basic Table', () => {
   test('fills second table', async () => {
     await writeInTable(page, 'Imports', 1, 0, 'NewTableName2');
   });
+
+  test('adds 2 columns to first table', async () => {
+    await addColumn(page, 'NewTableName');
+    await addColumn(page, 'NewTableName');
+    await removeColumn(page, 3, 'NewTableName');
+  });
+
+  /*
+  test('adds 2 columns to second table', async () => {
+    await addColumn(page, 'NewTableName2');
+    await addColumn(page, 'NewTableName2');
+    await openColumnMenu(page, 4, 'NewTableName2');
+  });
+  */
 });

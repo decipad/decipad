@@ -103,10 +103,16 @@ export function openRowMenu(page: Page, line: number) {
     .click({ force: true });
 }
 
-export function focusOnTable(page: Page) {
-  return page
-    .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
-    .click();
+export function focusOnTable(page: Page, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
+        .click()
+    : page.locator('table > tbody > tr:nth-child(1) > td:nth-child(2)').click();
 }
 
 export function addRow(page: Page) {
@@ -125,21 +131,62 @@ export async function insertRowBelow(page: Page, line: number) {
   await page.locator('span', { hasText: 'Insert Below' }).click();
 }
 
-export async function addColumn(page: Page) {
-  // eslint-disable-next-line playwright/no-force-option
-  await page
-    .locator('button[title="Add Column"]')
-    .click({ force: true, timeout: 500 });
+export async function addColumn(page: Page, tableName?: string) {
+  focusOnTable(page, tableName);
+  if (tableName) {
+    await page
+      .getByRole('textbox')
+      .locator('div')
+      .filter({ hasText: tableName })
+      .first()
+      .locator('button[title="Add Column"]')
+      .click({ force: true, timeout: 500 });
+  } else {
+    // eslint-disable-next-line playwright/no-force-option
+    await page
+      .locator('button[title="Add Column"]')
+      .click({ force: true, timeout: 500 });
+  }
 }
 
-export function openColumnMenu(page: Page, col: number) {
-  return page
-    .locator(
-      `${tableRowLocator(0)} > th:nth-child(${
-        col + 2
-      }) button:has-text("Caret down")`
-    )
-    .click();
+export function openColumnMenu(page: Page, col: number, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .locator(`${tableRowLocator(0)}`)
+        .getByTestId('table-column-menu-button')
+        .nth(col)
+        .click()
+    : page
+        .locator(`${tableRowLocator(0)}`)
+        .getByTestId('table-column-menu-button')
+        .nth(col)
+        .click();
+}
+
+export async function removeColumn(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  await openColumnMenu(page, col, tableName);
+  if (tableName) {
+    await page
+      .getByRole('textbox')
+      .locator('div')
+      .filter({ hasText: tableName })
+      .first()
+      .getByRole('menuitem', { name: 'Delete column' })
+      .click({ force: true, timeout: 500 });
+  } else {
+    // eslint-disable-next-line playwright/no-force-option
+    await page
+      .getByRole('menuitem', { name: 'Delete column' })
+      .click({ force: true, timeout: 500 });
+  }
 }
 
 export async function focusOnTableColumnFormula(
