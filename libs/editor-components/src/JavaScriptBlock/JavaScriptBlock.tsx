@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import {
   ELEMENT_JS_BLOCK,
   PlateComponent,
@@ -6,9 +6,9 @@ import {
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { assertElementType } from '@decipad/editor-utils';
-import { SafeJs } from '@decipad_org/safejs';
 import { Button, cssVar, DraggableBlock } from '@decipad/ui';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import { useWorker } from './useWorker';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -39,13 +39,17 @@ export const JavaScriptBlock: PlateComponent = ({
   const path = useNodePath(element);
 
   const mutateCode = usePathMutatorCallback(editor, path, 'code');
+  // const mutateCodeResult = usePathMutatorCallback(editor, path, 'codeResult');
 
-  const worker = useMemo(() => {
-    return new SafeJs(
-      (_msg) => {},
-      (_err) => {}
-    );
-  }, []);
+  // Settings the code straight onto the element,
+  // makes the selection of the text area jump, so we need some
+  // middleman to set the code.
+  const [code, setCode] = useState(element.code);
+  useEffect(() => {
+    mutateCode(code);
+  }, [code, mutateCode]);
+
+  const worker = useWorker(element.id, [(_msg) => {}, (_err) => {}]);
 
   const runCode = useCallback(() => {
     worker.execute(element.code);
@@ -58,8 +62,8 @@ export const JavaScriptBlock: PlateComponent = ({
           <textarea
             rows={6}
             placeholder="Enter your JavaScript code here"
-            value={element.code}
-            onChange={(e) => mutateCode(e.target.value)}
+            value={code}
+            onChange={(e) => setCode(e.target.value)}
             css={blockAreaStyles}
           />
           <div css={buttonStyles}>

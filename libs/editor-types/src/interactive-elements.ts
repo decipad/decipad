@@ -50,7 +50,10 @@ export type ImportElementSource =
 
 export interface JavaScriptBlock extends BaseElement {
   type: typeof ELEMENT_JS_BLOCK;
+  /** The actual JS code */
   code: string;
+  /** Base 64 stringified result to reduce size */
+  codeResult: string;
   children: [PlainText];
 }
 

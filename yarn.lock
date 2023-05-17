@@ -3390,10 +3390,10 @@
     enabled "2.0.x"
     kuler "^2.0.0"
 
-"@decipad_org/safejs@^0.1.4":
-  version "0.1.4"
-  resolved "https://registry.yarnpkg.com/@decipad_org/safejs/-/safejs-0.1.4.tgz#2eb6f4edf3f06a4bc61f415c5e9ed058de85535b"
-  integrity sha512-5AyUfHZxphjTe3EzBhII/prRN9wJNz9Nv1JdyoRWbezCsD1tGD1qcuEGJXSkd1YAtDVNrqpRgkVEmNJewb7QXA==
+"@decipad_org/safejs@^0.1.6":
+  version "0.1.6"
+  resolved "https://registry.yarnpkg.com/@decipad_org/safejs/-/safejs-0.1.6.tgz#95e4afcf5dd76944179784dcd3196e7797475933"
+  integrity sha512-Hw2R4Z71vWQ+MIvywEZswVO6EOaBrrDKKlGjBMAQhkyizue+Um7dG7trBUU94twzDVT+EDFpBIgFGUQHeGhcrQ==
 
 "@devexpress/error-stack-parser@^2.0.6":
   version "2.0.6"
