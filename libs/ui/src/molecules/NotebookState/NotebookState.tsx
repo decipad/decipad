@@ -11,6 +11,7 @@ import {
   red100,
   red200,
   red500,
+  smallDesktopLandscapeQuery,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -218,15 +219,20 @@ export const NotebookState: FC<NotebookStateProps> = ({
   const [showClearAllDirection, setShowClearAllDirection] = useState(true);
   const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
+  // needs to be reworked when we have fully designed the sidebar
   let position: string;
+  let phonePosition: string;
 
   if (!authed || !isDynamicSidebarEnabled) {
     position = '80px';
+    phonePosition = '80px';
     if (readOnly) {
       position = '16px';
+      phonePosition = '16px';
     }
   } else {
     position = '480px';
+    phonePosition = '80px';
   }
 
   return (
@@ -236,6 +242,10 @@ export const NotebookState: FC<NotebookStateProps> = ({
         hideOnPrint,
         {
           right: position,
+
+          [smallDesktopLandscapeQuery]: {
+            right: phonePosition,
+          },
         },
         !canUndo && readOnly && { display: 'none' },
       ]}

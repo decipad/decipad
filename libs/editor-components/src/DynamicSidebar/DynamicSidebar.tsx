@@ -1,9 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import { Path } from 'slate';
-import { MyElement, useTEditorRef } from '@decipad/editor-types';
+import { useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
-import { getNode, isElement } from '@udecode/plate';
 import { AutocompleteName } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { cssVar, smallDesktopLandscapeQuery } from '@decipad/ui';
@@ -42,19 +41,16 @@ export const DynamicSidebar = () => {
     )
   );
 
-  useEditorChange((edt): MyElement | undefined => {
-    const path = edt.selection?.focus?.path;
-
-    if (path) {
-      const firstBlockPath = [path[0]];
-      setActiveBlockPath(firstBlockPath);
-      const node = getNode(edt, firstBlockPath);
-      if (node && isElement(node)) {
-        return node;
+  const blockPath = useEditorChange(
+    useCallback(() => {
+      const path = editor.selection?.focus?.path;
+      if (path) {
+        const firstBlockPath = [path[0]];
+        return firstBlockPath;
       }
-    }
-    return undefined;
-  });
+      return undefined;
+    }, [editor.selection?.focus?.path])
+  );
 
   const lastElemPath: Path | undefined = [editor.children.length - 1];
   const MENU: string[] = ['Insert', 'Modelling', 'Style', 'Settings'];
@@ -104,7 +100,7 @@ export const DynamicSidebar = () => {
               computer={computer}
               editor={editor}
               search={search}
-              path={activeBlockPath || lastElemPath}
+              path={blockPath || lastElemPath}
             />
           )}
         </div>
