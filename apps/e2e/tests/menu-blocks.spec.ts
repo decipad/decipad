@@ -112,5 +112,5 @@ test.describe('Test Menu Blocks', () => {
     await createDropdownBelow(page, 'SixteenthBlock');
   });
 
-  //missing text blocks
+  // missing text blocks
 });
