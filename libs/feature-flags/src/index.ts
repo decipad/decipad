@@ -76,7 +76,6 @@ let overrides: Flags = {
   CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
-  NO_WORKSPACE_SWITCHER: true,
 };
 
 // Unlike overrides flag switcher will have higher priority
