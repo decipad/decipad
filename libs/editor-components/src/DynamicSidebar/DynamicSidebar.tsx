@@ -20,9 +20,6 @@ const catalogDebounceTimeMs: number = 1_000;
 export const DynamicSidebar = () => {
   const [view, setView] = useState<string>('Insert');
   const [search, setSearch] = useState<string>('');
-  const [activeBlockPath, setActiveBlockPath] = useState<Path | undefined>(
-    undefined
-  );
 
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);

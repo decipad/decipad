@@ -85,8 +85,6 @@ const flagDefaults: Flags = {
   DYNAMIC_SIDEBAR: false,
 };
 
-const flagDefaults: Flags = {};
-
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
 const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
