@@ -9,7 +9,7 @@ import {
   isExpression,
   getInstanceof,
 } from '../utils';
-import { Realm, evaluate } from '../interpreter';
+import { Realm, RuntimeError, evaluate } from '../interpreter';
 import { shouldEvaluate } from './shouldEvaluate';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 
@@ -114,7 +114,13 @@ export const evaluateTable = async (
   let tableLength: number | undefined = tableDef.args[1];
   return realm.withPush(async () => {
     const addColumn = async (name: string, value: ColumnLikeValue) => {
-      tableLength ??= await value.rowCount();
+      const valueCount = await value.rowCount();
+      if (tableLength != null && valueCount !== tableLength) {
+        throw new RuntimeError(
+          `Error evaluating table column: expected length to be ${tableLength}`
+        );
+      }
+      tableLength ??= valueCount;
 
       tableColumns.set(name, value);
       realm.stack.setNamespaced(
