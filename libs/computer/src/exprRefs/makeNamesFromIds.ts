@@ -135,29 +135,27 @@ function gatherAllVarNames(program: Program) {
   const idsToPretty = new Map<string, string>();
   const prettyToIds = new Map<string, string>();
 
-  program.map(
-    produce((block: ProgramBlock) => {
-      if (block.type === 'identified-block') {
-        const exprRef = getExprRef(block.id);
-        let symbol =
-          getDefinedColumn(block.block.args[0] ?? { type: 'noop', args: [] }) ??
-          getDefinedSymbol(
-            block.block.args[0] ?? { type: 'noop', args: [] },
-            false
-          ) ??
-          '';
+  for (const block of program) {
+    if (block.type === 'identified-block') {
+      const exprRef = getExprRef(block.id);
+      let symbol =
+        getDefinedColumn(block.block.args[0] ?? { type: 'noop', args: [] }) ??
+        getDefinedSymbol(
+          block.block.args[0] ?? { type: 'noop', args: [] },
+          false
+        ) ??
+        '';
 
-        if (isExprRef(symbol)) {
-          symbol = '';
-        }
-
-        if (symbol) {
-          prettyToIds.set(symbol, exprRef);
-        }
-        idsToPretty.set(exprRef, symbol);
+      if (isExprRef(symbol)) {
+        symbol = '';
       }
-    })
-  );
+
+      if (symbol) {
+        prettyToIds.set(symbol, exprRef);
+      }
+      idsToPretty.set(exprRef, symbol);
+    }
+  }
 
   return [idsToPretty, prettyToIds] as const;
 }

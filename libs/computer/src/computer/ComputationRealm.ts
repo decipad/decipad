@@ -15,8 +15,9 @@ import {
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
 import { IdentifiedResult, ProgramByBlock } from '../types';
-import { getDefinedSymbol, getStatement } from '../utils';
+import { getDefinedSymbol } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
+import { clearCachedResult } from '../caching/cache';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -48,9 +49,10 @@ export class ComputationRealm {
     this.errorLocs.delete(blockId);
     const block = program.get(blockId);
     if (block) {
-      block.runtimeValue = undefined;
+      clearCachedResult(block);
+      console.log('block after clear', block);
 
-      const sym = getDefinedSymbol(getStatement(program, blockId));
+      const sym = getDefinedSymbol(block.args[0]);
       if (sym) {
         this.interpreterRealm.stack.delete(sym, 'global');
         this.inferContext.stack.delete(sym, 'global');

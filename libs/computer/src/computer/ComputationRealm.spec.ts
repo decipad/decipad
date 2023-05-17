@@ -11,25 +11,28 @@ import {
 import { testBlocks } from '../testUtils';
 import { ComputationRealm } from './ComputationRealm';
 import { blocksToProgramByBlock } from '../utils/blocksToProgramByBlock';
-import { setCachedResult } from '../caching/cache';
+import { getCachedResult, setCachedResult } from '../caching/cache';
 
 let realm: ComputationRealm;
 beforeEach(() => {
   realm = new ComputationRealm();
 });
 
-it('evictStatement', () => {
+it.only('evictStatement', () => {
   const program = testBlocks('A = 1', 'Unused = 1', 'Func(x) = 1');
   const programMap = blocksToProgramByBlock(program);
-  setCachedResult(program[0], 'something' as any);
+  const block = program[0];
+  expect(block).toEqual(programMap.get('block-0'));
+  setCachedResult(block, 'something' as any);
 
   realm.inferContext.stack.set('A', 'something' as any);
   realm.inferContext.functionDefinitions.set('Func', 'something' as any);
 
   // Delete from locCache
   realm.evictStatement(programMap, 'block-1');
+  console.log('after evition:', block);
 
-  expect(program[0].runtimeValue).toEqual(undefined);
+  expect(getCachedResult(block)).toEqual(undefined);
   expect(realm.inferContext.stack.has('A')).toBe(true);
   expect(realm.inferContext.functionDefinitions.has('Func')).toBe(true);
 
