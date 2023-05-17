@@ -61,6 +61,6 @@ test.describe('Section creation', () => {
         .getByRole('listitem')
         .filter({ hasText: 'Test2' })
         .getByRole('link', { name: 'lefty' })
-    ).toBeHidden;
+    ).toBeHidden();
   });
 });
