@@ -16,6 +16,7 @@ export async function createTable(page: Page) {
 export function tableRowLocator(line: number) {
   const parentType = line === 0 ? 'thead' : 'tbody';
   const lineNumber = line > 0 ? line - 1 : line;
+
   return `table > ${parentType} > tr:nth-child(${lineNumber + 1})`;
 }
 
@@ -31,34 +32,66 @@ export function tableCellTextLocator(line: number, col = 0) {
 export async function getFromTable(
   page: Page,
   line: number,
-  col = 0,
-  formula = false
+  col?: number,
+  formula?: boolean,
+  tableName?: string
+) {
+  const colNumber = col || 0;
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .locator(
+          formula
+            ? tableCellLocator(line, colNumber)
+            : tableCellTextLocator(line, colNumber)
+        )
+        .textContent()
+    : page
+        .locator(
+          formula
+            ? tableCellLocator(line, colNumber)
+            : tableCellTextLocator(line, colNumber)
+        )
+        .textContent();
+}
+
+export async function clickCell(
+  page: Page,
+  line: number,
+  tableName?: string,
+  col = 0
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  return page
-    .locator(
-      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
-    )
-    .textContent();
-}
 
-export async function clickCell(page: Page, line: number, col = 0) {
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.tableDelay);
-  return page
-    .locator(tableCellLocator(line, col))
-    .click({ force: true, delay: 100 });
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .locator(tableCellLocator(line, col))
+        .click({ force: true, delay: 100 })
+    : page
+        .locator(tableCellLocator(line, col))
+        .click({ force: true, delay: 100 });
 }
 
 export async function writeInTable(
   page: Page,
   text: string,
   line: number,
-  col = 0
+  col?: number,
+  tableName?: string
 ) {
-  await clickCell(page, line, col);
-  await clickCell(page, line, col);
+  const colNumber = col || 0;
+  await clickCell(page, line, tableName, colNumber);
+  await clickCell(page, line, tableName, colNumber);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.type(text);
