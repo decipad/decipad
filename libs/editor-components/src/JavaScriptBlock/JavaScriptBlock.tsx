@@ -5,9 +5,12 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { css } from '@emotion/react';
+import { pushResultToComputer } from '@decipad/live-connect';
 import { assertElementType } from '@decipad/editor-utils';
 import { Button, cssVar, DraggableBlock } from '@decipad/ui';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import { importFromUnknownJson } from '@decipad/import';
+import { useComputer } from '@decipad/react-contexts';
 import { useWorker } from './useWorker';
 
 const wrapperStyles = css({
@@ -36,10 +39,11 @@ export const JavaScriptBlock: PlateComponent = ({
   assertElementType(element, ELEMENT_JS_BLOCK);
 
   const editor = useTEditorRef();
+  const computer = useComputer();
   const path = useNodePath(element);
 
   const mutateCode = usePathMutatorCallback(editor, path, 'code');
-  // const mutateCodeResult = usePathMutatorCallback(editor, path, 'codeResult');
+  const mutateCodeResult = usePathMutatorCallback(editor, path, 'codeResult');
 
   // Settings the code straight onto the element,
   // makes the selection of the text area jump, so we need some
@@ -49,7 +53,23 @@ export const JavaScriptBlock: PlateComponent = ({
     mutateCode(code);
   }, [code, mutateCode]);
 
-  const worker = useWorker(element.id, [(_msg) => {}, (_err) => {}]);
+  const msgStream = useCallback(
+    (msg: string) => {
+      const encodedMsg = Buffer.from(msg).toString('base64');
+
+      try {
+        const res = importFromUnknownJson(JSON.parse(msg), {});
+        pushResultToComputer(computer, element.id, 'jsblocky', res);
+      } catch (error) {
+        // do-nothing
+      }
+
+      mutateCodeResult(encodedMsg);
+    },
+    [mutateCodeResult, computer, element.id]
+  );
+
+  const worker = useWorker(element.id, [msgStream, (_err) => {}]);
 
   const runCode = useCallback(() => {
     worker.execute(element.code);
