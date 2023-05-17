@@ -1,5 +1,5 @@
-import { AST } from '..';
-import { CacheContents } from '../computer/ComputationRealm';
+import type { AST } from '..';
+import type { CacheContents } from '../computer/ComputationRealm';
 
 export const clearCachedResult = (block: AST.Block): void => {
   block.runtimeValue = undefined;
