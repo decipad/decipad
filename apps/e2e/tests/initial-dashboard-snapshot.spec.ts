@@ -32,6 +32,8 @@ test.describe('Dashboard snapshot', () => {
     const pads = await (await getPadList(page)).sort(byName);
     expect(pads).toMatchObject(
       [
+        'Everything, everywhere, all at once',
+        'Very weird loading when editing',
         'Welcome to Decipad!',
         'Starting a Business - Example Notebook',
         'Weekend Trip - Example Notebook',
@@ -80,7 +82,7 @@ test.describe('Dashboard operations', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     const pads = await getPadList(page);
-    expect(pads).toHaveLength(3);
+    expect(pads).toHaveLength(5);
   });
 
   test('can duplicate pad', async () => {
@@ -90,7 +92,7 @@ test.describe('Dashboard operations', () => {
 
     let pads = await getPadList(page);
 
-    expect(pads).toHaveLength(4);
+    expect(pads).toHaveLength(6);
 
     pads = await getPadList(page);
     const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));
