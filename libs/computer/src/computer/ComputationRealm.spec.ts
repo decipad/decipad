@@ -18,7 +18,7 @@ beforeEach(() => {
   realm = new ComputationRealm();
 });
 
-it.only('evictStatement', () => {
+it('evictStatement', () => {
   const program = testBlocks('A = 1', 'Unused = 1', 'Func(x) = 1');
   const programMap = blocksToProgramByBlock(program);
   const block = program[0];
@@ -30,9 +30,8 @@ it.only('evictStatement', () => {
 
   // Delete from locCache
   realm.evictStatement(programMap, 'block-1');
-  console.log('after evition:', block);
 
-  expect(getCachedResult(block)).toEqual(undefined);
+  expect(getCachedResult(program[1])).toEqual(undefined);
   expect(realm.inferContext.stack.has('A')).toBe(true);
   expect(realm.inferContext.functionDefinitions.has('Func')).toBe(true);
 

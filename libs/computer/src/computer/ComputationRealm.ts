@@ -50,7 +50,6 @@ export class ComputationRealm {
     const block = program.get(blockId);
     if (block) {
       clearCachedResult(block);
-      console.log('block after clear', block);
 
       const sym = getDefinedSymbol(block.args[0]);
       if (sym) {
