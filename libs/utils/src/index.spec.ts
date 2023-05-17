@@ -27,7 +27,9 @@ it('turns a mapping-like into a map', () => {
 it('gets something that is defined', () => {
   expect(() => getDefined(null, 'msg')).toThrow(/msg/);
   expect(() => getDefined(undefined, 'msg')).toThrow(/msg/);
-  expect(() => getDefined(undefined)).toThrow(/not defined/);
+  expect(() => getDefined(undefined)).toThrow(
+    /did not expect null or undefined/
+  );
   expect(getDefined(1, 'msg')).toEqual(1);
 });
 
