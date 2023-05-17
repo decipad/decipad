@@ -1,19 +1,19 @@
-import { useCallback, useMemo, useState } from 'react';
-import { NodeEntry } from 'slate';
+import { useCallback, useMemo } from 'react';
 import { css } from '@emotion/react';
 import {
+  ELEMENT_LIVE_DATASET,
   ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   LiveDataSetElement,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
 import {
-  assertElementType,
-  isDatabaseConnection,
   useEnsureValidVariableName,
-} from '@decipad/editor-utils';
+  useParentNodeEntry,
+} from '@decipad/editor-hooks';
 import { parseSourceUrl, SourceUrlParseResponse } from '@decipad/import';
-import { useConnectionStore, useEditorChange } from '@decipad/react-contexts';
+import { useConnectionStore } from '@decipad/react-contexts';
 import {
   EditableLiveDataCaption,
   LiveDataSetParams,
@@ -21,12 +21,7 @@ import {
   TableButton,
   Tooltip,
 } from '@decipad/ui';
-import {
-  findNodePath,
-  getNodeString,
-  getParentNode,
-  setNodes,
-} from '@udecode/plate';
+import { getNodeString, setNodes } from '@udecode/plate';
 import pluralize from 'pluralize';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
@@ -54,22 +49,10 @@ export const LiveDataSetVarName: PlateComponent = ({
   const store = useConnectionStore();
   const editor = useTEditorRef();
   // refactor to useeditorselector
-  const [parent, setParent] = useState<
-    NodeEntry<LiveDataSetElement> | undefined
-  >();
-  useEditorChange(
-    setParent,
-    useCallback(
-      (ed) => {
-        const path = findNodePath(ed, element);
-        if (path) {
-          return getParentNode<LiveDataSetElement>(editor, path);
-        }
-        return undefined;
-      },
-      [editor, element]
-    )
-  );
+  const parent = useParentNodeEntry<LiveDataSetElement>(element);
+  if (parent) {
+    assertElementType(parent[0], ELEMENT_LIVE_DATASET);
+  }
 
   const { sourceName, url, returnRange } = useMemo(() => {
     const source = parent?.[0].source ?? '';
