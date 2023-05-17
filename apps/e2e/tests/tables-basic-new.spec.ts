@@ -6,6 +6,7 @@ import {
   getFromTable,
   addColumn,
   removeColumn,
+  addRow,
 } from '../utils/page/Table';
 
 test.describe('Basic Table', () => {
@@ -65,14 +66,30 @@ test.describe('Basic Table', () => {
   test('adds 2 columns to first table', async () => {
     await addColumn(page, 'NewTableName');
     await addColumn(page, 'NewTableName');
-    await removeColumn(page, 3, 'NewTableName');
   });
 
-  /*
   test('adds 2 columns to second table', async () => {
     await addColumn(page, 'NewTableName2');
     await addColumn(page, 'NewTableName2');
-    await openColumnMenu(page, 4, 'NewTableName2');
   });
-  */
+
+  test('remove 2 columns from first table', async () => {
+    await removeColumn(page, 3, 'NewTableName');
+    await removeColumn(page, 2, 'NewTableName');
+  });
+
+  test('remove 2 columns from second table', async () => {
+    await removeColumn(page, 3, 'NewTableName2');
+    await removeColumn(page, 2, 'NewTableName2');
+  });
+
+  test('adds 2 rows to first table', async () => {
+    await addRow(page, 'NewTableName');
+    await addRow(page, 'NewTableName');
+  });
+
+  test('adds 2 rows to second table', async () => {
+    await addRow(page, 'NewTableName2');
+    await addRow(page, 'NewTableName2');
+  });
 });

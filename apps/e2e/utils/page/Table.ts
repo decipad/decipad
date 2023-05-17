@@ -115,10 +115,19 @@ export function focusOnTable(page: Page, tableName?: string) {
     : page.locator('table > tbody > tr:nth-child(1) > td:nth-child(2)').click();
 }
 
-export function addRow(page: Page) {
-  return page
-    .locator('table > tfoot > tr > th > button')
-    .click({ force: true });
+export async function addRow(page: Page, tableName?: string) {
+  focusOnTable(page, tableName);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .locator('table > tfoot > tr > th > button')
+        .click({ force: true })
+    : page.locator('table > tfoot > tr > th > button').click({ force: true });
 }
 
 export async function insertRowAbove(page: Page, line: number) {
@@ -133,6 +142,8 @@ export async function insertRowBelow(page: Page, line: number) {
 
 export async function addColumn(page: Page, tableName?: string) {
   focusOnTable(page, tableName);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
   if (tableName) {
     await page
       .getByRole('textbox')
@@ -173,20 +184,7 @@ export async function removeColumn(
   tableName?: string
 ) {
   await openColumnMenu(page, col, tableName);
-  if (tableName) {
-    await page
-      .getByRole('textbox')
-      .locator('div')
-      .filter({ hasText: tableName })
-      .first()
-      .getByRole('menuitem', { name: 'Delete column' })
-      .click({ force: true, timeout: 500 });
-  } else {
-    // eslint-disable-next-line playwright/no-force-option
-    await page
-      .getByRole('menuitem', { name: 'Delete column' })
-      .click({ force: true, timeout: 500 });
-  }
+  await page.getByText('Delete column').click();
 }
 
 export async function focusOnTableColumnFormula(
