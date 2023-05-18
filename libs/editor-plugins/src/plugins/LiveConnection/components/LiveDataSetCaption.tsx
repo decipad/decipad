@@ -8,8 +8,8 @@ type LiveDataSetCaptionProps = PropsWithChildren<{
 
 const wrapperStyles = css({
   backgroundColor: cssVar('tintedBackgroundColor'),
-  marginTop: '2.5px',
-  height: '21.5px',
+  marginTop: '2px',
+  height: '21px',
   border: `1px solid ${cssVar('liveDataBackgroundColor')}`,
   borderRadius: '6px',
   paddingLeft: '10px',
@@ -20,7 +20,7 @@ const wrapperStyles = css({
 
 const sourceStyles = css({
   ...p10Medium,
-  lineHeight: '21.5px',
+  lineHeight: '22px',
   paddingLeft: '3px',
 });
 

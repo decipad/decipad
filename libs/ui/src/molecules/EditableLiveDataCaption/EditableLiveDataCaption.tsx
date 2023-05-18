@@ -27,7 +27,7 @@ const tableTitleWrapper = css({
   background: cssVar('liveDataBackgroundColor'),
   borderRadius: '6px',
   padding: '2px 8px',
-  marginTop: '2.5px',
+  marginTop: '2px',
 });
 
 const iconWrapperStylesUiIntegration = css({
