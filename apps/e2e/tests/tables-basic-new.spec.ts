@@ -7,6 +7,13 @@ import {
   addColumn,
   removeColumn,
   addRow,
+  removeRow,
+  renameColumn,
+  updateDataType,
+  hideTable,
+  showTable,
+  hideFormulasTable,
+  showFormulasTable,
 } from '../utils/page/Table';
 
 test.describe('Basic Table', () => {
@@ -91,5 +98,44 @@ test.describe('Basic Table', () => {
   test('adds 2 rows to second table', async () => {
     await addRow(page, 'NewTableName2');
     await addRow(page, 'NewTableName2');
+  });
+
+  test('remove 2 rows to first table', async () => {
+    await removeRow(page, 4, 'NewTableName');
+    await removeRow(page, 4, 'NewTableName');
+  });
+
+  test('remove 2 rows to second table', async () => {
+    await removeRow(page, 4, 'NewTableName2');
+    await removeRow(page, 4, 'NewTableName2');
+  });
+
+  test('rename 2 columns to first table', async () => {
+    await renameColumn(page, 1, 'NewColumName2', 'NewTableName');
+    await renameColumn(page, 2, 'NewColumnName3', 'NewTableName');
+  });
+
+  test('rename 2 columns to second table', async () => {
+    await renameColumn(page, 1, 'NewColumName2', 'NewTableName2');
+    await renameColumn(page, 2, 'NewColumnName3', 'NewTableName2');
+  });
+
+  test('update 2 columns  data types from first table', async () => {
+    await updateDataType(page, 1, 'NewTableName');
+    await updateDataType(page, 2, 'NewTableName');
+  });
+
+  test('update 2 columns  data types from second table', async () => {
+    await updateDataType(page, 1, 'NewTableName2');
+    await updateDataType(page, 2, 'NewTableName2');
+  });
+
+  test('test hiding table', async () => {
+    await hideTable(page, 'NewTableName2');
+    await showTable(page, 'NewTableName2');
+  });
+  test('test hiding formulas table', async () => {
+    await hideFormulasTable(page, 'NewTableName2');
+    await showFormulasTable(page, 'NewTableName2');
   });
 });

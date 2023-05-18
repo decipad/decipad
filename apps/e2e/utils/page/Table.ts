@@ -1,6 +1,7 @@
 /* eslint-disable playwright/no-force-option */
 import { Page } from 'playwright';
 import { Timeouts } from '../src';
+import { keyPress } from './Editor';
 
 export async function createTable(page: Page) {
   await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
@@ -97,10 +98,18 @@ export async function writeInTable(
   await page.keyboard.type(text);
 }
 
-export function openRowMenu(page: Page, line: number) {
-  return page
-    .locator(`${tableRowLocator(line)} > th > div > button`)
-    .click({ force: true });
+export function openRowMenu(page: Page, line: number, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .locator(`${tableRowLocator(line)} > th > div > button`)
+        .click({ force: true })
+    : page
+        .locator(`${tableRowLocator(line)} > th > div > button`)
+        .click({ force: true });
 }
 
 export function focusOnTable(page: Page, tableName?: string) {
@@ -119,15 +128,17 @@ export async function addRow(page: Page, tableName?: string) {
   focusOnTable(page, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: tableName })
-        .first()
-        .locator('table > tfoot > tr > th > button')
-        .click({ force: true })
-    : page.locator('table > tfoot > tr > th > button').click({ force: true });
+  page
+    .getByRole('button', { name: 'Add row' })
+    .click({ force: true, timeout: 500 });
+}
+
+export async function removeRow(page: Page, line: number, tableName?: string) {
+  focusOnTable(page, tableName);
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  await openRowMenu(page, line, tableName);
+  await page.locator('span', { hasText: 'Delete' }).click();
 }
 
 export async function insertRowAbove(page: Page, line: number) {
@@ -178,6 +189,54 @@ export function openColumnMenu(page: Page, col: number, tableName?: string) {
         .click();
 }
 
+export function hideTable(page: Page, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .getByRole('button', { name: 'Hide table' })
+        .click()
+    : page.getByRole('button', { name: 'Hide table' }).click();
+}
+
+export function showTable(page: Page, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .getByRole('button', { name: 'Show table' })
+        .click()
+    : page.getByRole('button', { name: 'Show table' }).click();
+}
+
+export function hideFormulasTable(page: Page, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .getByRole('button', { name: 'Hide formulas' })
+        .click()
+    : page.getByRole('button', { name: 'Hide formulas' }).click();
+}
+
+export function showFormulasTable(page: Page, tableName?: string) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .getByRole('button', { name: 'Show formulas' })
+        .click()
+    : page.getByRole('button', { name: 'Show formulas' }).click();
+}
+
 export async function removeColumn(
   page: Page,
   col: number,
@@ -185,6 +244,49 @@ export async function removeColumn(
 ) {
   await openColumnMenu(page, col, tableName);
   await page.getByText('Delete column').click();
+}
+
+export async function updateDataType(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  await openColumnMenu(page, col, tableName);
+  await page.getByText('Change type').click();
+  await page.getByRole('menuitem', { name: 'Text' }).click();
+}
+
+export async function selectColumnName(
+  page: Page,
+  col: number,
+  tableName?: string
+) {
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: `${tableName}` })
+        .first()
+        .locator(`${tableRowLocator(0)}`)
+        .getByTestId('table-column-name')
+        .nth(col)
+        .dblclick()
+    : page
+        .locator(`${tableRowLocator(0)}`)
+        .getByTestId('table-column-name')
+        .nth(col)
+        .dblclick();
+}
+
+export async function renameColumn(
+  page: Page,
+  col: number,
+  identifier: string,
+  tableName?: string
+) {
+  selectColumnName(page, col, tableName);
+  await keyPress(page, 'Backspace');
+  await page.keyboard.type(identifier);
 }
 
 export async function focusOnTableColumnFormula(
