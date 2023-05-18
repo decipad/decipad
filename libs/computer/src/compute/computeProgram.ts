@@ -101,7 +101,6 @@ const computeStatement = async (
     },
     usedNames,
   };
-  console.log('result:', result);
   return [result, value];
 };
 

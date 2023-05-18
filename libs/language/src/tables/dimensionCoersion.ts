@@ -45,17 +45,14 @@ export const coerceTableColumnIndices = async (
   indexName: string,
   tableLength?: number
 ): Promise<ColumnLikeValue> => {
-  console.log('coerceTableColumnIndices', type, value);
   if (!isColumnLike(value)) {
     return Column.fromValues(repeat(value, tableLength ?? 1));
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
-    console.log('coerceTableColumnIndices 2');
     return validateLength(
       await dimSwapValues(indexName, type, value),
       tableLength
     );
   } else {
-    console.log('coerceTableColumnIndices 3');
     return validateLength(value, tableLength);
   }
 };
@@ -69,7 +66,6 @@ const validateLength = async <T extends ColumnLikeValue>(
 ): Promise<T> => {
   const actual = await value.rowCount();
   if (wanted != null && wanted !== actual) {
-    console.log('validateLength BLOW!', value, wanted);
     // UI tables will never place us in this situation
     throw new RuntimeError(
       `Inconsistent table column sizes: expected ${wanted} and got ${actual}`

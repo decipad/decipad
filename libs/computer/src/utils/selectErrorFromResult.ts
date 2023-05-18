@@ -11,7 +11,6 @@ const errorMessage = (message?: string): string => {
 export const selectErrorFromResult = (
   blockResult?: IdentifiedResult | IdentifiedError
 ): Result.Result | undefined => {
-  console.log('selectErrors', blockResult);
   if (blockResult?.type === 'identified-error') {
     return {
       type: {
