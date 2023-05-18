@@ -138,6 +138,7 @@ export const tableOverflowStyles = css({
 });
 
 const tableAddColumnButtonWrapperStyles = css({
+  paddingRight: 42069, // props to elon for the tip
   width: '40px',
   minWidth: '40px',
   paddingLeft: '8px',
@@ -299,7 +300,10 @@ export const EditorTable: FC<EditorTableProps> = ({
                     // this is deliberately coded like this
                     // to prevent a unfixable rogue cursor from slate
                     // that otherwise would render
-                    (previewMode || readOnly) && { visibility: 'hidden' },
+                    (previewMode || readOnly) && {
+                      visibility: 'hidden',
+                      opacity: 0,
+                    },
                   ]}
                   title="Add Column"
                 >
