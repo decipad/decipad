@@ -22,7 +22,7 @@ import {
   clickCalculateFirstColumn,
 } from '../utils/page/Table';
 
-test.describe('Basic Table', () => {
+test.describe('Basic Table Interactions + Collisions', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
@@ -72,7 +72,7 @@ test.describe('Basic Table', () => {
     await writeInTable(page, '9.32%', 3, 1, 'NewTableName');
   });
 
-  test('adds percentages smart row', async () => {
+  test('adds sum smart row to percentages', async () => {
     await clickCalculateFirstColumn(page, 'NewTableName');
     await page.getByText('Sum').click();
     // check the 13.02 result
