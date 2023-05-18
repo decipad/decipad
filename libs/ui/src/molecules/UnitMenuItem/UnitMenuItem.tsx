@@ -1,4 +1,5 @@
 import type { Unit } from '@decipad/computer';
+import { getConstantByName } from '@decipad/language';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useEffect, useReducer, useRef } from 'react';
@@ -26,7 +27,7 @@ const inputStyles = css(p13Medium, {
   },
   background: cssVar('highlightColor'),
   borderRadius: '6px',
-  padding: '6px 12px',
+  padding: '6px 10px',
 
   // Make input adjust alongside button
   width: 0, // Override vendor default width
@@ -45,16 +46,19 @@ const buttonStyles = css(p12Medium, {
 
 type UnitsAction =
   | { type: 'text'; value: string }
-  | { type: 'unit'; value: Unit[] | null };
+  | { type: 'unit'; value: Unit[] | null }
+  | { type: 'constant'; value: string };
 
 interface UnitsState {
   text: string;
   unit: Unit[] | null;
+  constant: string;
 }
 
 const initialState: UnitsState = {
   text: '',
   unit: null,
+  constant: '',
 };
 
 function reducer(state: UnitsState, action: UnitsAction): UnitsState {
@@ -63,11 +67,13 @@ function reducer(state: UnitsState, action: UnitsAction): UnitsState {
       return { ...state, text: action.value };
     case 'unit':
       return { ...state, unit: action.value };
+    case 'constant':
+      return { ...state, constant: action.value };
   }
 }
 
 interface UnitMenuItemProps {
-  readonly onSelect?: (unit: Unit[] | null) => void;
+  readonly onSelect?: (unit: UnitsAction | null) => void;
   readonly parseUnit?: (
     value: string
   ) => Promise<Unit[] | null> | Unit[] | null;
@@ -87,17 +93,29 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
           const unit = await parseUnit(state.text);
           dispatch({ type: 'unit', value: unit });
         } catch {
-          dispatch({ type: 'unit', value: null });
+          const constant = getConstantByName(state.text);
+
+          if (constant) {
+            dispatch({
+              type: 'constant',
+              value: state.text.trim(),
+            });
+          } else {
+            dispatch({ type: 'unit', value: null });
+          }
         }
       }
     })();
   }, [state.text, parseUnit]);
 
   const inputRef = useRef<HTMLInputElement>(null);
+  const unitOrConstant: UnitsAction = state.unit
+    ? { type: 'unit', value: state.unit }
+    : { type: 'constant', value: state.constant };
 
   return (
     <MenuItem
-      onSelect={() => onSelect(state.unit)}
+      onSelect={() => onSelect(unitOrConstant)}
       onFocus={() => inputRef.current?.focus()}
     >
       <div css={menuItemStyles}>
@@ -124,8 +142,8 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
           }}
           placeholder={placeholder}
         />
-        {state.unit != null && (
-          <button css={buttonStyles} onClick={() => onSelect(state.unit)}>
+        {(state.unit !== null || state.constant !== null) && (
+          <button css={buttonStyles} onClick={() => onSelect(unitOrConstant)}>
             Add new
           </button>
         )}

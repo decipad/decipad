@@ -9,7 +9,7 @@ import { N, ONE } from '@decipad/number';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, ReactNode, useState, useCallback } from 'react';
+import { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   AddToWorkspace,
@@ -322,9 +322,12 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuList>
             )}
             <UnitMenuItem
-              placeholder="create custom"
+              placeholder="add custom unit"
               onSelect={(unit) => {
-                onChangeColumnType({ kind: 'number', unit });
+                if (unit === null)
+                  return onChangeColumnType({ kind: 'number', unit });
+                const { type: thisType, value } = unit;
+                onChangeColumnType({ kind: 'number', value: value.unit });
               }}
               parseUnit={parseUnit}
             />

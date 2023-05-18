@@ -130,3 +130,4 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
 
   return cachedBuiltins;
 };
+export { getConstantByName } from './builtins';
