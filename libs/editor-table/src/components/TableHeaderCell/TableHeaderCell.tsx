@@ -12,6 +12,7 @@ import { selectErrorFromResult } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
 import { selectColumn } from '../../utils/selectColumn';
 import { useTableHeaderCell } from '../../hooks/useTableHeaderCell';
+import { useIsFormulaSelected } from '../../hooks/useIsFormulaSelected';
 
 const errorDebounceMs = 500;
 
@@ -28,6 +29,8 @@ export const TableHeaderCell: PlateComponent = ({
     selectErrorFromResult,
     element.id
   );
+
+  const formulaIsSelected = useIsFormulaSelected(element.id);
 
   const {
     readOnly,
@@ -83,7 +86,8 @@ export const TableHeaderCell: PlateComponent = ({
           dropdownNames={dropDownNames}
           key={element.id}
           error={
-            errorResult && (
+            errorResult &&
+            !formulaIsSelected && (
               <CodeLine variant="table" result={errorResult} element={element}>
                 {' '}
               </CodeLine>
