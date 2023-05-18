@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import deepequal from 'fast-deep-equal';
+import deepequal from 'fast-deep-equal/react';
 
 export const dequal = (foo: unknown, bar: unknown): boolean => {
   try {
