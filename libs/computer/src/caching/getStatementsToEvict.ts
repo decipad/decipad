@@ -69,15 +69,15 @@ export const findSymbolErrors = (program: AST.Block[]) => {
 };
 
 export const findSymbolsAffectedByChange = (
-  oldBlocks: ProgramByBlock,
-  newBlocks: ProgramByBlock
+  oldBlocks: Blocks,
+  newBlocks: Blocks
 ) => {
-  const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
+  const changedBlockIds = getChangedBlocks(oldBlocks.map, newBlocks.map);
 
-  const codeWhichChanged = Array.from(oldBlocks.values())
-    .concat(Array.from(newBlocks.values()))
+  const codeWhichChanged = oldBlocks.array
+    .concat(newBlocks.array)
     .filter(
-      (block) => changedBlockIds.has(block.id) || !oldBlocks.has(block.id)
+      (block) => changedBlockIds.has(block.id) || !oldBlocks.map.has(block.id)
     );
   const affectedSymbols = new Set(getAllSymbolsDefined(codeWhichChanged));
 
@@ -105,7 +105,7 @@ export const getStatementsToEvict = ({
 
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
-    ...findSymbolsAffectedByChange(oldBlocks.map, newBlocks.map),
+    ...findSymbolsAffectedByChange(oldBlocks, newBlocks),
     ...findSymbolErrors(oldBlocks.array),
     ...findSymbolErrors(newBlocks.array),
   ]);

@@ -100,22 +100,22 @@ describe('findSymbolsAffectedByChange', () => {
   it('finds symbols in changed blocks', () => {
     expect(
       findSymbolsAffectedByChange(
-        blocksToProgramByBlock(testBlocks('A = 1')),
-        blocksToProgramByBlock(testBlocks('B = 1'))
+        blockArrayToBlocks(testBlocks('A = 1')),
+        blockArrayToBlocks(testBlocks('B = 1'))
       )
     ).toEqual(new Set(['A', 'B']));
 
     expect(
       findSymbolsAffectedByChange(
-        blocksToProgramByBlock(testBlocks('A = 1')),
-        blocksToProgramByBlock(testBlocks())
+        blockArrayToBlocks(testBlocks('A = 1')),
+        blockArrayToBlocks(testBlocks())
       )
     ).toEqual(new Set(['A']));
 
     expect(
       findSymbolsAffectedByChange(
-        blocksToProgramByBlock(testBlocks()),
-        blocksToProgramByBlock(testBlocks('A = 1'))
+        blockArrayToBlocks(testBlocks()),
+        blockArrayToBlocks(testBlocks('A = 1'))
       )
     ).toEqual(new Set(['A']));
   });
