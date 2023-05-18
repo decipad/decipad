@@ -138,6 +138,9 @@ export const tableOverflowStyles = css({
 });
 
 const tableAddColumnButtonWrapperStyles = css({
+  // this is deliberately coded like this
+  // to prevent a unfixable rogue cursor from slate
+  // that otherwise would render
   paddingRight: 42069, // props to elon for the tip
   width: '40px',
   minWidth: '40px',
