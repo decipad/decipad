@@ -32,7 +32,8 @@ const computeStatement = async (
   blockId: string,
   realm: ComputationRealm
 ): Promise<[IdentifiedResult, Value | undefined]> => {
-  const cachedResult = realm.getFromCache(programMap.get(blockId));
+  const node = programMap.get(blockId);
+  const cachedResult = realm.getFromCache(node);
   let value: Value | undefined;
 
   if (cachedResult) {
@@ -149,6 +150,7 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program, resultsToCache)) {
+    console.log('caching', block.id, result);
     realm.addToCache(block, result);
   }
   // same here:

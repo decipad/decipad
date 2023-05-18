@@ -66,26 +66,24 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
   const genVarName = makeVarNameLookup(program);
 
   const generatedNames = new Set<string>();
-  const newProgram = program.map(
-    produce((block) => {
-      if (block.type === 'identified-block') {
-        mutateAst(block.block, (thing) => {
-          if (isIdentifier(thing)) {
-            const varName = getIdentifierString(thing);
-            if (isExprRef(varName)) {
-              const { newName, wasGenerated } = genVarName(varName);
-              thing.args[0] = newName;
-              if (wasGenerated) {
-                generatedNames.add(thing.args[0]);
-              }
+  const newProgram = program.map((block) => {
+    if (block.type === 'identified-block') {
+      mutateAst(block.block, (thing) => {
+        if (isIdentifier(thing)) {
+          const varName = getIdentifierString(thing);
+          if (isExprRef(varName)) {
+            const { newName, wasGenerated } = genVarName(varName);
+            thing.args[0] = newName;
+            if (wasGenerated) {
+              generatedNames.add(thing.args[0]);
             }
           }
-
-          return thing;
-        });
-      }
-    })
-  );
+        }
+        return thing;
+      });
+    }
+    return block;
+  }) as Program;
 
   return [newProgram, generatedNames];
 }
