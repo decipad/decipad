@@ -83,6 +83,27 @@ export async function clickCell(
         .click({ force: true, delay: 100 });
 }
 
+export async function clickCalculateFirstColumn(
+  page: Page,
+  tableName?: string
+) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  return tableName
+    ? page
+        .getByRole('textbox')
+        .locator('div')
+        .filter({ hasText: tableName })
+        .first()
+        .getByRole('cell', { name: 'Calculate' })
+        .first()
+        .click({ force: true, delay: 100 })
+    : page
+        .getByRole('cell', { name: 'Calculate' })
+        .first()
+        .click({ force: true, delay: 100 });
+}
+
 export async function writeInTable(
   page: Page,
   text: string,
