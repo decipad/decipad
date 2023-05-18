@@ -64,7 +64,7 @@ module.exports = {
             message: 'Use @decipad/number instead of fraction.js',
           },
           {
-            name: 'dequal',
+            name: 'fast-deep-equal',
             message: 'Use {deepequal} from @decipad/utils instead of dequal',
           },
         ],
