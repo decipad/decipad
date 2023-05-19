@@ -198,7 +198,6 @@ export const useTableActions = (
 
   const onChangeColumnType = useCallback(
     (columnIndex: number, cellType: TableCellType) => {
-      console.log(cellType);
       withoutNormalizing(editor, () => {
         onSetHideFormulas(false);
         if (path) {

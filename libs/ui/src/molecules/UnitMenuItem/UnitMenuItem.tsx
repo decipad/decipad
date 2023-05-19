@@ -142,7 +142,7 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
           }}
           placeholder={placeholder}
         />
-        {(state.unit !== null || state.constant !== null) && (
+        {(state.unit != null || state.constant != null) && (
           <button css={buttonStyles} onClick={() => onSelect(unitOrConstant)}>
             Add new
           </button>

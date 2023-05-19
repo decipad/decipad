@@ -323,10 +323,10 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             )}
             <UnitMenuItem
               placeholder="add custom unit"
-              onSelect={(unit) => {
-                if (unit === null)
-                  return onChangeColumnType({ kind: 'number', unit });
-                const { type: thisType, value } = unit;
+              onSelect={(unitOrConstant) => {
+                if (unitOrConstant == null)
+                  return onChangeColumnType({ kind: 'number', unitOrConstant });
+                const { type: thisType, value } = unitOrConstant;
                 onChangeColumnType({ kind: 'number', value: value.unit });
               }}
               parseUnit={parseUnit}
