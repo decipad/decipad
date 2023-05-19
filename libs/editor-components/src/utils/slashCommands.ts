@@ -64,7 +64,7 @@ export const execute = ({
       insertStructuredCodeLineBelow({
         editor,
         path,
-        code: '100$',
+        type: 0,
         getAvailableIdentifier,
       });
       break;
@@ -72,7 +72,7 @@ export const execute = ({
       insertStructuredCodeLineBelow({
         editor,
         path,
-        code: '14 * 3',
+        type: 1,
         getAvailableIdentifier,
       });
       break;

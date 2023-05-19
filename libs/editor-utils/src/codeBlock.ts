@@ -26,6 +26,7 @@ export const insertStructuredCodeLineBelow = ({
   code = '',
   varName,
   select = false,
+  type = 0,
   getAvailableIdentifier,
 }: {
   editor: MyEditor;
@@ -33,6 +34,7 @@ export const insertStructuredCodeLineBelow = ({
   select?: boolean;
   getAvailableIdentifier: Computer['getAvailableIdentifier'];
   code?: string;
+  type?: Number;
   varName?: string;
 }): string => {
   const newId = nanoid();
@@ -40,9 +42,13 @@ export const insertStructuredCodeLineBelow = ({
     id: newId,
     varName: getAvailableIdentifier(varName ?? 'Unnamed', 1),
     code,
+    type,
   });
 
   const pathBelow = requirePathBelowBlock(editor, path);
+  const blockPath = requireBlockParentPath(editor, path);
+  const isBlockEmpty = !getEditorString(editor, blockPath); // for markdown replacement
+
   insertNodes(editor, elm, { at: pathBelow });
 
   if (select) {
@@ -52,33 +58,10 @@ export const insertStructuredCodeLineBelow = ({
       Transforms.select(editor as BaseEditor, [...pathBelow, 0]);
     }
   }
-  return newId;
-};
 
-export const insertStructuredCodeLineBelowOrReplace = ({
-  editor,
-  path,
-  code,
-  select = false,
-  getAvailableIdentifier,
-}: {
-  editor: MyEditor;
-  path: Path;
-  code?: string;
-  select?: boolean;
-  getAvailableIdentifier: Computer['getAvailableIdentifier'];
-}) => {
-  const blockPath = requireBlockParentPath(editor, path);
-  const isBlockEmpty = !getEditorString(editor, blockPath);
-
-  insertStructuredCodeLineBelow({
-    editor,
-    path: blockPath,
-    code,
-    select,
-    getAvailableIdentifier,
-  });
   if (isBlockEmpty) {
     deleteText(editor, { at: blockPath });
   }
+
+  return newId;
 };

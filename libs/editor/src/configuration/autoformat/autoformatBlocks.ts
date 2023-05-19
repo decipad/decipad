@@ -9,7 +9,7 @@ import {
 } from '@decipad/editor-types';
 import { deleteText } from '@udecode/plate';
 import {
-  insertStructuredCodeLineBelowOrReplace,
+  insertStructuredCodeLineBelow,
   insertDividerBelow,
   requireCollapsedSelection,
 } from '@decipad/editor-utils';
@@ -59,12 +59,11 @@ export const autoformatBlocks = (computer: Computer): MyAutoformatRule[] => [
     match: '```',
     query: doesSelectionAllowTextStyling,
     triggerAtBlockStart: false,
-    format: (editor): void =>
-      insertStructuredCodeLineBelowOrReplace({
+    format: (editor): string =>
+      insertStructuredCodeLineBelow({
         editor,
         path: requireCollapsedSelection(editor).path,
         select: true,
-        code: '14 * 3',
         getAvailableIdentifier: computer.getAvailableIdentifier.bind(computer),
       }),
   },

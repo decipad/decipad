@@ -85,11 +85,6 @@ type DraggableBlockProps = {
 
 type OnDelete = (() => void) | 'none' | undefined;
 
-const placeHolders = {
-  input: '100$',
-  formula: '14 * 3',
-};
-
 const defaultOnDelete = (
   editor: MyReactEditor,
   element: MyElement,
@@ -334,7 +329,6 @@ const insertSameNodeType = (
   computer: Computer
 ): MyElementOrText => {
   const id = nanoid();
-  const { input, formula } = placeHolders;
 
   switch (prevNode?.type) {
     case ELEMENT_CODE_LINE_V2: {
@@ -345,7 +339,7 @@ const insertSameNodeType = (
       return createStructuredCodeLine({
         id,
         varName: autoVarName,
-        code: isSimpleValue ? input : formula,
+        type: isSimpleValue ? 0 : 1,
       });
     }
     case ELEMENT_CODE_LINE:
