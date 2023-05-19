@@ -1,4 +1,4 @@
-import { dequal } from 'dequal';
+import { dequal } from '@decipad/utils';
 import type { IdentifiedResult, IdentifiedError } from '../types';
 
 type BlockResult = IdentifiedResult | IdentifiedError;
