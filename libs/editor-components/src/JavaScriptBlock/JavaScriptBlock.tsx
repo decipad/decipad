@@ -115,7 +115,6 @@ export const JavaScriptBlock: PlateComponent = ({
         setStopExecution('Completed!');
       } catch (error) {
         // do-nothing
-        // setErrorExecution((error as Error).message);
       }
 
       mutateCodeResult(encodedMsg);
@@ -123,7 +122,11 @@ export const JavaScriptBlock: PlateComponent = ({
     [mutateCodeResult, computer, element.id]
   );
 
-  const worker = useWorker(element.id, [msgStream, (_err) => {}]);
+  const errorStream = useCallback((err: Error) => {
+    setErrorExecution(err.message);
+  }, []);
+
+  const worker = useWorker(element.id, [msgStream, errorStream]);
 
   const runCode = useCallback(() => {
     setStartExecution('Starting...');
