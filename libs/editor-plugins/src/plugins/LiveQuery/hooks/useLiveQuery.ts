@@ -5,7 +5,7 @@ import { LiveQueryElement } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { importFromUnknown } from '@decipad/import';
 import { fetch } from '@decipad/fetch';
-import { getDatabaseUrl } from '../utils/getDatabaseUrl';
+import { useLiveConnectionUrl } from './useLiveConnectionUrl';
 import { errorFromFetchResult } from '../utils/errorFromFetchResult';
 
 interface UseLiveQueryParams {
@@ -41,23 +41,9 @@ export const useLiveQuery = ({
 }: UseLiveQueryParams): UseLiveQueryResult => {
   const computer = useComputer();
 
-  const databaseResult = computer.getBlockIdResult$.use(
-    element.connectionBlockId
-  );
+  const url = useLiveConnectionUrl(element, computer);
 
-  const [url, setUrl] = useState<string | undefined>(undefined);
   const [rd, setRd] = useState<RemoteData>({ status: 'not asked' });
-
-  // getDatabaseUrl must be async because the result is async
-  useEffect(() => {
-    if (databaseResult?.result && !url) {
-      getDatabaseUrl(databaseResult.result).then((dbUrl) => {
-        if (dbUrl) {
-          setUrl(dbUrl);
-        }
-      });
-    }
-  }, [databaseResult?.result, url]);
 
   const query = getNodeString(element.children[1]).trim();
 
