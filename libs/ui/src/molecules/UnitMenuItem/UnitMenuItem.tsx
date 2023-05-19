@@ -1,5 +1,5 @@
-import type { Unit } from '@decipad/computer';
-import { getConstantByName } from '@decipad/language';
+import type { Constant, Unit } from '@decipad/computer';
+import { getConstantByName } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useEffect, useReducer, useRef } from 'react';
@@ -44,21 +44,20 @@ const buttonStyles = css(p12Medium, {
   padding: '4px 8px',
 });
 
-type UnitsAction =
+export type UnitsAction =
   | { type: 'text'; value: string }
   | { type: 'unit'; value: Unit[] | null }
-  | { type: 'constant'; value: string };
+  | { type: 'constant'; value: Constant };
 
 interface UnitsState {
   text: string;
   unit: Unit[] | null;
-  constant: string;
+  constant?: Constant;
 }
 
 const initialState: UnitsState = {
   text: '',
   unit: null,
-  constant: '',
 };
 
 function reducer(state: UnitsState, action: UnitsAction): UnitsState {
@@ -73,7 +72,7 @@ function reducer(state: UnitsState, action: UnitsAction): UnitsState {
 }
 
 interface UnitMenuItemProps {
-  readonly onSelect?: (unit: UnitsAction | null) => void;
+  readonly onSelect?: (unit: UnitsAction | undefined) => void;
   readonly parseUnit?: (
     value: string
   ) => Promise<Unit[] | null> | Unit[] | null;
@@ -89,29 +88,32 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
   useEffect(() => {
     (async () => {
       if (state.text.length > 0) {
+        const constant = getConstantByName(state.text);
+
+        if (constant) {
+          dispatch({
+            type: 'constant',
+            value: constant,
+          });
+          return;
+        }
         try {
           const unit = await parseUnit(state.text);
           dispatch({ type: 'unit', value: unit });
-        } catch {
-          const constant = getConstantByName(state.text);
-
-          if (constant) {
-            dispatch({
-              type: 'constant',
-              value: state.text.trim(),
-            });
-          } else {
-            dispatch({ type: 'unit', value: null });
-          }
+        } catch (err) {
+          console.error(err);
+          dispatch({ type: 'unit', value: null });
         }
       }
     })();
   }, [state.text, parseUnit]);
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const unitOrConstant: UnitsAction = state.unit
+  const unitOrConstant: UnitsAction | undefined = state.constant
+    ? { type: 'constant', value: state.constant }
+    : state.unit
     ? { type: 'unit', value: state.unit }
-    : { type: 'constant', value: state.constant };
+    : undefined;
 
   return (
     <MenuItem

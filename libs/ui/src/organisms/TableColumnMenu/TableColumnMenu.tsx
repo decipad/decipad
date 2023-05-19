@@ -33,6 +33,8 @@ import {
   getStringType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
+import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
+import { typeFromUnitsAction } from './typeFromUnitsAction';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
@@ -48,7 +50,7 @@ type ExpandableColumns = 'currency' | 'date' | 'series' | 'dropdowns' | null;
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
-  readonly onChangeColumnType?: (type: TableCellType) => void;
+  readonly onChangeColumnType?: (type: TableCellType | undefined) => void;
   readonly onRemoveColumn?: () => void;
   readonly isFirst?: boolean;
   readonly isReadOnly?: boolean;
@@ -323,11 +325,8 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             )}
             <UnitMenuItem
               placeholder="add custom unit"
-              onSelect={(unitOrConstant) => {
-                if (unitOrConstant == null)
-                  return onChangeColumnType({ kind: 'number', unitOrConstant });
-                const { type: thisType, value } = unitOrConstant;
-                onChangeColumnType({ kind: 'number', value: value.unit });
+              onSelect={(state: UnitsAction | undefined) => {
+                onChangeColumnType(typeFromUnitsAction(state));
               }}
               parseUnit={parseUnit}
             />

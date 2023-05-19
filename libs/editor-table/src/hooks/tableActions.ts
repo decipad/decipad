@@ -41,7 +41,7 @@ export interface TableActions {
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
   onChangeColumnType: (
     columnIndex: number,
-    newColumnType: TableCellType
+    newColumnType?: TableCellType
   ) => void;
   onSetCollapsed: (collapsed: boolean) => void;
   onSetHideFormulas: (isHidden: boolean) => void;
@@ -197,7 +197,7 @@ export const useTableActions = (
   );
 
   const onChangeColumnType = useCallback(
-    (columnIndex: number, cellType: TableCellType) => {
+    (columnIndex: number, cellType?: TableCellType) => {
       withoutNormalizing(editor, () => {
         onSetHideFormulas(false);
         if (path) {
