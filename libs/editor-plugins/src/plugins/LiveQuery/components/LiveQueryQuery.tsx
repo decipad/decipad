@@ -19,7 +19,7 @@ export const LiveQueryQuery: PlateComponent = ({
   children,
   element,
 }) => {
-  const [showPrompt, setShowPrompt] = useState(true);
+  const [showPrompt, setShowPrompt] = useState(false);
 
   assertElementType(element, ELEMENT_LIVE_QUERY_QUERY);
   console.log(element, attributes);

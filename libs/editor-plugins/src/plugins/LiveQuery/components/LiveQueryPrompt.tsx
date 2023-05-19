@@ -18,7 +18,7 @@ export const LiveQueryPrompt = ({
   element: LiveQueryElement | LiveQueryQueryElement;
   updateQueryText: (s: string) => void;
 }) => {
-  const [prompt, setPrompt] = useState('find all the books by Ian Flemming');
+  const [prompt, setPrompt] = useState('');
   const inputEl = useRef<HTMLInputElement>(null);
   const computer = useComputer();
   const url = useLiveConnectionUrl(element, computer);

@@ -29,8 +29,6 @@ type RemoteData =
     };
 
 type UseLiveQueryResult = {
-  // result?: Result.Result;
-  // error?: string;
   runQuery: () => void;
 } & RemoteData;
 

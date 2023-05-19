@@ -135,6 +135,6 @@ export const handler = handle(async (event) => {
     headers: {
       'Content-Type': 'application/json',
     },
-    body: JSON.stringify({ completion: `SELECT${sqlQuery}` }),
+    body: JSON.stringify({ completion: `SELECT\n${sqlQuery}` }),
   };
 });
