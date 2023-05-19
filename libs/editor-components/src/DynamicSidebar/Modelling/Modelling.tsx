@@ -1,23 +1,37 @@
 import { useMemo } from 'react';
 
+import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { css } from '@emotion/react';
 
 import FormulaList from './FormulaList/FormulaList';
 
-function Modelling({ search, items, onDragStart, onDragEnd }: any) {
+type FormulaListItemProps = {
+  name: string;
+  blockId: string;
+  type: 'h2' | 'h3' | 'var';
+};
+
+interface ModellingProps {
+  search: string;
+  onDragStart: SmartRefDragCallback;
+  onDragEnd: (e: React.DragEvent) => void;
+  items: FormulaListItemProps[];
+}
+
+function Modelling({ search, items, onDragStart, onDragEnd }: ModellingProps) {
   const filteredItems = useMemo(() => {
     const formulas = items;
     if (!search) {
       return formulas;
     }
 
-    return formulas.filter((item: any) => {
+    return formulas.filter((item) => {
       return item.name.toLowerCase().includes(search.toLowerCase());
     });
   }, [search]);
 
   return (
-    <div css={fade_up}>
+    <div css={fadeUp}>
       <FormulaList
         items={filteredItems}
         onDragStart={onDragStart}
@@ -27,7 +41,7 @@ function Modelling({ search, items, onDragStart, onDragEnd }: any) {
   );
 }
 
-const fade_up = css({
+const fadeUp = css({
   animation: 'fade-up 0.3s ease',
 
   '@keyframes fade-up': {

@@ -220,19 +220,10 @@ export const NotebookState: FC<NotebookStateProps> = ({
   const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
   // needs to be reworked when we have fully designed the sidebar
-  let position: string;
-  let phonePosition: string;
+  let position = !authed ? 16 : 80;
 
-  if (!authed || !isDynamicSidebarEnabled) {
-    position = '80px';
-    phonePosition = '80px';
-    if (readOnly) {
-      position = '16px';
-      phonePosition = '16px';
-    }
-  } else {
-    position = '480px';
-    phonePosition = '80px';
+  if (isDynamicSidebarEnabled && !readOnly) {
+    position += 400;
   }
 
   return (
@@ -244,7 +235,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
           right: position,
 
           [smallDesktopLandscapeQuery]: {
-            right: phonePosition,
+            right: !authed ? '16px' : '80px',
           },
         },
         !canUndo && readOnly && { display: 'none' },

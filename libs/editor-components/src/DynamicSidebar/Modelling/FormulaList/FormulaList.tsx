@@ -1,19 +1,32 @@
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
+import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { css } from '@emotion/react';
-import { Path } from 'slate';
 import { CodeResult, cssVar, p14Medium, setCssVar } from '@decipad/ui';
 import { DragHandle } from 'libs/ui/src/icons';
 
-interface ItemInterface {
-  blockId: string;
+type FormulaListItemProps = {
   name: string;
-  type: string;
-  path: Path;
+  blockId: string;
+  type: 'h2' | 'h3' | 'var';
+};
+
+interface FormulaListProps {
+  onDragStart: SmartRefDragCallback;
+  onDragEnd: (e: React.DragEvent) => void;
+  items: FormulaListItemProps[];
 }
 
-function Variable({ blockId, onDragStart, onDragEnd }: any) {
+function Variable({
+  blockId,
+  onDragStart,
+  onDragEnd,
+}: {
+  blockId: string;
+  onDragStart: SmartRefDragCallback;
+  onDragEnd: (e: React.DragEvent) => void;
+}) {
   const computer = useComputer();
   const undebouncedResult = computer.getBlockIdResult$.use(blockId);
 
@@ -50,9 +63,9 @@ function Variable({ blockId, onDragStart, onDragEnd }: any) {
   );
 }
 
-function FormulaList({ items, onDragStart, onDragEnd }: any) {
-  const variables: any = items.filter(
-    (item: ItemInterface) => item.type === 'var'
+function FormulaList({ items, onDragStart, onDragEnd }: FormulaListProps) {
+  const variables = items.filter(
+    (item: { type: string }) => item.type === 'var'
   );
 
   return (
