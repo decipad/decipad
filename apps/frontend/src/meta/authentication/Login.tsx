@@ -13,6 +13,7 @@ import {
 import { loadWorkspaces } from '../../App';
 import { DecipadLogoBlack, GoogleLogo } from 'libs/ui/src/icons';
 import gridBackground from './grid-lg.png';
+import { fadeUp } from 'libs/ui/src/styles/animations';
 
 type Status =
   | {
@@ -205,17 +206,3 @@ const loginContainerTitle = css(
   p24Medium,
   setCssVar('currentTextColor', cssVar('strongTextColor'))
 );
-
-const fadeUp = css({
-  animation: 'fade-up 0.3s ease',
-  '@keyframes fade-up': {
-    '0%': {
-      opacity: '0',
-      transform: 'translateY(20px)',
-    },
-    '100%': {
-      opacity: '1',
-      transform: 'translateY(0)',
-    },
-  },
-});
