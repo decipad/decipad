@@ -1,10 +1,10 @@
 import { MyElement, MyEditor } from '@decipad/editor-types';
-import { Computer, ProgramBlock } from '@decipad/computer';
+import { Computer, ProgramBlock, areBlocksEqual } from '@decipad/computer';
 import {
   editorToProgram,
   interactiveElementTypes,
 } from '@decipad/editor-language-elements';
-import { debounce } from 'lodash';
+import { cloneDeep, debounce } from 'lodash';
 import { getNode, isElement } from '@udecode/plate';
 import { affectedBlocks } from './affectedBlocks';
 
@@ -26,6 +26,7 @@ export const withUpdateComputerOverride =
 
     const programCache = new Map<string, ProgramBlock>();
     let dirtyBlocksSet = new Map<string, MyElement>();
+    const originalProgramCache = new Map<string, ProgramBlock>();
 
     const compute = async () => {
       const dirty = dirtyBlocksSet;
@@ -37,7 +38,15 @@ export const withUpdateComputerOverride =
         computer
       );
       for (const update of programUpdates) {
-        programCache.set(update.id, update);
+        if (
+          !areBlocksEqual(
+            update.block,
+            originalProgramCache.get(update.id)?.block
+          )
+        ) {
+          originalProgramCache.set(update.id, cloneDeep(update));
+          programCache.set(update.id, update);
+        }
       }
       const newRequest = { program: Array.from(programCache.values()) };
       computer.pushCompute(newRequest);
@@ -69,6 +78,7 @@ export const withUpdateComputerOverride =
 
     const removeNode = (id: string) => {
       programCache.delete(id);
+      originalProgramCache.delete(id);
       dirtyBlocksSet.delete(id);
     };
 

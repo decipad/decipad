@@ -79,3 +79,5 @@ export { getExprRef } from './exprRefs';
 export type { IdentifiedBlock, BlocksInUseInformation } from './types';
 
 export * from './result';
+
+export * from './caching';
