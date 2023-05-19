@@ -13,16 +13,18 @@ const styles = css({
 
 export const LiveQueryPrompt = ({
   element,
+  updateQueryText,
 }: {
   element: LiveQueryElement | LiveQueryQueryElement;
+  updateQueryText: (s: string) => void;
 }) => {
-  const [prompt, setPrompt] = useState('');
+  const [prompt, setPrompt] = useState('find all the books by Ian Flemming');
   const inputEl = useRef<HTMLInputElement>(null);
   const computer = useComputer();
   const url = useLiveConnectionUrl(element, computer);
   // HACK to get url id
   const urlFragments = url?.split('/')!;
-  const id = urlFragments[urlFragments.length - 2];
+  const id = urlFragments ? urlFragments[urlFragments.length - 2] : undefined;
 
   useEffect(() => {
     inputEl.current?.focus();
@@ -30,7 +32,7 @@ export const LiveQueryPrompt = ({
 
   return (
     // Only show this once url has been found as it can't be submitted until it's found
-    url ? (
+    id ? (
       <div contentEditable={false}>
         <input
           type="text"
@@ -43,6 +45,20 @@ export const LiveQueryPrompt = ({
         <button
           onClick={() => {
             // Send id and prompt off to some endpoint
+            fetch(`/api/externaldatasources/db/${id}/prompt`, {
+              body: prompt,
+              method: 'POST',
+            })
+              .then((res) => {
+                return res.json();
+              })
+              .then((json) => {
+                updateQueryText(json.completion);
+              })
+              .catch((err) => {
+                console.log('ERROR', err);
+              });
+            // When it returns set the prompt to that result
           }}
         >
           Submit

@@ -18,7 +18,6 @@ const getInitialLiveQueryElement = (
   return {
     type: ELEMENT_LIVE_QUERY,
     id: nanoid(),
-    madeup: '',
     connectionBlockId: blockId,
     columnTypeCoercions: {},
     children: [
