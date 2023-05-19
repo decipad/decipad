@@ -7,8 +7,19 @@ import { useLiveConnectionUrl } from '../hooks/useLiveConnectionUrl';
 const styles = css({
   color: 'black',
   caretColor: 'black',
-  paddingLeft: 2,
-  paddingRight: 2,
+  padding: 2,
+  flex: 1,
+  marginRight: 5,
+});
+
+const promptContainer = css({
+  display: 'flex',
+});
+const button = css({
+  border: 'solid 1px white',
+  paddingLeft: 5,
+  paddingRight: 5,
+  borderRadius: 3,
 });
 
 export const LiveQueryPrompt = ({
@@ -33,7 +44,7 @@ export const LiveQueryPrompt = ({
   return (
     // Only show this once url has been found as it can't be submitted until it's found
     id ? (
-      <div contentEditable={false}>
+      <div contentEditable={false} css={promptContainer}>
         <input
           type="text"
           placeholder="what is your prompt?"
@@ -43,6 +54,7 @@ export const LiveQueryPrompt = ({
           ref={inputEl}
         />
         <button
+          css={button}
           onClick={() => {
             // Send id and prompt off to some endpoint
             fetch(`/api/externaldatasources/db/${id}/prompt`, {

@@ -14,6 +14,13 @@ const hideElement = css({
   display: 'none',
 });
 
+const aiButton = css({
+  border: 'solid 1px white',
+  padding: 5,
+  marginBottom: 5,
+  borderRadius: 3,
+});
+
 export const LiveQueryQuery: PlateComponent = ({
   attributes,
   children,
@@ -22,11 +29,18 @@ export const LiveQueryQuery: PlateComponent = ({
   const [showPrompt, setShowPrompt] = useState(false);
 
   assertElementType(element, ELEMENT_LIVE_QUERY_QUERY);
-  console.log(element, attributes);
   const editor = useTEditorRef();
 
   return (
     <div {...attributes} css={element.isHidden ? hideElement : undefined}>
+      <button
+        css={aiButton}
+        onClick={() => {
+          setShowPrompt((x) => !x);
+        }}
+      >
+        ✨
+      </button>
       {showPrompt && (
         <LiveQueryPrompt
           element={element}
@@ -36,13 +50,6 @@ export const LiveQueryQuery: PlateComponent = ({
         />
       )}
       <LiveQueryQueryUI>{children}</LiveQueryQueryUI>
-      <button
-        onClick={() => {
-          setShowPrompt((x) => !x);
-        }}
-      >
-        ✨
-      </button>
     </div>
   );
 };
