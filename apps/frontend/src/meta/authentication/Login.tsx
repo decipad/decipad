@@ -10,10 +10,10 @@ import {
   p24Medium,
   setCssVar,
 } from '@decipad/ui';
-import { loadWorkspaces } from '../../App';
 import { DecipadLogoBlack, GoogleLogo } from 'libs/ui/src/icons';
-import gridBackground from './grid-lg.png';
 import { fadeUp } from 'libs/ui/src/styles/animations';
+import gridBackground from './grid-lg.png';
+import { loadWorkspaces } from '../../App';
 
 type Status =
   | {
@@ -43,7 +43,7 @@ export const Login: FC = () => {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const onSubmit = async (email: string) => {
+  const onSubmit = async () => {
     try {
       const resp = await signIn('email', { email, redirect: false });
       if (!resp) {
@@ -74,7 +74,7 @@ export const Login: FC = () => {
 
   return (
     <>
-      <img src={gridBackground} css={gridBg} />
+      <img src={gridBackground} alt="grid background" css={gridBg} />
 
       <div css={loginContainer}>
         <div>
@@ -108,7 +108,7 @@ export const Login: FC = () => {
                     event.preventDefault();
                     setIsSubmitting(true);
                     try {
-                      await onSubmit(email);
+                      await onSubmit();
                     } finally {
                       setIsSubmitting(false);
                     }

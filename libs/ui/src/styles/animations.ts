@@ -42,7 +42,7 @@ export const fadeUp6 = css({
   },
 });
 
-export const text_shimmer = css({
+export const textShimmer = css({
   color: 'transparent',
   backgroundImage: 'linear-gradient(110deg,#111,45%,#e2e8f0,55%,#111)',
   animation: 'text-shimmer 2.5s ease-out infinite alternate',

@@ -1,17 +1,17 @@
 import { useState } from 'react';
 import { InputField, Button, h1, p16Regular, grey200 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { AddTeamMembers } from './AddTeamMembers/AddTeamMembers';
-import gridBackground from './grid-lg.png';
 import { DecipadLogoBlack } from 'libs/ui/src/icons';
 import {
   fadeUp,
   fadeUp3,
   fadeUp6,
-  text_shimmer,
+  textShimmer,
 } from 'libs/ui/src/styles/animations';
 import SubscribeToDecipad from './SubscribeToDecipad/SubscribeToDecipad';
 import GettingStarted from './GettingStarted/GettingStarted';
+import { AddTeamMembers } from './AddTeamMembers/AddTeamMembers';
+import gridBackground from './grid-lg.png';
 
 export const Onboard = () => {
   const [step, setStep] = useState(0);
@@ -28,13 +28,12 @@ export const Onboard = () => {
   const prev = () => setStep(step - 1);
 
   const addMoreTeamMembers = () => {
-    onboardDimensions[step].height = onboardDimensions[step].height + 50;
+    onboardDimensions[step].height += 50;
     setOnboardDimensions(onboardDimensions);
     setTeamMembers([...teamMembers, { id: teamMembers.length + 1, email: '' }]);
   };
 
   const handleTeamMemberChange = (id: number, email: string) => {
-    console.log('id', email, id);
     const newTeamMembers = teamMembers.map((member) => {
       if (member.id === id) {
         return { ...member, email };
@@ -44,15 +43,14 @@ export const Onboard = () => {
     setTeamMembers(newTeamMembers);
   };
 
-  console.log(step);
   return (
     <>
-      <img src={gridBackground} css={gridBg} />
+      <img src={gridBackground} alt="grid background" css={gridBg} />
       <div css={onboardStyle}>
         {step === 0 && (
           <div css={[welcomeStyle, fadeUp]}>
             <DecipadLogoBlack />
-            <h2 css={[h1, text_shimmer]}>Welcome to Decipad!</h2>
+            <h2 css={[h1, textShimmer]}>Welcome to Decipad!</h2>
             <p css={[p16Regular, { marginBottom: '30px' }, fadeUp3]}>
               An interactive notebook that helps everyone tell stories using
               data.

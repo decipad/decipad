@@ -3,7 +3,7 @@ import {
   fadeUp,
   fadeUp3,
   fadeUp6,
-  text_shimmer,
+  textShimmer,
 } from 'libs/ui/src/styles/animations';
 import notebookIllustration from './notebookIllustration.svg';
 import connectionIllustration from './connectionIllustration.svg';
@@ -40,7 +40,7 @@ const GettingStarted = () => {
         css={[
           { textAlign: 'center', fontSize: '2rem !important' },
           h1,
-          text_shimmer,
+          textShimmer,
         ]}
       >
         You are good to go!
