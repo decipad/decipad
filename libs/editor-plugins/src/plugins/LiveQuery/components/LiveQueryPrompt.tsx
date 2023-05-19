@@ -3,23 +3,11 @@ import { css } from '@emotion/react';
 import { useEffect, useRef, useState } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { useLiveConnectionUrl } from '../hooks/useLiveConnectionUrl';
-
-const styles = css({
-  color: 'black',
-  caretColor: 'black',
-  padding: 2,
-  flex: 1,
-  marginRight: 5,
-});
+import { Button, InputField } from '@decipad/ui';
 
 const promptContainer = css({
   display: 'flex',
-});
-const button = css({
-  border: 'solid 1px white',
-  paddingLeft: 5,
-  paddingRight: 5,
-  borderRadius: 3,
+  gridGap: 5,
 });
 
 export const LiveQueryPrompt = ({
@@ -45,16 +33,14 @@ export const LiveQueryPrompt = ({
     // Only show this once url has been found as it can't be submitted until it's found
     id ? (
       <div contentEditable={false} css={promptContainer}>
-        <input
+        <InputField
           type="text"
           placeholder="what is your prompt?"
           value={prompt}
-          onChange={(e) => setPrompt(e.target.value)}
-          css={styles}
-          ref={inputEl}
+          onChange={(s) => setPrompt(s)}
+          // ref={inputEl}
         />
-        <button
-          css={button}
+        <Button
           onClick={() => {
             // Send id and prompt off to some endpoint
             fetch(`/api/externaldatasources/db/${id}/prompt`, {
@@ -74,7 +60,7 @@ export const LiveQueryPrompt = ({
           }}
         >
           Submit
-        </button>
+        </Button>
       </div>
     ) : null
   );

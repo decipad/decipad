@@ -8,7 +8,7 @@ import {
 import { pluginStore } from '@decipad/editor-utils';
 import { useNodePath } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
-import { LiveConnectionResult, Spinner } from '@decipad/ui';
+import { Button, LiveConnectionResult, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
 import { Result } from '@decipad/computer';
 import { LiveQueryError } from './LiveQueryError';
@@ -117,7 +117,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 
   return (
     <div contentEditable={false}>
-      <button onClick={runQuery}>Run Query</button>
+      <Button onClick={runQuery}>Run Query</Button>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
