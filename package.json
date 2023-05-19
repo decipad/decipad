@@ -270,7 +270,7 @@
     "@babel/plugin-proposal-class-properties": "7.18.6",
     "@babel/plugin-transform-runtime": "7.21.0",
     "@babel/plugin-transform-typescript": "7.21.0",
-    "@babel/preset-env": "7.20.2",
+    "@babel/preset-env": "7.21.5",
     "@babel/preset-react": "7.18.6",
     "@babel/preset-typescript": "7.21.0",
     "@craco/craco": "7.1.0",
@@ -287,7 +287,7 @@
     "@nrwl/jest": "15.4.2",
     "@nrwl/linter": "15.4.2",
     "@nrwl/node": "15.4.2",
-    "@nrwl/nx-cloud": "15.2.0",
+    "@nrwl/nx-cloud": "15.3.5",
     "@nrwl/react": "15.4.2",
     "@nrwl/storybook": "15.4.2",
     "@nrwl/web": "15.4.2",
@@ -313,7 +313,7 @@
     "@types/isomorphic-fetch": "0.0.36",
     "@types/jest": "27.5.2",
     "@types/jsonpath": "^0.2.0",
-    "@types/luxon": "3.2.0",
+    "@types/luxon": "3.3.0",
     "@types/mdast": "3.0.10",
     "@types/mkdirp": "1.0.2",
     "@types/moo": "0.5.5",
@@ -337,7 +337,7 @@
     "@types/slug": "5.0.3",
     "@types/use-sync-external-store": "0.0.3",
     "@types/webpack": "5.28.0",
-    "@typescript-eslint/eslint-plugin": "5.59.5",
+    "@typescript-eslint/eslint-plugin": "5.59.6",
     "@typescript-eslint/parser": "5.59.5",
     "apollo-server-plugin-base": "3.7.1",
     "ascii-table": "^0.0.9",
@@ -351,7 +351,7 @@
     "debug": "^4.3.4",
     "diff": "5.1.0",
     "esbuild": "0.17.2",
-    "eslint": "8.36.0",
+    "eslint": "8.40.0",
     "eslint-config-airbnb-base": "15.0.0",
     "eslint-config-prettier": "8.7.0",
     "eslint-config-react-app": "7.0.1",
@@ -404,6 +404,6 @@
     "@types/react": "18.0.21",
     "react-dnd": "16.0.1",
     "react-dnd-html5-backend": "16.0.1",
-    "@typescript-eslint/eslint-plugin": "5.55.0"
+    "@typescript-eslint/eslint-plugin": "5.59.6"
   }
 }
