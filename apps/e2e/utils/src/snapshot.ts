@@ -1,5 +1,5 @@
 import percySnapshot from '@percy/playwright';
-import { Page } from 'playwright-core';
+import { Page } from 'playwright';
 
 const PAGE_SETTLE_TIMEOUT_BEFORE_SNAPSHOT_MS = 10_000;
 
