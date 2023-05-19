@@ -159,7 +159,11 @@ export const JavaScriptBlock: PlateComponent = ({
             <div css={[outputStyles, stopExecutionStyles]}>{stopExecution}</div>
           </div>
           <div css={buttonStyles}>
-            <Button type="primaryBrand" onClick={runCode}>
+            <Button
+              type="primaryBrand"
+              onClick={runCode}
+              disabled={code === ''}
+            >
               Run Code
             </Button>
           </div>
