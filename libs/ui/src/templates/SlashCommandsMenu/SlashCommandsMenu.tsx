@@ -11,18 +11,18 @@ import {
   Divider,
   Dropdown,
   FormulaSlash,
-  Value,
   Heading1,
   Heading2,
   Input,
+  LineChartSlash,
+  PieChartSlash,
   Result,
+  ScatterPlotSlash,
   Sketch,
   Slider,
   TableSlash,
   Toggle,
-  PieChartSlash,
-  ScatterPlotSlash,
-  LineChartSlash,
+  Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -89,12 +89,21 @@ const groups = () => [
           items: [
             {
               command: 'open-integration',
-              title: 'Add External Data',
+              title: 'Import External Data',
               description:
                 'Take your existing data and bring it over to Deci seamlessly',
               icon: <DataView />,
               enabled: true,
-              extraSearchTerms: [],
+              extraSearchTerms: [
+                'data',
+                'import',
+                'external',
+                'sql',
+                'web',
+                'google sheets',
+                'gsheets',
+                'sheets',
+              ],
             },
           ],
         },

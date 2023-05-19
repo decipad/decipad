@@ -1,39 +1,16 @@
-import {
-  CellValueType,
-  TableElement,
-  TableHeaderElement,
-} from '@decipad/editor-types';
-import { useEditorSelector } from '@decipad/react-contexts';
-import { getNodeString } from '@udecode/plate';
+import { TableElement } from '@decipad/editor-types';
 import { useColumnsInferredTypes } from './useColumnsInferredTypes';
+import { TableInfo } from '../types';
+import { useTableInfo } from './useTableInfo';
 
-export interface TableColumn {
-  blockId: string;
-  name: string;
-  cellType: CellValueType;
-}
+const defaultTableInfo: TableInfo = {
+  name: '',
+  columns: [],
+  headers: [],
+  rowCount: 0,
+};
 
-export interface TableInfo {
-  name: string;
-  columns: TableColumn[];
-  headers: TableHeaderElement[];
-  rowCount: number;
-}
-
-export const useTable = (element: TableElement): TableInfo => {
-  const columnTypes = useColumnsInferredTypes(element);
-
-  return useEditorSelector(() => {
-    return {
-      name: getNodeString(element.children[0].children[0]),
-      headers: element.children[1]?.children ?? [],
-      columns:
-        element.children[1]?.children.map((th, index) => ({
-          blockId: th.id,
-          name: getNodeString(th),
-          cellType: columnTypes[index] ?? { kind: 'nothing' },
-        })) ?? [],
-      rowCount: element.children.length - 2,
-    };
-  });
+export const useTable = (el: TableElement): TableInfo => {
+  const columnTypes = useColumnsInferredTypes(el);
+  return useTableInfo(el, columnTypes) ?? defaultTableInfo;
 };

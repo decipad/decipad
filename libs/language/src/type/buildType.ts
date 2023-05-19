@@ -1,10 +1,12 @@
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
-import produce from 'immer';
+import produce, { setAutoFreeze } from 'immer';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
 import { Unit } from './unit-type';
+
+setAutoFreeze(false);
 
 const primitive = (type: PrimitiveTypeName) =>
   produce(new Type(), (t) => {
@@ -49,6 +51,12 @@ export const timeQuantity = (timeUnit: Unit | string) =>
         known: true,
       },
     ];
+  });
+
+export const symbol = (symbol: string) =>
+  produce(new Type(), (t) => {
+    t.anythingness = true;
+    t.symbol = symbol;
   });
 
 interface BuildTableArgs {

@@ -1,3 +1,5 @@
+import { getDefined } from '@decipad/utils';
+import type { PromiseOrType } from '@decipad/utils';
 import { BuiltinSpec } from './interfaces';
 import { InferError, Type, buildType as t } from '../type';
 import {
@@ -7,8 +9,9 @@ import {
   StringValue,
   BooleanValue,
   NumberValue,
+  isUnknownValue,
+  UnknownValue,
 } from '../value';
-import { getDefined } from '../utils';
 import { AST } from '..';
 import { parseFunctor } from './parseFunctor';
 
@@ -23,13 +26,16 @@ export type OverloadTypeName =
 export type OverloadedBuiltinSpec =
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value;
-      functor: (types: Type[], values?: AST.Expression[]) => Type;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
+      functor: (
+        types: Type[],
+        values?: AST.Expression[]
+      ) => Type | Promise<Type>;
       functionSignature?: undefined;
     }
   | {
       argTypes: OverloadTypeName[];
-      fnValues: (values: Value[], types?: Type[]) => Value;
+      fnValues: (values: Value[], types?: Type[]) => PromiseOrType<Value>;
       functor?: undefined;
       functionSignature: string;
     };
@@ -44,21 +50,28 @@ export const overloadBuiltin = (
     overloads.map((o) => [argTypesKey(o.argTypes), o])
   );
 
-  function getOverload(values: Value[]): OverloadedBuiltinSpec {
-    const argTypeNames = values.map(getOverloadedTypeFromValue);
-    return getDefined(
-      byArgTypes.get(argTypesKey(argTypeNames)),
-      `panic: did not find version of function ${fName} for arg types ${argTypeNames.join(
-        ', '
-      )}`
-    );
-  }
+  const getArgTypeKey = (types: Type[]): string =>
+    argTypesKey(types.map(getOverloadedTypeFromType));
 
-  const fnValues = (values: Value[], types?: Type[]) => {
-    return getOverload(values).fnValues(values, types);
+  const getOverload = (types: Type[]): OverloadedBuiltinSpec | undefined =>
+    byArgTypes.get(getArgTypeKey(types));
+
+  const fnValues = async (values: Value[], types?: Type[]): Promise<Value> => {
+    if (values.find(isUnknownValue)) {
+      return UnknownValue;
+    }
+    const overload = getOverload(getDefined(types));
+    if (!overload) {
+      throw new Error(
+        `panic: could not find overload for ${fName}(${getArgTypeKey(
+          getDefined(types)
+        )})`
+      );
+    }
+    return overload.fnValues(values, types);
   };
 
-  const functor = (types: Type[]) => {
+  const functor = async (types: Type[]): Promise<Type> => {
     const argTypeNames = types.map(getOverloadedTypeFromType);
     const overload = byArgTypes.get(argTypesKey(argTypeNames));
 

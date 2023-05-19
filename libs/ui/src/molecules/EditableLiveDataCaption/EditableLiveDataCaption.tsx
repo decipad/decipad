@@ -2,6 +2,7 @@ import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
 import { Tag } from '../../atoms';
+import { Data, Zap } from '../../icons';
 import {
   cssVar,
   normalOpacity,
@@ -11,7 +12,6 @@ import {
   transparency,
 } from '../../primitives';
 import { slimBlockWidth } from '../../styles/editor-layout';
-import { Zap } from '../../icons';
 
 const editableLiveCaptionStyles = css({
   maxWidth: `${slimBlockWidth}px`,
@@ -30,19 +30,18 @@ const tableTitleWrapper = css({
   marginTop: '2.5px',
 });
 
+const iconWrapperStylesUiIntegration = css({
+  height: '16px',
+  width: '16px',
+  marginTop: '0',
+});
+
 const iconWrapperStyles = css({
   padding: '4px',
   height: '16px',
   width: '16px',
   marginTop: '0',
   transform: 'translateY(-7%)',
-});
-
-const iconSvgStyles = css({
-  'svg > path': {
-    fill: cssVar('liveDataBackgroundColor'),
-    stroke: cssVar('liveDataTextColor'),
-  },
 });
 
 const editableTableCaptionStyles = css({
@@ -64,6 +63,7 @@ type EditableTableCaptionProps = PropsWithChildren<{
   range?: string;
   url?: string;
   icon?: ReactNode;
+  isUiIntegration?: boolean;
 }>;
 
 export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
@@ -73,6 +73,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   range,
   children,
   icon,
+  isUiIntegration = false,
 }) => {
   const [caption] = Children.toArray(children);
   const selected = useSelected();
@@ -80,8 +81,15 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
   return (
     <div css={editableLiveCaptionStyles}>
       <div css={tableTitleWrapper}>
-        <div css={[iconWrapperStyles, iconSvgStyles]} contentEditable={false}>
-          {icon ?? <Zap />}
+        <div
+          css={[
+            isUiIntegration
+              ? iconWrapperStylesUiIntegration
+              : iconWrapperStyles,
+          ]}
+          contentEditable={false}
+        >
+          {icon ?? (isUiIntegration ? <Data /> : <Zap />)}
         </div>
         <div
           aria-placeholder={empty ? 'LiveConnection' : ''}
@@ -89,7 +97,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
         >
           {caption}
         </div>
-        {source && (
+        {!isUiIntegration && source && (
           <Tag
             explanation={
               url && (

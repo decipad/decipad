@@ -6,11 +6,13 @@ import {
   decilang,
 } from '@decipad/language';
 import { memoizePrimitive } from '@decipad/utils';
-import produce from 'immer';
+import produce, { setAutoFreeze } from 'immer';
 import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { removeLegacyTableColumnReferences } from './makeNamesFromIdsTechDebt';
 import { assertIsExprRef, getExprRef, isExprRef } from '.';
+
+setAutoFreeze(false);
 
 /**
  * Takes exprRef_xxxx references and replaces them with variable names
@@ -50,7 +52,7 @@ function plainExpressionsToAssignments(program: Program) {
           }`;
         } else if (
           stats[0].type === 'assign' &&
-          !getIdentifierString(stats[0].args[0]).trim()
+          !getIdentifierString(stats[0].args[0] as AST.Identifier).trim()
         ) {
           // Empty var names
           stats[0].args[0].args[0] = getExprRef(block.id);

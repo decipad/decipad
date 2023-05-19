@@ -71,6 +71,7 @@ import {
   yellow700,
   yellow800,
   yellow900,
+  malibu700,
 } from '../color';
 import { CssVariables } from '../CssVariables';
 
@@ -120,6 +121,7 @@ export const theme: CssVariables = {
 
   iconColorDark: offBlack.hex,
   iconColorLight: offWhite.hex,
+  thumbColor: offWhite.hex,
 
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
@@ -157,6 +159,7 @@ export const theme: CssVariables = {
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
+  errorBlockAnnotationWarning: yellow200.hex,
   errorBlockError: red700.hex,
 
   errorPageGradientEnd: dark500.hex,
@@ -168,11 +171,18 @@ export const theme: CssVariables = {
 
   currentTextColor: dark200.hex,
 
+  linkNormalColor: malibu700.hex,
+  linkNormalHoverColor: malibu700.hex,
+  linkDangerColor: red500.hex,
+  linkDangerHoverColor: red700.hex,
+
   structuredCalculationSimpleColor: brand800.hex,
   structuredCalculationVariableColor: yellow800.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
+
+  selectionColor: blue700.hex,
 
   magicNumberTextColor: dark100.hex,
 

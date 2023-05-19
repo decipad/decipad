@@ -22,6 +22,7 @@ module.exports = {
     'plugin:prettier/recommended',
   ],
   rules: {
+    'require-await': 'off',
     'import/prefer-default-export': 'off',
     'import/extensions': [
       'error',
@@ -61,6 +62,10 @@ module.exports = {
           {
             name: 'fraction.js',
             message: 'Use @decipad/number instead of fraction.js',
+          },
+          {
+            name: 'fast-deep-equal',
+            message: 'Use {deepequal} from @decipad/utils instead of dequal',
           },
         ],
       },

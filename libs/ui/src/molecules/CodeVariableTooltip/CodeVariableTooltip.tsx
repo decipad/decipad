@@ -16,15 +16,18 @@ interface CodeVariableTooltipProps {
   onGoToDefinition?: () => void;
 }
 
+const tooltipDebounceMs = 500;
+
 export const CodeVariableTooltip: FC<CodeVariableTooltipProps> = ({
   variableMissing = false,
   children,
   defBlockId,
   provideDefinitionLink,
   onGoToDefinition = noop,
-}): ReturnType<FC> => {
-  const hasValue = useComputer().getBlockIdResult$.useWithSelector(
-    (result) => result?.result?.value != null,
+}) => {
+  const hasValue = useComputer().getBlockIdResult$.useWithSelectorDebounced(
+    tooltipDebounceMs,
+    (result) => result?.result != null,
     defBlockId
   );
 

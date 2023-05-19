@@ -7,8 +7,9 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import produce from 'immer';
+import produce, { setAutoFreeze } from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
+import { all } from '@decipad/generator-utils';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -18,6 +19,10 @@ import {
 } from '../testUtils';
 import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
+import { ColumnDesc } from './types';
+import { getResultGenerator } from '../utils';
+
+setAutoFreeze(false);
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',
@@ -30,7 +35,9 @@ beforeEach(() => {
   computer = new Computer();
 });
 
-const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
+const computeOnTestComputer = async (
+  req: ComputeRequestWithExternalData
+): Promise<string[]> => {
   const res = await computer.computeRequest(req);
   return simplifyComputeResponse(res);
 };
@@ -404,8 +411,8 @@ describe('tooling data', () => {
     ]);
   });
 
-  it('can get a statement', () => {
-    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
+  it('can get a statement', async () => {
+    await computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
     expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
       type: 'function-call',
@@ -493,6 +500,8 @@ it('getBlockIdResult$', async () => {
     program: getIdentifiedBlocks('123'),
   });
 
+  await timeout(200);
+
   const x = await firstValueFrom(
     computer.getBlockIdResult$
       .observeWithSelector((item) => item?.result?.type.kind, 'block-0')
@@ -578,6 +587,14 @@ describe('can retrieve columns indexed by a table', () => {
   });
 });
 
+const materializeColumnDesc = async (desc: ColumnDesc) => ({
+  ...desc,
+  result: {
+    ...desc.result,
+    value: await all(getResultGenerator(desc.result.value)()),
+  },
+});
+
 it('can list tables and columns', async () => {
   const computer = new Computer({
     initialProgram: getIdentifiedBlocks(
@@ -591,9 +608,11 @@ it('can list tables and columns', async () => {
 
   const columns = computer.getAllColumns$.get();
   const tables = computer.getAllTables$.get();
-  expect(columns).toMatchInlineSnapshot(`
+  expect(await Promise.all(columns.map(materializeColumnDesc)))
+    .toMatchInlineSnapshot(`
     Array [
       Object {
+        "blockId": "block-0_0",
         "columnName": "A",
         "result": Object {
           "type": Object {
@@ -601,6 +620,7 @@ it('can list tables and columns', async () => {
               "kind": "number",
               "unit": null,
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [
@@ -610,12 +630,14 @@ it('can list tables and columns', async () => {
         "tableName": "table",
       },
       Object {
+        "blockId": "block-0_1",
         "columnName": "B",
         "result": Object {
           "type": Object {
             "cellType": Object {
               "kind": "string",
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [

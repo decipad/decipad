@@ -5,7 +5,7 @@ import { Computer, setErrorReporter } from '@decipad/computer';
 import { getNotebook, getURLComponents } from '@decipad/editor-utils';
 import { RPC } from '@mixer/postmessage-rpc';
 import { nanoid } from 'nanoid';
-import { dequal } from 'dequal';
+import { dequal } from '@decipad/utils';
 import { createRPCResponse } from './createResponse';
 import type {
   Observe,
@@ -13,6 +13,7 @@ import type {
   Subscription,
   SubscriptionId,
 } from './types';
+import { materializeImportResult } from './utils/materializeImportResult';
 
 setErrorReporter((err) => {
   console.error('Error caught on computer', err);
@@ -51,7 +52,7 @@ const reply = async (
   } else {
     await rpc.call('notify', {
       subscriptionId,
-      newResponse,
+      newResponse: newResponse && (await materializeImportResult(newResponse)),
     });
   }
 };
@@ -105,7 +106,7 @@ const schedule = (computer: Computer, subscriptionId: SubscriptionId) => {
   if (sub) {
     setTimeout(
       () => tryImportHere(computer, subscriptionId),
-      (sub.params.pollIntervalSeconds || 30) * 1000
+      (sub.params.pollIntervalSeconds || 60) * 1000
     );
   }
 };
@@ -238,7 +239,7 @@ const subscribe = async (params: SubscribeParams) => {
 
 rpc.expose<SubscribeParams>('subscribe', subscribe);
 
-rpc.expose<UnsubscribeParams>('unsubscribe', async ({ subscriptionId }) => {
+rpc.expose<UnsubscribeParams>('unsubscribe', ({ subscriptionId }) => {
   unsubscribe(subscriptionId);
 });
 

@@ -1,3 +1,4 @@
+import stringify from 'json-stringify-safe';
 import * as Y from 'yjs';
 import * as idb from 'lib0/indexeddb';
 import { Observable } from 'lib0/observable';
@@ -9,7 +10,7 @@ export const versionsStoreName = 'versions';
 
 export const PREFERRED_TRIM_SIZE = 500;
 
-export async function fetchUpdates(
+export function fetchUpdates(
   idbPersistence: IndexeddbPersistence
 ): Promise<void> {
   return idbPersistence._mux.push(async () => {
@@ -79,18 +80,19 @@ function getVersionsStore(
   }
 }
 
-async function maybeWithStore<T>(
+function maybeWithStore<T>(
   idbPersistence: IndexeddbPersistence,
   write: boolean,
-  fn: (store: IDBObjectStore) => Promise<T> | void
+  fn: (store: IDBObjectStore) => Promise<T | void>
 ): Promise<T | void> {
   if (idbPersistence._destroyed) {
-    return;
+    return Promise.resolve();
   }
   const store = getUpdatesStore(idbPersistence, write);
   if (store) {
     return fn(store);
   }
+  return Promise.resolve();
 }
 
 export async function storeState(
@@ -230,8 +232,9 @@ export class IndexeddbPersistence extends Observable<string> {
   }
 
   async remove(): Promise<void> {
-    await maybeWithStore(this, true, async (store) => {
+    await maybeWithStore(this, true, (store) => {
       store.clear();
+      return Promise.resolve();
     });
   }
 
@@ -242,7 +245,7 @@ export class IndexeddbPersistence extends Observable<string> {
       version: Buffer.from(Y.encodeStateVector(this.doc)).toString('hex'),
       createdAt: Date.now(),
     };
-    await idb.add(versionsStore, JSON.stringify(version), versionName);
+    await idb.add(versionsStore, stringify(version), versionName);
   }
 
   async sameVersion(versionName: string): Promise<boolean> {

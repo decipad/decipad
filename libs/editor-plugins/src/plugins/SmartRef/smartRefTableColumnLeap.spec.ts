@@ -16,7 +16,7 @@
  * If they don't pass, then surely existing models will break
  */
 
-import { Computer } from '@decipad/computer';
+import { Computer, materializeResult } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import {
   createTPlateEditor,
@@ -324,14 +324,18 @@ const run = async (...elements: MyValue[number][]) => {
   Editor.normalize(editor as BaseEditor, { force: true });
 
   const computer = new Computer();
-  const program = await editorToProgram(editor, computer);
+  const program = await editorToProgram(editor, editor.children, computer);
 
-  computer.pushCompute(program);
+  computer.pushCompute({ program });
   await timeout(0);
 
   const ret = computer.results$.get();
 
-  return Object.values(ret.blockResults).map((r) => r.result ?? r.error);
+  return Promise.all(
+    Object.values(ret.blockResults).map(
+      (r) => (r.result && materializeResult(r.result)) ?? r.error
+    )
+  );
 };
 
 const mkTable = (
