@@ -1,7 +1,6 @@
-
 import { BrowserContext, Page, expect, test } from '@playwright/test';
-import notebookSource from '../__fixtures__/001-notebook.json';
 import stringify from 'json-stringify-safe';
+import notebookSource from '../__fixtures__/001-notebook.json';
 import {
   getPadName,
   navigateToNotebook,
