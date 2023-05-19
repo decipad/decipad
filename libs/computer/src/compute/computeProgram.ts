@@ -150,7 +150,6 @@ export const computeProgram = async (
   }));
 
   for (const [block, result] of zip(program, resultsToCache)) {
-    console.log('caching', block.id, result);
     realm.addToCache(block, result);
   }
   // same here:
