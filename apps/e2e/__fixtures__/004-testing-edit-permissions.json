@@ -1,0 +1,55 @@
+{
+  "children": [
+    {
+      "children": [
+        {
+          "text": "Testing Editable Permissions"
+        }
+      ],
+      "type": "h1",
+      "id": "PwjTEivGTuNctMMbacrR7"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "Unnamed1"
+            }
+          ],
+          "type": "structured_varname",
+          "id": "bD5L0iG_0KQfCA-ky4CqT"
+        },
+        {
+          "children": [
+            {
+              "text": "143 * 3"
+            }
+          ],
+          "type": "code_line_v2_code",
+          "id": "LebfWNlf4Q-0hyQfom11M"
+        }
+      ],
+      "id": "MoLeHD_3Va3--qCW1sPRu",
+      "type": "code_line_v2"
+    },
+    {
+      "children": [
+        {
+          "text": "14 * 3"
+        }
+      ],
+      "id": "nKhK8U_DQ_nBZr8aHZj9S",
+      "type": "code_line"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "suE-IjcFOKn1lpeecMJzr"
+    }
+  ]
+}
