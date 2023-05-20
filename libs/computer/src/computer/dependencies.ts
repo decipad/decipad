@@ -89,7 +89,7 @@ export const dependencies = (
         const column = getIdentifierString(columnRef);
 
         if (table.type === 'ref') {
-          return unique([`${table.args[0]}::${column}`]);
+          return [`${table.args[0]}::${column}`];
         }
 
         // If the table isn't referred to by name try to derive the table
