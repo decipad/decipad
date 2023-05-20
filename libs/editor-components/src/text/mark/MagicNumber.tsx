@@ -56,10 +56,10 @@ export const MagicNumber: PlateComponent = ({
 
   const { editSource, isEditing } = shadow;
 
-  const loadingState =
-    inlineExpEditorVisible ||
-    isEditing ||
-    (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
+  const isLoading = !result || result?.type.kind === 'pending';
+  const hasError = result?.type.kind === 'type-error';
+  const userIsEditing = inlineExpEditorVisible || isEditing;
+  const loadingState = isLoading || (hasError && userIsEditing);
 
   const sourceId = computer.getVarBlockId$.use(exp);
 
