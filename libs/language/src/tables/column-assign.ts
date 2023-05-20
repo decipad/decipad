@@ -50,7 +50,7 @@ export async function evaluateColumnAssign(
   realm: Realm,
   assign: AST.TableColumnAssign
 ): Promise<Value> {
-  const [tableNameAst, tableColAst, expAst] = assign.args;
+  const [tableNameAst, tableColAst, expAst, sortOrder] = assign.args;
 
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(tableColAst);
@@ -68,7 +68,8 @@ export async function evaluateColumnAssign(
     columns,
     expAst,
     tableName,
-    await table.tableRowCount()
+    await table.tableRowCount(),
+    sortOrder
   );
 
   realm.stack.setNamespaced(

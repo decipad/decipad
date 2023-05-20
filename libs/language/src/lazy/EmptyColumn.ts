@@ -13,10 +13,12 @@ import { MinimalTensor } from './types';
  */
 export const EmptyColumn = implementColumnLike(
   class EmptyColumn implements MinimalTensor {
-    _dimensions: Dimension[];
+    readonly _dimensions: Dimension[];
+    readonly sortOrder: number;
 
-    constructor(dimensions: Dimension[]) {
+    constructor(dimensions: Dimension[], sortOrder = 0) {
       this._dimensions = [{ dimensionLength: 0 }, ...dimensions];
+      this.sortOrder = sortOrder;
     }
 
     async dimensions() {

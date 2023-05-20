@@ -62,7 +62,7 @@ export interface FuncDef extends BasicNode {
 
 export interface ColDef extends BasicNode {
   type: 'coldef';
-  args: [colName: string];
+  args: [colName: string, sortOrder?: number];
 }
 
 export interface ColRef extends BasicNode {
@@ -156,12 +156,12 @@ export interface ColumnItems extends BasicNode {
 
 export interface Column extends BasicNode {
   type: 'column';
-  args: [items: ColumnItems, indexName?: GenericIdentifier];
+  args: [items: ColumnItems, indexName?: GenericIdentifier, sortOrder?: number];
 }
 
 export interface TableColumn extends BasicNode {
   type: 'table-column';
-  args: [name: ColDef, column: Expression];
+  args: [name: ColDef, column: Expression, sortOrder?: number];
 }
 
 export interface Table extends BasicNode {
@@ -196,7 +196,12 @@ export interface PropertyAccess extends BasicNode {
 
 export interface TableColumnAssign extends BasicNode {
   type: 'table-column-assign';
-  args: [tableName: TablePartialDef, columnName: ColDef, value: Expression];
+  args: [
+    tableName: TablePartialDef,
+    columnName: ColDef,
+    value: Expression,
+    sortOrder?: number
+  ];
 }
 
 // Matrix stuff

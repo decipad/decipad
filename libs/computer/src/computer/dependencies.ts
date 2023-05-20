@@ -70,7 +70,9 @@ export const dependencies = (
       case 'matrix-matchers':
       case 'range':
       case 'table-column-assign': {
-        return unique(node.args.flatMap(findRefs));
+        return unique(
+          node.args.slice(0, 3).flatMap((n) => findRefs(n as AST.Node))
+        );
       }
       case 'assign':
       case 'table':

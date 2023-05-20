@@ -19,10 +19,12 @@ const LazyAtIndex = implementColumnLike(
   class LazyAtIndex implements MinimalTensor {
     index: number;
     innerHC: ColumnLikeValue;
+    sortOrder: number;
 
-    constructor(innerHC: ColumnLikeValue, index: number) {
+    constructor(innerHC: ColumnLikeValue, index: number, sortOrder = 0) {
       this.innerHC = innerHC;
       this.index = index;
+      this.sortOrder = sortOrder;
     }
 
     async dimensions() {
@@ -41,13 +43,14 @@ const LazyAtIndex = implementColumnLike(
 
 export const createLazyAtIndex = async (
   innerHC: ColumnLikeValue,
-  index: number
+  index: number,
+  sortOrder?: number
 ): Promise<ColumnLikeValue> => {
   const { dimensionLength } = (await innerHC.dimensions())[0];
   if (index < 0 || index >= dimensionLength) {
     throw new Error(`panic: index ${index} out of bounds`);
   }
-  return new LazyAtIndex(innerHC, index);
+  return new LazyAtIndex(innerHC, index, sortOrder);
 };
 
 async function* values(self: ColumnLikeValue, start = 0, end = Infinity) {
@@ -63,6 +66,8 @@ async function* values(self: ColumnLikeValue, start = 0, end = Infinity) {
  */
 export function implementColumnLike<T extends Class<MinimalTensor>>(Cls: T) {
   return class ColumnLikeMixin extends Cls implements ColumnLikeValue {
+    readonly sortOrder = 0;
+
     values(start = 0, end = Infinity): AsyncGenerator<Value> {
       return values(this, start, end);
     }

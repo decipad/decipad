@@ -44,7 +44,8 @@ export const evaluateTableColumn = async (
   tableColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
-  rowCount?: number
+  rowCount?: number,
+  sortOrder?: number
 ): Promise<ColumnLikeValue> => {
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
@@ -55,7 +56,8 @@ export const evaluateTableColumn = async (
       realm,
       tableColumns,
       column,
-      rowCount ?? 1
+      rowCount ?? 1,
+      sortOrder
     );
   }
 
@@ -64,7 +66,8 @@ export const evaluateTableColumn = async (
     realm.getTypeAt(column),
     await evaluate(realm, column),
     indexName,
-    rowCount
+    rowCount,
+    sortOrder
   );
 };
 
@@ -72,7 +75,8 @@ export const evaluateTableColumnIteratively = async (
   realm: Realm,
   otherColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
-  rowCount: number
+  rowCount: number,
+  sortOrder?: number
 ): Promise<ColumnLikeValue> =>
   realm.withPush(async () => {
     const cells = await mapWithPrevious(
@@ -93,7 +97,7 @@ export const evaluateTableColumnIteratively = async (
       }
     );
 
-    return Column.fromValues(cells);
+    return Column.fromValues(cells, undefined, sortOrder);
   });
 
 export const evaluateTable = async (

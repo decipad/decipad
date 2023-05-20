@@ -1,5 +1,6 @@
 import { getDefined } from '@decipad/utils';
 
+import produce from 'immer';
 import type { AST } from '..';
 import { Type, buildType as t, InferError } from '../type';
 import { getIdentifierString, walkAst } from '../utils';
@@ -49,6 +50,7 @@ export async function inferTableColumn(
     columnAst: AST.TableColumnAssign | AST.TableColumn;
     tableName: string;
     columnName: string;
+    sortOrder?: number;
   }
 ): Promise<Type> {
   ctx.stack.createNamespace(tableName, 'function');
@@ -59,7 +61,7 @@ export async function inferTableColumn(
   const exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  const type = await pushTableContext(ctx, tableName, async () => {
+  let type = await pushTableContext(ctx, tableName, async () => {
     if (refersToOtherColumnsByName(exp, otherColumns)) {
       return inferTableColumnPerCell(ctx, otherColumns, exp);
     } else {
@@ -68,6 +70,10 @@ export async function inferTableColumn(
         tableName
       );
     }
+  });
+
+  type = produce(type, (columnType) => {
+    [, , , columnType.sortOrder] = columnAst.args; // sort order from the AST def
   });
 
   linkToAST(columnAst, type);

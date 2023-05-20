@@ -178,9 +178,11 @@ export class Range implements Value {
 
 export class Column implements ColumnLikeValue {
   readonly _values: ReadonlyArray<Value>;
+  readonly sortOrder: number;
 
-  constructor(values: ReadonlyArray<Value>) {
+  constructor(values: ReadonlyArray<Value>, sortOrder = 0) {
     this._values = values;
+    this.sortOrder = sortOrder;
   }
 
   async dimensions() {
@@ -205,20 +207,24 @@ export class Column implements ColumnLikeValue {
    */
   static fromValues(
     values: ReadonlyArray<Value>,
-    innerDimensions?: Dimension[]
+    innerDimensions?: Dimension[],
+    sortOrder = 0
   ): ColumnLikeValue {
     if (values.length === 0) {
       if (innerDimensions) {
         // We can create a column with no values
-        return new EmptyColumn(innerDimensions);
+        return new EmptyColumn(innerDimensions, sortOrder);
       }
       throw new Error('panic: Empty columns are forbidden');
     }
-    return new Column(values);
+    return new Column(values, sortOrder);
   }
 
-  static fromGenerator(gen: ValueGeneratorFunction): ColumnLikeValue {
-    return GeneratorColumn.fromGenerator(gen);
+  static fromGenerator(
+    gen: ValueGeneratorFunction,
+    sortOrder?: number
+  ): ColumnLikeValue {
+    return GeneratorColumn.fromGenerator(gen, sortOrder);
   }
 
   values(start = 0, end = Infinity) {
@@ -248,9 +254,11 @@ export class GeneratorColumn implements ColumnLikeValue {
   private gen: ValueGenerator;
   private memo: undefined | Array<Value>;
   private partialMemo: undefined | boolean;
+  readonly sortOrder: number;
 
-  constructor(gen: ValueGenerator) {
+  constructor(gen: ValueGenerator, sortOrder = 0) {
     this.gen = gen;
+    this.sortOrder = sortOrder;
   }
   indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
   async dimensions(): Promise<Dimension[]> {
@@ -311,9 +319,10 @@ export class GeneratorColumn implements ColumnLikeValue {
   }
 
   static fromGenerator(
-    gen: (start?: number, end?: number) => AsyncGenerator<Value>
+    gen: (start?: number, end?: number) => AsyncGenerator<Value>,
+    sortOrder?: number
   ) {
-    return new GeneratorColumn(gen);
+    return new GeneratorColumn(gen, sortOrder);
   }
 }
 
@@ -322,10 +331,12 @@ export class MappedColumn
   implements ColumnLikeValue
 {
   private sourceColumn: ColumnLikeValue;
+  readonly sortOrder: number;
 
-  constructor(source: ColumnLikeValue, map: number[]) {
+  constructor(source: ColumnLikeValue, map: number[], sortOrder = 0) {
     super(source, map);
     this.sourceColumn = source;
+    this.sortOrder = sortOrder;
   }
 
   async getData(): Promise<Result.OneResult> {
@@ -351,11 +362,13 @@ export class MappedColumn
 
   static fromColumnValueAndMap(
     column: ColumnLikeValue,
-    map: number[]
+    map: number[],
+    sortOrder?: number
   ): MappedColumn {
     return new MappedColumn(
       Column.fromGenerator(columnValueToValueGeneratorFunction(column)),
-      map
+      map,
+      sortOrder
     );
   }
 
@@ -369,10 +382,12 @@ export class FilteredColumn
   implements ColumnLikeValue
 {
   private sourceColumn2: ColumnLikeValue;
+  readonly sortOrder: number;
 
-  constructor(column: ColumnLikeValue, map: boolean[]) {
+  constructor(column: ColumnLikeValue, map: boolean[], sortOrder = 0) {
     super(column, map);
     this.sourceColumn2 = column;
+    this.sortOrder = sortOrder;
   }
 
   async getData(): Promise<Result.OneResult> {
@@ -430,8 +445,10 @@ export class Table implements Value {
   }
 
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
-    const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
-    return new Table(columns, columnNames);
+    const [columnNames, columnValues] = unzip(
+      Array.from(anyMappingToMap(mapping).entries()).sort(sortColumns)
+    );
+    return new Table(columnValues, columnNames);
   }
 
   getColumn(name: string) {
@@ -464,6 +481,10 @@ export class Table implements Value {
     return Table.fromNamedColumns(columns, names);
   }
 }
+
+type ColumnEntry = [string, ColumnLikeValue];
+const sortColumns = (a: ColumnEntry, b: ColumnEntry) =>
+  a[1].sortOrder - b[1].sortOrder;
 
 export const isTableValue = (v: Value | undefined | null): v is Table =>
   v instanceof Table;

@@ -28,11 +28,17 @@ const SwappedDimensions = implementColumnLike(
 
     _dimensions: Dimension[] | undefined;
     dominantDimensionIndex: number;
+    readonly sortOrder: number;
 
-    constructor(unswappedHC: ColumnLikeValue, dominantDimensionIndex: number) {
+    constructor(
+      unswappedHC: ColumnLikeValue,
+      dominantDimensionIndex: number,
+      sortOrder = 0
+    ) {
       this.unswappedHC = unswappedHC;
 
       this.dominantDimensionIndex = dominantDimensionIndex;
+      this.sortOrder = sortOrder;
     }
 
     async dimensions() {
@@ -53,9 +59,14 @@ const SwappedDimensions = implementColumnLike(
 
 export const createSwappedDimensions = async (
   unswappedHC: ColumnLikeValue,
-  dominantDimensionIndex: number
+  dominantDimensionIndex: number,
+  sortOrder?: number
 ): Promise<MinimalTensor & ColumnLikeValue> => {
-  const swapped = new SwappedDimensions(unswappedHC, dominantDimensionIndex);
+  const swapped = new SwappedDimensions(
+    unswappedHC,
+    dominantDimensionIndex,
+    sortOrder
+  );
   swapped.setDimensions(
     chooseFirst(dominantDimensionIndex, await unswappedHC.dimensions())
   );

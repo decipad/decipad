@@ -21,7 +21,8 @@ export const dimSwapTypes = async (dominantIndexName: string, type: Type) => {
 export const dimSwapValues = async (
   dominantIndexName: string,
   type: Type,
-  value: ColumnLikeValue
+  value: ColumnLikeValue,
+  sortOrder?: number
 ): Promise<ColumnLikeValue> => {
   const linear = linearizeType(type).slice(0, -1);
 
@@ -43,6 +44,7 @@ export const dimSwapValues = async (
 
   return createSwappedDimensions(
     getColumnLike(value),
-    indexOfDominantDimension
+    indexOfDominantDimension,
+    sortOrder
   );
 };

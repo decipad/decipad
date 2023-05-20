@@ -43,13 +43,18 @@ export const coerceTableColumnIndices = async (
   type: Type,
   value: ColumnLikeValue | Value,
   indexName: string,
-  tableLength?: number
+  tableLength?: number,
+  sortOrder?: number
 ): Promise<ColumnLikeValue> => {
   if (!isColumnLike(value)) {
-    return Column.fromValues(repeat(value, tableLength ?? 1));
+    return Column.fromValues(
+      repeat(value, tableLength ?? 1),
+      undefined,
+      sortOrder
+    );
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
     return validateLength(
-      await dimSwapValues(indexName, type, value),
+      await dimSwapValues(indexName, type, value, sortOrder),
       tableLength
     );
   } else {
