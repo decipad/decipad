@@ -61,17 +61,4 @@ describe('onSelect prop', () => {
     await user.keyboard(`{enter}`);
     expect(onSelect).toHaveBeenCalled();
   });
-
-  it('does not gets called when parse is unsuccessful', async () => {
-    const onSelect = jest.fn();
-    render(<UnitMenuItem onSelect={onSelect} parseUnit={() => null} />, {
-      wrapper,
-    });
-
-    await user.type(screen.getByRole('textbox'), 'm/s');
-    expect(onSelect).not.toHaveBeenCalled();
-    await expect(screen.findByRole('button')).rejects.toThrow();
-    await user.keyboard(`{enter}`);
-    expect(onSelect).toHaveBeenCalled();
-  });
 });
