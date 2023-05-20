@@ -55,7 +55,7 @@ export const makeContext = ({
 
 const typesToTable: StackNamespaceJoiner<Type> = (tableMapping, indexName) => {
   const [columnNames, columnTypes] = unzip(
-    Array.from(tableMapping.entries()).sort(sortTypeMapEntryBySortOrder)
+    Array.from(tableMapping.entries()).sort(compareTypeMapEntriesBySortOrder)
   );
   return t.table({
     indexName,
@@ -120,5 +120,5 @@ export const logRetrievedFunctionName = (ctx: Context, name: string) => {
 };
 
 type TypeMapEntry = [string, Type];
-const sortTypeMapEntryBySortOrder = (a: TypeMapEntry, b: TypeMapEntry) =>
+const compareTypeMapEntriesBySortOrder = (a: TypeMapEntry, b: TypeMapEntry) =>
   sortTypeBySortOrder(a[1], b[1]);
