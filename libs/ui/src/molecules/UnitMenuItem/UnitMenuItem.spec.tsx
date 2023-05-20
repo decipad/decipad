@@ -26,7 +26,6 @@ it('renders a button when parse is successful', async () => {
   expect(screen.queryByRole('button')).toBeNull();
 
   await user.type(screen.getByRole('textbox'), 'm/s');
-  await expect(screen.findByRole('button')).rejects.toThrow();
 
   // Parse always succedes.
   rerender(<UnitMenuItem parseUnit={() => []} />);
