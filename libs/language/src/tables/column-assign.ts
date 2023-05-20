@@ -13,7 +13,6 @@ export const inferColumnAssign = async (
   ctx: Context,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
-  console.log('inferColumnAssign', assign);
   if (!ctx.stack.isInGlobalScope) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
@@ -53,8 +52,6 @@ export async function evaluateColumnAssign(
 ): Promise<Value> {
   const [tableNameAst, tableColAst, expAst, sortOrder] = assign.args;
 
-  console.log('evaluateColumnAssign sortOrder', sortOrder);
-
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(tableColAst);
 
@@ -74,8 +71,6 @@ export async function evaluateColumnAssign(
     await table.tableRowCount(),
     sortOrder
   );
-
-  console.log('evaluateColumnAssign sortOrder newColumn', newColumn.sortOrder);
 
   realm.stack.setNamespaced(
     [tableName, columnName],
