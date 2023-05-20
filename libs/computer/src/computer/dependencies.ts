@@ -71,7 +71,7 @@ export const dependencies = (
       case 'range':
       case 'table-column-assign': {
         return unique(
-          node.args.slice(0, 3).flatMap((n) => findRefs(n as AST.Node))
+          (node.args.slice(0, 3) as Array<AST.Node>).flatMap(findRefs)
         );
       }
       case 'assign':
