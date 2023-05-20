@@ -118,7 +118,7 @@ function compareToNumber(a: Comparable, b: Comparable): number | bigint {
 
     return lengthComparison;
   }
-  console.log(a, b);
+  console.error(a, b);
   throw new RuntimeError(
     `Don't know how to compare ${a.toString()} (${typeof a}) against ${b.toString()} (${typeof b})`
   );

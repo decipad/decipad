@@ -58,6 +58,7 @@ export const coerceTableColumnIndices = async (
       tableLength
     );
   } else {
+    value.sortOrder = sortOrder;
     return validateLength(value, tableLength);
   }
 };

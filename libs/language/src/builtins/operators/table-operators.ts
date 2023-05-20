@@ -51,6 +51,7 @@ export const tableOperators: { [fname: string]: BuiltinSpec } = {
       [tableType] = [],
       realm
     ): Promise<Value> => {
+      console.log('lookup', { tableOrColumn, tableType });
       const needleVal = await needle.getData();
       const getNeedleIndexAtTable = async (table: Table): Promise<number> => {
         const firstColumn = table.columns[0];

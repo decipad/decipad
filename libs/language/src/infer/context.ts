@@ -1,4 +1,4 @@
-import { AnyMapping, anyMappingToMap, zip } from '@decipad/utils';
+import { AnyMapping, anyMappingToMap, unzip, zip } from '@decipad/utils';
 
 import { AST, ExternalDataMap } from '..';
 import { Type, SerializedType, buildType as t } from '../type';
@@ -10,6 +10,7 @@ import {
   VarGroup,
 } from '../stack';
 import { Result } from '../result';
+import { sortTypeBySortOrder } from '../type/sortTypeBySortOrder';
 
 export interface Context {
   stack: Stack<Type>;
@@ -52,12 +53,16 @@ export const makeContext = ({
   };
 };
 
-const typesToTable: StackNamespaceJoiner<Type> = (tableMapping, indexName) =>
-  t.table({
+const typesToTable: StackNamespaceJoiner<Type> = (tableMapping, indexName) => {
+  const [columnNames, columnTypes] = unzip(
+    Array.from(tableMapping.entries()).sort(sortTypeMapEntryBySortOrder)
+  );
+  return t.table({
     indexName,
-    columnNames: [...tableMapping.keys()],
-    columnTypes: [...tableMapping.values()],
+    columnNames,
+    columnTypes,
   });
+};
 
 const tableToTypes: StackNamespaceSplitter<Type> = (tableMapping) => {
   if (tableMapping.columnNames && tableMapping.columnTypes) {
@@ -113,3 +118,7 @@ export const logRetrievedFunctionName = (ctx: Context, name: string) => {
     ctx.usedNames.push(['', name]);
   }
 };
+
+type TypeMapEntry = [string, Type];
+const sortTypeMapEntryBySortOrder = (a: TypeMapEntry, b: TypeMapEntry) =>
+  sortTypeBySortOrder(a[1], b[1]);

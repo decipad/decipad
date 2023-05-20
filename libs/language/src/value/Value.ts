@@ -178,7 +178,7 @@ export class Range implements Value {
 
 export class Column implements ColumnLikeValue {
   readonly _values: ReadonlyArray<Value>;
-  readonly sortOrder: number;
+  sortOrder: number;
 
   constructor(values: ReadonlyArray<Value>, sortOrder = 0) {
     this._values = values;
@@ -445,9 +445,14 @@ export class Table implements Value {
   }
 
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
+    console.log(
+      'fromMapping',
+      Array.from(anyMappingToMap(mapping).values()).map((v) => v.sortOrder)
+    );
     const [columnNames, columnValues] = unzip(
       Array.from(anyMappingToMap(mapping).entries()).sort(sortColumns)
     );
+    console.log('columns from mapping', { columnNames, columnValues });
     return new Table(columnValues, columnNames);
   }
 
@@ -484,7 +489,7 @@ export class Table implements Value {
 
 type ColumnEntry = [string, ColumnLikeValue];
 const sortColumns = (a: ColumnEntry, b: ColumnEntry) =>
-  a[1].sortOrder - b[1].sortOrder;
+  (a[1].sortOrder ?? 0) - (b[1].sortOrder ?? 0);
 
 export const isTableValue = (v: Value | undefined | null): v is Table =>
   v instanceof Table;

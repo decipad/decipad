@@ -184,15 +184,15 @@ export class DynamodbPersistence extends Observable<string> {
     const mergedSize = () => merged?.length ?? 0;
 
     const pushToDataBase = async () => {
-      console.log(
-        `compaction: will compact ${toDelete.length} records`,
-        toDelete
-      );
       if (toDelete.length > 1) {
+        console.log(
+          `compaction: will compact ${toDelete.length} records`,
+          toDelete
+        );
         await this.storeUpdate(getDefined(merged), 'compaction', true);
         data.docsyncupdates.batchDelete(toDelete);
+        console.log(`compaction: compacted ${toDelete.length} records`);
       }
-      console.log(`compaction: compacted ${toDelete.length} records`);
       merged = undefined;
       toDelete = [];
     };
