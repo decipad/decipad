@@ -30,7 +30,7 @@ import {
 
 // Note: Some of these names were not set, we might need to review this mapping
 const providerTitle = {
-  default: 'Import External Data',
+  default: 'Integrations',
   gsheets: 'Google Sheets',
   mysql: 'MySQL',
   csv: 'CSV',
