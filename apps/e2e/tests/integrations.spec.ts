@@ -28,7 +28,7 @@ test.describe('Import Menu', () => {
       3
     );
 
-    await page.keyboard.type('import');
+    await page.keyboard.type('integrations');
     await keyPress(page, 'Enter');
 
     await snapshot(page as Page, 'Notebook: Import Menu');
