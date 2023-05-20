@@ -69,6 +69,7 @@ export const dependencies = (
       case 'generic-list':
       case 'matrix-matchers':
       case 'range':
+        return unique(node.args.flatMap(findRefs));
       case 'table-column-assign': {
         return unique(
           (node.args.slice(0, 3) as Array<AST.Node>).flatMap(findRefs)
