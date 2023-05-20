@@ -445,14 +445,9 @@ export class Table implements Value {
   }
 
   static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
-    console.log(
-      'fromMapping',
-      Array.from(anyMappingToMap(mapping).values()).map((v) => v.sortOrder)
-    );
     const [columnNames, columnValues] = unzip(
       Array.from(anyMappingToMap(mapping).entries()).sort(sortColumns)
     );
-    console.log('columns from mapping', { columnNames, columnValues });
     return new Table(columnValues, columnNames);
   }
 
