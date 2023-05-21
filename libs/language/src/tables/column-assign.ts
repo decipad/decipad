@@ -44,13 +44,6 @@ export const inferColumnAssign = async (
     return newColumn;
   }
 
-  console.log(
-    'newColumnAtParentIndex',
-    tableName,
-    columnName,
-    newColumnAtParentIndex
-  );
-
   return t.column(newColumn, tableName, newColumnAtParentIndex);
 };
 
