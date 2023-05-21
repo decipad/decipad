@@ -78,8 +78,6 @@ export async function inferTableColumn(
     });
   }
 
-  console.log('columntype .atParentIndex', columnName, type.atParentIndex);
-
   linkToAST(columnAst, type);
 
   if (type.errorCause) {

@@ -85,9 +85,6 @@ export const inferExpression = wrap(
 
         const fromStack = ctx.stack.get(name);
         if (fromStack) {
-          if (fromStack.columnNames) {
-            console.log('fromStack', fromStack);
-          }
           logRetrievedName(ctx, name);
           return sortType(fromStack);
         }

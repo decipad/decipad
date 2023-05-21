@@ -15,7 +15,6 @@ export const sortValue = (type: Type, value: Table): [Type, Table] => {
     return [type, value];
   }
 
-  console.log('columnTypes', columnTypes);
   const sorted = zip(value.columns, columnNames, columnTypes).sort(
     ([, , type1], [, , type2]) =>
       (type1?.atParentIndex ?? 0) - (type2?.atParentIndex ?? 0)
