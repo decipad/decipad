@@ -5,10 +5,10 @@ import {
   Result,
   isTableValue,
   tableValueToTableResultValue,
+  sortValue,
 } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { ComputationRealm } from '../computer/ComputationRealm';
-import { sortValue } from './sortValue';
 
 export const identifiedResultForTable = (
   realm: ComputationRealm,
