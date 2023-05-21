@@ -1,8 +1,27 @@
 import { unzip, zip } from 'lodash';
-import { ColumnLikeValue, Table, Type, isTableValue } from '@decipad/language';
 import produce from 'immer';
+import {
+  Type,
+  ColumnLikeValue,
+  Table,
+  Value,
+  isTableValue,
+} from '@decipad/language';
 
-export const sortValue = (type: Type, value: Table): [Type, Table] => {
+const sortTableByType = (table: Table, type: Type): Table => {
+  const sorted = zip(table.columnNames, table.columns).sort(
+    ([name1], [name2]) =>
+      (type.columnNames?.indexOf(name1 as string) ?? 0) -
+      (type.columnNames?.indexOf(name2 as string) ?? 0)
+  );
+  const [columnNames, columnValues] = unzip(sorted);
+  return Table.fromNamedColumns(
+    columnValues as ColumnLikeValue[],
+    columnNames as string[]
+  );
+};
+
+export const sortValue = <V extends Value>(type: Type, value: V): [Type, V] => {
   // Checking that declaration is a table
   const { columnNames, columnTypes } = type;
   if (
@@ -15,22 +34,24 @@ export const sortValue = (type: Type, value: Table): [Type, Table] => {
     return [type, value];
   }
 
-  const sorted = zip(value.columns, columnNames, columnTypes).sort(
+  const tableValue = sortTableByType(value, type);
+
+  const sorted = zip(tableValue.columns, columnNames, columnTypes).sort(
     ([, , type1], [, , type2]) =>
       (type1?.atParentIndex ?? 0) - (type2?.atParentIndex ?? 0)
   );
   const [columns, newColumnNames, newColumnTypes] = unzip(sorted);
 
-  const tableType = produce(type, (t) => {
+  const columnType = produce(type, (t) => {
     t.columnNames = newColumnNames as string[];
     t.columnTypes = newColumnTypes as Type[];
   });
 
   return [
-    tableType,
+    columnType,
     Table.fromNamedColumns(
       columns as ColumnLikeValue[],
       newColumnNames as string[]
-    ),
+    ) as unknown as V,
   ];
 };
