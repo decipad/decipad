@@ -69,6 +69,7 @@ const tableItemsToTable: StackNamespaceJoiner<Value> = (tableItems) => {
   for (const v of tableItems.values()) {
     if (!isColumnLike(v)) throw new Error('expected column-like');
   }
+  console.log('tableItemsToTable', tableItems);
   return Table.fromMapping(tableItems as Map<string, ColumnLikeValue>);
 };
 
