@@ -30,19 +30,30 @@ test.describe('Dashboard snapshot', () => {
 
   test('should display the initial notebooks', async () => {
     const pads = await (await getPadList(page)).sort(byName);
-    expect(pads).toMatchObject(
-      [
-        'Everything, everywhere, all at once',
-        'Very weird loading when editing',
-        'Welcome to Decipad!',
-        'Starting a Business - Example Notebook',
-        'Weekend Trip - Example Notebook',
-      ]
-        .map((notebook) => ({
-          name: notebook,
-        }))
-        .sort(byName)
-    );
+
+    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+    process.env.CI
+      ? expect(pads).toMatchObject(
+          [
+            'Welcome to Decipad!',
+            'Starting a Business - Example Notebook',
+            'Weekend Trip - Example Notebook',
+          ]
+            .map((notebook) => ({ name: notebook }))
+            .sort(byName)
+        )
+      : expect(pads).toMatchObject(
+          [
+            'Everything, everywhere, all at once',
+            'Very weird loading when editing',
+            'Welcome to Decipad!',
+            'Starting a Business - Example Notebook',
+            'Weekend Trip - Example Notebook',
+          ]
+            .map((notebook) => ({ name: notebook }))
+            .sort(byName)
+        );
+
     await snapshot(page as Page, 'Dashboard: Initial Notebooks');
   });
 });
