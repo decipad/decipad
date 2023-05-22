@@ -339,7 +339,7 @@ const insertSameNodeType = (
       return createStructuredCodeLine({
         id,
         varName: autoVarName,
-        type: isSimpleValue ? 0 : 1,
+        type: isSimpleValue ? 'value' : 'formula',
       });
     }
     case ELEMENT_CODE_LINE:

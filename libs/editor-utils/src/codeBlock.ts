@@ -3,7 +3,11 @@ import { ELEMENT_CODE_LINE_V2, MyEditor } from '@decipad/editor-types';
 import { deleteText, getEditorString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { BaseEditor, Path, Transforms } from 'slate';
-import { createCodeLine, createStructuredCodeLine } from './createCodeLine';
+import {
+  createCodeLine,
+  CreateCodeLineOptions,
+  createStructuredCodeLine,
+} from './createCodeLine';
 import { insertNodes } from './insertNodes';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
@@ -26,7 +30,7 @@ export const insertStructuredCodeLineBelow = ({
   code = '',
   varName,
   select = false,
-  type = 0,
+  type = 'value',
   getAvailableIdentifier,
 }: {
   editor: MyEditor;
@@ -34,7 +38,7 @@ export const insertStructuredCodeLineBelow = ({
   select?: boolean;
   getAvailableIdentifier: Computer['getAvailableIdentifier'];
   code?: string;
-  type?: Number;
+  type?: CreateCodeLineOptions['type'];
   varName?: string;
 }): string => {
   const newId = nanoid();
