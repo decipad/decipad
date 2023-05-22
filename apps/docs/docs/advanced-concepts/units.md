@@ -34,7 +34,7 @@ Decipad supports a wide range of units for various measurements. Here is a list 
 
 The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix) are available in Decipad.
 
-### Length units
+### Length Units
 
 - Mile (`mile`, `mi`) = `1609.344 m` = `1,760 yards`
 - Yard (`yard`, `yd`) = `3 ft`
@@ -46,33 +46,33 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Marathon (`marathon`) = `42195 meters`
 - League (`league`, `lea`) = `4828 meters`
 
-### Typography & Displays
+### Typography & Displays Units
 
 - Point (American, English) (`point`, `pt`) = `1/72.272 inches`
 - Twip (`twip`) = `1/1440 inches`
 - Pica (`pica`) = `12 points`
 
-### Natural Sciences
+### Natural Science Units
 
 - Ångström (`angstrom`, `Å`) = `0.1 nm`
 - Attometre (`attometre`, `am`) = `1×10e−18 m`
 - Fermi (`fermi`, `fm`) = `0.000001 nm`
 - Bohr (`bohr`, `a0`, `a₀`) = `5.29177210903e-11 m`
 
-### Nautical
+### Nautical Units
 
 - Nautical Mile (`nauticalmile`, `nmi`) = `1852 m`
 - Nautical League (`nauticalleague`, `nl`) = `3 nmi`
 - Fathom (`fathom`, `ftm`) = `6 ft`
 
-### Surveyor
+### Surveyor Units
 
 - Furlong (`furlong`, `fur`) = `220 yd`
 - Chain (`chain`, `ch`) = `66 ft`
 - Rod (`rod`, `rd`) = `0.25 chain`
 - Link (`link`, `lnk`) = `7.92 inches`
 
-### Astronomy
+### Astronomy Units
 
 - Astronomical unit (`austronomicalunit`, `au`) = `1.495978707×10e11 m`
 - Light Year (`lightyear`, `ly`) = `9.4607304725808×10e15 m`
@@ -82,14 +82,14 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Light Second (`lightsecond`, `ls`) = `299792458 m`
 - Parsec (`parsec`, `pc`) = `30856775814913700 m`
 
-### Speed units
+### Speed Units
 
 - Kimoleter per hour (`kilometer/hour`)
 - Meter per second (`meter/second`)
 - Mile per hour (`mph`)
 - Knot (`knot`) = `1 nmi/hour` = `1.852 kilometer/hour`
 
-### Area units
+### Area Units
 
 - Square Meter (`squaremeter`, `m2`, `m²`).
 - Square Kilometer (`squarekilometre`, `km2`, `km²`) = `10e6 m2`
@@ -97,16 +97,13 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Square Yard (`squareyard`, `sqyd`) = `9 sqft`
 - Square Foot (`squarefoot`, `sqft`) = `144 sqin`
 - Square Inch (`squareinch`, `sqin`) = `0.00064516 m2`
-
-### Areas
-
 - Barn (`barn`, `b`) = `10e−28 m2`
 - Hectare (`hectare`, `ha`) = `10,000 m2`
 - Are (`are`, `a`) = `100 m2`
 - Acre (`acre`, `ac`) = `4840 sqyd`
 - Barony (`barony`) = `4000 ac`
 
-### Volume units
+### Volume Units
 
 - Cubic Meter (`cubicmeter`, `m3`, `m³`).
 - Liter (`liter`, `l`) = `0.001 m3`
@@ -123,7 +120,7 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Pint (Imperial) (`pint`) = `≡ 1/8 gal`
 - Ounce (Imperial) (`floz`) = `28.4130625×10e−6 m3`
 
-### Cooking
+### Cooking Units
 
 - Cup (Metric) (`cup`) = `250×10e−6 m3`
 - Tea Spoon (Metric) (`teaspoon`, `tsp`) = `5×10e−6 m3`
@@ -131,7 +128,7 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Pinch (Metric) (`pinch`) = `1/16 tsp`
 - Dash (Metric) (`dash`) = `1/2 pinch`
 
-### Pressure units
+### Pressure Units
 
 - Atmosphere (`atmosphere`, `atm`).
 - Pascal (`pascal`, `pa`) = `1/101325 atm`
@@ -139,17 +136,17 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Torr (`torr`, `mmHg`) = `1/760 atm`
 - Pound per square inch(\*) (`psi`) =
 
-### Energy units
+### Energy Units
 
 - Joule (`Joule`, `J`)
 - Calorie (`calorie`, `cal`) = `4.1868 J`
 - Watt hour (`Wh`) = `3600 J`
 
-### Force units
+### Force Units
 
 - Newton (`newton`, `N`).
 
-### Mass units
+### Mass Units
 
 - Gram (`g`, `gr`)
 - Tonne (`tonne`) = `1000 kg`
@@ -158,13 +155,13 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Ounce (Imperial) (`ozav`) = `1⁄16 lbav`
 - Ounce (US food nutrition labelling) (`oz`) = `28 g`
 
-### Temperature units
+### Temperature Units
 
 - Kelvin (`kelvin`, `K`).
 - Celsius (`celsius`, `°c`) = `[K] ≡ [°C] + 273.15`
 - Fahrenheit (`fahrenheit`, `°f`) = `[K] ≡ ([°F] + 459.67) × 5⁄9`
 
-### Time units
+### Time Units
 
 - Second (`second`, `sec`, `s`).
 - Year (`year`, `y`) = `12 months`
@@ -174,20 +171,20 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Hour (`hour`, `h`) = `60 minutes`
 - Minutes (`minute`, `m`) = `60 s`
 
-### Frequency units
+### Frequency Units
 
 - Newton (`hertz`, `Hz`).
 
-### Information units
+### Information Units
 
 - Bit (`bit`)
 - Byte (`byte`)
 
-### Chemistry
+### Chemistry Units
 
 - Mole (`mole`, `mol`).
 
-### Electrical units
+### Electrical Units
 
 - Watt (`watt`, `W`).
 - Current (`ampere`, `A`)
@@ -197,7 +194,7 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 - Siemens (`siemens`)
 - Volt (`volt`, `V`)
 
-### Luminosity
+### Luminosity Units
 
 - Candela (`candela`, `cd`)
 - Lumen (`lumen`, `lm`)
@@ -206,12 +203,12 @@ The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix)
 
 - Lumen (`steraradian`, `sr`)
 
-### Angles
+### Angles Units
 
 - Radians (`radian`, `rad`)
 - Degrees (`degree`, `°`)
 
-### Currencies
+### Currencies Units
 
 - 🇺🇸 United States dollar (`USD`): `$`
 - 🇪🇺 Euro (`EUR`): `€`
