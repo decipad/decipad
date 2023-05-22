@@ -1,4 +1,4 @@
-import produce from 'immer';
+import { produce } from 'immer';
 import moo from 'moo';
 import { getDefined, thro } from '@decipad/utils';
 

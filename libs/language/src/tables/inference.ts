@@ -1,6 +1,5 @@
 import { getDefined } from '@decipad/utils';
-
-import produce from 'immer';
+import { produce } from 'immer';
 import type { AST } from '..';
 import { Type, buildType as t, InferError } from '../type';
 import { getIdentifierString, walkAst } from '../utils';

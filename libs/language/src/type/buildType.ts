@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
 import { getDefined } from '@decipad/utils';
-import produce, { setAutoFreeze } from 'immer';
+import { produce, setAutoFreeze } from 'immer';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';

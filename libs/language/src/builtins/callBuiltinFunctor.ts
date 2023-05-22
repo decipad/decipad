@@ -1,5 +1,5 @@
 import { getOnly } from '@decipad/utils';
-import produce from 'immer';
+import { produce } from 'immer';
 import type { AST, Context } from '..';
 import { Type, buildType as t, InferError, typeIsPending } from '../type';
 import { automapTypes, automapTypesForReducer } from '../dimtools';

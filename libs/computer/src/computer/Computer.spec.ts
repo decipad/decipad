@@ -7,7 +7,7 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import produce, { setAutoFreeze } from 'immer';
+import { produce, setAutoFreeze } from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
 import { getExprRef } from '../exprRefs';

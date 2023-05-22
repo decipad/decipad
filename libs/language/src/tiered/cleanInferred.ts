@@ -1,4 +1,4 @@
-import produce from 'immer';
+import { produce } from 'immer';
 import { singular } from 'pluralize';
 import { Type, Unit } from '../type';
 

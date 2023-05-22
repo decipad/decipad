@@ -8,7 +8,7 @@ import {
   safeNumberForPrecision,
   Unit,
 } from '@decipad/language';
-import produce from 'immer';
+import { produce } from 'immer';
 import pluralize from 'pluralize';
 import {
   formatEdgeCaseNumber,

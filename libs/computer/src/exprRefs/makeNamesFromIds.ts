@@ -6,7 +6,7 @@ import {
   decilang,
 } from '@decipad/language';
 import { memoizePrimitive } from '@decipad/utils';
-import produce, { setAutoFreeze } from 'immer';
+import { produce, setAutoFreeze } from 'immer';
 import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { removeLegacyTableColumnReferences } from './makeNamesFromIdsTechDebt';

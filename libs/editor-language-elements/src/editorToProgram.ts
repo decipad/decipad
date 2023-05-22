@@ -32,5 +32,7 @@ export const editorToProgram = async (
     program.push(...blockResult);
   }
 
+  // console.log(stringify(program, null, '\t'));
+
   return program;
 };
