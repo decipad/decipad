@@ -1,8 +1,9 @@
 import produce from 'immer';
 import DeciNumber, { N, ZERO } from '@decipad/number';
+import { getInstanceof } from '@decipad/utils';
 import { singular } from 'pluralize';
 import { RuntimeError } from '../../interpreter';
-import { getInstanceof, multiplyMultipliers } from '../../utils';
+import { multiplyMultipliers } from '../../utils';
 import { Type } from '../../type';
 import { BuiltinSpec } from '../interfaces';
 import { isTimeSpecificity } from '../../date/index';

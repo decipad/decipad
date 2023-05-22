@@ -1,11 +1,10 @@
 import DeciNumber from '@decipad/number';
 import produce from 'immer';
-import { getDefined } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import { getUnitByName } from './known-units';
 import { expandUnits, contractUnits } from './expand';
 import { Unit } from '../type/unit-type';
 import { normalizeUnits, simplifyUnits } from '../type/units';
-import { zip } from '../utils';
 import { InferError } from '../type';
 import { getImpreciseConversionFactor } from './imprecise-conversions';
 

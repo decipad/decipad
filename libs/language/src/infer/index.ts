@@ -1,5 +1,6 @@
 /* eslint-disable no-await-in-loop */
 import pSeries from 'p-series';
+import { getDefined } from '@decipad/utils';
 import { Writable } from 'utility-types';
 import { AST } from '..';
 import {
@@ -10,7 +11,7 @@ import {
   typeIsPending,
 } from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
-import { getDefined, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import { getDateFromAstForm } from '../date';
 import { expandDirectiveToType } from '../directives';
 import { parseUnit } from '../units';

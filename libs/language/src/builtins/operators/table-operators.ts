@@ -1,4 +1,4 @@
-import { getDefined, dequal } from '@decipad/utils';
+import { getDefined, dequal, getInstanceof, zip } from '@decipad/utils';
 import produce from 'immer';
 import { all, findIndex, map } from '@decipad/generator-utils';
 import { sortMap } from '@decipad/column';
@@ -14,7 +14,6 @@ import {
 } from '../../value';
 import { createConcatenatedColumn } from '../../lazy/ConcatenatedColumn';
 import { buildType as t, Type } from '../../type';
-import { getInstanceof, zip } from '../../utils';
 import { BuiltinSpec } from '../interfaces';
 import { Comparable, compare } from '../../compare';
 import { valueToResultValue } from '../../value/valueToResultValue';

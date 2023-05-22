@@ -1,5 +1,5 @@
 import DeciNumber, { N, ZERO } from '@decipad/number';
-import { lenientZip } from '@decipad/utils';
+import { lenientZip, getDefined } from '@decipad/utils';
 import { produce } from 'immer';
 import type { Type } from '..';
 import pluralize from '../langPluralize';
@@ -9,7 +9,6 @@ import {
   getUnitByName,
   isKnownSymbol,
 } from '../units';
-import { getDefined } from '../utils';
 import type { Unit } from './unit-type';
 import { InferError } from './InferError';
 import { propagatePercentage } from './percentages';

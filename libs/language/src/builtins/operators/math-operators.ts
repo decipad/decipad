@@ -1,10 +1,9 @@
 /* eslint-disable no-underscore-dangle */
 import produce from 'immer';
 import DeciNumber, { N, ZERO, ONE, TWO } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { sort } from '@decipad/column';
 import { RuntimeError, Realm } from '../../interpreter';
-import { getInstanceof } from '../../utils';
 import { InferError, Type, buildType as t } from '../../type';
 import { fromJS, Scalar, Value, isColumnLike, NumberValue } from '../../value';
 import { AST } from '../../parser';

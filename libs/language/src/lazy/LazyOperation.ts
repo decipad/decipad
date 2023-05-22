@@ -1,8 +1,7 @@
 /* eslint-disable no-underscore-dangle */
-import { getDefined } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import { Type } from '..';
 import { isColumnLike, Value } from '../value';
-import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
   Dimension,

@@ -1,6 +1,7 @@
 import { N } from '@decipad/number';
+import { identity } from '@decipad/utils';
 import type { UnitOfMeasure } from './known-units';
-import { identity, invert } from '../utils';
+import { invert } from '../utils';
 
 const N16 = N(16);
 const N26 = N(26);

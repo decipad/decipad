@@ -1,12 +1,13 @@
 /* eslint-disable no-loop-func */
 /* eslint-disable no-await-in-loop */
 import DeciNumber, { min, max, ZERO } from '@decipad/number';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { NumberValue, Value } from '../value';
 import { evaluate, Realm, RuntimeError } from '../interpreter';
 import { AST } from '../parser';
 import { Type, Unit } from '../type';
 import { convertBetweenUnits } from '../units';
-import { getDefined, getIdentifierString, getInstanceof } from '../utils';
+import { getIdentifierString } from '../utils';
 import { predicateSymbols } from './inferTiered';
 import { cleanInferred } from './cleanInferred';
 

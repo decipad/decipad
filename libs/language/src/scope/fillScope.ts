@@ -1,0 +1,41 @@
+import { getDefined } from '@decipad/utils';
+import { AST } from '../parser';
+import { getIdentifierString, isAssignment, isNode } from '../utils';
+import { Scope } from './Scope';
+
+const nodeTypesThatDefineSubScope = new Set<AST.Node['type']>([
+  'table',
+  'function-definition',
+]);
+
+const fillNodeScope = (node: AST.Node, parent: AST.Node): void => {
+  const parentScope = getDefined(parent.scope);
+  if (isAssignment(node)) {
+    const def = node.args[0];
+    const symbol = getIdentifierString(def);
+    parentScope.set(symbol, node);
+  }
+  if (nodeTypesThatDefineSubScope.has(node.type)) {
+    const newScope = new Scope(parentScope);
+    node.scope = newScope;
+  }
+  for (const child of node.args) {
+    if (isNode(child)) {
+      fillNodeScope(child, node);
+    }
+  }
+};
+
+const fillBlockScope = (block: AST.Block, rootScope: Scope): void => {
+  block.scope = rootScope;
+  for (const node of block.args) {
+    fillNodeScope(node, block);
+  }
+};
+
+export const fillScope = (program: AST.Block[]): void => {
+  const rootScope = new Scope();
+  for (const block of program) {
+    fillBlockScope(block, rootScope);
+  }
+};

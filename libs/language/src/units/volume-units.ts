@@ -1,5 +1,6 @@
 import { N } from '@decipad/number';
-import { identity, invert } from '../utils';
+import { identity } from '@decipad/utils';
+import { invert } from '../utils';
 import type { UnitOfMeasure } from './known-units';
 import { oneMile, oneYard, oneFoot, oneInch } from './length-units';
 

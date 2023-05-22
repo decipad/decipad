@@ -8,6 +8,7 @@ export * from './enumerate';
 export * from './first';
 export * from './get-defined';
 export * from './get-defined-promise';
+export * from './getinstanceof';
 export * from './get-only';
 export * from './identity';
 export * from './last';

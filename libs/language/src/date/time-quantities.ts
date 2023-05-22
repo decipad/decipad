@@ -1,8 +1,8 @@
 import { singular } from 'pluralize';
+import { getDefined } from '@decipad/utils';
 import { Time, timeUnitToJSDateUnit, toLuxonUTC, getTimeUnit } from '.';
 import type { Unit } from '..';
 import { RuntimeError } from '../value';
-import { getDefined } from '../utils';
 
 export const addTime = async (
   date: bigint | undefined,

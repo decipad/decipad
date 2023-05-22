@@ -1,8 +1,7 @@
 import stringify from 'json-stringify-safe';
-// If you call this you'll need to rely on the ===
-
+import { getDefined } from '@decipad/utils';
 import { AST } from '..';
-import { getDefined, getIdentifierString } from '../utils';
+import { getIdentifierString } from '../utils';
 import { evaluateStatement } from './evaluate';
 import { Realm } from './Realm';
 import { UnknownValue, Value } from '../value';

@@ -1,6 +1,7 @@
 import { N } from '@decipad/number';
+import { identity } from '@decipad/utils';
 import type { UnitOfMeasure } from './known-units';
-import { identity, invert } from '../utils';
+import { invert } from '../utils';
 
 const N_760 = N(760);
 const N_1E3 = N(1e3);

@@ -1,5 +1,5 @@
 import { N } from '@decipad/number';
-import { identity } from '../utils';
+import { identity } from '@decipad/utils';
 import type { UnitOfMeasure } from './known-units';
 
 export const units: UnitOfMeasure[] = [

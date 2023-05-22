@@ -1,5 +1,5 @@
 import DeciNumber, { N, ONE } from '@decipad/number';
-import type { Class } from 'utility-types';
+import { getDefined } from '@decipad/utils';
 import type { AST } from '../parser';
 import { Unit } from '../type';
 
@@ -331,55 +331,6 @@ export const getIdentifierString = (node: AST.Identifier): string => {
 
 export type ErrorMessage = string | (() => string);
 
-export const getDefined = <T>(
-  anything: T | null | undefined,
-  message: ErrorMessage = 'getDefined did not expect null or undefined'
-): T => {
-  if (anything == null) {
-    throw new Error(
-      `panic: ${typeof message === 'function' ? message() : message}`
-    );
-  } else {
-    return anything;
-  }
-};
-
-export const getInstanceof = <T>(
-  thing: T | unknown,
-  cls: Class<T>,
-  message?: string
-): T => {
-  if (thing instanceof cls) {
-    return thing as T;
-  } else {
-    throw new Error(
-      `panic: ${
-        message ??
-        `getInstanceof expected an instance of ${
-          cls?.name ?? 'a specific class'
-        } and got ${
-          (thing as { constructor: { name: string } })?.constructor?.name
-        }`
-      }`
-    );
-  }
-};
-
-export const zip = <K, V>(keys: K[], values: V[]): [K, V][] => {
-  if (keys.length !== values.length) {
-    throw new Error('panic: cannot zip arrays of different lengths');
-  }
-
-  const out = [];
-
-  for (let i = 0; i < keys.length; i++) {
-    const pair: [K, V] = [keys[i], values[i]];
-    out.push(pair);
-  }
-
-  return out;
-};
-
 /** Filter two same-length arrays. Calls `filterFn` with each pair. */
 export const filterUnzipped = <K, V>(
   keys: K[],
@@ -424,10 +375,6 @@ export function equalOrUndefined<T>(
     return true;
   }
   return a === b;
-}
-
-export function identity<T>(o: T): T {
-  return o;
 }
 
 export function invert(

@@ -1,6 +1,7 @@
+import { getDefined } from '@decipad/utils';
 import { AST } from '..';
 import { callBuiltin } from '../builtins';
-import { getOfType, getDefined, getIdentifierString } from '../utils';
+import { getOfType, getIdentifierString } from '../utils';
 
 import { Realm } from './Realm';
 import { NumberValue } from '../value';

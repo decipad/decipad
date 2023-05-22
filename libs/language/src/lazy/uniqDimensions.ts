@@ -1,5 +1,5 @@
+import { zip } from '@decipad/utils';
 import { isColumnLike } from '../value';
-import { zip } from '../utils';
 import type { Dimension, DimensionId } from './types';
 import type { HypercubeArg } from './LazyOperation';
 

@@ -1,9 +1,10 @@
 export function getDefined<T>(
   o: T | null | undefined | void,
-  message = 'is not defined'
+  message: string | (() => string) = 'is not defined'
 ): T {
   if (o == null) {
-    throw new TypeError(message);
+    const m = typeof message === 'function' ? message() : message;
+    throw new TypeError(m);
   }
   return o;
 }

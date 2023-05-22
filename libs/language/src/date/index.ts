@@ -1,8 +1,9 @@
 import { singular } from 'pluralize';
 import { DateTime } from 'luxon';
 import DeciNumber, { N } from '@decipad/number';
+import { getDefined } from '@decipad/utils';
 import { AST, Unit } from '..';
-import { n, pairwise, getDefined } from '../utils';
+import { n, pairwise } from '../utils';
 import { DateValue } from '../value';
 import * as Time from './time-types';
 

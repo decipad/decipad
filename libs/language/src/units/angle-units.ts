@@ -1,5 +1,6 @@
 import DeciNumber, { N } from '@decipad/number';
-import { identity, invert } from '../utils';
+import { identity } from '@decipad/utils';
+import { invert } from '../utils';
 import type { UnitOfMeasure } from './known-units';
 
 const PI = N(3141592653589793, 10 ** 15);

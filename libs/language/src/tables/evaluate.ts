@@ -1,14 +1,9 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
 import { Column, ColumnLikeValue, Row, Scalar, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
-import {
-  walkAst,
-  getIdentifierString,
-  isExpression,
-  getInstanceof,
-} from '../utils';
+import { walkAst, getIdentifierString, isExpression } from '../utils';
 import { Realm, evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';

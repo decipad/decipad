@@ -1,8 +1,7 @@
-import { getDefined } from '@decipad/utils';
+import { getDefined, zip } from '@decipad/utils';
 import type { Type } from '..';
 import { NumberValue, Value } from '../value';
 import { expandUnits, contractUnits } from './expand';
-import { zip } from '../utils';
 import { automapValues } from '../dimtools';
 
 async function autoconvertArgument(value: Value, type: Type): Promise<Value> {

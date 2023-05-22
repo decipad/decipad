@@ -1,6 +1,7 @@
 import { N } from '@decipad/number';
+import { identity } from '@decipad/utils';
 import type { UnitOfMeasure } from './known-units';
-import { identity, invert } from '../utils';
+import { invert } from '../utils';
 
 export const oneInch = N(254, 10 ** 4);
 export const oneFoot = oneInch.mul(N(12));

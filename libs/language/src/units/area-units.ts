@@ -1,6 +1,7 @@
 import { N } from '@decipad/number';
+import { identity } from '@decipad/utils';
 import type { UnitOfMeasure } from './known-units';
-import { identity, invert } from '../utils';
+import { invert } from '../utils';
 import { oneMile, oneYard, oneFoot, oneInch } from './length-units';
 
 const oneAcre = N(40_468_564_224);
