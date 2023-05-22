@@ -1,6 +1,8 @@
 // Accumulate values into a list by consuming an async iterable.
 
-import { ColumnLikeValue, Value } from '../value';
+import { getDefined } from '@decipad/utils';
+import { AST } from '..';
+import { Value, getColumnLike } from '../value';
 import { Realm } from './Realm';
 
 export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
@@ -9,7 +11,7 @@ export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
 // Manages realm.previousValue too.
 export const mapWithPrevious = async (
   realm: Realm,
-  otherColumns: Map<string, ColumnLikeValue>,
+  otherColumns: Map<string, AST.TableColumn>,
   iter: () => AsyncIterable<Value>
 ) => {
   const ret: Value[] = [];
@@ -22,8 +24,9 @@ export const mapWithPrevious = async (
   for await (const result of iter()) {
     const previousRow = new Map<string | symbol, Value>();
     await Promise.all(
-      [...otherColumns.entries()].map(async ([key, value]) => {
-        const v = await value.atIndex(ret.length);
+      [...otherColumns.entries()].map(async ([key, column]) => {
+        const columnValue = getColumnLike(getDefined(column.value));
+        const v = await columnValue.atIndex(ret.length);
         if (v != null) {
           previousRow.set(key, v);
         }

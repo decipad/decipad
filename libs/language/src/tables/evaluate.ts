@@ -37,7 +37,7 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
 
 export const evaluateTableColumn = async (
   realm: Realm,
-  tableColumns: Map<string, ColumnLikeValue>,
+  tableColumns: Map<string, AST.TableColumn>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
@@ -66,37 +66,34 @@ export const evaluateTableColumn = async (
 
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
-  otherColumns: Map<string, ColumnLikeValue>,
+  otherColumns: Map<string, AST.TableColumn>,
   column: AST.Expression,
   rowCount: number
-): Promise<ColumnLikeValue> =>
-  realm.withPush(async () => {
-    const cells = await mapWithPrevious(
-      realm,
-      otherColumns,
-      async function* mapper() {
-        for (let index = 0; index < rowCount; index++) {
-          // Make other cells available
-          for (const [otherColName, otherCol] of otherColumns) {
-            // eslint-disable-next-line no-await-in-loop
-            realm.stack.set(otherColName, await otherCol.atIndex(index));
-          }
-          // make ordinal references available
-          realm.stack.set('first', Scalar.fromValue(index === 0));
-          // eslint-disable-next-line no-await-in-loop
-          yield evaluate(realm, column);
-        }
-      }
-    );
+): Promise<ColumnLikeValue> => {
+  const scope = getDefined(column.scope);
+  const cells = await mapWithPrevious(
+    realm,
+    otherColumns,
+    async function* mapper() {
+      for (let index = 0; index < rowCount; index++) {
+        // Make other cells available
 
-    return Column.fromValues(cells);
-  });
+        // make ordinal references available
+        scope.setValue('first', Scalar.fromValue(index === 0));
+        // eslint-disable-next-line no-await-in-loop
+        yield evaluate(realm, column);
+      }
+    }
+  );
+
+  return Column.fromValues(cells);
+};
 
 export const evaluateTable = async (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {
-  const tableColumns = new Map<string, ColumnLikeValue>();
+  const tableColumns = new Map<string, AST.TableColumn>();
   const {
     args: [, ...items],
   } = table;
@@ -105,7 +102,7 @@ export const evaluateTable = async (
 
   let tableLength: number | undefined;
 
-  const columns: Array<[string, ColumnLikeValue]> = [];
+  const columnValues: Array<[string, ColumnLikeValue]> = [];
 
   for (const item of items) {
     if (item.type === 'table-column') {
@@ -126,15 +123,15 @@ export const evaluateTable = async (
         tableLength
       );
 
-      // eslint-disable-next-line no-await-in-loop
-      columns.push([colName, columnData]);
+      columnValues.push([colName, columnData]);
+      tableColumns.set(colName, item);
     } else {
       throw new Error('panic: unreachable');
     }
   }
 
   const tableType = getDefined(table.inferredType);
-  return sortValue(tableType, Table.fromMapping(new Map(columns)))[1];
+  return sortValue(tableType, Table.fromMapping(new Map(columnValues)))[1];
 };
 
 export const getProperty = (object: Value, property: string): Value => {

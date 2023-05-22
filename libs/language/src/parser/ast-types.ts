@@ -1,13 +1,14 @@
 import DeciNumber from '@decipad/number';
-import { Time, Type } from '..';
+import { Time, Type, Value } from '..';
 import { Scope } from '../scope';
 
 interface BasicNode {
   cacheKey?: string;
   start?: Pos;
   end?: Pos;
-  inferredType?: Type;
   scope?: Scope;
+  inferredType?: Type;
+  value?: Value;
 }
 
 export interface Pos {
