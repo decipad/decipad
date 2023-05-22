@@ -109,6 +109,7 @@ export const JavaScriptBlock: PlateComponent = ({
   }, []);
 
   // Load the latest result from element to the block variable
+  // Or change the name when varname changes.
   useEffect(() => {
     try {
       const result = Buffer.from(element.codeResult, 'base64').toString();
@@ -120,7 +121,7 @@ export const JavaScriptBlock: PlateComponent = ({
     }
     // We don't want to change when element.codeResult changes, as this would result in double evaluation
     // eslint-disable-next-line
-  }, [computer, element.id]);
+  }, [computer, element.id, element.varName]);
 
   useEffect(() => {
     mutateCode(code);
