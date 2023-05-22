@@ -192,6 +192,12 @@ export const HelpMenu = ({
   const [open, setOpen] = useState(false);
   const isDynamicSidebarEnabled = isFlagEnabled('DYNAMIC_SIDEBAR');
 
+  let position = 16;
+
+  if (isDynamicSidebarEnabled && location.pathname.includes('/n/')) {
+    position += 400;
+  }
+
   return (
     <MenuList
       root
@@ -207,15 +213,7 @@ export const HelpMenu = ({
         setOpen(!open);
       }}
       trigger={
-        <div
-          css={[
-            helpMenuStyles,
-            hideOnPrint,
-            !location.pathname.includes('/n/') || !isDynamicSidebarEnabled
-              ? { right: '16px' }
-              : { right: '416px' },
-          ]}
-        >
+        <div css={[helpMenuStyles, hideOnPrint, { right: position }]}>
           <HelpButton />
         </div>
       }
