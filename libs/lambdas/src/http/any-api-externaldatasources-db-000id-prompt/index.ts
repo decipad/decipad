@@ -7,9 +7,10 @@ import { getAuthenticatedUser } from '@decipad/services/authentication';
 import handle from '../handle';
 import { ExternalDataSourceRecord } from '../../types';
 import { Configuration, OpenAIApi } from 'openai';
+import { thirdParty } from '@decipad/config';
 
 const configuration = new Configuration({
-  apiKey: process.env.OPENAI_API_KEY,
+  apiKey: thirdParty().openai.apiKey,
 });
 
 const openai = new OpenAIApi(configuration);
