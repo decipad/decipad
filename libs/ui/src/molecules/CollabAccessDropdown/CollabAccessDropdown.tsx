@@ -105,8 +105,8 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
           <div css={dropdownDisabledItemStyles}>
             <p css={dangerOptionStyles}>Remove Collaborator</p>
             <p css={dropDownItemStyles}>
-              This collaborator is in your workspace. Create new workspace for
-              private notebooks.
+              We're in beta. All notebooks are visible to all workspace members
+              by default.
             </p>
           </div>
         </MenuItem>
