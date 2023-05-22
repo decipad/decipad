@@ -118,8 +118,9 @@ export const NotebookAvatars = ({
 
   useWindowListener('click', showInvitePopup ? handleClickOutside : noop);
 
-  const nonAdminUsers = usersWithAccess?.filter(
-    (user) => user.permission !== 'ADMIN'
+  const notebookPopupUsers = uniqBy(
+    [...usersWithAccess, ...usersFromTeam],
+    (access) => access.user.id
   );
 
   return (
@@ -184,7 +185,7 @@ export const NotebookAvatars = ({
       {showInvitePopup && (
         <div className="notebook-invitation-popup" css={popupWrapperStyles}>
           <NotebookInvitationPopUp
-            usersWithAccess={nonAdminUsers}
+            usersWithAccess={notebookPopupUsers}
             {...sharingProps}
           />
         </div>

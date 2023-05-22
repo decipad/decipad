@@ -141,7 +141,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
 
             <CollabAccessDropdown
               currentPermission={permission}
-              isActivatedAccount={!!user.onboarded}
+              isActivatedAccount={true}
               onRemove={() => onRemoveCollaborator(user.id)}
               onChange={(newPerm) => onChangePermission(user.id, newPerm)}
             />
