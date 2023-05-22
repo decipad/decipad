@@ -6,11 +6,13 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
-import { useNodePath } from '@decipad/editor-hooks';
+import { InputField } from '@decipad/ui';
+import { useNodePath, useNodeText } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
 import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
 import { Range } from 'slate';
+import { useState } from 'react';
 import { ReactEditor } from 'slate-react';
 import { useEditorChange } from '@decipad/editor-hooks';
 import { DraggableBlock } from '../block-management';
@@ -37,6 +39,25 @@ export const Paragraph: PlateComponent = ({
   if (!element) {
     throw new Error('Paragraph is not a leaf');
   }
+  const [prompt, setPrompt] = useState('');
+  const paragraph = useNodeText(element);
+
+  const handleSubmit = () => {
+    // Send id and prompt off to some endpoint
+    fetch(`/api/ai/rewrite-paragraph/`, {
+      body: JSON.stringify({ prompt, paragraph }),
+      method: 'POST',
+    })
+      .then((res) => {
+        return res.json();
+      })
+      .then((json) => {
+        console.log(json);
+      })
+      .catch((err) => {
+        console.log('ERROR', err);
+      });
+  };
   const readOnly = useIsEditorReadOnly();
 
   // Performance improvement as opposed to use something like `useTEditorState()`.
@@ -73,6 +94,15 @@ export const Paragraph: PlateComponent = ({
       {...turnIntoProps}
       {...attributes}
     >
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+        contentEditable={false}
+      >
+        <InputField type="text" value={prompt} onChange={(s) => setPrompt(s)} />
+      </form>
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
     </DraggableBlock>
   );
