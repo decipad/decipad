@@ -9,7 +9,7 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
   tooltip = true,
-  variant,
+  variant = 'block',
 }) => {
   const computer = useComputer();
 
