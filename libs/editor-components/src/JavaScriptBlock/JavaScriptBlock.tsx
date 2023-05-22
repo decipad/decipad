@@ -99,6 +99,20 @@ export const JavaScriptBlock: PlateComponent = ({
     setErrorExecution('');
   }, []);
 
+  // Load the latest result from element to the block variable
+  useEffect(() => {
+    try {
+      const result = Buffer.from(element.codeResult, 'base64').toString();
+      const parsedResult = importFromUnknownJson(JSON.parse(result), {});
+      pushResultToComputer(computer, element.id, 'jsblocky', parsedResult);
+    } catch (e) {
+      // Unable to parse latest result.
+      console.error(e);
+    }
+    // We don't want to change when element.codeResult changes, as this would result in double evaluation
+    // eslint-disable-next-line
+  }, [computer, element.id]);
+
   useEffect(() => {
     mutateCode(code);
   }, [code, mutateCode]);
