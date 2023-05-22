@@ -1,7 +1,6 @@
 import { zip, getDefined } from '@decipad/utils';
 import { isColumnLike, ColumnLikeValue, Table, Value } from '../value';
 import type { AST, ExternalDataMap, Context } from '..';
-import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
 import { ExpressionCache } from '../expression-cache';
 
 // The name "realm" comes from V8.
@@ -9,7 +8,6 @@ import { ExpressionCache } from '../expression-cache';
 // contains a stack of variables and a map of
 // function names to AST.FunctionDefinition.
 export class Realm {
-  stack = new Stack<Value>(undefined, tableItemsToTable, tableToTableItems);
   functions = new Map<string, AST.FunctionDefinition>();
   previousRow: Map<string | symbol, Value> | null = null;
   inferContext: Context;
