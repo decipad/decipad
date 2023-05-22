@@ -19,7 +19,9 @@ const fillNodeScope = (node: AST.Node, parent: AST.Node): void => {
   if (isAssignment(node)) {
     const def = node.args[0];
     const symbol = getIdentifierString(def);
-    parentScope.set(symbol, node);
+    if (!parentScope.has(symbol)) {
+      parentScope.set(symbol, node);
+    }
   }
   if (nodeTypesThatDefineSubScope.has(node.type)) {
     const newScope = new Scope(parentScope);

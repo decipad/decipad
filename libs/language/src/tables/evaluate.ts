@@ -56,7 +56,7 @@ export const evaluateTableColumn = async (
 
   // Evaluate the column as a whole
   return coerceTableColumnIndices(
-    realm.getTypeAt(column),
+    getDefined(column.inferredType),
     await evaluate(realm, column),
     indexName,
     rowCount
@@ -97,59 +97,42 @@ export const evaluateTable = async (
 ): Promise<Table> => {
   const tableColumns = new Map<string, ColumnLikeValue>();
   const {
-    args: [tName, ...items],
+    args: [, ...items],
   } = table;
 
-  const tableName = getIdentifierString(tName);
-  const indexName = getDefined(realm.getTypeAt(table).indexName);
-
-  realm.stack.createNamespace(tableName, 'function');
+  const indexName = getDefined(getDefined(table.inferredType).indexName);
 
   let tableLength: number | undefined;
-  return realm.withPush(async () => {
-    const addColumn = async (name: string, value: ColumnLikeValue) => {
-      tableLength ??= await value.rowCount();
 
-      tableColumns.set(name, value);
-      realm.stack.setNamespaced(
-        [tableName, name],
-        value,
-        'function',
-        realm.statementId
-      );
-    };
+  const columns: Array<[string, ColumnLikeValue]> = [];
 
-    for (const item of items) {
-      if (item.type === 'table-column') {
-        const [def, column] = item.args;
-        const colName = getIdentifierString(def);
+  for (const item of items) {
+    if (item.type === 'table-column') {
+      const [def, column] = item.args;
+      const colName = getIdentifierString(def);
 
-        if (!shouldEvaluate(realm, tableName, colName)) {
-          // Avoid differing type and value
-          continue;
-        }
-
-        // eslint-disable-next-line no-await-in-loop
-        const columnData = await evaluateTableColumn(
-          realm,
-          tableColumns,
-          column,
-          indexName,
-          tableLength
-        );
-
-        // eslint-disable-next-line no-await-in-loop
-        await addColumn(colName, columnData);
-      } else {
-        throw new Error('panic: unreachable');
+      if (!shouldEvaluate(def)) {
+        // Avoid differing type and value
+        continue;
       }
-    }
 
-    return getInstanceof(
-      getDefined(realm.stack.get(tableName, 'function')),
-      Table
-    );
-  });
+      // eslint-disable-next-line no-await-in-loop
+      const columnData = await evaluateTableColumn(
+        realm,
+        tableColumns,
+        column,
+        indexName,
+        tableLength
+      );
+
+      // eslint-disable-next-line no-await-in-loop
+      columns.push([colName, columnData]);
+    } else {
+      throw new Error('panic: unreachable');
+    }
+  }
+
+  return Table.fromMapping(new Map(columns));
 };
 
 export const getProperty = (object: Value, property: string): Value => {

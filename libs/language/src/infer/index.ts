@@ -66,6 +66,7 @@ export const inferExpression = wrap(
   // exhaustive switch
   // eslint-disable-next-line consistent-return
   async (ctx: Context, expr: Writable<AST.Expression>): Promise<Type> => {
+    const scope = getDefined(expr.scope);
     switch (expr.type) {
       case 'noop': {
         return t.nothing();
@@ -83,10 +84,10 @@ export const inferExpression = wrap(
           return c.type;
         }
 
-        const fromStack = ctx.stack.get(name);
-        if (fromStack) {
+        const fromScope = scope.get(name);
+        if (fromScope && scope.isRoot()) {
           logRetrievedName(ctx, name);
-          return fromStack;
+          return getDefined(fromScope.inferredType);
         }
 
         // create a unit with the name of the ref
@@ -258,12 +259,12 @@ const inferStatementInternal = wrap(
         const varName = getIdentifierString(nName);
 
         const constant = getConstantByName(varName);
+        const scope = getDefined(statement.scope);
         const type =
-          constant || ctx.stack.has(varName, 'function')
+          constant || (scope.has(varName) && scope.get(varName) !== statement)
             ? t.impossible(InferError.duplicatedName(varName))
             : await inferExpression(ctx, nValue);
 
-        ctx.stack.set(varName, type, 'function', ctx.statementId);
         return type;
       }
       case 'table': {

@@ -13,7 +13,8 @@ export const inferColumnAssign = async (
   ctx: Context,
   assign: AST.TableColumnAssign
 ): Promise<Type> => {
-  if (!ctx.stack.isInGlobalScope) {
+  const scope = getDefined(assign.scope);
+  if (!scope.isRoot()) {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
@@ -21,13 +22,13 @@ export const inferColumnAssign = async (
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
 
-  const table = await ctx.stack.get(tableName)?.isTable();
+  const table = await scope.get(tableName)?.inferredType?.isTable();
 
   if (table == null || table?.errorCause) {
     return table ?? t.impossible(InferError.missingVariable(tableName));
   }
 
-  if (ctx.stack.hasNamespaced([tableName, columnName], 'function')) {
+  if (scope.has(columnName) && scope.get(columnName) !== assign) {
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 
@@ -36,7 +37,6 @@ export const inferColumnAssign = async (
   const newColumn = await inferTableColumn(ctx, {
     columnAst: assign,
     tableName,
-    columnName,
   });
 
   if (newColumn.errorCause) {
@@ -59,7 +59,9 @@ export async function evaluateColumnAssign(
     return UnknownValue;
   }
 
-  const table = getInstanceof(getDefined(realm.stack.get(tableName)), Table);
+  const scope = getDefined(assign.scope);
+
+  const table = getInstanceof(getDefined(scope.get(tableName)), Table);
 
   const columns = new Map(zip(table.columnNames, table.columns));
 
@@ -71,14 +73,5 @@ export async function evaluateColumnAssign(
     await table.tableRowCount()
   );
 
-  realm.stack.setNamespaced(
-    [tableName, columnName],
-    newColumn,
-    'function',
-    realm.statementId
-  );
-
-  return getDefined(
-    realm.stack.getNamespaced([tableName, columnName], 'function')
-  );
+  return newColumn;
 }
