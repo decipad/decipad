@@ -2,7 +2,6 @@ import { AST } from '..';
 import { inferStatement, makeContext } from '../infer';
 import { table, col, n, c, l, r } from '../utils';
 import { buildType as t } from '../type';
-import { objectToMap } from '../testUtils';
 import { inferTable, inferTableColumnPerCell } from './inference';
 
 const nilCtx = makeContext({
@@ -48,11 +47,7 @@ it('forbids tables inside functions', async () => {
 
 describe('table with formulae', () => {
   const testComputed = async (expression: AST.Expression) =>
-    inferTableColumnPerCell(
-      makeContext(),
-      objectToMap({ OtherColumn: t.number() }),
-      expression
-    );
+    inferTableColumnPerCell(makeContext(), expression);
 
   it('can run a formula', async () => {
     expect(await testComputed(l('a string'))).toEqual(t.string());
