@@ -19,7 +19,7 @@ export async function inferMatrixRef(
 ): Promise<Type> {
   const [varExp, matchersExp] = ref.args;
 
-  const variable = await inferVariable(context, getIdentifierString(varExp));
+  const variable = await inferVariable(ref, getIdentifierString(varExp));
   const matchers = await inferMatchers(context, matchersExp);
 
   // pending is contagious
@@ -40,7 +40,7 @@ export async function evaluateMatrixRef(
   } = ref;
 
   // variable[dimname == needle]
-  const variable = evaluateVariable(realm, getIdentifierString(varName));
+  const variable = evaluateVariable(ref, getIdentifierString(varName));
   const [, matches] = await matchTargets(realm.inferContext, realm, matchers);
 
   // Let's run the matcher against every item in Column
@@ -64,9 +64,9 @@ export async function inferMatrixAssign(
 
   const dimension = await (needle == null
     ? // Variable[DimName] = ...
-      inferVariable(context, dimName)
+      inferVariable(assign, dimName)
     : // variable[dimname == needle] = ...
-      inferVariable(context, varName, dimName));
+      inferVariable(assign, varName, dimName));
 
   let newMatrix: Type;
   if (needle == null) {
@@ -84,7 +84,6 @@ export async function inferMatrixAssign(
     ).mapType(async (newMatrix) => dimension.sameAs(newMatrix));
   }
 
-  context.stack.set(varName, newMatrix, 'function', context.statementId);
   return newMatrix;
 }
 
@@ -101,12 +100,9 @@ export async function evaluateMatrixAssign(
   const dimension =
     needle == null
       ? // Variable[DimName] = ...
-        evaluateVariable(realm, dimName)
+        evaluateVariable(assign, dimName)
       : // variable[dimname == needle] = ...
-        evaluateVariable(realm, varName);
+        evaluateVariable(assign, varName);
 
-  const newColumn = await evaluateMultidimAssignment(realm, assign, dimension);
-
-  realm.stack.set(varName, newColumn, 'function', realm.statementId);
-  return newColumn;
+  return evaluateMultidimAssignment(realm, assign, dimension);
 }

@@ -4,7 +4,7 @@ import { Value } from '../value';
 export type SymbolMap = Map<string, AST.Node>;
 
 export class Scope {
-  private parent?: Scope;
+  parent?: Scope;
   private symbolToNode = new Map<string, AST.Node>();
   private symbolToValue = new Map<string, Value>();
 

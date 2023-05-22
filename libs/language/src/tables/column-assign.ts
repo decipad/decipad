@@ -1,4 +1,4 @@
-import { zip, getDefined, getInstanceof } from '@decipad/utils';
+import { getDefined, getInstanceof } from '@decipad/utils';
 import { AST } from '..';
 import { Context } from '../infer';
 import { buildType as t, InferError, Type } from '../type';
@@ -18,7 +18,7 @@ export const inferColumnAssign = async (
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
-  const [tableNameAst, colNameAst, , sortOrder] = assign.args;
+  const [tableNameAst, colNameAst] = assign.args;
   const tableName = getIdentifierString(tableNameAst);
   const columnName = getIdentifierString(colNameAst);
 
@@ -32,8 +32,7 @@ export const inferColumnAssign = async (
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 
-  const newColumnAtParentIndex =
-    sortOrder ?? getDefined(table.columnNames).length;
+  const newColumnAtParentIndex = getDefined(table.columnNames).length;
 
   const newColumn = await inferTableColumn(ctx, {
     columnAst: assign,
@@ -54,17 +53,24 @@ export async function evaluateColumnAssign(
   const [tableNameAst, tableColAst, expAst] = assign.args;
 
   const tableName = getIdentifierString(tableNameAst);
-  const columnName = getIdentifierString(tableColAst);
 
-  if (!shouldEvaluate(realm, tableName, columnName)) {
+  if (!shouldEvaluate(tableColAst)) {
     return UnknownValue;
   }
 
-  const scope = getDefined(assign.scope);
+  const parentScope = getDefined(assign.scope?.parent);
 
-  const table = getInstanceof(getDefined(scope.get(tableName)), Table);
+  const tableNode = getDefined(parentScope.get(tableName));
+  const table = getInstanceof(tableNode.value, Table);
 
-  const columns = new Map(zip(table.columnNames, table.columns));
+  const tableScope = getDefined(assign.scope);
+
+  const columns = new Map(
+    Array.from(tableScope.getAllWithNoRecursion().entries()).filter(
+      ([, node]) =>
+        node.type === 'table-column' || node.type === 'table-column-assign'
+    ) as Array<[string, AST.TableColumn | AST.TableColumnAssign]>
+  );
 
   const newColumn = await evaluateTableColumn(
     realm,

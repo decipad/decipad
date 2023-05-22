@@ -1,5 +1,5 @@
 import pSeries from 'p-series';
-import { PromiseOrType, getDefined, zip } from '@decipad/utils';
+import { PromiseOrType, getDefined } from '@decipad/utils';
 import { inferExpression, inferStatement } from '.';
 import { AST } from '..';
 import { callBuiltinFunctor } from '../builtins';
@@ -24,31 +24,25 @@ export const inferFunction = async (
   func: AST.FunctionDefinition,
   givenArguments: Type[]
 ): Promise<Type> => {
-  return ctx.stack.withPushCall(async () => {
-    const [fName, fArgs, fBody] = func.args;
+  const [fName, fArgs, fBody] = func.args;
 
-    if (givenArguments.length !== fArgs.args.length) {
-      const error = InferError.expectedArgCount(
-        getIdentifierString(fName),
-        fArgs.args.length,
-        givenArguments.length
-      );
+  if (givenArguments.length !== fArgs.args.length) {
+    const error = InferError.expectedArgCount(
+      getIdentifierString(fName),
+      fArgs.args.length,
+      givenArguments.length
+    );
 
-      return t.impossible(error);
-    }
+    return t.impossible(error);
+  }
 
-    for (const [argDef, arg] of zip(fArgs.args, givenArguments)) {
-      ctx.stack.set(getIdentifierString(argDef), arg);
-    }
+  let returned;
+  for (const statement of fBody.args) {
+    // eslint-disable-next-line no-await-in-loop
+    returned = await inferStatement(ctx, statement);
+  }
 
-    let returned;
-    for (const statement of fBody.args) {
-      // eslint-disable-next-line no-await-in-loop
-      returned = await inferStatement(ctx, statement);
-    }
-
-    return getDefined(returned, 'panic: function did not return');
-  });
+  return getDefined(returned, 'panic: function did not return');
 };
 
 const continueInferFunctionCall = async (

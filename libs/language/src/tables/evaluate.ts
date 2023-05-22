@@ -37,7 +37,7 @@ const usesOrdinalReference = (expr: AST.Expression): boolean => {
 
 export const evaluateTableColumn = async (
   realm: Realm,
-  tableColumns: Map<string, AST.TableColumn>,
+  tableColumns: Map<string, AST.TableColumn | AST.TableColumnAssign>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
@@ -66,7 +66,7 @@ export const evaluateTableColumn = async (
 
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
-  otherColumns: Map<string, AST.TableColumn>,
+  otherColumns: Map<string, AST.TableColumn | AST.TableColumnAssign>,
   column: AST.Expression,
   rowCount: number
 ): Promise<ColumnLikeValue> => {

@@ -70,16 +70,10 @@ const collectDefs = (tierDefs: AST.TieredDef[]) => {
 const evaluateTier = async (
   realm: Realm,
   tierValueExp: AST.Expression,
-  tierSize: DeciNumber,
   tierResultType: Type
 ): Promise<DeciNumber> => {
   const tierValueType = cleanInferred(getDefined(tierValueExp.inferredType));
-  const tierSizeValue = NumberValue.fromValue(tierSize);
-  const tierValue = await realm.withPush(async () => {
-    realm.stack.set('tier', tierSizeValue);
-    realm.stack.set('slice', tierSizeValue);
-    return evaluate(realm, tierValueExp);
-  });
+  const tierValue = await evaluate(realm, tierValueExp);
   return maybeConvertBetweenUnits(
     getInstanceof(await tierValue.getData(), DeciNumber),
     tierValueType.unit,
@@ -120,12 +114,7 @@ const iterateTier = async (
     );
   }
   const slice = min(remaining, tierSize);
-  const tierResult = await evaluateTier(
-    realm,
-    tierValueExp,
-    slice,
-    tierResultType
-  );
+  const tierResult = await evaluateTier(realm, tierValueExp, tierResultType);
 
   return { tierResult, slice, tierCutOff };
 };
@@ -171,7 +160,7 @@ export const evaluateTiered = async (
   if (remaining.compare(ZERO) > 0) {
     const { rest } = predicates;
     if (rest) {
-      const restValue = await evaluateTier(realm, rest, remaining, resultType);
+      const restValue = await evaluateTier(realm, rest, resultType);
       acc = acc.add(restValue);
     }
   }

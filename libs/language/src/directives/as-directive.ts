@@ -124,7 +124,7 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   root
 ): Promise<Value> => {
   const [, expression, unitsExpression] = root.args;
-  const expressionType = realm.getTypeAt(expression);
+  const expressionType = getDefined(expression.inferredType);
   const expressionValue = await evaluate(realm, expression);
   const sourceUnits = inlineUnitAliases(
     (await expressionType.reducedToLowest()).unit
@@ -151,12 +151,12 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     `units needs to be a number:`
   );
 
-  const returnExpressionType = realm.getTypeAt(root);
+  const returnExpressionType = getDefined(root.inferredType);
   const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
     inlineUnitAliases(returnExpressionType.unit)
   );
 
-  const targetUnitsExpressionType = realm.getTypeAt(unitsExpression);
+  const targetUnitsExpressionType = getDefined(unitsExpression.inferredType);
   const targetUnits = inlineUnitAliases(targetUnitsExpressionType.unit);
 
   const targetUnitsMultiplier = multiplyUnitMultipliers(targetUnits);

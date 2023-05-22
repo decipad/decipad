@@ -46,7 +46,7 @@ async function internalEvaluate(
     case 'literal': {
       switch (node.args[0]) {
         case 'number': {
-          const type = realm.maybeGetTypeAt(node);
+          const type = getDefined(node.inferredType);
           if (type && type.unit) {
             return Scalar.fromValue(
               multiplyMultipliers(type.unit, node.args[1])
@@ -66,10 +66,7 @@ async function internalEvaluate(
       }
     }
     case 'assign': {
-      const varName = getIdentifierString(node.args[0]);
-      const value = await evaluate(realm, node.args[1]);
-      realm.stack.set(varName, value, 'function', realm.statementId);
-      return value;
+      return evaluate(realm, node.args[1]);
     }
     case 'ref': {
       const identifier = getIdentifierString(node);
@@ -83,8 +80,9 @@ async function internalEvaluate(
       if (c) {
         return c.value;
       }
-      const type = realm.getTypeAt(node);
-      const value = realm.stack.get(identifier);
+      const type = getDefined(node.inferredType);
+      const scope = getDefined(node.scope);
+      const value = scope.getValue(identifier);
       if (value != null) {
         return sortValue(type, value)[1];
       }
@@ -126,26 +124,18 @@ async function internalEvaluate(
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.withPushCall(async () => {
-          for (let i = 0; i < args.length; i++) {
-            const argName = getIdentifierString(customFunc.args[1].args[i]);
+        const funcBody: AST.Block = customFunc.args[2];
 
-            realm.stack.set(argName, args[i]);
+        for (let i = 0; i < funcBody.args.length; i++) {
+          // eslint-disable-next-line no-await-in-loop
+          const value = await evaluate(realm, funcBody.args[i]);
+
+          if (i === funcBody.args.length - 1) {
+            return value;
           }
+        }
 
-          const funcBody: AST.Block = customFunc.args[2];
-
-          for (let i = 0; i < funcBody.args.length; i++) {
-            // eslint-disable-next-line no-await-in-loop
-            const value = await evaluate(realm, funcBody.args[i]);
-
-            if (i === funcBody.args.length - 1) {
-              return value;
-            }
-          }
-
-          throw new Error('function is empty');
-        });
+        throw new Error('function is empty');
       } else {
         const argTypes = funcArgs.map((arg) =>
           getDefined(

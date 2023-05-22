@@ -1,4 +1,4 @@
-import { getOnly } from '@decipad/utils';
+import { getDefined, getOnly } from '@decipad/utils';
 import { all, map } from '@decipad/generator-utils';
 import { AST, Context } from '..';
 import { getCardinality } from '../dimtools/common';
@@ -35,7 +35,7 @@ export const matchTargets = async (
 ): Promise<[number, boolean[]]> => {
   const matcher = getOnly(matchers.args);
   const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
-  const dimension = evaluateVariable(realm, dimName);
+  const dimension = evaluateVariable(matchers, dimName);
 
   if (needleExp == null) {
     // VariableName[DimensionName]
@@ -77,7 +77,8 @@ export const inferMatchers = async (
   const [dimName, needleExp] = readSimpleMatchers(ctx, matcher);
 
   logRetrievedName(ctx, dimName);
-  const dimension = ctx.stack.get(dimName);
+  const scope = getDefined(matchers.scope);
+  const dimension = scope.get(dimName)?.inferredType;
 
   if (!dimension) {
     return t.impossible(InferError.missingVariable(dimName));

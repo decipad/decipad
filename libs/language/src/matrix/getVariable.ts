@@ -1,5 +1,6 @@
-import { AST, Context } from '..';
-import { Realm, RuntimeError } from '../interpreter';
+import { getDefined } from '@decipad/utils';
+import { AST } from '..';
+import { RuntimeError } from '../interpreter';
 import { isColumnLike } from '../value';
 import { buildType as t, Type, InferError } from '../type';
 import { getIdentifierString } from '../utils';
@@ -8,17 +9,18 @@ export const getIndexName = (type: Type) =>
   type.indexedBy ?? type.indexName ?? null;
 
 export const inferVariable = async (
-  context: Context,
+  node: AST.Node,
   varName: RefLike,
   expectedDim?: string | null
 ) => {
-  const variable = context.stack.get(refName(varName));
+  const scope = getDefined(node.scope);
+  const variable = scope.get(refName(varName))?.inferredType;
 
   if (!variable) {
     return t.impossible(InferError.missingVariable(refName(varName)));
   } else if (expectedDim && getIndexName(variable) !== expectedDim) {
     const expectedTable = expectedDim
-      ? context.stack.get(expectedDim)
+      ? scope.get(expectedDim)?.inferredType
       : undefined;
     return t.impossible(
       InferError.expectedTableAndAssociatedColumn(expectedTable, variable)
@@ -28,8 +30,9 @@ export const inferVariable = async (
   }
 };
 
-export const evaluateVariable = (realm: Realm, varName: RefLike) => {
-  const variable = realm.stack.get(refName(varName));
+export const evaluateVariable = (node: AST.Node, varName: RefLike) => {
+  const scope = getDefined(node.scope);
+  const variable = scope.get(refName(varName))?.value;
 
   if (!variable) {
     throw new RuntimeError(InferError.missingVariable(refName(varName)));

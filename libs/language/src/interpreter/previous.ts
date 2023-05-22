@@ -11,7 +11,7 @@ export const CURRENT_COLUMN_SYMBOL = Symbol('current column');
 // Manages realm.previousValue too.
 export const mapWithPrevious = async (
   realm: Realm,
-  otherColumns: Map<string, AST.TableColumn>,
+  otherColumns: Map<string, AST.TableColumn | AST.TableColumnAssign>,
   iter: () => AsyncIterable<Value>
 ) => {
   const ret: Value[] = [];

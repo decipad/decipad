@@ -1,6 +1,5 @@
 /* eslint-disable no-await-in-loop */
 import { PromiseOrType } from '@decipad/utils';
-import pSeries from 'p-series';
 import { Context, inferExpression } from '../infer';
 import { AST } from '../parser';
 import { Type, buildType as t } from '../type';
@@ -21,22 +20,17 @@ const inferTieredDef = async (
   ctx: Context,
   def: AST.TieredDef
 ): Promise<Type> => {
-  return ctx.stack.withPush(async () => {
-    ctx.stack.set('tier', initialType);
-    ctx.stack.set('slice', initialType);
-
-    const [condition, result] = def.args;
-    let conditionType: Type | undefined;
-    if (!isPredicate(condition)) {
-      conditionType = await (
-        await (await inferExpression(ctx, condition)).isScalar('number')
-      ).sameAs(initialType);
-    }
-    if (conditionType?.errorCause) {
-      return conditionType;
-    }
-    return cleanInferred(await inferExpression(ctx, result));
-  });
+  const [condition, result] = def.args;
+  let conditionType: Type | undefined;
+  if (!isPredicate(condition)) {
+    conditionType = await (
+      await (await inferExpression(ctx, condition)).isScalar('number')
+    ).sameAs(initialType);
+  }
+  if (conditionType?.errorCause) {
+    return conditionType;
+  }
+  return cleanInferred(await inferExpression(ctx, result));
 };
 
 export const inferTiered = async (
@@ -56,8 +50,8 @@ export const inferTiered = async (
   if (!tieredDefs.length) {
     return t.impossible('tiered definitions are empty');
   }
-  const types = await pSeries(
-    tieredDefs.map((def) => async () => inferTieredDef(argTypeNumber, ctx, def))
+  const types = await Promise.all(
+    tieredDefs.map(async (def) => inferTieredDef(argTypeNumber, ctx, def))
   );
   return cleanInferred(
     await types.reduce<PromiseOrType<Type>>(

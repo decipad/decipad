@@ -1,3 +1,4 @@
+import { getDefined } from '@decipad/utils';
 import { AST, getColumnLike, inferExpression } from '..';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
 import { evaluate } from '../interpreter';
@@ -17,7 +18,7 @@ export const over: DirectiveImpl<AST.OverDirective> = {
     const [, matrix, indexName] = overExp.args;
 
     const value = await evaluate(realm, matrix);
-    const type = realm.getTypeAt(matrix);
+    const type = getDefined(matrix.inferredType);
 
     return dimSwapValues(
       getIdentifierString(indexName),
