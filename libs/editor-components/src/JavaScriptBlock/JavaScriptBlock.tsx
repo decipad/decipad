@@ -34,6 +34,13 @@ const outputWrapperStyles = css({
   padding: '10px',
 });
 
+const inputNameStyles = css({
+  width: '100%',
+  padding: '10px',
+  backgroundColor: cssVar('highlightColor'),
+  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+});
+
 const blockAreaStyles = css({
   width: '100%',
   height: '351px', // as per design
@@ -80,6 +87,7 @@ export const JavaScriptBlock: PlateComponent = ({
   const computer = useComputer();
   const path = useNodePath(element);
 
+  const mutateVarName = usePathMutatorCallback(editor, path, 'varName');
   const mutateCode = usePathMutatorCallback(editor, path, 'code');
   const mutateCodeResult = usePathMutatorCallback(editor, path, 'codeResult');
 
@@ -87,6 +95,7 @@ export const JavaScriptBlock: PlateComponent = ({
   // makes the selection of the text area jump, so we need some
   // middleman to set the code.
   const [code, setCode] = useState(element.code);
+  const [varName, setVarName] = useState(element.varName);
 
   const [startExecution, setStartExecution] = useState('');
   const [stopExecution, setStopExecution] = useState('');
@@ -104,7 +113,7 @@ export const JavaScriptBlock: PlateComponent = ({
     try {
       const result = Buffer.from(element.codeResult, 'base64').toString();
       const parsedResult = importFromUnknownJson(JSON.parse(result), {});
-      pushResultToComputer(computer, element.id, 'jsblocky', parsedResult);
+      pushResultToComputer(computer, element.id, element.varName, parsedResult);
     } catch (e) {
       // Unable to parse latest result.
       console.error(e);
@@ -116,6 +125,10 @@ export const JavaScriptBlock: PlateComponent = ({
   useEffect(() => {
     mutateCode(code);
   }, [code, mutateCode]);
+
+  useEffect(() => {
+    mutateVarName(varName);
+  }, [varName, mutateVarName]);
 
   const msgStream = useCallback(
     (msg: string) => {
@@ -131,7 +144,7 @@ export const JavaScriptBlock: PlateComponent = ({
         }
 
         const res = importFromUnknownJson(jsonMsg, {});
-        pushResultToComputer(computer, element.id, 'jsblocky', res);
+        pushResultToComputer(computer, element.id, element.varName, res);
         mutateCodeResult(encodedMsg);
 
         setStopExecution('Completed!');
@@ -139,7 +152,7 @@ export const JavaScriptBlock: PlateComponent = ({
         console.error(error);
       }
     },
-    [mutateCodeResult, computer, element.id]
+    [mutateCodeResult, computer, element.id, element.varName]
   );
 
   const errorStream = useCallback((err: Error) => {
@@ -157,6 +170,11 @@ export const JavaScriptBlock: PlateComponent = ({
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
         <div css={wrapperStyles} contentEditable={false}>
+          <input
+            value={varName}
+            onChange={(e) => setVarName(e.target.value)}
+            css={inputNameStyles}
+          />
           <textarea
             rows={6}
             placeholder="const response = await fetch('https://myapi.com/endpoint');"
