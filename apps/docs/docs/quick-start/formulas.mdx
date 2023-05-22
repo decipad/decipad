@@ -156,3 +156,17 @@ wip
 ** Condition Tables, match & Tiers**
 
 ** Define your custom formulas**
+
+Custom formula allow you to create your dialects inside Decipad.
+
+They can be defined as follows:
+
+**Syntax:** `CustomFormulaName (first argument, ..., last argument) = you custom expression`
+
+To illustrate, we will create a formula to determine if a given number is even.
+
+```deci live
+even (n) = n mod 2 == 0
+even(10)
+==> true
+```
