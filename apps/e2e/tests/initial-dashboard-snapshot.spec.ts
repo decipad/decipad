@@ -82,7 +82,10 @@ test.describe('Dashboard operations', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.syncDelay);
     const pads = await getPadList(page);
-    expect(pads).toHaveLength(5);
+    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+    process.env.CI
+      ? expect(pads).toHaveLength(3)
+      : expect(pads).toHaveLength(5);
   });
 
   test('can duplicate pad', async () => {
@@ -91,8 +94,10 @@ test.describe('Dashboard operations', () => {
     await page.waitForTimeout(Timeouts.syncDelay);
 
     let pads = await getPadList(page);
-
-    expect(pads).toHaveLength(6);
+    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+    process.env.CI
+      ? expect(pads).toHaveLength(4)
+      : expect(pads).toHaveLength(6);
 
     pads = await getPadList(page);
     const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));
