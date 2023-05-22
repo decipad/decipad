@@ -196,6 +196,9 @@ export function thirdParty() {
         clientSecret: env('DECI_GOOGLESHEETS_CLIENT_SECRET'),
       },
     },
+    openai: {
+      apiKey: env('OPENAI_API_KEY'),
+    },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
     ),
