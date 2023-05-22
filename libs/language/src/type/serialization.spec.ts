@@ -120,10 +120,7 @@ it('can stringify a type', () => {
         "A",
         "B",
       ]),
-      "errorLocation": Object {
-        "end": undefined,
-        "start": undefined,
-      },
+      "errorLocation": undefined,
       "kind": "type-error",
     }
   `);
