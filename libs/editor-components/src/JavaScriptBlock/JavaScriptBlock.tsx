@@ -108,16 +108,22 @@ export const JavaScriptBlock: PlateComponent = ({
       const encodedMsg = Buffer.from(msg).toString('base64');
 
       try {
-        // TODO: fix this was it is throwing an error trying to parse the initial message from the webworker
-        const res = importFromUnknownJson(JSON.parse(msg), {});
+        const jsonMsg = JSON.parse(msg);
+        if (jsonMsg == null) {
+          setStopExecution(
+            'Done! Function returned undefined/null, ignore this if its intentional.'
+          );
+          return;
+        }
+
+        const res = importFromUnknownJson(jsonMsg, {});
         pushResultToComputer(computer, element.id, 'jsblocky', res);
+        mutateCodeResult(encodedMsg);
 
         setStopExecution('Completed!');
       } catch (error) {
-        // do-nothing
+        console.error(error);
       }
-
-      mutateCodeResult(encodedMsg);
     },
     [mutateCodeResult, computer, element.id]
   );
