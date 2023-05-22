@@ -162,7 +162,11 @@ describe('editorToProgram', () => {
         ],
       } as DataMappingElement,
     ];
-    const { program } = await editorToProgram(editor, new Computer());
+    const program = await editorToProgram(
+      editor,
+      editor.children,
+      new Computer()
+    );
 
     expect(program.length).toBe(12);
 
@@ -218,7 +222,7 @@ describe('editorToProgram', () => {
     expect(table).toMatchInlineSnapshot(`"(table TableName)"`);
 
     expect(tableCol).toMatchInlineSnapshot(
-      `"(table-column-assign (tablepartialdef TableName) (coldef ColName) (column \\"CellData\\"))"`
+      `"(table-column-assign (tablepartialdef TableName) (coldef ColName) (column \\"CellData\\") 0)"`
     );
 
     expect(dataMapping).toMatchInlineSnapshot(`
