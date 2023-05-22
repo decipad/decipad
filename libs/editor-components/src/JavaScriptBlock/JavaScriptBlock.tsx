@@ -1,4 +1,5 @@
 import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { useDebounce } from 'use-debounce';
 import {
   ELEMENT_JS_BLOCK,
   PlateComponent,
@@ -96,6 +97,7 @@ export const JavaScriptBlock: PlateComponent = ({
   // middleman to set the code.
   const [code, setCode] = useState(element.code);
   const [varName, setVarName] = useState(element.varName);
+  const [debouncedVarName] = useDebounce(varName, 500);
 
   const [startExecution, setStartExecution] = useState('');
   const [stopExecution, setStopExecution] = useState('');
@@ -114,14 +116,19 @@ export const JavaScriptBlock: PlateComponent = ({
     try {
       const result = Buffer.from(element.codeResult, 'base64').toString();
       const parsedResult = importFromUnknownJson(JSON.parse(result), {});
-      pushResultToComputer(computer, element.id, element.varName, parsedResult);
+      pushResultToComputer(
+        computer,
+        element.id,
+        debouncedVarName,
+        parsedResult
+      );
     } catch (e) {
       // Unable to parse latest result.
       console.error(e);
     }
     // We don't want to change when element.codeResult changes, as this would result in double evaluation
     // eslint-disable-next-line
-  }, [computer, element.id, element.varName]);
+  }, [computer, element.id, debouncedVarName]);
 
   useEffect(() => {
     mutateCode(code);
@@ -129,7 +136,7 @@ export const JavaScriptBlock: PlateComponent = ({
 
   useEffect(() => {
     mutateVarName(varName);
-  }, [varName, mutateVarName]);
+  }, [mutateVarName, varName]);
 
   const msgStream = useCallback(
     (msg: string) => {
@@ -145,7 +152,7 @@ export const JavaScriptBlock: PlateComponent = ({
         }
 
         const res = importFromUnknownJson(jsonMsg, {});
-        pushResultToComputer(computer, element.id, element.varName, res);
+        pushResultToComputer(computer, element.id, debouncedVarName, res);
         mutateCodeResult(encodedMsg);
 
         setStopExecution('Completed!');
@@ -153,7 +160,7 @@ export const JavaScriptBlock: PlateComponent = ({
         console.error(error);
       }
     },
-    [mutateCodeResult, computer, element.id, element.varName]
+    [mutateCodeResult, computer, element.id, debouncedVarName]
   );
 
   const errorStream = useCallback((err: Error) => {
