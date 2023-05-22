@@ -27,6 +27,7 @@ import { inferFunctionDefinition, inferFunctionCall } from './functions';
 import { getConstantByName } from '../builtins';
 import { inferMatch } from '../match/inferMatch';
 import { inferTiered } from '../tiered/inferTiered';
+import { sortType } from './sortType';
 
 export { makeContext, logRetrievedName };
 export type { Context };
@@ -87,7 +88,7 @@ export const inferExpression = wrap(
         const fromScope = scope.get(name);
         if (fromScope && scope.isRoot()) {
           logRetrievedName(ctx, name);
-          return getDefined(fromScope.inferredType);
+          return sortType(getDefined(fromScope.inferredType));
         }
 
         // create a unit with the name of the ref

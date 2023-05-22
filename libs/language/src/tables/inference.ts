@@ -1,11 +1,13 @@
 import { getDefined, unzip } from '@decipad/utils';
 
+import produce from 'immer';
 import type { AST } from '..';
 import { Type, buildType as t, InferError, buildType } from '../type';
 import { getIdentifierString, walkAst } from '../utils';
 import { inferExpression, linkToAST } from '../infer';
 import { Context } from '../infer/context';
 import { coerceTableColumnTypeIndices } from './dimensionCoersion';
+import { sortType } from '../infer/sortType';
 
 export const inferTable = async (ctx: Context, table: AST.Table) => {
   const scope = getDefined(table.scope);
@@ -38,7 +40,9 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
 
   const [columnTypes, columnNames] = unzip(columns);
 
-  return buildType.table({ indexName: tableName, columnNames, columnTypes });
+  return sortType(
+    buildType.table({ indexName: tableName, columnNames, columnTypes })
+  );
 };
 
 export async function inferTableColumn(
@@ -57,7 +61,7 @@ export async function inferTableColumn(
   const exp: AST.Expression =
     columnAst.type === 'table-column' ? columnAst.args[1] : columnAst.args[2];
 
-  const type = await (async () => {
+  let type = await (async () => {
     if (refersToOtherColumnsByName(exp, otherColumns)) {
       return inferTableColumnPerCell(ctx, exp);
     } else {
@@ -67,6 +71,12 @@ export async function inferTableColumn(
       );
     }
   })();
+
+  if (columnAst.type === 'table-column-assign') {
+    type = produce(type, (t) => {
+      t.atParentIndex ??= columnAst.args[3] ?? null;
+    });
+  }
 
   linkToAST(columnAst, type);
   return type;

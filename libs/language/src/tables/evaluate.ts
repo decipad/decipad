@@ -7,6 +7,7 @@ import { walkAst, getIdentifierString, isExpression } from '../utils';
 import { Realm, evaluate } from '../interpreter';
 import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';
+import { sortValue } from '../interpreter/sortValue';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -132,7 +133,8 @@ export const evaluateTable = async (
     }
   }
 
-  return Table.fromMapping(new Map(columns));
+  const tableType = getDefined(table.inferredType);
+  return sortValue(tableType, Table.fromMapping(new Map(columns)))[1];
 };
 
 export const getProperty = (object: Value, property: string): Value => {
