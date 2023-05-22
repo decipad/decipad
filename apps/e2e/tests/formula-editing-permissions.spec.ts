@@ -83,7 +83,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.waitForSelector('[data-test-id="copy-published-link"]');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
-    await snapshot(page as Page, 'Notebook: Publish Popover');
+    await snapshot(page as Page, 'Notebook: Editing Permissions');
 
     await page.waitForSelector('[data-test-id="copy-published-link"]');
 
