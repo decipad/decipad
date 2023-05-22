@@ -239,4 +239,4 @@ Table = {
 
 ## Functions on tables
 
-[Here is a list of all the functions that work on tables](/docs/formulas/formulas-for-tables).
+Here is a list of all the functions that work on tables.

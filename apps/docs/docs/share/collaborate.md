@@ -28,7 +28,7 @@ There are two roles you can assign to your teammate:
 1. Click the `+` button near your avatar on the top bar of your notebook.
 2. Press the role dropdown and choose `Remove`.
 
-**Note**: If your notebook has been published, users with the link will still be able to access your notebook as a reader. <br/> [Learn more about publishing Notebooks →](/docs/quick-start/publish).
+**Note**: If your notebook has been published, users with the link will still be able to access your notebook as a reader. <br/> [Learn more about publishing Notebooks →](/docs/share/publish).
 
 ## Find Notebooks Shared With You
 
@@ -43,6 +43,6 @@ There are two roles you can assign to your teammate:
 # Continue Exploring:
 
 - Check out our gallery of [Templates](/docs/gallery)
-- [Publish your Notebooks](/docs/quick-start/publish)
-- [Hide notebook blocks from readers](/docs/quick-start/blocks#hide-a-block-from-a-reader)
-- [Add widgets readers can explore](/docs/quick-start/widgets#create-a-new-widget)
+- [Publish your Notebooks](/docs/share/publish)
+- [Hide notebook blocks from readers](/docs/share/publish#hide-blocks-from-a-readers)
+- [Add widgets readers can explore](/docs/quick-start/widgets)

@@ -30,8 +30,8 @@ Tables help you organize data, making it easier to read and understand. You can 
 
    You can easily drag and drop these calculations results:
 
-   - Into your text to explain them. [Learn more about Inline Numbers →](/docs/basic-concepts/data-views)
-   - Into your formulas to reuse them. [Learn more about Formulas →](/docs/basic-concepts/data-views)
+   - Into your text to explain them. [Learn more about Inline Numbers →](/docs/quick-start/inline-numbers)
+   - Into your formulas to reuse them. [Learn more about Formulas →](/docs/formulas)
 
 3. **Add Units to Table Values**:
 

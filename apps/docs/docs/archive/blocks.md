@@ -39,7 +39,7 @@ To **move a block** on your notebook:
 
 ## Hide a Block from a Reader
 
-Hide blocks from readers when you [publish your notebook](/docs/quick-start/publish).
+Hide blocks from readers when you publish your notebook.
 
 - To **hide a block from a reader**, hover the block you want to hide. Click the **`⸬`** button that appears on the left and select `Hide from reader`. <br />
   Notice how your block fades and a new hidden icon appears on the left of the block.
@@ -53,4 +53,4 @@ Hide blocks from readers when you [publish your notebook](/docs/quick-start/publ
 
 # Continue Exploring:
 
-- [Create your first formula](/docs/quick-start/formulas)
+- Create your first formula

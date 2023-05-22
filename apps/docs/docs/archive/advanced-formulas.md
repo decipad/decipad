@@ -6,13 +6,13 @@ draft: true
 # Create an Advanced Formula
 
 Use `Advanced Formulas` to explore the advanced features of the Decipad Language. <br />
-These blocks also allow you create all calculations that normal [formula blocks](<(/docs/getting-started/formulas)>) support.
+These blocks also allow you create all calculations that normal formula blocks support.
 
 Advanced Formulas enable you to:
 
-- [Define custom formulas to reause](/docs/formulas/formulas).
-- [Create `Language Tables`](/docs/advanced-concepts/language-tables).
-- [Define conditions with `match()` and `tiers()`](/docs/advanced-concepts/decision-tables).
+- Define custom formulas to reause.
+- Create `Language Tables`.
+- Define conditions with `match()` and `tiers()`.
 
 ## Add an Advanced Formula Block
 
@@ -57,5 +57,5 @@ Take a look at this example:
 
 # Continue Exploring:
 
-- For more complex calculations, check out Decipad’s [Built-in Formulas](/docs/formulas)
-- [Create Calculations on Tables](/docs/quick-start/table-calculations)
+- For more complex calculations, check out Decipad’s Built-in Formulas
+- Create Calculations on Tables

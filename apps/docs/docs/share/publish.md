@@ -39,5 +39,5 @@ When you publish your notebook, you can choose to hide specific blocks from read
 # Continue Exploring:
 
 - Check our [Gallery](/docs/gallery) of published notebooks
-- [Hide notebook blocks from readers](/docs/quick-start/blocks#hide-a-block-from-a-reader)
-- [Add widgets readers can explore](/docs/quick-start/widgets#create-a-new-widget)
+- [Hide notebook blocks from readers](/docs/share/publish#hide-blocks-from-a-readers)
+- [Add widgets readers can explore](/docs/quick-start/widgets)

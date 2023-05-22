@@ -60,7 +60,7 @@ Units on lists must be consistent:
 
 ## Creating lists from sequences
 
-Create a list by specifying a [sequence](/docs/advanced-concepts/sequences):
+Create a list by specifying a sequence:
 
 ```deci live
 [1 .. 10 by 2]
@@ -113,4 +113,4 @@ Or even using the `not` boolean operator:
 
 ## Functions on lists
 
-[Here is a list of all the functions that work on lists](/docs/formulas/formulas-for-lists).
+Here is a list of all the functions that work on lists.

@@ -72,4 +72,4 @@ Use parenthesis to chain operators and define priorities
 
 ## Formulas on booleans
 
-[Here is a list of all the functions that work on booleans](/docs/formulas/formulas-for-booleans).
+Here is a list of all the functions that work on booleans.
