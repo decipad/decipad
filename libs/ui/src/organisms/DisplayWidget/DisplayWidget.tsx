@@ -98,11 +98,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         !lineResult?.result && { color: cssVar('weakerTextColor') },
       ]}
     >
-      {result}
+      {result ?? 'Name'}
     </p>
   );
-
-  const varNameWithToolTip = <Tooltip trigger={fullVarName}>{result}</Tooltip>;
 
   return (
     <>
@@ -123,7 +121,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          {result && result?.length > 15 ? varNameWithToolTip : fullVarName}
+          <Tooltip trigger={fullVarName}>{result ?? 'Name'}</Tooltip>
         </div>
       </div>
       {children}
