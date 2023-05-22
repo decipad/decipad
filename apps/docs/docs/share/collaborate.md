@@ -42,7 +42,6 @@ There are two roles you can assign to your teammate:
 
 # Continue Exploring:
 
-- Check out our gallery of [Templates](/docs/gallery)
 - [Publish your Notebooks](/docs/share/publish)
 - [Hide notebook blocks from readers](/docs/share/publish#hide-blocks-from-a-readers)
 - [Add widgets readers can explore](/docs/quick-start/widgets)
