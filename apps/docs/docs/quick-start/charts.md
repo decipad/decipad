@@ -30,12 +30,30 @@ You can choose from the following types of charts to visualize your data:
 
 ## Customize a Chart
 
-1. **Customize Colors**
+- **Customize Colors**:
 
-   - You now have the ability to customize the colors of your charts. Use the improved menu to select new colors that suit your preferences.
+  - Click on the `Settings` button located on top of the chart.
+  - Select the `Color scheme` option.
+  - Choose a new color scheme for the chart.
 
-2. **Update Labels**
+- **Update Labels**:
 
-   - With the updated chart features, you can easily modify labels and values. Adjust the labels to provide clear descriptions and change the values to reflect your data accurately.
+  - Click on the `Settings` button located on top of the chart.
+  - Select the `Label` option.
+  - Update the chart labels according to your preferences.
 
-3. **Update Chart Type**
+- **Update Chart Type**:
+
+  - Click on the `Settings` button located on top of the chart.
+  - Select the `Chart type` option.
+  - Choose a different chart type from the available options.
+
+- **Overlape Charts**:
+
+  To overlap another chart onto your current chart:
+
+  - Click on the `Settings` button located on top of the chart.
+  - Select a column for the first chart using `Value`.
+  - Select the second chart with `Value 2`.
+
+  Currently, you can only create overlapping charts from the same table.
