@@ -60,7 +60,7 @@ import {
 
 # Create Formulas
 
-Formulas are dynamic calculations on your notebook that are easy to follow and update. They let you create calculations that reference other result variables to build your model.
+Formulas are dynamic calculations that are easy to follow and update.
 
 ## Create a New Formula Block
 
@@ -73,34 +73,31 @@ Formulas are dynamic calculations on your notebook that are easy to follow and u
 2. **Define a Variable Name**:
 
    - Assign variable names to your formulas to make them easier to read and reuse.
-   - Variable names following these rules:
-     - Variable names are case-sensitive.
-     - Variable names cannot include spaces.
-     - Variable names cannot start with a number.
-     - Variable names must be unique.
+   - Variable names are case-sensitive.
+   - Variable names cannot include spaces.
+   - Variable names cannot start with a number.
+   - Variable names must be unique.
 
 3. **Supported Operations**:
 
    - Formulas support common mathematical operations such as addition `+`, subtraction `-`, multiplication `*`, division `/`, and exponents `**`.
-   - You can use these operations in your formulas to perform calculations on your data.
    - Parentheses can be used to group operators and define evaluation order. Example: `($100 + 5%) / $200`.
 
 4. **Percentages**:
 
    - Percentages are fully supported in formulas. Simply add a `%` symbol to any number to define a percentage. Example: `5%`
    - Convert a calculation result into a percentage with the keyword `in`. Example: ` 30/200 in %`.
-   - Use Percentages in Calculations:
-     - Apply a percentage using multiplication. Example: `400$ * 5%`
-     - Add a percentage using addition. Example: `400$ + 5%`
-     - Subtract a percentage using subtraction. Example: `400$ - 5%`
-     - Combine percentages using addition or subtraction. Example: `10% + 5%`
+   - Apply a percentage using multiplication. Example: `400$ * 5%`
+   - Add a percentage using addition. Example: `400$ + 5%`
+   - Subtract a percentage using subtraction. Example: `400$ - 5%`
+   - Combine percentages using addition or subtraction. Example: `10% + 5%`
 
 5. **Shorthand Notation**:
 
-   - Formulas now support abbreviated ways of representing numbers and writing expressions:
-     - You can use number multipliers, including thousands `K`, millions `M`, and billions `B`.
-     - You can use currency symbols such as `$5` or `5$` to represent different currencies. <br/>
-       [Check Supported Currencies →](/docs/advanced-concepts/units)
+   - Formulas support abbreviated ways of representing numbers and writing expressions:
+   - You can use number multipliers, including thousands `K`, millions `M`, and billions `B`.
+   - You can use currency symbols such as `$5` or `5$` to represent different currencies. <br/>
+     [Check Supported Currencies →](/docs/advanced-concepts/units)
 
 6. **Built-in Formulas**:
 
@@ -109,19 +106,18 @@ Formulas are dynamic calculations on your notebook that are easy to follow and u
 
 7. **Add Units**:
 
-   - To add units you can just type them. For example enter `$10` or `5oz` to indicate a currency or measurement.
+   - To add units you can just type them. For example enter `$10` or `5oz` to indicate a currency or measurement. <br/>
      [Learn more about Units →](/docs/advanced-concepts/units)
 
 8. **Referece Results**:
 
-   - You can easily drag and drop these calculations results:
-     - Into your text to explain them. [Learn more about Inline Numbers →](/docs/quick-start/inline-numbers)
-     - Into your formulas to reuse them. [Learn more about Formulas →](/docs/formulas)
+   - You can easily drag and drop these calculations into your text to explain them. <br/>[Learn more about Inline Numbers →](/docs/quick-start/inline-numbers)
+   - You can easily drag and drop these calculations into your formulas to reuse them. <br/> [Learn more about Formulas →](/docs/formulas)
 
 9. **Create a Result Widget**:
-   - Click the formula result to create a result widget that showcases an important number.
+   - Click the formula result to create a result widget on your notebook to showcases an important number.
 
-## Create a new Number Input
+## Create a New Number Input
 
 You can define number inputs to reuse on your calculations to make your calculations easier to follow and update.
 
