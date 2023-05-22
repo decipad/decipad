@@ -43,7 +43,7 @@ export const LiveQueryPrompt = ({
         <Button
           onClick={() => {
             // Send id and prompt off to some endpoint
-            fetch(`/api/externaldatasources/db/${id}/prompt`, {
+            fetch(`/api/ai/generate-sql/${id}`, {
               body: prompt,
               method: 'POST',
             })
