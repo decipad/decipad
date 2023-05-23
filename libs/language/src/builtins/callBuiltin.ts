@@ -93,6 +93,10 @@ export const callBuiltin = async (
 ): Promise<Value> => {
   // console.log(`builtin ${funcName}`);
 
+  if (funcName === '==') {
+    console.log('callBuiltin', funcName, argsBeforeConvert);
+  }
+
   const op = getDefined(
     getOperatorByName(funcName),
     `panic: builtin not found: ${funcName}`
