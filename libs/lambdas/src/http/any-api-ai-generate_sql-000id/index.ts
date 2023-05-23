@@ -48,9 +48,9 @@ const stringifySchemaRes = (schemaRes: SchemaRes): string => {
   // Iterate over each row
   for (let i = 0; i < numberOfRows; i += 1) {
     // For each row, map each header to its corresponding value
-    let row = headers.map((header) => schemaRes[header][i] ?? 'null');
+    const row = headers.map((header) => schemaRes[header][i] ?? 'null');
     // Join the values with spaces and add to the result string
-    result += row.join('  ') + '\n';
+    result += `${row.join('  ')}\n`;
   }
   return result;
 };

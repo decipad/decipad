@@ -1,7 +1,7 @@
 import { Configuration, OpenAIApi } from 'openai';
 import Boom from '@hapi/boom';
-import handle from '../handle';
 import { thirdParty } from '@decipad/config';
+import handle from '../handle';
 
 const configuration = new Configuration({
   apiKey: thirdParty().openai.apiKey,
