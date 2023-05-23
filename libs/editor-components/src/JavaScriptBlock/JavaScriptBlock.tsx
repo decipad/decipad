@@ -1,5 +1,7 @@
-import { ChangeEvent, useCallback, useEffect, useState } from 'react';
+import { ComponentProps, useCallback, useEffect, useState } from 'react';
 import { useDebounce } from 'use-debounce';
+import { javascript } from '@codemirror/lang-javascript';
+import CodeMirror from '@uiw/react-codemirror';
 import {
   ELEMENT_JS_BLOCK,
   PlateComponent,
@@ -38,16 +40,6 @@ const outputWrapperStyles = css({
 const inputNameStyles = css({
   width: '100%',
   padding: '10px',
-  backgroundColor: cssVar('highlightColor'),
-  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
-});
-
-const blockAreaStyles = css({
-  width: '100%',
-  height: '351px', // as per design
-  overflow: 'scroll',
-  padding: '10px',
-  resize: 'none',
   backgroundColor: cssVar('highlightColor'),
   borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
 });
@@ -103,8 +95,10 @@ export const JavaScriptBlock: PlateComponent = ({
   const [stopExecution, setStopExecution] = useState('');
   const [errorExecution, setErrorExecution] = useState('');
 
-  const handleCode = useCallback((e: ChangeEvent<HTMLTextAreaElement>) => {
-    setCode(e.target?.value);
+  const handleCode = useCallback<
+    NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
+  >((value, _update) => {
+    setCode(value);
     setStartExecution('');
     setStopExecution('');
     setErrorExecution('');
@@ -177,19 +171,19 @@ export const JavaScriptBlock: PlateComponent = ({
   return (
     <div {...attributes} contentEditable={false} id={element.id}>
       <DraggableBlock blockKind="interactive" element={element}>
-        <div css={wrapperStyles} contentEditable={false}>
+        <div css={wrapperStyles} data-slate-editor={true}>
           <input
             value={varName}
             onChange={(e) => setVarName(e.target.value)}
             css={inputNameStyles}
           />
-          <textarea
-            rows={6}
-            placeholder="const response = await fetch('https://myapi.com/endpoint');"
+          <CodeMirror
             value={code}
+            height="331px"
+            extensions={[javascript()]}
             onChange={handleCode}
-            css={blockAreaStyles}
           />
+
           <div css={outputWrapperStyles}>
             <div css={iconWrapper}>
               <icons.Code />
