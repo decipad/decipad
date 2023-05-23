@@ -20,23 +20,36 @@ const overlayStyles = css({
   display: 'grid',
 });
 
-const appearAnimation = css({
-  '@keyframes zoomIn': {
-    from: {
-      opacity: 0,
-      transform: 'scale3d(0.3, 0.3, 0.3)',
+const animations = (fadeOut?: boolean) =>
+  css({
+    '@keyframes fadeInDown': {
+      from: {
+        opacity: 0,
+        transform: 'translate3d(0, -100%, 0)',
+      },
+
+      '50%': {
+        opacity: 1,
+        transform: 'translate3d(0, 0, 0)',
+      },
     },
 
-    '50%': {
-      opacity: 1,
+    '@keyframes fadeOutUp': {
+      from: {
+        opacity: 1,
+        transform: 'translate3d(0, 0, 0)',
+      },
+      to: {
+        opacity: 0,
+        transform: 'translate3d(0, -100%, 0)',
+      },
     },
-  },
 
-  animationName: 'zoomIn',
-  animationDuration: '0.12s',
-});
+    animationName: fadeOut ? 'fadeOutUp' : 'fadeInDown',
+    animationDuration: '0.3s',
+  });
 
-const dialogStyles = css(appearAnimation, {
+const dialogStyles = css({
   gridArea: '1 / 1',
   justifySelf: 'center',
   alignSelf: 'center',
@@ -57,18 +70,21 @@ const dialogStyles = css(appearAnimation, {
 
 type ModalProps = {
   readonly children: ReactNode;
+  readonly fadeOut?: boolean;
 } & ComponentProps<typeof Overlay>;
 
 export const Modal = ({
   children,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
+  const animatedDialog = css(animations(props.fadeOut), dialogStyles);
+
   return (
     <div css={pageCoverStyles}>
       <div css={overlayStyles}>
         <Overlay {...props} />
       </div>
-      <div role="dialog" css={dialogStyles}>
+      <div role="dialog" css={animatedDialog}>
         {children}
       </div>
     </div>
