@@ -135,7 +135,6 @@ export const compare = (
   a: Comparable | undefined,
   b: Comparable | undefined
 ): CompareResult => {
-  console.log('COMPARE', a, b);
   if (a == null || b == null) {
     if (a != null) {
       return -1;
