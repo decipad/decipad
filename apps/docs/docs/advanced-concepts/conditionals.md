@@ -34,7 +34,7 @@ In this example, the condition `Item > $200` is evaluated. If it is `true`, the 
 
 ## Check Multiple Conditions
 
-The `match()` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions.
+The `match{}` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions. This statement only works on Advanced Formulas.
 
 **Syntax**
 
@@ -65,7 +65,7 @@ In this example, the `Bonus` variable will be assigned the value of 2% because t
 
 ## Calculate Tiers
 
-Tiers allow you to slice a number into different levels and perform calculations on each tier. It simplifies complex scenarios such as tiered sales commission structures or progressive tax systems.
+Tiers allow you to slice a number into different levels and perform calculations on each tier. It simplifies complex scenarios such as tiered sales commission structures or progressive tax systems. This statement only works on Advanced Formulas.
 
 **Syntax**
 

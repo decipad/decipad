@@ -6,38 +6,40 @@ sidebar_position: 2
 
 Lookups and filters are powerful techniques for accessing specific data within tables.
 
-## Table Lookups
+### Table Lookups
 
 The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
 
 **Syntax:** `lookup(Table, Table Column Condition)`
 
-- `Table` specifies the target table.
-- `Table Column Condition` defines the search condition.
+- `Table`: Specifies the target table.
+- `Table Column Condition`: Defines the search condition.
 
-Here's an example that demonstrates selecting the "Rent Amount" from the `Expenses` table:
+To select a specific value from a table using the `lookup()` formula, follow these steps:
 
-1. Selecting a Table Row:
+- Lookup a table Row that matches a condition:
 
-   - Use the `lookup()` formula in a calculation block.
-   - Specify the table name as the first parameter (e.g., `Expenses`).
-   - Specify the condition to match the table column as the second parameter (e.g., `Expenses.Item == "Rent"`).
+  - Set the table name as the first parameter (e.g., `Expenses`).
+  - Specify the condition to match the table column as the second parameter (e.g., `Expenses.Item == "Rent"`).
+  - Here is how it should look like: `lookup(Expenses, Expenses.Item == "Rent")`
 
-2. Selecting a Value from a Row:
-   - Add a dot (`.`) after the `lookup()` formula.
-   - Specify the column name to select the desired value (e.g., `.Amount`).
+- Optional: Selecting the column:
+  - Append a dot (`.`) after the `lookup()` formula.
+  - Specify the column name to select the desired value (e.g., `.Amount`).
+  - Here is how it should look like: `lookup(Expenses, Expenses.Item == "Rent").Amount`
 
-## Table Filtering
+### Table Filtering
 
-The `filter()` formula enables you to extract specific values from a table based on specified conditions.
+The `filter()` formula enables you to extract specific rows from a table based on specified conditions.
 
 **Syntax:** `filter(Table, Table Column Condition)`
 
-- `Table` refers to the target table.
-- `Table Column Condition` defines the filtering condition.
+- `Table`: Refers to the target table.
+- `Table Column Condition`: Defines the filtering condition.
 
-In the example below, the `filter()` formula is used to filter values from a table:
+To filter values from a table using the `filter()` formula, use the following steps:
 
-- The resulting table contains only the rows that match the condition `Expense.Amount <= $500`.
+1. Specify the table name as the first parameter (e.g., `Expenses`).
+2. Define the filtering condition as the second parameter (e.g., `Expense.Amount <= $500`).
 
-Using `lookup()` and `filter()` functions allows you to efficiently retrieve and manipulate data within tables, enabling you to perform advanced operations and analysis.
+The resulting table will contain only the rows that match the specified condition.
