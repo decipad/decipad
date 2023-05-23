@@ -1,6 +1,6 @@
+import { Configuration, OpenAIApi } from 'openai';
 import Boom from '@hapi/boom';
 import handle from '../handle';
-import { Configuration, OpenAIApi } from 'openai';
 import { thirdParty } from '@decipad/config';
 
 const configuration = new Configuration({
@@ -23,7 +23,7 @@ Paragraph rewritten ${prompt}:`;
 };
 
 export const handler = handle(async (event) => {
-  let { body: requestBodyRaw } = event;
+  const { body: requestBodyRaw } = event;
   let requestBodyString: string;
   if (event.isBase64Encoded && requestBodyRaw) {
     requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');

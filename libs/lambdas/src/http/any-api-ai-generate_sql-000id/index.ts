@@ -1,13 +1,13 @@
+import { Configuration, OpenAIApi } from 'openai';
 import { runUserQuery } from '@decipad/backend-external-db';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
 import { getAuthenticatedUser } from '@decipad/services/authentication';
+import { thirdParty } from '@decipad/config';
 import handle from '../handle';
 import { ExternalDataSourceRecord } from '../../types';
-import { Configuration, OpenAIApi } from 'openai';
-import { thirdParty } from '@decipad/config';
 
 const configuration = new Configuration({
   apiKey: thirdParty().openai.apiKey,
@@ -38,15 +38,15 @@ WHERE
 type SchemaRes = { [k: string]: (string | null)[] };
 
 const stringifySchemaRes = (schemaRes: SchemaRes): string => {
-  let headers = Object.keys(schemaRes);
+  const headers = Object.keys(schemaRes);
   // Get the number of rows based on the length of the first array in the object
-  let numberOfRows = schemaRes[headers[0]].length;
+  const numberOfRows = schemaRes[headers[0]].length;
 
   // Initialize the result string with the headers
-  let result = headers.join('  ') + '\n';
+  let result = `${headers.join('  ')}\n`;
 
   // Iterate over each row
-  for (let i = 0; i < numberOfRows; i++) {
+  for (let i = 0; i < numberOfRows; i += 1) {
     // For each row, map each header to its corresponding value
     let row = headers.map((header) => schemaRes[header][i] ?? 'null');
     // Join the values with spaces and add to the result string
