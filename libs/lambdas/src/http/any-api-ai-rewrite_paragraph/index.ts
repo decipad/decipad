@@ -19,7 +19,7 @@ const createPrompt = ({ paragraph, prompt }: RequestBody) => {
 
 ${paragraph}
 
-Paragraph rewritten to ${prompt}:`;
+Paragraph rewritten ${prompt}:`;
 };
 
 export const handler = handle(async (event) => {
@@ -49,7 +49,7 @@ export const handler = handle(async (event) => {
   const completion = await openai.createCompletion({
     model: 'text-davinci-003',
     prompt,
-    temperature: 0,
+    temperature: 0.75,
     max_tokens: 300,
     top_p: 1.0,
     frequency_penalty: 0.0,

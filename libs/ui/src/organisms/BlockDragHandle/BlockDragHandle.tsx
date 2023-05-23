@@ -12,6 +12,7 @@ import {
   Link,
   Plus,
   Show,
+  Sparkles,
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
@@ -82,6 +83,11 @@ interface BlockDragHandleProps {
   readonly onDuplicate?: () => void;
   readonly onShowHide?: (action: 'show' | 'hide') => void;
   readonly onCopyHref?: () => void;
+  readonly aiPanel?: {
+    text: string;
+    visible: boolean;
+    toggle: () => void;
+  };
 }
 
 export const BlockDragHandle = ({
@@ -98,6 +104,7 @@ export const BlockDragHandle = ({
   onDuplicate = noop,
   onCopyHref,
   dependenciesForBlock,
+  aiPanel,
 }: BlockDragHandleProps): ReturnType<FC> => {
   const [isHovered, setIsHovered] = useState(false);
 
@@ -142,6 +149,13 @@ export const BlockDragHandle = ({
     </button>
   );
 
+  const aiButton =
+    aiPanel && !aiPanel.visible ? (
+      <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle}>
+        {aiPanel.text}
+      </MenuItem>
+    ) : null;
+
   return (
     <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>
       {showAddBlock && (
@@ -171,6 +185,7 @@ export const BlockDragHandle = ({
             </MenuItem>
           )}
           {children}
+          {aiButton}
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>

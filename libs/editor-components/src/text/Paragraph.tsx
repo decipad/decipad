@@ -13,6 +13,7 @@ import {
   Spinner,
   grey100,
   grey200,
+  grey500,
   p13Medium,
   p16Regular,
 } from '@decipad/ui';
@@ -33,6 +34,7 @@ import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
+import { Close, Sparkles } from 'libs/ui/src/icons';
 
 const isSelected = (editor: MyEditor, element: MyElement) => {
   if (!editor.selection) {
@@ -63,15 +65,19 @@ type RemoteData<T> =
       error: string;
     };
 
+const logoLhsOffset = 26;
+
 const Suggestion = ({
   suggestion,
   updateParagraph,
+  regenerate,
 }: {
   suggestion: string;
   updateParagraph: (s: string) => void;
+  regenerate: () => void;
 }) => {
   return (
-    <div contentEditable={false}>
+    <div contentEditable={false} css={css({ marginLeft: logoLhsOffset })}>
       <div
         css={css({
           ...p16Regular,
@@ -101,7 +107,9 @@ const Suggestion = ({
         >
           Use this
         </Button>
-        <Button size="extraExtraSlim">Regenerate</Button>
+        <Button size="extraExtraSlim" onClick={regenerate}>
+          Regenerate
+        </Button>
       </div>
     </div>
   );
@@ -110,9 +118,11 @@ const Suggestion = ({
 const ParagraphAI = ({
   paragraph,
   updateParagraph,
+  toggle,
 }: {
   paragraph: string;
   updateParagraph: (s: string) => void;
+  toggle: () => void;
 }) => {
   const [prompt, setPrompt] = useState('');
   const [rd, setRd] = useState<RemoteData<Result>>({ status: 'not asked' });
@@ -149,11 +159,41 @@ const ParagraphAI = ({
 
   return (
     <div css={container}>
+      <button
+        onClick={toggle}
+        css={css({
+          width: 16,
+          float: 'right',
+          marginTop: -6,
+        })}
+      >
+        <Close />
+      </button>
       <div
         css={css({
           ...p13Medium,
+          display: 'flex',
+          gridGap: 6,
+          alignItems: 'flex-end',
         })}
       >
+        <div
+          css={css({
+            width: 20,
+            height: 20,
+            background: grey200.rgb,
+            display: 'flex',
+            justifyContent: 'center',
+            borderRadius: 4,
+            svg: {
+              width: 16,
+              fill: grey500.rgb,
+              stroke: grey500.rgb,
+            },
+          })}
+        >
+          <Sparkles />
+        </div>
         Rewrite paragraph with AI
       </div>
       <form
@@ -161,7 +201,7 @@ const ParagraphAI = ({
           e.preventDefault();
           handleSubmit();
         }}
-        css={css({ marginBottom: 16 })}
+        css={css({ marginBottom: 16, marginLeft: logoLhsOffset })}
         contentEditable={false}
       >
         <fieldset disabled={rd.status === 'loading'}>
@@ -170,14 +210,20 @@ const ParagraphAI = ({
             placeholder="to be shorter"
             value={prompt}
             onChange={(s) => setPrompt(s)}
+            autoFocus
           />
         </fieldset>
       </form>
-      {rd.status === 'loading' ? <Spinner /> : null}
+      {rd.status === 'loading' ? (
+        <div css={css({ marginLeft: logoLhsOffset })}>
+          <Spinner />
+        </div>
+      ) : null}
       {rd.status === 'success' ? (
         <Suggestion
           suggestion={rd.result.completion.trim()}
           updateParagraph={updateParagraph}
+          regenerate={handleSubmit}
         />
       ) : null}
       {rd.status === 'error' ? <ErrorMessage error={rd.error} /> : null}
@@ -220,6 +266,10 @@ export const Paragraph: PlateComponent = ({
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+  const [showAiPanel, setShowAiPanel] = useState(false);
+  const toggleAiPanel = () => {
+    setShowAiPanel((t) => !t);
+  };
 
   return (
     <DraggableBlock
@@ -228,16 +278,25 @@ export const Paragraph: PlateComponent = ({
       accept={isHorizontal ? COLUMN_KINDS : undefined}
       getAxis={getAxis}
       onDrop={onDrop}
+      aiPanel={{
+        text: 'Rewrite with AI',
+        visible: showAiPanel,
+        toggle: toggleAiPanel,
+      }}
+      toggleAiPanel={toggleAiPanel}
       {...turnIntoProps}
       {...attributes}
     >
-      <ParagraphAI
-        paragraph={paragraph || ''}
-        updateParagraph={(s) => {
-          console.log('setting text to  ', s);
-          insertText(editor, s, { at: findNodePath(editor, element) });
-        }}
-      />
+      {showAiPanel && (
+        <ParagraphAI
+          paragraph={paragraph || ''}
+          toggle={toggleAiPanel}
+          updateParagraph={(s) => {
+            insertText(editor, s, { at: findNodePath(editor, element) });
+            toggleAiPanel();
+          }}
+        />
+      )}
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
     </DraggableBlock>
   );
