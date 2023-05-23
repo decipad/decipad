@@ -20,7 +20,23 @@ const overlayStyles = css({
   display: 'grid',
 });
 
-const dialogStyles = css({
+const appearAnimation = css({
+  '@keyframes zoomIn': {
+    from: {
+      opacity: 0,
+      transform: 'scale3d(0.3, 0.3, 0.3)',
+    },
+
+    '50%': {
+      opacity: 1,
+    },
+  },
+
+  animationName: 'zoomIn',
+  animationDuration: '0.12s',
+});
+
+const dialogStyles = css(appearAnimation, {
   gridArea: '1 / 1',
   justifySelf: 'center',
   alignSelf: 'center',
