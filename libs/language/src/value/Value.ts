@@ -24,7 +24,6 @@ import {
   Value,
   NonColumn,
   isColumnLike,
-  getColumnLike,
   ColumnLikeValue,
   ValueGeneratorFunction,
 } from './types';
@@ -420,7 +419,7 @@ export class Table implements Value {
 
   static fromNamedColumns(columns: Value[], columnNames: string[]) {
     return new Table(
-      columns.map((v) => getColumnLike(v)),
+      columns.map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
       columnNames
     );
   }
