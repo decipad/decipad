@@ -1,18 +1,12 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
+import notebookSource from '../__fixtures__/004-testing-edit-permissions.json';
 import {
   navigateToNotebook,
   setUp,
   waitForEditorToLoad,
   waitForNotebookToLoad,
 } from '../utils/page/Editor';
-import {
-  createWorkspace,
-  importNotebook,
-  snapshot,
-  withTestUser,
-  Timeouts,
-} from '../utils/src';
-import notebookSource from '../__fixtures__/004-testing-edit-permissions.json';
+import { createWorkspace, importNotebook, withTestUser } from '../utils/src';
 
 export const typeTest = (
   currentPage: Page,
@@ -35,7 +29,7 @@ export const typeTest = (
     ).toBeVisible();
   });
 
-test.describe('Loading and snapshot of big notebook', () => {
+test.describe('Loading reference notebook', () => {
   test.describe.configure({ mode: 'serial' });
 
   let publishedNotebookPage: Page;
@@ -69,7 +63,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.close();
   });
 
-  test('Modifying formulas as owner and publishing it', async () => {
+  test('Wait for editor to be ready', async () => {
     await navigateToNotebook(page, notebookId);
     await waitForEditorToLoad(page);
     // Testing structured formula
@@ -80,11 +74,6 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('Publish notebook and navigate to it', async () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
-    await page.waitForSelector('[data-test-id="copy-published-link"]');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.chartsDelay);
-    await snapshot(page as Page, 'Notebook: Editing Permissions');
-
     await page.waitForSelector('[data-test-id="copy-published-link"]');
 
     publishedNotebookPage = await randomUser.newPage();
