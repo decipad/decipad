@@ -78,4 +78,38 @@ Tables help you organize data, making it easier to read and understand. You can 
     - Change the color and icon of your table by clicking the grid icon next to the table name.
     - Select a new color and icon from the menu to give your table a unique personality.
 
-## Reference Columns on Caculations
+## Referencing Columns
+
+You can easily reuse and incorporate values from any column in your calculations.
+
+To reference a table column in a calculation, follow these steps:
+
+1. Type the table name.
+2. Use a dot `.` to indicate the specific column within the table.
+3. Append the column name after the dot.
+
+For example, if your table is named "Table" and you want to access the "Column" within it, write it as:
+
+`Table.Column`
+
+### Example: Summing a Column
+
+Let's consider an example where you want to sum the values in a sales table.
+
+Assuming you have a table named "SalesData" with a column named "SalesPrice", you can calculate the sum using this syntax: `sum(SalesData.SalesPrice)`. This calculation can be used in a **formula block** or another **column formula**.
+
+This syntax can be customized for other calculations as well. For instance, you can calculate the **average**, **minimum**, **maximum**, or apply other mathematical operations to the column values. [Learn more about Formulas for Tables→](/docs/formulas)
+
+You can expand on this by incorporating additional calculations, such as calculating the tax for all sales:
+
+`sum(SalesData.SalesPrice) + tax`
+
+### Compact Format: Reference Columns in the Same Table
+
+Within the same table, you can easily reference other columns and reuse their values. Here's an example to illustrate referencing other columns in the same table:
+
+Using the same example of a sales table, if you want to calculate the tax per item instead of the tax for all sales `sum(SalesData.SalesPrice) + tax`, you can add a new formula column and write `SalesData.SalesPrice + tax`. This will calculate the tax for each individual item based on its row.
+
+Since you are working within the same table, you can use the compact format that only requires a reference to the column name: `SalesPrice + tax`
+
+Decipad will automatically calculate the tax for each row, considering the values from the respective rows in the table.
