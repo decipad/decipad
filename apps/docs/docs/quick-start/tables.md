@@ -104,12 +104,10 @@ You can expand on this by incorporating additional calculations, such as calcula
 
 `sum(SalesData.SalesPrice) + tax`
 
-### Compact Format: Reference Columns in the Same Table
+### Compact Format: Referencing Columns in the Same Table
 
-Within the same table, you can easily reference other columns and reuse their values. Here's an example to illustrate referencing other columns in the same table:
+Within the same table, it is easy to reference other columns and reuse their values.
 
-Using the same example of a sales table, if you want to calculate the tax per item instead of the tax for all sales `sum(SalesData.SalesPrice) + tax`, you can add a new formula column and write `SalesData.SalesPrice + tax`. This will calculate the tax for each individual item based on its row.
+Let's continue with the example of a sales table. If you want to calculate the tax per item instead of the tax for all sales, you can add a new formula column and write `SalesData.SalesPrice + tax`. This calculation will determine the tax for each individual item based on its row.
 
-Since you are working within the same table, you can use the compact format that only requires a reference to the column name: `SalesPrice + tax`
-
-Decipad will automatically calculate the tax for each row, considering the values from the respective rows in the table.
+Since you are working within the same table, you can use the compact format that only requires a reference to the column name: `SalesPrice + tax`. Decipad will automatically calculate the tax for each row, considering the values from the respective rows in the table.
