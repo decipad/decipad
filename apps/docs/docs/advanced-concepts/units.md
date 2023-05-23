@@ -30,10 +30,6 @@ These formulas are particularly useful when you need to perform calculations or 
 
 Decipad supports a wide range of units for various measurements. Here is a list of the supported units:
 
-### Unit prefixes
-
-The standard [metric unit prefixes](https://en.wikipedia.org/wiki/Metric_prefix) are available in Decipad.
-
 ### Length Units
 
 - Mile (`mile`, `mi`) = `1609.344 m` = `1,760 yards`
