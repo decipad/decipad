@@ -45,9 +45,10 @@ const providerTitle = {
   cockroachdb: 'Cockroach',
   decipad: 'Decipad',
   sqlite: 'SQL',
+  codeconnection: 'Code',
 };
 
-export const AddConnection: FC = () => {
+export const AddSqlIntegration: FC = () => {
   const liveResultWrapperStyles = css({
     width: '740px',
     maxHeight: '600px',

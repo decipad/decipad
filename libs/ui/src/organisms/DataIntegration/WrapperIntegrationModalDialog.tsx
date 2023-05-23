@@ -6,7 +6,12 @@ import { Close } from '../../icons';
 import { cssVar, p15Medium } from '../../primitives';
 import { DbOptions } from './DatabaseConnectionScreen';
 
-type Stages = 'pick-source' | 'connect' | 'create-query' | 'map';
+type Stages =
+  | 'pick-integration-type'
+  | 'pick-source'
+  | 'connect'
+  | 'create-query'
+  | 'map';
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
   title: string;
@@ -24,6 +29,7 @@ interface WrapperIntegrationModalDialogProps {
 }
 
 const buttonTitle = {
+  'pick-integration-type': 'Connect',
   'pick-source': 'Connect',
   connect: 'Connect',
   'create-query': 'Execute Query',
@@ -140,9 +146,10 @@ const wrapperStyles = css({
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
+  height: '600px',
   maxHeight: '600px',
   padding: '32px',
-  gap: '12px',
+  gap: '20px',
 
   border: `1px solid ${cssVar('highlightColor')}`,
   borderRadius: '12px',

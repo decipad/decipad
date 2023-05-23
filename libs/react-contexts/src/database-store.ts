@@ -2,7 +2,13 @@ import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 import { ImportElementSource } from '@decipad/editor-types';
 
-type Stage = 'pick-source' | 'connect' | 'create-query' | 'map';
+export type Stage =
+  | 'pick-integration-type' // Do you want GSheet, Code or SQL?
+  | 'pick-source' // Specify even further, sql? Which database? Some sources might not need this stage.
+  | 'connect' // Actually connect to your source.
+  | 'create-query' // Mostly for databases, but you might need to specify a query seperate from connection.
+  | 'map'; // Map your data into the deci notebook.
+
 type States = {
   connectionState: { type: 'success' | 'error'; message: string } | undefined;
   queryState: { type: 'success' | 'error'; message: string } | undefined;
@@ -118,15 +124,33 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
   setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
-  stage: 'pick-source',
+  stage: 'pick-integration-type',
   setStage: (v) => set(() => ({ stage: v })),
 
   abort: () =>
     set(() => ({
-      stage: 'pick-source',
+      stage: 'pick-integration-type',
       states: cloneDeep(initialStates),
       dbOptions: cloneDeep(initialDbOptions),
       open: false,
       connectionType: undefined,
     })),
 }));
+
+interface CodeConnectionStore {
+  name: string;
+  code: string;
+  result: string;
+
+  set: (value: Partial<CodeConnectionStore>) => void;
+}
+
+export const useCodeConnectionStore = create<CodeConnectionStore>(
+  (set, get) => ({
+    name: '',
+    code: '',
+    result: '',
+
+    set: (v) => set(() => ({ ...get(), ...v })),
+  })
+);

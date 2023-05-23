@@ -35,6 +35,7 @@ export type { TableElement };
 
 export type ImportElementSource =
   | 'decipad'
+  | 'codeconnection'
   | 'gsheets'
   | 'csv'
   | 'json'

@@ -1,0 +1,141 @@
+import {
+  ComponentProps,
+  FC,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
+import { css } from '@emotion/react';
+import { javascript } from '@codemirror/lang-javascript';
+import CodeMirror from '@uiw/react-codemirror';
+import { Button, cssVar } from '@decipad/ui';
+import { Code } from 'libs/ui/src/icons';
+import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
+import { useCodeConnectionStore } from '@decipad/react-contexts';
+import { nanoid } from 'nanoid';
+
+const codePlaceholder = `const res = await fetch('myapi.com');
+const data = await res.json();
+return data;`;
+
+export const CodeConnection: FC = () => {
+  const codeStore = useCodeConnectionStore();
+
+  const [startExecution, setStartExecution] = useState('');
+  const [stopExecution, setStopExecution] = useState('');
+  const [errorExecution, setErrorExecution] = useState('');
+
+  const handleCode = useCallback<
+    NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
+  >(
+    (value, _update) => {
+      codeStore.set({ code: value });
+
+      setStartExecution('');
+      setStopExecution('');
+      setErrorExecution('');
+    },
+    [codeStore]
+  );
+
+  const msgStream = useCallback(
+    (msg: string) => {
+      const base64Result = Buffer.from(msg, 'utf8').toString('base64');
+      codeStore.set({ result: base64Result });
+    },
+    [codeStore]
+  );
+
+  const errorStream = useCallback((err: Error) => {
+    setErrorExecution(err.message);
+  }, []);
+
+  // ---- Dealing with worker ----
+  // This component will have a seperate worker from others, and it will kill it when
+  // unmounted.
+  // This allows the testing/creation of a new code connection to be seperate from the
+  // code connection integration itself.
+  const workerId = useRef(nanoid());
+  const worker = useWorker(workerId.current, [msgStream, errorStream]);
+  useEffect(() => {
+    return () => {
+      worker.kill();
+    };
+  }, [worker]);
+
+  const runCode = useCallback(() => {
+    setStartExecution('Starting...');
+    worker.execute(codeStore.code);
+  }, [worker, codeStore.code]);
+
+  return (
+    <div css={mainStyles}>
+      Hello World
+      <CodeMirror
+        value={codeStore.code}
+        height="331px"
+        extensions={[javascript()]}
+        onChange={handleCode}
+        placeholder={codePlaceholder}
+      />
+      <div css={outputWrapperStyles}>
+        <div css={iconWrapper}>
+          <Code />
+        </div>
+        <span css={outputLabelStyles}>Output</span>
+        <div css={outputStyles}>{startExecution}</div>
+        {errorExecution && (
+          <div css={outputStyles}>
+            <span css={outputErrorLabel}>[Error] </span>
+            {errorExecution}
+          </div>
+        )}
+        <div css={[outputStyles, stopExecutionStyles]}>{stopExecution}</div>
+      </div>
+      <Button
+        type="primaryBrand"
+        onClick={runCode}
+        disabled={codeStore.code.length === 0}
+      >
+        Run Code
+      </Button>
+    </div>
+  );
+};
+
+const mainStyles = css({});
+
+const outputWrapperStyles = css({
+  borderRadius: '0 0 12px 12px',
+  height: '113px', // as per design
+  backgroundColor: cssVar('highlightColor'),
+  marginTop: '-3px',
+  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+  padding: '10px',
+});
+
+const iconWrapper = css({
+  width: '16px',
+  height: '16px',
+  display: 'inline-block',
+  marginTop: '-2px',
+  verticalAlign: 'middle',
+});
+
+const outputStyles = css({
+  padding: '2px 0',
+});
+
+const stopExecutionStyles = css({
+  color: cssVar('variableHighlightTextColor'),
+});
+
+const outputLabelStyles = css({
+  marginBottom: '10px',
+  display: 'inline-block',
+});
+
+const outputErrorLabel = css({
+  color: cssVar('errorColor'),
+});
