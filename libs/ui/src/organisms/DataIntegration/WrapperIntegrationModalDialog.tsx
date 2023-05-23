@@ -14,6 +14,10 @@ type Stages =
   | 'map';
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
+
+  // Add a button to this screen ('run code, exec query, etc...')
+  // Used for screen specific actions so we dont cram everything here.
+  customButton?: ReactNode;
   title: string;
 
   showTabs?: boolean;
@@ -105,38 +109,36 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       {children}
-      {tabStage !== 'pick-source' && (
-        <div css={bottomBarStyles}>
-          {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
-            <div>
-              <Button type="secondary" onClick={onAbort}>
-                Close
-              </Button>
-            </div>
-          )}
-          {false && ( // not implemented yet
-            <div>
-              <Button type="text">Contact Support</Button>
-            </div>
-          )}
+      <div css={bottomBarStyles}>
+        {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
+          <div>
+            <Button type="secondary" onClick={onAbort}>
+              Close
+            </Button>
+          </div>
+        )}
+        {false && ( // not implemented yet
+          <div>
+            <Button type="text">Contact Support</Button>
+          </div>
+        )}
+        <div css={connectStyles}>
           {isConnectShown && (
-            <div css={connectStyles}>
-              <Button
-                type="primaryBrand"
-                disabled={
-                  isConnectDisabled ||
-                  (dbOptions && shouldDisableButton(tabStage, dbOptions))
-                }
-                onClick={tabStage !== 'map' ? onConnect : onAbort}
-              >
-                {tabStage === 'create-query' && !dbOptions?.query
-                  ? buttonTitle['execute-query']
-                  : buttonTitle[tabStage]}
-              </Button>
-            </div>
+            <Button
+              type="primaryBrand"
+              disabled={
+                isConnectDisabled ||
+                (dbOptions && shouldDisableButton(tabStage, dbOptions))
+              }
+              onClick={tabStage !== 'map' ? onConnect : onAbort}
+            >
+              {tabStage === 'create-query' && !dbOptions?.query
+                ? buttonTitle['execute-query']
+                : buttonTitle[tabStage]}
+            </Button>
           )}
         </div>
-      )}
+      </div>
     </div>
   );
 };
@@ -215,7 +217,6 @@ export const dividerStyles = css({
 });
 
 const bottomBarStyles = css({
-  marginTop: '100px',
   width: '100%',
 
   display: 'flex',
@@ -223,5 +224,7 @@ const bottomBarStyles = css({
 });
 
 const connectStyles = css({
+  display: 'flex',
+  gap: '20px',
   marginLeft: 'auto',
 });

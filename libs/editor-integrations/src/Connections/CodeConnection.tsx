@@ -41,8 +41,16 @@ export const CodeConnection: FC = () => {
 
   const msgStream = useCallback(
     (msg: string) => {
+      if (msg === 'null') {
+        setStopExecution(
+          'Done! Function returned undefined/null, ignore this if its intentional.'
+        );
+        return;
+      }
       const base64Result = Buffer.from(msg, 'utf8').toString('base64');
       codeStore.set({ result: base64Result });
+
+      setStopExecution('Completed!');
     },
     [codeStore]
   );
@@ -71,7 +79,6 @@ export const CodeConnection: FC = () => {
 
   return (
     <div css={mainStyles}>
-      Hello World
       <CodeMirror
         value={codeStore.code}
         height="331px"
@@ -104,7 +111,9 @@ export const CodeConnection: FC = () => {
   );
 };
 
-const mainStyles = css({});
+const mainStyles = css({
+  width: '100%',
+});
 
 const outputWrapperStyles = css({
   borderRadius: '0 0 12px 12px',

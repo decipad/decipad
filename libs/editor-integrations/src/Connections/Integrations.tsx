@@ -7,7 +7,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { ComponentProps, FC } from 'react';
+import { ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { Connection } from './Connection';
 
 const storeState = useConnectionStore.getState();
@@ -30,27 +30,32 @@ const integrations: ComponentProps<typeof SelectIntegration>['integrations'] = [
   },
 ];
 
+// Map between stages and what components to show,
+// A bit neater than a big switch or ternary statement.
+const componentMap: Record<typeof storeState['stage'], ReactNode> = {
+  'pick-integration-type': <SelectIntegration integrations={integrations} />,
+  'pick-source': null,
+  connect: <Connection />,
+  'create-query': null,
+  map: null,
+};
+
 export const Integrations: FC = () => {
   const store = useConnectionStore();
 
-  const child =
-    store.stage === 'pick-integration-type' ? (
-      <SelectIntegration integrations={integrations} />
-    ) : store.stage === 'pick-source' ? null : store.stage === 'connect' ? (
-      <Connection />
-    ) : null;
+  const screen = useMemo(() => componentMap[store.stage], [store.stage]);
 
   return (
     <Dialog open={store.open} setOpen={store.changeOpen}>
       <WrapperIntegrationModalDialog
         title="🐙 Connect Data"
-        isConnectShown={false}
+        isConnectShown={true}
         showTabs={store.stage === 'connect' || store.stage === 'map'}
         onAbort={noop}
         onTabClick={noop}
         onConnect={noop}
       >
-        {child}
+        {screen}
       </WrapperIntegrationModalDialog>
     </Dialog>
   );
