@@ -16,11 +16,7 @@ import {
   p13Medium,
   p16Regular,
 } from '@decipad/ui';
-import {
-  useNodePath,
-  useNodeText,
-  usePathMutatorCallback,
-} from '@decipad/editor-hooks';
+import { useNodePath, useNodeText } from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
 import {
@@ -224,7 +220,6 @@ export const Paragraph: PlateComponent = ({
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
-  const setParagraph = usePathMutatorCallback(editor, path, 'children');
 
   return (
     <DraggableBlock
