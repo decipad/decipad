@@ -5,7 +5,6 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
-  ELEMENT_JS_BLOCK,
   MyEditor,
 } from '@decipad/editor-types';
 import {
@@ -16,6 +15,7 @@ import {
   insertDividerBelow,
   requireBlockParentPath,
   insertDataMapping,
+  insertJavascriptBlockBelow,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -62,7 +62,7 @@ export const execute = ({
 
   switch (command) {
     case 'javascript-block':
-      insertBlockOfTypeBelow(editor, path, ELEMENT_JS_BLOCK);
+      insertJavascriptBlockBelow(editor, path, getAvailableIdentifier);
       break;
     case 'structured-input':
       insertStructuredCodeLineBelow({

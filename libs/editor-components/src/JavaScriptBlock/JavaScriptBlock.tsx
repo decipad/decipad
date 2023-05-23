@@ -16,6 +16,10 @@ import { importFromUnknownJson } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
 import { useWorker } from './useWorker';
 
+const codePlaceholder = `const res = await fetch('myapi.com');
+const data = await res.json();
+return data;`;
+
 const wrapperStyles = css({
   position: 'relative',
   width: '660px',
@@ -182,8 +186,8 @@ export const JavaScriptBlock: PlateComponent = ({
             height="331px"
             extensions={[javascript()]}
             onChange={handleCode}
+            placeholder={codePlaceholder}
           />
-
           <div css={outputWrapperStyles}>
             <div css={iconWrapper}>
               <icons.Code />
