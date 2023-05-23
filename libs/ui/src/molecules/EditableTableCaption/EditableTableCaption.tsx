@@ -214,7 +214,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                   </span>
                 }
               >
-                Hide table
+                {isCollapsed ? 'Show' : 'Hide'} table
               </Tooltip>
             ) : null}
             {!hideAddDataViewButton && setHideFormulas ? (
@@ -236,7 +236,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                   </span>
                 }
               >
-                Hide formulas
+                {hideFormulas ? 'Show' : 'Hide'} formulas
               </Tooltip>
             ) : null}
           </div>
