@@ -1,6 +1,7 @@
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import { MenuItem, TextAndIconButton } from '../../atoms';
+import { MenuItem, TextAndIconButton, Tooltip } from '../../atoms';
+
 import * as icons from '../../icons';
 import { FormulasDrawer } from '../../organisms';
 import {
@@ -194,31 +195,49 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           )}
           <div css={{ display: 'flex' }}>
             {showToggleCollapsedButton && setCollapsed ? (
-              <TextAndIconButton
-                text=""
-                customStyles={{
-                  borderTopRightRadius: '0px',
-                  borderBottomRightRadius: '0px',
-                  borderRight: 'none',
-                }}
-                isHidden={isCollapsed}
-                onClick={() => setCollapsed(!isCollapsed)}
+              <Tooltip
+                side="top"
+                trigger={
+                  <span>
+                    <TextAndIconButton
+                      text=""
+                      customStyles={{
+                        borderTopRightRadius: '0px',
+                        borderBottomRightRadius: '0px',
+                        borderRight: 'none',
+                      }}
+                      isHidden={isCollapsed}
+                      onClick={() => setCollapsed(!isCollapsed)}
+                    >
+                      <icons.Eye />
+                    </TextAndIconButton>
+                  </span>
+                }
               >
-                <icons.Eye />
-              </TextAndIconButton>
+                Hide table
+              </Tooltip>
             ) : null}
             {!hideAddDataViewButton && setHideFormulas ? (
-              <TextAndIconButton
-                text=""
-                customStyles={{
-                  borderTopLeftRadius: '0px',
-                  borderBottomLeftRadius: '0px',
-                }}
-                isHidden={hideFormulas}
-                onClick={() => setHideFormulas(!hideFormulas)}
+              <Tooltip
+                side="top"
+                trigger={
+                  <span>
+                    <TextAndIconButton
+                      text=""
+                      customStyles={{
+                        borderTopLeftRadius: '0px',
+                        borderBottomLeftRadius: '0px',
+                      }}
+                      isHidden={hideFormulas}
+                      onClick={() => setHideFormulas(!hideFormulas)}
+                    >
+                      <icons.Formula />
+                    </TextAndIconButton>
+                  </span>
+                }
               >
-                <icons.Formula />
-              </TextAndIconButton>
+                Hide formulas
+              </Tooltip>
             ) : null}
           </div>
         </div>
