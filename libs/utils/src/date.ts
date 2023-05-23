@@ -20,6 +20,7 @@ export const parseDate = (text: string, format: string): bigint | undefined => {
   if (!isValid(date) || !isValidDate(date)) {
     return undefined;
   }
+
   const str = externalFormatDate(date, universalFormat);
   const utcDate = DateTime.fromFormat(str, universalFormat, { zone: 'utc' });
   return BigInt(utcDate.toMillis());
