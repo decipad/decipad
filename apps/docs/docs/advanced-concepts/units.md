@@ -4,27 +4,27 @@ sidebar_position: 3
 
 # Number Units
 
-## Understanding units
+Units are used to specify the measurement or quantity associated with a number. They provide context and meaning to numerical values. In Decipad, units can be simple, such as "apples," or more complex, like "miles per hour."
 
-- Units can be simple, like in `4 apples`.
-- Example: `miles per hour` is a speed representing the number of miles travelled in one hour.
+- **Simple Units**: Simple units are straightforward and represent a specific quantity. For example, "$4" denotes 4 in dollars.
+- **Complex Units**: Complex units involve combinations of measurements, rates, or compound units. For instance, "miles per hour" represents the speed at which a distance is covered in one hour.
 
-### Converting between units
+### Converting Between Units
 
-#### Simple units
+Decipad understands basic units and offers a conversion capability using the `in` keyword. To convert a value from one simple unit to another, use the following syntax:
 
-- Decipad understands basic units and can convert between them using the `in` directive.
-- Example: `3 kmeters in miles` will convert 3 kilometers to miles.
+Syntax: `[Value] [Source Unit] in [Target Unit]`
 
-#### Complex units
+For example, to convert 3 kilometers to miles: `3 kilometers in miles`
 
-- Decipad can also convert more complex units, such as rates or compound units.
-- Example: `10 bananas/meter^2 in bananas/yard^2` converts the number of bananas per square meter to bananas per square yard.
+### Working with Formulas and Units
 
-####
+Decipad provides additional formulas to help you manipulate numbers with units effectively.
 
-- stripunits
-- getunit
+- `stripunit()`: The `stripunit()` formula removes the units from a calculation, allowing you to work with the numerical value alone.
+- `getunit()`: The `getunit()` formula retrieves the units used in a calculation, providing you with the unit information associated with the value.
+
+These formulas are particularly useful when you need to perform calculations or comparisons without considering the units or when you want to extract the units for further analysis.
 
 ## Built-in Units
 
