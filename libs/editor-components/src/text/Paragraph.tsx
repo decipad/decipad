@@ -6,15 +6,34 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
-import { InputField } from '@decipad/ui';
-import { useNodePath, useNodeText } from '@decipad/editor-hooks';
+import {
+  Button,
+  ErrorMessage,
+  InputField,
+  Spinner,
+  grey100,
+  grey200,
+  p13Medium,
+  p16Regular,
+} from '@decipad/ui';
+import {
+  useNodePath,
+  useNodeText,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
-import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
+import {
+  insertText,
+  isElementEmpty,
+  isSelectionExpanded,
+  findNodePath,
+} from '@udecode/plate';
 import { Range } from 'slate';
 import { useState } from 'react';
 import { ReactEditor } from 'slate-react';
 import { useEditorChange } from '@decipad/editor-hooks';
+import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
@@ -31,6 +50,145 @@ const isSelected = (editor: MyEditor, element: MyElement) => {
   return !!(range && Range.intersection(range, editor.selection));
 };
 
+type Result = { completion: string };
+type RemoteData<T> =
+  | {
+      status: 'not asked';
+    }
+  | {
+      status: 'loading';
+    }
+  | {
+      status: 'success';
+      result: T;
+    }
+  | {
+      status: 'error';
+      error: string;
+    };
+
+const Suggestion = ({
+  suggestion,
+  updateParagraph,
+}: {
+  suggestion: string;
+  updateParagraph: (s: string) => void;
+}) => {
+  return (
+    <div contentEditable={false}>
+      <div
+        css={css({
+          ...p16Regular,
+          background: grey100.rgb,
+          borderRadius: 5,
+          marginBottom: 8,
+          padding: 8,
+        })}
+      >
+        {suggestion}
+      </div>
+      <div
+        css={css({
+          display: 'flex',
+          gridGap: 8,
+          button: {
+            flex: 'none',
+            background: grey100.rgb,
+          },
+        })}
+      >
+        <Button
+          onClick={() => {
+            updateParagraph(suggestion);
+          }}
+          size="extraExtraSlim"
+        >
+          Use this
+        </Button>
+        <Button size="extraExtraSlim">Regenerate</Button>
+      </div>
+    </div>
+  );
+};
+
+const ParagraphAI = ({
+  paragraph,
+  updateParagraph,
+}: {
+  paragraph: string;
+  updateParagraph: (s: string) => void;
+}) => {
+  const [prompt, setPrompt] = useState('');
+  const [rd, setRd] = useState<RemoteData<Result>>({ status: 'not asked' });
+
+  const handleSubmit = () => {
+    setRd({ status: 'loading' });
+    const body = JSON.stringify({ prompt, paragraph });
+    console.log(body);
+    // Send id and prompt off to some endpoint
+    fetch(`/api/ai/rewrite-paragraph/`, {
+      body,
+      method: 'POST',
+    })
+      .then(async (res) => {
+        const result: Result = await res.json();
+        if (typeof result.completion !== 'string') {
+          throw new Error('Unexpected response type.');
+        }
+        setRd({ status: 'success', result });
+      })
+      .catch((error) => {
+        console.error(error);
+        setRd({ status: 'error', error });
+      });
+  };
+
+  const container = css({
+    border: `solid 1px ${grey200.rgb}`,
+    padding: 16,
+    borderRadius: 10,
+    boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
+    marginBottom: 16,
+  });
+
+  return (
+    <div css={container}>
+      <div
+        css={css({
+          ...p13Medium,
+        })}
+      >
+        Rewrite paragraph with AI
+      </div>
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+        css={css({ marginBottom: 16 })}
+        contentEditable={false}
+      >
+        <fieldset disabled={rd.status === 'loading'}>
+          <InputField
+            type="text"
+            placeholder="to be shorter"
+            value={prompt}
+            onChange={(s) => setPrompt(s)}
+          />
+        </fieldset>
+      </form>
+      {rd.status === 'loading' ? <Spinner /> : null}
+      {rd.status === 'success' ? (
+        <Suggestion
+          suggestion={rd.result.completion.trim()}
+          updateParagraph={updateParagraph}
+        />
+      ) : null}
+      {rd.status === 'error' ? <ErrorMessage error={rd.error} /> : null}
+    </div>
+  );
+};
+
 export const Paragraph: PlateComponent = ({
   attributes,
   children,
@@ -39,25 +197,8 @@ export const Paragraph: PlateComponent = ({
   if (!element) {
     throw new Error('Paragraph is not a leaf');
   }
-  const [prompt, setPrompt] = useState('');
   const paragraph = useNodeText(element);
 
-  const handleSubmit = () => {
-    // Send id and prompt off to some endpoint
-    fetch(`/api/ai/rewrite-paragraph/`, {
-      body: JSON.stringify({ prompt, paragraph }),
-      method: 'POST',
-    })
-      .then((res) => {
-        return res.json();
-      })
-      .then((json) => {
-        console.log(json);
-      })
-      .catch((err) => {
-        console.log('ERROR', err);
-      });
-  };
   const readOnly = useIsEditorReadOnly();
 
   // Performance improvement as opposed to use something like `useTEditorState()`.
@@ -83,6 +224,7 @@ export const Paragraph: PlateComponent = ({
   const isHorizontal = isDragAndDropHorizontal(false, editor, path);
   const getAxis = useDragAndDropGetAxis({ isHorizontal });
   const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+  const setParagraph = usePathMutatorCallback(editor, path, 'children');
 
   return (
     <DraggableBlock
@@ -94,15 +236,13 @@ export const Paragraph: PlateComponent = ({
       {...turnIntoProps}
       {...attributes}
     >
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
+      <ParagraphAI
+        paragraph={paragraph || ''}
+        updateParagraph={(s) => {
+          console.log('setting text to  ', s);
+          insertText(editor, s, { at: findNodePath(editor, element) });
         }}
-        contentEditable={false}
-      >
-        <InputField type="text" value={prompt} onChange={(s) => setPrompt(s)} />
-      </form>
+      />
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
     </DraggableBlock>
   );

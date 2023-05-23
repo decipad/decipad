@@ -33,7 +33,7 @@ export const handler = handle(async (event) => {
 
   let requestBody: RequestBody;
   try {
-    requestBody = JSON.parse(requestBodyRaw);
+    requestBody = JSON.parse(requestBodyString);
   } catch (e) {
     throw Boom.badData('Request body is not valid JSON');
   }
