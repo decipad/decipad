@@ -17,7 +17,11 @@ import {
   p13Medium,
   p16Regular,
 } from '@decipad/ui';
-import { useNodePath, useNodeText } from '@decipad/editor-hooks';
+import {
+  useNodePath,
+  useNodeText,
+  useEditorChange,
+} from '@decipad/editor-hooks';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
 import {
@@ -29,7 +33,6 @@ import {
 import { Range } from 'slate';
 import { useState } from 'react';
 import { ReactEditor } from 'slate-react';
-import { useEditorChange } from '@decipad/editor-hooks';
 import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
