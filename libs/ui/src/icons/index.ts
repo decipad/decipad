@@ -71,6 +71,7 @@ export { Edit } from './Edit/Edit';
 export { Education } from './Education/Education';
 export { Ellipsis } from './Ellipsis/Ellipsis';
 export { Eye } from './Eye/Eye';
+export { EyeSlash } from './EyeSlash/EyeSlash';
 export { File } from './File/File';
 export { FilePlus } from './FilePlus/FilePlus';
 export { Folder } from './Folder/Folder';

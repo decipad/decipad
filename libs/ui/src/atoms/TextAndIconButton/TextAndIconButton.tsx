@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { CSSObject, css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { Refresh } from '../../icons';
 import {
@@ -19,14 +19,18 @@ const styles = css({
   borderRadius: '6px',
   border: `1px solid ${cssVar('borderColor')}`,
   backgroundColor: cssVar('tintedBackgroundColor'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
+  transition: 'background-color 0.2s ease',
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
-  padding: '4px',
+  justifyContent: 'center',
+  height: '26px',
+  padding: '0 8px',
+  cursor: 'pointer',
+
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
 
 const buttonTextStyles = css(p13Medium, {
@@ -67,12 +71,14 @@ const iconStyles = css({
 
 type IconButtonProps = {
   readonly children: ReactNode;
-  readonly text: TextChildren;
+  readonly text?: TextChildren;
   readonly color?: 'default' | 'blue' | 'transparent' | 'red';
   readonly iconPosition?: 'left' | 'right';
   readonly href?: string;
+  readonly customStyles?: CSSObject;
   readonly onClick?: () => void;
   readonly animateIcon?: boolean;
+  readonly isHidden?: boolean;
 };
 
 export const TextAndIconButton = ({
@@ -81,8 +87,10 @@ export const TextAndIconButton = ({
   onClick,
   href,
   color,
+  customStyles,
   iconPosition = 'right',
   animateIcon = false,
+  isHidden = false,
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(onClick);
   const [animated, setAnimated] = useState(false);
@@ -115,6 +123,8 @@ export const TextAndIconButton = ({
             currentColor === 'blue' && blueBackgroundStyles,
             currentColor === 'red' && redBackgroundStyles,
             currentColor === 'transparent' && transparentBackgroundStyles,
+            customStyles,
+            isHidden && { opacity: 0.5 },
           ]}
           onClick={(ev) => {
             if (animateIcon) {
@@ -133,19 +143,22 @@ export const TextAndIconButton = ({
           {iconPosition === 'left' ? (
             <>
               {iconElement}
-              {textElement}
+              {text && textElement}
             </>
           ) : (
             <>
-              {textElement}
+              {text && textElement}
               {iconElement}
             </>
           )}
         </button>
       ) : (
-        <Anchor href={href} css={css([styles])}>
+        <Anchor
+          href={href}
+          css={css([styles, customStyles, isHidden && { opacity: 0.5 }])}
+        >
           {iconPosition === 'left' ? iconElement : null}
-          {textElement}
+          {text && textElement}
           {iconPosition === 'right' ? iconElement : null}
         </Anchor>
       )}

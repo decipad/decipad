@@ -2,7 +2,7 @@ import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuItem, TextAndIconButton } from '../../atoms';
 import * as icons from '../../icons';
-import { FormulasDrawer, TableButton } from '../../organisms';
+import { FormulasDrawer } from '../../organisms';
 import {
   markTypeIcons,
   markTypeNames,
@@ -38,6 +38,7 @@ const tableCaptionInnerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '9px',
+  marginBottom: '8px',
   lineBreak: 'unset',
 });
 
@@ -137,28 +138,23 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        <div css={css({ display: 'inline-flex' })} contentEditable={false}>
-          {showToggleCollapsedButton && setCollapsed ? (
-            <TableButton
-              setState={setCollapsed}
-              isInState={isCollapsed}
-              captions={['Show table', 'Hide table']}
-              isExpandButton
-            />
-          ) : null}
-          {!hideAddDataViewButton && setHideFormulas ? (
-            <TableButton
-              setState={setHideFormulas}
-              isInState={hideFormulas}
-              captions={['Show formulas', 'Hide formulas']}
-              isExpandButton
-            />
-          ) : null}
+        <div
+          css={css({
+            display: 'flex',
+            flexDirection: 'row',
+            gap: '5px',
+            alignItems: 'center',
+          })}
+          contentEditable={false}
+        >
           {hideAddDataViewButton || readOnly ? null : (
-            <TableButton
-              onClick={onAddDataViewButtonPress}
-              captions={['Create view']}
-            />
+            <TextAndIconButton
+              text="Create view"
+              iconPosition="left"
+              onClick={() => onAddDataViewButtonPress()}
+            >
+              <icons.Plot />
+            </TextAndIconButton>
           )}
           {hideAddDataViewButton ||
           readOnly ||
@@ -167,7 +163,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               root
               dropdown
               trigger={
-                <button css={css([{ padding: '5px' }, hideOnPrint])}>
+                <button css={css([hideOnPrint])}>
                   <TextAndIconButton text="Create chart" iconPosition="left">
                     <icons.Plot />
                   </TextAndIconButton>
@@ -196,6 +192,35 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               })}
             </MenuList>
           )}
+          <div css={{ display: 'flex' }}>
+            {showToggleCollapsedButton && setCollapsed ? (
+              <TextAndIconButton
+                text=""
+                customStyles={{
+                  borderTopRightRadius: '0px',
+                  borderBottomRightRadius: '0px',
+                  borderRight: 'none',
+                }}
+                isHidden={isCollapsed}
+                onClick={() => setCollapsed(!isCollapsed)}
+              >
+                <icons.Eye />
+              </TextAndIconButton>
+            ) : null}
+            {!hideAddDataViewButton && setHideFormulas ? (
+              <TextAndIconButton
+                text=""
+                customStyles={{
+                  borderTopLeftRadius: '0px',
+                  borderBottomLeftRadius: '0px',
+                }}
+                isHidden={hideFormulas}
+                onClick={() => setHideFormulas(!hideFormulas)}
+              >
+                <icons.Formula />
+              </TextAndIconButton>
+            ) : null}
+          </div>
         </div>
       </div>
 
