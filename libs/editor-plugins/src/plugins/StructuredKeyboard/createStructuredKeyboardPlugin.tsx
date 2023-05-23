@@ -21,8 +21,8 @@ import {
 import { KeyboardEvent } from 'react';
 import { BaseEditor, Editor, Path, Transforms } from 'slate';
 import { createOnKeyDownPluginFactory } from '../../pluginFactories';
-import { setSelection } from '../NormalizeCodeBlock/utils';
 import { filterStatementSeparator } from '../CodeLine/filterStatementSeparator';
+import { setSelection } from '../NormalizeCodeBlock/utils';
 import utils from './structured_utils';
 
 type Shortcuts =
@@ -177,7 +177,6 @@ export function createStructuredKeyboard(computer: Computer) {
             insertStructuredCodeLineBelow({
               editor,
               path: [anchorPath[0]],
-              code: '$100',
               select: true,
               getAvailableIdentifier:
                 computer.getAvailableIdentifier.bind(computer),

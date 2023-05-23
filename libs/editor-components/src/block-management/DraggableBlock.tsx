@@ -1,5 +1,6 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { Computer, parseSimpleValue } from '@decipad/computer';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
@@ -18,7 +19,6 @@ import {
   insertNodes,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   dndPreviewActions,
@@ -339,7 +339,7 @@ const insertSameNodeType = (
       return createStructuredCodeLine({
         id,
         varName: autoVarName,
-        type: isSimpleValue ? 'value' : 'formula',
+        isFormula: !isSimpleValue,
       });
     }
     case ELEMENT_CODE_LINE:

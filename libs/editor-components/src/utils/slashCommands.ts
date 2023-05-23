@@ -10,17 +10,17 @@ import {
 import {
   focusAndSetSelection,
   insertBlockOfTypeBelow,
-  insertStructuredCodeLineBelow,
   insertCodeLineBelow,
-  insertDividerBelow,
-  requireBlockParentPath,
   insertDataMapping,
+  insertDividerBelow,
+  insertStructuredCodeLineBelow,
+  requireBlockParentPath,
 } from '@decipad/editor-utils';
+import { useConnectionStore } from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
-import { useConnectionStore } from '@decipad/react-contexts';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -29,9 +29,9 @@ import {
   insertInputBelow,
   insertSliderInputBelow,
 } from './input';
+import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -64,7 +64,7 @@ export const execute = ({
       insertStructuredCodeLineBelow({
         editor,
         path,
-        type: 'value',
+        isFormula: false,
         getAvailableIdentifier,
       });
       break;
@@ -72,7 +72,7 @@ export const execute = ({
       insertStructuredCodeLineBelow({
         editor,
         path,
-        type: 'formula',
+        isFormula: true,
         getAvailableIdentifier,
       });
       break;
