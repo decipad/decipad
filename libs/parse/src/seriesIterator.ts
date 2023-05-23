@@ -4,7 +4,7 @@ import { N, ONE } from '@decipad/number';
 import { formatNumber } from '@decipad/format';
 import { SeriesType } from '@decipad/editor-types';
 import { DateTime } from 'luxon';
-import { formatDate } from '@decipad/utils';
+import { dateFromMillis, formatDate } from '@decipad/utils';
 import { parseDate } from './parseDate';
 
 const dateGranularityToDateFnsDuration: Record<Time.Specificity, Duration> = {
@@ -32,7 +32,7 @@ export const dateIterator = (
     throw new Error(`Could not parse date ${initialValue}`);
   }
   const { format } = parseResult;
-  let v: DateTime = DateTime.fromMillis(Number(parseResult.date));
+  let v: DateTime = dateFromMillis(parseResult.date);
   const g = dateGranularityToDateFnsDuration[granularity];
   return {
     [Symbol.iterator]: () => {
