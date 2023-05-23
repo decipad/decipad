@@ -34,6 +34,7 @@ const styles = css({
 });
 
 const buttonTextStyles = css(p13Medium, {
+  lineHeight: '0px',
   whiteSpace: 'nowrap',
   padding: '0 4px',
 });
@@ -97,7 +98,9 @@ export const TextAndIconButton = ({
   const [currentColor, setCurrentColor] = useState(color);
   const [currentIcon, setCurrentIcon] = useState(children);
 
-  const textElement = <span css={buttonTextStyles}>{text}</span>;
+  const textElement = (
+    <span css={[buttonTextStyles, isHidden && { opacity: 0.5 }]}>{text}</span>
+  );
   const iconElement = (
     <span
       css={[
@@ -109,6 +112,7 @@ export const TextAndIconButton = ({
           animationTimingFunction: 'linear',
           animationPlayState: 'running',
         },
+        isHidden && { opacity: 0.5 },
       ]}
     >
       {currentIcon}
@@ -124,7 +128,6 @@ export const TextAndIconButton = ({
             currentColor === 'red' && redBackgroundStyles,
             currentColor === 'transparent' && transparentBackgroundStyles,
             customStyles,
-            isHidden && { opacity: 0.5 },
           ]}
           onClick={(ev) => {
             if (animateIcon) {
@@ -153,10 +156,7 @@ export const TextAndIconButton = ({
           )}
         </button>
       ) : (
-        <Anchor
-          href={href}
-          css={css([styles, customStyles, isHidden && { opacity: 0.5 }])}
-        >
+        <Anchor href={href} css={css([styles, customStyles])}>
           {iconPosition === 'left' ? iconElement : null}
           {text && textElement}
           {iconPosition === 'right' ? iconElement : null}

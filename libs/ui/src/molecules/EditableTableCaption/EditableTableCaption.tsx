@@ -150,11 +150,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         >
           {hideAddDataViewButton || readOnly ? null : (
             <TextAndIconButton
-              text="Create view"
+              text="Pivot view"
               iconPosition="left"
               onClick={() => onAddDataViewButtonPress()}
             >
-              <icons.Plot />
+              <icons.TableRows />
             </TextAndIconButton>
           )}
           {hideAddDataViewButton ||
@@ -165,7 +165,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               dropdown
               trigger={
                 <button css={css([hideOnPrint])}>
-                  <TextAndIconButton text="Create chart" iconPosition="left">
+                  <TextAndIconButton text="Chart" iconPosition="left">
                     <icons.Plot />
                   </TextAndIconButton>
                 </button>
