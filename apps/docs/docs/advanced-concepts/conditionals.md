@@ -4,30 +4,22 @@ sidebar_position: 1
 
 # Conditionals
 
-Conditionals allow you to perform different calculations based on whether a condition is true or false.
+Conditionals are used to perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with conditionals in Decipad:
 
-## Compare Values
+1. **Booleans** : Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code. Booleans can also be the result of a comparison or logical operation.
 
-#### 1. Booleans
+2. **Comparison Operators**: Comparison operators allow you to compare values and return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include `>`, `<`, `>=`, `<=`, `==`, and `!=`. For a `Price = $200` the condition `Price > $100` is true, but it `Price`changes to `$300` the condition is false.
 
-Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code.
-
-#### 2. Comparison operators
-
-You can compare values using comparison operators, which return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include `>`, `<`, `>=`, `<=`, `==`, and `!=`.
-
-#### 3. Logical operators
-
-Logical operators allow you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true.
+3. **Logical Operators**: Logical operators enable you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true.
 
 ## If-Then-Else Conditions
 
-The `if ... then ... else` statement allows you to perform operations conditionally. It evaluates a condition and executes different code based on whether the condition is true or false.
+The `if ... then ... else` statement allows you to perform calculations conditionally. It evaluates a condition and executes return a result based on whether the condition is true or false.
 
 **Syntax**
 
 ```
-if [Condition] then [Expression1] else [Expression2]
+if [Condition] then [First Calculation] else [Second Calculation]
 ```
 
 **Example**
@@ -38,11 +30,11 @@ Let's consider a scenario where we have a condition `Item > $200` . We want to d
 if Item > $200 then "Overpriced" else "Underpriced"
 ```
 
-In this example, the condition `Item > $200` is evaluated. If it is `true`, the value "Overpriced" is returned; otherwise, the value "Underpriced" is returned. It's important to ensure that the expressions in the "then" and "else" parts return the data type. Mixing different types can lead to errors.
+In this example, the condition `Item > $200` is evaluated. If it is `true`, the value "Overpriced" is returned; otherwise, the value "Underpriced" is returned. It's important to ensure that the expressions in the "then" and "else" parts return the same data type. Mixing different types can lead to errors.
 
 ## Check Multiple Conditions
 
-The `match()` formula tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions.
+The `match()` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions.
 
 **Syntax**
 
@@ -69,7 +61,7 @@ Bonus = match {
 }
 ```
 
-In this example, the `Bonus` variable will be assigned the value of 2% because the value of `Performance` matches the condition "Exceeds". The `match()` formula allows us to specify different conditions and their corresponding results or calculations.
+In this example, the `Bonus` variable will be assigned the value of 2% because the value of `Performance` matches the condition "Exceeds". The `match()` statement allows us to specify different conditions and their corresponding results or calculations.
 
 ## Calculate Tiers
 
@@ -106,7 +98,7 @@ tiers YourSales {
 }
 ```
 
-In this example, the `YourSales` variable is divided into different tiers based on the specified thresholds. The commission percentage changes as the sales amount crosses these thresholds. The `tiers` formula allows us to define calculations for each tier and handle scenarios beyond the defined thresholds.
+In this example, the `YourSales` variable is divided into different tiers based on the specified thresholds. The commission percentage changes as the sales amount crosses these thresholds. The `tiers` statement allows us to define calculations for each tier and handle scenarios beyond the defined thresholds.
 
 ### Reusing Tiers with a Custom Formula
 
@@ -133,7 +125,7 @@ By calling `CalculateSales($120,000)`, you will get the result based on the tier
 
 ## Add Verification Conditions
 
-To ensure that certain conditions are met on your notebook, you can use the `assert()` formula. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
+To ensure that certain conditions are met on your notebook, you can use the `assert()` statement. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
 
 Syntax:
 
