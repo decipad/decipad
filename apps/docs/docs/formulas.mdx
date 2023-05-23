@@ -8,206 +8,175 @@ sidebar_class_name: formula-icon
 
 ## Table Formulas
 
+Table formulas are powerful tools for manipulating and transforming data within tables. They allow you to perform calculations, apply filters, and extract specific information from tables.
+
 ### Sum Rows
 
-**Syntax:** `sum(Column)` or `sum(Table.Column)` <br />
-**Alternative Syntax:** `total(Column)` or `total(Table.Column)`
+- **Syntax:** `sum(Column)` or `sum(Table.Column)`
+- **Alternative Syntax:** `total(Column)` or `total(Table.Column)`
 
-This formula gives you the sum of all numbers in a list or a table column:
+This formula calculates the sum of numbers in a list or table column.
 
-**Example:** `sum(Sales.Prices)`
+### Sum Rows Where Condition Matches
 
-#### Sum Rows where condition matches
+- **Syntax**: `sumif(Table.Column, Table Column Condition)`
 
-**Syntax**: `sumif(Table.Column, Table Column Condition)`
-
-You may want to sum up an entire column only for the elements that respect a certain condition:
-
-**Example** `sumif(Prices.Amount, Prices.Discount > 10)`
+This formula calculates the sum of an entire column based on a specified condition.
 
 ### Column Averages
 
-**Syntax:** `average(Column)` or `average(Table.Column)` / `avg(Column)` or `avg(Table.Column)` <br />
-**Alternative Syntax:** `mean(Column)` or `mean(Table.Column)`
+- **Syntax:** `average(Column)` or `average(Table.Column)` / `avg(Column)` or `avg(Table.Column)`
+- **Alternative Syntax:** `mean(Column)` or `mean(Table.Column)`
 
-This formula gives you the mean of a list of numbers:
+This formula calculates the mean (average) of a list of numbers.
 
-#### Average Rows where condition matches
+#### Average Rows Where Condition Matches
 
-**Syntax:** `averageif(Column, Column Condition)` or `averageif(Table.Column, Table Column Condition)` <br />
-**Compact Syntax:** `avgif(Column, Column Condition)` or `avgif(Table.Column, Table Column Condition)` <br />
-**Alternative Syntax:** `meanif(Column, Column Condition)` or `meanif(Table.Column, Table Column Condition)`
+- **Syntax:** `averageif(Column, Column Condition)` or `averageif(Table.Column, Table Column Condition)`
+- **Compact Syntax:** `avgif(Column, Column Condition)` or `avgif(Table.Column, Table Column Condition)`
+- **Alternative Syntax:** `meanif(Column, Column Condition)` or `meanif(Table.Column, Table Column Condition)`
 
-This formula gives you the mean of a list of numbers that respect a certain condition:
+This formula calculates the mean of a list of numbers based on a specified condition.
 
 ### Count Rows
 
-**Syntax:** `count(Column)`
+- **Syntax:** `count(Column)`
 
-You may simply want to count number of entries on a list or column:
+This formula counts the number of entries in a list or column.
 
 #### Count rows where condition matches
 
-**Syntax:** `countif(Column, Condition )`
+- **Syntax:** `countif(Column, Condition)`
 
-You may simply want to count the number of entries that respect a certain condition:
+This formula counts the number of entries that satisfy a specified condition.
 
 ### Get First or Last Rows
 
 #### Get First Row
 
-**Syntax:** `first( List )`
+- **Syntax:** `first(List)`
 
-If you have a list and want to extract the first element, you can use the `first` formula:
+This formula extracts the first element from a list.
 
 #### Get Last Row
 
-**Syntax:** `last( List )`
+- **Syntax:** `last(List)`
 
-Conversely, if you want to extract the last element of a list, you can use the `last` formula:
+This formula extracts the last element from a list.
 
 ### Reorder Table Rows
 
 #### Sort table rows
 
-**Syntax:** `sort( Column )`
+- **Syntax:** `sort(Column)`
 
-You can generate a new list that contains all the elements in the source list sorted:
+This formula generates a new list that contains the elements of the source list sorted in ascending order.
 
-**\* Sort table rows by column**
+- **Syntax:** `sortby(Table, Table Column)`
 
-**Syntax:** `sorby( Table, Table Column )`
-
-The `sortby()` formula lets you reorder table rows based on any column.
-
-- **Table** specifies your target table.
-- **Table Column** defines the column.
+The `sortby()` formula lets you reorder table rows based on a specific column.
 
 #### Reverse table rows order
 
-**Syntax:** `reverse(Table)` or `reverse(Column )`
+- **Syntax:** `reverse(Table)` or `reverse(Column)`
 
-The `reverse()` formula reverts the order of your table rows.
-
-- **Table** specifies the table to revert.
-
-You can also revert the order of the items on a column:
+This formula reverses the order of table rows or the items in a column.
 
 ### Get Column Size
 
-**Syntax:** `len( Column )`
+- **Syntax:** `len(Column)`
 
-You can know the number of elements a list has by using the `len` operator.
+This formula returns the number of elements in a list.
 
 ### Column Max or Min Values
 
-**Syntax:** `max( Column )`
+- **Syntax:** `max(Column)`
 
-This formula gives you the maximum value of a list or table column:
+This formula returns the maximum value in a list or table column.
 
-min()
+- **Syntax:** `min(Column)`
 
-This formula gives you the minimum value of a list or table column:
+This formula returns the minimum value in a list or table column.
 
 ### Get Column Unique Values
 
-**Syntax:** `unique( Column )`
+- **Syntax:** `unique(Column)`
 
-You can generate a new list that contains all the unique elements in the source list sorted:
+This formula generates a new list that contains all the unique elements from the source list.
 
 ### Columns Growth and Step Growth
 
 #### grow()
 
-This formula compounds an initial value by a specific rate over any sequence or list of values.
+This formula calculates the compound growth of an initial value over a sequence or list of values.
 
 #### stepgrowth()
 
-This formula gives you the increments (or decrements) between values in a sequence or list.
-
-### Reference Previous Values
+This formula calculates the incremental (or decremental) change between values in a sequence or list.
 
 ### Combine Columns
 
-**Syntax:** `cat( Column, Colum )` <br />
-**Alternative Syntax:** `cat( Item, List )`
+- **Syntax:** `cat(Column, Column)`
+- **Alternative Syntax:** `cat(Item, List)`
 
-Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
-
-> (`cat` is an abbreviation of `concatenate`).
-
-You can also use this formula to push an element to the end of a list, resulting in a new list:
-
-> In Decipad, every operation returns a new value. Here, `cat` returns a new list and leaves the arguments untouched.
-
-Or add an element to the beginning of a list:
+This formula joins two lists (of the same type) together, resulting in a new list. It can also add an element to the end or beginning of a list.
 
 ### Combine Tables
 
-**Syntax:** `cat( Table, Table )` <br />
-**Alternative Syntax:** `cat( Item, List )`
+- **Syntax:** `cat(Table, Table)`
+- **Alternative Syntax:** `cat(Item, List)`
 
-Also, you can join two lists (as long as they have the same type) by using the `cat` formula:
+This formula combines two tables into a new table.
 
-> (`cat` is an abbreviation of `concatenate`).
+### Reference Previous Values
 
-You can also use this formula to push an element to the end of a list, resulting in a new list:
-
-> In Decipad, every operation returns a new value. Here, `cat` returns a new list and leaves the arguments untouched.
-
-Or add an element to the beginning of a list:
+You can reference previous values within a table to perform calculations or comparisons.
 
 ### Table Lookups
 
-**Syntax:** `lookup( Table, Table Column Condition )`
+- **Syntax:** `lookup(Table, Table Column Condition)`
 
-The `lookup()` formula lets you access rows and values from a table to inspect or reuse.
-
-- **Table** specifies your target table.
-- **Table Column Condition** defines a searching condition to match.
+The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
 
 ### Filter a Table
 
-**Syntax:** `filter( Table, Table Column Condition )`
+- **Syntax:** `filter(Table, Table Column Condition)`
 
-The `filter()` formula lets you filter the values from a table.
+The `filter()` formula enables you to extract specific values from a table based on specified conditions.
 
-### Reference Previous Value
+Using these table formulas, you can efficiently manipulate and analyze data within tables, making it easier to perform advanced operations and extract valuable insights.
 
 ## Finance Formulas
 
-### Compound
+### Compound Rate
 
-**Syntax:** `compoundrate( Rate,  Number of Periods)`
+- **Syntax:** `compoundrate(Rate, Number of Periods)`
 
-This formula helps you calculate the compound rate of a given `Number of Periods` based on a constant `Rate`.
+The `compoundrate()` formula calculates the compound rate over a specified number of periods based on a constant rate.
 
 **Example:** `compoundrate(5%, 36 months)`
 
 ### Future Value
 
-**Syntax:** `futurevalue( Rate, Number of Periods , Initial Amount )` <br />
-**Alternative Syntax:** `fv( Rate, Number of Periods , Initial Amount )`
+- **Syntax:** `futurevalue(Rate, Number of Periods, Initial Amount)` or `fv(Rate, Number of Periods, Initial Amount)`
 
-This formula helps you calculate the `Future Value` of an investment based on the total `Number of Periods` (periodic payments, or a single lump sum payment) and `Initial Amount` given a constant interest `Rate`.
+The `futurevalue()` formula calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.
 
 **Example:** `futurevalue(5%, 36 months, $50k)`
 
 ### Net Present Value
 
-**Syntax:** `netpresentvalue( Discount Rate, Future Cashflows List or Column )` <br />
-**Alternative Syntax:** `npv( Discount Rate, Future Cashflows List or Column )`
+- **Syntax:** `netpresentvalue(Discount Rate, Future Cashflows List or Column)` or `npv(Discount Rate, Future Cashflows List or Column)`
 
-This formula helps you calculate the `Net Present Value` of an investment based on a `List or Column of Periodic Cash Flows` and a `Discount Rate`.
+The `netpresentvalue()` formula calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.
 
 **Example:** `netpresentvalue(5%, Table.Column)`
 
 ### Payment Amounts
 
-**Syntax:** `paymentamounts( Rate, Number of Periods, Amount )` <br />
-**Alternative Syntax:** `pmt( Rate, Number of Periods, Amount )`
+- **Syntax:** `paymentamounts(Rate, Number of Periods, Amount)` or `pmt(Rate, Number of Periods, Amount)`
 
-This formula helps you calculate the anual `Payment Amount` of a loan based on the borrowed `Amount`, the `Number of Periods` of repayment and a constant interest `Rate`.
+The `paymentamounts()` formula calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate.
 
 **Example:** `paymentamounts(3%, 36 months, $10k)`
 
@@ -215,99 +184,93 @@ This formula helps you calculate the anual `Payment Amount` of a loan based on t
 
 ### Round
 
+The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number.
+
 ### Square Root
 
-**Syntax:** `sqrt( Number )`
+- **Syntax:** `sqrt(Number)`
 
-The `sqrt()` formula gives you the square root of your number.
+The `sqrt()` formula calculates the square root of a given number.
 
-Take a look at this example, `3 feet` is the square root of `9 square feet`.
-
-![sqroot formula](/img/docs/SQROOT.png)
+**Example:** `sqrt(9)` gives you the square root of 9, which is 3.
 
 ### Absolute Number
 
-**Syntax:** `abs( Number )`
+- **Syntax:** `abs(Number)`
 
-The `abs()` formula gives you the absolute value of a number. <br /> It is useful when you need to remove the negative sign from a number.
-If your number is positive or zero, it stays the same. If it's negative, it removes the negative sign.
+The `abs()` formula returns the absolute value of a number, removing the negative sign if present.
 
-Take a look at this example, `20$` is the absolute value of `-$20`.
+**Example:** `abs(-20)` gives you the absolute value of -20, which is 20.
 
-![abs formula](/img/docs/ABS.png)
+You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
 
-Take a look at this practical example, where you check how much money you would need to get a positive balance back.
+### Trigonometric Formulas
 
-![abs formula](/img/docs/ABS2.png)
+Decipad supports trigonometric formulas for working with angles and triangles.
 
-You can also use the `abs()` formula to get the absolute values from a column of numbers:
+- `sin()` / `asin()`: Compute the sine and inverse sine of an angle.
+- `cos()` / `acos()`: Compute the cosine and inverse cosine of an angle.
+- `tan()` / `atan()`: Compute the tangent and inverse tangent of an angle.
 
-### Trignometric Formulas
-
-[Trigonometric formulas](https://en.wikipedia.org/wiki/List_of_trigonometric_identities) relate an angle of a righ-angled triangle with the ratios of two side lengths. Decipad supports adians and degrees. These can be used to triangulate distances for example.
-
-#### sin() / asin()
-
-#### cos() / acos()
-
-#### tan() / atan()
+These trigonometric formulas can be used to calculate distances or angles in various applications.
 
 ### Factorial
 
-Compute factorials with the `factorial()` formula. Factorials are commonly used with probabilities.
+The `factorial()` formula allows you to compute factorials, which are commonly used in probability calculations.
 
 ### Natural Logarithm
 
-**Syntax:** `ln( Number )`
+- **Syntax:** `ln(Number)`
 
-The `ln()` formula gives you [the natural logarithmic of a number](https://en.wikipedia.org/wiki/Natural_logarithm).
+The `ln()` formula calculates the natural logarithm of a given number.
 
 ## Dates Formulas
 
 ### Get Youngest Date from a Column
 
-**Syntax:** `max(Column)`
+- **Syntax:** `max(Column)`
+
+The `max()` formula retrieves the youngest date from a column.
 
 **Example:**
 
-`max([date(2050-Jan-01), date(2025-Jun-01)])`
-
-`max(Sales.Dates)`
+- `max([date(2050-Jan-01), date(2025-Jun-01)])`
+- `max(Sales.Dates)`
 
 ### Get Oldest Date from a Column
 
-**Syntax:** `min(Column)`
+- **Syntax:** `min(Column)`
+
+The `min()` formula retrieves the oldest date from a column.
 
 **Example:**
 
-`min([date(2050-Jan-01), date(2025-Jun-01)])`
-
-`min(Sales.Dates)`
+- `min([date(2050-Jan-01), date(2025-Jun-01)])`
+- `min(Sales.Dates)`
 
 ### Check if a Range Contains a Date
 
-**Syntax:** `[Range] contains [Date]`
+- **Syntax:** `[Range] contains [Date]`
 
-This operator allows you to check whether a certain range contains a specific date:
+The `contains` operator allows you to check if a specific date is within a given range.
 
 **Example:**
 
-`Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
-
-`Range contains date(2050-Feb-02 15:30)`
+- `Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
+- `Range contains date(2050-Feb-02 15:30)`
 
 ### Get Year, Month, or Day from Date
 
-**Syntax:** `pick(Date, [year/month/day])`
+- **Syntax:** `pick(Date, [year/month/day])`
 
-Use the `pick()` formula to extract the year, month, or day from a given date.
+The `pick()` formula extracts the year, month, or day from a given date.
 
 **Example:** `pick(date(2050-Jan-01), year)`
 
-### Control a Date Precision
+### Control Date Precision
 
-**Syntax:** `round(Date, [year/month/day])`
+- **Syntax:** `round(Date, [year/month/day])`
 
-Use the `round()` formula to control the precision of a given date. This formula is useful when you have a date for a specific day and you want to perform a calculation referring to its month or year instead.
+The `round()` formula allows you to adjust the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
 
 **Example:** `round(date(2050-Jan-01), month)`
