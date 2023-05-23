@@ -17,9 +17,9 @@ To export a notebook and create a physical backup file, follow these steps:
 
 You will receive a downloadable `.zip` file containing your notebook. You can save this file to a secure location for backup purposes.
 
-## Downloading the Last Version of a Notebook
+## Downloading Old Backups
 
-In addition to manual exports, Decipad also allows you to download the latest version of a notebook directly from the system. Here's how:
+In addition to manual exports, Decipad also allows you to download previous version of a notebook. Here's how:
 
 1. Go to your workspace.
 2. Hover over the notebook you want to download.
