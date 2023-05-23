@@ -8,9 +8,9 @@ import {
 } from '../utils/page/Editor';
 import { createWorkspace, importNotebook, withTestUser } from '../utils/src';
 
-export const typeTest = (currentPage: Page) =>
+export const typeTest = (currentPage: Page, input: string) =>
   test.step('Trying to add text to formulas', async () => {
-    await currentPage.getByTestId('codeline-code').type(structuredInput);
+    await currentPage.getByTestId('code-line').type(input);
   });
 
 test.describe('Loading reference notebook', () => {
@@ -47,19 +47,22 @@ test.describe('Loading reference notebook', () => {
     await page.close();
   });
 
-  test('Wait for editor to be ready', async () => {
+  test('Waiting for editor to be ready', async () => {
     await navigateToNotebook(page, notebookId);
     await waitForEditorToLoad(page);
     await expect(
       page.getByTestId('[data-test-id="editor-table"]')
     ).toBeDefined();
-    // can this person write on the formula? e.g. +2 -> answer, yes
   });
 
-  test('Publish notebook and navigate to it', async () => {
+  test('Modifying table formula as notebook owner', async () => {
+    await page.getByTestId('code-line').fill('A + 2 + 5');
+    await expect(page.getByText('8')).toBeVisible();
+  });
+
+  test('Publish notebook and navigate to it as a random user', async () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
-    await page.waitForSelector('[data-test-id="copy-published-link"]');
 
     publishedNotebookPage = await randomUser.newPage();
 
@@ -71,18 +74,20 @@ test.describe('Loading reference notebook', () => {
     expect(publishedNotebookPage).toBeDefined();
   });
 
-  test('random user tries to edit', async () => {
-    // can this person write on the formula? e.g. +2 -> answer, no, sry.
-    await typeTest(publishedNotebookPage, '3', '429', '3', '42');
+  test('Random user tries to edit', async () => {
+    await typeTest(publishedNotebookPage, 'A');
+    await expect(publishedNotebookPage.getByText('8')).toBeVisible();
   });
 
-  test('incognito tries to edit', async () => {
+  test('Navigating to notebook as an incognito user', async () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
-
     await navigateToNotebook(publishedNotebookPage, notebookId);
     await waitForNotebookToLoad(publishedNotebookPage);
     expect(publishedNotebookPage).toBeDefined();
-    // can this person write on the formula? e.g. +2 -> answer, no, no way jose
-    await typeTest(publishedNotebookPage, '3', '429', '3', '42');
+  });
+
+  test('Incognito user tries to edit', async () => {
+    await typeTest(publishedNotebookPage, 'A');
+    await expect(publishedNotebookPage.getByText('8')).toBeVisible();
   });
 });
