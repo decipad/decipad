@@ -9,6 +9,7 @@ import {
 import { noop } from '@decipad/utils';
 import { ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { Connection } from './Connection';
+import { ResultPreview } from './ResultPreview';
 
 const storeState = useConnectionStore.getState();
 
@@ -37,7 +38,7 @@ const componentMap: Record<typeof storeState['stage'], ReactNode> = {
   'pick-source': null,
   connect: <Connection />,
   'create-query': null,
-  map: null,
+  map: <ResultPreview />,
 };
 
 export const Integrations: FC = () => {
@@ -49,11 +50,21 @@ export const Integrations: FC = () => {
     <Dialog open={store.open} setOpen={store.changeOpen}>
       <WrapperIntegrationModalDialog
         title="🐙 Connect Data"
-        isConnectShown={true}
+        isConnectShown={
+          store.stage !== 'pick-integration-type' &&
+          store.stage !== 'pick-source'
+        }
         showTabs={store.stage === 'connect' || store.stage === 'map'}
         onAbort={noop}
         onTabClick={noop}
-        onConnect={noop}
+        onConnect={() => {
+          if (
+            store.stage === 'connect' &&
+            store.connectionType === 'codeconnection'
+          ) {
+            store.setStage('map');
+          }
+        }}
       >
         {screen}
       </WrapperIntegrationModalDialog>

@@ -1,6 +1,7 @@
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 import { ImportElementSource } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
 
 export type Stage =
   | 'pick-integration-type' // Do you want GSheet, Code or SQL?
@@ -56,6 +57,9 @@ interface CreateDataStore {
   /** What step of the process is the user in? */
   stage: Stage;
   setStage: (v: Stage) => void;
+
+  resultPreview?: Result.Result;
+  setResultPreview: (v: Result.Result) => void;
 
   /** Partially reset the store */
   abort: () => void;
@@ -127,6 +131,9 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
   stage: 'pick-integration-type',
   setStage: (v) => set(() => ({ stage: v })),
 
+  resultPreview: undefined,
+  setResultPreview: (v) => set(() => ({ resultPreview: v })),
+
   abort: () =>
     set(() => ({
       stage: 'pick-integration-type',
@@ -138,19 +145,13 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 }));
 
 interface CodeConnectionStore {
-  name: string;
   code: string;
-  result: string;
-
   set: (value: Partial<CodeConnectionStore>) => void;
 }
 
 export const useCodeConnectionStore = create<CodeConnectionStore>(
   (set, get) => ({
-    name: '',
     code: '',
-    result: '',
-
     set: (v) => set(() => ({ ...get(), ...v })),
   })
 );

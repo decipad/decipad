@@ -12,8 +12,12 @@ import CodeMirror from '@uiw/react-codemirror';
 import { Button, cssVar } from '@decipad/ui';
 import { Code } from 'libs/ui/src/icons';
 import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
-import { useCodeConnectionStore } from '@decipad/react-contexts';
+import {
+  useConnectionStore,
+  useCodeConnectionStore,
+} from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
+import { importFromUnknownJson } from '@decipad/import';
 
 const codePlaceholder = `const res = await fetch('myapi.com');
 const data = await res.json();
@@ -21,6 +25,7 @@ return data;`;
 
 export const CodeConnection: FC = () => {
   const codeStore = useCodeConnectionStore();
+  const mainStore = useConnectionStore();
 
   const [startExecution, setStartExecution] = useState('');
   const [stopExecution, setStopExecution] = useState('');
@@ -41,18 +46,23 @@ export const CodeConnection: FC = () => {
 
   const msgStream = useCallback(
     (msg: string) => {
-      if (msg === 'null') {
-        setStopExecution(
-          'Done! Function returned undefined/null, ignore this if its intentional.'
-        );
-        return;
-      }
-      const base64Result = Buffer.from(msg, 'utf8').toString('base64');
-      codeStore.set({ result: base64Result });
+      try {
+        const jsonMsg = JSON.parse(msg);
+        if (jsonMsg == null) {
+          setStopExecution(
+            'Done! Function returned undefined/null, ignore this if its intentional.'
+          );
+          return;
+        }
 
-      setStopExecution('Completed!');
+        const res = importFromUnknownJson(jsonMsg, {});
+        mainStore.setResultPreview(res);
+        setStopExecution('Completed!');
+      } catch (error) {
+        console.error(error);
+      }
     },
-    [codeStore]
+    [mainStore]
   );
 
   const errorStream = useCallback((err: Error) => {

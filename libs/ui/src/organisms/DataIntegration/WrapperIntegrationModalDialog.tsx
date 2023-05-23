@@ -32,15 +32,6 @@ interface WrapperIntegrationModalDialogProps {
   dbOptions?: DbOptions;
 }
 
-const buttonTitle = {
-  'pick-integration-type': 'Connect',
-  'pick-source': 'Connect',
-  connect: 'Connect',
-  'create-query': 'Execute Query',
-  'execute-query': 'Continue to Preview and Map',
-  map: 'Done',
-};
-
 const shouldDisableButton = (
   tabStage: string,
   dbOptions: DbOptions
@@ -108,12 +99,12 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         </div>
       </div>
-      {children}
+      <div css={childrenStyles}>{children}</div>
       <div css={bottomBarStyles}>
         {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
           <div>
             <Button type="secondary" onClick={onAbort}>
-              Close
+              Back
             </Button>
           </div>
         )}
@@ -132,9 +123,7 @@ export const WrapperIntegrationModalDialog: FC<
               }
               onClick={tabStage !== 'map' ? onConnect : onAbort}
             >
-              {tabStage === 'create-query' && !dbOptions?.query
-                ? buttonTitle['execute-query']
-                : buttonTitle[tabStage]}
+              Continue
             </Button>
           )}
         </div>
@@ -210,6 +199,10 @@ const iconStyles = css({
   },
 });
 
+const childrenStyles = css({
+  width: '100%',
+});
+
 export const dividerStyles = css({
   width: '100%',
   border: `1px solid ${cssVar('highlightColor')}`,
@@ -219,6 +212,7 @@ export const dividerStyles = css({
 const bottomBarStyles = css({
   width: '100%',
 
+  marginTop: 'auto',
   display: 'flex',
   gap: '20px',
 });
