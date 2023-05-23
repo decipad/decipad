@@ -169,7 +169,7 @@
     "graphql": "16.6.0",
     "graphql-scalars": "1.20.0",
     "graphql-ws": "5.12.0",
-    "immer": "9.0.15",
+    "immer": "10.0.2",
     "is-hotkey": "0.2.0",
     "is-promise": "^4.0.0",
     "isomorphic-fetch": "3.0.0",
@@ -402,8 +402,8 @@
     "serve-handler": "^6.1.5",
     "tsconfig-paths-webpack-plugin": "4.0.0",
     "typescript": "4.9.4",
-    "webpack": "5.76.0",
     "worker-loader": "^3.0.8",
+    "webpack": "5.83.1",
     "ws": "8.13.0"
   },
   "resolutions": {
