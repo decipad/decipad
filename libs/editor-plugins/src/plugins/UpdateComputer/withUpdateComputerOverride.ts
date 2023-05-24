@@ -5,7 +5,7 @@ import {
   interactiveElementTypes,
 } from '@decipad/editor-language-elements';
 import { debounce } from 'lodash';
-import { getNode, isElement } from '@udecode/plate';
+import { findNode, getNode, isElement } from '@udecode/plate';
 import { affectedBlocks } from './affectedBlocks';
 import { allBlockIds } from './allBlockIds';
 
@@ -84,6 +84,17 @@ export const withUpdateComputerOverride =
           const { node } = op;
           if (isElement(node)) {
             removeNode((node as MyElement).id);
+            if (op.path.length > 1) {
+              const rootBlockEntry = findNode(editor, {
+                at: op.path.slice(0, -1),
+              });
+              if (rootBlockEntry) {
+                const [rootBlock] = rootBlockEntry;
+                if (isElement(rootBlock)) {
+                  dirtyBlocksSet.set(rootBlock.id, rootBlock);
+                }
+              }
+            }
             continue;
           }
         }
