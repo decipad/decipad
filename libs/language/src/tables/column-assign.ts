@@ -28,6 +28,7 @@ export const inferColumnAssign = async (
   }
 
   if (ctx.stack.hasNamespaced([tableName, columnName], 'function')) {
+    console.log('TABLE', table);
     return t.impossible(InferError.duplicateTableColumn(columnName));
   }
 

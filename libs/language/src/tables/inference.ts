@@ -85,6 +85,7 @@ export async function inferTableColumn(
     return type;
   }
 
+  console.log('TABLE setting', tableName, columnName);
   ctx.stack.setNamespaced(
     [tableName, columnName],
     type,
