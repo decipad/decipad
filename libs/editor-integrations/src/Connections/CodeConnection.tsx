@@ -95,6 +95,9 @@ export const CodeConnection: FC = () => {
         extensions={[javascript()]}
         onChange={handleCode}
         placeholder={codePlaceholder}
+        basicSetup={{
+          autocompletion: false,
+        }}
       />
       <div css={outputWrapperStyles}>
         <div
