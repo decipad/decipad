@@ -10,7 +10,7 @@ import { css } from '@emotion/react';
 import { javascript } from '@codemirror/lang-javascript';
 import CodeMirror from '@uiw/react-codemirror';
 import { Button, cssVar } from '@decipad/ui';
-import { Code } from 'libs/ui/src/icons';
+import { Code, Shapes } from 'libs/ui/src/icons';
 import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
 import {
   useConnectionStore,
@@ -97,10 +97,28 @@ export const CodeConnection: FC = () => {
         placeholder={codePlaceholder}
       />
       <div css={outputWrapperStyles}>
-        <div css={iconWrapper}>
-          <Code />
+        <div
+          css={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: '4px',
+          }}
+        >
+          <div>
+            <Button type="primaryBrand" size="extraSlim" onClick={runCode}>
+              <div css={{ width: '16px', height: '16px', marginRight: '2px' }}>
+                <Shapes />
+              </div>
+              Run
+            </Button>
+          </div>
+          <div css={{ display: 'flex', alignItems: 'center' }}>
+            <div css={iconWrapper}>
+              <Code />
+            </div>
+            Output
+          </div>
         </div>
-        <span css={outputLabelStyles}>Output</span>
         <div css={outputStyles}>{startExecution}</div>
         {errorExecution && (
           <div css={outputStyles}>
@@ -110,13 +128,6 @@ export const CodeConnection: FC = () => {
         )}
         <div css={[outputStyles, stopExecutionStyles]}>{stopExecution}</div>
       </div>
-      <Button
-        type="primaryBrand"
-        onClick={runCode}
-        disabled={codeStore.code.length === 0}
-      >
-        Run Code
-      </Button>
     </div>
   );
 };
@@ -148,11 +159,6 @@ const outputStyles = css({
 
 const stopExecutionStyles = css({
   color: cssVar('variableHighlightTextColor'),
-});
-
-const outputLabelStyles = css({
-  marginBottom: '10px',
-  display: 'inline-block',
 });
 
 const outputErrorLabel = css({
