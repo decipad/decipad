@@ -20,7 +20,7 @@ const overlayStyles = css({
   display: 'grid',
 });
 
-const animations = (fadeOut?: boolean) =>
+const animationsDialog = (fadeOut?: boolean) =>
   css({
     '@keyframes fadeInDown': {
       from: {
@@ -47,6 +47,32 @@ const animations = (fadeOut?: boolean) =>
 
     animationName: fadeOut ? 'fadeOutUp' : 'fadeInDown',
     animationDuration: '0.3s',
+    animationFillMode: 'both',
+  });
+
+const animationsOverlay = (fadeOut?: boolean) =>
+  css({
+    '@keyframes fadeIn': {
+      from: {
+        opacity: 0,
+      },
+      to: {
+        opacity: 1,
+      },
+    },
+
+    '@keyframes fadeOut': {
+      from: {
+        opacity: 1,
+      },
+      to: {
+        opacity: 0,
+      },
+    },
+
+    animationName: fadeOut ? 'fadeOut' : 'fadeIn',
+    animationDuration: '0.3s',
+    animationFillMode: 'both',
   });
 
 const dialogStyles = css({
@@ -77,11 +103,12 @@ export const Modal = ({
   children,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
-  const animatedDialog = css(animations(props.fadeOut), dialogStyles);
+  const animatedDialog = css(animationsDialog(props.fadeOut), dialogStyles);
+  const animatedOverlay = css(animationsOverlay(props.fadeOut), overlayStyles);
 
   return (
     <div css={pageCoverStyles}>
-      <div css={overlayStyles}>
+      <div css={animatedOverlay}>
         <Overlay {...props} />
       </div>
       <div role="dialog" css={animatedDialog}>
