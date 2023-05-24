@@ -4,7 +4,6 @@ import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
 import { cssVar, p15Medium } from '../../primitives';
-import { DbOptions } from './DatabaseConnectionScreen';
 
 type Stages =
   | 'pick-integration-type'
@@ -12,59 +11,33 @@ type Stages =
   | 'connect'
   | 'create-query'
   | 'map';
+
 interface WrapperIntegrationModalDialogProps {
   children: ReactNode;
 
-  // Add a button to this screen ('run code, exec query, etc...')
-  // Used for screen specific actions so we dont cram everything here.
-  customButton?: ReactNode;
   title: string;
 
-  showTabs?: boolean;
-  tabStage?: Stages | undefined;
+  showTabs: boolean;
+  tabStage?: Stages;
   onTabClick?: (s: Stages) => void;
 
-  onAbort: () => void;
+  onBack: () => void;
+  onContinue: () => void;
 
-  onConnect: () => void;
-  isConnectShown?: boolean;
-  isConnectDisabled?: boolean;
-  dbOptions?: DbOptions;
+  isConnectDisabled: boolean;
 }
-
-const shouldDisableButton = (
-  tabStage: string,
-  dbOptions: DbOptions
-): boolean => {
-  const { query, connectionString, host } = dbOptions;
-  switch (tabStage) {
-    case 'pick-source':
-      // TODO: fix this, it should return true if the "import file" field is empty
-      return true;
-    case 'create-query':
-      return !query;
-    case 'connect':
-      return !connectionString && !host;
-    case 'map':
-      return false;
-    default:
-      return true;
-  }
-};
 
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
 > = ({
   title,
-  isConnectShown = false,
+  onContinue: onConnect,
+  onBack: onAbort,
   isConnectDisabled = false,
-  onConnect,
-  onAbort,
   showTabs = false,
   tabStage = 'pick-source',
   onTabClick = noop,
   children,
-  dbOptions,
 }) => {
   return (
     <div css={wrapperStyles}>
@@ -73,24 +46,17 @@ export const WrapperIntegrationModalDialog: FC<
         {showTabs && (
           <div css={tabStyles}>
             <div
-              {...([
-                'connect',
-                'pick-source',
-                'create-query',
-                'execute-query',
-              ].includes(tabStage) && { 'aria-selected': true })}
               onClick={() => onTabClick('connect')}
+              {...(tabStage === 'connect' && { 'aria-selected': true })}
             >
               Connection
             </div>
-            {dbOptions?.query && (
-              <div
-                {...(tabStage === 'map' && { 'aria-selected': true })}
-                onClick={() => onTabClick('map')}
-              >
-                Mapping
-              </div>
-            )}
+            <div
+              onClick={() => onTabClick('map')}
+              {...(tabStage === 'map' && { 'aria-selected': true })}
+            >
+              Preview
+            </div>
           </div>
         )}
         <div css={iconStyles}>
@@ -100,34 +66,24 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       <div css={childrenStyles}>{children}</div>
-      <div css={bottomBarStyles}>
-        {(!tabStage || ['pick-source', 'connect'].includes(tabStage)) && (
+      {showTabs && (
+        <div css={bottomBarStyles}>
           <div>
             <Button type="secondary" onClick={onAbort}>
               Back
             </Button>
           </div>
-        )}
-        {false && ( // not implemented yet
-          <div>
-            <Button type="text">Contact Support</Button>
-          </div>
-        )}
-        <div css={connectStyles}>
-          {isConnectShown && (
+          <div css={connectStyles}>
             <Button
               type="primaryBrand"
-              disabled={
-                isConnectDisabled ||
-                (dbOptions && shouldDisableButton(tabStage, dbOptions))
-              }
-              onClick={tabStage !== 'map' ? onConnect : onAbort}
+              disabled={isConnectDisabled}
+              onClick={onConnect}
             >
               Continue
             </Button>
-          )}
+          </div>
         </div>
-      </div>
+      )}
     </div>
   );
 };

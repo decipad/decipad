@@ -50,21 +50,12 @@ export const Integrations: FC = () => {
     <Dialog open={store.open} setOpen={store.changeOpen}>
       <WrapperIntegrationModalDialog
         title="🐙 Connect Data"
-        isConnectShown={
-          store.stage !== 'pick-integration-type' &&
-          store.stage !== 'pick-source'
-        }
-        showTabs={store.stage === 'connect' || store.stage === 'map'}
-        onAbort={noop}
-        onTabClick={noop}
-        onConnect={() => {
-          if (
-            store.stage === 'connect' &&
-            store.connectionType === 'codeconnection'
-          ) {
-            store.setStage('map');
-          }
-        }}
+        tabStage={store.stage}
+        showTabs={store.stage !== 'pick-integration-type'}
+        isConnectDisabled={false}
+        onTabClick={(stage) => store.setStage(stage)}
+        onBack={store.back}
+        onContinue={store.next}
       >
         {screen}
       </WrapperIntegrationModalDialog>

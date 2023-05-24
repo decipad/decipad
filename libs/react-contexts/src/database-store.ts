@@ -36,6 +36,23 @@ export type DbOptions = {
   showQueryResults?: boolean;
 };
 
+const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
+  codeconnection: ['pick-integration-type', 'connect', 'map'],
+  decipad: [],
+  gsheets: [],
+  csv: [],
+  json: [],
+  arrow: [],
+  sqlite: [],
+  postgresql: [],
+  mysql: [],
+  oracledb: [],
+  cockroachdb: [],
+  redshift: [],
+  mssql: [],
+  mariadb: [],
+};
+
 interface CreateDataStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
@@ -60,6 +77,14 @@ interface CreateDataStore {
 
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result) => void;
+
+  /** Method to move to the next stage (This changes depending on the type of integration) */
+  next: () => void;
+  /** Same as above, but to go back */
+  back: () => void;
+  // Helpers
+  hasNext: () => boolean;
+  hasBack: () => boolean;
 
   /** Partially reset the store */
   abort: () => void;
@@ -133,6 +158,47 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
+
+  hasBack() {
+    const { stage, connectionType } = get();
+    if (!connectionType) return false;
+
+    return IntegrationSteps[connectionType].indexOf(stage) > 0;
+  },
+
+  hasNext() {
+    const { stage, connectionType } = get();
+    if (!connectionType) return false;
+
+    return (
+      IntegrationSteps[connectionType].indexOf(stage) <
+      IntegrationSteps[connectionType].length - 1
+    );
+  },
+
+  next() {
+    if (get().hasNext()) {
+      set((state) => ({
+        stage: state.connectionType
+          ? IntegrationSteps[state.connectionType][
+              IntegrationSteps[state.connectionType].indexOf(state.stage) + 1
+            ]
+          : 'pick-integration-type',
+      }));
+    }
+  },
+
+  back() {
+    if (get().hasBack()) {
+      set((state) => ({
+        stage: state.connectionType
+          ? IntegrationSteps[state.connectionType][
+              IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
+            ]
+          : 'pick-integration-type',
+      }));
+    }
+  },
 
   abort: () =>
     set(() => ({

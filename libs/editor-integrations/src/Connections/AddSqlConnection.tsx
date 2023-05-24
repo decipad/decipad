@@ -200,15 +200,13 @@ export const AddSqlIntegration: FC = () => {
       {store.open && (
         <Dialog open={store.open} setOpen={store.changeOpen}>
           <WrapperIntegrationModalDialog
-            onConnect={onConnectDb}
-            isConnectShown={true}
+            onContinue={onConnectDb}
             isConnectDisabled={false}
             title={connectionTitle}
             showTabs={store.stage !== 'pick-source'}
             tabStage={store.stage}
             onTabClick={store.setStage}
-            onAbort={store.abort}
-            dbOptions={store.dbOptions}
+            onBack={store.abort}
           >
             {store.stage === 'pick-source' ? (
               <IntegrationModalDialog
