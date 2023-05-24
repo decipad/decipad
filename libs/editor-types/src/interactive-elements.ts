@@ -7,6 +7,7 @@ import {
   ELEMENT_PLOT,
   EmptyText,
   PlainText,
+  IntegrationTypes,
 } from '.';
 import {
   ELEMENT_CAPTION,
@@ -289,6 +290,7 @@ export type InteractiveElement =
   | DeprecatedInputElement
   | VariableDefinitionElement
   | LiveQueryElement
-  | JavaScriptBlock;
+  | JavaScriptBlock
+  | IntegrationTypes.IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

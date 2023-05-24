@@ -78,6 +78,11 @@ interface CreateDataStore {
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result) => void;
 
+  /** Often, integrations will want to disable the continue button for some validation */
+  isNextAllowed: boolean;
+  enableNext: () => void;
+  disableNext: () => void;
+
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
   /** Same as above, but to go back */
@@ -88,6 +93,9 @@ interface CreateDataStore {
 
   /** Partially reset the store */
   abort: () => void;
+
+  // Used when the user has confirmed they want to create integration
+  createIntegration: boolean;
 }
 
 export type EasyExternalDataProps = {
@@ -159,6 +167,10 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
+  isNextAllowed: true,
+  enableNext: () => set(() => ({ isNextAllowed: true })),
+  disableNext: () => set(() => ({ isNextAllowed: false })),
+
   hasBack() {
     const { stage, connectionType } = get();
     if (!connectionType) return false;
@@ -185,6 +197,9 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
             ]
           : 'pick-integration-type',
       }));
+    } else {
+      // User clicked continue on last page, create integration.
+      set(() => ({ createIntegration: true }));
     }
   },
 
@@ -207,7 +222,10 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
       dbOptions: cloneDeep(initialDbOptions),
       open: false,
       connectionType: undefined,
+      createIntegration: false,
     })),
+
+  createIntegration: false,
 }));
 
 interface CodeConnectionStore {

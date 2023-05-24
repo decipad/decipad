@@ -1,3 +1,5 @@
+import { ComponentProps, FC, ReactNode, useEffect, useMemo } from 'react';
+import { nanoid } from 'nanoid';
 import { useConnectionStore } from '@decipad/react-contexts';
 import {
   Dialog,
@@ -7,9 +9,11 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { ComponentProps, FC, ReactNode, useMemo } from 'react';
+import { ELEMENT_INTEGRATION, useTEditorRef } from '@decipad/editor-types';
+import { insertNodes } from '@decipad/editor-utils';
 import { Connection } from './Connection';
 import { ResultPreview } from './ResultPreview';
+import { getNewIntegration } from '../utils';
 
 const storeState = useConnectionStore.getState();
 
@@ -43,6 +47,15 @@ const componentMap: Record<typeof storeState['stage'], ReactNode> = {
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
+  const editor = useTEditorRef();
+
+  useEffect(() => {
+    if (store.createIntegration && store.connectionType) {
+      const newIntegration = getNewIntegration(store.connectionType);
+      insertNodes(editor, newIntegration, { at: [1] });
+      store.abort();
+    }
+  }, [editor, store]);
 
   const screen = useMemo(() => componentMap[store.stage], [store.stage]);
 
@@ -52,7 +65,7 @@ export const Integrations: FC = () => {
         title="🐙 Connect Data"
         tabStage={store.stage}
         showTabs={store.stage !== 'pick-integration-type'}
-        isConnectDisabled={false}
+        isConnectDisabled={!store.isNextAllowed}
         onTabClick={(stage) => store.setStage(stage)}
         onBack={store.back}
         onContinue={store.next}
