@@ -86,7 +86,7 @@ export const withUpdateComputerOverride =
             removeNode((node as MyElement).id);
             if (op.path.length > 1) {
               const rootBlockEntry = findNode(editor, {
-                at: op.path.slice(0, -1),
+                at: op.path.slice(0, 1),
               });
               if (rootBlockEntry) {
                 const [rootBlock] = rootBlockEntry;
