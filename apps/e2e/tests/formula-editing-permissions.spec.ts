@@ -56,6 +56,7 @@ test.describe('Loading reference notebook', () => {
   });
 
   test('Modifying table formula as notebook owner', async () => {
+    await page.getByTestId('code-line').click();
     await page.getByTestId('code-line').fill('A + 2 + 5');
     await expect(page.getByText('8')).toBeVisible();
   });
