@@ -1,0 +1,964 @@
+{
+  "children": [
+    {
+      "children": [
+        {
+          "text": "[Template] Let's do the Math!\nRevenue from Twitter Verification"
+        }
+      ],
+      "id": "23MYsZ6XW9VxVZ3NGF8Wq",
+      "type": "h1"
+    },
+    {
+      "children": [
+        {
+          "text": "If you are on the bird app, you already know the news!\nVerified accounts on Twitter will require a subscription!"
+        }
+      ],
+      "type": "p",
+      "id": "X62jjCQT3fJrREmHlZ6QB"
+    },
+    {
+      "children": [
+        {
+          "text": "It got me thinking…\nHow much will this new subscription bring in revenue?"
+        }
+      ],
+      "type": "p",
+      "id": "o8ia565m5MQVwUBusgRjb"
+    },
+    {
+      "children": [
+        {
+          "text": "I did the math!"
+        }
+      ],
+      "type": "p",
+      "id": "lVjpdGaqT-A46iOMzBsCe"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "id": "JBAddBdOicPLLRv4BdDOr",
+      "type": "media_embed",
+      "url": "https://twitter.com/elonmusk/status/1587498907336118274?s=20&t=f648fTyNcxz8iCigTFtu3g"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "id": "t2Q2IpYs27TU6zQAk7Wc7",
+      "type": "divider"
+    },
+    {
+      "children": [
+        {
+          "text": "My Assumption and the Streets:"
+        }
+      ],
+      "type": "h2",
+      "id": "3VvUDA1hKhCCNz5a9de5i"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": " "
+                },
+                {
+                  "text": "TwitterBlueCost",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " for a verified account subscription"
+                }
+              ],
+              "type": "lic",
+              "id": "lJJ9RAi5DHEafTlAiektP"
+            }
+          ],
+          "type": "li",
+          "id": "tOjv9ZCWkl8S9UbWhTCiV"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Twitter has "
+                },
+                {
+                  "text": "VerifiedAccounts",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " verified accounts ("
+                },
+                {
+                  "children": [
+                    {
+                      "text": "Source"
+                    }
+                  ],
+                  "type": "a",
+                  "url": "https://www.theguardian.com/technology/2022/nov/01/musk-charging-twitter-verified-accounts",
+                  "id": "H8k9he-cK80BzdHv3uHrA"
+                },
+                {
+                  "text": ")"
+                }
+              ],
+              "type": "lic",
+              "id": "Mx_gzl9uv2OMa8ONZF7z0"
+            }
+          ],
+          "type": "li",
+          "id": "FmHRXvbpBOnt9gKHRnDqz"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "There is a "
+                },
+                {
+                  "text": "AdoptionStart",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " adoption from the start"
+                }
+              ],
+              "type": "lic",
+              "id": "HTLm6Yc-e0Y3LSyQBs52J"
+            }
+          ],
+          "type": "li",
+          "id": "Cz259G8xcqWCUkABco2n5"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": " "
+                },
+                {
+                  "text": "AdoptionGrowth",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " as the adoption growth"
+                }
+              ],
+              "type": "lic",
+              "id": "-BexZeKjKy6k74qOpa1of"
+            }
+          ],
+          "type": "li",
+          "id": "QnKBgSjX6Ghqf3hvyR4bl"
+        }
+      ],
+      "type": "ul",
+      "id": "-kKLFmd6KO4zZB4FG6Sfa"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "-q9uLN8jnli5W_vOVQX7C"
+    },
+    {
+      "children": [
+        {
+          "text": "If you don't agree, update the assumptions here:"
+        }
+      ],
+      "type": "h2",
+      "id": "0Ww9Q181fhgMIaxAhgikH"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "TwitterBlueCost"
+                }
+              ],
+              "id": "RScRb-RtnVDj1EN5pUygN",
+              "type": "caption",
+              "color": "Malibu"
+            },
+            {
+              "children": [
+                {
+                  "text": "$8 per month"
+                }
+              ],
+              "id": "Nk5UeeJO7QrcletboSAiI",
+              "type": "exp"
+            }
+          ],
+          "id": "WhsSaCPsQiHX2y2NcvBKB",
+          "type": "def",
+          "variant": "expression"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "VerifiedAccounts"
+                }
+              ],
+              "id": "XQAlidQBj72eY7a0_Dt8a",
+              "type": "caption",
+              "color": "Malibu"
+            },
+            {
+              "children": [
+                {
+                  "text": "400 000"
+                }
+              ],
+              "id": "kWL7OHVgMLnDIYxCg61SE",
+              "type": "exp"
+            }
+          ],
+          "id": "eIDB_mXWhqos0pmcxWbs1",
+          "type": "def",
+          "variant": "expression"
+        }
+      ],
+      "id": "rUXcz58yqp10OKM-ud0Ew",
+      "type": "columns"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "AdoptionStart"
+                }
+              ],
+              "id": "_jpfIbhVXyD0_59LHsnAK",
+              "type": "caption",
+              "color": "Malibu"
+            },
+            {
+              "children": [
+                {
+                  "text": "50%"
+                }
+              ],
+              "id": "o84Bj20rghq6FzX1GWuqF",
+              "type": "exp"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "vo4Xa20ice9cWHchMSpIn",
+              "type": "slider",
+              "max": "100",
+              "min": "0",
+              "step": "5",
+              "value": "50"
+            }
+          ],
+          "id": "SgFzzcHbkPEVu_308krAn",
+          "type": "def",
+          "variant": "slider"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "AdoptionGrowth"
+                }
+              ],
+              "id": "a-2ojjVG3AbLRzGTrWWvp",
+              "type": "caption",
+              "color": "Malibu"
+            },
+            {
+              "children": [
+                {
+                  "text": "3%"
+                }
+              ],
+              "id": "LeB-nfZkR2AkZXu9RVlp1",
+              "type": "exp"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "sbw4_7G2bE_S4wDt-N1QB",
+              "type": "slider",
+              "max": "10",
+              "min": "0",
+              "step": "1",
+              "value": "3"
+            }
+          ],
+          "id": "EFDZ8kQpigOiAF5VmjjS8",
+          "type": "def",
+          "variant": "slider"
+        }
+      ],
+      "id": "7bfU9h_yd8ngTH4teziaB",
+      "type": "columns"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "kUadKKQQp3KD5LVKjTbSP"
+    },
+    {
+      "children": [
+        {
+          "text": "The Revenue Forecast:"
+        }
+      ],
+      "type": "h2",
+      "id": "WxTAF3xfZ4rC3VOrVjRHL"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "VerificationRevenueForecast"
+                }
+              ],
+              "id": "p1BS9Z-47EsitJF5-duWS",
+              "type": "table-var-name"
+            },
+            {
+              "children": [
+                {
+                  "text": " if "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "MbIV6pc8mx53JzWmMw3JB",
+                  "type": "smart-ref",
+                  "blockId": "snYPls2xI1I4Jlpvcv81i",
+                  "columnId": null,
+                  "lastSeenVariableName": "Year"
+                },
+                {
+                  "text": " == date(2023) then "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "astib3vTM75AhW9ZBAWJF",
+                  "type": "smart-ref",
+                  "blockId": "eIDB_mXWhqos0pmcxWbs1",
+                  "lastSeenVariableName": "VerifiedAccounts"
+                },
+                {
+                  "text": " * "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "OlwlHgiKGHYleW5G_MvWy",
+                  "type": "smart-ref",
+                  "blockId": "SgFzzcHbkPEVu_308krAn",
+                  "lastSeenVariableName": "AdoptionStart"
+                },
+                {
+                  "text": " else previous("
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "KaoiBePF3AYWOujrIlwGv",
+                  "type": "smart-ref",
+                  "blockId": "eIDB_mXWhqos0pmcxWbs1",
+                  "lastSeenVariableName": "VerifiedAccounts"
+                },
+                {
+                  "text": "*"
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "y9RDDfteHH419sO9GEo2n",
+                  "type": "smart-ref",
+                  "blockId": "SgFzzcHbkPEVu_308krAn",
+                  "lastSeenVariableName": "AdoptionStart"
+                },
+                {
+                  "text": ")+"
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "wRso9H6YkyLV5Y4lxh8_H",
+                  "type": "smart-ref",
+                  "blockId": "EFDZ8kQpigOiAF5VmjjS8",
+                  "lastSeenVariableName": "AdoptionGrowth"
+                },
+                {
+                  "text": ""
+                }
+              ],
+              "id": "8U_U_EWh1AFONbn9b5lPU",
+              "type": "table-column-formula",
+              "columnId": "aKFClDKd75QuXNFMsMd_M"
+            },
+            {
+              "children": [
+                {
+                  "text": " "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "hvCogOHiGvxLbZ0afCFZT",
+                  "type": "smart-ref",
+                  "blockId": "EFDZ8kQpigOiAF5VmjjS8",
+                  "lastSeenVariableName": "AdoptionGrowth"
+                },
+                {
+                  "text": " * "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "LPz_YwJAvquAOYv9vk5PP",
+                  "type": "smart-ref",
+                  "blockId": "WhsSaCPsQiHX2y2NcvBKB",
+                  "lastSeenVariableName": "TwitterBlueCost"
+                },
+                {
+                  "text": " "
+                }
+              ],
+              "id": "FNzs-bRhoUlX0ILP966s2",
+              "type": "table-column-formula",
+              "columnId": "8MEz3L3ZiOmaX3MKw8K67"
+            },
+            {
+              "children": [
+                {
+                  "text": " "
+                },
+                {
+                  "children": [
+                    {
+                      "text": ""
+                    }
+                  ],
+                  "id": "O1H4wROyEcVtGm7GMncjX",
+                  "type": "smart-ref",
+                  "blockId": "8MEz3L3ZiOmaX3MKw8K67",
+                  "columnId": null,
+                  "lastSeenVariableName": "RevenueMonth"
+                },
+                {
+                  "text": " * year"
+                }
+              ],
+              "id": "BC7kyGPxWFfoHyLjJJT9f",
+              "type": "table-column-formula",
+              "columnId": "L2yabJSsy_c8bdgsv-3lt"
+            }
+          ],
+          "id": "6brtMDZlm__RWEdvgBDHT",
+          "type": "table-caption"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Year"
+                }
+              ],
+              "id": "snYPls2xI1I4Jlpvcv81i",
+              "type": "th",
+              "cellType": {
+                "kind": "series",
+                "seriesType": "date"
+              }
+            },
+            {
+              "children": [
+                {
+                  "text": "AdoptionGrowth"
+                }
+              ],
+              "id": "aKFClDKd75QuXNFMsMd_M",
+              "type": "th",
+              "cellType": {
+                "kind": "table-formula"
+              }
+            },
+            {
+              "children": [
+                {
+                  "text": "RevenueMonth"
+                }
+              ],
+              "id": "8MEz3L3ZiOmaX3MKw8K67",
+              "type": "th",
+              "cellType": {
+                "kind": "table-formula"
+              }
+            },
+            {
+              "children": [
+                {
+                  "text": "RevenueYear"
+                }
+              ],
+              "id": "L2yabJSsy_c8bdgsv-3lt",
+              "type": "th",
+              "cellType": {
+                "kind": "table-formula"
+              },
+              "aggregation": "Sum"
+            }
+          ],
+          "id": "Sfp1phsUUAkstlEaOiC37",
+          "type": "tr"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "2023"
+                }
+              ],
+              "id": "CA7qnoLQM0o-45xs8mtkd",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "4o8YR9plq_xts8219jx6S",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "2zgtbPJ8HXNiwefd8pIfL",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "Li-xLF6QqIJhKSMYp1mO1",
+              "type": "td"
+            }
+          ],
+          "id": "kcELmWzjzqB9OHQ1s-hlm",
+          "type": "tr"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "2024"
+                }
+              ],
+              "id": "IE6olsnVCvebe1SRYTicz",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "wfriaxKUGZd7Ptf2BDQ5l",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "AhwVMUfz1z3FcS7JX3yca",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "jkrRUiW2orFBLtrnpxTen",
+              "type": "td"
+            }
+          ],
+          "id": "XUlyzmiafKPzHCjtVIsMt",
+          "type": "tr"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "2025"
+                }
+              ],
+              "id": "EpK6ragueZne78TXB-7jK",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "RYQtPDnLkYWqTrkWuOPZq",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "1hJZKwSkqGrnQzcNY8H86",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "gsTHPZfZg7Za_3ZU9F1I7",
+              "type": "td"
+            }
+          ],
+          "id": "-ZHT7pjWMOcS9LVSCjHpk",
+          "type": "tr"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "2026"
+                }
+              ],
+              "id": "zpKk_y2p26rIn04XR7oAu",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "Qr2tx997kqaV_-7T1-WL0",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "1wLELX9KNz-d12lSOZAOH",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "a4LAypa6M3UkAywjeBF_0",
+              "type": "td"
+            }
+          ],
+          "id": "IWdehtUr0fzUwcU62jE9K",
+          "type": "tr"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "2027"
+                }
+              ],
+              "id": "tuTh8tPLoboQf-3IX2u_4",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "LnLA904Z_0wxKhI4coU66",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "kud8-tQP5DjgWqjREd06a",
+              "type": "td"
+            },
+            {
+              "children": [
+                {
+                  "text": ""
+                }
+              ],
+              "id": "TBBKlkGzQyiJ1sgjW8khB",
+              "type": "td"
+            }
+          ],
+          "id": "swks16qpIDtGk0Lsxf4pc",
+          "type": "tr"
+        }
+      ],
+      "icon": "AnnotationWarning",
+      "color": "Malibu",
+      "id": "FTFvpvwZxKf2Eri28kpwc",
+      "type": "table",
+      "version": 2
+    },
+    {
+      "children": [
+        {
+          "text": "Based on this Super-Duper Accurate Model:"
+        }
+      ],
+      "type": "h2",
+      "id": "HPwTplygNv1f4RPbiOriB"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Twitter could bring in Revenue from this subscription alone "
+                },
+                {
+                  "text": "first(VerificationRevenueForecast.RevenueMonth)",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " and "
+                },
+                {
+                  "text": "first(VerificationRevenueForecast.RevenueYear)",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " in the first year with an Adoption Rate of "
+                },
+                {
+                  "text": "AdoptionStart",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " !"
+                }
+              ],
+              "type": "lic",
+              "id": "sgIT93J54IfDhoyp8gbhL"
+            }
+          ],
+          "type": "li",
+          "id": "Dx9sWEQDSKOiEU2HYlcB6"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "In the next "
+                },
+                {
+                  "text": "count(VerificationRevenueForecast.Year)",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " years, if they have a steady increase on adoption of "
+                },
+                {
+                  "text": "AdoptionGrowth",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " , Twitter could bring a total of  "
+                },
+                {
+                  "text": "sum(VerificationRevenueForecast.RevenueYear)",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " in Revenue! 🤯"
+                }
+              ],
+              "type": "lic",
+              "id": "7_tYtxtQPzymRU5at_kR9"
+            }
+          ],
+          "type": "li",
+          "id": "l5ZuR__TZKtlFtY6wRqrP"
+        }
+      ],
+      "type": "ul",
+      "id": "4-9KqMH5rtumsD9iJlwVF"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "MXhOIroeUpRXzbn25Hq6m"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "id": "Zxw9DzS8qp7DJ_Dtdsa1c",
+      "type": "divider"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "sypm0aJ75-QZA1ys0TSxB"
+    },
+    {
+      "children": [
+        {
+          "text": "What other monetize features are you curious about? "
+        }
+      ],
+      "type": "h3",
+      "id": "G1LlwmNyCBRo0bqLWVJeS"
+    },
+    {
+      "children": [
+        {
+          "text": "You are looking at a Decipad Notebook. We shouldn't need to be an expert (or programmer) to make sense of numbers! "
+        }
+      ],
+      "type": "p",
+      "id": "HVerLc0x9IRGOsh6cBUEU"
+    },
+    {
+      "children": [
+        {
+          "text": "Join the Community on "
+        },
+        {
+          "children": [
+            {
+              "text": "Discord"
+            }
+          ],
+          "type": "a",
+          "url": "https://discord.gg/3mV76wFt",
+          "id": "IyiJxI5qcaLrCtAPDo2i0"
+        },
+        {
+          "text": " 🚀 "
+        }
+      ],
+      "type": "p",
+      "id": "qZoKkpWXH3lV9cy2PJ-m2"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "XSMEsM3yNBlDcl-iM3eGG"
+    }
+  ]
+}

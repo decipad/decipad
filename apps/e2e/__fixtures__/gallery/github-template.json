@@ -1,0 +1,2035 @@
+{
+  "children": [
+    {
+      "children": [
+        {
+          "text": "[Template] Picking the right GitHub plan for your team"
+        }
+      ],
+      "type": "h1",
+      "id": "2P_hpmoFVYPIXnvH2KO1v"
+    },
+    {
+      "children": [
+        {
+          "text": "This notebook helps you understand which Github "
+        },
+        {
+          "text": "pricing plan",
+          "highlight": true
+        },
+        {
+          "text": " is most adequate for your team and project. Fill in the sections below and discover your current spending and suggestions on how you can save."
+        }
+      ],
+      "type": "p",
+      "id": "eJgo-x58ecPmWtfQdlYOU"
+    },
+    {
+      "children": [
+        {
+          "text": "🛠 Your Setup"
+        }
+      ],
+      "type": "h2",
+      "id": "UqpYyqalA5AVEofS728k_"
+    },
+    {
+      "children": [
+        {
+          "text": "Current plan"
+        }
+      ],
+      "type": "callout",
+      "color": "Sulu",
+      "icon": "Pin",
+      "id": "zO3tOI-Sf3SQmGPnx7BSO"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "CurrentPlan"
+            }
+          ],
+          "id": "5Y5uvANxbffjAtg2DtCZo",
+          "type": "caption"
+        },
+        {
+          "children": [
+            {
+              "text": "Team"
+            }
+          ],
+          "id": "9XMiCaWBPZzlm1W1ivQ-N",
+          "type": "dropdown",
+          "options": [
+            {
+              "id": "fSND7k8eeGYDxaFmSl8Ej",
+              "value": "Team"
+            },
+            {
+              "id": "degmjS95xyW-d9WPIgdeI",
+              "value": "Enterprise"
+            }
+          ]
+        }
+      ],
+      "id": "N5OLrIbloySRFwXEYoauF",
+      "type": "def",
+      "variant": "dropdown",
+      "coerceToType": {
+        "kind": "string"
+      }
+    },
+    {
+      "children": [
+        {
+          "text": "Seats"
+        }
+      ],
+      "type": "callout",
+      "color": "Sulu",
+      "icon": "Pin",
+      "id": "5-cX1sSWtyP9WPdo2iCTN"
+    },
+    {
+      "children": [
+        {
+          "text": "Input your team seat info. You can also specify inactive seats to optimize your pricing. "
+        }
+      ],
+      "type": "p",
+      "id": "BCNnP5Dq_iRIuhO5Uz63X"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Seats"
+                }
+              ],
+              "type": "caption",
+              "id": "J6YVku8UihnGOnb7ZRR3M"
+            },
+            {
+              "children": [
+                {
+                  "text": "15 users"
+                }
+              ],
+              "type": "exp",
+              "id": "H54B-C3SggMe9ILZjfH9L"
+            }
+          ],
+          "type": "def",
+          "variant": "expression",
+          "id": "pSnPLR97oLmYexUEO_I3q"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "ActiveSeats"
+                }
+              ],
+              "type": "caption",
+              "id": "SDRK_KWweevI7RwknLReG"
+            },
+            {
+              "children": [
+                {
+                  "text": "15 users"
+                }
+              ],
+              "type": "exp",
+              "id": "HHcjJC45gsjKtz62rKTg2"
+            }
+          ],
+          "type": "def",
+          "variant": "expression",
+          "id": "cI7fzHrxlVbqiwwqwXkv-"
+        }
+      ],
+      "type": "columns",
+      "id": "vVh-On5P7ypCuUb9Ms1zL"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "text": "InactiveUsers"
+            }
+          ],
+          "type": "caption",
+          "id": "BxwP2fOr6kScwdY_sr6qp"
+        },
+        {
+          "children": [
+            {
+              "text": "5 users"
+            }
+          ],
+          "type": "exp",
+          "id": "UqgpDAp7_yErcBfN04B_3"
+        }
+      ],
+      "type": "def",
+      "variant": "expression",
+      "id": "JqUscDvvMN7sFy2ZzaZLr"
+    },
+    {
+      "children": [
+        {
+          "text": "Spending"
+        }
+      ],
+      "type": "callout",
+      "color": "Sulu",
+      "icon": "Pin",
+      "id": "Qum_lSdNA3m4yDMjDUedy"
+    },
+    {
+      "children": [
+        {
+          "text": "Rates may vary a lot depending on your setup. To simplify your notebook you can specify your current Rate per Minute for Github Actions as well as its current usage. You can play with these values to account for future fluctuations. "
+        }
+      ],
+      "type": "p",
+      "id": "LsoFZxReBmCByOJFhlyXH"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "RatePerMinute"
+                }
+              ],
+              "type": "caption",
+              "id": "mOhZmW2otyd8LnnQjkcsI"
+            },
+            {
+              "children": [
+                {
+                  "text": "0.008$"
+                }
+              ],
+              "type": "exp",
+              "id": "4W6DuLTk-WBNx6Q6WD30u"
+            }
+          ],
+          "type": "def",
+          "variant": "expression",
+          "id": "fwUsFYe58z0QFWAUH7_zA"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "CurrentActionsUsage"
+                }
+              ],
+              "type": "caption",
+              "id": "ZQ3Ex5LrxKebGLAxylOJE"
+            },
+            {
+              "children": [
+                {
+                  "text": "44819"
+                }
+              ],
+              "type": "exp",
+              "id": "nZqCqnKCFXHmFFI8djgzX"
+            }
+          ],
+          "type": "def",
+          "variant": "expression",
+          "id": "EvRQWJuV8Kn5zsRDethiQ"
+        }
+      ],
+      "type": "columns",
+      "id": "97BlZR0h_b9_zqlyj1Xj0"
+    },
+    {
+      "children": [
+        {
+          "text": "Current Spending & Suggestions:"
+        }
+      ],
+      "type": "h2",
+      "id": "zFvlc2vWQ2Xtvs0QJ0gNw"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "You are currently spending "
+                },
+                {
+                  "text": "CurrentExpense",
+                  "magicnumberz": true
+                },
+                {
+                  "text": "."
+                }
+              ],
+              "type": "lic",
+              "id": "t6zcaEU4F3cXMe-o1p1TB"
+            }
+          ],
+          "type": "li",
+          "id": "sd2oVl-ln50iDcqigxJvk"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "If you "
+                },
+                {
+                  "text": "Answer",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " to "
+                },
+                {
+                  "text": "NewerPlan",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " you will pay "
+                },
+                {
+                  "text": "ChangeExpense",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " (Saving "
+                },
+                {
+                  "text": "Savings",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " )"
+                }
+              ],
+              "type": "lic",
+              "id": "6kMb5LnWIA2m3Ha0kcTZ3"
+            }
+          ],
+          "type": "li",
+          "id": "48w2pthgHT4ZdPQFM5AY7"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Deactivating inactive users, you will save an additionally "
+                },
+                {
+                  "text": "AditionalSavingsWithInactive",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " "
+                }
+              ],
+              "type": "lic",
+              "id": "Bqaht0NmkIkTLc7AdFi7u"
+            }
+          ],
+          "type": "li",
+          "id": "FCYOd5JsbZpMdfUGEXPjW"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "New Total: "
+                },
+                {
+                  "text": "NewTotal",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " "
+                }
+              ],
+              "type": "lic",
+              "id": "NCPOrBjfl06WO1s_KCdQg"
+            }
+          ],
+          "type": "li",
+          "id": "OJyjhg0zNzqJAnXJ7YNBG"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Total Savings: "
+                },
+                {
+                  "text": "TotalSavings",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " "
+                }
+              ],
+              "type": "lic",
+              "id": "nd41LuEAAL_iyQf-VVwO9"
+            }
+          ],
+          "type": "li",
+          "id": "QgcyCQVhfV75OsGMO_IUh"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Total Savings Annualized: "
+                },
+                {
+                  "text": "TotalSavingsAnualized",
+                  "magicnumberz": true
+                },
+                {
+                  "text": " "
+                }
+              ],
+              "type": "lic",
+              "id": "bWn1eo0OVo5v6F0fuOxoC"
+            }
+          ],
+          "type": "li",
+          "id": "Vu2uwlG9b-ZdjSjXjYRur"
+        }
+      ],
+      "type": "ul",
+      "id": "GhEP41jCjqCZfc818-X90"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "oO_m8z6pFbzREWvmoIga_"
+    },
+    {
+      "children": [
+        {
+          "text": "Quick rule of thumb:"
+        }
+      ],
+      "type": "h2",
+      "id": "uN1FdDHgps9eE4V6gX68c"
+    },
+    {
+      "children": [
+        {
+          "text": "TeamPrice = 48 $ / user / year"
+        }
+      ],
+      "type": "code_line",
+      "id": "KyXlNw4t_1AMvKJAOG-TR"
+    },
+    {
+      "children": [
+        {
+          "text": "EnterprisePrice = 231 $ / user / year"
+        }
+      ],
+      "type": "code_line",
+      "id": "5YG0kQp7fV38WYjE6fXZ4"
+    },
+    {
+      "children": [
+        {
+          "text": "SavingsEnterpriseTime = 50000 - 3000 * "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "hbczohCzui_f0Cza1yyqn",
+          "type": "smart-ref",
+          "blockId": "fwUsFYe58z0QFWAUH7_zA",
+          "lastSeenVariableName": "RatePerMinute"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "type": "code_line",
+      "id": "pBYaBsF_Hba1HqT3tlsCx"
+    },
+    {
+      "children": [
+        {
+          "text": "TP = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "wuRheMnq874QHFMGppuFQ",
+          "type": "smart-ref",
+          "blockId": "KyXlNw4t_1AMvKJAOG-TR",
+          "lastSeenVariableName": "TeamPrice"
+        },
+        {
+          "text": " * 1 user * 1 month"
+        }
+      ],
+      "type": "code_line",
+      "id": "Pv8W3d08rNgEX3j16NzVk"
+    },
+    {
+      "children": [
+        {
+          "text": "EP= "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "2i2pkCQl0zpQqu7vFhPkg",
+          "type": "smart-ref",
+          "blockId": "5YG0kQp7fV38WYjE6fXZ4",
+          "lastSeenVariableName": "EnterprisePrice"
+        },
+        {
+          "text": " * 1 user * 1 month"
+        }
+      ],
+      "type": "code_line",
+      "id": "orIm5X4yvoTdus5Td3UJC"
+    },
+    {
+      "children": [
+        {
+          "text": "Dif = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "Attf1yDt7JIZlo08Lb4eL",
+          "type": "smart-ref",
+          "blockId": "orIm5X4yvoTdus5Td3UJC",
+          "lastSeenVariableName": "EP"
+        },
+        {
+          "text": " - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "_ceCiTKjdU8HDOun2ABth",
+          "type": "smart-ref",
+          "blockId": "Pv8W3d08rNgEX3j16NzVk",
+          "lastSeenVariableName": "TP"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "type": "code_line",
+      "id": "6dGSZP0jc6000VCY9Uj-j"
+    },
+    {
+      "children": [
+        {
+          "text": "Assuming you will use more than 3000 minutes, it makes sense to upgrade."
+        }
+      ],
+      "type": "p",
+      "id": "AeN14GwdUPHRrv63TskSk"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "NbvN3j0QCyWKuZB411Lq4",
+          "type": "smart-ref",
+          "blockId": "pBYaBsF_Hba1HqT3tlsCx",
+          "lastSeenVariableName": "SavingsEnterpriseTime"
+        },
+        {
+          "text": " > "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "BR7v1lr9Aeuf80DjuXHTi",
+          "type": "smart-ref",
+          "blockId": "6dGSZP0jc6000VCY9Uj-j",
+          "lastSeenVariableName": "Dif"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "type": "code_line",
+      "id": "Igfb68IDn8hiu4Effwe-I"
+    },
+    {
+      "children": [
+        {
+          "text": "Advice:"
+        }
+      ],
+      "type": "h3",
+      "id": "rSRZLqAVhTZNnRhYcz6Qt"
+    },
+    {
+      "children": [
+        {
+          "text": "If your team is comprised of less than 24 people, you should upgrade to enterprise. Take a look at the "
+        },
+        {
+          "text": "scale",
+          "highlight": true
+        },
+        {
+          "text": " table at the end of the notebook to see the difference based on your number of seats."
+        }
+      ],
+      "type": "p",
+      "id": "i85VimqTOJJ12XpRBnLkC"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "divider",
+      "id": "XUnlsSv7uvlvAyu4r4L4U",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Calculations"
+        }
+      ],
+      "type": "h2",
+      "id": "Qy1cIV4V1NR15JEw1cf0g",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Team"
+                }
+              ],
+              "type": "table-var-name",
+              "id": "VNFTUGZ_FV2cbvjQ35Nyk"
+            }
+          ],
+          "type": "table-caption",
+          "id": "W-0zoTaDcxfEXAj-gYZlR"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Feature"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "string"
+              },
+              "id": "YMDLMEKlQax8p6MjFc8A-"
+            },
+            {
+              "children": [
+                {
+                  "text": "Included"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "number"
+              },
+              "id": "lj-6FLzmuY9xdN4ccsflM"
+            },
+            {
+              "children": [
+                {
+                  "text": "Units"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "number"
+              },
+              "id": "odncB3Z2Q2TouWFTsH3cJ"
+            }
+          ],
+          "type": "tr",
+          "id": "6oBCFX9Vw06b-4RVXW1j8"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Github Actions"
+                }
+              ],
+              "type": "td",
+              "id": "g45T4dX9yEfqu3hOs0PgX"
+            },
+            {
+              "children": [
+                {
+                  "text": "3000"
+                }
+              ],
+              "type": "td",
+              "id": "9t1QZ-8WARFu02oEF-W2G"
+            },
+            {
+              "children": [
+                {
+                  "text": "minutes"
+                }
+              ],
+              "type": "td",
+              "id": "xXiCj0z2hfCzS1s6e1hIS"
+            }
+          ],
+          "type": "tr",
+          "id": "5FZstyaroOif3Wllub_VG"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Github Packages"
+                }
+              ],
+              "type": "td",
+              "id": "_auVAZ2PH8lLP00vTFf8r"
+            },
+            {
+              "children": [
+                {
+                  "text": "10"
+                }
+              ],
+              "type": "td",
+              "id": "BbYbvuV73N4Jenh4ohRbq"
+            },
+            {
+              "children": [
+                {
+                  "text": "GB"
+                }
+              ],
+              "type": "td",
+              "id": "FyNt3mRB7vMibEWz7Pzp9"
+            }
+          ],
+          "type": "tr",
+          "id": "uhjoO88PfB2QKFHejPrYW"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Actions/packages Storage"
+                }
+              ],
+              "type": "td",
+              "id": "k5bNA-xMu8MUaqxQtYhVa"
+            },
+            {
+              "children": [
+                {
+                  "text": "2"
+                }
+              ],
+              "type": "td",
+              "id": "d05RqRESVEVhIbFg14spG"
+            },
+            {
+              "children": [
+                {
+                  "text": "GB"
+                }
+              ],
+              "type": "td",
+              "id": "MQ_ROGz5MzUe5CZ-n57x-"
+            }
+          ],
+          "type": "tr",
+          "id": "GJiJKu-r93KsFcOPAv2WL"
+        }
+      ],
+      "type": "table",
+      "id": "UdMOGCPVwermEpKvJqGfX",
+      "isHidden": true,
+      "version": 2
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Enterprise"
+                }
+              ],
+              "type": "table-var-name",
+              "id": "FqUi0FGJwudAS8xYS16xM"
+            }
+          ],
+          "type": "table-caption",
+          "id": "r1oPnK8Z3aNfqNUvdwsM5"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Feature"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "string"
+              },
+              "id": "Yu9q5vHHYft784pUY4OM0"
+            },
+            {
+              "children": [
+                {
+                  "text": "Included"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "number"
+              },
+              "id": "xwT8phg13P4wqM3xW9Jus"
+            },
+            {
+              "children": [
+                {
+                  "text": "Units"
+                }
+              ],
+              "type": "th",
+              "cellType": {
+                "kind": "number"
+              },
+              "id": "pRhVsA0ejU-A6O7oGfFuQ"
+            }
+          ],
+          "type": "tr",
+          "id": "vP-5Udhm3J-8MKhrHvkaQ"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Github Actions"
+                }
+              ],
+              "type": "td",
+              "id": "GCQF1d8lmy3-baaXIUUj7"
+            },
+            {
+              "children": [
+                {
+                  "text": "50000"
+                }
+              ],
+              "type": "td",
+              "id": "JKHf32Qk3sfM6B4_Pb9PV"
+            },
+            {
+              "children": [
+                {
+                  "text": "minutes"
+                }
+              ],
+              "type": "td",
+              "id": "jJphYcqNLZWfcBCJD92Mi"
+            }
+          ],
+          "type": "tr",
+          "id": "caw0k9HDx134_HwX_0BJX"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Github Packages"
+                }
+              ],
+              "type": "td",
+              "id": "_5TAEjG9pLoCFo9LmNnGk"
+            },
+            {
+              "children": [
+                {
+                  "text": "??"
+                }
+              ],
+              "type": "td",
+              "id": "gJdglY9N77bsGGgYGRUph"
+            },
+            {
+              "children": [
+                {
+                  "text": "GB"
+                }
+              ],
+              "type": "td",
+              "id": "a5ubklBbTlejkvJMiqLUl"
+            }
+          ],
+          "type": "tr",
+          "id": "L2VezgvmXq-KbSmKIFEmP"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": "Actions/Packages Storage"
+                }
+              ],
+              "type": "td",
+              "id": "ysB6XYxNyyGxTlrtjzFP7"
+            },
+            {
+              "children": [
+                {
+                  "text": "50"
+                }
+              ],
+              "type": "td",
+              "id": "ap-i95-ifHtM_KE3uAkXC"
+            },
+            {
+              "children": [
+                {
+                  "text": "GB"
+                }
+              ],
+              "type": "td",
+              "id": "szRiv9bJtLU3dpI8njV9d"
+            }
+          ],
+          "type": "tr",
+          "id": "X-GARlVS6WSk1hSlRBjjd"
+        }
+      ],
+      "type": "table",
+      "id": "_WH061LHPGz77a-WPM8cH",
+      "isHidden": true,
+      "version": 2
+    },
+    {
+      "children": [
+        {
+          "text": "Helping Formulas Definition:"
+        }
+      ],
+      "type": "h3",
+      "id": "Pba1SdTrsLUABnRdFi4WW",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "overUsageTeam(usage_ )= if (usage_ - lookup("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "BrBXsSvLGFhT6wtUMtA3q",
+          "type": "smart-ref",
+          "blockId": "UdMOGCPVwermEpKvJqGfX",
+          "lastSeenVariableName": "Team"
+        },
+        {
+          "text": ",\"Github Actions\").Included )< 0 then 0 else 1"
+        }
+      ],
+      "type": "code_line",
+      "id": "uIVQfIqnIhCj8JYcHlXup",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "overUsageEnterprise(usage_)= if (usage_ - lookup("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "KN39-r_ey5Cp09fxEvZnC",
+          "type": "smart-ref",
+          "blockId": "_WH061LHPGz77a-WPM8cH",
+          "lastSeenVariableName": "Enterprise"
+        },
+        {
+          "text": ", \"Github Actions\").Included) < 0 then 0 else 1"
+        }
+      ],
+      "type": "code_line",
+      "id": "SNrMIU_npj05XUQXAZ8BX",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "usageCost(usage,plan) = if plan == \"Team\" then (usage - lookup("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "cSMpiEOzOBk_foNLjUnhG",
+          "type": "smart-ref",
+          "blockId": "UdMOGCPVwermEpKvJqGfX",
+          "lastSeenVariableName": "Team"
+        },
+        {
+          "text": ",\"Github Actions\").Included )* "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "apB6XzlbxgUEZsaQzH7cc",
+          "type": "smart-ref",
+          "blockId": "fwUsFYe58z0QFWAUH7_zA",
+          "lastSeenVariableName": "RatePerMinute"
+        },
+        {
+          "text": " * overUsageTeam(usage) else (usage - lookup("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "eoM6__IAMC3sJnveAmZGf",
+          "type": "smart-ref",
+          "blockId": "_WH061LHPGz77a-WPM8cH",
+          "lastSeenVariableName": "Enterprise"
+        },
+        {
+          "text": ", \"Github Actions\").Included) * "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "Hgs3_xNUn0QD0uzHWgkUB",
+          "type": "smart-ref",
+          "blockId": "fwUsFYe58z0QFWAUH7_zA",
+          "lastSeenVariableName": "RatePerMinute"
+        },
+        {
+          "text": " * overUsageEnterprise(usage)"
+        }
+      ],
+      "type": "code_line",
+      "id": "jLcnj_YA4SiElGF8kczFR",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "modelUsage("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "HFnBtJqQYklVdT6so7L5w",
+          "type": "smart-ref",
+          "blockId": "EvRQWJuV8Kn5zsRDethiQ",
+          "lastSeenVariableName": "CurrentActionsUsage"
+        },
+        {
+          "text": ", ActiveUsers,seats) = if seats >= ActiveUsers -"
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "SbMHgyhq0J_7WpLWw6RBg",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " and seats < ActiveUsers  then ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "GJ734jwfTV2nSTe510p_K",
+          "type": "smart-ref",
+          "blockId": "EvRQWJuV8Kn5zsRDethiQ",
+          "lastSeenVariableName": "CurrentActionsUsage"
+        },
+        {
+          "text": "/(ActiveUsers- "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "IQfwfnwfU7jfu-FTpisfR",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": ")) * users *((ActiveUsers- "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "rNmz_a803yLe2pdMvPL0d",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": ")/users) else if seats < ActiveUsers - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "LM4wz_pc_fyc_zf9Joezd",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " then ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "EdAvGWz9dJc2MCr6R7aM2",
+          "type": "smart-ref",
+          "blockId": "EvRQWJuV8Kn5zsRDethiQ",
+          "lastSeenVariableName": "CurrentActionsUsage"
+        },
+        {
+          "text": "/(ActiveUsers - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "GTr2vWwNgDOAZ5fUU4gSk",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": ")) *users *((seats)/users) else ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "NKl52HdHv-_qtBoRYVgl3",
+          "type": "smart-ref",
+          "blockId": "EvRQWJuV8Kn5zsRDethiQ",
+          "lastSeenVariableName": "CurrentActionsUsage"
+        },
+        {
+          "text": "/ActiveUsers) *users * (seats/users)"
+        }
+      ],
+      "type": "code_line",
+      "id": "hsNS3ylaBlC80yCoziXY6",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Scale table lookup:"
+        }
+      ],
+      "type": "h3",
+      "id": "WoUAnaw9sAXy9BPhcVlFl",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Scale = {\nseats = [5 .. 100 by 1] in users\nActionUsage =  modelUsage("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "lNEU82N55Cj9Otj0URcwi",
+          "type": "smart-ref",
+          "blockId": "EvRQWJuV8Kn5zsRDethiQ",
+          "lastSeenVariableName": "CurrentActionsUsage"
+        },
+        {
+          "text": ","
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "MV05trhNQFb7Oqu8p_Zza",
+          "type": "smart-ref",
+          "blockId": "cI7fzHrxlVbqiwwqwXkv-",
+          "lastSeenVariableName": "ActiveSeats"
+        },
+        {
+          "text": ", seats) \nteamseats = seats * ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "bCijZqbDLx-yxNAGotcJ3",
+          "type": "smart-ref",
+          "blockId": "KyXlNw4t_1AMvKJAOG-TR",
+          "lastSeenVariableName": "TeamPrice"
+        },
+        {
+          "text": " / 1 month)\nteamUsageCost = round(usageCost(ActionUsage,\"Team\"),2)\nTeamTotal = round(teamseats + teamUsageCost,2)\nenterpriseSeats = seats * ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "SRLneQCgh0D9ywSFn7q6H",
+          "type": "smart-ref",
+          "blockId": "5YG0kQp7fV38WYjE6fXZ4",
+          "lastSeenVariableName": "EnterprisePrice"
+        },
+        {
+          "text": " / 1 month) \nenterpriseUsageCost = round( usageCost(ActionUsage,\"Enterprise\"),2)\nenterpriseTotal = round(enterpriseSeats + enterpriseUsageCost,2)\npick = if TeamTotal > enterpriseTotal then \" Enterprise\" else \"Team\"\n}"
+        }
+      ],
+      "type": "code_line",
+      "id": "DA-vuVUto6yTzeT4ZjaVf",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Analysis:"
+        }
+      ],
+      "type": "h3",
+      "id": "procd3QnPFDd976Q4I3Za",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "CurrentExpense = if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "j-qAZhgPyzHUN0-cham3W",
+          "type": "smart-ref",
+          "blockId": "N5OLrIbloySRFwXEYoauF",
+          "lastSeenVariableName": "CurrentPlan"
+        },
+        {
+          "text": " == \"Team\" then last(filter("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "b3-_SgKzestYKx7LK4fLK",
+          "type": "smart-ref",
+          "blockId": "DA-vuVUto6yTzeT4ZjaVf",
+          "lastSeenVariableName": "Scale"
+        },
+        {
+          "text": ", Scale.seats == "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "lhUyeDCLi9lylqoi54jGR",
+          "type": "smart-ref",
+          "blockId": "cI7fzHrxlVbqiwwqwXkv-",
+          "lastSeenVariableName": "ActiveSeats"
+        },
+        {
+          "text": ").TeamTotal) else last(filter("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "x6yWStpOr2f--FM25jOdG",
+          "type": "smart-ref",
+          "blockId": "DA-vuVUto6yTzeT4ZjaVf",
+          "lastSeenVariableName": "Scale"
+        },
+        {
+          "text": ", Scale.seats == "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "TtzB4FLNNBp0aKcGYOdJj",
+          "type": "smart-ref",
+          "blockId": "cI7fzHrxlVbqiwwqwXkv-",
+          "lastSeenVariableName": "ActiveSeats"
+        },
+        {
+          "text": ").enterpriseTotal)"
+        }
+      ],
+      "type": "code_line",
+      "id": "K_QtvGGx38hfefrvV-NOH",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "ChangeExpense = if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "f0Ry2txr4pHvBz9x0NraU",
+          "type": "smart-ref",
+          "blockId": "N5OLrIbloySRFwXEYoauF",
+          "lastSeenVariableName": "CurrentPlan"
+        },
+        {
+          "text": "  == \"Team\" then last(filter("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "OXJ3iQSigiNmXbBC-Ssk7",
+          "type": "smart-ref",
+          "blockId": "DA-vuVUto6yTzeT4ZjaVf",
+          "lastSeenVariableName": "Scale"
+        },
+        {
+          "text": ", Scale.seats == "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "OuPKiCh-ygsc6OVZrypOo",
+          "type": "smart-ref",
+          "blockId": "cI7fzHrxlVbqiwwqwXkv-",
+          "lastSeenVariableName": "ActiveSeats"
+        },
+        {
+          "text": ").enterpriseTotal) else last(filter("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "A-KwkFcaWZp7hkrWVB29b",
+          "type": "smart-ref",
+          "blockId": "DA-vuVUto6yTzeT4ZjaVf",
+          "lastSeenVariableName": "Scale"
+        },
+        {
+          "text": ", Scale.seats == "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "vAuGOLMeWK9kAO0NohDNU",
+          "type": "smart-ref",
+          "blockId": "cI7fzHrxlVbqiwwqwXkv-",
+          "lastSeenVariableName": "ActiveSeats"
+        },
+        {
+          "text": ").TeamTotal)"
+        }
+      ],
+      "type": "code_line",
+      "id": "ql4vmPpBMSHiuxYEVLPS1",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Savings = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "cE5nsCoI8nm4pZs6846Sx",
+          "type": "smart-ref",
+          "blockId": "K_QtvGGx38hfefrvV-NOH",
+          "lastSeenVariableName": "CurrentExpense"
+        },
+        {
+          "text": " - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "jCw-y9TlMSbSd3cxHo-qW",
+          "type": "smart-ref",
+          "blockId": "ql4vmPpBMSHiuxYEVLPS1",
+          "lastSeenVariableName": "ChangeExpense"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "type": "code_line",
+      "id": "TqIfQEdg80Cu98YuvWpDe",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "Answer = if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "tiH4Bgo2a4MdYKWLz8bRI",
+          "type": "smart-ref",
+          "blockId": "ql4vmPpBMSHiuxYEVLPS1",
+          "lastSeenVariableName": "ChangeExpense"
+        },
+        {
+          "text": " < "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "L1viHntuBQ1oUL2VnE6is",
+          "type": "smart-ref",
+          "blockId": "K_QtvGGx38hfefrvV-NOH",
+          "lastSeenVariableName": "CurrentExpense"
+        },
+        {
+          "text": " then \"Change\"  else \"Stay\""
+        }
+      ],
+      "type": "code_line",
+      "id": "aTCI0SmOL-ujugAq5mZqt",
+      "isHidden": true
+    },
+    {
+      "children": [
+        {
+          "text": "NewerPlan = if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "YcnQjn6VbL_ZlgQ07oJDA",
+          "type": "smart-ref",
+          "blockId": "aTCI0SmOL-ujugAq5mZqt",
+          "lastSeenVariableName": "Answer"
+        },
+        {
+          "text": " == \"Change\" and "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "SY-7ifNIWYagt-rgbALLw",
+          "type": "smart-ref",
+          "blockId": "N5OLrIbloySRFwXEYoauF",
+          "lastSeenVariableName": "CurrentPlan"
+        },
+        {
+          "text": " == \"Team\" then \"Enterprise\" else  if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "9MF7TAXpsVQQT0f-DRnX3",
+          "type": "smart-ref",
+          "blockId": "aTCI0SmOL-ujugAq5mZqt",
+          "lastSeenVariableName": "Answer"
+        },
+        {
+          "text": " == \"Change\" and "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "-cFuAfHhhQ-smHcBz4vFu",
+          "type": "smart-ref",
+          "blockId": "N5OLrIbloySRFwXEYoauF",
+          "lastSeenVariableName": "CurrentPlan"
+        },
+        {
+          "text": " == \"Enterprise\" then \"Team\" else if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "gaJHSDYuqvD4xkeTvj92c",
+          "type": "smart-ref",
+          "blockId": "aTCI0SmOL-ujugAq5mZqt",
+          "lastSeenVariableName": "Answer"
+        },
+        {
+          "text": " == \"Stay\" and "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "cVl7vwLbqk1IWWJH18ttN",
+          "type": "smart-ref",
+          "blockId": "N5OLrIbloySRFwXEYoauF",
+          "lastSeenVariableName": "CurrentPlan"
+        },
+        {
+          "text": " == \"Team\" then \"Team\" else \"Enterprise\""
+        }
+      ],
+      "isHidden": true,
+      "type": "code_line",
+      "id": "iViawgQfDBvY2JSH_GnLP"
+    },
+    {
+      "children": [
+        {
+          "text": "enterpriseLostInactive = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "c72_8JaBx-COwtX2ptNWo",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " *("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "ph9u2idUl8_iiKL512Xqv",
+          "type": "smart-ref",
+          "blockId": "5YG0kQp7fV38WYjE6fXZ4",
+          "lastSeenVariableName": "EnterprisePrice"
+        },
+        {
+          "text": " / 1 month)"
+        }
+      ],
+      "isHidden": true,
+      "type": "code_line",
+      "id": "SsU8zbpepo_RT0ob9BV7K"
+    },
+    {
+      "children": [
+        {
+          "text": "teamlostInactive= "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "42tbdH1gim1Vpj1h8c0ri",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " * ("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "RT2NMNFgwAgY3TXf42yAf",
+          "type": "smart-ref",
+          "blockId": "KyXlNw4t_1AMvKJAOG-TR",
+          "lastSeenVariableName": "TeamPrice"
+        },
+        {
+          "text": " / 1 month)"
+        }
+      ],
+      "isHidden": true,
+      "type": "code_line",
+      "id": "eEt18_CZP0bRDT0Pdt964"
+    },
+    {
+      "children": [
+        {
+          "text": "AditionalSavingsWithInactive = if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "4oD0y7q6ofrA3ekDAvQz4",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " > 0 and "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "KvYpcRcP1Us3_9Ircty9V",
+          "type": "smart-ref",
+          "blockId": "iViawgQfDBvY2JSH_GnLP",
+          "lastSeenVariableName": "NewerPlan"
+        },
+        {
+          "text": " == \"Team\" then "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "MpjT-NmMQwHg95al-a8A8",
+          "type": "smart-ref",
+          "blockId": "eEt18_CZP0bRDT0Pdt964",
+          "lastSeenVariableName": "teamlostInactive"
+        },
+        {
+          "text": " else if "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "IosfOWCLaUwd-x0QEr-DQ",
+          "type": "smart-ref",
+          "blockId": "JqUscDvvMN7sFy2ZzaZLr",
+          "lastSeenVariableName": "InactiveUsers"
+        },
+        {
+          "text": " > 0 and "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "RHM_9pcWga6gUIKdwxMVu",
+          "type": "smart-ref",
+          "blockId": "iViawgQfDBvY2JSH_GnLP",
+          "lastSeenVariableName": "NewerPlan"
+        },
+        {
+          "text": " == \"Enterprise\" then  "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "i--Mx_C81KEH0WxjZEfdb",
+          "type": "smart-ref",
+          "blockId": "SsU8zbpepo_RT0ob9BV7K",
+          "lastSeenVariableName": "enterpriseLostInactive"
+        },
+        {
+          "text": " else 0 $"
+        }
+      ],
+      "isHidden": true,
+      "type": "code_line",
+      "id": "dg7rn27OWCeBvQyUedObb"
+    },
+    {
+      "children": [
+        {
+          "text": "NewTotal = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "MdixzbCudWkPLpgwDzhN3",
+          "type": "smart-ref",
+          "blockId": "ql4vmPpBMSHiuxYEVLPS1",
+          "lastSeenVariableName": "ChangeExpense"
+        },
+        {
+          "text": " - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "2imuNTRU_z692GIoU19Te",
+          "type": "smart-ref",
+          "blockId": "dg7rn27OWCeBvQyUedObb",
+          "lastSeenVariableName": "AditionalSavingsWithInactive"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "isHidden": true,
+      "type": "code_line",
+      "id": "7q5p-Vx6LQbgXWdiKB1lJ"
+    },
+    {
+      "children": [
+        {
+          "text": "TotalSavings = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "tkRQnulzJkxa8AWwHA-pv",
+          "type": "smart-ref",
+          "blockId": "K_QtvGGx38hfefrvV-NOH",
+          "lastSeenVariableName": "CurrentExpense"
+        },
+        {
+          "text": " - "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "PtktBuS98DciXoRJtFjzR",
+          "type": "smart-ref",
+          "blockId": "7q5p-Vx6LQbgXWdiKB1lJ",
+          "lastSeenVariableName": "NewTotal"
+        },
+        {
+          "text": ""
+        }
+      ],
+      "type": "code_line",
+      "id": "vVI70N1rofVonj_HBW2Hw"
+    },
+    {
+      "children": [
+        {
+          "text": "TotalSavingsAnualized = "
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "vaoEd-PMwnSuolOYDqEaT",
+          "type": "smart-ref",
+          "blockId": "vVI70N1rofVonj_HBW2Hw",
+          "lastSeenVariableName": "TotalSavings"
+        },
+        {
+          "text": " * 12"
+        }
+      ],
+      "type": "code_line",
+      "id": "QVc_0OHcQa4QZK8HvIKDv"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "dgSPiFn07_2zEWmBKl9B6"
+    },
+    {
+      "children": [
+        {
+          "text": "References:"
+        }
+      ],
+      "type": "h3",
+      "id": "qWRkO18cBiH1AGWc9OLDf"
+    },
+    {
+      "children": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": ""
+                },
+                {
+                  "children": [
+                    {
+                      "text": "https://docs.github.com/en/enterprise-cloud@latest/billing/managing-billing-for-github-actions/about-billing-for-github-actions"
+                    }
+                  ],
+                  "type": "a",
+                  "url": "https://docs.github.com/en/enterprise-cloud@latest/billing/managing-billing-for-github-actions/about-billing-for-github-actions",
+                  "id": "-0J4TzHXFS9yFJBmUvAYd"
+                },
+                {
+                  "text": ""
+                }
+              ],
+              "type": "lic",
+              "id": "uqGzHaxpkELgmwkUUYqDK"
+            }
+          ],
+          "type": "li",
+          "id": "Puv0_A_zrAmsZeXlY7HnQ"
+        },
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "text": ""
+                },
+                {
+                  "children": [
+                    {
+                      "text": "https://github.com/pricing?gclid=CjwKCAjwyryUBhBSEiwAGN5OCKQsE5Y5t2_gYHeIh9pmDMabp-EhMTFhbSZNXB5XBwqdWXqrLuSHQxoChRoQAvD_BwE#compare-features"
+                    }
+                  ],
+                  "type": "a",
+                  "url": "https://github.com/pricing?gclid=CjwKCAjwyryUBhBSEiwAGN5OCKQsE5Y5t2_gYHeIh9pmDMabp-EhMTFhbSZNXB5XBwqdWXqrLuSHQxoChRoQAvD_BwE#compare-features",
+                  "id": "Ul9vFfNqss9UimpkVHiuJ"
+                },
+                {
+                  "text": ""
+                }
+              ],
+              "type": "lic",
+              "id": "5TWe-mnpeAV7BcBtm5nKi"
+            }
+          ],
+          "type": "li",
+          "id": "VEqABfGI087AR-KxVgZEE"
+        }
+      ],
+      "type": "ul",
+      "id": "kD7O141Flhgp5i7JAgjOL"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "G4DghNeXDn88besr6sKrZ"
+    },
+    {
+      "children": [
+        {
+          "text": ""
+        }
+      ],
+      "type": "p",
+      "id": "dsGoEK-zHn-WRUjAoaNLu"
+    }
+  ]
+}
