@@ -31,7 +31,7 @@ export const createStructuredCodeLine = ({
   id,
   varName = '',
   code = '',
-  isFormula = true,
+  isFormula = false,
 }: CreateCodeLineOptions): CodeLineElement | CodeLineV2Element => {
   return {
     id: id ?? nanoid(),

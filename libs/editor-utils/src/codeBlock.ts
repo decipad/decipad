@@ -26,7 +26,7 @@ export const insertStructuredCodeLineBelow = ({
   code = '',
   varName,
   select = false,
-  isFormula = true,
+  isFormula = false,
   getAvailableIdentifier,
 }: {
   editor: MyEditor;
