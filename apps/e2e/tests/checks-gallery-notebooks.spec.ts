@@ -10,6 +10,8 @@ import {
   Timeouts,
 } from '../utils/src';
 
+const matcher = process.env.SIMAO || '';
+
 test.describe('Check on gallery of templates', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -37,7 +39,9 @@ test.describe('Check on gallery of templates', () => {
     const files = await fs.readdir(
       path.join(__dirname, '..', '__fixtures__', 'gallery')
     );
-    const jsonFiles = files.filter((file) => file.endsWith('.json'));
+    const jsonFiles = files
+      .filter((file) => file.endsWith('.json'))
+      .filter((file) => file.includes(matcher));
     const totalFiles = jsonFiles.length;
     expect(totalFiles).toBeGreaterThan(0);
 
