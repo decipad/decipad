@@ -336,6 +336,8 @@ export const AutoCompleteMenu = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isResult, matchingIdentifiers]);
 
+  // console.log('groupsWithItemsFiltered', groupsWithItemsFiltered);
+
   if (allItems.length === 0) {
     return null;
   }
