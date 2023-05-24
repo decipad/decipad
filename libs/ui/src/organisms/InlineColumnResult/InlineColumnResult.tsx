@@ -35,6 +35,7 @@ export const InlineColumnResult = ({
               variant="inline"
               type={cellType}
               element={element}
+              tooltip={false}
             />
             {rowIndex < materializedValue.length - 1 && (
               <span
