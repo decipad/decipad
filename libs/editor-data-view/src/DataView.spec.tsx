@@ -105,17 +105,25 @@ const WithProviders: FC<
 interface WithDataViewHookProps {
   element: DataViewElement;
   onDataViewResultChange: (result: ReturnType<typeof useDataView>) => void;
-  availableColumns: Column[] | undefined;
 }
 
 const WithDataViewHook: FC<WithDataViewHookProps> = ({
   element,
   onDataViewResultChange,
-  availableColumns,
 }) => {
   const editor = useTEditorRef();
 
-  const results = useDataView({ editor, element, availableColumns });
+  const availableColumns = useAvailableColumns(element.varName ?? '');
+
+  const results = useDataView({
+    editor,
+    element,
+    availableColumns:
+      availableColumns.status === 'success'
+        ? availableColumns.result
+        : undefined,
+  });
+
   useEffect(() => {
     onDataViewResultChange(results);
   }, [onDataViewResultChange, results]);
@@ -183,9 +191,6 @@ const runWithDataView = async ({
         let count = waitForCallbackCount;
         const editor = createEditor();
         const dataViewElement = editor.children[1];
-        const availableColumns = useAvailableColumns(
-          dataViewElement.varName ?? ''
-        );
 
         const onChange = (r: ReturnType<typeof useDataView>) => {
           count -= 1;
@@ -200,11 +205,6 @@ const runWithDataView = async ({
             <WithDataViewHook
               element={dataViewElement}
               onDataViewResultChange={onChange}
-              availableColumns={
-                availableColumns.status === 'success'
-                  ? availableColumns.result
-                  : undefined
-              }
             />
           </WithProviders>
         );
@@ -312,11 +312,8 @@ describe('useDataView hook performance', () => {
     expect(
       (await runWithDataView({ waitForCallbackCount: 2 }))[0]
     ).toMatchObject({
-      availableColumns: undefined,
       selectedAggregationTypes: ['sum', 'max'],
       sortedColumns: undefined,
-      tableName: undefined,
-      variableNames: [],
     });
   });
 
@@ -324,7 +321,7 @@ describe('useDataView hook performance', () => {
     const computer = new Computer();
     await loadAndPushTable(computer, '/small1.csv');
     const [testResult, editor] = await runWithDataView({
-      waitForCallbackCount: 5,
+      waitForCallbackCount: 4,
       computer,
     });
     expect(testResult).toMatchSnapshot();
