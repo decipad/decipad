@@ -30,57 +30,47 @@ export function tableCellTextLocator(line: number, col = 0) {
   return `${tableCellLocator(line, col)} span[data-slate-string="true"]`;
 }
 
-export async function getFromTable(
-  page: Page,
-  line: number,
-  col?: number,
-  formula?: boolean,
-  tableName?: string
-) {
-  const colNumber = col || 0;
-  // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.tableDelay);
+function getTableOrPage(page: Page, tableName?: string) {
   return tableName
     ? page
         .getByRole('textbox')
         .locator('div')
         .filter({ hasText: tableName })
         .first()
-        .locator(
-          formula
-            ? tableCellLocator(line, colNumber)
-            : tableCellTextLocator(line, colNumber)
-        )
-        .textContent()
-    : page
-        .locator(
-          formula
-            ? tableCellLocator(line, colNumber)
-            : tableCellTextLocator(line, colNumber)
-        )
-        .textContent();
+    : page;
+}
+
+export async function getFromTable(
+  page: Page,
+  line: number,
+  // eslint-disable-next-line default-param-last
+  col = 0,
+  // eslint-disable-next-line default-param-last
+  formula = false,
+  tableName?: string
+) {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.tableDelay);
+  return getTableOrPage(page, tableName)
+    .locator(
+      formula ? tableCellLocator(line, col) : tableCellTextLocator(line, col)
+    )
+    .textContent();
 }
 
 export async function clickCell(
   page: Page,
   line: number,
-  tableName?: string,
-  col = 0
+  // eslint-disable-next-line default-param-last
+  col = 0,
+  tableName?: string
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
 
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: tableName })
-        .first()
-        .locator(tableCellLocator(line, col))
-        .click({ force: true, delay: 100 })
-    : page
-        .locator(tableCellLocator(line, col))
-        .click({ force: true, delay: 100 });
+  return getTableOrPage(page, tableName)
+    .locator(tableCellLocator(line, col))
+    .click({ force: true, delay: 100 });
 }
 
 export async function clickCalculateFirstColumn(
@@ -89,60 +79,37 @@ export async function clickCalculateFirstColumn(
 ) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: tableName })
-        .first()
-        .getByRole('cell', { name: 'Calculate' })
-        .first()
-        .click({ force: true, delay: 100 })
-    : page
-        .getByRole('cell', { name: 'Calculate' })
-        .first()
-        .click({ force: true, delay: 100 });
+  return getTableOrPage(page, tableName)
+    .getByRole('cell', { name: 'Calculate' })
+    .first()
+    .click({ force: true, delay: 100 });
 }
 
 export async function writeInTable(
   page: Page,
   text: string,
   line: number,
-  col?: number,
+  // eslint-disable-next-line default-param-last
+  col = 0,
   tableName?: string
 ) {
-  const colNumber = col || 0;
-  await clickCell(page, line, tableName, colNumber);
-  await clickCell(page, line, tableName, colNumber);
+  await clickCell(page, line, col, tableName);
+  await clickCell(page, line, col, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
   await page.keyboard.type(text);
 }
 
 export function openRowMenu(page: Page, line: number, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: tableName })
-        .first()
-        .locator(`${tableRowLocator(line)} > th > div > button`)
-        .click({ force: true })
-    : page
-        .locator(`${tableRowLocator(line)} > th > div > button`)
-        .click({ force: true });
+  return getTableOrPage(page, tableName)
+    .locator(`${tableRowLocator(line)} > th > div > button`)
+    .click({ force: true });
 }
 
 export function focusOnTable(page: Page, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: tableName })
-        .first()
-        .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
-        .click()
-    : page.locator('table > tbody > tr:nth-child(1) > td:nth-child(2)').click();
+  return getTableOrPage(page, tableName)
+    .locator('table > tbody > tr:nth-child(1) > td:nth-child(2)')
+    .click();
 }
 
 export async function addRow(page: Page, tableName?: string) {
@@ -176,86 +143,41 @@ export async function addColumn(page: Page, tableName?: string) {
   focusOnTable(page, tableName);
   // eslint-disable-next-line playwright/no-wait-for-timeout
   await page.waitForTimeout(Timeouts.tableDelay);
-  if (tableName) {
-    await page
-      .getByRole('textbox')
-      .locator('div')
-      .filter({ hasText: tableName })
-      .first()
-      .locator('button[title="Add Column"]')
-      .click({ force: true, timeout: 500 });
-  } else {
-    // eslint-disable-next-line playwright/no-force-option
-    await page
-      .locator('button[title="Add Column"]')
-      .click({ force: true, timeout: 500 });
-  }
+  getTableOrPage(page, tableName)
+    .locator('button[title="Add Column"]')
+    .click({ force: true, timeout: 500 });
 }
 
 export function openColumnMenu(page: Page, col: number, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .locator(`${tableRowLocator(0)}`)
-        .getByTestId('table-column-menu-button')
-        .nth(col)
-        .click()
-    : page
-        .locator(`${tableRowLocator(0)}`)
-        .getByTestId('table-column-menu-button')
-        .nth(col)
-        .click();
+  return getTableOrPage(page, tableName)
+    .locator(`${tableRowLocator(0)}`)
+    .getByTestId('table-column-menu-button')
+    .nth(col)
+    .click();
 }
 
 export function hideTable(page: Page, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .getByRole('button', { name: 'Hide table' })
-        .click()
-    : page.getByRole('button', { name: 'Hide table' }).click();
+  return getTableOrPage(page, tableName)
+    .getByRole('button', { name: 'Hide table' })
+    .click();
 }
 
 export function showTable(page: Page, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .getByRole('button', { name: 'Show table' })
-        .click()
-    : page.getByRole('button', { name: 'Show table' }).click();
+  return getTableOrPage(page, tableName)
+    .getByRole('button', { name: 'Show table' })
+    .click();
 }
 
 export function hideFormulasTable(page: Page, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .getByRole('button', { name: 'Hide formulas' })
-        .click()
-    : page.getByRole('button', { name: 'Hide formulas' }).click();
+  return getTableOrPage(page, tableName)
+    .getByRole('button', { name: 'Hide formulas' })
+    .click();
 }
 
 export function showFormulasTable(page: Page, tableName?: string) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .getByRole('button', { name: 'Show formulas' })
-        .click()
-    : page.getByRole('button', { name: 'Show formulas' }).click();
+  return getTableOrPage(page, tableName)
+    .getByRole('button', { name: 'Show formulas' })
+    .click();
 }
 
 export async function removeColumn(
@@ -282,21 +204,11 @@ export async function selectColumnName(
   col: number,
   tableName?: string
 ) {
-  return tableName
-    ? page
-        .getByRole('textbox')
-        .locator('div')
-        .filter({ hasText: `${tableName}` })
-        .first()
-        .locator(`${tableRowLocator(0)}`)
-        .getByTestId('table-column-name')
-        .nth(col)
-        .dblclick()
-    : page
-        .locator(`${tableRowLocator(0)}`)
-        .getByTestId('table-column-name')
-        .nth(col)
-        .dblclick();
+  return getTableOrPage(page, tableName)
+    .locator(`${tableRowLocator(0)}`)
+    .getByTestId('table-column-name')
+    .nth(col)
+    .dblclick();
 }
 
 export async function renameColumn(
