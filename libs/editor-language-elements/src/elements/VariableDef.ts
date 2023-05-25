@@ -80,7 +80,6 @@ export const VariableDef: InteractiveLanguageElement = {
               );
             })
           );
-          console.log('dropdownOptions', dropdownOptions);
           return [...dropdownVariable, ...dropdownOptions.flat()];
         }
       }

@@ -95,6 +95,11 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   const goodBlocks = blocks.filter(goodBlock);
   const nodes = goodBlocks.map(blockToNode);
 
+  console.log(
+    'entities:',
+    nodes.map((n) => n.entity)
+  );
+
   const identifiersToNode = nodes.reduce<EntityNodeMap>((map, node) => {
     if (node.entity !== null) {
       const existing = map.get(node.entity) ?? [];
@@ -137,9 +142,20 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   };
 
   const depNamespaces = findAllTables(goodBlocks.map((b) => b.block));
+  console.log('depNamespaces', depNamespaces);
   for (const node of nodes) {
     drawEdges(node, identifiersToNode, depNamespaces);
   }
+
+  // console.log(
+  //   'edges:',
+  //   nodes.map(
+  //     (n) =>
+  //       `${n.entity} -> ${n.edges?.map((n) =>
+  //         prettyPrintAST(n.value.block.args[0])
+  //       )}`
+  //   )
+  // );
 
   // Make a dictionary of all the tables and their columns
   const tables: { [tableName: string]: Node[] } = {};
