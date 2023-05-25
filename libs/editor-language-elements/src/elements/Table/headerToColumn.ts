@@ -91,6 +91,10 @@ const dropdownColumnToColumn = ({
   columnIndex,
   dataRows,
 }: HeaderToColumnProps): ColumnParseReturn => {
+  if (th.cellType.kind !== 'dropdown') {
+    throw new Error('Dropdown column should have dropdown type');
+  }
+
   const errors: IdentifiedError[] = [];
   const cellTexts: string[] = [];
   const cellIds: string[] = [];
@@ -102,10 +106,6 @@ const dropdownColumnToColumn = ({
     }
   }
 
-  if (th.cellType.kind !== 'dropdown') {
-    throw new Error('Dropdown column should have dropdown type');
-  }
-
   const items = cellTexts.map((text): AST.Expression => {
     if (text) {
       return {
@@ -115,6 +115,8 @@ const dropdownColumnToColumn = ({
     }
     return getNullReplacementValue(th.cellType);
   });
+
+  console.log('COLUMN ITEMS', items);
 
   const expression = astColumn(...items);
   return {

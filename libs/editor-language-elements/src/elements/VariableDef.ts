@@ -74,10 +74,13 @@ export const VariableDef: InteractiveLanguageElement = {
               return parseElementAsVariableAssignment(
                 option.id,
                 getExprRef(option.id),
-                dropdownExpression
+                dropdownExpression,
+                true,
+                id
               );
             })
           );
+          console.log('dropdownOptions', dropdownOptions);
           return [...dropdownVariable, ...dropdownOptions.flat()];
         }
       }

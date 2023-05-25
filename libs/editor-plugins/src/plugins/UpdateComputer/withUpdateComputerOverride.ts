@@ -28,9 +28,22 @@ export const withUpdateComputerOverride =
     const programCache = new Map<string, ProgramBlock>();
     let dirtyBlocksSet = new Map<string, MyElement>();
 
+    const removeArtifficialDirtyBlocks = () => {
+      for (const [id, block] of programCache.entries()) {
+        if (
+          block.type === 'identified-block' &&
+          block.isArtificial &&
+          block.artificiallyDerivedFrom === id
+        ) {
+          programCache.delete(id);
+        }
+      }
+    };
+
     const compute = async () => {
       const dirty = dirtyBlocksSet;
       dirtyBlocksSet = new Map();
+      removeArtifficialDirtyBlocks();
       // eslint-disable-next-line no-param-reassign
       const programUpdates = await editorToProgram(
         editor,
@@ -40,6 +53,7 @@ export const withUpdateComputerOverride =
       for (const update of programUpdates) {
         programCache.set(update.id, update);
       }
+      console.log('program cache', programCache);
       computer.pushCompute({ program: Array.from(programCache.values()) });
     };
 
