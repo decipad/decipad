@@ -6,7 +6,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { LiveQueryQuery as LiveQueryQueryUI } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { LiveQueryPrompt } from '../../../../../editor-components/src/AIPanel/Query';
+import { LiveQueryPrompt } from '@decipad/editor-components';
 import { useContext } from 'react';
 import { insertText, findNodePath } from '@udecode/plate';
 import { AIPanelContext } from './LiveQuery';

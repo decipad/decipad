@@ -1,11 +1,6 @@
 import { useState } from 'react';
-import {
-  Container,
-  Title,
-  Form,
-  Suggestion,
-} from 'libs/editor-components/src/AIPanel/shared-components';
-import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
+import { Container, Title, Form, Suggestion } from './shared-components';
+import { useRdFetch } from './hooks';
 
 export const LiveQueryPrompt = ({
   id,
