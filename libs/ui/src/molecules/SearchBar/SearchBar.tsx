@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { capitalize } from 'lodash';
 import { create } from 'zustand';
@@ -39,7 +38,7 @@ export const SearchBar = (): ReturnType<FC> => {
   const isRouteAllowed =
     maybeWorkspaceFolder != null &&
     ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
-  const displaySearchBox = isFlagEnabled('DASHBOARD_SEARCH') && isRouteAllowed;
+  const displaySearchBox = isRouteAllowed;
   const noNulls = useMemo(
     () => status.filter((x) => x !== null) as string[],
     [status]
@@ -54,7 +53,7 @@ export const SearchBar = (): ReturnType<FC> => {
         <span css={{ height: '18px', width: '18px' }}>
           <icons.Search />
         </span>
-        <span css={css({ width: '100%' })}>
+        <span css={css({ width: '100%' })} data-testid="search-bar">
           <InputField
             type="search"
             placeholder="Search for notebooks, e.g. sales -qbr"
