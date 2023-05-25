@@ -116,8 +116,6 @@ const dropdownColumnToColumn = ({
     return getNullReplacementValue(th.cellType);
   });
 
-  console.log('COLUMN ITEMS', items);
-
   const expression = astColumn(...items);
   return {
     expression,
