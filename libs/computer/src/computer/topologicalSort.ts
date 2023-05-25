@@ -137,7 +137,6 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   };
 
   const depNamespaces = findAllTables(goodBlocks.map((b) => b.block));
-  console.log('depNamespaces', depNamespaces);
   for (const node of nodes) {
     drawEdges(node, identifiersToNode, depNamespaces);
   }
