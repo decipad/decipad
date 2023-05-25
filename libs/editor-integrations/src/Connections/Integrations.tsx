@@ -1,5 +1,4 @@
 import { ComponentProps, FC, ReactNode, useEffect, useMemo } from 'react';
-import { nanoid } from 'nanoid';
 import { useConnectionStore } from '@decipad/react-contexts';
 import {
   Dialog,
@@ -9,7 +8,7 @@ import {
   WrapperIntegrationModalDialog,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { ELEMENT_INTEGRATION, useTEditorRef } from '@decipad/editor-types';
+import { useTEditorRef } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
 import { Connection } from './Connection';
 import { ResultPreview } from './ResultPreview';

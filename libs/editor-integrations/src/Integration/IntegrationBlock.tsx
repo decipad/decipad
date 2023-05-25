@@ -80,7 +80,7 @@ const mainStyles = css({
   alignItems: 'center',
   gap: '8px',
 
-  '& div:first-child': {
+  '& div': {
     borderRadius: '8px',
     backgroundColor: cssVar('liveDataBackgroundColor'),
     display: 'flex',
@@ -88,7 +88,7 @@ const mainStyles = css({
     gap: '4px',
     padding: '4px 8px',
 
-    '& *:first-child': {
+    '& svg': {
       width: '16px',
       height: '16px',
     },

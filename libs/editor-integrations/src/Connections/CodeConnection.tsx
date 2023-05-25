@@ -1,11 +1,4 @@
-import {
-  ComponentProps,
-  FC,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from 'react';
+import { ComponentProps, FC, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { javascript } from '@codemirror/lang-javascript';
 import CodeMirror from '@uiw/react-codemirror';
@@ -16,7 +9,6 @@ import {
   useConnectionStore,
   useCodeConnectionStore,
 } from '@decipad/react-contexts';
-import { nanoid } from 'nanoid';
 import { importFromUnknownJson } from '@decipad/import';
 
 const codePlaceholder = `const res = await fetch('myapi.com');
@@ -69,22 +61,11 @@ export const CodeConnection: FC = () => {
     setErrorExecution(err.message);
   }, []);
 
-  // ---- Dealing with worker ----
-  // This component will have a seperate worker from others, and it will kill it when
-  // unmounted.
-  // This allows the testing/creation of a new code connection to be seperate from the
-  // code connection integration itself.
-  const workerId = useRef(nanoid());
-  const worker = useWorker(workerId.current, [msgStream, errorStream]);
-  useEffect(() => {
-    return () => {
-      worker.kill();
-    };
-  }, [worker]);
+  const worker = useWorker(msgStream, errorStream);
 
   const runCode = useCallback(() => {
     setStartExecution('Starting...');
-    worker.execute(codeStore.code);
+    worker?.execute(codeStore.code);
   }, [worker, codeStore.code]);
 
   return (
