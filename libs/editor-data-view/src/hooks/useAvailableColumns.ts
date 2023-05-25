@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
-import { useComputer } from '@decipad/react-contexts';
 import { SerializedType, isColumn } from '@decipad/computer';
+import { useComputer } from '@decipad/react-contexts';
 import { dequal } from '@decipad/utils';
+import { useEffect, useState } from 'react';
 import {
   debounceTime,
   distinctUntilChanged,
@@ -20,12 +20,22 @@ const getColumnType = (type: SerializedType): SerializedType => {
   return type;
 };
 
-export const useAvailableColumns = (blockId: string): Column[] | undefined => {
-  const computer = useComputer();
+type Result<T> =
+  | {
+      status: 'success';
+      result: T;
+    }
+  | {
+      status: 'error';
+      err: string | Error;
+    }
+  | { status: 'no value' };
 
-  const [availableColumns, setAvailableColumns] = useState<
-    Column[] | undefined
-  >();
+export const useAvailableColumns = (blockId: string): Result<Column[]> => {
+  const computer = useComputer();
+  const [availableColumns, setAvailableColumns] = useState<Result<Column[]>>({
+    status: 'no value',
+  });
 
   useEffect(() => {
     const sub = computer.getAllColumns$
@@ -46,12 +56,24 @@ export const useAvailableColumns = (blockId: string): Column[] | undefined => {
           (cur: ImmaterializedColumn[], next: ImmaterializedColumn[]) =>
             dequal(cur, next)
         ),
-        switchMap((columns: ImmaterializedColumn[]): Promise<Column[]> => {
-          const materializedColumns = columns.map(
-            materializeColumn
-          ) as Promise<Column>[];
-          return Promise.all(materializedColumns);
-        })
+        switchMap(
+          (columns: ImmaterializedColumn[]): Promise<Result<Column[]>> => {
+            const materializedColumns = columns.map(
+              materializeColumn
+            ) as Promise<Column>[];
+            return Promise.all(materializedColumns)
+              .then(
+                (result) =>
+                  ({
+                    status: 'success',
+                    result,
+                  } as Result<Column[]>)
+              )
+              .catch((err) =>
+                Promise.resolve({ status: 'error', err } as Result<Column[]>)
+              );
+          }
+        )
       )
       .subscribe(setAvailableColumns);
 

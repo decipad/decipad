@@ -1,46 +1,43 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  ELEMENT_DATA_VIEW_TR,
-  MyEditor,
-  DataViewElement,
-} from '@decipad/editor-types';
-import { assertElementType, matchNodeType } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { SerializedType } from '@decipad/computer';
 import {
   useEditorChange,
   useEditorChangeCallback,
 } from '@decipad/editor-hooks';
-import { SerializedType, AutocompleteName } from '@decipad/computer';
+import {
+  DataViewElement,
+  ELEMENT_DATA_VIEW_TR,
+  MyEditor,
+} from '@decipad/editor-types';
+import { assertElementType, matchNodeType } from '@decipad/editor-utils';
 import { findNode, findNodePath } from '@udecode/plate';
+import { useCallback, useEffect, useState } from 'react';
 import { Path } from 'slate';
 import { useDataViewActions, useSortColumns } from '.';
 import { AggregationKind, Column } from '../types';
-import { useAvailableColumns } from './useAvailableColumns';
-import { useSourceTableNames } from './useSourceTableNames';
 
 interface UseDataViewProps {
   editor: MyEditor;
   element: DataViewElement;
+  availableColumns: Column[] | undefined;
 }
 
-interface UseDataViewReturnType {
-  variableNames: AutocompleteName[];
+type UseDataViewReturnType = {
   tableName?: string;
   onDelete: () => void;
   onInsertColumn: (name: string, serializedType: SerializedType) => void;
   onDeleteColumn: (dataViewHeaderPath: Path) => void;
   onVariableNameChange: (newName: string) => void;
-  availableColumns: Column[] | undefined;
   sortedColumns: Column[] | undefined;
   selectedAggregationTypes: Array<AggregationKind | undefined>;
   selectedRoundings: Array<string | undefined>;
-}
+};
 
 const greaterOrEqualToZero = (n: number): boolean => n >= 0;
 
 export const useDataView = ({
   editor,
   element,
+  availableColumns,
 }: UseDataViewProps): UseDataViewReturnType => {
   const {
     onDelete,
@@ -50,13 +47,6 @@ export const useDataView = ({
     setDataColumns,
     columnChanges$,
   } = useDataViewActions(editor, element);
-
-  const computer = useComputer();
-  const blockId = element.varName || '';
-  const tableName = computer.getSymbolDefinedInBlock$.use(blockId);
-
-  const availableColumns = useAvailableColumns(element.varName ?? '');
-
   const [sortedColumns, setSortedColumns] = useState<Column[] | undefined>();
 
   const sortColumns = useSortColumns({
@@ -118,14 +108,11 @@ export const useDataView = ({
   }, [availableColumns, setDataColumns]);
 
   return {
-    variableNames: useSourceTableNames(),
-    tableName,
     onDelete,
     onInsertColumn,
     onDeleteColumn,
     onVariableNameChange,
     sortedColumns,
-    availableColumns,
     selectedAggregationTypes,
     selectedRoundings,
   };

@@ -1,24 +1,26 @@
-import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { usePathMutatorCallback, useNodePath } from '@decipad/editor-hooks';
+import { useComputer, useEditorStylesContext } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
-  UserIconKey,
-  DataView as UIDataView,
   DataViewMenu,
+  DataView as UIDataView,
+  UserIconKey,
   VoidBlock,
 } from '@decipad/ui';
-import { useEditorStylesContext } from '@decipad/react-contexts';
-import { DataViewData } from '../DataViewData';
-import { useDataView } from '../../hooks';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
+import { useDataView } from '../../hooks';
+import { useAvailableColumns } from '../../hooks/useAvailableColumns';
+import { useSourceTableNames } from '../../hooks/useSourceTableNames';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
+import { DataViewData } from '../DataViewData';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -44,20 +46,33 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     'alternateRotation'
   );
 
+  const computer = useComputer();
+  const blockId = element.varName || '';
+  const tableName = computer.getSymbolDefinedInBlock$.use(blockId);
+
+  const variableNames = useSourceTableNames();
+
+  const availableColumns = useAvailableColumns(element.varName ?? '');
+
   const {
-    variableNames,
-    tableName,
     onDelete,
     onVariableNameChange,
     sortedColumns,
     selectedAggregationTypes,
     selectedRoundings,
     onInsertColumn,
-    availableColumns,
   } = useDataView({
     editor,
     element,
+    availableColumns:
+      availableColumns.status === 'success'
+        ? availableColumns.result
+        : undefined,
   });
+
+  const AlwaysThrows = ({ err }: { err: Error | string }) => {
+    throw err;
+  };
 
   const wideTable = (sortedColumns?.length || 0) >= WIDE_MIN_COL_COUNT;
 
@@ -94,43 +109,49 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
       onDelete={onBlockDelete}
       {...attributes}
     >
-      <UIDataView
-        availableVariableNames={variableNames}
-        variableName={element.varName || ''}
-        onChangeVariableName={onVariableNameChange}
-        onChangeIcon={saveIcon}
-        onChangeColor={saveColor}
-        icon={(element.icon ?? 'Table') as UserIconKey}
-        color={(element.color ?? defaultColor) as AvailableSwatchColor}
-        onRotated={saveRotated}
-        rotate={rotate}
-        alternateRotation={element.alternateRotation ?? false}
-        onChangeAlternateRotation={saveAlternateRotation}
-        data={
-          (sortedColumns && tableName && (
-            <DataViewData
-              tableName={tableName}
-              columns={sortedColumns}
-              aggregationTypes={selectedAggregationTypes}
-              roundings={selectedRoundings}
-              expandedGroups={element.expandedGroups}
-              onChangeExpandedGroups={saveExpandedGroups}
-              rotate={rotate}
-              headers={headers}
-              alternateRotation={element.alternateRotation ?? false}
-            />
-          )) ||
-          null
-        }
-      >
-        {children}
-        <VoidBlock>
-          <DataViewMenu
-            availableColumns={availableColumns}
-            onInsertColumn={onInsertColumn}
-          />
-        </VoidBlock>
-      </UIDataView>
+      {availableColumns.status === 'error' ? (
+        <AlwaysThrows err={availableColumns.err} />
+      ) : (
+        <UIDataView
+          availableVariableNames={variableNames}
+          variableName={element.varName || ''}
+          onChangeVariableName={onVariableNameChange}
+          onChangeIcon={saveIcon}
+          onChangeColor={saveColor}
+          icon={(element.icon ?? 'Table') as UserIconKey}
+          color={(element.color ?? defaultColor) as AvailableSwatchColor}
+          onRotated={saveRotated}
+          rotate={rotate}
+          alternateRotation={element.alternateRotation ?? false}
+          onChangeAlternateRotation={saveAlternateRotation}
+          data={
+            (sortedColumns && tableName && (
+              <DataViewData
+                tableName={tableName}
+                columns={sortedColumns}
+                aggregationTypes={selectedAggregationTypes}
+                roundings={selectedRoundings}
+                expandedGroups={element.expandedGroups}
+                onChangeExpandedGroups={saveExpandedGroups}
+                rotate={rotate}
+                headers={headers}
+                alternateRotation={element.alternateRotation ?? false}
+              />
+            )) ||
+            null
+          }
+        >
+          {children}
+          {availableColumns.status === 'success' && (
+            <VoidBlock>
+              <DataViewMenu
+                availableColumns={availableColumns.result}
+                onInsertColumn={onInsertColumn}
+              />
+            </VoidBlock>
+          )}
+        </UIDataView>
+      )}
     </DraggableBlock>
   ) : null;
 };
