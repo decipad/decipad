@@ -1,5 +1,5 @@
-import { Interpreter } from '@decipad/computer';
 import { all, slice } from '@decipad/generator-utils';
+import { Interpreter } from '@decipad/computer';
 
 export type AnyImmaterializedColumn = {
   value: Interpreter.ResultColumn;
