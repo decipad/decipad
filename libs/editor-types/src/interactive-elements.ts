@@ -50,6 +50,23 @@ export type ImportElementSource =
   | 'mssql'
   | 'mariadb';
 
+export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
+  decipad: '',
+  codeconnection: 'Code',
+  gsheets: '',
+  csv: '',
+  json: '',
+  arrow: '',
+  sqlite: '',
+  postgresql: '',
+  mysql: '',
+  oracledb: '',
+  cockroachdb: '',
+  redshift: '',
+  mssql: '',
+  mariadb: '',
+};
+
 export interface JavaScriptBlock extends BaseElement {
   type: typeof ELEMENT_JS_BLOCK;
   varName: string;

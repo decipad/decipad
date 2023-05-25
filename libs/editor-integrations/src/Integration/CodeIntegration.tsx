@@ -26,7 +26,6 @@ export const CodeIntegration = memo(function CodeIntegration({
   useEffect(() => {
     const result = MaybeResultFromWorker(blockOptions.latestResult);
     if (result) {
-      console.log(varName);
       pushResultToComputer(computer, id, varName, result);
     }
   }, [computer, blockOptions.latestResult, id, varName]);
@@ -36,13 +35,5 @@ export const CodeIntegration = memo(function CodeIntegration({
     useCallback((m) => console.log(m), [])
   );
 
-  return (
-    <button
-      onClick={() => {
-        worker?.execute('return 10 + 30');
-      }}
-    >
-      Click me
-    </button>
-  );
+  return null;
 });
