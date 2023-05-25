@@ -5,19 +5,16 @@ import CodeMirror from '@uiw/react-codemirror';
 import { Button, cssVar } from '@decipad/ui';
 import { Code, Shapes } from 'libs/ui/src/icons';
 import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
-import {
-  useConnectionStore,
-  useCodeConnectionStore,
-} from '@decipad/react-contexts';
+import { useCodeConnectionStore } from '@decipad/react-contexts';
 import { importFromUnknownJson } from '@decipad/import';
+import { ConnectionProps } from './Connection';
 
 const codePlaceholder = `const res = await fetch('myapi.com');
 const data = await res.json();
 return data;`;
 
-export const CodeConnection: FC = () => {
+export const CodeConnection: FC<ConnectionProps> = (props) => {
   const codeStore = useCodeConnectionStore();
-  const mainStore = useConnectionStore();
 
   const [startExecution, setStartExecution] = useState('');
   const [stopExecution, setStopExecution] = useState('');
@@ -49,13 +46,13 @@ export const CodeConnection: FC = () => {
         }
 
         const res = importFromUnknownJson(jsonMsg, {});
-        mainStore.setResultPreview(res);
+        props.setResultPreview(res);
         setStopExecution('Completed!');
       } catch (error) {
         console.error(error);
       }
     },
-    [codeStore, mainStore]
+    [codeStore, props]
   );
 
   const errorStream = useCallback((err: Error) => {

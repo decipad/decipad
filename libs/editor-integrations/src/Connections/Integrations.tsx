@@ -39,7 +39,7 @@ const integrations: ComponentProps<typeof SelectIntegration>['integrations'] = [
 const componentMap: Record<typeof storeState['stage'], ReactNode> = {
   'pick-integration-type': <SelectIntegration integrations={integrations} />,
   'pick-source': null,
-  connect: <Connection />,
+  connect: <Connection setResultPreview={storeState.setResultPreview} />,
   'create-query': null,
   map: <ResultPreview />,
 };
