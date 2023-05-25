@@ -15,9 +15,19 @@ export const resultBubbleStyles: CSSObject = {
 };
 
 export const characterLimitStyles = css({
-  display: 'block',
+  display: 'inline-block',
   textOverflow: 'ellipsis',
   overflow: 'hidden',
   whiteSpace: 'nowrap',
   fontFeatureSettings: '"tnum"',
+  verticalAlign: 'middle',
+  lineHeight: 1.2,
+});
+
+export const resultLoadingIconStyles = css({
+  paddingTop: '3px',
+  minHeight: '19px',
+  display: 'inline-block',
+  margin: 'auto',
+  '> svg': { height: '16px', display: 'block', margin: '0 auto' },
 });
