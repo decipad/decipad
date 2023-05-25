@@ -66,7 +66,7 @@ export const handler = handle(async (event) => {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      completion: newParagraph,
+      completion: newParagraph.trim(),
     }),
   };
 });
