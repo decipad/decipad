@@ -54,7 +54,6 @@ export const useRdFetch = <Name extends keyof Endpoints>(
       return;
     }
     setRd({ status: 'loading' });
-    console.log('about to fetch');
     fetch(url, {
       body: JSON.stringify(body),
       method: 'POST',
@@ -69,5 +68,5 @@ export const useRdFetch = <Name extends keyof Endpoints>(
       });
   }, [url, body]);
 
-  return [rd, (body: Body) => setBody(body)] as const;
+  return [rd, setBody] as const;
 };

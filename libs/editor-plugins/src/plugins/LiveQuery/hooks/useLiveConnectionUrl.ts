@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LiveQueryElement, LiveQueryQueryElement } from '@decipad/editor-types';
-import { getDatabaseUrl } from '../utils/getDatabaseUrl';
 import { Computer } from '@decipad/computer';
+import { getDatabaseUrl } from '../utils/getDatabaseUrl';
 
 export const useLiveConnectionUrl = (
   element: LiveQueryElement | LiveQueryQueryElement,

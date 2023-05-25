@@ -85,7 +85,7 @@ export const useLiveQuery = ({
       aborted = true;
       abort.abort();
     };
-  }, [element, url, computer, query]);
+  }, [url, computer, query]);
 
   useEffect(() => {
     if (
