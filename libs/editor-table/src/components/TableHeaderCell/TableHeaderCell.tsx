@@ -52,7 +52,7 @@ export const TableHeaderCell: PlateComponent = ({
     path,
     inferredType,
     dropDownNames,
-  } = useTableHeaderCell(element);
+  } = useTableHeaderCell(element) ?? {};
 
   return (
     <TableColumnHeader
@@ -63,11 +63,11 @@ export const TableHeaderCell: PlateComponent = ({
       isFirst={columnIndex === 0}
       onChangeColumnType={useCallback(
         (newType?: TableCellType) =>
-          columnIndex != null && onChangeColumnType(columnIndex, newType),
+          columnIndex != null && onChangeColumnType?.(columnIndex, newType),
         [columnIndex, onChangeColumnType]
       )}
       onRemoveColumn={useCallback(
-        () => onRemoveColumn(element.id),
+        () => onRemoveColumn?.(element.id),
         [element.id, onRemoveColumn]
       )}
       onSelectColumn={useCallback(
