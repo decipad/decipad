@@ -7,17 +7,6 @@ import {
 } from '@decipad/editor-types';
 import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
 import {
-  Button,
-  ErrorMessage,
-  InputField,
-  Spinner,
-  grey100,
-  grey200,
-  grey500,
-  p13Medium,
-  p16Regular,
-} from '@decipad/ui';
-import {
   useNodePath,
   useNodeText,
   useEditorChange,
@@ -33,11 +22,10 @@ import {
 import { Range } from 'slate';
 import { useState } from 'react';
 import { ReactEditor } from 'slate-react';
-import { css } from '@emotion/react';
 import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
-import { Close, Sparkles } from 'libs/ui/src/icons';
+import { ParagraphAIPanel } from '../AIPanel';
 
 const isSelected = (editor: MyEditor, element: MyElement) => {
   if (!editor.selection) {
@@ -49,189 +37,6 @@ const isSelected = (editor: MyEditor, element: MyElement) => {
   }
   const range = getRangeSafe(editor, path);
   return !!(range && Range.intersection(range, editor.selection));
-};
-
-type Result = { completion: string };
-type RemoteData<T> =
-  | {
-      status: 'not asked';
-    }
-  | {
-      status: 'loading';
-    }
-  | {
-      status: 'success';
-      result: T;
-    }
-  | {
-      status: 'error';
-      error: string;
-    };
-
-const logoLhsOffset = 26;
-
-const Suggestion = ({
-  suggestion,
-  updateParagraph,
-  regenerate,
-}: {
-  suggestion: string;
-  updateParagraph: (s: string) => void;
-  regenerate: () => void;
-}) => {
-  return (
-    <div contentEditable={false} css={css({ marginLeft: logoLhsOffset })}>
-      <div
-        css={css({
-          ...p16Regular,
-          background: grey100.rgb,
-          borderRadius: 5,
-          marginBottom: 8,
-          padding: 8,
-        })}
-      >
-        {suggestion}
-      </div>
-      <div
-        css={css({
-          display: 'flex',
-          gridGap: 8,
-          button: {
-            flex: 'none',
-            background: grey100.rgb,
-          },
-        })}
-      >
-        <Button
-          onClick={() => {
-            updateParagraph(suggestion);
-          }}
-          size="extraExtraSlim"
-        >
-          Use this
-        </Button>
-        <Button size="extraExtraSlim" onClick={regenerate}>
-          Regenerate
-        </Button>
-      </div>
-    </div>
-  );
-};
-
-const ParagraphAI = ({
-  paragraph,
-  updateParagraph,
-  toggle,
-}: {
-  paragraph: string;
-  updateParagraph: (s: string) => void;
-  toggle: () => void;
-}) => {
-  const [prompt, setPrompt] = useState('');
-  const [rd, setRd] = useState<RemoteData<Result>>({ status: 'not asked' });
-
-  const handleSubmit = () => {
-    setRd({ status: 'loading' });
-    const body = JSON.stringify({ prompt, paragraph });
-    console.log(body);
-    // Send id and prompt off to some endpoint
-    fetch(`/api/ai/rewrite-paragraph/`, {
-      body,
-      method: 'POST',
-    })
-      .then(async (res) => {
-        const result: Result = await res.json();
-        if (typeof result.completion !== 'string') {
-          throw new Error('Unexpected response type.');
-        }
-        setRd({ status: 'success', result });
-      })
-      .catch((error) => {
-        console.error(error);
-        setRd({ status: 'error', error });
-      });
-  };
-
-  const container = css({
-    border: `solid 1px ${grey200.rgb}`,
-    padding: 16,
-    borderRadius: 10,
-    boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
-    marginBottom: 16,
-  });
-
-  return (
-    <div css={container}>
-      <button
-        onClick={toggle}
-        css={css({
-          width: 16,
-          float: 'right',
-          marginTop: -6,
-        })}
-      >
-        <Close />
-      </button>
-      <div
-        css={css({
-          ...p13Medium,
-          display: 'flex',
-          gridGap: 6,
-          alignItems: 'flex-end',
-        })}
-      >
-        <div
-          css={css({
-            width: 20,
-            height: 20,
-            background: grey200.rgb,
-            display: 'flex',
-            justifyContent: 'center',
-            borderRadius: 4,
-            svg: {
-              width: 16,
-              fill: grey500.rgb,
-              stroke: grey500.rgb,
-            },
-          })}
-        >
-          <Sparkles />
-        </div>
-        Rewrite paragraph with AI
-      </div>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          handleSubmit();
-        }}
-        css={css({ marginBottom: 16, marginLeft: logoLhsOffset })}
-        contentEditable={false}
-      >
-        <fieldset disabled={rd.status === 'loading'}>
-          <InputField
-            type="text"
-            placeholder="to be shorter"
-            value={prompt}
-            onChange={(s) => setPrompt(s)}
-            autoFocus
-          />
-        </fieldset>
-      </form>
-      {rd.status === 'loading' ? (
-        <div css={css({ marginLeft: logoLhsOffset })}>
-          <Spinner />
-        </div>
-      ) : null}
-      {rd.status === 'success' ? (
-        <Suggestion
-          suggestion={rd.result.completion.trim()}
-          updateParagraph={updateParagraph}
-          regenerate={handleSubmit}
-        />
-      ) : null}
-      {rd.status === 'error' ? <ErrorMessage error={rd.error} /> : null}
-    </div>
-  );
 };
 
 export const Paragraph: PlateComponent = ({
@@ -290,8 +95,9 @@ export const Paragraph: PlateComponent = ({
       {...turnIntoProps}
       {...attributes}
     >
+      <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
       {showAiPanel && (
-        <ParagraphAI
+        <ParagraphAIPanel
           paragraph={paragraph || ''}
           toggle={toggleAiPanel}
           updateParagraph={(s) => {
@@ -300,7 +106,6 @@ export const Paragraph: PlateComponent = ({
           }}
         />
       )}
-      <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
     </DraggableBlock>
   );
 };
