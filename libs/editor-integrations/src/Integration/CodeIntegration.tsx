@@ -4,6 +4,8 @@ import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker'
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { MaybeResultFromWorker } from '../utils';
+import { CircularArrow } from 'libs/ui/src/icons';
+import { css } from '@emotion/react';
 
 interface CodeIntegrationProps {
   id: string;
@@ -31,9 +33,34 @@ export const CodeIntegration = memo(function CodeIntegration({
   }, [computer, blockOptions.latestResult, id, varName]);
 
   const worker = useWorker(
-    useCallback((m) => console.log(m), []),
+    useCallback(
+      (message) => {
+        const result = MaybeResultFromWorker(message);
+        if (result) {
+          pushResultToComputer(computer, id, varName, result);
+        }
+      },
+      [computer, id, varName]
+    ),
     useCallback((m) => console.log(m), [])
   );
 
-  return null;
+  return (
+    <div
+      css={mainStyles}
+      onClick={() => {
+        worker?.execute(blockOptions.code);
+      }}
+    >
+      <CircularArrow />
+    </div>
+  );
+});
+
+const mainStyles = css({
+  width: '16px',
+  height: '100%',
+  display: 'grid',
+  alignItems: 'center',
+  alignSelf: 'stretch',
 });

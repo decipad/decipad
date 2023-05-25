@@ -63,13 +63,13 @@ export const IntegrationBlock: PlateComponent = ({
     >
       <StructuredInputLines>
         <div css={mainStyles}>
-          <div>
+          <div css={nameBubble}>
             <Archive />
             <span css={p14Regular} spellCheck={false}>
               {children}
             </span>
           </div>
-          <div contentEditable={false}>
+          <div css={liveBubble} contentEditable={false}>
             <div>
               <Bolt />
               <span css={p12Bold}>Live</span>
@@ -78,7 +78,7 @@ export const IntegrationBlock: PlateComponent = ({
               {ImportElementSourcePretty[element.integrationType.type]}
             </span>
           </div>
-          {specificIntegration}
+          <div contentEditable={false}>{specificIntegration}</div>
         </div>
       </StructuredInputLines>
     </DraggableBlock>
@@ -96,34 +96,32 @@ const mainStyles = css({
     display: 'flex',
     alignItems: 'center',
   },
+});
 
-  // Name bubble
-  '& div:first-of-type': {
-    padding: '4px 8px',
-    borderRadius: '8px',
-    gap: '4px',
-    backgroundColor: cssVar('liveDataBackgroundColor'),
-    '& svg': {
-      width: '16px',
-      height: '16px',
-    },
+const nameBubble = css({
+  padding: '4px 8px',
+  borderRadius: '8px',
+  gap: '4px',
+  backgroundColor: cssVar('liveDataBackgroundColor'),
+  '& svg': {
+    width: '16px',
+    height: '16px',
   },
+});
 
-  // Integration type bubble
-  '& div:last-of-type': {
-    backgroundColor: cssVar('iconBackgroundColor'),
-    padding: '4px 8px',
-    borderRadius: '8px',
-    gap: '4px',
-    '& div': {
-      padding: '0px 2px',
-      gap: '2px',
-      borderRadius: '4px',
-      backgroundColor: cssVar('liveDataBackgroundColor'),
-    },
-    '& svg': {
-      width: '10px',
-      height: '10px',
-    },
+const liveBubble = css({
+  backgroundColor: cssVar('iconBackgroundColor'),
+  padding: '4px 8px',
+  borderRadius: '8px',
+  gap: '4px',
+  '& div': {
+    padding: '0px 2px',
+    gap: '2px',
+    borderRadius: '4px',
+    backgroundColor: cssVar('liveDataBackgroundColor'),
+  },
+  '& svg': {
+    width: '10px',
+    height: '10px',
   },
 });
