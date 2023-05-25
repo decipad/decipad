@@ -12,7 +12,7 @@ export const typeTest = (currentPage: Page, input: string) =>
     await currentPage.getByTestId('code-line').type(input);
   });
 
-test.describe('Loading notebook', () => {
+test.describe('Testing tables created from formulas', () => {
   test.describe.configure({ mode: 'serial' });
 
   let notebookId: string;
