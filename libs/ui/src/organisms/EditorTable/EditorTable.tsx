@@ -10,7 +10,7 @@ import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
 import { Add } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
-import { cssVar, largestDesktop, smallScreenQuery } from '../../primitives';
+import { cssVar, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { tableControlWidth } from '../../styles/table';
 import {
@@ -141,7 +141,7 @@ const tableAddColumnButtonWrapperStyles = css({
   // this is deliberately coded like this
   // to prevent a unfixable rogue cursor from slate
   // that otherwise would render
-  paddingRight: largestDesktop.landscape.width,
+  paddingRight: 400,
   width: '40px',
   minWidth: '40px',
   paddingLeft: '8px',
