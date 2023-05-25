@@ -14,7 +14,8 @@ import { useCodeConnectionStore } from '@decipad/react-contexts';
  * much nicer.
  */
 export function getNewIntegration(
-  type: ImportElementSource
+  type: ImportElementSource,
+  varName: string
 ): IntegrationTypes.IntegrationBlock {
   switch (type) {
     case 'codeconnection': {
@@ -23,11 +24,11 @@ export function getNewIntegration(
       return {
         id: nanoid(),
         type: ELEMENT_INTEGRATION,
-        children: [{ text: 'yoname' }],
+        children: [{ text: varName }],
         integrationType: {
           type: 'codeconnection',
           code: codeStore.code,
-          latestResult: '',
+          latestResult: codeStore.latestResult,
         },
       };
     }

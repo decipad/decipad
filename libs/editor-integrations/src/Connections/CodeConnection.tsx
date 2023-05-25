@@ -38,6 +38,7 @@ export const CodeConnection: FC = () => {
 
   const msgStream = useCallback(
     (msg: string) => {
+      codeStore.set({ latestResult: msg });
       try {
         const jsonMsg = JSON.parse(msg);
         if (jsonMsg == null) {
@@ -54,7 +55,7 @@ export const CodeConnection: FC = () => {
         console.error(error);
       }
     },
-    [mainStore]
+    [codeStore, mainStore]
   );
 
   const errorStream = useCallback((err: Error) => {

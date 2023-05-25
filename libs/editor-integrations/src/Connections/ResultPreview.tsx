@@ -23,6 +23,7 @@ export const ResultPreview: FC = () => {
         store.enableNext();
       }
       setName(e.target.value);
+      store.setVarName(e.target.value);
     },
     [store, computer]
   );

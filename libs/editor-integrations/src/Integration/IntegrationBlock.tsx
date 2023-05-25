@@ -37,7 +37,6 @@ export const IntegrationBlock: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
 
-  /*
   const specificIntegration = useMemo(
     () =>
       getIntegrationComponent(
@@ -47,7 +46,6 @@ export const IntegrationBlock: PlateComponent = ({
       ),
     [element.children, element.id, element.integrationType]
   );
-  */
 
   return (
     <DraggableBlock
@@ -62,11 +60,7 @@ export const IntegrationBlock: PlateComponent = ({
             <Archive />
             <span css={p14Regular}>{children}</span>
           </div>
-          <CodeIntegration
-            id={element.id}
-            varName={'dsa'}
-            blockOptions={element.integrationType}
-          />
+          {specificIntegration}
         </div>
       </StructuredInputLines>
     </DraggableBlock>

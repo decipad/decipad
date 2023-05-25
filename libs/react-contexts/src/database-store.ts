@@ -75,6 +75,9 @@ interface CreateDataStore {
   stage: Stage;
   setStage: (v: Stage) => void;
 
+  varName: string | undefined;
+  setVarName: (v: string) => void;
+
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result) => void;
 
@@ -164,6 +167,9 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
   stage: 'pick-integration-type',
   setStage: (v) => set(() => ({ stage: v })),
 
+  varName: '',
+  setVarName: (v) => set(() => ({ varName: v })),
+
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
@@ -230,12 +236,15 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
 interface CodeConnectionStore {
   code: string;
+  // Latest message from worker.
+  latestResult: string;
   set: (value: Partial<CodeConnectionStore>) => void;
 }
 
 export const useCodeConnectionStore = create<CodeConnectionStore>(
   (set, get) => ({
     code: '',
+    latestResult: '',
     set: (v) => set(() => ({ ...get(), ...v })),
   })
 );

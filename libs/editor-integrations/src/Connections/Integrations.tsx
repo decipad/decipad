@@ -49,8 +49,11 @@ export const Integrations: FC = () => {
   const editor = useTEditorRef();
 
   useEffect(() => {
-    if (store.createIntegration && store.connectionType) {
-      const newIntegration = getNewIntegration(store.connectionType);
+    if (store.createIntegration && store.connectionType && store.varName) {
+      const newIntegration = getNewIntegration(
+        store.connectionType,
+        store.varName
+      );
       insertNodes(editor, newIntegration, { at: [1] });
       store.abort();
     }
