@@ -75,8 +75,8 @@ export const VariableDef: InteractiveLanguageElement = {
                 option.id,
                 getExprRef(option.id),
                 dropdownExpression,
-                true,
-                id
+                true, // isArtificial
+                id // origin block id
               );
             })
           );
