@@ -7,6 +7,7 @@ export default gql`
   }
 
   type Secret {
+    id: ID!
     name: String!
     workspace: Workspace
   }
@@ -17,6 +18,7 @@ export default gql`
 
   extend type Mutation {
     createSecret(workspaceId: ID!, secret: SecretInput!): Secret!
-    removeSecret(secretId: ID!!): Boolean!
+    updateSecret(secretId: ID!, secret: String!): Secret!
+    removeSecret(secretId: ID!): Boolean!
   }
 `;

@@ -10,7 +10,6 @@ import { resource } from '@decipad/backend-resources';
 import { UserInputError } from 'apollo-server-lambda';
 
 const workspaces = resource('workspace');
-const secrets = resource('secret');
 
 const getWorkspaceSecrets = async (
   workspaceId: string,
@@ -61,7 +60,7 @@ export default {
         throw new UserInputError('secret name needs to be filled');
       }
       const newSecret: SecretRecord = {
-        id: (await secrets.getResourceIds(workspaceId)).join('/'),
+        id: `/workspaces/${workspaceId}/secrets/${name}`,
         workspace_id: workspaceId,
         name,
         secret: secret.secret,
@@ -69,6 +68,31 @@ export default {
       const data = await tables();
       await data.secrets.create(newSecret);
       return newSecret;
+    },
+
+    async updateSecret(
+      _: unknown,
+      { secretId, newSecret }: { secretId: string; newSecret: string },
+      context: GraphqlContext
+    ): Promise<SecretRecord> {
+      const data = await tables();
+      const secret = await data.secrets.get({ id: secretId });
+      if (!secret) {
+        throw new UserInputError('Not found');
+      }
+      await workspaces.expectAuthorizedForGraphql({
+        context,
+        recordId: secret.workspace_id,
+        minimumPermissionType: 'ADMIN',
+      });
+      const name = secret.name.trim();
+      if (!name) {
+        throw new UserInputError('secret name needs to be filled');
+      }
+      secret.secret = newSecret;
+
+      await data.secrets.put(secret);
+      return secret;
     },
 
     async removeSecret(
