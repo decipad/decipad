@@ -30,6 +30,8 @@ import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromI
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
 
+const DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS = 1_000;
+
 type Icon = ComponentProps<typeof EditorIcon>['icon'];
 type IconColor = ComponentProps<typeof EditorIcon>['color'];
 export type Notebook = GetNotebookByIdQuery['getPadById'];
@@ -277,10 +279,10 @@ export const useNotebookStateAndActions = ({
 
   const hasUnpublishedChanges = useExternalEditorChange(
     editor,
-    useCallback(
-      () => !(snapshot?.version && docsync?.equals(snapshot?.version)),
-      [docsync, snapshot]
-    )
+    useCallback(() => {
+      return !(snapshot?.version && docsync?.equals(snapshot?.version));
+    }, [docsync, snapshot?.version]),
+    { debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS }
   );
 
   const setNotebookPublic = useCallback(
@@ -319,7 +321,12 @@ export const useNotebookStateAndActions = ({
         console.error(err);
         toast('Error publishing notebook', 'error');
       })
-      .finally(() => setIsPublishing(false));
+      .finally(() => {
+        setTimeout(
+          () => setIsPublishing(false),
+          DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS * 2
+        );
+      });
   }, [createOrUpdateSnapshot, event, notebookId, setNotebookPublic, toast]);
 
   const unpublishNotebook = useCallback(() => {
@@ -384,7 +391,7 @@ export const useNotebookStateAndActions = ({
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
-    hasUnpublishedChanges: hasUnpublishedChanges ?? false,
+    hasUnpublishedChanges: !!hasUnpublishedChanges,
     duplicate,
     removeLocalChanges,
     setNotebookPublic,
