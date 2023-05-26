@@ -72,7 +72,7 @@ export async function createSandboxEnv(
 
   const appConfig: Record<string, string | undefined> = {
     PORT: portBase,
-    ARC_WSS_URL: `ws://localhost:3000/ws`,
+    ARC_WSS_URL: `ws://localhost:${portBase}/`,
     NEXTAUTH_URL: new URL('api/auth', baseUrl(portBase)).href,
     ARC_HTTP_PORT: portBase,
     ARC_EVENTS_PORT: eventsPort,
