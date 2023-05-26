@@ -4,10 +4,12 @@ sidebar_position: 3
 
 # Number Units
 
-Units are used to specify the measurement or quantity associated with a number. They provide context and meaning to numerical values. In Decipad, units can be simple, such as "apples," or more complex, like "miles per hour."
+Units are used to specify the measurement or quantity associated with a number. They provide context and meaning to numerical values. In Decipad, units can be simple, such as `apples`, or more complex, like `miles per hour`.
 
-- **Simple Units**: Simple units are straightforward and represent a specific quantity. For example, "$4" denotes 4 in dollars.
-- **Complex Units**: Complex units involve combinations of measurements, rates, or compound units. For instance, "miles per hour" represents the speed at which a distance is covered in one hour.
+- **Simple Units**: Simple units are straightforward and represent a specific quantity. For example, `$4` denotes 4 in dollars.
+- **Complex Units**: Complex units involve combinations of measurements, rates, or compound units. For instance, `miles per hour` represents the speed at which a distance is covered in one hour.
+- **Built-in Units**: Decipad already supports a list of several known units that you can reuse on your calculations. See list bellow.
+- **Custom Units** You can define your own units simply by adding them to your calculations and Decipad will automatically detect them. Example: `5 mugs` or `5$ per mug`. Alternatively you can use the `add custom unit` field on any formula block or column.
 
 ### Converting Between Units
 
@@ -21,12 +23,12 @@ For example, to convert 3 kilometers to miles: `3 kilometers in miles`
 
 Decipad provides additional formulas to help you manipulate numbers with units effectively.
 
-- `stripunit()` removes the units from a calculation, allowing you to work with the numbers alone. **Example:** `stripunit(5$ per unit)` will return `$ per unit`.
+- `stripunit()` removes the units from a calculation, allowing you to work with the numbers alone. **Example:** `stripunit(5$ per mug)` will return `$ per mug`.
 - `getunit()` retrieves the units used in a calculation, providing you with the unit information associated with the value. **Example:** `getunit(10$)` will return `$`.
 
 These formulas are particularly useful when you need to perform calculations or comparisons without considering the units or when you want to extract the units for further analysis.
 
-## Built-in Units
+## All Built-in Units
 
 Decipad supports a wide range of units for various measurements. Here is a list of the supported units:
 
