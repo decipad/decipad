@@ -16,7 +16,7 @@ import {
   simplifyComputeResponse,
   testProgram as makeTestProgram,
 } from '../testUtils';
-import { ComputeRequestWithExternalData } from '../types';
+import { ComputeRequestWithExternalData, IdentifiedBlock } from '../types';
 import { Computer } from './Computer';
 import { ColumnDesc } from './types';
 import { getResultGenerator } from '../utils';
@@ -682,6 +682,280 @@ it('can get a result by var', async () => {
   expect(computer.getVarResult$.get('Foo')?.id).toMatchInlineSnapshot(
     `"block-0"`
   );
+});
+
+it('can get results of a special type', async () => {
+  const [catResult, anotherCatResult, nonCatResult] = getIdentifiedBlocks(
+    'FirstCategory = 420',
+    'Second = 69',
+    'NonCat = 321'
+  ) as IdentifiedBlock[];
+
+  catResult.specialType = 'category';
+  anotherCatResult.specialType = 'category';
+
+  computer.pushCompute({
+    program: [catResult, anotherCatResult, nonCatResult],
+  });
+  await timeout(0);
+
+  expect(computer.getSpecialResults$.get('category')).toHaveLength(2);
+  expect(computer.getSpecialResults$.get('category')).toMatchInlineSnapshot(`
+    Array [
+      Object {
+        "block": Object {
+          "args": Array [
+            Object {
+              "args": Array [
+                Object {
+                  "args": Array [
+                    "FirstCategory",
+                  ],
+                  "end": Object {
+                    "char": 12,
+                    "column": 13,
+                    "line": 1,
+                  },
+                  "start": Object {
+                    "char": 0,
+                    "column": 1,
+                    "line": 1,
+                  },
+                  "type": "def",
+                },
+                Object {
+                  "args": Array [
+                    "number",
+                    DeciNumber(420),
+                  ],
+                  "end": Object {
+                    "char": 18,
+                    "column": 19,
+                    "line": 1,
+                  },
+                  "inferredType": Type {
+                    "anythingness": false,
+                    "atParentIndex": null,
+                    "cellType": null,
+                    "columnNames": null,
+                    "columnTypes": null,
+                    "date": null,
+                    "errorCause": null,
+                    "functionArgCount": undefined,
+                    "functionName": undefined,
+                    "functionness": false,
+                    "indexName": null,
+                    "indexedBy": null,
+                    "node": null,
+                    "nothingness": false,
+                    "numberError": null,
+                    "numberFormat": null,
+                    "pending": false,
+                    "rangeOf": null,
+                    "rowCellNames": null,
+                    "rowCellTypes": null,
+                    "rowCount": undefined,
+                    "rowIndexName": null,
+                    "symbol": null,
+                    "type": "number",
+                    "unit": null,
+                    Symbol(immer-draftable): true,
+                  },
+                  "start": Object {
+                    "char": 16,
+                    "column": 17,
+                    "line": 1,
+                  },
+                  "type": "literal",
+                },
+              ],
+              "end": Object {
+                "char": 18,
+                "column": 19,
+                "line": 1,
+              },
+              "inferredType": Type {
+                "anythingness": false,
+                "atParentIndex": null,
+                "cellType": null,
+                "columnNames": null,
+                "columnTypes": null,
+                "date": null,
+                "errorCause": null,
+                "functionArgCount": undefined,
+                "functionName": undefined,
+                "functionness": false,
+                "indexName": null,
+                "indexedBy": null,
+                "node": null,
+                "nothingness": false,
+                "numberError": null,
+                "numberFormat": null,
+                "pending": false,
+                "rangeOf": null,
+                "rowCellNames": null,
+                "rowCellTypes": null,
+                "rowCount": undefined,
+                "rowIndexName": null,
+                "symbol": null,
+                "type": "number",
+                "unit": null,
+                Symbol(immer-draftable): true,
+              },
+              "start": Object {
+                "char": 0,
+                "column": 1,
+                "line": 1,
+              },
+              "type": "assign",
+            },
+          ],
+          "end": Object {
+            "char": 18,
+            "column": 19,
+            "line": 1,
+          },
+          "id": "block-0",
+          "start": Object {
+            "char": 0,
+            "column": 1,
+            "line": 1,
+          },
+          "type": "block",
+        },
+        "definesVariable": "FirstCategory",
+        "id": "block-0",
+        "specialType": "category",
+        "type": "identified-block",
+      },
+      Object {
+        "block": Object {
+          "args": Array [
+            Object {
+              "args": Array [
+                Object {
+                  "args": Array [
+                    "Second",
+                  ],
+                  "end": Object {
+                    "char": 5,
+                    "column": 6,
+                    "line": 1,
+                  },
+                  "start": Object {
+                    "char": 0,
+                    "column": 1,
+                    "line": 1,
+                  },
+                  "type": "def",
+                },
+                Object {
+                  "args": Array [
+                    "number",
+                    DeciNumber(69),
+                  ],
+                  "end": Object {
+                    "char": 10,
+                    "column": 11,
+                    "line": 1,
+                  },
+                  "inferredType": Type {
+                    "anythingness": false,
+                    "atParentIndex": null,
+                    "cellType": null,
+                    "columnNames": null,
+                    "columnTypes": null,
+                    "date": null,
+                    "errorCause": null,
+                    "functionArgCount": undefined,
+                    "functionName": undefined,
+                    "functionness": false,
+                    "indexName": null,
+                    "indexedBy": null,
+                    "node": null,
+                    "nothingness": false,
+                    "numberError": null,
+                    "numberFormat": null,
+                    "pending": false,
+                    "rangeOf": null,
+                    "rowCellNames": null,
+                    "rowCellTypes": null,
+                    "rowCount": undefined,
+                    "rowIndexName": null,
+                    "symbol": null,
+                    "type": "number",
+                    "unit": null,
+                    Symbol(immer-draftable): true,
+                  },
+                  "start": Object {
+                    "char": 9,
+                    "column": 10,
+                    "line": 1,
+                  },
+                  "type": "literal",
+                },
+              ],
+              "end": Object {
+                "char": 10,
+                "column": 11,
+                "line": 1,
+              },
+              "inferredType": Type {
+                "anythingness": false,
+                "atParentIndex": null,
+                "cellType": null,
+                "columnNames": null,
+                "columnTypes": null,
+                "date": null,
+                "errorCause": null,
+                "functionArgCount": undefined,
+                "functionName": undefined,
+                "functionness": false,
+                "indexName": null,
+                "indexedBy": null,
+                "node": null,
+                "nothingness": false,
+                "numberError": null,
+                "numberFormat": null,
+                "pending": false,
+                "rangeOf": null,
+                "rowCellNames": null,
+                "rowCellTypes": null,
+                "rowCount": undefined,
+                "rowIndexName": null,
+                "symbol": null,
+                "type": "number",
+                "unit": null,
+                Symbol(immer-draftable): true,
+              },
+              "start": Object {
+                "char": 0,
+                "column": 1,
+                "line": 1,
+              },
+              "type": "assign",
+            },
+          ],
+          "end": Object {
+            "char": 10,
+            "column": 11,
+            "line": 1,
+          },
+          "id": "block-1",
+          "start": Object {
+            "char": 0,
+            "column": 1,
+            "line": 1,
+          },
+          "type": "block",
+        },
+        "definesVariable": "Second",
+        "id": "block-1",
+        "specialType": "category",
+        "type": "identified-block",
+      },
+    ]
+  `);
 });
 
 it('can get a defined symbol, in block', async () => {

@@ -57,6 +57,7 @@ import type {
   NotebookResults,
   Program,
   ProgramBlock,
+  SpecialResultTypes,
 } from '../types';
 import {
   getDefinedSymbol,
@@ -203,6 +204,16 @@ export class Computer {
     },
     (result): IdentifiedError | IdentifiedResult | undefined => {
       return result;
+    }
+  );
+
+  getSpecialResults$ = listenerHelper(
+    this.results,
+    (_, type: SpecialResultTypes) => {
+      return this.latestProgram.filter(
+        (program) =>
+          program.type === 'identified-block' && program.specialType === type
+      );
     }
   );
 

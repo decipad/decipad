@@ -3,6 +3,8 @@ import type { AnyMapping } from '@decipad/utils';
 import type { BehaviorSubject } from 'rxjs';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
+export type SpecialResultTypes = 'category';
+
 export type IdentifiedBlock = {
   type: 'identified-block';
   id: string;
@@ -11,6 +13,7 @@ export type IdentifiedBlock = {
   definesTableColumn?: [string, string];
   isArtificial?: boolean;
   artificiallyDerivedFrom?: string;
+  specialType?: SpecialResultTypes;
 };
 
 /** A parse error */
