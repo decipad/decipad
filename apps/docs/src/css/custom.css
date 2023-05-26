@@ -220,6 +220,20 @@ hr {
   content: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4.99993 13.597H10.9997C11.828 13.597 12.4996 12.9254 12.4996 12.097V6.4249C12.4996 5.97973 12.3018 5.55756 11.9598 5.27258L10.5828 4.12516L8.84241 2.73283C8.57559 2.51937 8.24387 2.40342 7.90217 2.40416L4.99669 2.41044C4.16957 2.41222 3.5 3.08324 3.5 3.91036V12.097C3.5 12.9254 4.17154 13.597 4.99993 13.597Z' fill='%23ECF0F6' stroke='%234D5664' stroke-width='1.19994'/%3E%3Cpath d='M7.60883 5.6176L8.43459 2.72744C8.46481 2.62168 8.59481 2.58333 8.67758 2.65576L12.1991 5.73713C12.3034 5.82833 12.2389 6 12.1004 6H7.89727C7.69797 6 7.55408 5.80924 7.60883 5.6176Z' fill='white' stroke='%234D5664' stroke-width='1.19994'/%3E%3C/svg%3E ") !important;
 }
 
+.video-icon a::before {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  content: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M2.5 5.52381C2.5 4.68223 3.17929 4 4.01724 4H8.94828C9.78623 4 10.4655 4.68223 10.4655 5.52381V10.4762C10.4655 11.3178 9.78623 12 8.94828 12H4.01724C3.17929 12 2.5 11.3178 2.5 10.4762V5.52381Z' fill='%23EDF0F5'/%3E%3Cpath d='M10.6552 6.47619L13.5 4.7619V11.2381L10.6552 9.52381M4.01724 12H8.94828C9.78623 12 10.4655 11.3178 10.4655 10.4762V5.52381C10.4655 4.68223 9.78623 4 8.94828 4H4.01724C3.17929 4 2.5 4.68223 2.5 5.52381V10.4762C2.5 11.3178 3.17929 12 4.01724 12Z' stroke='%234D5664' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
+.share-icon a::before {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  content: url("data:image/svg+xml,%3Csvg width='16' height='16' viewBox='0 0 16 16' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M10.3505 11.5H11.7998H12.3C12.8523 11.5 13.3057 11.0519 13.2885 10.4999C13.2211 8.33279 12.7672 7 9.8 7C9.27612 7 8.7 7.2 8.5 7.3' stroke='%23777E89' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M10.0446 7C11.2872 7 12.2946 5.99264 12.2946 4.75C12.2946 3.50736 11.2872 2.5 10.0446 2.5C9.00911 2.5 8.137 3.19948 7.875 4.15171' stroke='%23777E89' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M8.79688 6C8.79688 7.24264 7.78952 8.25 6.54688 8.25C5.30423 8.25 4.29688 7.24264 4.29688 6C4.29688 4.75736 5.30423 3.75 6.54688 3.75C7.78952 3.75 8.79688 4.75736 8.79688 6Z' fill='%23F5F7FA' stroke='%234D5664' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M6.54688 8.75C3.57912 8.75 2.55421 10.0833 2.34158 12.2512C2.28767 12.8008 2.74459 13.25 3.29688 13.25H4.29688H5.84766C6.54688 13.25 5.44231 13.25 6.54688 13.25H6.84766C7.95223 13.25 5.97406 13.25 7.34766 13.25H8.79688H9.79688C10.3492 13.25 10.8061 12.8008 10.7522 12.2512C10.5395 10.0833 9.51463 8.75 6.54688 8.75Z' fill='%23F5F7FA' stroke='%234D5664' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") !important;
+}
+
 .help-icon .menu__list-item-collapsible a::before {
   width: 16px;
   height: 16px;
