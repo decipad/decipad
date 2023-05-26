@@ -79,6 +79,14 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 3. Select `Hide from reader` from the options.
    - The block will fade, and a hidden icon will appear on the left of the block.
 
+## Video: Drag and Drop! Build a model faster
+
+<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
+  <iframe src="https://www.loom.com/embed/4e031cc6aa464a9cb9c88572c0176fe9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+</div>
+
+<br />
+
 ## Manage Notebooks
 
 - **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
