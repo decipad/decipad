@@ -280,8 +280,10 @@ export const useNotebookStateAndActions = ({
   const hasUnpublishedChanges = useExternalEditorChange(
     editor,
     useCallback(() => {
-      return !(snapshot?.version && docsync?.equals(snapshot?.version));
-    }, [docsync, snapshot?.version]),
+      return (
+        isPublic && !(snapshot?.version && docsync?.equals(snapshot?.version))
+      );
+    }, [docsync, isPublic, snapshot?.version]),
     { debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS }
   );
 
