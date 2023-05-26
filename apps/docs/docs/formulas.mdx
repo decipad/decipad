@@ -6,189 +6,22 @@ sidebar_class_name: formula-icon
 
 # Decipad Build-in Formulas
 
-## Table Formulas
-
-Table formulas are powerful tools for manipulating and transforming data within tables. They allow you to perform calculations, apply filters, and extract specific information from tables.
-
-### Sum Rows
-
-- **Syntax:** `sum(Column)` or `sum(Table.Column)`
-- **Alternative Syntax:** `total(Column)` or `total(Table.Column)`
-
-This formula calculates the sum of numbers in a list or table column.
-
-#### Sum Rows Where Condition Matches
-
-- **Syntax**: `sumif(Table.Column, Table Column Condition)`
-
-This formula calculates the sum of an entire column based on a specified condition.
-
-### Column Averages
-
-- **Syntax:** `average(Column)` or `average(Table.Column)` / `avg(Column)` or `avg(Table.Column)`
-- **Alternative Syntax:** `mean(Column)` or `mean(Table.Column)`
-
-This formula calculates the mean (average) of a list of numbers.
-
-#### Average Rows Where Condition Matches
-
-- **Syntax:** `averageif(Column, Column Condition)` or `averageif(Table.Column, Table Column Condition)`
-- **Compact Syntax:** `avgif(Column, Column Condition)` or `avgif(Table.Column, Table Column Condition)`
-- **Alternative Syntax:** `meanif(Column, Column Condition)` or `meanif(Table.Column, Table Column Condition)`
-
-This formula calculates the mean of a list of numbers based on a specified condition.
-
-### Count Rows
-
-- **Syntax:** `count(Column)`
-
-This formula counts the number of entries in a list or column.
-
-#### Count rows where condition matches
-
-- **Syntax:** `countif(Column, Condition)`
-
-This formula counts the number of entries that satisfy a specified condition.
-
-### Get First or Last Rows
-
-#### Get First Row
-
-- **Syntax:** `first(List)`
-
-This formula extracts the first element from a list.
-
-#### Get Last Row
-
-- **Syntax:** `last(List)`
-
-This formula extracts the last element from a list.
-
-### Reorder Table Rows
-
-#### Sort table rows
-
-- **Syntax:** `sort(Column)`
-
-This formula generates a new list that contains the elements of the source list sorted in ascending order.
-
-- **Syntax:** `sortby(Table, Table Column)`
-
-The `sortby()` formula lets you reorder table rows based on a specific column.
-
-#### Reverse table rows order
-
-- **Syntax:** `reverse(Table)` or `reverse(Column)`
-
-This formula reverses the order of table rows or the items in a column.
-
-### Get Column Size
-
-- **Syntax:** `len(Column)`
-
-This formula returns the number of elements in a list.
-
-### Column Max or Min Values
-
-- **Syntax:** `max(Column)`
-
-This formula returns the maximum value in a list or table column.
-
-- **Syntax:** `min(Column)`
-
-This formula returns the minimum value in a list or table column.
-
-### Get Column Unique Values
-
-- **Syntax:** `unique(Column)`
-
-This formula generates a new list that contains all the unique elements from the source list.
-
-### Columns Growth and Step Growth
-
-#### grow()
-
-This formula calculates the compound growth of an initial value over a sequence or list of values.
-
-#### stepgrowth()
-
-This formula calculates the incremental (or decremental) change between values in a sequence or list.
-
-### Combine Columns
-
-- **Syntax:** `cat(Column, Column)`
-- **Alternative Syntax:** `cat(Item, List)`
-
-This formula joins two lists (of the same type) together, resulting in a new list. It can also add an element to the end or beginning of a list.
-
-### Combine Tables
-
-- **Syntax:** `cat(Table, Table)`
-- **Alternative Syntax:** `cat(Item, List)`
-
-This formula combines two tables into a new table.
-
-### Reference Previous Values
-
-You can reference previous values within a table to perform calculations or comparisons.
-
-### Table Lookups
-
-- **Syntax:** `lookup(Table, Table Column Condition)`
-
-The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
-
-### Filter a Table
-
-- **Syntax:** `filter(Table, Table Column Condition)`
-
-The `filter()` formula enables you to extract specific values from a table based on specified conditions.
-
-Using these table formulas, you can efficiently manipulate and analyze data within tables, making it easier to perform advanced operations and extract valuable insights.
-
-## Finance Formulas
-
-### Compound Rate
-
-- **Syntax:** `compoundrate(Rate, Number of Periods)`
-
-The `compoundrate()` formula calculates the compound rate over a specified number of periods based on a constant rate.
-
-**Example:** `compoundrate(5%, 36 months)`
-
-### Future Value
-
-- **Syntax:** `futurevalue(Rate, Number of Periods, Initial Amount)` or `fv(Rate, Number of Periods, Initial Amount)`
-
-The `futurevalue()` formula calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.
-
-**Example:** `futurevalue(5%, 36 months, $50k)`
-
-### Net Present Value
-
-- **Syntax:** `netpresentvalue(Discount Rate, Future Cashflows List or Column)` or `npv(Discount Rate, Future Cashflows List or Column)`
-
-The `netpresentvalue()` formula calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.
-
-**Example:** `netpresentvalue(5%, Table.Column)`
-
-### Payment Amounts
-
-- **Syntax:** `paymentamounts(Rate, Number of Periods, Amount)` or `pmt(Rate, Number of Periods, Amount)`
-
-The `paymentamounts()` formula calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate.
-
-**Example:** `paymentamounts(3%, 36 months, $10k)`
-
 ## Math Formulas
 
 ### Round
 
+**Syntax:** `roundup(Number, [Precision])`
+
 The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number.
+
+**Example**
+
+- `round(3.145)`
+- `roundup(3.145, 2)`
 
 ### Square Root
 
-- **Syntax:** `sqrt(Number)`
+**Syntax:** `sqrt(Number)`
 
 The `sqrt()` formula calculates the square root of a given number.
 
@@ -196,7 +29,7 @@ The `sqrt()` formula calculates the square root of a given number.
 
 ### Absolute Number
 
-- **Syntax:** `abs(Number)`
+**Syntax:** `abs(Number)`
 
 The `abs()` formula returns the absolute value of a number, removing the negative sign if present.
 
@@ -216,19 +49,256 @@ These trigonometric formulas can be used to calculate distances or angles in var
 
 ### Factorial
 
+**Syntax** `factorial(Number)`
+
 The `factorial()` formula allows you to compute factorials, which are commonly used in probability calculations.
+
+**Example** `factorial(Number)`
 
 ### Natural Logarithm
 
-- **Syntax:** `ln(Number)`
+**Syntax:** `ln(Number)`
 
 The `ln()` formula calculates the natural logarithm of a given number.
+
+**Example** `ln(1)`
+
+## Table Formulas
+
+### Sum Rows
+
+**Syntax:**
+
+- `sum(Table.Column)`
+- `total(Table.Column)`
+
+This formula calculates the sum of numbers in a list or table column.
+
+#### Sum Rows Where Condition Matches
+
+**Syntax**: `sumif(Table.Column, Table Column Condition)`
+
+This formula calculates the sum of an entire column based on a specified condition.
+
+### Column Averages
+
+**Syntax:**
+
+- `average(Table.Column)` / `avg(Table.Column)`
+- `mean(Table.Column)`
+
+This formula calculates the mean (average) of a list of numbers.
+
+#### Average Rows Where Condition Matches
+
+**Syntax:**
+
+- `averageif(Table.Column, Table Column Condition)` / `avgif(Table.Column, Table Column Condition)`
+- `meanif(Table.Column, Table Column Condition)`
+
+This formula calculates the mean of a list of numbers based on a specified condition.
+
+### Count Rows
+
+**Syntax:** `count(Table.Column)`
+
+This formula counts the number of entries in a list or column.
+
+**Example:** `count(Sales.Entries)`
+
+#### Count rows where condition matches
+
+**Syntax:** `countif(Table.Column, Condition)`
+
+This formula counts the number of entries that satisfy a specified condition.
+
+**Example:** `countif(Flights.Passengers > 100)`
+
+### Get First or Last Rows
+
+#### Get First Row
+
+**Syntax:** `first(Table.Column)`
+
+This formula extracts the first element from a list.
+
+**Example:** `first(Flights.Seats)`
+
+#### Get Last Row
+
+**Syntax:** `last(Table.Column)`
+
+This formula extracts the last element from a list.
+
+**Example:** `last(Flights.Seats)`
+
+### Reorder Table Rows
+
+#### Sort table rows
+
+**Syntax:** `sort(Table.Column)`
+
+This formula generates a new list that contains the elements of the source list sorted in ascending order.
+
+**Example:** `sort(Flight.Prices)`
+
+**Syntax:** `sortby(Table, Column)`
+
+The `sortby()` formula lets you reorder table rows based on a specific column.
+
+**Example:** `sortby(Prices, Prices.Discount)`
+
+#### Reverse table rows order
+
+**Syntax:** `reverse(Table)` or `reverse(Table.Column)`
+
+This formula reverses the order of table rows or the items in a column.
+
+**Example:**
+
+- `reverse(Purchases)`
+- `everse(Purchases.Dates)`
+
+### Get Column Size
+
+**Syntax:** `len(Table.Column)`
+
+This formula returns the number of elements in a list.
+
+**Example:** `len(Sales.Entries)`
+
+### Column Max or Min Values
+
+**Syntax:** `max(Table.Column)`
+
+This formula returns the maximum value in a list or table column.
+
+**Example:** `max(Prices.Discount) `
+
+**Syntax:** `min(Table.Column)`
+
+This formula returns the minimum value in a list or table column.
+
+**Example:** `min(Prices.Discount) `
+
+### Get Column Unique Values
+
+**Syntax:** `unique(Column)`
+
+This formula generates a new list that contains all the unique elements from the source list.
+
+**Example:** `unique(Sales.ClientsID)`
+
+### Columns Growth and Step Growth
+
+#### grow()
+
+**Syntax:** `grow(Initial, Rate, Table.Column)`
+
+This formula calculates the compound growth of an initial value over a sequence or list of values.
+
+**Example:** `grow($10k, 5%, Investment.Years)`
+
+#### stepgrowth()
+
+**Syntax:** `stepgrowth(Table.Column)`
+
+This formula calculates the incremental (or decremental) change between values in a sequence or list.
+
+**Example:** `stepgrowth(SalaryYears.Amount)`
+
+### Combine Columns
+
+**Syntax:**
+
+- `cat(Table.Column, Table.Column)`
+- `cat(Item, Column)`
+
+This formula joins two lists (of the same type) together, resulting in a new list. It can also add an element to the end or beginning of a list.
+
+**Example:** `cat(Day1.Sales, Day2.Sales)`
+
+### Combine Tables
+
+**Syntax:**
+
+- `cat(Table, Table)`
+- `cat(Item, Column)`
+
+This formula combines two tables into a new table.
+
+**Example:** `cat(5$, Day2.Sales)`
+
+### Reference Previous Values
+
+You can reference previous values within a table to perform calculations or comparisons.
+
+### Table Lookups
+
+**Syntax:** `lookup(Table, Table Column Condition)`
+
+The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
+
+**Example:** `lookup(Prices, Prices.Discount == 10%)`
+
+### Filter a Table
+
+**Syntax:** `filter(Table, Table Column Condition)`
+
+The `filter()` formula enables you to extract specific values from a table based on specified conditions.
+
+Using these table formulas, you can efficiently manipulate and analyze data within tables, making it easier to perform advanced operations and extract valuable insights.
+
+**Example** `filter(Prices, Prices.Discount > 20%)`
+
+## Finance Formulas
+
+### Compound Rate
+
+**Syntax:** `compoundrate(Rate, Number of Periods)`
+
+The `compoundrate()` formula calculates the compound rate over a specified number of periods based on a constant rate.
+
+**Example:** `compoundrate(5%, 36 months)`
+
+### Future Value
+
+**Syntax:**
+
+- `futurevalue(Rate, Number of Periods, Initial Amount)`
+- `fv(Rate, Number of Periods, Initial Amount)`
+
+The `futurevalue()` formula calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.
+
+**Example:** `futurevalue(5%, 36 months, $50k)`
+
+### Net Present Value
+
+**Syntax:**
+
+- `netpresentvalue(Discount Rate, Future Cashflows Column)`
+- `npv(Discount Rate, Future Cashflows Column)`
+
+The `netpresentvalue()` formula calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.
+
+**Example:** `netpresentvalue(5%, Table.Column)`
+
+### Payment Amounts
+
+**Syntax:**
+
+- `paymentamounts(Rate, Number of Periods, Amount)`
+- `pmt(Rate, Number of Periods, Amount)`
+
+The `paymentamounts()` formula calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate.
+
+**Example:** `paymentamounts(3%, 36 months, $10k)`
 
 ## Dates Formulas
 
 ### Get Youngest Date from a Column
 
-- **Syntax:** `max(Column)`
+**Syntax:** `max(Column)`
 
 The `max()` formula retrieves the youngest date from a column.
 
@@ -239,7 +309,7 @@ The `max()` formula retrieves the youngest date from a column.
 
 ### Get Oldest Date from a Column
 
-- **Syntax:** `min(Column)`
+**Syntax:** `min(Column)`
 
 The `min()` formula retrieves the oldest date from a column.
 
@@ -250,7 +320,7 @@ The `min()` formula retrieves the oldest date from a column.
 
 ### Check if a Range Contains a Date
 
-- **Syntax:** `[Range] contains [Date]`
+**Syntax:** `[Range] contains [Date]`
 
 The `contains` operator allows you to check if a specific date is within a given range.
 
@@ -261,7 +331,7 @@ The `contains` operator allows you to check if a specific date is within a given
 
 ### Get Year, Month, or Day from Date
 
-- **Syntax:** `pick(Date, [year/month/day])`
+**Syntax:** `pick(Date, [year/month/day])`
 
 The `pick()` formula extracts the year, month, or day from a given date.
 
@@ -269,7 +339,7 @@ The `pick()` formula extracts the year, month, or day from a given date.
 
 ### Control Date Precision
 
-- **Syntax:** `round(Date, [year/month/day])`
+**Syntax:** `round(Date, [year/month/day])`
 
 The `round()` formula allows you to adjust the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
 
