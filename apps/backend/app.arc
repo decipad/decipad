@@ -238,7 +238,7 @@ usergoals
   fulfilledAt Number
 
 secrets
-  id String # /workspace/:id/secret/#name
+  id *String # /workspace/:id/secret/#name
   workspace_id String
   secret String
   encrypt true
