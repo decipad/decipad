@@ -22,7 +22,6 @@ const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   const parent = useParentNode<LiveDataSetElement>(element);
   const [showAiPanel, setShowAiPanel] = useState(false);
   const toggleAiPanel = () => {
-    console.log('toggling');
     setShowAiPanel((t) => !t);
   };
 
