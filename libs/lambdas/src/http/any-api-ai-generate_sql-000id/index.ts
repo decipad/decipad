@@ -108,13 +108,8 @@ export const handler = handle(async (event) => {
   )) as SchemaRes;
 
   const schemaString = stringifySchemaRes(schemaRes);
-  console.log('SCHEMA STRING');
-  console.log(schemaString);
 
   const prompt = createPrompt(schemaString, requestBody);
-
-  console.log('PROMPT');
-  console.log(prompt);
 
   const completion = await openai.createCompletion({
     model: 'text-davinci-003',
