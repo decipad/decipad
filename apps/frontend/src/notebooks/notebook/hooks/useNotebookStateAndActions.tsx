@@ -7,7 +7,7 @@ import {
   useState,
 } from 'react';
 import { BehaviorSubject } from 'rxjs';
-import { DocSyncEditor, SyncSource } from '@decipad/docsync';
+import { DocSyncEditor } from '@decipad/docsync';
 import { MyEditor } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { ClientEventsContext } from '@decipad/client-events';
@@ -25,6 +25,7 @@ import {
   useUpdatePadPermissionMutation,
   PermissionType,
 } from '@decipad/graphql-client';
+import { useExternalEditorChange } from '@decipad/editor-hooks';
 import { parseIconColorFromIdentifier } from '../../../utils/parseIconColorFromIdentifier';
 import { useDuplicateNotebook } from './useDuplicateNotebook';
 import EditorIcon from '../EditorIcon';
@@ -270,30 +271,17 @@ export const useNotebookStateAndActions = ({
 
   // -------- publishing -------------
 
-  const [hasUnpublishedChanges, setHasUnpublishedChanges] = useState(false);
-
-  // Grabbing the snapshot here so the effect can depend on it instead of the whole notebook. The
-  // notebook appears to be a mutable reference from the local cache and so we'd miss effects.
   const snapshot = notebook?.snapshots.find(
     (s) => s.snapshotName === SNAPSHOT_NAME
   );
-  useEffect(() => {
-    if (!docsync || !snapshot || !isPublic) {
-      return;
-    }
 
-    const onSavedChanges = (source: SyncSource) => {
-      if (source === 'remote') {
-        setHasUnpublishedChanges(
-          !(snapshot?.version && docsync.equals(snapshot?.version))
-        );
-      }
-    };
-
-    docsync.onSaved(onSavedChanges);
-    onSavedChanges('remote');
-    return () => docsync?.offSaved(onSavedChanges);
-  }, [docsync, isPublic, snapshot, setHasUnpublishedChanges]);
+  const hasUnpublishedChanges = useExternalEditorChange(
+    editor,
+    useCallback(
+      () => !(snapshot?.version && docsync?.equals(snapshot?.version)),
+      [docsync, snapshot]
+    )
+  );
 
   const setNotebookPublic = useCallback(
     async (newIsPublic: boolean) => {
@@ -396,8 +384,7 @@ export const useNotebookStateAndActions = ({
     isSavedRemotely,
     connectionParams: notebook?.padConnectionParams,
     initialState: notebook?.initialState ?? undefined,
-    hasUnpublishedChanges,
-
+    hasUnpublishedChanges: hasUnpublishedChanges ?? false,
     duplicate,
     removeLocalChanges,
     setNotebookPublic,
