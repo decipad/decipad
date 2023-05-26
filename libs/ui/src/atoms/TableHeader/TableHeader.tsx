@@ -2,7 +2,14 @@ import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, ReactNode, forwardRef, useContext } from 'react';
+import {
+  FC,
+  MouseEvent,
+  ReactNode,
+  forwardRef,
+  useContext,
+  useState,
+} from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -31,10 +38,8 @@ import { Tooltip } from '../Tooltip/Tooltip';
 
 const columnStyles = css(p13Medium, {
   position: 'relative',
-
   minHeight: table.thMinHeight,
   paddingLeft: table.tdHorizontalPadding,
-  paddingRight: '8px',
 });
 
 const headerWrapperStyles = css({
@@ -59,7 +64,8 @@ const iconTypeStyles = css(columnTypeStyles, {
 });
 
 const childrenWrapperStyles = css({
-  whiteSpace: 'nowrap',
+  // whiteSpace: 'nowrap',
+  wordBreak: 'break-all',
   overflow: 'hidden',
   textAlign: 'left',
   minWidth: '5px',
@@ -180,6 +186,7 @@ export const TableHeader = ({
   error,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
+  const [width, setWidth] = useState(300);
 
   const [darkTheme] = useThemeFromStore();
   const { color } = useContext(TableStyleContext);
@@ -187,11 +194,31 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
+  const handleResize = (mouseDownEvent: MouseEvent) => {
+    const startSize = width;
+    const startPosition = mouseDownEvent.pageX;
+
+    const onMouseMove = (mouseMoveEvent: MouseEvent) => {
+      const newWidth = startSize - startPosition + mouseMoveEvent.pageX;
+      setWidth(newWidth);
+    };
+
+    const onMouseUp = () => {
+      // @ts-ignore
+      document.body.removeEventListener('mousemove', onMouseMove);
+    };
+
+    // @ts-ignore
+    document.body.addEventListener('mousemove', onMouseMove);
+    document.body.addEventListener('mouseup', onMouseUp, { once: true });
+  };
+
   return (
     <th
       {...attributes}
       css={[
         columnStyles,
+        { width },
         thStyles(color as AvailableSwatchColor, darkTheme, baseSwatches),
       ]}
       ref={thRef}
@@ -202,7 +229,7 @@ export const TableHeader = ({
         <ColumnDropLine dropDirection={dropDirection} />
       )}
 
-      <div css={headerWrapperStyles}>
+      <div css={headerWrapperStyles} contentEditable={false}>
         {isEditable && draggable && dragSource && (
           <DropSourceAndTarget
             ref={dragSource}
@@ -230,11 +257,24 @@ export const TableHeader = ({
             )}
           </>
         )}
-
-        <div css={[childrenWrapperStyles]} spellCheck={false}>
+        <div
+          css={[childrenWrapperStyles]}
+          contentEditable={true}
+          spellCheck={false}
+        >
           {children}
         </div>
         {menu}
+        <div
+          onMouseDown={handleResize}
+          contentEditable={false}
+          css={{
+            height: '30px',
+            width: '4px',
+            cursor: 'col-resize',
+            transition: '0.2s ease',
+          }}
+        ></div>
       </div>
 
       {isEditable && dropDirection === 'right' && (
