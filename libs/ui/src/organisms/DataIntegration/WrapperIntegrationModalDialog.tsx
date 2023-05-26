@@ -4,6 +4,7 @@ import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
 import { cssVar, p15Medium } from '../../primitives';
+import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
   | 'pick-integration-type'
@@ -60,7 +61,7 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         )}
         <div css={iconStyles}>
-          <div role="button" onClick={onAbort}>
+          <div role="button" css={closeButtonStyles} onClick={onAbort}>
             <Close />
           </div>
         </div>
@@ -99,7 +100,7 @@ const wrapperStyles = css({
   gap: '20px',
 
   border: `1px solid ${cssVar('highlightColor')}`,
-  borderRadius: '12px',
+  borderRadius: '24px',
 
   backgroundColor: cssVar('backgroundColor'),
 });
@@ -111,7 +112,6 @@ const tabStyles = css({
     padding: '8px 10px',
     borderTopLeftRadius: '6px',
     borderTopRightRadius: '6px',
-    borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
   },
   'div[aria-selected]': {
     borderWidth: '1px 1px 0px 1px',
@@ -135,7 +135,6 @@ const titleStyles = css({
   flexShrink: 0,
   paddingLeft: '5px',
   paddingRight: '15px',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
 });
 
 const iconStyles = css({
@@ -147,7 +146,6 @@ const iconStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'end',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
 
   div: {
     width: '16px',

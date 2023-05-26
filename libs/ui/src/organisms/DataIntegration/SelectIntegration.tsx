@@ -1,6 +1,7 @@
-import { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
+import { FC, ReactNode } from 'react';
 import { cssVar, p13Bold, p13Regular } from '../../primitives';
+import { soonStyles } from '../../styles/menu';
 
 interface SelectIntegrationProps {
   integrations: Array<{
@@ -8,6 +9,7 @@ interface SelectIntegrationProps {
     title: string;
     description: string;
     onClick: () => void;
+    enabled?: boolean;
   }>;
 }
 
@@ -15,21 +17,36 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
   integrations,
 }) => (
   <div css={mainStyles}>
-    {integrations.map((i) => (
-      <button
-        type="button"
-        key={i.title}
-        css={childrenStyles}
-        onClick={i.onClick}
-      >
-        <div>{i.icon}</div>
-        <span css={p13Bold}>{i.title}</span>
-        <span css={p13Regular}>{i.description}</span>
-      </button>
-    ))}
+    {integrations.map((i) => {
+      const disabled = !i.enabled;
+      return (
+        <button
+          type="button"
+          key={i.title}
+          css={[childrenStyles, disabled && disabledStylez]}
+          onClick={i.onClick}
+        >
+          <div>{i.icon}</div>
+
+          <span
+            css={[
+              p13Bold,
+              {
+                flexBasis: '125px',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 8,
+              },
+            ]}
+          >
+            {i.title} {disabled && <span css={soonStyles}>SOON</span>}
+          </span>
+          <span css={p13Regular}>{i.description}</span>
+        </button>
+      );
+    })}
   </div>
 );
-
 const mainStyles = css({
   width: '100%',
   display: 'flex',
@@ -40,7 +57,7 @@ const mainStyles = css({
 const childrenStyles = css({
   width: '100%',
   height: '42px',
-  borderRadius: '6px',
+  borderRadius: '12px',
   backgroundColor: cssVar('highlightColor'),
   display: 'flex',
   gap: '12px',
@@ -62,4 +79,22 @@ const childrenStyles = css({
   span: {
     color: cssVar('normalTextColor'),
   },
+
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
+
+const disabledStylez = {
+  backgroundColor: cssVar('tintedBackgroundColor'),
+  color: cssVar('weakTextColor'),
+  span: {
+    color: cssVar('weakTextColor'),
+  },
+  img: {
+    filter: 'grayscale(100%)',
+  },
+  ':hover': {
+    backgroundColor: cssVar('tintedBackgroundColor'),
+  },
+};
