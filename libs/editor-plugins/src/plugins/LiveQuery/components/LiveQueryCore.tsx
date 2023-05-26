@@ -59,7 +59,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 
   // sync connection metadata title if needed
   useEffect(() => {
-    if (path && liveQuery.status === 'success') {
+    if (path && status === 'success') {
       const caption = element.children[0];
       const currentTitle = getNodeString(caption);
       if (!currentTitle) {
