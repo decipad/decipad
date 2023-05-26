@@ -2,14 +2,7 @@ import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import {
-  FC,
-  MouseEvent,
-  ReactNode,
-  forwardRef,
-  useContext,
-  useState,
-} from 'react';
+import { FC, MouseEvent, forwardRef, useContext, useState } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -166,7 +159,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   // drop
   dropTarget?: ConnectDropTarget;
   dropDirection?: 'left' | 'right';
-  error?: ReactNode;
+  error?: string;
 }
 
 export const TableHeader = ({
@@ -248,7 +241,9 @@ export const TableHeader = ({
                   </span>
                 }
               >
-                There's a problem with your formulas
+                {type.kind !== 'table-formula'
+                  ? error
+                  : "There's a problem with your formulas"}
               </Tooltip>
             ) : (
               <span contentEditable={false} css={iconTypeStyles}>
@@ -259,6 +254,7 @@ export const TableHeader = ({
         )}
         <div
           css={[childrenWrapperStyles]}
+          data-testid="table-column-name"
           contentEditable={true}
           spellCheck={false}
         >
