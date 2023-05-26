@@ -130,6 +130,7 @@ export { PieChartSlash } from './PieChartSlash/PieChartSlash';
 export { Pin } from './Pin/Pin';
 export { Placeholder } from './Placeholder/Placeholder';
 export { Plane } from './Plane/Plane';
+export { Play } from './Play/Play';
 export { Plot } from './Plot/Plot';
 export { Plus } from './Plus/Plus';
 export { QuestionMark } from './QuestionMark/QuestionMark';

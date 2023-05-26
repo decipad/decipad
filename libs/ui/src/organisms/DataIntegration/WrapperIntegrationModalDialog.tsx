@@ -2,7 +2,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
-import { Close } from '../../icons';
+import { Close, Play } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
@@ -84,7 +84,21 @@ export const WrapperIntegrationModalDialog: FC<
           </div>
         </div>
       </div>
-      <div>{showTabs && tabs}</div>
+      <div css={tabsBarStyles}>
+        <div>{showTabs && tabs}</div>
+        <div>
+          {tabStage === 'connect' && (
+            <TextAndIconButton
+              text="Run"
+              size="normal"
+              iconPosition="left"
+              color="brand"
+            >
+              <Play />
+            </TextAndIconButton>
+          )}
+        </div>
+      </div>
       <div css={childrenStyles}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
@@ -183,4 +197,11 @@ const connectStyles = css({
   display: 'flex',
   gap: '20px',
   marginLeft: 'auto',
+});
+
+const tabsBarStyles = css({
+  display: 'flex',
+  width: '100%',
+  justifyContent: 'space-between',
+  alignItems: 'center',
 });

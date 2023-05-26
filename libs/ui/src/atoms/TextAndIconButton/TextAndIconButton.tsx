@@ -6,6 +6,7 @@ import {
   cssVar,
   p13Medium,
   rotation,
+  setCssVar,
   transparency,
 } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
@@ -14,7 +15,13 @@ import { useEventNoEffect } from '../../utils/useEventNoEffect';
 type IconButtonProps = {
   readonly text: TextChildren;
   readonly children?: ReactNode;
-  readonly color?: 'default' | 'blue' | 'transparent' | 'red' | 'grey';
+  readonly color?:
+    | 'default'
+    | 'blue'
+    | 'transparent'
+    | 'red'
+    | 'grey'
+    | 'brand';
   readonly iconPosition?: 'left' | 'right';
   readonly size?: 'fit' | 'normal';
   readonly href?: string;
@@ -69,22 +76,25 @@ export const TextAndIconButton = ({
   );
   const buttonStyles = css([
     styles(size, variantHover),
+    { cursor: 'pointer' },
     animateIcon
       ? [
           currentColor === 'blue' && blueBackgroundStyles,
           currentColor === 'red' && redBackgroundStyles,
           currentColor === 'transparent' && transparentBackgroundStyles,
           currentColor === 'grey' && greyBackgroundStyles,
+          currentColor === 'brand' && brandBackgroundStyles,
         ]
       : [
           color === 'blue' && blueBackgroundStyles,
           color === 'red' && redBackgroundStyles,
           color === 'transparent' && transparentBackgroundStyles,
           color === 'grey' && greyBackgroundStyles,
+          color === 'brand' && brandBackgroundStyles,
         ],
   ]);
   return (
-    <div css={wrapperStyles}>
+    <div css={wrapperStyles} contentEditable={false}>
       {onClick ? (
         <button
           css={buttonStyles}
@@ -206,6 +216,16 @@ const greyBackgroundStyles = css({
 
   ':hover, :focus': {
     backgroundColor: cssVar('strongHighlightColor'),
+  },
+});
+
+const brandBackgroundStyles = css({
+  backgroundColor: cssVar('buttonBrandBackground'),
+  ...setCssVar('currentTextColor', cssVar('buttonBrandText')),
+  border: `solid 1px transparent`,
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('buttonBrandHover'),
   },
 });
 
