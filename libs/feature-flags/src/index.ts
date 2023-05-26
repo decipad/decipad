@@ -22,6 +22,7 @@ export const availableFlags = [
 
   // The pop up modal that allows users to create connections and queries.
   'INTEGRATIONS_MODEL_DIALOG',
+  'AI_FEATURES',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

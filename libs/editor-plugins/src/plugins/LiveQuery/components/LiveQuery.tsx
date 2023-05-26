@@ -8,6 +8,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { useParentNode } from '@decipad/editor-hooks';
 import { LiveQueryCore } from './LiveQueryCore';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 export const AIPanelContext = createContext({
   showAiPanel: false,
@@ -32,11 +33,15 @@ const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       onceDeleted={onceDeleted}
       dependencyId={element.id}
-      aiPanel={{
-        text: 'Generate query with AI',
-        visible: showAiPanel,
-        toggle: toggleAiPanel,
-      }}
+      aiPanel={
+        isFlagEnabled('AI_FEATURES')
+          ? {
+              text: 'Generate query with AI',
+              visible: showAiPanel,
+              toggle: toggleAiPanel,
+            }
+          : undefined
+      }
     >
       <AIPanelContext.Provider value={{ showAiPanel, toggle: toggleAiPanel }}>
         {children}

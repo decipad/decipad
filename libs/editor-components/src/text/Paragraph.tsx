@@ -26,6 +26,7 @@ import { DraggableBlock } from '../block-management';
 import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
 import { ParagraphAIPanel } from '../AIPanel';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const isSelected = (editor: MyEditor, element: MyElement) => {
   if (!editor.selection) {
@@ -86,12 +87,15 @@ export const Paragraph: PlateComponent = ({
       accept={isHorizontal ? COLUMN_KINDS : undefined}
       getAxis={getAxis}
       onDrop={onDrop}
-      aiPanel={{
-        text: 'Rewrite with AI',
-        visible: showAiPanel,
-        toggle: toggleAiPanel,
-      }}
-      toggleAiPanel={toggleAiPanel}
+      aiPanel={
+        isFlagEnabled('AI_FEATURES')
+          ? {
+              text: 'Rewrite with AI',
+              visible: showAiPanel,
+              toggle: toggleAiPanel,
+            }
+          : undefined
+      }
       {...turnIntoProps}
       {...attributes}
     >
