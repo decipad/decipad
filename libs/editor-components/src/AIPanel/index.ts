@@ -1,2 +1,2 @@
 export * from './Paragarph';
-export * from './Query';
+export * from './LiveQueryPrompt';
