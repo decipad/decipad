@@ -30,7 +30,7 @@ export const LiveQueryQuery: PlateComponent = ({
   const computer = useComputer();
   const url = useLiveConnectionUrl(element, computer);
   // HACK to get url id
-  const urlFragments = url?.split('/')!;
+  const urlFragments = url?.split('/') || [];
   const id = urlFragments ? urlFragments[urlFragments.length - 2] : undefined;
 
   return id !== undefined ? (
