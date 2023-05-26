@@ -9,6 +9,27 @@ import { css } from '@emotion/react';
 import { RemoteData } from '../hooks';
 import { logoLhsOffset } from './AIPanelContainer';
 
+const completionCss = css({
+  ...p16Regular,
+  background: grey100.rgb,
+  borderRadius: 5,
+  marginBottom: 8,
+  padding: 8,
+});
+
+const completionContainerCss = css({ marginLeft: logoLhsOffset });
+
+const buttonContainerCss = css({
+  display: 'flex',
+  gridGap: 8,
+  button: {
+    flex: 'none',
+    background: grey100.rgb,
+  },
+});
+
+const loadingCss = css({ marginLeft: logoLhsOffset });
+
 export const AIPanelSuggestion = ({
   completionRd,
   useSuggestion,
@@ -21,28 +42,9 @@ export const AIPanelSuggestion = ({
   switch (completionRd.status) {
     case 'success': {
       return (
-        <div contentEditable={false} css={css({ marginLeft: logoLhsOffset })}>
-          <div
-            css={css({
-              ...p16Regular,
-              background: grey100.rgb,
-              borderRadius: 5,
-              marginBottom: 8,
-              padding: 8,
-            })}
-          >
-            {completionRd.result.completion}
-          </div>
-          <div
-            css={css({
-              display: 'flex',
-              gridGap: 8,
-              button: {
-                flex: 'none',
-                background: grey100.rgb,
-              },
-            })}
-          >
+        <div contentEditable={false} css={completionContainerCss}>
+          <div css={completionCss}>{completionRd.result.completion}</div>
+          <div css={buttonContainerCss}>
             <Button
               onClick={() => {
                 useSuggestion(completionRd.result.completion);
@@ -65,7 +67,7 @@ export const AIPanelSuggestion = ({
     }
     case 'loading': {
       return (
-        <div css={css({ marginLeft: logoLhsOffset })}>
+        <div css={loadingCss}>
           <Spinner />
         </div>
       );

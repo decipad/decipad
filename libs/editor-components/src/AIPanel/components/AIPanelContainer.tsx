@@ -5,12 +5,17 @@ import { ReactNode } from 'react';
 
 export const logoLhsOffset = 26;
 
-const container = css({
+const containerCss = css({
   border: `solid 1px ${grey200.rgb}`,
   padding: 16,
   borderRadius: 10,
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
   marginBottom: 16,
+  button: {
+    width: 16,
+    float: 'right',
+    marginTop: -6,
+  },
 });
 
 export const AIPanelContainer = ({
@@ -21,15 +26,8 @@ export const AIPanelContainer = ({
   toggle: () => void;
 }) => {
   return (
-    <div css={container}>
-      <button
-        onClick={toggle}
-        css={css({
-          width: 16,
-          float: 'right',
-          marginTop: -6,
-        })}
-      >
+    <div css={containerCss}>
+      <button onClick={toggle}>
         <Close />
       </button>
       {children}

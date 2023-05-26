@@ -2,6 +2,8 @@ import { InputField } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { logoLhsOffset } from './AIPanelContainer';
 
+const formCss = css({ marginBottom: 16, marginLeft: logoLhsOffset });
+
 export const AIPanelForm = ({
   handleSubmit,
   prompt,
@@ -21,7 +23,7 @@ export const AIPanelForm = ({
         e.preventDefault();
         handleSubmit();
       }}
-      css={css({ marginBottom: 16, marginLeft: logoLhsOffset })}
+      css={formCss}
       contentEditable={false}
     >
       <fieldset disabled={disabled}>
