@@ -53,13 +53,13 @@ Tables help you organize data, making it easier to read and understand. You can 
    - Add new columns by clicking the `+` button on the right side of the table.
    - Delete a column by clicking the upside-down triangle button on the column and selecting `Delete column`.
    - Add new rows by clicking the `+ Add row` button at the end of the table.
-   - Delete rows or insert new ones by hovering over a row, clicking the **`⸬`** button, and selecting the desired action.
+   - Delete rows or insert new ones by hovering over a row, clicking the `⸬` button, and selecting the desired action.
 
 7. **Rearrange Table Columns and Rows**:
 
    - You can rearrange table columns and rows by dragging and dropping them within the same table.
-   - To move a row, click and hold the **`⸬`** button on the left side of the row and drag it to a new position.
-   - To move a column, click and hold the **`⸬`** button on the left side of the column name and drag it to a new position.
+   - To move a row, click and hold the `⸬` button on the left side of the row and drag it to a new position.
+   - To move a column, click and hold the `⸬` button on the left side of the column name and drag it to a new position.
 
 8. **Update Column Data Types**:
 
