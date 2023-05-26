@@ -1,5 +1,10 @@
 import { useState } from 'react';
-import { Title, Form, Suggestion, Container } from './shared-components';
+import {
+  AIPanelSuggestion,
+  AIPanelForm,
+  AIPanelTitle,
+  AIPanelContainer,
+} from './components';
 import { useRdFetch } from './hooks';
 
 export const ParagraphAIPanel = ({
@@ -21,19 +26,19 @@ export const ParagraphAIPanel = ({
   };
 
   return (
-    <Container toggle={toggle}>
-      <Title>Rewrite paragraph with AI</Title>
-      <Form
+    <AIPanelContainer toggle={toggle}>
+      <AIPanelTitle>Rewrite paragraph with AI</AIPanelTitle>
+      <AIPanelForm
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
         disabled={rd.status === 'loading'}
       />
-      <Suggestion
+      <AIPanelSuggestion
         completionRd={rd}
         useSuggestion={updateParagraph}
         regenerate={handleSubmit}
       />
-    </Container>
+    </AIPanelContainer>
   );
 };

@@ -6,7 +6,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { LiveQueryQuery as LiveQueryQueryUI } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { LiveQueryPrompt } from '@decipad/editor-components';
+import { LiveQueryAIPanel } from '@decipad/editor-components';
 import { useContext } from 'react';
 import { insertText, findNodePath } from '@udecode/plate';
 import { AIPanelContext } from './LiveQuery';
@@ -36,7 +36,7 @@ export const LiveQueryQuery: PlateComponent = ({
   return id !== undefined ? (
     <div {...attributes} css={element.isHidden ? hideElement : undefined}>
       {showAiPanel && (
-        <LiveQueryPrompt
+        <LiveQueryAIPanel
           id={id}
           toggle={toggle}
           updateQueryText={(query: string) => {

@@ -1,2 +1,2 @@
-export * from './Paragarph';
-export * from './LiveQueryPrompt';
+export * from './ParagarphAIPanel';
+export * from './LiveQueryAIPanel';

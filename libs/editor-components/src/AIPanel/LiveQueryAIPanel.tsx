@@ -1,8 +1,13 @@
 import { useState } from 'react';
-import { Container, Title, Form, Suggestion } from './shared-components';
 import { useRdFetch } from './hooks';
+import {
+  AIPanelSuggestion,
+  AIPanelForm,
+  AIPanelTitle,
+  AIPanelContainer,
+} from './components';
 
-export const LiveQueryPrompt = ({
+export const LiveQueryAIPanel = ({
   id,
   updateQueryText,
   toggle,
@@ -21,21 +26,21 @@ export const LiveQueryPrompt = ({
   };
 
   return (
-    <Container toggle={toggle}>
-      <Title>Generate SQL query with AI</Title>
-      <Form
+    <AIPanelContainer toggle={toggle}>
+      <AIPanelTitle>Generate SQL query with AI</AIPanelTitle>
+      <AIPanelForm
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
         disabled={rd.status === 'loading'}
       />
-      <Suggestion
+      <AIPanelSuggestion
         completionRd={rd}
         useSuggestion={(s) => {
           toggle();
           updateQueryText(s);
         }}
       />
-    </Container>
+    </AIPanelContainer>
   );
 };
