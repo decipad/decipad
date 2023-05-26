@@ -62,7 +62,7 @@ const config = {
         docs: {
           routeBasePath: '/',
           sidebarPath: require.resolve('./sidebars.js'),
-          breadcrumbs: false,
+          breadcrumbs: true,
           /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
           async sidebarItemsGenerator({
             defaultSidebarItemsGenerator,
