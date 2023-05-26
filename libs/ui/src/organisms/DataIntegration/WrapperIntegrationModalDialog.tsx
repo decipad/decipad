@@ -1,8 +1,9 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { Button } from '../../atoms';
+import { Button, TextAndIconButton } from '../../atoms';
 import { Close } from '../../icons';
+import { Tabs } from '../../molecules/Tabs/Tabs';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
@@ -11,6 +12,7 @@ type Stages =
   | 'pick-source'
   | 'connect'
   | 'create-query'
+  | 'settings'
   | 'map';
 
 interface WrapperIntegrationModalDialogProps {
@@ -41,21 +43,37 @@ export const WrapperIntegrationModalDialog: FC<
   children,
 }) => {
   const tabs = (
-    <div css={tabStyles}>
-      <div
+    <Tabs variant>
+      <TextAndIconButton
+        key="tab-1"
+        size="normal"
+        text="Code"
+        variantHover
+        notSelectedLook={tabStage !== 'connect'}
+        color={tabStage === 'connect' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('connect')}
-        {...(tabStage === 'connect' && { 'aria-selected': true })}
-      >
-        Connection
-      </div>
-      <div
+      />
+      <TextAndIconButton
+        key="tab-2"
+        size="normal"
+        text="Preview"
+        variantHover
+        notSelectedLook={tabStage !== 'map'}
+        color={tabStage === 'map' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('map')}
-        {...(tabStage === 'map' && { 'aria-selected': true })}
-      >
-        Preview
-      </div>
-    </div>
+      />
+      <TextAndIconButton
+        key="tab-3"
+        size="normal"
+        text="Settings"
+        variantHover
+        notSelectedLook={tabStage !== 'settings'}
+        color={tabStage === 'settings' ? 'grey' : 'transparent'}
+        onClick={() => onTabClick('settings')}
+      />
+    </Tabs>
   );
+
   return (
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
@@ -104,21 +122,6 @@ const wrapperStyles = css({
   borderRadius: '24px',
 
   backgroundColor: cssVar('backgroundColor'),
-});
-
-const tabStyles = css({
-  display: 'flex',
-  cursor: 'pointer',
-  div: {
-    padding: '8px 10px',
-    borderTopLeftRadius: '6px',
-    borderTopRightRadius: '6px',
-  },
-  'div[aria-selected]': {
-    borderWidth: '1px 1px 0px 1px',
-    borderStyle: 'solid',
-    borderColor: cssVar('strongerHighlightColor'),
-  },
 });
 
 const titleWrapperStyles = css(p15Medium, {

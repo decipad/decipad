@@ -11,89 +11,50 @@ import {
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
-const wrapperStyles = {
-  display: 'inline-block',
-};
-
-const styles = css({
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderColor')}`,
-  backgroundColor: cssVar('tintedBackgroundColor'),
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  padding: '4px',
-});
-
-const buttonTextStyles = css(p13Medium, {
-  whiteSpace: 'nowrap',
-  padding: '0 4px',
-});
-
-const blueBackgroundStyles = css({
-  backgroundColor: cssVar('weakerSlashIconColor'),
-  border: `solid 1px ${transparency(black, 0.08).rgba}`,
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('weakSlashIconColor'),
-  },
-});
-
-const redBackgroundStyles = css({
-  backgroundColor: cssVar('buttonDangerLight'),
-  border: `solid 1px ${transparency(black, 0.08).rgba}`,
-
-  ':hover, :focus': {
-    backgroundColor: cssVar('buttonDangerHeavy'),
-  },
-});
-
-const transparentBackgroundStyles = css({
-  border: 'none',
-  backgroundColor: 'transparent',
-
-  ':hover, :focus': {
-    backgroundColor: 'transparent',
-  },
-});
-
-const iconStyles = css({
-  width: '12px',
-});
-
 type IconButtonProps = {
-  readonly children: ReactNode;
   readonly text: TextChildren;
-  readonly color?: 'default' | 'blue' | 'transparent' | 'red';
+  readonly children?: ReactNode;
+  readonly color?: 'default' | 'blue' | 'transparent' | 'red' | 'grey';
   readonly iconPosition?: 'left' | 'right';
+  readonly size?: 'fit' | 'normal';
   readonly href?: string;
   readonly onClick?: () => void;
   readonly animateIcon?: boolean;
+  readonly variantHover?: boolean;
+  readonly notSelectedLook?: boolean;
 };
 
 export const TextAndIconButton = ({
   children,
   text,
-  onClick,
   href,
   color,
+  onClick,
+  size = 'fit',
   iconPosition = 'right',
   animateIcon = false,
+  variantHover = false,
+  notSelectedLook = false,
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(onClick);
   const [animated, setAnimated] = useState(false);
   const [currentColor, setCurrentColor] = useState(color);
   const [currentIcon, setCurrentIcon] = useState(children);
 
-  const textElement = <span css={buttonTextStyles}>{text}</span>;
-  const iconElement = (
+  const textElement = (
     <span
       css={[
-        iconStyles,
+        buttonTextStyles(size, notSelectedLook),
+        notSelectedLook && { color: cssVar('weakerTextColor') },
+      ]}
+    >
+      {text}
+    </span>
+  );
+  const iconElement = currentIcon && (
+    <span
+      css={[
+        iconStyles(size),
         animated && {
           animationName: rotation,
           animationDuration: '1s',
@@ -106,16 +67,27 @@ export const TextAndIconButton = ({
       {currentIcon}
     </span>
   );
+  const buttonStyles = css([
+    styles(size, variantHover),
+    animateIcon
+      ? [
+          currentColor === 'blue' && blueBackgroundStyles,
+          currentColor === 'red' && redBackgroundStyles,
+          currentColor === 'transparent' && transparentBackgroundStyles,
+          currentColor === 'grey' && greyBackgroundStyles,
+        ]
+      : [
+          color === 'blue' && blueBackgroundStyles,
+          color === 'red' && redBackgroundStyles,
+          color === 'transparent' && transparentBackgroundStyles,
+          color === 'grey' && greyBackgroundStyles,
+        ],
+  ]);
   return (
     <div css={wrapperStyles}>
       {onClick ? (
         <button
-          css={[
-            styles,
-            currentColor === 'blue' && blueBackgroundStyles,
-            currentColor === 'red' && redBackgroundStyles,
-            currentColor === 'transparent' && transparentBackgroundStyles,
-          ]}
+          css={buttonStyles}
           onClick={(ev) => {
             if (animateIcon) {
               setAnimated(true);
@@ -143,7 +115,7 @@ export const TextAndIconButton = ({
           )}
         </button>
       ) : (
-        <Anchor href={href} css={css([styles])}>
+        <Anchor href={href} css={buttonStyles}>
           {iconPosition === 'left' ? iconElement : null}
           {textElement}
           {iconPosition === 'right' ? iconElement : null}
@@ -152,3 +124,97 @@ export const TextAndIconButton = ({
     </div>
   );
 };
+
+const wrapperStyles = {
+  display: 'inline-block',
+};
+
+const styles = (size: 'fit' | 'normal', variantHover: boolean) =>
+  css([
+    {
+      borderRadius: '6px',
+      border: `1px solid ${cssVar('borderColor')}`,
+      backgroundColor: cssVar('tintedBackgroundColor'),
+
+      ':hover, :focus': {
+        backgroundColor: cssVar('strongHighlightColor'),
+      },
+      display: 'flex',
+      flexDirection: 'row',
+      alignItems: 'center',
+      padding: '4px',
+    },
+    size === 'normal' && { height: 32, padding: 14 },
+    variantHover && {
+      ':hover, :focus': {
+        backgroundColor: cssVar('tintedBackgroundColor'),
+      },
+      ':hover': {
+        color: cssVar('normalTextColor'),
+      },
+    },
+  ]);
+
+const buttonTextStyles = (size: 'fit' | 'normal', notSelectedLook: boolean) =>
+  css([
+    p13Medium,
+    {
+      whiteSpace: 'nowrap',
+      padding: '0 4px',
+    },
+    size === 'normal' &&
+      !notSelectedLook && {
+        color: cssVar('strongTextColor'), // used in integration tabs
+      },
+    notSelectedLook && {
+      ':hover': {
+        color: cssVar('strongTextColor'),
+      },
+    },
+  ]);
+
+const blueBackgroundStyles = css({
+  backgroundColor: cssVar('weakerSlashIconColor'),
+  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('weakSlashIconColor'),
+  },
+});
+
+const redBackgroundStyles = css({
+  backgroundColor: cssVar('buttonDangerLight'),
+  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('buttonDangerHeavy'),
+  },
+});
+
+const transparentBackgroundStyles = css({
+  backgroundColor: 'transparent',
+  border: `solid 1px transparent`,
+
+  ':hover, :focus': {
+    backgroundColor: 'transparent',
+  },
+});
+
+const greyBackgroundStyles = css({
+  backgroundColor: cssVar('strongHighlightColor'),
+  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+
+  ':hover, :focus': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
+});
+
+const iconStyles = (size: 'fit' | 'normal') =>
+  css([
+    {
+      width: '12px',
+    },
+    size === 'normal' && {
+      width: '16px',
+    },
+  ]);
