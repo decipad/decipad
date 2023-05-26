@@ -15,4 +15,12 @@ module.exports = function setupProxy(app) {
       changeOrigin: true,
     })
   );
+  app.use(
+    '/ws',
+    createProxyMiddleware({
+      target: 'http://localhost:3333',
+      changeOrigin: true,
+      ws: true,
+    })
+  );
 };
