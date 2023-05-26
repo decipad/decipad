@@ -8,13 +8,14 @@ import {
 } from '@decipad/editor-types';
 import { useMemo } from 'react';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useEnsureValidVariableName, useNodePath } from '@decipad/editor-hooks';
+import { useNodePath } from '@decipad/editor-hooks';
 import { getNode } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
 import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
 import { Unit } from '@decipad/computer';
 import { DropDirection } from '@decipad/editor-components';
+import { useDebounce } from 'use-debounce';
 import { useDragColumn } from './useDragColumn';
 import { useColumnDropDirection, useDropColumn, useTableActions } from '.';
 import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
@@ -34,7 +35,6 @@ export interface UseTableHeaderCellResult {
   dropTarget: ConnectDropTarget;
   dropDirection: 'left' | 'right' | undefined;
   parseUnit: (text: string) => Promise<Unit[] | null>;
-  errorMessage: string | undefined;
   columnIndex: number | undefined;
   path: Path | undefined;
   inferredType: CellValueType | undefined;
@@ -43,7 +43,7 @@ export interface UseTableHeaderCellResult {
 
 export const useTableHeaderCell = (
   element: TableHeaderElement
-): UseTableHeaderCellResult => {
+): UseTableHeaderCellResult | undefined => {
   const computer = useComputer();
   const editor = useTEditorRef();
   const path = useNodePath(element);
@@ -65,52 +65,46 @@ export const useTableHeaderCell = (
 
   const dropDownNames = useTableHeaderCellDropdownNames(element, path);
 
-  const columnResult = computer.getBlockIdResult$.use(element.id);
-  const errorMessage = useEnsureValidVariableName(
-    element,
-    [columnResult?.id],
-    'Column'
-  );
-
   const inferredType = useTableHeaderCellColumnInferredType(
     element,
     columnIndex
   );
 
-  return useMemo(
-    () => ({
-      readOnly,
-      focused,
-      onChangeColumnType,
-      onRemoveColumn,
-      dragSource,
-      isDragging,
-      isOver,
-      dropTarget,
-      dropDirection: getColumnDropDirection(dropDirection),
-      parseUnit,
-      errorMessage,
-      columnIndex,
-      path,
-      inferredType,
-      dropDownNames,
-    }),
-    [
-      columnIndex,
-      dragSource,
-      dropDirection,
-      dropDownNames,
-      dropTarget,
-      errorMessage,
-      focused,
-      inferredType,
-      isDragging,
-      isOver,
-      onChangeColumnType,
-      onRemoveColumn,
-      parseUnit,
-      path,
-      readOnly,
-    ]
-  );
+  return useDebounce(
+    useMemo(
+      () => ({
+        readOnly,
+        focused,
+        onChangeColumnType,
+        onRemoveColumn,
+        dragSource,
+        isDragging,
+        isOver,
+        dropTarget,
+        dropDirection: getColumnDropDirection(dropDirection),
+        parseUnit,
+        columnIndex,
+        path,
+        inferredType,
+        dropDownNames,
+      }),
+      [
+        columnIndex,
+        dragSource,
+        dropDirection,
+        dropDownNames,
+        dropTarget,
+        focused,
+        inferredType,
+        isDragging,
+        isOver,
+        onChangeColumnType,
+        onRemoveColumn,
+        parseUnit,
+        path,
+        readOnly,
+      ]
+    ),
+    1000
+  )[0];
 };
