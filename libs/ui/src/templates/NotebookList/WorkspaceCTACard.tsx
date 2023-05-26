@@ -10,7 +10,6 @@ import { useEventNoEffect } from '../../utils/useEventNoEffect';
 import backgroundDark from './dashboard-cta-card-dark.png';
 import backgroundPublish from './dashboard-cta-card-publish.png';
 
-import { closeButtonStyles } from '../../styles/buttons';
 import background from './dashboard-cta-card.png';
 
 const workspaceCTAScreenQuery = `@media (max-width: 1000px)`;
@@ -79,10 +78,7 @@ const WorkspaceCTACard: FC<WorkspaceCTACardProps> = ({
   return (
     <div css={workspaceCTACardSuperWrapperStyles(variant, darkTheme)}>
       {canDismiss ? (
-        <div
-          css={[closeButtonStyles, dismissWrapperStyles]}
-          onClick={onDismissClick}
-        >
+        <div css={dismissWrapperStyles} onClick={onDismissClick}>
           <Close />
         </div>
       ) : null}

@@ -3,7 +3,7 @@ import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { Button } from '../../atoms';
 import { Close } from '../../icons';
-import { cssVar, p15Medium } from '../../primitives';
+import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
@@ -40,32 +40,33 @@ export const WrapperIntegrationModalDialog: FC<
   onTabClick = noop,
   children,
 }) => {
+  const tabs = (
+    <div css={tabStyles}>
+      <div
+        onClick={() => onTabClick('connect')}
+        {...(tabStage === 'connect' && { 'aria-selected': true })}
+      >
+        Connection
+      </div>
+      <div
+        onClick={() => onTabClick('map')}
+        {...(tabStage === 'map' && { 'aria-selected': true })}
+      >
+        Preview
+      </div>
+    </div>
+  );
   return (
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
-        {showTabs && (
-          <div css={tabStyles}>
-            <div
-              onClick={() => onTabClick('connect')}
-              {...(tabStage === 'connect' && { 'aria-selected': true })}
-            >
-              Connection
-            </div>
-            <div
-              onClick={() => onTabClick('map')}
-              {...(tabStage === 'map' && { 'aria-selected': true })}
-            >
-              Preview
-            </div>
-          </div>
-        )}
         <div css={iconStyles}>
           <div role="button" css={closeButtonStyles} onClick={onAbort}>
             <Close />
           </div>
         </div>
       </div>
+      <div>{showTabs && tabs}</div>
       <div css={childrenStyles}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
@@ -130,12 +131,16 @@ const titleWrapperStyles = css(p15Medium, {
   alignItems: 'end',
 });
 
-const titleStyles = css({
-  lineHeight: '30px',
-  flexShrink: 0,
-  paddingLeft: '5px',
-  paddingRight: '15px',
-});
+const titleStyles = css([
+  p16Medium,
+  {
+    color: cssVar('strongTextColor'),
+    lineHeight: '30px',
+    flexShrink: 0,
+    paddingLeft: '5px',
+    paddingRight: '15px',
+  },
+]);
 
 const iconStyles = css({
   marginLeft: 'auto',

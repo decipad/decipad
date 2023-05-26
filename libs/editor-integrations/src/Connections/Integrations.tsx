@@ -22,7 +22,8 @@ const integrations: ComponentProps<typeof SelectIntegration>['integrations'] = [
   {
     icon: <img alt="Code Connection" src={WebApi} />,
     title: 'Code',
-    description: 'Connect to a web api with JavaScript for data manipulation.',
+    description:
+      'Harness the power of JavaScript to manipulate data from web APIs.',
     onClick: () => {
       storeState.setConnectionType('codeconnection');
       storeState.setStage('connect');
@@ -32,8 +33,7 @@ const integrations: ComponentProps<typeof SelectIntegration>['integrations'] = [
   {
     icon: <img alt="Google Sheet" src={GoogleSheet} />,
     title: 'Google sheet',
-    description:
-      'Connect to Google Sheets for data import, collaboration, and analysis.',
+    description: 'Import, collaborate, and analyze Google Sheets data.',
     onClick: noop,
     enabled: false,
   },
@@ -42,14 +42,14 @@ const integrations: ComponentProps<typeof SelectIntegration>['integrations'] = [
     icon: <img alt="SQL" src={OtherSql} />,
     title: 'SQL',
     description:
-      'Connect to SQL DBs for easy data access using simple queries.',
+      'Effortlessly access data from SQL databases through simple queries.',
     onClick: noop,
     enabled: false,
   },
   {
     icon: <img alt="MongoDB" src={MongoDb} />,
     title: 'MongoDB',
-    description: 'Connect to MongoDB to easily access your documents.',
+    description: 'Easily retrieve your documents by connecting to MongoDB.',
     onClick: noop,
     enabled: false,
   },
