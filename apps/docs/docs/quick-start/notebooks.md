@@ -34,6 +34,14 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 
 7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
+## Video: Drag and Drop! Build a model faster
+
+<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
+  <iframe src="https://www.loom.com/embed/4e031cc6aa464a9cb9c88572c0176fe9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+</div>
+
+<br />
+
 ## Decipad Blocks
 
 On Decipad everything is a block, that you can combine to present and analyze your data. Here's how you can work with blocks:
@@ -78,14 +86,6 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 2. Click the `⸬` button that appears on the left of the block.
 3. Select `Hide from reader` from the options.
    - The block will fade, and a hidden icon will appear on the left of the block.
-
-## Video: Drag and Drop! Build a model faster
-
-<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/4e031cc6aa464a9cb9c88572c0176fe9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
-</div>
-
-<br />
 
 ## Manage Notebooks
 
