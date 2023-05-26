@@ -1,6 +1,7 @@
+import { ExecutionContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { FC, ReactNode, useContext } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
 import { Close, Play } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
@@ -42,6 +43,8 @@ export const WrapperIntegrationModalDialog: FC<
   onTabClick = noop,
   children,
 }) => {
+  const { onExecute, info } = useContext(ExecutionContext);
+
   const tabs = (
     <Tabs variant>
       <TextAndIconButton
@@ -93,6 +96,7 @@ export const WrapperIntegrationModalDialog: FC<
               size="normal"
               iconPosition="left"
               color="brand"
+              onClick={() => onExecute({ status: 'run' })}
             >
               <Play />
             </TextAndIconButton>

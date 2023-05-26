@@ -1,12 +1,22 @@
-import { ComponentProps, FC, useCallback, useState } from 'react';
-import { css } from '@emotion/react';
 import { javascript } from '@codemirror/lang-javascript';
-import CodeMirror from '@uiw/react-codemirror';
-import { Button, cssVar } from '@decipad/ui';
-import { Code, Shapes } from 'libs/ui/src/icons';
-import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
-import { useCodeConnectionStore } from '@decipad/react-contexts';
 import { importFromUnknownJson } from '@decipad/import';
+import {
+  ExecutionContext,
+  useCodeConnectionStore,
+} from '@decipad/react-contexts';
+import { cssVar } from '@decipad/ui';
+import { css } from '@emotion/react';
+import CodeMirror from '@uiw/react-codemirror';
+import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
+import { Code } from 'libs/ui/src/icons';
+import {
+  ComponentProps,
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { ConnectionProps } from './Connection';
 
 const codePlaceholder = `const res = await fetch('myapi.com');
@@ -19,6 +29,8 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   const [startExecution, setStartExecution] = useState('');
   const [stopExecution, setStopExecution] = useState('');
   const [errorExecution, setErrorExecution] = useState('');
+
+  const { onExecute, info } = useContext(ExecutionContext);
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
@@ -42,29 +54,58 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
           setStopExecution(
             'Done! Function returned undefined/null, ignore this if its intentional.'
           );
-          return;
+          return onExecute({ status: 'warning', err: 'No value returned' });
         }
 
         const res = importFromUnknownJson(jsonMsg, {});
         props.setResultPreview(res);
         setStopExecution('Completed!');
-      } catch (error) {
-        console.error(error);
+        onExecute({ status: 'success', ok: true });
+      } catch (err) {
+        console.error(err);
+        onExecute({
+          status: 'error',
+          err,
+        });
       }
     },
-    [codeStore, props]
+    [codeStore, onExecute, props]
   );
 
-  const errorStream = useCallback((err: Error) => {
-    setErrorExecution(err.message);
-  }, []);
+  const errorStream = useCallback(
+    (err: Error) => {
+      onExecute({ status: 'error', err });
+      setErrorExecution(err.message);
+    },
+    [onExecute]
+  );
 
   const worker = useWorker(msgStream, errorStream);
 
   const runCode = useCallback(() => {
-    setStartExecution('Starting...');
-    worker?.execute(codeStore.code);
-  }, [worker, codeStore.code]);
+    try {
+      // fixme: this should have a setTimeout?
+      // to inform things crashed, etc?
+      // this way we can have a responsive UI
+      // and avoid abuse.
+      // We set success on running the parse, so
+      // in here we should fail on timeout?
+      // also users might pay for longer executions
+      setStartExecution('Starting...');
+      worker?.execute(codeStore.code);
+    } catch (err) {
+      console.error(err);
+      onExecute({ status: 'error', err });
+    }
+  }, [worker, codeStore.code, onExecute]);
+
+  useEffect(() => {
+    console.log(info);
+    if (info.status === 'run') {
+      onExecute({ status: 'unset' });
+      runCode();
+    }
+  }, [info.status, onExecute, runCode]);
 
   return (
     <div css={mainStyles}>
@@ -86,14 +127,6 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
             gap: '4px',
           }}
         >
-          <div>
-            <Button type="primaryBrand" size="extraSlim" onClick={runCode}>
-              <div css={{ width: '16px', height: '16px', marginRight: '2px' }}>
-                <Shapes />
-              </div>
-              Run
-            </Button>
-          </div>
           <div css={{ display: 'flex', alignItems: 'center' }}>
             <div css={iconWrapper}>
               <Code />

@@ -1,14 +1,15 @@
+import { Result } from '@decipad/computer';
+import { ImportElementSource } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
-import { ImportElementSource } from '@decipad/editor-types';
-import { Result } from '@decipad/computer';
 
 export type Stage =
   | 'pick-integration-type' // Do you want GSheet, Code or SQL?
   | 'pick-source' // Specify even further, sql? Which database? Some sources might not need this stage.
   | 'connect' // Actually connect to your source.
   | 'create-query' // Mostly for databases, but you might need to specify a query seperate from connection.
-  | 'map'; // Map your data into the deci notebook.
+  | 'map' // Map your data into the deci notebook.
+  | 'settings';
 
 type States = {
   connectionState: { type: 'success' | 'error'; message: string } | undefined;

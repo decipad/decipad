@@ -1,6 +1,6 @@
-import { FC } from 'react';
 import { Result } from '@decipad/computer';
 import { useConnectionStore } from '@decipad/react-contexts';
+import { FC } from 'react';
 import { CodeConnection } from './CodeConnection';
 
 export interface ConnectionProps {
