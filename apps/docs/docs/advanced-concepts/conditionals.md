@@ -10,27 +10,31 @@ Conditionals are used to perform different calculations based on whether a condi
 
 2. **Comparison Operators**: Comparison operators allow you to compare values and return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include `>`, `<`, `>=`, `<=`, `==`, and `!=`. For a `Price = $200` the condition `Price > $100` is true, but it `Price`changes to `$300` the condition is false.
 
-3. **Logical Operators**: Logical operators enable you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true.
+3. **Logical Operators**: Logical operators enable you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true. <br/> **Example:** `TotalSales < $500 and Discount > 5%`.
 
 ## If-Then-Else Conditions
 
 The `if ... then ... else` statement allows you to perform calculations conditionally. It evaluates a condition and executes return a result based on whether the condition is true or false.
 
-**Syntax**
+**Syntax:** ` if [Condition] then [First Calculation] else [Second Calculation]`
 
-```
-if [Condition] then [First Calculation] else [Second Calculation]
-```
-
-**Example**
+**Example:**
 
 Let's consider a scenario where we have a condition `Item > $200` . We want to determine if a certain item is overpriced or underpriced.
 
-```
-if Item > $200 then "Overpriced" else "Underpriced"
-```
+`if Item > $200 then "Overpriced" else "Underpriced"`
 
 In this example, the condition `Item > $200` is evaluated. If it is `true`, the value "Overpriced" is returned; otherwise, the value "Underpriced" is returned. It's important to ensure that the expressions in the "then" and "else" parts return the same data type. Mixing different types can lead to errors.
+
+## Add Verification Conditions
+
+**Syntax:** `assert([Condition])`
+
+To ensure that certain conditions are met on your notebook, you can use the `assert()` statement. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
+
+**Example:** `assert(Sales >= $0)`
+
+If `Sales < $0` an error will be generated, highlighting any discrepancy on your notebook.
 
 ## Check Multiple Conditions
 
@@ -51,7 +55,7 @@ The `match{}` statement tests a group of conditions and returns a value when a t
 
 Suppose we have a variable `Performance` with the value "Exceeds". We want to determine the bonus based on the performance level.
 
-```deci
+```
 Performance = "Exceeds"
 
 Bonus = match {
@@ -69,7 +73,7 @@ Tiers allow you to slice a number into different levels and perform calculations
 
 **Syntax**
 
-```deci
+```
 tiers [Your Value] {
   [Tier 1]: [Value or Calculation]
   [Tier 2]: [Value or Calculation]
@@ -85,7 +89,7 @@ tiers [Your Value] {
 
 Let's consider a sales commission scenario where the commission rate varies based on the sales amount (`YourSales`).
 
-```deci
+```
 YourSales = $120,000
 
 tiers YourSales {
@@ -100,11 +104,11 @@ tiers YourSales {
 
 In this example, the `YourSales` variable is divided into different tiers based on the specified thresholds. The commission percentage changes as the sales amount crosses these thresholds. The `tiers` statement allows us to define calculations for each tier and handle scenarios beyond the defined thresholds.
 
-### Reusing Tiers with a Custom Formula
+#### Reusing Tiers with a Custom Formula
 
 To make tier calculations more reusable, you can define a custom formula that incorporates the tiers.
 
-```deci
+```
 CalculateSales(YourSales) = tiers YourSales {
   $50,000: tier * 5%
   $100,000: tier * 7%
@@ -117,26 +121,8 @@ CalculateSales(YourSales) = tiers YourSales {
 
 In this example, the `CalculateSales` formula takes the `YourSales` variable as input and applies the tiered calculation defined in the `tiers` formula. This allows you to easily calculate sales based on different sales amounts by using the `CalculateSales()` formula.
 
-```deci
+```
 CalculateSales($120,000)
 ```
 
 By calling `CalculateSales($120,000)`, you will get the result based on the tiered calculations for that specific sales amount.
-
-## Add Verification Conditions
-
-To ensure that certain conditions are met on your notebook, you can use the `assert()` statement. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
-
-Syntax:
-
-```
-assert([Condition])
-```
-
-Example:
-
-```
-assert(Sales >= $0)
-```
-
-If `Sales < $0` an error will be generated, highlighting any discrepancy on your notebook.
