@@ -27,7 +27,7 @@ export const LiveQueryPrompt = ({
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
-        disabled={false}
+        disabled={rd.status === 'loading'}
       />
       <Suggestion
         completionRd={rd}
