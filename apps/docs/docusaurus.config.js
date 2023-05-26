@@ -129,6 +129,11 @@ const config = {
             position: 'left',
             label: 'Releases',
           },
+          {
+            href: 'https://app.decipad.com',
+            label: 'Return to Decipad',
+            position: 'right',
+          },
         ],
       },
       footer: {
