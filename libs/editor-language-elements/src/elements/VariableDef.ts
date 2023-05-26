@@ -71,13 +71,21 @@ export const VariableDef: InteractiveLanguageElement = {
               } else {
                 dropdownExpression = getDefined(dropdownType.coerced);
               }
-              return parseElementAsVariableAssignment(
+              const result = parseElementAsVariableAssignment(
                 option.id,
                 getExprRef(option.id),
                 dropdownExpression,
                 true, // isArtificial
                 id // origin block id
               );
+
+              result.forEach((r) => {
+                if (r.type === 'identified-block') {
+                  // eslint-disable-next-line no-param-reassign
+                  r.specialType = 'category';
+                }
+              });
+              return result;
             })
           );
           return [...dropdownVariable, ...dropdownOptions.flat()];
