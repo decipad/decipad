@@ -5,7 +5,7 @@
     "jsx": "react-jsx",
     "jsxImportSource": "@emotion/react"
   },
-  "include": ["src", "../editor-components/src/AIPanel/Query.tsx"],
+  "include": ["src"],
   "references": [
     {
       "path": "../dom-test-utils"
