@@ -229,9 +229,7 @@ export class Column implements ColumnLikeValue {
   }
 
   async atIndex(i: number): Promise<Value> {
-    return Promise.resolve(
-      getDefined(this._values[i], `no value in position ${i}`)
-    );
+    return Promise.resolve(this._values[i] ?? UnknownValue);
   }
 
   async getData(): Promise<OneResult> {

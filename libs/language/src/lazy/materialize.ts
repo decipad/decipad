@@ -24,9 +24,8 @@ const recurse = async (
       )
     );
   } else {
-    return materializeOneResult(
-      (await hc.lowLevelGet(...currentCoordinates)).getData()
-    );
+    const value = await hc.lowLevelGet(...currentCoordinates);
+    return materializeOneResult(value.getData());
   }
 };
 

@@ -1,5 +1,6 @@
 import DeciNumber from '@decipad/number';
 import { getOnly } from '@decipad/utils';
+import pSeries from 'p-series';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
 
@@ -9,6 +10,8 @@ import { Realm, RuntimeError } from '../interpreter';
 import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
+import { OneResult, UnknownValue } from '../result';
+import { isUnknownResult } from '../result/isUnknownResult';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
@@ -43,9 +46,12 @@ async function callBuiltinAfterAutoconvert(
 
   const lowerDimFn = async (argsLowerDims: Value[], typesLowerDims: Type[]) => {
     if (builtin.fn != null) {
-      const argData = await Promise.all(
-        argsLowerDims.map(async (a) => a.getData())
+      const argData = await pSeries<OneResult>(
+        argsLowerDims.map((a) => async () => a.getData())
       );
+      if (argData.some(isUnknownResult)) {
+        return UnknownValue;
+      }
       try {
         return fromJS(builtin.fn(argData, typesLowerDims));
       } catch (err) {

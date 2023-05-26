@@ -3,6 +3,7 @@ import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
+import { formatResult } from '@decipad/format';
 import { Loading } from '../../icons';
 import { CodeResult } from '../../organisms';
 import { cssVar } from '../../primitives';
@@ -99,7 +100,9 @@ export const MagicNumber = ({
       data-testid="magic-number"
     >
       <span
-        title={result ? result.value?.toString() : 'Loading'}
+        title={
+          result ? formatResult('en-US', result.value, result.type) : 'Loading'
+        }
         contentEditable={false}
       >
         <IntrospectMagicNumber

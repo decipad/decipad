@@ -8,6 +8,7 @@ import {
   convertToMultiplierUnit,
   serializeType,
   SerializedType,
+  Result,
 } from '@decipad/language';
 import { formatType } from './formatType';
 
@@ -18,6 +19,9 @@ export const formatResult = (
   color = (s: string) => s
 ): string => {
   const type = serializeType(_type);
+  if (result === Result.Unknown) {
+    return '?';
+  }
 
   if (type.kind === 'range') {
     const [start, end] = result as Interpreter.OneResult[];

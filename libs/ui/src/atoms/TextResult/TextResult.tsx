@@ -18,7 +18,7 @@ function TextResult({
 
   const trigger = (
     <span
-      data-testid={`text-result:${value}`}
+      data-testid={`text-result:${value.toString()}`}
       data-highlight-changes
       css={
         tooltip && [

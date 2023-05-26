@@ -1,7 +1,7 @@
 /* eslint-disable no-underscore-dangle */
 import { getDefined } from '@decipad/utils';
 import { Type } from '..';
-import { isColumnLike, Value } from '../value';
+import { isColumnLike, isUnknownValue, UnknownValue, Value } from '../value';
 import { zip } from '../utils';
 import { implementColumnLike } from './LazyAtIndex';
 import type {
@@ -79,6 +79,10 @@ const LazyOperation = implementColumnLike(
           }
         })
       );
+
+      if (operationArgs.some(isUnknownValue)) {
+        return UnknownValue;
+      }
 
       return this.op(operationArgs);
     }
