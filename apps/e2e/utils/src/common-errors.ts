@@ -39,9 +39,12 @@ export const checkForErrorsStep = (
     // note: This will stop picking up errors if we change the text of an error block
     const hasErrorBlock = await page.locator('text=Delete this block');
 
+    const isLoading = await page.locator('[data-testid="loadin-results"]');
+
     const mEC = await hasMagicErrors.count();
     const cEC = await hasCodelineErrors.count();
     const bEC = await hasErrorBlock.count();
+    const lEC = await isLoading.count();
 
     // See if it has magic errors
     expect.soft(mEC, `magic errors`).toBe(0);
@@ -51,4 +54,7 @@ export const checkForErrorsStep = (
 
     // See if it has error blocks
     expect.soft(bEC, `broken blocks`).toBe(0);
+
+    // See if it has results that didn't load
+    expect.soft(lEC, `broken blocks`).toBe(0);
   });

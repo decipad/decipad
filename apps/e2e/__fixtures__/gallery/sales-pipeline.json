@@ -614,21 +614,6 @@
         },
         {
           "text": " == s).CloseRate)"
-        },
-        {
-          "children": [
-            {
-              "text": ""
-            }
-          ],
-          "id": "9vnTqznU9RfJy6TUjRlQ9",
-          "type": "smart-ref",
-          "blockId": "lY73gvGtpjMaywcS7khHV",
-          "lastSeenVariableName": "Close_Probability.Stage",
-          "columnId": "mML2jmIDwTuUp3SxX3_UF"
-        },
-        {
-          "text": " == s).CloseRate)"
         }
       ],
       "type": "code_line",
