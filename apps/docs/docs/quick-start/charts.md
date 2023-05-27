@@ -2,11 +2,11 @@
 sidebar_position: 5
 ---
 
-# Create Charts
+# Charts
 
 Charts help you visualize and analyze data, making it easier to understand patterns, trends, and relationships. Follow these steps to create a new chart:
 
-## Create a New Chart
+## Create a Chart
 
 1. Type `/` on any paragraph and select **Chart**.
 2. Connect the chart block to a table with at least 2 columns.

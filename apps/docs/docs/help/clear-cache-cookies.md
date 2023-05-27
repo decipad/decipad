@@ -2,7 +2,7 @@
 sidebar_position: 550
 ---
 
-# Clearing Cache and Cookies
+# Clear Cache and Cookies
 
 If Decipad is not loading properly, you can try clearing your browser's cache and cookies. Please note that clearing cache and cookies may result in the loss of locally stored changes if they were not uploaded to our server. This is particularly common when your internet connection is unstable.
 

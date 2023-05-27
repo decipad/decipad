@@ -3,7 +3,7 @@ sidebar_position: 10
 draft: true
 ---
 
-# Create Inline Results
+# Inline Results
 
 Inline Numbers allow you to embed calculation results within your text, helping you explain your numbers. They are dynamic and automatically update when you make changes to your notebook.
 

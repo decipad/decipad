@@ -2,7 +2,7 @@
 sidebar_position: 0
 ---
 
-# Create Notebooks
+# Notebooks
 
 Decipad Notebooks combine numbers and narrative to share insights on data.
 
@@ -12,7 +12,7 @@ Decipad Notebooks combine numbers and narrative to share insights on data.
 
 ## Create a Notebook
 
-**To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right.
+**To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right. <br/>
 Once you have created a notebook, you can start adding blocks to explore and showcase your data.
 
 ## Notebook Features
@@ -82,8 +82,6 @@ Card,
 
 On Decipad everything is a block, that you can combine to present and analyze your data.
 
-Here's how you can work with blocks:
-
 **Add a Block**:
 
 1. Click the `+` button located next to an empty line.
@@ -127,8 +125,12 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 
 ## Manage Notebooks
 
-- **Duplicate a published notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
-- **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
 - **Archive a notebook**: Go to your workspace, hover over the notebook you want to archive, click the `•••` button on the right, and select `Archive`.
+
 - **Delete a notebook**: Go to your workspace, click on the archived notebooks section, hover over the notebook you want to delete, click the `•••` button on the right, and select `Delete`.
-- **Export a notebook**: Go to your workspace, hover over the notebook you want to export, click the `•••` button, and click `Download`. To import a notebook, drag the `.zip` file into any Decipad workspace.
+
+- **Download a notebook**: Go to your workspace, hover over the notebook you want to export, click the `•••` button, and click `Download`. To import a notebook, drag the `.zip` file into any Decipad workspace.
+
+- **Duplicate a notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
+
+- **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
