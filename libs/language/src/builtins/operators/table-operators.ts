@@ -1,5 +1,10 @@
-import { getDefined, dequal, getInstanceof, zip } from '@decipad/utils';
-import produce from 'immer';
+import {
+  getDefined,
+  dequal,
+  getInstanceof,
+  zip,
+  produce,
+} from '@decipad/utils';
 import { all, findIndex, map } from '@decipad/generator-utils';
 import { sortMap } from '@decipad/column';
 import {

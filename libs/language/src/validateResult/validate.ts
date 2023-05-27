@@ -34,6 +34,14 @@ const validate: Validate = <
     throw new Error(`panic: wanted ${kinds.join('/')} and got ${type.kind}`);
   };
 
+  if (value == null) {
+    return Unknown as T;
+  }
+
+  if (value === Unknown) {
+    return value;
+  }
+
   switch (type.kind) {
     case 'number': {
       getTrue(value instanceof DeciNumber, 'panic: expected fraction');
@@ -85,18 +93,22 @@ const validate: Validate = <
       ) as T;
     }
     case 'table': {
-      zip(type.columnTypes, getArray(value as Interpreter.ResultTable)).forEach(
-        ([cellType, value]) => {
-          if (cellType) {
-            const implicitColumn: SerializedType = {
-              kind: 'column',
-              cellType,
-              indexedBy: null,
-            };
-            validate(implicitColumn, value);
-          }
+      const columnValues = getArray(value as Interpreter.ResultTable);
+      if (columnValues.length !== type.columnTypes.length) {
+        throw new Error(
+          `table has inconsistent number of columns: expected ${type.columnTypes.length} and has ${columnValues.length}`
+        );
+      }
+      zip(type.columnTypes, columnValues).forEach(([cellType, value]) => {
+        if (cellType) {
+          const implicitColumn: SerializedType = {
+            kind: 'column',
+            cellType,
+            indexedBy: null,
+          };
+          validate(implicitColumn, value);
         }
-      );
+      });
       break;
     }
     case 'row': {

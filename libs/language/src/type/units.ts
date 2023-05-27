@@ -1,6 +1,5 @@
 import DeciNumber, { N, ZERO } from '@decipad/number';
-import { lenientZip, getDefined } from '@decipad/utils';
-import { produce } from 'immer';
+import { lenientZip, getDefined, produce } from '@decipad/utils';
 import type { Type } from '..';
 import pluralize from '../langPluralize';
 import {

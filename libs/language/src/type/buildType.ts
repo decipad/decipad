@@ -1,12 +1,10 @@
 import { N } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
-import produce, { setAutoFreeze } from 'immer';
+import { getDefined, produce } from '@decipad/utils';
+import { omit } from 'lodash';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
 import { Unit } from './unit-type';
-
-setAutoFreeze(false);
 
 const primitive = (type: PrimitiveTypeName) =>
   produce(new Type(), (t) => {
@@ -63,17 +61,20 @@ interface BuildTableArgs {
   indexName?: string | null;
   columnTypes: Type[];
   columnNames: string[];
+  rowCount?: number;
 }
 
 export const table = ({
   indexName,
   columnTypes,
   columnNames,
+  rowCount,
 }: BuildTableArgs) => {
   return produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
+    t.rowCount = rowCount;
   });
 };
 
@@ -150,5 +151,7 @@ export const impossible = (
     }
 
     impossibleType.errorCause = errorCause;
-    impossibleType.node = inNode;
+    // IMPORTANT!: prevent circular structures
+    const sanitized = inNode && omit(inNode, 'inferredType');
+    impossibleType.node = sanitized as AST.Node;
   });

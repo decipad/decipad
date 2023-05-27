@@ -5,8 +5,8 @@ import { Column, ColumnLikeValue, Row, Scalar, Table, Value } from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import { walkAst, getIdentifierString, isExpression } from '../utils';
 import { Realm, evaluate } from '../interpreter';
-import { coerceTableColumnIndices } from './dimensionCoersion';
 import { shouldEvaluate } from './shouldEvaluate';
+import { coerceTableColumnIndices } from './dimensionCoersion';
 import { sortValue } from '../interpreter/sortValue';
 
 const isRecursiveReference = (expr: AST.Expression) =>
@@ -100,7 +100,17 @@ export const evaluateTable = async (
 
   const indexName = getDefined(getDefined(table.inferredType).indexName);
 
-  let tableLength: number | undefined;
+  const tableDef = table.args[0];
+  let tableLength: number | undefined = tableDef.args[1];
+  return realm.withPush(async () => {
+    const addColumn = async (name: string, value: ColumnLikeValue) => {
+      const valueCount = await value.rowCount();
+      if (tableLength != null && valueCount !== tableLength) {
+        throw new RuntimeError(
+          `Error evaluating table column: expected length to be ${tableLength}`
+        );
+      }
+      tableLength ??= valueCount;
 
   const columnValues: Array<[string, ColumnLikeValue]> = [];
 

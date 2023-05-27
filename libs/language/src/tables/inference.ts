@@ -1,6 +1,4 @@
-import { getDefined, unzip } from '@decipad/utils';
-
-import produce from 'immer';
+import { getDefined, unzip, produce } from '@decipad/utils';
 import type { AST } from '..';
 import { Type, buildType as t, InferError, buildType } from '../type';
 import { getIdentifierString, walkAst } from '../utils';
@@ -15,7 +13,8 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
     return t.impossible(InferError.forbiddenInsideFunction('table'));
   }
 
-  const tableName = getIdentifierString(table.args[0]);
+  const tableDef = table.args[0];
+  const tableName = getIdentifierString(tableDef);
   if (scope.has(tableName) && scope.get(tableName) !== table) {
     return t.impossible(InferError.duplicatedName(tableName));
   }
@@ -40,8 +39,14 @@ export const inferTable = async (ctx: Context, table: AST.Table) => {
 
   const [columnTypes, columnNames] = unzip(columns);
 
+  const [, rowCount] = tableDef.args;
   return sortType(
-    buildType.table({ indexName: tableName, columnNames, columnTypes })
+    buildType.table({
+      indexName: tableName,
+      columnNames,
+      columnTypes,
+      rowCount,
+    })
   );
 };
 
