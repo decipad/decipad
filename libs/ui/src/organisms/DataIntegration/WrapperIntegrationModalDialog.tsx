@@ -181,6 +181,21 @@ const iconStyles = css({
 
 const childrenStyles = css({
   width: '100%',
+  '> div > *:first-child': {
+    borderTopLeftRadius: 18,
+    borderTopRightRadius: 18,
+  },
+  // for code mirror
+  '.cm-theme, .cm-editor, .cm-gutters, .cm-content': {
+    borderTopLeftRadius: 18,
+  },
+  '.cm-theme, .cm-editor,': {
+    borderTopRightRadius: 18,
+  },
+  '> div > *:last-child': {
+    borderBottomLeftRadius: 18,
+    borderBottomRightRadius: 18,
+  },
 });
 
 export const dividerStyles = css({

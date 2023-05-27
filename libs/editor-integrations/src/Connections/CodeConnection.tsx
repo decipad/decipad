@@ -3,8 +3,9 @@ import { importFromUnknownJson } from '@decipad/import';
 import {
   ExecutionContext,
   useCodeConnectionStore,
+  useThemeFromStore,
 } from '@decipad/react-contexts';
-import { cssVar } from '@decipad/ui';
+import { cssVar, deciCodeThemeDark, deciCodeThemeLight } from '@decipad/ui';
 import { css } from '@emotion/react';
 import CodeMirror from '@uiw/react-codemirror';
 import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
@@ -15,6 +16,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { ConnectionProps } from './Connection';
@@ -100,23 +102,30 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   }, [worker, codeStore.code, onExecute]);
 
   useEffect(() => {
-    console.log(info);
     if (info.status === 'run') {
       onExecute({ status: 'unset' });
       runCode();
     }
-  }, [info.status, onExecute, runCode]);
+  }, [info, info.status, onExecute, runCode]);
+
+  const [isDarkMode] = useThemeFromStore();
+
+  const theme = useMemo(() => {
+    return isDarkMode ? deciCodeThemeDark : deciCodeThemeLight;
+  }, [isDarkMode]);
 
   return (
     <div css={mainStyles}>
       <CodeMirror
-        value={codeStore.code}
-        height="331px"
+        value={codeStore.code || codePlaceholder}
+        height="275px"
         extensions={[javascript()]}
         onChange={handleCode}
-        placeholder={codePlaceholder}
+        theme={theme}
         basicSetup={{
           autocompletion: false,
+          highlightActiveLineGutter: false,
+          highlightActiveLine: false,
         }}
       />
       <div css={outputWrapperStyles}>
@@ -149,6 +158,9 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
 const mainStyles = css({
   width: '100%',
+  '.cm-focused': {
+    outline: 0,
+  },
 });
 
 const outputWrapperStyles = css({
