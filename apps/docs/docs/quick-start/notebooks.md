@@ -27,22 +27,22 @@ Card,
               <Card
                 title="Formulas"
                 notebook="/docs/quick-start/formulas"
-                description="Perform calculations on data in a clear and organized way."
+                description="Create quick calculations people can follow."
               />
               <Card
                 title="Tables"
                 notebook="/docs/quick-start/tables"
-                description="Organize data and perform calculations using formulas."
+                description="Organize data and create quick calculations."
               />
               <Card
                 title="Charts"
                 notebook="/docs/quick-start/charts"
-                description="Display table data in a way that is easy to read."
+                description="Create quick visualizations for your data."
               />
               <Card
                 title="Data Views"
                 notebook="/docs/quick-start/data-views"
-                description="Pivot your table data to quickly highlight information."
+                description="Pivot your data to quickly highlight information."
               />
               <Card
                 title="Interactive Widgets"
@@ -52,7 +52,7 @@ Card,
               <Card
                 title="Inline Results"
                 notebook="/docs/quick-start/inline-numbers"
-                description="Explain results and conclusions for clear reports."
+                description="Explain results and conclusions."
               />
              <Card
                 title="Data Integrations"
