@@ -1,10 +1,14 @@
 ---
 sidebar_position: 90
-hide_table_of_contents: false
+hide_table_of_contents: true
 sidebar_class_name: formula-icon
 ---
 
 # Functions List
+
+import TOCInline from '@theme/TOCInline';
+
+<TOCInline toc={toc.filter((node) => node.level === 3)} minHeadingLevel={3} />
 
 ---
 
@@ -92,7 +96,7 @@ This formula calculates the sum of numbers in a list or table column.
 
 ---
 
-#### Sum Rows that Meets Condition
+### Sum Rows that Meets Condition
 
 **Syntax**: `sumif(Table.Column, Table Column Condition)`
 

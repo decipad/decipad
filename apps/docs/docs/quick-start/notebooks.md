@@ -6,20 +6,62 @@ sidebar_position: 0
 
 Decipad Notebooks combine numbers and narrative to share insights on data.
 
-## Video: Create Your First Notebook
-
 <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
   <iframe src="https://www.loom.com/embed/340dbd581995498ead89262b1a1bdad9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
 
-<br />
-
 ## Create a Notebook
 
 **To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right.
+Once you have created a notebook, you can start adding blocks to explore and showcase your data.
 
-Once you have created a notebook, you can start adding blocks to explore and showcase your data. Here are the key blocks and types of content you can add to create your data story:
+## Notebook Features
 
+import {
+newNotebookBadge,
+GridContainer,
+Card,
+} from '@site/src/components/GalleryCards';
+
+<GridContainer>
+              <Card
+                title="Formulas"
+                notebook="/docs/quick-start/formulas"
+                description="Perform calculations on data in a clear and organized way."
+              />
+              <Card
+                title="Tables"
+                notebook="/docs/quick-start/tables"
+                description="Organize data and perform calculations using formulas."
+              />
+              <Card
+                title="Charts"
+                notebook="/docs/quick-start/charts"
+                description="Display table data in a way that is easy to read."
+              />
+              <Card
+                title="Data Views"
+                notebook="/docs/quick-start/data-views"
+                description="Pivot your table data to quickly highlight information."
+              />
+              <Card
+                title="Interactive Widgets"
+                notebook="/docs/quick-start/widgets"
+                description="Explore data in real-time and create interactive notebooks."
+              />
+              <Card
+                title="Inline Results"
+                notebook="/docs/quick-start/inline-numbers"
+                description="Explain results and conclusions for clear reports."
+              />
+             <Card
+                title="Data Integrations"
+                notebook="/docs/quick-start/import-data"
+                description="Quickly import data to analyze and visualize."
+              />
+            </GridContainer>
+
+<!--
 1. **Add Formulas**: You can use formulas to perform calculations on data, such as adding or multiplying numbers together. Formulas are useful for displaying information in a clear and organized way.
 
 2. **Add Tables**: Tables help you organize data, making it easier to read and understand. You can also use tables to perform calculations using formulas.
@@ -34,17 +76,13 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 
 7. **Import Data**: You can easily import data into your notebook from various sources, including CSV and Google Sheets. This allows you to quickly analyze and visualize data without having to manually enter it into your notebook.
 
-## Video: Drag and Drop! Build a model faster
+-->
 
-<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/4e031cc6aa464a9cb9c88572c0176fe9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
-</div>
+## Notebook Blocks
 
-<br />
+On Decipad everything is a block, that you can combine to present and analyze your data.
 
-## Decipad Blocks
-
-On Decipad everything is a block, that you can combine to present and analyze your data. Here's how you can work with blocks:
+Here's how you can work with blocks:
 
 **Add a Block**:
 
