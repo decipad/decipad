@@ -24,7 +24,7 @@ In addition to manual exports, Decipad also allows you to download previous vers
 1. Go to your workspace.
 2. Hover over the notebook you want to download.
 3. Click the `•••` button.
-4. Select "Download Backups" from the menu.
+4. Select `Version History` from the menu.
 
 A `.zip` file containing several copies with the latest versions of the notebook will be generated for you to download.
 
