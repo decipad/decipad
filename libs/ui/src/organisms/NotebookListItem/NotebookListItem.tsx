@@ -1,11 +1,10 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import format from 'date-fns/format';
 import { FC, useEffect, useState } from 'react';
-import { useDrag, useDragLayer, XYCoord } from 'react-dnd';
+import { XYCoord, useDrag, useDragLayer } from 'react-dnd';
 import { getEmptyImage } from 'react-dnd-html5-backend';
 import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
@@ -26,9 +25,9 @@ import {
   AvailableSwatchColor,
   ColorStatusNames,
   DNDItemTypes,
-  swatchesThemed,
   TColorStatus,
   UserIconKey,
+  swatchesThemed,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
 
@@ -169,20 +168,23 @@ export const NotebookListItem = ({
   const href = notebooks({}).notebook({ notebook: { id, name } }).$;
   const [feStatus, setFeStatus] = useState<TColorStatus>(status);
   const [statusOpen, setStatusOpen] = useState(false);
-  const [{ isDragging }, drag, preview] = useDrag(() => ({
-    type: DNDItemTypes.ICON,
-    item: { id, title: name, icon, color: iconColor },
-    end: (item, monitor) => {
-      const dropResult = monitor.getDropResult<DropResult>();
-      if (item && dropResult) {
-        onMoveToSection(item.id, dropResult.id);
-      }
-    },
-    collect: (monitor) => ({
-      isDragging: !!monitor.isDragging(),
-      handlerId: monitor.getHandlerId(),
+  const [{ isDragging }, drag, preview] = useDrag(
+    () => ({
+      type: DNDItemTypes.ICON,
+      item: { id, title: name, icon, color: iconColor },
+      end: (item, monitor) => {
+        const dropResult = monitor.getDropResult<DropResult>();
+        if (item && dropResult) {
+          onMoveToSection(item.id, dropResult.id);
+        }
+      },
+      collect: (monitor) => ({
+        isDragging: !!monitor.isDragging(),
+        handlerId: monitor.getHandlerId(),
+      }),
     }),
-  }));
+    [id, name, icon, iconColor, onMoveToSection]
+  );
 
   useEffect(() => {
     preview(getEmptyImage(), { captureDraggingState: true });
@@ -201,6 +203,7 @@ export const NotebookListItem = ({
         ref={drag}
         className="dragitem"
         css={[wrapperStyles, isDragging && notebookIconGrabbingStyles]}
+        data-testid="notebook-list-item"
       >
         <Anchor href={href} css={anchorStyles}>
           <NotebookIcon color={iconColor} icon={icon} />
@@ -210,41 +213,39 @@ export const NotebookListItem = ({
           </strong>
           <div css={notebookListTagsStyles}>
             <span css={notebookListInlineTags}>
-              {isFlagEnabled('DASHBOARD_STATUS') ? (
-                <MenuList
-                  root
-                  dropdown
-                  align="end"
-                  side="bottom"
-                  sideOffset={10}
-                  open={statusOpen}
-                  onChangeOpen={setStatusOpen}
-                  trigger={
-                    <div>
-                      <FilterBubbles
-                        description={ColorStatusNames[feStatus]}
-                        iconStyles={css({ transform: 'translateY(1px)' })}
-                        icon={<ColorStatusCircle name={feStatus} />}
-                      />
-                    </div>
-                  }
-                >
-                  {AvailableColorStatus.map((label) => (
-                    <MenuItem
-                      key={label}
-                      icon={<ColorStatusCircle name={label} />}
-                      onSelect={() => {
-                        onChangeStatus(label as TColorStatus);
-                        setFeStatus(label);
-                        setStatusOpen(!statusOpen);
-                      }}
-                      selected={feStatus === label}
-                    >
-                      <span>{ColorStatusNames[label]}</span>
-                    </MenuItem>
-                  ))}
-                </MenuList>
-              ) : null}
+              <MenuList
+                root
+                dropdown
+                align="end"
+                side="bottom"
+                sideOffset={10}
+                open={statusOpen}
+                onChangeOpen={setStatusOpen}
+                trigger={
+                  <div>
+                    <FilterBubbles
+                      description={ColorStatusNames[feStatus]}
+                      iconStyles={css({ transform: 'translateY(1px)' })}
+                      icon={<ColorStatusCircle name={feStatus} />}
+                    />
+                  </div>
+                }
+              >
+                {AvailableColorStatus.map((label) => (
+                  <MenuItem
+                    key={label}
+                    icon={<ColorStatusCircle name={label} />}
+                    onSelect={() => {
+                      onChangeStatus(label as TColorStatus);
+                      setFeStatus(label);
+                      setStatusOpen(!statusOpen);
+                    }}
+                    selected={feStatus === label}
+                  >
+                    <span>{ColorStatusNames[label]}</span>
+                  </MenuItem>
+                ))}
+              </MenuList>
 
               {isPublic ? (
                 <FilterBubbles description="Published" icon={<icons.Globe />} />
@@ -327,13 +328,13 @@ export const NotebookListItem = ({
                 Download
               </MenuItem>
               <MenuItem
-                icon={<icons.Download />}
+                icon={<icons.GitBranch />}
                 onSelect={() => {
                   onExportBackups();
                   toggleActionsOpen();
                 }}
               >
-                Download Backups
+                Version History
               </MenuItem>
               {page?.type === 'archived' ? (
                 <MenuItem

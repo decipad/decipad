@@ -7,7 +7,6 @@ import {
   serializeType,
 } from '@decipad/language';
 import { AnyMapping, timeout } from '@decipad/utils';
-import { setAutoFreeze } from 'immer';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
 import { getExprRef } from '../exprRefs';
@@ -21,8 +20,6 @@ import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 import { ColumnDesc } from './types';
 import { getResultGenerator } from '../utils';
-
-setAutoFreeze(false);
 
 const testProgram = () =>
   getIdentifiedBlocks('A = 0', 'B1 = A + 1', 'C = B1 + 10', 'D = C + 100');
