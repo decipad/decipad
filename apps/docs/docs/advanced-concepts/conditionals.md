@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Conditionals
+# Conditions for Calculations
 
 Conditionals are used to perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with conditionals in Decipad:
 

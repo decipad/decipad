@@ -2,7 +2,7 @@
 sidebar_position: 2
 ---
 
-# Lookups & Filters
+# Table Lookups & Filters
 
 Lookups and filters are powerful techniques for accessing specific data within tables.
 
