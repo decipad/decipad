@@ -4,9 +4,9 @@ hide_table_of_contents: false
 sidebar_class_name: formula-icon
 ---
 
-# Decipad Build-in Formulas
+# Functions List
 
-## Math Formulas
+---
 
 ### Round
 
@@ -19,6 +19,8 @@ The `round()` formula allows you to round a number to a specified number of deci
 - `round(3.145)`
 - `roundup(3.145, 2)`
 
+---
+
 ### Square Root
 
 **Syntax:** `sqrt(Number)`
@@ -26,6 +28,8 @@ The `round()` formula allows you to round a number to a specified number of deci
 The `sqrt()` formula calculates the square root of a given number.
 
 **Example:** `sqrt(9)` gives you the square root of 9, which is 3.
+
+---
 
 ### Absolute Number
 
@@ -37,6 +41,8 @@ The `abs()` formula returns the absolute value of a number, removing the negativ
 
 You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
 
+---
+
 ### Trigonometric Formulas
 
 Decipad supports trigonometric formulas for working with angles and triangles.
@@ -47,6 +53,8 @@ Decipad supports trigonometric formulas for working with angles and triangles.
 
 These trigonometric formulas can be used to calculate distances or angles in various applications.
 
+---
+
 ### Factorial
 
 **Syntax** `factorial(Number)`
@@ -54,6 +62,8 @@ These trigonometric formulas can be used to calculate distances or angles in var
 The `factorial()` formula allows you to compute factorials, which are commonly used in probability calculations.
 
 **Example** `factorial(Number)`
+
+---
 
 ### Natural Logarithm
 
@@ -63,7 +73,7 @@ The `ln()` formula calculates the natural logarithm of a given number.
 
 **Example** `ln(1)`
 
-## Table Formulas
+---
 
 ### Sum Rows
 
@@ -74,13 +84,17 @@ The `ln()` formula calculates the natural logarithm of a given number.
 
 This formula calculates the sum of numbers in a list or table column.
 
+---
+
 #### Sum Rows Where Condition Matches
 
 **Syntax**: `sumif(Table.Column, Table Column Condition)`
 
 This formula calculates the sum of an entire column based on a specified condition.
 
-### Column Averages
+---
+
+### Column Average
 
 **Syntax:**
 
@@ -89,7 +103,9 @@ This formula calculates the sum of an entire column based on a specified conditi
 
 This formula calculates the mean (average) of a list of numbers.
 
-#### Average Rows Where Condition Matches
+---
+
+### Column Average that Meets Condition
 
 **Syntax:**
 
@@ -97,6 +113,8 @@ This formula calculates the mean (average) of a list of numbers.
 - `meanif(Table.Column, Table Column Condition)`
 
 This formula calculates the mean of a list of numbers based on a specified condition.
+
+---
 
 ### Count Rows
 
@@ -106,7 +124,9 @@ This formula counts the number of entries in a list or column.
 
 **Example:** `count(Sales.Entries)`
 
-#### Count rows where condition matches
+---
+
+### Count Rows that Meets Condition
 
 **Syntax:** `countif(Table.Column, Condition)`
 
@@ -114,9 +134,9 @@ This formula counts the number of entries that satisfy a specified condition.
 
 **Example:** `countif(Flights.Passengers > 100)`
 
-### Get First or Last Rows
+---
 
-#### Get First Row
+### Get First Row
 
 **Syntax:** `first(Table.Column)`
 
@@ -124,7 +144,9 @@ This formula extracts the first element from a list.
 
 **Example:** `first(Flights.Seats)`
 
-#### Get Last Row
+---
+
+### Get Last Row
 
 **Syntax:** `last(Table.Column)`
 
@@ -132,9 +154,9 @@ This formula extracts the last element from a list.
 
 **Example:** `last(Flights.Seats)`
 
-### Reorder Table Rows
+---
 
-#### Sort table rows
+### Sort table rows
 
 **Syntax:** `sort(Table.Column)`
 
@@ -148,7 +170,9 @@ The `sortby()` formula lets you reorder table rows based on a specific column.
 
 **Example:** `sortby(Prices, Prices.Discount)`
 
-#### Reverse table rows order
+---
+
+### Reverse table rows order
 
 **Syntax:** `reverse(Table)` or `reverse(Table.Column)`
 
@@ -159,6 +183,8 @@ This formula reverses the order of table rows or the items in a column.
 - `reverse(Purchases)`
 - `everse(Purchases.Dates)`
 
+---
+
 ### Get Column Size
 
 **Syntax:** `len(Table.Column)`
@@ -167,7 +193,9 @@ This formula returns the number of elements in a list.
 
 **Example:** `len(Sales.Entries)`
 
-### Column Max or Min Values
+---
+
+### Column Max Value
 
 **Syntax:** `max(Table.Column)`
 
@@ -175,11 +203,17 @@ This formula returns the maximum value in a list or table column.
 
 **Example:** `max(Prices.Discount) `
 
+---
+
+### Column Min Value
+
 **Syntax:** `min(Table.Column)`
 
 This formula returns the minimum value in a list or table column.
 
 **Example:** `min(Prices.Discount) `
+
+---
 
 ### Get Column Unique Values
 
@@ -189,9 +223,9 @@ This formula generates a new list that contains all the unique elements from the
 
 **Example:** `unique(Sales.ClientsID)`
 
-### Columns Growth and Step Growth
+---
 
-#### Growth
+### Column Growth
 
 **Syntax:** `grow(Initial, Rate, Table.Column)`
 
@@ -199,13 +233,17 @@ This formula calculates the compound growth of an initial value over a sequence 
 
 **Example:** `grow($10k, 5%, Investment.Years)`
 
-#### Step Growth
+---
+
+### Column Step Growth
 
 **Syntax:** `stepgrowth(Table.Column)`
 
 This formula calculates the incremental (or decremental) change between values in a sequence or list.
 
 **Example:** `stepgrowth(SalaryYears.Amount)`
+
+---
 
 ### Combine Columns
 
@@ -218,6 +256,8 @@ This formula joins two lists (of the same type) together, resulting in a new lis
 
 **Example:** `cat(Day1.Sales, Day2.Sales)`
 
+---
+
 ### Combine Tables
 
 **Syntax:**
@@ -229,9 +269,13 @@ This formula combines two tables into a new table.
 
 **Example:** `cat(5$, Day2.Sales)`
 
+---
+
 ### Reference Previous Values
 
 You can reference previous values within a table to perform calculations or comparisons.
+
+---
 
 ### Table Lookups
 
@@ -240,6 +284,8 @@ You can reference previous values within a table to perform calculations or comp
 The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
 
 **Example:** `lookup(Prices, Prices.Discount == 10%)`
+
+---
 
 ### Filter a Table
 
@@ -251,7 +297,7 @@ Using these table formulas, you can efficiently manipulate and analyze data with
 
 **Example** `filter(Prices, Prices.Discount > 20%)`
 
-## Finance Formulas
+---
 
 ### Compound Rate
 
@@ -260,6 +306,8 @@ Using these table formulas, you can efficiently manipulate and analyze data with
 The `compoundrate()` formula calculates the compound rate over a specified number of periods based on a constant rate.
 
 **Example:** `compoundrate(5%, 36 months)`
+
+---
 
 ### Future Value
 
@@ -272,6 +320,8 @@ The `futurevalue()` formula calculates the future value of an investment conside
 
 **Example:** `futurevalue(5%, 36 months, $50k)`
 
+---
+
 ### Net Present Value
 
 **Syntax:**
@@ -282,6 +332,8 @@ The `futurevalue()` formula calculates the future value of an investment conside
 The `netpresentvalue()` formula calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.
 
 **Example:** `netpresentvalue(5%, Table.Column)`
+
+---
 
 ### Payment Amounts
 
@@ -294,7 +346,7 @@ The `paymentamounts()` formula calculates the annual payment amount of a loan co
 
 **Example:** `paymentamounts(3%, 36 months, $10k)`
 
-## Dates Formulas
+---
 
 ### Get Youngest Date from a Column
 
@@ -307,6 +359,8 @@ The `max()` formula retrieves the youngest date from a column.
 - `max([date(2050-Jan-01), date(2025-Jun-01)])`
 - `max(Sales.Dates)`
 
+---
+
 ### Get Oldest Date from a Column
 
 **Syntax:** `min(Column)`
@@ -317,6 +371,8 @@ The `min()` formula retrieves the oldest date from a column.
 
 - `min([date(2050-Jan-01), date(2025-Jun-01)])`
 - `min(Sales.Dates)`
+
+---
 
 ### Check if a Range Contains a Date
 
@@ -329,6 +385,8 @@ The `contains` operator allows you to check if a specific date is within a given
 - `Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
 - `Range contains date(2050-Feb-02 15:30)`
 
+---
+
 ### Get Year, Month, or Day from Date
 
 **Syntax:** `pick(Date, [year/month/day])`
@@ -337,6 +395,8 @@ The `pick()` formula extracts the year, month, or day from a given date.
 
 **Example:** `pick(date(2050-Jan-01), year)`
 
+---
+
 ### Control Date Precision
 
 **Syntax:** `round(Date, [year/month/day])`
@@ -344,3 +404,5 @@ The `pick()` formula extracts the year, month, or day from a given date.
 The `round()` formula allows you to adjust the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
 
 **Example:** `round(date(2050-Jan-01), month)`
+
+---
