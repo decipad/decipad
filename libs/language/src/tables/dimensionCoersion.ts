@@ -7,6 +7,7 @@ import {
   isColumnLike,
   Value,
   RuntimeError,
+  defaultValue,
 } from '../value';
 
 /**
@@ -46,7 +47,10 @@ export const coerceTableColumnIndices = async (
   tableLength?: number
 ): Promise<ColumnLikeValue> => {
   if (!isColumnLike(value)) {
-    return Column.fromValues(repeat(value, tableLength ?? 1));
+    return Column.fromValues(
+      repeat(value, tableLength ?? 1),
+      defaultValue(type)
+    );
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
     return validateLength(
       await dimSwapValues(indexName, type, value),
