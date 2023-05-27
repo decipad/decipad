@@ -1,6 +1,5 @@
-import { produce } from '@decipad/utils';
+import { produce, getInstanceof } from '@decipad/utils';
 import DeciNumber, { N, ZERO } from '@decipad/number';
-import { getInstanceof } from '@decipad/utils';
 import { singular } from 'pluralize';
 import { RuntimeError } from '../../interpreter';
 import { multiplyMultipliers } from '../../utils';
