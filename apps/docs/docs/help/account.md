@@ -1,5 +1,7 @@
 ---
 sidebar_position: 550
+pagination_next: null
+pagination_prev: null
 ---
 
 # Account Settings

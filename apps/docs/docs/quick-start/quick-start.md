@@ -3,6 +3,8 @@ sidebar_position: 3
 hide_table_of_contents: true
 sidebar_class_name: start-icon
 docId: quick-start
+pagination_next: null
+pagination_prev: null
 ---
 
 # Quick Start
