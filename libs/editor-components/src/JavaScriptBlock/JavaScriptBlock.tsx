@@ -1,19 +1,19 @@
-import { ComponentProps, useCallback, useEffect, useState } from 'react';
-import { useDebounce } from 'use-debounce';
 import { javascript } from '@codemirror/lang-javascript';
-import CodeMirror from '@uiw/react-codemirror';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_JS_BLOCK,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { css } from '@emotion/react';
-import { pushResultToComputer } from '@decipad/live-connect';
 import { assertElementType } from '@decipad/editor-utils';
-import { Button, cssVar, DraggableBlock, icons } from '@decipad/ui';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { importFromUnknownJson } from '@decipad/import';
+import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
+import { Button, DraggableBlock, cssVar, icons } from '@decipad/ui';
+import { css } from '@emotion/react';
+import CodeMirror from '@uiw/react-codemirror';
+import { ComponentProps, useCallback, useEffect, useState } from 'react';
+import { useDebounce } from 'use-debounce';
 import { useWorker } from './useWorker';
 
 const codePlaceholder = `const res = await fetch('myapi.com');
@@ -165,7 +165,9 @@ export const JavaScriptBlock: PlateComponent = ({
     setErrorExecution(err.message);
   }, []);
 
-  const worker = useWorker(element.id, [msgStream, errorStream]);
+  const worker = useWorker(element.id, [msgStream, errorStream], {
+    maxWorkerReturn: 1_000_000,
+  });
 
   const runCode = useCallback(() => {
     setStartExecution('Starting...');

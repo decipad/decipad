@@ -133,6 +133,7 @@
     "@udecode/plate-ui-dnd": "20.0.0",
     "@udecode/plate-ui-excalidraw": "20.0.0",
     "@uiw/react-codemirror": "^4.20.2",
+    "@uiw/codemirror-themes": "^4.20.2",
     "@urql/devtools": "2.0.3",
     "@urql/exchange-graphcache": "5.0.1",
     "@xzar90/react-router-hash-link": "6.0.4",
@@ -402,8 +403,8 @@
     "serve-handler": "^6.1.5",
     "tsconfig-paths-webpack-plugin": "4.0.0",
     "typescript": "4.9.4",
-    "worker-loader": "^3.0.8",
     "webpack": "5.83.1",
+    "worker-loader": "^3.0.8",
     "ws": "8.13.0"
   },
   "resolutions": {
