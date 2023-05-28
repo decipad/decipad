@@ -187,7 +187,6 @@ hr {
 }
 
 .menu__list-item.new > .menu__link:after {
-  content: 'pro';
   margin-left: 10px;
   background-color: rgb(193, 250, 107);
   font-size: 0.5rem;

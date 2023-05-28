@@ -1,8 +1,8 @@
 ---
-sidebar_position: 7
+sidebar_position: 2
 ---
 
-# Publish your Notebooks
+# Publish Notebooks
 
 ![Publish](https://user-images.githubusercontent.com/12210180/198083883-9ce40254-d19d-4176-b93d-fa6b4e2565c0.gif)
 
@@ -14,7 +14,7 @@ sidebar_position: 7
 4. To publish any new changes to an already published notebook, click the `Publish New Changes` button.
 5. To make the notebook private again, toggle the `Publish Notebook` switch to the `off` position.
 
-## Hide Blocks from a Readers
+## Hide Blocks from Readers
 
 When you publish your notebook, you can choose to hide specific blocks from readers. This allows you to control the visibility of certain content.
 
