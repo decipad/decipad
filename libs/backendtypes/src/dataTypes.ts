@@ -547,7 +547,6 @@ export interface DataTables extends EnhancedDataTables {
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
-  superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
 }
 
 export type ConcreteRecord =
@@ -621,14 +620,6 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
 export type AllowListRecord = TableRecordBase;
 
 export type SuperAdminUserRecord = TableRecordBase;
-
-export type SuperAdminActionLogRecord = TableRecordBase & {
-  user_id: string;
-  subject: string;
-  action: string;
-  args: string;
-  expiresAt: number;
-};
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {

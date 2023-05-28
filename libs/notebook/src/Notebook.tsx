@@ -19,6 +19,7 @@ import {
 } from '../../react-contexts/src/editor-user-interactions';
 import { InitialSelection } from './InitialSelection';
 import { ExternalDataSourcesProvider } from './ExternalDataSourcesProvider';
+import { NotebookLogs } from './NotebookLogs';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -223,6 +224,7 @@ export const Notebook: FC<NotebookProps> = (props) => {
           onAttached={onAttached}
         />
         <InsideNotebookState {...rest} />
+        <NotebookLogs />
       </EditorPasteInteractionMenuProvider>
     </EditorUserInteractionsProvider>
   );
