@@ -37,7 +37,7 @@ Let's consider a scenario where we have a condition `Item > $200` . We want to d
 
 In this example, the condition `Item > $200` is evaluated. If it is `true`, the value "Overpriced" is returned; otherwise, the value "Underpriced" is returned. It's important to ensure that the expressions in the "then" and "else" parts return the same data type. Mixing different types can lead to errors.
 
-## Add Verification Conditions
+## Verification Conditions
 
 **Syntax:** `assert([Condition])`
 
@@ -47,7 +47,7 @@ To ensure that certain conditions are met on your notebook, you can use the `ass
 
 If `Sales < $0` an error will be generated, highlighting any discrepancy on your notebook.
 
-## Check Multiple Conditions
+## Checking Multiple Conditions
 
 The `match{}` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions. This statement only works on Advanced Formulas.
 
@@ -78,7 +78,7 @@ Bonus = match {
 
 In this example, the `Bonus` variable will be assigned the value of 2% because the value of `Performance` matches the condition "Exceeds". The `match()` statement allows us to specify different conditions and their corresponding results or calculations.
 
-## Calculate Tiers
+## Calculating Tiers
 
 Tiers allow you to slice a number into different levels and perform calculations on each tier. It simplifies complex scenarios such as tiered sales commission structures or progressive tax systems. This statement only works on Advanced Formulas.
 
