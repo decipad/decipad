@@ -51,8 +51,8 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type, value }) =>
       type.kind === 'anything' ||
       type.kind === 'nothing' ||
-      (type.kind !== 'type-error' && value == null) ||
-      value === Result.Unknown,
+      (type.kind !== 'type-error' &&
+        (value == null || value === Result.Unknown)),
   },
   {
     component: NumberResult,
