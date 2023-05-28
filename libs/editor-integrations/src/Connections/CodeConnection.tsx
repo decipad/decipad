@@ -1,4 +1,5 @@
 import { javascript } from '@codemirror/lang-javascript';
+import { codePlaceholder } from '@decipad/editor-utils';
 import { importFromUnknownJson } from '@decipad/import';
 import {
   ExecutionContext,
@@ -21,9 +22,7 @@ import {
 } from 'react';
 import { ConnectionProps } from './Connection';
 
-const codePlaceholder = `const res = await fetch('myapi.com');
-const data = await res.json();
-return data;`;
+const thisCodePlaceholder = codePlaceholder();
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const codeStore = useCodeConnectionStore();
@@ -94,7 +93,8 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       // in here we should fail on timeout?
       // also users might pay for longer executions
       setStartExecution('Starting...');
-      worker?.execute(codeStore.code);
+      // first execution might not have any change (template)
+      worker?.execute(codeStore.code || thisCodePlaceholder);
     } catch (err) {
       console.error(err);
       onExecute({ status: 'error', err });
@@ -117,7 +117,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   return (
     <div css={mainStyles}>
       <CodeMirror
-        value={codeStore.code || codePlaceholder}
+        value={codeStore.code || thisCodePlaceholder}
         height="275px"
         extensions={[javascript()]}
         onChange={handleCode}
