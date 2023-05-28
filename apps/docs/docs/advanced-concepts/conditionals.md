@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Calculation Conditions
+# Conditions
 
 Perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with calculation conditions in Decipad:
 
