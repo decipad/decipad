@@ -188,21 +188,17 @@ hr {
 
 .menu__list-item.new > .menu__link:after {
   content: 'pro';
-  margin-left: 5px;
-  background-color: var(--ifm-color-primary);
-  color: white;
-  text-transform: uppercase;
-  font-size: 10px;
-  font-weight: 900;
+  margin-left: 10px;
+  background-color: rgb(193, 250, 107);
+  font-size: 0.5rem;
   padding: 2px 4px;
-  border-radius: 4px;
+  border-radius: 6px;
 }
 
 .menu__list-item.new > .menu__link:after {
   content: 'new';
-  background-color: rgba(255, 255, 255, 0);
+  background-color: rgb(193, 250, 107);
   color: var(--ifm-color-primary);
-  border: 1.5px solid var(--ifm-color-primary);
 }
 
 /*.item1 .menu__list-item-collapsible a:first-of-type::before {
