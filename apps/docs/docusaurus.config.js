@@ -103,21 +103,20 @@ const config = {
         },
         items: [
           {
-            type: 'doc',
-            docId: 'get-started-with-decipad',
+            to: 'quick-start',
             position: 'left',
-            label: 'Getting started',
+            label: 'Quick Start',
+            docId: 'quick-start',
+          },
+          {
+            to: 'gallery',
+            position: 'left',
+            label: 'Templates',
           },
           {
             to: 'videos',
             position: 'left',
             label: 'Videos',
-          },
-          {
-            type: 'doc',
-            docId: 'gallery',
-            position: 'left',
-            label: 'Templates',
           },
           {
             to: 'help',
@@ -144,7 +143,7 @@ const config = {
             items: [
               {
                 label: 'Getting Started',
-                to: '/docs/get-started-with-decipad',
+                to: '/docs/quick-start',
               },
               {
                 label: 'Create a Notebook',

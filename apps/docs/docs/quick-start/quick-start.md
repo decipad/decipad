@@ -2,9 +2,10 @@
 sidebar_position: 3
 hide_table_of_contents: true
 sidebar_class_name: start-icon
+docId: quick-start
 ---
 
-# Getting Started
+# Quick Start
 
 Decipad is an interactive notebook that helps everyone tell stories using data.
 
