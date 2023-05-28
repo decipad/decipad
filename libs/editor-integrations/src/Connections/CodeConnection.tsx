@@ -118,7 +118,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     <div css={mainStyles}>
       <CodeMirror
         value={codeStore.code || thisCodePlaceholder}
-        height="275px"
+        height="285px"
         extensions={[javascript()]}
         onChange={handleCode}
         theme={theme}
