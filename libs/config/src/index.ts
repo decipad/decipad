@@ -14,6 +14,28 @@ function valueOrDefault(
   return value;
 }
 
+export const codePlaceholders = [
+  `// list names of 20 pokemons
+const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=20');
+const data = await res.json();
+return data.results.map((pokemon) => pokemon.name);`,
+  `// a fact about your birthyear
+const year = "1985"
+return await fetch(\`http://numbersapi.com/\${year}/year\`);
+`,
+  `// list all dogs
+const res = await fetch('https://dog.ceo/api/breeds/list/all');
+const data = await res.json();
+const message = data.message;
+const dogsNoSubsbreeds = Object.keys(message).map((breed) => {
+  return {
+    name: breed,
+    hasBreeds: message[breed].lenght > 0
+  }
+}).filter((breed) => !breed.hasBreeds)
+return dogsNoSubsbreeds;`,
+];
+
 function env(name: SupportedEnvKey): string {
   // we make a big dumb switch here so that esbuild can replace the process.env.* lookups with the actual values:
   switch (name) {
@@ -205,4 +227,8 @@ export function discord() {
     publicKey: Buffer.from(env('DISCORD_PUBLIC_KEY'), 'hex'),
     appId: env('DISCORD_APP_ID'),
   };
+}
+
+export function codePlaceholder() {
+  return codePlaceholders[Math.floor(Math.random() * codePlaceholders.length)];
 }
