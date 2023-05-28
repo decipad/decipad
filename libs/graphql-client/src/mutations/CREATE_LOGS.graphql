@@ -1,0 +1,3 @@
+mutation CreateLogs($resource ) {
+  createLogs(id: $id, pad: { archived: true })
+}
