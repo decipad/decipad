@@ -2,15 +2,26 @@
 sidebar_position: 1
 ---
 
-# Conditions for Calculations
+# Calculation Conditions
 
-Conditionals are used to perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with conditionals in Decipad:
+Perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with calculation conditions in Decipad:
 
-1. **Booleans** : Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code. Booleans can also be the result of a comparison or logical operation.
+- **Booleans** : Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code. Booleans can also be the result of a comparison or logical operation.
 
-2. **Comparison Operators**: Comparison operators allow you to compare values and return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include `>`, `<`, `>=`, `<=`, `==`, and `!=`. For a `Price = $200` the condition `Price > $100` is true, but it `Price`changes to `$300` the condition is false.
+- **Comparison Operators**: Comparison operators allow you to compare values and return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include:
 
-3. **Logical Operators**: Logical operators enable you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true. <br/> **Example:** `TotalSales < $500 and Discount > 5%`.
+  - greater than `>`
+  - less than `<`
+  - greater or equal than `>=`
+  - less or equal than `<=`
+  - equal to`==`
+  - different to`!=`
+
+  **Example:** For a `Price = $200` the condition `Price > $100` is true, however, if `Price` is `$300` the condition is false.
+
+- **Logical Operators**: Logical operators enable you to combine and manipulate boolean values. The `not` operator negates a boolean value, `and` returns `true` if both operands are true, and `or` returns `true` if at least one operand is true.
+
+  **Example:** `TotalSales < $500 and Discount > 5%`.
 
 ## If-Then-Else Conditions
 
