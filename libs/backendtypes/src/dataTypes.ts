@@ -484,6 +484,7 @@ export interface ExternalKeyRecord extends TableRecordBase {
 
 export interface LogRecord extends TableRecordBase {
   resource: string;
+  seq: string;
   user_id: string;
   content: string;
   expiresAt: number;

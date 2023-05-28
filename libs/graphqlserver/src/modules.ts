@@ -15,7 +15,7 @@ import share from './share';
 import tags from './tags';
 import users from './users';
 import workspaces from './workspaces';
-import logs from './logs';
+import logs from './logs-module';
 
 type GraphqlModule = {
   typedefs: DocumentNode;
