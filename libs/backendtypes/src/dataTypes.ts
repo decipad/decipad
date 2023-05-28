@@ -482,6 +482,13 @@ export interface ExternalKeyRecord extends TableRecordBase {
   provider: ExternalDataSourceProvider;
 }
 
+export interface LogRecord extends TableRecordBase {
+  resource: string;
+  user_id: string;
+  content: string;
+  expiresAt: number;
+}
+
 export interface DataTable<T extends TableRecordBase> {
   delete(
     key: TableRecordIdentifier | (TableRecordIdentifier & { seq: string }),
@@ -547,6 +554,7 @@ export interface DataTables extends EnhancedDataTables {
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
+  logs: DataTable<LogRecord>;
 }
 
 export type ConcreteRecord =
@@ -568,7 +576,8 @@ export type ConcreteRecord =
   | SubscriptionRecord
   | DocSyncRecord
   | DocSyncUpdateRecord
-  | DocSyncSnapshotRecord;
+  | DocSyncSnapshotRecord
+  | LogRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
