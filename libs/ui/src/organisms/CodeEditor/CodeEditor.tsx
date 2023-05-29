@@ -17,13 +17,16 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useState,
 } from 'react';
-import { Code } from '../../icons';
+import { Tooltip } from '../../atoms';
+import { Code, Copy } from '../../icons';
 import {
   codeLog,
   cssVar,
   deciCodeThemeDark,
   deciCodeThemeLight,
+  setCssVar,
 } from '../../primitives';
 
 interface CodeEditorProps {
@@ -63,64 +66,97 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
     return isDarkMode ? deciCodeThemeDark : deciCodeThemeLight;
   }, [isDarkMode]);
 
+  const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
+
   return (
-    <div css={mainStyles}>
-      <CodeMirror
-        value={codeStore.code}
-        height="285px"
-        extensions={[javascript()]}
-        onChange={handleCode}
-        theme={theme}
-        basicSetup={{
-          autocompletion: false,
-          highlightActiveLineGutter: false,
-          highlightActiveLine: false,
-        }}
-      />
-      <div css={outputWrapperStyles}>
-        <div
-          css={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: '4px',
-          }}
-        >
-          <div css={{ display: 'flex', alignItems: 'center' }}>
-            <div css={iconWrapper}>
-              <Code />
+    <>
+      <div css={copyPasteWrapperStyle}>
+        <Tooltip
+          variant="small"
+          open={userCopyPastedCode}
+          trigger={
+            <div
+              css={copyPasteButtonStyle}
+              onClick={() => {
+                navigator.clipboard.writeText(codeStore.code);
+                setUserCopyPastedCode(true);
+                setTimeout(() => setUserCopyPastedCode(false), 1000);
+              }}
+            >
+              <Copy />
             </div>
-            Output
-          </div>
-        </div>
-        {log.map((logEntry) => (
-          <>
-            {logEntry.status === 'run' && (
-              <div css={outputStyles}>
-                <span css={successExecutionStyles}>&#9989;</span> Running
-              </div>
-            )}
-            {logEntry.status === 'error' && (
-              <div css={outputStyles}>
-                <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
-                {logEntry.err.toString()}
-              </div>
-            )}
-            {logEntry.status === 'success' && (
-              <div css={outputStyles}>
-                <span css={successExecutionStyles}>&#9989;</span> Code has
-                successful run!
-              </div>
-            )}
-            {logEntry.status === 'warning' && (
-              <div css={outputStyles}>
-                <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
-                {logEntry.err.toString()}
-              </div>
-            )}
-          </>
-        ))}
+          }
+        >
+          <p>Copied!</p>
+        </Tooltip>
       </div>
-    </div>
+
+      <div css={mainStyles}>
+        <CodeMirror
+          value={codeStore.code}
+          height="285px"
+          extensions={[javascript()]}
+          onChange={handleCode}
+          theme={theme}
+          basicSetup={{
+            autocompletion: false,
+            highlightActiveLineGutter: false,
+            highlightActiveLine: false,
+          }}
+        />
+        <div css={outputWrapperStyles}>
+          <div
+            css={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '4px',
+            }}
+          >
+            <div
+              css={{
+                display: 'flex',
+                left: -2,
+                position: 'relative',
+                alignItems: 'center',
+                marginBottom: 4,
+              }}
+            >
+              <div css={iconWrapper}>
+                <Code />
+              </div>
+              Output
+            </div>
+          </div>
+          {log.map((logEntry) => (
+            <>
+              {logEntry.status === 'run' && (
+                <div css={outputStyles}>
+                  <span css={successExecutionStyles}>&#9989;</span> Running
+                </div>
+              )}
+              {logEntry.status === 'error' && (
+                <div css={outputStyles}>
+                  <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
+                  {logEntry.err.toString()}
+                </div>
+              )}
+              {logEntry.status === 'success' && (
+                <div css={outputStyles}>
+                  <span css={successExecutionStyles}>&#9989;</span> Code has
+                  successful run!
+                </div>
+              )}
+              {logEntry.status === 'warning' && (
+                <div css={outputStyles}>
+                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
+                  {logEntry.err.toString()}
+                </div>
+              )}
+            </>
+          ))}
+        </div>
+      </div>
+    </>
   );
 };
 
@@ -166,4 +202,25 @@ const warningExecutionStyles = css({
 const outputErrorLabel = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('errorColor')}`,
+});
+
+const copyPasteWrapperStyle = css({
+  height: 20,
+  width: 20,
+  borderRadius: 4,
+  position: 'absolute',
+  top: 150,
+  right: 45,
+  backgroundColor: cssVar('backgroundColor'),
+  zIndex: 13,
+  cursor: 'pointer',
+  ':hover': {
+    backgroundColor: cssVar('tintedBackgroundColor'),
+    outline: `solid 1px ${cssVar('strongHighlightColor')}`,
+  },
+});
+const copyPasteButtonStyle = css({
+  width: 20,
+  height: 20,
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
 });

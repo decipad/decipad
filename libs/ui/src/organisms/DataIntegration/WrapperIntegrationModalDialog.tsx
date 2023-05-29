@@ -1,4 +1,4 @@
-import { ExecutionContext } from '@decipad/react-contexts';
+import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useContext } from 'react';
@@ -43,7 +43,9 @@ export const WrapperIntegrationModalDialog: FC<
   onTabClick = noop,
   children,
 }) => {
-  const { onExecute, info } = useContext(ExecutionContext);
+  const { onExecute } = useContext(ExecutionContext);
+  const connectionStore = useConnectionStore();
+  const hasDataPreview = !!connectionStore.resultPreview;
 
   const tabs = (
     <Tabs variant>
@@ -109,7 +111,9 @@ export const WrapperIntegrationModalDialog: FC<
           <div css={connectStyles}>
             <Button
               type="primary"
-              disabled={isConnectDisabled}
+              disabled={
+                isConnectDisabled || (tabStage === 'connect' && !hasDataPreview)
+              }
               onClick={onConnect}
             >
               Continue
