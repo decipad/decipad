@@ -1,7 +1,9 @@
 import { FC } from 'react';
 import { createPortal } from 'react-dom';
 import { StatsPopup } from '@decipad/ui';
+import { useEditorStats } from './editorStatsStore';
 
 export const EditorStats: FC = () => {
-  return createPortal(<StatsPopup />, document.body);
+  const stats = useEditorStats();
+  return createPortal(<StatsPopup {...stats} />, document.body);
 };

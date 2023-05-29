@@ -3,6 +3,7 @@ import { Computer, ProgramBlock } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import { debounce } from 'lodash';
 import { findNode, getNode, isElement } from '@udecode/plate';
+import { editorStatsStore } from '@decipad/editor-stats';
 import { affectedBlocks } from './affectedBlocks';
 import { allBlockIds } from './allBlockIds';
 
@@ -51,7 +52,11 @@ export const withUpdateComputerOverride =
       for (const update of programUpdates) {
         programCache.set(update.id, update);
       }
+      const start = Date.now();
       computer.pushCompute({ program: Array.from(programCache.values()) });
+      const elapsed = Date.now() - start;
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      editorStatsStore.getState().pushComputeRequest(elapsed);
     };
 
     let computing: Promise<void> | undefined;
