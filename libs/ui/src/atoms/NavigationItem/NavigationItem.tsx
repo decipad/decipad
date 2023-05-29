@@ -224,6 +224,7 @@ const leftSideStyles = css(p14Regular, {
   whiteSpace: 'nowrap',
   alignItems: 'center',
   gap: '10px',
+  width: '100%',
 });
 
 const iconStylez = css(

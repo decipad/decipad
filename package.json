@@ -92,6 +92,7 @@
     "@graphql-codegen/cli": "^3.3.1",
     "@graphql-tools/schema": "9.0.4",
     "@hapi/boom": "10.0.0",
+    "@headwayapp/react-widget": "^0.0.4",
     "@mixer/postmessage-rpc": "1.1.4",
     "@playwright/test": "^1.32.0",
     "@radix-ui/react-dialog": "^1.0.3",
@@ -263,6 +264,7 @@
     "zustand": "4.3.1"
   },
   "devDependencies": {
+    "@apollo/server": "4.0.0",
     "@architect/deploy": "4.5.1",
     "@architect/inventory": "3.5.3",
     "@architect/sandbox": "5.5.0",
@@ -342,7 +344,6 @@
     "@types/webpack": "5.28.0",
     "@typescript-eslint/eslint-plugin": "5.59.6",
     "@typescript-eslint/parser": "5.59.5",
-    "@apollo/server": "4.0.0",
     "ascii-table": "^0.0.9",
     "babel-jest": "27.5.1",
     "babel-loader": "8.3.0",
