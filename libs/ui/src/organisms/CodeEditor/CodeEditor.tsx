@@ -56,7 +56,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
 
   useEffect(() => {
     if (info.status !== 'unset') {
-      setLog((logEntries: TExecution<boolean>[]) => [info, ...logEntries]);
+      setLog((logEntries: TExecution<boolean>[]) => [...logEntries, info]);
     }
   }, [info, info.status, setLog]);
 
@@ -127,32 +127,32 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
               Output
             </div>
           </div>
-          {log.map((logEntry) => (
-            <>
+          {log.map((logEntry, i) => (
+            <div css={outputStyles} key={`log-line-${i}`}>
               {logEntry.status === 'run' && (
-                <div css={outputStyles}>
-                  <span css={successExecutionStyles}>&#9989;</span> Running
-                </div>
+                <>
+                  <span css={runExecutionStyles}>&#8505;&#65039;</span> Running
+                </>
               )}
               {logEntry.status === 'error' && (
-                <div css={outputStyles}>
+                <>
                   <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
                   {logEntry.err.toString()}
-                </div>
+                </>
               )}
               {logEntry.status === 'success' && (
-                <div css={outputStyles}>
-                  <span css={successExecutionStyles}>&#9989;</span> Code has
-                  successful run!
-                </div>
+                <>
+                  <span css={successExecutionStyles}>&#9989;</span> Code
+                  successfully run!
+                </>
               )}
               {logEntry.status === 'warning' && (
-                <div css={outputStyles}>
+                <>
                   <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
                   {logEntry.err.toString()}
-                </div>
+                </>
               )}
-            </>
+            </div>
           ))}
         </div>
       </div>
@@ -197,6 +197,11 @@ const successExecutionStyles = css({
 const warningExecutionStyles = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('toastWarning')}`,
+});
+
+const runExecutionStyles = css({
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
 });
 
 const outputErrorLabel = css({
