@@ -31,12 +31,3 @@ When you publish your notebook, you can choose to hide specific blocks from read
 2. Click the `⸬` button that appears on the left of the block.
 3. Select `Show to reader` from the options.
    - The hidden icon will disappear, and the block will be visible to the reader.
-
-<br />
-
----
-
-# Continue Exploring:
-
-- [Hide notebook blocks from readers](/docs/share/publish#hide-blocks-from-a-readers)
-- [Add widgets readers can explore](/docs/quick-start/widgets)

@@ -35,13 +35,3 @@ There are two roles you can assign to your teammate:
 1. Go to your workspace.
 2. Select `Shared with me` on the left.
    Alternatively, you can click the link we send to your email each time someone shares a notebook with you.
-
-<br/>
-
----
-
-# Continue Exploring:
-
-- [Publish your Notebooks](/docs/share/publish)
-- [Hide notebook blocks from readers](/docs/share/publish#hide-blocks-from-a-readers)
-- [Add widgets readers can explore](/docs/quick-start/widgets)
