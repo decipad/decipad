@@ -5,24 +5,33 @@ import { requireUser } from '../authorization';
 
 const EXPIRATION_TIME_SECONDS = 15 * 24 * 60 * 60;
 
+interface LogEntry {
+  source: string;
+  createdAt: Date | string;
+  content: string;
+}
+
 const resolvers = {
   Mutation: {
     async createLogs(
       _: unknown,
-      input: { resource: string; content: string[] },
+      args: { input: { resource: string; entries: LogEntry[] } },
       context: GraphqlContext
     ) {
       const user = requireUser(context);
       const data = await tables();
       const expiresAt = timestamp() + EXPIRATION_TIME_SECONDS;
-      for (const log of input.content) {
+      const { input } = args;
+      for (const log of input.entries) {
         // eslint-disable-next-line no-await-in-loop
-        await data.logs.create({
+        await data.logs.put({
           resource: input.resource,
           seq: `${Date.now()}:${nanoid()}`,
           id: nanoid(),
+          createdAt: timestamp(new Date(log.createdAt)),
+          source: log.source,
           user_id: user.id,
-          content: log,
+          content: log.content,
           expiresAt,
         });
       }

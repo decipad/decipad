@@ -215,16 +215,17 @@ const InsideNotebookState = ({
 
 export const Notebook: FC<NotebookProps> = (props) => {
   const { getAttachmentForm, onAttached, ...rest } = props;
+  const { notebookId } = rest;
   return (
     <EditorUserInteractionsProvider>
       <EditorPasteInteractionMenuProvider>
         <EditorAttachmentsHandler
-          notebookId={rest.notebookId}
+          notebookId={notebookId}
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
         <InsideNotebookState {...rest} />
-        <NotebookLogs />
+        <NotebookLogs notebookId={notebookId} />
       </EditorPasteInteractionMenuProvider>
     </EditorUserInteractionsProvider>
   );

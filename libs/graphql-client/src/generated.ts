@@ -101,8 +101,14 @@ export type KeyValue = {
   value: Scalars['String'];
 };
 
+export type LogEntry = {
+  content: Scalars['String'];
+  createdAt: Scalars['DateTime'];
+  source: Scalars['String'];
+};
+
 export type LogInput = {
-  content: Array<Scalars['String']>;
+  entries: Array<LogEntry>;
   resource: Scalars['String'];
 };
 
@@ -838,6 +844,14 @@ export type CreateExternalDataSourceMutationVariables = Exact<{
 
 export type CreateExternalDataSourceMutation = { __typename?: 'Mutation', createExternalDataSource?: { __typename?: 'ExternalDataSource', id: string, name: string, padId: string, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> } | null };
 
+export type CreateLogsMutationVariables = Exact<{
+  resource: Scalars['String'];
+  entries: Array<LogEntry> | LogEntry;
+}>;
+
+
+export type CreateLogsMutation = { __typename?: 'Mutation', createLogs?: boolean | null };
+
 export type CreateNotebookMutationVariables = Exact<{
   workspaceId: Scalars['ID'];
   name: Scalars['String'];
@@ -1319,6 +1333,15 @@ export const CreateExternalDataSourceDocument = gql`
 
 export function useCreateExternalDataSourceMutation() {
   return Urql.useMutation<CreateExternalDataSourceMutation, CreateExternalDataSourceMutationVariables>(CreateExternalDataSourceDocument);
+};
+export const CreateLogsDocument = gql`
+    mutation CreateLogs($resource: String!, $entries: [LogEntry!]!) {
+  createLogs(input: {resource: $resource, entries: $entries})
+}
+    `;
+
+export function useCreateLogsMutation() {
+  return Urql.useMutation<CreateLogsMutation, CreateLogsMutationVariables>(CreateLogsDocument);
 };
 export const CreateNotebookDocument = gql`
     mutation CreateNotebook($workspaceId: ID!, $name: String!, $sectionId: ID) {

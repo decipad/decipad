@@ -35,6 +35,7 @@ any /api/externaldatasources/db/:id/data
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export
+get /api/pads/:padid/logs
 get /api/pads/:padid/backups/export
 get /api/pads/:padid
 post /api/discord
