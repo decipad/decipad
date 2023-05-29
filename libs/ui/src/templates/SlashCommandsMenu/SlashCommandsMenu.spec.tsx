@@ -77,17 +77,27 @@ it('focuses menuitems using tab and shift+tab', async () => {
 });
 
 describe('search', () => {
-  it("doesn't search by description", () => {
-    const { queryAllByRole } = render(<SlashCommandsMenu search="secondary" />);
+  it('filters out non-matching groups and items', () => {
+    const { getByText, getAllByRole } = render(
+      <SlashCommandsMenu search="secondary" />
+    );
 
-    expect(queryAllByRole('menuitem')).toHaveLength(0);
+    expect(getAllByRole('group')).toHaveLength(1);
+    expect(getAllByRole('menuitem')).toHaveLength(1);
+
+    expect(getByText(/secondary.+heading/i)).toBeInTheDocument();
   });
 
-  it("doesn't search by group", () => {
-    const { queryAllByRole } = render(<SlashCommandsMenu search="text" />);
+  it('shows all group items if the group matches', () => {
+    const { getByText, getAllByRole } = render(
+      <SlashCommandsMenu search="text" />
+    );
 
-    expect(queryAllByRole('group')).toHaveLength(0);
-    expect(queryAllByRole('menuitem')).toHaveLength(0);
+    expect(getAllByRole('group')).toHaveLength(1);
+    expect(getAllByRole('menuitem')).toHaveLength(3);
+
+    expect(getByText(/main.+heading/i)).toBeInTheDocument();
+    expect(getByText(/secondary.+heading/i)).toBeInTheDocument();
   });
 
   it('affects arrow key selection', async () => {

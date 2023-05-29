@@ -33,12 +33,12 @@ const dataItems = () => [
     description: 'Create a number',
     icon: <Value />,
     enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
-    extraSearchTerms: ['number', 'input'],
+    extraSearchTerms: ['john', 'number', 'input'],
   },
   {
     command: 'structured-code-line',
     title: 'Formula',
-    description: 'Create a calculation',
+    description: 'Establish relationships between numbers using basic formulas',
     icon: <FormulaSlash />,
     enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
     extraSearchTerms: ['formula', 'calculation'],
@@ -46,7 +46,7 @@ const dataItems = () => [
   {
     command: 'calculation-block',
     title: 'Advanced formula',
-    description: 'Combine formulas',
+    description: "Derive insights using Decipad's full language capabilities",
     icon: <Calculations />,
     enabled: true,
     extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
@@ -54,7 +54,8 @@ const dataItems = () => [
   {
     command: 'table',
     title: 'Table',
-    description: 'Create a table to input data',
+    description:
+      'Organize data in a table. Input data into models using table format',
     icon: <TableSlash />,
     enabled: true,
     extraSearchTerms: [],
@@ -62,7 +63,7 @@ const dataItems = () => [
   {
     command: 'data-mapping',
     title: 'Data Mapping',
-    description: 'Map data into variables',
+    description: 'Turns a source of data into a transformed version',
     icon: <TableSlash />,
     enabled: isFlagEnabled('DATA_MAPPINGS'),
     extraSearchTerms: [],
@@ -116,7 +117,7 @@ const groups = () => [
       {
         command: 'data-view',
         title: 'Data view',
-        description: 'Pivot table data',
+        description: 'Pivot table for data analysis, filtering, and grouping',
         icon: <DataView />,
         enabled: true,
         extraSearchTerms: [
@@ -157,7 +158,7 @@ const groups = () => [
       {
         command: 'area-chart',
         title: 'Area Chart',
-        description: 'Visualize data on an area chart',
+        description: 'Visualize data on an areea chart',
         icon: <AreaChartSlash />,
         enabled: true,
         extraSearchTerms: ['chart', 'visualisation', 'plot', 'area plot'],
@@ -178,23 +179,23 @@ const groups = () => [
       {
         command: 'input',
         title: 'Input',
-        description: 'Define values others can update',
+        description: 'Enter a value that others can interact with',
         icon: <Input />,
         enabled: true,
-        extraSearchTerms: ['input'],
+        extraSearchTerms: ['input', 'number', 'units', 'string'],
       },
       {
         command: 'toggle',
         title: 'Toggle',
-        description: 'Define a switcher for booleans',
+        description: 'Choose between yes/no options using a switch',
         icon: <Toggle />,
         enabled: true,
-        extraSearchTerms: ['switch', 'toggle', 'boolean'],
+        extraSearchTerms: ['switch', 'toggle', 'boolean', 'yes', 'no'],
       },
       {
         command: 'datepicker',
         title: 'Date',
-        description: 'Define a data picker',
+        description: 'Pick a date from a calendar',
         icon: <DatePicker />,
         enabled: true,
         extraSearchTerms: ['input', 'date', 'calendar', 'pick'],
@@ -202,15 +203,15 @@ const groups = () => [
       {
         command: 'slider',
         title: 'Slider',
-        description: 'Define a slider others can update',
+        description: 'Slide to adjust a number and share it with others',
         icon: <Slider />,
         enabled: true,
-        extraSearchTerms: ['input', 'slider'],
+        extraSearchTerms: ['input', 'number', 'slider', 'adjust'],
       },
       {
         command: 'display',
         title: 'Result',
-        description: 'Highlight a result',
+        description: 'Highlight important results in a story',
         icon: <Result />,
         enabled: true,
         extraSearchTerms: ['display', 'result', 'show'],
@@ -218,7 +219,7 @@ const groups = () => [
       {
         command: 'dropdown',
         title: 'Dropdown',
-        description: 'Define pre-selected options',
+        description: 'Choose from a list of specified options',
         icon: <Dropdown />,
         enabled: true,
         extraSearchTerms: ['dropdown', 'list', 'select', 'options'],
@@ -234,7 +235,7 @@ const groups = () => [
         description: 'Main text heading',
         icon: <Heading1 />,
         enabled: true,
-        extraSearchTerms: ['h1', '#'],
+        extraSearchTerms: ['h1'],
       },
       {
         command: 'heading2',
@@ -242,7 +243,7 @@ const groups = () => [
         description: 'Secondary text heading',
         icon: <Heading2 />,
         enabled: true,
-        extraSearchTerms: ['h2', '##'],
+        extraSearchTerms: ['h2'],
       },
       {
         command: 'callout',
@@ -250,7 +251,7 @@ const groups = () => [
         description: 'Grabs the readers attention',
         icon: <Callout />,
         enabled: true,
-        extraSearchTerms: ['highlight', 'hero'],
+        extraSearchTerms: ['highlight', 'pop', 'hero'],
       },
       {
         command: 'blockquote',

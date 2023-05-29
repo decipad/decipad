@@ -25,7 +25,7 @@ export const InlineMenuGroup = ({
   children,
 }: InlineMenuGroupProps): ReturnType<FC> => {
   return (
-    <div role="group" css={{ minWidth: '270px' }}>
+    <div role="group">
       {title && <div css={titleStyles}>{title}</div>}
       <div css={itemsStyles}>
         {Children.map(children, (child) => {
