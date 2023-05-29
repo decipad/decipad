@@ -1,12 +1,12 @@
 import { createContext, FC, ReactNode } from 'react';
-import { Subject } from 'rxjs';
+import { Observable } from 'rxjs';
 
-export const EditorChangeContext = createContext<Subject<undefined>>(
-  new Subject<undefined>()
+export const EditorChangeContext = createContext<Observable<undefined>>(
+  new Observable<undefined>()
 );
 export const EditorChangeContextProvider: FC<{
   children?: ReactNode;
-  changeSubject: Subject<undefined>;
+  changeSubject: Observable<undefined>;
 }> = ({ children, changeSubject }) => {
   return (
     <EditorChangeContext.Provider value={changeSubject}>
