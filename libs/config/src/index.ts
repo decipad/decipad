@@ -53,6 +53,11 @@ const allRates = Object.keys(rates).map((rateName) => {
 return allRates;`,
   `// get a cat image
 return await fetch('https://http.cat/404');`,
+  `// what country are you in
+const result = await fetch('https://jsonip.com/');
+const ipInfo = await result.json();
+const country = ipInfo.country;
+return country;`,
 ];
 
 function env(name: SupportedEnvKey): string {

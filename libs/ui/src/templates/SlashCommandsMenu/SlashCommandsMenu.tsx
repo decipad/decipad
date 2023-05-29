@@ -103,6 +103,8 @@ const groups = () => [
                 'web',
                 'google sheets',
                 'gsheets',
+                'js',
+                'javascript',
                 'sheets',
                 'integrations',
               ],
