@@ -12,6 +12,7 @@ import {
 import { useToast } from '@decipad/toast';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
+import { EditorStats } from '@decipad/editor-stats';
 import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 import {
   EditorUserInteractionsProvider,
@@ -223,6 +224,7 @@ export const Notebook: FC<NotebookProps> = (props) => {
           onAttached={onAttached}
         />
         <InsideNotebookState {...rest} />
+        <EditorStats />
       </EditorPasteInteractionMenuProvider>
     </EditorUserInteractionsProvider>
   );
