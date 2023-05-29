@@ -20,6 +20,7 @@ import {
 } from 'react';
 import { Code } from '../../icons';
 import {
+  codeLog,
   cssVar,
   deciCodeThemeDark,
   deciCodeThemeLight,
@@ -96,15 +97,19 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
             {logEntry.status === 'run' && <div css={outputStyles}>Started</div>}
             {logEntry.status === 'error' && (
               <div css={outputStyles}>
-                <span css={outputErrorLabel}>[Error] </span>
+                <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
                 {logEntry.err.toString()}
               </div>
             )}
             {logEntry.status === 'success' && (
-              <div css={[outputStyles, successExecutionStyles]}>Completed</div>
+              <div css={outputStyles}>
+                <span css={successExecutionStyles}>&#9989;</span> Code has
+                successful run!
+              </div>
             )}
             {logEntry.status === 'warning' && (
-              <div css={[outputStyles, warningExecutionStyles]}>
+              <div css={outputStyles}>
+                <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
                 {logEntry.err.toString()}
               </div>
             )}
@@ -122,7 +127,8 @@ const mainStyles = css({
   },
 });
 
-const outputWrapperStyles = css({
+const outputWrapperStyles = css(codeLog, {
+  overflow: 'scroll',
   borderRadius: '0 0 12px 12px',
   height: '113px', // as per design
   backgroundColor: cssVar('highlightColor'),
@@ -144,13 +150,16 @@ const outputStyles = css({
 });
 
 const successExecutionStyles = css({
-  color: cssVar('variableHighlightTextColor'),
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('variableHighlightTextColor')}`,
 });
 
 const warningExecutionStyles = css({
-  color: cssVar('toastWarning'),
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('toastWarning')}`,
 });
 
 const outputErrorLabel = css({
-  color: cssVar('errorColor'),
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('errorColor')}`,
 });

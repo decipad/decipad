@@ -221,6 +221,18 @@ export const code: TypographyStyles = {
   fontFeatureSettings: 'unset',
 };
 
+export const codeLog: TypographyStyles = {
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  color: cssVar('currentTextColor'),
+  fontFamily: mFontFamily,
+  fontStyle: 'normal',
+  fontWeight: 'normal',
+  fontSize: `${12 / usualRemPxs}rem`,
+  lineHeight: 1.2,
+  letterSpacing: 'unset',
+  fontFeatureSettings: 'unset',
+};
+
 export const inputLabel = css({
   ...p13Medium,
   color: cssVar('weakTextColor'),

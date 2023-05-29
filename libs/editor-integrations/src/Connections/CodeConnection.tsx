@@ -59,7 +59,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   useEffect(() => {
     if (info.status === 'run') {
-      setLog([]);
+      setLog([{ status: 'run' }]);
       onExecute({ status: 'unset' });
       runCode();
     }
