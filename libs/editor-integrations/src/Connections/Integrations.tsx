@@ -120,6 +120,7 @@ export const Integrations: FC = () => {
           onTabClick={(stage) => store.setStage(stage)}
           onBack={store.back}
           onContinue={store.next}
+          setOpen={store.changeOpen}
         >
           {screen}
         </WrapperIntegrationModalDialog>

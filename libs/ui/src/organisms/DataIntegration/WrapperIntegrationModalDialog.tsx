@@ -27,6 +27,7 @@ interface WrapperIntegrationModalDialogProps {
 
   onBack: () => void;
   onContinue: () => void;
+  setOpen: (open: boolean) => void;
 
   isConnectDisabled: boolean;
 }
@@ -41,6 +42,7 @@ export const WrapperIntegrationModalDialog: FC<
   showTabs = false,
   tabStage = 'pick-source',
   onTabClick = noop,
+  setOpen = noop,
   children,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
@@ -84,7 +86,11 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
-          <div role="button" css={closeButtonStyles} onClick={onAbort}>
+          <div
+            role="button"
+            css={closeButtonStyles}
+            onClick={() => setOpen(false)}
+          >
             <Close />
           </div>
         </div>
