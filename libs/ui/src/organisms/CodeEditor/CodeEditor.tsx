@@ -94,7 +94,11 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
         </div>
         {log.map((logEntry) => (
           <>
-            {logEntry.status === 'run' && <div css={outputStyles}>Started</div>}
+            {logEntry.status === 'run' && (
+              <div css={outputStyles}>
+                <span css={successExecutionStyles}>&#9989;</span> Running
+              </div>
+            )}
             {logEntry.status === 'error' && (
               <div css={outputStyles}>
                 <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}

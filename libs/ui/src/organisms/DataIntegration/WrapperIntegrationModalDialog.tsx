@@ -106,18 +106,18 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={childrenStyles}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
-          <div>
-            <Button type="secondary" onClick={onAbort}>
-              Back
-            </Button>
-          </div>
           <div css={connectStyles}>
             <Button
-              type="primaryBrand"
+              type="primary"
               disabled={isConnectDisabled}
               onClick={onConnect}
             >
               Continue
+            </Button>
+          </div>
+          <div>
+            <Button type="secondary" onClick={onAbort}>
+              Back
             </Button>
           </div>
         </div>
@@ -207,16 +207,15 @@ export const dividerStyles = css({
 
 const bottomBarStyles = css({
   width: '100%',
-
+  justifyContent: 'flex-start',
   marginTop: 'auto',
   display: 'flex',
-  gap: '20px',
+  gap: '8px',
 });
 
 const connectStyles = css({
   display: 'flex',
   gap: '20px',
-  marginLeft: 'auto',
 });
 
 const tabsBarStyles = css({
