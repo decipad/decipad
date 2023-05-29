@@ -97,7 +97,7 @@ export const App: FC = () => {
         <HelpMenu
           discordUrl="https://discord.gg/CUtKEd3rBn"
           docsUrl={docs({}).$}
-          releaseUrl={docs({}).page({ name: 'releases' }).$}
+          releaseUrl="https://headwayapp.co/decipad-changelog"
           onSelectSupport={show}
           onSelectFeedback={showFeedback}
         />

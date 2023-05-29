@@ -125,9 +125,9 @@ const config = {
             label: 'Support',
           },
           {
-            to: 'releases',
-            position: 'left',
+            href: 'https://headwayapp.co/decipad-changelog',
             label: 'Releases',
+            position: 'left',
           },
         ],
       },

@@ -6,6 +6,7 @@ import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { CreateSectionMutation } from '@decipad/graphql-client';
+import HeadwayWidget from '@headwayapp/react-widget';
 import {
   Divider,
   Dot,
@@ -22,6 +23,7 @@ import {
   Plus,
   Sparkles,
   Users,
+  LightBulb,
 } from '../../icons';
 import { NavigationList } from '../../molecules';
 import {
@@ -382,7 +384,21 @@ export const WorkspaceNavigation = ({
           </span>
         </NavigationItem>
       </NavigationList>
-
+      <div key="div-empty-grid-spaces" role="presentation" />
+      <span className={'externalTrigger'}>
+        <NavigationList key={'navigation-footer-1'}>
+          <NavigationItem icon={<LightBulb />}>
+            <span css={itemTextStyles}>Updates</span>
+            <span> </span>
+            <HeadwayWidget
+              account="JVPBQx"
+              widgetPosition="top-right"
+              enabled="true"
+              options={{ trigger: '.externalTrigger' }}
+            ></HeadwayWidget>
+          </NavigationItem>
+        </NavigationList>
+      </span>
       <NavDivider />
 
       <NavigationList key={'settings-0'}>
