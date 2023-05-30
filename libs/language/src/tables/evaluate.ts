@@ -55,7 +55,6 @@ export const evaluateTableColumn = async (
   indexName: string,
   rowCount?: number
 ): Promise<ColumnLikeValue> => {
-  console.log('evaluateTableColumn', { rowCount });
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
     usesRecursion(column) ||
