@@ -5,7 +5,6 @@ import { ErrorBlock } from '@decipad/ui';
 import { useNodePath } from '@decipad/editor-hooks';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import * as Sentry from '@sentry/react';
-import { ReactComponentLike } from 'prop-types';
 
 interface FallbackProps {
   error: Error;
@@ -48,7 +47,7 @@ export function BlockErrorBoundary({
 }: {
   children: ReactNode;
   element?: MyElement;
-  UserFallback?: ReactComponentLike;
+  UserFallback?: FC<FallbackProps>;
 }): ReturnType<FC> {
   const onError = useCallback(
     (err: Error, info: ErrorInfo) => {

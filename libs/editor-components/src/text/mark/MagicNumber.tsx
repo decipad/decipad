@@ -196,7 +196,7 @@ const UnprotectedMagicNumber: PlateComponent = ({
 export const MagicNumber: PlateComponent = (props) => {
   return (
     <BlockErrorBoundary
-      UserFallback={({ error }) => <CodeError message={error} />}
+      UserFallback={({ error }) => <CodeError message={error.message} />}
     >
       <UnprotectedMagicNumber {...props} />
     </BlockErrorBoundary>
