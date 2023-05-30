@@ -1,9 +1,7 @@
 import { javascript } from '@codemirror/lang-javascript';
-import { codePlaceholder } from '@decipad/config';
 import {
   ExecutionContext,
   TExecution,
-  useCodeConnectionStore,
   useThemeFromStore,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -30,28 +28,29 @@ import {
 } from '../../primitives';
 
 interface CodeEditorProps {
+  code: string;
+  setCode: (newCode: string) => void;
+
   log: TExecution<boolean>[];
   setLog: Dispatch<SetStateAction<TExecution<boolean>[]>>;
 }
 
-const thisCodePlaceholder = codePlaceholder();
-
-export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
-  const codeStore = useCodeConnectionStore();
+export const CodeEditor: FC<CodeEditorProps> = ({
+  code,
+  setCode,
+  log,
+  setLog,
+}) => {
   const { onExecute, info } = useContext(ExecutionContext);
-
-  if (codeStore.code === '') {
-    codeStore.set({ code: thisCodePlaceholder });
-  }
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
   >(
     (value, _update) => {
-      codeStore.set({ code: value });
+      setCode(value);
       onExecute({ status: 'unset' });
     },
-    [codeStore, onExecute]
+    [setCode, onExecute]
   );
 
   useEffect(() => {
@@ -78,7 +77,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
             <div
               css={copyPasteButtonStyle}
               onClick={() => {
-                navigator.clipboard.writeText(codeStore.code);
+                navigator.clipboard.writeText(code);
                 setUserCopyPastedCode(true);
                 setTimeout(() => setUserCopyPastedCode(false), 1000);
               }}
@@ -93,7 +92,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
 
       <div css={mainStyles}>
         <CodeMirror
-          value={codeStore.code}
+          value={code}
           height="285px"
           extensions={[javascript()]}
           onChange={handleCode}

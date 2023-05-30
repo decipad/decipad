@@ -65,5 +65,12 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     }
   }, [info, info.status, onExecute, runCode]);
 
-  return <CodeEditor log={log} setLog={setLog} />;
+  return (
+    <CodeEditor
+      code={codeStore.code}
+      setCode={(code) => codeStore.set({ code })}
+      log={log}
+      setLog={setLog}
+    />
+  );
 };

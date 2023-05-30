@@ -1,7 +1,8 @@
-import { Result } from '@decipad/computer';
-import { ImportElementSource } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
+import { codePlaceholder } from '@decipad/config';
+import { ImportElementSource } from '@decipad/editor-types';
+import { Result } from '@decipad/computer';
 
 export type Stage =
   | 'pick-integration'
@@ -242,7 +243,7 @@ interface CodeConnectionStore {
 
 export const useCodeConnectionStore = create<CodeConnectionStore>(
   (set, get) => ({
-    code: '',
+    code: codePlaceholder(),
     latestResult: '',
     set: (v) => set(() => ({ ...get(), ...v })),
   })
