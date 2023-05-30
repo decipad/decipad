@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { TableCellType } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
