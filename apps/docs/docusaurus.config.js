@@ -44,7 +44,7 @@ const baseName = require('./base.config');
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
-  title: 'Decipad',
+  title: 'Decipad Help Center',
   tagline: 'Make sense of numbers',
   url: baseName(),
   baseUrl: '/docs/',

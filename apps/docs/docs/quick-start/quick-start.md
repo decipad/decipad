@@ -5,6 +5,7 @@ sidebar_class_name: start-icon
 docId: quick-start
 pagination_next: null
 pagination_prev: null
+image: https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png
 ---
 
 # Quick Start
