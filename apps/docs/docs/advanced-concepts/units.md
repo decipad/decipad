@@ -23,7 +23,7 @@ For example, to convert 3 kilometers to miles: `3 kilometers in miles`
 
 Decipad provides additional formulas to help you manipulate numbers with units effectively.
 
-- `stripunit()` removes the units from a calculation, allowing you to work with the numbers alone. **Example:** `stripunit(5$ per mug)` will return `$ per mug`.
+- `stripunit()` removes the units from a calculation, allowing you to work with the numbers alone. **Example:** `stripunit(5$ per mug)` will return `5`.
 - `getunit()` retrieves the units used in a calculation, providing you with the unit information associated with the value. **Example:** `getunit(10$)` will return `$`.
 
 These formulas are particularly useful when you need to perform calculations or comparisons without considering the units or when you want to extract the units for further analysis.
