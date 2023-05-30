@@ -7,7 +7,6 @@ import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
-  EditorChangeContextProvider,
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
@@ -15,8 +14,8 @@ import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
 import { EditorLayout } from 'libs/ui/src/atoms';
-import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
@@ -25,6 +24,7 @@ import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
+import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 
 export interface EditorProps {
   notebookId: string;
@@ -79,7 +79,7 @@ export const Editor = (props: EditorProps) => {
   // useCursors(editor);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const [changeSubject] = useState(() => new Subject<undefined>());
+  const changeSubject = useContext(EditorChangeContext);
   const onChange = useDebouncedCallback(
     useCallback(() => {
       // Make sure all components have been updated with the new change.
