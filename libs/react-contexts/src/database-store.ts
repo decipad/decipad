@@ -4,8 +4,7 @@ import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
 export type Stage =
-  | 'pick-integration-type' // Do you want GSheet, Code or SQL?
-  | 'pick-source' // Specify even further, sql? Which database? Some sources might not need this stage.
+  | 'pick-integration'
   | 'connect' // Actually connect to your source.
   | 'create-query' // Mostly for databases, but you might need to specify a query seperate from connection.
   | 'map' // Map your data into the deci notebook.
@@ -38,7 +37,7 @@ export type DbOptions = {
 };
 
 const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
-  codeconnection: ['pick-integration-type', 'connect', 'map'],
+  codeconnection: ['connect', 'map'],
   decipad: [],
   gsheets: [],
   csv: [],
@@ -54,7 +53,7 @@ const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
   mariadb: [],
 };
 
-interface CreateDataStore {
+export interface IntegrationStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
 
@@ -72,7 +71,6 @@ interface CreateDataStore {
   externalDataSource?: string;
   setExternalDataSource: (v: string | undefined) => void;
 
-  /** What step of the process is the user in? */
   stage: Stage;
   setStage: (v: Stage) => void;
 
@@ -108,7 +106,7 @@ export type EasyExternalDataProps = {
   provider: ImportElementSource;
 };
 
-const initialDbOptions: CreateDataStore['dbOptions'] = {
+const initialDbOptions: IntegrationStore['dbOptions'] = {
   query: '',
   connectionString: '',
   host: '',
@@ -122,7 +120,7 @@ const initialDbOptions: CreateDataStore['dbOptions'] = {
   },
 };
 
-const initialStates: CreateDataStore['states'] = {
+const initialStates: IntegrationStore['states'] = {
   connectionState: undefined,
   queryState: undefined,
 };
@@ -138,7 +136,7 @@ const initialStates: CreateDataStore['states'] = {
  *
  * @stage -> Which part of the modal should you click? And what should the 'connect' button do.
  */
-export const useConnectionStore = create<CreateDataStore>((set, get) => ({
+export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   open: false,
   changeOpen: (v) => set(() => ({ open: v })),
 
@@ -165,10 +163,10 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
   setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
-  stage: 'pick-integration-type',
+  stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: '',
+  varName: 'DefaultName',
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
@@ -202,7 +200,7 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
           ? IntegrationSteps[state.connectionType][
               IntegrationSteps[state.connectionType].indexOf(state.stage) + 1
             ]
-          : 'pick-integration-type',
+          : state.stage,
       }));
     } else {
       // User clicked continue on last page, create integration.
@@ -217,14 +215,14 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
           ? IntegrationSteps[state.connectionType][
               IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
             ]
-          : 'pick-integration-type',
+          : state.stage,
       }));
     }
   },
 
   abort: () =>
     set(() => ({
-      stage: 'pick-integration-type',
+      stage: undefined,
       states: cloneDeep(initialStates),
       dbOptions: cloneDeep(initialDbOptions),
       open: false,

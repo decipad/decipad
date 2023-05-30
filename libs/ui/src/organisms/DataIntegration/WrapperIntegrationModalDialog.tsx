@@ -9,8 +9,7 @@ import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
-  | 'pick-integration-type'
-  | 'pick-source'
+  | 'pick-integration'
   | 'connect'
   | 'create-query'
   | 'settings'
