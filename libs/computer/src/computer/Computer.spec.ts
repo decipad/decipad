@@ -706,30 +706,6 @@ it('can get results of a special type', async () => {
   }
 });
 
-it('can get artificial results', async () => {
-  const [firstArtificial, secondAritifical, third] = getIdentifiedBlocks(
-    'first = 420',
-    'second = 69',
-    'third = 321'
-  ) as IdentifiedBlock[];
-
-  firstArtificial.isArtificial = true;
-  firstArtificial.artificiallyDerivedFrom = 'someid';
-
-  secondAritifical.isArtificial = true;
-  firstArtificial.artificiallyDerivedFrom = 'someid';
-
-  computer.pushCompute({
-    program: [firstArtificial, secondAritifical, third],
-  });
-  await timeout(0);
-
-  expect(computer.getArtifialResults$.get('someid')).toHaveLength(2);
-  for (const res of computer.getArtifialResults$.get('someid')) {
-    expect(res.isArtificial).toBeTruthy();
-  }
-});
-
 it('can get a defined symbol, in block', async () => {
   await computeOnTestComputer({
     program: getIdentifiedBlocks('C = 1', 'C + 2 + A'),

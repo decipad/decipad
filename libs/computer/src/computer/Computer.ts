@@ -52,7 +52,6 @@ import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   ComputeRequest,
   ComputeRequestWithExternalData,
-  IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
@@ -210,32 +209,11 @@ export class Computer {
 
   getSpecialResults$ = listenerHelper(
     this.results,
-    (_, type: SpecialResultTypes) => {
-      return this.latestProgram.filter(
-        (program): program is IdentifiedBlock =>
-          program.type === 'identified-block' && program.specialType === type
+    (results, type: SpecialResultTypes): Array<IdentifiedResult> => {
+      return Object.values(results.blockResults).filter(
+        (r): r is IdentifiedResult =>
+          r.type === 'computer-result' && r.specialType === type
       );
-    }
-  );
-
-  /**
-   * Artificial Results are those that are not directly linked to a block
-   * @example Dropdown Variable Def, defined results that don't themselves have a block.
-   */
-  getArtifialResults$ = listenerHelper(
-    this.results,
-    (results, parentId: string): Array<IdentifiedResult | IdentifiedError> => {
-      const derivedBlockIds = this.latestProgram
-        .filter(
-          (program): program is IdentifiedBlock =>
-            program.type === 'identified-block' &&
-            program.isArtificial != null &&
-            program.artificiallyDerivedFrom === parentId
-        )
-        .map((i) => i.id);
-      return Object.entries(results.blockResults)
-        .filter(([k]) => derivedBlockIds.includes(k))
-        .map(([_, v]) => v);
     }
   );
 
@@ -713,6 +691,16 @@ export class Computer {
           goodBlocks,
           this.computationRealm
         );
+
+        // Inserts the special type metadata from the block into the result
+        for (const block of blocks) {
+          if (block.type === 'identified-block' && block.specialType) {
+            const res = computeResults.find((r) => r.id === block.id);
+            if (res) {
+              res.specialType = block.specialType;
+            }
+          }
+        }
 
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 

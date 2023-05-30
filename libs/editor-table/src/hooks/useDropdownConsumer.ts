@@ -1,7 +1,5 @@
-import { Program, Result, materializeResult } from '@decipad/computer';
-import { formatResultPreview } from '@decipad/format';
+import { Program, Result } from '@decipad/computer';
 import { useComputer } from '@decipad/react-contexts';
-import { useResolved } from '@decipad/react-utils';
 import { useMemo } from 'react';
 
 interface UseDropDownConsumerResults {
@@ -20,13 +18,8 @@ export const useDropdownConsumer = (
   const computer = useComputer();
 
   const dropdownResult = computer.getBlockIdResult$.use(exprRef || '');
-  const dropdownOptions = computer.getArtifialResults$.useWithSelector(
-    (blocks) => blocks.map((b) => b.result),
-    dropdownId || ''
-  );
 
-  console.log(dropdownResult);
-  console.log(dropdownOptions);
+  const dropdownOptions = computer.getSpecialResults$.use('category');
 
   return useMemo(() => {
     return {
