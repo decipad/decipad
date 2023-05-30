@@ -75,6 +75,7 @@ export const PlotResult = ({
             orient: 'bottom',
             direction: 'horizontal',
           },
+          ...spec?.encoding?.color,
         },
       },
     } as LayerSpec<Field>,

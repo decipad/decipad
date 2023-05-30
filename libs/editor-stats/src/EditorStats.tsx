@@ -5,12 +5,13 @@ import { useEditorStats } from '@decipad/react-contexts';
 
 const EditorStats: FC = () => {
   const stats = useEditorStats();
-  const computeRequestSamples = useMemo(
-    () => stats.computeRequestSamples.map((s, i) => ({ ...s, _id: i })),
-    [stats.computeRequestSamples]
+
+  const computerStatSamples = useMemo(
+    () => stats.computerStatSamples.map((s, i) => ({ ...s, _id: i })),
+    [stats.computerStatSamples]
   );
   return createPortal(
-    <StatsPopup {...stats} computeRequestSamples={computeRequestSamples} />,
+    <StatsPopup {...stats} computerStatSamples={computerStatSamples} />,
     document.body
   );
 };

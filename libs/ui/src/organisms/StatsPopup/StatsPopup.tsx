@@ -1,20 +1,22 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
+import { ComputerStat } from '@decipad/computer';
 import { black, cssVar, h1, h2, transparency } from '../../primitives';
-import { ComputeRequestStats, StatsGraph } from './StatsGraph';
+import { StatsGraph } from './StatsGraph';
 
 const styles = css({
   position: 'fixed',
   zIndex: '9999',
   display: 'flex',
   right: 0,
-  bottom: '80px',
+  bottom: 0,
   flexDirection: 'column',
+  width: '100%',
 
   borderRadius: ' 16px 0 0 16px',
   padding: '24px',
-  boxShadow: `2px 2px 16px 0px ${transparency(black, 0.06).rgba}`,
+  boxShadow: `0 0 16px 0 ${transparency(black, 0.06).rgba}`,
 
   background: cssVar('backgroundColor'),
 });
@@ -28,7 +30,7 @@ const statsStyles = css({
 });
 
 interface StatsPopupProps {
-  computeRequestSamples: ComputeRequestStats[];
+  computerStatSamples: ComputerStat[];
   computeRequestTimeMax?: number;
   computeRequestTimeMin?: number;
   computeRequestTimeAverage?: number;
@@ -36,7 +38,7 @@ interface StatsPopupProps {
 }
 
 export const StatsPopup: FC<StatsPopupProps> = ({
-  computeRequestSamples,
+  computerStatSamples,
   computeRequestTimeMax,
   computeRequestTimeMin,
   computeRequestTimeAverage,
@@ -61,7 +63,7 @@ export const StatsPopup: FC<StatsPopupProps> = ({
     <div css={styles}>
       <h2 css={h1}>Stats</h2>
       <h3 css={h2}>Computer requests</h3>
-      <StatsGraph stats={computeRequestSamples} />
+      <StatsGraph stats={computerStatSamples} />
       <div css={statsStyles}>
         <table>
           <tbody>

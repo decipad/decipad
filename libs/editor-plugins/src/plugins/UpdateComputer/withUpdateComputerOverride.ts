@@ -4,8 +4,8 @@ import { editorToProgram } from '@decipad/editor-language-elements';
 import { debounce } from 'lodash';
 import { findNode, getNode, isElement } from '@udecode/plate';
 import { editorStatsStore } from '@decipad/react-contexts';
-import { affectedBlocks } from './affectedBlocks';
 import { allBlockIds } from './allBlockIds';
+import { affectedBlocks } from './affectedBlocks';
 
 const DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS = 500;
 
@@ -55,11 +55,7 @@ export const withUpdateComputerOverride =
       const start = Date.now();
       computer.pushCompute({ program: Array.from(programCache.values()) });
       const elapsedMs = Date.now() - start;
-      // eslint-disable-next-line react-hooks/rules-of-hooks
-      editorStatsStore.getState().pushComputeRequest({
-        elapsedMs,
-        newBlockCount: programUpdates.length,
-      });
+      computer.stats.push({ elapsedMs });
     };
 
     let computing: Promise<void> | undefined;
@@ -140,6 +136,11 @@ export const withUpdateComputerOverride =
       maybeCompute();
       onChange();
     };
+
+    // push statistics from computer into the notebook state
+    computer.stats.stats$.subscribe((newStats) => {
+      editorStatsStore.getState().pushComputerStat(newStats);
+    });
 
     maybeCompute();
 

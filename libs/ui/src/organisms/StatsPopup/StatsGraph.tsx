@@ -1,23 +1,26 @@
 import { FC, useMemo } from 'react';
+import { ComputerStat } from '@decipad/computer';
 import { PlotResult, PlotSpec } from '../PlotResult/PlotResult';
 
-export interface ComputeRequestStats {
-  _id: number;
-  elapsedMs: number;
-  newBlockCount: number;
+export interface StatsGraphProps {
+  stats: ComputerStat[];
 }
 
-export interface StatsGraphProps {
-  stats: ComputeRequestStats[];
-}
+const columns: Array<keyof ComputerStat> = [
+  'elapsedMs',
+  'inferStatementCount',
+  'inferExpressionCount',
+  'evaluateCount',
+  'evaluateStatementCount',
+];
 
 export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
-  const spec: PlotSpec = useMemo(
-    () => ({
+  const spec = useMemo(
+    (): PlotSpec => ({
       data: {
         values: stats,
       },
-      mark: 'bar',
+      mark: { type: 'bar', tooltip: { content: 'data' } },
       encoding: {
         x: {
           field: '_id',
@@ -27,7 +30,14 @@ export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
           field: { repeat: 'layer' },
           type: 'quantitative',
         },
-        color: { datum: { repeat: 'layer' }, title: 'Computer request' },
+        color: {
+          datum: { repeat: 'layer' },
+          title: 'Computer request',
+          legend: {
+            orient: 'top-right',
+            direction: 'vertical',
+          },
+        },
         xOffset: { datum: { repeat: 'layer' } },
       },
     }),
@@ -39,11 +49,5 @@ export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
     }),
     [stats]
   );
-  return (
-    <PlotResult
-      repeatedColumns={['elapsedMs', 'newBlockCount']}
-      spec={spec}
-      data={data}
-    />
-  );
+  return <PlotResult repeatedColumns={columns} spec={spec} data={data} />;
 };

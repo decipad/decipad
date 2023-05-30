@@ -22,3 +22,5 @@ export { parseNumberWithUnit } from './parseNumberWithUnit';
 export { createProgramFromMultipleStatements } from './parseUtils';
 
 export type { Parseable, ParseableDate } from './astToParseable';
+
+export type { ComputerStat } from './computerStats';

@@ -100,6 +100,7 @@ export class Computer {
   >(new Map());
   private resultStreams = new ResultStreams();
   public results = this.resultStreams.global;
+  public stats = this.computationRealm.stats;
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
