@@ -111,38 +111,36 @@ export const Editor = (props: EditorProps) => {
     <EditorReadOnlyContext.Provider
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
     >
-      <EditorChangeContextProvider changeSubject={changeSubject}>
-        <LoadingFilter loading={isWritingLocked}>
-          <EditorBlockParentRefProvider onRefChange={onRefChange}>
-            <EditorLayout ref={containerRef}>
-              <BlockLengthSynchronizationProvider editor={editor}>
-                <TeleportEditor editor={editor}>
-                  <Plate<MyValue>
-                    editor={editor}
-                    onChange={onChange}
-                    readOnly={
-                      // Only respect write locks here and not the readOnly prop.
-                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                      // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked
-                    }
-                    disableCorePlugins={{
-                      history: true,
-                    }}
-                  >
-                    <InsidePlate {...props} containerRef={containerRef} />
-                    <Integrations />
-                    <NotebookState
-                      isSavedRemotely={isSavedRemotely}
-                      isNewNotebook={!!isNewNotebook}
-                    />
-                  </Plate>
-                </TeleportEditor>
-              </BlockLengthSynchronizationProvider>
-            </EditorLayout>
-          </EditorBlockParentRefProvider>
-        </LoadingFilter>
-      </EditorChangeContextProvider>
+      <LoadingFilter loading={isWritingLocked}>
+        <EditorBlockParentRefProvider onRefChange={onRefChange}>
+          <EditorLayout ref={containerRef}>
+            <BlockLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  readOnly={
+                    // Only respect write locks here and not the readOnly prop.
+                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                    // The rest are controlled via EditorReadOnlyContext.
+                    isWritingLocked
+                  }
+                  disableCorePlugins={{
+                    history: true,
+                  }}
+                >
+                  <InsidePlate {...props} containerRef={containerRef} />
+                  <Integrations />
+                  <NotebookState
+                    isSavedRemotely={isSavedRemotely}
+                    isNewNotebook={!!isNewNotebook}
+                  />
+                </Plate>
+              </TeleportEditor>
+            </BlockLengthSynchronizationProvider>
+          </EditorLayout>
+        </EditorBlockParentRefProvider>
+      </LoadingFilter>
     </EditorReadOnlyContext.Provider>
   );
 };
