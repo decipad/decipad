@@ -59,10 +59,8 @@ test.describe('Testing magic numbers', () => {
       )
     ).toBeVisible();
 
-    // Unfocusing magic number
-    await page.getByTestId('notebook-title').click();
-
-    // Clicking lookup(Letters, Letter)
+    // Clicking lookup(Letters, Letter) twice to close the other menu and open the right one
+    await page.getByTestId('code-result:B,2').click();
     await page.getByTestId('code-result:B,2').click();
     await expect(
       page.getByText(
@@ -92,12 +90,10 @@ test.describe('Testing magic numbers', () => {
     await expect(
       page.getByTestId('code-result:2042').getByText('$2,042')
     ).toBeVisible();
-
-    // Unfocusing magic number
-    await page.getByTestId('notebook-title').click();
   });
 
   test('Testing changing variable name', async () => {
+    await page.getByTestId('code-result:1234').click();
     await page.getByTestId('code-result:1234').click();
     await page
       .getByTestId('inline-formula-editor')
@@ -109,7 +105,7 @@ test.describe('Testing magic numbers', () => {
       .getByText('Advanced')
       .fill('AdvancedChanged');
 
-    // Unfocusing magic number
+    // Unfocusing magic number menu
     await page.getByTestId('notebook-title').click();
 
     await page.getByText('AdvancedChanged').click();
