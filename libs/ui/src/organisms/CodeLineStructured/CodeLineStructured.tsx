@@ -2,7 +2,8 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useState } from 'react';
-import { CodeError } from '../../atoms';
+import { CodeError, TextAndIconButton } from '../../atoms';
+import { Table } from '../../icons';
 import { StructuredInputLines } from '../../molecules';
 import { grey400 } from '../../primitives';
 import { CodeResultProps } from '../../types';
@@ -45,6 +46,7 @@ export const CodeLineStructured = ({
   readOnly = false,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
+  const [showExpanded, setShowExpanded] = useState(false);
 
   const freshResult = useResultInfo({
     result,
@@ -95,6 +97,16 @@ export const CodeLineStructured = ({
           contentEditable={!readOnly}
           css={codeContainerStyles}
         >
+          {!inline && (
+            <div
+              css={[inlineStyles, { height: 24, width: 24 }]}
+              contentEditable={false}
+            >
+              <TextAndIconButton onClick={() => setShowExpanded(!showExpanded)}>
+                <Table />
+              </TextAndIconButton>
+            </div>
+          )}
           <div
             css={[
               inlineStyles,
@@ -119,7 +131,7 @@ export const CodeLineStructured = ({
           {unitPicker}
         </code>
       </div>
-      <div>{expanded}</div>
+      {showExpanded && <div>{expanded}</div>}
     </StructuredInputLines>
   );
 };
