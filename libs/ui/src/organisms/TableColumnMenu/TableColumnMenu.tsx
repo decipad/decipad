@@ -57,7 +57,8 @@ interface TableColumnMenuProps
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
-  readonly dropdownNames?: ColumnMenuDropdown[];
+  /** First = ID, second = Name */
+  readonly dropdownNames: Array<[string, string]>;
 }
 
 const isCurrencyUnit = (unit?: Unit[]): boolean => {
@@ -93,7 +94,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   trigger,
   type,
   isForImportedColumn = false,
-  dropdownNames = [],
+  dropdownNames,
 }) => {
   const computer = useComputer();
 
@@ -225,20 +226,19 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                 open={currentOpen === 'dropdowns'}
                 onChangeOpen={() => onColumnExpand('dropdowns')}
               >
-                {dropdownNames.map((d, index) => (
+                {dropdownNames.map(([id, name], index) => (
                   <MenuItem
                     key={index}
                     icon={<AddToWorkspace />}
                     onSelect={() =>
                       onChangeColumnType({
                         kind: 'dropdown',
-                        id: d.id,
-                        type: d.type,
+                        id,
                       })
                     }
-                    selected={type.kind === 'dropdown' && type.id === d.id}
+                    selected={type.kind === 'dropdown' && type.id === id}
                   >
-                    {d.value}
+                    {name}
                   </MenuItem>
                 ))}
               </MenuList>

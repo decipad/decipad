@@ -53,6 +53,7 @@ export const VariableDef: InteractiveLanguageElement = {
             variableName,
             expression
           );
+
           // TODO: Refactor this part into function.
           const dropdownOptions = await Promise.all(
             element.children[1].options.map(async (option) => {

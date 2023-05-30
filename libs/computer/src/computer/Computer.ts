@@ -52,6 +52,7 @@ import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   ComputeRequest,
   ComputeRequestWithExternalData,
+  IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
   NotebookResults,
@@ -211,9 +212,30 @@ export class Computer {
     this.results,
     (_, type: SpecialResultTypes) => {
       return this.latestProgram.filter(
-        (program) =>
+        (program): program is IdentifiedBlock =>
           program.type === 'identified-block' && program.specialType === type
       );
+    }
+  );
+
+  /**
+   * Artificial Results are those that are not directly linked to a block
+   * @example Dropdown Variable Def, defined results that don't themselves have a block.
+   */
+  getArtifialResults$ = listenerHelper(
+    this.results,
+    (results, parentId: string): Array<IdentifiedResult | IdentifiedError> => {
+      const derivedBlockIds = this.latestProgram
+        .filter(
+          (program): program is IdentifiedBlock =>
+            program.type === 'identified-block' &&
+            program.isArtificial != null &&
+            program.artificiallyDerivedFrom === parentId
+        )
+        .map((i) => i.id);
+      return Object.entries(results.blockResults)
+        .filter(([k]) => derivedBlockIds.includes(k))
+        .map(([_, v]) => v);
     }
   );
 

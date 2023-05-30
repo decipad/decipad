@@ -1,62 +1,37 @@
-import { Result, getExprRef, materializeResult } from '@decipad/computer';
-import {
-  ELEMENT_VARIABLE_DEF,
-  CellValueType,
-  useTEditorRef,
-} from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { Program, Result, materializeResult } from '@decipad/computer';
+import { formatResultPreview } from '@decipad/format';
 import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { DropdownOption } from '../types';
-
-interface UseDropDownConsumerProps {
-  varName: string;
-  cellType: CellValueType | undefined;
-}
+import { useMemo } from 'react';
 
 interface UseDropDownConsumerResults {
   dropdownResult: Result.Result | undefined;
-  dropdownOptions: DropdownOption[];
+  dropdownOptions: Program;
 }
 
-export const useDropdownConsumer = ({
-  varName,
-  cellType,
-}: UseDropDownConsumerProps): UseDropDownConsumerResults => {
+/**
+ * @param exprRef is technically a varname `exprRef_BlockId`, so use relevant APIs.
+ * @param dropdownId, undefined if the cell is NOT a dropdown or no longer available.
+ */
+export const useDropdownConsumer = (
+  exprRef: string,
+  dropdownId: string | undefined
+): UseDropDownConsumerResults => {
   const computer = useComputer();
-  const editor = useTEditorRef();
 
-  const dropdownResult = computer.getVarResult$.use(varName)?.result;
-  const materializedDropdownResult = useResolved(
-    useMemo(
-      () =>
-        dropdownResult != null ? materializeResult(dropdownResult) : undefined,
-      [dropdownResult]
-    )
+  const dropdownResult = computer.getBlockIdResult$.use(exprRef || '');
+  const dropdownOptions = computer.getArtifialResults$.useWithSelector(
+    (blocks) => blocks.map((b) => b.result),
+    dropdownId || ''
   );
-  const dropdownOptions: DropdownOption[] = useMemo(() => {
-    if (!cellType || cellType.kind !== 'dropdown') return [];
 
-    const dropdown = editor.children.find((child) => child.id === cellType.id);
-    if (!dropdown) {
-      return [];
-    }
-    assertElementType(dropdown, ELEMENT_VARIABLE_DEF);
-    if (dropdown.variant !== 'dropdown') return [];
-    const { options } = dropdown.children[1];
+  console.log(dropdownResult);
+  console.log(dropdownOptions);
 
-    return options.map((o) => ({
-      ...o,
-      focused: varName === getExprRef(o.id),
-    }));
-  }, [cellType, editor.children, varName]);
-
-  return useMemo(
-    () => ({
-      dropdownResult: materializedDropdownResult,
+  return useMemo(() => {
+    return {
+      dropdownResult: dropdownResult?.result,
       dropdownOptions,
-    }),
-    [dropdownOptions, materializedDropdownResult]
-  );
+    };
+  }, [dropdownResult?.result, dropdownOptions]);
 };

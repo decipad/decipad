@@ -28,7 +28,6 @@ import {
   useIsColumnSelected,
 } from '.';
 import { useTableStore } from '../contexts/tableStore';
-import { DropdownOption } from '../types';
 import { useDropdownConsumer } from './useDropdownConsumer';
 
 interface UseTableCellResult {
@@ -46,7 +45,6 @@ interface UseTableCellResult {
   showParseError: boolean;
   onChangeValue: (newValue: string | undefined) => void;
   dropdownResult: Result.Result | undefined;
-  dropdownOptions: DropdownOption[];
   nodeText: string;
 }
 
@@ -126,10 +124,10 @@ export const useTableCell = (
     [editor, element]
   );
 
-  const { dropdownOptions, dropdownResult } = useDropdownConsumer({
-    varName: nodeText,
-    cellType,
-  });
+  const { dropdownResult, dropdownOptions } = useDropdownConsumer(
+    nodeText,
+    cellType?.kind === 'dropdown' ? cellType.id : undefined
+  );
 
   return useMemo(
     () => ({

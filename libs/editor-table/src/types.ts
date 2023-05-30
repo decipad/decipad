@@ -18,12 +18,6 @@ export interface TotalAggregationExpressions {
   sum: string;
 }
 
-export interface DropdownOption {
-  id: string;
-  value: string;
-  focused: boolean;
-}
-
 export interface TableColumn {
   blockId: string;
   name: string;

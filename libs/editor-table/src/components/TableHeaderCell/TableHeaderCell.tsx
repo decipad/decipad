@@ -86,7 +86,7 @@ export const TableHeaderCell: PlateComponent = ({
       dropTarget={dropTarget}
       draggingOver={!isDragging && isOver}
       dropDirection={dropDirection}
-      dropdownNames={dropDownNames}
+      dropdownNames={dropDownNames ?? []}
       key={element.id}
       error={
         (errorResult &&

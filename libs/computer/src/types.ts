@@ -48,6 +48,7 @@ export interface IdentifiedResult {
   result: Result.Result;
   epoch: bigint;
   visibleVariables?: VisibleVariables;
+  specialType?: SpecialResultTypes;
   /** What names were retrieved while evaluating this result? */
   usedNames?: (readonly [string, string])[];
   // So we can use it interchangeably with IdentifiedError

@@ -59,7 +59,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   readOnly = false,
   isForImportedColumn = false,
   children,
-  dropdownNames = [],
+  dropdownNames,
   error,
   ...props
 }) => {

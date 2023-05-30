@@ -16,16 +16,6 @@ import type { BaseElement } from './value';
 export type SeriesType = 'date' | 'number';
 
 /**
- * Used throughout the table header menu
- * @field value is the name of the dropdown
- */
-export type ColumnMenuDropdown = {
-  id: string;
-  value: string;
-  type: 'string' | 'number';
-};
-
-/**
  * Dropdown type for table columns.
  * @field id is the reference to the actual dropdown component.
  * @field type is the current type of the dropdown component, stored here so we can
@@ -34,7 +24,6 @@ export type ColumnMenuDropdown = {
 export type TableDropdownType = Readonly<{
   kind: 'dropdown';
   id: string;
-  type: 'string' | 'number';
 }>;
 
 export type TableCellType =
