@@ -7,7 +7,6 @@ export interface StatsGraphProps {
 }
 
 const columns: Array<keyof ComputerStat> = [
-  'elapsedMs',
   'inferStatementCount',
   'inferExpressionCount',
   'evaluateCount',
@@ -15,7 +14,27 @@ const columns: Array<keyof ComputerStat> = [
 ];
 
 export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
-  const spec = useMemo(
+  const specElapsed = useMemo(
+    (): PlotSpec => ({
+      data: {
+        values: stats,
+      },
+      mark: { type: 'line', tooltip: { content: 'data' } },
+      encoding: {
+        x: {
+          field: '_id',
+          type: 'ordinal',
+        },
+        y: {
+          field: 'elapsedMs',
+          type: 'quantitative',
+        },
+      },
+    }),
+    [stats]
+  );
+
+  const specOther = useMemo(
     (): PlotSpec => ({
       data: {
         values: stats,
@@ -49,5 +68,10 @@ export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
     }),
     [stats]
   );
-  return <PlotResult repeatedColumns={columns} spec={spec} data={data} />;
+  return (
+    <div>
+      <PlotResult repeatedColumns={columns} spec={specElapsed} data={data} />;
+      <PlotResult repeatedColumns={columns} spec={specOther} data={data} />;
+    </div>
+  );
 };

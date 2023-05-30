@@ -12,7 +12,7 @@ const styles = css({
   right: 0,
   bottom: 0,
   flexDirection: 'column',
-  width: '100%',
+  width: '800px',
 
   borderRadius: ' 16px 0 0 16px',
   padding: '24px',
