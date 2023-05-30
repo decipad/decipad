@@ -50,7 +50,7 @@ export const SmartRef: FC<SmartRefProps> = ({
         defBlockId={defBlockId}
         isSelected={isSelected}
         provideVariableDefLink
-        isInitialized
+        isInitialized={isInitialized}
       >
         {symbolName}
       </CodeVariable>
