@@ -28,13 +28,17 @@ const styles = css({
 
 type SpecConfig = VegaProps['spec']['config'];
 
-type Spec = VegaProps['spec'] & {
-  config: SpecConfig & { encoding?: { color: { scheme: string | undefined } } };
-  encoding?: { color: { field: string | undefined; type: string | undefined } };
+export type PlotSpec = VegaProps['spec'] & {
+  config?: SpecConfig & {
+    encoding?: { color?: { scheme?: string | undefined } };
+  };
+  encoding?: {
+    color?: { field?: string | undefined; type?: string | undefined };
+  };
 };
 
 interface PlotResultProps {
-  spec: NonNullable<Spec>;
+  spec: NonNullable<PlotSpec>;
   data: NonNullable<VegaProps['data']>;
   repeatedColumns?: string[];
   onError?: VegaProps['onError'];

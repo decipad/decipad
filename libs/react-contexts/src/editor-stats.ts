@@ -1,13 +1,18 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 
+interface ComputeRequestStats {
+  elapsedMs: number;
+  newBlockCount: number;
+}
+
 type ComputerStatsStore = {
-  computeRequestTimeSamples: number[];
+  computeRequestSamples: ComputeRequestStats[];
   computeRequestTimeMax?: number;
   computeRequestTimeMin?: number;
   computeRequestTimeAverage?: number;
   computeRequestTimeLast?: number;
-  pushComputeRequest(timeMs: number): void;
+  pushComputeRequest(stats: ComputeRequestStats): void;
   clear: () => void;
 };
 
@@ -31,7 +36,7 @@ const average = (numbers: number[]) => {
 const createComputerStats = (
   set: (fn: ComputerStatsStoreSetter) => void
 ): ComputerStatsStore => ({
-  computeRequestTimeSamples: [],
+  computeRequestSamples: [],
   clear: () =>
     set((state) => ({
       ...state,
@@ -41,21 +46,24 @@ const createComputerStats = (
       computeRequestTimeAverage: undefined,
       computeRequestTimeLast: undefined,
     })),
-  pushComputeRequest: (timeMs: number) => {
+  pushComputeRequest: (stats) => {
+    const { elapsedMs } = stats;
     set((state) => {
-      const samples = state.computeRequestTimeSamples.concat(timeMs);
+      const samples = state.computeRequestSamples.concat(stats);
       return {
-        computeRequestTimeLast: Math.round(timeMs),
-        computeRequestTimeSamples: samples.slice(
-          state.computeRequestTimeSamples.length >= MAX_SAMPLE_RETENTION ? 1 : 0
+        computeRequestTimeLast: Math.round(elapsedMs),
+        computeRequestSamples: samples.slice(
+          state.computeRequestSamples.length >= MAX_SAMPLE_RETENTION ? 1 : 0
         ),
         computeRequestTimeMax: Math.round(
-          Math.max(timeMs, state.computeRequestTimeMax ?? -Infinity)
+          Math.max(elapsedMs, state.computeRequestTimeMax ?? -Infinity)
         ),
         computeRequestTimeMin: Math.round(
-          Math.min(timeMs, state.computeRequestTimeMin ?? Infinity)
+          Math.min(elapsedMs, state.computeRequestTimeMin ?? Infinity)
         ),
-        computeRequestTimeAverage: Math.round(average(samples) ?? 0),
+        computeRequestTimeAverage: Math.round(
+          average(samples.map((sample) => sample.elapsedMs)) ?? 0
+        ),
       };
     });
   },

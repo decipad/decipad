@@ -2,6 +2,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { black, cssVar, h1, h2, transparency } from '../../primitives';
+import { ComputeRequestStats, StatsGraph } from './StatsGraph';
 
 const styles = css({
   position: 'fixed',
@@ -27,6 +28,7 @@ const statsStyles = css({
 });
 
 interface StatsPopupProps {
+  computeRequestSamples: ComputeRequestStats[];
   computeRequestTimeMax?: number;
   computeRequestTimeMin?: number;
   computeRequestTimeAverage?: number;
@@ -34,6 +36,7 @@ interface StatsPopupProps {
 }
 
 export const StatsPopup: FC<StatsPopupProps> = ({
+  computeRequestSamples,
   computeRequestTimeMax,
   computeRequestTimeMin,
   computeRequestTimeAverage,
@@ -58,22 +61,17 @@ export const StatsPopup: FC<StatsPopupProps> = ({
     <div css={styles}>
       <h2 css={h1}>Stats</h2>
       <h3 css={h2}>Computer request times (ms)</h3>
+      <StatsGraph stats={computeRequestSamples} />
       <div css={statsStyles}>
         <table>
           <tbody>
             <tr>
               <th>max:</th>
               <td>{computeRequestTimeMax}</td>
-            </tr>
-            <tr>
               <th>min:</th>
               <td>{computeRequestTimeMin}</td>
-            </tr>
-            <tr>
               <th>avg:</th>
               <td>{computeRequestTimeAverage}</td>
-            </tr>
-            <tr>
               <th>last:</th>
               <td>{computeRequestTimeLast}</td>
             </tr>

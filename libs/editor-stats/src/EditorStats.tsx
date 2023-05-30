@@ -1,9 +1,18 @@
-import { FC } from 'react';
+import { FC, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { StatsPopup } from '@decipad/ui';
-import { useEditorStats } from './editorStatsStore';
+import { useEditorStats } from '@decipad/react-contexts';
 
-export const EditorStats: FC = () => {
+const EditorStats: FC = () => {
   const stats = useEditorStats();
-  return createPortal(<StatsPopup {...stats} />, document.body);
+  const computeRequestSamples = useMemo(
+    () => stats.computeRequestSamples.map((s, i) => ({ ...s, _id: i })),
+    [stats.computeRequestSamples]
+  );
+  return createPortal(
+    <StatsPopup {...stats} computeRequestSamples={computeRequestSamples} />,
+    document.body
+  );
 };
+
+export default EditorStats;
