@@ -5,7 +5,7 @@ import { requireUser } from '../authorization';
 
 const EXPIRATION_TIME_SECONDS = 15 * 24 * 60 * 60;
 
-interface LogEntry {
+export interface LogEntry {
   source: string;
   createdAt: Date | string;
   content: string;
