@@ -190,7 +190,6 @@ const iconStyles = css({
 });
 
 const childrenStyles = css({
-  overflow: 'scroll',
   width: '100%',
   '> div > *:first-child': {
     borderTopLeftRadius: 18,

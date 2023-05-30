@@ -215,7 +215,7 @@ const copyPasteWrapperStyle = css({
   borderRadius: 4,
   position: 'absolute',
   top: 150,
-  right: 45,
+  right: 50,
   backgroundColor: cssVar('backgroundColor'),
   zIndex: 13,
   cursor: 'pointer',
