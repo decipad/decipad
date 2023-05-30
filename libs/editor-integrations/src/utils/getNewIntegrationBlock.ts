@@ -4,7 +4,7 @@ import {
   ImportElementSource,
   IntegrationTypes,
 } from '@decipad/editor-types';
-import { useCodeConnectionStore } from '@decipad/react-contexts';
+import { useGlobalCodeConnectionStore } from '@decipad/react-contexts';
 
 /**
  * Helper function to return the correct new integration,
@@ -19,7 +19,7 @@ export function getNewIntegration(
 ): IntegrationTypes.IntegrationBlock {
   switch (type) {
     case 'codeconnection': {
-      const codeStore = useCodeConnectionStore.getState();
+      const codeStore = useGlobalCodeConnectionStore.getState();
 
       return {
         id: nanoid(),

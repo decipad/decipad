@@ -18,7 +18,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const msgStream = useCallback(
     (msg: string) => {
-      codeStore.set({ latestResult: msg });
+      codeStore.setLatestResult(msg);
       try {
         const jsonMsg = JSON.parse(msg);
         if (jsonMsg == null) {
@@ -68,7 +68,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   return (
     <CodeEditor
       code={codeStore.code}
-      setCode={(code) => codeStore.set({ code })}
+      setCode={(code) => codeStore.setCode(code)}
       log={log}
       setLog={setLog}
     />

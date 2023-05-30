@@ -3,6 +3,16 @@ import { create } from 'zustand';
 import { codePlaceholder } from '@decipad/config';
 import { ImportElementSource } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
+import {
+  FC,
+  ReactNode,
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from 'react';
+import { noop } from '@decipad/utils';
 
 export type Stage =
   | 'pick-integration'
@@ -236,15 +246,55 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
 interface CodeConnectionStore {
   code: string;
+  setCode: (newCode: string) => void;
   // Latest message from worker.
   latestResult: string;
-  set: (value: Partial<CodeConnectionStore>) => void;
+  setLatestResult: (newResult: string) => void;
 }
 
-export const useCodeConnectionStore = create<CodeConnectionStore>(
-  (set, get) => ({
+export const useGlobalCodeConnectionStore = create<CodeConnectionStore>(
+  (set) => ({
     code: codePlaceholder(),
+    setCode: (v) => set(() => ({ code: v })),
+
     latestResult: '',
-    set: (v) => set(() => ({ ...get(), ...v })),
+    setLatestResult: (v) => set(() => ({ latestResult: v })),
   })
 );
+
+export const CodeConnectionContext = createContext<
+  CodeConnectionStore | undefined
+>(undefined);
+
+export const CodeConnectionContextProvider: FC<{ children: ReactNode }> = ({
+  children,
+}) => {
+  const [code, setCode] = useState(codePlaceholder());
+  const [latestResult, setLatestResult] = useState('');
+
+  const contextValue = useMemo<CodeConnectionStore>(
+    () => ({
+      code,
+      latestResult,
+      setCode,
+      setLatestResult,
+    }),
+    [code, latestResult, setCode, setLatestResult]
+  );
+
+  return (
+    <CodeConnectionContext.Provider value={contextValue}>
+      {children}
+    </CodeConnectionContext.Provider>
+  );
+};
+
+export const useCodeConnectionStore = (): CodeConnectionStore => {
+  const store = useContext(CodeConnectionContext);
+  const globalStore = useGlobalCodeConnectionStore();
+
+  if (store) {
+    return store;
+  }
+  return globalStore;
+};
