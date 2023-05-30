@@ -34,7 +34,6 @@ export const createComputerStats = (
     ...initialInterpreterStats(),
   });
   const push = (stat: ComputerOnlyStat) => {
-    console.log('PUSH');
     const inferStats = cloneDeep(inferContext.stats);
     inferContext.clearStats();
 
