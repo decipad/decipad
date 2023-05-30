@@ -1,11 +1,11 @@
 import { memo, useCallback, useEffect } from 'react';
 import { IntegrationTypes } from '@decipad/editor-types';
-import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { CircularArrow } from 'libs/ui/src/icons';
 import { MaybeResultFromWorker } from '../utils';
+import { useWorker } from '../hooks';
 
 interface CodeIntegrationProps {
   id: string;
@@ -42,7 +42,7 @@ export const CodeIntegration = memo(function CodeIntegration({
       },
       [computer, id, varName]
     ),
-    useCallback((m) => console.log(m), [])
+    useCallback((e) => console.error(e), [])
   );
 
   return (

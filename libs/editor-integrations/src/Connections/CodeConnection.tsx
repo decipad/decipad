@@ -1,3 +1,4 @@
+import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { importFromUnknownJson } from '@decipad/import';
 import {
   ExecutionContext,
@@ -5,9 +6,8 @@ import {
   useCodeConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
-import { useWorker } from 'libs/editor-components/src/JavaScriptBlock/useWorker';
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { ConnectionProps } from './Connection';
+import { useWorker } from '../hooks';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const codeStore = useCodeConnectionStore();

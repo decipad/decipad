@@ -7,31 +7,31 @@ export default {
   component: TextAndIconButton,
 } as Meta;
 
-export const Normal: Story<{ children: string }> = (args) => (
+export const Normal: Story<{ children: string }> = () => (
   <TextAndIconButton key="1" text={'Code'}>
     <Code />
   </TextAndIconButton>
 );
 
-export const Animated: Story<{ children: string }> = (args) => (
+export const Animated: Story<{ children: string }> = () => (
   <TextAndIconButton key="1" text={'Code'} animateIcon>
     <Code />
   </TextAndIconButton>
 );
 
-export const Lefty: Story<{ children: string }> = (args) => (
+export const Lefty: Story<{ children: string }> = () => (
   <TextAndIconButton key="1" text={'Code'} iconPosition="left">
     <Code />
   </TextAndIconButton>
 );
 
-export const Transparent: Story<{ children: string }> = (args) => (
+export const Transparent: Story<{ children: string }> = () => (
   <TextAndIconButton key="1" text={'Code'} color="transparent">
     <Code />
   </TextAndIconButton>
 );
 
-export const Everything: Story<{ children: string }> = (args) => (
+export const Everything: Story<{ children: string }> = () => (
   <TextAndIconButton
     key="1"
     text={'Code'}
@@ -43,7 +43,7 @@ export const Everything: Story<{ children: string }> = (args) => (
   </TextAndIconButton>
 );
 
-export const Nested: Story<{ children: string }> = (args) => (
+export const Nested: Story<{ children: string }> = () => (
   <div>
     {' '}
     <TextAndIconButton
@@ -58,7 +58,7 @@ export const Nested: Story<{ children: string }> = (args) => (
   </div>
 );
 
-export const NestedThree: Story<{ children: string }> = (args) => (
+export const NestedThree: Story<{ children: string }> = () => (
   <div>
     <TextAndIconButton key="1" text="Code">
       <Code />
