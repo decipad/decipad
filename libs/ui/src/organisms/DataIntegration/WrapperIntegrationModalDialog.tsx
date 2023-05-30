@@ -110,7 +110,9 @@ export const WrapperIntegrationModalDialog: FC<
           )}
         </div>
       </div>
-      <div css={childrenStyles}>{children}</div>
+      <div css={[childrenStyles, tabStage === 'map' && mapChildrenStyles]}>
+        {children}
+      </div>
       {showTabs && (
         <div css={bottomBarStyles}>
           <div css={connectStyles}>
@@ -205,6 +207,10 @@ const childrenStyles = css({
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
   },
+});
+
+const mapChildrenStyles = css({
+  overflow: 'scroll',
 });
 
 export const dividerStyles = css({
