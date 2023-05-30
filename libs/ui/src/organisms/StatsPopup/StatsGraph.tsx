@@ -27,7 +27,7 @@ export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
           field: { repeat: 'layer' },
           type: 'quantitative',
         },
-        color: { datum: { repeat: 'layer' }, title: 'Gross' },
+        color: { datum: { repeat: 'layer' }, title: 'Computer request' },
         xOffset: { datum: { repeat: 'layer' } },
       },
     }),

@@ -8,12 +8,12 @@ const styles = css({
   position: 'fixed',
   zIndex: '9999',
   display: 'flex',
-  right: '20px',
+  right: 0,
   bottom: '80px',
   flexDirection: 'column',
 
-  borderRadius: '0 16px 16px',
-  padding: '24px 40px',
+  borderRadius: ' 16px 0 0 16px',
+  padding: '24px',
   boxShadow: `2px 2px 16px 0px ${transparency(black, 0.06).rgba}`,
 
   background: cssVar('backgroundColor'),
@@ -60,7 +60,7 @@ export const StatsPopup: FC<StatsPopupProps> = ({
   return show ? (
     <div css={styles}>
       <h2 css={h1}>Stats</h2>
-      <h3 css={h2}>Computer request times (ms)</h3>
+      <h3 css={h2}>Computer requests</h3>
       <StatsGraph stats={computeRequestSamples} />
       <div css={statsStyles}>
         <table>
