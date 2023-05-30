@@ -59,10 +59,10 @@ const pushToRemote = debounce(async (createLogs: CreateLogsFn) => {
       sameResourceEntries = [...entry.entries];
     }
     if (payloadSize > MAX_PAYLOAD_SIZE) {
-      payloadSize = 0;
-      sameResourceEntries = [];
       // eslint-disable-next-line no-await-in-loop
       await push();
+      payloadSize = 0;
+      sameResourceEntries = [];
     }
   }
   await push();
