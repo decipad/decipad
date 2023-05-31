@@ -7,7 +7,7 @@ sidebar_class_name: new
 
 Workspaces provide a collaborative environment for teams to work together on reports, share information, and explore data collaboratively. Here are some key features of Decipad Workspaces:
 
-- **Notebooks:** The main content of your workspace consists of notebooks where you can create calculations, models and reports. Each notebook in a workspace has a status assigned to it, such as _Draft_, _Review_, _Approval_, or _Done_. You can update the status of a notebook by clicking on the blue draft label next to the notebook title and selecting a new status based on its progress.
+- **Notebooks:** The main content of your workspace consists of notebooks where you can create calculations, models and reports. To create a new notebook, click `+ New Notebook` in the top right corner of the workspace. Their status can be _Draft_, _Review_, _Approval_, or _Done_, and you can update it by clicking the blue draft label next to the notebook title.
 
 - **Sections:** Organize your notebooks within a workspace using sections. Simply click on `+ New Section` in the workspace sidebar to add a new section. You can drag and drop notebook titles into sections to categorize them and keep your workspace well-structured.
 
@@ -29,7 +29,6 @@ Workspaces provide a collaborative environment for teams to work together on rep
 
 1. Go to `Workspace settings` on the sidebar.
 2. Click on `Manage members`.
-3. Locate the member you want to remove.
 
 - **To revoke access**, click the three-dot menu `...` next to the member's name and select the option to revoke access.
 - **To change access level**, use the picker next to the member's name:
@@ -38,11 +37,10 @@ Workspaces provide a collaborative environment for teams to work together on rep
 
 ## Create a New Workspace
 
-1. Go to your current workspace.
-2. Click the downward arrow `▼` next to the workspace name.
-3. Select `+ Create workspace` from the options.
-4. Choose a name for your new workspace.
-5. Click on `Create Workspace` to create and navigate to your new workspace.
+1. Click the downward arrow `▼` next to your current workspace name.
+2. Select `+ Create workspace` from the options.
+3. Choose a name for your new workspace.
+4. Click on `Create Workspace` to create and navigate to your new workspace.
 
 ## Rename Workspace
 
