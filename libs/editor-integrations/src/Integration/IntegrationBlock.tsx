@@ -16,7 +16,7 @@ import {
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { useComputer } from '@decipad/react-contexts';
-import { Archive, Bolt } from 'libs/ui/src/icons';
+import { Archive, Bolt, Eye, Refresh } from 'libs/ui/src/icons';
 import { ReactNode, useMemo } from 'react';
 import { CodeIntegration } from './CodeIntegration';
 
@@ -84,6 +84,17 @@ export const IntegrationBlock: PlateComponent = ({
             </span>
           </div>
           <div contentEditable={false}>{specificIntegration}</div>
+          <div contentEditable={false} css={controlStyles}>
+            <div>Open Data</div>
+            <div css={controlIconStyles}>
+              <figure>
+                <Refresh />
+              </figure>
+              <figure>
+                <Eye />
+              </figure>
+            </div>
+          </div>
         </div>
         <div contentEditable={false} css={codeResultStyles}>
           {blockResult?.result && (
@@ -141,4 +152,34 @@ const liveBubble = css({
 
 const codeResultStyles = css({
   display: 'flex',
+});
+
+const controlStyles = css({
+  // Shifts whole div to the right.
+  marginLeft: 'auto',
+  display: 'flex',
+  cursor: 'pointer',
+  gap: '4px',
+  '& div': {
+    borderRadius: '6px',
+    border: `1px solid ${cssVar('borderHighlightColor')}`,
+    backgroundColor: cssVar('highlightColor'),
+  },
+  '& div:first-of-type': {
+    padding: '4px 8px',
+  },
+});
+
+const controlIconStyles = css({
+  '& figure:first-of-type': {
+    borderRight: `1px solid ${cssVar('borderHighlightColor')}`,
+  },
+  '& figure:last-of-type': {
+    borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+  },
+  '& svg': {
+    margin: '4px',
+    width: '16px',
+    height: '16px',
+  },
 });
