@@ -77,6 +77,7 @@ it('can stringify a type', () => {
       ],
       "indexName": "Idx",
       "kind": "table",
+      "tableIndexedBy": undefined,
     }
   `);
   expect(serializeType(t.row([t.number(), t.string()], ['Num', 'S'], 'Index')))
