@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   TExecution,
   useCodeConnectionStore,
+  useConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
 import type { WorkerMessageType } from '@decipad_org/safejs';
@@ -11,11 +12,21 @@ import { useWorker } from '../hooks';
 import { ConnectionProps } from './Connection';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
+  const connection = useConnectionStore();
   const codeStore = useCodeConnectionStore();
   const { onExecute, info } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
   );
+  const { setResultPreview } = props;
+  const { stage } = connection;
+
+  useEffect(() => {
+    if (stage === 'connect') {
+      onExecute({ status: 'unset' });
+      setLog([]);
+    }
+  }, [onExecute, stage]);
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -27,7 +38,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       try {
         let jsonMsg = JSON.parse(msg.message);
         if (jsonMsg == null) {
-          props.setResultPreview(undefined);
+          setResultPreview(undefined);
           return onExecute({ status: 'warning', err: 'No value returned' });
         }
 
@@ -41,11 +52,11 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         }
 
         const res = importFromUnknownJson(jsonMsg, {});
-        props.setResultPreview(res);
+        setResultPreview(res);
 
         onExecute({ status: 'success', ok: true });
       } catch (err) {
-        props.setResultPreview(undefined);
+        setResultPreview(undefined);
         console.error(err);
         onExecute({
           status: 'error',
@@ -53,15 +64,15 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         });
       }
     },
-    [codeStore, onExecute, props]
+    [codeStore, onExecute, setResultPreview]
   );
 
   const errorStream = useCallback(
     (err: Error) => {
-      props.setResultPreview(undefined);
+      setResultPreview(undefined);
       onExecute({ status: 'error', err });
     },
-    [onExecute, props]
+    [onExecute, setResultPreview]
   );
 
   const worker = useWorker(msgStream, errorStream);
@@ -71,10 +82,10 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       worker?.execute(codeStore.code);
     } catch (err) {
       console.error(err);
-      props.setResultPreview(undefined);
+      setResultPreview(undefined);
       onExecute({ status: 'error', err: err as Error });
     }
-  }, [worker, codeStore.code, props, onExecute]);
+  }, [worker, codeStore.code, setResultPreview, onExecute]);
 
   useEffect(() => {
     if (info.status === 'run') {
