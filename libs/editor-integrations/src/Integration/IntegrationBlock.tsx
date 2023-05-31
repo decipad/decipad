@@ -18,7 +18,7 @@ import {
 import { css } from '@emotion/react';
 import { useComputer } from '@decipad/react-contexts';
 import { Archive, Bolt, Eye, Refresh } from 'libs/ui/src/icons';
-import { ReactNode, useMemo } from 'react';
+import { ReactNode, useMemo, useState } from 'react';
 import { CodeIntegration } from './CodeIntegration';
 
 function getIntegrationComponent(
@@ -60,6 +60,8 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
+  const [showData, setShowData] = useState(false);
+
   return (
     <DraggableBlock
       {...attributes}
@@ -90,17 +92,17 @@ export const IntegrationBlock: PlateComponent = ({
               <span>Open Data</span>
             </div>
             <div css={controlIconStyles}>
-              <figure>
+              <figure role="button">
                 <Refresh />
               </figure>
-              <figure>
+              <figure role="button" onClick={() => setShowData(!showData)}>
                 <Eye />
               </figure>
             </div>
           </div>
         </div>
         <div contentEditable={false} css={codeResultStyles}>
-          {blockResult?.result && (
+          {showData && blockResult?.result && (
             <CodeResult
               value={blockResult?.result?.value}
               type={blockResult?.result?.type}
