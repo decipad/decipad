@@ -1,5 +1,5 @@
 import { Result } from '@decipad/computer';
-import { CodeResult } from '@decipad/ui';
+import { CodeResult, LiveCode } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 
@@ -20,9 +20,9 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
 
   return (
     <div css={mainStyles}>
-      <div>
+      <LiveCode>
         <input value={name} onChange={(e) => setName(e.target.value)} />
-      </div>
+      </LiveCode>
       <div>
         {result ? (
           <CodeResult type={result.type} value={result.value} variant="block" />

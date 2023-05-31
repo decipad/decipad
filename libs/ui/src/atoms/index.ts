@@ -50,6 +50,7 @@ export { KeyboardKey } from './KeyboardKey/KeyboardKey';
 export { Label } from './Label/Label';
 export { Link } from './Link/Link';
 export { ListItemContent } from './ListItemContent/ListItemContent';
+export { LiveCode } from './LiveCode/LiveCode';
 export { LiveError } from './LiveError/LiveError';
 export { MagicNumber } from './MagicNumber/MagicNumber';
 export { MenuItem } from './MenuItem/MenuItem';
