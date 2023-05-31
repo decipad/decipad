@@ -18,7 +18,7 @@ import {
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Archive, Bolt, Refresh, Show } from 'libs/ui/src/icons';
+import { Archive, Bolt, Hide, Refresh, Show } from 'libs/ui/src/icons';
 import {
   ReactNode,
   createContext,
@@ -118,7 +118,7 @@ export const IntegrationBlock: PlateComponent = ({
                   <Refresh />
                 </figure>
                 <figure role="button" onClick={() => setShowData(!showData)}>
-                  <Show />
+                  {showData ? <Hide /> : <Show />}
                 </figure>
               </div>
             </div>
