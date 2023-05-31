@@ -34,7 +34,11 @@ export const ResultPreview: FC = () => {
 
   return (
     <div css={mainStyles}>
-      <input value={name} onChange={handleChangeName} />
+      <input
+        value={name}
+        onChange={handleChangeName}
+        data-testid={'result-preview-input'}
+      />
       {!store.isNextAllowed && <span>This name already exists</span>}
       <CodeResult
         type={store.resultPreview.type}

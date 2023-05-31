@@ -30,7 +30,7 @@ const message = data.message;
 const dogsNoSubsbreeds = Object.keys(message).map((breed) => {
   return {
     name: breed,
-    hasBreeds: message[breed].lenght > 0
+    hasBreeds: message[breed].length > 0
   }
 }).filter((breed) => !breed.hasBreeds)
 return dogsNoSubsbreeds;`,
@@ -51,13 +51,12 @@ const allRates = Object.keys(rates).map((rateName) => {
   }
 }).filter((rate) => rate.name !== 'Bitcoin')
 return allRates;`,
-  `// get a cat image
-return await fetch('https://http.cat/404');`,
-  `// what country are you in
-const result = await fetch('https://jsonip.com/');
-const ipInfo = await result.json();
-const country = ipInfo.country;
-return country;`,
+  // Code blocked by certain routers
+  //   `// what country are you in
+  // const result = await fetch('https://jsonip.com/');
+  // const ipInfo = await result.json();
+  // const country = ipInfo.country;
+  // return country;`,
 ];
 
 function env(name: SupportedEnvKey): string {

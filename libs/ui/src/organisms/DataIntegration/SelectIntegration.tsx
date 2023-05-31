@@ -25,6 +25,7 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
           key={i.title}
           css={[childrenStyles, disabled && disabledStylez]}
           onClick={i.onClick}
+          data-testid={`select-integration:${i.title}`}
         >
           <div>{i.icon}</div>
 

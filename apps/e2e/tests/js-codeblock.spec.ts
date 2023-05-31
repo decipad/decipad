@@ -4,7 +4,33 @@ import { codePlaceholders, createWorkspace } from '../utils/src';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
-    test.fail(true, `this test has not been implemented yet: ${sourcecode}`);
+    await page.waitForSelector(
+      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
+    );
+    await page.click(
+      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
+    );
+    await page.keyboard.type('/');
+    await page.getByTestId('menu-item-open-integration').click();
+    await page.getByTestId('select-integration:Code').click();
+
+    // First line of the CodeMirror
+    await page
+      .getByTestId('code-mirror')
+      .getByRole('textbox')
+      .locator('div')
+      .first()
+      .fill(sourcecode);
+
+    await page.getByTestId('text-icon-button:Run').click();
+
+    await expect(page.getByTestId('code-successfully-run')).toBeVisible();
+
+    await page.getByTestId('integration-modal-continue').click();
+
+    await page.getByTestId('result-preview-input').fill(String(x));
+
+    await page.getByTestId('integration-modal-continue').click();
   });
 
 test.describe('Make sure our js code templates work', () => {
@@ -19,7 +45,7 @@ test.describe('Make sure our js code templates work', () => {
     await setUp(
       { page, context },
       {
-        createAndNavigateToNewPad: false,
+        createAndNavigateToNewPad: true,
       }
     );
 

@@ -114,7 +114,7 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={childrenStyles}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
-          <div css={connectStyles}>
+          <div css={connectStyles} data-testid="integration-modal-continue">
             <Button
               type="primary"
               disabled={
