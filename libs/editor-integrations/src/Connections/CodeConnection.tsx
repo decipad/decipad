@@ -6,6 +6,7 @@ import {
   useCodeConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
+import type { WorkerMessageType } from '@decipad_org/safejs';
 import { ConnectionProps } from './Connection';
 import { useWorker } from '../hooks';
 
@@ -17,10 +18,14 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   );
 
   const msgStream = useCallback(
-    (msg: string) => {
-      codeStore.setLatestResult(msg);
+    (msg: WorkerMessageType) => {
+      if (msg.type === 'internal-safe-js-log') {
+        onExecute({ status: 'log', log: msg.message });
+        return;
+      }
+      codeStore.setLatestResult(msg.message);
       try {
-        const jsonMsg = JSON.parse(msg);
+        const jsonMsg = JSON.parse(msg.message);
         if (jsonMsg == null) {
           return onExecute({ status: 'warning', err: 'No value returned' });
         }

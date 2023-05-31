@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
 import {
   ExecutionContext,
@@ -149,6 +150,12 @@ export const CodeEditor: FC<CodeEditorProps> = ({
                 <>
                   <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
                   {logEntry.err.toString()}
+                </>
+              )}
+              {logEntry.status === 'log' && (
+                <>
+                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
+                  {logEntry.log}
                 </>
               )}
             </div>
