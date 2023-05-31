@@ -11,6 +11,7 @@ import {
   StructuredInputLines,
   cssVar,
   p12Bold,
+  p12Medium,
   p13Regular,
   p14Regular,
 } from '@decipad/ui';
@@ -85,7 +86,9 @@ export const IntegrationBlock: PlateComponent = ({
           </div>
           <div contentEditable={false}>{specificIntegration}</div>
           <div contentEditable={false} css={controlStyles}>
-            <div>Open Data</div>
+            <div>
+              <span>Open Data</span>
+            </div>
             <div css={controlIconStyles}>
               <figure>
                 <Refresh />
@@ -154,12 +157,13 @@ const codeResultStyles = css({
   display: 'flex',
 });
 
-const controlStyles = css({
+const controlStyles = css(p12Medium, {
   // Shifts whole div to the right.
   marginLeft: 'auto',
   display: 'flex',
   cursor: 'pointer',
   gap: '4px',
+  color: cssVar('normalTextColor'),
   '& div': {
     borderRadius: '6px',
     border: `1px solid ${cssVar('borderHighlightColor')}`,
