@@ -48,7 +48,7 @@ Workspaces provide a collaborative environment for teams to work together on rep
 2. In the rename section, enter the new name for your workspace.
 3. Click the red `Rename` button to confirm the update to the workspace name.
 
-## Delete a Workspaces
+## Delete Workspaces
 
 1. Going to `Workspace settings` on the sidebar.
 2. In the delete section, enter the name of the workspace.
