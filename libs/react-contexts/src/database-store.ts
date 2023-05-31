@@ -168,25 +168,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
-  /*
-  hasBack() {
-    const { stage, connectionType } = get();
-    if (!connectionType) return false;
-
-    return IntegrationSteps[connectionType].indexOf(stage) > 0;
-  },
-
-  hasNext() {
-    const { stage, connectionType } = get();
-    if (!connectionType) return false;
-
-    return (
-      IntegrationSteps[connectionType].indexOf(stage) <
-      IntegrationSteps[connectionType].length - 1
-    );
-  },
-  */
-
   next() {
     const { connectionType, stage } = get();
     // If it is the last element, it must be the last, so we do something different.
@@ -201,7 +182,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     } else {
       // User clicked continue on last page, create integration.
       set(() => ({ createIntegration: true }));
-      get().abort();
     }
   },
 
