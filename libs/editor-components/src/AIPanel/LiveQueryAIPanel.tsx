@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, FC } from 'react';
 import { useRdFetch } from './hooks';
 import {
   AIPanelSuggestion,
@@ -7,14 +7,16 @@ import {
   AIPanelContainer,
 } from './components';
 
-export const LiveQueryAIPanel = ({
-  id,
-  updateQueryText,
-  toggle,
-}: {
+type LiveQueryAIPanelProps = {
   id: string;
   updateQueryText: (s: string) => void;
   toggle: () => void;
+};
+
+export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
+  id,
+  updateQueryText,
+  toggle,
 }) => {
   const [prompt, setPrompt] = useState('');
   const [rd, fetch] = useRdFetch<'generate-sql'>(`/api/ai/generate-sql/${id}`);

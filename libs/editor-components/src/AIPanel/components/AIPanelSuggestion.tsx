@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import {
   Button,
   ErrorMessage,
@@ -30,14 +31,16 @@ const buttonContainerCss = css({
 
 const loadingCss = css({ marginLeft: logoLhsOffset });
 
-export const AIPanelSuggestion = ({
-  completionRd,
-  useSuggestion,
-  regenerate,
-}: {
+type AIPanelSuggestionProps = {
   completionRd: RemoteData<{ completion: string }>;
   useSuggestion: (s: string) => void;
   regenerate?: () => void;
+};
+
+export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
+  completionRd,
+  useSuggestion,
+  regenerate,
 }) => {
   switch (completionRd.status) {
     case 'success': {

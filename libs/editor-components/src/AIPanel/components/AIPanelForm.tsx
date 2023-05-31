@@ -3,6 +3,13 @@ import { css } from '@emotion/react';
 import { logoLhsOffset } from './AIPanelContainer';
 
 const formCss = css({ marginBottom: 16, marginLeft: logoLhsOffset });
+type AIPanelFormProps = {
+  placeholder?: string;
+  handleSubmit: () => void;
+  prompt: string;
+  setPrompt: (s: string) => void;
+  disabled: boolean;
+};
 
 export const AIPanelForm = ({
   handleSubmit,
@@ -10,13 +17,7 @@ export const AIPanelForm = ({
   setPrompt,
   disabled,
   placeholder,
-}: {
-  placeholder?: string;
-  handleSubmit: () => void;
-  prompt: string;
-  setPrompt: (s: string) => void;
-  disabled: boolean;
-}) => {
+}: AIPanelFormProps) => {
   return (
     <form
       onSubmit={(e) => {

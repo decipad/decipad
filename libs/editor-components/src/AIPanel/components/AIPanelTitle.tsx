@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import { grey200, grey500, p13Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Sparkles } from 'libs/ui/src/icons';
@@ -23,7 +24,9 @@ const sparklesSquareCss = css({
   },
 });
 
-export const AIPanelTitle = ({ children }: { children: string }) => {
+type AIPanelTitleProps = { children: string };
+
+export const AIPanelTitle: FC<AIPanelTitleProps> = ({ children }) => {
   return (
     <div css={containerCss}>
       <div css={sparklesSquareCss}>

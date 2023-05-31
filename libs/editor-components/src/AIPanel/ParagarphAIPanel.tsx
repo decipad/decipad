@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, FC } from 'react';
 import {
   AIPanelSuggestion,
   AIPanelForm,
@@ -7,14 +7,16 @@ import {
 } from './components';
 import { useRdFetch } from './hooks';
 
-export const ParagraphAIPanel = ({
-  paragraph,
-  updateParagraph,
-  toggle,
-}: {
+type ParagraphAIPanelProps = {
   paragraph: string;
   updateParagraph: (s: string) => void;
   toggle: () => void;
+};
+
+export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
+  paragraph,
+  updateParagraph,
+  toggle,
 }) => {
   const [prompt, setPrompt] = useState('');
   const [rd, fetch] = useRdFetch<'rewrite-paragraph'>(

@@ -1,3 +1,4 @@
+import type { FC } from 'react';
 import { grey200 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Close } from 'libs/ui/src/icons';
@@ -18,12 +19,14 @@ const containerCss = css({
   },
 });
 
-export const AIPanelContainer = ({
-  children,
-  toggle,
-}: {
+type AIPanelContainerProps = {
   children: ReactNode;
   toggle: () => void;
+};
+
+export const AIPanelContainer: FC<AIPanelContainerProps> = ({
+  children,
+  toggle,
 }) => {
   return (
     <div css={containerCss}>
