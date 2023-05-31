@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -42,8 +43,8 @@ export const WrapperIntegrationModalDialog: FC<
   children,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
-  const connectionStore = useConnectionStore();
-  const hasDataPreview = !!connectionStore.resultPreview;
+  const { resultPreview } = useConnectionStore();
+  const hasDataPreview = !!resultPreview;
 
   const tabs = (
     <Tabs variant>

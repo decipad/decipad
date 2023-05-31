@@ -12,14 +12,13 @@ import { useWorker } from '../hooks';
 import { ConnectionProps } from './Connection';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
-  const connection = useConnectionStore();
-  const codeStore = useCodeConnectionStore();
+  const { stage } = useConnectionStore();
+  const { setCode, setLatestResult, code } = useCodeConnectionStore();
   const { onExecute, info } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
   );
   const { setResultPreview } = props;
-  const { stage } = connection;
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -34,7 +33,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         onExecute({ status: 'log', log: msg.message });
         return;
       }
-      codeStore.setLatestResult(msg.message);
+      setLatestResult(msg.message);
       try {
         let jsonMsg = JSON.parse(msg.message);
         if (jsonMsg == null) {
@@ -64,7 +63,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         });
       }
     },
-    [codeStore, onExecute, setResultPreview]
+    [onExecute, setLatestResult, setResultPreview]
   );
 
   const errorStream = useCallback(
@@ -79,13 +78,13 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(codeStore.code);
+      worker?.execute(code);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
       onExecute({ status: 'error', err: err as Error });
     }
-  }, [worker, codeStore.code, setResultPreview, onExecute]);
+  }, [worker, code, setResultPreview, onExecute]);
 
   useEffect(() => {
     if (info.status === 'run') {
@@ -97,8 +96,8 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <CodeEditor
-      code={codeStore.code}
-      setCode={(code) => codeStore.setCode(code)}
+      code={code}
+      setCode={(sourcecode) => setCode(sourcecode)}
       log={log}
       setLog={setLog}
     />

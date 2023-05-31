@@ -6,7 +6,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import {
   CodeResult,
   StructuredInputLines,
@@ -16,7 +16,6 @@ import {
   p13Regular,
   p14Regular,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Archive, Bolt, Hide, Refresh, Show } from 'libs/ui/src/icons';
 import {
@@ -77,6 +76,7 @@ export const IntegrationBlock: PlateComponent = ({
 
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
+  const { changeOpen } = useConnectionStore.getState();
 
   const [showData, setShowData] = useState(false);
 
@@ -107,7 +107,12 @@ export const IntegrationBlock: PlateComponent = ({
             </div>
             <div contentEditable={false}>{specificIntegration}</div>
             <div contentEditable={false} css={controlStyles}>
-              <div onClick={noop}>
+              <div
+                onClick={() => {
+                  // fix me
+                  changeOpen(true);
+                }}
+              >
                 <span>View source</span>
               </div>
               <div css={controlIconStyles}>
