@@ -1,5 +1,5 @@
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
-import { importFromUnknownJson } from '@decipad/import';
+import { importFromUnknownJson, tableFlip } from '@decipad/import';
 import {
   ExecutionContext,
   TExecution,
@@ -25,9 +25,18 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       }
       codeStore.setLatestResult(msg.message);
       try {
-        const jsonMsg = JSON.parse(msg.message);
+        let jsonMsg = JSON.parse(msg.message);
         if (jsonMsg == null) {
           return onExecute({ status: 'warning', err: 'No value returned' });
+        }
+
+        if (
+          typeof jsonMsg === 'object' &&
+          Array.isArray(jsonMsg) &&
+          jsonMsg.length > 0 &&
+          typeof jsonMsg[0] === 'object'
+        ) {
+          jsonMsg = tableFlip(jsonMsg);
         }
 
         const res = importFromUnknownJson(jsonMsg, {});

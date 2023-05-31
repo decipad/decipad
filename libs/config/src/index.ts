@@ -15,10 +15,10 @@ function valueOrDefault(
 }
 
 export const codePlaceholders = [
-  `// list names of 20 pokemons
+  `// list 20 pokemons
 const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=20');
 const data = await res.json();
-return data.results.map((pokemon) => pokemon.name);`,
+return data.results`,
   `// a fact about your birthyear
 const year = "1985"
 return await fetch(\`http://numbersapi.com/\${year}/year\`);
