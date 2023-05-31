@@ -65,15 +65,17 @@ export const WrapperIntegrationModalDialog: FC<
         color={tabStage === 'map' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('map')}
       />
-      <TextAndIconButton
-        key="tab-3"
-        size="normal"
-        text="Settings"
-        variantHover
-        notSelectedLook={tabStage !== 'settings'}
-        color={tabStage === 'settings' ? 'grey' : 'transparent'}
-        onClick={() => onTabClick('settings')}
-      />
+      {false && (
+        <TextAndIconButton
+          key="tab-3"
+          size="normal"
+          text="Settings"
+          variantHover
+          notSelectedLook={tabStage !== 'settings'}
+          color={tabStage === 'settings' ? 'grey' : 'transparent'}
+          onClick={() => onTabClick('settings')}
+        />
+      )}
     </Tabs>
   );
 
@@ -107,18 +109,16 @@ export const WrapperIntegrationModalDialog: FC<
           )}
         </div>
       </div>
-      <div css={[childrenStyles, tabStage === 'map' && mapChildrenStyles]}>
-        {children}
-      </div>
+      <div css={allChildrenStyles(tabStage)}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
           <div css={connectStyles}>
             <Button
-              type="primary"
+              type={'primary'}
               disabled={tabStage === 'connect' && !hasDataPreview}
               onClick={onConnect}
             >
-              Continue
+              {tabStage === 'map' ? 'Insert' : 'Continue'}
             </Button>
           </div>
           <div>
@@ -187,6 +187,9 @@ const iconStyles = css({
 
 const childrenStyles = css({
   width: '100%',
+});
+
+const firstChildrenStyle = css({
   '> div > *:first-of-type': {
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
@@ -205,7 +208,11 @@ const childrenStyles = css({
 });
 
 const mapChildrenStyles = css({
-  overflow: 'scroll',
+  overflow: 'auto',
+  border: `1px solid ${cssVar('strongHighlightColor')}`,
+  borderRadius: 18,
+  padding: 24,
+  height: '100%',
 });
 
 export const dividerStyles = css({
@@ -233,3 +240,10 @@ const tabsBarStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
 });
+
+const allChildrenStyles = (tabStage: string) =>
+  css(
+    childrenStyles,
+    tabStage === 'connect' && firstChildrenStyle,
+    tabStage === 'map' && mapChildrenStyles
+  );

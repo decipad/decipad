@@ -29,6 +29,7 @@ const message = data.message;
 const dogsNoSubsbreeds = Object.keys(message).map((breed) => {
   return {
     name: breed,
+    firstBreed: message[breed][0],
     hasBreeds: message[breed].lenght > 0
   }
 }).filter((breed) => !breed.hasBreeds)

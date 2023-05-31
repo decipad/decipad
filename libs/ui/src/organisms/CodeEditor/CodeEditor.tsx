@@ -25,6 +25,7 @@ import {
   cssVar,
   deciCodeThemeDark,
   deciCodeThemeLight,
+  jsCode,
   setCssVar,
 } from '../../primitives';
 
@@ -165,7 +166,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   );
 };
 
-const mainStyles = css({
+const mainStyles = css(jsCode, {
   width: '100%',
   '.cm-focused': {
     outline: 0,

@@ -24,6 +24,7 @@ import {
   useState,
 } from 'react';
 
+import { Paperclip } from 'libs/ui/src/icons';
 import { getNewIntegration } from '../utils';
 import { Connection } from './Connection';
 import { ResultPreview } from './ResultPreview';
@@ -57,7 +58,13 @@ export const Integrations: FC = () => {
           onClick: noop,
           enabled: false,
         },
-
+        {
+          icon: <Paperclip />,
+          title: 'CSV',
+          description: 'Loads a CSV to Decipad',
+          onClick: noop,
+          enabled: false,
+        },
         {
           icon: <img alt="SQL" src={OtherSql} />,
           title: 'SQL',

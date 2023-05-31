@@ -209,6 +209,18 @@ const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
   'monospace'
 );
 
+export const jsCode: TypographyStyles = {
+  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  color: cssVar('currentTextColor'),
+  fontFamily: mFontFamily,
+  fontStyle: 'normal',
+  fontWeight: 'normal',
+  fontSize: `${13 / usualRemPxs}rem`,
+  lineHeight: 1.3,
+  letterSpacing: 'unset',
+  fontFeatureSettings: 'unset',
+};
+
 export const code: TypographyStyles = {
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
   color: cssVar('currentTextColor'),

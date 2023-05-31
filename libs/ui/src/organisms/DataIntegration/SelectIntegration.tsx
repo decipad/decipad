@@ -1,6 +1,6 @@
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, p13Bold, p13Regular } from '../../primitives';
+import { cssVar, p13Bold, p13Regular, setCssVar } from '../../primitives';
 import { soonStyles } from '../../styles/menu';
 
 interface SelectIntegrationProps {
@@ -32,6 +32,7 @@ export const SelectIntegration: FC<SelectIntegrationProps> = ({
             css={[
               p13Bold,
               {
+                ...setCssVar('normalTextColor', cssVar('strongTextColor')),
                 flexBasis: '125px',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -57,7 +58,7 @@ const mainStyles = css({
 const childrenStyles = css({
   width: '100%',
   height: '42px',
-  borderRadius: '12px',
+  borderRadius: '8px',
   backgroundColor: cssVar('highlightColor'),
   display: 'flex',
   gap: '12px',
@@ -86,15 +87,14 @@ const childrenStyles = css({
 });
 
 const disabledStylez = {
-  backgroundColor: cssVar('tintedBackgroundColor'),
   color: cssVar('weakTextColor'),
   span: {
-    color: cssVar('weakTextColor'),
+    color: cssVar('weakerTextColor'),
   },
   img: {
     filter: 'grayscale(100%)',
   },
   ':hover': {
-    backgroundColor: cssVar('tintedBackgroundColor'),
+    backgroundColor: cssVar('highlightColor'),
   },
 };

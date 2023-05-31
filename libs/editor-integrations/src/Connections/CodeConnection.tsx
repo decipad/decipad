@@ -1,4 +1,3 @@
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { importFromUnknownJson, tableFlip } from '@decipad/import';
 import {
   ExecutionContext,
@@ -7,8 +6,9 @@ import {
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
 import type { WorkerMessageType } from '@decipad_org/safejs';
-import { ConnectionProps } from './Connection';
+import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
+import { ConnectionProps } from './Connection';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const codeStore = useCodeConnectionStore();
@@ -27,6 +27,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       try {
         let jsonMsg = JSON.parse(msg.message);
         if (jsonMsg == null) {
+          props.setResultPreview(undefined);
           return onExecute({ status: 'warning', err: 'No value returned' });
         }
 
@@ -41,12 +42,14 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
         const res = importFromUnknownJson(jsonMsg, {});
         props.setResultPreview(res);
+
         onExecute({ status: 'success', ok: true });
       } catch (err) {
+        props.setResultPreview(undefined);
         console.error(err);
         onExecute({
           status: 'error',
-          err: 'One of your columns might be an array/object that we dont know how to import',
+          err: err as Error,
         });
       }
     },
@@ -55,9 +58,10 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const errorStream = useCallback(
     (err: Error) => {
+      props.setResultPreview(undefined);
       onExecute({ status: 'error', err });
     },
-    [onExecute]
+    [onExecute, props]
   );
 
   const worker = useWorker(msgStream, errorStream);
@@ -67,9 +71,10 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       worker?.execute(codeStore.code);
     } catch (err) {
       console.error(err);
+      props.setResultPreview(undefined);
       onExecute({ status: 'error', err: err as Error });
     }
-  }, [onExecute, codeStore, worker]);
+  }, [worker, codeStore.code, props, onExecute]);
 
   useEffect(() => {
     if (info.status === 'run') {
@@ -77,7 +82,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       setLog([{ status: 'run' }]);
       runCode();
     }
-  }, [info, info.status, onExecute, runCode]);
+  }, [info.status, onExecute, runCode]);
 
   return (
     <CodeEditor
