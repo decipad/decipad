@@ -1,62 +1,19 @@
 import { Configuration, OpenAIApi } from 'openai';
-import { runUserQuery } from '@decipad/backend-external-db';
 import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
-import {
-  expectAuthenticated,
-  getAuthenticatedUser,
-} from '@decipad/services/authentication';
+import { getAuthenticatedUser } from '@decipad/services/authentication';
 import { thirdParty } from '@decipad/config';
 import handle from '../handle';
 import { ExternalDataSourceRecord } from '../../types';
+import { getSchemaString } from './getSchemaString';
 
 const configuration = new Configuration({
   apiKey: thirdParty().openai.apiKey,
 });
 
 const openai = new OpenAIApi(configuration);
-
-const mysqlSchemaQuery = `SELECT 
-  c.TABLE_NAME, 
-  c.COLUMN_NAME, 
-  c.DATA_TYPE, 
-  c.COLUMN_DEFAULT, 
-  c.IS_NULLABLE,
-  kcu.CONSTRAINT_NAME,
-  kcu.REFERENCED_TABLE_NAME,
-  kcu.REFERENCED_COLUMN_NAME
-FROM 
-  INFORMATION_SCHEMA.COLUMNS as c
-LEFT JOIN 
-  INFORMATION_SCHEMA.KEY_COLUMN_USAGE as kcu
-ON 
-  c.TABLE_NAME = kcu.TABLE_NAME 
-  AND c.COLUMN_NAME = kcu.COLUMN_NAME
-  AND c.TABLE_SCHEMA = kcu.TABLE_SCHEMA
-WHERE 
-  c.TABLE_SCHEMA = DATABASE();`;
-
-type SchemaRes = { [k: string]: (string | null)[] };
-
-const stringifySchemaRes = (schemaRes: SchemaRes): string => {
-  const headers = Object.keys(schemaRes);
-  // Get the number of rows based on the length of the first array in the object
-  const numberOfRows = schemaRes[headers[0]].length;
-
-  // Initialize the result string with the headers
-  let result = `${headers.join('  ')}\n`;
-
-  // Iterate over each row
-  for (let i = 0; i < numberOfRows; i += 1) {
-    // For each row, map each header to its corresponding value
-    const row = headers.map((header) => schemaRes[header][i] ?? 'null');
-    // Join the values with spaces and add to the result string
-    result += `${row.join('  ')}\n`;
-  }
-  return result;
-};
 
 const notebook = resource('notebook');
 
@@ -82,7 +39,6 @@ SELECT
 };
 
 export const handler = handle(async (event) => {
-  await expectAuthenticated(event);
   const externalDataSourceId = getDefined(getDefined(event.pathParameters).id);
   const externalDataSource = await fetchExternalDataSource(
     externalDataSourceId
@@ -106,12 +62,8 @@ export const handler = handle(async (event) => {
   if (!requestBody) {
     throw Boom.notFound(`Missing request body`);
   }
-  const schemaRes = (await runUserQuery(
-    externalDataSource.externalId,
-    mysqlSchemaQuery
-  )) as SchemaRes;
 
-  const schemaString = stringifySchemaRes(schemaRes);
+  const schemaString = await getSchemaString(externalDataSource.externalId);
 
   const prompt = createPrompt(schemaString, requestBody);
 
