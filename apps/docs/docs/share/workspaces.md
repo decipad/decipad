@@ -25,7 +25,7 @@ Workspaces provide a collaborative environment for teams to work together on rep
 
 **Note:** Please note that currently, all notebooks created in a workspace are visible to everyone by default. We recommend being cautious about the sensitive information you include until fine-grained permissions are available.
 
-## Update Members Permissions
+## Update Members' Permissions
 
 1. Go to `Workspace settings` on the sidebar.
 2. Click on `Manage members`.
