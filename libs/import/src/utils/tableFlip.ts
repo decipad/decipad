@@ -10,11 +10,10 @@ export function tableFlip(arr: Array<object>) {
   for (const item of arr) {
     for (const [k, v] of Object.entries(item)) {
       switch (typeof v) {
-        case 'object':
         case 'function':
         case 'undefined':
+        case 'object':
         case 'symbol':
-          obj[k].push(undefined);
           break;
         default:
           obj[k].push(v);

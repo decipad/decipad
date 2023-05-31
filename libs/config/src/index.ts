@@ -21,8 +21,7 @@ const data = await res.json();
 return data.results`,
   `// a fact about your birthyear
 const year = "1985"
-return await fetch(\`http://numbersapi.com/\${year}/year\`);
-`,
+return (await fetch(\`http://numbersapi.com/\${year}/year\`)).text();`,
   `// list all dogs that dont have regional breeds
 const res = await fetch('https://dog.ceo/api/breeds/list/all');
 const data = await res.json();

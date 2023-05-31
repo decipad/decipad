@@ -46,7 +46,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         console.error(err);
         onExecute({
           status: 'error',
-          err: err as Error,
+          err: 'One of your columns might be an array/object that we dont know how to import',
         });
       }
     },
