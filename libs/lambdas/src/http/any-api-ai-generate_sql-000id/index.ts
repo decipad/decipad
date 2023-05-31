@@ -4,7 +4,10 @@ import { getDefined } from '@decipad/utils';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { resource } from '@decipad/backend-resources';
-import { getAuthenticatedUser } from '@decipad/services/authentication';
+import {
+  expectAuthenticated,
+  getAuthenticatedUser,
+} from '@decipad/services/authentication';
 import { thirdParty } from '@decipad/config';
 import handle from '../handle';
 import { ExternalDataSourceRecord } from '../../types';
@@ -79,6 +82,7 @@ SELECT
 };
 
 export const handler = handle(async (event) => {
+  await expectAuthenticated(event);
   const externalDataSourceId = getDefined(getDefined(event.pathParameters).id);
   const externalDataSource = await fetchExternalDataSource(
     externalDataSourceId
