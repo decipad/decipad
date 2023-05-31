@@ -139,7 +139,6 @@ export class Computer {
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
-        // Debounce to give React an easier time
         map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
           ...computeReq,
           program: [...program, ...[...extraBlocks.values()].flat()],
@@ -148,7 +147,13 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing(async (req) => this.computeRequest(req)),
+        dropWhileComputing(async (req) => {
+          const start = Date.now();
+          const result = await this.computeRequest(req);
+          const elapsedMs = Date.now() - start;
+          this.stats.push({ elapsedMs });
+          return result;
+        }),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )

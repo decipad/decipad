@@ -2,6 +2,10 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { ComputerStat } from '@decipad/computer';
 
+export interface DataViewStat {
+  computeLayoutElapsedTime: number;
+}
+
 type ComputerStatsStore = {
   computerStatSamples: ComputerStat[];
   computeRequestTimeMax?: number;
@@ -9,6 +13,7 @@ type ComputerStatsStore = {
   computeRequestTimeAverage?: number;
   computeRequestTimeLast?: number;
   pushComputerStat(stats: ComputerStat): void;
+  pushDataViewStat(stats: DataViewStat): void;
 };
 
 type ComputerStatsStoreSetter = (
@@ -38,6 +43,7 @@ const createComputerStats = (
     set((state) => {
       const samples = state.computerStatSamples.concat(stats);
       return {
+        ...state,
         computeRequestTimeLast: Math.round(elapsedMs),
         computerStatSamples: samples.slice(
           state.computerStatSamples.length >= MAX_SAMPLE_RETENTION ? 1 : 0
@@ -53,6 +59,10 @@ const createComputerStats = (
         ),
       };
     });
+  },
+
+  pushDataViewStat: (stats) => {
+    set((state) => {});
   },
 });
 

@@ -52,10 +52,7 @@ export const withUpdateComputerOverride =
       for (const update of programUpdates) {
         programCache.set(update.id, update);
       }
-      const start = Date.now();
       computer.pushCompute({ program: Array.from(programCache.values()) });
-      const elapsedMs = Date.now() - start;
-      computer.stats.push({ elapsedMs });
     };
 
     let computing: Promise<void> | undefined;
