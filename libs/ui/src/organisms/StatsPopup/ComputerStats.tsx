@@ -13,7 +13,7 @@ const columns: Array<keyof ComputerStat> = [
   'evaluateStatementCount',
 ];
 
-export const StatsGraph: FC<StatsGraphProps> = ({ stats }) => {
+export const ComputerStats: FC<StatsGraphProps> = ({ stats }) => {
   const specElapsed = useMemo(
     (): PlotSpec => ({
       data: {

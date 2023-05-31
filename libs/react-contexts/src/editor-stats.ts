@@ -3,22 +3,24 @@ import { useStore } from 'zustand';
 import { ComputerStat } from '@decipad/computer';
 
 export interface DataViewStat {
-  computeLayoutElapsedTime: number;
+  computeLayoutElapsedTimeMs: number;
 }
 
-type ComputerStatsStore = {
+export type EditorStatsStore = {
+  // computer
   computerStatSamples: ComputerStat[];
   computeRequestTimeMax?: number;
   computeRequestTimeMin?: number;
   computeRequestTimeAverage?: number;
   computeRequestTimeLast?: number;
   pushComputerStat(stats: ComputerStat): void;
+
+  // data-views
+  dataViewsStatsSamples: DataViewStat[];
   pushDataViewStat(stats: DataViewStat): void;
 };
 
-type ComputerStatsStoreSetter = (
-  stats: ComputerStatsStore
-) => Partial<ComputerStatsStore>;
+type StatsStoreSetter = (stats: EditorStatsStore) => Partial<EditorStatsStore>;
 
 const MAX_SAMPLE_RETENTION = 100;
 
@@ -34,10 +36,10 @@ const average = (numbers: number[]) => {
 };
 
 const createComputerStats = (
-  set: (fn: ComputerStatsStoreSetter) => void
-): ComputerStatsStore => ({
+  set: (fn: StatsStoreSetter) => void
+): EditorStatsStore => ({
+  // Computer stats
   computerStatSamples: [],
-
   pushComputerStat: (stats) => {
     const { elapsedMs = 0 } = stats;
     set((state) => {
@@ -61,14 +63,22 @@ const createComputerStats = (
     });
   },
 
+  // Data view stats
+  dataViewsStatsSamples: [],
   pushDataViewStat: (stats) => {
-    set((state) => {});
+    set((state) => {
+      const samples = state.dataViewsStatsSamples.concat(stats);
+      return {
+        ...state,
+        dataViewsStatsSamples: samples.slice(
+          state.dataViewsStatsSamples.length >= MAX_SAMPLE_RETENTION ? 1 : 0
+        ),
+      };
+    });
   },
 });
 
-type StatsStore = ComputerStatsStore;
-
-export const editorStatsStore = createStore<StatsStore>((set) => ({
+export const editorStatsStore = createStore<EditorStatsStore>((set) => ({
   ...createComputerStats(set),
 }));
 

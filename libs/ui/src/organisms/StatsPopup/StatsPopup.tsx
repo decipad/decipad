@@ -1,9 +1,10 @@
 import { useWindowListener } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import { FC, useState } from 'react';
-import { ComputerStat } from '@decipad/computer';
+import type { EditorStatsStore } from '@decipad/react-contexts';
 import { black, cssVar, h1, h2, transparency } from '../../primitives';
-import { StatsGraph } from './StatsGraph';
+import { ComputerStats } from './ComputerStats';
+import { DataViewStats } from './DataViewStats';
 
 const styles = css({
   position: 'fixed',
@@ -29,20 +30,13 @@ const statsStyles = css({
   margin: '16px 0 24px 0',
 });
 
-interface StatsPopupProps {
-  computerStatSamples: ComputerStat[];
-  computeRequestTimeMax?: number;
-  computeRequestTimeMin?: number;
-  computeRequestTimeAverage?: number;
-  computeRequestTimeLast?: number;
-}
-
-export const StatsPopup: FC<StatsPopupProps> = ({
+export const StatsPopup: FC<EditorStatsStore> = ({
   computerStatSamples,
   computeRequestTimeMax,
   computeRequestTimeMin,
   computeRequestTimeAverage,
   computeRequestTimeLast,
+  dataViewsStatsSamples,
 }) => {
   const [show, setShow] = useState<boolean>(false);
   useWindowListener(
@@ -62,8 +56,8 @@ export const StatsPopup: FC<StatsPopupProps> = ({
   return show ? (
     <div css={styles}>
       <h2 css={h1}>Stats</h2>
-      <h3 css={h2}>Computer requests</h3>
-      <StatsGraph stats={computerStatSamples} />
+      <h3 css={h2}>Computer</h3>
+      <ComputerStats stats={computerStatSamples} />
       <div css={statsStyles}>
         <table>
           <tbody>
@@ -80,6 +74,9 @@ export const StatsPopup: FC<StatsPopupProps> = ({
           </tbody>
         </table>
       </div>
+
+      <h3 css={h2}>Data views</h3>
+      <DataViewStats stats={dataViewsStatsSamples} />
     </div>
   ) : null;
 };
