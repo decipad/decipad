@@ -109,6 +109,7 @@ export const Integrations: FC = () => {
       );
       insertNodes(editor, newIntegration, { at: [1] });
       store.abort();
+      onExecute({ status: 'unset' });
     }
   }, [editor, store]);
 

@@ -211,6 +211,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
+      varName: 'DefaultName',
+      resultPreview: undefined,
     }));
 
     // Reset dependent stores.
