@@ -124,7 +124,6 @@ export const Integrations: FC = () => {
           title="Connect to your data"
           tabStage={store.stage}
           showTabs={store.stage !== 'pick-integration'}
-          isConnectDisabled={!store.isNextAllowed}
           onTabClick={(stage) => store.setStage(stage)}
           onBack={store.back}
           onContinue={store.next}

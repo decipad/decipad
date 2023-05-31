@@ -27,8 +27,6 @@ interface WrapperIntegrationModalDialogProps {
   onBack: () => void;
   onContinue: () => void;
   setOpen: (open: boolean) => void;
-
-  isConnectDisabled: boolean;
 }
 
 export const WrapperIntegrationModalDialog: FC<
@@ -37,7 +35,6 @@ export const WrapperIntegrationModalDialog: FC<
   title,
   onContinue: onConnect,
   onBack: onAbort,
-  isConnectDisabled = false,
   showTabs = false,
   tabStage = 'pick-source',
   onTabClick = noop,
@@ -118,9 +115,7 @@ export const WrapperIntegrationModalDialog: FC<
           <div css={connectStyles}>
             <Button
               type="primary"
-              disabled={
-                isConnectDisabled || (tabStage === 'connect' && !hasDataPreview)
-              }
+              disabled={tabStage === 'connect' && !hasDataPreview}
               onClick={onConnect}
             >
               Continue
@@ -192,7 +187,7 @@ const iconStyles = css({
 
 const childrenStyles = css({
   width: '100%',
-  '> div > *:first-child': {
+  '> div > *:first-of-type': {
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
   },
@@ -203,7 +198,7 @@ const childrenStyles = css({
   '.cm-theme, .cm-editor,': {
     borderTopRightRadius: 18,
   },
-  '> div > *:last-child': {
+  '> div > *:last-of-type': {
     borderBottomLeftRadius: 18,
     borderBottomRightRadius: 18,
   },
