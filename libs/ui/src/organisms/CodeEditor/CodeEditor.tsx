@@ -93,7 +93,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       <div css={mainStyles}>
         <CodeMirror
           value={code}
-          height="285px"
+          height="255px"
           extensions={[javascript()]}
           onChange={handleCode}
           theme={theme}
