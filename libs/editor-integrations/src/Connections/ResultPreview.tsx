@@ -34,4 +34,9 @@ const mainStyles = css({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
+  ' > span': {
+    maxWidth: 'unset',
+    overflow: 'initial',
+    whiteSpace: 'normal',
+  },
 });
