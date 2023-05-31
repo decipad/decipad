@@ -1,5 +1,4 @@
-import { getOnly } from '@decipad/utils';
-import produce from 'immer';
+import { getOnly, produce } from '@decipad/utils';
 import type { AST, Context } from '..';
 import { Type, buildType as t, InferError, typeIsPending } from '../type';
 import { automapTypes, automapTypesForReducer } from '../dimtools';
@@ -16,7 +15,7 @@ const internalCallBuiltinFunctor = async (
   context: Context,
   opName: string,
   givenArguments: Type[],
-  givenValues?: AST.Expression[]
+  givenValues: AST.Expression[]
 ): Promise<Promise<Type> | Type> => {
   // console.log(
   //   `builtin functor ${opName}`,
@@ -115,7 +114,7 @@ export const callBuiltinFunctor = async (
   ...params: CallBuiltinFunctorParams
 ): Promise<Type> => {
   const returnType = await internalCallBuiltinFunctor(
-    ...(params as [Context, string, Type[], AST.Expression[] | undefined])
+    ...(params as [Context, string, Type[], AST.Expression[]])
   );
   if (typeHasError(returnType)) {
     return enrichErrorType(params, returnType);

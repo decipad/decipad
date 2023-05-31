@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { currencyUnits, Unit, UnitOfMeasure } from '@decipad/computer';
 import type {
   CellValueType,
@@ -236,7 +237,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                         type: d.type,
                       })
                     }
-                    selected={false}
+                    selected={type.kind === 'dropdown' && type.id === d.id}
                   >
                     {d.value}
                   </MenuItem>
