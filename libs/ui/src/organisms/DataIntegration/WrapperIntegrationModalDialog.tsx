@@ -115,7 +115,7 @@ export const WrapperIntegrationModalDialog: FC<
           <div css={connectStyles}>
             <Button
               type={'primary'}
-              disabled={tabStage === 'connect' && !hasDataPreview}
+              disabled={!hasDataPreview}
               onClick={onConnect}
             >
               {tabStage === 'map' ? 'Insert' : 'Continue'}

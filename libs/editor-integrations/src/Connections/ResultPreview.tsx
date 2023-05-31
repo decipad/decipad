@@ -1,7 +1,7 @@
-import { FC } from 'react';
-import { css } from '@emotion/react';
 import { Result } from '@decipad/computer';
 import { CodeResult } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { FC } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -15,7 +15,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   setName,
 }) => {
   if (!result) {
-    return <p>No result to preview...</p>;
+    return <p>No results to preview</p>;
   }
 
   return (
