@@ -42,13 +42,13 @@ Workspaces provide a collaborative environment for teams to work together on rep
 3. Choose a name for your new workspace.
 4. Click on `Create Workspace` to create and navigate to your new workspace.
 
-## Rename Workspace
+## Rename Workspaces
 
 1. Go to `Workspace settings` on the sidebar.
 2. In the rename section, enter the new name for your workspace.
 3. Click the red `Rename` button to confirm the update to the workspace name.
 
-## Delete a Workspace
+## Delete a Workspaces
 
 1. Going to `Workspace settings` on the sidebar.
 2. In the delete section, enter the name of the workspace.
