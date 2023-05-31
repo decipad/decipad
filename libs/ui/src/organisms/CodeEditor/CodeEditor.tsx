@@ -37,6 +37,9 @@ interface CodeEditorProps {
   setLog: Dispatch<SetStateAction<TExecution<boolean>[]>>;
 }
 
+const logDetailHeight = 113;
+const editorHeight = 255;
+
 export const CodeEditor: FC<CodeEditorProps> = ({
   code,
   setCode,
@@ -95,7 +98,9 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       <div css={mainStyles}>
         <CodeMirror
           value={code}
-          height="255px"
+          height={`${
+            log.length > 0 ? editorHeight : editorHeight + logDetailHeight
+          }px`}
           extensions={[javascript()]}
           onChange={handleCode}
           theme={theme}
@@ -105,62 +110,65 @@ export const CodeEditor: FC<CodeEditorProps> = ({
             highlightActiveLine: false,
           }}
         />
-        <div css={outputWrapperStyles}>
-          <div
-            css={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
+        {log.length > 0 && (
+          <div css={outputWrapperStyles}>
             <div
               css={{
                 display: 'flex',
-                left: -2,
-                position: 'relative',
                 alignItems: 'center',
-                marginBottom: 4,
+                gap: '4px',
               }}
             >
-              <div css={iconWrapper}>
-                <Code />
+              <div
+                css={{
+                  display: 'flex',
+                  left: -2,
+                  position: 'relative',
+                  alignItems: 'center',
+                  marginBottom: 4,
+                }}
+              >
+                <div css={iconWrapper}>
+                  <Code />
+                </div>
+                Output
               </div>
-              Output
             </div>
+            {log.map((logEntry, i) => (
+              <div css={outputStyles} key={`log-line-${i}`}>
+                {logEntry.status === 'run' && (
+                  <>
+                    <span css={runExecutionStyles}>&#8505;&#65039;</span>{' '}
+                    Running
+                  </>
+                )}
+                {logEntry.status === 'error' && (
+                  <>
+                    <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
+                    {logEntry.err.toString()}
+                  </>
+                )}
+                {logEntry.status === 'success' && (
+                  <>
+                    <span css={successExecutionStyles}>&#9989;</span> Code
+                    successfully run!
+                  </>
+                )}
+                {logEntry.status === 'warning' && (
+                  <>
+                    <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
+                    {logEntry.err.toString()}
+                  </>
+                )}
+                {logEntry.status === 'log' && (
+                  <>
+                    <span css={logExecutionStyles}>➤</span> {logEntry.log}
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-          {log.map((logEntry, i) => (
-            <div css={outputStyles} key={`log-line-${i}`}>
-              {logEntry.status === 'run' && (
-                <>
-                  <span css={runExecutionStyles}>&#8505;&#65039;</span> Running
-                </>
-              )}
-              {logEntry.status === 'error' && (
-                <>
-                  <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
-                  {logEntry.err.toString()}
-                </>
-              )}
-              {logEntry.status === 'success' && (
-                <>
-                  <span css={successExecutionStyles}>&#9989;</span> Code
-                  successfully run!
-                </>
-              )}
-              {logEntry.status === 'warning' && (
-                <>
-                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
-                  {logEntry.err.toString()}
-                </>
-              )}
-              {logEntry.status === 'log' && (
-                <>
-                  <span css={logExecutionStyles}>➤</span> {logEntry.log}
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+        )}
       </div>
     </>
   );
@@ -177,7 +185,7 @@ const outputWrapperStyles = css(codeLog, {
   overflow: 'auto',
   overflowX: 'hidden',
   borderRadius: '0 0 12px 12px',
-  height: '113px', // as per design
+  height: logDetailHeight, // as per design
   backgroundColor: cssVar('highlightColor'),
   marginTop: '-3px',
   borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,

@@ -20,12 +20,16 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
 
   return (
     <div css={mainStyles}>
-      <input value={name} onChange={(e) => setName(e.target.value)} />
-      {result ? (
-        <CodeResult type={result.type} value={result.value} variant="block" />
-      ) : (
-        'No result'
-      )}
+      <div>
+        <input value={name} onChange={(e) => setName(e.target.value)} />
+      </div>
+      <div>
+        {result ? (
+          <CodeResult type={result.type} value={result.value} variant="block" />
+        ) : (
+          'No result'
+        )}
+      </div>
     </div>
   );
 };
