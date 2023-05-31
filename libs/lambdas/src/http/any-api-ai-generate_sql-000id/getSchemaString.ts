@@ -46,5 +46,5 @@ export const getSchemaString = async (externalId: string): Promise<string> => {
     mysqlSchemaQuery
   )) as SchemaRes;
 
-  return await stringifySchemaRes(schemaRes);
+  return stringifySchemaRes(schemaRes);
 };
