@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import { Refresh } from '../../icons';
 import {
   black,
@@ -89,6 +89,8 @@ export const TextAndIconButton = ({
   const [animated, setAnimated] = useState(false);
   const [currentColor, setCurrentColor] = useState(color);
   const [currentIcon, setCurrentIcon] = useState(children);
+
+  useEffect(() => setCurrentIcon(children), [children]);
 
   const textElement = text && <span css={buttonTextStyles}>{text}</span>;
   const iconElement = (

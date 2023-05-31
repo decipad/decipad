@@ -3,9 +3,10 @@ import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useState } from 'react';
 import { CodeError, TextAndIconButton } from '../../atoms';
-import { Table } from '../../icons';
+import { Chevron } from '../../icons';
 import { StructuredInputLines } from '../../molecules';
 import { grey400 } from '../../primitives';
+import { hideOnPrint } from '../../styles/editor-layout';
 import { CodeResultProps } from '../../types';
 import { useResultInfo } from '../CodeLine/CodeLine';
 import {
@@ -17,7 +18,6 @@ import {
   inlineStyles,
   variableNameContainerStyles,
 } from './styles';
-
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;
   readonly result?: Result.Result;
@@ -99,11 +99,19 @@ export const CodeLineStructured = ({
         >
           {!inline && (
             <div
-              css={[inlineStyles, { height: 24, width: 24 }]}
+              css={[
+                inlineStyles,
+                { height: 24, width: 24, marginRight: 24 },
+                hideOnPrint,
+              ]}
               contentEditable={false}
             >
-              <TextAndIconButton onClick={() => setShowExpanded(!showExpanded)}>
-                <Table />
+              <TextAndIconButton
+                text={`${showExpanded ? 'Hide' : 'Show'} table`}
+                iconPosition="left"
+                onClick={() => setShowExpanded(!showExpanded)}
+              >
+                <Chevron type={showExpanded ? 'collapse' : 'expand'} />
               </TextAndIconButton>
             </div>
           )}
@@ -131,7 +139,7 @@ export const CodeLineStructured = ({
           {unitPicker}
         </code>
       </div>
-      {showExpanded && <div>{expanded}</div>}
+      {showExpanded && <div css={showExpanded}>{expanded}</div>}
     </StructuredInputLines>
   );
 };
