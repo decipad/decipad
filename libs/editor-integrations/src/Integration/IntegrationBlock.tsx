@@ -18,7 +18,15 @@ import {
 import { css } from '@emotion/react';
 import { useComputer } from '@decipad/react-contexts';
 import { Archive, Bolt, Eye, Refresh } from 'libs/ui/src/icons';
-import { ReactNode, useMemo, useState } from 'react';
+import {
+  ReactNode,
+  useMemo,
+  useState,
+  createContext,
+  useContext,
+  useRef,
+} from 'react';
+import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
 
 function getIntegrationComponent(
@@ -40,12 +48,21 @@ function getIntegrationComponent(
   }
 }
 
+type ContextActions = 'refresh';
+const IntegrationBlockContext = createContext<
+  Subject<ContextActions> | undefined
+>(undefined);
+
+export const useIntegrationContext = () => useContext(IntegrationBlockContext);
+
 export const IntegrationBlock: PlateComponent = ({
   attributes,
   element,
   children,
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
+
+  const observable = useRef(new Subject<ContextActions>());
 
   const specificIntegration = useMemo(
     () =>
@@ -63,54 +80,59 @@ export const IntegrationBlock: PlateComponent = ({
   const [showData, setShowData] = useState(false);
 
   return (
-    <DraggableBlock
-      {...attributes}
-      element={element}
-      blockKind="structured"
-      isCentered={true}
-    >
-      <StructuredInputLines>
-        <div css={mainStyles}>
-          <div css={nameBubble}>
-            <Archive />
-            <span css={p14Regular} spellCheck={false}>
-              {children}
-            </span>
-          </div>
-          <div css={liveBubble} contentEditable={false}>
-            <div>
-              <Bolt />
-              <span css={p12Bold}>Live</span>
+    <IntegrationBlockContext.Provider value={observable.current}>
+      <DraggableBlock
+        {...attributes}
+        element={element}
+        blockKind="structured"
+        isCentered={true}
+      >
+        <StructuredInputLines>
+          <div css={mainStyles}>
+            <div css={nameBubble}>
+              <Archive />
+              <span css={p14Regular} spellCheck={false}>
+                {children}
+              </span>
             </div>
-            <span css={p13Regular}>
-              {ImportElementSourcePretty[element.integrationType.type]}
-            </span>
-          </div>
-          <div contentEditable={false}>{specificIntegration}</div>
-          <div contentEditable={false} css={controlStyles}>
-            <div>
-              <span>Open Data</span>
+            <div css={liveBubble} contentEditable={false}>
+              <div>
+                <Bolt />
+                <span css={p12Bold}>Live</span>
+              </div>
+              <span css={p13Regular}>
+                {ImportElementSourcePretty[element.integrationType.type]}
+              </span>
             </div>
-            <div css={controlIconStyles}>
-              <figure role="button">
-                <Refresh />
-              </figure>
-              <figure role="button" onClick={() => setShowData(!showData)}>
-                <Eye />
-              </figure>
+            <div contentEditable={false}>{specificIntegration}</div>
+            <div contentEditable={false} css={controlStyles}>
+              <div onClick={() => setShowData(!showData)}>
+                <span>Open Data</span>
+              </div>
+              <div css={controlIconStyles}>
+                <figure
+                  role="button"
+                  onClick={() => observable.current.next('refresh')}
+                >
+                  <Refresh />
+                </figure>
+                <figure role="button" onClick={() => setShowData(!showData)}>
+                  <Eye />
+                </figure>
+              </div>
             </div>
           </div>
-        </div>
-        <div contentEditable={false} css={codeResultStyles}>
-          {showData && blockResult?.result && (
-            <CodeResult
-              value={blockResult?.result?.value}
-              type={blockResult?.result?.type}
-            />
-          )}
-        </div>
-      </StructuredInputLines>
-    </DraggableBlock>
+          <div contentEditable={false} css={codeResultStyles}>
+            {showData && blockResult?.result && (
+              <CodeResult
+                value={blockResult?.result?.value}
+                type={blockResult?.result?.type}
+              />
+            )}
+          </div>
+        </StructuredInputLines>
+      </DraggableBlock>
+    </IntegrationBlockContext.Provider>
   );
 };
 

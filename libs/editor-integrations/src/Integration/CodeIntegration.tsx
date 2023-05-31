@@ -2,10 +2,9 @@ import { memo, useCallback, useEffect } from 'react';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
-import { css } from '@emotion/react';
-import { CircularArrow } from 'libs/ui/src/icons';
 import { MaybeResultFromWorker } from '../utils';
 import { useWorker } from '../hooks';
+import { useIntegrationContext } from './IntegrationBlock';
 
 interface CodeIntegrationProps {
   id: string;
@@ -24,6 +23,7 @@ export const CodeIntegration = memo(function CodeIntegration({
   varName,
 }: CodeIntegrationProps) {
   const computer = useComputer();
+  const observable = useIntegrationContext();
 
   useEffect(() => {
     const result = MaybeResultFromWorker(blockOptions.latestResult);
@@ -45,22 +45,17 @@ export const CodeIntegration = memo(function CodeIntegration({
     useCallback((e) => console.error(e), [])
   );
 
-  return (
-    <div
-      css={mainStyles}
-      onClick={() => {
-        worker?.execute(blockOptions.code);
-      }}
-    >
-      <CircularArrow />
-    </div>
-  );
-});
+  useEffect(() => {
+    const sub = observable?.subscribe((action) => {
+      switch (action) {
+        case 'refresh':
+          worker?.execute(blockOptions.code);
+      }
+    });
+    return () => {
+      sub?.unsubscribe();
+    };
+  }, [observable, blockOptions.code, worker]);
 
-const mainStyles = css({
-  width: '16px',
-  height: '100%',
-  display: 'grid',
-  alignItems: 'center',
-  alignSelf: 'stretch',
+  return null;
 });
