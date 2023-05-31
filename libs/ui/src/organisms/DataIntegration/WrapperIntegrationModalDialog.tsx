@@ -78,7 +78,7 @@ export const WrapperIntegrationModalDialog: FC<
   );
 
   return (
-    <div css={wrapperStyles}>
+    <div css={intWrapperStyles}>
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
@@ -132,12 +132,12 @@ export const WrapperIntegrationModalDialog: FC<
   );
 };
 
-const wrapperStyles = css({
+const intWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
-  height: '600px',
+  height: '740px',
   maxHeight: '600px',
   padding: '32px',
   gap: '20px',

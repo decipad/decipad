@@ -154,8 +154,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
               )}
               {logEntry.status === 'log' && (
                 <>
-                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
-                  {logEntry.log}
+                  <span css={logExecutionStyles}>➤</span> {logEntry.log}
                 </>
               )}
             </div>
@@ -174,7 +173,8 @@ const mainStyles = css({
 });
 
 const outputWrapperStyles = css(codeLog, {
-  overflow: 'scroll',
+  overflow: 'auto',
+  overflowX: 'hidden',
   borderRadius: '0 0 12px 12px',
   height: '113px', // as per design
   backgroundColor: cssVar('highlightColor'),
@@ -203,6 +203,11 @@ const successExecutionStyles = css({
 const warningExecutionStyles = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('toastWarning')}`,
+});
+
+const logExecutionStyles = css({
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
 });
 
 const runExecutionStyles = css({
