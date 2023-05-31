@@ -84,18 +84,10 @@ export interface IntegrationStore {
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result) => void;
 
-  /** Often, integrations will want to disable the continue button for some validation */
-  isNextAllowed: boolean;
-  enableNext: () => void;
-  disableNext: () => void;
-
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
   /** Same as above, but to go back */
   back: () => void;
-  // Helpers
-  hasNext: () => boolean;
-  hasBack: () => boolean;
 
   /** Partially reset the store */
   abort: (keepOpen?: boolean) => void;
@@ -176,10 +168,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
-  isNextAllowed: true,
-  enableNext: () => set(() => ({ isNextAllowed: true })),
-  disableNext: () => set(() => ({ isNextAllowed: false })),
-
+  /*
   hasBack() {
     const { stage, connectionType } = get();
     if (!connectionType) return false;
@@ -196,9 +185,12 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       IntegrationSteps[connectionType].length - 1
     );
   },
+  */
 
   next() {
-    if (get().hasNext()) {
+    const { connectionType, stage } = get();
+    // If it is the last element, it must be the last, so we do something different.
+    if (connectionType && IntegrationSteps[connectionType].at(-1) !== stage) {
       set((state) => ({
         stage: state.connectionType
           ? IntegrationSteps[state.connectionType][
@@ -214,22 +206,21 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   },
 
   back() {
-    const { hasBack, abort, connectionType, stage } = get();
-    if (hasBack() && connectionType) {
-      // If we are at one, if means going back will lead us to the "New integrations page".
-      if (IntegrationSteps[connectionType].indexOf(stage) === 1) {
-        abort(true);
-        return;
-      }
-
-      set((state) => ({
-        stage: state.connectionType
-          ? IntegrationSteps[state.connectionType][
-              IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
-            ]
-          : state.stage,
-      }));
+    const { abort, connectionType, stage } = get();
+    if (!connectionType) return;
+    // If we are at one, if means going back will lead us to the "New integrations page".
+    if (IntegrationSteps[connectionType].indexOf(stage) === 1) {
+      abort(true);
+      return;
     }
+
+    set((state) => ({
+      stage: state.connectionType
+        ? IntegrationSteps[state.connectionType][
+            IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
+          ]
+        : state.stage,
+    }));
   },
 
   abort: (keepOpen = false) => {
