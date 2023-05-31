@@ -37,21 +37,24 @@ export type DbOptions = {
   showQueryResults?: boolean;
 };
 
-const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
-  codeconnection: ['connect', 'map'],
-  decipad: [],
-  gsheets: [],
-  csv: [],
-  json: [],
-  arrow: [],
-  sqlite: [],
-  postgresql: [],
-  mysql: [],
-  oracledb: [],
-  cockroachdb: [],
-  redshift: [],
-  mssql: [],
-  mariadb: [],
+const IntegrationSteps: Record<
+  ImportElementSource,
+  ['pick-integration', ...Array<Stage>]
+> = {
+  codeconnection: ['pick-integration', 'connect', 'map'],
+  decipad: ['pick-integration'],
+  gsheets: ['pick-integration'],
+  csv: ['pick-integration'],
+  json: ['pick-integration'],
+  arrow: ['pick-integration'],
+  sqlite: ['pick-integration'],
+  postgresql: ['pick-integration'],
+  mysql: ['pick-integration'],
+  oracledb: ['pick-integration'],
+  cockroachdb: ['pick-integration'],
+  redshift: ['pick-integration'],
+  mssql: ['pick-integration'],
+  mariadb: ['pick-integration'],
 };
 
 export interface IntegrationStore {
@@ -95,7 +98,7 @@ export interface IntegrationStore {
   hasBack: () => boolean;
 
   /** Partially reset the store */
-  abort: () => void;
+  abort: (keepOpen?: boolean) => void;
 
   // Used when the user has confirmed they want to create integration
   createIntegration: boolean;
@@ -206,11 +209,19 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     } else {
       // User clicked continue on last page, create integration.
       set(() => ({ createIntegration: true }));
+      get().abort();
     }
   },
 
   back() {
-    if (get().hasBack()) {
+    const { hasBack, abort, connectionType, stage } = get();
+    if (hasBack() && connectionType) {
+      // If we are at one, if means going back will lead us to the "New integrations page".
+      if (IntegrationSteps[connectionType].indexOf(stage) === 1) {
+        abort(true);
+        return;
+      }
+
       set((state) => ({
         stage: state.connectionType
           ? IntegrationSteps[state.connectionType][
@@ -221,15 +232,19 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     }
   },
 
-  abort: () =>
+  abort: (keepOpen = false) => {
     set(() => ({
-      stage: undefined,
+      stage: 'pick-integration',
       states: cloneDeep(initialStates),
       dbOptions: cloneDeep(initialDbOptions),
-      open: false,
+      open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-    })),
+    }));
+
+    // Reset dependent stores.
+    useCodeConnectionStore.getState().reset();
+  },
 
   createIntegration: false,
 }));
@@ -240,6 +255,8 @@ interface CodeConnectionStore {
   // Latest message from worker.
   latestResult: string;
   setLatestResult: (newResult: string) => void;
+
+  reset: () => void;
 }
 
 export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
@@ -248,4 +265,10 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
 
   latestResult: '',
   setLatestResult: (v) => set(() => ({ latestResult: v })),
+
+  reset: () =>
+    set(() => ({
+      code: codePlaceholder(),
+      latestResult: '',
+    })),
 }));
