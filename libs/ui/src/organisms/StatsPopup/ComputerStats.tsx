@@ -70,8 +70,8 @@ export const ComputerStats: FC<StatsGraphProps> = ({ stats }) => {
   );
   return (
     <div>
-      <PlotResult repeatedColumns={columns} spec={specElapsed} data={data} />;
-      <PlotResult repeatedColumns={columns} spec={specOther} data={data} />;
+      <PlotResult repeatedColumns={columns} spec={specElapsed} data={data} />
+      <PlotResult repeatedColumns={columns} spec={specOther} data={data} />
     </div>
   );
 };
