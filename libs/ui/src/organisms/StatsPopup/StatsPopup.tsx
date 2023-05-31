@@ -12,14 +12,16 @@ const styles = css({
   display: 'flex',
   right: 0,
   bottom: 0,
+  height: '100vh',
   flexDirection: 'column',
-  width: '800px',
+  width: '500px',
 
   borderRadius: ' 16px 0 0 16px',
   padding: '24px',
   boxShadow: `0 0 16px 0 ${transparency(black, 0.06).rgba}`,
 
   background: cssVar('backgroundColor'),
+  overflowY: 'scroll',
 });
 
 const statsStyles = css({
@@ -31,7 +33,8 @@ const statsStyles = css({
 });
 
 export const StatsPopup: FC<EditorStatsStore> = ({
-  computerStatSamples,
+  computerRequestStatSamples,
+  computerExpressionResultStatSamples,
   computeRequestTimeMax,
   computeRequestTimeMin,
   computeRequestTimeAverage,
@@ -57,7 +60,12 @@ export const StatsPopup: FC<EditorStatsStore> = ({
     <div css={styles}>
       <h2 css={h1}>Stats</h2>
       <h3 css={h2}>Computer</h3>
-      <ComputerStats stats={computerStatSamples} />
+      <ComputerStats
+        computerRequestStatSamples={computerRequestStatSamples}
+        computerExpressionResultStatSamples={
+          computerExpressionResultStatSamples
+        }
+      />
       <div css={statsStyles}>
         <table>
           <tbody>

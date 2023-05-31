@@ -9,41 +9,85 @@ import {
 import { cloneDeep } from 'lodash';
 import { BehaviorSubject } from 'rxjs';
 
-export type ComputerStat = ComputerOnlyStat & ContextStats & InterpreterStats; // for now
+export type ComputerStat = ComputerRequestStat &
+  ContextStats &
+  InterpreterStats; // for now
 
-interface ComputerOnlyStat {
-  elapsedMs: number;
+interface ComputerRequestStat {
+  fullRequestElapsedTimeMs: number;
 }
 
-const initialComputerStats = (): ComputerOnlyStat => ({
-  elapsedMs: 0,
+const initialComputerRequestStats = (): ComputerRequestStat => ({
+  fullRequestElapsedTimeMs: 0,
 });
 
+export interface ComputerExpressionResultStat {
+  expressionResultElapsedTimeMs: number;
+}
+
+const initialComputerExpressionResultStats =
+  (): ComputerExpressionResultStat => ({
+    expressionResultElapsedTimeMs: 0,
+  });
+
 export type ComputerStats = {
-  stats$: BehaviorSubject<ComputerStat>;
-  push: (stat: ComputerOnlyStat) => void;
+  computerRequestStat$: BehaviorSubject<ComputerStat>;
+  pushComputerRequestStat: (stat: ComputerRequestStat) => void;
+
+  pushComputerExpressionResultStat: (
+    stat: ComputerExpressionResultStat
+  ) => void;
+  computerExpressionResultStat$: BehaviorSubject<
+    ComputerExpressionResultStat & ContextStats & InterpreterStats
+  >;
 };
 
 export const createComputerStats = (
   inferContext: Context,
   interpreterRealm: Realm
 ): ComputerStats => {
-  const stats$ = new BehaviorSubject<ComputerStat>({
-    ...initialComputerStats(),
+  const computerRequestStat$ = new BehaviorSubject<ComputerStat>({
+    ...initialComputerRequestStats(),
     ...initialInferStats(),
     ...initialInterpreterStats(),
   });
-  const push = (stat: ComputerOnlyStat) => {
+  const pushComputerRequestStat = (stat: ComputerRequestStat) => {
     const inferStats = cloneDeep(inferContext.stats);
     inferContext.clearStats();
 
     const interpreterStats = cloneDeep(interpreterRealm.stats);
     interpreterRealm.clearStats();
 
-    stats$.next({ ...stat, ...inferStats, ...interpreterStats });
+    computerRequestStat$.next({ ...stat, ...inferStats, ...interpreterStats });
   };
+
+  const computerExpressionResultStat$ = new BehaviorSubject<
+    ComputerExpressionResultStat & ContextStats & InterpreterStats
+  >({
+    ...initialComputerExpressionResultStats(),
+    ...initialInferStats(),
+    ...initialInterpreterStats(),
+  });
+  const pushComputerExpressionResultStat = (
+    stat: ComputerExpressionResultStat
+  ) => {
+    const inferStats = cloneDeep(inferContext.stats);
+    inferContext.clearStats();
+
+    const interpreterStats = cloneDeep(interpreterRealm.stats);
+    interpreterRealm.clearStats();
+
+    computerExpressionResultStat$.next({
+      ...stat,
+      ...inferStats,
+      ...interpreterStats,
+    });
+  };
+
   return {
-    stats$,
-    push,
+    computerRequestStat$,
+    pushComputerRequestStat,
+    computerExpressionResultStat$,
+    pushComputerExpressionResultStat,
   };
 };

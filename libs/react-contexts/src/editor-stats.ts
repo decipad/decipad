@@ -1,6 +1,6 @@
 import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
-import { ComputerStat } from '@decipad/computer';
+import { ComputerStat, ComputerExpressionResultStat } from '@decipad/computer';
 
 export interface DataViewStat {
   computeLayoutElapsedTimeMs: number;
@@ -8,12 +8,15 @@ export interface DataViewStat {
 
 export type EditorStatsStore = {
   // computer
-  computerStatSamples: ComputerStat[];
+  computerRequestStatSamples: ComputerStat[];
   computeRequestTimeMax?: number;
   computeRequestTimeMin?: number;
   computeRequestTimeAverage?: number;
   computeRequestTimeLast?: number;
-  pushComputerStat(stats: ComputerStat): void;
+  pushComputerRequestStat(stats: ComputerStat): void;
+
+  computerExpressionResultStatSamples: ComputerExpressionResultStat[];
+  pushComputerExpressionResultStat(stats: ComputerExpressionResultStat): void;
 
   // data-views
   dataViewsStatsSamples: DataViewStat[];
@@ -39,25 +42,51 @@ const createComputerStats = (
   set: (fn: StatsStoreSetter) => void
 ): EditorStatsStore => ({
   // Computer stats
-  computerStatSamples: [],
-  pushComputerStat: (stats) => {
-    const { elapsedMs = 0 } = stats;
+  computerRequestStatSamples: [],
+  pushComputerRequestStat: (stats) => {
+    const { fullRequestElapsedTimeMs = 0 } = stats;
     set((state) => {
-      const samples = state.computerStatSamples.concat(stats);
+      const samples = state.computerRequestStatSamples.concat(stats);
       return {
         ...state,
-        computeRequestTimeLast: Math.round(elapsedMs),
-        computerStatSamples: samples.slice(
-          state.computerStatSamples.length >= MAX_SAMPLE_RETENTION ? 1 : 0
+        computeRequestTimeLast: Math.round(fullRequestElapsedTimeMs),
+        computerRequestStatSamples: samples.slice(
+          state.computerRequestStatSamples.length >= MAX_SAMPLE_RETENTION
+            ? 1
+            : 0
         ),
         computeRequestTimeMax: Math.round(
-          Math.max(elapsedMs, state.computeRequestTimeMax ?? -Infinity)
+          Math.max(
+            fullRequestElapsedTimeMs,
+            state.computeRequestTimeMax ?? -Infinity
+          )
         ),
         computeRequestTimeMin: Math.round(
-          Math.min(elapsedMs, state.computeRequestTimeMin ?? Infinity)
+          Math.min(
+            fullRequestElapsedTimeMs,
+            state.computeRequestTimeMin ?? Infinity
+          )
         ),
         computeRequestTimeAverage: Math.round(
-          average(samples.map((sample) => sample.elapsedMs ?? 0)) ?? 0
+          average(
+            samples.map((sample) => sample.fullRequestElapsedTimeMs ?? 0)
+          ) ?? 0
+        ),
+      };
+    });
+  },
+
+  computerExpressionResultStatSamples: [],
+  pushComputerExpressionResultStat: (stats) => {
+    set((state) => {
+      const samples = state.computerExpressionResultStatSamples.concat(stats);
+      return {
+        ...state,
+        computerExpressionResultStatSamples: samples.slice(
+          state.computerExpressionResultStatSamples.length >=
+            MAX_SAMPLE_RETENTION
+            ? 1
+            : 0
         ),
       };
     });

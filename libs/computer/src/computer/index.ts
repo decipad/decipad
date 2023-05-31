@@ -23,4 +23,7 @@ export { createProgramFromMultipleStatements } from './parseUtils';
 
 export type { Parseable, ParseableDate } from './astToParseable';
 
-export type { ComputerStat } from './computerStats';
+export type {
+  ComputerStat,
+  ComputerExpressionResultStat,
+} from './computerStats';

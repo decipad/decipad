@@ -135,8 +135,11 @@ export const withUpdateComputerOverride =
     };
 
     // push statistics from computer into the notebook state
-    computer.stats.stats$.subscribe((newStats) => {
-      editorStatsStore.getState().pushComputerStat(newStats);
+    computer.stats.computerRequestStat$.subscribe((newStats) => {
+      editorStatsStore.getState().pushComputerRequestStat(newStats);
+    });
+    computer.stats.computerExpressionResultStat$.subscribe((newStats) => {
+      editorStatsStore.getState().pushComputerExpressionResultStat(newStats);
     });
 
     maybeCompute();

@@ -150,8 +150,8 @@ export class Computer {
         dropWhileComputing(async (req) => {
           const start = Date.now();
           const result = await this.computeRequest(req);
-          const elapsedMs = Date.now() - start;
-          this.stats.push({ elapsedMs });
+          const fullRequestElapsedTimeMs = Date.now() - start;
+          this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
           return result;
         }),
         switchMap((item) => (item == null ? [] : [item])),
@@ -594,6 +594,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
+      const start = Date.now();
       const type = await inferExpression(
         this.computationRealm.inferContext,
         expression
@@ -624,6 +625,11 @@ export class Computer {
             },
           },
         };
+      } finally {
+        const elapsedMs = Date.now() - start;
+        this.stats.pushComputerExpressionResultStat({
+          expressionResultElapsedTimeMs: elapsedMs,
+        });
       }
     });
   }

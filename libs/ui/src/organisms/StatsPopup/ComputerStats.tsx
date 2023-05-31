@@ -1,23 +1,27 @@
 import { FC, useMemo } from 'react';
-import { ComputerStat } from '@decipad/computer';
+import { ComputerExpressionResultStat, ComputerStat } from '@decipad/computer';
 import { PlotResult, PlotSpec } from '../PlotResult/PlotResult';
 
 export interface StatsGraphProps {
-  stats: ComputerStat[];
+  computerRequestStatSamples: ComputerStat[];
+  computerExpressionResultStatSamples: ComputerExpressionResultStat[];
 }
 
-const columns: Array<keyof ComputerStat> = [
+const computerRequestStatColumns: Array<keyof ComputerStat> = [
   'inferStatementCount',
   'inferExpressionCount',
   'evaluateCount',
   'evaluateStatementCount',
 ];
 
-export const ComputerStats: FC<StatsGraphProps> = ({ stats }) => {
+export const ComputerStats: FC<StatsGraphProps> = ({
+  computerRequestStatSamples,
+  computerExpressionResultStatSamples,
+}) => {
   const specElapsed = useMemo(
     (): PlotSpec => ({
       data: {
-        values: stats,
+        values: computerRequestStatSamples,
       },
       mark: { type: 'line', tooltip: { content: 'data' } },
       encoding: {
@@ -26,18 +30,18 @@ export const ComputerStats: FC<StatsGraphProps> = ({ stats }) => {
           type: 'ordinal',
         },
         y: {
-          field: 'elapsedMs',
+          field: 'fullRequestElapsedTimeMs',
           type: 'quantitative',
         },
       },
     }),
-    [stats]
+    [computerRequestStatSamples]
   );
 
   const specOther = useMemo(
     (): PlotSpec => ({
       data: {
-        values: stats,
+        values: computerRequestStatSamples,
       },
       mark: { type: 'bar', tooltip: { content: 'data' } },
       encoding: {
@@ -60,18 +64,64 @@ export const ComputerStats: FC<StatsGraphProps> = ({ stats }) => {
         xOffset: { datum: { repeat: 'layer' } },
       },
     }),
-    [stats]
+    [computerRequestStatSamples]
   );
-  const data = useMemo(
-    () => ({
-      values: stats,
+
+  const specExpressionResultElapsed = useMemo(
+    (): PlotSpec => ({
+      data: {
+        values: computerExpressionResultStatSamples,
+      },
+      mark: { type: 'line', tooltip: { content: 'data' } },
+      encoding: {
+        x: {
+          field: '_id',
+          type: 'ordinal',
+        },
+        y: {
+          field: 'expressionResultElapsedTimeMs',
+          type: 'quantitative',
+        },
+      },
     }),
-    [stats]
+    [computerExpressionResultStatSamples]
   );
+
+  const computerRequestData = useMemo(
+    () => ({
+      values: computerRequestStatSamples,
+    }),
+    [computerRequestStatSamples]
+  );
+
+  const computerExpressionResultData = useMemo(
+    () => ({
+      values: computerExpressionResultStatSamples,
+    }),
+    [computerExpressionResultStatSamples]
+  );
+
   return (
     <div>
-      <PlotResult repeatedColumns={columns} spec={specElapsed} data={data} />
-      <PlotResult repeatedColumns={columns} spec={specOther} data={data} />
+      <h3>Request to results:</h3>
+      <PlotResult
+        repeatedColumns={computerRequestStatColumns}
+        spec={specElapsed}
+        data={computerRequestData}
+      />
+      <PlotResult
+        repeatedColumns={computerRequestStatColumns}
+        spec={specOther}
+        data={computerRequestData}
+      />
+
+      <h3>Expression results:</h3>
+
+      <PlotResult
+        repeatedColumns={['expressionResultElapsedTimeMs']}
+        spec={specExpressionResultElapsed}
+        data={computerExpressionResultData}
+      />
     </div>
   );
 };

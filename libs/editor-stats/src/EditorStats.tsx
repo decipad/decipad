@@ -6,9 +6,17 @@ import { useEditorStats } from '@decipad/react-contexts';
 const EditorStats: FC = () => {
   const stats = useEditorStats();
 
-  const computerStatSamples = useMemo(
-    () => stats.computerStatSamples.map((s, i) => ({ ...s, _id: i })),
-    [stats.computerStatSamples]
+  const computerRequestStatSamples = useMemo(
+    () => stats.computerRequestStatSamples.map((s, i) => ({ ...s, _id: i })),
+    [stats.computerRequestStatSamples]
+  );
+  const computerExpressionResultStatSamples = useMemo(
+    () =>
+      stats.computerExpressionResultStatSamples.map((s, i) => ({
+        ...s,
+        _id: i,
+      })),
+    [stats.computerExpressionResultStatSamples]
   );
   const dataViewStatSamples = useMemo(
     () => stats.dataViewsStatsSamples.map((s, i) => ({ ...s, _id: i })),
@@ -17,7 +25,8 @@ const EditorStats: FC = () => {
   return createPortal(
     <StatsPopup
       {...stats}
-      computerStatSamples={computerStatSamples}
+      computerRequestStatSamples={computerRequestStatSamples}
+      computerExpressionResultStatSamples={computerExpressionResultStatSamples}
       dataViewsStatsSamples={dataViewStatSamples}
     />,
     document.body
