@@ -7,6 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import {
+  CodeResult,
   StructuredInputLines,
   cssVar,
   p12Bold,
@@ -14,6 +15,7 @@ import {
   p14Regular,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { useComputer } from '@decipad/react-contexts';
 import { Archive, Bolt } from 'libs/ui/src/icons';
 import { ReactNode, useMemo } from 'react';
 import { CodeIntegration } from './CodeIntegration';
@@ -54,6 +56,9 @@ export const IntegrationBlock: PlateComponent = ({
     [element.children, element.id, element.integrationType]
   );
 
+  const computer = useComputer();
+  const blockResult = computer.getBlockIdResult$.use(element.id);
+
   return (
     <DraggableBlock
       {...attributes}
@@ -79,6 +84,14 @@ export const IntegrationBlock: PlateComponent = ({
             </span>
           </div>
           <div contentEditable={false}>{specificIntegration}</div>
+        </div>
+        <div contentEditable={false} css={codeResultStyles}>
+          {blockResult?.result && (
+            <CodeResult
+              value={blockResult?.result?.value}
+              type={blockResult?.result?.type}
+            />
+          )}
         </div>
       </StructuredInputLines>
     </DraggableBlock>
@@ -124,4 +137,8 @@ const liveBubble = css({
     width: '10px',
     height: '10px',
   },
+});
+
+const codeResultStyles = css({
+  display: 'flex',
 });
