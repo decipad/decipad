@@ -23,6 +23,8 @@ const findCommonIndexBetweenArguments = <T>(
   for (const [index, arg] of enumerate(argIndices)) {
     if (!highCardinality[index]) continue;
 
+    console.log('arg index names', arg.join(', '));
+
     for (const indexName of arg) {
       if (indexName != null) {
         if (seen.has(indexName) && !exclude.has(indexName)) {
@@ -71,6 +73,7 @@ export const getReductionPlan = (
   args: Type[],
   wantedCardinalities: number[]
 ): boolean[] => {
+  console.log('getReductionPlan');
   /** Given an arg index, does it have more dimensions than wantedCardinalities? */
   const highCardinality = args.map(
     (arg, i) => isColumn(arg) && getCardinality(arg) > wantedCardinalities[i]

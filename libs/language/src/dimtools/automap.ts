@@ -49,6 +49,7 @@ export const automapTypes = async (
   mapFn: (types: Type[]) => Type | Promise<Type>,
   expectedCardinalities = arrayOfOnes(argTypes.length)
 ): Promise<Type> => {
+  console.log('automapTypes', argTypes);
   // pending is contagious
   {
     const pending = argTypes.find(typeIsPending);
@@ -62,8 +63,11 @@ export const automapTypes = async (
   );
 
   if (invalidCardinality) {
+    console.log('invalid cardinality');
     return invalidCardinality.expected(t.column(t.anything()));
   }
+
+  console.log('expectedCardinalities', expectedCardinalities);
 
   if (expectedCardinalities.every((c) => c === 1)) {
     // Expand dimensions by returning the union of all arguments' dims
@@ -81,6 +85,8 @@ export const automapTypes = async (
     const allDimensions = groupTypesByDimension(
       ...linearTypedArgs.map((item) => item.slice(0, -1))
     );
+
+    console.log('allDimensions', allDimensions);
 
     return deLinearizeType([
       ...allDimensions.map((t) => t[0]),

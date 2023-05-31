@@ -447,21 +447,30 @@ ${'' /* Get capital needed */}
     });
   });
 
-  test('Cars', async () => {
+  test.only('Cars', async () => {
     const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           Cars = {
-            Type = ["Electric", "Hybrid"],
-            Cost = [100, 200]
+            Type = ["Electric", "Hybrid"] 
           }
 
           Countries = {
-            Name = ["Atlantis", "Wakanda"],
+            Name = ["Atlantis", "Wakanda"]
             Tax = [1, 2]
           }
 
-          Cars.Cost + Countries.Tax
+          Purchase = {
+            CarType = Cars.Type
+            Cost = [100, 200]
+          }
+
+          Maintenance = {
+            CarType = Cars.Type
+            Cost = [100, 200]
+          }
+
+          Purchase.Cost + Maintenance.Cost + Countries.Tax
         `
       )
     );
@@ -472,7 +481,7 @@ ${'' /* Get capital needed */}
         [N(201), N(202)],
       ],
       type: {
-        indexedBy: 'Cars',
+        indexedBy: 'CostByCar',
         cellType: {
           indexedBy: 'Countries',
           cellType: {
