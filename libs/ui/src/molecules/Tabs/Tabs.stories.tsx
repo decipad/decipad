@@ -1,6 +1,7 @@
+import { ShareWorkspaceWithEmailDocument } from '@decipad/graphql-client';
 import { Meta, Story } from '@storybook/react';
 import { Button, TextAndIconButton } from '../../atoms';
-import { Code, Eye, Key, People, Settings } from '../../icons';
+import { Code, Key, People, Settings, Show } from '../../icons';
 import { Tabs } from './Tabs';
 
 export default {
@@ -29,7 +30,7 @@ export const WithIcons: Story = () => (
       animateIcon
       size="normal"
     >
-      <Eye />
+      <Show />
     </TextAndIconButton>
     <TextAndIconButton
       key="3"

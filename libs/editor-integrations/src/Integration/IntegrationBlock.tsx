@@ -6,6 +6,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
+import { useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   StructuredInputLines,
@@ -15,16 +16,16 @@ import {
   p13Regular,
   p14Regular,
 } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useComputer } from '@decipad/react-contexts';
-import { Archive, Bolt, Eye, Refresh } from 'libs/ui/src/icons';
+import { Archive, Bolt, Refresh, Show } from 'libs/ui/src/icons';
 import {
   ReactNode,
-  useMemo,
-  useState,
   createContext,
   useContext,
+  useMemo,
   useRef,
+  useState,
 } from 'react';
 import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
@@ -106,8 +107,8 @@ export const IntegrationBlock: PlateComponent = ({
             </div>
             <div contentEditable={false}>{specificIntegration}</div>
             <div contentEditable={false} css={controlStyles}>
-              <div onClick={() => setShowData(!showData)}>
-                <span>Open Data</span>
+              <div onClick={noop}>
+                <span>View source</span>
               </div>
               <div css={controlIconStyles}>
                 <figure
@@ -117,7 +118,7 @@ export const IntegrationBlock: PlateComponent = ({
                   <Refresh />
                 </figure>
                 <figure role="button" onClick={() => setShowData(!showData)}>
-                  <Eye />
+                  <Show />
                 </figure>
               </div>
             </div>

@@ -1,5 +1,5 @@
 import { Meta, Story } from '@storybook/react';
-import { Code, Eye, Settings } from '../../icons';
+import { Code, Settings, Show } from '../../icons';
 import { TextAndIconButton } from './TextAndIconButton';
 
 export default {
@@ -70,7 +70,7 @@ export const NestedThree: Story<{ children: string }> = () => (
       iconPosition="left"
       animateIcon
     >
-      <Eye />
+      <Show />
     </TextAndIconButton>
     <TextAndIconButton
       key="3"
