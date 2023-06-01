@@ -17,6 +17,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     removeOption,
     editOption,
     execute,
+    otherItems,
   } = useDropdown(element);
 
   return (
@@ -30,7 +31,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         setOpen={setDropdownOpen}
         isReadOnly={readOnly}
-        groups={dropdownIds}
+        groups={otherItems || dropdownIds}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}
