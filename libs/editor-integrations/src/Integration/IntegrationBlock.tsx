@@ -81,6 +81,10 @@ export const IntegrationBlock: PlateComponent = ({
   const [showData, setShowData] = useState(false);
   const editableRef = useRef(null);
 
+  //
+  // because otherwise slate puts a MASSIVE
+  // CARET | onClick
+  //
   const refocusAfterClick = () => {
     if (editableRef.current) {
       editableRef.current.focus();

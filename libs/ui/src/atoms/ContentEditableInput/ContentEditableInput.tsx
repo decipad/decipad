@@ -37,13 +37,13 @@ export const ContentEditableInput = ({
         return event.preventDefault();
       }
       const elementText = Node.string(editor);
-      handleOnChange(elementText);
+      handleOnChange(elementText + event.key);
     },
     [editor, handleOnChange]
   );
 
   return (
-    <div css={containerStyles}>
+    <div contentEditable={false} css={containerStyles}>
       <Slate editor={editor} value={initialValue}>
         <Editable onKeyDown={handleKeyDown} />
       </Slate>
