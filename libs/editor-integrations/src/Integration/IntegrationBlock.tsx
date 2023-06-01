@@ -7,19 +7,10 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer, useConnectionStore } from '@decipad/react-contexts';
-import {
-  CodeError,
-  CodeResult,
-  StructuredInputLines,
-  cssVar,
-  p12Bold,
-  p12Medium,
-  p13Regular,
-  p14Regular,
-  setCssVar,
-} from '@decipad/ui';
+import { CodeResult, LiveCode, cssVar, p12Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { Archive, Bolt, Hide, Refresh, Show } from 'libs/ui/src/icons';
+import { Hide, Refresh, Show } from 'libs/ui/src/icons';
+import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
 import {
   ReactNode,
   createContext,
@@ -109,29 +100,16 @@ export const IntegrationBlock: PlateComponent = ({
         blockKind="structured"
         isCentered={true}
       >
-        <StructuredInputLines>
-          <div css={mainStyles}>
-            <div css={nameBubble}>
-              <Archive />
-              <span
-                css={p14Regular}
-                ref={editableRef}
-                tabIndex={0}
-                spellCheck={false}
-              >
-                {children}
-              </span>
-            </div>
-            <div css={liveBubble} contentEditable={false}>
-              <div>
-                <>{err ? <CodeError message={errCause} /> : <Bolt />}</>
-                <span css={p12Bold}>Live</span>
-              </div>
-              <span css={p13Regular}>
-                {ImportElementSourcePretty[element.integrationType.type]}
-              </span>
-            </div>
+        <div css={integrationBlockStyles}>
+          <div css={css({ display: 'flex', alignItems: 'center' })}>
+            <LiveCode
+              error={err && new Error(errCause)}
+              text={ImportElementSourcePretty[element.integrationType.type]}
+            >
+              {children}
+            </LiveCode>
             <div contentEditable={false}>{specificIntegration}</div>
+
             <div contentEditable={false} css={controlStyles}>
               <div
                 onClick={() => {
@@ -164,6 +142,7 @@ export const IntegrationBlock: PlateComponent = ({
               </div>
             </div>
           </div>
+
           <div contentEditable={false} css={codeResultStyles}>
             {showData && blockResult?.result && (
               <CodeResult
@@ -172,54 +151,11 @@ export const IntegrationBlock: PlateComponent = ({
               />
             )}
           </div>
-        </StructuredInputLines>
+        </div>
       </DraggableBlock>
     </IntegrationBlockContext.Provider>
   );
 };
-
-const mainStyles = css({
-  width: '100%',
-  padding: '4px 8px',
-  display: 'flex',
-  alignItems: 'stretch',
-  gap: '8px',
-
-  '& div': {
-    display: 'flex',
-    alignItems: 'center',
-  },
-});
-
-const nameBubble = css({
-  padding: '4px 8px',
-  borderRadius: '8px',
-  gap: '4px',
-  backgroundColor: cssVar('liveDataBackgroundColor'),
-  '& svg': {
-    width: '16px',
-    height: '16px',
-  },
-});
-
-const liveBubble = css({
-  backgroundColor: cssVar('iconBackgroundColor'),
-  padding: '4px 8px',
-  borderRadius: '8px',
-  gap: '4px',
-  '& div': {
-    padding: '0px 2px',
-    gap: '2px',
-    borderRadius: '4px',
-    backgroundColor: cssVar('liveDataBackgroundColor'),
-  },
-  '& svg': {
-    ...setCssVar('currentTextColor', cssVar('liveDataIconDarkStrokeColor')),
-    ...setCssVar('iconBackgroundColor', cssVar('liveDataWeakBackgroundColor')),
-    width: '10px',
-    height: '10px',
-  },
-});
 
 const codeResultStyles = css({
   display: 'flex',
@@ -243,6 +179,7 @@ const controlStyles = css(p12Medium, {
 });
 
 const controlIconStyles = css({
+  display: 'flex',
   '& figure:first-of-type': {
     borderRight: `1px solid ${cssVar('borderHighlightColor')}`,
   },

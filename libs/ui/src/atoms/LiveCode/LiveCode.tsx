@@ -2,22 +2,23 @@ import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { Bolt } from '../../icons';
 import { cssVar, p10Medium, p12Medium, setCssVar } from '../../primitives';
+import { CodeError } from '../CodeError/CodeError';
 
 type LiveCodeProps = {
   readonly children?: ReactNode;
   readonly error?: Error;
-  readonly loading?: boolean;
+  readonly text?: string;
 };
 
-export const LiveCode = ({ children }: LiveCodeProps) => {
+export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
   return (
     <div css={liveCodeWrapperStyles}>
       <div css={liveInputStyles}>{children}</div>
       <div css={labelStyles}>
         <span css={liveIconStyles}>
-          <Bolt />
+          {error ? <CodeError message={error.message} /> : <Bolt />}
         </span>
-        <span css={liveSpanStyles}>LIVE CODE</span>
+        <span css={liveSpanStyles}>{text || 'LIVE CODE'}</span>
       </div>
     </div>
   );
@@ -49,9 +50,12 @@ const labelStyles = css(p10Medium, {
 });
 
 const liveIconStyles = css({
-  ...setCssVar('currentTextColor', cssVar('liveDataIconDarkStrokeColor')),
-  height: 16,
-  width: 16,
+  svg: {
+    ...setCssVar('currentTextColor', cssVar('liveDataIconDarkStrokeColor')),
+    ...setCssVar('iconBackgroundColor', cssVar('liveDataWeakBackgroundColor')),
+    height: 16,
+    width: 16,
+  },
 });
 
 const liveSpanStyles = css({
