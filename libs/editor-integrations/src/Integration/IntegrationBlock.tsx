@@ -8,6 +8,7 @@ import {
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import {
+  CodeError,
   CodeResult,
   StructuredInputLines,
   cssVar,
@@ -15,6 +16,7 @@ import {
   p12Medium,
   p13Regular,
   p14Regular,
+  setCssVar,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Archive, Bolt, Hide, Refresh, Show } from 'libs/ui/src/icons';
@@ -91,6 +93,14 @@ export const IntegrationBlock: PlateComponent = ({
     }
   };
 
+  const resultType = blockResult?.result?.type;
+  const err = resultType?.errorCause;
+
+  const errCause =
+    err?.errType === 'duplicated-name'
+      ? 'This variable already exists'
+      : 'An error has occured';
+
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -114,7 +124,7 @@ export const IntegrationBlock: PlateComponent = ({
             </div>
             <div css={liveBubble} contentEditable={false}>
               <div>
-                <Bolt />
+                <>{err ? <CodeError message={errCause} /> : <Bolt />}</>
                 <span css={p12Bold}>Live</span>
               </div>
               <span css={p13Regular}>
@@ -204,6 +214,8 @@ const liveBubble = css({
     backgroundColor: cssVar('liveDataBackgroundColor'),
   },
   '& svg': {
+    ...setCssVar('currentTextColor', cssVar('liveDataIconDarkStrokeColor')),
+    ...setCssVar('iconBackgroundColor', cssVar('liveDataWeakBackgroundColor')),
     width: '10px',
     height: '10px',
   },

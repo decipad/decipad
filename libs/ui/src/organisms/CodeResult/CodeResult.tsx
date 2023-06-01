@@ -21,9 +21,9 @@ import {
   NumberResult,
   PendingResult,
 } from '../../atoms';
+import TextResult from '../../atoms/TextResult/TextResult';
 import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
-import TextResult from '../../atoms/TextResult/TextResult';
 
 // Simple result components
 
@@ -139,7 +139,13 @@ export function CodeResult<T extends SerializedTypeKind>(
     element,
     tooltip,
   });
+  // don't show anything if it's a type error
+  // it's the parent responsibility
+  if (value != null && type.kind === 'type-error') {
+    return null;
+  }
   // Does not present result when result is not present, except for type errors.
+
   if (
     !ResultComponent ||
     (value == null && type.kind !== 'type-error' && type.kind !== 'date')
