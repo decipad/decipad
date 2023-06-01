@@ -194,9 +194,6 @@ const firstChildrenStyle = css({});
 
 const mapChildrenStyles = css({
   overflow: 'auto',
-  border: `1px solid ${cssVar('strongHighlightColor')}`,
-  borderRadius: 18,
-  padding: 24,
   height: '100%',
 });
 
