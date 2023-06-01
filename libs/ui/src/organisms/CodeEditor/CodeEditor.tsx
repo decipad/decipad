@@ -37,7 +37,7 @@ interface CodeEditorProps {
   setLog: Dispatch<SetStateAction<TExecution<boolean>[]>>;
 }
 
-const logDetailHeight = 113;
+const logDetailHeight = 120;
 const editorHeight = 255;
 
 export const CodeEditor: FC<CodeEditorProps> = ({
@@ -95,7 +95,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
         </Tooltip>
       </div>
 
-      <div css={mainStyles}>
+      <div css={mainStyles(log.length > 0)}>
         <CodeMirror
           value={code}
           height={`${
@@ -174,20 +174,31 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   );
 };
 
-const mainStyles = css(jsCode, {
-  width: '100%',
-  '.cm-focused': {
-    outline: 0,
-  },
-});
+const mainStyles = (hasLogs: boolean) =>
+  css(jsCode, {
+    width: '100%',
+    borderRadius: '0 0 12px 12px',
+    borderBottom: hasLogs
+      ? 'unset'
+      : `1px solid ${cssVar('borderHighlightColor')}`,
+    '.cm-focused': {
+      outline: 0,
+    },
+    '.cm-gutters, .cm-content': {
+      borderTopLeftRadius: 12,
+      borderBottomLeftRadius: hasLogs ? 0 : 12,
+    },
+    '.cm-theme, .cm-editor,': {
+      borderRadius: `12px 12px ${hasLogs ? '0 0' : '12px 12px'}`,
+    },
+  });
 
 const outputWrapperStyles = css(codeLog, {
   overflow: 'auto',
   overflowX: 'hidden',
-  borderRadius: '0 0 12px 12px',
-  height: logDetailHeight, // as per design
+  height: logDetailHeight + 1, // as per design
   backgroundColor: cssVar('highlightColor'),
-  marginTop: '-3px',
+  borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
   padding: '10px',
 });

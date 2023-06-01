@@ -190,23 +190,7 @@ const childrenStyles = css({
   width: '100%',
 });
 
-const firstChildrenStyle = css({
-  '> div > *:first-of-type': {
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-  },
-  // for code mirror
-  '.cm-theme, .cm-editor, .cm-gutters, .cm-content': {
-    borderTopLeftRadius: 18,
-  },
-  '.cm-theme, .cm-editor,': {
-    borderTopRightRadius: 18,
-  },
-  '> div > *:last-of-type': {
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
-  },
-});
+const firstChildrenStyle = css({});
 
 const mapChildrenStyles = css({
   overflow: 'auto',
