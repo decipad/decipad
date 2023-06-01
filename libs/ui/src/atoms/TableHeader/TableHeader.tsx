@@ -208,8 +208,8 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   isEditable?: boolean;
   showIcon?: boolean;
   onRemoveColumn?: () => void;
-  onAddColRight?: () => void;
-  onAddColLeft?: () => void;
+  onAddColRight: () => void;
+  onAddColLeft: () => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -279,7 +279,7 @@ export const TableHeader = ({
 
       <div css={headerWrapperStyles}>
         <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
-          {isEditable && draggable && dragSource && (
+          {isEditable && draggable && dragSource && !error && (
             <>
               <DropSourceAndTarget
                 ref={dragSource}
@@ -289,13 +289,25 @@ export const TableHeader = ({
 
               {menuIsOpen && (
                 <div css={dropdownStyles}>
-                  <div css={dropdownItemStyles} onClick={onAddColLeft}>
+                  <div
+                    css={dropdownItemStyles}
+                    onClick={() => {
+                      onAddColLeft();
+                      setMenuIsOpen(false);
+                    }}
+                  >
                     <span css={{ width: '16px', height: '16px' }}>
                       <AlignArrowLeft />
                     </span>
                     Insert column left
                   </div>
-                  <div css={dropdownItemStyles} onClick={onAddColRight}>
+                  <div
+                    css={dropdownItemStyles}
+                    onClick={() => {
+                      onAddColRight();
+                      setMenuIsOpen(false);
+                    }}
+                  >
                     <span css={{ width: '16px', height: '16px' }}>
                       <AlignArrowRight />
                     </span>
@@ -304,7 +316,8 @@ export const TableHeader = ({
                   <div
                     css={dropdownItemStyles}
                     onClick={() => {
-                      onRemoveColumn && onRemoveColumn();
+                      onRemoveColumn?.();
+                      setMenuIsOpen(false);
                     }}
                   >
                     <span css={{ width: '16px', height: '16px' }}>
