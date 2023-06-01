@@ -242,6 +242,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
               {...(showClearAllDirection && { open: true })}
               trigger={
                 <button
+                  data-testid="clear-all-button"
                   onClick={clearNotebook}
                   css={[
                     revertChangesStyles,

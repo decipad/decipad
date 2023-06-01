@@ -12,7 +12,7 @@ interface SetupOptions {
 
 export async function waitForEditorToLoad(page: Page) {
   // eslint-disable-next-line playwright/no-wait-for-timeout
-  await page.waitForTimeout(Timeouts.syncDelay);
+  await page.waitForTimeout(Timeouts.chartsDelay);
   await page.getByTestId('notebook-title').isVisible({
     timeout: 90_000,
   });
@@ -20,8 +20,8 @@ export async function waitForEditorToLoad(page: Page) {
     timeout: 90_000,
   });
   if (!isOnPlayground(page)) {
-    if (await page.isVisible('text=/clear all/i')) {
-      await page.click('text=/clear all/i');
+    if (await page.isVisible('[data-testid="clear-all-button"]')) {
+      await page.getByTestId('clear-all-button').click();
       await page.getByTestId('notebook-title').click({
         timeout: 50_000,
       });

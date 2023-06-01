@@ -131,7 +131,7 @@ export async function createLineChartBelow(page: Page, identifier: string) {
 
   await page.keyboard.insertText('/line chart');
 
-  await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
+  await page.locator('[data-slate-editor] [role="menuitem"]').isVisible();
 
   await page.locator('role=menuitem', { hasText: 'chart' }).click();
 
