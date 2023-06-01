@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
 import { CodeResult, ContentEditableInput, LiveCode } from '@decipad/ui';
-import { css } from '@emotion/react';
+import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
 import { FC } from 'react';
 
 interface ResultPreviewProps {
@@ -19,7 +19,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   }
 
   return (
-    <div css={mainStyles}>
+    <div css={integrationBlockStyles}>
       <LiveCode>
         <ContentEditableInput
           value={name}
@@ -38,14 +38,3 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     </div>
   );
 };
-
-const mainStyles = css({
-  width: '100%',
-  display: 'flex',
-  flexDirection: 'column',
-  ' div > span': {
-    maxWidth: 'unset',
-    overflow: 'initial',
-    whiteSpace: 'normal',
-  },
-});
