@@ -1,8 +1,8 @@
-import { cloneDeep } from 'lodash';
-import { create } from 'zustand';
+import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
 import { ImportElementSource } from '@decipad/editor-types';
-import { Result } from '@decipad/computer';
+import { cloneDeep } from 'lodash';
+import { create } from 'zustand';
 
 export type Stage =
   | 'pick-integration'
@@ -162,7 +162,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: 'DefaultName',
+  varName: 'Live',
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
@@ -211,7 +211,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: 'DefaultName',
+      varName: 'Live',
       resultPreview: undefined,
     }));
 

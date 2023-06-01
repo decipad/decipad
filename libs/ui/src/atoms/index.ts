@@ -17,6 +17,7 @@ export { CollabMember } from './CollabMember/CollabMember';
 export { ColorPicker } from './ColorPicker/ColorPicker';
 export { ColorStatus } from './ColorStatus/ColorStatus';
 export { ColorStatusCircle } from './ColorStatus/ColorStatusCircle';
+export { ContentEditableInput } from './ContentEditableInput/ContentEditableInput';
 export { ContentSeparator } from './ContentSeparator/ContentSeparator';
 export { Counter } from './Counter/Counter';
 export { DataViewColumnHeaderRow } from './DataViewColumnHeaderRow/DataViewColumnHeaderRow';
