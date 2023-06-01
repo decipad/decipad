@@ -1,6 +1,7 @@
 import { Configuration, OpenAIApi } from 'openai';
 import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/config';
+import { expectAuthenticated } from '@decipad/services/authentication';
 import handle from '../handle';
 
 const configuration = new Configuration({
@@ -23,6 +24,8 @@ Paragraph rewritten ${prompt}:`;
 };
 
 export const handler = handle(async (event) => {
+  await expectAuthenticated(event);
+
   const { body: requestBodyRaw } = event;
   let requestBodyString: string;
   if (event.isBase64Encoded && requestBodyRaw) {
