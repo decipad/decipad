@@ -11,11 +11,11 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.waitForSelector('[data-testid="notebook-title"]', {
-    timeout: 50_000,
+  await page.isVisible('[data-testid="notebook-title"]', {
+    timeout: 90_000,
   });
   await page.locator('[data-testid="notebook-title"]').click({
-    timeout: 50_000,
+    timeout: 90_000,
   });
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {

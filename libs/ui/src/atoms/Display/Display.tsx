@@ -42,7 +42,11 @@ export const Display = ({
   placeholder,
 }: DisplayProps): ReturnType<React.FC> => {
   return (
-    <Heading aria-placeholder={placeholder} css={styles}>
+    <Heading
+      aria-placeholder={placeholder}
+      css={styles}
+      data-testid="notebook-title"
+    >
       <span>{children}</span>
     </Heading>
   );
