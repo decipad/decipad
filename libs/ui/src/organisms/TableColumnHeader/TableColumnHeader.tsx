@@ -47,12 +47,16 @@ type TableColumnHeaderProps = PropsWithChildren<
       isForImportedColumn?: boolean;
       attributes?: ElementAttributes;
       error?: string;
+      onAddColRight?: () => void;
+      onAddColLeft?: () => void;
     }
 >;
 
 export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,
   onRemoveColumn,
+  onAddColLeft,
+  onAddColRight,
   parseUnit,
   isFirst,
   type = getStringType(),
@@ -68,6 +72,8 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
     <TableHeader
       {...props}
       onRemoveColumn={onRemoveColumn}
+      onAddColLeft={onAddColLeft}
+      onAddColRight={onAddColRight}
       isEditable={!readOnly}
       menu={
         !readOnly && (

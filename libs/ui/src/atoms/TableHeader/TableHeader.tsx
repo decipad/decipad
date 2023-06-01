@@ -208,6 +208,8 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   isEditable?: boolean;
   showIcon?: boolean;
   onRemoveColumn?: () => void;
+  onAddColRight?: () => void;
+  onAddColLeft?: () => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -229,6 +231,8 @@ export const TableHeader = ({
   showIcon = true,
   draggable = false,
   draggingOver = false,
+  onAddColLeft,
+  onAddColRight,
   onRemoveColumn,
   dragSource,
   dropTarget,
@@ -285,13 +289,13 @@ export const TableHeader = ({
 
               {menuIsOpen && (
                 <div css={dropdownStyles}>
-                  <div css={dropdownItemStyles}>
+                  <div css={dropdownItemStyles} onClick={onAddColLeft}>
                     <span css={{ width: '16px', height: '16px' }}>
                       <AlignArrowLeft />
                     </span>
                     Insert column left
                   </div>
-                  <div css={dropdownItemStyles}>
+                  <div css={dropdownItemStyles} onClick={onAddColRight}>
                     <span css={{ width: '16px', height: '16px' }}>
                       <AlignArrowRight />
                     </span>
