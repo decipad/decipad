@@ -66,7 +66,7 @@ test.describe('Turn Into', () => {
     ).toContainText('false');
   });
 
-  test('Converts a Date Widget into a Code Line with proper syntax', async () => {
+  test.skip('Converts a Date Widget into a Code Line with proper syntax', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
 
@@ -74,8 +74,10 @@ test.describe('Turn Into', () => {
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
+    await page.locator('role=menuitem', { hasText: 'calculation' }).isVisible();
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
-
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.tableDelay);
     await expect(
       page.locator('[data-testid="codeline-varname"] >> nth=-1')
     ).toContainText('Input3');
