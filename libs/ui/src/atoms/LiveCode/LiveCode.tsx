@@ -32,6 +32,7 @@ const liveCodeWrapperStyles = css({
   width: 'fit-content',
   marginBottom: 8,
   borderRadius: 6,
+  margin: 'auto 0',
 });
 
 const liveInputStyles = css(p12Medium, {
@@ -60,4 +61,5 @@ const liveIconStyles = css({
 
 const liveSpanStyles = css({
   paddingRight: 2,
+  textTransform: 'uppercase',
 });
