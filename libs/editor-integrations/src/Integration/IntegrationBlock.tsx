@@ -79,6 +79,13 @@ export const IntegrationBlock: PlateComponent = ({
   const { changeOpen } = useConnectionStore.getState();
 
   const [showData, setShowData] = useState(false);
+  const editableRef = useRef(null);
+
+  const refocusAfterClick = () => {
+    if (editableRef.current) {
+      editableRef.current.focus();
+    }
+  };
 
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
@@ -92,7 +99,12 @@ export const IntegrationBlock: PlateComponent = ({
           <div css={mainStyles}>
             <div css={nameBubble}>
               <Archive />
-              <span css={p14Regular} spellCheck={false}>
+              <span
+                css={p14Regular}
+                ref={editableRef}
+                tabIndex={0}
+                spellCheck={false}
+              >
                 {children}
               </span>
             </div>
@@ -111,6 +123,7 @@ export const IntegrationBlock: PlateComponent = ({
                 onClick={() => {
                   // fix me
                   changeOpen(true);
+                  refocusAfterClick();
                 }}
               >
                 <span>View source</span>
@@ -118,11 +131,20 @@ export const IntegrationBlock: PlateComponent = ({
               <div css={controlIconStyles}>
                 <figure
                   role="button"
-                  onClick={() => observable.current.next('refresh')}
+                  onClick={() => {
+                    observable.current.next('refresh');
+                    refocusAfterClick();
+                  }}
                 >
                   <Refresh />
                 </figure>
-                <figure role="button" onClick={() => setShowData(!showData)}>
+                <figure
+                  role="button"
+                  onClick={() => {
+                    setShowData(!showData);
+                    refocusAfterClick();
+                  }}
+                >
                   {showData ? <Hide /> : <Show />}
                 </figure>
               </div>
