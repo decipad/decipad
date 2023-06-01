@@ -43,7 +43,7 @@ const mainStyles = css({
   width: '100%',
   display: 'flex',
   flexDirection: 'column',
-  ' > span': {
+  ' div > span': {
     maxWidth: 'unset',
     overflow: 'initial',
     whiteSpace: 'normal',

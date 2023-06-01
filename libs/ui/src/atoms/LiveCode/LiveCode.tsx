@@ -36,6 +36,7 @@ const liveCodeWrapperStyles = css({
 const liveInputStyles = css(p12Medium, {
   display: 'flex',
   padding: '0px 4px',
+  alignItems: 'center',
   color: cssVar('normalTextColor'),
 });
 const labelStyles = css(p10Medium, {
