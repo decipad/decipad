@@ -29,7 +29,11 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         setOpen={setDropdownOpen}
         isReadOnly={readOnly}
-        groups={dropdownIds}
+        groups={
+          readOnly
+            ? dropdownIds.filter((elem) => !elem.group?.includes('Table'))
+            : dropdownIds
+        }
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}
