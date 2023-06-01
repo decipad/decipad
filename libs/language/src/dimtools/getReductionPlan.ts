@@ -23,8 +23,6 @@ const findCommonIndexBetweenArguments = <T>(
   for (const [index, arg] of enumerate(argIndices)) {
     if (!highCardinality[index]) continue;
 
-    console.log('arg index names', arg.join(', '));
-
     for (const indexName of arg) {
       if (indexName != null) {
         if (seen.has(indexName) && !exclude.has(indexName)) {
