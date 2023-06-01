@@ -1,15 +1,15 @@
 ---
-sidebar_position: 3
+sidebar_position: 1
 sidebar_class_name: new
 ---
 
 # Workspaces
 
-A Workspace in Decipad is a central hub for collaboration and organization. It allows you to effectively manage your notebooks and collaborate with team members.
+A Workspace in Decipad is a central hub for collaboration and organization. It’s where you can manage your notebooks and collaborate with team members.
 
 ## Organize & Manage Notebooks
 
-Within a Workspace, you can organize your notebooks using sections and utilize search functionality for easy access.
+Within a Workspace, you can create sections to categorize and organize your notebooks effectively and utilize the search functionality to quickly find notebooks based on keywords or titles.
 
 [simple screen shot pointing out sections and search]
 
@@ -39,7 +39,7 @@ Invite guests to specific notebooks as readers or collaborators.
 
 [screen shot that points to where personal settings are and shows the modal]
 
-- **Access Personal Settings**: Click on your profile icon or username in the workspace. There you can modify your username, enable dark mode. [Learn more about Account Settings →](/help/account)
+- **Personal Settings**: Click on your profile icon or username in the workspace. There you can modify your username, enable dark mode and logout. [Learn more about Account Settings →](/help/account)
 
 ## Manage Workspace Settings
 

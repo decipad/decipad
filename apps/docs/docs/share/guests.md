@@ -1,9 +1,9 @@
 ---
-sidebar_position: 1
+sidebar_position: 2
 sidebar_class_name: new
 ---
 
-# Share Notebooks
+# Notebook Guests
 
 ![Invites](./img/image_collab.png)
 
