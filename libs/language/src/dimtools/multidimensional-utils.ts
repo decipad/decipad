@@ -31,7 +31,6 @@ export function groupTypesByDimension(
   for (const arg of args) {
     for (const [index, type] of enumerate(arg)) {
       const dimensionId = getDimensionId(ctx, type, index);
-      console.log('dimension id', dimensionId);
       const array = allDimensions.get(dimensionId) ?? [];
 
       array.push(type);

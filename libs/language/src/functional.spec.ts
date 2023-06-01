@@ -447,7 +447,7 @@ ${'' /* Get capital needed */}
     });
   });
 
-  test.only('Cars', async () => {
+  test('Cars', async () => {
     const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
@@ -469,6 +469,49 @@ ${'' /* Get capital needed */}
             CarType = Cars.Type
             Cost = [10, 20]
           }
+
+          Purchase.Cost + Maintenance.Cost + Countries.Tax
+        `
+      )
+    );
+
+    expect(result).toMatchObject({
+      value: [
+        [N(111), N(112)],
+        [N(221), N(222)],
+      ],
+      type: {
+        indexedBy: 'Purchase',
+        cellType: {
+          indexedBy: 'Countries',
+          cellType: {
+            type: 'number',
+          },
+        },
+      },
+    });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+  });
+
+  test('Cars with table column assigns', async () => {
+    const [result, time] = await runAndMeasure(async () =>
+      runCode(
+        `
+          Cars = {}
+          Cars.Type = ["Electric", "Hybrid"]
+
+          Countries = {}
+          Countries.Name = ["Atlantis", "Wakanda"]
+          Countries.Tax = [1, 2]
+
+          Purchase = {}
+          Purchase.CarType = Cars.Type
+          Purchase.Cost = [100, 200]
+
+          Maintenance = {}
+          Maintenance.CarType = Cars.Type
+          Maintenance.Cost = [10, 20]
 
           Purchase.Cost + Maintenance.Cost + Countries.Tax
         `

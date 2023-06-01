@@ -113,7 +113,6 @@ export const automapValues = async (
   mapFn: (values: Value.Value[], types: Type[]) => PromiseOrType<Value.Value>,
   expectedCardinalities = arrayOfOnes(argValues.length)
 ): Promise<Value.Value> => {
-  console.log('automapValues', { argTypes, argValues });
   if (findInvalidCardinality(argTypes, expectedCardinalities)) {
     throw new Error('panic: one or more cardinalities are too low');
   }

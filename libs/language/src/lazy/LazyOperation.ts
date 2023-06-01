@@ -111,7 +111,6 @@ export const createLazyOperation = async (
   argValues: Value[],
   argTypes: Type[]
 ) => {
-  console.log('createLazyOperation', argValues.length, argTypes.length);
   const args = zip(argValues, argTypes).map(getHypercubeArg(ctx));
   return createLazyOperationBase(op, args);
 };

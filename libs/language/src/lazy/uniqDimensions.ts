@@ -6,7 +6,6 @@ import type { HypercubeArg } from './LazyOperation';
 export const uniqDimensions = async (
   args: HypercubeArg[]
 ): Promise<[DimensionId[], Dimension[]]> => {
-  console.log('uniqDimensions', args);
   const retDimensions = new Map<DimensionId, Dimension>();
 
   for (const [arg, argDimIds] of args) {
