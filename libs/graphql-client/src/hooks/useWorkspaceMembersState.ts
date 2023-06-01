@@ -49,16 +49,10 @@ export const useWorkspaceMembersState = () => {
   );
 
   const changePermission = useCallback(
-    async (
-      id: string,
-      userId: string,
-      email: string,
-      permissionType: string
-    ) => {
+    async (id: string, email: string, permissionType: string) => {
       try {
         await changeWorkspaceAccess({
           workspaceId: id,
-          userId,
           email,
           permissionType: permissionType as PermissionType,
           canComment: true,

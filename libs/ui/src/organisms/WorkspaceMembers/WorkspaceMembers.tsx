@@ -64,13 +64,12 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
   }, [success]);
 
   const handleChangePermission = useCallback(
-    (userId: string, userEmail?: string | null) =>
-      async (newPermission: PermissionType) => {
-        if (!userEmail) {
-          throw new Error('User email is not defined');
-        }
-        await changePermission(workspaceId, userId, userEmail, newPermission);
-      },
+    (userEmail?: string | null) => async (newPermission: PermissionType) => {
+      if (!userEmail) {
+        throw new Error('User email is not defined');
+      }
+      await changePermission(workspaceId, userEmail, newPermission);
+    },
     [changePermission, workspaceId]
   );
 
@@ -124,10 +123,7 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
               <CollabMembershipDropdown
                 disabled={currentUserId === member.user.id}
                 currentPermission={member.permission}
-                onChange={handleChangePermission(
-                  member.user.id,
-                  member.user.email
-                )}
+                onChange={handleChangePermission(member.user.email)}
               />
             </div>
 
