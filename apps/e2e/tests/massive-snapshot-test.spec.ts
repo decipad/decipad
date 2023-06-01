@@ -52,6 +52,8 @@ test.describe('Loading and snapshot of big notebook', () => {
 
   test('navigates to notebook and loads it', async () => {
     await navigateToNotebook(page, notebookId);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.galleryRunTimeoutPerNotebook);
     // some time for the notebook to render
     await waitForEditorToLoad(page);
     expect(await getPadName(page)).toBe('Everything, everywhere, all at once');

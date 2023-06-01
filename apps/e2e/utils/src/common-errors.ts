@@ -13,6 +13,8 @@ export const navigateToNotebookPageStep = (
 ) =>
   test.step(`Navigates to ${notebookId} (${notebookTitle}) notebook and loads it`, async () => {
     await navigateToNotebook(page, notebookId);
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
     // some time for the notebook to render
     await waitForEditorToLoad(page);
     expect(await getPadName(page)).toContain('[Template]');
