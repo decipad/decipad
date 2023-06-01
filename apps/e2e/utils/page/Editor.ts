@@ -16,13 +16,13 @@ export async function waitForEditorToLoad(page: Page) {
   await page.getByTestId('notebook-title').isVisible({
     timeout: 90_000,
   });
-  await page.getByTestId('notebook-title').click({
+  await page.getByTestId('notebook-title').first().click({
     timeout: 90_000,
   });
   if (!isOnPlayground(page)) {
     if (await page.isVisible('[data-testid="clear-all-button"]')) {
       await page.getByTestId('clear-all-button').click();
-      await page.getByTestId('notebook-title').click({
+      await page.getByTestId('notebook-title').first().click({
         timeout: 50_000,
       });
     }
@@ -81,7 +81,7 @@ export async function setUp(
 export async function goToPlayground(page: Page) {
   await navigateToPlayground(page);
   await waitForEditorToLoad(page);
-  await page.getByTestId('notebook-title').click();
+  await page.getByTestId('notebook-title').first().click();
 }
 
 export async function getPadName(page: Page) {
