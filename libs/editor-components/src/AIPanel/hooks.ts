@@ -55,8 +55,11 @@ export const useRdFetch = <Name extends keyof Endpoints>(
     }
     setRd({ status: 'loading' });
     fetch(url, {
-      body: JSON.stringify(body),
       method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
     })
       .then(async (res) => {
         const result: Response = await res.json();
