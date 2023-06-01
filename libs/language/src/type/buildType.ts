@@ -59,7 +59,7 @@ export const symbol = (symbol: string) =>
 
 interface BuildTableArgs {
   indexName?: string | null;
-  tableIndexedBy?: string | null;
+  delegatesIndexTo?: string | null;
   columnTypes: Type[];
   columnNames: string[];
 }
@@ -68,11 +68,11 @@ export const table = ({
   indexName,
   columnTypes,
   columnNames,
-  tableIndexedBy,
+  delegatesIndexTo,
 }: BuildTableArgs) => {
   return produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
-    t.tableIndexedBy = tableIndexedBy;
+    t.delegatesIndexTo = delegatesIndexTo;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
   });

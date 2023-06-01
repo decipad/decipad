@@ -48,7 +48,7 @@ export const makeContext = ({
         indexName,
         columnNames: [...tableMapping.keys()],
         columnTypes: [...tableMapping.values()],
-        tableIndexedBy: indexColumn?.indexedBy,
+        delegatesIndexTo: indexColumn?.indexedBy,
       })
     );
   };
