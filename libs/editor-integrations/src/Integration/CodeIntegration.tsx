@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect } from 'react';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { pushResultToComputer } from '@decipad/live-connect';
 import { useComputer } from '@decipad/react-contexts';
-import type { WorkerMessageType } from '@decipad_org/safejs';
+import type { ResultMessageType } from '@decipad_org/safejs';
 import { MaybeResultFromWorker } from '../utils';
 import { useWorker } from '../hooks';
 import { useIntegrationContext } from './IntegrationBlock';
@@ -41,9 +41,8 @@ export const CodeIntegration = memo(function CodeIntegration({
 
   const worker = useWorker(
     useCallback(
-      (msg: WorkerMessageType) => {
-        if (msg.type === 'internal-safe-js-log') return;
-        const result = MaybeResultFromWorker(msg.message);
+      (msg: ResultMessageType) => {
+        const result = MaybeResultFromWorker(msg.result);
         if (result) {
           pushResultToComputer(computer, id, varName, result);
         }

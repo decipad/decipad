@@ -6,7 +6,7 @@ import {
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
-import type { WorkerMessageType } from '@decipad_org/safejs';
+import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './Connection';
@@ -29,13 +29,23 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
-      if (msg.type === 'internal-safe-js-log') {
-        onExecute({ status: 'log', log: msg.message });
+      // Print the logs
+      setLog(
+        msg.logs.map((l) => ({
+          status: 'log',
+          log: l,
+        }))
+      );
+
+      // error
+      if (typeof msg.result !== 'string') {
+        onExecute({ status: 'error', err: msg.result });
         return;
       }
-      setLatestResult(msg.message);
+
+      setLatestResult(msg.result);
       try {
-        let jsonMsg = JSON.parse(msg.message);
+        let jsonMsg = JSON.parse(msg.result);
         if (jsonMsg == null) {
           setResultPreview(undefined);
           return onExecute({ status: 'warning', err: 'No value returned' });
@@ -67,9 +77,13 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   );
 
   const errorStream = useCallback(
-    (err: Error) => {
+    (msg: ErrorMessageType) => {
+      // Print the logs
+      for (const workerLog of msg.logs) {
+        onExecute({ status: 'log', log: workerLog });
+      }
       setResultPreview(undefined);
-      onExecute({ status: 'error', err });
+      onExecute({ status: 'error', err: msg.result });
     },
     [onExecute, setResultPreview]
   );
