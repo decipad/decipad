@@ -2,17 +2,32 @@ import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, forwardRef, useContext } from 'react';
+import {
+  FC,
+  MouseEvent,
+  forwardRef,
+  useCallback,
+  useContext,
+  useState,
+} from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
   ConnectDropTarget,
 } from 'react-dnd';
 import { useMergedRef } from '../../hooks/index';
-import { DragHandle as DragHandleIcon, Warning } from '../../icons';
+import {
+  DragHandle as DragHandleIcon,
+  Warning,
+  AlignArrowLeft,
+  AlignArrowRight,
+  Delete,
+} from '../../icons';
 import {
   cssVar,
   dragHandleHighlight,
+  grey200,
+  grey100,
   p13Medium,
   strongOpacity,
   transparency,
@@ -39,10 +54,22 @@ const columnStyles = css(p13Medium, {
 
 const headerWrapperStyles = css({
   display: 'flex',
+  flexDirection: 'row',
   alignItems: 'center',
-  minHeight: '30px',
   gap: '6px',
   position: 'relative',
+
+  ':hover .table-drag-handle': {
+    display: 'block',
+  },
+
+  ':hover .table-caret': {
+    opacity: 1,
+  },
+
+  ':hover .table-icon': {
+    display: 'none',
+  },
 });
 
 const columnTypeStyles = css({
@@ -69,12 +96,11 @@ const childrenWrapperStyles = css({
 });
 
 const dragHandleStyles = css({
-  width: '8px',
+  width: 9,
   height: 9,
   transform: 'translateY(50%)',
   display: 'block',
   margin: 'auto',
-  cursor: 'grab',
   pointerEvents: 'all',
   marginTop: 0,
   mixBlendMode: 'luminosity',
@@ -83,34 +109,62 @@ const dragHandleStyles = css({
   },
 });
 
+const dropdownStyles = css({
+  position: 'absolute',
+  top: 30,
+
+  backgroundColor: cssVar('backgroundColor'),
+  padding: 5,
+  border: `1px solid ${grey200.hex}`,
+  borderRadius: '10px',
+  zIndex: 4,
+  boxShadow:
+    '0px 1px 2px rgba(119, 126, 137, 0.02), 0px 2px 12px rgba(119, 126, 137, 0.08)',
+});
+
+const dropdownItemStyles = css({
+  display: 'flex',
+  justifyContent: 'flex-start',
+  gap: '5px',
+  padding: '7px 10px',
+  borderRadius: '8px',
+  cursor: 'pointer',
+  transition: 'background-color 0.2s ease',
+
+  ':hover': {
+    backgroundColor: grey100.hex,
+  },
+});
+
 const DragHandle = () => {
   return (
-    <button css={dragHandleStyles} contentEditable={false}>
+    <div css={dragHandleStyles} contentEditable={false}>
       <DragHandleIcon />
-    </button>
+    </div>
   );
 };
 
 interface DropSourceAndTargetProps {
   draggingOver: boolean;
-  onSelectColumn?: () => void;
+  handleMenuClick: (ev: MouseEvent) => void;
 }
 
 const DropSourceAndTarget = forwardRef<
   HTMLDivElement,
   DropSourceAndTargetProps
->(({ draggingOver, onSelectColumn }, ref) => {
+>(({ draggingOver, handleMenuClick }, ref) => {
   return (
     <div
+      className="table-drag-handle"
       css={css([
         columnTypeStyles,
         {
-          pointerEvents: draggingOver ? 'all' : 'none', // IMPORTANT!
-          height: '18px',
-          width: '18px',
-          display: 'flex',
-          alignItems: 'center',
+          pointerEvents: !draggingOver ? 'all' : 'none', // IMPORTANT!
+          width: '16px',
+          height: '16px',
+          display: 'none',
           borderRadius: '6px',
+          cursor: 'grab',
           ':hover': {
             background: dragHandleHighlight,
           },
@@ -118,7 +172,7 @@ const DropSourceAndTarget = forwardRef<
       ])}
       ref={ref}
       contentEditable={false}
-      onClick={onSelectColumn}
+      onClick={handleMenuClick}
     >
       <DragHandle />
     </div>
@@ -153,6 +207,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   attributes?: ElementAttributes;
   isEditable?: boolean;
   showIcon?: boolean;
+  onRemoveColumn?: () => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -160,6 +215,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   // drop
   dropTarget?: ConnectDropTarget;
   dropDirection?: 'left' | 'right';
+  onSelectColumn?: () => void;
   error?: string;
 }
 
@@ -173,6 +229,7 @@ export const TableHeader = ({
   showIcon = true,
   draggable = false,
   draggingOver = false,
+  onRemoveColumn,
   dragSource,
   dropTarget,
   dropDirection,
@@ -186,6 +243,20 @@ export const TableHeader = ({
   const baseSwatches = swatchesThemed(darkTheme);
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
+
+  const [menuIsOpen, setMenuIsOpen] = useState(false);
+
+  const handleMenuClick = useCallback(
+    (ev: MouseEvent) => {
+      if (onSelectColumn) {
+        onSelectColumn();
+      }
+      setMenuIsOpen(!menuIsOpen);
+      ev.stopPropagation();
+      ev.preventDefault();
+    },
+    [menuIsOpen, onSelectColumn]
+  );
 
   return (
     <th
@@ -203,35 +274,73 @@ export const TableHeader = ({
       )}
 
       <div css={headerWrapperStyles}>
-        {isEditable && draggable && dragSource && (
-          <DropSourceAndTarget
-            ref={dragSource}
-            draggingOver={draggingOver}
-            onSelectColumn={onSelectColumn}
-          />
-        )}
-        {showIcon && type.kind !== 'anything' && (
-          <>
-            {error ? (
-              <Tooltip
-                hoverOnly
-                trigger={
-                  <span contentEditable={false} css={iconTypeStyles}>
-                    <Warning />
+        <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
+          {isEditable && draggable && dragSource && (
+            <>
+              <DropSourceAndTarget
+                ref={dragSource}
+                draggingOver={draggingOver}
+                handleMenuClick={handleMenuClick}
+              />
+
+              {menuIsOpen && (
+                <div css={dropdownStyles}>
+                  <div css={dropdownItemStyles}>
+                    <span css={{ width: '16px', height: '16px' }}>
+                      <AlignArrowLeft />
+                    </span>
+                    Insert column left
+                  </div>
+                  <div css={dropdownItemStyles}>
+                    <span css={{ width: '16px', height: '16px' }}>
+                      <AlignArrowRight />
+                    </span>
+                    Insert column right
+                  </div>
+                  <div
+                    css={dropdownItemStyles}
+                    onClick={() => {
+                      onRemoveColumn && onRemoveColumn();
+                    }}
+                  >
+                    <span css={{ width: '16px', height: '16px' }}>
+                      <Delete />
+                    </span>
+                    Delete column
+                  </div>
+                </div>
+              )}
+            </>
+          )}
+          {showIcon && type.kind !== 'anything' && (
+            <>
+              {error ? (
+                <Tooltip
+                  hoverOnly
+                  trigger={
+                    <span contentEditable={false} css={iconTypeStyles}>
+                      <Warning />
+                    </span>
+                  }
+                >
+                  {type.kind !== 'table-formula'
+                    ? error
+                    : "There's a problem with your formulas"}
+                </Tooltip>
+              ) : (
+                <>
+                  <span
+                    contentEditable={false}
+                    css={iconTypeStyles}
+                    className="table-icon"
+                  >
+                    <Icon />
                   </span>
-                }
-              >
-                {type.kind !== 'table-formula'
-                  ? error
-                  : "There's a problem with your formulas"}
-              </Tooltip>
-            ) : (
-              <span contentEditable={false} css={iconTypeStyles}>
-                <Icon />
-              </span>
-            )}
-          </>
-        )}
+                </>
+              )}
+            </>
+          )}
+        </span>
 
         <div
           data-testid="table-column-name"
