@@ -1,4 +1,4 @@
-import { AnyMapping, anyMappingToMap, zip } from '@decipad/utils';
+import { AnyMapping, anyMappingToMap, produce, zip } from '@decipad/utils';
 
 import { AST, ExternalDataMap } from '..';
 import { Type, SerializedType, buildType as t } from '../type';
@@ -42,15 +42,20 @@ export const makeContext = ({
     tableMapping,
     indexName
   ) => {
-    const indexColumn = tableMapping.get(indexName);
-    return sortType(
+    const sortedTable = sortType(
       t.table({
         indexName,
         columnNames: [...tableMapping.keys()],
         columnTypes: [...tableMapping.values()],
-        delegatesIndexTo: indexColumn?.indexedBy,
       })
     );
+    const indexColumnType = sortedTable.columnTypes?.[0];
+    if (indexColumnType && indexColumnType.indexedBy) {
+      return produce(sortedTable, (table) => {
+        table.delegatesIndexTo = indexColumnType.indexedBy;
+      });
+    }
+    return sortedTable;
   };
 
   const stack = new Stack(
