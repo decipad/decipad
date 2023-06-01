@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -9,8 +10,7 @@ import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
-  | 'pick-integration-type'
-  | 'pick-source'
+  | 'pick-integration'
   | 'connect'
   | 'create-query'
   | 'settings'
@@ -28,8 +28,6 @@ interface WrapperIntegrationModalDialogProps {
   onBack: () => void;
   onContinue: () => void;
   setOpen: (open: boolean) => void;
-
-  isConnectDisabled: boolean;
 }
 
 export const WrapperIntegrationModalDialog: FC<
@@ -38,7 +36,6 @@ export const WrapperIntegrationModalDialog: FC<
   title,
   onContinue: onConnect,
   onBack: onAbort,
-  isConnectDisabled = false,
   showTabs = false,
   tabStage = 'pick-source',
   onTabClick = noop,
@@ -46,8 +43,8 @@ export const WrapperIntegrationModalDialog: FC<
   children,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
-  const connectionStore = useConnectionStore();
-  const hasDataPreview = !!connectionStore.resultPreview;
+  const { resultPreview } = useConnectionStore();
+  const hasDataPreview = !!resultPreview;
 
   const tabs = (
     <Tabs variant>
@@ -69,20 +66,22 @@ export const WrapperIntegrationModalDialog: FC<
         color={tabStage === 'map' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('map')}
       />
-      <TextAndIconButton
-        key="tab-3"
-        size="normal"
-        text="Settings"
-        variantHover
-        notSelectedLook={tabStage !== 'settings'}
-        color={tabStage === 'settings' ? 'grey' : 'transparent'}
-        onClick={() => onTabClick('settings')}
-      />
+      {false && (
+        <TextAndIconButton
+          key="tab-3"
+          size="normal"
+          text="Settings"
+          variantHover
+          notSelectedLook={tabStage !== 'settings'}
+          color={tabStage === 'settings' ? 'grey' : 'transparent'}
+          onClick={() => onTabClick('settings')}
+        />
+      )}
     </Tabs>
   );
 
   return (
-    <div css={wrapperStyles}>
+    <div css={intWrapperStyles}>
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
@@ -111,18 +110,16 @@ export const WrapperIntegrationModalDialog: FC<
           )}
         </div>
       </div>
-      <div css={childrenStyles}>{children}</div>
+      <div css={allChildrenStyles(tabStage)}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
           <div css={connectStyles} data-testid="integration-modal-continue">
             <Button
-              type="primary"
-              disabled={
-                isConnectDisabled || (tabStage === 'connect' && !hasDataPreview)
-              }
+              type={'primary'}
+              disabled={!hasDataPreview}
               onClick={onConnect}
             >
-              Continue
+              {tabStage === 'map' ? 'Insert' : 'Continue'}
             </Button>
           </div>
           <div>
@@ -136,12 +133,12 @@ export const WrapperIntegrationModalDialog: FC<
   );
 };
 
-const wrapperStyles = css({
+const intWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
-  height: '600px',
+  height: '740px',
   maxHeight: '600px',
   padding: '32px',
   gap: '20px',
@@ -190,23 +187,14 @@ const iconStyles = css({
 });
 
 const childrenStyles = css({
-  overflow: 'scroll',
   width: '100%',
-  '> div > *:first-child': {
-    borderTopLeftRadius: 18,
-    borderTopRightRadius: 18,
-  },
-  // for code mirror
-  '.cm-theme, .cm-editor, .cm-gutters, .cm-content': {
-    borderTopLeftRadius: 18,
-  },
-  '.cm-theme, .cm-editor,': {
-    borderTopRightRadius: 18,
-  },
-  '> div > *:last-child': {
-    borderBottomLeftRadius: 18,
-    borderBottomRightRadius: 18,
-  },
+});
+
+const firstChildrenStyle = css({});
+
+const mapChildrenStyles = css({
+  overflow: 'auto',
+  height: '100%',
 });
 
 export const dividerStyles = css({
@@ -234,3 +222,10 @@ const tabsBarStyles = css({
   justifyContent: 'space-between',
   alignItems: 'center',
 });
+
+const allChildrenStyles = (tabStage: string) =>
+  css(
+    childrenStyles,
+    tabStage === 'connect' && firstChildrenStyle,
+    tabStage === 'map' && mapChildrenStyles
+  );

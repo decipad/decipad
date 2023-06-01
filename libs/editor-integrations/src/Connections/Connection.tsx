@@ -1,17 +1,16 @@
-import { Result } from '@decipad/computer';
-import { useConnectionStore } from '@decipad/react-contexts';
 import { FC } from 'react';
+import { Result } from '@decipad/computer';
+import { ImportElementSource } from '@decipad/editor-types';
 import { CodeConnection } from './CodeConnection';
 
 export interface ConnectionProps {
-  setResultPreview: (res: Result.Result) => void;
+  type?: ImportElementSource;
+  setResultPreview: (res: Result.Result | undefined) => void;
 }
 
 // Component used for different types of connection. A bridge.
 export const Connection: FC<ConnectionProps> = (props) => {
-  const store = useConnectionStore();
-
-  switch (store.connectionType) {
+  switch (props.type) {
     case undefined:
       return null;
     case 'codeconnection':

@@ -15,14 +15,13 @@ function valueOrDefault(
 }
 
 export const codePlaceholders = [
-  `// list names of 20 pokemons
+  `// list 20 pokemons
 const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=20');
 const data = await res.json();
-return data.results.map((pokemon) => pokemon.name);`,
+return data.results`,
   `// a fact about your birthyear
 const year = "1985"
-return await fetch(\`http://numbersapi.com/\${year}/year\`);
-`,
+return (await fetch(\`http://numbersapi.com/\${year}/year\`)).text();`,
   `// list all dogs that dont have regional breeds
 const res = await fetch('https://dog.ceo/api/breeds/list/all');
 const data = await res.json();
@@ -30,6 +29,7 @@ const message = data.message;
 const dogsNoSubsbreeds = Object.keys(message).map((breed) => {
   return {
     name: breed,
+    firstBreed: message[breed][0],
     hasBreeds: message[breed].length > 0
   }
 }).filter((breed) => !breed.hasBreeds)
@@ -51,12 +51,11 @@ const allRates = Object.keys(rates).map((rateName) => {
   }
 }).filter((rate) => rate.name !== 'Bitcoin')
 return allRates;`,
-  // Code blocked by certain routers
-  //   `// what country are you in
-  // const result = await fetch('https://jsonip.com/');
-  // const ipInfo = await result.json();
-  // const country = ipInfo.country;
-  // return country;`,
+  `// what country are you in
+const result = await fetch('https://jsonip.com/');
+const ipInfo = await result.json();
+const country = ipInfo.country;
+return country;`,
 ];
 
 function env(name: SupportedEnvKey): string {

@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { CellValueType } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { SerializedType, tokenRules } from '@decipad/language';
@@ -8,7 +9,7 @@ import {
   Calendar,
   Number as NumberIcon,
   Shapes,
-  Table,
+  TableSmall,
   Text,
 } from '../../icons';
 import { InputMenuItem, MenuList } from '../../molecules';
@@ -150,11 +151,11 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           </MenuItem>
           {variant === 'dropdown' && (
             <MenuItem
-              icon={<Table />}
+              icon={<TableSmall />}
               onSelect={onSmartSelection}
               selected={smartSelection}
             >
-              Smart Selection
+              From existing column
             </MenuItem>
           )}
         </MenuList>

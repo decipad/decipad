@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -131,6 +132,8 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     [groups]
   );
 
+  console.log(splitGroups);
+
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
   const onKeyDown = useCallback(
@@ -189,7 +192,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                 onExecute={onExecute}
                 onEditOption={onEditOption}
                 onRemoveOption={onRemoveOption}
-                isEditingAllowed={!isReadOnly && isEditingAllowed}
+                isEditingAllowed={isEditingAllowed}
                 focusedItem={focusedItem}
               />
             ))}

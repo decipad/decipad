@@ -1,14 +1,10 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import { AnimatedIcon } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { Refresh } from '../../icons';
-import {
-  black,
-  cssVar,
-  p13Medium,
-  rotation,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { black, cssVar, p13Medium, transparency } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
@@ -25,6 +21,7 @@ type IconButtonProps = {
   readonly iconPosition?: 'left' | 'right';
   readonly size?: 'fit' | 'normal';
   readonly href?: string;
+  readonly disabled?: boolean;
   readonly onClick?: () => void;
   readonly animateIcon?: boolean;
   readonly variantHover?: boolean;
@@ -42,8 +39,9 @@ export const TextAndIconButton = ({
   animateIcon = false,
   variantHover = false,
   notSelectedLook = false,
+  disabled = false,
 }: IconButtonProps): ReturnType<FC> => {
-  const onButtonClick = useEventNoEffect(onClick);
+  const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
   const [animated, setAnimated] = useState(false);
   const [currentColor, setCurrentColor] = useState(color);
   const [currentIcon, setCurrentIcon] = useState(children);
@@ -60,38 +58,26 @@ export const TextAndIconButton = ({
     </span>
   );
   const iconElement = currentIcon && (
-    <span
-      css={[
-        iconStyles(size),
-        animated && {
-          animationName: rotation,
-          animationDuration: '1s',
-          animationIterationCount: 'infinite',
-          animationTimingFunction: 'linear',
-          animationPlayState: 'running',
-        },
-      ]}
-    >
-      {currentIcon}
-    </span>
+    <AnimatedIcon icon={currentIcon} animated={animated} size={size} />
   );
   const buttonStyles = css([
     styles(size, variantHover),
     { cursor: 'pointer' },
     animateIcon
       ? [
-          currentColor === 'blue' && blueBackgroundStyles,
-          currentColor === 'red' && redBackgroundStyles,
-          currentColor === 'transparent' && transparentBackgroundStyles,
-          currentColor === 'grey' && greyBackgroundStyles,
-          currentColor === 'brand' && brandBackgroundStyles,
+          currentColor === 'blue' && blueBackgroundStyles(disabled),
+          currentColor === 'red' && redBackgroundStyles(disabled),
+          currentColor === 'transparent' &&
+            transparentBackgroundStyles(disabled),
+          currentColor === 'grey' && greyBackgroundStyles(disabled),
+          currentColor === 'brand' && brandBackgroundStyles(disabled),
         ]
       : [
-          color === 'blue' && blueBackgroundStyles,
-          color === 'red' && redBackgroundStyles,
-          color === 'transparent' && transparentBackgroundStyles,
-          color === 'grey' && greyBackgroundStyles,
-          color === 'brand' && brandBackgroundStyles,
+          color === 'blue' && blueBackgroundStyles(disabled),
+          color === 'red' && redBackgroundStyles(disabled),
+          color === 'transparent' && transparentBackgroundStyles(disabled),
+          color === 'grey' && greyBackgroundStyles(disabled),
+          color === 'brand' && brandBackgroundStyles(disabled),
         ],
   ]);
   return (
@@ -126,7 +112,7 @@ export const TextAndIconButton = ({
           )}
         </button>
       ) : (
-        <Anchor href={href} css={buttonStyles}>
+        <Anchor href={disabled ? '' : href} css={buttonStyles}>
           {iconPosition === 'left' ? iconElement : null}
           {textElement}
           {iconPosition === 'right' ? iconElement : null}
@@ -184,51 +170,64 @@ const buttonTextStyles = (size: 'fit' | 'normal', notSelectedLook: boolean) =>
     },
   ]);
 
-const blueBackgroundStyles = css({
-  backgroundColor: cssVar('weakerSlashIconColor'),
-  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+const blueBackgroundStyles = (_disabled: boolean) =>
+  css({
+    backgroundColor: cssVar('weakerSlashIconColor'),
+    border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('weakSlashIconColor'),
-  },
-});
+    ':hover, :focus': {
+      backgroundColor: cssVar('weakSlashIconColor'),
+    },
+  });
 
-const redBackgroundStyles = css({
-  backgroundColor: cssVar('buttonDangerLight'),
-  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+const redBackgroundStyles = (_disabled: boolean) =>
+  css({
+    backgroundColor: cssVar('buttonDangerLight'),
+    border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('buttonDangerHeavy'),
-  },
-});
+    ':hover, :focus': {
+      backgroundColor: cssVar('buttonDangerHeavy'),
+    },
+  });
 
-const transparentBackgroundStyles = css({
-  backgroundColor: 'transparent',
-  border: `solid 1px transparent`,
-
-  ':hover, :focus': {
+const transparentBackgroundStyles = (_disabled: boolean) =>
+  css({
     backgroundColor: 'transparent',
-  },
-});
+    border: `solid 1px transparent`,
 
-const greyBackgroundStyles = css({
-  backgroundColor: cssVar('strongHighlightColor'),
-  border: `solid 1px ${transparency(black, 0.08).rgba}`,
+    ':hover, :focus': {
+      backgroundColor: 'transparent',
+    },
+  });
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-});
+const greyBackgroundStyles = (disabled: boolean) =>
+  css({
+    backgroundColor: cssVar(
+      disabled ? 'highlightColor' : 'strongHighlightColor'
+    ),
+    border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
-const brandBackgroundStyles = css({
-  backgroundColor: cssVar('buttonBrandBackground'),
-  ...setCssVar('currentTextColor', cssVar('buttonBrandText')),
-  border: `solid 1px transparent`,
+    ':hover, :focus': {
+      backgroundColor: cssVar(
+        disabled ? 'highlightColor' : 'strongHighlightColor'
+      ),
+    },
+  });
 
-  ':hover, :focus': {
-    backgroundColor: cssVar('buttonBrandHover'),
-  },
-});
+const brandBackgroundStyles = (disabled: boolean) =>
+  css({
+    color: cssVar(disabled ? 'buttonBrandDisabledText' : 'buttonBrandText'),
+    backgroundColor: cssVar(
+      disabled ? 'buttonBrandDisabledBackground' : 'buttonBrandBackground'
+    ),
+    border: `solid 1px transparent`,
+
+    ':hover, :focus': {
+      backgroundColor: cssVar(
+        disabled ? 'buttonBrandDisabledBackground' : 'buttonBrandHover'
+      ),
+    },
+  });
 
 const iconStyles = (size: 'fit' | 'normal') =>
   css([

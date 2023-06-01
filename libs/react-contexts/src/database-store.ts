@@ -1,11 +1,11 @@
 import { Result } from '@decipad/computer';
+import { codePlaceholder } from '@decipad/config';
 import { ImportElementSource } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
 export type Stage =
-  | 'pick-integration-type' // Do you want GSheet, Code or SQL?
-  | 'pick-source' // Specify even further, sql? Which database? Some sources might not need this stage.
+  | 'pick-integration'
   | 'connect' // Actually connect to your source.
   | 'create-query' // Mostly for databases, but you might need to specify a query seperate from connection.
   | 'map' // Map your data into the deci notebook.
@@ -37,24 +37,27 @@ export type DbOptions = {
   showQueryResults?: boolean;
 };
 
-const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
-  codeconnection: ['pick-integration-type', 'connect', 'map'],
-  decipad: [],
-  gsheets: [],
-  csv: [],
-  json: [],
-  arrow: [],
-  sqlite: [],
-  postgresql: [],
-  mysql: [],
-  oracledb: [],
-  cockroachdb: [],
-  redshift: [],
-  mssql: [],
-  mariadb: [],
+const IntegrationSteps: Record<
+  ImportElementSource,
+  ['pick-integration', ...Array<Stage>]
+> = {
+  codeconnection: ['pick-integration', 'connect', 'map'],
+  decipad: ['pick-integration'],
+  gsheets: ['pick-integration'],
+  csv: ['pick-integration'],
+  json: ['pick-integration'],
+  arrow: ['pick-integration'],
+  sqlite: ['pick-integration'],
+  postgresql: ['pick-integration'],
+  mysql: ['pick-integration'],
+  oracledb: ['pick-integration'],
+  cockroachdb: ['pick-integration'],
+  redshift: ['pick-integration'],
+  mssql: ['pick-integration'],
+  mariadb: ['pick-integration'],
 };
 
-interface CreateDataStore {
+export interface IntegrationStore {
   open: boolean;
   changeOpen: (v: boolean) => void;
 
@@ -72,7 +75,6 @@ interface CreateDataStore {
   externalDataSource?: string;
   setExternalDataSource: (v: string | undefined) => void;
 
-  /** What step of the process is the user in? */
   stage: Stage;
   setStage: (v: Stage) => void;
 
@@ -80,23 +82,15 @@ interface CreateDataStore {
   setVarName: (v: string) => void;
 
   resultPreview?: Result.Result;
-  setResultPreview: (v: Result.Result) => void;
-
-  /** Often, integrations will want to disable the continue button for some validation */
-  isNextAllowed: boolean;
-  enableNext: () => void;
-  disableNext: () => void;
+  setResultPreview: (v: Result.Result | undefined) => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
   /** Same as above, but to go back */
   back: () => void;
-  // Helpers
-  hasNext: () => boolean;
-  hasBack: () => boolean;
 
   /** Partially reset the store */
-  abort: () => void;
+  abort: (keepOpen?: boolean) => void;
 
   // Used when the user has confirmed they want to create integration
   createIntegration: boolean;
@@ -108,7 +102,7 @@ export type EasyExternalDataProps = {
   provider: ImportElementSource;
 };
 
-const initialDbOptions: CreateDataStore['dbOptions'] = {
+const initialDbOptions: IntegrationStore['dbOptions'] = {
   query: '',
   connectionString: '',
   host: '',
@@ -122,7 +116,7 @@ const initialDbOptions: CreateDataStore['dbOptions'] = {
   },
 };
 
-const initialStates: CreateDataStore['states'] = {
+const initialStates: IntegrationStore['states'] = {
   connectionState: undefined,
   queryState: undefined,
 };
@@ -138,7 +132,7 @@ const initialStates: CreateDataStore['states'] = {
  *
  * @stage -> Which part of the modal should you click? And what should the 'connect' button do.
  */
-export const useConnectionStore = create<CreateDataStore>((set, get) => ({
+export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   open: false,
   changeOpen: (v) => set(() => ({ open: v })),
 
@@ -165,44 +159,25 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
 
   setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
-  stage: 'pick-integration-type',
+  stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: '',
+  varName: 'Name',
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
-  isNextAllowed: true,
-  enableNext: () => set(() => ({ isNextAllowed: true })),
-  disableNext: () => set(() => ({ isNextAllowed: false })),
-
-  hasBack() {
-    const { stage, connectionType } = get();
-    if (!connectionType) return false;
-
-    return IntegrationSteps[connectionType].indexOf(stage) > 0;
-  },
-
-  hasNext() {
-    const { stage, connectionType } = get();
-    if (!connectionType) return false;
-
-    return (
-      IntegrationSteps[connectionType].indexOf(stage) <
-      IntegrationSteps[connectionType].length - 1
-    );
-  },
-
   next() {
-    if (get().hasNext()) {
+    const { connectionType, stage } = get();
+    // If it is the last element, it must be the last, so we do something different.
+    if (connectionType && IntegrationSteps[connectionType].at(-1) !== stage) {
       set((state) => ({
         stage: state.connectionType
           ? IntegrationSteps[state.connectionType][
               IntegrationSteps[state.connectionType].indexOf(state.stage) + 1
             ]
-          : 'pick-integration-type',
+          : state.stage,
       }));
     } else {
       // User clicked continue on last page, create integration.
@@ -211,41 +186,62 @@ export const useConnectionStore = create<CreateDataStore>((set, get) => ({
   },
 
   back() {
-    if (get().hasBack()) {
-      set((state) => ({
-        stage: state.connectionType
-          ? IntegrationSteps[state.connectionType][
-              IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
-            ]
-          : 'pick-integration-type',
-      }));
+    const { abort, connectionType, stage } = get();
+    if (!connectionType) return;
+    // If we are at one, if means going back will lead us to the "New integrations page".
+    if (IntegrationSteps[connectionType].indexOf(stage) === 1) {
+      abort(true);
+      return;
     }
+
+    set((state) => ({
+      stage: state.connectionType
+        ? IntegrationSteps[state.connectionType][
+            IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
+          ]
+        : state.stage,
+    }));
   },
 
-  abort: () =>
+  abort: (keepOpen = false) => {
     set(() => ({
-      stage: 'pick-integration-type',
+      stage: 'pick-integration',
       states: cloneDeep(initialStates),
       dbOptions: cloneDeep(initialDbOptions),
-      open: false,
+      open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-    })),
+      varName: 'Name',
+      resultPreview: undefined,
+    }));
+
+    // Reset dependent stores.
+    useCodeConnectionStore.getState().reset();
+  },
 
   createIntegration: false,
 }));
 
 interface CodeConnectionStore {
   code: string;
+  setCode: (newCode: string) => void;
   // Latest message from worker.
   latestResult: string;
-  set: (value: Partial<CodeConnectionStore>) => void;
+  setLatestResult: (newResult: string) => void;
+
+  reset: () => void;
 }
 
-export const useCodeConnectionStore = create<CodeConnectionStore>(
-  (set, get) => ({
-    code: '',
-    latestResult: '',
-    set: (v) => set(() => ({ ...get(), ...v })),
-  })
-);
+export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
+  code: codePlaceholder(),
+  setCode: (v) => set(() => ({ code: v })),
+
+  latestResult: '',
+  setLatestResult: (v) => set(() => ({ latestResult: v })),
+
+  reset: () =>
+    set(() => ({
+      code: codePlaceholder(),
+      latestResult: '',
+    })),
+}));

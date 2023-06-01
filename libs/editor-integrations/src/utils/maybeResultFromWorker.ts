@@ -1,11 +1,20 @@
 import { Result } from '@decipad/computer';
-import { importFromUnknownJson } from '@decipad/import';
+import { importFromUnknownJson, tableFlip } from '@decipad/import';
 
 export function MaybeResultFromWorker(msg: string): Result.Result | undefined {
   try {
-    const parsedMsg: unknown = JSON.parse(msg);
+    let parsedMsg: unknown = JSON.parse(msg);
     if (parsedMsg == null) {
       return undefined;
+    }
+
+    if (
+      typeof parsedMsg === 'object' &&
+      Array.isArray(parsedMsg) &&
+      parsedMsg.length > 0 &&
+      typeof parsedMsg[0] === 'object'
+    ) {
+      parsedMsg = tableFlip(parsedMsg);
     }
 
     return importFromUnknownJson(parsedMsg, {});

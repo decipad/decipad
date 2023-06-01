@@ -1,4 +1,9 @@
-import { SerializedTypeKind, isColumn, isTable } from '@decipad/computer';
+import {
+  Result,
+  SerializedTypeKind,
+  isColumn,
+  isTable,
+} from '@decipad/computer';
 import { isDeciNumberInput } from '@decipad/number';
 import {
   ColumnResult,
@@ -16,9 +21,9 @@ import {
   NumberResult,
   PendingResult,
 } from '../../atoms';
+import TextResult from '../../atoms/TextResult/TextResult';
 import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
-import TextResult from '../../atoms/TextResult/TextResult';
 
 // Simple result components
 
@@ -41,6 +46,14 @@ interface ResultMatcher {
 }
 // Lazy to avoid strange cyclic import bug
 const getResultMatchers = (): ResultMatcher[] => [
+  {
+    component: AnyResult,
+    match: ({ type, value }) =>
+      type.kind === 'anything' ||
+      type.kind === 'nothing' ||
+      (type.kind !== 'type-error' &&
+        (value == null || value === Result.Unknown)),
+  },
   {
     component: NumberResult,
     match: ({ type, value }) =>
@@ -100,10 +113,6 @@ const getResultMatchers = (): ResultMatcher[] => [
     component: PendingResult,
     match: ({ type }) => type.kind === 'pending',
   },
-  {
-    component: AnyResult,
-    match: ({ type }) => type.kind === 'anything' || type.kind === 'nothing',
-  },
 ];
 
 function getResultComponent<T extends SerializedTypeKind>(
@@ -130,7 +139,13 @@ export function CodeResult<T extends SerializedTypeKind>(
     element,
     tooltip,
   });
+  // don't show anything if it's a type error
+  // it's the parent responsibility
+  if (value != null && type.kind === 'type-error') {
+    return null;
+  }
   // Does not present result when result is not present, except for type errors.
+
   if (
     !ResultComponent ||
     (value == null && type.kind !== 'type-error' && type.kind !== 'date')

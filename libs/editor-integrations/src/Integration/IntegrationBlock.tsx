@@ -6,16 +6,26 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
+import { useComputer, useConnectionStore } from '@decipad/react-contexts';
 import {
-  StructuredInputLines,
+  AnimatedIcon,
+  CodeResult,
+  LiveCode,
   cssVar,
-  p12Bold,
-  p13Regular,
-  p14Regular,
+  p12Medium,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { Archive, Bolt } from 'libs/ui/src/icons';
-import { ReactNode, useMemo } from 'react';
+import { Hide, Refresh, Show } from 'libs/ui/src/icons';
+import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
+import {
+  ReactNode,
+  createContext,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
+import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
 
 function getIntegrationComponent(
@@ -37,12 +47,22 @@ function getIntegrationComponent(
   }
 }
 
+type ContextActions = 'refresh';
+const IntegrationBlockContext = createContext<
+  Subject<ContextActions> | undefined
+>(undefined);
+
+export const useIntegrationContext = () => useContext(IntegrationBlockContext);
+
 export const IntegrationBlock: PlateComponent = ({
   attributes,
   element,
   children,
 }) => {
   assertElementType(element, ELEMENT_INTEGRATION);
+
+  const observable = useRef(new Subject<ContextActions>());
+  const [animated, setAnimated] = useState(false);
 
   const specificIntegration = useMemo(
     () =>
@@ -54,74 +74,129 @@ export const IntegrationBlock: PlateComponent = ({
     [element.children, element.id, element.integrationType]
   );
 
+  const computer = useComputer();
+  const blockResult = computer.getBlockIdResult$.use(element.id);
+  const { changeOpen } = useConnectionStore.getState();
+
+  const [showData, setShowData] = useState(false);
+  const editableRef = useRef(null);
+
+  //
+  // because otherwise slate puts a MASSIVE
+  // CARET | onClick
+  //
+  const refocusAfterClick = () => {
+    if (editableRef.current) {
+      editableRef.current.focus();
+    }
+  };
+
+  const resultType = blockResult?.result?.type;
+  const err = resultType?.errorCause;
+
+  const errCause =
+    err?.errType === 'duplicated-name'
+      ? 'This variable already exists'
+      : 'An error has occured';
+
   return (
-    <DraggableBlock
-      {...attributes}
-      element={element}
-      blockKind="structured"
-      isCentered={true}
-    >
-      <StructuredInputLines>
-        <div css={mainStyles}>
-          <div css={nameBubble}>
-            <Archive />
-            <span css={p14Regular} spellCheck={false}>
+    <IntegrationBlockContext.Provider value={observable.current}>
+      <DraggableBlock
+        {...attributes}
+        element={element}
+        blockKind="structured"
+        isCentered={true}
+      >
+        <div css={integrationBlockStyles}>
+          <div css={css({ display: 'flex', alignItems: 'center' })}>
+            <LiveCode
+              error={err && new Error(errCause)}
+              text={ImportElementSourcePretty[element.integrationType.type]}
+            >
               {children}
-            </span>
-          </div>
-          <div css={liveBubble} contentEditable={false}>
-            <div>
-              <Bolt />
-              <span css={p12Bold}>Live</span>
+            </LiveCode>
+            <div contentEditable={false}>{specificIntegration}</div>
+
+            <div contentEditable={false} css={controlStyles}>
+              <div
+                onClick={() => {
+                  // fix me
+                  changeOpen(true);
+                  refocusAfterClick();
+                }}
+              >
+                <span>View source</span>
+              </div>
+              <div css={controlIconStyles}>
+                <figure
+                  role="button"
+                  onClick={() => {
+                    setAnimated(true);
+                    setTimeout(() => {
+                      setAnimated(false);
+                    }, 1000);
+                    observable.current.next('refresh');
+                    refocusAfterClick();
+                  }}
+                >
+                  <AnimatedIcon icon={<Refresh />} animated={animated} />
+                </figure>
+                <figure
+                  role="button"
+                  onClick={() => {
+                    setShowData(!showData);
+                    refocusAfterClick();
+                  }}
+                >
+                  {showData ? <Hide /> : <Show />}
+                </figure>
+              </div>
             </div>
-            <span css={p13Regular}>
-              {ImportElementSourcePretty[element.integrationType.type]}
-            </span>
           </div>
-          <div contentEditable={false}>{specificIntegration}</div>
+
+          <div contentEditable={false} css={codeResultStyles}>
+            {showData && blockResult?.result && (
+              <CodeResult
+                value={blockResult?.result?.value}
+                type={blockResult?.result?.type}
+              />
+            )}
+          </div>
         </div>
-      </StructuredInputLines>
-    </DraggableBlock>
+      </DraggableBlock>
+    </IntegrationBlockContext.Provider>
   );
 };
 
-const mainStyles = css({
-  width: '100%',
-  padding: '4px 8px',
+const codeResultStyles = css({
   display: 'flex',
-  alignItems: 'stretch',
-  gap: '8px',
+});
 
+const controlStyles = css(p12Medium, {
+  // Shifts whole div to the right.
+  marginLeft: 'auto',
+  display: 'flex',
+  cursor: 'pointer',
+  gap: '4px',
+  color: cssVar('normalTextColor'),
   '& div': {
-    display: 'flex',
-    alignItems: 'center',
+    borderRadius: '6px',
+    border: `1px solid ${cssVar('borderHighlightColor')}`,
+    backgroundColor: cssVar('highlightColor'),
+  },
+  '& div:first-of-type': {
+    padding: '4px 8px',
   },
 });
 
-const nameBubble = css({
-  padding: '4px 8px',
-  borderRadius: '8px',
-  gap: '4px',
-  backgroundColor: cssVar('liveDataBackgroundColor'),
+const controlIconStyles = css({
+  display: 'flex',
+  '& figure:last-of-type': {
+    borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+  },
   '& svg': {
+    margin: '4px',
     width: '16px',
     height: '16px',
-  },
-});
-
-const liveBubble = css({
-  backgroundColor: cssVar('iconBackgroundColor'),
-  padding: '4px 8px',
-  borderRadius: '8px',
-  gap: '4px',
-  '& div': {
-    padding: '0px 2px',
-    gap: '2px',
-    borderRadius: '4px',
-    backgroundColor: cssVar('liveDataBackgroundColor'),
-  },
-  '& svg': {
-    width: '10px',
-    height: '10px',
   },
 });

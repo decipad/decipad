@@ -24,6 +24,7 @@ import {
   useState,
 } from 'react';
 
+import { Paperclip } from 'libs/ui/src/icons';
 import { getNewIntegration } from '../utils';
 import { Connection } from './Connection';
 import { ResultPreview } from './ResultPreview';
@@ -36,7 +37,6 @@ export const Integrations: FC = () => {
     status: 'unset',
   });
 
-  const storeState = useConnectionStore.getState();
   const integrations: ComponentProps<typeof SelectIntegration>['integrations'] =
     useMemo(
       () => [
@@ -46,8 +46,8 @@ export const Integrations: FC = () => {
           description:
             'Harness the power of JavaScript to manipulate data from web APIs.',
           onClick: () => {
-            storeState.setConnectionType('codeconnection');
-            storeState.setStage('connect');
+            store.setConnectionType('codeconnection');
+            store.setStage('connect');
           },
           enabled: true,
         },
@@ -58,7 +58,13 @@ export const Integrations: FC = () => {
           onClick: noop,
           enabled: false,
         },
-
+        {
+          icon: <Paperclip />,
+          title: 'CSV',
+          description: 'Loads a CSV to Decipad',
+          onClick: noop,
+          enabled: false,
+        },
         {
           icon: <img alt="SQL" src={OtherSql} />,
           title: 'SQL',
@@ -76,21 +82,30 @@ export const Integrations: FC = () => {
           enabled: false,
         },
       ],
-      [storeState]
+      [store]
     );
 
-  const componentMap: Record<typeof storeState['stage'], ReactNode> = useMemo(
+  const componentMap: Record<typeof store['stage'], ReactNode> = useMemo(
     () => ({
-      'pick-integration-type': (
-        <SelectIntegration integrations={integrations} />
-      ),
+      'pick-integration': <SelectIntegration integrations={integrations} />,
       'pick-source': null,
-      connect: <Connection setResultPreview={storeState.setResultPreview} />,
+      connect: (
+        <Connection
+          type={store.connectionType}
+          setResultPreview={store.setResultPreview}
+        />
+      ),
       'create-query': null,
-      map: <ResultPreview />,
+      map: (
+        <ResultPreview
+          result={store.resultPreview}
+          name={store.varName || ''}
+          setName={store.setVarName}
+        />
+      ),
       settings: null,
     }),
-    [integrations, storeState.setResultPreview]
+    [integrations, store]
   );
 
   useEffect(() => {
@@ -101,6 +116,7 @@ export const Integrations: FC = () => {
       );
       insertNodes(editor, newIntegration, { at: [1] });
       store.abort();
+      onExecute({ status: 'unset' });
     }
   }, [editor, store]);
 
@@ -115,8 +131,7 @@ export const Integrations: FC = () => {
         <WrapperIntegrationModalDialog
           title="Connect to your data"
           tabStage={store.stage}
-          showTabs={store.stage !== 'pick-integration-type'}
-          isConnectDisabled={!store.isNextAllowed}
+          showTabs={store.stage !== 'pick-integration'}
           onTabClick={(stage) => store.setStage(stage)}
           onBack={store.back}
           onContinue={store.next}

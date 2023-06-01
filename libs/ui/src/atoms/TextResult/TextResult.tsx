@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { characterLimitStyles } from '../../styles/results';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -31,7 +32,11 @@ function TextResult({
     </span>
   );
 
-  return <Tooltip trigger={trigger}>{value}</Tooltip>;
+  return (
+    <Tooltip trigger={trigger}>
+      {value.length > 300 ? `${value.substring(0, 300)}…` : value}
+    </Tooltip>
+  );
 }
 
 export default TextResult;
