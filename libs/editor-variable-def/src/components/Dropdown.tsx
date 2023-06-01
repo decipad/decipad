@@ -17,9 +17,7 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
     removeOption,
     editOption,
     execute,
-    otherItems,
   } = useDropdown(element);
-
   return (
     <div
       {...attributes}
@@ -31,12 +29,12 @@ export const Dropdown: PlateComponent = ({ attributes, element, children }) => {
         open={dropdownOpen}
         setOpen={setDropdownOpen}
         isReadOnly={readOnly}
-        groups={otherItems || dropdownIds}
+        groups={dropdownIds}
         addOption={addOption}
         onRemoveOption={removeOption}
         onEditOption={editOption}
         onExecute={execute}
-        isEditingAllowed
+        isEditingAllowed={!readOnly && !element.smartSelection}
       >
         <WidgetDisplay
           openMenu={dropdownOpen}
