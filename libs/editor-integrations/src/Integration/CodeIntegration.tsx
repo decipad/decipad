@@ -33,6 +33,12 @@ export const CodeIntegration = memo(function CodeIntegration({
     }
   }, [computer, blockOptions.latestResult, id, varName]);
 
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, id, varName, undefined);
+    };
+  }, [computer, id, varName]);
+
   const worker = useWorker(
     useCallback(
       (msg: WorkerMessageType) => {
