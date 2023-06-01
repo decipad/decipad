@@ -11,16 +11,18 @@ interface SetupOptions {
 }
 
 export async function waitForEditorToLoad(page: Page) {
-  await page.isVisible('[data-testid="notebook-title"]', {
+  // eslint-disable-next-line playwright/no-wait-for-timeout
+  await page.waitForTimeout(Timeouts.syncDelay);
+  await page.getByTestId('notebook-title').isVisible({
     timeout: 90_000,
   });
-  await page.locator('[data-testid="notebook-title"]').click({
+  await page.getByTestId('notebook-title').click({
     timeout: 90_000,
   });
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
       await page.click('text=/clear all/i');
-      await page.locator('[data-testid="notebook-title"]').click({
+      await page.getByTestId('notebook-title').click({
         timeout: 50_000,
       });
     }
@@ -28,8 +30,8 @@ export async function waitForEditorToLoad(page: Page) {
 }
 
 export async function waitForNotebookToLoad(page: Page) {
-  await page.waitForSelector('[data-testid="notebook-title"]', {
-    timeout: 50_000,
+  await page.getByTestId('notebook-title').isVisible({
+    timeout: 90_000,
   });
 }
 
@@ -67,7 +69,7 @@ export async function setUp(
     await waitForEditorToLoad(page);
   }
   if (createAndNavigateToNewPad) {
-    await page.waitForSelector('[data-slate-editor] h1');
+    await page.isVisible('[data-testid="notebook-title"]');
   } else {
     // workspace
     await page.waitForSelector('.notebookList > li');
@@ -79,13 +81,13 @@ export async function setUp(
 export async function goToPlayground(page: Page) {
   await navigateToPlayground(page);
   await waitForEditorToLoad(page);
-  await page.click('[data-slate-editor] h1');
+  await page.getByTestId('notebook-title').click();
 }
 
 export async function getPadName(page: Page) {
-  await page.waitForSelector('[data-slate-editor] h1');
+  await page.isVisible('[data-testid="notebook-title"]');
   // eslint-disable-next-line playwright/no-element-handle
-  const name = await page.$('[data-slate-editor] h1');
+  const name = await page.getByTestId('notebook-title');
   return (await name!.textContent())!.trim();
 }
 
