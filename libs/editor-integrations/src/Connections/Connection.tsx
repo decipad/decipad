@@ -5,7 +5,7 @@ import { CodeConnection } from './CodeConnection';
 
 export interface ConnectionProps {
   type?: ImportElementSource;
-  setResultPreview: (res: Result.Result) => void;
+  setResultPreview: (res: Result.Result | undefined) => void;
 }
 
 // Component used for different types of connection. A bridge.

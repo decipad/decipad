@@ -82,7 +82,7 @@ export interface IntegrationStore {
   setVarName: (v: string) => void;
 
   resultPreview?: Result.Result;
-  setResultPreview: (v: Result.Result) => void;
+  setResultPreview: (v: Result.Result | undefined) => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
