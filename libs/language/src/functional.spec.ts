@@ -452,7 +452,7 @@ ${'' /* Get capital needed */}
       runCode(
         `
           Cars = {
-            Type = ["Electric", "Hybrid"] 
+            Type = ["Electric", "Hybrid"]
           }
 
           Countries = {
@@ -467,7 +467,7 @@ ${'' /* Get capital needed */}
 
           Maintenance = {
             CarType = Cars.Type
-            Cost = [100, 200]
+            Cost = [10, 20]
           }
 
           Purchase.Cost + Maintenance.Cost + Countries.Tax
@@ -477,11 +477,11 @@ ${'' /* Get capital needed */}
 
     expect(result).toMatchObject({
       value: [
-        [N(101), N(102)],
-        [N(201), N(202)],
+        [N(111), N(112)],
+        [N(221), N(222)],
       ],
       type: {
-        indexedBy: 'CostByCar',
+        indexedBy: 'Purchase',
         cellType: {
           indexedBy: 'Countries',
           cellType: {
