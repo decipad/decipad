@@ -36,7 +36,7 @@ test.describe('Dropdown widget', () => {
   });
 
   test('Open dropdown and view box to add option', async () => {
-    const dropdown = page.locator('text=Select');
+    const dropdown = page.getByRole('button', { name: 'Select' });
     await dropdown.click();
 
     const input = page.locator('div >> div >> input');
