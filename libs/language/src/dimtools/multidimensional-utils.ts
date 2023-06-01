@@ -15,7 +15,7 @@ const resolveIndexDelegation = (ctx: Context, _indexName: string): string => {
   return indexName;
 };
 
-const getDimensionId = (ctx: Context, type: Type, index: number) => {
+export const getDimensionId = (ctx: Context, type: Type, index: number) => {
   let source = type.indexedBy;
   if (source) {
     source = resolveIndexDelegation(ctx, source);

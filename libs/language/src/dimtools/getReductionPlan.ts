@@ -73,7 +73,6 @@ export const getReductionPlan = (
   args: Type[],
   wantedCardinalities: number[]
 ): boolean[] => {
-  console.log('getReductionPlan');
   /** Given an arg index, does it have more dimensions than wantedCardinalities? */
   const highCardinality = args.map(
     (arg, i) => isColumn(arg) && getCardinality(arg) > wantedCardinalities[i]
