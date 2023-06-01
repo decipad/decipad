@@ -12,11 +12,12 @@ const containerCss = css({
   borderRadius: 10,
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
   marginBottom: 16,
-  button: {
-    width: 16,
-    float: 'right',
-    marginTop: -6,
-  },
+});
+
+const closeButton = css({
+  width: 16,
+  float: 'right',
+  marginTop: -6,
 });
 
 type AIPanelContainerProps = {
@@ -30,7 +31,7 @@ export const AIPanelContainer: FC<AIPanelContainerProps> = ({
 }) => {
   return (
     <div css={containerCss}>
-      <button onClick={toggle}>
+      <button onClick={toggle} css={closeButton}>
         <Close />
       </button>
       {children}
