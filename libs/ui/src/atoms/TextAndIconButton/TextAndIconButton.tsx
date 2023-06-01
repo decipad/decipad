@@ -1,15 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { AnimatedIcon } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { Refresh } from '../../icons';
-import {
-  black,
-  cssVar,
-  p13Medium,
-  rotation,
-  transparency,
-} from '../../primitives';
+import { black, cssVar, p13Medium, transparency } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
@@ -62,20 +57,7 @@ export const TextAndIconButton = ({
     </span>
   );
   const iconElement = currentIcon && (
-    <span
-      css={[
-        iconStyles(size),
-        animated && {
-          animationName: rotation,
-          animationDuration: '1s',
-          animationIterationCount: 'infinite',
-          animationTimingFunction: 'linear',
-          animationPlayState: 'running',
-        },
-      ]}
-    >
-      {currentIcon}
-    </span>
+    <AnimatedIcon icon={currentIcon} animated={animated} size={size} />
   );
   const buttonStyles = css([
     styles(size, variantHover),

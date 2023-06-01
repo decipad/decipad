@@ -1,3 +1,4 @@
+export { AnimatedIcon } from './AnimatedIcon/AnimatedIcon';
 export { AnyResult } from './AnyResult/AnyResult';
 export { AutoCompleteMenuItem } from './AutoCompleteMenuItem/AutoCompleteMenuItem';
 export { Avatar } from './Avatar/Avatar';

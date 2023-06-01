@@ -7,7 +7,13 @@ import {
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer, useConnectionStore } from '@decipad/react-contexts';
-import { CodeResult, LiveCode, cssVar, p12Medium } from '@decipad/ui';
+import {
+  AnimatedIcon,
+  CodeResult,
+  LiveCode,
+  cssVar,
+  p12Medium,
+} from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
@@ -56,6 +62,7 @@ export const IntegrationBlock: PlateComponent = ({
   assertElementType(element, ELEMENT_INTEGRATION);
 
   const observable = useRef(new Subject<ContextActions>());
+  const [animated, setAnimated] = useState(false);
 
   const specificIntegration = useMemo(
     () =>
@@ -124,11 +131,15 @@ export const IntegrationBlock: PlateComponent = ({
                 <figure
                   role="button"
                   onClick={() => {
+                    setAnimated(true);
+                    setTimeout(() => {
+                      setAnimated(false);
+                    }, 1000);
                     observable.current.next('refresh');
                     refocusAfterClick();
                   }}
                 >
-                  <Refresh />
+                  <AnimatedIcon icon={<Refresh />} animated={animated} />
                 </figure>
                 <figure
                   role="button"
@@ -180,9 +191,6 @@ const controlStyles = css(p12Medium, {
 
 const controlIconStyles = css({
   display: 'flex',
-  '& figure:first-of-type': {
-    borderRight: `1px solid ${cssVar('borderHighlightColor')}`,
-  },
   '& figure:last-of-type': {
     borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
   },

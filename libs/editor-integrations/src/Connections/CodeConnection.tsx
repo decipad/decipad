@@ -29,13 +29,16 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
-      // Print the logs
-      setLog(
-        msg.logs.map((l) => ({
-          status: 'log',
-          log: l,
-        }))
-      );
+      const logsFromWorker = msg.logs.map((logLine: string) => ({
+        status: 'log',
+        log: logLine,
+      })) as TExecution<boolean>[];
+
+      if (logsFromWorker.length > 0) {
+        logsFromWorker.forEach((logLine) =>
+          setTimeout(() => onExecute(logLine), 0)
+        );
+      }
 
       // error
       if (typeof msg.result !== 'string') {
