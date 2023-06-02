@@ -21,17 +21,19 @@ type Stages =
   | 'map';
 
 interface WrapperIntegrationModalDialogProps {
-  children: ReactNode;
+  readonly children: ReactNode;
 
-  title: string;
+  readonly title: string;
 
-  showTabs: boolean;
-  tabStage?: Stages;
-  onTabClick?: (s: Stages) => void;
+  readonly showTabs: boolean;
+  readonly tabStage?: Stages;
+  readonly onTabClick?: (s: Stages) => void;
 
-  onBack: () => void;
-  onContinue: () => void;
-  setOpen: (open: boolean) => void;
+  readonly onBack: () => void;
+  readonly onContinue: () => void;
+  readonly setOpen: (open: boolean) => void;
+
+  readonly isEditing?: boolean;
 }
 
 export const WrapperIntegrationModalDialog: FC<
@@ -44,6 +46,7 @@ export const WrapperIntegrationModalDialog: FC<
   tabStage = 'pick-source' as Stages,
   onTabClick = noop,
   setOpen = noop,
+  isEditing = false,
   children,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
@@ -134,6 +137,7 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
+<<<<<<< HEAD
           <div css={connectStyles} data-testid="integration-modal-continue">
             <Button
               type={'primary'}
@@ -148,6 +152,32 @@ export const WrapperIntegrationModalDialog: FC<
               Back
             </Button>
           </div>
+=======
+          {isEditing ? (
+            <div css={connectStyles}>
+              <Button type={'primary'} onClick={insertIntoNotebook}>
+                Save
+              </Button>
+            </div>
+          ) : (
+            <>
+              <div css={connectStyles}>
+                <Button
+                  type={'primary'}
+                  disabled={!hasDataPreview}
+                  onClick={insertIntoNotebook}
+                >
+                  {tabStage === 'map' ? 'Insert' : 'Continue'}
+                </Button>
+              </div>
+              <div>
+                <Button type="secondary" onClick={onAbort}>
+                  Back
+                </Button>
+              </div>
+            </>
+          )}
+>>>>>>> js-codeblock
         </div>
       )}
     </div>

@@ -38,7 +38,7 @@ interface CodeEditorProps {
 }
 
 const logDetailHeight = 120;
-const editorHeight = 255;
+const editorHeight = 252;
 
 export const CodeEditor: FC<CodeEditorProps> = ({
   code,
