@@ -25,9 +25,7 @@ Perform different calculations based on whether a condition is true or false. Th
 
 ## If-Then-Else Conditions
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 ` if [Condition] then [First Calculation] else [Second Calculation]`
 
@@ -35,9 +33,7 @@ Perform different calculations based on whether a condition is true or false. Th
 
 The `if ... then ... else` statement allows you to perform calculations conditionally. It evaluates a condition and executes return a result based on whether the condition is true or false.
 
-:::note
-
-#### Example
+:::note Examples
 
 Let's consider a scenario where we have a condition `Item > $200` . We want to determine if a certain item is overpriced or underpriced.
 
@@ -49,9 +45,7 @@ In this example, the condition `Item > $200` is evaluated. If it is `true`, the 
 
 ## Verification Conditions
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `assert([Condition])`
 
@@ -59,9 +53,7 @@ In this example, the condition `Item > $200` is evaluated. If it is `true`, the 
 
 To ensure that certain conditions are met on your notebook, you can use the `assert()` statement. It checks a condition and creates an error in the notebook if the condition is not true. This helps in validating assumptions and catching errors.
 
-:::note
-
-#### Example
+:::note Examples
 
 `assert(Sales >= $0)`
 
@@ -71,11 +63,9 @@ If `Sales < $0` an error will be generated, highlighting any discrepancy on your
 
 ## Checking Multiple Conditions
 
-:::tip
+:::tip Syntax
 
-#### Syntax
-
-```deci
+```
 [Result] = match {
   [Condition 1]: [Result 1]
   [Condition 2]: [Result 2]
@@ -88,9 +78,7 @@ If `Sales < $0` an error will be generated, highlighting any discrepancy on your
 
 The `match{}` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions. This statement only works on Advanced Formulas.
 
-:::note
-
-#### Example
+:::note Examples
 
 Suppose we have a variable `Performance` with the value "Exceeds". We want to determine the bonus based on the performance level.
 
@@ -110,9 +98,7 @@ In this example, the `Bonus` variable will be assigned the value of 2% because t
 
 ## Calculating Tiers
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 ```
 
@@ -132,9 +118,7 @@ tiers [Your Value] {
 
 Tiers allow you to slice a number into different levels and perform calculations on each tier. It simplifies complex scenarios such as tiered sales commission structures or progressive tax systems. This statement only works on Advanced Formulas.
 
-:::note
-
-#### Example
+:::note Examples
 
 Let's consider a sales commission scenario where the commission rate varies based on the sales amount (`YourSales`).
 
@@ -161,9 +145,7 @@ In this example, the `YourSales` variable is divided into different tiers based 
 
 To make tier calculations more reusable, you can define a custom formula that incorporates the tiers.
 
-:::note
-
-#### Example
+:::note Examples
 
 ```
 

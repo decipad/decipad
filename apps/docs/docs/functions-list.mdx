@@ -26,9 +26,7 @@ import {
 
 ### Round a Number
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `round(Number, [Precision])`
 
@@ -36,9 +34,7 @@ import {
 
 Rounds a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()` or `roundup()`.
 
-:::note
-
-#### Example
+:::note Examples
 
 `round(3.145)` returns `3`. <br/>
 `roundup(3.145, 2)` return `3.15`. <br/>
@@ -49,9 +45,7 @@ Rounds a number to a specified number of decimal places or to the nearest whole 
 
 ### Square Root
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sqrt(Number)`
 
@@ -59,9 +53,7 @@ Rounds a number to a specified number of decimal places or to the nearest whole 
 
 Calculates the square root of a given number.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sqrt(9)` returns the square root of 9, which is `3`.
 
@@ -71,9 +63,7 @@ Calculates the square root of a given number.
 
 ### Absolute Number
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `abs(Number)` <br/>
 `abs(Table.Column)`
@@ -82,9 +72,7 @@ Calculates the square root of a given number.
 
 Returns the absolute value of a number, removing the negative sign if present. You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
 
-:::note
-
-#### Example
+:::note Examples
 
 `abs(-20)` gives you the absolute value of -20, which is 20.
 
@@ -94,9 +82,7 @@ Returns the absolute value of a number, removing the negative sign if present. Y
 
 ### Trigonometric Functions
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sin(Angle)` / `asin(Angle)`: Computes the sine and inverse sine of an angle. <br/>
 `cos(Angle)` / `acos(Angle)`: Computes the cosine and inverse cosine of an angle. <br/>
@@ -106,9 +92,7 @@ Returns the absolute value of a number, removing the negative sign if present. Y
 
 Trigonometric functions can be used to calculate distances or angles.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sin(2 rad)` <br/>
 `sin(45 degrees)`
@@ -119,9 +103,7 @@ Trigonometric functions can be used to calculate distances or angles.
 
 ### Factorial
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `factorial(Number)`
 
@@ -129,9 +111,7 @@ Trigonometric functions can be used to calculate distances or angles.
 
 Computes factorials, which are commonly used in probability calculations.
 
-:::note
-
-#### Example
+:::note Examples
 
 `factorial(3)`
 
@@ -141,9 +121,7 @@ Computes factorials, which are commonly used in probability calculations.
 
 ### Natural Logarithm
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `ln(Number)`
 
@@ -151,9 +129,7 @@ Computes factorials, which are commonly used in probability calculations.
 
 Calculates the natural logarithm of a given number.
 
-:::note
-
-#### Example
+:::note Examples
 
 `ln(1)`
 
@@ -163,9 +139,7 @@ Calculates the natural logarithm of a given number.
 
 ### Get Number Units
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `getunit(Number)`
 
@@ -173,9 +147,7 @@ Calculates the natural logarithm of a given number.
 
 Removes the units from a number, allowing you to work with the numbers alone.
 
-:::note
-
-#### Example
+:::note Examples
 
 `stripunit(5$ per mug)` will return `5`.
 
@@ -185,9 +157,7 @@ Removes the units from a number, allowing you to work with the numbers alone.
 
 ### Remove Number Units
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `stripunit(Number)`
 
@@ -195,9 +165,7 @@ Removes the units from a number, allowing you to work with the numbers alone.
 
 Retrieves the units of a given number.
 
-:::note
-
-#### Example
+:::note Examples
 
 `getunit(10$)` will return `$`.
 
@@ -207,9 +175,7 @@ Retrieves the units of a given number.
 
 ### Sum Rows
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sum(Table.Column)` <br/>
 `total(Table.Column)`
@@ -218,9 +184,7 @@ Retrieves the units of a given number.
 
 Calculates the sum of your column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sum(Prices)` <br/>
 `sum(Sales.Prices)`
@@ -231,9 +195,7 @@ Calculates the sum of your column.
 
 ### Sum Rows that Meet a Condition
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sumif(Table.Column, Table Column Condition)`
 
@@ -241,9 +203,7 @@ Calculates the sum of your column.
 
 Calculates the sum of an entire column based on your specified condition.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sumif(Sales.Prices, Sales.Discount > 10) `
 
@@ -253,19 +213,14 @@ Calculates the sum of an entire column based on your specified condition.
 
 ### Column Average
 
-:::tip
-
-#### Syntax
-
+:::tip Syntax
 `average(Table.Column)`
 
 :::
 
 Calculate the average of a column. You can also use alternative syntaxes for improved readability: `avg()` and `mean()`.
 
-:::note
-
-#### Example
+:::note Examples
 
 `average(Sales.Prices)`
 
@@ -275,9 +230,7 @@ Calculate the average of a column. You can also use alternative syntaxes for imp
 
 ### Column Average that Meet a Condition
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `averageif(Table.Column, Table Column Condition)`
 
@@ -285,9 +238,7 @@ Calculate the average of a column. You can also use alternative syntaxes for imp
 
 Calculate average of a column of numbers that meet your specified condition. You can also use alternative syntaxes for improved readability: `avgif()` and `meanif()`.
 
-:::note
-
-#### Example
+:::note Examples
 
 `average(Sales.Prices, Sales.Discount > 10) `
 
@@ -297,9 +248,7 @@ Calculate average of a column of numbers that meet your specified condition. You
 
 ### Count Rows
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `count(Table.Column)`
 
@@ -307,9 +256,7 @@ Calculate average of a column of numbers that meet your specified condition. You
 
 Counts the number of rows in a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `count(Sales.Entries)`
 
@@ -319,9 +266,7 @@ Counts the number of rows in a column.
 
 ### Count Rows that Meet a Condition
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `countif(Table.Column, Condition)`
 
@@ -329,9 +274,7 @@ Counts the number of rows in a column.
 
 Counts the number of rows on a column that satisfy the specified condition.
 
-:::note
-
-#### Example
+:::note Examples
 
 `countif(Flights.Passengers > 100)`
 
@@ -341,9 +284,7 @@ Counts the number of rows on a column that satisfy the specified condition.
 
 ### First Column Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `first(Table.Column)`
 
@@ -351,9 +292,7 @@ Counts the number of rows on a column that satisfy the specified condition.
 
 Extracts the first element from a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `first(Flights.Seats)`
 
@@ -363,9 +302,7 @@ Extracts the first element from a column.
 
 ### Last Column Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `last(Table.Column)`
 
@@ -373,9 +310,7 @@ Extracts the first element from a column.
 
 Extracts the last element from a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `last(Flights.Seats)`
 
@@ -385,9 +320,7 @@ Extracts the last element from a column.
 
 ### Sort Table Rows
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sort(Table.Column)`
 
@@ -395,9 +328,7 @@ Extracts the last element from a column.
 
 Reorders a column in ascending order.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sort(Flight.Prices)`
 
@@ -407,9 +338,7 @@ Reorders a column in ascending order.
 
 ### Sort Table Rows by Column
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `sortby(Table, Column)`
 
@@ -417,9 +346,7 @@ Reorders a column in ascending order.
 
 Reorder table rows based on a specific column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `sortby(Prices, Prices.Discount)`
 
@@ -429,9 +356,7 @@ Reorder table rows based on a specific column.
 
 ### Reverse Table Rows Order
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `reverse(Table)`
 
@@ -439,9 +364,7 @@ Reorder table rows based on a specific column.
 
 Reverses the order of rows. Also works with single columns: `reverse(Table.Column)`.
 
-:::note
-
-#### Example
+:::note Examples
 
 `reverse(Purchases)` <br/>
 `reverse(Purchases.Dates)`
@@ -452,9 +375,7 @@ Reverses the order of rows. Also works with single columns: `reverse(Table.Colum
 
 ### Column Size
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `len(Table.Column)`
 
@@ -462,9 +383,7 @@ Reverses the order of rows. Also works with single columns: `reverse(Table.Colum
 
 Returns the number of elements in a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `len(Sales.Entries)`
 
@@ -474,9 +393,7 @@ Returns the number of elements in a column.
 
 ### Column Max Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `max(Table.Column)`
 
@@ -484,9 +401,7 @@ Returns the number of elements in a column.
 
 Calculate the largest number from a column of numbers or the most recent date from a column of dates.
 
-:::note
-
-#### Example
+:::note Examples
 
 `max(Prices.Discount) ` <br/>
 `max([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
@@ -498,9 +413,7 @@ Calculate the largest number from a column of numbers or the most recent date fr
 
 ### Column Min Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `min(Table.Column)`
 
@@ -508,9 +421,7 @@ Calculate the largest number from a column of numbers or the most recent date fr
 
 Calculate the smallest number from a column of numbers or the earliest date from a column of dates.
 
-:::note
-
-#### Example
+:::note Examples
 
 `min(Prices.Discount) ` <br/>
 `min([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
@@ -522,9 +433,7 @@ Calculate the smallest number from a column of numbers or the earliest date from
 
 ### Unique Values
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `unique(Column)`
 
@@ -532,9 +441,7 @@ Calculate the smallest number from a column of numbers or the earliest date from
 
 Extracts the uniques values from a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `unique(Sales.ClientsID)`
 
@@ -544,9 +451,7 @@ Extracts the uniques values from a column.
 
 ### Forecast Growth
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `grow(Initial, Rate, Table.Column)`
 
@@ -554,9 +459,7 @@ Extracts the uniques values from a column.
 
 Calculates the compound growth of an initial value across your rows.
 
-:::note
-
-#### Example
+:::note Examples
 
 `grow($10k, 5%, Investment.Years)`
 
@@ -566,9 +469,7 @@ Calculates the compound growth of an initial value across your rows.
 
 ### Step Growth
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `stepgrowth(Table.Column)`
 
@@ -576,9 +477,7 @@ Calculates the compound growth of an initial value across your rows.
 
 Calculates the change between values in a column.
 
-:::note
-
-#### Example
+:::note Examples
 
 `stepgrowth(SalaryYears.Amount)`
 
@@ -588,9 +487,7 @@ Calculates the change between values in a column.
 
 ### Combine Tables
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `cat(Table, Table)`
 
@@ -598,9 +495,7 @@ Calculates the change between values in a column.
 
 Combines two tables into a new table.
 
-:::note
-
-#### Example
+:::note Examples
 
 `cat(SalesDay1, SalesDay2)`
 
@@ -610,9 +505,7 @@ Combines two tables into a new table.
 
 ### Combine Columns
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `cat(Table.Column, Table.Column)`
 
@@ -620,9 +513,7 @@ Combines two tables into a new table.
 
 This formula joins two columns (of the same type) together, resulting in a new column. It can also add an element to the end or beginning of a column `cat(Item, Column)`.
 
-:::note
-
-#### Example
+:::note Examples
 
 `cat(Day1.Sales, Day2.Sales)` <br/>
 `cat(5$, Day2.Sales)`
@@ -635,9 +526,7 @@ This formula joins two columns (of the same type) together, resulting in a new c
 
 You can reference previous values within a table to perform calculations or comparisons.
 
-:::note
-
-#### Example
+:::note Examples
 
 `round(3.145)` returns `3`. <br/>
 `roundup(3.145, 2)` return `3.15`. <br/>
@@ -656,9 +545,7 @@ You can reference previous values within a table to perform calculations or comp
 
 ### Table Lookups
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `lookup(Table, Table Column Condition)`
 
@@ -666,9 +553,7 @@ You can reference previous values within a table to perform calculations or comp
 
 Find a row that matches a condition from a table.
 
-:::note
-
-#### Example
+:::note Examples
 
 `lookup(Prices, Prices.Discount == 10%)`
 
@@ -691,9 +576,7 @@ Find a row that matches a condition from a table.
 
 ### Filter a Table
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `filter(Table, Table Column Condition)`
 
@@ -701,9 +584,7 @@ Find a row that matches a condition from a table.
 
 Filter table rows based on a condition.
 
-:::note
-
-#### Example
+:::note Examples
 
 `filter(Prices, Prices.Discount > 20%)`
 
@@ -726,9 +607,7 @@ Filter table rows based on a condition.
 
 ### Compound Rate
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `compoundrate(Rate, Number of Periods)`
 
@@ -736,9 +615,7 @@ Filter table rows based on a condition.
 
 Calculates the compound rate over a specified number of periods based on a constant rate.
 
-:::note
-
-#### Example
+:::note Examples
 
 `compoundrate(5%, 36 months)`
 
@@ -748,9 +625,7 @@ Calculates the compound rate over a specified number of periods based on a const
 
 ### Future Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `futurevalue(Rate, Number of Periods, Initial Amount)`
 
@@ -758,9 +633,7 @@ Calculates the compound rate over a specified number of periods based on a const
 
 Calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate. `fv()` is the compact format for readability.
 
-:::note
-
-#### Example
+:::note Examples
 
 `futurevalue(5%, 36 months, $50k)`
 
@@ -770,9 +643,7 @@ Calculates the future value of an investment considering the total number of per
 
 ### Net Present Value
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `netpresentvalue(Discount Rate, Future Cashflows Column)`
 
@@ -780,9 +651,7 @@ Calculates the future value of an investment considering the total number of per
 
 Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate. `npv()` is the compact format for readability.
 
-:::note
-
-#### Example
+:::note Examples
 
 `netpresentvalue(5%, Table.Column)`
 
@@ -792,9 +661,7 @@ Calculates the net present value of an investment based on a list or column of p
 
 ### Payment Amounts
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `paymentamounts(Rate, Number of Periods, Amount)`
 
@@ -802,9 +669,7 @@ Calculates the net present value of an investment based on a list or column of p
 
 Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. `pmt()` is the compact format for readability.
 
-:::note
-
-#### Example
+:::note Examples
 
 `paymentamounts(3%, 36 months, $10k)`
 
@@ -814,9 +679,7 @@ Calculates the annual payment amount of a loan considering the borrowed amount, 
 
 ### Check if a Range Contains a Date
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `[Range] contains [Date]`
 
@@ -824,9 +687,7 @@ Calculates the annual payment amount of a loan considering the borrowed amount, 
 
 Checks if a specific date is within a given range.
 
-:::note
-
-#### Example
+:::note Examples
 
 `range(date(2050-Jan-01) through date(2050-Dec-31)) contains date(2050-Feb-02 15:30)`
 
@@ -836,9 +697,7 @@ Checks if a specific date is within a given range.
 
 ### Get Year, Month, or Day from Date
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `pick(Date, [year/month/day])`
 
@@ -846,9 +705,7 @@ Checks if a specific date is within a given range.
 
 Extracts the year, month, or day from a given date.
 
-:::note
-
-#### Example
+:::note Examples
 
 `pick(date(2050-Jan-01), year)`
 
@@ -858,9 +715,7 @@ Extracts the year, month, or day from a given date.
 
 ### Date Precision
 
-:::tip
-
-#### Syntax
+:::tip Syntax
 
 `round(Date, [year/month/day])`
 
@@ -868,9 +723,7 @@ Extracts the year, month, or day from a given date.
 
 Adjusts the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
 
-:::note
-
-#### Example
+:::note Examples
 
 `round(date(2050-Jan-01), month)`
 

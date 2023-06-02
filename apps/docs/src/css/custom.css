@@ -401,14 +401,6 @@ summary {
   border: 0.1rem solid rgba(0, 0, 0, 0.1) !important;
 }
 
-.admonitionHeading_------node_modules-\@docusaurus-theme-classic-lib-theme-Admonition-styles-module {
-  display: none !important;
-}
-
-.admonitionHeading {
-  display: none !important;
-}
-
 /* remove back to top button*/
 .theme-back-to-top-button {
   display: none !important;
