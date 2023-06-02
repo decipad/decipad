@@ -18,6 +18,7 @@ import {
   inlineStyles,
   variableNameContainerStyles,
 } from './styles';
+
 interface CodeLineStructuredProps {
   readonly highlight?: boolean;
   readonly result?: Result.Result;
