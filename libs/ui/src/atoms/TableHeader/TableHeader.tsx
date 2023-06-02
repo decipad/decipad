@@ -204,7 +204,7 @@ export const TableHeader = ({
 
     const onMouseMove = (mouseMoveEvent: MouseEvent) => {
       const newWidth = startSize - startPosition + mouseMoveEvent.pageX;
-      if (newWidth < 100) return;
+      if (newWidth < 50) return;
       tempWidth.current = newWidth;
     };
 
