@@ -1,4 +1,4 @@
-import { useTEditorRef } from '@decipad/editor-types';
+import { useTEditorRef, IntegrationTypes } from '@decipad/editor-types';
 import { insertNodes } from '@decipad/editor-utils';
 import {
   ExecutionContext,
@@ -10,7 +10,6 @@ import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import { FC, useEffect, useState } from 'react';
 import { findNode, setNodes } from '@udecode/plate';
 import { getNewIntegration } from '../utils';
-import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 import { useIntegrationScreenFactory } from '../hooks';
 
 export const Integrations: FC = () => {
@@ -27,10 +26,13 @@ export const Integrations: FC = () => {
   useEffect(() => {
     if (store.createIntegration && store.connectionType && store.varName) {
       if (store.existingIntegration) {
-        const integrationBlock = findNode<IntegrationBlock>(editor, {
-          at: [],
-          match: { id: store.existingIntegration },
-        });
+        const integrationBlock = findNode<IntegrationTypes.IntegrationBlock>(
+          editor,
+          {
+            at: [],
+            match: { id: store.existingIntegration },
+          }
+        );
 
         if (!integrationBlock) return;
         const [node, path] = integrationBlock;
@@ -44,7 +46,7 @@ export const Integrations: FC = () => {
               code: codeStore.code,
               latestResult: codeStore.latestResult,
               type: 'codeconnection',
-            } satisfies IntegrationBlock['integrationType'],
+            } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
           },
           { at: path }
         );
