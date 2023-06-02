@@ -392,59 +392,114 @@ This formula returns the minimum value in a list or table column. Also works wit
 
 ---
 
-### Column Unique Values
+### Unique Values
 
-**Syntax:** `unique(Column)`
+:::tip
 
-This formula generates a new list that contains all the unique elements from the source list.
+#### Syntax
 
-**Example:** `unique(Sales.ClientsID)`
+`unique(Column)`
+
+:::
+
+Extracts the uniques values from a column.
+
+:::note
+
+#### Example
+
+`unique(Sales.ClientsID)`
+
+:::
 
 ---
 
 ### Forecast Growth
 
-**Syntax:** `grow(Initial, Rate, Table.Column)`
+:::tip
 
-This formula calculates the compound growth of an initial value over a sequence or list of values.
+#### Syntax
 
-**Example:** `grow($10k, 5%, Investment.Years)`
+`grow(Initial, Rate, Table.Column)`
+
+:::
+
+Calculates the compound growth of an initial value across your rows.
+
+:::note
+
+#### Example
+
+`grow($10k, 5%, Investment.Years)`
+
+:::
 
 ---
 
-### Step Growth Between Rows
+### Step Growth
 
-**Syntax:** `stepgrowth(Table.Column)`
+:::tip
 
-This formula calculates the incremental (or decremental) change between values in a sequence or list.
+#### Syntax
 
-**Example:** `stepgrowth(SalaryYears.Amount)`
+`stepgrowth(Table.Column)`
 
----
+:::
 
-### Combine Columns
+Calculates the change between values in a column.
 
-**Syntax:**
+:::note
 
-- `cat(Table.Column, Table.Column)`
-- `cat(Item, Column)`
+#### Example
 
-This formula joins two lists (of the same type) together, resulting in a new list. It can also add an element to the end or beginning of a list.
+`stepgrowth(SalaryYears.Amount)`
 
-**Example:** `cat(Day1.Sales, Day2.Sales)`
+:::
 
 ---
 
 ### Combine Tables
 
-**Syntax:**
+:::tip
 
-- `cat(Table, Table)`
-- `cat(Item, Column)`
+#### Syntax
 
-This formula combines two tables into a new table.
+`cat(Table, Table)`
 
-**Example:** `cat(5$, Day2.Sales)`
+:::
+
+Combines two tables into a new table.
+
+:::note
+
+#### Example
+
+`cat(SalesDay1, SalesDay2)`
+
+:::
+
+---
+
+### Combine Columns
+
+:::tip
+
+#### Syntax
+
+`cat(Table.Column, Table.Column)`
+
+:::
+
+This formula joins two columns (of the same type) together, resulting in a new column. It can also add an element to the end or beginning of a column `cat(Item, Column)`.
+
+:::note
+
+#### Example
+
+`cat(Day1.Sales, Day2.Sales)` <br/>
+`cat(5$, Day2.Sales)`
+
+:::
 
 ---
 
@@ -461,7 +516,7 @@ You can reference previous values within a table to perform calculations or comp
 
 <GridContainer>
   <Card
-    title="Practical Demonstration Notebook"
+    title="Practical demonstration notebook"
     notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
     description="Interactive Demo that uses the previous function on tables."
   />
@@ -473,23 +528,71 @@ You can reference previous values within a table to perform calculations or comp
 
 ### Table Lookups
 
-**Syntax:** `lookup(Table, Table Column Condition)`
+:::tip
 
-The `lookup()` formula allows you to access rows and values from a table for inspection or reuse.
+#### Syntax
 
-**Example:** `lookup(Prices, Prices.Discount == 10%)`
+`lookup(Table, Table Column Condition)`
+
+:::
+
+Find a row that matches a condition from a table.
+
+:::note
+
+#### Example
+
+`lookup(Prices, Prices.Discount == 10%)`
+
+<GridContainer>
+  <Card
+    title="Practical demonstration notebook"
+    notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
+    description="Interactive Demo that uses the filter function on tables."
+  />
+  <Card
+    title="Learn table lookups & filters"
+    notebook="/docs/advanced-concepts/lookups"
+    description="Lookups and filters are powerful techniques for accessing tables."
+  />
+</GridContainer>
+
+:::
 
 ---
 
 ### Filter a Table
 
-**Syntax:** `filter(Table, Table Column Condition)`
+:::tip
 
-The `filter()` formula enables you to extract specific values from a table based on specified conditions.
+#### Syntax
 
-Using these table formulas, you can efficiently manipulate and analyze data within tables, making it easier to perform advanced operations and extract valuable insights.
+`filter(Table, Table Column Condition)`
 
-**Example:** `filter(Prices, Prices.Discount > 20%)`
+:::
+
+Filter table rows based on a condition.
+
+:::note
+
+#### Example
+
+`filter(Prices, Prices.Discount > 20%)`
+
+<GridContainer>
+  <Card
+    title="Practical demonstration notebook"
+    notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
+    description="Interactive Demo that uses the filter function on tables."
+  />
+  <Card
+    title="Learn table lookups & filters"
+    notebook="/docs/advanced-concepts/lookups"
+    description="Lookups and filters are powerful techniques for accessing tables."
+  />
+</GridContainer>
+
+:::
 
 ---
 
