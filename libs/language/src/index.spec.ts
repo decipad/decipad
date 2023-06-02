@@ -299,7 +299,6 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      // t.column(t.column(t.number(), 'Y', 0), 'X', 0),
       type: makeColumn({
         tableName: 'X',
         cellType: makeColumn({
