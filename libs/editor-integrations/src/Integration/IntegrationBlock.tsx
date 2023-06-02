@@ -81,6 +81,7 @@ export const IntegrationBlock: PlateComponent = ({
   const [showData, setShowData] = useState(false);
 
   const resultType = blockResult?.result?.type;
+  // @ts-ignore - it does exist
   const err = resultType?.errorCause;
 
   const errCause =
