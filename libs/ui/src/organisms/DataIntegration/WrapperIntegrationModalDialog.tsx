@@ -139,11 +139,7 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={bottomBarStyles}>
           {isEditing ? (
             <div css={connectStyles}>
-              <Button
-                type={'primary'}
-                onClick={insertIntoNotebook}
-                data-testid="integration-modal-continue"
-              >
+              <Button type={'primary'} onClick={insertIntoNotebook}>
                 Save
               </Button>
             </div>
@@ -154,6 +150,7 @@ export const WrapperIntegrationModalDialog: FC<
                   type={'primary'}
                   disabled={!hasDataPreview}
                   onClick={insertIntoNotebook}
+                  testId={'integration-modal-continue'}
                 >
                   {tabStage === 'map' ? 'Insert' : 'Continue'}
                 </Button>

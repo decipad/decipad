@@ -4,12 +4,7 @@ import { codePlaceholders, createWorkspace, Timeouts } from '../utils/src';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
-    await page.waitForSelector(
-      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
-    );
-    await page.click(
-      '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
-    );
+    await page.getByTestId('paragraph-content').last().click();
     await page.keyboard.type('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
