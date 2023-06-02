@@ -133,7 +133,12 @@ const initialStates: IntegrationStore['states'] = {
  */
 export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   open: false,
-  changeOpen: (v) => set(() => ({ open: v })),
+  changeOpen(v) {
+    set(() => ({ open: v }));
+    if (!v) {
+      get().abort();
+    }
+  },
 
   connectionType: undefined,
   setConnectionType: (v) => set(() => ({ connectionType: v })),
