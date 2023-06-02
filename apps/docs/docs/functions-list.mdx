@@ -565,33 +565,66 @@ The `min()` formula retrieves the oldest date from a column.
 
 ### Check if a Range Contains a Date
 
-**Syntax:** `[Range] contains [Date]`
+:::tip
 
-The `contains` operator allows you to check if a specific date is within a given range.
+#### Syntax
 
-**Example:**
+`[Range] contains [Date]`
 
-- `Range = range(date(2050-Jan-01) through date(2050-Dec-31))`
-- `Range contains date(2050-Feb-02 15:30)`
+:::
+
+Check if a specific date is within a given range.
+
+:::note
+
+#### Example
+
+`range(date(2050-Jan-01) through date(2050-Dec-31)) contains date(2050-Feb-02 15:30)`
+
+:::
 
 ---
 
 ### Get Year, Month, or Day from Date
 
-**Syntax:** `pick(Date, [year/month/day])`
+:::tip
 
-The `pick()` formula extracts the year, month, or day from a given date.
+#### Syntax
 
-**Example:** `pick(date(2050-Jan-01), year)`
+`pick(Date, [year/month/day])`
+
+:::
+
+Extracts the year, month, or day from a given date.
+
+:::note
+
+#### Example
+
+`pick(date(2050-Jan-01), year)`
+
+:::
 
 ---
 
 ### Date Precision
 
-**Syntax:** `round(Date, [year/month/day])`
+:::tip
 
-The `round()` formula allows you to adjust the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
+#### Syntax
 
-**Example:** `round(date(2050-Jan-01), month)`
+`round(Date, [year/month/day])`
+
+:::
+
+Adjusts the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day.
+
+:::note
+
+#### Example
+
+`round(date(2050-Jan-01), month)`
+
+:::
 
 ---
