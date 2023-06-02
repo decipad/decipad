@@ -12,7 +12,7 @@ function TextResult({
   tooltip: boolean;
 }) {
   if (!tooltip) {
-    return <span>{value}</span>;
+    return <span>{value.toString()}</span>;
   }
 
   const fullString = <span>{value}</span>;
