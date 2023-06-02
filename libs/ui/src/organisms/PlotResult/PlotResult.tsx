@@ -33,7 +33,14 @@ export type PlotSpec = VegaProps['spec'] & {
     encoding?: { color?: { scheme?: string | undefined } };
   };
   encoding?: {
-    color?: { field?: string | undefined; type?: string | undefined };
+    color?: {
+      field?: string | undefined;
+      type?: string | undefined;
+      legend?: {
+        orient?: string;
+        direction?: string;
+      };
+    };
   };
 };
 
@@ -74,8 +81,8 @@ export const PlotResult = ({
           legend: {
             orient: 'bottom',
             direction: 'horizontal',
+            ...(spec.encoding?.color?.legend || {}),
           },
-          ...spec?.encoding?.color,
         },
       },
     } as LayerSpec<Field>,
