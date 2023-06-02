@@ -1,129 +1,21 @@
-import { useTEditorRef } from '@decipad/editor-types';
-import { insertNodes } from '@decipad/editor-utils';
+import { FC, useState } from 'react';
 import {
   ExecutionContext,
   TExecution,
   useConnectionStore,
 } from '@decipad/react-contexts';
-import {
-  Dialog,
-  GoogleSheet,
-  MongoDb,
-  OtherSql,
-  SelectIntegration,
-  WebApi,
-  WrapperIntegrationModalDialog,
-} from '@decipad/ui';
-import { noop } from '@decipad/utils';
-import {
-  ComponentProps,
-  FC,
-  ReactNode,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-
-import { Paperclip } from 'libs/ui/src/icons';
-import { getNewIntegration } from '../utils';
-import { Connection } from './Connection';
-import { ResultPreview } from './ResultPreview';
+import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
+import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
-  const editor = useTEditorRef();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
 
-  const integrations: ComponentProps<typeof SelectIntegration>['integrations'] =
-    useMemo(
-      () => [
-        {
-          icon: <img alt="Code Connection" src={WebApi} />,
-          title: 'Code',
-          description:
-            'Harness the power of JavaScript to manipulate data from web APIs.',
-          onClick: () => {
-            store.setConnectionType('codeconnection');
-            store.setStage('connect');
-          },
-          enabled: true,
-        },
-        {
-          icon: <img alt="Google Sheet" src={GoogleSheet} />,
-          title: 'Google sheet',
-          description: 'Import, collaborate, and analyze Google Sheets data.',
-          onClick: noop,
-          enabled: false,
-        },
-        {
-          icon: <Paperclip />,
-          title: 'CSV',
-          description: 'Loads a CSV to Decipad',
-          onClick: noop,
-          enabled: false,
-        },
-        {
-          icon: <img alt="SQL" src={OtherSql} />,
-          title: 'SQL',
-          description:
-            'Effortlessly access data from SQL databases through simple queries.',
-          onClick: noop,
-          enabled: false,
-        },
-        {
-          icon: <img alt="MongoDB" src={MongoDb} />,
-          title: 'MongoDB',
-          description:
-            'Easily retrieve your documents by connecting to MongoDB.',
-          onClick: noop,
-          enabled: false,
-        },
-      ],
-      [store]
-    );
-
-  const componentMap: Record<typeof store['stage'], ReactNode> = useMemo(
-    () => ({
-      'pick-integration': <SelectIntegration integrations={integrations} />,
-      'pick-source': null,
-      connect: (
-        <Connection
-          type={store.connectionType}
-          setResultPreview={store.setResultPreview}
-        />
-      ),
-      'create-query': null,
-      map: (
-        <ResultPreview
-          result={store.resultPreview}
-          name={store.varName || ''}
-          setName={store.setVarName}
-        />
-      ),
-      settings: null,
-    }),
-    [integrations, store]
-  );
-
-  useEffect(() => {
-    if (store.createIntegration && store.connectionType && store.varName) {
-      const newIntegration = getNewIntegration(
-        store.connectionType,
-        store.varName
-      );
-      insertNodes(editor, newIntegration, { at: [1] });
-      store.abort();
-      onExecute({ status: 'unset' });
-    }
-  }, [editor, store]);
-
-  const screen = useMemo(
-    () => componentMap[store.stage],
-    [componentMap, store.stage]
-  );
+  const screen = useIntegrationScreenFactory();
+  useCreateIntegration();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>

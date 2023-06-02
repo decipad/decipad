@@ -18,6 +18,7 @@ import {
   BooleanResult,
   DateResult,
   DefaultFunctionResult,
+  FunctionResult,
   NumberResult,
   PendingResult,
 } from '../../atoms';
@@ -49,10 +50,15 @@ const getResultMatchers = (): ResultMatcher[] => [
   {
     component: AnyResult,
     match: ({ type, value }) =>
-      type.kind === 'anything' ||
-      type.kind === 'nothing' ||
-      (type.kind !== 'type-error' &&
-        (value == null || value === Result.Unknown)),
+      type.kind !== 'function' &&
+      (type.kind === 'anything' ||
+        type.kind === 'nothing' ||
+        (type.kind !== 'type-error' &&
+          (value == null || value === Result.Unknown))),
+  },
+  {
+    component: FunctionResult,
+    match: ({ type }) => type.kind === 'function',
   },
   {
     component: NumberResult,
@@ -139,13 +145,7 @@ export function CodeResult<T extends SerializedTypeKind>(
     element,
     tooltip,
   });
-  // don't show anything if it's a type error
-  // it's the parent responsibility
-  if (value != null && type.kind === 'type-error') {
-    return null;
-  }
   // Does not present result when result is not present, except for type errors.
-
   if (
     !ResultComponent ||
     (value == null && type.kind !== 'type-error' && type.kind !== 'date')

@@ -1,7 +1,11 @@
-import { memo, useCallback, useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { pushResultToComputer } from '@decipad/live-connect';
-import { useComputer } from '@decipad/react-contexts';
+import {
+  useCodeConnectionStore,
+  useComputer,
+  useConnectionStore,
+} from '@decipad/react-contexts';
 import type { ResultMessageType } from '@decipad_org/safejs';
 import { MaybeResultFromWorker } from '../utils';
 import { useWorker } from '../hooks';
@@ -18,13 +22,16 @@ interface CodeIntegrationProps {
  * This component handles the execution of user code, and also
  * pushing it to the computer.
  */
-export const CodeIntegration = memo(function CodeIntegration({
+export const CodeIntegration = function CodeIntegration({
   blockOptions,
   id,
   varName,
 }: CodeIntegrationProps) {
   const computer = useComputer();
   const observable = useIntegrationContext();
+
+  const store = useConnectionStore();
+  const codeStore = useCodeConnectionStore();
 
   useEffect(() => {
     const result = MaybeResultFromWorker(blockOptions.latestResult);
@@ -52,17 +59,28 @@ export const CodeIntegration = memo(function CodeIntegration({
     useCallback((e) => console.error(e), [])
   );
 
+  // REFACTOR: Depending on store and codeStore is inefficient and clunky.
   useEffect(() => {
     const sub = observable?.subscribe((action) => {
       switch (action) {
         case 'refresh':
           worker?.execute(blockOptions.code);
+          break;
+        case 'show-source': {
+          store.abort();
+          store.setConnectionType('codeconnection');
+          store.setStage('connect');
+          store.setExistingIntegration(id);
+          codeStore.setCode(blockOptions.code);
+          store.changeOpen(true);
+          break;
+        }
       }
     });
     return () => {
       sub?.unsubscribe();
     };
-  }, [observable, blockOptions.code, worker]);
+  }, [observable, blockOptions.code, worker, store, codeStore, id]);
 
   return null;
-});
+};

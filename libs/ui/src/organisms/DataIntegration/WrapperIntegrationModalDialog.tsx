@@ -1,5 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
+import {
+  removeFocusFromAllBecauseSlate,
+  useEnterListener,
+} from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useContext } from 'react';
@@ -37,7 +41,7 @@ export const WrapperIntegrationModalDialog: FC<
   onContinue: onConnect,
   onBack: onAbort,
   showTabs = false,
-  tabStage = 'pick-source',
+  tabStage = 'pick-source' as Stages,
   onTabClick = noop,
   setOpen = noop,
   children,
@@ -45,6 +49,23 @@ export const WrapperIntegrationModalDialog: FC<
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview } = useConnectionStore();
   const hasDataPreview = !!resultPreview;
+
+  const insertIntoNotebook = () => {
+    onConnect();
+    removeFocusFromAllBecauseSlate();
+  };
+
+  const execSource = () => onExecute({ status: 'run' });
+
+  useEnterListener(() => {
+    switch (tabStage) {
+      case 'connect':
+        execSource();
+        return;
+      case 'map':
+        insertIntoNotebook();
+    }
+  });
 
   const tabs = (
     <Tabs variant>
@@ -103,7 +124,7 @@ export const WrapperIntegrationModalDialog: FC<
               size="normal"
               iconPosition="left"
               color="brand"
-              onClick={() => onExecute({ status: 'run' })}
+              onClick={execSource}
             >
               <Play />
             </TextAndIconButton>
@@ -117,7 +138,7 @@ export const WrapperIntegrationModalDialog: FC<
             <Button
               type={'primary'}
               disabled={!hasDataPreview}
-              onClick={onConnect}
+              onClick={insertIntoNotebook}
             >
               {tabStage === 'map' ? 'Insert' : 'Continue'}
             </Button>

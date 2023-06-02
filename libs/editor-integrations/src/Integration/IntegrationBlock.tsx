@@ -6,7 +6,8 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
+import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
   AnimatedIcon,
   CodeResult,
@@ -47,7 +48,7 @@ function getIntegrationComponent(
   }
 }
 
-type ContextActions = 'refresh';
+type ContextActions = 'refresh' | 'show-source';
 const IntegrationBlockContext = createContext<
   Subject<ContextActions> | undefined
 >(undefined);
@@ -76,37 +77,20 @@ export const IntegrationBlock: PlateComponent = ({
 
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
-  const { changeOpen } = useConnectionStore.getState();
 
   const [showData, setShowData] = useState(false);
-  const editableRef = useRef(null);
-
-  //
-  // because otherwise slate puts a MASSIVE
-  // CARET | onClick
-  //
-  const refocusAfterClick = () => {
-    if (editableRef.current) {
-      editableRef.current.focus();
-    }
-  };
 
   const resultType = blockResult?.result?.type;
   const err = resultType?.errorCause;
 
   const errCause =
     err?.errType === 'duplicated-name'
-      ? 'This variable already exists'
+      ? 'Variable name is duplicated. Change it.'
       : 'An error has occured';
 
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
-      <DraggableBlock
-        {...attributes}
-        element={element}
-        blockKind="structured"
-        isCentered={true}
-      >
+      <DraggableBlock {...attributes} element={element} blockKind="structured">
         <div css={integrationBlockStyles}>
           <div css={css({ display: 'flex', alignItems: 'center' })}>
             <LiveCode
@@ -120,9 +104,8 @@ export const IntegrationBlock: PlateComponent = ({
             <div contentEditable={false} css={controlStyles}>
               <div
                 onClick={() => {
-                  // fix me
-                  changeOpen(true);
-                  refocusAfterClick();
+                  observable.current.next('show-source');
+                  removeFocusFromAllBecauseSlate();
                 }}
               >
                 <span>View source</span>
@@ -136,7 +119,7 @@ export const IntegrationBlock: PlateComponent = ({
                       setAnimated(false);
                     }, 1000);
                     observable.current.next('refresh');
-                    refocusAfterClick();
+                    removeFocusFromAllBecauseSlate();
                   }}
                 >
                   <AnimatedIcon icon={<Refresh />} animated={animated} />
@@ -145,7 +128,7 @@ export const IntegrationBlock: PlateComponent = ({
                   role="button"
                   onClick={() => {
                     setShowData(!showData);
-                    refocusAfterClick();
+                    removeFocusFromAllBecauseSlate();
                   }}
                 >
                   {showData ? <Hide /> : <Show />}
@@ -181,7 +164,7 @@ const controlStyles = css(p12Medium, {
   color: cssVar('normalTextColor'),
   '& div': {
     borderRadius: '6px',
-    border: `1px solid ${cssVar('borderHighlightColor')}`,
+    outline: `1px solid ${cssVar('borderHighlightColor')}`,
     backgroundColor: cssVar('highlightColor'),
   },
   '& div:first-of-type': {

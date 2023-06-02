@@ -36,4 +36,5 @@ export const integrationBlockStyles = css({
     overflow: 'initial',
     whiteSpace: 'normal',
   },
+  gap: 8,
 });
