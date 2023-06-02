@@ -115,7 +115,7 @@ tiers YourSales {
 
 In this example, the `YourSales` variable is divided into different tiers based on the specified thresholds. The commission percentage changes as the sales amount crosses these thresholds. The `tiers` statement allows us to define calculations for each tier and handle scenarios beyond the defined thresholds.
 
-#### Reusing Tiers with a Custom Formula
+### Reusing Tiers with a Custom Function
 
 To make tier calculations more reusable, you can define a custom formula that incorporates the tiers.
 
