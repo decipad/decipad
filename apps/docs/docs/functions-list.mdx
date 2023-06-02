@@ -191,7 +191,7 @@ Removes the units from a number, allowing you to work with the numbers alone.
 
 :::
 
-Retrieves the units used in a calculation, providing you with the unit information associated with the value.
+Retrieves the units of a given number.
 
 :::note
 
@@ -214,7 +214,7 @@ Retrieves the units used in a calculation, providing you with the unit informati
 
 :::
 
-Calculates the sum of numbers in a list or table column.
+Calculates the sum of your column.
 
 :::note
 
@@ -237,7 +237,7 @@ Calculates the sum of numbers in a list or table column.
 
 :::
 
-Calculates the sum of an entire column based on a specified condition.
+Calculates the sum of an entire column based on your specified condition.
 
 :::note
 
@@ -259,7 +259,7 @@ Calculates the sum of an entire column based on a specified condition.
 
 :::
 
-Calculate the mean (average) of a list of numbers using alternative syntaxes for improved readability: `avg()` and `mean()`.
+Calculate the average of a column. You can also use alternative syntaxes for improved readability: `avg()` and `mean()`.
 
 :::note
 
@@ -273,44 +273,89 @@ Calculate the mean (average) of a list of numbers using alternative syntaxes for
 
 ### Column Average that Meet a Condition
 
-**Syntax:**
+:::tip
 
-- `averageif(Table.Column, Table Column Condition)` / `avgif(Table.Column, Table Column Condition)`
-- `meanif(Table.Column, Table Column Condition)`
+#### Syntax
 
-This formula calculates the mean of a list of numbers based on a specified condition.
+`averageif(Table.Column, Table Column Condition)`
 
-**Example:** `average(Sales.Prices, Sales.Discount > 10) `
+:::
+
+Calculate average of a column of numbers that meet your specified condition. You can also use alternative syntaxes for improved readability: `avgif()` and `meanif()`.
+
+:::note
+
+#### Example
+
+`average(Sales.Prices, Sales.Discount > 10) `
+
+:::
 
 ---
 
 ### Count Rows
 
-**Syntax:** `count(Table.Column)`
+:::tip
 
-This formula counts the number of entries in a list or column.
+#### Syntax
 
-**Example:** `count(Sales.Entries)`
+`count(Table.Column)`
+
+:::
+
+Counts the number of rows in a column.
+
+:::note
+
+#### Example
+
+`count(Sales.Entries)`
+
+:::
 
 ---
 
 ### Count Rows that Meet a Condition
 
-**Syntax:** `countif(Table.Column, Condition)`
+:::tip
 
-This formula counts the number of entries that satisfy a specified condition.
+#### Syntax
 
-**Example:** `countif(Flights.Passengers > 100)`
+`countif(Table.Column, Condition)`
+
+:::
+
+Counts the number of rows on a column that satisfy the specified condition.
+
+:::note
+
+#### Example
+
+`countif(Flights.Passengers > 100)`
+
+:::
 
 ---
 
 ### First Column Value
 
-**Syntax:** `first(Table.Column)`
+:::tip
 
-This formula extracts the first element from a list.
+#### Syntax
 
-**Example:** `first(Flights.Seats)`
+`first(Table.Column)`
+
+:::
+
+Extracts the first element from a column.
+
+:::note
+
+#### Example
+
+`first(Flights.Seats)`
+
+:::
 
 ---
 
@@ -324,7 +369,7 @@ This formula extracts the first element from a list.
 
 :::
 
-Extracts the last element from a list.
+Extracts the last element from a column.
 
 :::note
 
@@ -413,7 +458,7 @@ Reverses the order of rows. Also works with single columns: `reverse(Table.Colum
 
 :::
 
-Returns the number of elements in a list.
+Returns the number of elements in a column.
 
 :::note
 
