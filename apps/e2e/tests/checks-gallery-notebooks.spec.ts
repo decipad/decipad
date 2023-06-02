@@ -10,7 +10,7 @@ import {
   Timeouts,
 } from '../utils/src';
 
-const matcher = process.env.SIMAO || '';
+const matcher = process.env.SELECT_NOTEBOOK || '';
 
 test.describe('Check on gallery of templates', () => {
   test.describe.configure({ mode: 'serial' });
