@@ -10,7 +10,7 @@ import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import { FC, useEffect, useState } from 'react';
 import { findNode, setNodes } from '@udecode/plate';
 import { getNewIntegration } from '../utils';
-import { useIntegrationScreenFactory } from '../hooks';
+import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
@@ -22,47 +22,7 @@ export const Integrations: FC = () => {
   });
 
   const screen = useIntegrationScreenFactory();
-
-  useEffect(() => {
-    if (store.createIntegration && store.connectionType && store.varName) {
-      if (store.existingIntegration) {
-        const integrationBlock = findNode<IntegrationTypes.IntegrationBlock>(
-          editor,
-          {
-            at: [],
-            match: { id: store.existingIntegration },
-          }
-        );
-
-        if (!integrationBlock) return;
-        const [node, path] = integrationBlock;
-
-        // We were editing the integration
-        setNodes(
-          editor,
-          {
-            ...node,
-            integrationType: {
-              code: codeStore.code,
-              latestResult: codeStore.latestResult,
-              type: 'codeconnection',
-            } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
-          },
-          { at: path }
-        );
-        store.abort();
-        return;
-      }
-
-      const newIntegration = getNewIntegration(
-        store.connectionType,
-        store.varName
-      );
-      insertNodes(editor, newIntegration, { at: [1] });
-      store.abort();
-      onExecute({ status: 'unset' });
-    }
-  }, [editor, store, codeStore]);
+  useCreateIntegration();
 
   return (
     <ExecutionContext.Provider value={{ info, onExecute }}>
