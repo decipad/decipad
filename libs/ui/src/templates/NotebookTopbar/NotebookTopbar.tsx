@@ -8,8 +8,9 @@ import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
+import HeadwayWidget from '@headwayapp/react-widget';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, Cards, LeftArrowShort } from '../../icons';
+import { Deci, Cards, LeftArrowShort, Calendar } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
@@ -65,6 +66,7 @@ const linksStyles = css({
   justifyContent: 'center',
   alignItems: 'center',
   padding: '8px',
+  cursor: 'pointer',
 });
 const helpLinkStyles = css(p13Bold);
 
@@ -233,6 +235,41 @@ export const NotebookTopbar = ({
                     Templates
                   </span>
                 </Anchor>
+              </em>
+            </div>
+            <div
+              css={[linksStyles, hideForSmallScreenStyles]}
+              className={'externalTrigger'}
+            >
+              <em css={helpLinkStyles}>
+                <span
+                  css={{
+                    display: 'grid',
+                    gridTemplateColumns: '1fr auto auto',
+                    gap: '8px',
+                    alignItems: 'center',
+                  }}
+                >
+                  <span css={iconStyles}>
+                    <Calendar />
+                  </span>
+                  Updates
+                  <div
+                    css={{
+                      position: 'relative',
+                      width: '16px',
+                      left: '6px',
+                      top: '-4px',
+                    }}
+                  >
+                    <HeadwayWidget
+                      account="JVPBQx"
+                      enabled="true"
+                      options={{ trigger: '.externalTrigger' }}
+                      badgePosition="center-right"
+                    ></HeadwayWidget>
+                  </div>
+                </span>
               </em>
             </div>
           </div>

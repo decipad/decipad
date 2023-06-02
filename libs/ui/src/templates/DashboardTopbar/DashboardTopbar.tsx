@@ -52,6 +52,21 @@ export const DashboardTopbar = ({
           <SearchBar />
         </div>
         <div css={rightStyles}>
+          <Button type="primaryBrand" size="extraSlim">
+            <div
+              css={{
+                display: 'inline-flex',
+                gap: 8,
+                flexDirection: 'row',
+                flexWrap: 'nowrap',
+                alignItems: 'center',
+                alignContent: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <span>Updates</span>
+            </div>
+          </Button>
           <Button
             type="primaryBrand"
             size="extraSlim"
@@ -98,7 +113,7 @@ const dashboardTopbarWrapperStyles = css({
 });
 const leftStyles = css({
   display: 'grid',
-  width: 'calc(100% - 180px)',
+  width: 'calc(100% - 300px)',
   alignItems: 'baseline',
   [smallScreenQuery]: {
     padding: '16px 16.5px',
