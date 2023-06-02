@@ -1,6 +1,6 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { setUp } from '../utils/page/Editor';
-import { codePlaceholders, createWorkspace } from '../utils/src';
+import { codePlaceholders, createWorkspace, Timeouts } from '../utils/src';
 
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
@@ -11,6 +11,8 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
       '[data-testid="paragraph-wrapper"]:has-text("Type / for new blocks or = for an input")'
     );
     await page.keyboard.type('/');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page.getByTestId('menu-item-open-integration').click();
     await page.getByTestId('select-integration:Code').click();
 
@@ -28,7 +30,10 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
 
     await page.getByTestId('integration-modal-continue').click();
 
-    await page.getByTestId('result-preview-input').fill(String(x));
+    await page
+      .getByTestId('result-preview-input')
+      .getByRole('textbox')
+      .fill(String(x));
 
     await page.getByTestId('integration-modal-continue').click();
   });
@@ -41,6 +46,7 @@ test.describe('Make sure our js code templates work', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
+    console.log(process.env);
 
     await setUp(
       { page, context },

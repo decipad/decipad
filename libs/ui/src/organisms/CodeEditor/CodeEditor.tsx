@@ -1,9 +1,8 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
-import { codePlaceholder } from '@decipad/config';
 import {
   ExecutionContext,
   TExecution,
-  useCodeConnectionStore,
   useThemeFromStore,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -26,32 +25,37 @@ import {
   cssVar,
   deciCodeThemeDark,
   deciCodeThemeLight,
+  jsCode,
   setCssVar,
 } from '../../primitives';
 
 interface CodeEditorProps {
+  code: string;
+  setCode: (newCode: string) => void;
+
   log: TExecution<boolean>[];
   setLog: Dispatch<SetStateAction<TExecution<boolean>[]>>;
 }
 
-const thisCodePlaceholder = codePlaceholder();
+const logDetailHeight = 120;
+const editorHeight = 255;
 
-export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
-  const codeStore = useCodeConnectionStore();
+export const CodeEditor: FC<CodeEditorProps> = ({
+  code,
+  setCode,
+  log,
+  setLog,
+}) => {
   const { onExecute, info } = useContext(ExecutionContext);
-
-  if (codeStore.code === '') {
-    codeStore.set({ code: thisCodePlaceholder });
-  }
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
   >(
     (value, _update) => {
-      codeStore.set({ code: value });
+      setCode(value);
       onExecute({ status: 'unset' });
     },
-    [codeStore, onExecute]
+    [setCode, onExecute]
   );
 
   useEffect(() => {
@@ -78,7 +82,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
             <div
               css={copyPasteButtonStyle}
               onClick={() => {
-                navigator.clipboard.writeText(codeStore.code);
+                navigator.clipboard.writeText(code);
                 setUserCopyPastedCode(true);
                 setTimeout(() => setUserCopyPastedCode(false), 1000);
               }}
@@ -91,16 +95,18 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
         </Tooltip>
       </div>
 
-      <div css={mainStyles}>
+      <div css={mainStyles(log.length > 0)}>
         <CodeMirror
           data-testid="code-mirror"
-          value={process.env.CI ? '' : codeStore.code}
-          height="285px"
+          value={process.env.NODE_ENV || process.env.CI ? '' : code}
+          height={`${
+            log.length > 0 ? editorHeight : editorHeight + logDetailHeight
+          }px`}
           extensions={[javascript()]}
           onChange={handleCode}
           theme={theme}
           basicSetup={
-            process.env.CI
+            process.env.NODE_ENV || process.env.CI
               ? false
               : {
                   autocompletion: false,
@@ -109,80 +115,100 @@ export const CodeEditor: FC<CodeEditorProps> = ({ log, setLog }) => {
                 }
           }
         />
-        <div css={outputWrapperStyles}>
-          <div
-            css={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-            }}
-          >
+        {log.length > 0 && (
+          <div css={outputWrapperStyles}>
             <div
               css={{
                 display: 'flex',
-                left: -2,
-                position: 'relative',
                 alignItems: 'center',
-                marginBottom: 4,
+                gap: '4px',
               }}
             >
-              <div css={iconWrapper}>
-                <Code />
+              <div
+                css={{
+                  display: 'flex',
+                  left: -2,
+                  position: 'relative',
+                  alignItems: 'center',
+                  marginBottom: 4,
+                }}
+              >
+                <div css={iconWrapper}>
+                  <Code />
+                </div>
+                Output
               </div>
-              Output
             </div>
+            {log.map((logEntry, i) => (
+              <div css={outputStyles} key={`log-line-${i}`}>
+                {logEntry.status === 'run' && (
+                  <>
+                    <span css={runExecutionStyles}>&#8505;&#65039;</span>{' '}
+                    Running
+                  </>
+                )}
+                {logEntry.status === 'error' && (
+                  <>
+                    <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
+                    {logEntry.err.toString()}
+                  </>
+                )}
+                {logEntry.status === 'success' && (
+                  <>
+                    <span
+                      css={successExecutionStyles}
+                      data-testid="code-successfully-run"
+                    >
+                      &#9989;
+                    </span>{' '}
+                    Code successfully run!
+                  </>
+                )}
+                {logEntry.status === 'warning' && (
+                  <>
+                    <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
+                    {logEntry.err.toString()}
+                  </>
+                )}
+                {logEntry.status === 'log' && (
+                  <>
+                    <span css={logExecutionStyles}>➤</span> {logEntry.log}
+                  </>
+                )}
+              </div>
+            ))}
           </div>
-          {log.map((logEntry, i) => (
-            <div css={outputStyles} key={`log-line-${i}`}>
-              {logEntry.status === 'run' && (
-                <>
-                  <span css={runExecutionStyles}>&#8505;&#65039;</span> Running
-                </>
-              )}
-              {logEntry.status === 'error' && (
-                <>
-                  <span css={outputErrorLabel}>&#9888;&#65039;</span>{' '}
-                  {logEntry.err.toString()}
-                </>
-              )}
-              {logEntry.status === 'success' && (
-                <>
-                  <span
-                    css={successExecutionStyles}
-                    data-testid="code-successfully-run"
-                  >
-                    &#9989;
-                  </span>{' '}
-                  Code successfully run!
-                </>
-              )}
-              {logEntry.status === 'warning' && (
-                <>
-                  <span css={warningExecutionStyles}>&#9888;&#65039;</span>{' '}
-                  {logEntry.err.toString()}
-                </>
-              )}
-            </div>
-          ))}
-        </div>
+        )}
       </div>
     </>
   );
 };
 
-const mainStyles = css({
-  width: '100%',
-  '.cm-focused': {
-    outline: 0,
-  },
-});
+const mainStyles = (hasLogs: boolean) =>
+  css(jsCode, {
+    width: '100%',
+    borderRadius: '0 0 12px 12px',
+    borderBottom: hasLogs
+      ? 'unset'
+      : `1px solid ${cssVar('borderHighlightColor')}`,
+    '.cm-focused': {
+      outline: 0,
+    },
+    '.cm-gutters, .cm-content': {
+      borderTopLeftRadius: 12,
+      borderBottomLeftRadius: hasLogs ? 0 : 12,
+    },
+    '.cm-theme, .cm-editor,': {
+      borderRadius: `12px 12px ${hasLogs ? '0 0' : '12px 12px'}`,
+    },
+  });
 
 const outputWrapperStyles = css(codeLog, {
-  overflow: 'scroll',
-  borderRadius: '0 0 12px 12px',
-  height: '113px', // as per design
+  overflow: 'auto',
+  overflowX: 'hidden',
+  height: logDetailHeight + 1, // as per design
   backgroundColor: cssVar('highlightColor'),
-  marginTop: '-3px',
+  borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
   padding: '10px',
 });
@@ -209,6 +235,11 @@ const warningExecutionStyles = css({
   textShadow: `0 0 0 ${cssVar('toastWarning')}`,
 });
 
+const logExecutionStyles = css({
+  color: 'transparent',
+  textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
+});
+
 const runExecutionStyles = css({
   color: 'transparent',
   textShadow: `0 0 0 ${cssVar('strongSlashIconColor')}`,
@@ -225,7 +256,7 @@ const copyPasteWrapperStyle = css({
   borderRadius: 4,
   position: 'absolute',
   top: 150,
-  right: 45,
+  right: 50,
   backgroundColor: cssVar('backgroundColor'),
   zIndex: 13,
   cursor: 'pointer',
