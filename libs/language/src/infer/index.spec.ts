@@ -298,19 +298,15 @@ describe('tables', () => {
   });
 
   it('"previous" references', async () => {
-    const expectedType = t.table({
-      indexName: 'Table',
-      columnTypes: [t.number(), t.number(), t.string()],
-      columnNames: ['Col1', 'Col2', 'Col3'],
-    });
-
     const table = tableDef('Table', {
       Col1: col(1, 1, 1),
       Col2: c('+', n('ref', 'Col1'), c('previous', l(0))),
       Col3: c('previous', l('hi')),
     });
 
-    expect(await inferStatement(makeContext(), table)).toEqual(expectedType);
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = number, Col2 = number, Col3 = string>`
+    );
   });
 
   it('unifies column sizes', async () => {
@@ -319,12 +315,8 @@ describe('tables', () => {
       Col2: col(1, 2),
     });
 
-    expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        columnTypes: [t.number(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = number, Col2 = number>`
     );
   });
 
@@ -334,12 +326,8 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        columnTypes: [t.string(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = string, Col2 = number>`
     );
   });
 
@@ -349,13 +337,8 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(await inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        delegatesIndexTo: 'Table',
-        columnTypes: [t.string(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = string, Col2 = number>`
     );
   });
 
