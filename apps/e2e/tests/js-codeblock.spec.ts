@@ -46,7 +46,6 @@ test.describe('Make sure our js code templates work', () => {
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
-    console.log(process.env);
 
     await setUp(
       { page, context },
