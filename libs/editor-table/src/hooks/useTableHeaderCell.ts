@@ -8,7 +8,7 @@ import {
 } from '@decipad/editor-types';
 import { useMemo } from 'react';
 import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
-import { useNodePath } from '@decipad/editor-hooks';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { getNode } from '@udecode/plate';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
@@ -39,6 +39,8 @@ export interface UseTableHeaderCellResult {
   path: Path | undefined;
   inferredType: CellValueType | undefined;
   dropDownNames: ColumnMenuDropdown[];
+  width?: number;
+  setWidth: (width: number) => void;
 }
 
 export const useTableHeaderCell = (
@@ -70,6 +72,9 @@ export const useTableHeaderCell = (
     columnIndex
   );
 
+  const width = element.width;
+  const setWidth = usePathMutatorCallback(editor, path, 'width');
+
   return useDebounce(
     useMemo(
       () => ({
@@ -87,6 +92,8 @@ export const useTableHeaderCell = (
         path,
         inferredType,
         dropDownNames,
+        width,
+        setWidth,
       }),
       [
         columnIndex,
@@ -103,6 +110,8 @@ export const useTableHeaderCell = (
         parseUnit,
         path,
         readOnly,
+        width,
+        setWidth,
       ]
     ),
     1000

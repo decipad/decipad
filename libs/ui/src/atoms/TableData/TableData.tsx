@@ -140,6 +140,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
     ComponentProps<typeof CellEditor>,
     'dropdownOptions' | 'dropdownResult'
   >;
+  width?: number;
   element?: AnyElement;
 }
 
@@ -169,6 +170,7 @@ export const TableData = forwardRef(
       parseError,
       firstChildren,
       dropdownOptions,
+      width,
       element,
       ...props
     }: TableDataProps,
@@ -205,6 +207,7 @@ export const TableData = forwardRef(
         <CellEditor
           focused={focused}
           isEditable={isEditable}
+          width={width}
           type={type}
           value={value}
           unit={unit}

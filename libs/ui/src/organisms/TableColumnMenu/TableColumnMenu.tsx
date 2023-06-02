@@ -37,7 +37,6 @@ import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 
 const tableColumnMenuStyles = css({
-  marginLeft: 'auto',
   mixBlendMode: 'luminosity',
 });
 

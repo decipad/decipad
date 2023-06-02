@@ -36,6 +36,7 @@ export const TableCell: PlateComponent = ({
     parseErrorMessage,
     dropdownOptions,
     dropdownResult,
+    width,
   } = useTableCell(element);
 
   if (cellType?.kind === 'table-formula') {
@@ -62,6 +63,7 @@ export const TableCell: PlateComponent = ({
     <TableData
       isEditable={editable}
       disabled={disabled}
+      width={width}
       isUserContent
       as="td"
       attributes={attributes}

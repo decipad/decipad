@@ -17,6 +17,7 @@ import { useSelection } from '@decipad/editor-hooks';
 import { selectColumn } from '../../utils/selectColumn';
 import { useTableHeaderCell } from '../../hooks/useTableHeaderCell';
 import { useIsFormulaSelected } from '../../hooks/useIsFormulaSelected';
+import { noop } from '@decipad/utils';
 
 const errorDebounceMs = 500;
 
@@ -52,12 +53,16 @@ export const TableHeaderCell: PlateComponent = ({
     path,
     inferredType,
     dropDownNames,
+    width,
+    setWidth,
   } = useTableHeaderCell(element) ?? {};
 
   return (
     <TableColumnHeader
       attributes={attributes}
       readOnly={readOnly}
+      width={width}
+      setWidth={setWidth ?? noop}
       empty={getNodeString(element).length === 0}
       focused={focused}
       isFirst={columnIndex === 0}

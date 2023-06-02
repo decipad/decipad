@@ -1,8 +1,8 @@
-import type { CellValueType } from '@decipad/editor-types';
+import { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, MouseEvent, forwardRef, useContext, useState } from 'react';
+import { FC, MouseEvent, forwardRef, useContext, useRef } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -28,6 +28,7 @@ import {
 } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../Tooltip/Tooltip';
+import { characterLimitStyles } from '../../styles/results';
 
 const columnStyles = css(p13Medium, {
   position: 'relative',
@@ -39,6 +40,7 @@ const headerWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   minHeight: '30px',
+  width: '100%',
   gap: '6px',
   position: 'relative',
 });
@@ -57,8 +59,7 @@ const iconTypeStyles = css(columnTypeStyles, {
 });
 
 const childrenWrapperStyles = css({
-  // whiteSpace: 'nowrap',
-  wordBreak: 'break-all',
+  whiteSpace: 'normal',
   overflow: 'hidden',
   textAlign: 'left',
   minWidth: '5px',
@@ -152,6 +153,8 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   attributes?: ElementAttributes;
   isEditable?: boolean;
   showIcon?: boolean;
+  width?: number;
+  setWidth: (width: number) => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -167,6 +170,8 @@ export const TableHeader = ({
   highlight = false,
   type = getStringType(),
   menu,
+  width,
+  setWidth,
   attributes,
   isEditable = false,
   showIcon = true,
@@ -178,8 +183,9 @@ export const TableHeader = ({
   onSelectColumn,
   error,
 }: TableHeaderProps): ReturnType<FC> => {
+  const tempWidth = useRef<number | undefined>(undefined);
+
   const Icon = getTypeIcon(type);
-  const [width, setWidth] = useState(300);
 
   const [darkTheme] = useThemeFromStore();
   const { color } = useContext(TableStyleContext);
@@ -187,18 +193,26 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
+  // const savedWidth = usePathMutatorCallback(useTEditorRef(), useNodePath())
+
   const handleResize = (mouseDownEvent: MouseEvent) => {
-    const startSize = width;
+    mouseDownEvent.preventDefault();
+    mouseDownEvent.stopPropagation();
+
+    const startSize = tempWidth.current ?? width ?? 150;
     const startPosition = mouseDownEvent.pageX;
 
     const onMouseMove = (mouseMoveEvent: MouseEvent) => {
       const newWidth = startSize - startPosition + mouseMoveEvent.pageX;
-      setWidth(newWidth);
+      if (newWidth < 100) return;
+      tempWidth.current = newWidth;
     };
 
     const onMouseUp = () => {
       // @ts-ignore
       document.body.removeEventListener('mousemove', onMouseMove);
+      if (tempWidth.current) setWidth(tempWidth.current);
+      tempWidth.current = undefined;
     };
 
     // @ts-ignore
@@ -211,7 +225,6 @@ export const TableHeader = ({
       {...attributes}
       css={[
         columnStyles,
-        { width },
         thStyles(color as AvailableSwatchColor, darkTheme, baseSwatches),
       ]}
       ref={thRef}
@@ -221,56 +234,61 @@ export const TableHeader = ({
       {isEditable && dropDirection === 'left' && (
         <ColumnDropLine dropDirection={dropDirection} />
       )}
-
-      <div css={headerWrapperStyles} contentEditable={false}>
-        {isEditable && draggable && dragSource && (
-          <DropSourceAndTarget
-            ref={dragSource}
-            draggingOver={draggingOver}
-            onSelectColumn={onSelectColumn}
-          />
-        )}
-        {showIcon && type.kind !== 'anything' && (
-          <>
-            {error ? (
-              <Tooltip
-                hoverOnly
-                trigger={
-                  <span contentEditable={false} css={iconTypeStyles}>
-                    <Warning />
-                  </span>
-                }
-              >
-                {type.kind !== 'table-formula'
-                  ? error
-                  : "There's a problem with your formulas"}
-              </Tooltip>
-            ) : (
-              <span contentEditable={false} css={iconTypeStyles}>
-                <Icon />
-              </span>
-            )}
-          </>
-        )}
-        <div
-          css={[childrenWrapperStyles]}
-          data-testid="table-column-name"
-          contentEditable={true}
-          spellCheck={false}
-        >
-          {children}
+      <div
+        css={{
+          display: 'flex',
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+        }}
+      >
+        <div css={[headerWrapperStyles, { width: tempWidth.current ?? width }]}>
+          {isEditable && draggable && dragSource && (
+            <DropSourceAndTarget
+              ref={dragSource}
+              draggingOver={draggingOver}
+              onSelectColumn={onSelectColumn}
+            />
+          )}
+          {showIcon && type.kind !== 'anything' && (
+            <>
+              {error ? (
+                <Tooltip
+                  hoverOnly
+                  trigger={
+                    <span contentEditable={false} css={iconTypeStyles}>
+                      <Warning />
+                    </span>
+                  }
+                >
+                  {type.kind !== 'table-formula'
+                    ? error
+                    : "There's a problem with your formulas"}
+                </Tooltip>
+              ) : (
+                <span contentEditable={false} css={iconTypeStyles}>
+                  <Icon />
+                </span>
+              )}
+            </>
+          )}
+          <div
+            css={[childrenWrapperStyles, characterLimitStyles]}
+            data-testid="table-column-name"
+            spellCheck={false}
+          >
+            {children}
+          </div>
         </div>
         {menu}
-        <div
+        <span
           onMouseDown={handleResize}
           contentEditable={false}
           css={{
             height: '30px',
-            width: '4px',
+            width: '3px',
             cursor: 'col-resize',
-            transition: '0.2s ease',
           }}
-        ></div>
+        ></span>
       </div>
 
       {isEditable && dropDirection === 'right' && (

@@ -24,6 +24,8 @@ type TableColumnHeaderProps = PropsWithChildren<
   Pick<
     ComponentProps<typeof TableHeader>,
     | 'type'
+    | 'setWidth'
+    | 'width'
     | 'draggingOver'
     | 'dropDirection'
     | 'dragSource'
@@ -54,6 +56,8 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onChangeColumnType,
   onRemoveColumn,
   parseUnit,
+  setWidth,
+  width,
   isFirst,
   type = getStringType(),
   readOnly = false,
@@ -68,6 +72,8 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
     <TableHeader
       {...props}
       isEditable={!readOnly}
+      setWidth={setWidth}
+      width={width}
       menu={
         !readOnly && (
           <TableColumnMenu

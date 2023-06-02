@@ -45,6 +45,7 @@ interface CellEditorProps {
   ) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
+  width?: number;
   element?: AnyElement;
 }
 
@@ -59,6 +60,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   dropdownOptions,
   dropdownResult,
   parentType = 'input',
+  width,
   element,
 }) => {
   const [opened, setOpened] = useState(false);
@@ -138,7 +140,12 @@ export const CellEditor: FC<CellEditorProps> = ({
   }, [type]);
 
   return (
-    <div ref={wrapperRef} onClick={onClick} className="mycelleditorwrapper">
+    <div
+      ref={wrapperRef}
+      onClick={onClick}
+      css={{ display: 'block', width }}
+      className="mycelleditorwrapper"
+    >
       <EditorComponent
         open={opened}
         focused={focused}
