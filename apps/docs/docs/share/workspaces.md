@@ -3,7 +3,7 @@ sidebar_position: 1
 sidebar_class_name: new
 ---
 
-# Workspaces
+# Workspaces [WIP]
 
 A Workspace in Decipad is a central hub for collaboration and organization. It’s where you can manage your notebooks and collaborate with team members.
 

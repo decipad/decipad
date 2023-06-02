@@ -2,7 +2,7 @@
 sidebar_position: 4
 ---
 
-# Data Types
+# Data Types [WIP]
 
 Decipad supports various data types for organizing and manipulating your data. The main data types in Decipad are:
 
