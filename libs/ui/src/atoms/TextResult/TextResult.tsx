@@ -12,7 +12,7 @@ function TextResult({
   tooltip: boolean;
 }) {
   if (!tooltip) {
-    return <span>{value}</span>;
+    return <span>{value.toString()}</span>;
   }
 
   const fullString = <span>{value}</span>;
@@ -32,9 +32,13 @@ function TextResult({
     </span>
   );
 
+  const serialisedValue = value.toString();
+
   return (
     <Tooltip trigger={trigger}>
-      {value.length > 300 ? `${value.substring(0, 300)}…` : value}
+      {serialisedValue.length > 300
+        ? `${serialisedValue.substring(0, 300)}…`
+        : serialisedValue}
     </Tooltip>
   );
 }
