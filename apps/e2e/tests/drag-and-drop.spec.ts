@@ -34,7 +34,6 @@ test.describe('Section creation', () => {
   });
 
   test('Searching on the search bar and dragging the notebook', async () => {
-    await page.getByTestId('search-bar').isVisible();
     await page.getByTestId('search-bar').click();
     await page.getByTestId('search-bar').type('Welcome to Decipad!');
 
