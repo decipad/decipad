@@ -1,15 +1,16 @@
-import { FC, useState } from 'react';
 import {
   ExecutionContext,
   TExecution,
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
+import { FC, useState } from 'react';
 import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
 
+  // TODO: Remove this from here, but for now it works.
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
   });
@@ -28,6 +29,7 @@ export const Integrations: FC = () => {
           onBack={store.back}
           onContinue={store.next}
           setOpen={store.changeOpen}
+          isEditing={!!store.existingIntegration}
         >
           {screen}
         </WrapperIntegrationModalDialog>

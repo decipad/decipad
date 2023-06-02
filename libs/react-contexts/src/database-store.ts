@@ -173,9 +173,13 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
   next() {
-    const { connectionType, stage } = get();
+    const { connectionType, stage, existingIntegration } = get();
     // If it is the last element, it must be the last, so we do something different.
-    if (connectionType && IntegrationSteps[connectionType].at(-1) !== stage) {
+    if (
+      connectionType &&
+      IntegrationSteps[connectionType].at(-1) !== stage &&
+      !existingIntegration
+    ) {
       set((state) => ({
         stage: state.connectionType
           ? IntegrationSteps[state.connectionType][
