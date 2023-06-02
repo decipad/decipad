@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { LogEntry, useCreateLogsMutation } from '@decipad/graphql-client';
 import { getDefined } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
@@ -41,7 +42,7 @@ const pushToRemote = debounce(async (createLogs: CreateLogsFn) => {
         await createLogs(getDefined(resource), sameResourceEntries);
       }
     } catch (err) {
-      // console.error(err);
+      console.error(err);
     }
   };
 
@@ -75,6 +76,10 @@ const pushConsoleCall = (
   args: unknown[],
   createLogs: CreateLogsFn
 ) => {
+  if (!isFlagEnabled('SAVE_NOTEBOOK_LOGS')) {
+    return;
+  }
+
   const newEntries = args.map((arg) => ({
     content: stringify(arg),
     createdAt: new Date(),
