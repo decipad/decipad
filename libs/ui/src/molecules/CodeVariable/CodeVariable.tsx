@@ -83,7 +83,7 @@ export const CodeVariable = ({
           <Icon />
         </span>
       )}
-      {isInitialized && children ? (
+      {isInitialized || children ? (
         children
       ) : (
         <span
