@@ -1,6 +1,10 @@
 import { Result } from '@decipad/computer';
-import { CodeResult, ContentEditableInput, LiveCode } from '@decipad/ui';
-import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
+import {
+  CodeResult,
+  ContentEditableInput,
+  LiveCode,
+  cssVar,
+} from '@decipad/ui';
 import { FC } from 'react';
 
 interface ResultPreviewProps {
@@ -14,25 +18,43 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   name,
   setName,
 }) => {
-  if (!result) {
-    return <p>No results to preview</p>;
-  }
-
   return (
-    <div css={integrationBlockStyles}>
-      <LiveCode>
-        <ContentEditableInput
-          value={name}
-          onChange={(newValue) => {
-            setName(newValue);
-          }}
-        />
-      </LiveCode>
+    <div
+      css={[
+        {
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 8,
+          border: `1px solid ${cssVar('highlightColor')}`,
+          borderRadius: 12,
+          padding: 16,
+          height: '100%',
+          div: {
+            margin: 0,
+          },
+          ' div > span': {
+            maxWidth: 'unset',
+            overflow: 'initial',
+            whiteSpace: 'normal',
+          },
+        },
+      ]}
+    >
+      {result && (
+        <LiveCode>
+          <ContentEditableInput
+            value={name}
+            onChange={(newValue) => {
+              setName(newValue);
+            }}
+          />
+        </LiveCode>
+      )}
       <div>
         {result ? (
           <CodeResult type={result.type} value={result.value} variant="block" />
         ) : (
-          'No result'
+          'No results to preview. Did you forget to run?'
         )}
       </div>
     </div>

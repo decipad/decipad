@@ -3,7 +3,7 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
-import { findNode, insertNodes, setNodes } from '@udecode/plate';
+import { findNode, insertNodes, setNodes, setSelection } from '@udecode/plate';
 import { useEffect } from 'react';
 import { getNewIntegration } from '../utils';
 
@@ -58,7 +58,13 @@ export const useCreateIntegration = () => {
         store.connectionType,
         store.varName
       );
-      insertNodes(editor, newIntegration, { at: [1] });
+      // 1 is the first thing after h1, shouldn't happen but
+      const path = editor.selection?.anchor.path[0] || 1;
+      insertNodes(editor, newIntegration, {
+        at: [path],
+      });
+      const anchor = { offset: 0, path: [path, 0] };
+      setTimeout(() => setSelection(editor, { anchor, focus: anchor }), 0);
       store.abort();
     }
   }, [editor, createIntegration]);

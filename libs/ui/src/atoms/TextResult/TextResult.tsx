@@ -11,11 +11,12 @@ function TextResult({
   variant: string;
   tooltip: boolean;
 }) {
-  if (!tooltip) {
-    return <span>{value.toString()}</span>;
-  }
+  const serialisedValue = value.toString();
+  const fullString = <span>{serialisedValue}</span>;
 
-  const fullString = <span>{value}</span>;
+  if (!tooltip) {
+    return fullString;
+  }
 
   const trigger = (
     <span
@@ -31,8 +32,6 @@ function TextResult({
       {fullString}
     </span>
   );
-
-  const serialisedValue = value.toString();
 
   return (
     <Tooltip trigger={trigger}>

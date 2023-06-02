@@ -14,7 +14,7 @@ export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
   return (
     <div css={liveCodeWrapperStyles}>
       <div css={liveInputStyles}>{children}</div>
-      <div css={labelStyles}>
+      <div css={labelStyles} contentEditable="false">
         <span css={liveIconStyles}>
           {error ? <CodeError message={error.message} /> : <Bolt />}
         </span>
@@ -48,6 +48,7 @@ const labelStyles = css(p10Medium, {
   borderRadius: 4,
   alignItems: 'center',
   padding: 2,
+  cursor: 'default',
 });
 
 const liveIconStyles = css({
