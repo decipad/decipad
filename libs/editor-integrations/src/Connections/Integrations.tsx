@@ -1,21 +1,14 @@
-import { useTEditorRef, IntegrationTypes } from '@decipad/editor-types';
-import { insertNodes } from '@decipad/editor-utils';
+import { FC, useState } from 'react';
 import {
   ExecutionContext,
   TExecution,
-  useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
-import { FC, useEffect, useState } from 'react';
-import { findNode, setNodes } from '@udecode/plate';
-import { getNewIntegration } from '../utils';
 import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
-  const codeStore = useCodeConnectionStore();
-  const editor = useTEditorRef();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
     status: 'unset',
