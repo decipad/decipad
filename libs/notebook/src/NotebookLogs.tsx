@@ -76,10 +76,6 @@ const pushConsoleCall = (
   args: unknown[],
   createLogs: CreateLogsFn
 ) => {
-  if (!isFlagEnabled('SAVE_NOTEBOOK_LOGS')) {
-    return;
-  }
-
   const newEntries = args.map((arg) => ({
     content: stringify(arg),
     createdAt: new Date(),
@@ -95,6 +91,10 @@ const override = <F extends Fn>(
   name: string,
   createLogs: CreateLogsFn
 ): F => {
+  if (!isFlagEnabled('SAVE_NOTEBOOK_LOGS')) {
+    return fn;
+  }
+
   return ((...args) => {
     const [arg] = args;
     if (typeof arg !== 'string' || !arg.startsWith('Warning')) {
