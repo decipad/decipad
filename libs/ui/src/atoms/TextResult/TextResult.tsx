@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { characterLimitStyles } from '../../styles/results';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -11,7 +12,7 @@ function TextResult({
   tooltip: boolean;
 }) {
   if (!tooltip) {
-    return <span>{value}</span>;
+    return <span>{value.toString()}</span>;
   }
 
   const fullString = <span>{value}</span>;
@@ -31,7 +32,7 @@ function TextResult({
     </span>
   );
 
-  return <Tooltip trigger={trigger}>{value}</Tooltip>;
+  return <Tooltip trigger={trigger}>{value.toString()}</Tooltip>;
 }
 
 export default TextResult;
