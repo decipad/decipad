@@ -66,7 +66,7 @@ test.describe('Turn Into', () => {
     ).toContainText('false');
   });
 
-  /* eslint-disable-next-line jest/no-disabled-tests */
+  // eslint-disable-next-line playwright/no-skipped-test
   test.skip('Converts a Date Widget into a Code Line with proper syntax', async () => {
     await keyPress(page, 'ArrowDown');
     await createDateBelow(page, 'Input3');
