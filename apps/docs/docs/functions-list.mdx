@@ -371,9 +371,11 @@ This formula returns the number of elements in a list.
 
 **Syntax:** `max(Table.Column)`
 
-This formula returns the maximum value in a list or table column.
+This formula returns the maximum value in a list or table column. Also works with dates.
 
 **Example:** `max(Prices.Discount) `
+`min([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
+`min(Sales.Dates)`
 
 ---
 
@@ -381,9 +383,12 @@ This formula returns the maximum value in a list or table column.
 
 **Syntax:** `min(Table.Column)`
 
-This formula returns the minimum value in a list or table column.
+This formula returns the minimum value in a list or table column. Also works with dates.
 
 **Example:** `min(Prices.Discount) `
+
+- `max([date(2050-Jan-01), date(2025-Jun-01)])`
+- `max(Sales.Dates)`
 
 ---
 
@@ -490,76 +495,89 @@ Using these table formulas, you can efficiently manipulate and analyze data with
 
 ### Compound Rate
 
-**Syntax:** `compoundrate(Rate, Number of Periods)`
+:::tip
 
-The `compoundrate()` formula calculates the compound rate over a specified number of periods based on a constant rate.
+#### Syntax
 
-**Example:** `compoundrate(5%, 36 months)`
+`compoundrate(Rate, Number of Periods)`
+
+:::
+
+Calculates the compound rate over a specified number of periods based on a constant rate.
+
+:::note
+
+#### Example
+
+`compoundrate(5%, 36 months)`
+
+:::
 
 ---
 
 ### Future Value
 
-**Syntax:**
+:::tip
 
-- `futurevalue(Rate, Number of Periods, Initial Amount)`
-- `fv(Rate, Number of Periods, Initial Amount)`
+#### Syntax
 
-The `futurevalue()` formula calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.
+`futurevalue(Rate, Number of Periods, Initial Amount)`
 
-**Example:** `futurevalue(5%, 36 months, $50k)`
+:::
+
+Calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate. `fv()` is the compact format for readability.
+
+:::note
+
+#### Example
+
+`futurevalue(5%, 36 months, $50k)`
+
+:::
 
 ---
 
 ### Net Present Value
 
-**Syntax:**
+:::tip
 
-- `netpresentvalue(Discount Rate, Future Cashflows Column)`
-- `npv(Discount Rate, Future Cashflows Column)`
+#### Syntax
 
-The `netpresentvalue()` formula calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.
+`netpresentvalue(Discount Rate, Future Cashflows Column)`
 
-**Example:** `netpresentvalue(5%, Table.Column)`
+:::
+
+Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate. `npv()` is the compact format for readability.
+
+:::note
+
+#### Example
+
+`netpresentvalue(5%, Table.Column)`
+
+:::
 
 ---
 
 ### Payment Amounts
 
-**Syntax:**
+:::tip
 
-- `paymentamounts(Rate, Number of Periods, Amount)`
-- `pmt(Rate, Number of Periods, Amount)`
+#### Syntax
 
-The `paymentamounts()` formula calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate.
+`paymentamounts(Rate, Number of Periods, Amount)`
 
-**Example:** `paymentamounts(3%, 36 months, $10k)`
+:::
 
----
+Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. `pmt()` is the compact format for readability.
 
-### Youngest Date from a Column
+:::note
 
-**Syntax:** `max(Column)`
+#### Example
 
-The `max()` formula retrieves the youngest date from a column.
+`paymentamounts(3%, 36 months, $10k)`
 
-**Example:**
-
-- `max([date(2050-Jan-01), date(2025-Jun-01)])`
-- `max(Sales.Dates)`
-
----
-
-### Oldest Date from a Column
-
-**Syntax:** `min(Column)`
-
-The `min()` formula retrieves the oldest date from a column.
-
-**Example:**
-
-- `min([date(2050-Jan-01), date(2025-Jun-01)])`
-- `min(Sales.Dates)`
+:::
 
 ---
 
@@ -573,7 +591,7 @@ The `min()` formula retrieves the oldest date from a column.
 
 :::
 
-Check if a specific date is within a given range.
+Checks if a specific date is within a given range.
 
 :::note
 
