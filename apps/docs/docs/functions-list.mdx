@@ -32,7 +32,7 @@ import {
 
 :::
 
-Rounds a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`.
+Rounds a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()` or `roundup()`.
 
 :::note
 
@@ -316,79 +316,160 @@ This formula extracts the first element from a list.
 
 ### Last Column Value
 
-**Syntax:** `last(Table.Column)`
+:::tip
 
-This formula extracts the last element from a list.
+#### Syntax
 
-**Example:** `last(Flights.Seats)`
+`last(Table.Column)`
+
+:::
+
+Extracts the last element from a list.
+
+:::note
+
+#### Example
+
+`last(Flights.Seats)`
+
+:::
 
 ---
 
 ### Sort Table Rows
 
-**Syntax:** `sort(Table.Column)`
+:::tip
 
-This formula generates a new list that contains the elements of the source list sorted in ascending order.
+#### Syntax
 
-**Example:** `sort(Flight.Prices)`
+`sort(Table.Column)`
+
+:::
+
+Reorders a column in ascending order.
+
+:::note
+
+#### Example
+
+`sort(Flight.Prices)`
+
+:::
 
 ---
 
 ### Sort Table Rows by Column
 
-**Syntax:** `sortby(Table, Column)`
+:::tip
 
-The `sortby()` formula lets you reorder table rows based on a specific column.
+#### Syntax
 
-**Example:** `sortby(Prices, Prices.Discount)`
+`sortby(Table, Column)`
+
+:::
+
+Reorder table rows based on a specific column.
+
+:::note
+
+#### Example
+
+`sortby(Prices, Prices.Discount)`
+
+:::
 
 ---
 
 ### Reverse Table Rows Order
 
-**Syntax:** `reverse(Table)` or `reverse(Table.Column)`
+:::tip
 
-This formula reverses the order of table rows or the items in a column.
+#### Syntax
 
-**Example:**
+`reverse(Table)`
 
-- `reverse(Purchases)`
-- `everse(Purchases.Dates)`
+:::
+
+Reverses the order of rows. Also works with single columns: `reverse(Table.Column)`.
+
+:::note
+
+#### Example
+
+`reverse(Purchases)` <br/>
+`reverse(Purchases.Dates)`
+
+:::
 
 ---
 
 ### Column Size
 
-**Syntax:** `len(Table.Column)`
+:::tip
 
-This formula returns the number of elements in a list.
+#### Syntax
 
-**Example:** `len(Sales.Entries)`
+`len(Table.Column)`
+
+:::
+
+Returns the number of elements in a list.
+
+:::note
+
+#### Example
+
+`len(Sales.Entries)`
+
+:::
 
 ---
 
 ### Column Max Value
 
-**Syntax:** `max(Table.Column)`
+:::tip
 
-This formula returns the maximum value in a list or table column. Also works with dates.
+#### Syntax
 
-**Example:** `max(Prices.Discount) `
-`min([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
-`min(Sales.Dates)`
+`max(Table.Column)`
+
+:::
+
+Calculate the largest number from a column of numbers or the most recent date from a column of dates.
+
+:::note
+
+#### Example
+
+`max(Prices.Discount) ` <br/>
+`max([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
+`max(Sales.Dates)`
+
+:::
 
 ---
 
 ### Column Min Value
 
-**Syntax:** `min(Table.Column)`
+:::tip
 
-This formula returns the minimum value in a list or table column. Also works with dates.
+#### Syntax
 
-**Example:** `min(Prices.Discount) `
+`min(Table.Column)`
 
-- `max([date(2050-Jan-01), date(2025-Jun-01)])`
-- `max(Sales.Dates)`
+:::
+
+Calculate the smallest number from a column of numbers or the earliest date from a column of dates.
+
+:::note
+
+#### Example
+
+`min(Prices.Discount) ` <br/>
+`min([date(2050-Jan-01), date(2025-Jun-01)])` <br/>
+`min(Sales.Dates)`
+
+:::
 
 ---
 
