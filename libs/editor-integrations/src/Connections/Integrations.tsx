@@ -3,6 +3,7 @@ import { insertNodes } from '@decipad/editor-utils';
 import {
   ExecutionContext,
   TExecution,
+  useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
 import {
@@ -23,7 +24,7 @@ import {
   useMemo,
   useState,
 } from 'react';
-
+import { findNode, setNodes } from '@udecode/plate';
 import { Paperclip } from 'libs/ui/src/icons';
 import { getNewIntegration } from '../utils';
 import { Connection } from './Connection';
@@ -31,6 +32,7 @@ import { ResultPreview } from './ResultPreview';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
+  const codeStore = useCodeConnectionStore();
   const editor = useTEditorRef();
 
   const [info, onExecute] = useState<TExecution<boolean>>({
@@ -110,6 +112,29 @@ export const Integrations: FC = () => {
 
   useEffect(() => {
     if (store.createIntegration && store.connectionType && store.varName) {
+      if (store.existingIntegration) {
+        const integrationBlock = findNode(editor, {
+          match: { id: store.existingIntegration },
+        });
+
+        if (!integrationBlock) return;
+        const [, path] = integrationBlock;
+
+        // We were editing the integration
+        setNodes(
+          editor,
+          {
+            integrationType: {
+              code: codeStore.code,
+              latestResult: codeStore.latestResult,
+            },
+          },
+          { at: path }
+        );
+        console.log('Just set some stuff');
+        return;
+      }
+
       const newIntegration = getNewIntegration(
         store.connectionType,
         store.varName
@@ -118,7 +143,7 @@ export const Integrations: FC = () => {
       store.abort();
       onExecute({ status: 'unset' });
     }
-  }, [editor, store]);
+  }, [editor, store, codeStore]);
 
   const screen = useMemo(
     () => componentMap[store.stage],

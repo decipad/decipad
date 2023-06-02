@@ -37,24 +37,21 @@ export type DbOptions = {
   showQueryResults?: boolean;
 };
 
-const IntegrationSteps: Record<
-  ImportElementSource,
-  ['pick-integration', ...Array<Stage>]
-> = {
-  codeconnection: ['pick-integration', 'connect', 'map'],
-  decipad: ['pick-integration'],
-  gsheets: ['pick-integration'],
-  csv: ['pick-integration'],
-  json: ['pick-integration'],
-  arrow: ['pick-integration'],
-  sqlite: ['pick-integration'],
-  postgresql: ['pick-integration'],
-  mysql: ['pick-integration'],
-  oracledb: ['pick-integration'],
-  cockroachdb: ['pick-integration'],
-  redshift: ['pick-integration'],
-  mssql: ['pick-integration'],
-  mariadb: ['pick-integration'],
+const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
+  codeconnection: ['connect', 'map'],
+  decipad: [],
+  gsheets: [],
+  csv: [],
+  json: [],
+  arrow: [],
+  sqlite: [],
+  postgresql: [],
+  mysql: [],
+  oracledb: [],
+  cockroachdb: [],
+  redshift: [],
+  mssql: [],
+  mariadb: [],
 };
 
 export interface IntegrationStore {
@@ -94,6 +91,8 @@ export interface IntegrationStore {
 
   // Used when the user has confirmed they want to create integration
   createIntegration: boolean;
+  existingIntegration: string | undefined;
+  setExistingIntegration: (v: string | undefined) => void;
 }
 
 export type EasyExternalDataProps = {
@@ -213,6 +212,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       createIntegration: false,
       varName: 'Name',
       resultPreview: undefined,
+      existingIntegration: undefined,
     }));
 
     // Reset dependent stores.
@@ -220,6 +220,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   },
 
   createIntegration: false,
+  existingIntegration: undefined,
+  setExistingIntegration: (v) => set(() => ({ existingIntegration: v })),
 }));
 
 interface CodeConnectionStore {

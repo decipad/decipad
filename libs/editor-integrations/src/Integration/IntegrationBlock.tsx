@@ -6,7 +6,7 @@ import {
   PlateComponent,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { useComputer, useConnectionStore } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
   AnimatedIcon,
@@ -48,7 +48,7 @@ function getIntegrationComponent(
   }
 }
 
-type ContextActions = 'refresh';
+type ContextActions = 'refresh' | 'show-source';
 const IntegrationBlockContext = createContext<
   Subject<ContextActions> | undefined
 >(undefined);
@@ -77,7 +77,6 @@ export const IntegrationBlock: PlateComponent = ({
 
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
-  const { changeOpen } = useConnectionStore.getState();
 
   const [showData, setShowData] = useState(false);
 
@@ -105,8 +104,7 @@ export const IntegrationBlock: PlateComponent = ({
             <div contentEditable={false} css={controlStyles}>
               <div
                 onClick={() => {
-                  // fix me
-                  changeOpen(true);
+                  observable.current.next('show-source');
                   removeFocusFromAllBecauseSlate();
                 }}
               >
