@@ -18,20 +18,18 @@ import TOCInline from '@theme/TOCInline';
 
 ### Round a Number
 
-**Syntax:** `roundup(Number, [Precision])`
+**Syntax:**
 
-The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number.
+- `round(Number, [Precision])`
+- `roundup(Number, [Precision])` or `ceil(Number, [Precision])`
+- `rounddown(Number, [Precision])` or `floor(Number, [Precision])`
 
-**Example**
+The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`
 
-- `round(3.145)`
-- `roundup(3.145, 2)`
+**Example:**
 
-### Round a Number Up
-
----
-
-### Round a Number Down
+- `round(3.145)` returns `3`.
+- `roundup(3.145, 2)` return `3.15`.
 
 ---
 
@@ -41,13 +39,16 @@ The `round()` formula allows you to round a number to a specified number of deci
 
 The `sqrt()` formula calculates the square root of a given number.
 
-**Example:** `sqrt(9)` gives you the square root of 9, which is 3.
+**Example:** `sqrt(9)` returns the square root of 9, which is `3`.
 
 ---
 
 ### Get Absolute Number
 
-**Syntax:** `abs(Number)`
+**Syntax:**
+
+- `abs(Number)`
+- `abs(Table.Column)`
 
 The `abs()` formula returns the absolute value of a number, removing the negative sign if present.
 
@@ -67,6 +68,11 @@ Decipad supports trigonometric formulas for working with angles and triangles.
 
 These trigonometric formulas can be used to calculate distances or angles in various applications.
 
+**Example:**
+
+- `sin(2 rad)`
+- `sin(45 degrees)`
+
 ---
 
 ### Calculate Factorial
@@ -75,7 +81,7 @@ These trigonometric formulas can be used to calculate distances or angles in var
 
 The `factorial()` formula allows you to compute factorials, which are commonly used in probability calculations.
 
-**Example** `factorial(Number)`
+**Example:** `factorial(3)`
 
 ---
 
@@ -85,7 +91,27 @@ The `factorial()` formula allows you to compute factorials, which are commonly u
 
 The `ln()` formula calculates the natural logarithm of a given number.
 
-**Example** `ln(1)`
+**Example:** `ln(1)`
+
+---
+
+### Get Number Units
+
+**Syntax:** `getunit(Number)`
+
+This formulas removes the units from a number, allowing you to work with the numbers alone.
+
+**Example:** `stripunit(5$ per mug)` will return `5`.
+
+---
+
+### Remove Number Units
+
+**Syntax:** `stripunit(Number)`
+
+This formula retrieves the units used in a calculation, providing you with the unit information associated with the value.
+
+**Example:** `getunit(10$)` will return `$`.
 
 ---
 
@@ -98,6 +124,11 @@ The `ln()` formula calculates the natural logarithm of a given number.
 
 This formula calculates the sum of numbers in a list or table column.
 
+**Example:**
+
+- `sum(Prices)`
+- `sum(Sales.Prices)`
+
 ---
 
 ### Sum Rows that Meets Condition
@@ -105,6 +136,8 @@ This formula calculates the sum of numbers in a list or table column.
 **Syntax**: `sumif(Table.Column, Table Column Condition)`
 
 This formula calculates the sum of an entire column based on a specified condition.
+
+**Example:** `sumif(Sales.Prices, Sales.Discount > 10) `
 
 ---
 
@@ -117,6 +150,8 @@ This formula calculates the sum of an entire column based on a specified conditi
 
 This formula calculates the mean (average) of a list of numbers.
 
+**Example:** `average(Sales.Prices)`
+
 ---
 
 ### Calculate Column Average that Meets Condition
@@ -127,6 +162,8 @@ This formula calculates the mean (average) of a list of numbers.
 - `meanif(Table.Column, Table Column Condition)`
 
 This formula calculates the mean of a list of numbers based on a specified condition.
+
+**Example:** `average(Sales.Prices, Sales.Discount > 10) `
 
 ---
 
@@ -177,6 +214,10 @@ This formula extracts the last element from a list.
 This formula generates a new list that contains the elements of the source list sorted in ascending order.
 
 **Example:** `sort(Flight.Prices)`
+
+---
+
+### Sort Table Rows by Column
 
 **Syntax:** `sortby(Table, Column)`
 
@@ -309,7 +350,7 @@ The `filter()` formula enables you to extract specific values from a table based
 
 Using these table formulas, you can efficiently manipulate and analyze data within tables, making it easier to perform advanced operations and extract valuable insights.
 
-**Example** `filter(Prices, Prices.Discount > 20%)`
+**Example:** `filter(Prices, Prices.Discount > 20%)`
 
 ---
 
