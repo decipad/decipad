@@ -3,7 +3,6 @@ import { N } from '@decipad/number';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, p13Bold } from '../../primitives';
 import { characterLimitStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -47,18 +46,20 @@ export const NumberResult: FC<CodeResultProps<'number'>> = ({
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      <p>
-        <strong css={tooltipStrongStyles}>Number:</strong> {currencyPart}
-        {preciseString}
-      </p>
-      <p>
-        <strong css={tooltipStrongStyles}>Unit:</strong> {unitPart}
-      </p>
+      {unitPart ? (
+        <>
+          <p>
+            {currencyPart}
+            {preciseString}
+          </p>
+          <p css={css({ fontStyle: 'italic' })}>{unitPart}</p>
+        </>
+      ) : (
+        <p>
+          {currencyPart}
+          {preciseString}
+        </p>
+      )}
     </Tooltip>
   );
 };
-
-const tooltipStrongStyles = [
-  p13Bold,
-  css({ color: cssVar('backgroundColor') }),
-];
