@@ -29,6 +29,7 @@ import { Paperclip } from 'libs/ui/src/icons';
 import { getNewIntegration } from '../utils';
 import { Connection } from './Connection';
 import { ResultPreview } from './ResultPreview';
+import { IntegrationBlock } from 'libs/editor-types/src/integrations';
 
 export const Integrations: FC = () => {
   const store = useConnectionStore();
@@ -113,25 +114,28 @@ export const Integrations: FC = () => {
   useEffect(() => {
     if (store.createIntegration && store.connectionType && store.varName) {
       if (store.existingIntegration) {
-        const integrationBlock = findNode(editor, {
+        const integrationBlock = findNode<IntegrationBlock>(editor, {
+          at: [],
           match: { id: store.existingIntegration },
         });
 
         if (!integrationBlock) return;
-        const [, path] = integrationBlock;
+        const [node, path] = integrationBlock;
 
         // We were editing the integration
         setNodes(
           editor,
           {
+            ...node,
             integrationType: {
               code: codeStore.code,
               latestResult: codeStore.latestResult,
-            },
+              type: 'codeconnection',
+            } satisfies IntegrationBlock['integrationType'],
           },
           { at: path }
         );
-        console.log('Just set some stuff');
+        store.abort();
         return;
       }
 

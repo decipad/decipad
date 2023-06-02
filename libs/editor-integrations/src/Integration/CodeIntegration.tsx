@@ -27,7 +27,6 @@ export const CodeIntegration = function CodeIntegration({
   id,
   varName,
 }: CodeIntegrationProps) {
-  console.log(blockOptions);
   const computer = useComputer();
   const observable = useIntegrationContext();
 
