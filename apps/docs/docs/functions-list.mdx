@@ -14,47 +14,79 @@ import TOCInline from '@theme/TOCInline';
 <TOCInline toc={toc.filter((node) => node.level === 3)} minHeadingLevel={3} />
 -->
 
+import {
+  newNotebookBadge,
+  GridContainer,
+  Card,
+} from '@site/src/components/GalleryCards';
+
 ---
 
 ### Round a Number
 
-**Syntax:**
+:::tip
 
-- `round(Number, [Precision])`
-- `roundup(Number, [Precision])` or `ceil(Number, [Precision])`
-- `rounddown(Number, [Precision])` or `floor(Number, [Precision])`
+#### Syntax
 
-The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`
+`round(Number, [Precision])`
 
-**Example:**
+:::
 
-- `round(3.145)` returns `3`.
-- `roundup(3.145, 2)` return `3.15`.
+The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`.
+
+:::note
+
+#### Example
+
+`round(3.145)` returns `3`. <br/>
+`roundup(3.145, 2)` return `3.15`. <br/>
+
+:::
 
 ---
 
 ### Square Root
 
-**Syntax:** `sqrt(Number)`
+:::tip
+
+#### Syntax
+
+`sqrt(Number)`
+
+:::
 
 The `sqrt()` formula calculates the square root of a given number.
 
-**Example:** `sqrt(9)` returns the square root of 9, which is `3`.
+:::note
+
+#### Example
+
+`sqrt(9)` returns the square root of 9, which is `3`.
+
+:::
 
 ---
 
 ### Absolute Number
 
-**Syntax:**
+:::tip
 
-- `abs(Number)`
-- `abs(Table.Column)`
+#### Syntax
 
-The `abs()` formula returns the absolute value of a number, removing the negative sign if present.
+`abs(Number)` <br/>
+`abs(Table.Column)`
 
-**Example:** `abs(-20)` gives you the absolute value of -20, which is 20.
+:::
 
-You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
+The `abs()` formula returns the absolute value of a number, removing the negative sign if present. You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
+
+:::note
+
+#### Example
+
+`abs(-20)` gives you the absolute value of -20, which is 20.
+
+:::
 
 ---
 
@@ -329,6 +361,23 @@ This formula combines two tables into a new table.
 ### Reference Previous Values
 
 You can reference previous values within a table to perform calculations or comparisons.
+
+:::note
+
+#### Example
+
+`round(3.145)` returns `3`. <br/>
+`roundup(3.145, 2)` return `3.15`. <br/>
+
+<GridContainer>
+  <Card
+    title="Practical Demonstration Notebook"
+    notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
+    description="Interactive Demo that uses the previous function on tables."
+  />
+</GridContainer>
+
+:::
 
 ---
 
