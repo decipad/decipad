@@ -2,13 +2,13 @@
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
 import React, { ComponentProps, ReactNode, useState } from 'react';
-import { CodeError, TextAndIconButton } from '../../atoms';
-import { Chevron } from '../../icons';
+import { CodeError } from '../../atoms';
 import { StructuredInputLines } from '../../molecules';
 import { grey400 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { CodeResultProps } from '../../types';
 import { useResultInfo } from '../CodeLine/CodeLine';
+import { TableButton } from '../TableButton/TableButton';
 import {
   canGrabStyles,
   codeContainerStyles,
@@ -102,18 +102,22 @@ export const CodeLineStructured = ({
             <div
               css={[
                 inlineStyles,
-                { height: 24, width: 24, marginRight: 24 },
+                { padding: 0 },
+                {
+                  '> *': {
+                    paddingBottom: 0,
+                  },
+                },
                 hideOnPrint,
               ]}
               contentEditable={false}
             >
-              <TextAndIconButton
-                text={`${showExpanded ? 'Hide' : 'Show'} table`}
-                iconPosition="left"
-                onClick={() => setShowExpanded(!showExpanded)}
-              >
-                <Chevron type={showExpanded ? 'collapse' : 'expand'} />
-              </TextAndIconButton>
+              <TableButton
+                setState={setShowExpanded}
+                isInState={showExpanded}
+                captions={['Show data', 'Hide data']}
+                isExpandButton
+              />
             </div>
           )}
           <div
