@@ -16,6 +16,7 @@
     { "path": "../toast" },
     { "path": "../notebook-state" },
     { "path": "../editor-attachments" },
-    { "path": "../editor-stats" }
+    { "path": "../editor-stats" },
+    { "path": "../feature-flags" }
   ]
 }
