@@ -3,9 +3,11 @@ import {
   ELEMENT_INTEGRATION,
   ImportElementSourcePretty,
   IntegrationTypes,
+  MyElement,
   PlateComponent,
+  useTEditorRef,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
+import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
@@ -28,6 +30,8 @@ import {
 } from 'react';
 import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
+import { useNodePath } from '@decipad/editor-hooks';
+import { getPreviousNode } from '@udecode/plate';
 
 function getIntegrationComponent(
   id: string,
@@ -65,6 +69,10 @@ export const IntegrationBlock: PlateComponent = ({
   const observable = useRef(new Subject<ContextActions>());
   const [animated, setAnimated] = useState(false);
 
+  const editor = useTEditorRef();
+  const path = useNodePath(element);
+  const prevElement = getPreviousNode<MyElement>(editor, { at: path });
+
   const specificIntegration = useMemo(
     () =>
       getIntegrationComponent(
@@ -91,7 +99,12 @@ export const IntegrationBlock: PlateComponent = ({
 
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
-      <DraggableBlock {...attributes} element={element} blockKind="structured">
+      <DraggableBlock
+        {...attributes}
+        element={element}
+        blockKind="structured"
+        hasPreviousSibling={isStructuredElement(prevElement?.[0])}
+      >
         <div css={integrationBlockStyles}>
           <div css={css({ display: 'flex', alignItems: 'center' })}>
             <LiveCode
