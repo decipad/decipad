@@ -98,9 +98,7 @@ export const addColumn = (
         children: [{ text: columnName }],
       },
       {
-        at: position
-          ? [...tablePath, 1, position]
-          : [...tablePath, 1, columnCount],
+        at: [...tablePath, 1, position ? position : columnCount],
       }
     );
 
@@ -113,9 +111,7 @@ export const addColumn = (
           children: [{ text: '' }],
         },
         {
-          at: position
-            ? [...tablePath, rowIndex + 2, position]
-            : [...tablePath, rowIndex + 2, columnCount],
+          at: [...tablePath, rowIndex + 2, position ? position : columnCount],
         }
       );
     });
@@ -259,7 +255,7 @@ export const useTableActions = (
       if (!path) {
         return;
       }
-      
+
       withoutNormalizing(editor, () => {
         addColumn(editor, {
           tablePath: path,

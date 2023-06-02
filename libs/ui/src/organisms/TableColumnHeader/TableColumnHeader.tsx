@@ -47,8 +47,8 @@ type TableColumnHeaderProps = PropsWithChildren<
       isForImportedColumn?: boolean;
       attributes?: ElementAttributes;
       error?: string;
-      onAddColRight?: () => void;
-      onAddColLeft?: () => void;
+      onAddColRight: () => void;
+      onAddColLeft: () => void;
     }
 >;
 
