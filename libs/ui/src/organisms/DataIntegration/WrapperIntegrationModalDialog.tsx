@@ -137,25 +137,13 @@ export const WrapperIntegrationModalDialog: FC<
       <div css={allChildrenStyles(tabStage)}>{children}</div>
       {showTabs && (
         <div css={bottomBarStyles}>
-<<<<<<< HEAD
-          <div css={connectStyles} data-testid="integration-modal-continue">
-            <Button
-              type={'primary'}
-              disabled={!hasDataPreview}
-              onClick={insertIntoNotebook}
-            >
-              {tabStage === 'map' ? 'Insert' : 'Continue'}
-            </Button>
-          </div>
-          <div>
-            <Button type="secondary" onClick={onAbort}>
-              Back
-            </Button>
-          </div>
-=======
           {isEditing ? (
             <div css={connectStyles}>
-              <Button type={'primary'} onClick={insertIntoNotebook}>
+              <Button
+                type={'primary'}
+                onClick={insertIntoNotebook}
+                data-testid="integration-modal-continue"
+              >
                 Save
               </Button>
             </div>
@@ -177,7 +165,6 @@ export const WrapperIntegrationModalDialog: FC<
               </div>
             </>
           )}
->>>>>>> js-codeblock
         </div>
       )}
     </div>
