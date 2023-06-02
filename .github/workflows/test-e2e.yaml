@@ -45,6 +45,8 @@ jobs:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
         run: |
+          pwd
+          ls -la
           ./scripts/e2e.sh
           cd ../..
       - uses: actions/upload-artifact@v3
