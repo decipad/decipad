@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
@@ -108,7 +109,10 @@ export const MagicNumber = ({
           readOnly={readOnly}
         >
           {hasResult ? (
-            <span css={highlightStyles(isReference, readOnly)}>
+            <span
+              css={highlightStyles(isReference, readOnly)}
+              data-testid={`code-result:${String(result.value)}`}
+            >
               <CodeResult
                 tooltip={false}
                 variant="inline"

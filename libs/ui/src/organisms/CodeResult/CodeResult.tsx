@@ -1,4 +1,9 @@
-import { SerializedTypeKind, isColumn, isTable } from '@decipad/computer';
+import {
+  Result,
+  SerializedTypeKind,
+  isColumn,
+  isTable,
+} from '@decipad/computer';
 import { isDeciNumberInput } from '@decipad/number';
 import {
   ColumnResult,
@@ -13,12 +18,13 @@ import {
   BooleanResult,
   DateResult,
   DefaultFunctionResult,
+  FunctionResult,
   NumberResult,
   PendingResult,
 } from '../../atoms';
+import TextResult from '../../atoms/TextResult/TextResult';
 import { InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
-import TextResult from '../../atoms/TextResult/TextResult';
 
 // Simple result components
 
@@ -41,6 +47,19 @@ interface ResultMatcher {
 }
 // Lazy to avoid strange cyclic import bug
 const getResultMatchers = (): ResultMatcher[] => [
+  {
+    component: AnyResult,
+    match: ({ type, value }) =>
+      type.kind !== 'function' &&
+      (type.kind === 'anything' ||
+        type.kind === 'nothing' ||
+        (type.kind !== 'type-error' &&
+          (value == null || value === Result.Unknown))),
+  },
+  {
+    component: FunctionResult,
+    match: ({ type }) => type.kind === 'function',
+  },
   {
     component: NumberResult,
     match: ({ type, value }) =>
@@ -99,10 +118,6 @@ const getResultMatchers = (): ResultMatcher[] => [
   {
     component: PendingResult,
     match: ({ type }) => type.kind === 'pending',
-  },
-  {
-    component: AnyResult,
-    match: ({ type }) => type.kind === 'anything' || type.kind === 'nothing',
   },
 ];
 
