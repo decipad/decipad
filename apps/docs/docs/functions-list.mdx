@@ -32,7 +32,7 @@ import {
 
 :::
 
-The `round()` formula allows you to round a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`.
+Rounds a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()`or `roundup()`.
 
 :::note
 
@@ -55,7 +55,7 @@ The `round()` formula allows you to round a number to a specified number of deci
 
 :::
 
-The `sqrt()` formula calculates the square root of a given number.
+Calculates the square root of a given number.
 
 :::note
 
@@ -78,7 +78,7 @@ The `sqrt()` formula calculates the square root of a given number.
 
 :::
 
-The `abs()` formula returns the absolute value of a number, removing the negative sign if present. You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
+Returns the absolute value of a number, removing the negative sign if present. You can also use the `abs()` formula to obtain the absolute values from a column of numbers.
 
 :::note
 
@@ -90,99 +90,184 @@ The `abs()` formula returns the absolute value of a number, removing the negativ
 
 ---
 
-### Trigonometric Formulas
+### Trigonometric Functions
 
-Decipad supports trigonometric formulas for working with angles and triangles.
+:::tip
 
-- `sin()` / `asin()`: Compute the sine and inverse sine of an angle.
-- `cos()` / `acos()`: Compute the cosine and inverse cosine of an angle.
-- `tan()` / `atan()`: Compute the tangent and inverse tangent of an angle.
+#### Syntax
 
-These trigonometric formulas can be used to calculate distances or angles in various applications.
+`sin(Angle)` / `asin(Angle)`: Computes the sine and inverse sine of an angle. <br/>
+`cos(Angle)` / `acos(Angle)`: Computes the cosine and inverse cosine of an angle. <br/>
+`tan(Angle)` / `atan(Angle)`: Computes the tangent and inverse tangent of an angle.<br/>
 
-**Example:**
+:::
 
-- `sin(2 rad)`
-- `sin(45 degrees)`
+Trigonometric functions can be used to calculate distances or angles.
+
+:::note
+
+#### Example
+
+`sin(2 rad)` <br/>
+`sin(45 degrees)`
+
+:::
 
 ---
 
 ### Factorial
 
-**Syntax** `factorial(Number)`
+:::tip
 
-The `factorial()` formula allows you to compute factorials, which are commonly used in probability calculations.
+#### Syntax
 
-**Example:** `factorial(3)`
+`factorial(Number)`
+
+:::
+
+Computes factorials, which are commonly used in probability calculations.
+
+:::note
+
+#### Example
+
+`factorial(3)`
+
+:::
 
 ---
 
 ### Natural Logarithm
 
-**Syntax:** `ln(Number)`
+:::tip
 
-The `ln()` formula calculates the natural logarithm of a given number.
+#### Syntax
 
-**Example:** `ln(1)`
+`ln(Number)`
+
+:::
+
+Calculates the natural logarithm of a given number.
+
+:::note
+
+#### Example
+
+`ln(1)`
+
+:::
 
 ---
 
 ### Get Number Units
 
-**Syntax:** `getunit(Number)`
+:::tip
 
-This formulas removes the units from a number, allowing you to work with the numbers alone.
+#### Syntax
 
-**Example:** `stripunit(5$ per mug)` will return `5`.
+`getunit(Number)`
+
+:::
+
+Removes the units from a number, allowing you to work with the numbers alone.
+
+:::note
+
+#### Example
+
+`stripunit(5$ per mug)` will return `5`.
+
+:::
 
 ---
 
 ### Remove Number Units
 
-**Syntax:** `stripunit(Number)`
+:::tip
 
-This formula retrieves the units used in a calculation, providing you with the unit information associated with the value.
+#### Syntax
 
-**Example:** `getunit(10$)` will return `$`.
+`stripunit(Number)`
+
+:::
+
+Retrieves the units used in a calculation, providing you with the unit information associated with the value.
+
+:::note
+
+#### Example
+
+`getunit(10$)` will return `$`.
+
+:::
 
 ---
 
 ### Sum Rows
 
-**Syntax:**
+:::tip
 
-- `sum(Table.Column)`
-- `total(Table.Column)`
+#### Syntax
 
-This formula calculates the sum of numbers in a list or table column.
+`sum(Table.Column)` <br/>
+`total(Table.Column)`
 
-**Example:**
+:::
 
-- `sum(Prices)`
-- `sum(Sales.Prices)`
+Calculates the sum of numbers in a list or table column.
+
+:::note
+
+#### Example
+
+`sum(Prices)` <br/>
+`sum(Sales.Prices)`
+
+:::
 
 ---
 
 ### Sum Rows that Meet a Condition
 
-**Syntax**: `sumif(Table.Column, Table Column Condition)`
+:::tip
 
-This formula calculates the sum of an entire column based on a specified condition.
+#### Syntax
 
-**Example:** `sumif(Sales.Prices, Sales.Discount > 10) `
+`sumif(Table.Column, Table Column Condition)`
+
+:::
+
+Calculates the sum of an entire column based on a specified condition.
+
+:::note
+
+#### Example
+
+`sumif(Sales.Prices, Sales.Discount > 10) `
+
+:::
 
 ---
 
 ### Column Average
 
-**Syntax:**
+:::tip
 
-- `average(Table.Column)` / `avg(Table.Column)`
-- `mean(Table.Column)`
+#### Syntax
 
-This formula calculates the mean (average) of a list of numbers.
+`average(Table.Column)`
 
-**Example:** `average(Sales.Prices)`
+:::
+
+Calculate the mean (average) of a list of numbers using alternative syntaxes for improved readability: `avg()` and `mean()`.
+
+:::note
+
+#### Example
+
+`average(Sales.Prices)`
+
+:::
 
 ---
 
