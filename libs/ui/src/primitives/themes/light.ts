@@ -174,8 +174,11 @@ export const theme: CssVariables = {
 
   selectionColor: grey300.hex,
 
-  structuredCalculationVariableColor: teal200.hex,
-  structuredCalculationSimpleColor: brand400.hex,
+  bubbleFormulaColor: teal200.hex,
+  bubbleBackgroundColor: teal600.hex,
+
+  bubbleFormulaTextColor: grey600.hex,
+  bubbleTextColor: white.hex,
 
   magicNumberTextColor: teal600.hex,
 

@@ -111,8 +111,10 @@ export interface CssVariables {
   readonly variableHighlightTextColor: Property.Color;
   readonly variableHighlightColor: Property.Color;
 
-  readonly structuredCalculationSimpleColor: Property.Color;
-  readonly structuredCalculationVariableColor: Property.Color;
+  readonly bubbleBackgroundColor: Property.Color;
+  readonly bubbleFormulaColor: Property.Color;
+  readonly bubbleTextColor: Property.Color;
+  readonly bubbleFormulaTextColor: Property.Color;
 
   //
   // UI

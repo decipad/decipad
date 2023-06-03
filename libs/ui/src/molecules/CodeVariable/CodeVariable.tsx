@@ -111,8 +111,8 @@ export const CodeVariable = ({
 };
 
 const labelStyles = css({
-  color: cssVar('tableFocusColor'),
-  backgroundColor: cssVar('tableSelectionBackgroundColor'),
+  color: cssVar('bubbleFormulaTextColor'),
+  backgroundColor: cssVar('bubbleFormulaColor'),
   borderRadius: 4,
   padding: 2,
   marginLeft: 4,
@@ -120,12 +120,9 @@ const labelStyles = css({
 
 const liveIconStyles = css({
   svg: {
-    ...setCssVar('currentTextColor', cssVar('tableFocusColor')),
-    ...setCssVar(
-      'iconBackgroundColor',
-      cssVar('tableSelectionBackgroundColor')
-    ),
-    ...setCssVar('backgroundColor', cssVar('tableSelectionBackgroundColor')),
+    ...setCssVar('currentTextColor', cssVar('bubbleFormulaTextColor')),
+    ...setCssVar('iconBackgroundColor', cssVar('bubbleFormulaColor')),
+    ...setCssVar('backgroundColor', cssVar('bubbleFormulaColor')),
   },
 });
 
