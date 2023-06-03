@@ -21,7 +21,7 @@ const randomNumber = (max = 100_000) => BigInt(Math.floor(Math.random() * max));
 const randomDeciNumber = () => N(randomNumber(), randomNumber());
 
 // eslint-disable-next-line jest/no-disabled-tests
-describe.skip('numbers performance', () => {
+describe('numbers performance', () => {
   beforeAll(() => {
     jest.retryTimes(RETRIES);
   });
