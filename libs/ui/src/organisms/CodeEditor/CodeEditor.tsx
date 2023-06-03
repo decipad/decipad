@@ -97,18 +97,23 @@ export const CodeEditor: FC<CodeEditorProps> = ({
 
       <div css={mainStyles(log.length > 0)}>
         <CodeMirror
-          value={code}
+          data-testid="code-mirror"
+          value={process.env.NODE_ENV || process.env.CI ? '' : code}
           height={`${
             log.length > 0 ? editorHeight : editorHeight + logDetailHeight
           }px`}
           extensions={[javascript()]}
           onChange={handleCode}
           theme={theme}
-          basicSetup={{
-            autocompletion: false,
-            highlightActiveLineGutter: false,
-            highlightActiveLine: false,
-          }}
+          basicSetup={
+            process.env.NODE_ENV || process.env.CI
+              ? false
+              : {
+                  autocompletion: false,
+                  highlightActiveLineGutter: false,
+                  highlightActiveLine: false,
+                }
+          }
         />
         {log.length > 0 && (
           <div css={outputWrapperStyles}>
@@ -150,8 +155,13 @@ export const CodeEditor: FC<CodeEditorProps> = ({
                 )}
                 {logEntry.status === 'success' && (
                   <>
-                    <span css={successExecutionStyles}>&#9989;</span> Code
-                    successfully run!
+                    <span
+                      css={successExecutionStyles}
+                      data-testid="code-successfully-run"
+                    >
+                      &#9989;
+                    </span>{' '}
+                    Code successfully run!
                   </>
                 )}
                 {logEntry.status === 'warning' && (

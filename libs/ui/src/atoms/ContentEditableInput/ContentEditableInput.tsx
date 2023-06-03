@@ -43,7 +43,11 @@ export const ContentEditableInput = ({
   );
 
   return (
-    <div contentEditable={false} css={containerStyles}>
+    <div
+      contentEditable={false}
+      css={containerStyles}
+      data-testid={'result-preview-input'}
+    >
       <Slate editor={editor} value={initialValue}>
         <Editable onKeyDown={handleKeyDown} />
       </Slate>

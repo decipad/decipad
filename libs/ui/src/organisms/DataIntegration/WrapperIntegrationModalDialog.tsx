@@ -150,6 +150,7 @@ export const WrapperIntegrationModalDialog: FC<
                   type={'primary'}
                   disabled={!hasDataPreview}
                   onClick={insertIntoNotebook}
+                  testId={'integration-modal-continue'}
                 >
                   {tabStage === 'map' ? 'Insert' : 'Continue'}
                 </Button>

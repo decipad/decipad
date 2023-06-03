@@ -48,6 +48,7 @@ export const TextAndIconButton = ({
 
   const textElement = (
     <span
+      data-testid={`text-icon-button:${text}`}
       css={[
         buttonTextStyles(size, notSelectedLook),
         notSelectedLook && { color: cssVar('weakerTextColor') },
