@@ -132,8 +132,6 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
     [groups]
   );
 
-  console.log(splitGroups);
-
   // Handles keyboard selection of items (up and down), as well as
   // Enter press when user is adding new option
   const onKeyDown = useCallback(
