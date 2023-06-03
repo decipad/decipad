@@ -4,7 +4,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ReactNode, useMemo } from 'react';
 import { CodeVariableTooltip } from '..';
-import { Loading, TableSmall } from '../../icons';
+import { List, Loading } from '../../icons';
 import { cssVar, setCssVar } from '../../primitives';
 import { codeBlock, results } from '../../styles';
 import { getTypeIcon } from '../../utils';
@@ -68,18 +68,20 @@ export const CodeVariable = ({
               type && typeStyles,
               variableScope === 'local' && localVarStyles,
               isSelected && selectedStyles,
+              isColumn && columnStyles,
+              isSelected && isColumn && isSelectedColumnStyles,
             ]
       }
     >
       {isColumn ? (
-        <span css={{ marginRight: -4, whiteSpace: 'nowrap' }}>
-          {lazyChildren}
+        <span css={{ marginLeft: -4, whiteSpace: 'nowrap' }}>
           <span css={labelStyles} contentEditable="false">
             <span css={[liveIconStyles, iconStyles]}>
-              <TableSmall />
+              <List />
             </span>
             <span css={liveSpanStyles}>{tableName}</span>
           </span>
+          {lazyChildren}
         </span>
       ) : (
         <>
@@ -111,23 +113,26 @@ export const CodeVariable = ({
 };
 
 const labelStyles = css({
-  color: cssVar('bubbleFormulaTextColor'),
-  backgroundColor: cssVar('bubbleFormulaColor'),
-  borderRadius: 4,
-  padding: 2,
-  marginLeft: 4,
+  marginTop: -4,
+  paddingTop: 4,
+  marginBottom: -8,
+  paddingBottom: 8,
+  borderRight: `1px solid ${cssVar('backgroundColor')}`,
+  padding: 'auto',
+  marginRight: 4,
+  paddingRight: 4,
 });
 
 const liveIconStyles = css({
   svg: {
-    ...setCssVar('currentTextColor', cssVar('bubbleFormulaTextColor')),
-    ...setCssVar('iconBackgroundColor', cssVar('bubbleFormulaColor')),
-    ...setCssVar('backgroundColor', cssVar('bubbleFormulaColor')),
+    ...setCssVar('currentTextColor', cssVar('bubbleColumnTextColor')),
+    ...setCssVar('strongTextColor', cssVar('bubbleColumnTextColor')),
+    ...setCssVar('iconBackgroundColor', cssVar('bubbleColumnColor')),
   },
 });
 
 const liveSpanStyles = css({
-  paddingRight: 2,
+  paddingLeft: 4,
 });
 
 const localVarStyles = css({
@@ -139,18 +144,31 @@ const iconStyles = css({
   verticalAlign: 'text-top',
   height: '16px',
   width: '16px',
-  marginRight: '4px',
+  marginRight: 4,
 });
 
 const typeStyles = css({
   borderWidth: '1px',
   borderStyle: 'solid',
-  borderColor: cssVar('weakerTextColor'),
-  color: cssVar('weakTextColor'),
-  backgroundColor: cssVar('backgroundColor'),
+  borderColor: cssVar('bubbleTableFormulaTextColor'),
+  color: cssVar('bubbleTableFormulaTextColor'),
+  backgroundColor: cssVar('bubbleTableFormulaColor'),
+  svg: {
+    ...setCssVar('normalTextColor', cssVar('bubbleTableFormulaTextColor')),
+  },
 });
 
 const selectedStyles = css({
   backgroundColor: cssVar('bubbleBackground'),
   color: cssVar('bubbleColor'),
+});
+
+const columnStyles = css({
+  color: cssVar('bubbleColumnTextColor'),
+  backgroundColor: cssVar('bubbleColumnColor'),
+});
+
+const isSelectedColumnStyles = css({
+  color: cssVar('bubbleColumnTextSelectedColor'),
+  backgroundColor: cssVar('bubbleColumnSelectedColor'),
 });
