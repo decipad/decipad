@@ -71,6 +71,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   }, [isDarkMode]);
 
   const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
+  const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
   return (
     <>
@@ -98,7 +99,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       <div css={mainStyles(log.length > 0)}>
         <CodeMirror
           data-testid="code-mirror"
-          value={process.env.NODE_ENV || process.env.CI ? '' : code}
+          value={isE2E ? '' : code}
           height={`${
             log.length > 0 ? editorHeight : editorHeight + logDetailHeight
           }px`}
@@ -106,7 +107,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
           onChange={handleCode}
           theme={theme}
           basicSetup={
-            process.env.NODE_ENV || process.env.CI
+            isE2E
               ? false
               : {
                   autocompletion: false,
