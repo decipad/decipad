@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { TableCellType } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { noop } from 'lodash';
 import { ReactNode, useMemo } from 'react';
 import { CodeVariableTooltip } from '..';
-import { TableSmall } from '../../icons';
+import { Loading, TableSmall } from '../../icons';
 import { cssVar, setCssVar } from '../../primitives';
-import { codeBlock } from '../../styles';
+import { codeBlock, results } from '../../styles';
 import { getTypeIcon } from '../../utils';
 
 interface CodeVariableProps {
@@ -21,6 +21,7 @@ interface CodeVariableProps {
   readonly variableMissing?: boolean;
   readonly tableName?: string;
   readonly columnName?: string;
+  readonly isInitialized?: boolean;
   onGoToDefinition?: () => void;
 }
 
@@ -34,6 +35,7 @@ export const CodeVariable = ({
   type,
   variableScope = 'global',
   variableMissing = false,
+  isInitialized = true,
   defBlockId,
   onGoToDefinition,
   isSelected = false,
@@ -43,9 +45,21 @@ export const CodeVariable = ({
   const isColumn = !!(tableName && columnName);
 
   const Icon = useMemo(() => type && getTypeIcon(type), [type]);
+
+  const lazyChildren =
+    isInitialized || children ? (
+      children
+    ) : (
+      <span
+        css={[results.resultLoadingIconStyles, { verticalAlign: 'middle' }]}
+      >
+        <Loading />
+      </span>
+    );
+
   const decoration = (
     <span
-      onClick={onClick}
+      onClick={isInitialized ? onClick : noop}
       css={
         variableMissing
           ? null
@@ -59,7 +73,7 @@ export const CodeVariable = ({
     >
       {isColumn ? (
         <span css={{ marginRight: -4, whiteSpace: 'nowrap' }}>
-          {children}
+          {lazyChildren}
           <span css={labelStyles} contentEditable="false">
             <span css={[liveIconStyles, iconStyles]}>
               <TableSmall />
@@ -69,12 +83,12 @@ export const CodeVariable = ({
         </span>
       ) : (
         <>
-          {Icon && (
+          {isInitialized && Icon && (
             <span css={iconStyles} contentEditable={false}>
               <Icon />
             </span>
           )}
-          {children}
+          {lazyChildren}
         </>
       )}
     </span>

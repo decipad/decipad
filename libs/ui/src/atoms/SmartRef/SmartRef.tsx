@@ -48,17 +48,17 @@ export const SmartRef: FC<SmartRefProps> = ({
       contentEditable={false}
       data-testid="smart-ref"
     >
-      {symbolName && (
-        <CodeVariable
-          defBlockId={defBlockId}
-          isSelected={isSelected}
-          tableName={tableName} // maybe undefined
-          columnName={columnName} // maybe undefined
-          provideVariableDefLink
-        >
-          {columnName || symbolName}
-        </CodeVariable>
-      )}
+      <CodeVariable
+        defBlockId={defBlockId}
+        isSelected={isSelected}
+        provideVariableDefLink
+        tableName={tableName} // maybe undefined
+        columnName={columnName} // maybe undefined
+        isInitialized={isInitialized}
+      >
+        {columnName || symbolName}
+      </CodeVariable>
+
       {isInitialized && errorMessage && (
         <CodeError message={errorMessage} url="/docs/" />
       )}
