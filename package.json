@@ -303,6 +303,7 @@
     "@storybook/manager-webpack5": "6.5.16",
     "@storybook/mdx2-csf": "0.0.3",
     "@storybook/theming": "6.5.12",
+    "@storybook/addon-storyshots": "7.0.18",
     "@svgr/webpack": "6.5.0",
     "@testing-library/jest-dom": "5.16.5",
     "@testing-library/react": "13.4.0",
