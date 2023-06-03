@@ -19,7 +19,7 @@ export const ContentEditableInput = ({
     {
       type: 'paragraph',
       children: [{ text: value }],
-    },
+    } as Descendant,
   ];
 
   const handleOnChange = useCallback(

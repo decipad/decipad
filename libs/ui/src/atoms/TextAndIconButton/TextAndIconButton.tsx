@@ -2,14 +2,14 @@
 import { AnimatedIcon } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useEffect, useState } from 'react';
 import { Refresh } from '../../icons';
 import { black, cssVar, p13Medium, transparency } from '../../primitives';
 import { Anchor, TextChildren } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 type IconButtonProps = {
-  readonly text: TextChildren;
+  readonly text?: TextChildren;
   readonly children?: ReactNode;
   readonly color?:
     | 'default'
@@ -30,7 +30,7 @@ type IconButtonProps = {
 
 export const TextAndIconButton = ({
   children,
-  text,
+  text = '',
   href,
   color,
   onClick,
@@ -46,6 +46,8 @@ export const TextAndIconButton = ({
   const [currentColor, setCurrentColor] = useState(color);
   const [currentIcon, setCurrentIcon] = useState(children);
 
+  useEffect(() => setCurrentIcon(children), [children]);
+
   const textElement = (
     <span
       data-testid={`text-icon-button:${text}`}
@@ -57,6 +59,7 @@ export const TextAndIconButton = ({
       {text}
     </span>
   );
+
   const iconElement = currentIcon && (
     <AnimatedIcon icon={currentIcon} animated={animated} size={size} />
   );
@@ -228,13 +231,3 @@ const brandBackgroundStyles = (disabled: boolean) =>
       ),
     },
   });
-
-const iconStyles = (size: 'fit' | 'normal') =>
-  css([
-    {
-      width: '12px',
-    },
-    size === 'normal' && {
-      width: '16px',
-    },
-  ]);
