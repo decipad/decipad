@@ -75,7 +75,7 @@ export const CodeLineStructured = ({
           color: grey400.rgb,
           display: 'inline',
           lineHeight: '24px',
-          paddingLeft: '4px',
+          paddingRight: '4px',
           userSelect: 'none',
         }}
       >
@@ -92,13 +92,14 @@ export const CodeLineStructured = ({
       >
         <code contentEditable={!readOnly} css={variableNameContainerStyles}>
           {variableNameChild}
-          {getEquals()}
+
           <div
             css={css({
               display: 'inline',
               lineHeight: '24px',
             })}
           >
+            {getEquals()}
             {codeChild}
             {unitPicker}
           </div>
