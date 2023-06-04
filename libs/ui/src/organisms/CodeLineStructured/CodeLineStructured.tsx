@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
+import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useState } from 'react';
 import { CodeError } from '../../atoms';
 import { StructuredInputLines } from '../../molecules';
@@ -92,6 +93,15 @@ export const CodeLineStructured = ({
         <code contentEditable={!readOnly} css={variableNameContainerStyles}>
           {variableNameChild}
           {getEquals()}
+          <div
+            css={css({
+              display: 'inline',
+              lineHeight: '24px',
+            })}
+          >
+            {codeChild}
+            {unitPicker}
+          </div>
         </code>
         <code
           data-testid="codeline-code"
@@ -141,8 +151,6 @@ export const CodeLineStructured = ({
           >
             {inline}
           </div>
-          {codeChild}
-          {unitPicker}
         </code>
       </div>
       {showExpanded && <div css={showExpanded}>{expanded}</div>}

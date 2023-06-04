@@ -9,6 +9,7 @@ import {
   wiggle,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
+import { slimBlockWidth } from '../../styles/editor-layout';
 
 const { lineHeight } = codeBlock;
 
@@ -43,6 +44,9 @@ export const variableNameContainerStyles = css({
   display: 'inline-flex',
   padding: '4px 6px 4px 0',
   flexShrink: '0',
+  maxWidth: slimBlockWidth - 175, // block minus the result max size
+  flexWrap: 'wrap',
+  gap: 4,
 });
 
 export const codeContainerStyles = css(code, {

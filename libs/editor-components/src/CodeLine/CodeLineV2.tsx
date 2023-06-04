@@ -4,6 +4,7 @@ import type {
   Result,
   SimpleValue,
 } from '@decipad/computer';
+import { useEnsureValidVariableName, useNodeText } from '@decipad/editor-hooks';
 import {
   CodeLineV2Element,
   DisplayElement,
@@ -22,7 +23,6 @@ import {
   insertNodes,
   isStructuredElement,
 } from '@decipad/editor-utils';
-import { useEnsureValidVariableName, useNodeText } from '@decipad/editor-hooks';
 import {
   useComputer,
   useEditorTeleportContext,
@@ -36,6 +36,11 @@ import {
   Tooltip,
 } from '@decipad/ui';
 import {
+  focusMouseEventLocation,
+  shouldResetContentEditable,
+} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
+import { css } from '@emotion/react';
+import {
   findNodePath,
   getNodeString,
   getPreviousNode,
@@ -45,8 +50,8 @@ import {
 import { nanoid } from 'nanoid';
 import {
   Children,
-  createContext,
   MouseEvent,
+  createContext,
   useCallback,
   useContext,
   useEffect,
@@ -54,22 +59,16 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
-import { css } from '@emotion/react';
-import {
-  focusMouseEventLocation,
-  shouldResetContentEditable,
-} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
 import { DraggableBlock } from '../block-management';
-import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { CodeLineTeleport } from './CodeLineTeleport';
+import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 import { getSyntaxError } from './getSyntaxError';
 import { onDragStartInlineResult } from './onDragStartInlineResult';
 import { onDragStartTableCellResult } from './onDragStartTableCellResult';
+import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
 import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
-import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
-import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -316,27 +315,22 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
           data-testid="codeline-varname"
           spellCheck={false}
         >
-          <BlockLengthSynchronizationReceiver
-            syncGroupName="variableNameColumn"
-            topLevelBlockId={varResult?.id}
+          <CodeVariableDefinition
+            empty={empty}
+            type={
+              varResult?.type === 'identified-error'
+                ? { kind: 'number', unit: null }
+                : varResult?.result.type
+            }
+            isValue={simpleValue != null}
+            contentEditable={contentEditable}
+            readOnly={isReadOnly}
+            onClick={handleCodeVariableDefinitionClick}
+            onDragStartInlineResult={handleDragStartInlineResult}
           >
-            <CodeVariableDefinition
-              empty={empty}
-              type={
-                varResult?.type === 'identified-error'
-                  ? { kind: 'number', unit: null }
-                  : varResult?.result.type
-              }
-              isValue={simpleValue != null}
-              contentEditable={contentEditable}
-              readOnly={isReadOnly}
-              onClick={handleCodeVariableDefinitionClick}
-              onDragStartInlineResult={handleDragStartInlineResult}
-            >
-              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
-              {props.children}
-            </CodeVariableDefinition>
-          </BlockLengthSynchronizationReceiver>
+            <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
+            {props.children}
+          </CodeVariableDefinition>
         </span>
       }
       open={errorMessage != null}

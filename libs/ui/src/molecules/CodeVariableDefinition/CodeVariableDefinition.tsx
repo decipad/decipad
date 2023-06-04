@@ -3,6 +3,15 @@ import { SerializedType } from '@decipad/computer';
 import { CellValueType, MyEditor } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import {
+  TElement,
+  eventEditorSelectors,
+  findEventRange,
+  findNodePath,
+  focusEditor,
+  getStartPoint,
+  someNode,
+} from '@udecode/plate';
+import {
   HTMLAttributes,
   MouseEvent,
   MouseEventHandler,
@@ -10,20 +19,11 @@ import {
   useMemo,
   useState,
 } from 'react';
-import {
-  eventEditorSelectors,
-  findEventRange,
-  findNodePath,
-  focusEditor,
-  getStartPoint,
-  someNode,
-  TElement,
-} from '@udecode/plate';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
 import { cssVar } from '../../primitives';
 import { codeBlock } from '../../styles';
-import { hideOnPrint } from '../../styles/editor-layout';
+import { hideOnPrint, slimBlockWidth } from '../../styles/editor-layout';
 import { getTypeIcon } from '../../utils';
 
 const varStyles = (type: 'simple' | 'formula') =>
@@ -37,7 +37,7 @@ const varStyles = (type: 'simple' | 'formula') =>
     display: 'flex',
     alignItems: 'center',
     overflowWrap: 'anywhere',
-    maxWidth: '174px',
+    maxWidth: slimBlockWidth - 175, // block minus max result
     wordBreak: 'break-word',
     whiteSpace: 'normal',
     '@media print': {
