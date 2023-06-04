@@ -1,4 +1,5 @@
 import { DraggableBlock } from '@decipad/editor-components';
+import { useNodePath } from '@decipad/editor-hooks';
 import {
   ELEMENT_INTEGRATION,
   ImportElementSourcePretty,
@@ -18,6 +19,7 @@ import {
   p12Medium,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
+import { getPreviousNode } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
 import {
@@ -30,8 +32,6 @@ import {
 } from 'react';
 import { Subject } from 'rxjs';
 import { CodeIntegration } from './CodeIntegration';
-import { useNodePath } from '@decipad/editor-hooks';
-import { getPreviousNode } from '@udecode/plate';
 
 function getIntegrationComponent(
   id: string,
@@ -102,7 +102,7 @@ export const IntegrationBlock: PlateComponent = ({
       <DraggableBlock
         {...attributes}
         element={element}
-        blockKind="structured"
+        blockKind="live"
         hasPreviousSibling={isStructuredElement(prevElement?.[0])}
       >
         <div css={integrationBlockStyles}>
