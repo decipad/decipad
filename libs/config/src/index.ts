@@ -15,6 +15,14 @@ function valueOrDefault(
 }
 
 export const codePlaceholders = [
+  `// Convert currency
+  const from = 'ILS';
+  const to = 'GBP';
+  const result = await fetch(\`https://api.exchangerate-api.com/v4/latest/\${from}\`);
+  const data = await result.json();
+  const fxRate = data.rates[to];
+  return fxRate;
+  `,
   `// list 20 pokemons
 const res = await fetch('https://pokeapi.co/api/v2/pokemon?limit=20');
 const data = await res.json();
