@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CodeVariable } from '../../molecules';
@@ -9,6 +10,7 @@ type SmartRefProps = {
   readonly defBlockId?: string;
   readonly errorMessage?: string;
   readonly isSelected?: boolean;
+  readonly isInitialized?: boolean;
   readonly hasPreviousContent?: boolean;
   readonly hasNextContent?: boolean;
 };
@@ -34,6 +36,7 @@ export const SmartRef: FC<SmartRefProps> = ({
   defBlockId,
   errorMessage,
   isSelected,
+  isInitialized = false,
   hasPreviousContent,
   hasNextContent,
 }: SmartRefProps) => {
@@ -43,16 +46,18 @@ export const SmartRef: FC<SmartRefProps> = ({
       contentEditable={false}
       data-testid="smart-ref"
     >
-      {symbolName && (
-        <CodeVariable
-          defBlockId={defBlockId}
-          isSelected={isSelected}
-          provideVariableDefLink
-        >
-          {symbolName}
-        </CodeVariable>
+      <CodeVariable
+        defBlockId={defBlockId}
+        isSelected={isSelected}
+        provideVariableDefLink
+        isInitialized={isInitialized}
+      >
+        {symbolName}
+      </CodeVariable>
+
+      {isInitialized && errorMessage && (
+        <CodeError message={errorMessage} url="/docs/" />
       )}
-      {errorMessage && <CodeError message={errorMessage} url="/docs" />}
     </span>
   );
 };

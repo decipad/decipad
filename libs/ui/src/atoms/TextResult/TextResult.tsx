@@ -1,5 +1,6 @@
-import { Tooltip } from '../Tooltip/Tooltip';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { characterLimitStyles } from '../../styles/results';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 function TextResult({
   value,
@@ -11,21 +12,27 @@ function TextResult({
   tooltip: boolean;
 }) {
   if (!tooltip) {
-    return <span>{value}</span>;
+    return <span>{value.toString()}</span>;
   }
+
+  const fullString = <span>{value}</span>;
 
   const trigger = (
     <span
-      css={[
-        characterLimitStyles,
-        variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
-      ]}
+      data-testid={`text-result:${value}`}
+      data-highlight-changes
+      css={
+        tooltip && [
+          characterLimitStyles,
+          variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
+        ]
+      }
     >
-      {value}
+      {fullString}
     </span>
   );
 
-  return <Tooltip trigger={trigger}>{value}</Tooltip>;
+  return <Tooltip trigger={trigger}>{value.toString()}</Tooltip>;
 }
 
 export default TextResult;

@@ -7,9 +7,6 @@ export const availableFlags = [
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
   'EXPR_REFS',
-  'COLOR_SIDEBAR',
-  'DASHBOARD_STATUS',
-  'DASHBOARD_SEARCH',
   'WORKSPACE_MEMBERS',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
@@ -25,6 +22,9 @@ export const availableFlags = [
 
   // The pop up modal that allows users to create connections and queries.
   'INTEGRATIONS_MODEL_DIALOG',
+
+  // show computer stats when clicking Alt-Shift-s
+  'COMPUTER_STATS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
