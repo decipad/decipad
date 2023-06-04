@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
+import { Tooltip } from '..';
 import { Bolt } from '../../icons';
 import { cssVar, p10Medium, p12Medium, setCssVar } from '../../primitives';
 import { CodeError } from '../CodeError/CodeError';
@@ -11,12 +12,25 @@ type LiveCodeProps = {
 };
 
 export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
+  const nonErrorTooltip = (
+    <Tooltip
+      hoverOnly
+      trigger={
+        // eslint-disable-next-line decipad/css-prop-named-variable
+        <span css={{ cursor: 'pointer' }}>
+          <Bolt />
+        </span>
+      }
+    >
+      <p>Live code result</p>
+    </Tooltip>
+  );
   return (
     <div css={liveCodeWrapperStyles}>
       <div css={liveInputStyles}>{children}</div>
       <div css={labelStyles} contentEditable="false">
         <span css={liveIconStyles}>
-          {error ? <CodeError message={error.message} /> : <Bolt />}
+          {error ? <CodeError message={error.message} /> : nonErrorTooltip}
         </span>
         <span css={liveSpanStyles}>{text || 'LIVE CODE'}</span>
       </div>
@@ -49,6 +63,7 @@ const labelStyles = css(p10Medium, {
   alignItems: 'center',
   padding: 2,
   cursor: 'default',
+  gap: 1,
 });
 
 const liveIconStyles = css({
@@ -57,6 +72,13 @@ const liveIconStyles = css({
     ...setCssVar('iconBackgroundColor', cssVar('liveDataWeakBackgroundColor')),
     height: 16,
     width: 16,
+  },
+  ':hover': {
+    backgroundColor: cssVar('liveDataIconStrokeColor'),
+    borderRadius: 3,
+    svg: {
+      ...setCssVar('iconBackgroundColor', cssVar('liveDataIconStrokeColor')),
+    },
   },
 });
 
