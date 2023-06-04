@@ -25,6 +25,8 @@ export const availableFlags = [
 
   // saving notebook logs to the serve
   'SAVE_NOTEBOOK_LOGS',
+  // show computer stats when clicking Alt-Shift-s
+  'COMPUTER_STATS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
