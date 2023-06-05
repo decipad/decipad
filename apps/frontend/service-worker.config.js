@@ -1,18 +1,23 @@
 const { GenerateSW } = require('workbox-webpack-plugin');
 
-const assetDestinations = new Set([
-  'script',
-  'font',
-  'image',
-  'manifest',
-  'style',
-  'worker',
-]);
-
 module.exports = () => {
   const options = {
-    additionalManifestEntries: [
-      'manifest.json',
+    additionalManifestEntries: ['manifest.json'],
+    inlineWorkboxRuntime: true,
+    clientsClaim: true,
+    skipWaiting: true,
+    chunks: [
+      'app-with-meta',
+      'workspaces',
+      'workspace',
+      'notebooks',
+      'workspace-topbar',
+      'sidebar',
+      'notebook-list',
+      'notebook-topbar',
+      'notebook-editor-icon',
+      'notebook-editor',
+      'editor-plot',
       'static/media/ABCDiatype-BoldItalic.woff',
       'static/media/ABCDiatype-Medium.woff',
       'static/media/ABCDiatype-Bold.woff',
@@ -26,35 +31,34 @@ module.exports = () => {
       'static/media/ABCDiatype-Regular.woff2',
       'static/media/ABCDiatypeMono-Regular.woff2',
     ],
-    inlineWorkboxRuntime: true,
-    clientsClaim: true,
-    skipWaiting: true,
-    chunks: [
-      'app-with-meta',
-      'workspaces',
-      'workspace',
-      'notebooks',
-      'workspace-topbar',
-      'sidebar',
-      'notebook-list',
-      'create-workspace-modal',
-      'edit-workspace-modal',
-      'notebook-topbar',
-      'notebook-editor-icon',
-      'notebook-editor',
-    ],
     dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
     cleanupOutdatedCaches: true,
     maximumFileSizeToCacheInBytes: 20_000_000,
     runtimeCaching: [
       {
-        urlPattern: ({ request }) => assetDestinations.has(request.destination),
+        urlPattern: ({ request }) =>
+          ['script', 'font', 'image', 'manifest', 'style', 'worker'].includes(
+            request.destination
+          ),
         handler: 'StaleWhileRevalidate',
         options: {
-          cacheName: 'assets-cache',
+          cacheName: 'immutable-assets-cache',
+          expiration: {
+            maxAgeSeconds: 60 * 70 * 24 * 30, // 1 month
+          },
+          matchOptions: {
+            ignoreVary: true,
+          },
         },
       },
+      {
+        urlPattern: ({ url }) =>
+          url.pathname.startsWith('/api') ||
+          url.pathname.startsWith('/graphql'),
+        handler: 'NetworkOnly',
+      },
     ],
+    swDest: 'service-worker.js',
   };
   // eslint-disable-next-line no-console
   console.log('SW options', options);

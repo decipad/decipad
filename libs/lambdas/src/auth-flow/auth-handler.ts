@@ -97,7 +97,6 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
             });
           }
         }
-        console.log(userKeys);
       }
       return session;
     },
