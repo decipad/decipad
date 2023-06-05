@@ -41,7 +41,7 @@ export const checkForErrorsStep = (
     // note: This will stop picking up errors if we change the text of an error block
     const hasErrorBlock = await page.locator('text=Delete this block');
 
-    const isLoading = await page.locator('[data-testid="loadin-results"]');
+    const isLoading = await page.locator('[data-testid="loading-results"]');
 
     const mEC = await hasMagicErrors.count();
     const cEC = await hasCodelineErrors.count();
