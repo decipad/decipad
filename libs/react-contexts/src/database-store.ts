@@ -1,7 +1,7 @@
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
 import { ImportElementSource } from '@decipad/editor-types';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash.clonedeep';
 import { create } from 'zustand';
 
 export type Stage =

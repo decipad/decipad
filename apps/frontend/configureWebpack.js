@@ -142,6 +142,7 @@ module.exports = function configureWebpack(config) {
     },
   };
 
+  // eslint-disable-next-line no-console
   console.log('webpack config:', config);
 
   return config;
