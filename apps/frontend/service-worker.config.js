@@ -2,6 +2,7 @@ const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = () => {
   const options = {
+    additionalManifestEntries: ['manifest.json'],
     inlineWorkboxRuntime: true,
     clientsClaim: true,
     skipWaiting: true,
