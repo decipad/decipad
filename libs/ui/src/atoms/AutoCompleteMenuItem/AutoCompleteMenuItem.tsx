@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
-import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { noop } from '@decipad/utils';
-import { Calendar, Formula, Number, Table, Text } from '../../icons';
-import { setCssVar, cssVar, grey400, p12Medium } from '../../primitives';
+import { css } from '@emotion/react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
+import { Calendar, Formula, Number, TableSmall, Text } from '../../icons';
+import { cssVar, grey400, p12Medium, setCssVar } from '../../primitives';
 
 const wrapperStyles = (focused: boolean) =>
   css({
@@ -131,9 +131,8 @@ export const AutoCompleteMenuItem = ({
             number: <Number />,
             string: <Text />,
             date: <Calendar />,
-            table: (
-              <Table strokeColor={cssVar('weakerTextColor')} noBackground />
-            ),
+            table: <TableSmall />,
+            column: <TableSmall />,
             function: <Formula strokeColor={cssVar('weakerTextColor')} />,
           }[type] || <Number />}
         </span>
