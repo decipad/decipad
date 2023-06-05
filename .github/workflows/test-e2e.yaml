@@ -50,11 +50,12 @@ jobs:
           cd ../..
           cd decipad
           ls -la
+          ./playwright-report
       - uses: actions/upload-artifact@v3
         if: always()
         with:
           name: playwright-report
-          path: decipad/playwright-report/
+          path: ~/decipad/playwright-report/
           retention-days: 30
 
   notify:
