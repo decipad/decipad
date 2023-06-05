@@ -16,4 +16,7 @@ export * from './editor-teleport.hooks';
 export * from './editor-user-interactions';
 export * from './execution';
 export * from './results';
+export * from './editor-styles';
+export * from './editor-paste-interaction-menu-provider';
+export * from './editor-stats';
 export * from './theme';
