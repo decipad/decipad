@@ -58,6 +58,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
             variant="block"
             isLiveResult
             onChangeColumnType={(index, type) => {
+              // Something of the sort
               (result as Result.Result<'materialized-table'>).type.columnTypes[
                 index
               ] = type;
