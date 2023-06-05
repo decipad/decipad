@@ -17,7 +17,6 @@ module.exports = () => {
       'notebook-topbar',
       'notebook-editor-icon',
       'notebook-editor',
-      'editor-plot',
     ],
     dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
     cleanupOutdatedCaches: true,
