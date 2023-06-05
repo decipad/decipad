@@ -122,7 +122,8 @@ const DropSourceAndTarget = forwardRef<
   return (
     <div
       className="table-drag-handle"
-      css={css([
+      data-testid="table-add-remove-column-button"
+      css={[
         columnTypeStyles,
         {
           pointerEvents: !draggingOver ? 'all' : 'none', // IMPORTANT!
@@ -135,7 +136,7 @@ const DropSourceAndTarget = forwardRef<
             background: dragHandleHighlight,
           },
         },
-      ])}
+      ]}
       ref={ref}
       contentEditable={false}
       onClick={handleMenuClick}

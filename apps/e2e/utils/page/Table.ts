@@ -146,10 +146,18 @@ export async function addColumn(page: Page, tableName?: string) {
     .click({ force: true });
 }
 
-export function openColumnMenu(page: Page, col: number, tableName?: string) {
+export function openColTypeMenu(page: Page, col: number, tableName?: string) {
   return getTableOrPage(page, tableName)
     .locator(`${tableRowLocator(0)}`)
     .getByTestId('table-column-menu-button')
+    .nth(col)
+    .click();
+}
+
+export function openColMenu(page: Page, col: number, tableName?: string) {
+  return getTableOrPage(page, tableName)
+    .locator(`${tableRowLocator(0)}`)
+    .getByTestId('table-add-remove-column-button')
     .nth(col)
     .click();
 }
@@ -183,7 +191,7 @@ export async function removeColumn(
   col: number,
   tableName?: string
 ) {
-  await openColumnMenu(page, col, tableName);
+  await openColMenu(page, col, tableName);
   await page.getByText('Delete column').click();
 }
 
@@ -192,8 +200,7 @@ export async function updateDataType(
   col: number,
   tableName?: string
 ) {
-  await openColumnMenu(page, col, tableName);
-  await page.getByText('Change type').click();
+  await openColTypeMenu(page, col, tableName);
   await page.getByRole('menuitem', { name: 'Text' }).click();
 }
 

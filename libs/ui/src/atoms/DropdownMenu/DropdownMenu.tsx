@@ -5,7 +5,7 @@ import { useWindowListener } from '@decipad/react-utils';
 
 interface DropdownItem {
   label: string;
-  icon?: any;
+  icon?: ReactElement<any, any>;
   onClick?: () => void;
 }
 
@@ -31,7 +31,7 @@ const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
       {trigger}
       {isOpen && (
         <div css={dropdownStyles}>
-          {items.map((item: any) => (
+          {items.map((item) => (
             <div
               css={dropdownItemStyles}
               onClick={() => {
