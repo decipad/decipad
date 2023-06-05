@@ -98,7 +98,7 @@ export const addColumn = (
         children: [{ text: columnName }],
       },
       {
-        at: [...tablePath, 1, position ? position : columnCount],
+        at: [...tablePath, 1, position || columnCount],
       }
     );
 
@@ -111,7 +111,7 @@ export const addColumn = (
           children: [{ text: '' }],
         },
         {
-          at: [...tablePath, rowIndex + 2, position ? position : columnCount],
+          at: [...tablePath, rowIndex + 2, position || columnCount],
         }
       );
     });

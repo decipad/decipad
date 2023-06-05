@@ -2,6 +2,7 @@ import { cssVar } from '../../primitives';
 
 export const AlignArrowLeft = () => (
   <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <title>Align Arrow Left</title>
     <path
       d="M12.833 3.1665V12.8332"
       stroke={cssVar('currentTextColor')}
