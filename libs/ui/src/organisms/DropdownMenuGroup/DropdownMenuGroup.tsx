@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { FC } from 'react';
 import { EditItemsOptions, SelectItem, SelectItems } from '../../atoms';
 import { cssVar, p14Medium } from '../../primitives';
@@ -29,10 +30,10 @@ export const DropdownMenuGroup: FC<DropdownMenuGroupProps> = ({
           {title}
         </p>
       )}
-      {items.map((i) => (
+      {items.map((elem, i) => (
         <SelectItem
-          key={i.item}
-          item={i}
+          key={`${elem.item}-${i}`}
+          item={elem}
           isEditAllowed={isEditingAllowed}
           {...itemProps}
         />
