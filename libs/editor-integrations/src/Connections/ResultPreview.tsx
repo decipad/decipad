@@ -52,7 +52,17 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       )}
       <div>
         {result ? (
-          <CodeResult type={result.type} value={result.value} variant="block" />
+          <CodeResult
+            type={result.type}
+            value={result.value}
+            variant="block"
+            isLiveResult
+            onChangeColumnType={(index, type) => {
+              (result as Result.Result<'materialized-table'>).type.columnTypes[
+                index
+              ] = type;
+            }}
+          />
         ) : (
           'No results to preview. Did you forget to run?'
         )}
