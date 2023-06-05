@@ -2,7 +2,7 @@
 import { BlocksInUseInformation } from '@decipad/computer';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { once } from 'ramda';
+import { once } from '@decipad/utils';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
 import {

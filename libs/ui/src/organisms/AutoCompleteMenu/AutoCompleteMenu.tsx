@@ -13,7 +13,7 @@ import {
   MouseEventHandler,
 } from 'react';
 import Fuse from 'fuse.js';
-import { once } from 'ramda';
+import { once } from '@decipad/utils';
 import { docs } from '@decipad/routing';
 import { Link, AutoCompleteMenuItem } from '../../atoms';
 import { AutoCompleteMenuGroup } from '../../molecules';

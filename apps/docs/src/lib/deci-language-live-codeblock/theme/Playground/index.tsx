@@ -5,7 +5,7 @@ import './pollute-global';
 import { useState, useEffect, FC } from 'react';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
-import { identity } from 'ramda';
+import { identity } from '@decipad/utils';
 // eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved

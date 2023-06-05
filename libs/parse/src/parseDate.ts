@@ -1,6 +1,6 @@
 import { Time } from '@decipad/computer';
 import { parseDate as globalParseDate } from '@decipad/utils';
-import { once } from 'ramda';
+import { once } from '@decipad/utils';
 import { DateFormat } from './types';
 
 const granularityRank = new Map(

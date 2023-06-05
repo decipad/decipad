@@ -19,6 +19,7 @@ export * from './lenient-zip';
 export * from './memoize';
 export * from './memoizePrimitive';
 export * from './noop';
+export * from './once';
 export * from './produce';
 export * from './storage';
 export * from './thro';

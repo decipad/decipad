@@ -4,6 +4,7 @@ const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
 const SentryPlugin = require('@sentry/webpack-plugin');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const serviceWorkerConfig = require('./service-worker.config');
 
 const excludePlugins = ['ForkTsCheckerWarningWebpackPlugin'];
@@ -121,6 +122,27 @@ module.exports = function configureWebpack(config) {
   }
   // add service worker plugin
   config.plugins.push(serviceWorkerConfig());
+
+  // add webpack bundle analyzer plugin
+  if (process.env.NODE_ENV !== 'production') {
+    config.plugins.push(new BundleAnalyzerPlugin());
+  }
+
+  config.performance = {
+    ...config.performance,
+    hints: 'warning',
+  };
+
+  config.optimization = {
+    ...config.optimization,
+    splitChunks: {
+      ...config.optimization?.splitChunks,
+      minSize: 100_000,
+      minSizeReduction: 20_000,
+    },
+  };
+
+  console.log('webpack config:', config);
 
   return config;
 };
