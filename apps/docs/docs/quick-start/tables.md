@@ -53,7 +53,7 @@ Expand your table size with new columns and rows.
 
 - To **add a column**, click the `+` button on the right of the table.
 
-To **delete a column**, click the upside-down triangle button on a column and select `Delete column`.
+To **delete a column**, click the **`⸬`** button on a column and select `Delete column`.
 
 - To **add a row**, click the `+ Add row` button at the end of the table.
 

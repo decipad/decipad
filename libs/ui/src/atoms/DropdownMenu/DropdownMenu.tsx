@@ -1,12 +1,13 @@
 import { css } from '@emotion/react';
+import { useWindowListener } from '@decipad/react-utils';
 import { useState, useRef, ReactElement } from 'react';
 import { cssVar, grey500, transparency } from '../../primitives';
-import { useWindowListener } from '@decipad/react-utils';
 
 interface DropdownItem {
   label: string;
   icon?: ReactElement<any, any>;
   onClick?: () => void;
+  disabled?: boolean;
 }
 
 interface DropdownMenuProps {
@@ -33,12 +34,12 @@ const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
         <div css={dropdownStyles}>
           {items.map((item) => (
             <div
-              css={dropdownItemStyles}
+              css={[dropdownItemStyles, item.disabled && disabledStyles]}
               onClick={() => {
                 item.onClick?.();
               }}
             >
-              <span css={{ width: '16px', height: '16px' }}>{item.icon}</span>
+              <span css={iconStyle}>{item.icon}</span>
               {item.label}
             </div>
           ))}
@@ -53,7 +54,7 @@ const shadow2 = transparency(grey500, 0.08).rgba;
 
 const dropdownStyles = css({
   position: 'absolute',
-  top: 30,
+  top: 20,
   backgroundColor: cssVar('backgroundColor'),
   padding: 5,
   border: `1px solid ${cssVar('borderColor')}`,
@@ -76,4 +77,10 @@ const dropdownItemStyles = css({
   },
 });
 
+const iconStyle = css({ width: '16px', height: '16px' });
+
+const disabledStyles = css({
+  opacity: 0.5,
+  cursor: 'not-allowed',
+});
 export default DropdownMenu;

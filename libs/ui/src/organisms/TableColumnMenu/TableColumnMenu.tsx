@@ -7,7 +7,7 @@ import type {
 } from '@decipad/editor-types';
 import {} from '@decipad/language';
 import { N, ONE } from '@decipad/number';
-import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, ReactNode, useCallback, useState } from 'react';
@@ -51,7 +51,6 @@ interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType | undefined) => void;
-  readonly onRemoveColumn?: () => void;
   readonly isFirst?: boolean;
   readonly isReadOnly?: boolean;
   readonly trigger: ReactNode;
@@ -87,7 +86,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   open,
   onChangeOpen,
   onChangeColumnType = noop,
-  onRemoveColumn = noop,
   parseUnit,
   isFirst = false,
   trigger,
@@ -96,9 +94,6 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   dropdownNames = [],
 }) => {
   const computer = useComputer();
-
-  const editorTableContext = useEditorTableContext();
-  const { length } = editorTableContext.cellTypes;
 
   const [currentOpen, setCurrentOpen] = useState<ExpandableColumns>(null);
   const onColumnExpand = (current: ExpandableColumns) => {

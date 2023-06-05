@@ -66,9 +66,6 @@ it('shows the sub menu', async () => {
       open
     />
   );
-  await userEvent.click(await findByText(/change type/i), {
-    pointerEventsCheck: 0,
-  });
   await userEvent.click(await findByText(/date/i), {
     pointerEventsCheck: 0,
   });
@@ -108,10 +105,6 @@ it.each(types)('highlights selected type %s', async (_, type, textContent) => {
   );
 
   // Open every dropdown level
-  await userEvent.click(await findByText(/change type/i), {
-    pointerEventsCheck: 0,
-  });
-
   if (
     type.kind === 'number' &&
     type.unit &&
@@ -165,9 +158,7 @@ it.each(expandableCols)(
         open
       />
     );
-    await userEvent.click(await findByText(/change type/i), {
-      pointerEventsCheck: 0,
-    });
+
     await userEvent.click(getByText(col));
     expect(getByText(content)).toBeVisible();
     expandableCols.forEach(([column, columnContent]) => {
@@ -189,9 +180,6 @@ it('Expands the series menu without any other menu opening', async () => {
       open
     />
   );
-  await userEvent.click(await findByText(/change type/i), {
-    pointerEventsCheck: 0,
-  });
   await userEvent.click(getByText('Sequence'));
   getAllByText('Date').forEach((el) => expect(el).toBeVisible());
   expect(getAllByText('Date')).toHaveLength(2);
@@ -211,10 +199,6 @@ it('Successfully changes column type upon click', async () => {
       onChangeColumnType={mockOnChangeColumnType}
     />
   );
-
-  await userEvent.click(await findByText(/change type/i), {
-    pointerEventsCheck: 0,
-  });
 
   const menuItem = await findByRole(
     (role, element) =>

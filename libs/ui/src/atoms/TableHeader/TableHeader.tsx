@@ -1,7 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
-import { useThemeFromStore } from '@decipad/react-contexts';
+import {
+  useEditorTableContext,
+  useThemeFromStore,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, MouseEvent, forwardRef, useCallback, useContext } from 'react';
 import {
@@ -41,16 +44,7 @@ const columnStyles = css(p13Medium, {
   position: 'relative',
 
   minHeight: table.thMinHeight,
-  paddingLeft: table.tdHorizontalPadding,
-  paddingRight: '8px',
-});
-
-const headerWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '6px',
-  position: 'relative',
+  padding: `${table.tdVerticalPadding} ${table.tdHorizontalPadding}`,
 
   ':hover .table-drag-handle': {
     display: 'block',
@@ -63,6 +57,14 @@ const headerWrapperStyles = css({
   ':hover .table-icon': {
     display: 'none',
   },
+});
+
+const headerWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '6px',
+  position: 'relative',
 });
 
 const columnTypeStyles = css({
@@ -212,6 +214,9 @@ export const TableHeader = ({
   const { color } = useContext(TableStyleContext);
   const baseSwatches = swatchesThemed(darkTheme);
 
+  const editorTableContext = useEditorTableContext();
+  const { length } = editorTableContext.cellTypes;
+
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
   const handleMenuClick = useCallback(() => {
@@ -235,6 +240,7 @@ export const TableHeader = ({
       label: 'Remove column',
       onClick: onRemoveColumn,
       icon: <Delete />,
+      disabled: length === 1,
     },
   ];
 
@@ -254,48 +260,50 @@ export const TableHeader = ({
       )}
 
       <div css={headerWrapperStyles}>
-        <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
-          {isEditable && draggable && dragSource && !error && (
-            <DropdownMenu
-              items={columOptionItems}
-              trigger={
-                <DropSourceAndTarget
-                  ref={dragSource}
-                  draggingOver={draggingOver}
-                  handleMenuClick={handleMenuClick}
-                />
-              }
-            />
-          )}
-          {showIcon && type.kind !== 'anything' && (
-            <>
-              {error ? (
-                <Tooltip
-                  hoverOnly
-                  trigger={
-                    <span contentEditable={false} css={iconTypeStyles}>
-                      <Warning />
-                    </span>
-                  }
-                >
-                  {type.kind !== 'table-formula'
-                    ? error
-                    : "There's a problem with your formulas"}
-                </Tooltip>
-              ) : (
-                <>
-                  <span
-                    contentEditable={false}
-                    css={iconTypeStyles}
-                    className="table-icon"
+        {isEditable && (
+          <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
+            {draggable && dragSource && !error && (
+              <DropdownMenu
+                items={columOptionItems}
+                trigger={
+                  <DropSourceAndTarget
+                    ref={dragSource}
+                    draggingOver={draggingOver}
+                    handleMenuClick={handleMenuClick}
+                  />
+                }
+              />
+            )}
+            {showIcon && type.kind !== 'anything' && (
+              <>
+                {error ? (
+                  <Tooltip
+                    hoverOnly
+                    trigger={
+                      <span contentEditable={false} css={iconTypeStyles}>
+                        <Warning />
+                      </span>
+                    }
                   >
-                    <Icon />
-                  </span>
-                </>
-              )}
-            </>
-          )}
-        </span>
+                    {type.kind !== 'table-formula'
+                      ? error
+                      : "There's a problem with your formulas"}
+                  </Tooltip>
+                ) : (
+                  <>
+                    <span
+                      contentEditable={false}
+                      css={iconTypeStyles}
+                      className="table-icon"
+                    >
+                      <Icon />
+                    </span>
+                  </>
+                )}
+              </>
+            )}
+          </span>
+        )}
 
         <div
           data-testid="table-column-name"

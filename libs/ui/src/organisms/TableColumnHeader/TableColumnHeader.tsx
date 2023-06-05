@@ -10,14 +10,12 @@ import {
 import { TableColumnMenu } from '..';
 import { TableHeader } from '../../atoms';
 import { Caret } from '../../icons';
-import { table } from '../../styles';
 import { getStringType } from '../../utils';
 
 const rightSlotStyles = css({
   display: 'grid',
   alignItems: 'center',
   width: '16px',
-  minHeight: table.thMinHeight,
 });
 
 type TableColumnHeaderProps = PropsWithChildren<
