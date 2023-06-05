@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedType } from '@decipad/computer';
 import { CellValueType, MyEditor } from '@decipad/editor-types';
 import { css } from '@emotion/react';
@@ -37,6 +38,7 @@ const varStyles = (type: 'simple' | 'formula') =>
     alignItems: 'center',
     overflowWrap: 'anywhere',
     maxWidth: '174px',
+    wordBreak: 'break-word',
     whiteSpace: 'normal',
     '@media print': {
       background: 'unset',

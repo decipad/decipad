@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedType } from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
@@ -159,10 +160,7 @@ export const VariableEditor = ({
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = swatchesThemed(darkTheme);
 
-  const Icon = useMemo(
-    () => (type && getTypeIcon(type, true)) ?? Virus,
-    [type]
-  );
+  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
   const selected = useSelected();
   return (
     <div

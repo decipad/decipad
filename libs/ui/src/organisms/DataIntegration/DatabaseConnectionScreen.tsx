@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, useMemo, useState } from 'react';
@@ -37,14 +38,13 @@ interface DatabaseConnectionProps {
   provider?: ImportElementSource;
 }
 
-const placeholderList = {
+const placeholderList: Record<ImportElementSource, string> = {
   mysql: 'mysql://',
   oracledb: 'oracle://',
   gsheets: 'https://',
   json: 'https://',
   postgresql: 'postgresql://',
   mariadb: 'mariadb://',
-  mongodb: 'mongodb://',
   mssql: 'mssql://',
   redshift: 'redshift://',
   arrow: 'https://',
@@ -52,6 +52,7 @@ const placeholderList = {
   cockroachdb: 'postgresql://',
   decipad: 'https://',
   sqlite: 'sql://',
+  codeconnection: 'n/a',
 };
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
