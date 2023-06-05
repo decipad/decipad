@@ -113,8 +113,8 @@ export const CodeLineStructured = ({
               contentEditable={false}
             >
               <TableButton
-                setState={setShowExpanded}
-                isInState={showExpanded}
+                setState={(val) => setShowExpanded(!val)}
+                isInState={!showExpanded}
                 captions={['Show data', 'Hide data']}
                 isExpandButton
               />
