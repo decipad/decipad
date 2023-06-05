@@ -3,14 +3,7 @@ import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import {
-  FC,
-  MouseEvent,
-  forwardRef,
-  useCallback,
-  useContext,
-  useState,
-} from 'react';
+import { FC, MouseEvent, forwardRef, useCallback, useContext } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -27,8 +20,6 @@ import {
 import {
   cssVar,
   dragHandleHighlight,
-  grey200,
-  grey100,
   p13Medium,
   strongOpacity,
   transparency,
@@ -44,6 +35,7 @@ import {
 } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../Tooltip/Tooltip';
+import DropdownMenu from '../DropdownMenu/DropdownMenu';
 
 const columnStyles = css(p13Medium, {
   position: 'relative',
@@ -107,33 +99,6 @@ const dragHandleStyles = css({
   mixBlendMode: 'luminosity',
   'svg > rect': {
     fill: 'transparent',
-  },
-});
-
-const dropdownStyles = css({
-  position: 'absolute',
-  top: 30,
-
-  backgroundColor: cssVar('backgroundColor'),
-  padding: 5,
-  border: `1px solid ${grey200.hex}`,
-  borderRadius: '10px',
-  zIndex: 4,
-  boxShadow:
-    '0px 1px 2px rgba(119, 126, 137, 0.02), 0px 2px 12px rgba(119, 126, 137, 0.08)',
-});
-
-const dropdownItemStyles = css({
-  display: 'flex',
-  justifyContent: 'flex-start',
-  gap: '5px',
-  padding: '7px 10px',
-  borderRadius: '8px',
-  cursor: 'pointer',
-  transition: 'background-color 0.2s ease',
-
-  ':hover': {
-    backgroundColor: grey100.hex,
   },
 });
 
@@ -242,26 +207,35 @@ export const TableHeader = ({
   error,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
-
   const [darkTheme] = useThemeFromStore();
   const { color } = useContext(TableStyleContext);
   const baseSwatches = swatchesThemed(darkTheme);
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
-  const [menuIsOpen, setMenuIsOpen] = useState(false);
+  const handleMenuClick = useCallback(() => {
+    if (onSelectColumn) {
+      onSelectColumn();
+    }
+  }, [onSelectColumn]);
 
-  const handleMenuClick = useCallback(
-    (ev: MouseEvent) => {
-      if (onSelectColumn) {
-        onSelectColumn();
-      }
-      setMenuIsOpen(!menuIsOpen);
-      ev.stopPropagation();
-      ev.preventDefault();
+  const columOptionItems = [
+    {
+      label: 'Add column left',
+      onClick: onAddColLeft,
+      icon: <AlignArrowLeft />,
     },
-    [menuIsOpen, onSelectColumn]
-  );
+    {
+      label: 'Add column right',
+      onClick: onAddColRight,
+      icon: <AlignArrowRight />,
+    },
+    {
+      label: 'Remove column',
+      onClick: onRemoveColumn,
+      icon: <Delete />,
+    },
+  ];
 
   return (
     <th
@@ -281,54 +255,16 @@ export const TableHeader = ({
       <div css={headerWrapperStyles}>
         <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
           {isEditable && draggable && dragSource && !error && (
-            <>
-              <DropSourceAndTarget
-                ref={dragSource}
-                draggingOver={draggingOver}
-                handleMenuClick={handleMenuClick}
-              />
-
-              {menuIsOpen && (
-                <div css={dropdownStyles}>
-                  <div
-                    css={dropdownItemStyles}
-                    onClick={() => {
-                      onAddColLeft();
-                      setMenuIsOpen(false);
-                    }}
-                  >
-                    <span css={{ width: '16px', height: '16px' }}>
-                      <AlignArrowLeft />
-                    </span>
-                    Insert column left
-                  </div>
-                  <div
-                    css={dropdownItemStyles}
-                    onClick={() => {
-                      onAddColRight();
-                      setMenuIsOpen(false);
-                    }}
-                  >
-                    <span css={{ width: '16px', height: '16px' }}>
-                      <AlignArrowRight />
-                    </span>
-                    Insert column right
-                  </div>
-                  <div
-                    css={dropdownItemStyles}
-                    onClick={() => {
-                      onRemoveColumn?.();
-                      setMenuIsOpen(false);
-                    }}
-                  >
-                    <span css={{ width: '16px', height: '16px' }}>
-                      <Delete />
-                    </span>
-                    Delete column
-                  </div>
-                </div>
-              )}
-            </>
+            <DropdownMenu
+              items={columOptionItems}
+              trigger={
+                <DropSourceAndTarget
+                  ref={dragSource}
+                  draggingOver={draggingOver}
+                  handleMenuClick={handleMenuClick}
+                />
+              }
+            />
           )}
           {showIcon && type.kind !== 'anything' && (
             <>
