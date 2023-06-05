@@ -128,11 +128,6 @@ module.exports = function configureWebpack(config) {
     config.plugins.push(new BundleAnalyzerPlugin());
   }
 
-  config.performance = {
-    ...config.performance,
-    hints: 'warning',
-  };
-
   config.optimization = {
     ...config.optimization,
     splitChunks: {
@@ -141,9 +136,6 @@ module.exports = function configureWebpack(config) {
       minSizeReduction: 20_000,
     },
   };
-
-  // eslint-disable-next-line no-console
-  console.log('webpack config:', config);
 
   return config;
 };

@@ -2,7 +2,6 @@ const { GenerateSW } = require('workbox-webpack-plugin');
 
 module.exports = () => {
   const options = {
-    additionalManifestEntries: ['manifest.json'],
     inlineWorkboxRuntime: true,
     clientsClaim: true,
     skipWaiting: true,
@@ -61,7 +60,6 @@ module.exports = () => {
     ],
     swDest: 'service-worker.js',
   };
-  // eslint-disable-next-line no-console
-  console.log('SW options', options);
+
   return new GenerateSW(options);
 };
