@@ -28,22 +28,22 @@ export const checkForErrorsStep = (
   notebookTitle?: string
 ) =>
   test.step(`Check errors on ${notebookId} (${notebookTitle})`, async () => {
-    const hasCodelineErrors = await page.getByTestId('code-line-warning');
+  const hasCodelineErrors = await page.getByTestId('code-line-warning');
 
-    const hasErrorBlock = await page.getByTestId('error-block');
+  const hasErrorBlock = await page.getByTestId('error-block');
 
-    const isLoading = await page.getByTestId('loading-results');
+  const isLoading = await page.getByTestId('loading-results');
 
-    const cEC = await hasCodelineErrors.count();
-    const bEC = await hasErrorBlock.count();
-    const lEC = await isLoading.count();
+  const cEC = await hasCodelineErrors.count();
+  const bEC = await hasErrorBlock.count();
+  const lEC = await isLoading.count();
 
-    // See if it has errors in calculations
-    expect.soft(cEC, `calculation errors`).toBe(0);
+  // See if it has errors in calculations
+  expect.soft(cEC, `calculation errors`).toBe(0);
 
-    // See if it has error blocks
-    expect.soft(bEC, `broken blocks`).toBe(0);
+  // See if it has error blocks
+  expect.soft(bEC, `broken blocks`).toBe(0);
 
-    // See if it has results that didn't load or magic errors
-    expect.soft(lEC, `broken blocks`).toBe(0);
-  });
+  // See if it has results that didn't load or magic errors
+  expect.soft(lEC, `broken blocks`).toBe(0);
+});
