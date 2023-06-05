@@ -17,6 +17,7 @@ module.exports = () => {
       'notebook-topbar',
       'notebook-editor-icon',
       'notebook-editor',
+      'onboarding',
     ],
     dontCacheBustURLsMatching: /\/static\/js\/[^.]+\.[^.]+\.chunk\.(js|css)$/,
     cleanupOutdatedCaches: true,
@@ -56,6 +57,7 @@ module.exports = () => {
       'notebook-topbar',
       'notebook-editor-icon',
       'notebook-editor',
+      'onboarding',
     ],
     swDest: 'service-worker.js',
   };
