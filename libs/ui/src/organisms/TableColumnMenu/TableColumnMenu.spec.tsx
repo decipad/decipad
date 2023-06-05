@@ -151,7 +151,7 @@ const expandableCols: [string, string][] = [
 it.each(expandableCols)(
   'Expands %s without any other menu open',
   async (col, content) => {
-    const { getByText, findByText, queryByText } = render(
+    const { getByText, queryByText } = render(
       <TableColumnMenu
         trigger={<button>trigger</button>}
         type={getNumberType()}
@@ -173,7 +173,7 @@ it.each(expandableCols)(
 // Cannot do this in the test above because there would be 2 elements with the
 // text content 'Date', so it's cleaner to duplicate the text.
 it('Expands the series menu without any other menu opening', async () => {
-  const { getAllByText, queryByText, getByText, findByText } = render(
+  const { getAllByText, queryByText, getByText } = render(
     <TableColumnMenu
       trigger={<button>trigger</button>}
       type={getNumberType()}
@@ -191,7 +191,7 @@ it('Expands the series menu without any other menu opening', async () => {
 it('Successfully changes column type upon click', async () => {
   const mockOnChangeColumnType = jest.fn((type) => type);
 
-  const { findByRole, findByText } = render(
+  const { findByRole } = render(
     <TableColumnMenu
       trigger={<button>trigger</button>}
       type={getNumberType()}

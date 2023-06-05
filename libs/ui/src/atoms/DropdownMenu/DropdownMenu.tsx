@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { useWindowListener } from '@decipad/react-utils';
 import { useState, useRef, ReactElement } from 'react';
@@ -77,10 +78,11 @@ const dropdownItemStyles = css({
   },
 });
 
-const iconStyle = css({ width: '16px', height: '16px' });
-
 const disabledStyles = css({
   opacity: 0.5,
   cursor: 'not-allowed',
 });
+
+const iconStyle = css({ width: '16px', height: '16px' });
+
 export default DropdownMenu;
