@@ -6,7 +6,7 @@ pagination_next: null
 pagination_prev: null
 ---
 
-# Functions List [WIP]
+# Functions List
 
 <!--
 import TOCInline from '@theme/TOCInline';
@@ -524,16 +524,21 @@ This formula joins two columns (of the same type) together, resulting in a new c
 
 ### Reference Previous Values
 
-You can reference previous values within a table to perform calculations or comparisons.
+:::tip Syntax
+
+`previous(InitialValue, [Table.Column])`
+
+:::
+
+References the previous value within a table. The first argument is the initial value, and if you want to reference the previous result in another column, you can pass its name as the second argument.
 
 :::note Examples
 
-`round(3.145)` returns `3`. <br/>
-`roundup(3.145, 2)` return `3.15`. <br/>
+`previous($10) + 5%` adds `$10` to the first row and adds `5%` to each subsequent row, taking into account the previous value.
 
 <GridContainer>
   <Card
-    title="Practical demonstration notebook"
+    title="Demo notebook"
     notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
     description="Interactive Demo that uses the previous function on tables."
   />
@@ -558,11 +563,6 @@ Find a row that matches a condition from a table.
 `lookup(Prices, Prices.Discount == 10%)`
 
 <GridContainer>
-  <Card
-    title="Practical demonstration notebook"
-    notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
-    description="Interactive Demo that uses the filter function on tables."
-  />
   <Card
     title="Learn table lookups & filters"
     notebook="/docs/advanced-concepts/lookups"
@@ -589,11 +589,6 @@ Filter table rows based on a condition.
 `filter(Prices, Prices.Discount > 20%)`
 
 <GridContainer>
-  <Card
-    title="Practical demonstration notebook"
-    notebook="https://app.decipad.com/n/Previous-Function-for-Tables%3AQYek8urK8OpHyy1FeSpPy"
-    description="Interactive Demo that uses the filter function on tables."
-  />
   <Card
     title="Learn table lookups & filters"
     notebook="/docs/advanced-concepts/lookups"
