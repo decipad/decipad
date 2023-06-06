@@ -43,7 +43,7 @@ export function useExternalEditorChange<T>(
     return () => {
       clearTimeout(timeout);
     };
-  }, [debounceTimeMs, editor, selector, setStateSafe]);
+  }, [debounceTimeMs, editor, effectAftertimeout, selector, setStateSafe]);
 
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
