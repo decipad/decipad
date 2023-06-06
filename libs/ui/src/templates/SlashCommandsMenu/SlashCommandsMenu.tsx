@@ -23,6 +23,7 @@ import {
   TableSlash,
   Toggle,
   Value,
+  Image,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -113,6 +114,19 @@ const groups = () => [
         },
       ]
     : []),
+  isFlagEnabled('UPLOAD_IMAGE') && {
+    title: 'Media',
+    items: [
+      {
+        command: 'upload-image',
+        title: 'Add an image',
+        description: 'Upload or embed with a link',
+        icon: <Image />,
+        enabled: true,
+        extraSearchTerms: ['upload', 'image', 'media'],
+      },
+    ],
+  },
   {
     title: 'Visualizations',
     items: [

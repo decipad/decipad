@@ -1,3 +1,4 @@
+import { useNodePath } from '@decipad/editor-hooks';
 import { PlateComponent } from '@decipad/editor-types';
 import { p12Bold } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -12,6 +13,7 @@ export const UploadFile: PlateComponent = ({
   element,
 }) => {
   const path = useNodePath(element);
+  console.log(path);
   return (
     <div {...attributes}>
       <div>

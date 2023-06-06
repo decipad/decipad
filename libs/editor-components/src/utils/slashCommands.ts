@@ -148,6 +148,8 @@ export const execute = ({
     case 'sketch':
       insertDrawBelow(editor, path);
       break;
+    case 'upload-image':
+      break;
   }
 
   let newElementPath: Path;
