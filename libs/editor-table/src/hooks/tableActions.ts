@@ -33,6 +33,7 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import { BaseEditor, Path, Transforms } from 'slate';
+import { setSelection } from 'libs/editor-plugins/src/plugins/NormalizeCodeBlock/utils';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
 
@@ -168,6 +169,7 @@ export const useTableActions = (
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
       withoutNormalizing(editor, () => {
+        setSelection(editor, null);
         removeNodes(editor, { at: path });
       });
     });
@@ -270,6 +272,7 @@ export const useTableActions = (
 
       if (columnIndex >= 0) {
         withoutNormalizing(editor, () => {
+          setSelection(editor, null);
           const children = Array.from(getNodeChildren(editor, path));
           children.forEach(([, childPath], childIndex) => {
             if (childIndex === 0) {

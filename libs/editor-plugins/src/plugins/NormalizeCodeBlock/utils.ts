@@ -1,5 +1,5 @@
 import { CodeLineElement, MyEditor } from '@decipad/editor-types';
-import { Path, Selection } from 'slate';
+import { BaseRange, Path, Selection } from 'slate';
 import {
   getNodeString,
   hasNode,
@@ -35,7 +35,7 @@ export function cloneSelection(sel: Selection): Selection {
 }
 
 export function setSelection(editor: MyEditor, sel: Selection): void {
-  if (sel && hasNode(editor, sel.anchor.path)) {
-    plateSetSelection(editor, sel);
+  if (!sel || hasNode(editor, sel.anchor.path)) {
+    plateSetSelection(editor, sel as BaseRange);
   }
 }
