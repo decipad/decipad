@@ -76,11 +76,13 @@ const pushConsoleCall = (
   args: unknown[],
   createLogs: CreateLogsFn
 ) => {
-  const newEntries = args.map((arg) => ({
-    content: stringify(arg),
-    createdAt: new Date(),
-    source: method,
-  }));
+  const newEntries = args
+    .map((arg) => ({
+      content: stringify(arg),
+      createdAt: new Date(),
+      source: method,
+    }))
+    .filter((entry) => entry.content);
   entries.push({ resource, entries: newEntries });
   pushToRemote(createLogs);
 };
