@@ -106,7 +106,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         alternateRotation={element.alternateRotation ?? false}
         onChangeAlternateRotation={saveAlternateRotation}
         data={
-          (sortedColumns && tableName && (
+          sortedColumns && tableName ? (
             <DataViewData
               tableName={tableName}
               columns={sortedColumns}
@@ -118,8 +118,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               headers={headers}
               alternateRotation={element.alternateRotation ?? false}
             />
-          )) ||
-          null
+          ) : null
         }
       >
         {children}
