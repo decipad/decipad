@@ -1,6 +1,6 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
-import { CellValueType } from '@decipad/editor-types';
+import { SimpleTableCellType } from '@decipad/editor-types';
 import { produce } from '@decipad/utils';
 
 /**
@@ -9,7 +9,7 @@ import { produce } from '@decipad/utils';
  */
 export function mapResultType(
   result: Result.Result,
-  typeMapping: Array<CellValueType | undefined>
+  typeMapping: Array<SimpleTableCellType | undefined>
 ): Result.Result {
   switch (result.type.kind) {
     case 'materialized-table': {
@@ -17,8 +17,6 @@ export function mapResultType(
       typeMapping.forEach((type, i) => {
         if (!type) return;
         tableResult = produce(tableResult, (draftState) => {
-          // TODO: Types are slightly off (it wants series and dropdowns etc...)
-          // @ts-ignore
           draftState.type.columnTypes[i] = type;
         });
       });
@@ -30,10 +28,8 @@ export function mapResultType(
     case 'boolean': {
       if (!typeMapping.at(0)) return result;
       result = produce(result, (draftState) => {
-        // TODO: Types are slightly off (it wants series and dropdowns etc...)
-        // @ts-ignore
         // eslint-disable-next-line prefer-destructuring
-        draftState.type = typeMapping[0];
+        draftState.type = typeMapping[0] as SimpleTableCellType;
       });
       return result;
     }

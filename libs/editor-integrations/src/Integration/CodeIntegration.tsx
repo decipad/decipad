@@ -6,13 +6,12 @@ import {
   useCodeConnectionStore,
   useComputer,
   useConnectionStore,
+  mapResultType,
 } from '@decipad/react-contexts';
 import type { ResultMessageType } from '@decipad_org/safejs';
-import { MaybeResultFromWorker, mapResultType } from '../utils';
+import { MaybeResultFromWorker } from '../utils';
 import { useWorker } from '../hooks';
 import { useIntegrationContext } from '.';
-import { Result } from '@decipad/computer';
-import { produce } from '@decipad/utils';
 
 interface CodeIntegrationProps {
   id: string;

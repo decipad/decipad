@@ -1,4 +1,9 @@
-import { BaseElement, CellValueType, ELEMENT_INTEGRATION, PlainText } from '.';
+import {
+  BaseElement,
+  ELEMENT_INTEGRATION,
+  PlainText,
+  SimpleTableCellType,
+} from '.';
 
 export interface CodeBlockIntegration {
   type: 'codeconnection';
@@ -14,7 +19,7 @@ export interface IntegrationBlock extends BaseElement {
   children: [PlainText];
 
   // Keeps the users desired result mappings.
-  typeMappings: Array<CellValueType | undefined>;
+  typeMappings: Array<SimpleTableCellType | undefined>;
 
   integrationType: IntegrationTypes;
 }

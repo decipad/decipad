@@ -1,8 +1,7 @@
 import { Result } from '@decipad/computer';
-import { TableCellType } from '@decipad/editor-types';
+import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
 import { IntegrationStore } from '@decipad/react-contexts';
 import {
-  Button,
   CodeResult,
   ContentEditableInput,
   LiveCode,
@@ -10,8 +9,6 @@ import {
   cssVar,
   getStringType,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
-import { TableCell } from 'mdast';
 import { FC, useCallback, useState } from 'react';
 
 interface ResultPreviewProps {
@@ -30,14 +27,14 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
-      setTypeMapping(index, type);
+      setTypeMapping(index, type as SimpleTableCellType);
     },
     [setTypeMapping]
   );
 
   // Chacnging the type when result is not a table
   const onChangeType = useCallback(
-    (type: TableCellType) => {
+    (type: TableCellType | undefined) => {
       onChangeColumnType(0, type);
     },
     [onChangeColumnType]

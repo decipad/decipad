@@ -1,10 +1,13 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
-import { mapResultType } from 'libs/editor-integrations/src/utils/mapResultType';
-import { CellValueType, ImportElementSource } from '@decipad/editor-types';
+import {
+  ImportElementSource,
+  SimpleTableCellType,
+} from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
+import { mapResultType } from './utils';
 
 export type Stage =
   | 'pick-integration'
@@ -83,10 +86,10 @@ export interface IntegrationStore {
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result | undefined) => void;
 
-  resultTypeMapping: Array<CellValueType | undefined>;
+  resultTypeMapping: Array<SimpleTableCellType | undefined>;
   // Index is the index of the column (or if not a column, then defaults to 0)
-  setResultTypeMapping: (index: number, type: CellValueType) => void;
-  setAllTypeMapping: (v: Array<CellValueType | undefined>) => void;
+  setResultTypeMapping: (index: number, type: SimpleTableCellType) => void;
+  setAllTypeMapping: (v: Array<SimpleTableCellType | undefined>) => void;
   applyTypeMapping: () => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
