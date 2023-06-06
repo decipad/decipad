@@ -14,9 +14,10 @@ interface DropdownItem {
 interface DropdownMenuProps {
   trigger: ReactElement<any, any>;
   items: DropdownItem[];
+  testId?: string;
 }
 
-const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
+const DropdownMenu = ({ trigger, items, testId }: DropdownMenuProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -29,7 +30,7 @@ const DropdownMenu = ({ trigger, items }: DropdownMenuProps) => {
   useWindowListener('mousedown', handleClickOutside);
 
   return (
-    <div ref={ref} onClick={() => setIsOpen(!isOpen)}>
+    <div ref={ref} onClick={() => setIsOpen(!isOpen)} data-testid={testId}>
       {trigger}
       {isOpen && (
         <div css={dropdownStyles}>

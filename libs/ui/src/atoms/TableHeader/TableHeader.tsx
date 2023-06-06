@@ -124,7 +124,6 @@ const DropSourceAndTarget = forwardRef<
   return (
     <div
       className="table-drag-handle"
-      data-testid="table-add-remove-column-button"
       css={[
         columnTypeStyles,
         {
@@ -177,8 +176,8 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   isEditable?: boolean;
   showIcon?: boolean;
   onRemoveColumn?: () => void;
-  onAddColRight: () => void;
-  onAddColLeft: () => void;
+  onAddColRight?: () => void;
+  onAddColLeft?: () => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -265,6 +264,7 @@ export const TableHeader = ({
             {draggable && dragSource && !error && (
               <DropdownMenu
                 items={columOptionItems}
+                testId="table-add-remove-column-button"
                 trigger={
                   <DropSourceAndTarget
                     ref={dragSource}
