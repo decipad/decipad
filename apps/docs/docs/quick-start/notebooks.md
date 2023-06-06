@@ -7,7 +7,7 @@ sidebar_position: 0
 Decipad Notebooks combine numbers and narrative to share insights on data.
 
 <div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/340dbd581995498ead89262b1a1bdad9" frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
+  <iframe src="https://www.loom.com/embed/340dbd581995498ead89262b1a1bdad9?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true." frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
 </div>
 
 ## Create a Notebook
