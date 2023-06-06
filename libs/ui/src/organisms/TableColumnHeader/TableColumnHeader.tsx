@@ -29,14 +29,13 @@ type TableColumnHeaderProps = PropsWithChildren<
     | 'dragPreview'
     | 'draggable'
     | 'onSelectColumn'
+    | 'onRemoveColumn'
+    | 'onAddColRight'
+    | 'onAddColLeft'
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,
-      | 'onChangeColumnType'
-      | 'onRemoveColumn'
-      | 'parseUnit'
-      | 'isFirst'
-      | 'dropdownNames'
+      'onChangeColumnType' | 'parseUnit' | 'isFirst' | 'dropdownNames'
     > & {
       as?: ElementType;
       empty?: boolean;
@@ -45,8 +44,6 @@ type TableColumnHeaderProps = PropsWithChildren<
       isForImportedColumn?: boolean;
       attributes?: ElementAttributes;
       error?: string;
-      onAddColRight: () => void;
-      onAddColLeft: () => void;
     }
 >;
 
@@ -87,7 +84,6 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             open={isMenuOpen}
             onChangeOpen={setMenuOpen}
             onChangeColumnType={onChangeColumnType}
-            onRemoveColumn={onRemoveColumn}
             parseUnit={parseUnit}
             isFirst={isFirst}
             type={type}
