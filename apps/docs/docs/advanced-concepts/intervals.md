@@ -1,5 +1,5 @@
 ---
-sidebar_position: 4
+sidebar_position: 5
 ---
 
 # Intervals [WIP]
@@ -41,6 +41,10 @@ You can have sequences of dates by specifying the step:
 :::
 
 If you prefer, you can also type a range as `range(start through end)`, or `range(start to end)`:
+
+Range contains 5.72832
+
+contains keyword
 
 :::note Example
 
