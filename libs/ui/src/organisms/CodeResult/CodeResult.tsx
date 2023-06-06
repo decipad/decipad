@@ -23,7 +23,7 @@ import {
   PendingResult,
 } from '../../atoms';
 import TextResult from '../../atoms/TextResult/TextResult';
-import { InlineCodeError } from '../../molecules';
+import { BlockCodeError, InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
 // Simple result components
@@ -48,9 +48,20 @@ interface ResultMatcher {
 // Lazy to avoid strange cyclic import bug
 const getResultMatchers = (): ResultMatcher[] => [
   {
+    component: InlineCodeError,
+    match: ({ type, variant }) =>
+      type.kind === 'type-error' && variant === 'inline',
+  },
+  {
+    component: BlockCodeError,
+    match: ({ type, variant }) =>
+      type.kind === 'type-error' && variant === 'block',
+  },
+  {
     component: AnyResult,
     match: ({ type, value }) =>
       type.kind !== 'function' &&
+      type.kind !== 'pending' &&
       (type.kind === 'anything' ||
         type.kind === 'nothing' ||
         (type.kind !== 'type-error' &&
@@ -109,11 +120,6 @@ const getResultMatchers = (): ResultMatcher[] => [
   {
     component: TextResult,
     match: ({ type }) => type.kind === 'string',
-  },
-  {
-    component: InlineCodeError,
-    match: ({ type, variant }) =>
-      type.kind === 'type-error' && variant === 'inline',
   },
   {
     component: PendingResult,
