@@ -11,14 +11,16 @@ export const useResolved = <T>(p?: PromiseOrType<T>): T | undefined => {
 
   const setResultSafe = useCallback(
     (r: T) => {
-      if (
-        lastP.current === p &&
-        lastResultP.current !== p &&
-        !dequal(lastResult, r)
-      ) {
+      if (lastP.current === p && !dequal(lastResult, r)) {
         lastResult.current = r;
         lastResultP.current = p;
         setResult(r);
+      } else {
+        console.log(
+          'setResultSafe rejecting',
+          lastP.current === p,
+          dequal(lastResult, r)
+        );
       }
     },
     [p]
