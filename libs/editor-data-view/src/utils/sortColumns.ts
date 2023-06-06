@@ -6,8 +6,6 @@ export const sortColumns = async (
   availableColumns: Column[] | undefined,
   columnMap?: number[]
 ): Promise<Column[] | undefined> => {
-  console.log('dataview useSortColumns availableColumns', availableColumns);
-  console.log('dataview useSortColumns callback', columnMap);
   if (!columnMap || !availableColumns) {
     return undefined;
   }

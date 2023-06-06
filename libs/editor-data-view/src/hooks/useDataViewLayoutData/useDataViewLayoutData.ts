@@ -27,7 +27,6 @@ export const useDataViewLayoutData = ({
   preventExpansion = false,
   rotate,
 }: UseDataViewLayoutDataProps): DataGroup[] | undefined => {
-  console.log('dataview useDataViewLayoutData');
   const columns = useReplacingColumns({
     tableName,
     columns: _columns,
@@ -35,29 +34,29 @@ export const useDataViewLayoutData = ({
   });
 
   return useResolved(
-    useMemo(() => {
-      const layout = layoutPowerData({
-        columns: columns.map((column) => ({
-          ...column,
-          value: ColumnImpl.fromValues(column.value as OneMaterializedResult[]),
-        })),
+    useMemo(
+      () =>
+        layoutPowerData({
+          columns: columns.map((column) => ({
+            ...column,
+            value: ColumnImpl.fromValues(
+              column.value as OneMaterializedResult[]
+            ),
+          })),
+          aggregationTypes,
+          expandedGroups,
+          includeTotal,
+          preventExpansion,
+          rotate,
+        }),
+      [
         aggregationTypes,
+        columns,
         expandedGroups,
         includeTotal,
         preventExpansion,
         rotate,
-      });
-      layout.then((l) => {
-        console.log('dataview layout resolved to', l);
-      });
-      return layout;
-    }, [
-      aggregationTypes,
-      columns,
-      expandedGroups,
-      includeTotal,
-      preventExpansion,
-      rotate,
-    ])
+      ]
+    )
   );
 };
