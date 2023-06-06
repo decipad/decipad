@@ -270,9 +270,9 @@ export const DataView: FC<DataViewProps> = ({
                 </thead>
                 <tbody aria-roledescription="data view data">{data}</tbody>
               </table>
-            ) : (
+            ) : variableName ? (
               <Spinner />
-            )}
+            ) : null}
             {variableName && addNewColumnComponent}
           </div>
         </div>

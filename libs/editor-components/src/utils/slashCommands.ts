@@ -13,15 +13,14 @@ import {
   insertStructuredCodeLineBelow,
   insertCodeLineBelow,
   insertDividerBelow,
-  requireBlockParentPath,
   insertDataMapping,
   insertJavascriptBlockBelow,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
 import { useConnectionStore } from '@decipad/react-contexts';
+import { deleteText, removeNodes } from '@udecode/plate';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -159,11 +158,11 @@ export const execute = ({
     newElementPath = [path[0] + 1];
     deleteText(editor, { at: deleteFragment });
   } else {
-    newElementPath = requireBlockParentPath(editor, path);
-    deleteText(editor, { at: newElementPath });
+    removeNodes(editor, { at: path });
   }
 
   if (select) {
+    console.log('WILL SELECT');
     if (command === 'structured-input' || command === 'structured-code-line') {
       Transforms.select(editor as BaseEditor, [...newElementPath, 1]);
     } else {
