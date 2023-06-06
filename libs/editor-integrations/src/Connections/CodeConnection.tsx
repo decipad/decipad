@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   TExecution,
   useCodeConnectionStore,
+  useComputer,
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
@@ -10,6 +11,7 @@ import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './Connection';
+import { IdentifiedResult } from '@decipad/computer';
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { stage } = useConnectionStore();
@@ -19,6 +21,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     [] as TExecution<boolean>[]
   );
   const { setResultPreview } = props;
+  const computer = useComputer();
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -26,6 +29,37 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       setLog([]);
     }
   }, [onExecute, stage]);
+
+  /**
+   * We take the results from the computer
+   * Do some restrictions on the type that can go through
+   * And then we have an array of JS objects.
+   */
+  const results = computer.results$.useWithSelector((resObject) => {
+    return Object.values(resObject.blockResults)
+      .map((r) => {
+        if (r.type === 'identified-error') {
+          return undefined;
+        }
+
+        switch (r.result.type.kind) {
+          case 'string':
+          case 'number':
+          case 'boolean': {
+            const varName = computer.getSymbolDefinedInBlock(r.id);
+            if (!varName) return undefined;
+            return [varName, r.result.value?.valueOf()] as const;
+          }
+        }
+        return undefined;
+      })
+      .map((r) => {
+        if (!r) return;
+        return {
+          [r[0]]: r[1],
+        };
+      });
+  });
 
   const msgStream = useCallback(
     (msg: WorkerMessageType) => {
@@ -95,15 +129,13 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const runCode = useCallback(() => {
     try {
-      // You can bind an object with the 2nd parameter of the execute function
-      // The you'll be able to access it using `this.hello`
-      worker?.execute(code, { hello: 'world' });
+      worker?.execute(code, results);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
       onExecute({ status: 'error', err: err as Error });
     }
-  }, [worker, code, setResultPreview, onExecute]);
+  }, [worker, code, setResultPreview, onExecute, results]);
 
   useEffect(() => {
     if (info.status === 'run') {
