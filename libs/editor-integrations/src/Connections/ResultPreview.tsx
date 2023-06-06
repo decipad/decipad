@@ -1,6 +1,6 @@
 import { Result } from '@decipad/computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
-import { IntegrationStore } from '@decipad/react-contexts';
+import { IntegrationStore, useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
@@ -9,7 +9,7 @@ import {
   cssVar,
   getStringType,
 } from '@decipad/ui';
-import { FC, useCallback, useState } from 'react';
+import { FC, useCallback, useMemo, useState } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -38,6 +38,12 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       onChangeColumnType(0, type);
     },
     [onChangeColumnType]
+  );
+
+  const computer = useComputer();
+  const parseUnit = useMemo(
+    () => computer.getUnitFromText.bind(computer),
+    [computer]
   );
 
   const [open, setOpen] = useState(false);
@@ -92,6 +98,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
                 onChangeColumnType={onChangeType}
                 isForImportedColumn={true}
                 type={getStringType()}
+                parseUnit={parseUnit}
               />
             )}
           </>
