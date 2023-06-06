@@ -5,12 +5,12 @@ import {
   TableCellElement,
   CellValueType,
   TableHeaderElement,
-  useTEditorRef,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
 import { Computer } from '@decipad/computer';
+import { useCallback } from 'react';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { useResolved } from '@decipad/react-utils';
-import { useMemo } from 'react';
 
 type UseColumnInferredTypeResult = CellValueType | undefined;
 
@@ -47,23 +47,25 @@ export const getColumnInferredType = async (
   if (element && element.cellType?.kind !== 'anything') {
     return element.cellType;
   }
-  return (
+  const inferredType =
     element &&
-    inferColumn(computer, collectColumnData(editor, element), {
+    (await inferColumn(computer, collectColumnData(editor, element), {
       userType: element.cellType,
-    })
-  );
+    }));
+
+  return inferredType;
 };
 
 export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
-  const editor = useTEditorRef();
   const computer = useComputer();
   return useResolved(
-    useMemo(
-      () => getColumnInferredType(editor, computer, element),
-      [computer, editor, element]
+    useEditorChange(
+      useCallback(
+        (editor: MyEditor) => getColumnInferredType(editor, computer, element),
+        [computer, element]
+      )
     )
   );
 };
