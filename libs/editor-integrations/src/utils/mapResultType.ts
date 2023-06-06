@@ -15,6 +15,7 @@ export function mapResultType(
     case 'materialized-table': {
       let tableResult = result as Result.Result<'materialized-table'>;
       typeMapping.forEach((type, i) => {
+        if (!type) return;
         tableResult = produce(tableResult, (draftState) => {
           // TODO: Types are slightly off (it wants series and dropdowns etc...)
           // @ts-ignore
