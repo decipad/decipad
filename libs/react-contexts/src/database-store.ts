@@ -1,8 +1,8 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
+import { mapResultType } from '@decipad/editor-integrations';
 import { CellValueType, ImportElementSource } from '@decipad/editor-types';
-import { produce } from '@decipad/utils';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
@@ -198,17 +198,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
     const { resultPreview, resultTypeMapping } = get();
     if (!resultPreview) return;
 
-    let currentResult = resultPreview as Result.Result<'materialized-table'>;
-
-    resultTypeMapping.forEach((type, i) => {
-      if (!type) return;
-      currentResult = produce(currentResult, (draftState) => {
-        // TODO: Types are slightly off (it wants series and dropdowns etc...)
-        // @ts-ignore
-        draftState.type.columnTypes[i] = type;
-      });
-    });
-    set({ resultPreview: currentResult as Result.Result });
+    const mappedType = mapResultType(resultPreview, resultTypeMapping);
+    set({ resultPreview: mappedType });
   },
 
   next() {

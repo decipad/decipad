@@ -8,7 +8,7 @@ import {
   useConnectionStore,
 } from '@decipad/react-contexts';
 import type { ResultMessageType } from '@decipad_org/safejs';
-import { MaybeResultFromWorker } from '../utils';
+import { MaybeResultFromWorker, mapResultType } from '../utils';
 import { useWorker } from '../hooks';
 import { useIntegrationContext } from '.';
 import { Result } from '@decipad/computer';
@@ -42,18 +42,8 @@ export const CodeIntegration = function CodeIntegration({
     const result = MaybeResultFromWorker(blockOptions.latestResult);
     if (!result) return;
 
-    let currentResult = result as Result.Result<'materialized-table'>;
-
-    typeMappings.forEach((type, i) => {
-      if (!type) return;
-      currentResult = produce(currentResult, (draftState) => {
-        // TODO: Types are slightly off (it wants series and dropdowns etc...)
-        // @ts-ignore
-        draftState.type.columnTypes[i] = type;
-      });
-    });
-
-    pushResultToComputer(computer, id, varName, currentResult as Result.Result);
+    const mappedResult = mapResultType(result, typeMappings);
+    pushResultToComputer(computer, id, varName, mappedResult);
   }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
 
   useEffect(() => {
@@ -66,24 +56,9 @@ export const CodeIntegration = function CodeIntegration({
     useCallback(
       (msg: ResultMessageType) => {
         const result = MaybeResultFromWorker(msg.result);
-        let currentResult = result as Result.Result<'materialized-table'>;
-
-        typeMappings.forEach((type, i) => {
-          if (!type) return;
-          currentResult = produce(currentResult, (draftState) => {
-            // TODO: Types are slightly off (it wants series and dropdowns etc...)
-            // @ts-ignore
-            draftState.type.columnTypes[i] = type;
-          });
-        });
-        if (result) {
-          pushResultToComputer(
-            computer,
-            id,
-            varName,
-            currentResult as Result.Result
-          );
-        }
+        if (!result) return;
+        const mappedResult = mapResultType(result, typeMappings);
+        pushResultToComputer(computer, id, varName, mappedResult);
       },
       [computer, id, varName, typeMappings]
     ),
