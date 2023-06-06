@@ -1,7 +1,10 @@
 import { useSession } from 'next-auth/react';
 import { useWorkspaceMembers } from './useWorkspaceMembers';
+import { PermissionType } from '../generated';
 
-export const useWorkspacePermission = (workspaceId: string) => {
+export const useWorkspacePermission = (
+  workspaceId: string
+): PermissionType | undefined => {
   const session = useSession();
   const { everyone } = useWorkspaceMembers(workspaceId);
 
