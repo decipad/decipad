@@ -14,6 +14,7 @@ export const useResolved = <T>(p?: PromiseOrType<T>): T | undefined => {
       if (lastP.current === p && !dequal(lastResult, r)) {
         lastResult.current = r;
         lastResultP.current = p;
+        console.log('resolved to', r);
         setResult(r);
       } else {
         console.log(
