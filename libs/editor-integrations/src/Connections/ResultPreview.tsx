@@ -1,5 +1,6 @@
 import { Result } from '@decipad/computer';
 import { TableCellType } from '@decipad/editor-types';
+import { IntegrationStore } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
@@ -12,15 +13,22 @@ interface ResultPreviewProps {
   result?: Result.Result;
   name: string;
   setName: (n: string) => void;
+  setTypeMapping: IntegrationStore['setResultTypeMapping'];
 }
 
 export const ResultPreview: FC<ResultPreviewProps> = ({
   result,
   name,
   setName,
+  setTypeMapping,
 }) => {
-  const onChangeType = useCallback((index: number, type?: TableCellType) => {},
-  []);
+  const onChangeColumnType = useCallback(
+    (index: number, type: TableCellType | undefined) => {
+      if (!type) return;
+      setTypeMapping(index, type);
+    },
+    [setTypeMapping]
+  );
 
   return (
     <div
@@ -61,8 +69,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
             value={result.value}
             variant="block"
             isLiveResult
-            isNotEditable
-            onChangeColumnType={onChangeType}
+            onChangeColumnType={onChangeColumnType}
           />
         ) : (
           'No results to preview. Did you forget to run?'

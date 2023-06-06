@@ -1,6 +1,6 @@
-import { Result, SerializedType } from '@decipad/computer';
+import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
-import { ImportElementSource, TableCellType } from '@decipad/editor-types';
+import { CellValueType, ImportElementSource } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
@@ -80,8 +80,11 @@ export interface IntegrationStore {
 
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result | undefined) => void;
-  resultTypeMapping: Array<SerializedType | TableCellType>;
-  setResultTypeMapping: (v: Array<SerializedType | TableCellType>) => void;
+
+  resultTypeMapping: Array<CellValueType | undefined>;
+  // Index is the index of the column (or if not a column, then defaults to 0)
+  setResultTypeMapping: (index: number, type: CellValueType) => void;
+  applyTypeMapping: () => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
@@ -175,8 +178,27 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
 
   resultTypeMapping: [],
-  setResultTypeMapping(res) {
-    set({ resultTypeMapping: res });
+  setResultTypeMapping(index, type) {
+    const { resultTypeMapping, applyTypeMapping } = get();
+    resultTypeMapping[index] = type;
+
+    set({ resultTypeMapping });
+    applyTypeMapping();
+  },
+
+  applyTypeMapping() {
+    const { resultPreview, resultTypeMapping } = get();
+    if (!resultPreview) return;
+
+    const currentResult = resultPreview as Result.Result<'materialized-table'>;
+
+    resultTypeMapping.forEach((type, i) => {
+      if (!type) return;
+      // @ts-ignore
+      // TODO: Types are slightly off (it wants series and dropdowns etc...)
+      currentResult.type.columnTypes[i] = type;
+    });
+    set({ resultPreview: currentResult as Result.Result });
   },
 
   next() {
