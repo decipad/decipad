@@ -169,16 +169,15 @@ export const BlockDragHandle = ({
     </button>
   );
 
-  const aiButton =
-    aiPanel && !aiPanel.visible ? (
-      <MenuItem
-        icon={<Sparkles />}
-        onSelect={aiPanel.toggle}
-        css={aiAssitanceCss}
-      >
-        AI assistance<Badge styles={aiAssitanceCssNew}>New</Badge>
-      </MenuItem>
-    ) : null;
+  const aiButton = aiPanel ? (
+    <MenuItem
+      icon={<Sparkles />}
+      onSelect={aiPanel.toggle}
+      css={aiAssitanceCss}
+    >
+      AI assistance<Badge styles={aiAssitanceCssNew}>New</Badge>
+    </MenuItem>
+  ) : null;
 
   return (
     <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>

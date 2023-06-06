@@ -1,8 +1,30 @@
-import { InputField } from '@decipad/ui';
+import { InputField, grey300 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { logoLhsOffset } from './AIPanelContainer';
+import { Send } from 'libs/ui/src/icons';
 
-const formCss = css({ marginBottom: 16, marginLeft: logoLhsOffset });
+const formCss = css({
+  fieldset: {
+    display: 'flex',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: grey300.rgb,
+    borderRadius: 8,
+    borderStyle: 'solid',
+  },
+  input: {
+    padding: '8px 12px',
+    border: 'none',
+  },
+  button: {
+    minWidth: 24,
+    height: 24,
+    marginRight: 6,
+    display: 'grid',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+});
+
 type AIPanelFormProps = {
   placeholder?: string;
   handleSubmit: () => void;
@@ -35,6 +57,9 @@ export const AIPanelForm = ({
           onChange={(s) => setPrompt(s)}
           autoFocus
         />
+        <button onClick={(e) => handleSubmit()}>
+          <Send />
+        </button>
       </fieldset>
     </form>
   );

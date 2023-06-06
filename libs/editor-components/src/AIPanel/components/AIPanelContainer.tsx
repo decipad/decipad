@@ -11,7 +11,7 @@ const containerCss = css({
   padding: 16,
   borderRadius: 10,
   boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
-  marginBottom: 16,
+  marginTop: 10,
 });
 
 const closeButton = css({
