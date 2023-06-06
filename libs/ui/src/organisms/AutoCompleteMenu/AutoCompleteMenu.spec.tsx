@@ -1,22 +1,35 @@
 import { act, render } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ACItemType } from '../../atoms/AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { AutoCompleteMenu } from './AutoCompleteMenu';
 
 const identifiers = [
-  { kind: 'variable' as const, identifier: 'Revenue', type: 'number' },
-  { kind: 'variable' as const, identifier: 'Profit', type: 'number' },
-  { kind: 'variable' as const, identifier: 'Losses', type: 'number' },
+  {
+    kind: 'variable' as const,
+    identifier: 'Revenue',
+    type: 'number' as ACItemType,
+  },
+  {
+    kind: 'variable' as const,
+    identifier: 'Profit',
+    type: 'number' as ACItemType,
+  },
+  {
+    kind: 'variable' as const,
+    identifier: 'Losses',
+    type: 'number' as ACItemType,
+  },
   {
     identifier: 'Sales',
     kind: 'variable' as const,
-    type: 'table',
+    type: 'table' as ACItemType,
   },
   {
     identifier: 'Client',
     blockId: 'table:sales',
     columnId: 'table:sales:column:client',
     kind: 'column' as const,
-    type: 'number',
+    type: 'number' as ACItemType,
     inTable: 'Sales',
   },
   {
@@ -24,7 +37,7 @@ const identifiers = [
     blockId: 'table:sales',
     columnId: 'table:sales:column:profit',
     kind: 'column' as const,
-    type: 'number',
+    type: 'number' as ACItemType,
     inTable: 'Sales',
   },
 ];

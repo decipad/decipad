@@ -16,8 +16,13 @@ import {
   useMemo,
   useState,
 } from 'react';
-import { AutoCompleteMenuItem, Link } from '../../atoms';
-import { AutoCompleteMenuFormulaTooltip } from '../../atoms/AutoCompleteMenuFormulaTooltip/AutoCompleteMenuIFormulaTooltip';
+import {
+  ACItemType,
+  AutoCompleteMenuFormulaTooltip,
+  AutoCompleteMenuItem,
+  Link,
+} from '../../atoms';
+import {} from '../../atoms/AutoCompleteMenuItem/AutoCompleteMenuItem';
 import { ArrowDiagonalTopRight } from '../../icons/ArrowDiagonalTopRight/ArrowDiagonalTopRight';
 import { AutoCompleteMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p12Medium, setCssVar } from '../../primitives';
@@ -35,7 +40,7 @@ export type Identifier = {
   identifier: string;
   blockId?: string;
   columnId?: string;
-  type: string;
+  type: ACItemType;
   inTable?: string;
   editing?: boolean;
   focused?: boolean;
