@@ -1,4 +1,4 @@
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p12Medium, setCssVar } from '../../primitives';
 
@@ -11,9 +11,18 @@ const styles = css(
   }
 );
 
-export const Badge: FC<{ children: ReactNode }> = ({ children }) => {
+export const Badge: FC<{ styles?: SerializedStyles; children: ReactNode }> = ({
+  children,
+  styles: extraCss,
+}) => {
   return (
-    <span css={[styles, { backgroundColor: cssVar('buttonBrandBackground') }]}>
+    <span
+      css={[
+        styles,
+        { backgroundColor: cssVar('buttonBrandBackground') },
+        extraCss,
+      ]}
+    >
       {children}
     </span>
   );

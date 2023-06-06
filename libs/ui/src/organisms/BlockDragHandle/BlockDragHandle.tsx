@@ -3,7 +3,8 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { once } from 'ramda';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { MenuItem, Tooltip } from '../../atoms';
+import { teal600 } from '@decipad/ui';
+import { Badge, MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
   DragHandle,
@@ -15,7 +16,13 @@ import {
   Sparkles,
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
-import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  p12Medium,
+  p12Regular,
+  setCssVar,
+  teal50,
+} from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
@@ -90,6 +97,19 @@ interface BlockDragHandleProps {
   };
 }
 
+const aiAssitanceCss = css({
+  color: teal600.rgb,
+  '--deci-currentTextColor': teal600.rgb, // set stroke color
+  svg: {
+    fill: teal600.rgb,
+  },
+});
+const aiAssitanceCssNew = css({
+  background: teal50.rgb,
+  color: teal600.rgb,
+  marginLeft: 8,
+});
+
 export const BlockDragHandle = ({
   children,
   menuOpen = false,
@@ -151,8 +171,12 @@ export const BlockDragHandle = ({
 
   const aiButton =
     aiPanel && !aiPanel.visible ? (
-      <MenuItem icon={<Sparkles />} onSelect={aiPanel.toggle}>
-        {aiPanel.text}
+      <MenuItem
+        icon={<Sparkles />}
+        onSelect={aiPanel.toggle}
+        css={aiAssitanceCss}
+      >
+        AI assistance<Badge styles={aiAssitanceCssNew}>New</Badge>
       </MenuItem>
     ) : null;
 
