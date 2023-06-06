@@ -27,6 +27,17 @@ export function useExternalEditorChange<T>(
     }
   }, []);
 
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (editor) {
+        setStateSafe(selector(editor));
+      }
+    }, debounceTimeMs);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [debounceTimeMs, editor, selector, setStateSafe]);
+
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
   useEffect(() => {

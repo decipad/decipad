@@ -58,7 +58,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     editor,
     element,
   });
-
   const wideTable = (sortedColumns?.length || 0) >= WIDE_MIN_COL_COUNT;
 
   const { color: defaultColor } = useEditorStylesContext();

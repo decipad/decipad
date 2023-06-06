@@ -49,8 +49,6 @@ export const DataViewDataLayout: FC<DataViewLayoutProps> = ({
     rotate,
   });
 
-  console.log('dataview groups', groups);
-
   const [page, setPage] = useState(1);
   const pageGroups = useMemo(() => {
     if (!groups) {
