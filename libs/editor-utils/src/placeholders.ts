@@ -1,5 +1,5 @@
-const StructuredPlaceholdersFormulas = ['14 * 3'];
-const StructuredPlaceholdersSimple = ['$100'];
+import { codePlaceholder as cP } from '@decipad/config';
+
 const CLPlaceholders = [
   '60 km/h * Time',
   'Revenue - Cost',
@@ -12,9 +12,4 @@ export const placeholderForCalculationLine = () => {
   return CLPlaceholders[Math.floor(Math.random() * CLPlaceholders.length)];
 };
 
-export const placeholderForStructuredCodelines = (isFormula?: boolean) => {
-  const placeholders = isFormula
-    ? StructuredPlaceholdersFormulas
-    : StructuredPlaceholdersSimple;
-  return placeholders[Math.floor(Math.random() * placeholders.length)];
-};
+export const codePlaceholder = cP;

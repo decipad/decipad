@@ -30,6 +30,7 @@ import {
   grey500,
   grey600,
   grey700,
+  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -47,6 +48,7 @@ import {
   purple600,
   purple700,
   purple800,
+  purple900,
   red100,
   red300,
   red400,
@@ -71,7 +73,6 @@ import {
   yellow700,
   yellow800,
   yellow900,
-  malibu700,
 } from '../color';
 import { CssVariables } from '../CssVariables';
 
@@ -167,9 +168,6 @@ export const theme: CssVariables = {
 
   errorPageGradientEnd: dark500.hex,
 
-  bubbleColor: teal200.hex,
-  bubbleBackground: teal800.hex,
-
   mutationAnimationColor: yellow700.hex,
 
   currentTextColor: dark200.hex,
@@ -179,11 +177,24 @@ export const theme: CssVariables = {
   linkDangerColor: red500.hex,
   linkDangerHoverColor: red700.hex,
 
-  structuredCalculationSimpleColor: brand800.hex,
-  structuredCalculationVariableColor: yellow800.hex,
+  bubbleColor: teal200.hex,
+  bubbleBackground: teal800.hex,
+
+  bubbleColumnSelectedColor: teal500.hex,
+  bubbleColumnColor: dark600.hex,
+  bubbleFormulaColor: dark600.hex,
+  bubbleBackgroundColor: dark400.hex,
+
+  bubbleColumnTextSelectedColor: dark600.hex,
+  bubbleColumnTextColor: teal500.hex,
+  bubbleFormulaTextColor: teal500.hex,
+  bubbleTextColor: teal800.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
+
+  bubbleTableFormulaColor: dark700.hex,
+  bubbleTableFormulaTextColor: dark400.hex,
 
   selectionColor: blue700.hex,
 
@@ -193,6 +204,7 @@ export const theme: CssVariables = {
   tableFocusColor: blue500.hex,
   tableFooterBackgroundColor: grey700.hex,
 
+  liveDataWeakBackgroundColor: purple900.hex,
   liveDataBackgroundColor: purple800.hex,
   liveDataTextColor: purple200.hex,
 

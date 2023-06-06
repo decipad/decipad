@@ -15,6 +15,7 @@ import {
   insertDividerBelow,
   insertStructuredCodeLineBelow,
   requireBlockParentPath,
+  insertJavascriptBlockBelow,
 } from '@decipad/editor-utils';
 import { useConnectionStore } from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
@@ -60,6 +61,9 @@ export const execute = ({
   const { changeOpen } = useConnectionStore.getState();
 
   switch (command) {
+    case 'javascript-block':
+      insertJavascriptBlockBelow(editor, path, getAvailableIdentifier);
+      break;
     case 'structured-input':
       insertStructuredCodeLineBelow({
         editor,
