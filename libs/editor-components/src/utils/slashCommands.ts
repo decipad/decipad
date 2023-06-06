@@ -158,11 +158,11 @@ export const execute = ({
     newElementPath = [path[0] + 1];
     deleteText(editor, { at: deleteFragment });
   } else {
+    newElementPath = path;
     removeNodes(editor, { at: path });
   }
 
   if (select) {
-    console.log('WILL SELECT');
     if (command === 'structured-input' || command === 'structured-code-line') {
       Transforms.select(editor as BaseEditor, [...newElementPath, 1]);
     } else {
