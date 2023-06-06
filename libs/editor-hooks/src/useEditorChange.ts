@@ -10,11 +10,15 @@ import { useResolved } from '@decipad/react-utils';
 export interface UseEditorChangeOptions {
   debounceTimeMs?: number;
   injectObservable?: Observable<undefined>;
+  effectAftertimeout?: boolean;
 }
 export function useExternalEditorChange<T>(
   editor: MyEditor | undefined,
   selector: (ed: MyEditor) => T,
-  { debounceTimeMs = 100 }: UseEditorChangeOptions = {}
+  {
+    debounceTimeMs = 100,
+    effectAftertimeout = false,
+  }: UseEditorChangeOptions = {}
 ): T | undefined {
   const editorChanges = useContext(EditorChangeContext);
   const [state, setState] = useState(editor && selector(editor));
@@ -28,6 +32,9 @@ export function useExternalEditorChange<T>(
   }, []);
 
   useEffect(() => {
+    if (!effectAftertimeout) {
+      return;
+    }
     const timeout = setTimeout(() => {
       if (editor) {
         setStateSafe(selector(editor));
