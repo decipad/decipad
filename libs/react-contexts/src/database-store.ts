@@ -1,6 +1,6 @@
-import { Result } from '@decipad/computer';
+import { Result, SerializedType } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
-import { ImportElementSource } from '@decipad/editor-types';
+import { ImportElementSource, TableCellType } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
@@ -80,6 +80,8 @@ export interface IntegrationStore {
 
   resultPreview?: Result.Result;
   setResultPreview: (v: Result.Result | undefined) => void;
+  resultTypeMapping: Array<SerializedType | TableCellType>;
+  setResultTypeMapping: (v: Array<SerializedType | TableCellType>) => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
   next: () => void;
@@ -171,6 +173,11 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   resultPreview: undefined,
   setResultPreview: (v) => set(() => ({ resultPreview: v })),
+
+  resultTypeMapping: [],
+  setResultTypeMapping(res) {
+    set({ resultTypeMapping: res });
+  },
 
   next() {
     const { connectionType, stage, existingIntegration } = get();

@@ -1,11 +1,12 @@
 import { Result } from '@decipad/computer';
+import { TableCellType } from '@decipad/editor-types';
 import {
   CodeResult,
   ContentEditableInput,
   LiveCode,
   cssVar,
 } from '@decipad/ui';
-import { FC } from 'react';
+import { FC, useCallback } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -18,6 +19,9 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   name,
   setName,
 }) => {
+  const onChangeType = useCallback((index: number, type?: TableCellType) => {},
+  []);
+
   return (
     <div
       css={[
@@ -57,12 +61,8 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
             value={result.value}
             variant="block"
             isLiveResult
-            onChangeColumnType={(index, type) => {
-              // Something of the sort
-              (result as Result.Result<'materialized-table'>).type.columnTypes[
-                index
-              ] = type;
-            }}
+            isNotEditable
+            onChangeColumnType={onChangeType}
           />
         ) : (
           'No results to preview. Did you forget to run?'
