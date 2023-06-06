@@ -1,24 +1,24 @@
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
-import type { Observable } from 'rxjs';
+import {
+  concatMap,
+  debounceTime,
+  distinctUntilChanged,
+  type Observable,
+} from 'rxjs';
 import type { PlateEditor } from '@udecode/plate';
 import { dequal } from '@decipad/utils';
 import { debounce } from 'lodash';
 import { EditorChangeContext } from '@decipad/react-contexts';
 import { MyEditor, MyValue, useTEditorRef } from '@decipad/editor-types';
-import { useResolved } from '@decipad/react-utils';
 
 export interface UseEditorChangeOptions {
   debounceTimeMs?: number;
   injectObservable?: Observable<undefined>;
-  effectAftertimeout?: boolean;
 }
 export function useExternalEditorChange<T>(
   editor: MyEditor | undefined,
   selector: (ed: MyEditor) => T,
-  {
-    debounceTimeMs = 100,
-    effectAftertimeout = false,
-  }: UseEditorChangeOptions = {}
+  { debounceTimeMs = 100 }: UseEditorChangeOptions = {}
 ): T | undefined {
   const editorChanges = useContext(EditorChangeContext);
   const [state, setState] = useState(editor && selector(editor));
@@ -32,9 +32,6 @@ export function useExternalEditorChange<T>(
   }, []);
 
   useEffect(() => {
-    if (!effectAftertimeout) {
-      return;
-    }
     const timeout = setTimeout(() => {
       if (editor) {
         setStateSafe(selector(editor));
@@ -43,7 +40,7 @@ export function useExternalEditorChange<T>(
     return () => {
       clearTimeout(timeout);
     };
-  }, [debounceTimeMs, editor, effectAftertimeout, selector, setStateSafe]);
+  }, [debounceTimeMs, editor, selector, setStateSafe]);
 
   const selectorRef = useRef(selector);
   selectorRef.current = selector;
@@ -75,9 +72,27 @@ export function useEditorChange<T>(
 
 export function useEditorChangePromise<T>(
   selector: (editor: PlateEditor<MyValue>) => Promise<T>,
-  options?: UseEditorChangeOptions
+  { debounceTimeMs = 100 }: UseEditorChangeOptions = {}
 ): T | undefined {
-  return useResolved(useEditorChange(selector, options));
+  const editor = useTEditorRef();
+  const editorChanges = useContext(EditorChangeContext);
+  const [state, setState] = useState<T | undefined>();
+
+  useEffect(() => {
+    const sub = editorChanges
+      .pipe(
+        debounceTime(debounceTimeMs),
+        concatMap(() => selector(editor)),
+        distinctUntilChanged((a, b) => dequal(a, b))
+      )
+      .subscribe(setState);
+
+    return () => {
+      sub.unsubscribe();
+    };
+  }, [debounceTimeMs, editor, editorChanges, selector]);
+
+  return state;
 }
 
 export function useEditorChangeCallback<T>(

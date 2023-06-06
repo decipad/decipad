@@ -9,8 +9,7 @@ import {
 import { inferColumn } from '@decipad/parse';
 import { Computer } from '@decipad/computer';
 import { useCallback } from 'react';
-import { useEditorChange } from '@decipad/editor-hooks';
-import { useResolved } from '@decipad/react-utils';
+import { useEditorChangePromise } from '@decipad/editor-hooks';
 
 type UseColumnInferredTypeResult = CellValueType | undefined;
 
@@ -60,12 +59,10 @@ export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  return useResolved(
-    useEditorChange(
-      useCallback(
-        (editor: MyEditor) => getColumnInferredType(editor, computer, element),
-        [computer, element]
-      )
+  return useEditorChangePromise(
+    useCallback(
+      (editor: MyEditor) => getColumnInferredType(editor, computer, element),
+      [computer, element]
     )
   );
 };
