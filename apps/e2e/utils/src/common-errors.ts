@@ -28,22 +28,25 @@ export const checkForErrorsStep = (
   notebookTitle?: string
 ) =>
   test.step(`Check errors on ${notebookId} (${notebookTitle})`, async () => {
-  const hasCodelineErrors = await page.getByTestId('code-line-warning');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
 
-  const hasErrorBlock = await page.getByTestId('error-block');
+    const hasCodelineErrors = await page.getByTestId('code-line-warning');
 
-  const isLoading = await page.getByTestId('loading-results');
+    const hasErrorBlock = await page.getByTestId('error-block');
 
-  const cEC = await hasCodelineErrors.count();
-  const bEC = await hasErrorBlock.count();
-  const lEC = await isLoading.count();
+    const isLoading = await page.getByTestId('loading-results');
 
-  // See if it has errors in calculations
-  expect.soft(cEC, `calculation errors`).toBe(0);
+    const cEC = await hasCodelineErrors.count();
+    const bEC = await hasErrorBlock.count();
+    const lEC = await isLoading.count();
 
-  // See if it has error blocks
-  expect.soft(bEC, `broken blocks`).toBe(0);
+    // See if it has errors in calculations
+    expect.soft(cEC, `calculation errors`).toBe(0);
 
-  // See if it has results that didn't load or magic errors
-  expect.soft(lEC, `broken blocks`).toBe(0);
-});
+    // See if it has error blocks
+    expect.soft(bEC, `broken blocks`).toBe(0);
+
+    // See if it has results that didn't load or magic errors
+    expect.soft(lEC, `broken blocks`).toBe(0);
+  });
