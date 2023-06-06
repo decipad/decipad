@@ -95,7 +95,9 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(code);
+      // You can bind an object with the 2nd parameter of the execute function
+      // The you'll be able to access it using `this.hello`
+      worker?.execute(code, { hello: 'world' });
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
