@@ -4,9 +4,11 @@ sidebar_position: 1
 
 # Conditions [WIP]
 
-Perform different calculations based on whether a condition is true or false. There are three key concepts to understand when working with calculation conditions in Decipad:
+Conditions let you control your calculations depending on their outcome, a condition can either be true or false.
 
-- **Booleans** : Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code. Booleans can also be the result of a comparison or logical operation.
+These are the key concepts to understand when working with conditions in Decipad:
+
+- **Booleans** : Booleans represent pairs of data with values of `true` or `false`. They are used to define conditions and make decisions in your code. Booleans can also be the result of a comparison or logical operations.
 
 - **Comparison Operators**: Comparison operators allow you to compare values and return a boolean value (`true` or `false`) based on the result of the comparison. Common comparison operators include:
 
@@ -27,11 +29,11 @@ Perform different calculations based on whether a condition is true or false. Th
 
 :::tip Syntax
 
-` if [Condition] then [First Calculation] else [Second Calculation]`
+` if [Condition] then [Calculation when Condition is True] else [Calculation when Condition is False]`
 
 :::
 
-The `if ... then ... else` statement allows you to perform calculations conditionally. It evaluates a condition and executes return a result based on whether the condition is true or false.
+The `if ... then ... else` statement lets you to create calculations conditionally. It evaluates a condition a calculation based on whether the condition is true or false.
 
 :::note Examples
 

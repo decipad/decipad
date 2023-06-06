@@ -6,13 +6,17 @@ import { ReleasePost } from '@site/src/components/ReleasePost';
 
 # Table Dimensions
 
-Decipad let's you combine different tables to explore scenarios with dimensions. Simply create a calculation that references both tables and Decipad will arrange the results on a summary table for you to inspect.
+Decipad let's you combine different tables to explore scenarios with dimensions.
+
+## Calculate Dimensions
+
+Simply create a calculation that references two or more tables and Decipad will arrange the results on a summary table with the results for each scenario.
 
 :::note Example
 
-Let's consider an example where you have quotes to renovate your house in one table and the type of room in another table. Your final price will depend on the type of room you renovate and the company you go with.
+Let's consider an example where you have quotes to renovate your house in a table called `Quotes` and the type of room in another table called `Jobs`. Your options will depend on the type of room you renovate and the company you go with.
 
-To explore your options, Decipad let's you can combine both tables by multiplying the prices from the `Quotes` table with the prices from the `Rooms` table. The result is a table with a summary of the prices across both dimensions (company and room size).
+To explore your options, Decipad let's you can combine both tables by multiplying the prices from the `Quotes` table with the prices from the `Jobs` table. The result is a table with a summary of the prices across both dimensions (company and job size).
 
 <ReleasePost>
 
@@ -60,13 +64,13 @@ Quotes.Prices * Job.Size
 
 -->
 
-## Selecting the Primary Dimension
+## Dimensions Format
 
-Your results summary can take different forms depending on your primary dimension. The primary dimension is determined by the firms term on your operation or can be specified with the keyword `over`.
+Your results summary can take different forms depending on your primary dimension (first column of the results). The primary dimension is defined by the first term on your calculation or can be specified with the keyword `over`.
 
 :::note Example
 
-In this example, if you want to get the price based on the type of job instead of the construction company, you can use the expression `Quotes.Prices * Job.Size over Job`. Alternatively, you could also invert the order of the multiplication since the primary dimension is always the first term: `Job.Size * Quotes.Prices`.
+In this example, if you want to get the price based on the type of job instead of the construction company, you can use the expression `Quotes.Prices * Job.Size over Job`. Alternatively, you can invert the order of the multiplication since the primary dimension is always the first term: `Job.Size * Quotes.Prices`.
 
 <ReleasePost>
 
