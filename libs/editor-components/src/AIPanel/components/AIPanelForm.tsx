@@ -3,6 +3,7 @@ import { css } from '@emotion/react';
 import { Send } from 'libs/ui/src/icons';
 
 const formCss = css({
+  marginBottom: 15,
   fieldset: {
     display: 'flex',
     alignItems: 'center',
@@ -57,7 +58,7 @@ export const AIPanelForm = ({
           onChange={(s) => setPrompt(s)}
           autoFocus
         />
-        <button onClick={(e) => handleSubmit()}>
+        <button onClick={() => handleSubmit()}>
           <Send />
         </button>
       </fieldset>

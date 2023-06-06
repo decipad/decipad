@@ -4,8 +4,6 @@ import { css } from '@emotion/react';
 import { Close } from 'libs/ui/src/icons';
 import { ReactNode } from 'react';
 
-export const logoLhsOffset = 26;
-
 const containerCss = css({
   border: `solid 1px ${grey200.rgb}`,
   padding: 16,

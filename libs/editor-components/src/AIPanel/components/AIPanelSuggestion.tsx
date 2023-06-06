@@ -8,7 +8,6 @@ import {
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { RemoteData } from '../hooks';
-import { logoLhsOffset } from './AIPanelContainer';
 
 const completionCss = css({
   ...p16Regular,
@@ -18,8 +17,6 @@ const completionCss = css({
   padding: 8,
 });
 
-const completionContainerCss = css({ marginLeft: logoLhsOffset });
-
 const buttonContainerCss = css({
   display: 'flex',
   gridGap: 8,
@@ -28,8 +25,6 @@ const buttonContainerCss = css({
     background: grey100.rgb,
   },
 });
-
-const loadingCss = css({ marginLeft: logoLhsOffset });
 
 type AIPanelSuggestionProps = {
   completionRd: RemoteData<{ completion: string }>;
@@ -45,7 +40,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
   switch (completionRd.status) {
     case 'success': {
       return (
-        <div contentEditable={false} css={completionContainerCss}>
+        <div contentEditable={false}>
           <div css={completionCss}>{completionRd.result.completion}</div>
           <div css={buttonContainerCss}>
             <Button
@@ -69,11 +64,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
       return <ErrorMessage error={completionRd.error} />;
     }
     case 'loading': {
-      return (
-        <div css={loadingCss}>
-          <Spinner />
-        </div>
-      );
+      return <Spinner />;
     }
     case 'not asked': {
       return null;
