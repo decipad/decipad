@@ -46,13 +46,12 @@ export const getColumnInferredType = async (
   if (element && element.cellType?.kind !== 'anything') {
     return element.cellType;
   }
-  const inferredType =
+  return (
     element &&
-    (await inferColumn(computer, collectColumnData(editor, element), {
+    inferColumn(computer, collectColumnData(editor, element), {
       userType: element.cellType,
-    }));
-
-  return inferredType;
+    })
+  );
 };
 
 export const useColumnInferredType = (
