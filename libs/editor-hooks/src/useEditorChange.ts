@@ -3,6 +3,7 @@ import {
   concatMap,
   debounceTime,
   distinctUntilChanged,
+  map,
   type Observable,
 } from 'rxjs';
 import type { PlateEditor } from '@udecode/plate';
@@ -79,9 +80,23 @@ export function useEditorChangePromise<T>(
   const [state, setState] = useState<T | undefined>();
 
   useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (editor) {
+        selector(editor).then(setState);
+      }
+    }, debounceTimeMs);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [debounceTimeMs, editor, selector]);
+
+  useEffect(() => {
     const sub = editorChanges
       .pipe(
         debounceTime(debounceTimeMs),
+        map((a) => {
+          return a;
+        }),
         concatMap(() => selector(editor)),
         distinctUntilChanged((a, b) => dequal(a, b))
       )

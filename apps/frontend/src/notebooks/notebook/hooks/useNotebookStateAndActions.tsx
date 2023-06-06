@@ -286,7 +286,6 @@ export const useNotebookStateAndActions = ({
     }, [docsync, isPublic, snapshot?.version]),
     {
       debounceTimeMs: DEBOUNCE_HAS_UNPUBLISHED_CHANGES_TIME_MS,
-      effectAftertimeout: true,
     }
   );
 

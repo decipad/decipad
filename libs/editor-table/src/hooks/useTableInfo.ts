@@ -25,5 +25,5 @@ export const useTableInfo = (
     };
   }, [columnTypes, element.children]);
 
-  return useEditorChange(getTableInfo, { effectAftertimeout: true });
+  return useEditorChange(getTableInfo);
 };

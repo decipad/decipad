@@ -87,7 +87,6 @@ export const useDataView = ({
     {
       injectObservable: columnChanges$,
       debounceTimeMs: 2000,
-      effectAftertimeout: true,
     }
   );
 
