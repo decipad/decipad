@@ -1,6 +1,8 @@
+/* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
 import { CellValueType, ImportElementSource } from '@decipad/editor-types';
+import { produce } from '@decipad/utils';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';
 
@@ -84,6 +86,7 @@ export interface IntegrationStore {
   resultTypeMapping: Array<CellValueType | undefined>;
   // Index is the index of the column (or if not a column, then defaults to 0)
   setResultTypeMapping: (index: number, type: CellValueType) => void;
+  setAllTypeMapping: (v: Array<CellValueType | undefined>) => void;
   applyTypeMapping: () => void;
 
   /** Method to move to the next stage (This changes depending on the type of integration) */
@@ -180,23 +183,30 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   resultTypeMapping: [],
   setResultTypeMapping(index, type) {
     const { resultTypeMapping, applyTypeMapping } = get();
-    resultTypeMapping[index] = type;
 
-    set({ resultTypeMapping });
+    const clonedTypeMappings = [...resultTypeMapping];
+    clonedTypeMappings[index] = type;
+
+    set({ resultTypeMapping: clonedTypeMappings });
     applyTypeMapping();
+  },
+  setAllTypeMapping(types) {
+    set({ resultTypeMapping: types });
   },
 
   applyTypeMapping() {
     const { resultPreview, resultTypeMapping } = get();
     if (!resultPreview) return;
 
-    const currentResult = resultPreview as Result.Result<'materialized-table'>;
+    let currentResult = resultPreview as Result.Result<'materialized-table'>;
 
     resultTypeMapping.forEach((type, i) => {
       if (!type) return;
-      // @ts-ignore
-      // TODO: Types are slightly off (it wants series and dropdowns etc...)
-      currentResult.type.columnTypes[i] = type;
+      currentResult = produce(currentResult, (draftState) => {
+        // TODO: Types are slightly off (it wants series and dropdowns etc...)
+        // @ts-ignore
+        draftState.type.columnTypes[i] = type;
+      });
     });
     set({ resultPreview: currentResult as Result.Result });
   },

@@ -1,5 +1,4 @@
-import { SerializedTypeKind } from '@decipad/computer';
-import { BaseElement, ELEMENT_INTEGRATION, PlainText } from '.';
+import { BaseElement, CellValueType, ELEMENT_INTEGRATION, PlainText } from '.';
 
 export interface CodeBlockIntegration {
   type: 'codeconnection';
@@ -15,7 +14,7 @@ export interface IntegrationBlock extends BaseElement {
   children: [PlainText];
 
   // Keeps the users desired result mappings.
-  typeMappings: Array<SerializedTypeKind>;
+  typeMappings: Array<CellValueType | undefined>;
 
   integrationType: IntegrationTypes;
 }
