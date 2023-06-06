@@ -2,7 +2,7 @@
 sidebar_position: 1
 ---
 
-# Conditions [WIP]
+# Conditions
 
 Conditions let you control your calculations depending on their outcome, a condition can either be true or false.
 
