@@ -14,8 +14,8 @@ Perform different calculations based on whether a condition is true or false. Th
   - Less than `<`
   - Greater or equal than `>=`
   - Less or equal than `<=`
-  - Equal to`==`
-  - Different to`!=`
+  - Equal to `==`
+  - Different to `!=`
 
   **Example:** For a `Price = $200` the condition `Price > $100` is true, however, if `Price` is `$300` the condition is false.
 

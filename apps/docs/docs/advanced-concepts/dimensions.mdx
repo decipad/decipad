@@ -1,0 +1,93 @@
+---
+sidebar_position: 4
+---
+
+import { ReleasePost } from '@site/src/components/ReleasePost';
+
+# Table Dimensions
+
+Decipad let's you combine different tables to explore scenarios with dimensions. Simply create a calculation that references both tables and Decipad will arrange the results on a summary table for you to inspect.
+
+:::note Example
+
+Let's consider an example where you have quotes to renovate your house in one table and the type of room in another table. Your final price will depend on the type of room you renovate and the company you go with.
+
+To explore your options, Decipad let's you can combine both tables by multiplying the prices from the `Quotes` table with the prices from the `Rooms` table. The result is a table with a summary of the prices across both dimensions (company and room size).
+
+<ReleasePost>
+
+![Table Dimensions](./img/TablesDimensions.png)
+
+</ReleasePost>
+
+:::
+
+<!--
+```deci live
+Quotes = {
+  CompanyName = ["Bhakta Construction", "Precido Builders", "MBD Firm"],
+  Prices = [750 £/sqft, 900 £/sqft, 435 £/sqft]
+}
+==> {
+  CompanyName = [ 'Bhakta Construction', 'Precido Builders', 'MBD Firm' ],
+  Prices = [ 750 £/ft², 900 £/ft², 435 £/ft² ]
+}
+```
+
+```deci live
+Rooms = {
+  Type = ["Small", "Medium", "Large"],
+  Size = [10 sqft, 15 sqft, 25 sqft]
+}
+==> {
+  Type = [ 'Small', 'Medium', 'Large' ],
+  Size = [ 10 ft², 15 ft², 25 ft² ]
+}
+```
+
+```deci live
+Quotes = {
+  CompanyName = ["Bhakta Construction", "Precido Builders", "MBD Firm"],
+  Prices = [750 gbp/sqft, 900 gbp/sqft, 435 gbp/sqft]
+}
+Job = {
+  Type = ["Small", "Medium", "Large"],
+  Size = [10 sqft, 15 sqft, 25 sqft]
+}
+Quotes.Prices * Job.Size
+==> [ [ 7500 £, 11250 £, 18750 £ ], [ 9000 £, 13500 £, 22500 £ ], [ 4350 £, 6525 £, 10875 £ ] ]
+```
+
+-->
+
+## Selecting the Primary Dimension
+
+Your results summary can take different forms depending on your primary dimension. The primary dimension is determined by the firms term on your operation or can be specified with the keyword `over`.
+
+:::note Example
+
+In this example, if you want to get the price based on the type of job instead of the construction company, you can use the expression `Quotes.Prices * Job.Size over Job`. Alternatively, you could also invert the order of the multiplication since the primary dimension is always the first term: `Job.Size * Quotes.Prices`.
+
+<ReleasePost>
+
+![Table Dimensions Primary](./img/TablesDimensionsPrimary.png)
+
+</ReleasePost>
+
+:::
+
+<!--
+```deci live
+Quotes = {
+  CompanyName = ["Bhakta Construction", "Precido Builders", "MBD Firm"],
+  Prices = [750 gbp/sqft, 900 gbp/sqft, 435 gbp/sqft]
+}
+Job = {
+  Type = ["Small", "Medium", "Large"],
+  Size = [10 sqft, 15 sqft, 25 sqft]
+}
+Quotes.Prices * Job.Size over Job
+==> [ [ 7500 £, 11250 £, 18750 £ ], [ 9000 £, 13500 £, 22500 £ ], [ 4350 £, 6525 £, 10875 £ ] ]
+```
+
+-->
