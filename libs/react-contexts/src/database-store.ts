@@ -1,7 +1,7 @@
 /* eslint-disable no-param-reassign */
 import { Result } from '@decipad/computer';
 import { codePlaceholder } from '@decipad/config';
-import { mapResultType } from '@decipad/editor-integrations';
+import { mapResultType } from 'libs/editor-integrations/src/utils/mapResultType';
 import { CellValueType, ImportElementSource } from '@decipad/editor-types';
 import { cloneDeep } from 'lodash';
 import { create } from 'zustand';

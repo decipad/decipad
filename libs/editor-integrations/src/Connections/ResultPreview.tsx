@@ -2,12 +2,17 @@ import { Result } from '@decipad/computer';
 import { TableCellType } from '@decipad/editor-types';
 import { IntegrationStore } from '@decipad/react-contexts';
 import {
+  Button,
   CodeResult,
   ContentEditableInput,
   LiveCode,
+  TableColumnMenu,
   cssVar,
+  getStringType,
 } from '@decipad/ui';
-import { FC, useCallback } from 'react';
+import { noop } from '@decipad/utils';
+import { TableCell } from 'mdast';
+import { FC, useCallback, useState } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -29,6 +34,16 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     },
     [setTypeMapping]
   );
+
+  // Chacnging the type when result is not a table
+  const onChangeType = useCallback(
+    (type: TableCellType) => {
+      onChangeColumnType(0, type);
+    },
+    [onChangeColumnType]
+  );
+
+  const [open, setOpen] = useState(false);
 
   return (
     <div
@@ -64,13 +79,25 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       )}
       <div>
         {result ? (
-          <CodeResult
-            type={result.type}
-            value={result.value}
-            variant="block"
-            isLiveResult
-            onChangeColumnType={onChangeColumnType}
-          />
+          <>
+            <CodeResult
+              type={result.type}
+              value={result.value}
+              variant="block"
+              isLiveResult
+              onChangeColumnType={onChangeColumnType}
+            />
+            {result.type.kind !== 'materialized-table' && (
+              <TableColumnMenu
+                trigger={<button>Change Type</button>}
+                open={open}
+                onChangeOpen={setOpen}
+                onChangeColumnType={onChangeType}
+                isForImportedColumn={true}
+                type={getStringType()}
+              />
+            )}
+          </>
         ) : (
           'No results to preview. Did you forget to run?'
         )}

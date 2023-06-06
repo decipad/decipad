@@ -24,6 +24,19 @@ export function mapResultType(
       });
       return tableResult as Result.Result;
     }
+    case 'date':
+    case 'string':
+    case 'number':
+    case 'boolean': {
+      if (!typeMapping.at(0)) return result;
+      result = produce(result, (draftState) => {
+        // TODO: Types are slightly off (it wants series and dropdowns etc...)
+        // @ts-ignore
+        // eslint-disable-next-line prefer-destructuring
+        draftState.type = typeMapping[0];
+      });
+      return result;
+    }
     default: {
       throw new Error('NOT IMPLEMENTED YET');
     }
