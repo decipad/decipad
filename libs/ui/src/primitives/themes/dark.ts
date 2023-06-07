@@ -34,6 +34,7 @@ import {
   offBlack,
   offWhite,
   orange100,
+  orange200,
   orange300,
   orange400,
   orange500,
@@ -41,6 +42,7 @@ import {
   orange700,
   orange800,
   orange900,
+  purple100,
   purple200,
   purple300,
   purple400,
@@ -147,6 +149,14 @@ export const theme: CssVariables = {
   slashColorMintLight: teal500.hex,
   slashColorMintNormal: teal200.hex,
   slashColorMintHeavy: teal100.hex,
+
+  slashColorOrangeLight: orange500.hex,
+  slashColorOrangeNormal: orange200.hex,
+  slashColorOrangeHeavy: orange100.hex,
+
+  slashColorWineLight: purple500.hex,
+  slashColorWineNormal: purple200.hex,
+  slashColorWineHeavy: purple100.hex,
 
   buttonPrimaryText: dark700.hex,
   buttonPrimaryBackground: dark400.hex,

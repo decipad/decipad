@@ -30,13 +30,13 @@ import {
 import { InlineMenu } from '../../organisms';
 import { cssVar, setCssVar } from '../../primitives';
 
-type Group = 'Ocean' | 'Mint';
+type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine';
 
-const paintIcon = (icon: ReactNode, group: Group): ReactNode => {
+const paintIcon = (icon: ReactNode, theme: Theme): ReactNode => {
   const groupIcon = css({
-    ...setCssVar('slashColorLight', cssVar(`slashColor${group}Light`)),
-    ...setCssVar('slashColorNormal', cssVar(`slashColor${group}Normal`)),
-    ...setCssVar('slashColorHeavy', cssVar(`slashColor${group}Heavy`)),
+    ...setCssVar('slashColorLight', cssVar(`slashColor${theme}Light`)),
+    ...setCssVar('slashColorNormal', cssVar(`slashColor${theme}Normal`)),
+    ...setCssVar('slashColorHeavy', cssVar(`slashColor${theme}Heavy`)),
   });
   return <span css={groupIcon}>{icon}</span>;
 };
@@ -84,221 +84,231 @@ const dataItems = () => [
   },
 ];
 
-const groups = () => [
-  {
-    title: 'Insert Data',
-    items: dataItems(),
-  },
-  ...(isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
-    ? [
-        {
-          title: 'Integrations',
-          items: [
-            {
-              command: 'open-integration',
-              title: 'Integrations',
-              description:
-                'Take your existing data and bring it over to Deci seamlessly',
-              icon: <ConnectRanges />,
-              enabled: true,
-              extraSearchTerms: [
-                'data',
-                'import',
-                'external',
-                'sql',
-                'web',
-                'csv',
-                'google sheets',
-                'gsheets',
-                'js',
-                'javascript',
-                'sheets',
-                'integrations',
-                'js',
-                'javascript',
-                'code',
-              ],
-            },
-            {
-              command: 'live-query',
-              title: 'SQL',
-              description: 'Query a SQL database',
-              icon: <ConnectTable />,
-              enabled: isFlagEnabled('LIVE_QUERY'),
-              extraSearchTerms: ['sql', 'db', 'database'],
-            },
-          ],
-        },
-      ]
-    : []),
-  {
-    title: 'Visualizations',
-    items: [
+const modelGroup = {
+  title: 'Model',
+  items: dataItems(),
+};
+
+const integrationsGroups = isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
+  ? [
       {
-        command: 'data-view',
-        title: 'Data view',
-        description: 'Pivot table data',
-        icon: <DataView />,
-        enabled: true,
-        extraSearchTerms: [
-          'group',
-          'sort',
-          'analyze',
-          'pivot',
-          'data',
-          'view',
-          'filter',
-          'analytic',
+        title: 'Integrations',
+        items: [
+          {
+            command: 'open-integration',
+            title: 'Integrations',
+            description:
+              'Take your existing data and bring it over to Deci seamlessly',
+            icon: <ConnectRanges />,
+            enabled: true,
+            extraSearchTerms: [
+              'data',
+              'import',
+              'external',
+              'sql',
+              'web',
+              'csv',
+              'google sheets',
+              'gsheets',
+              'js',
+              'javascript',
+              'sheets',
+              'integrations',
+              'js',
+              'javascript',
+              'code',
+            ],
+          },
+          {
+            command: 'live-query',
+            title: 'SQL',
+            description: 'Query a SQL database',
+            icon: <ConnectTable />,
+            enabled: isFlagEnabled('LIVE_QUERY'),
+            extraSearchTerms: ['sql', 'db', 'database'],
+          },
         ],
       },
-      {
-        command: 'pie-chart',
-        title: 'Pie Chart',
-        description: 'Visualize data on a pie chart',
-        icon: <PieChartSlash />,
-        enabled: true,
-        extraSearchTerms: ['chart', 'visualisation', 'plot'],
-      },
-      {
-        command: 'line-chart',
-        title: 'Line Chart',
-        description: 'Visualise data on a line chart',
-        icon: <LineChartSlash />,
-        enabled: true,
-        extraSearchTerms: ['chart', 'visualisation', 'plot', 'line plot'],
-      },
-      {
-        command: 'bar-chart',
-        title: 'Bar Chart',
-        description: 'Visualise dta on a bar chart',
-        icon: <BarChartSlash />,
-        enabled: true,
-        extraSearchTerms: ['chart', 'visualisation', 'plot', 'bar plot'],
-      },
-      {
-        command: 'area-chart',
-        title: 'Area Chart',
-        description: 'Visualize data on an area chart',
-        icon: <AreaChartSlash />,
-        enabled: true,
-        extraSearchTerms: ['chart', 'visualisation', 'plot', 'area plot'],
-      },
-      {
-        command: 'scatter-plot',
-        title: 'Scatter Plot',
-        description: 'Visualise data on a scatter plot',
-        icon: <ScatterPlotSlash />,
-        enabled: true,
-        extraSearchTerms: ['point plot', 'chart', 'visualisation', 'plot'],
-      },
-    ],
-  },
-  {
-    title: 'Widgets',
-    items: [
-      {
-        command: 'input',
-        title: 'Input',
-        description: 'Define values others can update',
-        icon: paintIcon(<Input />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['input'],
-      },
-      {
-        command: 'slider',
-        title: 'Slider',
-        description: 'Define a slider others can update',
-        icon: paintIcon(<Slider />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['input', 'slider'],
-      },
-      {
-        command: 'dropdown',
-        title: 'Dropdown',
-        description: 'Define pre-selected options',
-        icon: paintIcon(<Dropdown />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['dropdown', 'list', 'select', 'options'],
-      },
-      {
-        command: 'datepicker',
-        title: 'Date',
-        description: 'Define a data picker',
-        icon: paintIcon(<DatePicker />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['input', 'date', 'calendar', 'pick'],
-      },
-      {
-        command: 'toggle',
-        title: 'Toggle',
-        description: 'Define a switcher for booleans',
-        icon: paintIcon(<Toggle />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['switch', 'toggle', 'boolean'],
-      },
-      {
-        command: 'display',
-        title: 'Result',
-        description: 'Highlight a result',
-        icon: paintIcon(<Result />, 'Mint'),
-        enabled: true,
-        extraSearchTerms: ['display', 'result', 'show'],
-      },
-    ],
-  },
-  {
-    title: 'Writing',
-    items: [
-      {
-        command: 'heading1',
-        title: 'Heading',
-        description: 'Main text heading',
-        icon: paintIcon(<Heading1 />, 'Ocean'),
-        enabled: true,
-        extraSearchTerms: ['h1', '#'],
-      },
-      {
-        command: 'heading2',
-        title: 'Sub-heading',
-        description: 'Secondary text heading',
-        icon: paintIcon(<Heading2 />, 'Ocean'),
-        enabled: true,
-        extraSearchTerms: ['h2', '##'],
-      },
-      {
-        command: 'callout',
-        title: 'Callout',
-        description: 'Grabs the readers attention',
-        icon: paintIcon(<Callout />, 'Ocean'),
-        enabled: true,
-        extraSearchTerms: ['highlight', 'hero'],
-      },
-      {
-        command: 'blockquote',
-        title: 'Quote',
-        description: 'Quote something, or someone.',
-        icon: paintIcon(<Blockquote />, 'Ocean'),
-        enabled: true,
-        extraSearchTerms: ['>', 'quote', 'blockquote'],
-      },
-      {
-        command: 'divider',
-        title: 'Divider',
-        description: 'A separator between your text',
-        icon: paintIcon(<Divider />, 'Ocean'),
-        enabled: true,
-        extraSearchTerms: ['hr', 'divider', '-'],
-      },
-      {
-        command: 'sketch',
-        title: 'Sketch',
-        icon: paintIcon(<Sketch />, 'Ocean'),
-        description: 'Express yourself with a drawing',
-        enabled: isFlagEnabled('SKETCH'),
-        extraSearchTerms: ['draw', 'paint'],
-      },
-    ],
-  },
+    ]
+  : [];
+
+const visualisationGroup = {
+  title: 'Visualizations',
+  items: [
+    {
+      command: 'data-view',
+      title: 'Data view',
+      description: 'Pivot table data',
+      icon: paintIcon(<DataView />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: [
+        'group',
+        'sort',
+        'analyze',
+        'pivot',
+        'data',
+        'view',
+        'filter',
+        'analytic',
+      ],
+    },
+    {
+      command: 'pie-chart',
+      title: 'Pie Chart',
+      description: 'Visualize data on a pie chart',
+      icon: paintIcon(<PieChartSlash />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: ['chart', 'visualisation', 'plot'],
+    },
+    {
+      command: 'line-chart',
+      title: 'Line Chart',
+      description: 'Visualise data on a line chart',
+      icon: paintIcon(<LineChartSlash />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: ['chart', 'visualisation', 'plot', 'line plot'],
+    },
+    {
+      command: 'bar-chart',
+      title: 'Bar Chart',
+      description: 'Visualise dta on a bar chart',
+      icon: paintIcon(<BarChartSlash />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: ['chart', 'visualisation', 'plot', 'bar plot'],
+    },
+    {
+      command: 'area-chart',
+      title: 'Area Chart',
+      description: 'Visualize data on an area chart',
+      icon: paintIcon(<AreaChartSlash />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: ['chart', 'visualisation', 'plot', 'area plot'],
+    },
+    {
+      command: 'scatter-plot',
+      title: 'Scatter Plot',
+      description: 'Visualise data on a scatter plot',
+      icon: paintIcon(<ScatterPlotSlash />, 'Wine'),
+      enabled: true,
+      extraSearchTerms: ['point plot', 'chart', 'visualisation', 'plot'],
+    },
+  ],
+};
+
+const widgetGroup = {
+  title: 'Widgets',
+  items: [
+    {
+      command: 'input',
+      title: 'Input',
+      description: 'Define values others can update',
+      icon: paintIcon(<Input />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['input'],
+    },
+    {
+      command: 'slider',
+      title: 'Slider',
+      description: 'Define a slider others can update',
+      icon: paintIcon(<Slider />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['input', 'slider'],
+    },
+    {
+      command: 'dropdown',
+      title: 'Dropdown',
+      description: 'Define pre-selected options',
+      icon: paintIcon(<Dropdown />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['dropdown', 'list', 'select', 'options'],
+    },
+    {
+      command: 'datepicker',
+      title: 'Date',
+      description: 'Define a data picker',
+      icon: paintIcon(<DatePicker />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['input', 'date', 'calendar', 'pick'],
+    },
+    {
+      command: 'toggle',
+      title: 'Toggle',
+      description: 'Define a switcher for booleans',
+      icon: paintIcon(<Toggle />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['switch', 'toggle', 'boolean'],
+    },
+    {
+      command: 'display',
+      title: 'Result',
+      description: 'Highlight a result',
+      icon: paintIcon(<Result />, 'Mint'),
+      enabled: true,
+      extraSearchTerms: ['display', 'result', 'show'],
+    },
+  ],
+};
+
+const writingGroup = {
+  title: 'Writing',
+  items: [
+    {
+      command: 'heading1',
+      title: 'Heading',
+      description: 'Main text heading',
+      icon: paintIcon(<Heading1 />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['h1', '#'],
+    },
+    {
+      command: 'heading2',
+      title: 'Sub-heading',
+      description: 'Secondary text heading',
+      icon: paintIcon(<Heading2 />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['h2', '##'],
+    },
+    {
+      command: 'callout',
+      title: 'Callout',
+      description: 'Grabs the readers attention',
+      icon: paintIcon(<Callout />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['highlight', 'hero'],
+    },
+    {
+      command: 'blockquote',
+      title: 'Quote',
+      description: 'Quote something, or someone.',
+      icon: paintIcon(<Blockquote />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['>', 'quote', 'blockquote'],
+    },
+    {
+      command: 'divider',
+      title: 'Divider',
+      description: 'A separator between your text',
+      icon: paintIcon(<Divider />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['hr', 'divider', '-'],
+    },
+    {
+      command: 'sketch',
+      title: 'Sketch',
+      icon: paintIcon(<Sketch />, 'Ocean'),
+      description: 'Express yourself with a drawing',
+      enabled: isFlagEnabled('SKETCH'),
+      extraSearchTerms: ['draw', 'paint'],
+    },
+  ],
+};
+
+const groups = () => [
+  ...integrationsGroups,
+  modelGroup,
+  widgetGroup,
+  visualisationGroup,
+  writingGroup,
 ];
 
 type SlashCommandsMenuProps = Pick<

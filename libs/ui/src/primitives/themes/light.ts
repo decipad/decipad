@@ -138,6 +138,14 @@ export const theme: CssVariables = {
   slashColorMintNormal: teal200.hex,
   slashColorMintHeavy: teal500.hex,
 
+  slashColorOrangeLight: orange100.hex,
+  slashColorOrangeNormal: orange200.hex,
+  slashColorOrangeHeavy: orange500.hex,
+
+  slashColorWineLight: purple100.hex,
+  slashColorWineNormal: purple200.hex,
+  slashColorWineHeavy: purple500.hex,
+
   // buttons
   buttonPrimaryText: white.hex,
   buttonPrimaryBackground: offBlack.hex,
