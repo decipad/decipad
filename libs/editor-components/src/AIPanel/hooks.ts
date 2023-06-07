@@ -62,14 +62,23 @@ export const useRdFetch = <Name extends keyof Endpoints>(
       body: JSON.stringify(body),
     })
       .then(async (res) => {
-        const result: Response = await res.json();
+        let result: Response;
+        try {
+          result = await res.json();
+        } catch (e) {
+          console.error(e);
+          console.error('result', res);
+          setRd({ status: 'error', error: 'Something went wrong' });
+          return;
+        }
+
         setRd({ status: 'success', result });
       })
       .catch((error) => {
         console.error(error);
         setRd({ status: 'error', error });
       });
-  }, [url, body]);
+  }, [url, body, rd.status]);
 
   return [rd, setBody] as const;
 };

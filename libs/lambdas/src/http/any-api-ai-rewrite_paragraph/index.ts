@@ -52,15 +52,20 @@ export const handler = handle(async (event) => {
 
   const prompt = createPrompt(requestBody);
 
-  const completion = await openai.createCompletion({
-    model: 'text-davinci-003',
-    prompt,
-    temperature: 0.75,
-    max_tokens: 300,
-    top_p: 1.0,
-    frequency_penalty: 0.0,
-    presence_penalty: 0.0,
-  });
+  let completion: Awaited<ReturnType<typeof openai.createCompletion>>;
+  try {
+    completion = await openai.createCompletion({
+      model: 'text-davinci-003',
+      prompt,
+      temperature: 0.75,
+      max_tokens: 300,
+      top_p: 1.0,
+      frequency_penalty: 0.0,
+      presence_penalty: 0.0,
+    });
+  } catch (e) {
+    throw Boom.internal('OpenAI request failed', e);
+  }
   const newParagraph = completion.data.choices[0].text;
   if (!newParagraph) {
     throw Boom.internal(`Could not rewrite paragraph`);
