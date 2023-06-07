@@ -15,6 +15,18 @@ const plugins = [
       /* editUrl: 'https://github.com/decipad/documentation/edit/main', */
     },
   ],
+  [
+    '@docusaurus/plugin-client-redirects',
+    {
+      redirects: [
+        // /docs/oldDoc -> /docs/newDoc
+        {
+          to: '/docs',
+          from: '/docs/quick-start/get-started-with-decipad',
+        },
+      ],
+    },
+  ],
 ];
 
 // Reverse the sidebar items ordering (including nested category items)
@@ -82,7 +94,7 @@ const config = {
 
   themes: ['./src/lib/deci-language-live-codeblock'],
 
-  plugins: plugins,
+  plugins,
   themeConfig:
     /** @type {import('@docusaurus/preset-classic').ThemeConfig} */
     ({
