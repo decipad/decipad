@@ -2,9 +2,7 @@ const path = require('path');
 const { EnvironmentPlugin, ProvidePlugin } = require('webpack');
 const webpack = require('webpack');
 
-const {
-  configureWebpack: frontendDefaultConfigureWebpack,
-} = require('../../apps/frontend/configureWebpack');
+const frontendDefaultConfigureWebpack = require('../../apps/frontend/configureWebpack');
 
 const excludePlugins = ['GenerateSW'];
 
