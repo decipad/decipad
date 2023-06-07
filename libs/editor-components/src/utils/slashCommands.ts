@@ -14,17 +14,13 @@ import {
   insertDividerBelow,
   insertDataMapping,
   insertJavascriptBlockBelow,
+  setSelection,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { ComponentProps } from 'react';
 import { Location, Path, Range } from 'slate';
 import { useConnectionStore } from '@decipad/react-contexts';
-import {
-  deleteText,
-  removeNodes,
-  setSelection,
-  withoutNormalizing,
-} from '@udecode/plate';
+import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
