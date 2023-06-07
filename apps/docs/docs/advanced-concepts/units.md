@@ -4,7 +4,9 @@ sidebar_position: 2
 
 # Number Units
 
-Units are used to specify the measurement or quantity associated with a number. They provide context and meaning to numerical values. In Decipad, units can be simple, such as `apples`, or more complex, like `miles per hour`.
+Units specify the measurement or quantity of a number, adding context and meaning to calculations. They simplify calculations by handling conversions automatically, eliminating the need for manual conversions.
+
+These are the key concepts to understand units in Decipad:
 
 - **Simple Units**: Simple units are straightforward and represent a specific quantity. For example, `$4` denotes 4 in dollars.
 - **Complex Units**: Complex units involve combinations of measurements, rates, or compound units. For instance, `miles per hour` represents the speed at which a distance is covered in one hour.
@@ -13,24 +15,29 @@ Units are used to specify the measurement or quantity associated with a number. 
 
 ### Converting Between Units
 
+:::tip Syntax
+`[Number] [Source Unit] in [Target Unit]`
+
+:::
+
 Decipad understands basic units and offers a conversion capability using the `in` keyword. To convert a value from one simple unit to another, use the following syntax:
 
-Syntax: `[Value] [Source Unit] in [Target Unit]`
+:::note Example
 
-For example, to convert 3 kilometers to miles: `3 kilometers in miles`
+Convert 3 kilometers to miles: `3 kilometers in miles`
+
+:::
 
 ### Working with Formulas and Units
 
-Decipad provides additional formulas to help you manipulate numbers with units effectively.
+Decipad provides additional formulas to help you manipulate numbers with units.
 
 - `stripunit()` removes the units from a calculation, allowing you to work with the numbers alone. **Example:** `stripunit(5$ per mug)` will return `5`.
 - `getunit()` retrieves the units used in a calculation, providing you with the unit information associated with the value. **Example:** `getunit(10$)` will return `$`.
 
 These formulas are particularly useful when you need to perform calculations or comparisons without considering the units or when you want to extract the units for further analysis.
 
-## All Built-in Units
-
-Decipad supports a wide range of units for various measurements. Here is a list of the supported units:
+## Built-in Units
 
 ### Currencies Units
 
