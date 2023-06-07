@@ -6,11 +6,9 @@ sidebar_position: 6
 
 Decipad has two types of intervals: sequences and ranges.
 
-- **Sequences** allow you to create a series of values with a constant interval between each element. They are handy when you need to generate a sequence of numbers or dates without listing each element explicitly.
-
-- **Ranges** represent a continuous interval of values between two endpoints. They are useful when you want to consider all the elements within a specified range of numbers or dates but you don't care about each individual element.
-
 ## Creating a Sequence
+
+**Sequences** allow you to create a series of values with a constant interval between each element. They are handy when you need to generate a sequence of numbers or dates without listing each element explicitly.
 
 :::tip Syntax
 `[start .. end by step]`
@@ -35,12 +33,13 @@ You can have sequences of dates by specifying the step:
 
 ## Creating a Range
 
+**Ranges** represent a continuous interval of values between two endpoints. They are useful when you want to consider all the elements within a specified range of numbers or dates but you don't care about each individual element.
+
 :::tip Syntax
 `range(start .. end)`
 
+If you prefer, you can also type a range as `range(start through end)`, or `range(start to end)`.
 :::
-
-If you prefer, you can also type a range as `range(start through end)`, or `range(start to end)`:
 
 Range contains 5.72832
 
