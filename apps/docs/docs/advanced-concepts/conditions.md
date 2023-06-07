@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Conditions
 
-Conditions let you control your calculations depending on their outcome, a condition can either be true or false.
+Conditions can be either true or false and control your calculations based on that.
 
 These are the key concepts to understand when working with conditions in Decipad:
 
@@ -25,6 +25,8 @@ These are the key concepts to understand when working with conditions in Decipad
 
   **Example:** `TotalSales < $500 and Discount > 5%`.
 
+Combining comparison and logical operators allows you to create conditions that evaluate to either `true` or `false`. These conditions can be used to control your calculations.
+
 ## If-Then-Else Conditions
 
 :::tip Syntax
@@ -33,7 +35,7 @@ These are the key concepts to understand when working with conditions in Decipad
 
 :::
 
-The `if ... then ... else` statement lets you to create calculations conditionally. It evaluates a condition a calculation based on whether the condition is true or false.
+The `if [Condition] then ... else ...` statement lets you to create calculations conditionally. It takes your condition, check wether it is true or false, and performs a calculation based on that.
 
 :::note Examples
 
@@ -90,7 +92,7 @@ If `Sales < $0` an error will be generated, highlighting any discrepancy on your
 
 :::
 
-The `match{}` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions. This statement only works on Advanced Formulas.
+The `match{}` statement tests a group of conditions and returns a value when a true statement is found. It simplifies decision-making based on specific conditions. This statement only works on Advanced Formulas. This statement only works on Advanced Formulas.
 
 :::note Examples
 
