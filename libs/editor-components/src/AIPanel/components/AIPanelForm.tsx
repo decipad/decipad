@@ -58,7 +58,12 @@ export const AIPanelForm = ({
           onChange={(s) => setPrompt(s)}
           autoFocus
         />
-        <button onClick={() => handleSubmit()}>
+        <button
+          type="button" // prevents handleSubmit being fired twice
+          onClick={() => {
+            handleSubmit();
+          }}
+        >
           <Send />
         </button>
       </fieldset>

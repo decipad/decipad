@@ -13,16 +13,16 @@ export const Send = (): ReturnType<FC> => (
     <path
       d="M3.16634 3.16699L12.833 8.00033L3.16634 12.8337L5.49967 8.00033L3.16634 3.16699Z"
       stroke={cssVar('currentTextColor')}
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
     <path
       d="M5.66667 8L7.5 8"
       stroke={cssVar('currentTextColor')}
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );
