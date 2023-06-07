@@ -7,7 +7,7 @@ import {
 } from '@decipad/editor-types';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import { TEditor } from '@udecode/plate';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash.clonedeep';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
 

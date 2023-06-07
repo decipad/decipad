@@ -3,7 +3,7 @@ import { Path } from 'slate';
 import { insertNodes, requirePathBelowBlock } from '@decipad/editor-utils';
 import { nanoid } from 'nanoid';
 import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
-import { cloneDeep } from 'lodash';
+import cloneDeep from 'lodash.clonedeep';
 
 const getPlotElement = (
   markType: MarkType = 'bar',

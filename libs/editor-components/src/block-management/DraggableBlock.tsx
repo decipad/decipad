@@ -17,6 +17,7 @@ import {
   getCodeLineSource,
   insertNodes,
   requirePathBelowBlock,
+  setSelection,
 } from '@decipad/editor-utils';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { isFlagEnabled } from '@decipad/feature-flags';
@@ -44,10 +45,8 @@ import {
   insertText,
   removeNodes,
   select,
-  setSelection,
 } from '@udecode/plate';
 import copyToClipboard from 'copy-to-clipboard';
-import { noop } from 'lodash';
 import { nanoid } from 'nanoid';
 import {
   ComponentProps,
@@ -60,6 +59,7 @@ import {
   useState,
 } from 'react';
 import { useSelected } from 'slate-react';
+import { noop } from '@decipad/utils';
 import { BlockErrorBoundary } from '../BlockErrorBoundary';
 import { BlockSelectable } from '../BlockSelection/BlockSelectable';
 import { UseDndNodeOptions, dndStore, useDnd } from '../utils/useDnd';

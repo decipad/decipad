@@ -7,7 +7,7 @@ import {
 } from 'rxjs';
 import type { PlateEditor } from '@udecode/plate';
 import { dequal } from '@decipad/utils';
-import { debounce } from 'lodash';
+import debounce from 'lodash.debounce';
 import { EditorChangeContext } from '@decipad/react-contexts';
 import { MyEditor, MyValue, useTEditorRef } from '@decipad/editor-types';
 
