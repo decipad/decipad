@@ -59,11 +59,11 @@ const allRates = Object.keys(rates).map((rateName) => {
   }
 }).filter((rate) => rate.name !== 'Bitcoin')
 return allRates;`,
-  //   `// what country are you in
-  // const result = await fetch('https://jsonip.com/');
-  // const ipInfo = await result.json();
-  // const country = ipInfo.country;
-  // return country;`,
+  `// what country are you in
+  const result = await fetch('https://jsonip.com/');
+  const ipInfo = await result.json();
+  const country = ipInfo.country;
+  return country;`,
 ];
 
 function env(name: SupportedEnvKey): string {
