@@ -50,7 +50,7 @@ export const useRdFetch = <Name extends keyof Endpoints>(
   });
 
   useEffect(() => {
-    if (body === notAsked || rd.status === 'loading') {
+    if (body === notAsked) {
       return;
     }
     setRd({ status: 'loading' });
@@ -78,7 +78,7 @@ export const useRdFetch = <Name extends keyof Endpoints>(
         console.error(error);
         setRd({ status: 'error', error });
       });
-  }, [url, body, rd.status]);
+  }, [url, body]);
 
   return [rd, setBody] as const;
 };
