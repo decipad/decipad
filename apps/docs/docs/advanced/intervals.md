@@ -1,8 +1,8 @@
 ---
-sidebar_position: 6
+sidebar_position: 7
 ---
 
-# Intervals [WIP]
+# Number Intervals [WIP]
 
 Decipad has two types of intervals: sequences and ranges.
 

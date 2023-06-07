@@ -1,8 +1,8 @@
 ---
-sidebar_position: 3
+sidebar_position: 0
 ---
 
-# Conditions
+# Calculations Conditions
 
 Conditions are expressions you define to control calculations.
 
