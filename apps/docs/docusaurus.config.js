@@ -183,10 +183,6 @@ const config = {
                 label: 'Discord',
                 href: 'https://discordapp.com/invite/HwDMqwbGmc',
               },
-              {
-                label: 'Twitter',
-                href: 'https://twitter.com/decipad',
-              },
             ],
           },
           {
@@ -195,6 +191,14 @@ const config = {
               {
                 label: 'Blog',
                 href: 'https://decipad.com/blog',
+              },
+              {
+                label: 'Twitter',
+                href: 'https://twitter.com/decipad',
+              },
+              {
+                label: 'Youtube',
+                href: 'https://www.youtube.com/@decipad',
               },
             ],
           },
