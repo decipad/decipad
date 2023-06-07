@@ -8,7 +8,6 @@ import {
   MyEditor,
   MyElement,
   MyElementOrText,
-  MyReactEditor,
   alwaysWritableElementTypes,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -91,7 +90,7 @@ const placeHolders = {
 };
 
 const defaultOnDelete = (
-  editor: MyReactEditor,
+  editor: MyEditor,
   element: MyElement,
   parentOnDelete?: OnDelete
 ): void => {
