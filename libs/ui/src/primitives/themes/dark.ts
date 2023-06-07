@@ -127,10 +127,21 @@ export const theme: CssVariables = {
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
 
-  // slash icons
+  // legacy slash command colours
+  // used in other stuff for now
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
+
+  // slash command default colors
+  // overriden with setCssVar
+  slashColorLight: grey500.hex,
+  slashColorNormal: grey200.hex,
+  slashColorHeavy: grey100.hex,
+
+  slashColorWritingLight: blue500.hex,
+  slashColorWritingNormal: blue200.hex,
+  slashColorWritingHeavy: blue100.hex,
 
   buttonPrimaryText: dark700.hex,
   buttonPrimaryBackground: dark400.hex,

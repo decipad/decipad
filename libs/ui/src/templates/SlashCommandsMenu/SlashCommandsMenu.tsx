@@ -1,11 +1,14 @@
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { ComponentProps, FC, useMemo } from 'react';
+import { css } from '@emotion/react';
+import { ComponentProps, FC, ReactNode, useMemo } from 'react';
 import {
   AreaChartSlash,
   BarChartSlash,
   Blockquote,
   Calculations,
   Callout,
+  ConnectRanges,
+  ConnectTable,
   DataView,
   DatePicker,
   Divider,
@@ -25,6 +28,18 @@ import {
   Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
+import { cssVar, setCssVar } from '../../primitives';
+
+type Group = 'Writing';
+
+const paintIcon = (icon: ReactNode, group: Group): ReactNode => {
+  const groupIcon = css({
+    ...setCssVar('slashColorLight', cssVar(`slashColor${group}Light`)),
+    ...setCssVar('slashColorNormal', cssVar(`slashColor${group}Normal`)),
+    ...setCssVar('slashColorHeavy', cssVar(`slashColor${group}Heavy`)),
+  });
+  return <span css={groupIcon}>{icon}</span>;
+};
 
 const dataItems = () => [
   {
@@ -44,14 +59,6 @@ const dataItems = () => [
     extraSearchTerms: ['formula', 'calculation'],
   },
   {
-    command: 'calculation-block',
-    title: 'Advanced formula',
-    description: 'Combine formulas',
-    icon: <Calculations />,
-    enabled: true,
-    extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
-  },
-  {
     command: 'table',
     title: 'Table',
     description: 'Create a table to input data',
@@ -68,12 +75,12 @@ const dataItems = () => [
     extraSearchTerms: [],
   },
   {
-    command: 'live-query',
-    title: 'Live Query',
-    description: 'Query a database',
-    icon: <TableSlash />,
-    enabled: isFlagEnabled('LIVE_QUERY'),
-    extraSearchTerms: ['sql', 'db', 'database'],
+    command: 'calculation-block',
+    title: 'Advanced formula',
+    description: 'Combine formulas',
+    icon: <Calculations />,
+    enabled: true,
+    extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
   },
 ];
 
@@ -92,7 +99,7 @@ const groups = () => [
               title: 'Integrations',
               description:
                 'Take your existing data and bring it over to Deci seamlessly',
-              icon: <DataView />,
+              icon: <ConnectRanges />,
               enabled: true,
               extraSearchTerms: [
                 'data',
@@ -111,6 +118,14 @@ const groups = () => [
                 'javascript',
                 'code',
               ],
+            },
+            {
+              command: 'live-query',
+              title: 'SQL',
+              description: 'Query a SQL database',
+              icon: <ConnectTable />,
+              enabled: isFlagEnabled('LIVE_QUERY'),
+              extraSearchTerms: ['sql', 'db', 'database'],
             },
           ],
         },
@@ -238,7 +253,7 @@ const groups = () => [
         command: 'heading1',
         title: 'Heading',
         description: 'Main text heading',
-        icon: <Heading1 />,
+        icon: paintIcon(<Heading1 />, 'Writing'),
         enabled: true,
         extraSearchTerms: ['h1', '#'],
       },
@@ -246,7 +261,7 @@ const groups = () => [
         command: 'heading2',
         title: 'Sub-heading',
         description: 'Secondary text heading',
-        icon: <Heading2 />,
+        icon: paintIcon(<Heading2 />, 'Writing'),
         enabled: true,
         extraSearchTerms: ['h2', '##'],
       },
@@ -254,7 +269,7 @@ const groups = () => [
         command: 'callout',
         title: 'Callout',
         description: 'Grabs the readers attention',
-        icon: <Callout />,
+        icon: paintIcon(<Callout />, 'Writing'),
         enabled: true,
         extraSearchTerms: ['highlight', 'hero'],
       },
@@ -262,7 +277,7 @@ const groups = () => [
         command: 'blockquote',
         title: 'Quote',
         description: 'Quote something, or someone.',
-        icon: <Blockquote />,
+        icon: paintIcon(<Blockquote />, 'Writing'),
         enabled: true,
         extraSearchTerms: ['>', 'quote', 'blockquote'],
       },
@@ -270,14 +285,14 @@ const groups = () => [
         command: 'divider',
         title: 'Divider',
         description: 'A separator between your text',
-        icon: <Divider />,
+        icon: paintIcon(<Divider />, 'Writing'),
         enabled: true,
         extraSearchTerms: ['hr', 'divider', '-'],
       },
       {
         command: 'sketch',
         title: 'Sketch',
-        icon: <Sketch />,
+        icon: paintIcon(<Sketch />, 'Writing'),
         description: 'Express yourself with a drawing',
         enabled: isFlagEnabled('SKETCH'),
         extraSearchTerms: ['draw', 'paint'],
