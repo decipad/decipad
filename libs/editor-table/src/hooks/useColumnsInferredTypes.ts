@@ -1,5 +1,5 @@
-import { useCallback, useState } from 'react';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useCallback } from 'react';
+import { useComputer } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -9,10 +9,7 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
-
-interface UseColumnInferredTypeResult {
-  types: CellValueType[];
-}
+import { useEditorChangePromise } from '@decipad/editor-hooks';
 
 const collectColumnData = (
   editor: MyEditor,
@@ -49,11 +46,8 @@ const collectColumnsData = (
 
 export const useColumnsInferredTypes = (
   element: TableElement
-): UseColumnInferredTypeResult => {
+): CellValueType[] | undefined => {
   const computer = useComputer();
-  const [types, setTypes] = useState<CellValueType[]>(() =>
-    element.children[1].children.map((th) => th.cellType)
-  );
 
   const inferColumnsTypes = useCallback(
     (editor: MyEditor): Promise<CellValueType[]> => {
@@ -70,15 +64,5 @@ export const useColumnsInferredTypes = (
     [computer, element]
   );
 
-  const settleColumnTypes = useCallback(
-    async (columnTypes: Promise<CellValueType[]>) => {
-      const settledColumnTypes = await columnTypes;
-      setTypes(settledColumnTypes);
-    },
-    []
-  );
-
-  useEditorChange(settleColumnTypes, inferColumnsTypes);
-
-  return { types };
+  return useEditorChangePromise(async (editor) => inferColumnsTypes(editor));
 };

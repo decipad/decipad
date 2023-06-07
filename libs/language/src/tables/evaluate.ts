@@ -1,7 +1,15 @@
 import { getDefined } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLike, Row, Table, Value } from '../value';
+import {
+  Column,
+  ColumnLikeValue,
+  Row,
+  Scalar,
+  Table,
+  Value,
+  defaultValue,
+} from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import {
   walkAst,
@@ -9,9 +17,10 @@ import {
   isExpression,
   getInstanceof,
 } from '../utils';
-import { Realm, evaluate } from '../interpreter';
-import { coerceTableColumnIndices } from './dimensionCoersion';
+import { Realm, RuntimeError, evaluate } from '../interpreter';
 import { shouldEvaluate } from './shouldEvaluate';
+import { coerceTableColumnIndices } from './dimensionCoersion';
+import { sortValue } from '../interpreter/sortValue';
 
 const isRecursiveReference = (expr: AST.Expression) =>
   expr.type === 'function-call' &&
@@ -29,16 +38,27 @@ export const usesRecursion = (expr: AST.Expression) => {
   return result;
 };
 
+const usesOrdinalReference = (expr: AST.Expression): boolean => {
+  let result = false;
+  walkAst(expr, (expr) => {
+    if (expr.type === 'ref' && expr.args[0] === 'first') {
+      result = true;
+    }
+  });
+  return result;
+};
+
 export const evaluateTableColumn = async (
   realm: Realm,
-  tableColumns: Map<string, ColumnLike>,
+  tableColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   indexName: string,
   rowCount?: number
-): Promise<ColumnLike> => {
+): Promise<ColumnLikeValue> => {
   if (
     refersToOtherColumnsByName(column, tableColumns) ||
-    usesRecursion(column)
+    usesRecursion(column) ||
+    usesOrdinalReference(column)
   ) {
     return evaluateTableColumnIteratively(
       realm,
@@ -59,30 +79,40 @@ export const evaluateTableColumn = async (
 
 export const evaluateTableColumnIteratively = async (
   realm: Realm,
-  otherColumns: Map<string, ColumnLike>,
+  otherColumns: Map<string, ColumnLikeValue>,
   column: AST.Expression,
   rowCount: number
-): Promise<ColumnLike> =>
-  realm.stack.withPush(async () => {
-    const cells = await mapWithPrevious(realm, async function* mapper() {
-      for (let index = 0; index < rowCount; index++) {
-        // Make other cells available
-        for (const [otherColName, otherCol] of otherColumns) {
-          realm.stack.set(otherColName, otherCol.atIndex(index));
+): Promise<ColumnLikeValue> =>
+  realm.withPush(async () => {
+    const cells = await mapWithPrevious(
+      realm,
+      otherColumns,
+      async function* mapper() {
+        for (let index = 0; index < rowCount; index++) {
+          // Make other cells available
+          for (const [otherColName, otherCol] of otherColumns) {
+            // eslint-disable-next-line no-await-in-loop
+            realm.stack.set(otherColName, await otherCol.atIndex(index));
+          }
+          // make ordinal references available
+          realm.stack.set('first', Scalar.fromValue(index === 0));
+          // eslint-disable-next-line no-await-in-loop
+          yield evaluate(realm, column);
         }
-        // eslint-disable-next-line no-await-in-loop
-        yield evaluate(realm, column);
       }
-    });
+    );
 
-    return Column.fromValues(cells);
+    return Column.fromValues(
+      cells,
+      defaultValue(getDefined(column.inferredType))
+    );
   });
 
 export const evaluateTable = async (
   realm: Realm,
   table: AST.Table
 ): Promise<Table> => {
-  const tableColumns = new Map<string, ColumnLike>();
+  const tableColumns = new Map<string, ColumnLikeValue>();
   const {
     args: [tName, ...items],
   } = table;
@@ -92,10 +122,17 @@ export const evaluateTable = async (
 
   realm.stack.createNamespace(tableName, 'function');
 
-  let tableLength: number | undefined;
-  return realm.stack.withPush(async () => {
-    const addColumn = (name: string, value: ColumnLike) => {
-      tableLength ??= value.rowCount;
+  const tableDef = table.args[0];
+  let tableLength: number | undefined = tableDef.args[1];
+  return realm.withPush(async () => {
+    const addColumn = async (name: string, value: ColumnLikeValue) => {
+      const valueCount = await value.rowCount();
+      if (tableLength != null && valueCount !== tableLength) {
+        throw new RuntimeError(
+          `Error evaluating table column: expected length to be ${tableLength}`
+        );
+      }
+      tableLength ??= valueCount;
 
       tableColumns.set(name, value);
       realm.stack.setNamespaced(
@@ -125,18 +162,18 @@ export const evaluateTable = async (
           tableLength
         );
 
-        addColumn(colName, columnData);
-      } else if (item.type === 'table-spread') {
-        throw new Error('unreachable retired feature');
+        // eslint-disable-next-line no-await-in-loop
+        await addColumn(colName, columnData);
       } else {
         throw new Error('panic: unreachable');
       }
     }
 
-    return getInstanceof(
-      getDefined(realm.stack.get(tableName, 'function')),
-      Table
-    );
+    const tableType = realm.getTypeAt(table);
+    return sortValue(
+      tableType,
+      getInstanceof(getDefined(realm.stack.get(tableName, 'function')), Table)
+    )[1];
   });
 };
 

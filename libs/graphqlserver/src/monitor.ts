@@ -4,9 +4,6 @@ import type {
 } from 'apollo-server-plugin-base';
 import { withScope, captureException } from '@sentry/serverless';
 import { GraphqlContext } from '@decipad/backendtypes';
-import { boomify } from '@hapi/boom';
-import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
-import { debug } from './debug';
 
 const onError = async (rc: GraphQLRequestContext) => {
   withScope(async (scope) => {
@@ -28,21 +25,13 @@ const onError = async (rc: GraphQLRequestContext) => {
           });
         }
 
-        const { originalError } = error;
-        debug('Error', originalError);
-        if (originalError instanceof Error) {
-          if (
-            originalError instanceof UserInputError ||
-            originalError instanceof ForbiddenError
-          ) {
-            continue;
-          }
-          const boom = boomify(originalError);
-          if (!boom.isServer) {
-            continue;
-          }
+        if (!process.env.CI) {
           // eslint-disable-next-line no-console
-          console.error('server error detected by graphql monitor', error);
+          console.error(
+            'error detected by graphql monitor',
+            error,
+            error.originalError
+          );
         }
 
         const contextWithUser = rc as unknown as GraphqlContext;

@@ -1,7 +1,7 @@
 {
   "name": "backend-resources",
   "$schema": "../../node_modules/nx/schemas/project-schema.json",
-  "sourceRoot": "libs/backendtypes/src",
+  "sourceRoot": "libs/backend-resources/src",
   "projectType": "library",
   "targets": {
     "lint": {

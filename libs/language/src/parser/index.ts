@@ -1,15 +1,20 @@
+import { BracketCounter, tokenizer } from '../grammar/tokenizer';
 import { isExpression, n } from '../utils';
-import * as AST from './ast-types';
-import * as Parser from './parser-types';
-import { tokenizer, BracketCounter } from '../grammar/tokenizer';
-import { parse as languageParse } from './parser';
 import { SyntaxError } from './SyntaxError';
+import { annotateWithCacheKeys } from './annotateWithCacheKeys';
+import * as AST from './ast-types';
+import { parse as languageParse } from './parser';
+import * as Parser from './parser-types';
 
 export { decilang } from './decilang-tag';
-
 export { AST, Parser, n, SyntaxError };
 
-export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
+export function parseBlock(
+  source: string,
+  id?: string,
+  addCacheKeys = false,
+  suppressErrorLog = false
+): Parser.ParsedBlock {
   if (source?.trim() === '') {
     return { solution: n('block', n('noop')) };
   } else {
@@ -21,13 +26,18 @@ export function parseBlock(source: string, id?: string): Parser.ParsedBlock {
     }
 
     try {
-      const solution = languageParse(source.trimEnd()) as AST.Block;
+      const solution = languageParse(
+        source.trimEnd(),
+        suppressErrorLog
+      ) as AST.Block;
 
       if (id) {
         solution.id = id;
       }
 
-      return { solution };
+      return {
+        solution: addCacheKeys ? annotateWithCacheKeys(solution) : solution,
+      };
     } catch (err) {
       return {
         error: fromParseError(err as Error),

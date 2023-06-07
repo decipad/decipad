@@ -3,27 +3,29 @@ import {
   NumberCatalog,
   BlockLengthSynchronizationProvider,
 } from '@decipad/editor-components';
+import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
-  EditorChangeContextProvider,
   EditorReadOnlyContext,
+  EditorChangeContextProvider,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
-import { isServerSideRendering } from '@decipad/support';
 import { Plate } from '@udecode/plate';
 import { EditorLayout } from 'libs/ui/src/atoms';
-import { ReactNode, RefObject, useCallback, useRef, useState } from 'react';
-import { BehaviorSubject, Subject } from 'rxjs';
+import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
+import { useDebouncedCallback } from 'use-debounce';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
+import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 
 export interface EditorProps {
   notebookId: string;
@@ -77,13 +79,14 @@ export const Editor = (props: EditorProps) => {
   // useCursors(editor);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const [changeSubject] = useState(() => new Subject<undefined>());
-  const onChange = useCallback(() => {
-    // Make sure all components have been updated with the new change.
-    setTimeout(() => {
+  const changeSubject = useContext(EditorChangeContext);
+  const onChange = useDebouncedCallback(
+    useCallback(() => {
+      // Make sure all components have been updated with the new change.
       changeSubject.next(undefined);
-    });
-  }, [changeSubject]);
+    }, [changeSubject]),
+    0
+  );
 
   const { isWritingLocked, lockWriting } = useWriteLock(editor as ReactEditor);
   const { onRefChange } = useAutoAnimate();
@@ -121,13 +124,14 @@ export const Editor = (props: EditorProps) => {
                       // Only respect write locks here and not the readOnly prop.
                       // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
                       // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked || isServerSideRendering()
+                      isWritingLocked
                     }
                     disableCorePlugins={{
                       history: true,
                     }}
                   >
                     <InsidePlate {...props} containerRef={containerRef} />
+                    <Integrations />
                     <NotebookState
                       isSavedRemotely={isSavedRemotely}
                       isNewNotebook={!!isNewNotebook}

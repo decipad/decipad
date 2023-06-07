@@ -13,14 +13,14 @@ import {
   isExpression,
 } from '@decipad/computer';
 import { formatUnit, formatError } from '@decipad/format';
-import { containsNumber } from '@decipad/utils';
+import { PromiseOrType, containsNumber } from '@decipad/utils';
 import { astNode } from './utils/astNode';
 import { dateToAST } from './utils/dateToAST';
 import { unitToAST } from './utils/unitToAST';
 import { inferType } from './inferType';
 import { memoize } from './utils/memoize';
 
-type ParseCellResult = Promise<AST.Expression | Error | null>;
+type ParseCellResult = AST.Expression | Error | null;
 
 const defaultLocale = 'en-US'; // TODO: make this dynamic
 
@@ -28,9 +28,9 @@ const parsing = async (
   computer: Computer,
   type: SerializedType,
   text: string,
-  afterParse: (result: Result.Result) => ParseCellResult
+  afterParse: (result: Result.Result) => PromiseOrType<ParseCellResult>
 ): Promise<ParseCellResult> => {
-  const inferred = inferType(computer, text, { type });
+  const inferred = await inferType(computer, text, { type });
   if (inferred.type.kind === 'type-error') {
     return new Error(formatError(defaultLocale, inferred.type.errorCause));
   }
@@ -104,9 +104,10 @@ export function assertCellType<Kind extends CellValueType['kind']>(
 export const parseCell = memoize(
   async (
     computer: Computer,
-    cellType: CellValueType,
+    _cellType: CellValueType,
     text: string
   ): Promise<AST.Expression | Error | null> => {
+    let cellType: CellValueType = _cellType;
     if (
       cellType.kind === 'table-formula' ||
       cellType.kind === 'series' ||
@@ -115,12 +116,16 @@ export const parseCell = memoize(
     ) {
       return null;
     }
+    const constant = cellType.kind === 'constant' && cellType.constant;
+    if (constant) {
+      cellType = { kind: 'number', unit: null };
+    }
     try {
-      return await parsing(
+      const parsedValue = await parsing(
         computer,
-        cellType,
+        cellType as SerializedType,
         text,
-        async (result: Result.Result) => {
+        (result: Result.Result): ParseCellResult => {
           const { type } = result;
           switch (type.kind) {
             case 'number': {
@@ -176,7 +181,7 @@ export const parseCell = memoize(
               ) as AST.Expression;
             }
             case 'date':
-              return dateToAST(cellType, new Date(Number(result.value)));
+              return dateToAST(cellType, result.value as bigint);
 
             case 'boolean':
               return astNode(
@@ -193,6 +198,16 @@ export const parseCell = memoize(
           );
         }
       );
+      if (parsedValue && constant && !(parsedValue instanceof Error)) {
+        const node = astNode(
+          'function-call',
+          astNode('funcref', 'implicit*'),
+          astNode('argument-list', parsedValue, astNode('ref', constant.name))
+        );
+
+        return node;
+      }
+      return parsedValue;
     } catch (err) {
       // eslint-disable-next-line no-console
       console.error('error parsing cell:', err);
@@ -212,7 +227,7 @@ export const getNullReplacementValue = (
   cellType: CellValueType
 ): AST.Expression => {
   if (cellType.kind === 'date') {
-    return dateToAST(cellType, new Date('2020-01-01'));
+    return dateToAST(cellType, undefined);
   }
   if (cellType.kind === 'number') {
     return astNode('literal', 'number', ZERO);

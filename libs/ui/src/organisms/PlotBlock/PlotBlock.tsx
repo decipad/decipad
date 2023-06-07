@@ -1,11 +1,14 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { noop, zip } from 'lodash';
+import zip from 'lodash.zip';
 import { ComponentProps, ReactNode, useEffect, useState, FC } from 'react';
+import { noop } from '@decipad/utils';
 import { CellInput, ErrorMessage, Label, Toast } from '../../atoms';
 import { Plot as PlotIcon } from '../../icons';
 import { cssVar, p12Medium } from '../../primitives';
 import { PlotParams } from '../PlotParams/PlotParams';
 import { PlotResult } from '../PlotResult/PlotResult';
+import { initializeVega } from './initializeVega';
 
 type StringSetter<T extends string | undefined = string> = (str: T) => void;
 
@@ -89,8 +92,13 @@ export const PlotBlock = ({
   title,
   onTitleChange = noop,
 }: PlotBlockProps): ReturnType<FC> => {
+  initializeVega();
   return (
-    <section css={plotBlockStyles} contentEditable={false}>
+    <section
+      data-test-id="chart-styles"
+      css={plotBlockStyles}
+      contentEditable={false}
+    >
       <div css={plotTitleStyles}>
         <div css={plotIconSizeStyles}>
           <PlotIcon />

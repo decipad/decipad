@@ -1,8 +1,10 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
+import type { FC } from 'react';
 import { CodeResult } from '..';
 import { CodeError } from '../../atoms';
 import {
@@ -19,7 +21,6 @@ import { codeBlock } from '../../styles';
 import { resultBubbleStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { isTabularType } from '../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const { lineHeight } = codeBlock;
 
@@ -167,7 +168,7 @@ interface CodeLineProps {
   readonly children: ReactNode;
   readonly highlight?: boolean;
   readonly placeholder?: string;
-  readonly result?: Result.Result;
+  readonly result?: Result.AnyResult;
   readonly syntaxError?: ComponentProps<typeof CodeError>;
   readonly isEmpty?: boolean;
   readonly onDragStartInlineResult?: (e: React.DragEvent) => void;
@@ -179,7 +180,7 @@ interface CodeLineProps {
   readonly element?: AnyElement;
 }
 
-export const CodeLine = ({
+export const CodeLine: FC<CodeLineProps> = ({
   variant = 'standalone',
   children,
   highlight = false,
@@ -194,7 +195,7 @@ export const CodeLine = ({
   hasNextSibling,
   hasPreviousSibling,
   element,
-}: CodeLineProps): ReturnType<React.FC> => {
+}) => {
   const [grabbing, setGrabbing] = useState(false);
 
   const freshResult = useResultInfo({
@@ -269,14 +270,12 @@ export function useResultInfo({
   | 'onClickedResult'
   | 'element'
 >): { inline?: ReactNode; expanded?: ReactNode; errored?: boolean } {
-  const onOutputClick = useEventNoEffect(
-    useCallback(() => {
-      if (onClickedResult && result) {
-        onClickedResult(result);
-      }
-    }, [onClickedResult, result])
-  );
-
+  const onOutputClick = useCallback(() => {
+    if (onClickedResult && result) {
+      onClickedResult(result);
+    }
+  }, [onClickedResult, result]);
+  //
   // Return early when syntax errors
   if (syntaxError) {
     if (syntaxError.isEmptyExpressionError) {

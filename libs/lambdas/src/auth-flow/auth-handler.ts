@@ -1,3 +1,4 @@
+import { createHmac } from 'crypto';
 import { identify, track } from '@decipad/backend-analytics';
 import { UserWithSecret } from '@decipad/backendtypes';
 import { app, auth as authConfig } from '@decipad/config';
@@ -5,7 +6,7 @@ import { jwt } from '@decipad/services/authentication';
 import tables from '@decipad/tables';
 import Boom from '@hapi/boom';
 import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
-import { extend, pick } from 'lodash';
+import pick from 'lodash.pick';
 import NextAuth, { NextAuthOptions } from 'next-auth';
 import adaptReqRes from './adapt-req-res';
 import { adapter } from './db-adapter';
@@ -68,10 +69,16 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
           return session;
         }
         const [user] = users;
-        extend(
-          session.user,
-          pick(user, 'id', 'email', 'name', 'image', 'description')
-        );
+        const hmac = createHmac('sha256', process.env.INTERCOM_SECRET_ID || '');
+        hmac.update(user.email!);
+
+        if (session.user) {
+          Object.assign(
+            session.user,
+            { intercomUserHash: hmac.digest('hex') },
+            pick(user, 'id', 'email', 'name', 'image', 'description')
+          );
+        }
 
         const userKeys = (
           await data.userkeys.query({
@@ -86,13 +93,12 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
         if (userKeys.length) {
           const [userKey] = userKeys;
           const username = userKey.id.split(':')[1];
-          if (username) {
-            extend(session.user, {
+          if (username && session.user) {
+            Object.assign(session.user, {
               username: `@${username}`,
             });
           }
         }
-        console.log(userKeys);
       }
       return session;
     },

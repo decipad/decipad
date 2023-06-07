@@ -1,10 +1,11 @@
 /* eslint-disable no-param-reassign */
-import { Computer, SerializedType } from '@decipad/computer';
-import { encodingFor, PlotSpec } from './plotUtils';
+import { Computer, SerializedType, isColumn, isTable } from '@decipad/computer';
+import { encodingFor } from './plotUtils';
+import { PlotSpec } from './plotUtils.interface';
 
 type KindSet = Set<SerializedType['kind']>;
 
-type ExclusionList = Array<string | undefined>;
+type ExclusionList = Array<string | { repeat: string } | undefined>;
 
 const quantitativeKinds: KindSet = new Set(['number', 'date']);
 
@@ -15,7 +16,7 @@ const firstColumnInKind = (
   kinds: KindSet,
   exclude: ExclusionList = []
 ): [string, SerializedType] | undefined => {
-  if (type.kind !== 'table') {
+  if (!isTable(type)) {
     return undefined;
   }
   let columnIndex = -1;
@@ -25,7 +26,7 @@ const firstColumnInKind = (
     if (exclude.indexOf(columnName) >= 0) {
       continue;
     }
-    if (columnType.kind === 'column' && kinds.has(columnType.cellType.kind)) {
+    if (isColumn(columnType) && kinds.has(columnType.cellType.kind)) {
       return [type.columnNames[columnIndex], columnType.cellType];
     }
   }
@@ -45,10 +46,9 @@ export const defaultPlotSpec = (
   type: undefined | SerializedType,
   spec: PlotSpec | undefined
 ): PlotSpec | undefined => {
-  if (type?.kind !== 'table' || !spec) {
+  if (!isTable(type) || !spec) {
     return spec;
   }
-
   // pie charts
   if (spec.mark.type === 'arc') {
     const exclude: ExclusionList = [];
@@ -56,23 +56,13 @@ export const defaultPlotSpec = (
       const column = firstQuantitativeColumn(type, exclude);
       if (column) {
         exclude.push(column[0]);
-        spec.encoding.theta = encodingFor(
-          computer,
-          ...column,
-          false,
-          spec.mark.type
-        );
+        spec.encoding.theta = encodingFor(computer, ...column, spec.mark.type);
       }
     }
     if (!spec.encoding.color) {
       const column = firstNominalColumn(type, exclude);
       if (column) {
-        spec.encoding.theta = encodingFor(
-          computer,
-          ...column,
-          false,
-          spec.mark.type
-        );
+        spec.encoding.theta = encodingFor(computer, ...column, spec.mark.type);
       }
     }
 
@@ -90,7 +80,7 @@ export const defaultPlotSpec = (
       firstNominalColumn(type, exclusions) ||
       firstQuantitativeColumn(type, exclusions);
     if (column) {
-      spec.encoding.x = encodingFor(computer, ...column, false, spec.mark.type);
+      spec.encoding.x = encodingFor(computer, ...column, spec.mark.type);
     }
   }
 
@@ -104,14 +94,14 @@ export const defaultPlotSpec = (
       firstQuantitativeColumn(type, exclusions) ||
       firstNominalColumn(type, exclusions);
     if (column) {
-      spec.encoding.y = encodingFor(computer, ...column, true, spec.mark.type);
+      spec.encoding.y = encodingFor(computer, ...column, spec.mark.type);
     }
   }
 
   if (!spec.encoding.y) {
     const column = firstQuantitativeColumn(type) || firstNominalColumn(type);
     if (column) {
-      spec.encoding.y = encodingFor(computer, ...column, true, spec.mark.type);
+      spec.encoding.y = encodingFor(computer, ...column, spec.mark.type);
     }
   }
 

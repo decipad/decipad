@@ -4,7 +4,7 @@ import {
   EnhancedDataTable,
 } from '@decipad/backendtypes';
 import { awsRetry, retry } from '@decipad/retry';
-import { once } from 'ramda';
+import { once } from '@decipad/utils';
 import { tables } from './tables';
 import { TableRecordBase } from '../../backendtypes/src/index';
 
@@ -56,6 +56,16 @@ export const tablesWithRetry = async (): Promise<DataTables> => {
             () =>
               (
                 sourceTable.batchGet as EnhancedDataTable<TableRecordBase>['batchGet']
+              )(...args),
+            awsRetry
+          );
+      }
+      if ('batchDelete' in sourceTable) {
+        (table as EnhancedDataTable<TableRecordBase>).batchDelete = (...args) =>
+          retry(
+            () =>
+              (
+                sourceTable.batchDelete as EnhancedDataTable<TableRecordBase>['batchDelete']
               )(...args),
             awsRetry
           );

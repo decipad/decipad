@@ -21,6 +21,7 @@ import {
   grey500,
   grey600,
   grey700,
+  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -49,6 +50,8 @@ import {
   teal100,
   teal200,
   teal300,
+  teal50,
+  teal500,
   teal600,
   teal700,
   teal800,
@@ -74,6 +77,7 @@ export const theme: CssVariables = {
   cellDateSelected: brand300.hex,
 
   formulaUnitBackground: white.hex,
+  thumbColor: white.hex,
 
   errorColor: red500.hex,
 
@@ -89,6 +93,9 @@ export const theme: CssVariables = {
   notebookStateOkHeavy: brand600.hex,
   notebookStateDisabledLight: grey100.hex,
   notebookStateDisabledHeavy: grey600.hex,
+
+  buttonDangerLight: red100.hex,
+  buttonDangerHeavy: red300.hex,
 
   backgroundColor: white.hex,
   tintedBackgroundColor: grey50.hex,
@@ -146,28 +153,54 @@ export const theme: CssVariables = {
 
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
+  errorBlockAnnotationWarning: yellow100.hex,
   errorBlockError: red50.hex,
 
   errorPageGradientEnd: grey200.hex,
-
-  bubbleColor: teal800.hex,
-  bubbleBackground: teal200.hex,
 
   mutationAnimationColor: yellow200.hex,
 
   currentTextColor: grey600.hex,
 
-  variableHighlightColor: grey200.hex,
-  variableHighlightTextColor: teal600.hex,
+  linkNormalColor: malibu700.hex,
+  linkNormalHoverColor: malibu700.hex,
+  linkDangerColor: red500.hex,
+  linkDangerHoverColor: red700.hex,
 
-  structuredCalculationVariableColor: teal200.hex,
-  structuredCalculationSimpleColor: brand400.hex,
+  selectionColor: grey300.hex,
+
+  bubbleColor: teal800.hex,
+  bubbleBackground: teal200.hex,
+
+  // usage of variables Foo
+  variableHighlightColor: teal50.hex,
+  variableHighlightTextColor: teal500.hex,
+
+  // columns of tables Table1.Dogs
+  bubbleColumnSelectedColor: blue500.hex,
+  bubbleColumnColor: blue50.hex,
+  bubbleColumnTextSelectedColor: blue50.hex,
+  bubbleColumnTextColor: blue500.hex,
+
+  // formula definitions x = f + 1
+  bubbleFormulaColor: teal200.hex,
+  bubbleFormulaTextColor: grey600.hex,
+
+  // formula definitions in tables
+  bubbleTableFormulaColor: grey100.hex,
+  bubbleTableFormulaTextColor: grey500.hex,
+
+  // variables definition x = 1
+  bubbleBackgroundColor: teal600.hex,
+  bubbleTextColor: white.hex,
 
   magicNumberTextColor: teal600.hex,
 
-  tableSelectionBackgroundColor: blue100.hex,
-  tableFocusColor: blue300.hex,
+  tableSelectionBackgroundColor: teal100.hex,
+  tableFocusColor: teal500.hex,
+  tableFooterBackgroundColor: grey100.hex,
 
+  liveDataWeakBackgroundColor: yellow300.hex,
   liveDataBackgroundColor: yellow400.hex,
   liveDataTextColor: yellow800.hex,
 

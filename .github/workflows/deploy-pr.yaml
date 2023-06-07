@@ -7,7 +7,7 @@ on:
 jobs:
   deploy:
     timeout-minutes: 45
-    runs-on: ubuntu-latest
+    runs-on: buildjet-4vcpu-ubuntu-2204
     concurrency:
       group: 'deploy-pr-${{ github.event.pull_request.number }}'
       cancel-in-progress: false
@@ -82,6 +82,7 @@ jobs:
           DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
           NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
           REACT_APP_INTERCOM_APP_ID: '${{secrets.INTERCOM_APP_ID}}'
+          INTERCOM_SECRET_ID: '${{secrets.DEV_INTERCOM_SECRET_ID}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"

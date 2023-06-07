@@ -1,6 +1,8 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import {
   useDndPreviewSelectors,
   useEditorStylesContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -12,7 +14,6 @@ import { AddTableRowButton } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { tableControlWidth } from '../../styles/table';
-import { Column } from '../../types';
 import {
   AvailableSwatchColor,
   TableStyleContext,
@@ -138,6 +139,10 @@ export const tableOverflowStyles = css({
 });
 
 const tableAddColumnButtonWrapperStyles = css({
+  // this is deliberately coded like this
+  // to prevent a unfixable rogue cursor from slate
+  // that otherwise would render
+  paddingRight: 400,
   width: '40px',
   minWidth: '40px',
   paddingLeft: '8px',
@@ -173,7 +178,6 @@ interface EditorTableProps {
   readonly onChangeIcon?: (newIcon: UserIconKey) => void;
   readonly onChangeColor?: (newColor: AvailableSwatchColor) => void;
 
-  readonly columns: Column[];
   readonly children?: ReactNode;
   readonly dropRef?: ConnectDropTarget;
   readonly onAddRow?: () => void;
@@ -182,7 +186,6 @@ interface EditorTableProps {
   readonly tableWidth?: TableWidth;
   readonly isSelectingCell?: boolean;
   readonly showAllRows?: boolean;
-  readonly hiddenRowCount?: number;
   readonly onSetCollapsed?: (collapsed: boolean) => void;
   readonly onSetHideFormulas?: (isHidden: boolean) => void;
 
@@ -193,7 +196,6 @@ export const EditorTable: FC<EditorTableProps> = ({
   id,
   onAddRow,
   onAddColumn,
-  columns,
   children,
   dropRef,
   icon,
@@ -206,7 +208,6 @@ export const EditorTable: FC<EditorTableProps> = ({
   onChangeColor = noop,
   onSetCollapsed = noop,
   onSetHideFormulas = noop,
-  hiddenRowCount = 0,
   smartRow,
   previewMode,
 }: EditorTableProps): ReturnType<FC> => {
@@ -215,6 +216,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   useDndPreviewSelectors().previewText();
 
   const { color: defaultColor } = useEditorStylesContext();
+  const readOnly = useIsEditorReadOnly();
 
   const tableStyleContextValue = useMemo(
     () => ({
@@ -271,11 +273,9 @@ export const EditorTable: FC<EditorTableProps> = ({
               <div css={tableScroll}>
                 <Table
                   isReadOnly={false}
-                  columnCount={columns.length}
                   dropRef={dropRef}
                   tableWidth={tableWidth}
                   isSelectingCell={isSelectingCell}
-                  hiddenRowCount={hiddenRowCount}
                   head={thead}
                   body={tbody}
                   previewMode={previewMode}
@@ -289,25 +289,28 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseOver={setMouseOver}
                 ></Table>
               </div>
-              {!previewMode && (
-                <div
-                  css={tableAddColumnButtonWrapperStyles}
-                  contentEditable={false}
-                  onMouseEnter={onMouseEnter}
-                  onMouseLeave={onMouseLeave}
+
+              <div
+                css={tableAddColumnButtonWrapperStyles}
+                contentEditable={false}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+              >
+                <button
+                  onClick={onAddColumnClick}
+                  css={[
+                    tableAddColumnButtonStyles,
+                    mouseOver && mouseOverAddColumnButtonStyles,
+                    // this is deliberately coded like this
+                    // to prevent a unfixable rogue cursor from slate
+                    // that otherwise would render
+                    (previewMode || readOnly) && { visibility: 'hidden' },
+                  ]}
+                  title="Add Column"
                 >
-                  <button
-                    onClick={onAddColumnClick}
-                    css={[
-                      tableAddColumnButtonStyles,
-                      mouseOver && mouseOverAddColumnButtonStyles,
-                    ]}
-                    title="Add Column"
-                  >
-                    <Add />
-                  </button>
-                </div>
-              )}
+                  <Add />
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

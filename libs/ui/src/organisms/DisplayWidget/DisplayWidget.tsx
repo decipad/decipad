@@ -1,13 +1,19 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import type { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { CodeResult } from '@decipad/ui';
-import { ArrowOutlined, Caret } from '../../icons';
-import { cssVar, p14Regular, p32Medium } from '../../primitives';
 import {
-  AutoCompleteMenu,
-  Identifier,
-} from '../AutoCompleteMenu/AutoCompleteMenu';
+  CodeResult,
+  AvailableSwatchColor,
+  IconPopover,
+  Tooltip,
+  UserIconKey,
+} from '@decipad/ui';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { noop } from '@decipad/utils';
+import { Caret } from '../../icons';
+import * as icons from '../../icons';
+import { cssVar, p14Regular, p24Medium, setCssVar } from '../../primitives';
 
 const wrapperStyles = css({
   display: 'flex',
@@ -22,12 +28,13 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     borderRadius: 8,
     padding: '0px 6px 0px 8px',
     fontSize: 24,
-    minHeight: 44,
+    minHeight: 40,
     height: '100%',
     display: 'flex',
     justifyContent: 'space-between',
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
+    marginTop: '4px',
     ...(selected && { backgroundColor: cssVar('highlightColor') }),
     ...(!readOnly && {
       border: `1px solid ${cssVar('borderColor')}`,
@@ -44,54 +51,78 @@ const textWrapperStyles = css({
   gap: '2px',
 });
 
-const iconStyles = css({
-  display: 'grid',
-  justifyContent: 'center',
+const iconWrapperStyles = css({
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
   alignItems: 'center',
-  '> svg': {
-    height: 24,
-    width: 24,
-  },
+  display: 'grid',
+  height: `20px`,
+  width: '20px',
+  mixBlendMode: 'luminosity',
 });
 
-interface DropdownWidgetOptions {
-  type: 'var' | 'calc';
-  id: string;
-  text: string;
-}
+const charLimit = css({
+  maxWidth: '200px',
+  textOverflow: 'ellipsis',
+  overflow: 'hidden',
+  whiteSpace: 'nowrap',
+});
 
 interface DisplayWidgetDropdownProps {
-  readonly dropdownContent: Array<DropdownWidgetOptions>;
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
-  readonly selectedId: string;
-  readonly setSelectedId: (arg0: string) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
   readonly result: string | null;
   readonly readOnly: boolean;
   readonly children: ReactNode;
+  readonly icon?: UserIconKey;
+  readonly color?: AvailableSwatchColor;
+  readonly saveIcon?: (newIcon: UserIconKey) => void;
 }
 
 export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
-  dropdownContent,
   openMenu,
   onChangeOpen,
-  setSelectedId,
   lineResult,
   result,
   readOnly,
   children,
+  icon = 'Paperclip',
+  saveIcon = noop,
 }) => {
+  const Icon = icons[icon];
+
+  const fullVarName = (
+    <p
+      css={[
+        p14Regular,
+        charLimit,
+        !lineResult?.result && { color: cssVar('weakerTextColor') },
+      ]}
+    >
+      {result ?? 'Name'}
+    </p>
+  );
+
   return (
     <>
       <div css={wrapperStyles}>
-        <div css={iconStyles}>
-          <ArrowOutlined />
-        </div>
-        <div css={textWrapperStyles}>
-          <span css={[p14Regular, { color: cssVar('weakTextColor') }]}>
-            {`Result: ${result ?? 'Name'}`}
+        {useIsEditorReadOnly() ? (
+          <span css={iconWrapperStyles}>
+            <Icon />
           </span>
+        ) : (
+          <IconPopover
+            color={'Malibu'}
+            trigger={
+              <button css={iconWrapperStyles}>
+                <Icon />
+              </button>
+            }
+            onChangeIcon={saveIcon}
+          />
+        )}
+        <div css={textWrapperStyles}>
+          <Tooltip trigger={fullVarName}>{result ?? 'Name'}</Tooltip>
         </div>
       </div>
       {children}
@@ -100,12 +131,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         onClick={() => !readOnly && onChangeOpen(!openMenu)}
         data-testid="result-widget"
       >
-        <span
-          css={[
-            p32Medium,
-            !lineResult?.result && { color: cssVar('weakerTextColor') },
-          ]}
-        >
+        <span css={[p24Medium, { color: cssVar('strongTextColor') }]}>
           {lineResult?.result?.type.kind !== 'type-error' &&
           lineResult?.result ? (
             <CodeResult {...lineResult.result} />
@@ -119,20 +145,6 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           </div>
         )}
       </div>
-      {openMenu && !readOnly && (
-        <AutoCompleteMenu
-          top={false}
-          result={result}
-          identifiers={dropdownContent.map<Identifier>((item) => ({
-            kind: 'variable',
-            identifier: item.text,
-            type: item.id,
-          }))}
-          onExecuteItem={(i) => {
-            setSelectedId(i.type);
-          }}
-        />
-      )}
     </>
   );
 };

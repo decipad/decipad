@@ -45,6 +45,9 @@
     },
     {
       "path": "../editor-data-view"
+    },
+    {
+      "path": "../editor-integrations"
     }
   ]
 }

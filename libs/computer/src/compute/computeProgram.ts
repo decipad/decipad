@@ -8,6 +8,9 @@ import {
   serializeResult,
   validateResult,
   Value,
+  Result,
+  Type,
+  buildType,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
@@ -16,6 +19,7 @@ import { getStatement } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
+import { identifiedResultForTable } from './identifiedResultForTable';
 
 /*
  - Skip cached stuff
@@ -37,18 +41,44 @@ const computeStatement = async (
   const statement = getStatement(program, blockId);
 
   realm.inferContext.statementId = getExprRef(blockId);
-  const [valueType, usedNames] = inferWhileRetrievingNames(
+  const [_valueType, usedNames] = await inferWhileRetrievingNames(
     realm.inferContext,
     statement
   );
+  const valueType = _valueType;
 
-  if (!(valueType.errorCause != null && !valueType.functionness)) {
+  if (valueType.pending) {
+    value = Result.UnknownValue;
+  } else if (valueType.errorCause == null || valueType.functionness) {
     realm.interpreterRealm.statementId = getExprRef(blockId);
-    value = await evaluateStatement(realm.interpreterRealm, statement);
+    try {
+      value = await evaluateStatement(realm.interpreterRealm, statement);
+    } catch (err) {
+      // early return with error
+      return [
+        {
+          type: 'computer-result',
+          id: blockId,
+          epoch: realm.epoch,
+          result: serializeResult(
+            buildType.impossible((err as Error).message),
+            Result.Unknown
+          ),
+          visibleVariables: getVisibleVariables(
+            program,
+            blockId,
+            realm.inferContext
+          ),
+          usedNames,
+        },
+        undefined,
+      ];
+    }
   }
 
-  if (value) {
-    validateResult(valueType, value.getData());
+  const data = await value?.getData();
+  if (data) {
+    validateResult(valueType, data);
   }
 
   const variableName =
@@ -59,17 +89,12 @@ const computeStatement = async (
   const result: IdentifiedResult = {
     type: 'computer-result',
     id: blockId,
+    epoch: realm.epoch,
     get result() {
-      if (statement.type === 'table') {
-        const type = getDefined(
-          realm.inferContext.stack.get(getDefined(variableName))
-        );
-        const value = realm.interpreterRealm.stack.get(
-          getDefined(variableName)
-        );
-        return serializeResult(type, value?.getData());
+      if (!valueType.errorCause && statement.type === 'table') {
+        return identifiedResultForTable(realm, variableName, statement);
       }
-      return serializeResult(valueType, value?.getData());
+      return serializeResult(valueType, data);
     },
     get visibleVariables() {
       return getVisibleVariables(program, blockId, realm.inferContext);
@@ -81,7 +106,8 @@ const computeStatement = async (
 
 export const resultFromError = (
   error: Error,
-  blockId: string
+  blockId: string,
+  realm: ComputationRealm
 ): IdentifiedResult => {
   // Not a user-facing error, so let's hide internal details
   const message = error.message.replace(
@@ -96,6 +122,7 @@ export const resultFromError = (
   return {
     type: 'computer-result',
     id: blockId,
+    epoch: realm.epoch,
     result: serializeResult(t.impossible(message), null),
     usedNames: [],
   };
@@ -121,7 +148,10 @@ export const computeProgram = async (
 
       resultsToCache.push({ result, value });
     } catch (err) {
-      resultsToCache.push({ result: resultFromError(err as Error, block.id) });
+      console.error(err);
+      resultsToCache.push({
+        result: resultFromError(err as Error, block.id, realm),
+      });
       realm.inferContext.previousStatement = undefined;
       realm.interpreterRealm.previousStatementValue = undefined;
     }
@@ -142,12 +172,15 @@ export const computeProgram = async (
   return resultsToCache.map((resultToCache) => resultToCache.result);
 };
 
-const inferWhileRetrievingNames = (ctx: Context, statement: AST.Statement) => {
+const inferWhileRetrievingNames = async (
+  ctx: Context,
+  statement: AST.Statement
+): Promise<[Type, Context['usedNames']]> => {
   try {
     ctx.usedNames = [];
-    const valueType = inferStatement(ctx, statement);
+    const valueType = await inferStatement(ctx, statement);
     const { usedNames } = ctx;
-    return [valueType, usedNames] as const;
+    return [valueType, usedNames];
   } finally {
     ctx.usedNames = undefined;
   }

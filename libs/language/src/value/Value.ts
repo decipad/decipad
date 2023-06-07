@@ -1,8 +1,19 @@
 /* eslint-disable no-underscore-dangle */
 import DeciNumber, { N } from '@decipad/number';
-import { unzip, getDefined, AnyMapping, anyMappingToMap } from '@decipad/utils';
-import { DeepReadonly } from 'utility-types';
-import { Interpreter, Time } from '..';
+import { unzip, AnyMapping, anyMappingToMap, getDefined } from '@decipad/utils';
+import {
+  MappedColumn as MappedColumnBase,
+  FilteredColumn as FilteredColumnBase,
+} from '@decipad/column';
+import {
+  count,
+  first,
+  firstOrUndefined,
+  from,
+  memoizing,
+  slice,
+} from '@decipad/generator-utils';
+import { Result, Time } from '..';
 import { addTime, cleanDate } from '../date';
 import { Dimension, EmptyColumn, lowLevelGet } from '../lazy';
 import { filterUnzipped } from '../utils';
@@ -11,15 +22,18 @@ import { Unknown } from './Unknown';
 import { getLabelIndex } from '../dimtools/getLabelIndex';
 import {
   Value,
-  ColumnLike,
   NonColumn,
   isColumnLike,
-  getColumnLike,
+  ColumnLikeValue,
+  ValueGeneratorFunction,
 } from './types';
+import { columnValueToResultValue } from './columnValueToResultValue';
+import { columnValueToValueGeneratorFunction } from './columnValueToValueGeneratorFunction';
+import { OneResult } from '../result';
 
 export const UnknownValue: Value = {
-  getData() {
-    return Unknown;
+  async getData() {
+    return Promise.resolve(Unknown);
   },
 };
 
@@ -56,8 +70,8 @@ export class NumberValue implements Value {
     }
   }
 
-  getData() {
-    return this.value;
+  async getData() {
+    return Promise.resolve(this.value);
   }
 
   static fromValue(value: number | bigint | DeciNumber): NumberValue {
@@ -75,8 +89,8 @@ export class StringValue implements Value {
     return new StringValue(value);
   }
 
-  getData() {
-    return this.value;
+  async getData() {
+    return Promise.resolve(this.value);
   }
 }
 
@@ -90,40 +104,44 @@ export class BooleanValue implements Value {
     return new BooleanValue(value);
   }
 
-  getData() {
-    return this.value;
+  async getData() {
+    return Promise.resolve(this.value);
   }
 }
 
 export class DateValue implements Value {
   specificity: Time.Specificity;
-  moment: bigint;
+  moment: bigint | undefined;
 
-  constructor(moment: bigint, specificity: Time.Specificity) {
+  constructor(moment: bigint | undefined, specificity: Time.Specificity) {
     this.moment = moment;
     this.specificity = specificity;
   }
 
   static fromDateAndSpecificity(
-    date: bigint | number,
+    date: bigint | number | undefined,
     specificity: Time.Specificity
-  ) {
+  ): DateValue {
     return new DateValue(cleanDate(date, specificity), specificity);
   }
 
-  getData() {
-    return this.moment;
+  async getData() {
+    return Promise.resolve(this.moment);
   }
 
   /**
    * Dates such as month, day and year, have a start and end. getData() gets us the first millisecond of that range. getEnd gets us the last.
    */
-  getEnd() {
-    return addTime(this.moment, this.specificity, 1n) - 1n;
+  async getEnd() {
+    const end = await addTime(this.moment, this.specificity, 1n);
+    if (end == null) {
+      return undefined;
+    }
+    return end - 1n;
   }
 
-  getEndDate() {
-    const moment = this.getEnd();
+  async getEndDate() {
+    const moment = await this.getEnd();
     return new DateValue(moment, this.specificity);
   }
 }
@@ -137,11 +155,11 @@ export class Range implements Value {
     this.end = end;
   }
 
-  static fromBounds(start: Value, end: Value): Range {
+  static async fromBounds(start: Value, end: Value): Promise<Range> {
     if (start instanceof DateValue && end instanceof DateValue) {
       return new Range({
         start,
-        end: end.getEndDate(),
+        end: await end.getEndDate(),
       });
     } else if (start instanceof NumberValue && end instanceof NumberValue) {
       return new Range({ start, end });
@@ -152,42 +170,45 @@ export class Range implements Value {
     }
   }
 
-  getData() {
-    return [this.start.getData(), this.end.getData()];
+  async getData() {
+    return [await this.start.getData(), await this.end.getData()];
   }
 }
 
-export type SliceRange = [start: number, end: number];
-export type SlicesMap = SliceRange[];
+export class Column implements ColumnLikeValue {
+  readonly _values: ReadonlyArray<Value>;
+  private defaultValue?: Value;
 
-export class Column implements ColumnLike {
-  readonly _values: DeepReadonly<Value[]>;
-
-  constructor(values: DeepReadonly<Column['values']>) {
+  constructor(values: ReadonlyArray<Value>, defaultValue?: Value) {
     this._values = values;
+    this.defaultValue = defaultValue;
   }
 
-  get dimensions() {
-    const contents = this.values[0];
+  async dimensions() {
+    const contents = this._values[0];
 
     if (isColumnLike(contents)) {
-      return [{ dimensionLength: this.rowCount }, ...contents.dimensions];
+      return [
+        { dimensionLength: await this.rowCount() },
+        ...(await contents.dimensions()),
+      ];
     } else {
-      return [{ dimensionLength: this.rowCount }];
+      return [{ dimensionLength: await this.rowCount() }];
     }
   }
 
-  lowLevelGet(...keys: number[]) {
-    return lowLevelGet(this.atIndex(keys[0]), keys.slice(1));
+  async lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
   }
 
   /**
    * Create a column from the values inside. Empty columns return a special value.
    */
   static fromValues(
-    values: DeepReadonly<Value[]>,
+    values: ReadonlyArray<Value>,
+    defaultValue?: Value,
     innerDimensions?: Dimension[]
-  ): ColumnLike {
+  ): ColumnLikeValue {
     if (values.length === 0) {
       if (innerDimensions) {
         // We can create a column with no values
@@ -195,136 +216,220 @@ export class Column implements ColumnLike {
       }
       throw new Error('panic: Empty columns are forbidden');
     }
-    return new Column(values);
+    return new Column(values, defaultValue);
   }
 
-  get values() {
-    return this._values;
+  static fromGenerator(gen: ValueGeneratorFunction): ColumnLikeValue {
+    return GeneratorColumn.fromGenerator(gen);
   }
 
-  get rowCount() {
-    return this.values.length;
+  values(start = 0, end = Infinity) {
+    return from(this._values.slice(start, end));
   }
 
-  atIndex(i: number) {
-    return getDefined(this.values[i], `index ${i} out of bounds`);
+  async rowCount() {
+    return Promise.resolve(this._values.length);
   }
 
-  getData(): Interpreter.OneResult[] {
-    return this.values.map((value) => value.getData());
+  async atIndex(i: number): Promise<Value> {
+    return this._values[i] ?? this.defaultValue ?? UnknownValue;
+  }
+
+  async getData(): Promise<OneResult> {
+    return Promise.resolve(columnValueToResultValue(this));
   }
 }
 
-export class MappedColumn extends Column implements ColumnLike {
-  private map: number[];
-  sourceColumn: ColumnLike;
+type ValueGenerator = (...args: never) => AsyncGenerator<Value>;
 
-  constructor(col: ColumnLike, map: number[]) {
-    super(col.values);
-    this.sourceColumn = col;
-    this.map = map;
+const MAX_GENERATOR_MEMO_ELEMENTS = 10_000;
+
+export class GeneratorColumn implements ColumnLikeValue {
+  private gen: ValueGenerator;
+  private memo: undefined | Array<Value>;
+  private partialMemo: undefined | boolean;
+
+  constructor(gen: ValueGenerator) {
+    this.gen = gen;
+  }
+  indexToLabelIndex?: ((index: number) => Promise<number>) | undefined;
+  async dimensions(): Promise<Dimension[]> {
+    const contents = await firstOrUndefined(this.gen());
+
+    if (isColumnLike(contents)) {
+      return [
+        { dimensionLength: await this.rowCount() },
+        ...(await contents.dimensions()),
+      ];
+    } else {
+      return [{ dimensionLength: await this.rowCount() }];
+    }
   }
 
-  get values(): Value[] {
-    return this.map.map((index) => this._values[index]);
+  async getData(): Promise<OneResult> {
+    return columnValueToResultValue(this);
   }
 
-  static fromColumnAndMap(column: ColumnLike, map: number[]): MappedColumn {
-    return new MappedColumn(column, map);
+  async lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1)).catch(
+      (err) => {
+        console.error('GeneratorColumn lowLevelGet error', err, this.gen);
+        throw err;
+      }
+    );
   }
 
-  get rowCount() {
-    return this.map.length;
+  async atIndex(i: number): Promise<Value | undefined> {
+    if (this.memo && i < this.memo.length) {
+      return this.memo[i];
+    }
+    return firstOrUndefined(this.values(i, i + 1));
+  }
+  async rowCount(): Promise<number> {
+    return count(this.values());
   }
 
-  atIndex(index: number) {
-    return this._values[this.map[index]];
+  values(start = 0, end = Infinity) {
+    if (
+      this.memo != null &&
+      (end < this.memo.length || !getDefined(this.partialMemo))
+    ) {
+      return slice(from(this.memo), start, end);
+    }
+    return slice(
+      memoizing(
+        this.gen(),
+        (all, partial) => {
+          this.memo = all;
+          this.partialMemo = partial;
+        },
+        MAX_GENERATOR_MEMO_ELEMENTS
+      ),
+      start,
+      end
+    );
   }
 
-  indexToLabelIndex(mappedIndex: number) {
+  static fromGenerator(
+    gen: (start?: number, end?: number) => AsyncGenerator<Value>
+  ) {
+    return new GeneratorColumn(gen);
+  }
+}
+
+export class MappedColumn
+  extends MappedColumnBase<Value>
+  implements ColumnLikeValue
+{
+  private sourceColumn: ColumnLikeValue;
+
+  constructor(source: ColumnLikeValue, map: number[]) {
+    super(source, map);
+    this.sourceColumn = source;
+  }
+
+  async getData(): Promise<Result.OneResult> {
+    return columnValueToResultValue(this);
+  }
+
+  async lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
+  }
+
+  async dimensions() {
+    const contents = first(this.values());
+
+    if (isColumnLike(contents)) {
+      return [
+        { dimensionLength: await this.rowCount() },
+        ...(await contents.dimensions()),
+      ];
+    } else {
+      return [{ dimensionLength: await this.rowCount() }];
+    }
+  }
+
+  static fromColumnValueAndMap(
+    column: ColumnLikeValue,
+    map: number[]
+  ): MappedColumn {
+    return new MappedColumn(
+      Column.fromGenerator(columnValueToValueGeneratorFunction(column)),
+      map
+    );
+  }
+
+  async indexToLabelIndex(mappedIndex: number) {
     return getLabelIndex(this.sourceColumn, this.map[mappedIndex]);
   }
 }
 
-export class FilteredColumn extends Column implements ColumnLike {
-  private map: boolean[];
-  private sourceColumn: ColumnLike;
+export class FilteredColumn
+  extends FilteredColumnBase<Value>
+  implements ColumnLikeValue
+{
+  private sourceColumn2: ColumnLikeValue;
 
-  constructor(col: ColumnLike, map: boolean[]) {
-    super(col.values);
-    this.sourceColumn = col;
-    this.map = map;
+  constructor(column: ColumnLikeValue, map: boolean[]) {
+    super(column, map);
+    this.sourceColumn2 = column;
   }
 
-  get values(): Value[] {
-    const { map } = this;
-    let cursor = -1;
-    return Array.from({ length: this.map.filter(Boolean).length }, () => {
-      cursor += 1;
-      while (!map[cursor]) {
-        cursor += 1;
-      }
-      return this._values[cursor];
-    });
+  async getData(): Promise<Result.OneResult> {
+    return columnValueToResultValue(this);
   }
 
-  static fromColumnAndMap(column: ColumnLike, map: boolean[]): FilteredColumn {
+  async lowLevelGet(...keys: number[]) {
+    return lowLevelGet(await this.atIndex(keys[0]), keys.slice(1));
+  }
+
+  async dimensions() {
+    const contents = first(this.values());
+
+    if (isColumnLike(contents)) {
+      return [
+        { dimensionLength: await this.rowCount() },
+        ...(await contents.dimensions()),
+      ];
+    } else {
+      return [{ dimensionLength: await this.rowCount() }];
+    }
+  }
+
+  static fromColumnValueAndMap(
+    column: ColumnLikeValue,
+    map: boolean[]
+  ): FilteredColumn {
     return new FilteredColumn(column, map);
   }
 
-  get rowCount() {
-    let count = 0;
-    for (const bool of this.map) {
-      count += Number(bool);
-    }
-    return count;
-  }
-
-  private getSourceIndex(outwardIndex: number) {
-    let trueCount = -1;
-    for (let sourceIndex = 0; sourceIndex < this.map.length; sourceIndex++) {
-      if (this.map[sourceIndex] === true) {
-        trueCount++;
-        if (trueCount === outwardIndex) {
-          return sourceIndex;
-        }
-      }
-    }
-
-    throw new Error(`panic: index not found: ${outwardIndex}`);
-  }
-
-  atIndex(wantedIndex: number) {
-    return this._values[this.getSourceIndex(wantedIndex)];
-  }
-
-  indexToLabelIndex(filteredIndex: number) {
+  async indexToLabelIndex(filteredIndex: number) {
     const sourceIndex = this.getSourceIndex(filteredIndex);
-    return getLabelIndex(this.sourceColumn, sourceIndex);
+    return getLabelIndex(this.sourceColumn2, sourceIndex);
   }
 }
 
 export class Table implements Value {
-  columns: ColumnLike[];
+  columns: ColumnLikeValue[];
   columnNames: string[];
 
-  constructor(columns: ColumnLike[], columnNames: string[]) {
+  constructor(columns: ColumnLikeValue[], columnNames: string[]) {
     this.columns = columns;
     this.columnNames = columnNames;
   }
 
   static fromNamedColumns(columns: Value[], columnNames: string[]) {
     return new Table(
-      columns.map((v) => getColumnLike(v)),
+      columns.map((c) => (isColumnLike(c) ? c : new EmptyColumn([]))),
       columnNames
     );
   }
 
-  get tableRowCount(): number | undefined {
-    return this.columns.at(0)?.rowCount;
+  async tableRowCount(): Promise<number | undefined> {
+    return this.columns.at(0)?.rowCount();
   }
 
-  static fromMapping(mapping: AnyMapping<ColumnLike>) {
+  static fromMapping(mapping: AnyMapping<ColumnLikeValue>) {
     const [columnNames, columns] = unzip(anyMappingToMap(mapping).entries());
     return new Table(columns, columnNames);
   }
@@ -337,20 +442,31 @@ export class Table implements Value {
     return this.columns[index];
   }
 
-  getData() {
-    return this.columns.map((column) => column.getData());
+  async getData(): Promise<Result.OneResult> {
+    return Promise.all(this.columns.map(async (column) => column.getData()));
   }
 
-  mapColumns(mapFn: (col: ColumnLike, index: number) => ColumnLike): Table {
-    return Table.fromNamedColumns(this.columns.map(mapFn), this.columnNames);
+  async mapColumns(
+    mapFn: (
+      col: ColumnLikeValue,
+      index: number
+    ) => Promise<ColumnLikeValue> | ColumnLikeValue
+  ): Promise<Table> {
+    return Table.fromNamedColumns(
+      await Promise.all(this.columns.map(mapFn)),
+      this.columnNames
+    );
   }
 
-  filterColumns(fn: (colName: string, col: ColumnLike) => boolean): Table {
+  filterColumns(fn: (colName: string, col: ColumnLikeValue) => boolean): Table {
     const [names, columns] = filterUnzipped(this.columnNames, this.columns, fn);
 
     return Table.fromNamedColumns(columns, names);
   }
 }
+
+export const isTableValue = (v: Value | undefined | null): v is Table =>
+  v instanceof Table;
 
 export class Row implements Value {
   cells: Value[];
@@ -373,30 +489,51 @@ export class Row implements Value {
     return this.cells[index];
   }
 
-  getData() {
-    return this.cells.map((v) => v.getData());
+  async getData() {
+    return Promise.all(this.cells.map(async (v) => v.getData()));
   }
 }
 
-export type FromJSArg =
+type ValidFromJSArg =
   | string
   | boolean
   | number
   | bigint
   | Date
   | DeciNumber
-  | FromJSArg[];
+  // eslint-disable-next-line @typescript-eslint/ban-types
+  | Function;
 
-export const fromJS = (thing: FromJSArg): Value => {
-  // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
+export type FromJSArg = symbol | undefined | FromJSArg[] | ValidFromJSArg;
+
+const invalidTypes = new Set(['symbol']);
+
+const validateFromJsArg = (thing: FromJSArg): thing is ValidFromJSArg => {
   if (thing == null) {
-    throw new TypeError('result cannot be null');
+    throw new TypeError('result cannot be null or undefined');
+  }
+  if (invalidTypes.has(typeof thing)) {
+    throw new TypeError('result cannot be symbol or function');
+  }
+  return true;
+};
+
+export const fromJS = (thing: FromJSArg, defaultValue?: Value): Value => {
+  // TODO this doesn't distinguish Range/Date from Column, and it can't possibly do it!
+  if (!validateFromJsArg(thing)) {
+    throw new TypeError(`invalid result ${thing?.toString()}`);
+  }
+  if (typeof thing === 'function') {
+    return Column.fromGenerator(thing as ValueGeneratorFunction);
   }
   if (!Array.isArray(thing)) {
     return Scalar.fromValue(thing);
-  } else if (thing.length === 0) {
-    return Column.fromValues([], []);
-  } else {
-    return Column.fromValues(thing.map((t) => fromJS(t)));
   }
+  if (thing.length === 0) {
+    return Column.fromValues([], defaultValue, []);
+  }
+  return Column.fromValues(
+    thing.map((t) => fromJS(t, defaultValue)),
+    defaultValue
+  );
 };

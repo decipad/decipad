@@ -116,9 +116,9 @@ function addLoc(node, start, end = start) {
   if (typeof node.start !== 'number' || typeof node.end !== 'number') {
     throw new Error(
       'Bad start or end at ' +
-        JSON.stringify(node, null, 2) +
+        stringify(node, null, 2) +
         '\n\n-- given: ' +
-        JSON.stringify({ start, end }, null, 2) +
+        stringify({ start, end }, null, 2) +
         ''
     );
   } else {
@@ -174,9 +174,9 @@ function addArrayLoc(node, locArray) {
   if (typeof node.start !== 'number' || typeof node.end !== 'number') {
     throw new Error(
       'Bad start or end at ' +
-        JSON.stringify(node, null, 2) +
+        stringify(node, null, 2) +
         '\n\n-- given: ' +
-        JSON.stringify({ start, end }, null, 2) +
+        stringify({ start, end }, null, 2) +
         ''
     );
   } else {
@@ -184,7 +184,7 @@ function addArrayLoc(node, locArray) {
   }
 }
 
-import DeciNumber, { N } from '@decipad/number';
+import { N } from '@decipad/number';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
   const fraction = N(n);
@@ -245,6 +245,13 @@ const implicitMultHandler = (d, _l, reject) => {
       if (funcName === 'unary-') {
         return reject;
       }
+    }
+  }
+
+  // also things like `2 -1`
+  if (right.type === 'literal') {
+    if (right.args[0] === 'number' && right.args[1].s == -1) {
+      return reject;
     }
   }
 
@@ -808,6 +815,24 @@ let ParserRules = [
     symbols: [
       tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
       '_',
+      tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
+    ],
+    postprocess: (d) => {
+      return addLoc(
+        {
+          type: 'date',
+          args: [],
+        },
+        d[0],
+        d[4]
+      );
+    },
+  },
+  {
+    name: 'date',
+    symbols: [
+      tokenizer.has('beginDate') ? { type: 'beginDate' } : beginDate,
+      '_',
       'dateInner',
       '_',
       tokenizer.has('endDate') ? { type: 'endDate' } : endDate,
@@ -816,7 +841,7 @@ let ParserRules = [
       return addLoc(
         {
           type: 'date',
-          args: joinDateParts(d[2]),
+          args: d[2] ? joinDateParts(d[2]) : [],
         },
         d[0],
         d[4]
@@ -1311,21 +1336,6 @@ let ParserRules = [
       );
     },
   },
-  { name: 'tableItem$subexpression$1', symbols: [{ literal: '…' }] },
-  { name: 'tableItem$subexpression$1', symbols: [{ literal: '...' }] },
-  {
-    name: 'tableItem',
-    symbols: ['tableItem$subexpression$1', '_', 'ref'],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'table-spread',
-          args: [d[2]],
-        },
-        d
-      );
-    },
-  },
   {
     name: 'tableItem',
     symbols: ['identifier', 'equalSign', 'expression'],
@@ -1809,7 +1819,16 @@ let ParserRules = [
       addArrayLoc(
         {
           type: 'property-access',
-          args: [d[0][0], d[4].value],
+          args: [
+            d[0][0],
+            addLoc(
+              {
+                type: 'colref',
+                args: [d[4].value],
+              },
+              d[4]
+            ),
+          ],
         },
         d
       ),

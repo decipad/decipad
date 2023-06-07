@@ -7,13 +7,13 @@ import { reducerOperators as operators } from './reducer-operators';
 const sumif = parseFunctor(getDefined(operators.sumif.functionSignature));
 
 describe('reducer operators', () => {
-  it('sumif: sums the elements against boolean elements in a second list', () => {
+  it('sumif: sums the elements against boolean elements in a second list', async () => {
     expect(
-      sumif([t.column(t.number(), 3), t.column(t.boolean(), 3)])
+      await sumif([t.column(t.number()), t.column(t.boolean())])
     ).toMatchObject(t.number());
 
     expect(
-      operators.sumif.fnValues?.([
+      await operators.sumif.fnValues?.([
         fromJS([1, 2, 3]),
         fromJS([true, false, true]),
       ])

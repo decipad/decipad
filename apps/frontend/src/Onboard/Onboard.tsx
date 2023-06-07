@@ -1,4 +1,11 @@
+import { ClientEventsContext } from '@decipad/client-events';
+import {
+  useSetUsernameMutation,
+  useUpdateUserMutation,
+  useUserQuery,
+} from '@decipad/graphql-client';
 import { onboard } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
 import {
   AccountSetupFlow1,
   AccountSetupFlow2,
@@ -6,7 +13,7 @@ import {
   ErrorPage,
 } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
-import { useCallback, useState } from 'react';
+import { useCallback, useContext, useState } from 'react';
 import {
   Navigate,
   Route,
@@ -14,18 +21,11 @@ import {
   useNavigate,
   useParams,
 } from 'react-router-dom';
-import { useToast } from '@decipad/toast';
-import { isEmpty } from 'lodash';
 import { LazyRoute } from '../meta';
-import {
-  useUpdateUserMutation,
-  useSetUsernameMutation,
-  useUserQuery,
-} from '../graphql';
-import { useRequiresOnboarding } from './useRequiresOnboarding';
 import { PreOnboardingPath } from './RequireOnboard';
+import { useRequiresOnboarding } from './useRequiresOnboarding';
 
-export const Onboard = () => {
+const Onboard = () => {
   const navigate = useNavigate();
   const session = useSession();
   const toast = useToast();
@@ -55,9 +55,17 @@ export const Onboard = () => {
 
   // Browser navigation between steps.
   const step = useParams()['*'];
+  const clientEvent = useContext(ClientEventsContext);
   const next = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) + 1 }).$);
-  }, [navigate, step]);
+    clientEvent({
+      type: 'action',
+      action: 'onboarding screen',
+      props: {
+        screen: `Screen ${Number(step)} finished`,
+      },
+    });
+  }, [navigate, step, clientEvent]);
   const previous = useCallback(() => {
     navigate(onboard({}).step({ step: Number(step) - 1 }).$);
   }, [navigate, step]);
@@ -117,20 +125,12 @@ export const Onboard = () => {
                       console.error('Failed to update name. Error:', error);
                       toast('Could not change your name', 'error');
                     } else if (
-                      usernameUpdate.status === 'rejected' ||
-                      (usernameUpdate.status === 'fulfilled' &&
-                        usernameUpdate.value.error)
+                      usernameUpdate.status === 'fulfilled' &&
+                      username.trim() !== '' &&
+                      usernameUpdate.value?.data?.setUsername !== true
                     ) {
-                      const error =
-                        usernameUpdate.status === 'rejected'
-                          ? usernameUpdate.reason
-                          : usernameUpdate.value.error;
-                      console.error('Failed to update username. Error:', error);
                       toast(
-                        usernameUpdate.status === 'rejected' ||
-                          isEmpty(error.graphQLErrors)
-                          ? 'Could not change your username'
-                          : error.graphQLErrors.toString(), // this are created by us, not generic error messages.
+                        'That username is already taken, please change it',
                         'error'
                       );
                     } else {
@@ -182,6 +182,13 @@ export const Onboard = () => {
                       );
                     } else {
                       navigate(redirectPath);
+                      clientEvent({
+                        type: 'action',
+                        action: 'onboarding screen',
+                        props: {
+                          screen: `Screen 3 finished`,
+                        },
+                      });
                     }
                   })
                   .finally(() => {
@@ -197,3 +204,5 @@ export const Onboard = () => {
     </Routes>
   );
 };
+
+export default Onboard;

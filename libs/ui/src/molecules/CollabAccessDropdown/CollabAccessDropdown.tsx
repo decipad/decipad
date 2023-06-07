@@ -1,6 +1,9 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { noop } from 'lodash';
+import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { useAuthenticationState } from '@decipad/graphql-client';
 import { TextAndIconButton, MenuItem } from '../../atoms';
 import {
   p12Medium,
@@ -18,18 +21,10 @@ type CollabAccessDropdownProps = {
   isInvitationPicker?: boolean;
 
   currentPermission: PermissionType;
+  disable?: boolean;
   onRemove?: () => void;
   onChange?: (newPermission: PermissionType) => void;
 };
-
-const dropDownItemStyles = css({
-  marginTop: '6px',
-  maxWidth: '200px',
-});
-
-const dropdownDisabledItemStyles = css(dropDownItemStyles, {
-  opacity: 0.5,
-});
 
 const HumanReadablePermission: Record<PermissionType, string> = {
   READ: 'reader',
@@ -43,11 +38,15 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
   currentPermission,
   onRemove,
   onChange,
+  disable,
 }) => {
   const permissionLabel =
     !isActivatedAccount && !isInvitationPicker
       ? 'invited'
       : HumanReadablePermission[currentPermission];
+
+  const { isTeamMember } = useAuthenticationState().currentUser;
+  const hideSoonLabel = isFlagEnabled('NO_WORKSPACE_SWITCHER') || isTeamMember;
 
   const onReaderSelected = useCallback(() => {
     onChange?.('READ');
@@ -57,24 +56,24 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
     onChange?.('WRITE');
   }, [onChange]);
 
+  if (disable) {
+    return <div css={css(p12Medium)}>{permissionLabel}</div>;
+  }
+
+  const triggerElement = (
+    <div css={css(p12Medium)}>
+      <TextAndIconButton
+        text={permissionLabel}
+        onClick={noop}
+        color={isInvitationPicker ? 'transparent' : 'default'}
+      >
+        <Caret variant="down" />
+      </TextAndIconButton>
+    </div>
+  );
+
   return (
-    <MenuList
-      root
-      dropdown
-      align="end"
-      sideOffset={4}
-      trigger={
-        <div css={css(p12Medium)}>
-          <TextAndIconButton
-            text={permissionLabel}
-            onClick={noop}
-            color={isInvitationPicker ? 'transparent' : 'default'}
-          >
-            <Caret variant="down" />
-          </TextAndIconButton>
-        </div>
-      }
-    >
+    <MenuList root dropdown align="end" sideOffset={4} trigger={triggerElement}>
       <MenuItem
         onSelect={onReaderSelected}
         selected={currentPermission === 'READ'}
@@ -91,20 +90,22 @@ export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({
         <p css={p14Medium}>Notebook collaborator</p>
         <p css={dropDownItemStyles}>Can edit only this notebook</p>
       </MenuItem>
-      <MenuItem onSelect={noop} disabled={true}>
-        <div css={dropdownDisabledItemStyles}>
-          <p css={p14Medium}>
-            Workspace member <SoonLabel />
-          </p>
-          <p css={dropDownItemStyles}>
-            Can edit and publish all notebooks in this workspace
-          </p>
-        </div>
-      </MenuItem>
+      {!hideSoonLabel && (
+        <MenuItem onSelect={noop} disabled={true}>
+          <div css={dropdownDisabledItemStyles}>
+            <p css={p14Medium}>
+              Workspace member <SoonLabel />
+            </p>
+            <p css={dropDownItemStyles}>
+              Can edit and publish all notebooks in this workspace
+            </p>
+          </div>
+        </MenuItem>
+      )}
 
       {onRemove && (
         <MenuItem onSelect={onRemove}>
-          <p css={{ ...p14Medium, color: red500.rgb }}>Remove</p>
+          <p css={dangerOptionStyles}>Remove</p>
         </MenuItem>
       )}
     </MenuList>
@@ -124,3 +125,17 @@ const SoonLabel: React.FC = () => (
     soon
   </span>
 );
+
+const dropDownItemStyles = css({
+  marginTop: '6px',
+  maxWidth: '224px',
+});
+
+const dropdownDisabledItemStyles = css(dropDownItemStyles, {
+  opacity: 0.5,
+});
+
+const dangerOptionStyles = css({
+  ...p14Medium,
+  color: red500.rgb,
+});

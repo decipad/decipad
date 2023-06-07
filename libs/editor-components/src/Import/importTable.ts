@@ -15,9 +15,15 @@ import {
   TableElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { Computer, Result, SerializedType } from '@decipad/computer';
+import {
+  Computer,
+  Result,
+  SerializedType,
+  isTableResult,
+  materializeResult,
+} from '@decipad/computer';
 import { ImportResult } from '@decipad/import';
-import { varNamify } from '@decipad/utils';
+import { getDefined, varNamify } from '@decipad/utils';
 import { insertNodes } from '@decipad/editor-utils';
 
 interface ImportTableProps {
@@ -59,6 +65,10 @@ const valueToString = (result: Result.Result): string => {
       case 'second':
       case 'millisecond':
         fmt = 'yyyy/MM/dd HH:mm:ss';
+        break;
+      case 'undefined':
+        fmt = '';
+        break;
     }
     const tof = typeof value;
     if (tof !== 'bigint') {
@@ -86,7 +96,9 @@ const cellType = (type: SerializedType): TableCellType => {
   }
 };
 
-const dataRows = (table: Result.Result<'table'>): TableRowElement[] => {
+const dataRows = (
+  table: Result.Result<'materialized-table'>
+): TableRowElement[] => {
   let it = -1;
   const rows: TableRowElement[] = [];
   const { columnTypes } = table.type;
@@ -125,7 +137,7 @@ const dataRows = (table: Result.Result<'table'>): TableRowElement[] => {
 
 const tableElement = (
   computer: Computer,
-  table: Result.Result<'table'>,
+  table: Result.Result<'materialized-table'>,
   meta?: ImportResult['meta']
 ): TableElement => {
   return {
@@ -168,17 +180,19 @@ const tableElement = (
   };
 };
 
-export const importTable = ({
+export const importTable = async ({
   editor,
   insertPath,
   result,
   computer,
-}: ImportTableProps): void => {
+}: ImportTableProps): Promise<void> => {
   const tableResult = result.result;
-  if (tableResult.type.kind === 'table') {
+  if (isTableResult(tableResult)) {
     const t = tableElement(
       computer,
-      tableResult as Result.Result<'table'>,
+      getDefined(
+        await materializeResult(tableResult)
+      ) as Result.Result<'materialized-table'>,
       result.meta
     );
     insertNodes(editor, t, {

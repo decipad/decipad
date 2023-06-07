@@ -3,7 +3,7 @@ import { formatTypeToBasicString } from './formatTypeBasic';
 import { formatUnit } from './formatUnit';
 
 // istanbul ignore next
-export const formatError = (locale: string, spec: ErrSpec): string => {
+const formatErrorWithoutContext = (locale: string, spec: ErrSpec): string => {
   switch (spec.errType) {
     case 'free-form': {
       return spec.message;
@@ -107,10 +107,18 @@ export const formatError = (locale: string, spec: ErrSpec): string => {
       return 'Need one and only one unit';
     }
     case 'unknown-reference': {
-      return 'Unknown reference';
+      return `Unknown reference: ${spec.refName}`;
     }
     case 'retired-feature': {
       return "You're using a feature that's been retired";
     }
   }
+};
+
+export const formatError = (locale: string, spec: ErrSpec): string => {
+  let error = formatErrorWithoutContext(locale, spec);
+  if (spec.context) {
+    error = `Error ${spec.context}: ${error}`;
+  }
+  return error;
 };

@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { docs, workspaces } from '@decipad/routing';
@@ -8,7 +9,7 @@ import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, LeftArrow, Cards } from '../../icons';
+import { Deci, Cards, LeftArrowShort } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
@@ -88,7 +89,7 @@ const VerticalDivider = () => (
 
 export type NotebookTopbarProps = Pick<
   ComponentProps<typeof NotebookAvatars>,
-  'usersWithAccess'
+  'usersWithAccess' | 'usersFromTeam'
 > &
   ComponentProps<typeof NotebookPublishingPopUp> & {
     permission?: PermissionType | null;
@@ -111,6 +112,7 @@ export const NotebookTopbar = ({
   onDuplicateNotebook = noop,
   onRevertChanges = noop,
   usersWithAccess,
+  usersFromTeam,
   permission,
   isSharedNotebook,
   workspaceAccess,
@@ -181,7 +183,7 @@ export const NotebookTopbar = ({
         {workspaceAccess || isSharedNotebook ? (
           <div css={{ width: '32px', display: 'grid' }}>
             <IconButton onClick={onBack}>
-              <LeftArrow />
+              <LeftArrowShort />
             </IconButton>
           </div>
         ) : (
@@ -240,6 +242,7 @@ export const NotebookTopbar = ({
           allowInvitation={allowInvitation}
           isWriter={isWriter}
           usersWithAccess={usersWithAccess}
+          usersFromTeam={usersFromTeam}
           notebook={notebook}
           {...sharingProps}
         />

@@ -1,27 +1,24 @@
-import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  useElementMutatorCallback,
-  useNodePath,
-} from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
-  UserIconKey,
-  DataView as UIDataView,
   DataViewMenu,
+  DataView as UIDataView,
+  UserIconKey,
   VoidBlock,
 } from '@decipad/ui';
-import { useEditorStylesContext } from '@decipad/react-contexts';
-import { DataViewData } from '../DataViewData';
-import { useDataView } from '../../hooks';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
+import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
+import { DataViewData } from '../DataViewData';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -32,14 +29,20 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
   const [deleted, setDeleted] = useState(false);
   const editor = useTEditorRef();
 
-  const saveIcon = useElementMutatorCallback(editor, element, 'icon');
-  const saveColor = useElementMutatorCallback(editor, element, 'color');
-  const saveExpandedGroups = useElementMutatorCallback(
+  const path = useNodePath(element);
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
+  const saveColor = usePathMutatorCallback(editor, path, 'color');
+  const saveExpandedGroups = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'expandedGroups'
   );
-  const saveRotated = useElementMutatorCallback(editor, element, 'rotate');
+  const saveRotated = usePathMutatorCallback(editor, path, 'rotate');
+  const saveAlternateRotation = usePathMutatorCallback(
+    editor,
+    path,
+    'alternateRotation'
+  );
 
   const {
     variableNames,
@@ -64,8 +67,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     setDeleted(true);
     onDelete();
   }, [onDelete]);
-
-  const path = useNodePath(element);
 
   const rotate = element.rotate ?? false;
   const headers = useMemo((): ReactNode[] => {
@@ -99,10 +100,12 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeVariableName={onVariableNameChange}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
-        icon={(element.icon ?? 'Table') as UserIconKey}
+        icon={(element.icon ?? 'TableSmall') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
         onRotated={saveRotated}
         rotate={rotate}
+        alternateRotation={element.alternateRotation ?? false}
+        onChangeAlternateRotation={saveAlternateRotation}
         data={
           (sortedColumns && tableName && (
             <DataViewData
@@ -114,6 +117,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               onChangeExpandedGroups={saveExpandedGroups}
               rotate={rotate}
               headers={headers}
+              alternateRotation={element.alternateRotation ?? false}
             />
           )) ||
           null

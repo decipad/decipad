@@ -1,18 +1,26 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
-import { AnyElement, TableCellType } from '@decipad/editor-types';
+import type {
+  LiveConnectionElement,
+  LiveDataSetElement,
+  LiveQueryElement,
+  TableCellType,
+} from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { ImportTableRowControls } from '../../molecules';
-import { CodeResult } from '../../organisms';
+import { CodeResult, DatabaseConnection } from '../../organisms';
 import { code } from '../../primitives';
+import { isDatabaseConnection } from '../../utils/isDatabaseConnection';
 
 interface LiveConnectionResultProps {
   result: Result.Result;
   isFirstRowHeaderRow?: boolean;
   setIsFirstRowHeader?: (is: boolean) => void;
-  onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
-  element: AnyElement;
+  onChangeColumnType?: (columnIndex: number, type?: TableCellType) => void;
+  element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement;
+  showLiveQueryResults?: boolean;
 }
 
 export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
@@ -21,9 +29,14 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
   setIsFirstRowHeader = noop,
   onChangeColumnType = noop,
   element,
+  showLiveQueryResults = true,
 }) => {
-  return (
-    result && (
+  if (isDatabaseConnection(element)) {
+    return <DatabaseConnection result={result} />;
+  }
+
+  if (element.type !== 'live-dataset' && showLiveQueryResults && result) {
+    return (
       <div css={css(code)}>
         <CodeResult
           type={result.type}
@@ -40,6 +53,8 @@ export const LiveConnectionResult: FC<LiveConnectionResultProps> = ({
           element={element}
         ></CodeResult>
       </div>
-    )
-  );
+    );
+  }
+
+  return null;
 };

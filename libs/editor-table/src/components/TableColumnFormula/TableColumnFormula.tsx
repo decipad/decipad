@@ -1,4 +1,4 @@
-import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { selectErrorFromResult } from '@decipad/computer';
 import {
   ELEMENT_TABLE_COLUMN_FORMULA,
   PlateComponent,
@@ -10,18 +10,21 @@ import { Node } from 'slate';
 import { useAutoConvertToSmartRef } from '@decipad/editor-components';
 import { useTableColumnHeaderOfTableAbove } from '../../hooks';
 
+const errorDebounceMs = 500;
+
 export const TableColumnFormula: PlateComponent = ({ children, element }) => {
   assertElementType(element, ELEMENT_TABLE_COLUMN_FORMULA);
   const header = useTableColumnHeaderOfTableAbove(element, element.columnId);
-  const typeErrorResult = useComputer().getBlockIdResult$.useWithSelector(
-    selectTypeErrors,
+  const errorResult = useComputer().getBlockIdResult$.useWithSelectorDebounced(
+    errorDebounceMs,
+    selectErrorFromResult,
     element.columnId
   );
 
   useAutoConvertToSmartRef(element);
 
   return (
-    <CodeLine variant="table" result={typeErrorResult} element={element}>
+    <CodeLine variant="table" result={errorResult} element={element}>
       <span contentEditable={false}>
         <CodeVariable type={{ kind: 'table-formula' }} showTooltip={false}>
           {header && Node.string(header)}
@@ -31,11 +34,4 @@ export const TableColumnFormula: PlateComponent = ({ children, element }) => {
       {children}
     </CodeLine>
   );
-};
-
-const selectTypeErrors = (blockResult?: IdentifiedResult | IdentifiedError) => {
-  if (blockResult?.result?.type.kind === 'type-error') {
-    return blockResult.result;
-  }
-  return undefined;
 };

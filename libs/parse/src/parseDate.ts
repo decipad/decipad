@@ -1,6 +1,5 @@
 import { Time } from '@decipad/computer';
-import { parse } from 'date-fns';
-import { once } from 'ramda';
+import { parseDate as globalParseDate, once } from '@decipad/utils';
 import { DateFormat } from './types';
 
 const granularityRank = new Map(
@@ -30,10 +29,6 @@ export const highestTimeSpecificity = (
   return highestG;
 };
 
-const isValidDate = (d: Date | undefined): d is Date => {
-  return d != null && !Number.isNaN(d.valueOf());
-};
-
 const combineFormats = (
   a: string[],
   b: string[],
@@ -60,6 +55,7 @@ const combineWithAndWithoutTimezone = (formats: string[]) =>
 // https://date-fns.org/v2.25.0/docs/format
 export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
   const dayFormats = [
+    'MM/dd/yyyy',
     'dd-MM-yyyy',
     'yyyy-MM-dd',
     'dd/MM/yyyy',
@@ -72,6 +68,7 @@ export const dateFormats = once((): Record<Time.Specificity, DateFormat[]> => {
   const secondFormats = ['s', 'ss'];
   const fractionSecondsFormats = ['S', 'SS', 'SSS', 'SSSS'];
   return {
+    undefined: [''],
     year: ['yy', 'yyyy'],
     quarter: ["yyyy'q'q", "yyyy'Q'q", "yyyy'q'qq", "yyyy'Q'qq"],
     month: [
@@ -121,7 +118,7 @@ const dateFormatsForSpecificity = (
 interface ParseDateResult {
   format: string;
   specificity: Time.Specificity;
-  date: Date;
+  date: bigint;
 }
 
 export const parseDate = (
@@ -129,6 +126,9 @@ export const parseDate = (
   specificity?: Time.Specificity,
   allowedFormats?: string[]
 ): ParseDateResult | undefined => {
+  if (!value) {
+    return undefined;
+  }
   const formats =
     allowedFormats && specificity
       ? {
@@ -140,8 +140,8 @@ export const parseDate = (
   for (const spec of Object.keys(formats) as Array<Time.Specificity>) {
     const formatStrings = formats[spec] ?? [];
     for (const format of formatStrings) {
-      const date = parse(value, format, new Date());
-      if (isValidDate(date)) {
+      const date = globalParseDate(value, format);
+      if (date) {
         return {
           format,
           specificity: spec,

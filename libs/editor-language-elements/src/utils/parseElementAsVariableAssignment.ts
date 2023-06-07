@@ -1,5 +1,9 @@
-import { AST, parseExpression, Program } from '@decipad/computer';
-import { statementToIdentifiedBlock } from './statementToIdentifiedBlock';
+import {
+  AST,
+  parseExpression,
+  Program,
+  statementToIdentifiedBlock,
+} from '@decipad/computer';
 
 /**
  * Parse a variable assignment. Source code or AST.
@@ -7,7 +11,9 @@ import { statementToIdentifiedBlock } from './statementToIdentifiedBlock';
 export function parseElementAsVariableAssignment(
   blockId: string,
   varName: string,
-  source: string | AST.Expression
+  source: string | AST.Expression,
+  isArtificial?: boolean,
+  artificiallyDerivedFrom?: string
 ): Program {
   const { solution: expression, error } =
     typeof source === 'string'
@@ -36,5 +42,12 @@ export function parseElementAsVariableAssignment(
       }
     : expression;
 
-  return [statementToIdentifiedBlock(blockId, statement, varName)];
+  return [
+    statementToIdentifiedBlock(
+      blockId,
+      statement,
+      isArtificial,
+      artificiallyDerivedFrom
+    ),
+  ];
 }

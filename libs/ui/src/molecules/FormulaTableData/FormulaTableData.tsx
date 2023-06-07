@@ -1,15 +1,14 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ComponentProps, FC, ReactNode } from 'react';
 import { css } from '@emotion/react';
 import { useDelayedValue } from '@decipad/react-utils';
 import { cssVar, p14Medium } from '../../primitives';
 import { TableFormulaCell } from '../../atoms';
 
-const tdLineStyles = css(p14Medium, {
-  marginLeft: '12px',
-});
+const tdLineStyles = css(p14Medium);
 
 const selectedStyles = css({
-  backgroundColor: cssVar('tableSelectionBackgroundColor'),
+  backgroundColor: cssVar('selectionColor'),
 });
 
 const noEditingStyles = css({ display: 'none' });

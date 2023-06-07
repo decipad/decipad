@@ -1,8 +1,9 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { once } from 'ramda';
-import { forwardRef, useState } from 'react';
+import { once } from '@decipad/utils';
+import { MouseEvent, forwardRef, useCallback, useState } from 'react';
 import { MenuItem, Tooltip } from '../../atoms';
-import { Add, DragHandle, Trash } from '../../icons/index';
+import { DownArrow, DragHandle, Trash, UpArrow } from '../../icons/index';
 import {
   cssVar,
   mouseMovingOverTransitionDelay,
@@ -46,15 +47,20 @@ export const TableCellControls = forwardRef<
 >(({ readOnly, onSelect, onRemove, onAddRowAbove, onAddRowBelow }, ref) => {
   const [menuIsOpen, setMenuIsOpen] = useState(false);
 
-  const handleMenuClick = () => {
-    if (onSelect) {
-      onSelect();
-    }
-    setMenuIsOpen(!menuIsOpen);
-  };
+  const handleMenuClick = useCallback(
+    (ev: MouseEvent) => {
+      if (onSelect) {
+        onSelect();
+      }
+      setMenuIsOpen(!menuIsOpen);
+      ev.stopPropagation();
+      ev.preventDefault();
+    },
+    [menuIsOpen, onSelect]
+  );
 
   const menuButton = (
-    <button onClick={() => handleMenuClick()} css={importTableDragHandleStyles}>
+    <button onClick={handleMenuClick} css={importTableDragHandleStyles}>
       <DragHandle />
     </button>
   );
@@ -81,17 +87,17 @@ export const TableCellControls = forwardRef<
             trigger={menuButton}
             dropdown
           >
-            <MenuItem icon={<Add />} onSelect={onAddRowAbove}>
-              Add Above
+            <MenuItem icon={<UpArrow />} onSelect={onAddRowAbove}>
+              Insert Above
+            </MenuItem>
+            <MenuItem icon={<DownArrow />} onSelect={onAddRowBelow}>
+              Insert Below
             </MenuItem>
             {onRemove && (
               <MenuItem icon={<Trash />} onSelect={onRemove} selected={false}>
-                Delete row
+                Delete
               </MenuItem>
             )}
-            <MenuItem icon={<Add />} onSelect={onAddRowBelow}>
-              Add below
-            </MenuItem>
           </MenuList>
 
           <Tooltip trigger={menuButton} side="left">

@@ -30,6 +30,7 @@ import {
   grey500,
   grey600,
   grey700,
+  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -47,6 +48,7 @@ import {
   purple600,
   purple700,
   purple800,
+  purple900,
   red100,
   red300,
   red400,
@@ -120,6 +122,7 @@ export const theme: CssVariables = {
 
   iconColorDark: offBlack.hex,
   iconColorLight: offWhite.hex,
+  thumbColor: offWhite.hex,
 
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
@@ -147,6 +150,9 @@ export const theme: CssVariables = {
   buttonBrandDisabledText: purple300.hex,
   buttonBrandDisabledBackground: purple600.hex,
 
+  buttonDangerLight: red700.hex,
+  buttonDangerHeavy: red500.hex,
+
   // hover ui buttons
   buttonHoverBackground: dark600.hex,
   buttonHoverBackgroundHover: dark500.hex,
@@ -157,28 +163,48 @@ export const theme: CssVariables = {
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
+  errorBlockAnnotationWarning: yellow700.hex,
   errorBlockError: red700.hex,
 
   errorPageGradientEnd: dark500.hex,
-
-  bubbleColor: teal200.hex,
-  bubbleBackground: teal800.hex,
 
   mutationAnimationColor: yellow700.hex,
 
   currentTextColor: dark200.hex,
 
-  structuredCalculationSimpleColor: brand800.hex,
-  structuredCalculationVariableColor: yellow800.hex,
+  linkNormalColor: malibu700.hex,
+  linkNormalHoverColor: malibu700.hex,
+  linkDangerColor: red500.hex,
+  linkDangerHoverColor: red700.hex,
+
+  bubbleColor: teal200.hex,
+  bubbleBackground: teal800.hex,
+
+  bubbleColumnSelectedColor: teal500.hex,
+  bubbleColumnColor: dark600.hex,
+  bubbleFormulaColor: dark600.hex,
+  bubbleBackgroundColor: dark400.hex,
+
+  bubbleColumnTextSelectedColor: dark600.hex,
+  bubbleColumnTextColor: teal500.hex,
+  bubbleFormulaTextColor: teal500.hex,
+  bubbleTextColor: teal800.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
+
+  bubbleTableFormulaColor: dark700.hex,
+  bubbleTableFormulaTextColor: dark400.hex,
+
+  selectionColor: blue700.hex,
 
   magicNumberTextColor: dark100.hex,
 
   tableSelectionBackgroundColor: blue700.hex,
   tableFocusColor: blue500.hex,
+  tableFooterBackgroundColor: grey700.hex,
 
+  liveDataWeakBackgroundColor: purple900.hex,
   liveDataBackgroundColor: purple800.hex,
   liveDataTextColor: purple200.hex,
 

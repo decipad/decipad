@@ -67,6 +67,7 @@ const PlotWithProviders = ({
     markType: 'bar',
     xColumnName: '',
     yColumnName: '',
+    y2ColumnName: '',
     sizeColumnName: '',
     colorColumnName: '',
     thetaColumnName: '',
@@ -123,6 +124,7 @@ it('shows a plot if has data and options', async () => {
             type: tableType,
             value: tableData,
           },
+          epoch: 1n,
         },
       }}
     ></PlotWithProviders>

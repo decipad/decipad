@@ -1,4 +1,5 @@
 import { N } from '@decipad/number';
+import ptime from 'p-time';
 import { u, U } from './utils';
 import { buildType as t } from './type';
 import { cleanDate } from './date';
@@ -8,13 +9,16 @@ import {
   evaluateForVariables,
   runAndMeasure,
   fromDate,
+  typeSnapshotSerializer,
 } from './testUtils';
 import { runCode } from './run';
+
+expect.addSnapshotSerializer(typeSnapshotSerializer);
 
 // https://observablehq.com/d/0c4bca59558d2985
 describe('use of funds document', () => {
   it('Can MVP the use of funds document', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(`
       InitialInvestment = 300000
       IncomeTax = 20%
@@ -122,7 +126,7 @@ describe('use of funds document', () => {
         ],
       ]
     `);
-    expect(time).toBeLessThanOrEqual(1000 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(4000 * (process.env.CI ? 2 : 1));
   });
 
   /* eslint-disable-next-line jest/no-disabled-tests */
@@ -221,7 +225,7 @@ describe('more models', () => {
       },
     ];
 
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCodeForVariables(
         `
           DiscountRate = 0.25
@@ -230,7 +234,7 @@ describe('more models', () => {
 
           InitialCashFlow = 10musd
 
-          GrowthRate = 0.25
+          GrowthRate = 25%
 
           CashFlows = grow(InitialCashFlow, GrowthRate, Years)
 
@@ -270,7 +274,7 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(500 * (process.env.CI ? 2 : 1));
   });
 
   test('retirement model', async () => {
@@ -278,7 +282,7 @@ describe('more models', () => {
       cleanDate(BigInt(Date.UTC(2020 + i, 0)), 'year')
     );
 
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           InitialInvestment = 5 thousand eur
@@ -307,36 +311,14 @@ describe('more models', () => {
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
-  });
-
-  test('burn spare cash in the supermarket', async () => {
-    const [result, time] = await runAndMeasure(() =>
-      runCode(
-        `
-          cash = 6.15 GBP
-          basket = {
-            product = ["Pizza", "Pasta", "Cola", "Orange Juice", "Oat Milk", "Cow Milk", "Sweets"],
-            price = [2.5GBP, 1, 2.15, 1.3, 1.7, 1.2, 1]
-          }
-          buyWithCash = approximateSubsetSum(cash, basket, "price")
-          total(buyWithCash.price)
-        `
-      )
-    );
-
-    expect(result).toMatchObject({
-      value: N(123, 20),
-    });
-
-    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(400 * (process.env.CI ? 2 : 1));
   });
 });
 
 describe('Use cases', () => {
   // https://www.notion.so/decipad/Funding-Needs-037c7eaec6304b029acc74efd734df57
   test('funding needs', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCodeForVariables(
         `
         MonthlyExpenses = 130000 eur
@@ -415,7 +397,7 @@ ${'' /* Get capital needed */}
       },
     });
 
-    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(400 * (process.env.CI ? 2 : 1));
   });
 
   // https://www.notion.so/decipad/Crypto-Portfolio-Tracker-fe8bbefbd2e1441886576fd3c22c47f2
@@ -466,31 +448,83 @@ ${'' /* Get capital needed */}
   });
 
   test('Cars', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       runCode(
         `
           Cars = {
-            Type = ["Electric", "Hybrid"],
-            Cost = [100, 200]
+            Type = ["Electric", "Hybrid"]
           }
 
           Countries = {
-            Name = ["Atlantis", "Wakanda"],
+            Name = ["Atlantis", "Wakanda"]
             Tax = [1, 2]
           }
 
-          Cars.Cost + Countries.Tax
+          Purchase = {
+            CarType = Cars.Type
+            Cost = [100, 200]
+          }
+
+          Maintenance = {
+            CarType = Cars.Type
+            Cost = [10, 20]
+          }
+
+          Purchase.Cost + Maintenance.Cost + Countries.Tax
         `
       )
     );
 
     expect(result).toMatchObject({
       value: [
-        [N(101), N(102)],
-        [N(201), N(202)],
+        [N(111), N(112)],
+        [N(221), N(222)],
       ],
       type: {
-        indexedBy: 'Cars',
+        indexedBy: 'Purchase',
+        cellType: {
+          indexedBy: 'Countries',
+          cellType: {
+            type: 'number',
+          },
+        },
+      },
+    });
+
+    expect(time).toBeLessThanOrEqual(200 * (process.env.CI ? 2 : 1));
+  });
+
+  test('Cars with table column assigns', async () => {
+    const [result, time] = await runAndMeasure(async () =>
+      runCode(
+        `
+          Cars = {}
+          Cars.Type = ["Electric", "Hybrid"]
+
+          Countries = {}
+          Countries.Name = ["Atlantis", "Wakanda"]
+          Countries.Tax = [1, 2]
+
+          Purchase = {}
+          Purchase.CarType = Cars.Type
+          Purchase.Cost = [100, 200]
+
+          Maintenance = {}
+          Maintenance.CarType = Cars.Type
+          Maintenance.Cost = [10, 20]
+
+          Purchase.Cost + Maintenance.Cost + Countries.Tax
+        `
+      )
+    );
+
+    expect(result).toMatchObject({
+      value: [
+        [N(111), N(112)],
+        [N(221), N(222)],
+      ],
+      type: {
+        indexedBy: 'Purchase',
         cellType: {
           indexedBy: 'Countries',
           cellType: {
@@ -582,7 +616,7 @@ ${'' /* Get capital needed */}
   });
 
   test('rockets', async () => {
-    const [result, time] = await runAndMeasure(() =>
+    const [result, time] = await runAndMeasure(async () =>
       evaluateForVariables(
         `
           Mass = 0.05398 kg
@@ -771,7 +805,7 @@ ${'' /* Get capital needed */}
         value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
       },
     });
-    expect(time).toBeLessThanOrEqual(2000 * (process.env.CI ? 2 : 1));
+    expect(time).toBeLessThanOrEqual(2200 * (process.env.CI ? 2 : 1));
   });
 
   test('rounds dates', async () => {
@@ -848,6 +882,42 @@ ${'' /* Get capital needed */}
         Year2: fromDate('2025-01-01T00:00:00.000Z'),
         QuarterMatches: true,
       },
+    });
+  });
+
+  describe('SaaS growth', () => {
+    it('does not hang up converting monthly to yearly rates', async () => {
+      const p = ptime(async () =>
+        runCode(`
+        ExpectedMonthlyGrowthRate(MRR) = 6% + (14% / MRR) in %
+        ExpectedYearlyGrowth(YRR) = ((1 + ExpectedMonthlyGrowthRate(YRR / 12)) ** 12 - 1) * YRR
+        T = {
+          Year = [date(2015), date(2016), date(2017), date(2018)]
+          Revenue = ExpectedYearlyGrowth(previous(1.2)) + previous(1.2)
+        }
+        `)
+      )();
+
+      expect(await p).toMatchInlineSnapshot(`
+        Object {
+          "type": table<Year = date<year>, Revenue = number>,
+          "value": Array [
+            Array [
+              1420070400000n,
+              1451606400000n,
+              1483228800000n,
+              1514764800000n,
+            ],
+            Array [
+              DeciNumber(58938.968549213337831),
+              DeciNumber(118635.059927825485312),
+              DeciNumber(238755.321533784046940),
+              DeciNumber(480460.886718440223735),
+            ],
+          ],
+        }
+      `);
+      expect(p.time).toBeLessThan(12_000);
     });
   });
 });

@@ -14,10 +14,16 @@
       "path": "../editor-components"
     },
     {
+      "path": "../editor-hooks"
+    },
+    {
       "path": "../editor-plugins"
     },
     {
       "path": "../editor-utils"
+    },
+    {
+      "path": "../editor-hooks"
     },
     {
       "path": "../computer"
@@ -27,6 +33,9 @@
     },
     {
       "path": "../number"
+    },
+    {
+      "path": "../generator-utils"
     }
   ]
 }

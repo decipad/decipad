@@ -1,40 +1,54 @@
 import { getDefined } from '@decipad/utils';
-import type { Type } from '..';
+import type { Realm, Type } from '..';
 import { NumberValue, Value } from '../value';
 import { expandUnits, contractUnits } from './expand';
 import { zip } from '../utils';
 import { automapValues } from '../dimtools';
 
-function autoconvertArgument(value: Value, type: Type): Value {
-  const typeLowestDims = type.reducedToLowest();
+async function autoconvertArgument(
+  realm: Realm,
+  value: Value,
+  type: Type
+): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, expander] = expandUnits(getDefined(typeLowestDims.unit));
-    return automapValues([type], [value], ([value]) => {
+    return automapValues(realm.inferContext, [type], [value], ([value]) => {
       if (value instanceof NumberValue) {
         return NumberValue.fromValue(expander(value.value));
       }
       return value;
     });
   }
-  return value;
+  return Promise.resolve(value);
 }
 
-export function autoconvertResult(value: Value, type: Type): Value {
-  const typeLowestDims = type.reducedToLowest();
+export async function autoconvertResult(
+  realm: Realm,
+  value: Value,
+  type: Type
+): Promise<Value> {
+  const typeLowestDims = await type.reducedToLowest();
   if (typeLowestDims.unit) {
     const [, contractor] = contractUnits(getDefined(typeLowestDims.unit));
-    return automapValues([type], [value], ([value]) => {
+    return automapValues(realm.inferContext, [type], [value], ([value]) => {
       if (value instanceof NumberValue) {
         return NumberValue.fromValue(contractor(value.value));
       }
       return value;
     });
   }
-  return value;
+  return Promise.resolve(value);
 }
 
-export function autoconvertArguments(values: Value[], types: Type[]): Value[] {
-  return zip(values, types).map(([value, type]) =>
-    autoconvertArgument(value, type)
+export async function autoconvertArguments(
+  realm: Realm,
+  values: Value[],
+  types: Type[]
+): Promise<Value[]> {
+  return Promise.all(
+    zip(values, types).map(async ([value, type]) =>
+      autoconvertArgument(realm, value, type)
+    )
   );
 }

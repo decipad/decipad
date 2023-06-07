@@ -4,12 +4,28 @@ import { getIdentifierString } from '../utils';
 
 export type TableNamespaces = Map<string, Set<string>>;
 
+const deriveTableExpressionRef = (
+  node: AST.Expression
+): { tableRef: string; otherRefs: string[] } | undefined => {
+  if (node.type !== 'function-call') return;
+
+  const [, argList] = node.args;
+  // It just so happens that all table-returning functions currently return a table with the same
+  // type as their first arg, but this might not always be the case. Really we need a more systematic
+  // approach to deciding which arg to use as the table's type.
+  const firstArg = argList.args[0];
+  if (firstArg.type !== 'ref') return;
+  const firstArgRefString = getIdentifierString(firstArg);
+  return { tableRef: firstArgRefString, otherRefs: dependencies(node) };
+};
+
 /** Finds what `node` depends on. `namespaces` can be built in the `findAllTables` function.
  * If we're in a table context (e.g. `Table.Col1 = 1`), then we can use the `namespaces` to
  * find out what columns are available in the table.
  *
  * Table columns are denoted as TableName::ColumnName
  */
+
 export const dependencies = (
   initialNode: AST.Node,
   namespaces: TableNamespaces = new Map()
@@ -52,10 +68,11 @@ export const dependencies = (
       case 'column-items':
       case 'generic-list':
       case 'matrix-matchers':
-      case 'range':
-      case 'table-column-assign':
-      case 'table-spread': {
-        return unique(node.args.flatMap(findRefs));
+      case 'range': {
+        return unique(node.args).flatMap(findRefs);
+      }
+      case 'table-column-assign': {
+        return unique((node.args.slice(0, 3) as AST.Node[]).flatMap(findRefs));
       }
       case 'assign':
       case 'table':
@@ -67,20 +84,42 @@ export const dependencies = (
         return findRefs(node.args[0]);
       }
       case 'property-access': {
-        const [table, column] = node.args;
+        const [table, columnRef] = node.args;
+        const column = getIdentifierString(columnRef);
+
         if (table.type === 'ref') {
-          return unique([...findRefs(table), `${table.args[0]}::${column}`]);
+          return unique([`${table.args[0]}::${column}`]);
         }
+
+        // If the table isn't referred to by name try to derive the table
+        const derivedTableRef = deriveTableExpressionRef(table);
+
+        if (derivedTableRef) {
+          return unique([
+            `${derivedTableRef.tableRef}::${column}`,
+            ...derivedTableRef.otherRefs,
+          ]);
+        }
+        const tableRefs = findRefs(table);
+        const columnRefs = findRefs(columnRef);
+
+        return unique([
+          ...tableRefs,
+          // colref handled below
+          ...columnRefs,
+        ]);
+      }
+      case 'colref': {
+        const colName = getIdentifierString(node);
 
         // TODO no idea what table this is, let's just do all of them
         // In the future we can improve this by making sure
         // That all column names are globally unique!
-        const allPossiblePropertyAccesses = [...namespaces].flatMap(
-          ([table, columns]) => {
-            return columns.has(column) ? [`${table}::${column}`] : [];
-          }
+        return unique(
+          [...namespaces].flatMap(([table, columns]) =>
+            columns.has(colName) ? [`${table}::${colName}`] : []
+          )
         );
-        return unique([...allPossiblePropertyAccesses, ...findRefs(table)]);
       }
       case 'directive': {
         const [, ...args] = node.args;

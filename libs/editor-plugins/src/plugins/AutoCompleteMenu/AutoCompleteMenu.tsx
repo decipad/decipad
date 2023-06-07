@@ -6,14 +6,20 @@ import { PlateComponent, useTEditorRef } from '@decipad/editor-types';
 import type { AutocompleteDecorationProps } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
-import { AutoCompleteMenu as UIAutoCompleteMenu } from '@decipad/ui';
+import {
+  ACItemType,
+  AutoCompleteMenu as UIAutoCompleteMenu,
+} from '@decipad/ui';
 import sortBy from 'lodash/sortBy';
 import { ComponentProps, useCallback, useState } from 'react';
 import { useFocused, useSelected } from 'slate-react';
 import { commitAutocompleteItem } from './commitAutocompleteItem';
+import { useTableCaption } from './useTableCaption';
 
 const localNamesFirst = (names: AutocompleteName[]): AutocompleteName[] =>
   sortBy(names, (name) => (name.isLocal ? 0 : 1));
+
+const autoCompleteDebounceMs = 500;
 
 const selectNames = (
   names: AutocompleteName[]
@@ -23,8 +29,9 @@ const selectNames = (
       kind: n.kind,
       identifier: n.name,
       inTable: n.inTable,
-      type: n.type.kind,
+      type: n.type.kind as ACItemType,
       blockId: n.blockId,
+      columnId: n.columnId,
       explanation: n.explanation,
       syntax: n.syntax,
       example: n.example,
@@ -99,13 +106,12 @@ const AutoCompleteWrapper = ({
   ComponentProps<typeof UIAutoCompleteMenu>,
   'identifiers'
 >) => {
-  const identifiers = useComputer().getNamesDefined$.useWithSelector(
+  const identifiers = useComputer().getNamesDefined$.useWithSelectorDebounced(
+    autoCompleteDebounceMs,
     selectNames,
     blockId
   );
-  const isInTable = useComputer().getAllColumns$.useWithSelector(
-    (cols) => cols.find((t) => t.blockId === blockId)?.tableName
-  );
+  const isInTable = useTableCaption();
 
   if (!identifiers.length) {
     return null;

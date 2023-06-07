@@ -6,11 +6,8 @@ import {
   DataViewHeader,
   DataViewHeaderRowElement,
 } from '@decipad/editor-types';
-import {
-  useElementMutatorCallback,
-  withPath,
-  insertNodes,
-} from '@decipad/editor-utils';
+import { withPath, insertNodes } from '@decipad/editor-utils';
+import { usePathMutatorCallback, useNodePath } from '@decipad/editor-hooks';
 import { useCallback, useMemo } from 'react';
 import {
   deleteText,
@@ -111,7 +108,8 @@ export const useDataViewActions = (
     [editor, element?.children]
   );
 
-  const setVarName = useElementMutatorCallback(editor, element, 'varName');
+  const path = useNodePath(element);
+  const setVarName = usePathMutatorCallback(editor, path, 'varName');
 
   const clearColumns = useCallback(() => {
     if (!editor.withoutCapturingUndo) {
@@ -191,7 +189,7 @@ export const useDataViewActions = (
           if (maybeRemoveFirstText()) {
             childLength -= 1;
           }
-          const path = [...headerRowPath, childLength];
+          const newColumnPath = [...headerRowPath, childLength];
           insertNodes(
             editor,
             {
@@ -201,7 +199,7 @@ export const useDataViewActions = (
               name: columnName,
               children: [{ text: '' }],
             },
-            { at: path }
+            { at: newColumnPath }
           );
         });
       }

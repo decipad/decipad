@@ -46,6 +46,7 @@ export const ELEMENT_DISPLAY = 'display';
 
 // Interactive
 export const DEPRECATED_ELEMENT_INPUT = 'input';
+export const ELEMENT_JS_BLOCK = 'javascript-block';
 
 // Inlines
 export const ELEMENT_INLINE_NUMBER = 'inline-number';
@@ -67,9 +68,19 @@ export const ELEMENT_DATA_VIEW_NAME = 'data-view-name';
 export const ELEMENT_DATA_VIEW_TR = 'data-view-tr';
 export const ELEMENT_DATA_VIEW_TH = 'data-view-th';
 
+// Master integration block
+export const ELEMENT_INTEGRATION = 'integration-block';
+
 // live connection
 export const ELEMENT_LIVE_CONNECTION = 'live-conn';
 export const ELEMENT_LIVE_CONNECTION_VARIABLE_NAME = 'live-var-name';
+export const ELEMENT_LIVE_DATASET = 'live-dataset';
+export const ELEMENT_LIVE_DATASET_VARIABLE_NAME = 'live-dataset-var-name';
+
+// live query
+export const ELEMENT_LIVE_QUERY = 'live-query';
+export const ELEMENT_LIVE_QUERY_VARIABLE_NAME = 'live-query-var-name';
+export const ELEMENT_LIVE_QUERY_QUERY = 'live-query-query';
 
 // smart refs
 export const ELEMENT_SMART_REF = 'smart-ref';

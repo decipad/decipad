@@ -17,8 +17,10 @@ export interface CssVariables {
   readonly cellDateSelected: Property.Color;
   readonly tableFocusColor: Property.Color;
   readonly tableSelectionBackgroundColor: Property.Color;
+  readonly liveDataWeakBackgroundColor: Property.Color;
   readonly liveDataBackgroundColor: Property.Color;
   readonly liveDataTextColor: Property.Color;
+  readonly tableFooterBackgroundColor: Property.Color;
 
   //
   // Live Data Icons
@@ -39,6 +41,7 @@ export interface CssVariables {
   readonly errorColor: Property.Color;
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
+  readonly errorBlockAnnotationWarning: Property.Color;
   readonly errorBlockError: Property.Color;
 
   //
@@ -97,6 +100,9 @@ export interface CssVariables {
   readonly buttonBrandDisabledText: Property.Color;
   readonly buttonBrandDisabledBackground: Property.Color;
 
+  readonly buttonDangerLight: Property.Color;
+  readonly buttonDangerHeavy: Property.Color;
+
   //
   // Numbers & Bubbles
   //
@@ -106,18 +112,29 @@ export interface CssVariables {
   readonly variableHighlightTextColor: Property.Color;
   readonly variableHighlightColor: Property.Color;
 
-  readonly structuredCalculationSimpleColor: Property.Color;
-  readonly structuredCalculationVariableColor: Property.Color;
+  readonly bubbleColumnSelectedColor: Property.Color;
+  readonly bubbleColumnTextSelectedColor: Property.Color;
+  readonly bubbleColumnColor: Property.Color;
+  readonly bubbleBackgroundColor: Property.Color;
+  readonly bubbleTableFormulaColor: Property.Color;
+  readonly bubbleFormulaColor: Property.Color;
+  readonly bubbleTextColor: Property.Color;
+  readonly bubbleColumnTextColor: Property.Color;
+  readonly bubbleFormulaTextColor: Property.Color;
+  readonly bubbleTableFormulaTextColor: Property.Color;
 
   //
   // UI
   //
+  readonly selectionColor: Property.Color;
+
   readonly mutationAnimationColor: Property.Color;
   readonly offColor: Property.Color;
   readonly spoilerColor: Property.Color;
   readonly borderColor: Property.Color;
   readonly borderHighlightColor: Property.Color;
   readonly borderTable: Property.Color;
+  readonly thumbColor: Property.Color;
 
   //
   // Hover UI Buttons
@@ -151,6 +168,11 @@ export interface CssVariables {
   // Change text color
   //
   readonly currentTextColor: Property.Color;
+
+  readonly linkNormalColor: Property.Color;
+  readonly linkNormalHoverColor: Property.Color;
+  readonly linkDangerColor: Property.Color;
+  readonly linkDangerHoverColor: Property.Color;
 
   readonly formulaUnitBackground: Property.Color;
 

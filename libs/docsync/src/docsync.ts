@@ -1,6 +1,7 @@
 import { Session } from 'next-auth';
 import { Awareness } from 'y-protocols/awareness';
 import { applyUpdate, Doc as YDoc } from 'yjs';
+import stringify from 'json-stringify-safe';
 import { fetch } from '@decipad/fetch';
 import { SyncElement, withCursor, withYjs } from '@decipad/slate-yjs';
 import { IndexeddbPersistence } from '@decipad/y-indexeddb';
@@ -42,7 +43,7 @@ async function fetchToken(): Promise<string> {
     throw new Error(
       `Error fetching token: response code was ${resp.status}: ${
         resp.statusText
-      }. response was ${(await resp?.text()) || JSON.stringify(resp)}`
+      }. response was ${(await resp?.text()) || stringify(resp)}`
     );
   }
   return resp?.text();

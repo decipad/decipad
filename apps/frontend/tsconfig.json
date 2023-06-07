@@ -29,6 +29,9 @@
     },
     {
       "path": "../../libs/react-contexts"
+    },
+    {
+      "path": "../../libs/graphql-client"
     }
   ]
 }

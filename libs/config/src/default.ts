@@ -22,7 +22,7 @@ const defaultEnvValues = {
 
   DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '2592000',
 
-  DECI_MAX_ATTACHMENT_SIZE: '200000',
+  DECI_MAX_ATTACHMENT_SIZE: '500000',
   DECI_MAX_ATTACHMENT_UPLOAD_TOKEN_EXPIRATION_SECONDS: '300',
   DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS: '300',
 
@@ -49,6 +49,8 @@ const defaultEnvValues = {
 
   // Tests-related
   DECI_TEST_USER_SECRET: '8VZFow-238xbFlfKJewgmPLdwIqEPhQvpb7voaWmeI',
+
+  INTERCOM_SECRET_ID: '',
 };
 
 export type SupportedEnvKey = keyof typeof defaultEnvValues;

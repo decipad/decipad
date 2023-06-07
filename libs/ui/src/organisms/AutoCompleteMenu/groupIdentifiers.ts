@@ -35,9 +35,9 @@ export function groupIdentifiers(
   });
 
   const toTableGroup = (idents: Identifier[], tableName: string) => ({
-    title: `${tableName} Table`,
+    title: `${tableName}`,
     tableName,
-    items: idents.flatMap((ident) => {
+    items: idents.flatMap((ident): Identifier[] => {
       const { identifier } = ident;
 
       if (ident.kind === 'column' && isInTable === tableName) {
@@ -49,20 +49,24 @@ export function groupIdentifiers(
             ...ident,
             explanation: `The cell ${identifier}`,
             inTable: tableName,
+            isCell: true,
           },
           {
             ...ident,
             identifier: wholeColumn,
-            explanation: `The column ${wholeColumn} as a list`,
+            explanation: `The column ${identifier} from table ${tableName} as a list.`,
             inTable: tableName,
+            isCell: false,
           },
         ];
       }
 
-      return {
-        ...ident,
-        inTable: tableName,
-      };
+      return [
+        {
+          ...ident,
+          inTable: tableName,
+        },
+      ];
     }),
   });
 

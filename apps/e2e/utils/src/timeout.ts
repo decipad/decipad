@@ -7,5 +7,9 @@ export function timeout(ms: number) {
 export const Timeouts = {
   typing: 100,
   syncDelay: 3000,
-  computerDelay: 250,
+  chartsDelay: 6000,
+  tableDelay: 550,
+  computerDelay: 2000,
+  menuOpenDelay: 250,
+  liveBlockDelay: 250,
 };

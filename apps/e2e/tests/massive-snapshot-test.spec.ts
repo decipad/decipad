@@ -1,4 +1,6 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { BrowserContext, Page, expect, test } from '@playwright/test';
+import stringify from 'json-stringify-safe';
+import notebookSource from '../__fixtures__/001-notebook.json';
 import {
   getPadName,
   navigateToNotebook,
@@ -7,12 +9,12 @@ import {
   waitForNotebookToLoad,
 } from '../utils/page/Editor';
 import {
+  Timeouts,
   createWorkspace,
   importNotebook,
   snapshot,
   withTestUser,
 } from '../utils/src';
-import notebookSource from '../__fixtures__/001-notebook.json';
 
 test.describe('Loading and snapshot of big notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -39,7 +41,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
-      Buffer.from(JSON.stringify(notebookSource), 'utf-8').toString('base64'),
+      Buffer.from(stringify(notebookSource), 'utf-8').toString('base64'),
       page
     );
   });
@@ -69,12 +71,15 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('click publish button and extract text', async () => {
     await page.getByRole('button', { name: 'Publish' }).click();
     await page.locator('[aria-roledescription="enable publishing"]').click();
+    await page.waitForSelector('[data-test-id="copy-published-link"]');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
     await snapshot(page as Page, 'Notebook: Publish Popover');
   });
 
   // eslint-disable-next-line playwright/no-skipped-test
   test('navigates to published notebook link', async () => {
-    await page.waitForSelector('role=button[name="Link Copy"]');
+    await page.waitForSelector('[data-test-id="copy-published-link"]');
 
     publishedNotebookPage = await randomUser.newPage();
 
@@ -99,7 +104,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
       24
     );
-    await expect(page.locator('[data-slate-editor] p')).toHaveCount(7);
+    await expect(page.locator('[data-slate-editor] p')).toHaveCount(9);
   });
 
   // TODO: ENG-1891 fix this test
@@ -116,6 +121,10 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.waitForSelector('text="This is a string"');
     await page.waitForSelector('text="ם עוד. על בקר"');
 
+    // wait for charts to load before snapshot
+    await page.isVisible('[data-testid="chart-styles"]');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
     await snapshot(
       publishedNotebookPage,
       'Notebook: Published mode (incognito)',

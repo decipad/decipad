@@ -4,17 +4,20 @@ import type { Unit } from '..';
 import { RuntimeError } from '../value';
 import { getDefined } from '../utils';
 
-export const addTime = (
-  date: bigint,
+export const addTime = async (
+  date: bigint | undefined,
   timeUnit: Time.Unit,
   quantity: bigint
-): bigint => {
+): Promise<bigint | undefined> => {
+  if (date == null) {
+    return undefined;
+  }
   const [composedUnit, compositeMultiplier] = getDefined(
     timeUnitToJSDateUnit[timeUnit],
     `bad time unit ${timeUnit}`
   );
 
-  const added = toLuxonUTC(date).plus({
+  const added = (await toLuxonUTC(date)).plus({
     [composedUnit]: Number(BigInt(quantity) * compositeMultiplier),
   });
 

@@ -3,10 +3,10 @@ import { linearizeType } from '../dimtools/common';
 import { dimSwapTypes, dimSwapValues } from '../dimtools';
 import {
   Column,
-  ColumnLike,
+  ColumnLikeValue,
   isColumnLike,
   Value,
-  RuntimeError,
+  defaultValue,
 } from '../value';
 
 /**
@@ -24,40 +24,38 @@ import {
  */
 
 /** Make {type} columnar and place {indexName} on top if {type} more than 1D */
-export const coerceTableColumnTypeIndices = (type: Type, indexName: string) => {
-  if (type.columnSize == null) {
+export const coerceTableColumnTypeIndices = async (
+  type: Type,
+  indexName: string
+): Promise<Type> => {
+  if (type.cellType == null) {
     // Because we're so very nice, allow `Column = 1` as syntax sugar.
     return type;
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
-    return dimSwapTypes(indexName, type).reduced();
+    return (await dimSwapTypes(indexName, type)).reduced();
   } else {
     // We want our table index on top
     return type.reduced();
   }
 };
 
-export const coerceTableColumnIndices = (
+export const coerceTableColumnIndices = async (
   type: Type,
-  value: ColumnLike | Value,
+  value: ColumnLikeValue | Value,
   indexName: string,
   tableLength?: number
-): ColumnLike => {
+): Promise<ColumnLikeValue> => {
   if (!isColumnLike(value)) {
-    return Column.fromValues(repeat(value, tableLength ?? 1));
+    return Column.fromValues(
+      repeat(value, tableLength ?? 1),
+      defaultValue(type)
+    );
   } else if (linearizeType(type).some((t) => t.indexedBy === indexName)) {
-    return validateLength(dimSwapValues(indexName, type, value), tableLength);
+    return dimSwapValues(indexName, type, value);
   } else {
-    return validateLength(value, tableLength);
+    return value;
   }
 };
 
 const repeat = <T>(value: T, length: number) =>
   Array.from({ length }, () => value);
-
-const validateLength = (value: ColumnLike, wanted: number | undefined) => {
-  if (wanted != null && wanted !== value.rowCount) {
-    // UI tables will never place us in this situation
-    throw new RuntimeError('Inconsistent table column sizes');
-  }
-  return value;
-};

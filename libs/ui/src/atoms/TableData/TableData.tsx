@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import {
   AnyElement,
   CellValueType,
@@ -9,42 +10,26 @@ import {
   ComponentProps,
   ElementType,
   FC,
-  forwardRef,
   HTMLAttributes,
   ReactNode,
+  forwardRef,
 } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
 import {
-  cssVar,
   Opacity,
+  cssVar,
   p12Medium,
-  p14Medium,
   purple100,
   setCssVar,
   transparency,
 } from '../../primitives';
 import { table } from '../../styles';
+import { tdBaseStyles } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
 
 const lineNumberWidth = '22px';
-
-const tdBaseStyles = css(p14Medium, {
-  position: 'relative',
-  alignItems: 'center',
-
-  background: cssVar('backgroundColor'),
-
-  minHeight: table.tdMinHeight,
-  minWidth: table.tdMinWidth,
-  maxWidth: table.tdMaxWidth,
-  whiteSpace: 'break-spaces',
-  cursor: 'default',
-  verticalAlign: 'middle',
-  paddingTop: table.tdVerticalPadding,
-  paddingBottom: table.tdVerticalPadding,
-});
 
 const tdPlaceholderStyles = css({
   // Show line numbers on the first cell of each row.
@@ -52,7 +37,7 @@ const tdPlaceholderStyles = css({
   minWidth: '0',
 
   '&:first-of-type': {
-    paddingLeft: '34px',
+    paddingLeft: table.firstTdPaddingLeft,
   },
 
   '&:first-of-type::before': {
@@ -109,13 +94,16 @@ const draggableStyles = css({
   },
 });
 
+const nonContentEditableStyles = css({
+  whiteSpace: 'nowrap',
+});
+
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   as?: ElementType;
   alignRight?: boolean;
   isEditable?: boolean;
   isUserContent?: boolean;
   isLiveResult?: boolean;
-  contentEditable?: boolean;
   attributes?: PlateComponentAttributes;
   showPlaceholder?: boolean;
   grabbing?: boolean;
@@ -131,7 +119,6 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   dropTarget?: ConnectDropTarget;
   parseError?: string;
   firstChildren?: ReactNode;
-  lastBeforeMoreRowsHidden?: boolean;
   dropdownOptions?: Pick<
     ComponentProps<typeof CellEditor>,
     'dropdownOptions' | 'dropdownResult'
@@ -156,7 +143,6 @@ export const TableData = forwardRef(
       dropTarget,
       rowSpan,
       disabled = false,
-      lastBeforeMoreRowsHidden = false,
       type,
       unit,
       value,
@@ -193,6 +179,7 @@ export const TableData = forwardRef(
           alignRight && alignRightStyles,
           isLiveResult && liveResultStyles,
           draggable && draggableStyles,
+          !isEditable && nonContentEditableStyles,
         ]}
         {...props}
       >
@@ -200,6 +187,7 @@ export const TableData = forwardRef(
 
         <CellEditor
           focused={focused}
+          isEditable={isEditable}
           type={type}
           value={value}
           unit={unit}
@@ -208,6 +196,9 @@ export const TableData = forwardRef(
           element={element}
           {...dropdownOptions}
         >
+          {/* Retain DOM structure for error highlighting
+     To avoid jumping cursor when an error is fixed or caused around it.
+     This keeps happening. Please do not undo. */}
           <SyntaxErrorHighlight
             variant="custom"
             error={parseError}

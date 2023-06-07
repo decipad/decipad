@@ -1,6 +1,10 @@
 import { MyEditor, TableElement } from '@decipad/editor-types';
 import { insertTableBelow } from '@decipad/editor-components';
-import { createTEditor, getNodeEntry, TNodeEntry } from '@udecode/plate';
+import { createTEditor } from '@udecode/plate';
+import { Computer } from '@decipad/computer';
+import { getNodeEntrySafe } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
+import { NodeEntry } from 'slate';
 import { normalizeTable } from './normalizeTable';
 
 const getAvailableIdentifier = (prefix: string, start: number) =>
@@ -8,6 +12,7 @@ const getAvailableIdentifier = (prefix: string, start: number) =>
 
 describe('normalizeTable', () => {
   let editor!: MyEditor;
+  const computer = new Computer();
 
   beforeEach(() => {
     editor = createTEditor() as MyEditor;
@@ -23,13 +28,14 @@ describe('normalizeTable', () => {
   it('should normalize a table', async () => {
     await insertTableBelow(editor, [0], getAvailableIdentifier);
 
-    const tableEntry: TNodeEntry<TableElement> = getNodeEntry(editor, {
-      path: [1],
-      offset: 0,
-    });
+    const tableEntry = getDefined(
+      getNodeEntrySafe(editor, {
+        path: [1],
+        offset: 0,
+      })
+    ) as NodeEntry<TableElement>;
+    const normalizedTable = normalizeTable(editor, computer, tableEntry);
 
-    const normalizedTable = normalizeTable(editor, tableEntry);
-
-    expect(normalizedTable).toBe(true);
+    expect(normalizedTable).not.toBe(false);
   });
 });

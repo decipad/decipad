@@ -4,10 +4,13 @@ const { ProvidePlugin } = require('webpack');
 const TsConfigPathsPlugin = require('tsconfig-paths-webpack-plugin');
 const ModuleScopePlugin = require('react-dev-utils/ModuleScopePlugin');
 const SentryPlugin = require('@sentry/webpack-plugin');
+const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const serviceWorkerConfig = require('./service-worker.config');
 
 const excludePlugins = ['ForkTsCheckerWarningWebpackPlugin'];
+
 const excludeInProductionPlugins = ['ReactRefreshPlugin'];
+
 const shouldIncludePlugin = (plugin) => {
   const pluginName = plugin.constructor?.name;
 
@@ -18,8 +21,7 @@ const shouldIncludePlugin = (plugin) => {
   );
 };
 
-const configureWebpack = (config) => {
-  // config.mode = 'development';
+module.exports = function configureWebpack(config) {
   // Remove guard against importing modules outside of \`src\`.
   // Needed for workspace projects.
   config.resolve.plugins = config.resolve.plugins.filter(
@@ -38,8 +40,18 @@ const configureWebpack = (config) => {
     })
   );
 
+  config.module.rules.push({
+    test: /\.worker\.js$/,
+    use: { loader: 'worker-loader' },
+  });
+
   // Configure babel-loader to handle workspace projects as well.
-  const babelRule = config.module.rules[1].oneOf.find((r) => {
+  const babelRuleOneOf = config.module.rules.find((rule) =>
+    Object.keys(rule).includes('oneOf')
+  );
+  if (!babelRuleOneOf) throw new Error('Cannot find babel rules');
+
+  const babelRule = babelRuleOneOf.oneOf.find((r) => {
     if (r.loader && r.loader.includes('babel')) {
       return r;
     }
@@ -112,7 +124,19 @@ const configureWebpack = (config) => {
     config.plugins.push(serviceWorkerConfig());
   }
 
+  // add webpack bundle analyzer plugin
+  if (process.env.NODE_ENV !== 'production' && process.env.ANALYZE) {
+    config.plugins.push(new BundleAnalyzerPlugin());
+  }
+
+  config.optimization = {
+    ...config.optimization,
+    splitChunks: {
+      ...config.optimization?.splitChunks,
+      minSize: 100_000,
+      minSizeReduction: 20_000,
+    },
+  };
+
   return config;
 };
-
-module.exports.configureWebpack = configureWebpack;

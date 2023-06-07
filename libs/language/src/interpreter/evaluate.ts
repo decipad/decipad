@@ -20,6 +20,7 @@ import {
   UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
+  defaultValue,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -31,12 +32,15 @@ import { evaluateMatch } from '../match/evaluateMatch';
 import { evaluateTiered } from '../tiered/evaluateTiered';
 import { RuntimeError } from '.';
 import { resultToValue } from '../result';
+import { getDependencies } from '../dependencies/getDependencies';
+import { CURRENT_COLUMN_SYMBOL } from './previous';
+import { sortValue } from './sortValue';
 
 // Gets a single value from an expanded AST.
 
 // exhaustive switch
 // eslint-disable-next-line consistent-return
-export async function evaluate(
+async function internalEvaluate(
   realm: Realm,
   node: AST.Statement
 ): Promise<Value> {
@@ -84,17 +88,13 @@ export async function evaluate(
       if (c) {
         return c.value;
       }
+      const type = realm.getTypeAt(node);
       const value = realm.stack.get(identifier);
       if (value != null) {
-        return value;
+        return sortValue(type, value)[1];
       }
 
-      const type = realm.getTypeAt(node);
-      const unit = getDefined(
-        type.unit,
-        `no unit for ${identifier}, which probably means that ${identifier} is not a number`
-      );
-      return Scalar.fromValue(multiplyMultipliers(unit));
+      return Scalar.fromValue(multiplyMultipliers(type.unit ?? []));
     }
     case 'externalref': {
       const data = realm.externalData.get(node.args[0]);
@@ -107,15 +107,31 @@ export async function evaluate(
       const funcName = getIdentifierString(node.args[0]);
       const funcArgs = getOfType('argument-list', node.args[1]).args;
       const args = await pSeries(
-        funcArgs.map((arg) => () => evaluate(realm, arg))
+        funcArgs.map((arg) => async () => evaluate(realm, arg))
       );
 
       if (funcName === 'previous') {
-        return realm.previousValue ?? args[0];
+        if (realm.previousRow === null) {
+          return args[0];
+        }
+
+        if (funcArgs[1] && funcArgs[1].type !== 'ref') {
+          throw new Error(
+            "Second argument to 'previous' must be a column name."
+          );
+        }
+
+        const columnName = funcArgs[1]?.args[0] || CURRENT_COLUMN_SYMBOL;
+        const previousValue = realm.previousRow.get(columnName);
+        if (previousValue) {
+          return previousValue;
+        } else {
+          throw new Error('Column name does not exist.');
+        }
       } else if (realm.functions.has(funcName)) {
         const customFunc = getDefined(realm.functions.get(funcName));
 
-        return realm.stack.withPushCall(async () => {
+        return realm.withPushCall(async () => {
           for (let i = 0; i < args.length; i++) {
             const argName = getIdentifierString(customFunc.args[1].args[i]);
 
@@ -138,17 +154,17 @@ export async function evaluate(
       } else {
         const argTypes = funcArgs.map((arg) =>
           getDefined(
-            realm.inferContext.nodeTypes.get(arg),
+            arg.inferredType,
             () => `Could not get type for node ${prettyPrintAST(arg)}`
           )
         );
-        const returnType = getDefined(realm.inferContext.nodeTypes.get(node));
+        const returnType = getDefined(node.inferredType);
         return callBuiltin(realm, funcName, args, argTypes, returnType);
       }
     }
     case 'range': {
       const [start, end] = await pSeries(
-        node.args.map((arg) => () => evaluate(realm, getDefined(arg)))
+        node.args.map((arg) => async () => evaluate(realm, getDefined(arg)))
       );
 
       return Range.fromBounds(start, end);
@@ -166,7 +182,7 @@ export async function evaluate(
         );
 
         const step = getDateSequenceIncrement(node.args[2], startUnit, endUnit);
-        return columnFromDateSequence(start, end, step);
+        return getDefined(await columnFromDateSequence(start, end, step));
       } else {
         const step = node.args[2]
           ? await evaluate(realm, node.args[2])
@@ -180,17 +196,21 @@ export async function evaluate(
     }
     case 'column': {
       const values: Value[] = await pSeries(
-        node.args[0].args.map((v) => () => evaluate(realm, v))
+        node.args[0].args.map((v) => async () => evaluate(realm, v))
       );
 
-      return Column.fromValues(values);
+      return Column.fromValues(
+        values,
+        defaultValue(getDefined(node.inferredType))
+      );
     }
     case 'table': {
       return evaluateTable(realm, node);
     }
     case 'property-access': {
-      const tableOrRow = await evaluate(realm, node.args[0]);
-      return getProperty(tableOrRow, node.args[1]);
+      const [base, prop] = node.args;
+      const tableOrRow = await evaluate(realm, base);
+      return getProperty(tableOrRow, getIdentifierString(prop));
     }
     case 'table-column-assign': {
       return evaluateColumnAssign(realm, node);
@@ -224,12 +244,32 @@ export async function evaluate(
   }
 }
 
+export async function evaluate(
+  realm: Realm,
+  node: AST.Statement
+): Promise<Value> {
+  realm.incrementStatsCounter('evaluateCount');
+  const cachedValue = node.cacheKey
+    ? realm.expressionCache.getCacheResult(node.cacheKey)
+    : undefined;
+  if (cachedValue != null) {
+    return cachedValue;
+  }
+
+  const value = await internalEvaluate(realm, node);
+  if (node.cacheKey) {
+    const dependencies = getDependencies(node);
+    realm.expressionCache.putCacheResult(node.cacheKey, dependencies, value);
+  }
+  return value;
+}
+
 export async function evaluateStatement(
   realm: Realm,
   statement: AST.Statement
 ) {
-  const value = await evaluate(realm, statement);
-  return value;
+  realm.incrementStatsCounter('evaluateStatementCount');
+  return evaluate(realm, statement);
 }
 
 export async function evaluateBlock(

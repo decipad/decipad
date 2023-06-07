@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CodeResult, Table } from '..';
@@ -17,7 +18,6 @@ export const RowResult = ({
   return (
     <Table
       isReadOnly={true}
-      columnCount={1}
       border={isTabularType(parentType) ? 'inner' : 'all'}
       head={
         <TableHeaderRow readOnly>

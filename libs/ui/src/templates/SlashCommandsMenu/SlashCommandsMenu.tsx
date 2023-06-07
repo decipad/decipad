@@ -11,18 +11,18 @@ import {
   Divider,
   Dropdown,
   FormulaSlash,
-  Value,
   Heading1,
   Heading2,
   Input,
+  LineChartSlash,
+  PieChartSlash,
   Result,
+  ScatterPlotSlash,
   Sketch,
   Slider,
   TableSlash,
   Toggle,
-  PieChartSlash,
-  ScatterPlotSlash,
-  LineChartSlash,
+  Value,
 } from '../../icons';
 import { InlineMenu } from '../../organisms';
 
@@ -67,6 +67,14 @@ const dataItems = () => [
     enabled: isFlagEnabled('DATA_MAPPINGS'),
     extraSearchTerms: [],
   },
+  {
+    command: 'live-query',
+    title: 'Live Query',
+    description: 'Query a database',
+    icon: <TableSlash />,
+    enabled: isFlagEnabled('LIVE_QUERY'),
+    extraSearchTerms: ['sql', 'db', 'database'],
+  },
 ];
 
 const groups = () => [
@@ -74,6 +82,40 @@ const groups = () => [
     title: 'Insert Data',
     items: dataItems(),
   },
+  ...(isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
+    ? [
+        {
+          title: 'Integrations',
+          items: [
+            {
+              command: 'open-integration',
+              title: 'Integrations',
+              description:
+                'Take your existing data and bring it over to Deci seamlessly',
+              icon: <DataView />,
+              enabled: true,
+              extraSearchTerms: [
+                'data',
+                'import',
+                'external',
+                'sql',
+                'web',
+                'csv',
+                'google sheets',
+                'gsheets',
+                'js',
+                'javascript',
+                'sheets',
+                'integrations',
+                'js',
+                'javascript',
+                'code',
+              ],
+            },
+          ],
+        },
+      ]
+    : []),
   {
     title: 'Visualizations',
     items: [

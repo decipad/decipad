@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useCanUseDom } from '@decipad/react-utils';
 import { css, SerializedStyles } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
@@ -29,7 +30,7 @@ const undropdownifyContentStyles = css({
 });
 
 const alwaysTopContentStyles = css({
-  zIndex: 3,
+  zIndex: 400,
 });
 
 interface RootMenuListProps {
@@ -113,7 +114,7 @@ const DropdownMenuPortalElement = ({
   return <>{children}</>;
 };
 
-export const MenuList = ({
+export const MenuList: FC<MenuListProps> = ({
   children,
 
   root,
@@ -132,7 +133,7 @@ export const MenuList = ({
   container,
   styles = css({}),
   dataTestid,
-}: MenuListProps): ReturnType<FC> => {
+}) => {
   const depth = useContext(Depth) + 1;
 
   if (root && depth > 1) {

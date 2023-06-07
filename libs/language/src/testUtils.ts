@@ -1,5 +1,6 @@
+import stringify from 'json-stringify-safe';
 import DeciNumber, { N } from '@decipad/number';
-import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import { AnyMapping, getDefined, zip, produce } from '@decipad/utils';
 import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
@@ -18,6 +19,7 @@ import {
   Unit,
 } from './type';
 import { isSerializedType } from './type/SerializedType';
+import { materializeOneResult } from './utils/materializeOneResult';
 
 export const runAST = async (
   block: AST.Block,
@@ -25,7 +27,7 @@ export const runAST = async (
 ) => {
   const ctx = makeContext({ externalData });
 
-  const inferResult = inferBlock(block, ctx);
+  const inferResult = await inferBlock(block, ctx);
 
   const erroredType = inferResult.errorCause != null ? inferResult : null;
   expect(erroredType).toEqual(null);
@@ -33,7 +35,7 @@ export const runAST = async (
   const [value] = await run([block], [0], new Realm(ctx));
 
   return {
-    value,
+    value: await materializeOneResult(value),
     type: inferResult,
   };
 };
@@ -44,14 +46,14 @@ export const runCodeForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = inferProgram(program);
+  const inferResult = await inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${JSON.stringify(
+      `runCodeForVariables found an error\n${stringify(
         erroredType,
         null,
         '\t'
@@ -112,14 +114,14 @@ export const evaluateForVariables = async (
 ) => {
   const program = [parseBlockOrThrow(source)];
 
-  const inferResult = inferProgram(program);
+  const inferResult = await inferProgram(program);
 
   const types = Object.fromEntries(inferResult.stack.globalVariables.entries());
 
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${JSON.stringify(
+      `runCodeForVariables found an error\n${stringify(
         erroredType,
         null,
         '\t'
@@ -142,11 +144,16 @@ export const objectToTableType = (
 ) =>
   t.table({
     indexName,
-    columnTypes: Object.values(obj),
+    columnTypes: Object.values(obj).map(
+      produce((t) => {
+        t.indexedBy = indexName;
+      })
+    ),
     columnNames: Object.keys(obj),
+    delegatesIndexTo: indexName,
   });
 
-export const objectToTableValue = (obj: Record<string, FromJSArg[]>) => {
+export const objectToTableValue = async (obj: Record<string, FromJSArg[]>) => {
   const values = Object.values(obj).map((v) => fromJS(v));
 
   return Table.fromNamedColumns(values, Object.keys(obj)).getData();
@@ -194,6 +201,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
     case 'string':
     case 'boolean':
     case 'nothing':
+    case 'pending':
     case 'function': {
       return type.kind;
     }
@@ -209,6 +217,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       }
     }
 
+    case 'materialized-table':
     case 'table': {
       const colsPairs = zip(type.columnNames, type.columnTypes).map(
         ([name, colType]) => `${name} = ${snapshotType(colType)}`
@@ -216,6 +225,7 @@ export const snapshotType = (type: Type | SerializedType): string => {
       return `table<${colsPairs.join(', ')}>`;
     }
 
+    case 'materialized-column':
     case 'column': {
       let contents = snapshotType(type.cellType);
 

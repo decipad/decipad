@@ -1,40 +1,45 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { capitalize } from 'lodash';
+import capitalize from 'lodash.capitalize';
+import { create } from 'zustand';
 import { FC, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  ArrayParam,
-  StringParam,
-  useQueryParam,
-  withDefault,
-} from 'use-query-params';
-import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
 import * as icons from '../../icons';
 import { smallestDesktop } from '../../primitives';
-import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
 import { MenuList } from '../MenuList/MenuList';
+import { AvailableColorStatus, ColorStatusNames } from '../../utils';
+import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
+
+const ROUTES_WHITELIST = ['', 'edit', 'members'];
+
+export const useSearchBarStore = create<{
+  search: string;
+  status: string[];
+  visibility: string;
+  setSearch: (search: string) => void;
+  setStatus: (status: string[]) => void;
+  setVisibility: (visibility: string) => void;
+}>((set) => ({
+  search: '',
+  status: [],
+  visibility: '',
+  setSearch: (search: string) => set({ search }),
+  setStatus: (status: string[]) => set({ status }),
+  setVisibility: (visibility: string) => set({ visibility }),
+}));
 
 export const SearchBar = (): ReturnType<FC> => {
-  const [search, setSearch] = useQueryParam(
-    'search',
-    withDefault(StringParam, '')
-  );
-  const [status, setStatus] = useQueryParam(
-    'status',
-    withDefault(ArrayParam, [])
-  );
-  const [visibility, setVisibility] = useQueryParam(
-    'visibility',
-    withDefault(StringParam, '')
-  );
+  const { search, setSearch, status, setStatus, visibility, setVisibility } =
+    useSearchBarStore();
   const [statusOpen, setStatusOpen] = useState(false);
   const [visibilityOpen, setVisibilityOpen] = useState(false);
 
   const { '*': maybeWorkspaceFolder } = useParams();
-  const displaySearchBox =
-    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
+  const isRouteAllowed =
+    maybeWorkspaceFolder != null &&
+    ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
+  const displaySearchBox = isRouteAllowed;
   const noNulls = useMemo(
     () => status.filter((x) => x !== null) as string[],
     [status]
@@ -49,7 +54,7 @@ export const SearchBar = (): ReturnType<FC> => {
         <span css={{ height: '18px', width: '18px' }}>
           <icons.Search />
         </span>
-        <span css={css({ width: '100%' })}>
+        <span css={css({ width: '100%' })} data-testid="search-bar">
           <InputField
             type="search"
             placeholder="Search for notebooks, e.g. sales -qbr"

@@ -13,11 +13,23 @@ export type Column = {
   readonly kind: 'column';
   readonly indexedBy: string | null;
   readonly cellType: SerializedType;
-  readonly columnSize: number | 'unknown';
+} & Common;
+export type MaterializedColumn = {
+  readonly kind: 'materialized-column';
+  readonly indexedBy: string | null;
+  readonly cellType: SerializedType;
 } & Common;
 export type Table = {
   readonly kind: 'table';
   readonly indexName: string | null;
+  readonly delegatesIndexTo?: string | null;
+  readonly columnTypes: SerializedType[];
+  readonly columnNames: string[];
+} & Common;
+export type MaterializedTable = {
+  readonly kind: 'materialized-table';
+  readonly indexName: string | null;
+  readonly delegatesIndexTo?: string | null;
   readonly columnTypes: SerializedType[];
   readonly columnNames: string[];
 } & Common;
@@ -32,7 +44,7 @@ export type Row = {
 export type Number =
   | ({
       readonly kind: 'number';
-      readonly unit: Unit[] | null;
+      readonly unit?: Unit[] | null;
       readonly numberError?: 'month-day-conversion';
       readonly numberFormat?: null;
     } & Common)
@@ -56,6 +68,7 @@ export type Range = {
 // Oddball
 export type Nothing = { readonly kind: 'nothing' } & Common; // No-op
 export type Anything = { readonly kind: 'anything' } & Common; // Top type
+export type Pending = { readonly kind: 'pending' } & Common; // Top type
 export type Function = {
   readonly kind: 'function';
   readonly name: string;

@@ -6,10 +6,10 @@ import { CacheProvider } from '@emotion/react';
 import { SessionProvider } from 'next-auth/react';
 import type { Session } from 'next-auth';
 import createCache from '@emotion/cache';
+import { GraphqlProvider } from '@decipad/graphql-client';
 import reportWebVitals from './reportWebVitals';
 import suppressWarnings from './suppressWarnings';
 import AppLoader from './AppLoader';
-import { GraphqlProvider } from './meta/providers/GraphqlProvider';
 import { requiresHydration } from './utils/requiresHydration';
 import { loadCrucialDependencies } from './loadCrucialDependencies';
 

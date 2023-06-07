@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
@@ -50,6 +51,7 @@ export const Paragraph = ({
 
   return (
     <div
+      aria-label="column-content"
       css={[styles, isBlockActive && activeStyles]}
       data-testid="paragraph-wrapper"
     >

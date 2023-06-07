@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useCanUseDom } from '@decipad/react-utils';
 import { css, SerializedStyles } from '@emotion/react';
 import {
@@ -8,7 +9,7 @@ import {
   Trigger,
 } from '@radix-ui/react-hover-card';
 import { useControllableState } from '@radix-ui/react-use-controllable-state';
-import { noop } from 'lodash';
+import { noop } from '@decipad/utils';
 import { FC, MouseEventHandler, useCallback } from 'react';
 import {
   cssVar,
@@ -25,7 +26,7 @@ const contentWrapperStyles = css({
   maxWidth: '300px',
   padding: '12px 16px',
   wordBreak: 'break-word',
-  zIndex: '1000',
+  zIndex: '10000',
 });
 
 const darkContentWrapperStyles = css(contentWrapperStyles, {

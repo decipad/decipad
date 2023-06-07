@@ -14,6 +14,9 @@
       "path": "../editor-components"
     },
     {
+      "path": "../editor-hooks"
+    },
+    {
       "path": "../editor-plugins"
     },
     {
@@ -33,6 +36,12 @@
     },
     {
       "path": "../import"
+    },
+    {
+      "path": "../column"
+    },
+    {
+      "path": "../universal-compare"
     }
   ]
 }

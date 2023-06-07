@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -155,7 +156,7 @@ export const DataViewColumnHeader = forwardRef<
         {!readOnly && <DragHandle />}
         <span>{name}</span>
 
-        {!readOnly && <DataViewColumnMenu {...rest} />}
+        {!readOnly && <DataViewColumnMenu columnName={name} {...rest} />}
 
         <div contentEditable={false}>{children}</div>
       </div>

@@ -1,5 +1,6 @@
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import type { PromiseOrType } from '@decipad/utils';
 
 /* Basic */
 
@@ -204,7 +205,15 @@ export type ExternalDataSourceProvider =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite'
+  | 'postgresql'
+  | 'mysql'
+  | 'mssql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mariadb';
 
 /* Pagination */
 
@@ -451,6 +460,17 @@ export interface UserGoalRecord extends TableRecordBase {
   fulfilledAt: number;
 }
 
+export interface SecretRecord extends TableRecordBase {
+  name: string;
+  workspace_id: ID;
+  secret: string;
+}
+
+export interface SecretInput {
+  name: string;
+  secret: string;
+}
+
 export interface GoalFulfilmentInput {
   goalName: string;
 }
@@ -471,6 +491,15 @@ export interface ExternalKeyRecord extends TableRecordBase {
   lastUsedAt?: number;
   createdBy: ID;
   provider: ExternalDataSourceProvider;
+}
+
+export interface LogRecord extends TableRecordBase {
+  resource: string;
+  seq: string;
+  user_id: string;
+  source: string;
+  content: string;
+  expiresAt: number;
 }
 
 export interface DataTable<T extends TableRecordBase> {
@@ -504,9 +533,11 @@ export interface EnhancedDataTable<T extends TableRecordBase>
   extends DataTable<T> {
   create(doc: T): Promise<void>;
   batchGet(ids: string[]): Promise<T[]>;
+  batchDelete(selectors: Array<{ id: string; seq?: string }>): Promise<void>;
 }
 
 export interface EnhancedDataTables {
+  docsyncupdates: EnhancedDataTable<DocSyncUpdateRecord>;
   users: EnhancedDataTable<UserRecord>;
   userkeys: EnhancedDataTable<UserKeyRecord>;
   permissions: EnhancedDataTable<PermissionRecord>;
@@ -520,6 +551,7 @@ export interface EnhancedDataTables {
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
+  secrets: EnhancedDataTable<SecretRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -533,11 +565,10 @@ export interface DataTables extends EnhancedDataTables {
   collabs: DataTable<CollabRecord>;
   connections: DataTable<ConnectionRecord>;
   docsync: VersionedDataTable<DocSyncRecord>;
-  docsyncupdates: DataTable<DocSyncUpdateRecord>;
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
-  superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
+  logs: DataTable<LogRecord>;
 }
 
 export type ConcreteRecord =
@@ -559,7 +590,9 @@ export type ConcreteRecord =
   | SubscriptionRecord
   | DocSyncRecord
   | DocSyncUpdateRecord
-  | DocSyncSnapshotRecord;
+  | DocSyncSnapshotRecord
+  | LogRecord
+  | SecretRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -612,19 +645,11 @@ export type AllowListRecord = TableRecordBase;
 
 export type SuperAdminUserRecord = TableRecordBase;
 
-export type SuperAdminActionLogRecord = TableRecordBase & {
-  user_id: string;
-  subject: string;
-  action: string;
-  args: string;
-  expiresAt: number;
-};
-
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (
       id: string,
-      fn: (record: T | undefined) => Promise<T>
+      fn: (record: T | undefined) => PromiseOrType<T>
     ) => Promise<T>;
   };
 

@@ -1,5 +1,5 @@
 const open = require('open');
-const { configureWebpack } = require('./configureWebpack');
+const configureWebpack = require('./configureWebpack');
 
 const shouldOpen = !process.env.DECI_E2E;
 let devServer;

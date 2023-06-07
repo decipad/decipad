@@ -1,8 +1,10 @@
 import { zip } from '@decipad/utils';
-import { isColumnLike, ColumnLike, Table, Value } from '../value';
+import { isColumnLike, ColumnLikeValue, Table, Value } from '../value';
 import type { AST, ExternalDataMap, Context } from '..';
 import { Stack, StackNamespaceJoiner, StackNamespaceSplitter } from '../stack';
 import { getDefined } from '../utils';
+import { ExpressionCache } from '../expression-cache';
+import { InterpreterStats, initialInterpreterStats } from './interpreterStats';
 
 // The name "realm" comes from V8.
 // It's passed around during interpretation and
@@ -11,10 +13,12 @@ import { getDefined } from '../utils';
 export class Realm {
   stack = new Stack<Value>(undefined, tableItemsToTable, tableToTableItems);
   functions = new Map<string, AST.FunctionDefinition>();
-  previousValue: Value | null = null;
+  previousRow: Map<string | symbol, Value> | null = null;
   inferContext: Context;
   previousStatementValue?: Value;
   statementId?: string;
+  expressionCache = new ExpressionCache<Value>();
+  stats: InterpreterStats = initialInterpreterStats();
 
   get externalData() {
     return this.inferContext.externalData;
@@ -24,7 +28,7 @@ export class Realm {
   }
 
   maybeGetTypeAt(node: AST.Node) {
-    return this.inferContext.nodeTypes.get(node);
+    return node.inferredType;
   }
 
   getTypeAt(node: AST.Node) {
@@ -32,6 +36,38 @@ export class Realm {
       this.maybeGetTypeAt(node),
       `Could not find type for ${node.type}`
     );
+  }
+
+  async withPush<T>(wrapper: () => Promise<T>): Promise<T> {
+    const parentExpressionCache = this.expressionCache;
+    this.expressionCache = new ExpressionCache(parentExpressionCache);
+    try {
+      return this.stack.withPush(wrapper);
+    } finally {
+      this.expressionCache = parentExpressionCache;
+    }
+  }
+
+  async withPushCall<T>(wrapper: () => Promise<T>): Promise<T> {
+    const parentExpressionCache = this.expressionCache;
+    this.expressionCache = new ExpressionCache(parentExpressionCache);
+    try {
+      return this.stack.withPushCall(wrapper);
+    } finally {
+      this.expressionCache = parentExpressionCache;
+    }
+  }
+
+  clearCacheForSymbols(symbols: string[]): void {
+    this.expressionCache.clearCacheResultsForSymbols(symbols);
+  }
+
+  clearStats() {
+    Object.assign(this.stats, initialInterpreterStats());
+  }
+
+  incrementStatsCounter(key: keyof InterpreterStats, howMuch = 1) {
+    this.stats[key] += howMuch;
   }
 
   constructor(context: Context) {
@@ -43,7 +79,7 @@ const tableItemsToTable: StackNamespaceJoiner<Value> = (tableItems) => {
   for (const v of tableItems.values()) {
     if (!isColumnLike(v)) throw new Error('expected column-like');
   }
-  return Table.fromMapping(tableItems as Map<string, ColumnLike>);
+  return Table.fromMapping(tableItems as Map<string, ColumnLikeValue>);
 };
 
 const tableToTableItems: StackNamespaceSplitter<Value> = (table) => {

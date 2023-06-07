@@ -1,4 +1,4 @@
-import { useIsEditorReadOnly } from '@decipad/react-contexts';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuItem, TextAndIconButton } from '../../atoms';
@@ -17,7 +17,11 @@ import {
   placeholderOpacity,
   setCssVar,
 } from '../../primitives';
-import { slimBlockWidth, wideBlockWidth } from '../../styles/editor-layout';
+import {
+  hideOnPrint,
+  slimBlockWidth,
+  wideBlockWidth,
+} from '../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 import { MenuList } from '../MenuList/MenuList';
@@ -46,8 +50,8 @@ const tableTitleWrapperStyles = css({
 
 const tableIconSizeStyles = css({
   display: 'grid',
-  width: '16px',
-  height: '16px',
+  width: '24px',
+  height: '24px',
 });
 
 const placeholderStyles = css(p16Medium, {
@@ -74,6 +78,12 @@ type EditableTableCaptionProps = PropsWithChildren<{
   showToggleCollapsedButton?: boolean;
 }>;
 
+export const shouldShowFormulaDrawer = (
+  formulaEditor: any,
+  isCollapsed: boolean,
+  tableFormulaEditors: any[]
+): boolean => !!formulaEditor && !isCollapsed && tableFormulaEditors.length > 0;
+
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
   formulaEditor = true,
@@ -98,13 +108,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
 
   const Icon = icons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
-
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
         <div css={tableTitleWrapperStyles}>
           <div contentEditable={false} css={tableIconSizeStyles}>
-            {useIsEditorReadOnly() ? (
+            {readOnly ? (
               <Icon />
             ) : (
               <IconPopover
@@ -124,6 +133,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             aria-roledescription="table name"
             css={[editableTableCaptionStyles, placeholderStyles]}
             spellCheck={false}
+            contentEditable={!readOnly}
+            data-testid={'table-name-input'}
           >
             {caption}
           </div>
@@ -158,7 +169,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               root
               dropdown
               trigger={
-                <button css={css({ padding: '5px' })}>
+                <button css={css([{ padding: '5px' }, hideOnPrint])}>
                   <TextAndIconButton text="Create chart" iconPosition="left">
                     <icons.Plot />
                   </TextAndIconButton>
@@ -190,9 +201,15 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         </div>
       </div>
 
-      {formulaEditor && !isCollapsed && tableFormulaEditors.length > 0 && (
+      {shouldShowFormulaDrawer(
+        formulaEditor,
+        !!isCollapsed,
+        tableFormulaEditors
+      ) && (
         <div css={hideFormulas ? { display: 'none' } : { display: 'block' }}>
-          <FormulasDrawer>{tableFormulaEditors}</FormulasDrawer>
+          <FormulasDrawer readOnly={readOnly}>
+            {tableFormulaEditors}
+          </FormulasDrawer>
         </div>
       )}
     </div>

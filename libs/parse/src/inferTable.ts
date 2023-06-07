@@ -1,10 +1,18 @@
-import type { Computer, Result, SerializedType } from '@decipad/computer';
+import {
+  Computer,
+  Result,
+  SerializedType,
+  memoizedColumnResultGenerator,
+  cleanDate,
+} from '@decipad/computer';
 import { varNamify } from '@decipad/utils';
+import { slice } from '@decipad/generator-utils';
 import { columnNameFromIndex } from './columnNameFromIndex';
 import { inferColumn } from './inferColumn';
 import { parseDate } from './parseDate';
 import { Sheet, SpreadsheetColumn, InferTableOptions } from './types';
-import { fastNumber } from './fastNumber';
+import { parseBoolean } from './inferBoolean';
+import { fasterNumber } from './fasterNumber';
 
 interface WithColumnNamesResult {
   columnNames: string[];
@@ -29,40 +37,64 @@ const withColumnNames = (
   };
 };
 
-function toValue(
+const columnToValue = async function* columnToValue(
+  type: SerializedType,
+  value: SpreadsheetColumn
+): AsyncGenerator<Result.OneResult> {
+  for (const elem of value) {
+    switch (type?.kind) {
+      case 'number':
+        yield fasterNumber(elem as string | number);
+        break;
+      case 'date': {
+        const parsed = parseDate(elem as string, type.date);
+        if (!parsed) {
+          yield undefined;
+        } else {
+          // eslint-disable-next-line no-await-in-loop
+          yield cleanDate(parsed.date, type.date);
+        }
+        break;
+      }
+      case 'string':
+        yield (elem as string) ?? '';
+        break;
+      case 'boolean':
+        yield parseBoolean(elem as string);
+        break;
+      default:
+        yield elem.toString();
+    }
+  }
+};
+
+const tableToValue = (
   columnTypes: SerializedType[],
   columnValues: SpreadsheetColumn[]
-): Result.OneResult[][] {
-  return columnValues.map((col, colIndex) => {
-    const type = columnTypes[colIndex];
-    return col.map((elem) => {
-      switch (type?.kind) {
-        case 'number':
-          return fastNumber(elem as number | string);
-        case 'date':
-          return BigInt(parseDate(elem as string)?.date.getTime() ?? 0);
-        case 'string':
-          return (elem as string) ?? '';
-        default:
-          return elem.toString();
-      }
-    });
-  });
-}
+): Result.Result<'table'>['value'] => {
+  return columnValues.map((col, colIndex) =>
+    memoizedColumnResultGenerator((start = 0, end = Infinity) =>
+      slice(columnToValue(columnTypes[colIndex], col), start, end)
+    )
+  );
+};
 
-export const inferTable = (
+export const inferTable = async (
   computer: Computer,
   data: Sheet,
   options: InferTableOptions
-): Result.Result<'table'> => {
+): Promise<Result.Result<'table'>> => {
   const { columnNames, columnValues } = withColumnNames(data, options);
-  const columnTypes = columnValues.map(
-    (col, colIndex): SerializedType =>
-      (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
-      inferColumn(computer, col, {
-        doNotTryExpressionNumbersParse: options.doNotTryExpressionNumbersParse,
-        userType: options.columnTypeCoercions?.[colIndex],
-      })
+  const columnTypes = await Promise.all(
+    columnValues.map(
+      async (col, colIndex): Promise<SerializedType> =>
+        (options.columnTypeCoercions?.[colIndex] as SerializedType) ??
+        inferColumn(computer, col, {
+          doNotTryExpressionNumbersParse:
+            options.doNotTryExpressionNumbersParse,
+          userType: options.columnTypeCoercions?.[colIndex],
+        })
+    )
   );
 
   return {
@@ -72,6 +104,6 @@ export const inferTable = (
       columnNames,
       indexName: columnNames[0],
     },
-    value: toValue(columnTypes, columnValues),
+    value: tableToValue(columnTypes, columnValues),
   };
 };

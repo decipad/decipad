@@ -1,5 +1,5 @@
 // eslint-disable-next-line no-restricted-imports
-import Fraction, { F, isFractionLike, pow } from '../../fraction/src';
+import Fraction, { F, isFractionLike } from '../../fraction/src';
 import {
   DeciNumberInput,
   DeciNumberInputWithNumerator,
@@ -26,7 +26,7 @@ const isSameInfinite = (a: InfiniteNumber, b: InfiniteNumber): boolean => {
   return a.s === b.s;
 };
 
-const isZero = (n: DeciNumber): boolean => isFinite(n) && n.n === 0n;
+const isZero = (n: DeciNumber | Fraction): boolean => isFinite(n) && n.n === 0n;
 
 const binOp = <B>(
   a: DeciNumber,
@@ -86,6 +86,25 @@ export const fromNumber = (
   throw new Error(`Could not convert ${n} of type ${typeof n} to number`);
 };
 
+export const pow = (a: DeciNumber, b: DeciNumber): Fraction => {
+  const result = N(
+    Fraction.prototype.pow.call(
+      a as unknown as Fraction,
+      b as unknown as Fraction
+    )
+  );
+  if (result == null || isZero(result)) {
+    const resultNumber = a.valueOf() ** b.valueOf();
+    if (Number.isNaN(resultNumber)) {
+      throw new TypeError(
+        `**: result of raising to ${b.toString()} is not rational`
+      );
+    }
+    return N(resultNumber) as unknown as Fraction;
+  }
+  return result as unknown as Fraction;
+};
+
 export const N = fromNumber;
 
 export class DeciNumber {
@@ -100,65 +119,63 @@ export class DeciNumber {
     if (f == null) {
       return;
     }
-    if (
-      typeof f === 'string' ||
-      typeof f === 'bigint' ||
-      typeof f === 'number'
-    ) {
-      if (typeof f === 'number') {
-        if (Number.isNaN(f)) {
-          return;
-        }
-        if (!Number.isFinite(f)) {
-          this.s = BigInt(Math.sign(f));
-          this.infinite = true;
-          return;
-        }
+    const tof = typeof f;
+    if (tof === 'number') {
+      if (Number.isNaN(f)) {
+        return;
       }
-      const n = F(f);
+      if (!Number.isFinite(f)) {
+        this.s = BigInt(Math.sign(f as number));
+        this.infinite = true;
+        return;
+      }
+    }
+    if (tof === 'number' || tof === 'string' || tof === 'bigint') {
+      const n = F(f as number | string | bigint);
       this.n = n.n;
       this.d = n.d;
       this.s = n.s;
       return;
     }
-    if (f.d == null && f.n == null && !f.infinite) {
+    const ff = f as UndefinableOrInfiniteOrFractionLike;
+    if (ff.d == null && ff.n == null && !ff.infinite) {
       return;
     }
-    if (typeof f.n === 'number' && !Number.isFinite(f.n)) {
-      if (Number.isNaN(f.n)) {
+    if (typeof ff.n === 'number' && !Number.isFinite(ff.n)) {
+      if (Number.isNaN(ff.n)) {
         return;
       }
-      if (Number.isFinite(f.d)) {
+      if (Number.isFinite(ff.d)) {
         this.infinite = true;
-        this.s = f.s != null ? BigInt(f.s) : 1n;
+        this.s = ff.s != null ? BigInt(ff.s) : 1n;
       }
       return;
     }
-    if (typeof f.d === 'number' && !Number.isFinite(f.d)) {
+    if (typeof ff.d === 'number' && !Number.isFinite(ff.d)) {
       this.n = 0n;
       this.d = 1n;
-      this.s = BigInt(Math.sign(Number(f.n)) * Math.sign(Number(f.d)));
+      this.s = BigInt(Math.sign(Number(ff.n)) * Math.sign(Number(ff.d)));
       return;
     }
 
-    if (!f.d) {
-      if (f.n) {
+    if (!ff.d) {
+      if (ff.n) {
         this.infinite = true;
-        this.s = BigInt(Math.sign(Number(f.n)) * Math.sign(Number(f.d)));
+        this.s = BigInt(Math.sign(Number(ff.n)) * Math.sign(Number(ff.d)));
         return;
-      } else if (!f.infinite) {
+      } else if (!ff.infinite) {
         return;
       }
     }
 
-    if (isFractionLike(f)) {
-      const fraction = F(f);
+    if (isFractionLike(ff)) {
+      const fraction = F(ff);
       this.n = fraction.n;
       this.d = fraction.d;
       this.s = fraction.s;
     } else {
-      this.s = BigInt(Number(f.s ?? 1));
-      this.infinite = !!f.infinite;
+      this.s = BigInt(Number(ff.s ?? 1));
+      this.infinite = !!ff.infinite;
     }
   }
 
@@ -231,10 +248,6 @@ export class DeciNumber {
     return binOp(this, d, Fraction.prototype.div);
   }
 
-  private fractionPow(n: Fraction): Fraction {
-    return pow(this as unknown as Fraction, n);
-  }
-
   private excelLikeRound(n?: number) {
     const nr = n || 0;
     const powPart = F(10).pow(F(nr));
@@ -242,8 +255,25 @@ export class DeciNumber {
     return Fraction.prototype.round.call(roundResult, 0).div(powPart);
   }
 
+  private internalPow(b: DeciNumber) {
+    const result = Fraction.prototype.pow.call(
+      this as unknown as Fraction,
+      b as unknown as Fraction
+    );
+    if (result == null || isZero(result)) {
+      const resultNumber = this.valueOf() ** b.valueOf();
+      if (Number.isNaN(resultNumber)) {
+        throw new TypeError(
+          `**: result of raising to ${b.toString()} is not rational`
+        );
+      }
+      return N(resultNumber) as unknown as Fraction;
+    }
+    return result as unknown as Fraction;
+  }
+
   pow(n: DeciNumber): DeciNumber {
-    return binOp(this, n, DeciNumber.prototype.fractionPow);
+    return binOp(this, n, DeciNumber.prototype.internalPow);
   }
 
   gcd(n: DeciNumber): DeciNumber {
@@ -329,7 +359,7 @@ export class DeciNumber {
 
   toString(decimalPlaces?: number): string {
     if (isUndefined(this)) {
-      return '?';
+      return UNKNOWN_ASSTRING;
     }
     if (isInfinite(this)) {
       return `${this.s < 0 ? '-' : ''}∞`;
@@ -382,3 +412,4 @@ export const UNDEFINED = N(undefined);
 export const ZERO = N(0);
 export const ONE = N(1);
 export const TWO = N(2);
+export const UNKNOWN_ASSTRING = '?';

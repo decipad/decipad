@@ -1,4 +1,4 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { useParams } from 'react-router-dom';
@@ -7,6 +7,8 @@ import { Plus } from '../../icons';
 import { SearchBar } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { dashboard, notebookList } from '../../styles';
+
+const ROUTES_WHITELIST = ['', 'edit', 'members'];
 
 type DashboardTopbarProps = {
   readonly onCreateNotebook?: () => void;
@@ -20,13 +22,17 @@ export const DashboardTopbar = ({
   onPointerEnter,
 }: DashboardTopbarProps): ReturnType<React.FC> => {
   const { '*': maybeWorkspaceFolder } = useParams();
-  const displaySearchBoxBorder =
-    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
+  const isRouteAllowed =
+    maybeWorkspaceFolder != null &&
+    ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
+  const displaySearchBoxBorder = isRouteAllowed;
+
   return (
     <div
       css={css({
         [smallScreenQuery]: {
           backgroundColor: cssVar('highlightColor'),
+          display: 'none',
         },
       })}
     >
@@ -87,9 +93,6 @@ const dashboardTopbarWrapperStyles = css({
   flexWrap: 'wrap-reverse',
   rowGap: '32px',
   [smallScreenQuery]: {
-    borderTop: `1px solid ${cssVar('borderColor')}`,
-    borderTopLeftRadius: '20px',
-    borderTopRightRadius: '20px',
     backgroundColor: cssVar('backgroundColor'),
   },
 });

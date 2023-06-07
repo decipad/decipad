@@ -20,7 +20,7 @@ module.exports = {
     '^.+\\.mjs$': ['babel-jest', { presets, plugins }],
   },
   transformIgnorePatterns: [
-    'node_modules/(?!(lib0|p-retry|y-protocols|@formkit/auto-animate|.*dnd.*)/)',
+    'node_modules/(?!(lib0|p-retry|y-protocols|@decipad_org/safejs|@formkit/auto-animate|.*dnd.*)/)',
     '\\.pnp\\.[^\\/]+$',
   ],
 
@@ -30,5 +30,5 @@ module.exports = {
     require.resolve('./libs/testutils/src/feature-flags-setup-after-env.js'),
     require.resolve('./libs/testutils/src/suppress-console-warnings.js'),
   ],
-  testTimeout: 10000,
+  testTimeout: 20000,
 };

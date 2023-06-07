@@ -7,6 +7,7 @@ import {
   ELEMENT_PLOT,
   EmptyText,
   PlainText,
+  IntegrationTypes,
 } from '.';
 import {
   ELEMENT_CAPTION,
@@ -14,8 +15,14 @@ import {
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
+  ELEMENT_JS_BLOCK,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
+  ELEMENT_LIVE_QUERY,
+  ELEMENT_LIVE_QUERY_QUERY,
+  ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
@@ -29,10 +36,47 @@ export type { TableElement };
 
 export type ImportElementSource =
   | 'decipad'
+  | 'codeconnection'
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow';
+  | 'arrow'
+  | 'sqlite'
+  | 'postgresql'
+  | 'mysql'
+  | 'oracledb'
+  | 'cockroachdb'
+  | 'redshift'
+  | 'mssql'
+  | 'mariadb';
+
+export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
+  decipad: '',
+  codeconnection: 'Code',
+  gsheets: '',
+  csv: '',
+  json: '',
+  arrow: '',
+  sqlite: '',
+  postgresql: '',
+  mysql: '',
+  oracledb: '',
+  cockroachdb: '',
+  redshift: '',
+  mssql: '',
+  mariadb: '',
+};
+
+export interface JavaScriptBlock extends BaseElement {
+  type: typeof ELEMENT_JS_BLOCK;
+  varName: string;
+  /** The actual JS code */
+  code: string;
+  /** Base 64 stringified result to reduce size */
+  codeResult: string;
+  children: [PlainText];
+}
+
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
@@ -41,12 +85,17 @@ export interface ImportElement extends BaseElement {
   children: [EmptyText];
 }
 
+// Live Connection
+
 export interface LiveConnectionVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
   children: [PlainText];
 }
 
-// live connection
+export interface LiveDataSetVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET_VARIABLE_NAME;
+  children: [PlainText];
+}
 
 export type ColIndex = number;
 export interface LiveConnectionElement extends BaseElement {
@@ -57,7 +106,49 @@ export interface LiveConnectionElement extends BaseElement {
   externalDataSourceId?: string;
   isFirstRowHeaderRow: boolean;
   columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
   children: [LiveConnectionVarNameElement];
+}
+
+export interface LiveDataSetElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET;
+  url: string;
+  proxy?: string;
+  source?: ImportElementSource;
+  externalDataSourceId?: string;
+  isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
+  children: [LiveDataSetVarNameElement, LiveQueryElement];
+  hideLiveQueryResults?: boolean;
+}
+
+export interface LiveDataSetQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
+// Live Query
+
+export interface LiveQueryVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
+  children: [PlainText];
+  isHidden?: boolean;
+}
+
+export interface LiveQueryQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY_QUERY;
+  children: [PlainText];
+  isHidden?: boolean;
+}
+
+export interface LiveQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_QUERY;
+  connectionBlockId?: string;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  children: [LiveQueryVarNameElement, LiveQueryQueryElement];
 }
 
 // legacy FetchElement
@@ -94,6 +185,7 @@ export interface PlotElement extends BaseElement {
   colorColumnName: string;
   thetaColumnName: string;
   children: [EmptyText];
+  y2ColumnName: string;
 }
 export interface DeprecatedInputElement extends BaseElement {
   type: typeof DEPRECATED_ELEMENT_INPUT;
@@ -209,9 +301,13 @@ export type InteractiveElement =
   | FetchElement
   | ImportElement
   | LiveConnectionElement
+  | LiveDataSetElement
   | PlotElement
   | DisplayElement
   | DeprecatedInputElement
-  | VariableDefinitionElement;
+  | VariableDefinitionElement
+  | LiveQueryElement
+  | JavaScriptBlock
+  | IntegrationTypes.IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

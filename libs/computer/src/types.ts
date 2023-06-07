@@ -1,14 +1,17 @@
 import type { AST, Parser, Result } from '@decipad/language';
 import type { AnyMapping } from '@decipad/utils';
+import type { BehaviorSubject } from 'rxjs';
 import type { VisibleVariables } from './computer/getVisibleVariables';
 
-export interface IdentifiedBlock {
+export type IdentifiedBlock = {
   type: 'identified-block';
   id: string;
   block: AST.Block;
   definesVariable?: string;
   definesTableColumn?: [string, string];
-}
+  isArtificial?: boolean;
+  artificiallyDerivedFrom?: string;
+};
 
 /** A parse error */
 type BaseParseError = {
@@ -40,6 +43,7 @@ export interface IdentifiedResult {
   type: 'computer-result';
   id: string;
   result: Result.Result;
+  epoch: bigint;
   visibleVariables?: VisibleVariables;
   /** What names were retrieved while evaluating this result? */
   usedNames?: (readonly [string, string])[];
@@ -50,10 +54,6 @@ export interface IdentifiedResult {
 export type ProgramBlock = IdentifiedBlock | IdentifiedError;
 export type Program = ProgramBlock[];
 
-export interface UserParseError {
-  elementId: string;
-  error: Parser.ParserError | string;
-}
 export interface ComputeRequest {
   program: Program;
 }
@@ -74,3 +74,5 @@ export interface NotebookResults {
   };
   readonly indexLabels: ReadonlyMap<string, ReadonlyArray<string>>;
 }
+
+export type NotebookResultStream = BehaviorSubject<NotebookResults>;

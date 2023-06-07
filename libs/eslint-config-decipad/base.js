@@ -1,6 +1,8 @@
 const {
   defaults: { testMatch },
+  // eslint-disable-next-line import/no-extraneous-dependencies
 } = require('jest-config');
+
 const testFiles = [...testMatch, '**/*{{t,T}est,{s,S}pec}*.{js,jsx,ts,tsx}'];
 
 module.exports = {
@@ -22,6 +24,7 @@ module.exports = {
     'plugin:prettier/recommended',
   ],
   rules: {
+    'require-await': 'off',
     'import/prefer-default-export': 'off',
     'import/extensions': [
       'error',
@@ -61,6 +64,19 @@ module.exports = {
           {
             name: 'fraction.js',
             message: 'Use @decipad/number instead of fraction.js',
+          },
+          {
+            name: 'fast-deep-equal',
+            message: 'Use {deepequal} from @decipad/utils instead of dequal',
+          },
+          {
+            name: 'immer',
+            message: 'Use {produce} from @decipad/utils instead of immer',
+          },
+          {
+            name: 'lodash',
+            message:
+              'Use @decipad/utils or specific lodash functions like lodash.maxby',
           },
         ],
       },

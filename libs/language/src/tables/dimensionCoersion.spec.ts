@@ -3,37 +3,6 @@ import { typeSnapshotSerializer } from '../testUtils';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
-it('non-indexed columns must have sizes consistent with the table', async () => {
-  expect(
-    await testGrowTable({ startingColumns: ['A = 1'], newColumn: '[1, 2]' })
-  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
-
-  expect(
-    await testGrowTable({ startingColumns: ['A = [1]'], newColumn: '[1, 2]' })
-  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
-
-  expect(
-    await testGrowTable({
-      startingColumns: ['A = [1, 2]'],
-      newColumn: '[1, 2]',
-    })
-  ).toMatchInlineSnapshot(`
-    Object {
-      "type": table<A = number, NewCol = number>,
-      "value": Array [
-        Array [
-          DeciNumber(1),
-          DeciNumber(2),
-        ],
-        Array [
-          DeciNumber(1),
-          DeciNumber(2),
-        ],
-      ],
-    }
-  `);
-});
-
 it('single items (non-col) are expanded to fit the currently known table size', async () => {
   expect(
     await testGrowTable({ startingColumns: ['A = [1, 2]'], newColumn: '1' })
@@ -59,7 +28,7 @@ it('accepts multi-d non-indexed columns as having the tables dimension on top', 
     await testGrowTable({ startingColumns: ['A = [[1], [2]]'], newColumn: '1' })
   ).toMatchInlineSnapshot(`
     Object {
-      "type": table<A = column<number>, NewCol = number>,
+      "type": table<A = column<number, indexed by Table>, NewCol = number>,
       "value": Array [
         Array [
           Array [
@@ -178,15 +147,6 @@ it('juggles dimensions so the tables dimension is on top (3)', async () => {
   `);
 });
 
-it('juggles dimensions so the tables dimension is on top (4)', async () => {
-  expect(
-    await testGrowTable({
-      startingColumns: ['X = [1, 2, 3]'],
-      newColumn: 'OtherTable.Nums',
-    })
-  ).toMatchInlineSnapshot(`"Error: Inconsistent table column sizes"`);
-});
-
 it('usage of previous() does not affect length rules', async () => {
   expect(
     await testGrowTable({
@@ -267,7 +227,7 @@ async function testGrowTable({
       NewCol = ${newColumn}
     }
   `;
-  const resultAllInOneTable = await runCode(codeAllInOneExpression, {}).catch(
+  const resultAllInOneTable = await runCode(codeAllInOneExpression).catch(
     String
   );
 
@@ -280,7 +240,7 @@ async function testGrowTable({
     Table.NewCol = ${newColumn}
     Table
   `;
-  const resultAddingOneColumn = await runCode(codeAddingOneColumn, {}).catch(
+  const resultAddingOneColumn = await runCode(codeAddingOneColumn).catch(
     String
   );
   expect(resultAddingOneColumn).toEqual(resultAllInOneTable);
@@ -293,7 +253,7 @@ async function testGrowTable({
     Table.NewCol = ${newColumn}
     Table
   `;
-  const resultColByCol = await runCode(codeColByCol, {}).catch(String);
+  const resultColByCol = await runCode(codeColByCol).catch(String);
   expect(resultColByCol).toEqual(resultAllInOneTable);
 
   return resultAllInOneTable;

@@ -1,33 +1,30 @@
 import {
   getChildren,
   getNodeString,
-  hasNode,
   insertText,
   isElement,
-  setSelection,
   TNodeEntry,
 } from '@udecode/plate';
-import { createNormalizerPlugin } from '@decipad/editor-plugins';
+import {
+  createNormalizerPlugin,
+  NormalizerReturnValue,
+} from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE,
   ELEMENT_TD,
-  ELEMENT_TH,
   ELEMENT_TR,
   MyEditor,
   MyNodeEntry,
-  TableCellElement,
   TableElement,
   TableHeaderElement,
   TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
-import { enumerate, getDefined } from '@decipad/utils';
-import { nanoid } from 'nanoid';
+import { enumerate, dequal } from '@decipad/utils';
 import { NodeEntry } from 'slate';
 import { Computer } from '@decipad/computer';
-import { dequal } from 'dequal';
 import { parseSeriesStart, seriesIterator } from '@decipad/parse';
-import { insertNodes } from '@decipad/editor-utils';
+import { setSelection } from '@decipad/editor-utils';
 
 const tableIsSquare = ({
   children: [, headerRow, ...dataRows],
@@ -35,24 +32,10 @@ const tableIsSquare = ({
   headerRow?.children?.length > 0 &&
   dataRows.every((tr) => tr.children?.length === headerRow.children?.length);
 
-const getBlankCell = (isHeader: boolean) => {
-  const id = nanoid();
-  const children = [{ text: '' }];
-
-  return isHeader
-    ? ({
-        id,
-        type: ELEMENT_TH,
-        children,
-        cellType: { kind: 'string' },
-      } as TableHeaderElement)
-    : ({ id, type: ELEMENT_TD, children } as TableCellElement);
-};
-
 const normalizeFormulaColumns = (
   editor: MyEditor,
   [table, tablePath]: TNodeEntry<TableElement>
-) => {
+): NormalizerReturnValue => {
   const [, headerRow] = table.children;
   if (!tableIsSquare(table)) return false;
 
@@ -67,27 +50,6 @@ const normalizeFormulaColumns = (
     return false;
   }
 
-  // Prevent formula columns from being the first column
-  if (formulaColIndices[0] === 0) {
-    let didTransform = false;
-    for (const [rowIndex, row] of enumerate(table.children)) {
-      if (row.type !== ELEMENT_TR) {
-        continue;
-      }
-
-      const newCellPath = [...tablePath, rowIndex, 0];
-
-      if (hasNode(editor, newCellPath)) {
-        const newCell = getBlankCell(row.children[0].type === ELEMENT_TH);
-
-        insertNodes(editor, [newCell], { at: newCellPath });
-        didTransform = true;
-      }
-    }
-
-    if (didTransform) return true;
-  }
-
   // Empty formula cells. They must have no text (results come from off-document)
   for (const [rowIndex, row] of enumerate(table.children)) {
     if (row.type !== ELEMENT_TR) {
@@ -98,11 +60,10 @@ const normalizeFormulaColumns = (
     for (const cellIndex of formulaColIndices) {
       const cell = row.children[cellIndex];
 
-      if (cell.type === ELEMENT_TD && getNodeString(cell) !== '') {
+      if (cell.type === ELEMENT_TD && getNodeString(cell).length > 0) {
         const tdPath = [...tablePath, rowIndex, cellIndex];
 
-        insertText(editor, '', { at: tdPath });
-        return true;
+        return () => insertText(editor, '', { at: tdPath });
       }
     }
   }
@@ -111,12 +72,11 @@ const normalizeFormulaColumns = (
 };
 
 const normalizeSeriesColumn = (
-  computer: Computer,
   editor: MyEditor,
   tableEntry: TNodeEntry<TableElement>,
   [th]: NodeEntry<TableHeaderElement>,
   columnIndex: number
-): boolean => {
+): NormalizerReturnValue => {
   if (th.cellType.kind !== 'series') {
     return false;
   }
@@ -135,22 +95,16 @@ const normalizeSeriesColumn = (
     th.cellType.seriesType,
     firstCellContent
   );
-  const cellId = firstCell[0].id;
+
   if (error) {
-    computer.imperativelySetParseError(cellId, { elementId: cellId, error });
+    // Error is in computer.
     return false;
-  }
-  // no parse error
-  if (computer.hasImperativelySetParseError(cellId)) {
-    computer.imperativelyUnsetParseError(cellId);
   }
 
   // now we need to ensure all the remaining cells have the expected from the next in the series
-  const series = seriesIterator(
-    type,
-    getDefined(granularity),
-    firstCellContent
-  );
+  const series = seriesIterator(type, granularity, firstCellContent)[
+    Symbol.iterator
+  ]();
   for (const row of restRows) {
     const cell = getChildren(row)[columnIndex];
     if (cell) {
@@ -158,12 +112,13 @@ const normalizeSeriesColumn = (
       const existingText = getNodeString(cellEl).trim();
       const expectedText = series.next().value;
       if (existingText !== expectedText) {
-        const selectionBefore = editor.selection;
-        insertText(editor, expectedText, { at: cellPath });
-        if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
-          setSelection(editor, selectionBefore);
-        }
-        return true;
+        return () => {
+          const selectionBefore = editor.selection;
+          insertText(editor, expectedText, { at: cellPath });
+          if (selectionBefore && !dequal(selectionBefore, editor.selection)) {
+            setSelection(editor, selectionBefore);
+          }
+        };
       }
     }
   }
@@ -171,24 +126,23 @@ const normalizeSeriesColumn = (
 };
 
 const normalizeSeriesColumns = (
-  computer: Computer,
   editor: MyEditor,
   tableEntry: TNodeEntry<TableElement>
-) => {
+): NormalizerReturnValue => {
   const [, _ths] = getChildren(tableEntry); // second element of a table is a header table row
   const ths = _ths as NodeEntry<TableHeaderRowElement>;
   for (const [index, th] of enumerate(getChildren(ths))) {
-    if (normalizeSeriesColumn(computer, editor, tableEntry, th, index)) {
-      return true;
+    const normalize = normalizeSeriesColumn(editor, tableEntry, th, index);
+    if (normalize) {
+      return normalize;
     }
   }
   return false;
 };
 
 export const normalizeTableFormulaAndSeries =
-  (computer: Computer) =>
   (editor: MyEditor) =>
-  (entry: MyNodeEntry): boolean => {
+  (entry: MyNodeEntry): NormalizerReturnValue => {
     const [node, path] = entry;
     if (!isElement(node) || node.type !== ELEMENT_TABLE) {
       return false;
@@ -196,16 +150,16 @@ export const normalizeTableFormulaAndSeries =
     if (node.type === ELEMENT_TABLE) {
       return (
         normalizeFormulaColumns(editor, [node, path]) ||
-        normalizeSeriesColumns(computer, editor, [node, path])
+        normalizeSeriesColumns(editor, [node, path])
       );
     }
     return false;
   };
 
 export const createNormalizeTableFormulaAndSeriesCellsPlugin = (
-  computer: Computer
+  _computer: Computer
 ) =>
   createNormalizerPlugin({
     name: 'NORMALIZE_TABLE_FORMULA_AND_SERIES_CELLS_PLUGIN',
-    plugin: normalizeTableFormulaAndSeries(computer),
+    plugin: normalizeTableFormulaAndSeries,
   });

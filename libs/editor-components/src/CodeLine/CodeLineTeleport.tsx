@@ -4,6 +4,7 @@ import { noop } from 'lodash';
 import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
 import { ShadowCalcPortal } from '@decipad/react-contexts';
 import { CodeLineFloat, CodeLinePlaceholder } from '@decipad/ui';
+import { BlockErrorBoundary } from '../BlockErrorBoundary';
 
 export const DISMISS_KEYS = ['Escape', 'Enter'];
 
@@ -69,7 +70,9 @@ export const CodeLineTeleport: React.FC<
   }
 
   const editable = (
-    <CodeLineFloat offsetTop={codeLine.offsetY}>{children}</CodeLineFloat>
+    <BlockErrorBoundary>
+      <CodeLineFloat offsetTop={codeLine.offsetY}>{children}</CodeLineFloat>
+    </BlockErrorBoundary>
   );
 
   return (

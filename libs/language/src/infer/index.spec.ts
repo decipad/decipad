@@ -1,7 +1,6 @@
-import { dequal } from 'dequal';
-
+import { dequal, getDefined, produce } from '@decipad/utils';
 import { ONE } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
+import omit from 'lodash.omit';
 import {
   AST,
   inferBlock,
@@ -14,7 +13,7 @@ import {
   objectToTableType,
   typeSnapshotSerializer,
 } from '../testUtils';
-import { buildType as t, InferError } from '../type';
+import { buildType as t, InferError, Type } from '../type';
 import {
   as,
   assign,
@@ -44,27 +43,58 @@ const degC: Unit = {
 };
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
+const makeColumn = ({
+  tableName,
+  cellType,
+  atParentIndex,
+}: {
+  tableName: string;
+  cellType: Type;
+  atParentIndex?: number;
+}): Type => {
+  return t.column(
+    produce(cellType, (ct) => {
+      ct.indexedBy = tableName;
+    }),
+    tableName,
+    atParentIndex
+  );
+};
+
+const makeTable = ({
+  tableName,
+  columnTypes,
+  columnNames,
+}: {
+  tableName: string;
+  columnTypes: Type[];
+  columnNames: string[];
+}): Type => {
+  return t.table({
+    indexName: tableName,
+    delegatesIndexTo: tableName,
+    columnNames,
+    columnTypes: columnTypes.map(
+      produce((type) => {
+        type.indexedBy = tableName;
+      })
+    ),
+  });
+};
+
 afterEach(() => {
-  nilCtx.nodeTypes = new Map();
   const newContext = makeContext();
   if (!dequal(nilCtx, newContext)) {
     newContext.previous = nilCtx.previous;
-    if (!dequal(nilCtx, newContext)) {
-      // Restore to avoid failing further stillEmpty checks
-      nilCtx = makeContext();
-      throw new Error('sanity check failed: nilCtx was modified');
-    }
   }
   nilCtx = makeContext();
 });
 
 it('infers literals', async () => {
-  expect(inferExpression(nilCtx, l(1.1))).toEqual(t.number());
-  expect(inferExpression(nilCtx, l(1))).toEqual(t.number());
-
-  expect(inferExpression(nilCtx, l('one'))).toEqual(t.string());
-
-  expect(inferExpression(nilCtx, l(true))).toEqual(t.boolean());
+  expect(await inferExpression(nilCtx, l(1.1))).toEqual(t.number());
+  expect(await inferExpression(nilCtx, l(1))).toEqual(t.number());
+  expect(await inferExpression(nilCtx, l('one'))).toEqual(t.string());
+  expect(await inferExpression(nilCtx, l(true))).toEqual(t.boolean());
 });
 
 describe('variables', () => {
@@ -76,68 +106,74 @@ describe('variables', () => {
     );
 
     expect(
-      inferProgram([reassigning]).stack.get('Reassigned')?.errorCause
+      await (await inferProgram([reassigning])).stack.get('Reassigned')
+        ?.errorCause
     ).not.toBeNull();
   });
 });
 
 describe('ranges', () => {
   it('infers ranges', async () => {
-    expect(inferExpression(nilCtx, range(1, 2))).toEqual(t.range(t.number()));
+    expect(await inferExpression(nilCtx, range(1, 2))).toEqual(
+      t.range(t.number())
+    );
 
     expect(
-      inferExpression(nilCtx, range(false, true)).errorCause
+      (await inferExpression(nilCtx, range(false, true))).errorCause
     ).toBeDefined();
     expect(
-      inferExpression(nilCtx, range(range(1, 2), range(3, 4))).errorCause
+      (await inferExpression(nilCtx, range(range(1, 2), range(3, 4))))
+        .errorCause
     ).toBeDefined();
     expect(
-      inferExpression(nilCtx, range('string', 'string2')).errorCause
+      (await inferExpression(nilCtx, range('string', 'string2'))).errorCause
     ).toBeDefined();
   });
 
   it('infers ranges of dates', async () => {
     const r = range(date('2030-01', 'month'), date('2031-11', 'month'));
-    expect(inferExpression(nilCtx, r)).toEqual(t.range(t.date('month')));
+    expect(await inferExpression(nilCtx, r)).toEqual(t.range(t.date('month')));
 
     expect(
-      inferExpression(nilCtx, c('contains', r, date('2020-01', 'month')))
+      await inferExpression(nilCtx, c('contains', r, date('2020-01', 'month')))
     ).toEqual(t.boolean());
   });
 
   it('infers range functions', async () => {
-    expect(inferExpression(nilCtx, c('contains', range(1, 10), l(1)))).toEqual(
-      t.boolean()
-    );
     expect(
-      inferExpression(nilCtx, c('contains', l(1), l(1))).errorCause
+      await inferExpression(nilCtx, c('contains', range(1, 10), l(1)))
+    ).toEqual(t.boolean());
+    expect(
+      (await inferExpression(nilCtx, c('contains', l(1), l(1)))).errorCause
     ).not.toBeNull();
   });
 });
 
 describe('dates', () => {
   it('infers dates', async () => {
-    expect(inferExpression(nilCtx, date('2020-01', 'month'))).toEqual(
+    expect(await inferExpression(nilCtx, date('2020-01', 'month'))).toEqual(
       t.date('month')
     );
 
-    expect(inferExpression(nilCtx, date('2020-01-15', 'day'))).toEqual(
+    expect(await inferExpression(nilCtx, date('2020-01-15', 'day'))).toEqual(
       t.date('day')
     );
   });
 
   it('infers date fns', async () => {
     expect(
-      inferExpression(
+      await inferExpression(
         nilCtx,
         c('==', date('2020-01', 'month'), date('2020-01', 'month'))
       )
     ).toEqual(t.boolean());
 
     expect(
-      inferExpression(
-        nilCtx,
-        c('==', date('2020-01-01', 'day'), date('2020-01', 'month'))
+      (
+        await inferExpression(
+          nilCtx,
+          c('==', date('2020-01-01', 'day'), date('2020-01', 'month'))
+        )
       ).errorCause
     ).not.toBeNull();
   });
@@ -145,28 +181,28 @@ describe('dates', () => {
 
 describe('columns', () => {
   it('infers columns', async () => {
-    expect(inferExpression(nilCtx, col(1, 2, 3))).toEqual(
-      t.column(t.number(), 3)
+    expect(await inferExpression(nilCtx, col(1, 2, 3))).toEqual(
+      t.column(t.number())
     );
 
-    expect(inferExpression(nilCtx, col(c('+', l(1), l(1))))).toEqual(
-      t.column(t.number(), 1)
+    expect(await inferExpression(nilCtx, col(c('+', l(1), l(1))))).toEqual(
+      t.column(t.number())
     );
 
     const mixedCol = col(l(1), l('hi'));
-    expect(inferExpression(nilCtx, mixedCol)).toMatchObject({
+    expect(await inferExpression(nilCtx, mixedCol)).toMatchObject({
       errorCause: InferError.expectedButGot(t.number(), t.string()),
     });
 
     const emptyCol = col();
-    expect(inferExpression(nilCtx, emptyCol)).toMatchObject({
+    expect(await inferExpression(nilCtx, emptyCol)).toMatchObject({
       errorCause: InferError.unexpectedEmptyColumn(),
     });
   });
 
   it('does not mangle units', async () => {
     expect(
-      inferExpression(
+      await inferExpression(
         nilCtx,
         col(c('*', l(1), r('centimeter')), c('*', l(1), r('ft')))
       )
@@ -176,25 +212,25 @@ describe('columns', () => {
   });
 
   it('column-ness is infectious', async () => {
-    expect(inferExpression(nilCtx, c('+', col(1, 2, 3), l(1)))).toEqual(
-      t.column(t.number(), 3)
+    expect(await inferExpression(nilCtx, c('+', col(1, 2, 3), l(1)))).toEqual(
+      t.column(t.number())
     );
-    expect(inferExpression(nilCtx, c('+', l(1), col(1, 2, 3)))).toEqual(
-      t.column(t.number(), 3)
+    expect(await inferExpression(nilCtx, c('+', l(1), col(1, 2, 3)))).toEqual(
+      t.column(t.number())
     );
   });
 
   it('infers columns of dates', async () => {
     expect(
-      inferExpression(
+      await inferExpression(
         nilCtx,
         col(date('2020-01', 'month'), date('2020-02', 'month'))
       )
-    ).toEqual(t.column(t.date('month'), 2));
+    ).toEqual(t.column(t.date('month')));
   });
 
   it('can be reduced with the total function', async () => {
-    expect(inferExpression(nilCtx, c('total', col(1, 2, 3)))).toEqual(
+    expect(await inferExpression(nilCtx, c('total', col(1, 2, 3)))).toEqual(
       t.number()
     );
   });
@@ -208,11 +244,15 @@ describe('error source tracking', () => {
     const program = block(badStatement, badStatement2);
 
     const ctx = makeContext();
-    inferBlock(program, ctx);
+    await inferBlock(program, ctx);
 
     // Both errors came from the same place
-    expect(ctx.nodeTypes.get(badStatement)?.node).toEqual(badExp);
-    expect(ctx.nodeTypes.get(badStatement2)?.node).toEqual(badExp);
+    expect(omit(badStatement.inferredType?.node, 'inferredType')).toEqual(
+      omit(badExp, 'inferredType')
+    );
+    expect(omit(badStatement2.inferredType?.node, 'inferredType')).toEqual(
+      omit(badExp, 'inferredType')
+    );
   });
 });
 
@@ -220,14 +260,14 @@ describe('tables', () => {
   it('infers table defs', async () => {
     const tableContext = makeContext();
 
-    const expectedType = t.table({
-      indexName: 'Table',
+    const expectedType = makeTable({
+      tableName: 'Table',
       columnTypes: [t.number(), t.number()],
       columnNames: ['Col1', 'Col2'],
     });
 
     expect(
-      inferStatement(
+      await inferStatement(
         tableContext,
         tableDef('Table', {
           Col1: col(1, 2, 3),
@@ -243,32 +283,30 @@ describe('tables', () => {
     const block = n(
       'block',
       tableDef('Table', { Col1: col(1, 2, 3) }),
-      n(
-        'assign',
-        n('def', 'Col'),
-        n('property-access', n('ref', 'Table'), 'Col1')
-      )
+      n('assign', n('def', 'Col'), prop('Table', 'Col1'))
     );
 
-    expect(inferProgram([block]).stack.get('Col')).toEqual(
-      t.column(t.number(), 'unknown', 'Table', 0)
+    const expectedColumn = makeColumn({
+      tableName: 'Table',
+      cellType: t.number(),
+      atParentIndex: 0,
+    });
+
+    expect((await inferProgram([block])).stack.get('Col')).toMatchObject(
+      expectedColumn
     );
   });
 
   it('"previous" references', async () => {
-    const expectedType = t.table({
-      indexName: 'Table',
-      columnTypes: [t.number(), t.number(), t.string()],
-      columnNames: ['Col1', 'Col2', 'Col3'],
-    });
-
     const table = tableDef('Table', {
       Col1: col(1, 1, 1),
       Col2: c('+', n('ref', 'Col1'), c('previous', l(0))),
       Col3: c('previous', l('hi')),
     });
 
-    expect(inferStatement(makeContext(), table)).toEqual(expectedType);
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = number, Col2 = number, Col3 = string>`
+    );
   });
 
   it('unifies column sizes', async () => {
@@ -277,12 +315,8 @@ describe('tables', () => {
       Col2: col(1, 2),
     });
 
-    expect(inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        columnTypes: [t.number(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = number, Col2 = number>`
     );
   });
 
@@ -292,12 +326,8 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        columnTypes: [t.string(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = string, Col2 = number>`
     );
   });
 
@@ -307,38 +337,38 @@ describe('tables', () => {
       Col2: l(2),
     });
 
-    expect(inferStatement(makeContext(), table)).toEqual(
-      t.table({
-        indexName: 'Table',
-        columnTypes: [t.string(), t.number()],
-        columnNames: ['Col1', 'Col2'],
-      })
+    expect(await inferStatement(makeContext(), table)).toMatchInlineSnapshot(
+      `table<Col1 = string, Col2 = number>`
     );
   });
 
   it('Errors cause the column to not be present', async () => {
     expect(
       getDefined(
-        inferStatement(
-          makeContext(),
-          tableDef('Table', {
-            Col1: prop(r('MissingVar'), 'nosuchprop'),
-          })
+        (
+          await inferStatement(
+            makeContext(),
+            tableDef('Table', {
+              Col1: prop(r('MissingVar'), 'nosuchprop'),
+            })
+          )
         ).columnTypes
       )[0]
     ).toBe(undefined);
 
     expect(
       getDefined(
-        inferBlock(
-          block(
-            tableDef('Table', {}),
-            tableColAssign(
-              'Table',
-              'NoColumnHere',
-              parseExpressionOrThrow('1 meter + 1 second')
-            ),
-            r('Table')
+        (
+          await inferBlock(
+            block(
+              tableDef('Table', {}),
+              tableColAssign(
+                'Table',
+                'NoColumnHere',
+                parseExpressionOrThrow('1 meter + 1 second')
+              ),
+              r('Table')
+            )
           )
         ).columnTypes
       )[0]
@@ -347,7 +377,7 @@ describe('tables', () => {
 
   it('tracks the index through columns', async () => {
     expect(
-      inferStatement(
+      await inferStatement(
         makeContext(),
         tableDef('Table', {
           Col1: col(1, 2, 3),
@@ -374,7 +404,7 @@ describe('tables', () => {
       })
     );
 
-    expect(inferProgram([block]).stack.get('Table')).toMatchObject({
+    expect((await inferProgram([block])).stack.get('Table')).toMatchObject({
       columnNames: ['MaybeNegative', 'Positive'],
       columnTypes: [{ type: 'number' }, { type: 'number' }],
     });
@@ -391,32 +421,35 @@ describe('Property access', () => {
   });
 
   it('Accesses columns in tables', async () => {
-    expect(inferExpression(scopeWithTable, prop('Table', 'Col'))).toMatchObject(
-      {
-        cellType: { type: 'number' },
-      }
-    );
+    expect(
+      await inferExpression(scopeWithTable, prop('Table', 'Col'))
+    ).toMatchObject({
+      cellType: { type: 'number' },
+    });
 
-    expect(inferExpression(scopeWithTable, prop('Row', 'Name'))).toMatchObject({
+    expect(
+      await inferExpression(scopeWithTable, prop('Row', 'Name'))
+    ).toMatchObject({
       type: 'string',
     });
   });
 
   it('Property access errors', async () => {
     expect(
-      inferExpression(scopeWithTable, prop('Table', 'A')).errorCause?.spec
+      (await inferExpression(scopeWithTable, prop('Table', 'A'))).errorCause
+        ?.spec
     ).toMatchInlineSnapshot(
       `ErrSpec:free-form("message" => "A column named A does not exist in Table")`
     );
 
     expect(
-      inferExpression(scopeWithTable, prop('NotATable', 'Col')).errorCause?.spec
-        .errType
+      (await inferExpression(scopeWithTable, prop('NotATable', 'Col')))
+        .errorCause?.spec.errType
     ).toEqual('expected-but-got');
 
     expect(
-      inferExpression(scopeWithTable, prop('MissingVar', 'Col')).errorCause
-        ?.spec
+      (await inferExpression(scopeWithTable, prop('MissingVar', 'Col')))
+        .errorCause?.spec
     ).toMatchInlineSnapshot(`
       ErrSpec:expected-but-got("expectedButGot" => Array [
         "table or row",
@@ -431,7 +464,9 @@ describe('refs', () => {
     const scopeWithVariable = makeContext();
     scopeWithVariable.stack.set('N', t.number());
 
-    expect(inferExpression(scopeWithVariable, r('N'))).toEqual(t.number());
+    expect(await inferExpression(scopeWithVariable, r('N'))).toEqual(
+      t.number()
+    );
   });
 
   it('References to automatically generated varnames which are missing, are errors', async () => {
@@ -440,43 +475,53 @@ describe('refs', () => {
     });
 
     expect(
-      inferExpression(scopeWithVariable, r('AutoGenerated'))
+      await inferExpression(scopeWithVariable, r('AutoGenerated'))
     ).toMatchInlineSnapshot(`InferError unknown-reference`);
   });
 });
 
 it('infers binops', async () => {
-  expect(inferExpression(nilCtx, c('+', l(1), l(1)))).toEqual(t.number());
+  expect(await inferExpression(nilCtx, c('+', l(1), l(1)))).toEqual(t.number());
 
   // These assertions will be different WRT integer/float casts eventually
-  expect(inferExpression(nilCtx, c('+', l(0.1), l(0.2)))).toEqual(t.number());
-  expect(inferExpression(nilCtx, c('+', l(1.1), l(1)))).toEqual(t.number());
-  expect(inferExpression(nilCtx, c('+', l(1), l(1.1)))).toEqual(t.number());
+  expect(await inferExpression(nilCtx, c('+', l(0.1), l(0.2)))).toEqual(
+    t.number()
+  );
+  expect(await inferExpression(nilCtx, c('+', l(1.1), l(1)))).toEqual(
+    t.number()
+  );
+  expect(await inferExpression(nilCtx, c('+', l(1), l(1.1)))).toEqual(
+    t.number()
+  );
 
-  expect(inferExpression(nilCtx, c('>', l(1), l(0.5)))).toEqual(t.boolean());
-  expect(inferExpression(nilCtx, c('==', l(1), l(0.5)))).toEqual(t.boolean());
+  expect(await inferExpression(nilCtx, c('>', l(1), l(0.5)))).toEqual(
+    t.boolean()
+  );
+  expect(await inferExpression(nilCtx, c('==', l(1), l(0.5)))).toEqual(
+    t.boolean()
+  );
 
   const errorCtx = makeContext();
   const badExpr = c('==', l(1), l(true));
 
-  expect(inferExpression(errorCtx, badExpr).errorCause).toEqual(
+  expect((await inferExpression(errorCtx, badExpr)).errorCause).toEqual(
     InferError.expectedButGot(t.number(), t.boolean())
   );
 });
 
 it('infers conditions', async () => {
-  expect(inferExpression(nilCtx, c('if', l(true), l(1), l(1)))).toEqual(
+  expect(await inferExpression(nilCtx, c('if', l(true), l(1), l(1)))).toEqual(
     t.number()
   );
 
   expect(
-    inferExpression(nilCtx, c('if', l(true), l('str'), l('other str')))
+    await inferExpression(nilCtx, c('if', l(true), l('str'), l('other str')))
   ).toEqual(t.string());
 
   const errorCtx = makeContext();
   const badConditional = c('if', l(true), l('wrong!'), l(1));
 
-  expect(inferExpression(errorCtx, badConditional).errorCause).toEqual(
+  expect((await inferExpression(errorCtx, badConditional)).errorCause).toEqual(
     InferError.expectedButGot(t.string(), t.number())
   );
 });
@@ -493,14 +538,14 @@ describe('inferProgram', () => {
       ),
     ];
 
-    const ctx = inferProgram(program);
+    const ctx = await inferProgram(program);
 
     expect(ctx.stack.globalVariables).toEqual(
       objectToMap({
         A: t.number(),
         Error: expect.objectContaining({
           errorCause: expect.anything(),
-          node: errorNode,
+          node: omit(errorNode, 'inferredType'),
         }),
         C: t.number(),
       })
@@ -509,9 +554,9 @@ describe('inferProgram', () => {
 });
 
 it('expands directives such as `as`', async () => {
-  expect(inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))).toMatchObject(
-    t.number([degC])
-  );
+  expect(
+    await inferExpression(nilCtx, as(l(3), ne(1, 'celsius')))
+  ).toMatchObject(t.number([degC]));
 });
 
 describe('name usage tracking', () => {
@@ -520,7 +565,7 @@ describe('name usage tracking', () => {
     ctx.usedNames = [];
 
     const program = parseBlockOrThrow(source);
-    inferBlock(program, ctx);
+    await inferBlock(program, ctx);
 
     return ctx.usedNames.map(([ns, name]) => (ns ? `${ns}.${name}` : name));
   };
@@ -570,7 +615,12 @@ describe('name usage tracking', () => {
         Table.Col1 = 1
         Table.Col2 = Table.Col1 + 1
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table",
+        "Table.Col1",
+      ]
+    `);
   });
 
   it('does not mix up function args and local scopes with global scope', async () => {
@@ -625,7 +675,12 @@ describe('name usage tracking', () => {
           Y = Table.X + 1
         }
       `)
-    ).toMatchInlineSnapshot(`Array []`);
+    ).toMatchInlineSnapshot(`
+      Array [
+        "Table",
+        "Table.X",
+      ]
+    `);
 
     expect(
       await track(`

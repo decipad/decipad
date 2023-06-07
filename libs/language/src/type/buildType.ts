@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
-import produce from 'immer';
+import { getDefined, produce } from '@decipad/utils';
+import omit from 'lodash.omit';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
@@ -51,8 +51,15 @@ export const timeQuantity = (timeUnit: Unit | string) =>
     ];
   });
 
+export const symbol = (symbol: string) =>
+  produce(new Type(), (t) => {
+    t.anythingness = true;
+    t.symbol = symbol;
+  });
+
 interface BuildTableArgs {
   indexName?: string | null;
+  delegatesIndexTo?: string | null;
   columnTypes: Type[];
   columnNames: string[];
 }
@@ -61,9 +68,11 @@ export const table = ({
   indexName,
   columnTypes,
   columnNames,
+  delegatesIndexTo,
 }: BuildTableArgs) => {
   return produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
+    t.delegatesIndexTo = delegatesIndexTo;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
   });
@@ -91,14 +100,12 @@ export const row = (
 
 export const column = (
   cellType: Type,
-  _columnSize?: number | 'unknown',
   indexedBy?: string | null,
   atParentIndex?: number | null
 ) => {
   const colT = produce(new Type(), (t) => {
     t.indexedBy = indexedBy ?? null;
     t.cellType = cellType;
-    t.columnSize = 'unknown';
     t.atParentIndex = atParentIndex ?? null;
   });
 
@@ -124,6 +131,11 @@ export const nothing = () =>
     nothingType.nothingness = true;
   });
 
+export const pending = () =>
+  produce(new Type(), (pendingType) => {
+    pendingType.pending = true;
+  });
+
 export const anything = () =>
   produce(new Type(), (anyType) => {
     anyType.anythingness = true;
@@ -139,5 +151,7 @@ export const impossible = (
     }
 
     impossibleType.errorCause = errorCause;
-    impossibleType.node = inNode;
+    // IMPORTANT!: prevent circular structures
+    const sanitized = inNode && omit(inNode, 'inferredType');
+    impossibleType.node = sanitized as AST.Node;
   });

@@ -5,8 +5,7 @@ import {
   AST,
   decilang,
 } from '@decipad/language';
-import { memoizePrimitive } from '@decipad/utils';
-import produce from 'immer';
+import { memoizePrimitive, produce } from '@decipad/utils';
 import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { removeLegacyTableColumnReferences } from './makeNamesFromIdsTechDebt';
@@ -50,7 +49,7 @@ function plainExpressionsToAssignments(program: Program) {
           }`;
         } else if (
           stats[0].type === 'assign' &&
-          !getIdentifierString(stats[0].args[0]).trim()
+          !getIdentifierString(stats[0].args[0] as AST.Identifier).trim()
         ) {
           // Empty var names
           stats[0].args[0].args[0] = getExprRef(block.id);
@@ -75,15 +74,6 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
               thing.args[0] = newName;
               if (wasGenerated) {
                 generatedNames.add(thing.args[0]);
-              }
-            }
-          } else if (thing.type === 'property-access') {
-            const [, column] = thing.args;
-            if (isExprRef(column)) {
-              const { newName, wasGenerated } = genVarName(column);
-              thing.args[1] = newName;
-              if (wasGenerated) {
-                generatedNames.add(thing.args[1]);
               }
             }
           }

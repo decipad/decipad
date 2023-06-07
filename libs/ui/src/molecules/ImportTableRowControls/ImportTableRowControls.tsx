@@ -1,5 +1,6 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { once } from 'ramda';
+import { once } from '@decipad/utils';
 import { FC, useState } from 'react';
 import { MenuItem } from '../../atoms';
 import { Crown, DragHandle } from '../../icons/index';
@@ -68,25 +69,28 @@ export const ImportTableRowControls: FC<ImportTableRowControlsProps> = ({
         menuIsOpen ? menuOpenedStyles : menuClosedStyles,
       ]}
     >
-      {isFirstRow && (
-        <div css={gridStyles()}>
-          <MenuList
-            root
-            open={menuIsOpen}
-            onChangeOpen={setMenuIsOpen}
-            trigger={menuButton}
-            dropdown
-          >
-            <MenuItem
-              icon={<Crown />}
-              onSelect={() => toggleFirstRowIsHeader(true)}
-              selected={false}
+      {isFirstRow &&
+        (menuIsOpen ? (
+          <div css={gridStyles()}>
+            <MenuList
+              root
+              open={menuIsOpen}
+              onChangeOpen={setMenuIsOpen}
+              trigger={menuButton}
+              dropdown
             >
-              Make this the header row
-            </MenuItem>
-          </MenuList>
-        </div>
-      )}
+              <MenuItem
+                icon={<Crown />}
+                onSelect={() => toggleFirstRowIsHeader(true)}
+                selected={false}
+              >
+                Make this the header row
+              </MenuItem>
+            </MenuList>
+          </div>
+        ) : (
+          menuButton
+        ))}
     </th>
   );
 };

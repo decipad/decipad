@@ -1,7 +1,7 @@
 import { TEditor } from '@udecode/plate';
 import invariant from 'tiny-invariant';
 import { Awareness } from 'y-protocols/awareness';
-import { debounce } from 'lodash';
+import debounce from 'lodash.debounce';
 import { Session } from 'next-auth';
 import { YjsEditor } from './yjsEditor';
 import { jsonify } from '../utils/jsonify';
@@ -61,7 +61,7 @@ export function withCursor<T extends YjsEditor>(
 
   const { onChange, destroy } = editor;
 
-  const debouncedOnChange = debounce(async () => {
+  const debouncedOnChange = debounce(() => {
     try {
       CursorEditor.updateCursor(e, getSession());
     } catch (err) {

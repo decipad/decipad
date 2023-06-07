@@ -1,5 +1,6 @@
 // E2e tests
 import { N } from '@decipad/number';
+import { produce } from '@decipad/utils';
 import { date, parseUTCDate } from './date';
 import { runCode } from './run';
 import {
@@ -9,9 +10,51 @@ import {
   runCodeForVariables,
   typeSnapshotSerializer,
 } from './testUtils';
-import { buildType as t, InferError, serializeType } from './type';
+import { buildType as t, InferError, serializeType, Type } from './type';
 import { number } from './type/buildType';
 import { block, c, n, U, u } from './utils';
+import { materializeOneResult } from './utils/materializeOneResult';
+
+const makeColumn = ({
+  tableName,
+  cellType,
+  atParentIndex,
+  cellTypeIndexedBy,
+}: {
+  tableName: string;
+  cellType: Type;
+  atParentIndex?: number;
+  cellTypeIndexedBy?: string;
+}): Type => {
+  return t.column(
+    produce(cellType, (ct) => {
+      ct.indexedBy = cellTypeIndexedBy ?? tableName;
+    }),
+    tableName,
+    atParentIndex
+  );
+};
+
+const makeTable = ({
+  tableName,
+  columnTypes,
+  columnNames,
+}: {
+  tableName: string;
+  columnTypes: Type[];
+  columnNames: string[];
+}): Type => {
+  return t.table({
+    indexName: tableName,
+    delegatesIndexTo: tableName,
+    columnNames,
+    columnTypes: columnTypes.map(
+      produce((type) => {
+        type.indexedBy = tableName;
+      })
+    ),
+  });
+};
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
@@ -168,7 +211,7 @@ describe('basic code', () => {
     `);
 
     expect(results).toMatchObject({
-      type: { columnSize: 'unknown' },
+      type: { cellType: { type: 'number' } },
       value: [N(2), N(4), N(6)],
     });
 
@@ -178,7 +221,7 @@ describe('basic code', () => {
     `);
 
     expect(results2).toMatchObject({
-      type: { columnSize: 'unknown' },
+      type: { cellType: { type: 'number' } },
       value: [N(2), N(1), N(1, 2)],
     });
   });
@@ -256,12 +299,17 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(
-        t.column(t.number(), 'unknown', 'Y', 0),
-        'unknown',
-        'X',
-        0
-      ),
+      type: makeColumn({
+        tableName: 'X',
+        cellType: makeColumn({
+          tableName: 'Y',
+          cellType: t.number(),
+          atParentIndex: 0,
+          cellTypeIndexedBy: 'X',
+        }),
+        cellTypeIndexedBy: 'Y',
+        atParentIndex: 0,
+      }),
       value: [
         [N(1011, 10), N(2011, 10)],
         [N(511, 5), N(1011, 5)],
@@ -276,19 +324,25 @@ describe('Multidimensional operations', () => {
 
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
-    ).toMatchObject({
-      type: t.column(
-        t.column(t.number(), 'unknown', 'Y', 0),
-        'unknown',
-        'X',
-        0
-      ),
-      value: [
-        [N(1011, 10), N(1006, 5)],
-        [N(1021, 10), N(1011, 5)],
-        [N(1031, 10), N(1016, 5)],
-      ],
-    });
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": column<column<number, indexed by Y>, indexed by X>,
+        "value": Array [
+          Array [
+            DeciNumber(101.1),
+            DeciNumber(201.2),
+          ],
+          Array [
+            DeciNumber(102.1),
+            DeciNumber(202.2),
+          ],
+          Array [
+            DeciNumber(103.1),
+            DeciNumber(203.2),
+          ],
+        ],
+      }
+    `);
   });
 
   it('can run Total over multiple dims', async () => {
@@ -342,14 +396,16 @@ describe('Tables', () => {
         `Table = { Column1 = [1.1, 2.2, 3.3], Column2 = Column1 * 2 }`
       )
     ).toMatchObject({
-      type: objectToTableType('Table', {
+      type: await objectToTableType('Table', {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTableValue({
-        Column1: [N(11, 10), N(22, 10), N(33, 10)],
-        Column2: [N(22, 10), N(44, 10), N(66, 10)],
-      }),
+      value: await materializeOneResult(
+        objectToTableValue({
+          Column1: [N(11, 10), N(22, 10), N(33, 10)],
+          Column2: [N(22, 10), N(44, 10), N(66, 10)],
+        })
+      ),
     });
   });
 
@@ -366,10 +422,12 @@ describe('Tables', () => {
         Column1: t.number(),
         Column2: t.number(),
       }),
-      value: objectToTableValue({
-        Column1: [N(11, 10), N(22, 10), N(33, 10)],
-        Column2: [N(11, 10), N(33, 10), N(66, 10)],
-      }),
+      value: await materializeOneResult(
+        objectToTableValue({
+          Column1: [N(11, 10), N(22, 10), N(33, 10)],
+          Column2: [N(11, 10), N(33, 10), N(66, 10)],
+        })
+      ),
     });
   });
 
@@ -405,11 +463,13 @@ describe('Tables', () => {
         Column2: t.number(),
         Column3: t.boolean(),
       }),
-      value: objectToTableValue({
-        Column1: [N(1), N(2), N(3)],
-        Column2: [N(1, 2), 1n, N(3, 2)],
-        Column3: [false, false, true],
-      }),
+      value: await materializeOneResult(
+        objectToTableValue({
+          Column1: [N(1), N(2), N(3)],
+          Column2: [N(1, 2), 1n, N(3, 2)],
+          Column3: [false, false, true],
+        })
+      ),
     });
   });
 
@@ -423,7 +483,11 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'unknown', 'Table', 0),
+      type: makeColumn({
+        tableName: 'Table',
+        cellType: t.number(),
+        atParentIndex: 0,
+      }),
       value: [N(1), N(2), N(3)],
     });
   });
@@ -439,7 +503,11 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'unknown', 'Table', 1),
+      type: makeColumn({
+        tableName: 'Table',
+        cellType: t.number(),
+        atParentIndex: 1,
+      }),
       value: [N(1), N(1), N(1)],
     });
   });
@@ -1107,6 +1175,12 @@ describe('Dates', () => {
       },
       value: 1577874600000n,
     });
+    expect(await runCode(`date(2020-01-01) - 1 week`)).toMatchObject({
+      type: {
+        date: 'day',
+      },
+      value: BigInt(new Date('2019-12-25').getTime()),
+    });
   });
 });
 
@@ -1116,14 +1190,14 @@ describe('Injected external data', () => {
       await runAST(block(n('externalref', 'random-id')), {
         externalData: {
           'random-id': {
-            type: serializeType(t.column(t.string(), 2)),
+            type: serializeType(t.column(t.string())),
             value: ['Hello', 'World'],
           },
         },
       })
     ).toMatchObject({
       value: ['Hello', 'World'],
-      type: t.column(t.string(), 2),
+      type: t.column(t.string()),
     });
   });
 });
@@ -1301,7 +1375,7 @@ describe('number units work together', () => {
         1704067200000n,
         1735689600000n,
       ],
-      type: t.column(t.date('year'), 6),
+      type: t.column(t.date('year')),
     });
   });
 
@@ -1722,8 +1796,8 @@ describe('number units work together', () => {
         [N(1), N(27, 25)], // InterestRate
         [N(4), N(432, 100)], // Price
       ],
-      type: t.table({
-        indexName: 'Fuel',
+      type: makeTable({
+        tableName: 'Fuel',
         columnTypes: [
           t.number(),
           t.number(),
@@ -1761,7 +1835,7 @@ describe('unit conversion', () => {
       `)
     ).toMatchObject({
       value: [N(1), N(2), N(3)],
-      type: t.column(t.number(U('watts')), 3),
+      type: t.column(t.number(U('watts'))),
     });
   });
 
@@ -1786,7 +1860,7 @@ describe('unit conversion', () => {
         N(2461375, 2950464),
         N(12306875, 5900928),
       ],
-      type: t.column(t.number(U('hours')), 'unknown', 'Animals'),
+      type: t.column(t.number(U('hours')), 'Animals'),
     });
   });
 
@@ -1939,7 +2013,7 @@ describe('type coercion', () => {
   it('can type coerce column cells to the same unit', async () => {
     expect(await runCode(`[1 centigram, 2]`)).toMatchObject({
       value: [N(1, 100), N(2, 100)],
-      type: t.column(t.number(U('grams', { multiplier: N(1, 100) })), 2),
+      type: t.column(t.number(U('grams', { multiplier: N(1, 100) }))),
     });
   });
 
@@ -1988,7 +2062,7 @@ describe('unit qualities', () => {
   it('applies to multi-dimensional values', async () => {
     expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
       value: [N(1), N(2), N(3)],
-      type: t.column(t.number(U('grams', { quality: 'sugar' })), 3),
+      type: t.column(t.number(U('grams', { quality: 'sugar' }))),
     });
   });
 
@@ -2188,6 +2262,37 @@ describe('grammar extensions', () => {
       Object {
         "type": $,
         "value": DeciNumber(1200),
+      }
+    `);
+  });
+});
+
+describe('first in column formula', () => {
+  it('first works', async () => {
+    expect(
+      await runCode(`
+        T1 = {
+          A1 = [1, 2, 3, 4]
+          B1 = if first then 10 else previous(0) + 1
+        }
+    `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": table<A1 = number, B1 = number>,
+        "value": Array [
+          Array [
+            DeciNumber(1),
+            DeciNumber(2),
+            DeciNumber(3),
+            DeciNumber(4),
+          ],
+          Array [
+            DeciNumber(10),
+            DeciNumber(11),
+            DeciNumber(12),
+            DeciNumber(13),
+          ],
+        ],
       }
     `);
   });

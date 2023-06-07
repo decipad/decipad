@@ -13,7 +13,7 @@ it('finds names', async () => {
 
   const idOfColumnThatImIn = 'block-3';
 
-  await timeout(400);
+  await timeout(0);
 
   expect([
     ...findNames(
@@ -29,27 +29,26 @@ it('finds names', async () => {
         "kind": "variable",
         "name": "Table1",
         "type": Object {
-          "columnNames": Array [
-            "Hello",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "string",
-            },
-          ],
+          "columnNames": Array [],
+          "columnTypes": Array [],
+          "delegatesIndexTo": undefined,
           "indexName": "Table1",
           "kind": "table",
         },
       },
       Object {
-        "blockId": undefined,
-        "columnId": undefined,
+        "blockId": "block-1",
+        "columnId": "block-1_0",
         "inTable": "Table1",
         "isLocal": true,
         "kind": "column",
         "name": "Hello",
         "type": Object {
-          "kind": "string",
+          "cellType": Object {
+            "kind": "string",
+          },
+          "indexedBy": "Table1",
+          "kind": "column",
         },
       },
       Object {
@@ -64,7 +63,6 @@ it('finds names', async () => {
             "kind": "number",
             "unit": null,
           },
-          "columnSize": "unknown",
           "indexedBy": "Table1",
           "kind": "column",
         },
@@ -94,7 +92,7 @@ it('places local vars first', async () => {
 
   const idOfColumnThatImIn = 'block-1';
 
-  await timeout(400);
+  await timeout(0);
 
   expect([
     ...findNames(
@@ -112,6 +110,7 @@ it('places local vars first', async () => {
         "type": Object {
           "columnNames": Array [],
           "columnTypes": Array [],
+          "delegatesIndexTo": undefined,
           "indexName": "Table1",
           "kind": "table",
         },
@@ -137,7 +136,6 @@ it('places local vars first', async () => {
             "kind": "number",
             "unit": null,
           },
-          "columnSize": "unknown",
           "indexedBy": "Table1",
           "kind": "column",
         },

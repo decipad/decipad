@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import stringify from 'json-stringify-safe';
 import globby from 'globby';
 import esbuild from 'esbuild';
 import { join, dirname } from 'path';
@@ -39,6 +40,7 @@ const envVarNames = [
   'DISCORD_APP_ID',
   'NODE_OPTIONS',
   'ARC_STATIC_SPA',
+  'INTERCOM_SECRET_ID',
 ];
 
 function getEnvVar(name) {
@@ -57,7 +59,7 @@ function getEnv() {
 
 function printEnv(env) {
   for (const key of Object.keys(env)) {
-    console.log(`${key} = ${JSON.stringify(env[key])}`);
+    console.log(`${key} = ${stringify(env[key])}`);
   }
 }
 
@@ -82,7 +84,20 @@ async function esBuildOptions(env) {
     target: 'node16',
     platform: 'node',
     format: 'cjs',
-    external: ['aws-sdk', 'sharp', 'canvas', 'jsdom', '@vue/compiler-sfc'],
+    external: [
+      'aws-sdk',
+      'sharp',
+      'canvas',
+      'jsdom',
+      '@vue/compiler-sfc',
+      'mock-aws-s3',
+      'nock',
+      'sqlite3',
+      'pg-query-stream',
+      'mysql2',
+      'pg-native',
+      'oracledb',
+    ],
     legalComments: 'none',
     sourcemap: true,
     outdir: 'apps/backend/src',

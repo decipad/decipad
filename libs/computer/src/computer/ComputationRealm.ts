@@ -1,6 +1,6 @@
 import {
   AST,
-  ColumnLike,
+  ColumnLikeValue,
   ExternalDataMap,
   isColumnLike,
   makeContext as makeInferContext,
@@ -10,12 +10,15 @@ import {
   Type,
   Value,
 } from '@decipad/language';
+import { all, map } from '@decipad/generator-utils';
 import {
   getStatementsToEvict,
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
 import type { IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
+import { getResultGenerator } from '../utils/getResultGenerator';
+import { createComputerStats } from './computerStats';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -27,6 +30,8 @@ export class ComputationRealm {
   interpreterRealm = new Realm(this.inferContext);
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
+  epoch = 0n;
+  stats = createComputerStats(this.inferContext, this.interpreterRealm);
 
   setExternalData(externalData: ExternalDataMap) {
     this.interpreterRealm.externalData = externalData;
@@ -52,6 +57,7 @@ export class ComputationRealm {
       this.interpreterRealm.stack.delete(sym, 'global');
       this.inferContext.stack.delete(sym, 'global');
       this.interpreterRealm.functions.delete(sym);
+      this.interpreterRealm.clearCacheForSymbols([sym]);
       this.inferContext.functionDefinitions.delete(sym);
     }
   }
@@ -61,28 +67,33 @@ export class ComputationRealm {
   }
 
   /** Retrieve labels (first column) for each table, indexed by table name. */
-  getIndexLabels(): Map<string, string[]> {
+  async getIndexLabels(): Promise<Map<string, string[]>> {
     const labels = new Map();
 
-    const addLabels = (name: string, column?: ColumnLike, cellType?: Type) => {
+    const addLabels = async (
+      name: string,
+      column?: ColumnLikeValue,
+      cellType?: Type
+    ) => {
       if (!column || !cellType) {
         return;
       }
 
-      const data = column.getData();
+      const data = getResultGenerator(await column.getData());
 
       if (cellType.type === 'string' || cellType.type === 'number') {
-        labels.set(
-          name,
-          (data as string[]).map((s) => String(s))
-        );
+        labels.set(name, await all(map(data(), String)));
       }
 
       const { date } = cellType;
       if (date) {
         labels.set(
           name,
-          (data as bigint[]).map((d) => stringifyDate(d, date))
+          await all(
+            map(data(), (d) =>
+              stringifyDate(d as bigint | symbol | undefined, date)
+            )
+          )
         );
       }
     };
@@ -91,12 +102,18 @@ export class ComputationRealm {
       name,
       type,
     ] of this.inferContext.stack.globalVariables.entries()) {
-      const table = this.interpreterRealm.stack.get(name, 'global');
+      const tableOrColumn = this.interpreterRealm.stack.get(name, 'global');
 
-      if (table instanceof Table) {
-        addLabels(name, table.columns[0], type.columnTypes?.[0]);
-      } else if (table != null && isColumnLike(table)) {
-        addLabels(name, table, type.cellType ?? undefined);
+      if (tableOrColumn instanceof Table) {
+        // eslint-disable-next-line no-await-in-loop
+        await addLabels(name, tableOrColumn.columns[0], type.columnTypes?.[0]);
+      } else if (tableOrColumn != null && isColumnLike(tableOrColumn)) {
+        // eslint-disable-next-line no-await-in-loop
+        await addLabels(
+          type.indexedBy ?? name,
+          tableOrColumn,
+          type.cellType ?? undefined
+        );
       }
     }
 

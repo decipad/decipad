@@ -6,22 +6,44 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  assertElementType,
-  insertNodes,
-  useElementMutatorCallback,
-} from '@decipad/editor-utils';
+import { assertElementType, insertNodes } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
-import { IdentifiedResult, parseSimpleValue } from '@decipad/computer';
+import {
+  IdentifiedResult,
+  NotebookResults,
+  parseSimpleValue,
+} from '@decipad/computer';
 import {
   DataMapping as UIDataMapping,
   StructuredInputLines,
 } from '@decipad/ui';
 import { Children, ComponentProps, useCallback, useMemo } from 'react';
-import { findNodePath, nanoid, removeNodes } from '@udecode/plate';
+import { nanoid, removeNodes } from '@udecode/plate';
 import { DraggableBlock } from '../block-management';
 import { getSyntaxError } from '../CodeLine/getSyntaxError';
 import { SimpleValueContext, VarResultContext } from '../CodeLine';
+
+const dataMappingResultsDebounceMs = 500;
+
+const getRelevantBlockResults = ({ blockResults }: NotebookResults) =>
+  Object.values(blockResults)
+    .map((blockResult) => {
+      const kind = blockResult.result?.type.kind;
+      if (blockResult.type === 'identified-error') return undefined;
+      if (
+        !(
+          kind === 'string' ||
+          kind === 'number' ||
+          kind === 'boolean' ||
+          kind === 'type-error'
+        )
+      ) {
+        return undefined;
+      }
+      return blockResult;
+    })
+    .filter((n): n is IdentifiedResult => n !== undefined);
 
 export const DataMapping: PlateComponent = ({
   attributes,
@@ -33,68 +55,58 @@ export const DataMapping: PlateComponent = ({
   const childrenArray = Children.toArray(children);
   const editor = useTEditorRef();
   const computer = useComputer();
+  const path = useNodePath(element);
 
-  const changeSource = useElementMutatorCallback(editor, element, 'source');
-  const changeSourceType = useElementMutatorCallback(
-    editor,
-    element,
-    'sourceType'
+  const changeSource = usePathMutatorCallback(editor, path, 'source');
+  const changeSourceType = usePathMutatorCallback(editor, path, 'sourceType');
+  const changeUnit = usePathMutatorCallback(editor, path, 'unit');
+
+  const definedResult = computer.getBlockIdResult$.use(element.id);
+
+  const results = computer.results$.useWithSelectorDebounced(
+    dataMappingResultsDebounceMs,
+    getRelevantBlockResults
   );
-  const changeUnit = useElementMutatorCallback(editor, element, 'unit');
-
-  const results = computer.results$.useWithSelector(({ blockResults }) =>
-    Object.values(blockResults)
-      .map((blockResult) => {
-        const kind = blockResult.result?.type.kind;
-        if (blockResult.type === 'identified-error') return undefined;
-        if (
-          !(
-            kind === 'string' ||
-            kind === 'number' ||
-            kind === 'boolean' ||
-            kind === 'type-error'
-          )
-        ) {
-          return undefined;
-        }
-        return blockResult;
-      })
-      .filter((n): n is IdentifiedResult => n !== undefined)
+  const bareResults: ComponentProps<typeof UIDataMapping>['results'] = useMemo(
+    () =>
+      results.map((res) => ({
+        id: res.id,
+        name: computer.getSymbolDefinedInBlock(res.id) ?? '',
+        type: 'notebook-var',
+      })),
+    [computer, results]
   );
-  const bareResults: ComponentProps<typeof UIDataMapping>['results'] =
-    results.map((res) => ({
-      id: res.id,
-      name: computer.getSymbolDefinedInBlock(res.id) ?? '',
-      type: 'notebook-var',
-    }));
 
-  const tables: ComponentProps<typeof UIDataMapping>['results'] =
-    computer.getAllTables$.use().map((table) => ({
-      id: table.id,
-      name:
-        table.tableName.length === 0
-          ? computer.getSymbolDefinedInBlock(table.id) ?? ''
-          : table.tableName,
-      type: table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
-    }));
+  const allTables: ComponentProps<typeof UIDataMapping>['results'] =
+    computer.getAllTables$.useWithSelector((tables) =>
+      tables.map((table) => ({
+        id: table.id,
+        name:
+          table.tableName.length === 0
+            ? computer.getSymbolDefinedInBlock(table.id) ?? ''
+            : table.tableName,
+        type:
+          table.tableName.length === 0 ? 'live-connection' : 'notebook-table',
+      }))
+    );
 
   const allResults = useMemo(
     () =>
-      [...bareResults, ...tables]
+      [...bareResults, ...allTables]
         .filter((r) => r.name.length > 0)
         .filter((r) => r.id !== element.id),
-    [bareResults, tables, element.id]
+    [bareResults, allTables, element.id]
   );
 
   const tableColumns = computer.getAllColumns$.use(element.source);
 
-  const [, lineResult] = computer.getBlockIdResult$.useWithSelector(
+  const [, lineResult] = computer.getBlockIdResult$.useWithSelectorDebounced(
+    dataMappingResultsDebounceMs,
     (line) => [getSyntaxError(line), line] as const,
     element.id
   );
 
   const addMapping = useCallback(() => {
-    const path = findNodePath(editor, element);
     if (!path) return;
 
     insertNodes(
@@ -115,7 +127,7 @@ export const DataMapping: PlateComponent = ({
         at: [...path, element.children.length],
       }
     );
-  }, [editor, element]);
+  }, [editor, element.children.length, path]);
 
   const onSelectSource = useCallback(
     (
@@ -125,7 +137,6 @@ export const DataMapping: PlateComponent = ({
       changeSource(sourceId);
       changeSourceType(sourceType);
 
-      const path = findNodePath(editor, element);
       if (!path) return;
 
       if (element.children.length > 1) {
@@ -166,7 +177,14 @@ export const DataMapping: PlateComponent = ({
         counter += 1;
       }
     },
-    [editor, computer.getAllColumns$, element, changeSource, changeSourceType]
+    [
+      changeSource,
+      changeSourceType,
+      computer.getAllColumns$,
+      editor,
+      element.children.length,
+      path,
+    ]
   );
 
   const isTable = element.sourceType && element.sourceType !== 'notebook-var';
@@ -174,7 +192,9 @@ export const DataMapping: PlateComponent = ({
   const sourceName =
     element.sourceType === 'notebook-var'
       ? bareResults.find((res) => res.id === element.source)?.name
-      : tables.find((res) => res.name === element.source)?.name;
+      : element.sourceType === 'live-connection'
+      ? allTables.find((res) => res.name === element.source)?.name
+      : allTables.find((res) => res.id === element.source)?.name;
 
   // HACK: To display the right colour on the varname, we give it a dummy simple value.
   const dummySimpleValue = useMemo(() => parseSimpleValue('0'), []);
@@ -185,6 +205,7 @@ export const DataMapping: PlateComponent = ({
         <UIDataMapping
           sourceName={sourceName ?? '-----'}
           sourceType={element.sourceType}
+          result={definedResult?.result}
           unit={element.unit}
           onChangeUnit={changeUnit}
           results={allResults}

@@ -1,18 +1,26 @@
+import {
+  AutocompleteName,
+  Computer,
+  SerializedType,
+  getExprRef,
+  isTable as isComputerTable,
+} from '@decipad/computer';
 import { PlotElement, useTEditorRef } from '@decipad/editor-types';
-import _ from 'lodash';
-import { Computer, AutocompleteName, getExprRef } from '@decipad/computer';
-import { useElementMutatorCallback } from '@decipad/editor-utils';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { colorSchemes } from '@decipad/ui';
+import uniq from 'lodash.uniq';
 import { useEffect, useMemo } from 'react';
-import type { PlotData, PlotSpec } from './plotUtils';
+import { useResolved } from '@decipad/react-utils';
+import { defaultPlotSpec } from './defaultPlotSpec';
+import { normalizePlotSpec } from './normalizePlotSpec';
 import {
   enhanceSpecFromWideData,
   resultToPlotResultData,
   specFromType,
 } from './plotUtils';
-import { defaultPlotSpec } from './defaultPlotSpec';
-import { normalizePlotSpec } from './normalizePlotSpec';
+import type { PlotData, PlotSpec } from './plotUtils.interface';
+import { fixColorScheme } from './fixColorScheme';
 
 type StringSetter = (value: string) => void;
 
@@ -28,12 +36,14 @@ export type PlotParams = Omit<PlotElement, 'children' | 'id' | 'type'> & {
   setColorColumnName: StringSetter;
   setThetaColumnName: StringSetter;
   setColorScheme: StringSetter;
+  setY2ColumnName: StringSetter;
 };
 
 type UsePlotReturn = {
   spec?: PlotSpec;
   data?: PlotData;
   plotParams: PlotParams;
+  repeatedColumns: string[];
 };
 
 type AutocompleteNameWithExpRef = AutocompleteName & {
@@ -51,36 +61,51 @@ const autocompleteNameToExprRef = (
 };
 
 const isTable = (name: AutocompleteName) =>
-  !name.name.includes('.') && name.type.kind === 'table';
+  !name.name.includes('.') && isComputerTable(name.type);
 
 const shapes = ['point', 'circle', 'square', 'tick'] as const;
 
 export type Shape = typeof shapes[number];
 
-export const usePlot = (element: PlotElement): UsePlotReturn => {
+export const usePlot = (element: PlotElement): UsePlotReturn | undefined => {
   const [isDarkMode] = useThemeFromStore();
   const editor = useTEditorRef();
   const computer = useComputer();
+  const path = useNodePath(element);
 
-  const names = computer.getNamesDefined$.useWithSelector((n) =>
+  const names = computer.getNamesDefined$.useWithSelectorDebounced(500, (n) =>
     n.filter(isTable).map((table) => autocompleteNameToExprRef(computer, table))
   );
 
   const source = computer.getVarResult$.use(element.sourceVarName)?.result;
+  const sourceType: SerializedType | undefined = source?.type;
 
-  let spec = normalizePlotSpec(
-    defaultPlotSpec(
-      computer,
-      source?.type,
-      specFromType(computer, source?.type, element)
-    )
+  const data = useResolved(
+    useMemo(() => resultToPlotResultData(source, element), [element, source])
   );
 
-  const data = resultToPlotResultData(source, element);
+  const spec = useMemo(
+    () =>
+      fixColorScheme(
+        (() => {
+          const normalizedSpec = normalizePlotSpec(
+            defaultPlotSpec(
+              computer,
+              source?.type,
+              specFromType(computer, source?.type, element)
+            )
+          );
+          if (normalizedSpec && data) {
+            return enhanceSpecFromWideData(normalizedSpec, data);
+          }
+          return normalizedSpec;
+        })(),
+        isDarkMode
+      ),
+    [computer, data, element, isDarkMode, source?.type]
+  );
 
-  spec = spec && data && enhanceSpecFromWideData(spec, data);
-
-  const setMarkType = useElementMutatorCallback(editor, element, 'markType');
+  const setMarkType = usePathMutatorCallback(editor, path, 'markType');
 
   const shape = useMemo(() => {
     if (shapes.includes(element.markType as Shape)) {
@@ -89,48 +114,47 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     return undefined;
   }, [element.markType]);
 
-  const setSourceVarName = useElementMutatorCallback(
+  const setSourceVarName = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'sourceVarName'
   );
-  const setXColumnName = useElementMutatorCallback(
+  const setXColumnName = usePathMutatorCallback(editor, path, 'xColumnName');
+  const setYColumnName = usePathMutatorCallback(editor, path, 'yColumnName');
+  const setSizeColumnName = usePathMutatorCallback(
     editor,
-    element,
-    'xColumnName'
-  );
-  const setYColumnName = useElementMutatorCallback(
-    editor,
-    element,
-    'yColumnName'
-  );
-  const setSizeColumnName = useElementMutatorCallback(
-    editor,
-    element,
+    path,
     'sizeColumnName'
   );
-  const setColorColumnName = useElementMutatorCallback(
+  const setColorColumnName = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'colorColumnName'
   );
-  const setThetaColumnName = useElementMutatorCallback(
+  const setThetaColumnName = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'thetaColumnName'
   );
-  const setColorScheme = useElementMutatorCallback(
-    editor,
-    element,
-    'colorScheme'
-  );
+  const setY2ColumnName = usePathMutatorCallback(editor, path, 'y2ColumnName');
+  const setColorScheme = usePathMutatorCallback(editor, path, 'colorScheme');
+
+  const repeatedColumns = useMemo(() => {
+    if (element.markType === 'arc') {
+      return [element.thetaColumnName];
+    }
+    return uniq([element.y2ColumnName, element.yColumnName])
+      .filter((word) => word !== 'None')
+      .filter(Boolean);
+  }, [element]);
 
   const plotParams: PlotParams = useMemo(
     () => ({
       sourceVarNameOptions: names.map((name) => name.name),
       sourceExprRefOptions: names.map((name) => name.exprRef),
-      columnNameOptions:
-        (source?.type.kind === 'table' && source.type.columnNames) || [],
+      columnNameOptions: isComputerTable(sourceType)
+        ? sourceType.columnNames
+        : [],
       setSourceVarName,
       setMarkType: setMarkType as StringSetter,
       setXColumnName,
@@ -139,23 +163,25 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
       setColorColumnName,
       setThetaColumnName,
       setColorScheme,
+      setY2ColumnName,
       ...element,
       setShape: setMarkType,
       shape,
     }),
     [
-      element,
       names,
-      setColorColumnName,
-      setColorScheme,
-      setMarkType,
-      setSizeColumnName,
+      sourceType,
       setSourceVarName,
-      setThetaColumnName,
+      setMarkType,
       setXColumnName,
       setYColumnName,
+      setSizeColumnName,
+      setColorColumnName,
+      setThetaColumnName,
+      setColorScheme,
+      setY2ColumnName,
+      element,
       shape,
-      source,
     ]
   );
 
@@ -167,20 +193,8 @@ export const usePlot = (element: PlotElement): UsePlotReturn => {
     }
   }, [plotParams]);
 
-  if (spec) {
-    // config.encoding.color.scheme
-    _.update(
-      spec,
-      'config.encoding.color.scheme',
-      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
-    );
-    // encoding.color.scale.scheme
-    _.update(
-      spec,
-      'encoding.color.scale.scheme',
-      (theme: string) => `${theme}_${isDarkMode ? 'dark' : 'light'}`
-    );
-  }
-
-  return { spec, data, plotParams };
+  return useMemo(
+    () => ({ spec, data, plotParams, repeatedColumns }),
+    [data, plotParams, repeatedColumns, spec]
+  );
 };

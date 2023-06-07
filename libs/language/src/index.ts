@@ -18,19 +18,26 @@ export {
   inferProgram,
   inferStatement,
   makeContext,
+  initialInferStats,
 } from './infer';
-export type { Context } from './infer';
-export type { ColumnLike, Value } from './value';
-export { isColumnLike, CompareValues, getColumnLike } from './value';
+export type { Context, ContextStats } from './infer';
+export type { ColumnLikeValue, Value } from './value';
+export {
+  isColumnLike,
+  getColumnLike,
+  isTableValue,
+  tableValueToTableResultValue,
+} from './value';
 export {
   evaluateStatement,
   Realm,
   runBlock,
   RuntimeError,
+  sortValue,
+  initialInterpreterStats,
 } from './interpreter';
-export type { Interpreter } from './interpreter';
+export type { Interpreter, InterpreterStats } from './interpreter';
 export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
-export type { SliceRange, SlicesMap } from './value';
 export {
   AST,
   parse,
@@ -44,8 +51,9 @@ export {
 export { prettyPrintAST } from './parser/utils';
 export * from './langPluralize';
 export { previousRefSymbols } from './previous-ref';
-export { serializeResult, validateResult } from './result';
+export { serializeResult } from './result';
 export * as Result from './result';
+export { validateResult } from './validateResult';
 export * from './run';
 export {
   buildType,
@@ -78,9 +86,13 @@ export {
   mutateAst,
   isStatement,
 } from './utils';
+export { materializeResult } from './utils/materializeResult';
+export { materializeOneResult } from './utils/materializeOneResult';
 export { linearizeType } from './dimtools/common';
 export type { Unit };
 export * from './simpleValues';
+
+export { cleanDate } from './date';
 
 export type ExternalDataMap = Map<string, Result>;
 
@@ -121,3 +133,5 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
 
   return cachedBuiltins;
 };
+export { getConstantByName } from './builtins';
+export type { Constant } from './builtins';

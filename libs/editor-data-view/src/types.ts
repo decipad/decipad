@@ -1,14 +1,56 @@
+import { ColumnLike } from '@decipad/column';
 import { Result, SerializedType } from '@decipad/computer';
-import { ColumnLike } from 'libs/language/src/result';
+import { Comparable } from '@decipad/universal-compare';
 import { Subject } from 'rxjs';
 
 // Row layout
 
-export type ValueCell = Result.Comparable;
+export type ValueCell = Comparable;
+
+export interface SmartProps {
+  tableName: string;
+  column: {
+    type: SerializedType;
+    value: ColumnLike<Comparable>;
+    name: string;
+  };
+  roundings: Array<string | undefined>;
+  columnIndex?: number;
+  aggregationType: AggregationKind | undefined;
+  rowSpan?: number;
+  colSpan?: number;
+  onHover: (hover: boolean) => void;
+  hover: boolean;
+  previousColumns: PreviousColumns;
+  alignRight?: boolean;
+  global?: boolean;
+  rotate: boolean;
+}
+
+export interface HeaderProps {
+  type?: SerializedType;
+  value?: ValueCell;
+  rowSpan?: number;
+  colSpan?: number;
+  collapsible?: boolean;
+  onHover?: (hover: boolean) => void;
+  hover?: boolean;
+  alignRight?: boolean;
+  isFullWidthRow?: boolean;
+  groupId: string;
+  expandedGroups: string[] | undefined;
+  onChangeExpandedGroups: (expandedGroups: string[]) => void;
+  groupLength: number;
+  index: number;
+  global?: boolean;
+  rotate: boolean;
+  isFirstLevelHeader: boolean;
+}
+
 export interface SmartRowColumn {
   name: string;
   type: SerializedType;
-  value: Result.ColumnLike<Result.Comparable>;
+  value: ColumnLike<Comparable>;
 }
 
 interface BaseElement {
@@ -27,7 +69,7 @@ export interface SmartRowElement extends BaseElement {
   columnIndex: number;
   previousColumns: {
     type: SerializedType;
-    value: Result.Comparable;
+    value: Comparable | undefined;
     name: string;
   }[];
   global?: boolean;
@@ -54,14 +96,18 @@ export interface Column {
   name: string;
   blockId?: string;
   type: SerializedType;
-  value: Result.OneResult[];
+  value: Result.Result<'materialized-column'>['value'];
 }
+
+export type ImmaterializedColumn = Omit<Column, 'value'> & {
+  value: Result.Result<'column'>['value'];
+};
 
 export interface VirtualColumn {
   name: string;
   blockId?: string;
   type: SerializedType;
-  value: ColumnLike<Result.Comparable>;
+  value: ColumnLike<Comparable>;
 }
 
 // Aggregations
@@ -75,6 +121,6 @@ export type Aggregator = (params: {
 
 export type PreviousColumns = Array<{
   type: SerializedType;
-  value: Result.Comparable;
+  value: Comparable | undefined;
   name: string;
 }>;

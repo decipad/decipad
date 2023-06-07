@@ -1,6 +1,5 @@
 import DeciNumber, { N, ZERO } from '@decipad/number';
-import { lenientZip } from '@decipad/utils';
-import { produce } from 'immer';
+import { lenientZip, produce } from '@decipad/utils';
 import type { Type } from '..';
 import pluralize from '../langPluralize';
 import {
@@ -15,6 +14,7 @@ import { InferError } from './InferError';
 import { propagatePercentage } from './percentages';
 
 export const timeUnits = new Set([
+  'undefined',
   'millennium',
   'millenniums',
   'millennia',
@@ -30,6 +30,8 @@ export const timeUnits = new Set([
   'months',
   'day',
   'days',
+  'week',
+  'weeks',
   'hour',
   'hours',
   'minute',

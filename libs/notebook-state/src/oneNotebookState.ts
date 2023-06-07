@@ -8,15 +8,10 @@ import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
-import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 
 const LOAD_TIMEOUT_MS = 5000;
-
-const computerOptions = () => ({
-  requestDebounceMs: isServerSideRendering() ? 0 : undefined,
-});
 
 const initialState = (): Omit<
   NotebookState,
@@ -51,7 +46,7 @@ const initialState = (): Omit<
 export const createNotebookStore = (onDestroy: () => void) =>
   createStore<NotebookState>((set, get) => ({
     ...initialState(),
-    computer: new Computer(computerOptions()),
+    computer: new Computer(),
     initEditor: (notebookId, { plugins, docsync }, getSession) => {
       if (docsync.initialState == null) {
         // do not accept initializations without initial state

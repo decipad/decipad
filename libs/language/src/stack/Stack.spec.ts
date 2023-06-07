@@ -1,10 +1,11 @@
+import stringify from 'json-stringify-safe';
 import { Stack, VarGroup } from './index';
 
 let stack: Stack<string>;
 beforeEach(() => {
   stack = new Stack(
     undefined,
-    (nsContents) => JSON.stringify([...nsContents]),
+    (nsContents) => stringify([...nsContents]),
     (table) => {
       try {
         const names = JSON.parse(table);
@@ -18,7 +19,7 @@ beforeEach(() => {
 });
 
 it('can push and pop contexts', async () => {
-  await stack.withPush(async () => {
+  await stack.withPushSync(() => {
     stack.set('variable', '1');
     expect(stack.get('variable')).toEqual('1');
   });
@@ -31,7 +32,7 @@ it('can check if names are global', async () => {
   stack.set('globalVariable', '1');
   stack.setNamespaced(['Table', 'Column'], '1', 'lexical');
 
-  await stack.withPush(async () => {
+  await stack.withPushSync(() => {
     expect(stack.isNameGlobal(['', 'variable'])).toEqual(true);
     expect(stack.isNameGlobal(['', 'globalVariable'])).toEqual(true);
     expect(stack.isNameGlobal(['Table', 'Column'])).toEqual(true);
@@ -49,7 +50,7 @@ it('can check if names are global', async () => {
   expect(stack.isNameGlobal(['', 'Table'])).toEqual(true);
 });
 
-it('can delete variables', async () => {
+it('can delete variables', () => {
   stack.set('someVar', '1');
   stack.delete('someVar');
 
@@ -58,7 +59,7 @@ it('can delete variables', async () => {
 
 it('checks for the presence of a variable', async () => {
   stack.set('GlobalScope', '1');
-  await stack.withPush(async () => {
+  await stack.withPushSync(() => {
     stack.set('InnerScope', '2');
 
     expect(stack.has('InnerScope')).toEqual(true);
@@ -74,7 +75,7 @@ it('can push a function call', async () => {
     stack.set('GlobalScope', 'garbage');
     stack.set('garbage', 'garbage');
 
-    await stack.withPushCall(async () => {
+    await stack.withPushCallSync(() => {
       expect(stack.get('GlobalScope')).toEqual('GlobalScope');
       expect(stack.get('garbage')).toEqual(null);
     });
@@ -106,7 +107,7 @@ it('can use namespaces', () => {
     }
   `);
 
-  stack.set('TableToSplit', JSON.stringify([['ColName', '1']]));
+  stack.set('TableToSplit', stringify([['ColName', '1']]));
 
   expect(stack.get('TableToSplit')).toMatchInlineSnapshot(
     `"[[\\"ColName\\",\\"1\\"]]"`
@@ -117,7 +118,7 @@ it('can use namespaces', () => {
 });
 
 it('can expand an empty namespace', () => {
-  stack.set('Table', JSON.stringify([]), 'global');
+  stack.set('Table', stringify([]), 'global');
   expect(stack.get('Table')).toMatchInlineSnapshot(`"[]"`);
   expect(Object.fromEntries(stack.namespaces)).toMatchInlineSnapshot(`
     Object {
@@ -144,7 +145,7 @@ describe('scope modifiers', () => {
     expect(getHas('Duplicate', 'function')).toEqual('Global');
     expect(getHas('Duplicate', 'lexical')).toEqual('Global');
 
-    await stack.withPush(async () => {
+    await stack.withPushSync(() => {
       stack.set('Duplicate', 'lexical', 'lexical');
 
       expect(getHas('Duplicate', 'global')).toEqual('Global');
@@ -159,7 +160,7 @@ describe('scope modifiers', () => {
       expect(getHas('Duplicate', 'function')).toEqual('Function');
       expect(getHas('Duplicate', 'lexical')).toEqual('Function');
 
-      await stack.withPush(async () => {
+      await stack.withPushSync(() => {
         stack.set('Duplicate', 'lexical', 'lexical');
 
         expect(getHas('Duplicate', 'global')).toEqual('Global');
@@ -175,7 +176,7 @@ describe('scope modifiers', () => {
 
   it('can set variables into other scopes', async () => {
     await stack.withPushCall(async () => {
-      await stack.withPush(async () => {
+      await stack.withPushSync(() => {
         stack.set('Global', 'Global', 'global');
         stack.set('Function', 'Function', 'function');
         stack.set('Lexical', 'Lexical', 'lexical');
@@ -213,7 +214,7 @@ describe('can set with an ID', () => {
   it('can set with ID in the context of a table', () => {
     stack.setNamespaced(
       ['', 'Table'],
-      JSON.stringify([['A', 'AVal']]),
+      stringify([['A', 'AVal']]),
       'global',
       'TableId'
     );
@@ -246,7 +247,7 @@ describe('can set with an ID', () => {
 it('has a weird namespace retriever for language tables', () => {
   const stack = new Stack<string>(
     undefined,
-    (nsContents) => JSON.stringify([...nsContents]),
+    (nsContents) => stringify([...nsContents]),
     (table) => {
       try {
         const names = JSON.parse(table);

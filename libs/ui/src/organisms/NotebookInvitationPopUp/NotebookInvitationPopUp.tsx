@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { useSession } from 'next-auth/react';
@@ -69,6 +70,10 @@ const invitationButtonContentStyles = css({
 
 const inputContainerStyles = css({
   position: 'relative',
+
+  input: {
+    paddingRight: '112px',
+  },
 });
 
 const inputAccessPickerStyles = css({

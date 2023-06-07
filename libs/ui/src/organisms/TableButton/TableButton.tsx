@@ -1,7 +1,9 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
 import { TextAndIconButton } from '../../atoms';
-import { Chevron, Eye } from '../../icons';
+import { Chevron, Show } from '../../icons';
+import { cssVar, setCssVar, shortAnimationDuration } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
 const showMoreButtonWrapperStyles = css({
@@ -9,7 +11,7 @@ const showMoreButtonWrapperStyles = css({
   flexDirection: 'row',
   paddingBottom: '5px',
   'div > button > span > svg': {
-    height: '8px',
+    height: '12px',
   },
   padding: '5px',
 });
@@ -20,6 +22,7 @@ interface TableButtonProps {
   readonly isInState?: boolean;
   readonly captions: string[];
   readonly isExpandButton?: boolean;
+  readonly isToggleButton?: boolean;
 }
 
 export const TableButton: FC<TableButtonProps> = ({
@@ -28,6 +31,7 @@ export const TableButton: FC<TableButtonProps> = ({
   onClick,
   captions,
   isExpandButton = false,
+  isToggleButton = false,
 }) => {
   const handleClick = useCallback(() => {
     onClick?.();
@@ -35,7 +39,7 @@ export const TableButton: FC<TableButtonProps> = ({
   }, [isInState, onClick, setState]);
 
   const textToShow = captions[1]
-    ? isInState && isExpandButton
+    ? isInState && (isExpandButton || isToggleButton)
       ? captions[0]
       : captions[1]
     : captions[0];
@@ -54,11 +58,26 @@ export const TableButton: FC<TableButtonProps> = ({
         iconPosition="left"
       >
         {isExpandButton ? (
-          <Chevron type={isInState && isExpandButton ? 'expand' : 'collapse'} />
+          <div css={chevronStyles}>
+            <Chevron
+              type={isInState && isExpandButton ? 'expand' : 'collapse'}
+            />
+          </div>
         ) : (
-          <Eye />
+          <Show />
         )}
       </TextAndIconButton>
     </div>
   );
 };
+
+const chevronStyles = css(
+  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  {
+    width: '8px',
+    transition: `padding-top ease-in-out ${shortAnimationDuration}`,
+    [`:hover &`]: {
+      paddingTop: '4px',
+    },
+  }
+);

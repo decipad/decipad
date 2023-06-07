@@ -28,7 +28,7 @@ echo "Building backend..."
 yarn build:backend
 
 echo "Clearing sourcemaps..."
-find apps/backend/public/ | grep '\.map$' | xargs rm
+(find apps/backend/public/ | grep '\.map$' | xargs -r rm) || true
 
 ## Trying prevent #295 (https://github.com/decipad/decipad/pull/295)
 mkdir -p apps/backend/src/shared;
@@ -53,5 +53,6 @@ arc env staging DECI_S3_SECRET_ACCESS_KEY "$DECI_S3_SECRET_ACCESS_KEY"
 arc env staging DECI_S3_PADS_BUCKET "$DECI_S3_PADS_BUCKET"
 arc env staging NODE_OPTIONS --enable-source-maps
 arc env staging GIT_COMMIT_HASH "${GIT_COMMIT_HASH:=$(git rev-parse HEAD)}"
+arc env staging INTERCOM_SECRET_ID "${INTERCOM_SECRET_ID}"
 
 arc deploy --prune --no-hydrate --name "$DEPLOY_NAME"

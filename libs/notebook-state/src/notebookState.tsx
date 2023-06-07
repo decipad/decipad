@@ -5,6 +5,8 @@ import type { StoreApi } from 'zustand';
 import type { NotebookState } from './state';
 import { createNotebookStore } from './oneNotebookState';
 
+const NOTEBOOK_DESTROY_DELAY_MS = 5_000;
+
 // set the computer's error reporter
 setErrorReporter((err) => {
   console.error('Error caught on computer:', err);
@@ -23,7 +25,7 @@ const getNotebookStore = (notebookId: string): StoreApi<NotebookState> => {
           console.log(`notebook ${notebookId} destroyed`);
           notebooks.delete(notebookId);
         }
-      }, 5000);
+      }, NOTEBOOK_DESTROY_DELAY_MS);
     };
     store = createNotebookStore(onDestroy);
     notebooks.set(notebookId, store);

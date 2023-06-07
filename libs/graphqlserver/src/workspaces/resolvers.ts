@@ -236,7 +236,7 @@ export default {
       ).Items;
 
       const roleAccesses = permissions
-        .filter((p) => p.role_id !== 'null' && p.user_id === 'null')
+        .filter((p) => p.role_id !== 'null')
         .map((p) => ({
           role_id: p.role_id,
           permission: p.type,
@@ -304,11 +304,9 @@ export default {
 
     async pads(
       workspace: Workspace,
-      { page }: { page: PageInput },
-      context: GraphqlContext
+      { page }: { page: PageInput }
     ): Promise<PagedResult<PadRecord>> {
       return pads.getWorkspaceNotebooks({
-        user: loadUser(context),
         workspaceId: workspace.id,
         page,
       });

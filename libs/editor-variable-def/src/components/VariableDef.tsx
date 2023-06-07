@@ -1,45 +1,40 @@
 import { ClientEventsContext } from '@decipad/client-events';
+import { SerializedType } from '@decipad/computer';
 import {
   DraggableBlock,
+  useDragAndDropGetAxis,
+  useDragAndDropOnDrop,
   useTextTypeInference,
 } from '@decipad/editor-components';
 import {
   ELEMENT_DISPLAY,
   ELEMENT_VARIABLE_DEF,
   PlateComponent,
-  useTEditorRef,
   VariableDropdownElement,
   VariableSliderElement,
+  useTEditorRef,
 } from '@decipad/editor-types';
 import {
   assertElementType,
-  hasLayoutAncestor,
+  isDragAndDropHorizontal,
   mutateText,
   safeDelete,
-  useElementMutatorCallback,
-  useNodePath,
-  wrapIntoColumns,
 } from '@decipad/editor-utils';
-import { SerializedType } from '@decipad/computer';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   useEditorStylesContext,
   useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { VariableEditor } from '@decipad/ui';
 import {
-  findNode,
+  PlateEditor,
   findNodePath,
   getNodeString,
-  moveNodes,
-  PlateEditor,
   serializeHtml,
-  withoutNormalizing,
 } from '@udecode/plate';
 import copy from 'copy-to-clipboard';
-import { defaultMoveNode } from 'libs/editor-components/src/utils/useDnd';
 import { AvailableSwatchColor } from 'libs/ui/src/utils';
-import { ComponentProps, useCallback, useContext, useState } from 'react';
-import { Path } from 'slate';
+import { useCallback, useContext, useState } from 'react';
 import { useTurnIntoProps } from '../utils/useTurnIntoProps';
 import { VariableEditorContextProvider } from './VariableEditorContext';
 
@@ -54,14 +49,14 @@ export const VariableDef: PlateComponent = ({
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
   const userEvents = useContext(ClientEventsContext);
+  const path = useNodePath(element);
 
   const onDelete = useCallback(() => {
-    const path = findNodePath(editor, element);
     if (path) {
       setDeleted(true);
       safeDelete(editor, path);
     }
-  }, [editor, element]);
+  }, [editor, path]);
 
   const onCopy = useCallback(() => {
     copy(serializeHtml(editor as PlateEditor, { nodes: [element] }), {
@@ -69,34 +64,30 @@ export const VariableDef: PlateComponent = ({
     });
   }, [editor, element]);
 
+  const sliderElementPath = useNodePath(
+    (element as VariableSliderElement).children[2]
+  );
   // Slider
-  const onChangeMax = useElementMutatorCallback(
+  const onChangeMax = usePathMutatorCallback(editor, sliderElementPath, 'max');
+  const onChangeMin = usePathMutatorCallback(editor, sliderElementPath, 'min');
+  const onChangeStep = usePathMutatorCallback(
     editor,
-    (element as VariableSliderElement).children[2],
-    'max'
-  );
-  const onChangeMin = useElementMutatorCallback(
-    editor,
-    (element as VariableSliderElement).children[2],
-    'min'
-  );
-  const onChangeStep = useElementMutatorCallback(
-    editor,
-    (element as VariableSliderElement).children[2],
+    sliderElementPath,
     'step'
   );
 
-  const onChangeSmartSelection = useElementMutatorCallback(
+  const dropDownElementPath = useNodePath(element.children[1]);
+  const onChangeSmartSelection = usePathMutatorCallback(
     editor,
-    (element as VariableDropdownElement).children[1],
+    dropDownElementPath,
     'smartSelection'
   );
 
   const inferredType = useTextTypeInference(element);
 
-  const onChangeTypeMutator = useElementMutatorCallback(
+  const onChangeTypeMutator = usePathMutatorCallback(
     editor,
-    element,
+    path,
     'coerceToType'
   );
   const onChangeType = useCallback(
@@ -138,63 +129,21 @@ export const VariableDef: PlateComponent = ({
     [onChangeTypeMutator, onChangeSmartSelection, element, userEvents, readOnly]
   );
 
+  const secondChild = element.children[1];
+
   const onChangeValue = useCallback(
     (value: string | undefined) => {
-      const path = findNodePath(editor, element.children[1]);
-      if (path) {
-        mutateText(editor, path)(value?.toString() ?? '');
+      const textPath = findNodePath(editor, secondChild);
+      if (textPath) {
+        mutateText(editor, textPath)(value?.toString() ?? '');
       }
     },
-    [editor, element]
+    [editor, secondChild]
   );
 
-  const path = useNodePath(element);
-  const isHorizontal = !deleted && path && hasLayoutAncestor(editor, path);
-
-  const getAxis = useCallback<
-    NonNullable<ComponentProps<typeof DraggableBlock>['getAxis']>
-  >(
-    (_, monitor) => ({
-      horizontal:
-        monitor.getItemType() === ELEMENT_VARIABLE_DEF ||
-        monitor.getItemType() === ELEMENT_DISPLAY,
-      vertical: !isHorizontal,
-    }),
-    [isHorizontal]
-  );
-
-  const onDrop = useCallback<
-    NonNullable<ComponentProps<typeof DraggableBlock>['onDrop']>
-  >(
-    (item, _, direction) => {
-      if (!path || (direction !== 'left' && direction !== 'right')) {
-        return defaultMoveNode(editor, item, element.id, direction);
-      }
-
-      withoutNormalizing(editor, () => {
-        const dragPath = findNode(editor, {
-          at: [],
-          match: { id: item.id },
-        })?.[1];
-        let dropPath: Path = [];
-
-        if (isHorizontal) {
-          if (direction === 'left') {
-            dropPath = path;
-          }
-          if (direction === 'right') {
-            dropPath = Path.next(path);
-          }
-        } else {
-          dropPath = [...path, direction === 'left' ? 0 : 1];
-          wrapIntoColumns(editor, path);
-        }
-
-        moveNodes(editor, { at: dragPath, to: dropPath });
-      });
-    },
-    [editor, element.id, isHorizontal, path]
-  );
+  const isHorizontal = isDragAndDropHorizontal(deleted, editor, path);
+  const getAxis = useDragAndDropGetAxis({ isHorizontal });
+  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
 
   const { color: defaultColor } = useEditorStylesContext();
 

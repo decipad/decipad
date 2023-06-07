@@ -2,20 +2,24 @@ import { N } from '@decipad/number';
 import {
   astNode,
   buildType as t,
+  parseBlockOrThrow,
   Result,
   serializeType,
 } from '@decipad/language';
-import { AnyMapping, timeout } from '@decipad/utils';
-import produce from 'immer';
+import { AnyMapping, timeout, produce } from '@decipad/utils';
 import { filter, firstValueFrom } from 'rxjs';
+import { all } from '@decipad/generator-utils';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
   getIdentifiedBlocks,
   simplifyComputeResponse,
+  testProgram as makeTestProgram,
 } from '../testUtils';
-import { ComputeRequestWithExternalData, UserParseError } from '../types';
+import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
+import { ColumnDesc } from './types';
+import { getResultGenerator } from '../utils';
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',
@@ -25,10 +29,12 @@ const testProgram = getIdentifiedBlocks(
 );
 let computer: Computer;
 beforeEach(() => {
-  computer = new Computer({ requestDebounceMs: 0 });
+  computer = new Computer();
 });
 
-const computeOnTestComputer = async (req: ComputeRequestWithExternalData) => {
+const computeOnTestComputer = async (
+  req: ComputeRequestWithExternalData
+): Promise<string[]> => {
   const res = await computer.computeRequest(req);
   return simplifyComputeResponse(res);
 };
@@ -316,7 +322,7 @@ it('can pass on injected data', async () => {
 
   const externalData: AnyMapping<Result.Result> = {
     'external-reference-id': {
-      type: serializeType(t.column(t.string(), 2)),
+      type: serializeType(t.column(t.string())),
       value: ['Hello', 'World'],
     },
   };
@@ -340,6 +346,40 @@ it('can pass on injected data', async () => {
       "block-0 -> [\\"Hello\\", \\"World\\"]",
     ]
   `);
+});
+
+it('can accept program bits', async () => {
+  computer.pushCompute({
+    program: makeTestProgram('Var1'),
+  });
+  await timeout(0); // give time to compute
+
+  expect(
+    computer.getBlockIdResult('block-0')?.result?.value
+    // undefined
+  ).toMatchInlineSnapshot(`DeciNumber(1)`);
+
+  computer.pushExtraProgramBlocks('new-stuff', [
+    {
+      type: 'identified-block',
+      id: 'new-stuff-id',
+      block: parseBlockOrThrow('Var1 = 42', 'new-stuff-id'),
+    },
+  ]);
+  await timeout(0); // give time to compute
+
+  expect(
+    computer.getBlockIdResult('block-0')?.result?.value
+    // Var1 is defined now
+  ).toMatchInlineSnapshot(`DeciNumber(42)`);
+
+  computer.pushExtraProgramBlocksDelete('new-stuff');
+  await timeout(0); // give time to compute
+
+  expect(
+    computer.getBlockIdResult('block-0')?.result?.value
+    // undefined again
+  ).toMatchInlineSnapshot(`DeciNumber(1)`);
 });
 
 describe('tooling data', () => {
@@ -368,8 +408,8 @@ describe('tooling data', () => {
     ]);
   });
 
-  it('can get a statement', () => {
-    computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
+  it('can get a statement', async () => {
+    await computeOnTestComputer({ program: getIdentifiedBlocks('1 + 1') });
 
     expect(computer.getStatement('block-0')?.args[1]).toMatchObject({
       type: 'function-call',
@@ -425,8 +465,6 @@ it('regression: can describe tables correctly', async () => {
     ),
   });
 
-  await timeout(100);
-
   expect(res).toMatchInlineSnapshot(`
     Array [
       "block-0 -> [[\\"A\\", \\"B\\"], [\\"c\\", \\"d\\"]]",
@@ -445,12 +483,10 @@ it('regression: can describe partially good tables', async () => {
     ),
   });
 
-  await timeout(100);
-
   expect(res).toMatchInlineSnapshot(`
     Array [
       "block-0 -> [[\\"c\\", \\"d\\"]]",
-      "block-1 -> The function + cannot be called with (number, string)",
+      "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
       "block-2 -> [\\"c\\", \\"d\\"]",
     ]
   `);
@@ -460,6 +496,8 @@ it('getBlockIdResult$', async () => {
   computer.pushCompute({
     program: getIdentifiedBlocks('123'),
   });
+
+  await timeout(200);
 
   const x = await firstValueFrom(
     computer.getBlockIdResult$
@@ -525,10 +563,9 @@ describe('getVarBlockId$', () => {
 describe('can retrieve columns indexed by a table', () => {
   let computer: Computer;
   beforeEach(async () => {
-    computer = new Computer({ requestDebounceMs: 0 });
-    computer.pushCompute({
-      program: getIdentifiedBlocks(
-        `Table = {  }`,
+    computer = new Computer({
+      initialProgram: getIdentifiedBlocks(
+        `Table = { }`,
         'Table.Xs = [10, 20, 30]',
         `Table.Xs * 2`
       ),
@@ -547,11 +584,17 @@ describe('can retrieve columns indexed by a table', () => {
   });
 });
 
-it('can list tables and columns', async () => {
-  const computer = new Computer({ requestDebounceMs: 0 });
+const materializeColumnDesc = async (desc: ColumnDesc) => ({
+  ...desc,
+  result: {
+    ...desc.result,
+    value: await all(getResultGenerator(desc.result.value)()),
+  },
+});
 
-  computer.pushCompute({
-    program: getIdentifiedBlocks(
+it('can list tables and columns', async () => {
+  const computer = new Computer({
+    initialProgram: getIdentifiedBlocks(
       `table = { A = [1], B = ["a"] }`,
       `table.C = [date(2020-01-01)]`,
       `anotherVar = "Not a table"`
@@ -562,9 +605,11 @@ it('can list tables and columns', async () => {
 
   const columns = computer.getAllColumns$.get();
   const tables = computer.getAllTables$.get();
-  expect(columns).toMatchInlineSnapshot(`
+  expect(await Promise.all(columns.map(materializeColumnDesc)))
+    .toMatchInlineSnapshot(`
     Array [
       Object {
+        "blockId": "block-0_0",
         "columnName": "A",
         "result": Object {
           "type": Object {
@@ -572,6 +617,7 @@ it('can list tables and columns', async () => {
               "kind": "number",
               "unit": null,
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [
@@ -581,12 +627,14 @@ it('can list tables and columns', async () => {
         "tableName": "table",
       },
       Object {
+        "blockId": "block-0_1",
         "columnName": "B",
         "result": Object {
           "type": Object {
             "cellType": Object {
               "kind": "string",
             },
+            "indexedBy": "table",
             "kind": "column",
           },
           "value": Array [
@@ -604,7 +652,6 @@ it('can list tables and columns', async () => {
               "date": "day",
               "kind": "date",
             },
-            "columnSize": "unknown",
             "indexedBy": "table",
             "kind": "column",
           },
@@ -666,29 +713,6 @@ it('can get table/column data by block id', async () => {
   expect(
     computer.getSymbolOrTableDotColumn$.get('block-0', 'block-1')
   ).toMatchInlineSnapshot(`"Table.Xs"`);
-});
-
-it('can stream imperative errors', async () => {
-  let error: UserParseError | undefined;
-
-  computer.getImperativeParseError$.observe('1').subscribe((item) => {
-    error = item;
-  });
-
-  computer.imperativelySetParseError('1', { elementId: '1', error: 'err' });
-
-  await timeout(0);
-
-  expect(error).toMatchInlineSnapshot(`
-    Object {
-      "elementId": "1",
-      "error": "err",
-    }
-  `);
-
-  computer.imperativelyUnsetParseError('1');
-  await timeout(0);
-  expect(error).toEqual(undefined);
 });
 
 it('formats stuff', () => {

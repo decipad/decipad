@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect, useState } from 'react';
 import { css } from '@emotion/react';
@@ -13,6 +14,7 @@ const labelContainerStyles = css({
   display: 'flex',
   flexWrap: 'nowrap',
   gap: '4px',
+  height: '1.75rem',
 });
 
 const hoveredBubbleStyles = css({
@@ -32,7 +34,7 @@ const bubbleStyles = css(codeBlock.variableStyles, {
 
 const baseLabelStyles = css({
   whiteSpace: 'nowrap',
-  lineHeight: 'calc(1.5em + 1px)',
+  lineHeight: 'calc(2em + 1px)',
 });
 
 interface LabelProps {

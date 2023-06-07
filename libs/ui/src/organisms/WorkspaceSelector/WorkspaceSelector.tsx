@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC } from 'react';
@@ -57,7 +58,10 @@ export const WorkspaceSelector = ({
           side="right"
           variant="small"
           trigger={
-            <div css={createWorkspaceButton}>
+            <div
+              css={createWorkspaceButton}
+              data-test-id="create-workspace-button"
+            >
               <IconButton roundedSquare onClick={onCreateWorkspace}>
                 <Create />
               </IconButton>

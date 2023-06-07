@@ -23,17 +23,17 @@ test.describe('Workspace flows', () => {
   });
 
   test('Create a workspace', async ({ page }) => {
-    await expect(page.locator('[role=img]')).toHaveCount(2);
-    await page.getByRole('button', { name: 'Create' }).click();
-    await page.getByPlaceholder('My Workspace').click();
-    await page.getByPlaceholder('My Workspace').fill('Wtf');
+    await page.getByTestId('workspace-selector-button').click();
+    await page.getByTestId('create-workspace-button').click();
+    await page.getByPlaceholder('Team workspace').click();
+    await page.getByPlaceholder('Team workspace').fill('Wtf');
     await page.getByRole('button', { name: 'Create Workspace' }).click();
     await expect(page.getByText('Wtf')).toBeVisible();
   });
 
   test('user can logout', async ({ page }) => {
-    await page.click('aside button div[role=img] >> nth=1');
-    await page.click('aside button:has-text("Log out")');
+    await page.getByTestId('account-settings-button').click();
+    await page.getByTestId('logout-link').click();
     await expect(
       page.getByRole('heading', {
         name: 'Log in to Decipad',

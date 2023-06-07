@@ -8,8 +8,10 @@ import {
 import { ComputationRealm } from '../computer/ComputationRealm';
 
 it('creates a result from an error', () => {
-  expect(resultFromError(new RuntimeError('Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
+  const realm = new ComputationRealm();
+  expect(
+    resultFromError(new RuntimeError('Message!'), 'blockid', realm).result.type
+  ).toMatchInlineSnapshot(`
     Object {
       "errorCause": Object {
         "errType": "free-form",
@@ -20,8 +22,9 @@ it('creates a result from an error', () => {
     }
   `);
 
-  expect(resultFromError(new Error('panic: Message!'), 'blockid').result.type)
-    .toMatchInlineSnapshot(`
+  expect(
+    resultFromError(new Error('panic: Message!'), 'blockid', realm).result.type
+  ).toMatchInlineSnapshot(`
     Object {
       "errorCause": Object {
         "errType": "free-form",
@@ -54,9 +57,9 @@ it('returns type errors', async () => {
   expect(await testCompute(programContainingError)).toMatchInlineSnapshot(`
     Array [
       "block-0 -> 1",
-      "block-1 -> The function + cannot be called with (number, string)",
+      "block-1 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
       "block-2 -> 2",
-      "block-3 -> The function + cannot be called with (number, string)",
+      "block-3 -> Error in operation \\"+\\" (number, string): The function + cannot be called with (number, string)",
     ]
   `);
 });
