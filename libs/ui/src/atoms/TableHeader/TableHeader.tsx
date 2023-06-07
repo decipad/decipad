@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
@@ -210,7 +211,7 @@ export const TableHeader = ({
             onSelectColumn={onSelectColumn}
           />
         )}
-        {showIcon && type.kind !== 'anything' && (
+        {showIcon && (
           <>
             {error ? (
               <Tooltip
@@ -233,7 +234,11 @@ export const TableHeader = ({
           </>
         )}
 
-        <div css={[childrenWrapperStyles]} spellCheck={false}>
+        <div
+          data-testid="table-column-name"
+          css={[childrenWrapperStyles]}
+          spellCheck={false}
+        >
           {children}
         </div>
         {menu}

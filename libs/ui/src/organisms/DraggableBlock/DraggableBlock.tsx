@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { BlocksInUseInformation } from '@decipad/computer';
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { css, SerializedStyles } from '@emotion/react';
@@ -207,9 +208,7 @@ export const DraggableBlock = ({
               height: 0,
             },
             isCentered && {
-              display: 'flex',
-              alignItems: 'center',
-              height: '100%',
+              marginTop: 8,
               marginLeft: '-32px',
             },
             draggableCss,

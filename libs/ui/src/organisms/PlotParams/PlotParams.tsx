@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode, useCallback, useEffect, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
@@ -12,7 +13,7 @@ import {
   Plot,
   ScatterPlot,
   Settings,
-  Table,
+  TableSmall,
 } from '../../icons';
 import { MenuList } from '../../molecules';
 import {
@@ -285,7 +286,7 @@ export const PlotParams = ({
           onChangeOpen={onChangeOpen('source-table')}
           itemTrigger={
             <TriggerMenuItem
-              icon={<Table />}
+              icon={<TableSmall />}
               selectedPreview={tableVarName?.toString()}
             >
               Source table
