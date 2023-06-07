@@ -3,7 +3,6 @@ import { BlocksInUseInformation } from '@decipad/computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
-import { teal600 } from '@decipad/ui';
 import { Badge, MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -22,6 +21,7 @@ import {
   p12Regular,
   setCssVar,
   teal50,
+  teal600,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
