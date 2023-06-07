@@ -21,7 +21,7 @@ const plugins = [
       redirects: [
         // /docs/oldDoc -> /docs/newDoc
         {
-          to: '/docs',
+          to: '/docs/quick-start',
           from: '/docs/quick-start/get-started-with-decipad',
         },
       ],
