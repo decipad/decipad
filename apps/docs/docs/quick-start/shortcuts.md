@@ -5,7 +5,7 @@ hide_table_of_contents: false
 
 # Keyboard Shortcuts
 
-Keyboard shortcuts can significantly improve your editing and writing speed in Decipad. Here are some useful shortcuts:
+Keyboard shortcuts can significantly improve your editing and writing speed in Decipad.
 
 ## Shortcuts to Create Blocks
 

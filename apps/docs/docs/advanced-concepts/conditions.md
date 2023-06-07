@@ -4,7 +4,7 @@ sidebar_position: 3
 
 # Conditions
 
-Conditions can be either true or false and control your calculations based on that.
+Conditions are expressions you define to control calculations.
 
 These are the key concepts to understand when working with conditions in Decipad:
 
@@ -25,7 +25,7 @@ These are the key concepts to understand when working with conditions in Decipad
 
   **Example:** `TotalSales < $500 and Discount > 5%`.
 
-Combining comparison and logical operators allows you to create conditions that evaluate to either `true` or `false`. These conditions can be used to control your calculations.
+Combining comparison and logical operators allows you to create conditions that evaluate to either `true` or `false`. They can be used to control your calculations based on their outcome,
 
 ## If-Then-Else Conditions
 

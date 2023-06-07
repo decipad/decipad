@@ -4,7 +4,9 @@ sidebar_position: 1
 
 # Data Types
 
-Decipad supports various data types for organizing and manipulating your data. The main data types in Decipad are:
+Decipad supports various data types for organizing and manipulating your data.
+
+The main data types in Decipad are:
 
 - **Numbers:** Used to represent numeric data. You can specify units for your numbers. For example, `25.5 kg`, `10 meters`, or `3.14`. <br/>
   [Learn more about Formulas and Calculations →](/docs/quick-start/formulas)
