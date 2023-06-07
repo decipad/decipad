@@ -19,7 +19,7 @@ const plugins = [
     '@docusaurus/plugin-client-redirects',
     {
       redirects: [
-        // /docs/oldDoc -> /docs/newDoc
+        // redirect from older docs landing page, used on early access emails and notebooks
         {
           to: '/quick-start/',
           from: '/quick-start/get-started-with-decipad/',

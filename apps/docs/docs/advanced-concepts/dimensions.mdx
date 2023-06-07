@@ -4,17 +4,17 @@ sidebar_position: 6
 
 import { ReleasePost } from '@site/src/components/ReleasePost';
 
-# Table Dimensions
+# Combinations
 
-Decipad let's you combine different tables to explore scenarios with dimensions.
+When you combine calculations from two columns, Decipad generates a summary table showing all scenarios. It's a convenient way to explore and showcase scenarios without creating every calculation manually.
 
-## Calculate Dimensions
-
-Simply create a calculation that references two or more tables and Decipad will arrange the results on a summary table with the results for each scenario.
+<br />
 
 :::note Example
 
-Let's consider an example where you have quotes to renovate your house in a table called `Quotes` and the type of room in another table called `Jobs`. Your options will depend on the type of room you renovate and the company you go with.
+Let's consider an example where you want to renovate your house and want to know how much it will cost you.
+
+You have collected the inquire information in two tables. A first table called `Quotes` with quotes to renovate your house and a second table called `Jobs` with the type of room and the price per sqft. Your final job price will depend on the type of room you renovate and the company you go with.
 
 To explore your options, Decipad let's you can combine both tables by multiplying the prices from the `Quotes` table with the prices from the `Jobs` table. The result is a table with a summary of the prices across both dimensions (company and job size).
 
@@ -23,6 +23,10 @@ To explore your options, Decipad let's you can combine both tables by multiplyin
 ![Table Dimensions](./img/TablesDimensions.png)
 
 </ReleasePost>
+
+Notice how `PriceSummary = Quotes.Price * Jobs.Size` calculates all combinations and creates a summary tables with every scenario based on the quotes and type of room.
+
+If you go with "MBD the Firm" and a "Large" room, it will cost $11.25K.
 
 :::
 
@@ -64,19 +68,23 @@ Quotes.Prices * Job.Size
 
 -->
 
-## Dimensions Format
+## Format Combinations
 
-Your results summary can take different forms depending on your primary dimension (first column of the results). The primary dimension is defined by the first term on your calculation or can be specified with the keyword `over`.
+Your combinations are organized based on the first table you use on your calculations. You can overwrite this with the keyword `over`.
 
 :::note Example
 
-In this example, if you want to get the price based on the type of job instead of the construction company, you can use the expression `Quotes.Prices * Job.Size over Job`. Alternatively, you can invert the order of the multiplication since the primary dimension is always the first term: `Job.Size * Quotes.Prices`.
+Looking at our example, to showcase the quote prices based on the type of job instead of the construction company, you can use the keyword `over` to control which column come first: `Quotes.Prices * Job.Size over Job`.
+
+Alternatively, you can invert the order of the multiplication since the first column is determined by the first term on the calculation: `Job.Size * Quotes.Prices`.
 
 <ReleasePost>
 
 ![Table Dimensions Primary](./img/TablesDimensionsPrimary.png)
 
 </ReleasePost>
+
+Notice how on this example the first column showcases the type of room instead of the company names. <br/> For a "Large" room a renovation with "MBD the Firm" will cost $11.25K.
 
 :::
 
