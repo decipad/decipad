@@ -1,0 +1,73 @@
+---
+sidebar_position: 7
+---
+
+import { ReleasePost } from '@site/src/components/ReleasePost';
+
+# Custom Functions
+
+Define custom functions in Decipad to reuse throughout your notebook, making calculations easier to understand.
+
+If you don't want to define your own, Decipad already supports a list of basic functions out of the box: <br/>
+[Decipad Functions List →](/docs/functions-list)
+
+## Create Custom Functions
+
+:::tip Syntax
+
+`CustomFormulaName (first argument, ..., last argument) = your custom expression`
+
+:::
+
+To create a custom function in Decipad:
+
+1. Add an Advanced formula block by clicking the `+` button next to an empty line and selecting "Advanced formula".
+
+2. Choose a unique name for your custom function that differs from any variables or unit name.
+
+3. Specify the arguments for your custom function by separating them with commas and enclosing them in parentheses `(first argument, ..., last argument)`. These arguments are the variables that can be reused in your formulas.
+
+4. Define your custom function using an equal sign, followed by your custom expression `= your custom expression`.
+
+5. You can now reuse your custom function in other formula blocks by calling it as `YourCustomFunction(YourArguments)`.
+
+<br />
+
+:::note Example
+
+Let's consider an example where you want to create a custom function that applies a 10% discount to a price.
+
+You start by defining your custom function (`applyDiscount(Price) = Price - 10%`) on an Advanced Formula block and then you can reuse it across other formula blocks (`ApplyDiscount(Price)`).
+
+<ReleasePost>
+
+![Custom Formula](./img/CustomFormula.png)
+
+</ReleasePost>
+
+You can also expand the original function to receive more than one argument. On this example check how you can add an extra discount for your VIP clients by using the arguments `Price` and `ClientTier`.
+
+<ReleasePost>
+
+![Custom Formula](./img/CustomFormulaAdvanced.png)
+
+</ReleasePost>
+
+In custom functions, you can pass different variables (`Price = $100` vs `PriceVIP = $200`), and the logic within the custom function will perform the calculations for you. For example, when you apply a discount, your regular customer will pay `$90`, while your VIP customer will pay `$180`.
+
+<ReleasePost>
+
+![Custom Formula](./img/CustomFormulaAdvancedExpanded.png)
+
+</ReleasePost>
+
+:::
+
+<!--
+```deci live
+even (n) = n mod 2 == 0
+even(10)
+==> true
+```
+
+-->
