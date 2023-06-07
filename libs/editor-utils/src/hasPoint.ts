@@ -8,7 +8,7 @@ export const hasPoint = (editor: MyEditor, point: Point) => {
     return false;
   }
   const nodeString = getNodeString(node);
-  if (nodeString.length <= point.offset) {
+  if (nodeString.length < point.offset) {
     return false;
   }
   return true;
