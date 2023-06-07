@@ -58,6 +58,7 @@ import {
   red700,
   red800,
   red900,
+  teal100,
   teal200,
   teal400,
   teal500,
@@ -139,9 +140,13 @@ export const theme: CssVariables = {
   slashColorNormal: grey200.hex,
   slashColorHeavy: grey100.hex,
 
-  slashColorWritingLight: blue500.hex,
-  slashColorWritingNormal: blue200.hex,
-  slashColorWritingHeavy: blue100.hex,
+  slashColorOceanLight: blue500.hex,
+  slashColorOceanNormal: blue200.hex,
+  slashColorOceanHeavy: blue100.hex,
+
+  slashColorMintLight: teal500.hex,
+  slashColorMintNormal: teal200.hex,
+  slashColorMintHeavy: teal100.hex,
 
   buttonPrimaryText: dark700.hex,
   buttonPrimaryBackground: dark400.hex,

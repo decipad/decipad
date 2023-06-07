@@ -78,9 +78,13 @@ export interface CssVariables {
   readonly slashColorNormal: Property.Color;
   readonly slashColorHeavy: Property.Color;
 
-  readonly slashColorWritingLight: Property.Color;
-  readonly slashColorWritingNormal: Property.Color;
-  readonly slashColorWritingHeavy: Property.Color;
+  readonly slashColorOceanLight: Property.Color;
+  readonly slashColorOceanNormal: Property.Color;
+  readonly slashColorOceanHeavy: Property.Color;
+
+  readonly slashColorMintLight: Property.Color;
+  readonly slashColorMintNormal: Property.Color;
+  readonly slashColorMintHeavy: Property.Color;
 
   readonly iconBackgroundColor: Property.Color;
   readonly iconColorDark: Property.Color;
