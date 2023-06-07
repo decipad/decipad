@@ -30,7 +30,7 @@ import {
 import { InlineMenu } from '../../organisms';
 import { cssVar, setCssVar } from '../../primitives';
 
-type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine';
+type Theme = 'Ocean' | 'Mint' | 'Orange' | 'Wine' | 'Daffodil';
 
 const paintIcon = (icon: ReactNode, theme: Theme): ReactNode => {
   const groupIcon = css({
@@ -99,7 +99,7 @@ const integrationsGroups = isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
             title: 'Integrations',
             description:
               'Take your existing data and bring it over to Deci seamlessly',
-            icon: <ConnectRanges />,
+            icon: paintIcon(<ConnectRanges />, 'Daffodil'),
             enabled: true,
             extraSearchTerms: [
               'data',
@@ -123,7 +123,7 @@ const integrationsGroups = isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
             command: 'live-query',
             title: 'SQL',
             description: 'Query a SQL database',
-            icon: <ConnectTable />,
+            icon: paintIcon(<ConnectTable />, 'Daffodil'),
             enabled: isFlagEnabled('LIVE_QUERY'),
             extraSearchTerms: ['sql', 'db', 'database'],
           },
@@ -303,6 +303,7 @@ const writingGroup = {
   ],
 };
 
+// add a group for more frequent ones?
 const groups = () => [
   ...integrationsGroups,
   modelGroup,

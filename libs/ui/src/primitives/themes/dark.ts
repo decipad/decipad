@@ -68,6 +68,7 @@ import {
   teal800,
   teal900,
   white,
+  yellow100,
   yellow200,
   yellow300,
   yellow400,
@@ -157,6 +158,10 @@ export const theme: CssVariables = {
   slashColorWineLight: purple500.hex,
   slashColorWineNormal: purple200.hex,
   slashColorWineHeavy: purple100.hex,
+
+  slashColorDaffodilLight: yellow500.hex,
+  slashColorDaffodilNormal: yellow200.hex,
+  slashColorDaffodilHeavy: yellow100.hex,
 
   buttonPrimaryText: dark700.hex,
   buttonPrimaryBackground: dark400.hex,

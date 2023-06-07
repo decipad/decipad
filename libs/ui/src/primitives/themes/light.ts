@@ -146,6 +146,10 @@ export const theme: CssVariables = {
   slashColorWineNormal: purple200.hex,
   slashColorWineHeavy: purple500.hex,
 
+  slashColorDaffodilLight: yellow200.hex,
+  slashColorDaffodilNormal: yellow300.hex,
+  slashColorDaffodilHeavy: yellow600.hex,
+
   // buttons
   buttonPrimaryText: white.hex,
   buttonPrimaryBackground: offBlack.hex,

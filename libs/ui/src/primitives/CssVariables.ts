@@ -94,6 +94,10 @@ export interface CssVariables {
   readonly slashColorWineNormal: Property.Color;
   readonly slashColorWineHeavy: Property.Color;
 
+  readonly slashColorDaffodilLight: Property.Color;
+  readonly slashColorDaffodilNormal: Property.Color;
+  readonly slashColorDaffodilHeavy: Property.Color;
+
   readonly iconBackgroundColor: Property.Color;
   readonly iconColorDark: Property.Color;
   readonly iconColorLight: Property.Color;
