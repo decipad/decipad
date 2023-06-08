@@ -54,12 +54,22 @@ export const useRdFetch = <Name extends keyof Endpoints>(
       return;
     }
     setRd({ status: 'loading' });
+    let bodyStr: string;
+
+    try {
+      bodyStr = JSON.stringify(body);
+    } catch (_) {
+      setRd({ status: 'error', error: 'Something went wrong' });
+      console.error('could not stringify body');
+      return;
+    }
+
     fetch(url, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
-      body: JSON.stringify(body),
+      body: bodyStr,
     })
       .then(async (res) => {
         let result: Response;
