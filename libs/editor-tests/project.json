@@ -5,14 +5,14 @@
   "projectType": "library",
   "targets": {
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "options": {
         "lintFilePatterns": ["libs/editor-tests/**/*.{ts,tsx,js,jsx}"],
         "maxWarnings": 0
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/libs/editor-tests"],
       "options": {
         "jestConfig": "libs/editor-tests/jest.config.js"

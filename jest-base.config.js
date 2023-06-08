@@ -13,7 +13,7 @@ module.exports = {
   coveragePathIgnorePatterns: ['^((?!<rootDir>).)*$'],
 
   moduleFileExtensions: ['ts', 'tsx', 'js', 'jsx', 'json', 'mjs'],
-  resolver: require.resolve('@nrwl/jest/plugins/resolver'),
+  resolver: require.resolve('@nx/jest/plugins/resolver'),
 
   transform: {
     '^.+\\.[jt]sx?$': ['babel-jest', { presets, plugins }],
