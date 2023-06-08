@@ -14,7 +14,7 @@ import {
 
 const styles = css({
   maxWidth: '80vw',
-  maxHeight: '33vh',
+  maxHeight: '50vh',
   overflowX: 'hidden',
   overflowY: 'scroll',
   display: 'grid',

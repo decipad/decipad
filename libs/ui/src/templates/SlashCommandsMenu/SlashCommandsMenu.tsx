@@ -16,6 +16,7 @@ import {
   FormulaSlash,
   Heading1,
   Heading2,
+  ImportTable,
   Input,
   LineChartSlash,
   PieChartSlash,
@@ -67,20 +68,20 @@ const dataItems = () => [
     extraSearchTerms: [],
   },
   {
-    command: 'data-mapping',
-    title: 'Data Mapping',
-    description: 'Map data into variables',
-    icon: paintIcon(<TableSlash />, 'Orange'),
-    enabled: isFlagEnabled('DATA_MAPPINGS'),
-    extraSearchTerms: [],
-  },
-  {
     command: 'calculation-block',
     title: 'Advanced formula',
     description: 'Combine formulas',
     icon: paintIcon(<Calculations />, 'Orange'),
     enabled: true,
     extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
+  },
+  {
+    command: 'data-mapping',
+    title: 'Data Mapping',
+    description: 'Map data into variables',
+    icon: paintIcon(<ImportTable />, 'Orange'),
+    enabled: isFlagEnabled('DATA_MAPPINGS'),
+    extraSearchTerms: [],
   },
 ];
 
@@ -305,8 +306,8 @@ const writingGroup = {
 
 // add a group for more frequent ones?
 const groups = () => [
-  ...integrationsGroups,
   modelGroup,
+  ...integrationsGroups,
   widgetGroup,
   visualisationGroup,
   writingGroup,
