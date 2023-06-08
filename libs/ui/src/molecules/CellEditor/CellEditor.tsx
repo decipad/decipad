@@ -1,6 +1,7 @@
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
+import { css } from '@emotion/react';
 import React, {
   FC,
   ReactNode,
@@ -143,7 +144,7 @@ export const CellEditor: FC<CellEditorProps> = ({
     <div
       ref={wrapperRef}
       onClick={onClick}
-      css={{ display: 'block', width }}
+      css={[cellEditorStyles, width && { width }]}
       className="mycelleditorwrapper"
     >
       <EditorComponent
@@ -164,3 +165,5 @@ export const CellEditor: FC<CellEditorProps> = ({
     </div>
   );
 };
+
+const cellEditorStyles = css({ display: 'block' });

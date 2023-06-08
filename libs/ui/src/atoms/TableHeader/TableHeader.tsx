@@ -155,7 +155,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   isEditable?: boolean;
   showIcon?: boolean;
   width?: number;
-  setWidth: (width: number) => void;
+  setWidth?: (width: number) => void;
   // drag
   draggable?: boolean;
   dragSource?: ConnectDragSource;
@@ -212,7 +212,7 @@ export const TableHeader = ({
     const onMouseUp = () => {
       // @ts-ignore
       document.body.removeEventListener('mousemove', onMouseMove);
-      if (tempWidth.current) setWidth(tempWidth.current);
+      if (tempWidth.current) setWidth?.(tempWidth.current);
       tempWidth.current = undefined;
     };
 

@@ -72,7 +72,7 @@ export const useTableHeaderCell = (
     columnIndex
   );
 
-  const width = element.width;
+  const { width } = element;
   const setWidth = usePathMutatorCallback(editor, path, 'width');
 
   return useDebounce(
