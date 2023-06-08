@@ -39,6 +39,8 @@ export interface CssVariables {
   // Errors
   //
   readonly errorColor: Property.Color;
+  readonly errorColorLight: Property.Color;
+
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
   readonly errorBlockAnnotationWarning: Property.Color;

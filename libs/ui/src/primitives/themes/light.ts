@@ -80,6 +80,7 @@ export const theme: CssVariables = {
   thumbColor: white.hex,
 
   errorColor: red500.hex,
+  errorColorLight: red100.hex,
 
   borderColor: grey200.hex,
   borderHighlightColor: grey300.hex,

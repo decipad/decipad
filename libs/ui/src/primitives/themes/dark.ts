@@ -86,7 +86,8 @@ export const theme: CssVariables = {
 
   formulaUnitBackground: black.hex,
 
-  errorColor: red500.hex,
+  errorColor: red100.hex,
+  errorColorLight: red500.hex,
 
   borderColor: dark500.hex,
   borderHighlightColor: purple700.hex,
