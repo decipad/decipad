@@ -33,7 +33,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     }
   };
   const [activeTab, setActiveTab] = useState('upload');
-  const [selectedFile, setSelectedFile] = useState(null);
+
   const stringPerUploadImageType = useMemo(() => {
     return activeTab === 'upload'
       ? { button: 'Choose file', label: 'Upload a file from your computer' }
@@ -41,7 +41,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   }, [activeTab]);
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
-    setSelectedFile(evt?.target?.files[0]);
+    const files = evt?.target?.files;
+    onUpload(files ? files[0] : null);
   };
 
   return (
@@ -84,7 +85,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           {activeTab === 'embed' && (
             <>
               <input css={inputStyles} />
-              <Button type="primary" onClick={() => onUpload(selectedFile)}>
+              <Button type="primary" onClick={() => onUpload(null)}>
                 {stringPerUploadImageType.button}
               </Button>
             </>
@@ -179,8 +180,6 @@ const tabStyles = css({
   div: {
     padding: '8px 10px',
     color: grey500.rgb,
-    // borderTopLeftRadius: '6px',
-    // borderTopRightRadius: '6px',
   },
   'div[aria-selected="true"]': {
     borderTopLeftRadius: '6px',
