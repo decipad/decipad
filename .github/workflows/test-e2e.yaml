@@ -47,18 +47,13 @@ jobs:
         run: |
           pwd
           ./scripts/e2e.sh
-          cd ../..
-          pwd
-          cd decipad
-          ls -la
-          cd decipad
           pwd
           ls -la
       - uses: actions/upload-artifact@v3
         if: always()
         with:
           name: playwright-report
-          path: ~/decipad/playwright-report/
+          path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
           retention-days: 30
 
   notify:
