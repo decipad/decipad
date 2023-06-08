@@ -48,9 +48,12 @@ jobs:
           pwd
           ./scripts/e2e.sh
           cd ../..
+          pwd
           cd decipad
           ls -la
-          ./playwright-report
+          cd decipad
+          pwd
+          ls -la
       - uses: actions/upload-artifact@v3
         if: always()
         with:
