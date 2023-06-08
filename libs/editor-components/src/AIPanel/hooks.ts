@@ -62,6 +62,9 @@ export const useRdFetch = <Name extends keyof Endpoints>(
     } catch (_) {
       setRd({ status: 'error', error: 'Something went wrong' });
       console.error('could not stringify body');
+      captureException(
+        new Error(`Could not stringify body when submitting to ${url}`)
+      );
       return;
     }
 
