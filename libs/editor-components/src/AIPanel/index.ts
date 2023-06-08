@@ -1,2 +1,2 @@
-export * from './ParagarphAIPanel';
+export * from './ParagraphAIPanel';
 export * from './LiveQueryAIPanel';
