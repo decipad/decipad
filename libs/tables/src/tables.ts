@@ -46,6 +46,7 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'fileattachments',
   'externaldatasources',
   'externaldatasourcekeys',
+  'secrets',
 ];
 
 const observedTables: (keyof DataTables)[] = [
@@ -55,7 +56,6 @@ const observedTables: (keyof DataTables)[] = [
   'usertaggedresources',
   'fileattachments',
   'docsyncupdates',
-  'allowlist',
 ];
 
 const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];

@@ -1,7 +1,7 @@
 // eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
 import { PromiseOrType, produce } from '@decipad/utils';
-import { omit } from 'lodash';
+import omit from 'lodash.omit';
 import type { AST, Time } from '..';
 import * as t from './buildType';
 import {
@@ -58,6 +58,7 @@ export class Type {
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
   rowCount?: number;
+  delegatesIndexTo?: string | null;
 
   rowIndexName: string | null = null;
   rowCellTypes: Type[] | null = null;

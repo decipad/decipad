@@ -1,6 +1,6 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { capitalize } from 'lodash';
+import capitalize from 'lodash.capitalize';
 import { create } from 'zustand';
 import { FC, useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
@@ -39,7 +39,7 @@ export const SearchBar = (): ReturnType<FC> => {
   const isRouteAllowed =
     maybeWorkspaceFolder != null &&
     ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
-  const displaySearchBox = isFlagEnabled('DASHBOARD_SEARCH') && isRouteAllowed;
+  const displaySearchBox = isRouteAllowed;
   const noNulls = useMemo(
     () => status.filter((x) => x !== null) as string[],
     [status]
@@ -54,7 +54,7 @@ export const SearchBar = (): ReturnType<FC> => {
         <span css={{ height: '18px', width: '18px' }}>
           <icons.Search />
         </span>
-        <span css={css({ width: '100%' })}>
+        <span css={css({ width: '100%' })} data-testid="search-bar">
           <InputField
             type="search"
             placeholder="Search for notebooks, e.g. sales -qbr"

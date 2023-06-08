@@ -18,6 +18,7 @@ import {
 import type { IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
+import { createComputerStats } from './computerStats';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -30,6 +31,7 @@ export class ComputationRealm {
   locCache = new Map<string, CacheContents>();
   errorLocs = new Set<string>();
   epoch = 0n;
+  stats = createComputerStats(this.inferContext, this.interpreterRealm);
 
   setExternalData(externalData: ExternalDataMap) {
     this.interpreterRealm.externalData = externalData;
@@ -100,14 +102,18 @@ export class ComputationRealm {
       name,
       type,
     ] of this.inferContext.stack.globalVariables.entries()) {
-      const table = this.interpreterRealm.stack.get(name, 'global');
+      const tableOrColumn = this.interpreterRealm.stack.get(name, 'global');
 
-      if (table instanceof Table) {
+      if (tableOrColumn instanceof Table) {
         // eslint-disable-next-line no-await-in-loop
-        await addLabels(name, table.columns[0], type.columnTypes?.[0]);
-      } else if (table != null && isColumnLike(table)) {
+        await addLabels(name, tableOrColumn.columns[0], type.columnTypes?.[0]);
+      } else if (tableOrColumn != null && isColumnLike(tableOrColumn)) {
         // eslint-disable-next-line no-await-in-loop
-        await addLabels(name, table, type.cellType ?? undefined);
+        await addLabels(
+          type.indexedBy ?? name,
+          tableOrColumn,
+          type.cellType ?? undefined
+        );
       }
     }
 
