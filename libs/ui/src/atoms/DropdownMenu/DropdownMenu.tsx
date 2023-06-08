@@ -30,16 +30,14 @@ const DropdownMenu = ({ trigger, items, testId }: DropdownMenuProps) => {
   useWindowListener('mousedown', handleClickOutside);
 
   return (
-    <div ref={ref} onClick={() => setIsOpen(!isOpen)} data-testid={testId}>
+    <div data-testid={testId} ref={ref} onClick={() => setIsOpen(!isOpen)}>
       {trigger}
       {isOpen && (
         <div css={dropdownStyles}>
           {items.map((item) => (
             <div
               css={[dropdownItemStyles, item.disabled && disabledStyles]}
-              onClick={() => {
-                item.onClick?.();
-              }}
+              onClick={item.onClick}
             >
               <span css={iconStyle}>{item.icon}</span>
               {item.label}

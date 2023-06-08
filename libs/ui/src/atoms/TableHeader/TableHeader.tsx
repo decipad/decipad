@@ -6,7 +6,7 @@ import {
   useThemeFromStore,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { FC, MouseEvent, forwardRef, useCallback, useContext } from 'react';
+import { FC, forwardRef, useContext } from 'react';
 import {
   ConnectDragPreview,
   ConnectDragSource,
@@ -114,13 +114,13 @@ const DragHandle = () => {
 
 interface DropSourceAndTargetProps {
   draggingOver: boolean;
-  handleMenuClick: (ev: MouseEvent) => void;
+  onSelectColumn?: () => void;
 }
 
 const DropSourceAndTarget = forwardRef<
   HTMLDivElement,
   DropSourceAndTargetProps
->(({ draggingOver, handleMenuClick }, ref) => {
+>(({ draggingOver, onSelectColumn }, ref) => {
   return (
     <div
       className="table-drag-handle"
@@ -140,7 +140,7 @@ const DropSourceAndTarget = forwardRef<
       ]}
       ref={ref}
       contentEditable={false}
-      onClick={handleMenuClick}
+      onClick={onSelectColumn}
     >
       <DragHandle />
     </div>
@@ -218,12 +218,6 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
-  const handleMenuClick = useCallback(() => {
-    if (onSelectColumn) {
-      onSelectColumn();
-    }
-  }, [onSelectColumn]);
-
   const columOptionItems = [
     {
       label: 'Add column left',
@@ -269,7 +263,7 @@ export const TableHeader = ({
                   <DropSourceAndTarget
                     ref={dragSource}
                     draggingOver={draggingOver}
-                    handleMenuClick={handleMenuClick}
+                    onSelectColumn={onSelectColumn}
                   />
                 }
               />
