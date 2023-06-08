@@ -9,6 +9,7 @@ import {
 import {
   insertStructuredCodeLineBelow,
   isElementOfType,
+  setSelection,
 } from '@decipad/editor-utils';
 import {
   getEndPoint,
