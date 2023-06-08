@@ -3,6 +3,7 @@ import { grey200, offBlack, transparency, weakOpacity } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Close } from 'libs/ui/src/icons';
 import { ReactNode } from 'react';
+import { closeButtonStyles } from 'libs/ui/src/styles/buttons';
 
 const containerCss = css({
   border: `solid 1px ${grey200.rgb}`,
@@ -12,8 +13,7 @@ const containerCss = css({
   marginTop: 10,
 });
 
-const closeButton = css({
-  width: 16,
+const additionalCloseButtonStyles = css({
   float: 'right',
   marginTop: -6,
 });
@@ -29,7 +29,10 @@ export const AIPanelContainer: FC<AIPanelContainerProps> = ({
 }) => {
   return (
     <div css={containerCss}>
-      <button onClick={toggle} css={closeButton}>
+      <button
+        onClick={toggle}
+        css={[closeButtonStyles, additionalCloseButtonStyles]}
+      >
         <Close />
       </button>
       {children}
