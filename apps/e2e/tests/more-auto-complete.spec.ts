@@ -63,6 +63,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page.getByTestId('menu-item-structured-code-line').click();
     await page.getByTestId('codeline-code').last().fill('revenue');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page
       .getByTestId('autocomplete-group:Variables')
       .getByTestId('autocomplete-item:revenue')
@@ -75,12 +76,16 @@ test.describe('Make sure auto-complete works', () => {
   test('Enter table formula and checks for proper output', async () => {
     await writeInTable(page, '=', 1, 2);
     await page.getByTestId('code-line').last().fill('revenue');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page
       .getByTestId('autocomplete-group:Variables')
       .getByTestId('autocomplete-item:revenue')
       .click();
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type(' + revenu');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page
       .getByTestId('autocomplete-group:TestOne')
       .getByTestId('autocomplete-item:revenue')
