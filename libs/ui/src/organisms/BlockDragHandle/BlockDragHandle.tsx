@@ -15,13 +15,7 @@ import {
   Sparkles,
 } from '../../icons';
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
-import {
-  cssVar,
-  p12Medium,
-  p12Regular,
-  setCssVar,
-  teal50,
-} from '../../primitives';
+import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
@@ -97,16 +91,16 @@ interface BlockDragHandleProps {
 }
 
 const aiAssitanceCss = css({
-  ...setCssVar('currentTextColor', cssVar('bubbleBackgroundColor')), // set stroke color
-  color: cssVar('bubbleBackgroundColor'),
+  ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
+  color: cssVar('aiTextColor'),
   svg: {
-    fill: cssVar('bubbleBackgroundColor'),
+    fill: cssVar('aiTextColor'),
   },
 });
 
 const aiAssitanceCssNew = css({
-  background: teal50.rgb,
-  color: cssVar('bubbleBackgroundColor'),
+  background: cssVar('aiBubbleBackgroundColor'),
+  color: cssVar('aiTextColor'),
   marginLeft: 8,
 });
 

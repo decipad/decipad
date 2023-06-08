@@ -36,6 +36,12 @@ export interface CssVariables {
   readonly importDataIconBgColor: Property.Color;
 
   //
+  // AI UI
+  //
+  readonly aiTextColor: Property.Color;
+  readonly aiBubbleBackgroundColor: Property.Color;
+
+  //
   // Errors
   //
   readonly errorColor: Property.Color;

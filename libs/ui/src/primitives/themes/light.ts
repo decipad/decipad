@@ -215,6 +215,10 @@ export const theme: CssVariables = {
   importDataIconDarkStrokeColor: orange600.hex,
   importDataIconAccentColor: orange300.hex,
 
+  // AI UI
+  aiTextColor: teal600.hex,
+  aiBubbleBackgroundColor: teal50.hex,
+
   chartThemeMonochromePurple1: purple300.hex,
   chartThemeMonochromePurple2: purple200.hex,
   chartThemeMonochromePurple3: purple100.hex,

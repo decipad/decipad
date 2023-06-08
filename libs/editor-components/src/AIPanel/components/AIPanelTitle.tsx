@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { cssVar, p13Medium, teal600 } from '@decipad/ui';
+import { cssVar, p13Medium } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Sparkles } from 'libs/ui/src/icons';
 
@@ -8,7 +8,7 @@ const containerCss = css({
   display: 'flex',
   gridGap: 6,
   alignItems: 'flex-end',
-  '--deci-currentTextColor': teal600.rgb, // set stroke and text color
+  '--deci-currentTextColor': cssVar('aiTextColor'), // set stroke and text color: ;
   marginBottom: 15,
 });
 
@@ -20,8 +20,8 @@ const sparklesSquareCss = css({
   borderRadius: 4,
   svg: {
     width: 16,
-    fill: cssVar('bubbleBackgroundColor'),
-    stroke: cssVar('bubbleBackgroundColor'),
+    fill: cssVar('aiTextColor'),
+    stroke: cssVar('aiTextColor'),
   },
 });
 
