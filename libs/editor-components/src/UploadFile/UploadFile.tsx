@@ -10,7 +10,13 @@ export const UploadFile: FC = () => {
     <>
       {dialogOpen && (
         <Dialog open={dialogOpen} setOpen={setDialogOpen}>
-          <UploadFileModal fileType={fileType} onCancel={resetStore} />
+          <UploadFileModal
+            fileType={fileType}
+            onCancel={resetStore}
+            onUpload={(file) => {
+              console.log('File: ', file);
+            }}
+          />
         </Dialog>
       )}
     </>

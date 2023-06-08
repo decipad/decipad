@@ -1,4 +1,4 @@
-import { FC, useMemo, useState } from 'react';
+import { ChangeEvent, FC, useMemo, useState } from 'react';
 import { css } from '@emotion/react';
 import { Close } from '../../icons';
 import { Button } from '../../atoms';
@@ -14,12 +14,13 @@ import {
 interface UploadFileModalProps {
   fileType?: string;
   onCancel: () => void;
-  onUpload?: () => void;
+  onUpload: (file: any) => void;
 }
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
   onCancel,
+  onUpload,
 }) => {
   const getTitle = (): string => {
     switch (fileType) {
@@ -32,11 +33,16 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     }
   };
   const [activeTab, setActiveTab] = useState('upload');
+  const [selectedFile, setSelectedFile] = useState(null);
   const stringPerUploadImageType = useMemo(() => {
     return activeTab === 'upload'
       ? { button: 'Choose file', label: 'Upload a file from your computer' }
       : { button: 'Embed image', label: 'Paste a URL from the Web' };
   }, [activeTab]);
+
+  const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
+    setSelectedFile(evt?.target?.files[0]);
+  };
 
   return (
     <div css={wrapperStyles}>
@@ -75,8 +81,20 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </span>
         </div>
         <div css={importFileActionStyles}>
-          {activeTab === 'embed' && <input css={inputStyles} />}
-          <Button type="primary">{stringPerUploadImageType.button}</Button>
+          {activeTab === 'embed' && (
+            <>
+              <input css={inputStyles} />
+              <Button type="primary" onClick={() => onUpload(selectedFile)}>
+                {stringPerUploadImageType.button}
+              </Button>
+            </>
+          )}
+          {activeTab === 'upload' && (
+            <input type="file" onChange={handleFileChange} css={inputStyles} />
+          )}
+          {/* <Button type="primary" onClick={() => onUpload(selectedFile)}>
+            {stringPerUploadImageType.button}
+          </Button> */}
         </div>
       </div>
       <div css={bottomBarStyles}>
