@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { grey200 } from '@decipad/ui';
+import { grey200, offBlack, transparency, weakOpacity } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Close } from 'libs/ui/src/icons';
 import { ReactNode } from 'react';
@@ -8,7 +8,7 @@ const containerCss = css({
   border: `solid 1px ${grey200.rgb}`,
   padding: 16,
   borderRadius: 10,
-  boxShadow: `0px 2px 24px -4px rgba(36, 36, 41, 0.06)`,
+  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, weakOpacity)}`,
   marginTop: 10,
 });
 
