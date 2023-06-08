@@ -21,9 +21,9 @@ const LiveQuery: PlateComponent = ({ attributes, children, element }) => {
   const onceDeleted = useCallback(() => setDeleted(true), []);
   const parent = useParentNode<LiveDataSetElement>(element);
   const [showAiPanel, setShowAiPanel] = useState(false);
-  const toggleAiPanel = () => {
+  const toggleAiPanel = useCallback(() => {
     setShowAiPanel((t) => !t);
-  };
+  }, [setShowAiPanel]);
 
   return (
     <DraggableBlock
