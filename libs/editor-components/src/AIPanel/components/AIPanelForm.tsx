@@ -23,6 +23,9 @@ const formCss = css({
     display: 'grid',
     justifyContent: 'center',
     alignItems: 'center',
+    svg: {
+      width: 16,
+    },
   },
 });
 
