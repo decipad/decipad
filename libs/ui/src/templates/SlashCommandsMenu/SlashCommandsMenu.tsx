@@ -112,7 +112,7 @@ const tableCmd = (paint: Theme) => ({
   extraSearchTerms: [],
 });
 
-const dataItems = () => [
+const dataItems = [
   structuredCmd('Orange'),
   {
     command: 'structured-code-line',
@@ -143,7 +143,7 @@ const dataItems = () => [
 
 const modelGroup = {
   title: 'Model',
-  items: dataItems(),
+  items: dataItems,
 };
 
 const integrationsGroups = {
