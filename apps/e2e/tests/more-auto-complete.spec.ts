@@ -32,7 +32,6 @@ test.describe('Make sure auto-complete works', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page.getByTestId('menu-item-table').click();
-    await page.getByTestId('table-name-input').fill('TestOne');
 
     await page.getByText('Column1').fill('name');
     await page.getByText('Column2').fill('revenue');
@@ -87,7 +86,7 @@ test.describe('Make sure auto-complete works', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page
-      .getByTestId('autocomplete-group:TestOne')
+      .getByTestId('autocomplete-group:Table1')
       .getByTestId('autocomplete-item:revenue')
       .click();
 
@@ -115,30 +114,30 @@ test.describe('Make sure auto-complete works', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page.getByTestId('menu-item-table').click();
-    await page.getByTestId('table-name-input').last().fill('TestTwo');
+    await page.getByTestId('table-name-input').last();
 
     await page.getByText('Column1').fill('name');
     await page.getByText('Column2').fill('RevenueNew');
     await page.getByText('Column3').fill('total');
 
-    await writeInTable(page, 'one', 1, 0, 'TestTwo');
-    await writeInTable(page, 'two', 2, 0, 'TestTwo');
-    await writeInTable(page, 'three', 3, 0, 'TestTwo');
+    await writeInTable(page, 'one', 1, 0, 'Table2');
+    await writeInTable(page, 'two', 2, 0, 'Table2');
+    await writeInTable(page, 'three', 3, 0, 'Table2');
 
-    await writeInTable(page, '1', 1, 1, 'TestTwo');
-    await writeInTable(page, '2', 2, 1, 'TestTwo');
-    await writeInTable(page, '3', 3, 1, 'TestTwo');
+    await writeInTable(page, '1', 1, 1, 'Table2');
+    await writeInTable(page, '2', 2, 1, 'Table2');
+    await writeInTable(page, '3', 3, 1, 'Table2');
   });
 
   test('Tests formulas with RevenueNew table', async () => {
     // Checks sum()
-    await writeInTable(page, '=', 1, 2, 'TestTwo');
+    await writeInTable(page, '=', 1, 2, 'Table2');
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type('sum(RevenueNew)');
 
     // Checks previous()
-    await addColumn(page, 'TestTwo');
-    await writeInTable(page, '=', 1, 3, 'TestTwo');
+    await addColumn(page, 'Table2');
+    await writeInTable(page, '=', 1, 3, 'Table2');
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type('(RevenueNew / previous(0, RevenueNew)) - 1 in %');
     // eslint-disable-next-line playwright/no-wait-for-timeout
