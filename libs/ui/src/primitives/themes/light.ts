@@ -218,6 +218,7 @@ export const theme: CssVariables = {
   // AI UI
   aiTextColor: teal600.hex,
   aiBubbleBackgroundColor: teal50.hex,
+  aiSendButtonColor: grey400.hex,
 
   chartThemeMonochromePurple1: purple300.hex,
   chartThemeMonochromePurple2: purple200.hex,

@@ -40,6 +40,7 @@ export interface CssVariables {
   //
   readonly aiTextColor: Property.Color;
   readonly aiBubbleBackgroundColor: Property.Color;
+  readonly aiSendButtonColor: Property.Color;
 
   //
   // Errors

@@ -1,4 +1,4 @@
-import { InputField, grey300 } from '@decipad/ui';
+import { Button, InputField, cssVar, grey300, setCssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Send } from 'libs/ui/src/icons';
 
@@ -17,12 +17,7 @@ const formCss = css({
     border: 'none',
   },
   button: {
-    minWidth: 24,
-    height: 24,
-    marginRight: 6,
-    display: 'grid',
-    justifyContent: 'center',
-    alignItems: 'center',
+    ...setCssVar('currentTextColor', cssVar('aiSendButtonColor')),
     svg: {
       width: 16,
     },
@@ -61,14 +56,15 @@ export const AIPanelForm = ({
           onChange={(s) => setPrompt(s)}
           autoFocus
         />
-        <button
-          type="button" // prevents handleSubmit being fired twice
+        <Button
+          type="text" // prevents handleSubmit being fired twice
+          submit={false}
           onClick={() => {
             handleSubmit();
           }}
         >
           <Send />
-        </button>
+        </Button>
       </fieldset>
     </form>
   );
