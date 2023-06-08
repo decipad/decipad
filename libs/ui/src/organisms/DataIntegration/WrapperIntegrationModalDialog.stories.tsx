@@ -2,17 +2,17 @@ import { noop } from '@decipad/utils';
 import { Meta, Story } from '@storybook/react';
 import { ComponentProps, useState } from 'react';
 import {
-  DatabaseConnectionScreen as UIDatabaseConnection,
   DatabaseQuery,
   DbOptions,
   IntegrationModalDialog,
   IntegrationModalDialogProps,
+  DatabaseConnectionScreen as UIDatabaseConnection,
 } from '.';
 import { Close } from '../../icons';
 import { WrapperIntegrationModalDialog } from './WrapperIntegrationModalDialog';
 
 export default {
-  title: 'Organisms / UI / Data Integrations / Data Integrations Model',
+  title: 'Organisms / UI / Integrations / Integrations Modal',
   component: WrapperIntegrationModalDialog,
   argTypes: {
     isConnectDisabled: {

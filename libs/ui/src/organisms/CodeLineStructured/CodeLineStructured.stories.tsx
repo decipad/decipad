@@ -6,7 +6,7 @@ import { withCode } from '../../storybook-utils';
 import { CodeLineStructured } from './CodeLineStructured';
 
 export default {
-  title: 'Organisms / Editor / Code / Line',
+  title: 'Organisms / Editor / Code / Structured Line',
   component: CodeLineStructured,
   decorators: [withCode('1 + 1')],
   args: {

@@ -2,7 +2,7 @@ import { Meta, Story } from '@storybook/react';
 import { WorkspaceLogo } from './WorkspaceLogo';
 
 export default {
-  title: 'Organisms / UI / Workspace / Settings',
+  title: 'Organisms / UI / Workspace / Logo',
   component: WorkspaceLogo,
 } as Meta;
 
