@@ -21,7 +21,6 @@ import {
   p12Regular,
   setCssVar,
   teal50,
-  teal600,
 } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
@@ -98,15 +97,16 @@ interface BlockDragHandleProps {
 }
 
 const aiAssitanceCss = css({
-  color: teal600.rgb,
-  '--deci-currentTextColor': teal600.rgb, // set stroke color
+  ...setCssVar('currentTextColor', cssVar('bubbleBackgroundColor')), // set stroke color
+  color: cssVar('bubbleBackgroundColor'),
   svg: {
-    fill: teal600.rgb,
+    fill: cssVar('bubbleBackgroundColor'),
   },
 });
+
 const aiAssitanceCssNew = css({
   background: teal50.rgb,
-  color: teal600.rgb,
+  color: cssVar('bubbleBackgroundColor'),
   marginLeft: 8,
 });
 

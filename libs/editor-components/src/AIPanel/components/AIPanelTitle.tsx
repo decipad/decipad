@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { p13Medium, teal600 } from '@decipad/ui';
+import { cssVar, p13Medium, teal600 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Sparkles } from 'libs/ui/src/icons';
 
@@ -20,8 +20,8 @@ const sparklesSquareCss = css({
   borderRadius: 4,
   svg: {
     width: 16,
-    fill: teal600.rgb,
-    stroke: teal600.rgb,
+    fill: cssVar('bubbleBackgroundColor'),
+    stroke: cssVar('bubbleBackgroundColor'),
   },
 });
 
