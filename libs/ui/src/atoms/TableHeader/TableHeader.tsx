@@ -1,4 +1,5 @@
-import { CellValueType } from '@decipad/editor-types';
+/* eslint decipad/css-prop-named-variable: 0 */
+import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
@@ -249,7 +250,7 @@ export const TableHeader = ({
               onSelectColumn={onSelectColumn}
             />
           )}
-          {showIcon && type.kind !== 'anything' && (
+          {showIcon && (
             <>
               {error ? (
                 <Tooltip

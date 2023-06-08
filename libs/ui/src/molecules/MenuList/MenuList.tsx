@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css, SerializedStyles } from '@emotion/react';
 import * as RadixDropdownMenu from '@radix-ui/react-dropdown-menu';
 import { createContext, FC, ReactElement, ReactNode, useContext } from 'react';
@@ -28,7 +29,7 @@ const undropdownifyContentStyles = css({
 });
 
 const alwaysTopContentStyles = css({
-  zIndex: 3,
+  zIndex: 400,
 });
 
 interface RootMenuListProps {

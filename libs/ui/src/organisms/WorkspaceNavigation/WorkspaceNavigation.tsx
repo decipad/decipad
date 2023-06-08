@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useActiveElement } from '@decipad/react-utils';
@@ -83,6 +84,8 @@ interface WorkspaceNavigationProps {
     sections: Section[];
   };
   readonly showFeedback?: () => void;
+  readonly enableAccountFooter?: boolean;
+  readonly enableSettingsAndMembers?: boolean;
 }
 
 const NavSpacer = () => (
@@ -107,6 +110,8 @@ export const WorkspaceNavigation = ({
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
+  enableAccountFooter = false,
+  enableSettingsAndMembers = false,
   showFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
@@ -114,8 +119,6 @@ export const WorkspaceNavigation = ({
   });
 
   const { sections } = activeWorkspace;
-
-  const showSettingsAndMembers = isFlagEnabled('NO_WORKSPACE_SWITCHER');
 
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
@@ -145,7 +148,8 @@ export const WorkspaceNavigation = ({
 
   return (
     <nav css={workspaceNavContainerStyles}>
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableSettingsAndMembers && (
         <>
           <NavigationList key={'workspace-nav-SM'}>
             <NavigationItem
@@ -410,7 +414,8 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableAccountFooter && (
         <>
           <NavDivider />
           <WorkspaceAccount />
