@@ -1,17 +1,11 @@
 import type { FC } from 'react';
-import {
-  Button,
-  ErrorMessage,
-  Spinner,
-  grey100,
-  p16Regular,
-} from '@decipad/ui';
+import { Button, ErrorMessage, Spinner, cssVar, p16Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { RemoteData } from '../hooks';
 
 const completionCss = css({
   ...p16Regular,
-  background: grey100.rgb,
+  background: cssVar('highlightColor'),
   borderRadius: 5,
   marginBottom: 8,
   padding: 8,
@@ -22,7 +16,7 @@ const buttonContainerCss = css({
   gridGap: 8,
   button: {
     flex: 'none',
-    background: grey100.rgb,
+    background: cssVar('highlightColor'),
   },
 });
 
