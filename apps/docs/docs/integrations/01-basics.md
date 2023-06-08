@@ -1,6 +1,6 @@
 ---
 sidebar_position: 01
-draft: true
+sidebar_class_name: new
 ---
 
 # Data Integration Basics
