@@ -2,6 +2,7 @@ import {
   TeleportEditor,
   NumberCatalog,
   BlockLengthSynchronizationProvider,
+  UploadFile,
 } from '@decipad/editor-components';
 import { AddConnection } from '@decipad/editor-database';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -131,6 +132,7 @@ export const Editor = (props: EditorProps) => {
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
                   <AddConnection />
+                  <UploadFile />
                   <NotebookState
                     isSavedRemotely={isSavedRemotely}
                     isNewNotebook={!!isNewNotebook}

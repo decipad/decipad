@@ -16,3 +16,4 @@ export * from './editor-paste-interaction-menu-provider';
 export * from './theme';
 export * from './editor-context';
 export * from './database-store';
+export * from './file-upload-store';

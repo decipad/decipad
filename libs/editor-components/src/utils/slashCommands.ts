@@ -20,7 +20,10 @@ import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { BaseEditor, Location, Path, Transforms } from 'slate';
-import { useConnectionStore } from '@decipad/react-contexts';
+import {
+  useConnectionStore,
+  useFileUploadStore,
+} from '@decipad/react-contexts';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -58,6 +61,7 @@ export const execute = ({
   select = true,
 }: ExecuteProps): void => {
   const { changeOpen } = useConnectionStore.getState();
+  const { setDialogOpen, setFileType } = useFileUploadStore.getState();
 
   switch (command) {
     case 'structured-input':
@@ -149,6 +153,8 @@ export const execute = ({
       insertDrawBelow(editor, path);
       break;
     case 'upload-image':
+      setFileType('image');
+      setDialogOpen(true);
       break;
   }
 
