@@ -25,6 +25,7 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await page.keyboard.press('Backspace');
     await page.keyboard.type(String.fromCharCode(x + 65));
     await page.getByTestId('integration-modal-continue').click();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     // Making a formula to test them
