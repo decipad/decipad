@@ -50,9 +50,5 @@ export const insertDataViewBelow = (
   varName?: string
 ): void => {
   const dataView = cloneDeep(getInitialDataViewElement(blockId, varName));
-
-  const newPath = requirePathBelowBlock(editor, path);
-  // const newPath = path;
-
-  insertNodes(editor, dataView, { at: newPath });
+  insertNodes(editor, dataView, { at: requirePathBelowBlock(editor, path) });
 };
