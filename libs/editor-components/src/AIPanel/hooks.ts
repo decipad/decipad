@@ -1,3 +1,4 @@
+import { captureException } from '@sentry/browser';
 import { useEffect, useState } from 'react';
 
 export type RemoteData<T> =
@@ -86,6 +87,7 @@ export const useRdFetch = <Name extends keyof Endpoints>(
       })
       .catch((error) => {
         console.error(error);
+        captureException(error);
         setRd({ status: 'error', error });
       });
   }, [url, body]);
