@@ -26,6 +26,7 @@ test.describe('Import Menu', () => {
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
       3
     );
+    await keyPress(page, 'Backspace');
 
     await page.keyboard.type('integrations');
     await keyPress(page, 'Enter');
