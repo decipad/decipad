@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const DataView = (): ReturnType<FC> => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -8,6 +8,7 @@ export const DataView = (): ReturnType<FC> => (
     <path
       d="M27.6667 5.41675H13.3333C11.4665 5.41675 10.5331 5.41675 9.82003 5.78006C9.19282 6.09964 8.68289 6.60957 8.36331 7.23678C8 7.94982 8 8.88324 8 10.7501V20.9167C8 22.7836 8 23.717 8.36331 24.43C8.68289 25.0573 9.19282 25.5672 9.82003 25.8868C10.5331 26.2501 11.4665 26.2501 13.3333 26.2501H27.6667C29.5335 26.2501 30.4669 26.2501 31.18 25.8868C31.8072 25.5672 32.3171 25.0573 32.6367 24.43C33 23.717 33 22.7836 33 20.9167V10.7501C33 8.88324 33 7.94982 32.6367 7.23678C32.3171 6.60957 31.8072 6.09964 31.18 5.78006C30.4669 5.41675 29.5335 5.41675 27.6667 5.41675Z"
       fill={cssVar('backgroundColor')}
+      fillOpacity={strongOpacity}
     />
     <path
       fillRule="evenodd"

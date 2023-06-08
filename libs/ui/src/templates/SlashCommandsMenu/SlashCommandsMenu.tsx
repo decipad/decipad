@@ -42,15 +42,78 @@ const paintIcon = (icon: ReactNode, theme: Theme): ReactNode => {
   return <span css={groupIcon}>{icon}</span>;
 };
 
+const integrationCmd = (paint: Theme) => ({
+  command: 'open-integration',
+  title: 'Integrations',
+  description: 'Take your existing data and bring it over to Deci seamlessly',
+  icon: paintIcon(<ConnectRanges />, paint),
+  enabled: true,
+  extraSearchTerms: [
+    'data',
+    'import',
+    'external',
+    'sql',
+    'web',
+    'csv',
+    'google sheets',
+    'gsheets',
+    'js',
+    'javascript',
+    'sheets',
+    'integrations',
+    'js',
+    'javascript',
+    'code',
+  ],
+});
+
+const sliderCmd = (paint: Theme) => ({
+  command: 'slider',
+  title: 'Slider',
+  description: 'Define a slider others can update',
+  icon: paintIcon(<Slider />, paint),
+  enabled: true,
+  extraSearchTerms: ['input', 'slider'],
+});
+
+const pivotCmd = (paint: Theme) => ({
+  command: 'data-view',
+  title: 'Data view',
+  description: 'Pivot table data',
+  icon: paintIcon(<DataView />, paint),
+  enabled: true,
+  extraSearchTerms: [
+    'group',
+    'sort',
+    'analyze',
+    'pivot',
+    'data',
+    'view',
+    'filter',
+    'analytic',
+  ],
+});
+
+const structuredCmd = (paint: Theme) => ({
+  command: 'structured-input',
+  title: 'Number Input',
+  description: 'Create a number',
+  icon: paintIcon(<Value />, paint),
+  enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+  extraSearchTerms: ['number', 'input'],
+});
+
+const tableCmd = (paint: Theme) => ({
+  command: 'table',
+  title: 'Table',
+  description: 'Create a table to input data',
+  icon: paintIcon(<TableSlash />, paint),
+  enabled: true,
+  extraSearchTerms: [],
+});
+
 const dataItems = () => [
-  {
-    command: 'structured-input',
-    title: 'Number Input',
-    description: 'Create a number',
-    icon: paintIcon(<Value />, 'Orange'),
-    enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
-    extraSearchTerms: ['number', 'input'],
-  },
+  structuredCmd('Orange'),
   {
     command: 'structured-code-line',
     title: 'Formula',
@@ -59,14 +122,7 @@ const dataItems = () => [
     enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
     extraSearchTerms: ['formula', 'calculation'],
   },
-  {
-    command: 'table',
-    title: 'Table',
-    description: 'Create a table to input data',
-    icon: paintIcon(<TableSlash />, 'Orange'),
-    enabled: true,
-    extraSearchTerms: [],
-  },
+  tableCmd('Orange'),
   {
     command: 'calculation-block',
     title: 'Advanced formula',
@@ -90,69 +146,36 @@ const modelGroup = {
   items: dataItems(),
 };
 
-const integrationsGroups = isFlagEnabled('INTEGRATIONS_MODEL_DIALOG')
-  ? [
-      {
-        title: 'Integrations',
-        items: [
-          {
-            command: 'open-integration',
-            title: 'Integrations',
-            description:
-              'Take your existing data and bring it over to Deci seamlessly',
-            icon: paintIcon(<ConnectRanges />, 'Daffodil'),
-            enabled: true,
-            extraSearchTerms: [
-              'data',
-              'import',
-              'external',
-              'sql',
-              'web',
-              'csv',
-              'google sheets',
-              'gsheets',
-              'js',
-              'javascript',
-              'sheets',
-              'integrations',
-              'js',
-              'javascript',
-              'code',
-            ],
-          },
-          {
-            command: 'live-query',
-            title: 'SQL',
-            description: 'Query a SQL database',
-            icon: paintIcon(<ConnectTable />, 'Daffodil'),
-            enabled: isFlagEnabled('LIVE_QUERY'),
-            extraSearchTerms: ['sql', 'db', 'database'],
-          },
-        ],
-      },
-    ]
-  : [];
+const integrationsGroups = {
+  title: 'Integrations',
+  items: [
+    integrationCmd('Daffodil'),
+    {
+      command: 'live-query',
+      title: 'SQL',
+      description: 'Query a SQL database',
+      icon: paintIcon(<ConnectTable />, 'Daffodil'),
+      enabled: isFlagEnabled('LIVE_QUERY'),
+      extraSearchTerms: ['sql', 'db', 'database'],
+    },
+  ],
+};
+
+const mostFrequentlyUsedGroup = {
+  title: 'Most used',
+  items: [
+    sliderCmd('Mint'),
+    structuredCmd('Orange'),
+    tableCmd('Orange'),
+    integrationCmd('Daffodil'),
+    pivotCmd('Wine'),
+  ],
+};
 
 const visualisationGroup = {
   title: 'Visualizations',
   items: [
-    {
-      command: 'data-view',
-      title: 'Data view',
-      description: 'Pivot table data',
-      icon: paintIcon(<DataView />, 'Wine'),
-      enabled: true,
-      extraSearchTerms: [
-        'group',
-        'sort',
-        'analyze',
-        'pivot',
-        'data',
-        'view',
-        'filter',
-        'analytic',
-      ],
-    },
+    pivotCmd('Wine'),
     {
       command: 'pie-chart',
       title: 'Pie Chart',
@@ -207,14 +230,7 @@ const widgetGroup = {
       enabled: true,
       extraSearchTerms: ['input'],
     },
-    {
-      command: 'slider',
-      title: 'Slider',
-      description: 'Define a slider others can update',
-      icon: paintIcon(<Slider />, 'Mint'),
-      enabled: true,
-      extraSearchTerms: ['input', 'slider'],
-    },
+    sliderCmd('Mint'),
     {
       command: 'dropdown',
       title: 'Dropdown',
@@ -306,8 +322,9 @@ const writingGroup = {
 
 // add a group for more frequent ones?
 const groups = () => [
+  mostFrequentlyUsedGroup,
   modelGroup,
-  ...integrationsGroups,
+  integrationsGroups,
   widgetGroup,
   visualisationGroup,
   writingGroup,

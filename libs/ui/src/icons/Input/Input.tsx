@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const Input = (): ReturnType<FC> => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -15,6 +15,7 @@ export const Input = (): ReturnType<FC> => (
       height="16.7"
       rx="3.35"
       fill={cssVar('backgroundColor')}
+      fillOpacity={strongOpacity}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />

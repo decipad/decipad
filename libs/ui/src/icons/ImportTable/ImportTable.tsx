@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const ImportTable = (): ReturnType<FC> => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -12,6 +12,7 @@ export const ImportTable = (): ReturnType<FC> => (
       height="30.7833"
       rx="3.35"
       fill={cssVar('backgroundColor')}
+      fillOpacity={strongOpacity}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
     />

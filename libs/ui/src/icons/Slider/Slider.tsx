@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const Slider = (): ReturnType<FC> => {
   const [filterId] = useState(nanoid);
@@ -35,7 +35,16 @@ export const Slider = (): ReturnType<FC> => {
           width="12"
           height="12"
           rx="6"
+          fill={cssVar('slashColorLight')}
+        />
+        <rect
+          x="15"
+          y="14"
+          width="12"
+          height="12"
+          rx="6"
           fill={cssVar('backgroundColor')}
+          fillOpacity={strongOpacity}
         />
         <rect
           x="14.35"

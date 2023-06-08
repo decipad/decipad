@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const BarChartSlash = (): ReturnType<FC> => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -30,6 +30,7 @@ export const BarChartSlash = (): ReturnType<FC> => (
     <path
       d="M27.2 15.5H26.3C25.3059 15.5 24.5 16.1268 24.5 16.9V24.6C24.5 25.3732 25.3059 26 26.3 26H27.2C28.1941 26 29 25.3732 29 24.6V16.9C29 16.1268 28.1941 15.5 27.2 15.5Z"
       fill={cssVar('backgroundColor')}
+      fillOpacity={strongOpacity}
       stroke={cssVar('slashColorHeavy')}
       strokeWidth="1.3"
       strokeLinecap="round"

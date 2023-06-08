@@ -1,5 +1,5 @@
 import { FC } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const Toggle: FC = () => (
   <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -20,7 +20,16 @@ export const Toggle: FC = () => (
           width="12"
           height="12"
           rx="6"
+          fill={cssVar('slashColorLight')}
+        />
+        <rect
+          x="20"
+          y="14"
+          width="12"
+          height="12"
+          rx="6"
           fill={cssVar('backgroundColor')}
+          fillOpacity={strongOpacity}
         />
         <rect
           x="19.35"

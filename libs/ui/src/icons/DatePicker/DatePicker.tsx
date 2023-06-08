@@ -1,6 +1,6 @@
 import { nanoid } from 'nanoid';
 import { FC, useState } from 'react';
-import { cssVar } from '../../primitives';
+import { cssVar, strongOpacity } from '../../primitives';
 
 export const DatePicker = (): ReturnType<FC> => {
   const [id] = useState(nanoid);
@@ -18,10 +18,11 @@ export const DatePicker = (): ReturnType<FC> => {
         height="21.7"
         rx="3.35"
         fill={cssVar('backgroundColor')}
+        fillOpacity={strongOpacity}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />
-      <mask id={id} fill={cssVar('backgroundColor')}>
+      <mask id={id} fill={cssVar('iconColorLight')}>
         <path d="M8 14C8 11.7909 9.79086 10 12 10H28C30.2091 10 32 11.7909 32 14V16.5H8V14Z" />
       </mask>
       <path
@@ -40,12 +41,14 @@ export const DatePicker = (): ReturnType<FC> => {
       <path
         d="M15.35 8V10.35H12.65V8C12.65 7.25442 13.2544 6.65 14 6.65C14.7456 6.65 15.35 7.25442 15.35 8Z"
         fill={cssVar('backgroundColor')}
+        fillOpacity={strongOpacity}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />
       <path
         d="M27.35 8V10.35H24.65V8C24.65 7.25442 25.2544 6.65 26 6.65C26.7456 6.65 27.35 7.25442 27.35 8Z"
         fill={cssVar('backgroundColor')}
+        fillOpacity={strongOpacity}
         stroke={cssVar('slashColorHeavy')}
         strokeWidth="1.3"
       />
