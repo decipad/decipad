@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { AnyElement, CellValueType } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
