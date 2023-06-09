@@ -9,7 +9,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
   AnimatedIcon,
@@ -94,6 +94,8 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
+  const readOnly = useIsEditorReadOnly();
+
   const [showData, setShowData] = useState(false);
 
   const resultType = blockResult?.result?.type;
@@ -124,28 +126,36 @@ export const IntegrationBlock: PlateComponent = ({
             <div contentEditable={false}>{specificIntegration}</div>
 
             <div contentEditable={false} css={controlStyles}>
-              <div
-                onClick={() => {
-                  observable.current.next('show-source');
-                  removeFocusFromAllBecauseSlate();
-                }}
-              >
-                <span>View source</span>
-              </div>
-              <div css={controlIconStyles}>
-                <figure
-                  role="button"
+              {readOnly ? (
+                <div css={{ visibility: 'hidden' }} />
+              ) : (
+                <div
                   onClick={() => {
-                    setAnimated(true);
-                    setTimeout(() => {
-                      setAnimated(false);
-                    }, 1000);
-                    observable.current.next('refresh');
+                    observable.current.next('show-source');
                     removeFocusFromAllBecauseSlate();
                   }}
                 >
-                  <AnimatedIcon icon={<Refresh />} animated={animated} />
-                </figure>
+                  <span>View source</span>
+                </div>
+              )}
+              <div css={controlIconStyles(readOnly)}>
+                {readOnly ? (
+                  <figure css={{ visibility: 'hidden' }} />
+                ) : (
+                  <figure
+                    role="button"
+                    onClick={() => {
+                      setAnimated(true);
+                      setTimeout(() => {
+                        setAnimated(false);
+                      }, 1000);
+                      observable.current.next('refresh');
+                      removeFocusFromAllBecauseSlate();
+                    }}
+                  >
+                    <AnimatedIcon icon={<Refresh />} animated={animated} />
+                  </figure>
+                )}
                 <figure
                   role="button"
                   onClick={() => {
@@ -194,14 +204,19 @@ const controlStyles = css(p12Medium, {
   },
 });
 
-const controlIconStyles = css({
-  display: 'flex',
-  '& figure:last-of-type': {
-    borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
-  },
-  '& svg': {
-    margin: '4px',
-    width: '16px',
-    height: '16px',
-  },
-});
+const controlIconStyles = (readOnly: boolean) =>
+  css(
+    !readOnly && {
+      '& figure:last-of-type': {
+        borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+      },
+    },
+    {
+      display: 'flex',
+      '& svg': {
+        margin: '4px',
+        width: '16px',
+        height: '16px',
+      },
+    }
+  );
