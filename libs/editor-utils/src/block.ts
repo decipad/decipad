@@ -181,7 +181,3 @@ export const insertImageBelow = (
     { at: requirePathBelowBlock(editor, path) }
   );
 };
-
-// export const insertFileUpload = (editor: MyEditor, path: Path): void => {
-
-// };

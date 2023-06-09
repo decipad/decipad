@@ -8,13 +8,12 @@ import {
   p12Medium,
   p13Bold,
   p15Medium,
-  white,
 } from '../../primitives';
 
 interface UploadFileModalProps {
   fileType?: string;
   onCancel: () => void;
-  onUpload: (file: any) => void;
+  onUpload: (file: any, uploadType: string) => void;
 }
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
@@ -33,6 +32,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     }
   };
   const [activeTab, setActiveTab] = useState('upload');
+  const [fileName, setFileName] = useState('');
 
   const stringPerUploadImageType = useMemo(() => {
     return activeTab === 'upload'
@@ -42,13 +42,20 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const files = evt?.target?.files;
-    onUpload(files ? files[0] : null);
+    onUpload(files ? files[0] : null, 'upload');
   };
 
   return (
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
         <div css={titleStyles}>{getTitle()}</div>
+        <div css={iconStyles}>
+          <div role="button" onClick={onCancel}>
+            <Close />
+          </div>
+        </div>
+      </div>
+      <div css={tabWrapStyles}>
         <div css={tabStyles}>
           <div
             aria-selected={activeTab === 'upload'}
@@ -63,11 +70,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             Embed link
           </div>
         </div>
-        <div css={iconStyles}>
-          <div role="button" onClick={onCancel}>
-            <Close />
-          </div>
-        </div>
       </div>
       <div css={importFileWrapperStyles}>
         <div css={importFileTopbarStyles}>
@@ -77,21 +79,28 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           </span>
           <span>
             <span css={p12Medium}>
-              We currently support images up to a file size of 10MB.
+              We currently support images up to a file size of 1MB.
             </span>
           </span>
         </div>
         <div css={importFileActionStyles}>
           {activeTab === 'embed' && (
             <>
-              <input css={inputStyles} />
-              <Button type="primary" onClick={() => onUpload(null)}>
+              <input
+                css={inputStyles}
+                value={fileName}
+                onChange={(e) => setFileName(e.target.value)}
+              />
+              <Button
+                type="primary"
+                onClick={() => onUpload(fileName, 'embed')}
+              >
                 {stringPerUploadImageType.button}
               </Button>
             </>
           )}
           {activeTab === 'upload' && (
-            <input type="file" onChange={handleFileChange} css={inputStyles} />
+            <input type="file" onChange={handleFileChange} />
           )}
           {/* <Button type="primary" onClick={() => onUpload(selectedFile)}>
             {stringPerUploadImageType.button}
@@ -117,7 +126,6 @@ const iconStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'end',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
 
   div: {
     width: '16px',
@@ -173,24 +181,21 @@ const importFileWrapperStyles = css({
 });
 
 const tabStyles = css({
-  display: 'flex',
+  display: 'inline-block',
   cursor: 'pointer',
-  width: '100%',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+  borderRadius: '6px',
+  border: `1px solid ${cssVar('borderHighlightColor')}`,
   div: {
     padding: '8px 10px',
     color: grey500.rgb,
+    display: 'inline-block',
   },
   'div[aria-selected="true"]': {
-    borderTopLeftRadius: '6px',
-    borderTopRightRadius: '6px',
-    borderWidth: '1px 1px 0px 1px',
-    marginBottom: '-2px',
-    borderColor: cssVar('strongerHighlightColor'),
-    borderStyle: 'solid',
-    borderBottom: `2px solid ${white.rgb}`,
-    backgroundColor: white.rgb,
-    color: cssVar('normalTextColor'),
+    borderRadius: '6px',
+    border: `1px solid ${cssVar('borderHighlightColor')}`,
+    backgroundColor: cssVar('borderHighlightColor'),
+    color: cssVar('strongTextColor'),
+    margin: '2px',
   },
 });
 
@@ -211,17 +216,20 @@ const wrapperStyles = css({
 
 const titleStyles = css(p15Medium, {
   lineHeight: '30px',
-  flexShrink: 0,
   paddingLeft: '5px',
   paddingRight: '15px',
-  borderBottom: `1px solid ${cssVar('strongerHighlightColor')}`,
+  width: '100%',
 });
 
 const titleWrapperStyles = css({
-  color: cssVar('normalTextColor'),
+  color: cssVar('strongTextColor'),
   height: '30px',
   width: '100%',
   display: 'flex',
   justifyContent: 'center',
   alignItems: 'end',
+});
+
+const tabWrapStyles = css({
+  width: '100%',
 });
