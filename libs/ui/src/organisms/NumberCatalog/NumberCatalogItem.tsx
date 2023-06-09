@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { isTable } from '@decipad/computer';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
-import { isTable } from '@decipad/computer';
 import { DragHandle, NestIndicator } from '../../icons';
 import {
   black,
@@ -107,6 +107,8 @@ export const NumberCatalogItem = ({
             >
               {isTable(result.result.type) ? (
                 'Table'
+              ) : result.result.type.kind === 'type-error' ? (
+                <CodeResult variant="inline" {...result.result} />
               ) : (
                 <CodeResult {...result.result} />
               )}

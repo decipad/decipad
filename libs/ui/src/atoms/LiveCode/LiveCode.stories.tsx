@@ -8,7 +8,7 @@ export default {
 } as Meta;
 
 export const Normal: Story = () => (
-  <LiveCode>
+  <LiveCode timeOfLastRun={null}>
     <span>Live Code</span>
   </LiveCode>
 );

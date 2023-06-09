@@ -106,6 +106,16 @@ export const IntegrationBlock: PlateComponent = ({
       ? 'Variable name is duplicated. Change it.'
       : 'An error has occured';
 
+  const blockType = useMemo(
+    () => blockResult?.result?.type.kind,
+    [blockResult?.result?.type.kind]
+  );
+
+  const liveText = useMemo(
+    () => ImportElementSourcePretty[element.integrationType.type],
+    [element.integrationType.type]
+  );
+
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -119,7 +129,8 @@ export const IntegrationBlock: PlateComponent = ({
             <LiveCode
               timeOfLastRun={timeOfLastRun}
               error={err && new Error(errCause)}
-              text={ImportElementSourcePretty[element.integrationType.type]}
+              type={blockType}
+              text={liveText}
             >
               {children}
             </LiveCode>
