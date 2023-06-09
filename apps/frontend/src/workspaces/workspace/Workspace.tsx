@@ -71,7 +71,7 @@ const loadEditMembersModal = () =>
   import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
 const EditMembersModal = lazy(loadEditMembersModal);
 const loadEditSecretsModal = () =>
-  import(/* webpackChunkName: "edit-members-modal" */ './EditSecretsModal');
+  import(/* webpackChunkName: "edit-secrets-modal" */ './EditSecretsModal');
 const EditSecretsModal = lazy(loadEditSecretsModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
