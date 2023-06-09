@@ -3,7 +3,7 @@ import stringify from 'json-stringify-safe';
 import globby from 'globby';
 import esbuild from 'esbuild';
 import { join, dirname } from 'path';
-import { exec } from 'child_process';
+import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
 import { fileURLToPath } from 'url';
 
@@ -137,19 +137,24 @@ const buildTraditionalLambdas = async () => {
   }
 };
 
-const buildSSRLambdas = async () => {
-  console.log('Building server-side rendering lambdas...');
-  const { stdout, stderr } = await pExec('nx build server-side-rendering');
-  process.stdout.write(stdout);
-  process.stderr.write(stderr);
-  console.log('Done.');
+const buildSSRLambdas = async (watch) => {
+  const options = watch ? ['--watch'] : [];
+  spawn('nx', ['build', 'server-side-rendering', ...options], {
+    stdio: [process.stdin, process.stdout, process.stderr],
+  }).once('close', (code) => {
+    if (code) {
+      console.error('done with error code ' + code);
+    } else {
+      console.log('Done.');
+    }
+  });
 };
 
 (async () => {
   await installLambdaDependencies();
   await buildTraditionalLambdas();
   const watch = Boolean(process.env.WATCH);
-  if (!watch && !process.env.NO_SSR) {
-    await buildSSRLambdas();
+  if (!process.env.NO_SSR) {
+    await buildSSRLambdas(watch);
   }
 })();
