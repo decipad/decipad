@@ -154,12 +154,15 @@ export function openColTypeMenu(page: Page, col: number, tableName?: string) {
     .click();
 }
 
-export function openColMenu(page: Page, col: number, tableName?: string) {
-  return getTableOrPage(page, tableName)
+export async function openColMenu(page: Page, col: number, tableName?: string) {
+  const table = getTableOrPage(page, tableName);
+  const columnHeader = table
     .locator(`${tableRowLocator(0)}`)
-    .getByTestId('table-add-remove-column-button')
-    .nth(col)
-    .click();
+    .getByTestId('table-header')
+    .nth(col);
+
+  await columnHeader.hover();
+  await columnHeader.getByTestId('table-add-remove-column-button').click();
 }
 
 export function hideTable(page: Page, tableName?: string) {
@@ -192,7 +195,7 @@ export async function removeColumn(
   tableName?: string
 ) {
   await openColMenu(page, col, tableName);
-  await page.getByText('Delete column').click();
+  await page.getByText('Remove column').click();
 }
 
 export async function updateDataType(

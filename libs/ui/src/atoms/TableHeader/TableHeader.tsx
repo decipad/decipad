@@ -240,6 +240,7 @@ export const TableHeader = ({
   return (
     <th
       {...attributes}
+      data-testId="table-header"
       css={[
         columnStyles,
         thStyles(color as AvailableSwatchColor, darkTheme, baseSwatches),

@@ -36,6 +36,7 @@ import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 
 const tableColumnMenuStyles = css({
+  // opacity is being set to 1 on hover by the parent
   opacity: 0,
   marginLeft: 'auto',
   mixBlendMode: 'luminosity',
