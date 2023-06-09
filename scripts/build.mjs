@@ -85,6 +85,8 @@ async function esBuildOptions(env) {
     external: [
       'aws-sdk',
       'sharp',
+      'better-sqlite3',
+      'sqlite3',
       '@vue/compiler-sfc',
       'mock-aws-s3',
       'nock',
