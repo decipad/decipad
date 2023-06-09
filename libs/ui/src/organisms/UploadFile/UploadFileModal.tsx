@@ -1,6 +1,7 @@
-import { ChangeEvent, FC, useMemo, useState } from 'react';
+import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
 import { css } from '@emotion/react';
-import { Close } from '../../icons';
+import { MessageBlock } from '@decipad/ui';
+import { AnnotationWarning, Close } from '../../icons';
 import { Button } from '../../atoms';
 import {
   cssVar,
@@ -21,6 +22,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   onCancel,
   onUpload,
 }) => {
+  const MAX_IMAGE_SIZE = '1MB';
+
   const getTitle = (): string => {
     switch (fileType) {
       case 'image':
@@ -43,6 +46,11 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const files = evt?.target?.files;
     onUpload(files ? files[0] : null, 'upload');
+  };
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleButtonClick = () => {
+    fileInputRef.current?.click();
   };
 
   return (
@@ -75,11 +83,10 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         <div css={importFileTopbarStyles}>
           <span>
             <span css={p13Bold}>{stringPerUploadImageType.label}</span>
-            <span css={p12Medium}> (you can also drag & drop)</span>
-          </span>
-          <span>
             <span css={p12Medium}>
-              We currently support images up to a file size of 1MB.
+              {' '}
+              (you can also drag & drop or copy & paste directly into the
+              notebook)
             </span>
           </span>
         </div>
@@ -93,30 +100,50 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
               />
               <Button
                 type="primary"
-                onClick={() => onUpload(fileName, 'embed')}
+                onClick={() => {
+                  onUpload(fileName, 'embed');
+                }}
+                disabled={!fileName}
               >
                 {stringPerUploadImageType.button}
               </Button>
             </>
           )}
           {activeTab === 'upload' && (
-            <input type="file" onChange={handleFileChange} />
+            <>
+              <input
+                type="file"
+                onChange={handleFileChange}
+                ref={fileInputRef}
+                css={hiddenElement}
+              />
+              <Button type="primary" onClick={handleButtonClick}>
+                {stringPerUploadImageType.button}
+              </Button>
+            </>
           )}
-          {/* <Button type="primary" onClick={() => onUpload(selectedFile)}>
-            {stringPerUploadImageType.button}
-          </Button> */}
         </div>
       </div>
-      <div css={bottomBarStyles}>
-        <div>
-          <Button type="secondary" onClick={onCancel}>
-            Close
-          </Button>
-        </div>
+      <div css={messageBlockWrapper}>
+        <MessageBlock
+          type="annotationWarning"
+          icon={<AnnotationWarning />}
+          title="Image Import Limits: "
+          message={`We currently support images up to a file size of ${MAX_IMAGE_SIZE}.`}
+        />
       </div>
     </div>
   );
 };
+
+const hiddenElement = css({
+  display: 'none',
+});
+
+const messageBlockWrapper = css({
+  marginTop: '20px',
+  width: '100%',
+});
 
 const iconStyles = css({
   marginLeft: 'auto',
@@ -131,14 +158,6 @@ const iconStyles = css({
     width: '16px',
     height: '16px',
   },
-});
-
-const bottomBarStyles = css({
-  marginTop: '30px',
-  width: '100%',
-
-  display: 'flex',
-  gap: '20px',
 });
 
 const importFileTopbarStyles = css({

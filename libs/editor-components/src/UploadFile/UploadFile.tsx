@@ -1,10 +1,11 @@
 import { FC, useCallback } from 'react';
 import axios from 'axios';
+import { getStartPoint } from '@udecode/plate';
 import { Dialog, UploadFileModal } from '@decipad/ui';
 import { useFileUploadStore } from '@decipad/react-contexts';
 import { useTEditorRef } from '@decipad/editor-types';
 import { getDefined } from '@decipad/utils';
-import { insertImageBelow, requirePathBelowBlock } from '@decipad/editor-utils';
+import { insertImageBelow } from '@decipad/editor-utils';
 
 export const UploadFile: FC = () => {
   const { dialogOpen, fileType, setDialogOpen, resetStore } =
@@ -14,11 +15,15 @@ export const UploadFile: FC = () => {
 
   const insertImageByUrl = useCallback(
     (imageUrl: string): void => {
+      let path;
       const selection = getDefined(editor.selection);
+
       if (selection == null) {
-        return;
+        const point = getStartPoint(editor, [editor.children.length - 1]);
+        path = point.path;
+      } else {
+        path = selection.anchor.path.slice(0, 1);
       }
-      const path = requirePathBelowBlock(editor, selection.anchor.path);
 
       insertImageBelow(editor, path, imageUrl);
     },
@@ -48,7 +53,7 @@ export const UploadFile: FC = () => {
           break;
         }
         default: {
-          // TODO: support other file types
+          // TODO: support other file
           break;
         }
       }
