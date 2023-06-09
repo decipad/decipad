@@ -13,6 +13,8 @@ export default {
   ],
 } as Meta;
 
-export const Normal: StoryFn<ComponentProps<typeof TableResult>> = (props) => {
+export const Normal: StoryFn<ComponentProps<typeof TableResult>> = (
+  props: any
+) => {
   return <TableResult {...props} />;
 };

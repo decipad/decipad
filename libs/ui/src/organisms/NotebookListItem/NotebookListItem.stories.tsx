@@ -16,7 +16,7 @@ const args: Pick<
 
 export default {
   title: 'Organisms / UI / Notebook List / Item',
-  component: NotebookListItem,
+  component: NotebookListItem as any,
   argTypes: {
     iconColor: { options: swatchNames, control: { type: 'radio' } },
     status: { options: AvailableColorStatus, control: { type: 'radio' } },

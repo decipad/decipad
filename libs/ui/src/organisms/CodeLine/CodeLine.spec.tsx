@@ -50,17 +50,16 @@ describe('CodeLine', () => {
     });
 
     it('should not render the result inline', () => {
-      const { getByRole, getAllByRole, queryByRole } = render(
+      const { getByRole, getAllByRole, findAllByRole } = render(
         <SessionProvider>
           <CodeLine {...tabularProps} highlight />
         </SessionProvider>
       );
 
-      const queryInlineResultElement = () =>
-        queryByRole(
-          (content, element) =>
-            content === 'status' && element!.textContent === '1, 2, 3'
-        );
+      const queryInlineResultElement = async () =>
+        (await findAllByRole('status')).find(
+          (element) => element!.textContent === '1, 2, 3'
+        ) as HTMLElement;
 
       expect(getAllByRole('status')).toHaveLength(1);
       expect(queryInlineResultElement()).toBeNull();
