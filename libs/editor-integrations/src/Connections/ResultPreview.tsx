@@ -1,6 +1,10 @@
 import { Result } from '@decipad/computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
-import { IntegrationStore, useComputer } from '@decipad/react-contexts';
+import {
+  IntegrationStore,
+  useCodeConnectionStore,
+  useComputer,
+} from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
@@ -32,7 +36,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     [setTypeMapping]
   );
 
-  // Chacnging the type when result is not a table
+  // Changing the type when result is not a table
   const onChangeType = useCallback(
     (type: TableCellType | undefined) => {
       onChangeColumnType(0, type);
@@ -45,6 +49,8 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
     () => computer.getUnitFromText.bind(computer),
     [computer]
   );
+
+  const { timeOfLastRun } = useCodeConnectionStore();
 
   const [open, setOpen] = useState(false);
 
@@ -71,7 +77,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       ]}
     >
       {result && (
-        <LiveCode>
+        <LiveCode timeOfLastRun={timeOfLastRun}>
           <ContentEditableInput
             value={name}
             onChange={(newValue) => {

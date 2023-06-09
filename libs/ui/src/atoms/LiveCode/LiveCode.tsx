@@ -9,9 +9,15 @@ type LiveCodeProps = {
   readonly children?: ReactNode;
   readonly error?: Error;
   readonly text?: string;
+  readonly timeOfLastRun: string | null;
 };
 
-export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
+export const LiveCode = ({
+  children,
+  text,
+  error,
+  timeOfLastRun,
+}: LiveCodeProps) => {
   const nonErrorTooltip = (
     <Tooltip
       hoverOnly
@@ -23,6 +29,7 @@ export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
       }
     >
       <p>Live code result</p>
+      {timeOfLastRun && <p>Last run: {timeOfLastRun}</p>}
     </Tooltip>
   );
   return (

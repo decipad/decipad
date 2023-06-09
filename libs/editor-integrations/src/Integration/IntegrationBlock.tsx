@@ -94,6 +94,7 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
+  const { timeOfLastRun } = element.integrationType;
   const [showData, setShowData] = useState(false);
 
   const resultType = blockResult?.result?.type;
@@ -116,6 +117,7 @@ export const IntegrationBlock: PlateComponent = ({
         <div css={integrationBlockStyles}>
           <div css={css({ display: 'flex', alignItems: 'center' })}>
             <LiveCode
+              timeOfLastRun={timeOfLastRun}
               error={err && new Error(errCause)}
               text={ImportElementSourcePretty[element.integrationType.type]}
             >
