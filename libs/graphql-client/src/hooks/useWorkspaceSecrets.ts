@@ -2,7 +2,7 @@ import {
   useCreateWorkspaceSecretMutation,
   useGetWorkspaceSecretsQuery,
 } from '..';
-import { useMutationResultHandler } from './useMutationResultHandler';
+import { useMutationResultHandler } from '../utils/useMutationResultHandler';
 import {
   Secret,
   SecretInput,
