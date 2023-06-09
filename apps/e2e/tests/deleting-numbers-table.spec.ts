@@ -3,6 +3,22 @@ import { setUp } from '../utils/page/Editor';
 import { Timeouts, createWorkspace } from '../utils/src';
 import { clickCell, writeInTable } from '../utils/page/Table';
 
+const checkForError = (page: Page, value: string, row: number, col: number) =>
+  test.step(`Checking for error`, async () => {
+    await page.getByTestId('notebook-title').click();
+    await writeInTable(page, value, row, col);
+    await page.getByText(value).hover();
+    await expect(page.getByText('Cannot parse')).toBeHidden();
+  });
+
+const changeToGBP = (page: Page, nth: number) =>
+  test.step(`Checking for error`, async () => {
+    await page.getByTestId('table-column-menu-button').nth(nth).click();
+    await page.getByTestId('trigger-menu-item').click();
+    await page.getByText('Currency').click();
+    await page.getByText('GBP').click();
+  });
+
 test.describe('Make sure deleting decimals does not break parsing', () => {
   test.describe.configure({ mode: 'serial' });
 
@@ -34,10 +50,7 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await page.getByTestId('menu-item-table').click();
 
     await writeInTable(page, '13.21', 1);
-    await page.getByTestId('table-column-menu-button').first().click();
-    await page.getByTestId('trigger-menu-item').click();
-    await page.getByText('Currency').click();
-    await page.getByText('GBP').click();
+    await changeToGBP(page, 0);
   });
 
   test('Causes error by deleting values', async () => {
@@ -53,6 +66,14 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await clickCell(page, 1);
     await page.getByText('13.').hover();
     await expect(page.getByText('Cannot parse')).toBeVisible();
-    await page.pause();
+  });
+
+  test('Checks other cells', async () => {
+    await checkForError(page, '13.21', 2, 0);
+  });
+
+  test('Checks other column', async () => {
+    await changeToGBP(page, 1);
+    await checkForError(page, '13.22', 1, 1);
   });
 });
