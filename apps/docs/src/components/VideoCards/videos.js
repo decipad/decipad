@@ -20,15 +20,20 @@ const YouTubePlayer = ({ videoId, thumbnailUrl }) => {
       });
     };
 
-    // Load the YouTube Player API script
-    const tag = document.createElement('script');
-    tag.src = 'https://www.youtube.com/player_api';
+    // Check if the YouTube Player API script is already loaded
+    if (window.YT && typeof window.YT.Player === 'function') {
+      onYouTubePlayerAPIReady();
+    } else {
+      // Load the YouTube Player API script
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/player_api';
 
-    const firstScriptTag = document.getElementsByTagName('script')[0];
-    firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+      const firstScriptTag = document.getElementsByTagName('script')[0];
+      firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
 
-    // Assign a global function for the YouTube Player API to call
-    window.onYouTubePlayerAPIReady = onYouTubePlayerAPIReady;
+      // Assign a global function for the YouTube Player API to call
+      window.onYouTubePlayerAPIReady = onYouTubePlayerAPIReady;
+    }
 
     // Clean up the global function when the component is unmounted
     return () => {
@@ -78,7 +83,7 @@ const YouTubePlayer = ({ videoId, thumbnailUrl }) => {
           display: 'none',
         }}
       />
-      <div class="triangle"></div>
+      <div className="triangle"></div>
       <style>
         {`
           #youtube-thumbnail::after {
@@ -92,7 +97,8 @@ const YouTubePlayer = ({ videoId, thumbnailUrl }) => {
             height: 0;
             border-top: 20px solid transparent;
             border-bottom: 20px solid transparent;
-            border-left: 40px solid black;
+            border-left: 40px solid darkgray;
+            border-radius: 5px;
             transition: transform 0.3s;
           }
 
