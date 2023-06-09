@@ -66,9 +66,24 @@ describe('nesting', () => {
     expect(await materializeOneResult(nested3.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber(101),
-        DeciNumber(202),
-        DeciNumber(303),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 101n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 202n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 303n,
+          "s": 1n,
+        },
       ]
     `);
   });
@@ -96,11 +111,26 @@ describe('nesting', () => {
 
     expect(await materializeOneResult(operateWithOneD.getData()))
       .toMatchInlineSnapshot(`
-    Array [
-      DeciNumber(101),
-      DeciNumber(102),
-      DeciNumber(103),
-    ]
+      Array [
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 101n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 102n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 103n,
+          "s": 1n,
+        },
+      ]
     `);
 
     const operateWithOneDReversed = await createLazyOperationBase(
@@ -110,11 +140,26 @@ describe('nesting', () => {
 
     expect(await materializeOneResult(operateWithOneDReversed.getData()))
       .toMatchInlineSnapshot(`
-    Array [
-      DeciNumber(101),
-      DeciNumber(102),
-      DeciNumber(103),
-    ]
+      Array [
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 101n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 102n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 103n,
+          "s": 1n,
+        },
+      ]
     `);
   });
 });

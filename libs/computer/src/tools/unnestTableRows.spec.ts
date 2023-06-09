@@ -47,7 +47,12 @@ it('unnests table rows', async () => {
             "kind": "number",
             "unit": null,
           },
-          "value": DeciNumber(1),
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         },
       },
       Object {
@@ -66,7 +71,12 @@ it('unnests table rows', async () => {
             "kind": "number",
             "unit": null,
           },
-          "value": DeciNumber(2),
+          "value": DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         },
       },
     ]

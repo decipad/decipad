@@ -15,18 +15,33 @@ describe('ConcatenatedColumn', () => {
   it('can concat columns', async () => {
     expect(await materializeOneResult(await (await concatenated).getData()))
       .toMatchInlineSnapshot(`
-    Array [
-      DeciNumber(1),
-      DeciNumber(2),
-      DeciNumber(3),
-    ]
-  `);
+      Array [
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+      ]
+    `);
 
     expect((await (await concatenated).dimensions())[0]).toMatchInlineSnapshot(`
-    Object {
-      "dimensionLength": 3,
-    }
-  `);
+          Object {
+            "dimensionLength": 3,
+          }
+      `);
   });
 
   it('can map the index to the source index', async () => {
