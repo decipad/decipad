@@ -30,7 +30,7 @@ export function tableCellTextLocator(line: number, col = 0) {
   return `${tableCellLocator(line, col)} span[data-slate-string="true"]`;
 }
 
-function getTableOrPage(page: Page, tableName?: string) {
+export function getTableOrPage(page: Page, tableName?: string) {
   return tableName
     ? page
         .getByRole('textbox')
@@ -196,6 +196,16 @@ export async function removeColumn(
 ) {
   await openColMenu(page, col, tableName);
   await page.getByText('Remove column').click();
+}
+
+export async function addColRight(page: Page, col: number, tableName?: string) {
+  await openColMenu(page, col, tableName);
+  await page.getByText('Add column right').click();
+}
+
+export async function addColLeft(page: Page, col: number, tableName?: string) {
+  await openColMenu(page, col, tableName);
+  await page.getByText('Add column left').click();
 }
 
 export async function updateDataType(
