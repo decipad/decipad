@@ -55,7 +55,7 @@ export const codePlaceholders = [
     const current = rates[rateName];
     return {
       name: current.name,
-      value: \`\${current.value} \${current.unit} per BTC\`
+      value: \`\${current.value}\`
     }
   }).filter((rate) => rate.name !== 'Bitcoin')
   return allRates;`,
