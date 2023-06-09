@@ -21,7 +21,10 @@ import {
 import { css } from '@emotion/react';
 import { getPreviousNode } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
-import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
+import {
+  hideOnPrint,
+  integrationBlockStyles,
+} from 'libs/ui/src/styles/editor-layout';
 import {
   ReactNode,
   createContext,
@@ -187,7 +190,7 @@ const codeResultStyles = css({
   display: 'flex',
 });
 
-const controlStyles = css(p12Medium, {
+const controlStyles = css(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
   marginLeft: 'auto',
   display: 'flex',
@@ -206,6 +209,7 @@ const controlStyles = css(p12Medium, {
 
 const controlIconStyles = (readOnly: boolean) =>
   css(
+    hideOnPrint,
     !readOnly && {
       '& figure:last-of-type': {
         borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
