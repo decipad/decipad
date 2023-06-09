@@ -1,4 +1,4 @@
-import { Meta, Story } from '@storybook/react';
+import { Meta, StoryFn } from '@storybook/react';
 import { WorkspaceOptions } from './WorkspaceOptions';
 
 export default {
@@ -6,7 +6,7 @@ export default {
   component: WorkspaceOptions,
 } as Meta;
 
-export const Normal: Story = () => (
+export const Normal: StoryFn = () => (
   <WorkspaceOptions
     Heading="h1"
     activeWorkspace={{
