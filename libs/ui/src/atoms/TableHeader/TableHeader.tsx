@@ -187,6 +187,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   dropDirection?: 'left' | 'right';
   onSelectColumn?: () => void;
   error?: string;
+  isFirst?: boolean;
 }
 
 export const TableHeader = ({
@@ -206,6 +207,7 @@ export const TableHeader = ({
   dropTarget,
   dropDirection,
   onSelectColumn,
+  isFirst,
   error,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
@@ -223,11 +225,13 @@ export const TableHeader = ({
       label: 'Add column left',
       onClick: onAddColLeft,
       icon: <AlignArrowLeft />,
+      disabled: isFirst,
     },
     {
       label: 'Add column right',
       onClick: onAddColRight,
       icon: <AlignArrowRight />,
+      disabled: isFirst,
     },
     {
       label: 'Remove column',

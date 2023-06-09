@@ -70,6 +70,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
       onAddColLeft={onAddColLeft}
       onAddColRight={onAddColRight}
       isEditable={!readOnly}
+      isFirst={isFirst}
       menu={
         !readOnly && (
           <TableColumnMenu
