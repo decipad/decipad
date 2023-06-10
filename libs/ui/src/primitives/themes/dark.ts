@@ -30,6 +30,7 @@ import {
   grey500,
   grey600,
   grey700,
+  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -47,6 +48,7 @@ import {
   purple600,
   purple700,
   purple800,
+  purple900,
   red100,
   red300,
   red400,
@@ -58,6 +60,7 @@ import {
   red900,
   teal200,
   teal400,
+  teal50,
   teal500,
   teal600,
   teal800,
@@ -71,7 +74,6 @@ import {
   yellow700,
   yellow800,
   yellow900,
-  malibu700,
 } from '../color';
 import { CssVariables } from '../CssVariables';
 
@@ -85,7 +87,8 @@ export const theme: CssVariables = {
 
   formulaUnitBackground: black.hex,
 
-  errorColor: red500.hex,
+  errorColor: red100.hex,
+  errorColorLight: red500.hex,
 
   borderColor: dark500.hex,
   borderHighlightColor: purple700.hex,
@@ -167,9 +170,6 @@ export const theme: CssVariables = {
 
   errorPageGradientEnd: dark500.hex,
 
-  bubbleColor: teal200.hex,
-  bubbleBackground: teal800.hex,
-
   mutationAnimationColor: yellow700.hex,
 
   currentTextColor: dark200.hex,
@@ -179,11 +179,24 @@ export const theme: CssVariables = {
   linkDangerColor: red500.hex,
   linkDangerHoverColor: red700.hex,
 
-  structuredCalculationSimpleColor: brand800.hex,
-  structuredCalculationVariableColor: yellow800.hex,
+  bubbleColor: teal200.hex,
+  bubbleBackground: teal800.hex,
+
+  bubbleColumnSelectedColor: teal500.hex,
+  bubbleColumnColor: dark600.hex,
+  bubbleFormulaColor: dark600.hex,
+  bubbleBackgroundColor: dark400.hex,
+
+  bubbleColumnTextSelectedColor: dark600.hex,
+  bubbleColumnTextColor: teal500.hex,
+  bubbleFormulaTextColor: teal500.hex,
+  bubbleTextColor: teal800.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
+
+  bubbleTableFormulaColor: dark700.hex,
+  bubbleTableFormulaTextColor: dark400.hex,
 
   selectionColor: blue700.hex,
 
@@ -193,6 +206,7 @@ export const theme: CssVariables = {
   tableFocusColor: blue500.hex,
   tableFooterBackgroundColor: grey700.hex,
 
+  liveDataWeakBackgroundColor: purple900.hex,
   liveDataBackgroundColor: purple800.hex,
   liveDataTextColor: purple200.hex,
 
@@ -205,6 +219,11 @@ export const theme: CssVariables = {
   importDataIconBgColor: orange100.hex,
   importDataIconDarkStrokeColor: orange600.hex,
   importDataIconAccentColor: orange300.hex,
+
+  // AI UI
+  aiTextColor: teal500.hex,
+  aiBubbleBackgroundColor: teal50.hex,
+  aiSendButtonColor: grey500.hex,
 
   // chart themes
   chartThemeMonochromePurple1: purple600.hex,

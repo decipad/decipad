@@ -15,6 +15,7 @@ import {
   insertDividerBelow,
   requireBlockParentPath,
   insertDataMapping,
+  insertJavascriptBlockBelow,
 } from '@decipad/editor-utils';
 import { SlashCommandsMenu } from '@decipad/ui';
 import { deleteText } from '@udecode/plate';
@@ -64,6 +65,9 @@ export const execute = ({
   const { setDialogOpen, setFileType } = useFileUploadStore.getState();
 
   switch (command) {
+    case 'javascript-block':
+      insertJavascriptBlockBelow(editor, path, getAvailableIdentifier);
+      break;
     case 'structured-input':
       insertStructuredCodeLineBelow({
         editor,

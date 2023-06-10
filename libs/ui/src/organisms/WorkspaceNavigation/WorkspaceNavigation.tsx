@@ -6,10 +6,7 @@ import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import {
-  CreateSectionMutation,
-  useAuthenticationState,
-} from '@decipad/graphql-client';
+import { CreateSectionMutation } from '@decipad/graphql-client';
 import {
   Divider,
   Dot,
@@ -23,6 +20,7 @@ import {
   Docs,
   Gear,
   Home,
+  Key,
   Plus,
   Sparkles,
   Users,
@@ -87,6 +85,8 @@ interface WorkspaceNavigationProps {
     sections: Section[];
   };
   readonly showFeedback?: () => void;
+  readonly enableAccountFooter?: boolean;
+  readonly enableSettingsAndMembers?: boolean;
 }
 
 const NavSpacer = () => (
@@ -111,6 +111,8 @@ export const WorkspaceNavigation = ({
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
+  enableAccountFooter = false,
+  enableSettingsAndMembers = false,
   showFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
@@ -118,10 +120,6 @@ export const WorkspaceNavigation = ({
   });
 
   const { sections } = activeWorkspace;
-
-  const { isTeamMember } = useAuthenticationState().currentUser;
-  const showSettingsAndMembers =
-    isFlagEnabled('NO_WORKSPACE_SWITCHER') || isTeamMember;
 
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
@@ -151,7 +149,8 @@ export const WorkspaceNavigation = ({
 
   return (
     <nav css={workspaceNavContainerStyles}>
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableSettingsAndMembers && (
         <>
           <NavigationList key={'workspace-nav-SM'}>
             <NavigationItem
@@ -172,6 +171,17 @@ export const WorkspaceNavigation = ({
               icon={<Gear />}
             >
               <span css={itemTextStyles}>Workspace settings</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavigationList key={'workspace-nav-DC'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.connections({}).$}
+              isActive={isSharedPage}
+              icon={<Key />}
+            >
+              <span css={itemTextStyles}>Data connections</span>
             </NavigationItem>
           </NavigationList>
 
@@ -416,7 +426,8 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableAccountFooter && (
         <>
           <NavDivider />
           <WorkspaceAccount />
