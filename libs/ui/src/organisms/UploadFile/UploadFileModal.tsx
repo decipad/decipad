@@ -1,4 +1,4 @@
-import { MessageBlock } from '@decipad/ui';
+import { MessageBlock, isValidURL } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
@@ -23,7 +23,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   onCancel,
   onUpload,
 }) => {
-  const MAX_IMAGE_SIZE = '1MB';
+  const MAX_IMAGE_SIZE = 1_000_000;
+  const MAX_IMAGE_LABEL = `${MAX_IMAGE_SIZE / 1_000_000}MB`;
 
   const getTitle = (): string => {
     switch (fileType) {
@@ -46,7 +47,17 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
     const files = evt?.target?.files;
-    onUpload(files ? files[0] : null, 'upload');
+    const uploadFile = files && files[0];
+    if (uploadFile) {
+      const { size } = uploadFile;
+      if (size > MAX_IMAGE_SIZE) {
+        // show message with file size
+      }
+
+      onUpload(uploadFile, 'upload');
+    } else {
+      // no file selected
+    }
   };
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -112,7 +123,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 onClick={() => {
                   onUpload(fileName, 'embed');
                 }}
-                disabled={!fileName}
+                disabled={!isValidURL(fileName)}
               >
                 {stringPerUploadImageType.button}
               </Button>
@@ -122,6 +133,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             <>
               <input
                 type="file"
+                accept="image/jpeg, image/png, image/gif"
                 onChange={handleFileChange}
                 ref={fileInputRef}
                 css={hiddenElement}
@@ -138,7 +150,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           type="annotationWarning"
           icon={<AnnotationWarning />}
           title="Image Import Limits: "
-          message={`We currently support images up to a file size of ${MAX_IMAGE_SIZE}.`}
+          message={`We currently support images up to a file size of ${MAX_IMAGE_LABEL}.`}
         />
       </div>
     </div>
