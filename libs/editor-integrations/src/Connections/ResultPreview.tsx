@@ -1,9 +1,11 @@
-import { Result } from '@decipad/computer';
+import { ErrSpec, Result } from '@decipad/computer';
 import { SimpleTableCellType, TableCellType } from '@decipad/editor-types';
+import { formatError } from '@decipad/format';
 import { IntegrationStore, useComputer } from '@decipad/react-contexts';
 import {
   CodeResult,
   ContentEditableInput,
+  ErrorMessage,
   LiveCode,
   TableColumnMenu,
   cssVar,
@@ -24,6 +26,16 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   setName,
   setTypeMapping,
 }) => {
+  const [foundError, setFoundError] = useState<ErrSpec | null>(null);
+  const foundErrorOnce = useCallback(
+    (newFound: ErrSpec) => {
+      if (foundError) {
+        return;
+      }
+      return setFoundError(newFound);
+    },
+    [foundError]
+  );
   const onChangeColumnType = useCallback(
     (index: number, type: TableCellType | undefined) => {
       if (!type) return;
@@ -48,6 +60,23 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
 
   const [open, setOpen] = useState(false);
 
+  // happens when you return a list of different deci results
+  // into a table
+  //
+  // e.g. Banana = 1
+  //      Apple = "1"
+  //      (now they are bound to `this` in the block)
+  //      return {col1: this}
+  if (result?.type.kind === 'materialized-table') {
+    const { columnTypes } = result.type;
+    columnTypes.forEach((ct) => {
+      if (ct.kind === 'type-error') {
+        foundErrorOnce(ct.errorCause);
+      }
+    });
+  }
+
+  const shouldDisplayPreview = !foundError && result;
   return (
     <div
       css={[
@@ -70,7 +99,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
         },
       ]}
     >
-      {result && (
+      {shouldDisplayPreview && (
         <LiveCode>
           <ContentEditableInput
             value={name}
@@ -81,7 +110,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
         </LiveCode>
       )}
       <div>
-        {result ? (
+        {shouldDisplayPreview ? (
           <>
             <CodeResult
               type={result.type}
@@ -102,6 +131,13 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
               />
             )}
           </>
+        ) : foundError != null ? (
+          <ErrorMessage
+            error={`We found an error while executing: ${formatError(
+              'en-US',
+              foundError
+            )}`}
+          />
         ) : (
           'No results to preview. Did you forget to run?'
         )}

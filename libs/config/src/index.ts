@@ -265,5 +265,22 @@ export function discord() {
 }
 
 export function codePlaceholder() {
-  return codePlaceholders[Math.floor(Math.random() * codePlaceholders.length)];
+  const easterEgg = `//
+//
+// experimental feature:
+//   const availableDecipadNumbers = this;
+//   const { Banana } = this; 
+//
+//   you can then do a request, or base your logic on your decipad
+//   model
+//                 _
+//               / _) roar! i'm a vegan!
+//        .-^^^-/ /
+//     __/       /
+//    /__.|_|-|_|     cannes est superb
+//`;
+  const maybeEaster = Math.random() > 0.8 ? `\n${easterEgg}` : '';
+  const source =
+    codePlaceholders[Math.floor(Math.random() * codePlaceholders.length)];
+  return `${source}${maybeEaster}`;
 }

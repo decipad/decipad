@@ -34,30 +34,32 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
    * Do some restrictions on the type that can go through
    * And then we have an array of JS objects.
    */
-  const results = computer.results$.useWithSelector((resObject) => {
-    return Object.values(resObject.blockResults)
-      .map((r) => {
-        if (r.type === 'identified-error') {
-          return undefined;
-        }
-
-        switch (r.result.type.kind) {
-          case 'string':
-          case 'number':
-          case 'boolean': {
-            const varName = computer.getSymbolDefinedInBlock(r.id);
-            if (!varName) return undefined;
-            return [varName, r.result.value?.valueOf()] as const;
+  const deciVarDefs = computer.results$.useWithSelector((resObject) => {
+    return Object.fromEntries(
+      Object.values(resObject.blockResults)
+        .map((r) => {
+          if (r.type === 'identified-error') {
+            return undefined;
           }
-        }
-        return undefined;
-      })
-      .map((r) => {
-        if (!r) return;
-        return {
-          [r[0]]: r[1],
-        };
-      });
+
+          switch (r.result.type.kind) {
+            case 'string':
+            case 'number':
+            case 'boolean': {
+              const varName = computer.getSymbolDefinedInBlock(r.id);
+              if (!varName) return undefined;
+              return [varName, r.result.value?.valueOf()] as const;
+            }
+          }
+          return undefined;
+        })
+        .reduce((map, current) => {
+          if (!current) return map;
+          map.set(current[0], current[1]);
+          return map;
+        }, new Map<string, any>())
+        .entries()
+    );
   });
 
   const msgStream = useCallback(
@@ -82,6 +84,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       setLatestResult(msg.result);
       try {
         let jsonMsg = JSON.parse(msg.result);
+
         if (jsonMsg == null) {
           setResultPreview(undefined);
           return onExecute({ status: 'warning', err: 'No value returned' });
@@ -128,13 +131,13 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const runCode = useCallback(() => {
     try {
-      worker?.execute(code, results);
+      worker?.execute(code, deciVarDefs);
     } catch (err) {
       console.error(err);
       setResultPreview(undefined);
       onExecute({ status: 'error', err: err as Error });
     }
-  }, [worker, code, setResultPreview, onExecute, results]);
+  }, [worker, code, setResultPreview, onExecute, deciVarDefs]);
 
   useEffect(() => {
     if (info.status === 'run') {
