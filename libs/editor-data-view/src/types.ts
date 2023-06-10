@@ -28,6 +28,14 @@ export interface SmartProps {
 }
 
 export interface HeaderProps {
+  tableName: string;
+  column?: {
+    type: SerializedType;
+    value: ColumnLike<Comparable>;
+    name: string;
+  };
+  previousColumns: PreviousColumns;
+  roundings: Array<string | undefined>;
   type?: SerializedType;
   value?: ValueCell;
   rowSpan?: number;
@@ -85,6 +93,11 @@ export interface DataGroupElement extends BaseElement {
   collapsible?: boolean;
   column?: never;
   global?: boolean;
+  previousColumns: {
+    type: SerializedType;
+    value: Comparable | undefined;
+    name: string;
+  }[];
 }
 
 export type DataGroup = DataGroupElement | SmartRowElement;

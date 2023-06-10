@@ -15,7 +15,7 @@ const DEBOUNCE_RESULT_MS = 100;
 interface UseAggregationProps {
   tableName: string;
   aggregationType?: string;
-  column: {
+  column?: {
     type: SerializedType;
     value: ColumnLike<Comparable>;
     name: string;

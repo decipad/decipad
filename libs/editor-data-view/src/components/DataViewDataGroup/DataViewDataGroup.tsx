@@ -73,6 +73,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
 
   return element.elementType === 'group' ? (
     <Header
+      tableName={tableName}
       type={element.type}
       value={element.value}
       rowSpan={element.rowspan}
@@ -91,6 +92,9 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       rotate={rotate}
       isFirstLevelHeader={isFirstLevel}
       aggregationType={aggregationType}
+      column={element.column}
+      previousColumns={element.previousColumns}
+      roundings={roundings}
     />
   ) : (
     <SmartCell
