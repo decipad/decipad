@@ -25,7 +25,6 @@ import {
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
   ELEMENT_SLIDER,
   ELEMENT_VARIABLE_DEF,
-  ELEMENT_UPLOAD_FILE,
 } from './element-kinds';
 import type {
   TableCellType,
@@ -203,12 +202,6 @@ export interface CaptionElement extends BaseElement {
   children: [PlainText];
   icon: string;
   color: string;
-}
-
-export interface UploadFileElement extends BaseElement {
-  type: typeof ELEMENT_UPLOAD_FILE;
-  children: [EmptyText];
-  url: string;
 }
 
 export interface ExpressionElement extends BaseElement {
