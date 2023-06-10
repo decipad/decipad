@@ -1,8 +1,9 @@
-import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
-import { css } from '@emotion/react';
 import { MessageBlock } from '@decipad/ui';
+import { css } from '@emotion/react';
+import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
+import { Button, TextAndIconButton } from '../../atoms';
 import { AnnotationWarning, Close } from '../../icons';
-import { Button } from '../../atoms';
+import { Tabs } from '../../molecules/Tabs/Tabs';
 import {
   cssVar,
   grey500,
@@ -64,20 +65,28 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
         </div>
       </div>
       <div css={tabWrapStyles}>
-        <div css={tabStyles}>
-          <div
+        <Tabs variant>
+          <TextAndIconButton
+            key="tab-1"
+            size="fit"
+            text="Upload"
+            variantHover
             aria-selected={activeTab === 'upload'}
+            notSelectedLook={activeTab !== 'upload'}
+            color={activeTab === 'upload' ? 'grey' : 'transparent'}
             onClick={() => setActiveTab('upload')}
-          >
-            Upload
-          </div>
-          <div
+          />
+          <TextAndIconButton
+            key="tab-2"
+            size="fit"
+            text="Embed link"
             aria-selected={activeTab === 'embed'}
+            variantHover
+            notSelectedLook={activeTab !== 'embed'}
+            color={activeTab === 'embed' ? 'grey' : 'transparent'}
             onClick={() => setActiveTab('embed')}
-          >
-            Embed link
-          </div>
-        </div>
+          />
+        </Tabs>
       </div>
       <div css={importFileWrapperStyles}>
         <div css={importFileTopbarStyles}>
