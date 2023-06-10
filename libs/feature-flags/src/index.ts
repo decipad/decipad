@@ -20,9 +20,12 @@ export const availableFlags = [
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
   'UPLOAD_IMAGE',
-
-  // The pop up modal that allows users to create connections and queries.
-  'INTEGRATIONS_MODEL_DIALOG',
+  'JS_BLOCK',
+  'AI_FEATURES',
+  // saving notebook logs to the serve
+  'SAVE_NOTEBOOK_LOGS',
+  // show computer stats when clicking Alt-Shift-s
+  'COMPUTER_STATS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -74,6 +77,7 @@ let overrides: Flags = {
   CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
+  JS_BLOCK: true,
 };
 
 // Unlike overrides flag switcher will have higher priority
