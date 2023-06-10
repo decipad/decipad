@@ -8,6 +8,7 @@ export * from './editor-context';
 export * from './editor-external-data-sources';
 export * from './editor-paste-interaction-menu-provider';
 export * from './editor-readonly';
+export * from './editor-stats';
 export * from './editor-styles';
 export * from './editor-table';
 export * from './editor-table-result';
