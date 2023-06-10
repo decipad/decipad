@@ -14,7 +14,6 @@ export default () =>
     context: { event: APIGatewayProxyEventV2; user: User | undefined };
   }) => {
     const credentials = await authenticate(context.event);
-    debug('credentials:', credentials);
     const userCred = credentials.find(hasUser);
     if (userCred) {
       context.user = userCred.user;
