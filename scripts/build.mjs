@@ -146,7 +146,7 @@ const buildSSRLambdas = async (watch) => {
     if (code) {
       console.error('done with error code ' + code);
     } else {
-      console.log('Done.');
+      console.log('Done building server-side rendering.');
     }
   });
 };

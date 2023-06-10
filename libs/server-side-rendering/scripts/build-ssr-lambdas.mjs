@@ -52,8 +52,8 @@ const buildSSRLambdas = async () => {
     if (!building) {
       building = true;
       buildSSRLambdas().finally(() => {
-        console.log('Finished building SSR lambdas');
         building = false;
+        console.log('Finished building SSR lambdas');
         if (needsBuild) {
           needsBuild = false;
           setTimeout(build, 0);
@@ -65,11 +65,15 @@ const buildSSRLambdas = async () => {
   };
 
   if (watching) {
-    watch(dir, { recursive: true, filter: fileWatchFilter }, () => {
-      console.log('change detected');
-      build();
-    });
+    watch(
+      dir,
+      { recursive: true, persistent: true, filter: fileWatchFilter },
+      () => {
+        console.log('change detected');
+        build();
+      }
+    );
   }
 
-  build();
+  await build();
 })();

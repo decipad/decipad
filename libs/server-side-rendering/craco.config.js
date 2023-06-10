@@ -19,6 +19,7 @@ const configureWebpack = (_config) => {
     ...config.output,
     libraryTarget: 'commonjs',
     compareBeforeEmit: true,
+    clean: false,
     path: path.join(
       __dirname,
       '..',
