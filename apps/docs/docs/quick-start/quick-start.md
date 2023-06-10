@@ -12,9 +12,9 @@ image: https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed
 
 Decipad is an interactive notebook that helps everyone tell stories using data.
 
-<div style={{position: 'relative', paddingBottom: '59.01639344262295%', height: 0}}>
-  <iframe src="https://www.loom.com/embed/7d796cd2c42a4230ac7e5bbf225f40f0?hide_owner=true&hide_share=true&hide_title=true&hideEmbedTopBar=true.  " frameBorder={0} webkitallowfullscreen mozallowfullscreen allowFullScreen style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%'}} />
-</div>
+import YouTubePlayer from '@site/src/components/VideoCards/videos';
+
+<YouTubePlayer videoId="fFm_EjSJmmc" thumbnailUrl="/docs/img/thumbnails/thumbnail-welcome.png"/>
 
 <br/>
 
