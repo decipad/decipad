@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react';
+import fetch from 'jest-fetch-mock';
 import { SessionProvider } from 'next-auth/react';
 import { ComponentProps } from 'react';
-import fetch from 'jest-fetch-mock';
 import { runCode } from '../../test-utils';
 import { CodeLine } from './CodeLine';
 
@@ -62,7 +62,7 @@ describe('CodeLine', () => {
         ) as HTMLElement;
 
       expect(getAllByRole('status')).toHaveLength(1);
-      expect(queryInlineResultElement()).toBeNull();
+      expect(queryInlineResultElement()).toBe({});
       expect(getByRole('table')).toBeVisible();
     });
   });

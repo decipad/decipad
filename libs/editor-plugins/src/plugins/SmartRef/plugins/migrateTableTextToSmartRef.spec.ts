@@ -47,7 +47,7 @@ it('migrates from the old to the new format and sets the version', () => {
           },
         ],
         "columnId": null,
-        "id": "B_CBQI5MyGxxkid-BJZxl",
+        "id": "1szSSFBFezB8KTItEa4SH",
         "type": "smart-ref",
       },
       Object {
@@ -61,7 +61,7 @@ it('migrates from the old to the new format and sets the version', () => {
           },
         ],
         "columnId": null,
-        "id": "4juQQowyeZftCkoP_blXp",
+        "id": "mmzjQJ4dRYo39k0BdAEL7",
         "type": "smart-ref",
       },
       Object {
@@ -75,7 +75,7 @@ it('migrates from the old to the new format and sets the version', () => {
           },
         ],
         "columnId": "id_Table_headers_one",
-        "id": "QvdhH1LdZEWzImBb1H2Kv",
+        "id": "XPQTrZBFDFOcvJ2-0KlAt",
         "type": "smart-ref",
       },
       Object {
