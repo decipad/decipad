@@ -71,6 +71,7 @@
     "ui": "libs/ui",
     "universal-compare": "libs/universal-compare",
     "utils": "libs/utils",
+    "webpack-config": "libs/webpack-config",
     "y-dynamodb": "libs/y-dynamodb",
     "y-indexeddb": "libs/y-indexeddb",
     "y-lambdawebsocket": "libs/y-lambdawebsocket",

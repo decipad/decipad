@@ -1,5 +1,5 @@
 const open = require('open');
-const configureWebpack = require('./configureWebpack');
+const configureWebpack = require('../../libs/webpack-config/webpackConfig');
 
 const shouldOpen = !process.env.DECI_E2E;
 let devServer;
@@ -33,7 +33,10 @@ devServer.proxy = {
 
 module.exports = {
   webpack: {
-    configure: configureWebpack,
+    configure: configureWebpack({
+      configureSentry: true,
+      configureServiceWorker: process.env.NODE_ENV === 'production',
+    }),
   },
   eslint: { enable: false },
   typescript: { enableTypeChecking: false },
