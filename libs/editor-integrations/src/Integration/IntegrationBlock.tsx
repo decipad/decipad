@@ -61,7 +61,7 @@ const IntegrationBlockContext = createContext<
 
 export const useIntegrationContext = () => useContext(IntegrationBlockContext);
 
-export const IntegrationBlock: PlateComponent = ({
+const IntegrationBlock: PlateComponent = ({
   attributes,
   element,
   children,
@@ -205,3 +205,5 @@ const controlIconStyles = css({
     height: '16px',
   },
 });
+
+export default IntegrationBlock;
