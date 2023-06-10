@@ -77,5 +77,6 @@ export const sliceToGroup = async ({
     parentHighlight$,
     columnIndex,
     previousColumns,
+    column: columns[0],
   };
 };

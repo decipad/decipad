@@ -27,6 +27,14 @@ export const GroupAggregation: FC<GroupAggregationProps> = ({
   previousColumns,
   roundings,
 }) => {
+  console.log('GroupAggregation', {
+    tableName,
+    aggregationType,
+    element,
+    column,
+    previousColumns,
+    roundings,
+  });
   const { result } = useAggregation({
     tableName,
     aggregationType,

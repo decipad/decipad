@@ -91,7 +91,7 @@ export interface DataGroupElement extends BaseElement {
   value?: ValueCell;
   children: DataGroup[];
   collapsible?: boolean;
-  column?: never;
+  column?: SmartRowColumn;
   global?: boolean;
   previousColumns: {
     type: SerializedType;
