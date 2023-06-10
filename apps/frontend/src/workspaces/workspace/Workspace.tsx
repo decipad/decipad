@@ -10,6 +10,8 @@ import {
   TColorStatus,
   TopbarPlaceholder,
   LoadingLogo,
+  NotebookList,
+  DashboardSidebar,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import sortBy from 'lodash.sortby';
@@ -58,11 +60,6 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
 const Topbar = lazy(loadTopbar);
-const loadSidebar = () => import(/* webpackChunkName: "sidebar" */ './Sidebar');
-const Sidebar = lazy(loadSidebar);
-const loadNotebookList = () =>
-  import(/* webpackChunkName: "notebook-list" */ './NotebookList');
-const NotebookList = lazy(loadNotebookList);
 const loadCreateWorkspaceModal = () =>
   import(
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
@@ -81,9 +78,6 @@ const loadEditUserModal = () =>
   import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
 const EditUserModal = lazy(loadEditUserModal);
 
-export const loadNotebooks = () =>
-  import(/* webpackChunkName: "notebooks" */ '../../notebooks/Notebooks');
-
 const preloadModals = () => {
   timeout(3000)
     .then(loadCreateWorkspaceModal)
@@ -93,7 +87,7 @@ const preloadModals = () => {
 };
 
 // prefetch
-loadTopbar().then(loadNotebookList).then(loadSidebar).then(preloadModals);
+loadTopbar().then(preloadModals);
 
 const Workspace: FC = () => {
   const { show, showNewMessage } = useIntercom();
@@ -326,7 +320,7 @@ const Workspace: FC = () => {
       title={null}
       suspenseFallback={<DashboardSidebarPlaceholder />}
     >
-      <Sidebar
+      <DashboardSidebar
         showFeedback={showFeedback}
         Heading="h1"
         name={user?.self?.name || 'Me'}
