@@ -2,6 +2,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext, useState } from 'react';
+import { useIntercom } from 'react-use-intercom';
 import { Link, MenuItem, MenuSeparator } from '../../atoms';
 import { HelpButton, MenuList } from '../../molecules';
 import {
@@ -20,7 +21,6 @@ import {
   Chat,
   LightBulb,
 } from '../../icons';
-import { useIntercom } from 'react-use-intercom';
 
 const menuItemWrapperStyles = css({
   display: 'flex',
