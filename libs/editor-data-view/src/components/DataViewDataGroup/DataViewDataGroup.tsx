@@ -90,6 +90,7 @@ export const DataViewDataGroupElement: FC<DataViewDataGroupElementProps> = ({
       global={element.global}
       rotate={rotate}
       isFirstLevelHeader={isFirstLevel}
+      aggregationType={aggregationType}
     />
   ) : (
     <SmartCell

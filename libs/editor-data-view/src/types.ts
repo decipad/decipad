@@ -45,6 +45,7 @@ export interface HeaderProps {
   global?: boolean;
   rotate: boolean;
   isFirstLevelHeader: boolean;
+  aggregationType?: string;
 }
 
 export interface SmartRowColumn {
