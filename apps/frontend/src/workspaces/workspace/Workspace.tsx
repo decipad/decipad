@@ -9,9 +9,10 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
+  LoadingLogo,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
-import { sortBy } from 'lodash';
+import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
 import {
   ComponentProps,
@@ -70,6 +71,9 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditMembersModal = () =>
   import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
 const EditMembersModal = lazy(loadEditMembersModal);
+const loadEditSecretsModal = () =>
+  import(/* webpackChunkName: "edit-secrets-modal" */ './EditSecretsModal');
+const EditSecretsModal = lazy(loadEditSecretsModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -202,9 +206,23 @@ const Workspace: FC = () => {
   const { data: workspaceData, fetching: isFetching } = result;
   const fetching = isFetching || !workspaceData;
 
+  const allWorkspaces = useMemo(
+    () =>
+      workspaceData?.workspaces?.map((workspace) => ({
+        ...workspace,
+        href: workspaces({}).workspace({
+          workspaceId: workspace.id,
+        }).$,
+        numberOfMembers:
+          (workspace.access?.users?.length || 0) +
+          (workspace.access?.roles?.length || 0),
+      })) ?? [],
+    [workspaceData?.workspaces]
+  );
+
   const currentWorkspace = useMemo(
-    () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
-    [workspaceData?.workspaces, workspaceId]
+    () => allWorkspaces.find((w) => w.id === workspaceId),
+    [allWorkspaces, workspaceId]
   );
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
@@ -277,6 +295,10 @@ const Workspace: FC = () => {
     ]
   );
 
+  if (fetching) {
+    return <LoadingLogo />;
+  }
+
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
@@ -298,17 +320,6 @@ const Workspace: FC = () => {
     }
   };
 
-  const allWorkspaces =
-    workspaceData?.workspaces?.map((workspace) => ({
-      ...workspace,
-      href: workspaces({}).workspace({
-        workspaceId: workspace.id,
-      }).$,
-      numberOfMembers:
-        (workspace.access?.users?.length || 0) +
-        (workspace.access?.roles?.length || 0),
-    })) ?? [];
-
   const sidebarWrapper = (
     <Frame
       Heading="h1"
@@ -321,10 +332,7 @@ const Workspace: FC = () => {
         name={user?.self?.name || 'Me'}
         email={session.user?.email || 'me@example.com'}
         onLogout={signoutCallback}
-        activeWorkspace={{
-          ...currentWorkspace,
-          numberOfMembers: 1,
-        }}
+        activeWorkspace={currentWorkspace}
         allWorkspaces={allWorkspaces}
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
@@ -547,6 +555,18 @@ const Workspace: FC = () => {
             element={
               <LazyRoute>
                 <EditMembersModal
+                  Heading="h1"
+                  closeHref={currentWorkspaceRoute.$}
+                  currentWorkspace={currentWorkspace}
+                />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.connections.template}
+            element={
+              <LazyRoute>
+                <EditSecretsModal
                   Heading="h1"
                   closeHref={currentWorkspaceRoute.$}
                   currentWorkspace={currentWorkspace}

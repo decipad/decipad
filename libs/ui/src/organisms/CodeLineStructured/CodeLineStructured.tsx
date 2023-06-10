@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import { useDelayedValue } from '@decipad/react-utils';
-import React, { ComponentProps, ReactNode, useState } from 'react';
+import React, { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { CodeError } from '../../atoms';
 import { StructuredInputLines } from '../../molecules';
 import { grey400 } from '../../primitives';
@@ -27,6 +27,8 @@ interface CodeLineStructuredProps {
   readonly onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
   readonly onDragEnd?: (e: React.DragEvent) => void;
   readonly onClickedResult?: (arg0: Result.Result) => void;
+  readonly setShowResult: (showResult: boolean) => void;
+  readonly showResult?: boolean;
   readonly variableNameChild: ReactNode;
   readonly codeChild: ReactNode;
   readonly unitPicker: ReactNode;
@@ -45,9 +47,13 @@ export const CodeLineStructured = ({
   codeChild,
   unitPicker,
   readOnly = false,
+  showResult = false,
+  setShowResult,
 }: CodeLineStructuredProps): ReturnType<React.FC> => {
   const [grabbing, setGrabbing] = useState(false);
-  const [showExpanded, setShowExpanded] = useState(false);
+  const toggleExpanded = useCallback(() => {
+    setShowResult(!showResult);
+  }, [setShowResult, showResult]);
 
   const freshResult = useResultInfo({
     result,
@@ -113,8 +119,8 @@ export const CodeLineStructured = ({
               contentEditable={false}
             >
               <TableButton
-                setState={setShowExpanded}
-                isInState={showExpanded}
+                setState={toggleExpanded}
+                isInState={!showResult}
                 captions={['Show data', 'Hide data']}
                 isExpandButton
               />
@@ -145,7 +151,7 @@ export const CodeLineStructured = ({
           {unitPicker}
         </code>
       </div>
-      {showExpanded && <div css={showExpanded}>{expanded}</div>}
+      {showResult && <div css={showResult}>{expanded}</div>}
     </StructuredInputLines>
   );
 };
