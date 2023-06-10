@@ -34,7 +34,7 @@ const loadEditor = () =>
 const Editor = lazy(loadEditor);
 
 // prefetch
-loadTopbar().then(loadEditorIcon).then(loadEditor);
+loadEditorIcon().then(loadEditor);
 
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();

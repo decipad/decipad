@@ -360,10 +360,7 @@ const Workspace: FC = () => {
 
   const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
-      <Topbar
-        onCreateNotebook={handleCreateNotebook}
-        onPointerEnter={loadNotebooks}
-      />
+      <Topbar onCreateNotebook={handleCreateNotebook} />
     </Frame>
   );
 
@@ -457,7 +454,6 @@ const Workspace: FC = () => {
         }
         onCTADismiss={onCTADismiss}
         showCTA={!ctaDismissed}
-        onPointerEnter={loadNotebooks}
       />
     </Frame>
   );
