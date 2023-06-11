@@ -111,14 +111,14 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
           )}
         </>
       </div>
-      {aggregationType && (
+      {aggregationType && !groupIsExpanded && (
         <div css={groupAggregationWrapper}>
           <GroupAggregation
             tableName={tableName}
             aggregationType={aggregationType}
             element={element}
             column={column}
-            previousColumns={previousColumns}
+            previousColumns={previousColumns.slice(0, -1)}
             roundings={roundings}
           />
         </div>

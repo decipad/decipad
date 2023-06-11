@@ -87,8 +87,6 @@ export function SmartCell({
       rowSpan={rowSpan}
       colSpan={colSpan}
       draggable
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
       onMouseOver={onMouseOver}
       onMouseOut={onMouseOut}
     >
@@ -96,6 +94,8 @@ export function SmartCell({
         aggregationType={aggregationType}
         result={result}
         element={element}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
       />
     </td>
   );
