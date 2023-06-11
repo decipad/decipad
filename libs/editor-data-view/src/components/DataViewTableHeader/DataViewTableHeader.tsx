@@ -82,7 +82,6 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
 
   const groupAggregationWrapper = css({
     display: 'block',
-    flexDirection: 'row',
   });
 
   return (
