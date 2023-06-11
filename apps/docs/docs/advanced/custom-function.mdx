@@ -3,7 +3,7 @@ sidebar_position: 8
 ---
 
 import { ReleasePost } from '@site/src/components/ReleasePost';
-import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
+import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation2';
 import CustomFormulaImage from './img/CustomFormula.png';
 import CustomFormulaAdvancedImage from './img/CustomFormulaAdvanced.png';
 import CustomFormulaAdvancedExpandedImage from './img/CustomFormulaAdvancedExpanded.png';
@@ -42,11 +42,11 @@ To create a custom function in Decipad:
 Let's consider an example where you want a custom function that always applies a 10% discount to a price.
 
 <ImageAnnotation
-  src={CustomFormulaImage}
   alt="Custom Formula Example"
   isOnlyOnHover
-  numbers={[
+  steps={[
     {
+      src: CustomFormulaImage,
       xPercent: 8,
       yPercent: 3,
       widthPercent: 79,
@@ -55,12 +55,14 @@ Let's consider an example where you want a custom function that always applies a
       description: `Start by defining your custom function <code>applyDiscount(Price) = Price - 10%</code> on an Advanced Formula block.`,
     },
     {
+      src: CustomFormulaImage,
       xPercent: 45,
       yPercent: 58,
       value: '💡',
       tooltip: `Define variables to make your calculations easier to follow.`,
     },
     {
+      src: CustomFormulaImage,
       xPercent: 8,
       yPercent: 66,
       widthPercent: 45,
@@ -72,12 +74,12 @@ Let's consider an example where you want a custom function that always applies a
 />
 
 <ImageAnnotation
-  src={CustomFormulaAdvancedImage}
   alt="Custom Formula Example"
   caption="Custom functions can have more that one argument. Just separate them with a comma."
   isOnlyOnHover
-  numbers={[
+  steps={[
     {
+      src: CustomFormulaAdvancedImage,
       xPercent: 8,
       yPercent: 3,
       widthPercent: 79,
@@ -86,6 +88,7 @@ Let's consider an example where you want a custom function that always applies a
       description: `On this example lets consider a special discount for your VIP clients. Add an extra argument to help with your custom formula logic called <code>ClientTier</code>.`,
     },
     {
+      src: CustomFormulaAdvancedImage,
       xPercent: 8,
       yPercent: 60,
       widthPercent: 79,
@@ -94,6 +97,7 @@ Let's consider an example where you want a custom function that always applies a
       description: `Reuse your custom function  <code>ApplyDiscount(Price, ClientTier)</code> in any other formula block. <br/> For a <code>Price = $100</code> the discount will be <code>20%</code>, totalling <code>$80</code>.`,
     },
     {
+      src: CustomFormulaAdvancedImage,
       xPercent: 73,
       yPercent: 84,
       value: '💡',
@@ -103,12 +107,12 @@ Let's consider an example where you want a custom function that always applies a
 />
 
 <ImageAnnotation
-  src={CustomFormulaAdvancedExpandedImage}
   alt="Custom Formula Example"
   caption="The advantage of custom functions is that you can reuse your calculations with different inputs."
   isOnlyOnHover
-  numbers={[
+  steps={[
     {
+      src: CustomFormulaAdvancedExpandedImage,
       xPercent: 8,
       yPercent: 58,
       widthPercent: 79,
@@ -117,6 +121,7 @@ Let's consider an example where you want a custom function that always applies a
       description: `For example, when you apply a discount for a regular customer on a <code>Price</code> of <code>$100</code>, they will pay <code>$90</code>. <br/> A <code>10%</code> discount.`,
     },
     {
+      src: CustomFormulaAdvancedExpandedImage,
       xPercent: 8,
       yPercent: 78,
       widthPercent: 79,
