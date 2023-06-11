@@ -1,26 +1,28 @@
-import { MyEditor } from '@decipad/editor-types';
+import { Computer } from '@decipad/computer';
 import { Editor } from '@decipad/editor';
-import { FC } from 'react';
 import { TeleportEditor } from '@decipad/editor-components';
+import { MyEditor } from '@decipad/editor-types';
 import {
   ComputerContextProvider,
   EditorPasteInteractionMenuProvider,
   EditorUserInteractionsProvider,
 } from '@decipad/react-contexts';
-import { Computer } from '@decipad/computer';
+import { SessionProvider } from 'next-auth/react';
+import { FC } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { BehaviorSubject } from 'rxjs';
-import { SessionProvider } from 'next-auth/react';
 
 interface EditorStackProps {
   notebookId: string;
+  workspaceId?: string;
   editor: MyEditor;
   computer: Computer;
 }
 
 export const EditorStack: FC<EditorStackProps> = ({
   notebookId,
+  workspaceId,
   editor,
   computer,
 }) => {
@@ -39,6 +41,7 @@ export const EditorStack: FC<EditorStackProps> = ({
               <TeleportEditor editor={editor}>
                 <Editor
                   notebookId={notebookId}
+                  workspaceId={workspaceId}
                   editor={editor}
                   loaded
                   readOnly={false}

@@ -6,9 +6,11 @@ import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
 } from '@decipad/react-utils';
+import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useContext, useState } from 'react';
+import { FC, ReactNode, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
 import { ArrowDiagonalTopRight, Caret, Close, Play } from '../../icons';
 import { MenuList } from '../../molecules';
@@ -28,6 +30,7 @@ interface WrapperIntegrationModalDialogProps {
   readonly children: ReactNode;
 
   readonly title: string;
+  readonly workspaceId?: string;
 
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
@@ -54,19 +57,34 @@ export const WrapperIntegrationModalDialog: FC<
   setOpen = noop,
   isEditing = false,
   children,
+  workspaceId,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview } = useConnectionStore();
   const hasDataPreview = !!resultPreview;
 
-  const [secretsOpen, setSecretsOpen] = useState(false);
+  interface SecretInfo {
+    readonly id: string;
+    readonly name: string;
+  }
 
+  const [secretsOpen, setSecretsOpen] = useState(false);
+  const [secret, setOrAddSecret] = useState<SecretInfo | undefined>();
+  const navigate = useNavigate();
   const insertIntoNotebook = () => {
     onConnect();
     removeFocusFromAllBecauseSlate();
   };
 
-  const { secrets } = useWorkspaceSecrets('n4wJ_qfQFJ-_t76oqaOa7');
+  useEffect(() => {
+    if (secret) onExecute({ status: 'secret', ...secret });
+  }, [onExecute, secret]);
+
+  let { secrets } = useWorkspaceSecrets(workspaceId || '');
+
+  if (!secrets) {
+    secrets = [];
+  }
 
   const execSource = () => onExecute({ status: 'run' });
 
@@ -161,18 +179,35 @@ export const WrapperIntegrationModalDialog: FC<
                       </span>
                     }
                   >
-                    {secrets?.map((secret, i) => (
-                      <MenuItem key={`secret-${i}`} onSelect={noop}>
-                        <span>{secret.name}</span>
+                    {secrets.map((secretElem, i) => (
+                      <MenuItem
+                        key={`secret-${i}`}
+                        onSelect={() => {
+                          setOrAddSecret(secretElem);
+                        }}
+                      >
+                        <span>{secretElem.name}</span>
                       </MenuItem>
                     ))}
+                    {secrets.length > 0 && (
+                      <div role="presentation" css={hrStyles}>
+                        <Divider />
+                      </div>
+                    )}
 
-                    <div role="presentation" css={hrStyles}>
-                      <Divider />
-                    </div>
                     <MenuItem
                       icon={<ArrowDiagonalTopRight />}
-                      onSelect={() => {}}
+                      onSelect={() => {
+                        if (workspaceId) {
+                          navigate(
+                            workspaces({})
+                              .workspace({
+                                workspaceId,
+                              })
+                              .connections({}).$
+                          );
+                        }
+                      }}
                     >
                       <span>Secret management</span>
                     </MenuItem>

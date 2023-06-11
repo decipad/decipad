@@ -1,7 +1,7 @@
 import {
-  TeleportEditor,
-  NumberCatalog,
   BlockLengthSynchronizationProvider,
+  NumberCatalog,
+  TeleportEditor,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -18,16 +18,17 @@ import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
 import { BehaviorSubject } from 'rxjs';
 import { ReactEditor } from 'slate-react';
 import { useDebouncedCallback } from 'use-debounce';
+import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 import { CursorOverlay, RemoteAvatarOverlay, Tooltip } from './components';
 import { DndPreview } from './components/DndPreview/DndPreview';
 import { NotebookState } from './components/NotebookState/NotebookState';
 import { useAutoAnimate } from './hooks';
 import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
-import { EditorChangeContext } from '../../react-contexts/src/editor-change';
 
 export interface EditorProps {
   notebookId: string;
+  workspaceId?: string;
   loaded: boolean;
   isSavedRemotely: BehaviorSubject<boolean>;
   readOnly: boolean;
@@ -73,7 +74,15 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { loaded, isSavedRemotely, editor, readOnly, isNewNotebook } = props;
+  const {
+    loaded,
+    isSavedRemotely,
+    editor,
+    readOnly,
+    isNewNotebook,
+    workspaceId,
+    notebookId,
+  } = props;
 
   // Cursor remote presence
   // useCursors(editor);
@@ -130,7 +139,10 @@ export const Editor = (props: EditorProps) => {
                   }}
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
-                  <Integrations />
+                  <Integrations
+                    workspaceId={workspaceId}
+                    notebookId={notebookId}
+                  />
                   <NotebookState
                     isSavedRemotely={isSavedRemotely}
                     isNewNotebook={!!isNewNotebook}

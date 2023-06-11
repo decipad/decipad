@@ -16,6 +16,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { Tooltip } from '../../atoms';
@@ -47,6 +48,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   setLog,
 }) => {
   const { onExecute, info } = useContext(ExecutionContext);
+  const codeMirrorRef = useRef();
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
@@ -58,11 +60,36 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     [setCode, onExecute]
   );
 
+  function handleAddSecret(secretId: string) {
+    if (!(codeMirrorRef && codeMirrorRef.current)) return;
+
+    const secretCode = `this.secret.API_KEY = '${secretId}'`;
+
+    const codeMirrorInstance = codeMirrorRef.current.editor;
+    console.log(codeMirrorInstance);
+    const { state } = codeMirrorInstance.current.view.viewState;
+    const range = state.selection.ranges[0];
+    codeMirrorInstance.current.view.dispatch({
+      changes: {
+        from: range.from,
+        to: range.to,
+        insert: secretCode,
+      },
+      selection: { anchor: range.from + 1 },
+    });
+  }
+
   useEffect(() => {
-    if (info.status !== 'unset') {
+    if (!(info.status === 'unset' || info.status === 'secret')) {
       setLog((logEntries: TExecution<boolean>[]) => [...logEntries, info]);
     }
   }, [info, info.status, setLog]);
+
+  useEffect(() => {
+    if (info.status === 'secret') {
+      handleAddSecret(info.id);
+    }
+  }, [info, info.status]);
 
   const [isDarkMode] = useThemeFromStore();
 
@@ -106,6 +133,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
           extensions={[javascript()]}
           onChange={handleCode}
           theme={theme}
+          ref={codeMirrorRef}
           basicSetup={
             isE2E
               ? false
