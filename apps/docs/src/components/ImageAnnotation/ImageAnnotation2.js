@@ -363,13 +363,17 @@ export default ImageAnnotation;
 /*
 Example
 
+
+
+import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation2';
+
 import AddBlocks0 from './img/AddBlocks0.png';
 import AddBlocks from './img/AddBlocks.png';
 
 <ImageAnnotation
 steps={[
 {
-src: AddBlocks,
+src: AddBlocks0,
 xPercent: 16,
 yPercent: 38,
 widthPercent: 37,
@@ -388,9 +392,9 @@ description: `Select the desired block from the menu that appears.`,
 },
 ]}
 alt="Custom Formula Example"
-isOnlyOnHover
 navigationButtons
 firstSelectedByDefault
+isOnlyOnHover
 />
 
 */

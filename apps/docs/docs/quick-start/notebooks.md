@@ -81,7 +81,7 @@ Card,
 
 <br/>
 
-## Create a Notebook
+## Create a New Notebook
 
 ---
 
