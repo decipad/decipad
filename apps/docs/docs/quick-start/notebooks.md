@@ -114,6 +114,7 @@ src={NotebookOptions}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
+navigationButtons
 numbers={[
 {
 xPercent: 28,
@@ -189,6 +190,7 @@ src={AddBlocks}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
+navigationButtons
 numbers={[
 {
 xPercent: 16,
