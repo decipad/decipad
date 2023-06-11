@@ -80,6 +80,11 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
     },
   });
 
+  const groupAggregationWrapper = css({
+    display: 'block',
+    flexDirection: 'row',
+  });
+
   return (
     <DataViewTableHeaderUI
       hover={hover}
@@ -107,14 +112,16 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
         </>
       </div>
       {aggregationType && (
-        <GroupAggregation
-          tableName={tableName}
-          aggregationType={aggregationType}
-          element={element}
-          column={column}
-          previousColumns={previousColumns}
-          roundings={roundings}
-        />
+        <div css={groupAggregationWrapper}>
+          <GroupAggregation
+            tableName={tableName}
+            aggregationType={aggregationType}
+            element={element}
+            column={column}
+            previousColumns={previousColumns}
+            roundings={roundings}
+          />
+        </div>
       )}
     </DataViewTableHeaderUI>
   );
