@@ -1,48 +1,68 @@
-import { MessageBlock, isValidURL } from '@decipad/ui';
+import { FileType } from '@decipad/editor-types';
+import { useToast } from '@decipad/toast';
+import { isValidURL } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { ChangeEvent, FC, useMemo, useRef, useState } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
-import { AnnotationWarning, Close } from '../../icons';
+import { Close } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import {
-  cssVar,
-  grey500,
-  p12Medium,
-  p13Bold,
-  p15Medium,
-} from '../../primitives';
+import { cssVar, p12Medium, p13Bold, p15Medium } from '../../primitives';
+import { closeButtonStyles } from '../../styles/buttons';
 
 interface UploadFileModalProps {
-  fileType?: string;
+  fileType?: FileType;
   onCancel: () => void;
   onUpload: (file: any, uploadType: string) => void;
 }
+
+interface FileCfg {
+  title: string;
+  maxSize: number;
+  accept?: string;
+}
+
+const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
+  switch (fileType) {
+    case 'image':
+      return {
+        title: 'Upload an image',
+        maxSize: 1_000_000,
+        accept: 'image/jpeg, image/png, image/gif',
+      };
+    case 'media':
+      return {
+        title: 'Upload a video',
+        maxSize: 5_000_000,
+        accept: 'video/*',
+      };
+    case 'data':
+      return {
+        title: 'Upload a data file',
+        maxSize: 500_000,
+        accept:
+          '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+      };
+    default:
+      return { title: 'Upload a file', maxSize: 5_000_000 };
+  }
+};
 
 export const UploadFileModal: FC<UploadFileModalProps> = ({
   fileType,
   onCancel,
   onUpload,
 }) => {
-  const MAX_IMAGE_SIZE = 1_000_000;
-  const MAX_IMAGE_LABEL = `${MAX_IMAGE_SIZE / 1_000_000}MB`;
+  const { title, maxSize, accept } = getConfigForFileType(fileType);
+  const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
-  const getTitle = (): string => {
-    switch (fileType) {
-      case 'image':
-        return 'Upload an image';
-      case 'csv':
-        return 'Upload a CSV file';
-      default:
-        return 'Upload a file';
-    }
-  };
   const [activeTab, setActiveTab] = useState('upload');
   const [fileName, setFileName] = useState('');
+  const toast = useToast();
 
-  const stringPerUploadImageType = useMemo(() => {
+  const stringPerUploadFileType = useMemo(() => {
     return activeTab === 'upload'
       ? { button: 'Choose file', label: 'Upload a file from your computer' }
-      : { button: 'Embed image', label: 'Paste a URL from the Web' };
+      : { button: 'Embed', label: 'Paste a URL from the Web' };
   }, [activeTab]);
 
   const handleFileChange = (evt: ChangeEvent<HTMLInputElement>) => {
@@ -50,8 +70,8 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
     const uploadFile = files && files[0];
     if (uploadFile) {
       const { size } = uploadFile;
-      if (size > MAX_IMAGE_SIZE) {
-        // show message with file size
+      if (size > maxSize) {
+        return toast(`Upload failed: File size over ${MAX_LABEL}`, 'warning');
       }
 
       onUpload(uploadFile, 'upload');
@@ -68,9 +88,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   return (
     <div css={wrapperStyles}>
       <div css={titleWrapperStyles}>
-        <div css={titleStyles}>{getTitle()}</div>
+        <div css={titleStyles}>{title}</div>
         <div css={iconStyles}>
-          <div role="button" onClick={onCancel}>
+          <div css={closeButtonStyles} role="button" onClick={onCancel}>
             <Close />
           </div>
         </div>
@@ -102,10 +122,10 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       <div css={importFileWrapperStyles}>
         <div css={importFileTopbarStyles}>
           <span>
-            <span css={p13Bold}>{stringPerUploadImageType.label}</span>
+            <span css={p13Bold}>{stringPerUploadFileType.label}</span>
             <span css={p12Medium}>
               {' '}
-              (you can also drag & drop or copy & paste directly into the
+              (you can also drag & drop, or copy & paste directly into the
               notebook)
             </span>
           </span>
@@ -125,7 +145,7 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 }}
                 disabled={!isValidURL(fileName)}
               >
-                {stringPerUploadImageType.button}
+                {stringPerUploadFileType.button}
               </Button>
             </>
           )}
@@ -133,25 +153,17 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
             <>
               <input
                 type="file"
-                accept="image/jpeg, image/png, image/gif"
+                accept={accept}
                 onChange={handleFileChange}
                 ref={fileInputRef}
                 css={hiddenElement}
               />
               <Button type="primary" onClick={handleButtonClick}>
-                {stringPerUploadImageType.button}
+                {stringPerUploadFileType.button}
               </Button>
             </>
           )}
         </div>
-      </div>
-      <div css={messageBlockWrapper}>
-        <MessageBlock
-          type="annotationWarning"
-          icon={<AnnotationWarning />}
-          title="Image Import Limits: "
-          message={`We currently support images up to a file size of ${MAX_IMAGE_LABEL}.`}
-        />
       </div>
     </div>
   );
@@ -159,11 +171,6 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
 
 const hiddenElement = css({
   display: 'none',
-});
-
-const messageBlockWrapper = css({
-  marginTop: '20px',
-  width: '100%',
 });
 
 const iconStyles = css({
@@ -216,27 +223,8 @@ const importFileWrapperStyles = css({
 
   display: 'flex',
   flexDirection: 'column',
-  gap: '4px',
-  padding: '8px',
-});
-
-const tabStyles = css({
-  display: 'inline-block',
-  cursor: 'pointer',
-  borderRadius: '6px',
-  border: `1px solid ${cssVar('borderHighlightColor')}`,
-  div: {
-    padding: '8px 10px',
-    color: grey500.rgb,
-    display: 'inline-block',
-  },
-  'div[aria-selected="true"]': {
-    borderRadius: '6px',
-    border: `1px solid ${cssVar('borderHighlightColor')}`,
-    backgroundColor: cssVar('borderHighlightColor'),
-    color: cssVar('strongTextColor'),
-    margin: '2px',
-  },
+  gap: '8px',
+  padding: '12px',
 });
 
 const wrapperStyles = css({

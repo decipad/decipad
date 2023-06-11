@@ -1,20 +1,36 @@
-import { FC, useCallback } from 'react';
-import axios from 'axios';
-import { getStartPoint } from '@udecode/plate';
-import { Dialog, UploadFileModal } from '@decipad/ui';
-import { useFileUploadStore } from '@decipad/react-contexts';
-import { useTEditorRef } from '@decipad/editor-types';
-import { getDefined } from '@decipad/utils';
+import { MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { insertImageBelow } from '@decipad/editor-utils';
+import { useFileUploadStore } from '@decipad/react-contexts';
+import { Dialog, UploadFileModal } from '@decipad/ui';
+import { getDefined, noop } from '@decipad/utils';
+import { getStartPoint } from '@udecode/plate';
+import axios from 'axios';
+import { FC, useCallback } from 'react';
+import { Path } from 'slate';
 
 export const UploadFile: FC = () => {
   const { dialogOpen, fileType, setDialogOpen, resetStore } =
     useFileUploadStore();
 
+  const insertFunctionForFileType = useCallback(
+    (editor: MyEditor, path: Path, url: string) => {
+      switch (fileType) {
+        case 'image':
+          return insertImageBelow(editor, path, url);
+        default:
+          // not implemented yet
+          return noop;
+      }
+    },
+    [fileType]
+  );
+
+  const arcEndpoint = useCallback((id: string) => `/api/pads/${id}/images`, []);
+
   const editor = useTEditorRef();
 
-  const insertImageByUrl = useCallback(
-    (imageUrl: string): void => {
+  const insertByUrl = useCallback(
+    (fileUrl: string): void => {
       let path;
       const selection = getDefined(editor.selection);
 
@@ -25,20 +41,20 @@ export const UploadFile: FC = () => {
         path = selection.anchor.path.slice(0, 1);
       }
 
-      insertImageBelow(editor, path, imageUrl);
+      insertFunctionForFileType(editor, path, fileUrl);
     },
-    [editor]
+    [editor, insertFunctionForFileType]
   );
 
-  const insertImageFromComputer = useCallback(
+  const insertFromComputer = useCallback(
     async (file: File) => {
-      const targetURL = `/api/pads/${editor?.id}/images`;
+      const targetURL = arcEndpoint(editor?.id as string);
       const response = await axios.post(targetURL, file);
       const url = response.data;
 
-      insertImageByUrl(url);
+      insertByUrl(url);
     },
-    [insertImageByUrl, editor?.id]
+    [arcEndpoint, editor?.id, insertByUrl]
   );
 
   const uploadFile = useCallback(
@@ -46,9 +62,9 @@ export const UploadFile: FC = () => {
       switch (fileType) {
         case 'image': {
           if (uploadType === 'embed') {
-            insertImageByUrl(fileInfo);
+            insertByUrl(fileInfo);
           } else {
-            insertImageFromComputer(fileInfo);
+            insertFromComputer(fileInfo);
           }
           break;
         }
@@ -59,7 +75,7 @@ export const UploadFile: FC = () => {
       }
       resetStore();
     },
-    [fileType, insertImageByUrl, resetStore, insertImageFromComputer]
+    [fileType, insertByUrl, resetStore, insertFromComputer]
   );
 
   return (

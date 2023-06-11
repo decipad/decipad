@@ -5,26 +5,27 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  FileType,
   MyEditor,
 } from '@decipad/editor-types';
 import {
   focusAndSetSelection,
   insertBlockOfTypeBelow,
-  insertStructuredCodeLineBelow,
   insertCodeLineBelow,
-  insertDividerBelow,
-  requireBlockParentPath,
   insertDataMapping,
+  insertDividerBelow,
   insertJavascriptBlockBelow,
+  insertStructuredCodeLineBelow,
+  requireBlockParentPath,
 } from '@decipad/editor-utils';
-import { SlashCommandsMenu } from '@decipad/ui';
-import { deleteText } from '@udecode/plate';
-import { ComponentProps } from 'react';
-import { BaseEditor, Location, Path, Transforms } from 'slate';
 import {
   useConnectionStore,
   useFileUploadStore,
 } from '@decipad/react-contexts';
+import { SlashCommandsMenu } from '@decipad/ui';
+import { deleteText } from '@udecode/plate';
+import { ComponentProps } from 'react';
+import { BaseEditor, Location, Path, Transforms } from 'slate';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -33,9 +34,9 @@ import {
   insertInputBelow,
   insertSliderInputBelow,
 } from './input';
+import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -157,7 +158,7 @@ export const execute = ({
       insertDrawBelow(editor, path);
       break;
     case 'upload-image':
-      setFileType('image');
+      setFileType('image' as FileType);
       setDialogOpen(true);
       break;
   }

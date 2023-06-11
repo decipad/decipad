@@ -1,11 +1,12 @@
+import { FileType } from '@decipad/editor-types';
 import { create } from 'zustand';
 
 interface UploadFileStore {
   dialogOpen: boolean;
   setDialogOpen: (isOpen: boolean) => void;
 
-  fileType?: string;
-  setFileType: (fileType: string | undefined) => void;
+  fileType?: FileType;
+  setFileType: (fileType: FileType | undefined) => void;
 
   resetStore: () => void;
 }
@@ -15,7 +16,7 @@ export const useFileUploadStore = create<UploadFileStore>((set) => ({
   setDialogOpen: (isOpen: boolean) => set(() => ({ dialogOpen: isOpen })),
 
   fileType: undefined,
-  setFileType: (type: string | undefined) =>
+  setFileType: (type: FileType | undefined) =>
     set(() => ({
       fileType: type,
     })),
