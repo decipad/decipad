@@ -21,7 +21,7 @@ export const snapshot = async (
 
   try {
     await percySnapshot(page as Page, name, {
-      widths: [options.mobile && 375, 1280].filter((n): n is number =>
+      widths: [options.mobile && 375, 1380].filter((n): n is number =>
         Number.isInteger(n)
       ),
     });

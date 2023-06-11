@@ -923,6 +923,14 @@ export type CreateWorkspaceMutationVariables = Exact<{
 
 export type CreateWorkspaceMutation = { __typename?: 'Mutation', createWorkspace: { __typename?: 'Workspace', id: string, name: string, pads: { __typename?: 'PagedPadResult', items: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }, sections: Array<{ __typename?: 'Section', id: string, name: string, color: string, createdAt?: any | null, pads: Array<{ __typename?: 'Pad', id: string, name: string, icon?: string | null, status?: string | null, createdAt?: any | null, archived?: boolean | null, isPublic?: boolean | null, myPermissionType?: PermissionType | null, section?: { __typename?: 'Section', id: string, name: string } | null }> }>, access?: { __typename?: 'WorkspaceAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null }> } }> | null } | null } };
 
+export type CreateWorkspaceSecretMutationVariables = Exact<{
+  workspaceId: Scalars['ID'];
+  secret: SecretInput;
+}>;
+
+
+export type CreateWorkspaceSecretMutation = { __typename?: 'Mutation', createSecret: { __typename?: 'Secret', id: string, name: string } };
+
 export type DeleteNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
 }>;
@@ -944,6 +952,13 @@ export type DeleteWorkspaceMutationVariables = Exact<{
 
 
 export type DeleteWorkspaceMutation = { __typename?: 'Mutation', removeWorkspace?: boolean | null };
+
+export type DeleteWorkspaceSecretMutationVariables = Exact<{
+  secretId: Scalars['ID'];
+}>;
+
+
+export type DeleteWorkspaceSecretMutation = { __typename?: 'Mutation', removeSecret: boolean };
 
 export type DuplicateNotebookMutationVariables = Exact<{
   id: Scalars['ID'];
@@ -1190,6 +1205,13 @@ export type GetWorkspaceMembersQueryVariables = Exact<{
 
 export type GetWorkspaceMembersQuery = { __typename?: 'Query', getWorkspaceById?: { __typename?: 'Workspace', id: string, access?: { __typename?: 'WorkspaceAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, user: { __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null } }> | null, roles?: Array<{ __typename?: 'RoleAccess', permission: PermissionType, role: { __typename?: 'Role', id: string, users: Array<{ __typename?: 'User', id: string, name: string, email?: string | null, image?: string | null }> } }> | null } | null } | null };
 
+export type GetWorkspaceSecretsQueryVariables = Exact<{
+  workspaceId: Scalars['ID'];
+}>;
+
+
+export type GetWorkspaceSecretsQuery = { __typename?: 'Query', getWorkspaceSecrets: Array<{ __typename?: 'Secret', id: string, name: string }> };
+
 export const ExternalDataSourceFragmentFragmentDoc = gql`
     fragment ExternalDataSourceFragment on ExternalDataSource {
   id
@@ -1431,6 +1453,18 @@ export const CreateWorkspaceDocument = gql`
 export function useCreateWorkspaceMutation() {
   return Urql.useMutation<CreateWorkspaceMutation, CreateWorkspaceMutationVariables>(CreateWorkspaceDocument);
 };
+export const CreateWorkspaceSecretDocument = gql`
+    mutation CreateWorkspaceSecret($workspaceId: ID!, $secret: SecretInput!) {
+  createSecret(workspaceId: $workspaceId, secret: $secret) {
+    id
+    name
+  }
+}
+    `;
+
+export function useCreateWorkspaceSecretMutation() {
+  return Urql.useMutation<CreateWorkspaceSecretMutation, CreateWorkspaceSecretMutationVariables>(CreateWorkspaceSecretDocument);
+};
 export const DeleteNotebookDocument = gql`
     mutation DeleteNotebook($id: ID!) {
   removePad(id: $id)
@@ -1457,6 +1491,15 @@ export const DeleteWorkspaceDocument = gql`
 
 export function useDeleteWorkspaceMutation() {
   return Urql.useMutation<DeleteWorkspaceMutation, DeleteWorkspaceMutationVariables>(DeleteWorkspaceDocument);
+};
+export const DeleteWorkspaceSecretDocument = gql`
+    mutation DeleteWorkspaceSecret($secretId: ID!) {
+  removeSecret(secretId: $secretId)
+}
+    `;
+
+export function useDeleteWorkspaceSecretMutation() {
+  return Urql.useMutation<DeleteWorkspaceSecretMutation, DeleteWorkspaceSecretMutationVariables>(DeleteWorkspaceSecretDocument);
 };
 export const DuplicateNotebookDocument = gql`
     mutation DuplicateNotebook($id: ID!, $targetWorkspace: ID!, $document: String) {
@@ -1864,6 +1907,18 @@ export const GetWorkspaceMembersDocument = gql`
 
 export function useGetWorkspaceMembersQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceMembersQueryVariables>, 'query'>) {
   return Urql.useQuery<GetWorkspaceMembersQuery, GetWorkspaceMembersQueryVariables>({ query: GetWorkspaceMembersDocument, ...options });
+};
+export const GetWorkspaceSecretsDocument = gql`
+    query GetWorkspaceSecrets($workspaceId: ID!) {
+  getWorkspaceSecrets(workspaceId: $workspaceId) {
+    id
+    name
+  }
+}
+    `;
+
+export function useGetWorkspaceSecretsQuery(options: Omit<Urql.UseQueryArgs<GetWorkspaceSecretsQueryVariables>, 'query'>) {
+  return Urql.useQuery<GetWorkspaceSecretsQuery, GetWorkspaceSecretsQueryVariables>({ query: GetWorkspaceSecretsDocument, ...options });
 };
 export type WithTypename<T extends { __typename?: any }> = Partial<T> & { __typename: NonNullable<T['__typename']> };
 
