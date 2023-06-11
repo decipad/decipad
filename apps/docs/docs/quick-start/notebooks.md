@@ -7,13 +7,14 @@ sidebar_position: 0
 Decipad Notebooks combine numbers and narrative to share insights on data.
 
 import YouTubePlayer from '@site/src/components/VideoCards/videos';
+import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
+import NewNotebook from './img/NewNotebook.png';
+import AddBlocks from './img/AddBlocks.png';
+import BlockOptions from './img/BlockOptions.png';
+import MoveBlock from './img/MoveBlock.png';
+import NotebookOptions from './img/NotebookOptions.png';
 
 <YouTubePlayer videoId="R-RgJ2F8PSY" thumbnailUrl="/docs/img/thumbnails/thumbnail-first-notebook.png"/>
-
-## Create a Notebook
-
-**To create a new notebook**, go to your workspace and click on `+ New Notebook` on the top right. <br/>
-Once you have created a notebook, you can start adding blocks to explore and showcase your data.
 
 ## Notebook Features
 
@@ -78,6 +79,236 @@ Card,
 
 -->
 
+<br/>
+
+## Create a Notebook
+
+---
+
+<ImageAnnotation
+src={NewNotebook}
+alt="Custom Formula Example"
+isOnlyOnHover
+numbers={[
+{
+xPercent: 80,
+yPercent: 1,
+widthPercent: 17,
+heightPercent: 6.5,
+value: "1",
+description: `<b>To create a new notebook</b>, go to your workspace and click on <code>+ New Notebook</code> on the top right. <br/>
+Once you have created a notebook, you can start adding blocks to explore and showcase your data`,
+},
+]}
+/>
+
+<br/>
+
+## Manage Notebooks
+
+---
+
+<ImageAnnotation
+src={NotebookOptions}
+alt="Custom Formula Example"
+isOnlyOnHover
+numbers={[
+{
+xPercent: 28,
+yPercent: 46.5,
+widthPercent: 69,
+heightPercent: 8,
+value: 1,
+description: `On your workspace, hover a notebook.`,
+},
+{
+xPercent: 89,
+yPercent: 46.5,
+widthPercent: 8,
+heightPercent: 8,
+value: 2,
+description: `Click the <code>•••</code> button on the right to open up the option menu.`,
+},
+{
+xPercent: 75,
+yPercent: 54,
+widthPercent: 21,
+heightPercent: 6.5,
+value: 3,
+description: `<b>Duplicate Notebook</b>`,
+},
+{
+xPercent: 75,
+yPercent: 58.5,
+widthPercent: 21,
+heightPercent: 6.5,
+value: 4,
+description: `<b>Move Notebook</b> to a different workspace.`,
+},
+{
+xPercent: 75,
+yPercent: 63.5,
+widthPercent: 21,
+heightPercent: 6.5,
+value: 5,
+description: `<b>Download a Notebook copy</b>. To import a notebook, drag the <code>.zip</code> file into any Decipad workspace.`,
+},
+{
+xPercent: 75,
+yPercent: 68,
+widthPercent: 21,
+heightPercent: 6.5,
+value: 6,
+description: `<b>Download Notebook backups</b>. To import a backup, drag the <code>.zip</code> file into any Decipad workspace.`,
+},
+{
+xPercent: 75,
+yPercent: 73,
+widthPercent: 21,
+heightPercent: 6.5,
+value: 7,
+description: `<b>Archive Notebook</b>`,
+},
+]}
+/>
+
+<br/>
+
+## Notebook Blocks
+
+---
+
+On Decipad everything is a block, that you can combine to present and analyze your data.
+
+### Add New Blocks
+
+<ImageAnnotation
+src={AddBlocks}
+alt="Custom Formula Example"
+isOnlyOnHover
+numbers={[
+{
+xPercent: 16,
+yPercent: 38,
+widthPercent: 17,
+heightPercent: 6.5,
+value: "1",
+description: `Click the <code>+</code> button located next to an empty line.<br/> Alternatively, use the keyboard shortcut by typing <code>/</code> on a new empty line.`,
+},
+{
+xPercent: 20,
+yPercent: 46.5,
+widthPercent: 30,
+heightPercent: 10,
+value: "2",
+description: `Select the desired block from the menu that appears.`,
+},
+]}
+/>
+
+### Move Blocks
+
+<ImageAnnotation
+src={MoveBlock}
+alt="Custom Formula Example"
+isOnlyOnHover
+numbers={[
+{
+xPercent: 16,
+yPercent: 38,
+widthPercent: 60,
+heightPercent: 8,
+value: 1,
+description: `Hover any block you want to move.`,
+},
+{
+xPercent: 18,
+yPercent: 38,
+widthPercent: 6.5,
+heightPercent: 6.5,
+value: 2,
+description: `Hold the <code>⸬</code> button that appears on the left of the block.`,
+},
+{
+xPercent: 20,
+yPercent: 55,
+widthPercent: 60,
+heightPercent: 12,
+value: 3,
+description: `Drag the block to the desired position indicated by a blue line.<br/>You can stack side-by-side widgets, paragraphs, callouts, quotes, and images.`,
+},
+{
+xPercent: 20,
+yPercent: 55,
+widthPercent: 60,
+heightPercent: 12,
+value: 4,
+description: `Release the <code>⸬</code> button to place the block in its new position.`,
+},
+]}
+/>
+
+### Block Options
+
+<ImageAnnotation
+src={BlockOptions}
+alt="Custom Formula Example"
+isOnlyOnHover
+numbers={[
+{
+xPercent: 18,
+yPercent: 38,
+widthPercent: 58,
+heightPercent: 9,
+value: 1,
+description: `Hover any block.`,
+},
+{
+xPercent: 18,
+yPercent: 38,
+widthPercent: 6.5,
+heightPercent: 6.5,
+value: 2,
+description: `Click the <code>⸬</code> button that appears on the left of the block to open the options menu.`,
+},
+{
+xPercent: 5,
+yPercent: 39,
+widthPercent:17,
+heightPercent: 6.5,
+value: 3,
+description: `<b>Hide a block</b><br/> Select <code>Hide from reader</code> to hide any block from a published notebook.<br/>The block will fade, and a hidden icon will appear on the left of the block.`,
+},
+{
+xPercent: 5,
+yPercent: 43.5,
+widthPercent:17,
+heightPercent: 6.5,
+value: 4,
+description: `<b>Duplicate a block</b>`,
+},
+{
+xPercent: 5,
+yPercent: 48.5,
+widthPercent:17,
+heightPercent: 6.5,
+value: 5,
+description: `<b>Transform a block</b><br/>Select <code>Turn into</code> to transform the type of your block.`,
+},
+{
+xPercent: 5,
+yPercent: 55.5,
+widthPercent:17,
+heightPercent: 6.5,
+value: 6,
+description: `<b>Delete a block</b>`,
+},
+]}
+/>
+
+<!--
+
+
 ## Notebook Blocks
 
 On Decipad everything is a block, that you can combine to present and analyze your data.
@@ -123,7 +354,11 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 3. Select `Hide from reader` from the options.
    - The block will fade, and a hidden icon will appear on the left of the block.
 
+
+
 ## Manage Notebooks
+
+- **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
 
 - **Archive a notebook**: Go to your workspace, hover over the notebook you want to archive, click the `•••` button on the right, and select `Archive`.
 
@@ -133,4 +368,4 @@ You can stack widgets, paragraphs, callouts, quotes, and images.
 
 - **Duplicate a notebook**: Make sure you're logged in. Go to the published notebook you want to duplicate, then click `Duplicate Notebook` on the top right. Find examples to duplicate in our [Gallery of examples](/gallery).
 
-- **Duplicate your notebook**: Go to your workspace, hover over the notebook you want to duplicate, click the `•••` button on the right, and select `Duplicate`.
+-->

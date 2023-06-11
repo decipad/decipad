@@ -1,7 +1,14 @@
 import React, { useState } from 'react';
 import './ImageAnnotation.css';
 
-const ImageAnnotation = ({ src, alt, caption, numbers, isOnlyOnHover }) => {
+const ImageAnnotation = ({
+  src,
+  alt,
+  caption,
+  numbers,
+  isOnlyOnHover,
+  noNumbers,
+}) => {
   const [hoveredNumber, setHoveredNumber] = useState(null);
 
   const handleNumberMouseEnter = (number) => {
