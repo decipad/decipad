@@ -8,6 +8,8 @@ const ImageAnnotation = ({
   numbers,
   isOnlyOnHover,
   noNumbers,
+  firstSelectedByDefault,
+  navigationButtons,
 }) => {
   const [hoveredNumber, setHoveredNumber] = useState(null);
 
@@ -16,12 +18,26 @@ const ImageAnnotation = ({
   };
 
   const handleNumberMouseLeave = () => {
+    if (firstSelectedByDefault || navigationButtons) {
+      return;
+    }
     setHoveredNumber(null);
   };
 
   const circleColor = 'var(--ifm-color-primary-light)';
   const circleHoverColor = 'var(--ifm-menu-color-active)';
   const circleTextColor = 'white';
+
+  const firstNumber = numbers[0]; // Get the first number
+  const lastNumber = numbers[numbers.length - 1]; // Get the last number
+
+  // Set the first number as hovered if firstSelectedByDefault is true
+  if (firstSelectedByDefault && !hoveredNumber) {
+    handleNumberMouseEnter(firstNumber);
+  }
+
+  const isFirstLiSelected = hoveredNumber === firstNumber;
+  const isLastLiSelected = hoveredNumber === lastNumber;
 
   return (
     <div style={{ marginBottom: '38px' }}>
@@ -32,6 +48,86 @@ const ImageAnnotation = ({
           marginBottom: caption ? '5px' : '24px',
         }}
       >
+        {navigationButtons && (
+          <>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '10px',
+                left: '20px',
+                transform: 'translateY(-50%)',
+                opacity: isFirstLiSelected ? 0.5 : 1, // Lower opacity if the first li is selected
+              }}
+            >
+              <div
+                style={{
+                  minWidth: '32px',
+                  height: '32px',
+                  borderRadius: '4px',
+                  backgroundColor: circleColor,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  color: circleTextColor,
+                  fontWeight: 'bold',
+                  cursor: isFirstLiSelected ? 'not-allowed' : 'pointer',
+                }}
+                onClick={() => {
+                  if (!isFirstLiSelected) {
+                    const currentIndex = numbers.findIndex(
+                      (number) => number === hoveredNumber
+                    );
+                    const previousNumber =
+                      currentIndex > 0
+                        ? numbers[currentIndex - 1]
+                        : numbers[numbers.length - 1];
+                    handleNumberMouseEnter(previousNumber);
+                  }
+                }}
+              >
+                &#9664;
+              </div>
+            </div>
+            <div
+              style={{
+                position: 'absolute',
+                bottom: '10px',
+                left: '55px',
+                transform: 'translateY(-50%)',
+                opacity: isLastLiSelected ? 0.5 : 1, // Lower opacity if the last li is selected
+              }}
+            >
+              <div
+                style={{
+                  minWidth: '32px',
+                  height: '32px',
+                  borderRadius: '4px',
+                  backgroundColor: circleColor,
+                  display: 'flex',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                  color: circleTextColor,
+                  fontWeight: 'bold',
+                  cursor: isLastLiSelected ? 'not-allowed' : 'pointer',
+                }}
+                onClick={() => {
+                  if (!isLastLiSelected) {
+                    const currentIndex = numbers.findIndex(
+                      (number) => number === hoveredNumber
+                    );
+                    const nextNumber =
+                      currentIndex < numbers.length - 1
+                        ? numbers[currentIndex + 1]
+                        : numbers[0];
+                    handleNumberMouseEnter(nextNumber);
+                  }
+                }}
+              >
+                &#9654;
+              </div>
+            </div>
+          </>
+        )}
         <img src={src} alt={alt} className={`annotation-img`} />
         {numbers.map((number, index) => {
           const isHovered = hoveredNumber === number;

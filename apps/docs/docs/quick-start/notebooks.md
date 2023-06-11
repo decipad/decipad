@@ -89,6 +89,7 @@ Card,
 src={NewNotebook}
 alt="Custom Formula Example"
 isOnlyOnHover
+firstSelectedByDefault
 numbers={[
 {
 xPercent: 80,
@@ -112,6 +113,7 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 src={NotebookOptions}
 alt="Custom Formula Example"
 isOnlyOnHover
+firstSelectedByDefault
 numbers={[
 {
 xPercent: 28,
@@ -186,6 +188,7 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 src={AddBlocks}
 alt="Custom Formula Example"
 isOnlyOnHover
+firstSelectedByDefault
 numbers={[
 {
 xPercent: 16,
@@ -212,6 +215,7 @@ description: `Select the desired block from the menu that appears.`,
 src={MoveBlock}
 alt="Custom Formula Example"
 isOnlyOnHover
+firstSelectedByDefault
 numbers={[
 {
 xPercent: 16,
@@ -254,6 +258,8 @@ description: `Release the <code>⸬</code> button to place the block in its new 
 src={BlockOptions}
 alt="Custom Formula Example"
 isOnlyOnHover
+firstSelectedByDefault
+navigationButtons
 numbers={[
 {
 xPercent: 18,
