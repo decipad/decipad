@@ -19,7 +19,11 @@ export default function queueHandler(userHandler: Handler) {
         const elapsed = Date.now() - start;
         // we should't care too much that queue handlers didn't fully execute
         if (elapsed < MAX_ELAPSED) {
-          userHandler(JSON.parse(record.body)).catch(captureException);
+          await userHandler(JSON.parse(record.body)).catch(captureException);
+        } else {
+          await captureException(
+            new Error('dropped queue records because timeout')
+          );
         }
       })
     );
