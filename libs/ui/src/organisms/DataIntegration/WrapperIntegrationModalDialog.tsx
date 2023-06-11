@@ -1,4 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
 import {
   removeFocusFromAllBecauseSlate,
@@ -6,12 +8,14 @@ import {
 } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useContext } from 'react';
-import { Button, TextAndIconButton } from '../../atoms';
-import { Close, Play } from '../../icons';
+import { FC, ReactNode, useContext, useState } from 'react';
+import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
+import { ArrowDiagonalTopRight, Caret, Close, Play } from '../../icons';
+import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p15Medium, p16Medium } from '../../primitives';
+import { cssVar, p13Medium, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 type Stages =
   | 'pick-integration'
@@ -55,10 +59,14 @@ export const WrapperIntegrationModalDialog: FC<
   const { resultPreview } = useConnectionStore();
   const hasDataPreview = !!resultPreview;
 
+  const [secretsOpen, setSecretsOpen] = useState(false);
+
   const insertIntoNotebook = () => {
     onConnect();
     removeFocusFromAllBecauseSlate();
   };
+
+  const { secrets } = useWorkspaceSecrets('n4wJ_qfQFJ-_t76oqaOa7');
 
   const execSource = () => onExecute({ status: 'run' });
 
@@ -122,17 +130,66 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       <div css={tabsBarStyles}>
         <div>{showTabs && tabs}</div>
-        <div>
+        <div css={{ display: 'flex', gap: 10, alignItems: 'center' }}>
           {tabStage === 'connect' && (
-            <TextAndIconButton
-              text="Run"
-              size="normal"
-              iconPosition="left"
-              color="brand"
-              onClick={execSource}
-            >
-              <Play />
-            </TextAndIconButton>
+            <>
+              {isFlagEnabled('SECRETS_IN_JS') && (
+                <div css={css({ display: 'inline-block', cursor: 'pointer' })}>
+                  <MenuList
+                    root
+                    dropdown
+                    open={secretsOpen}
+                    sideOffset={12}
+                    onChangeOpen={setSecretsOpen}
+                    trigger={
+                      <span css={categoryAndCaretStyles}>
+                        <span css={p13Medium}>
+                          {/* Without text the icon has no line height, and so floats
+                upwards, hence the non-breaking space */}
+                          {'\uFEFF'}
+                          Insert Secret
+                        </span>
+                        <span
+                          css={{
+                            width: 18,
+                            display: 'grid',
+                          }}
+                          data-testid="insert-secret-button"
+                        >
+                          <Caret variant="down" />
+                        </span>
+                      </span>
+                    }
+                  >
+                    {secrets?.map((secret, i) => (
+                      <MenuItem key={`secret-${i}`} onSelect={noop}>
+                        <span>{secret.name}</span>
+                      </MenuItem>
+                    ))}
+
+                    <div role="presentation" css={hrStyles}>
+                      <Divider />
+                    </div>
+                    <MenuItem
+                      icon={<ArrowDiagonalTopRight />}
+                      onSelect={() => {}}
+                    >
+                      <span>Secret management</span>
+                    </MenuItem>
+                  </MenuList>
+                </div>
+              )}
+
+              <TextAndIconButton
+                text="Run"
+                size="normal"
+                iconPosition="left"
+                color="brand"
+                onClick={execSource}
+              >
+                <Play />
+              </TextAndIconButton>
+            </>
           )}
         </div>
       </div>
@@ -269,3 +326,24 @@ const allChildrenStyles = (tabStage: string) =>
     tabStage === 'connect' && firstChildrenStyle,
     tabStage === 'map' && mapChildrenStyles
   );
+
+const categoryAndCaretStyles = css([
+  hideOnPrint,
+  {
+    width: '100%',
+    borderRadius: '16px',
+    display: 'inline-flex',
+    justifyContent: 'space-between',
+    paddingLeft: '8px',
+  },
+]);
+
+const hrStyles = css({
+  padding: '4px 0px',
+  textOverflow: 'ellipsis',
+  transform: 'translateX(0px)',
+  width: '100%',
+  hr: {
+    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+  },
+});

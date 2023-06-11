@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useActiveElement } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { CreateSectionMutation } from '@decipad/graphql-client';
 import {
   Divider,
   Dot,
@@ -181,7 +181,7 @@ export const WorkspaceNavigation = ({
               isActive={isSharedPage}
               icon={<Key />}
             >
-              <span css={itemTextStyles}>Data connections</span>
+              <span css={itemTextStyles}>Connection Secrets</span>
             </NavigationItem>
           </NavigationList>
 
