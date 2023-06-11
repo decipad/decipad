@@ -271,14 +271,8 @@ export function codePlaceholder() {
 //   const availableDecipadNumbers = this;
 //   const { Banana } = this; 
 //
-//   you can then do a request, or base your logic on your decipad
-//   model
-//                 _
-//               / _) roar! i'm a vegan!
-//        .-^^^-/ /
-//     __/       /
-//    /__.|_|-|_|     cannes est superb
-//`;
+//   you can then do a request, or base your logic
+//   on your decipad notebook`;
   const maybeEaster = Math.random() > 0.8 ? `\n${easterEgg}` : '';
   const source =
     codePlaceholders[Math.floor(Math.random() * codePlaceholders.length)];
