@@ -1,6 +1,245 @@
 import React, { useState } from 'react';
 import './ImageAnnotation.css';
 
+const RenderRectangleAnnotation = ({
+  number,
+  isHovered,
+  handleNumberMouseEnter,
+  handleNumberMouseLeave,
+  circleColor,
+  circleHoverColor,
+  circleTextColor,
+}) => {
+  const { xPercent, yPercent, value, tooltip, widthPercent, heightPercent } =
+    number;
+
+  return (
+    <div
+      className={`rectangle-annotation ${isHovered ? 'pulse' : ''} ${
+        isHovered ? 'hovered' : ''
+      }`}
+      style={{
+        position: 'absolute',
+        top: `${yPercent}%`,
+        left: `${xPercent}%`,
+        width: `${widthPercent}%`,
+        height: `${heightPercent}%`,
+      }}
+      data-number={value}
+      onMouseEnter={() => handleNumberMouseEnter(number)}
+      onMouseLeave={handleNumberMouseLeave}
+    >
+      <div className={`rectangle-value ${isHovered ? 'hovered' : ''}`}>
+        {value}
+      </div>
+      {isHovered && tooltip && (
+        <div
+          className="tooltip"
+          dangerouslySetInnerHTML={{ __html: tooltip }}
+        />
+      )}
+    </div>
+  );
+};
+
+const RenderCircleAnnotation = ({
+  number,
+  isHovered,
+  handleNumberMouseEnter,
+  handleNumberMouseLeave,
+  circleColor,
+  circleHoverColor,
+  circleTextColor,
+}) => {
+  const { xPercent, yPercent, value, tooltip } = number;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top: `${yPercent}%`,
+        left: `${xPercent}%`,
+        transform: 'translate(-50%, -50%)',
+      }}
+      data-number={value}
+    >
+      <div
+        style={{
+          minWidth: '24px',
+          height: '24px',
+          borderRadius: '50%',
+          backgroundColor: isHovered ? circleHoverColor : circleColor,
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+          color: circleTextColor,
+          fontWeight: 'bold',
+          cursor: 'pointer',
+          animation: `${isHovered ? 'pulse 2s infinite' : 'none'}`,
+        }}
+        onMouseEnter={() => handleNumberMouseEnter(number)}
+        onMouseLeave={handleNumberMouseLeave}
+      >
+        {value}
+      </div>
+      {isHovered && tooltip && (
+        <div
+          className="tooltip"
+          dangerouslySetInnerHTML={{ __html: tooltip }}
+        />
+      )}
+    </div>
+  );
+};
+
+const BottomNavigationArrow = ({
+  isFirstLiSelected,
+  isLastLiSelected,
+  handleNumberMouseEnter,
+  steps,
+  hoveredNumber,
+}) => {
+  const circleColor = 'var(--ifm-color-primary-light)';
+  const circleTextColor = 'white';
+
+  const handlePreviousClick = () => {
+    if (!isFirstLiSelected) {
+      const currentIndex = steps.findIndex(
+        (number) => number === hoveredNumber
+      );
+      const previousNumber =
+        currentIndex > 0 ? steps[currentIndex - 1] : steps[steps.length - 1];
+      handleNumberMouseEnter(previousNumber);
+    }
+  };
+
+  const handleNextClick = () => {
+    if (!isLastLiSelected) {
+      const currentIndex = steps.findIndex(
+        (number) => number === hoveredNumber
+      );
+      const nextNumber =
+        currentIndex < steps.length - 1 ? steps[currentIndex + 1] : steps[0];
+      handleNumberMouseEnter(nextNumber);
+    }
+  };
+
+  return (
+    <>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '20px',
+          transform: 'translateY(-50%)',
+          opacity: isFirstLiSelected ? 0.5 : 1,
+        }}
+      >
+        <div
+          style={{
+            minWidth: '32px',
+            height: '32px',
+            borderRadius: '4px',
+            backgroundColor: circleColor,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            color: circleTextColor,
+            fontWeight: 'bold',
+            cursor: isFirstLiSelected ? 'not-allowed' : 'pointer',
+          }}
+          onClick={handlePreviousClick}
+        >
+          &#9664;
+        </div>
+      </div>
+      <div
+        style={{
+          position: 'absolute',
+          bottom: '10px',
+          left: '55px',
+          transform: 'translateY(-50%)',
+          opacity: isLastLiSelected ? 0.5 : 1,
+        }}
+      >
+        <div
+          style={{
+            minWidth: '32px',
+            height: '32px',
+            borderRadius: '4px',
+            backgroundColor: circleColor,
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+            color: circleTextColor,
+            fontWeight: 'bold',
+            cursor: isLastLiSelected ? 'not-allowed' : 'pointer',
+          }}
+          onClick={handleNextClick}
+        >
+          &#9654;
+        </div>
+      </div>
+    </>
+  );
+};
+
+const DescriptionList = ({
+  steps,
+  hoveredNumber,
+  handleNumberMouseEnter,
+  handleNumberMouseLeave,
+}) => {
+  const circleColor = 'var(--ifm-color-primary-light)';
+  const circleHoverColor = 'var(--ifm-menu-color-active)';
+  const circleTextColor = 'white';
+
+  return (
+    <>
+      {steps.some((number) => number.description) && (
+        <ol style={{ listStyleType: 'none' }}>
+          {steps.map((number, index) => {
+            if (!number.description) {
+              return null; // Skip rendering if description is not present
+            }
+            const isHovered = hoveredNumber === number;
+            return (
+              <li
+                key={index}
+                style={{
+                  display: 'flex',
+                  alignItems: 'flex-start',
+                  marginBottom: '10px',
+                }}
+                onMouseEnter={() => handleNumberMouseEnter(number)}
+                onMouseLeave={handleNumberMouseLeave}
+              >
+                <div
+                  style={{
+                    minWidth: '24px',
+                    height: '24px',
+                    borderRadius: '50%',
+                    backgroundColor: isHovered ? circleHoverColor : circleColor,
+                    display: 'flex',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    color: circleTextColor,
+                    fontWeight: 'bold',
+                    marginRight: '8px',
+                  }}
+                >
+                  {number.value}
+                </div>
+                <div dangerouslySetInnerHTML={{ __html: number.description }} />
+              </li>
+            );
+          })}
+        </ol>
+      )}
+    </>
+  );
+};
+
 const ImageAnnotation = ({
   src,
   caption,
@@ -48,84 +287,13 @@ const ImageAnnotation = ({
         }}
       >
         {navigationButtons && (
-          <>
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '10px',
-                left: '20px',
-                transform: 'translateY(-50%)',
-                opacity: isFirstLiSelected ? 0.5 : 1, // Lower opacity if the first li is selected
-              }}
-            >
-              <div
-                style={{
-                  minWidth: '32px',
-                  height: '32px',
-                  borderRadius: '4px',
-                  backgroundColor: circleColor,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  color: circleTextColor,
-                  fontWeight: 'bold',
-                  cursor: isFirstLiSelected ? 'not-allowed' : 'pointer',
-                }}
-                onClick={() => {
-                  if (!isFirstLiSelected) {
-                    const currentIndex = steps.findIndex(
-                      (number) => number === hoveredNumber
-                    );
-                    const previousNumber =
-                      currentIndex > 0
-                        ? steps[currentIndex - 1]
-                        : steps[steps.length - 1];
-                    handleNumberMouseEnter(previousNumber);
-                  }
-                }}
-              >
-                &#9664;
-              </div>
-            </div>
-            <div
-              style={{
-                position: 'absolute',
-                bottom: '10px',
-                left: '55px',
-                transform: 'translateY(-50%)',
-                opacity: isLastLiSelected ? 0.5 : 1, // Lower opacity if the last li is selected
-              }}
-            >
-              <div
-                style={{
-                  minWidth: '32px',
-                  height: '32px',
-                  borderRadius: '4px',
-                  backgroundColor: circleColor,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  color: circleTextColor,
-                  fontWeight: 'bold',
-                  cursor: isLastLiSelected ? 'not-allowed' : 'pointer',
-                }}
-                onClick={() => {
-                  if (!isLastLiSelected) {
-                    const currentIndex = steps.findIndex(
-                      (number) => number === hoveredNumber
-                    );
-                    const nextNumber =
-                      currentIndex < steps.length - 1
-                        ? steps[currentIndex + 1]
-                        : steps[0];
-                    handleNumberMouseEnter(nextNumber);
-                  }
-                }}
-              >
-                &#9654;
-              </div>
-            </div>
-          </>
+          <BottomNavigationArrow
+            isFirstLiSelected={isFirstLiSelected}
+            isLastLiSelected={isLastLiSelected}
+            handleNumberMouseEnter={handleNumberMouseEnter}
+            steps={steps}
+            hoveredNumber={hoveredNumber}
+          />
         )}
         <img
           src={hoveredNumber ? hoveredNumber.src : steps[0].src}
@@ -151,119 +319,41 @@ const ImageAnnotation = ({
                   display: isOnlyOnHover && !isHovered ? 'none' : 'inherit',
                 }}
               >
-                <div
+                <RenderRectangleAnnotation
                   key={index}
-                  className={`rectangle-annotation ${
-                    isHovered ? 'pulse' : ''
-                  } ${isHovered ? 'hovered' : ''}`} // Add the pulse and hovered classes when appropriate
-                  style={{
-                    position: 'absolute',
-                    top: `${yPercent}%`,
-                    left: `${xPercent}%`,
-                    width: `${widthPercent}%`,
-                    height: `${heightPercent}%`,
-                  }}
-                  data-number={value}
-                  onMouseEnter={() => handleNumberMouseEnter(number)}
-                  onMouseLeave={handleNumberMouseLeave}
-                >
-                  <div
-                    className={`rectangle-value ${isHovered ? 'hovered' : ''}`}
-                  >
-                    {value}
-                  </div>
-                  {isHovered && tooltip && (
-                    <div
-                      className="tooltip"
-                      dangerouslySetInnerHTML={{ __html: tooltip }}
-                    />
-                  )}
-                </div>
+                  isHovered={isHovered}
+                  number={number}
+                  handleNumberMouseEnter={handleNumberMouseEnter}
+                  handleNumberMouseLeave={handleNumberMouseLeave}
+                  circleColor={circleColor}
+                  circleHoverColor={circleHoverColor}
+                  circleTextColor={circleTextColor}
+                />
               </span>
             );
           }
           // Render circle annotation
           return (
-            <div
+            <RenderCircleAnnotation
               key={index}
-              style={{
-                position: 'absolute',
-                top: `${yPercent}%`,
-                left: `${xPercent}%`,
-                transform: 'translate(-50%, -50%)',
-              }}
-              data-number={value}
-            >
-              <div
-                style={{
-                  minWidth: '24px',
-                  height: '24px',
-                  borderRadius: '50%',
-                  backgroundColor: isHovered ? circleHoverColor : circleColor,
-                  display: 'flex',
-                  justifyContent: 'center',
-                  alignItems: 'center',
-                  color: circleTextColor,
-                  fontWeight: 'bold',
-                  cursor: 'pointer',
-                  animation: `${isHovered ? 'pulse 2s infinite' : 'none'}`,
-                }}
-                onMouseEnter={() => handleNumberMouseEnter(number)}
-                onMouseLeave={handleNumberMouseLeave}
-              >
-                {value}
-              </div>
-              {isHovered && tooltip && (
-                <div
-                  className="tooltip"
-                  dangerouslySetInnerHTML={{ __html: tooltip }}
-                />
-              )}
-            </div>
+              isHovered={isHovered}
+              number={number}
+              handleNumberMouseEnter={handleNumberMouseEnter}
+              handleNumberMouseLeave={handleNumberMouseLeave}
+              circleColor={circleColor}
+              circleHoverColor={circleHoverColor}
+              circleTextColor={circleTextColor}
+            />
           );
         })}
       </div>
       {caption && <p dangerouslySetInnerHTML={{ __html: caption }} />}
-      {steps.some((number) => number.description) && (
-        <ol style={{ listStyleType: 'none' }}>
-          {steps.map((number, index) => {
-            if (!number.description) {
-              return null; // Skip rendering if description is not present
-            }
-            const isHovered = hoveredNumber === number;
-            return (
-              <li
-                key={index}
-                style={{
-                  display: 'flex',
-                  alignItems: 'flex-start',
-                  marginBottom: '10px',
-                }}
-                onMouseEnter={() => handleNumberMouseEnter(number)}
-                onMouseLeave={handleNumberMouseLeave}
-              >
-                <div
-                  style={{
-                    minWidth: '24px',
-                    height: '24px',
-                    borderRadius: '50%',
-                    backgroundColor: isHovered ? circleHoverColor : circleColor,
-                    display: 'flex',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    color: circleTextColor,
-                    fontWeight: 'bold',
-                    marginRight: '8px',
-                  }}
-                >
-                  {number.value}
-                </div>
-                <div dangerouslySetInnerHTML={{ __html: number.description }} />
-              </li>
-            );
-          })}
-        </ol>
-      )}
+      <DescriptionList
+        steps={steps}
+        hoveredNumber={hoveredNumber}
+        handleNumberMouseEnter={handleNumberMouseEnter}
+        handleNumberMouseLeave={handleNumberMouseLeave}
+      />
     </div>
   );
 };
