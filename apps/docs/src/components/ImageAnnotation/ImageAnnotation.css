@@ -47,6 +47,7 @@
 }
 
 .rectangle-value {
+  font-size: 0.7rem;
   color: white;
   font-weight: bold;
   position: absolute;

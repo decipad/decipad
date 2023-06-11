@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import './AutoplayLoopVideo.css'; // Import the CSS file for the component
+import './AutoplayLoopVideo.css';
 
 const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
   const videoRef = useRef(null);
@@ -10,7 +10,7 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
     const videoElement = videoRef.current;
     videoElement.autoplay = true;
     videoElement.loop = true;
-    videoElement.playbackRate = playbackSpeed || 1; // Set the playback speed
+    videoElement.playbackRate = playbackSpeed || 1;
 
     const handleVideoClick = () => {
       setIsZoomed(!isZoomed);
@@ -42,13 +42,25 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
     };
   }, [isZoomed]);
 
+  useEffect(() => {
+    const videoElement = videoRef.current;
+
+    if (isZoomed) {
+      videoElement.classList.add('fade-in');
+    } else {
+      videoElement.classList.remove('fade-in');
+    }
+  }, [isZoomed]);
+
   return (
     <div
       ref={containerRef}
       className={`video-container ${isZoomed ? 'zoomed' : ''}`}
     >
-      {/* Wrap the video element with a container */}
-      <video ref={videoRef} className="video-element">
+      <video
+        ref={videoRef}
+        className={`video-element  ${isZoomed ? 'zoomed' : ''}`}
+      >
         <source src={src} type="video/mp4" />
         Your browser does not support the video tag.
       </video>
