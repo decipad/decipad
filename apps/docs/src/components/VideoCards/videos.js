@@ -81,7 +81,7 @@ const YouTubePlayer = ({ videoId, thumbnailUrl }) => {
         paddingTop: '56.25%', // 16:9 aspect ratio (9 / 16 = 0.5625 or 56.25%)
         overflow: 'hidden',
         backgroundColor: '#E5E9F0',
-        borderRadius: '24px',
+        borderRadius: '18px',
         border: '1px solid #ECF0F6',
       }}
     >
