@@ -1,19 +1,21 @@
 import { captureException, trace } from '@decipad/backend-trace';
 
-type Handler = (payload: any) => Promise<void>;
+type RecordHandler<T> = (payload: T) => Promise<void>;
 
-type Event = {
-  Records: Array<{
+type EventWithRecord = {
+  Records?: Array<{
     body: string;
   }>;
 };
 
-export default function queueHandler(userHandler: Handler) {
-  return trace(async (event: Event) => {
+export default function queueHandler<TRecord>(
+  userHandler: RecordHandler<TRecord>
+) {
+  return trace(async (event) => {
     const results = await Promise.allSettled(
-      event.Records.map(async (record) => {
-        await userHandler(JSON.parse(record.body));
-      })
+      (event as unknown as EventWithRecord).Records?.map(async (record) => {
+        await userHandler(JSON.parse(record.body) as TRecord);
+      }) ?? []
     );
     for (const result of results) {
       if (result.status === 'rejected') {
