@@ -6,7 +6,7 @@ import {
   useThemeFromStore,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import CodeMirror from '@uiw/react-codemirror';
+import CodeMirror, { useCodeMirror } from '@uiw/react-codemirror';
 import {
   ComponentProps,
   Dispatch,
@@ -48,7 +48,14 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   setLog,
 }) => {
   const { onExecute, info } = useContext(ExecutionContext);
-  const codeMirrorRef = useRef();
+  const [isDarkMode] = useThemeFromStore();
+
+  const theme = useMemo(() => {
+    return isDarkMode ? deciCodeThemeDark : deciCodeThemeLight;
+  }, [isDarkMode]);
+
+  const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
+  const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>
@@ -59,25 +66,6 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     },
     [setCode, onExecute]
   );
-
-  function handleAddSecret(secretId: string) {
-    if (!(codeMirrorRef && codeMirrorRef.current)) return;
-
-    const secretCode = `this.secret.API_KEY = '${secretId}'`;
-
-    const codeMirrorInstance = codeMirrorRef.current.editor;
-    console.log(codeMirrorInstance);
-    const { state } = codeMirrorInstance.current.view.viewState;
-    const range = state.selection.ranges[0];
-    codeMirrorInstance.current.view.dispatch({
-      changes: {
-        from: range.from,
-        to: range.to,
-        insert: secretCode,
-      },
-      selection: { anchor: range.from + 1 },
-    });
-  }
 
   useEffect(() => {
     if (!(info.status === 'unset' || info.status === 'secret')) {
@@ -91,14 +79,48 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     }
   }, [info, info.status]);
 
-  const [isDarkMode] = useThemeFromStore();
+  const editor = useRef();
 
-  const theme = useMemo(() => {
-    return isDarkMode ? deciCodeThemeDark : deciCodeThemeLight;
-  }, [isDarkMode]);
+  const { setContainer } = useCodeMirror({
+    container: editor.current,
+    value: isE2E ? '' : code,
+    extensions: [javascript()],
+    height: `${
+      log.length > 0 ? editorHeight : editorHeight + logDetailHeight
+    }px`,
+    theme,
+    onChange: handleCode,
+    basicSetup: isE2E
+      ? false
+      : {
+          autocompletion: false,
+          highlightActiveLineGutter: false,
+          highlightActiveLine: false,
+        },
+  });
+  useEffect(() => {
+    if (editor.current) {
+      setContainer(editor.current);
+    }
+  }, [setContainer]);
 
-  const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
-  const isE2E = 'navigator' in globalThis && navigator.webdriver;
+  const handleAddSecret = useCallback(
+    (secretId: string) => {
+      if (!editor.current) return;
+      const secretCode = `this.secret.API_KEY = '${secretId}'`;
+      const { state } = editor.current.view.viewState;
+      const range = state.selection.ranges[0];
+      editor.current.view.dispatch({
+        changes: {
+          from: range.from,
+          to: range.to,
+          insert: secretCode,
+        },
+        selection: { anchor: range.from + 1 },
+      });
+    },
+    [editor.current]
+  );
 
   return (
     <>
@@ -124,26 +146,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
       </div>
 
       <div css={mainStyles(log.length > 0)}>
-        <CodeMirror
-          data-testid="code-mirror"
-          value={isE2E ? '' : code}
-          height={`${
-            log.length > 0 ? editorHeight : editorHeight + logDetailHeight
-          }px`}
-          extensions={[javascript()]}
-          onChange={handleCode}
-          theme={theme}
-          ref={codeMirrorRef}
-          basicSetup={
-            isE2E
-              ? false
-              : {
-                  autocompletion: false,
-                  highlightActiveLineGutter: false,
-                  highlightActiveLine: false,
-                }
-          }
-        />
+        <div data-testid="code-mirror" ref={editor} />
         {log.length > 0 && (
           <div css={outputWrapperStyles}>
             <div
