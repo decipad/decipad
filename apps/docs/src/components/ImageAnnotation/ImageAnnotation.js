@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import './ImageAnnotation.css';
 
-const ImageAnnotation = ({ src, alt, numbers }) => {
+const ImageAnnotation = ({ src, alt, caption, numbers, isOnlyOnHover }) => {
   const [hoveredNumber, setHoveredNumber] = useState(null);
 
   const handleNumberMouseEnter = (number) => {
@@ -22,10 +22,10 @@ const ImageAnnotation = ({ src, alt, numbers }) => {
         style={{
           position: 'relative',
           display: 'inline-block',
-          marginBottom: '24px',
+          marginBottom: caption ? '5px' : '24px',
         }}
       >
-        <img src={src} alt={alt} />
+        <img src={src} alt={alt} className={`annotation-img`} />
         {numbers.map((number, index) => {
           const isHovered = hoveredNumber === number;
           const {
@@ -37,38 +37,43 @@ const ImageAnnotation = ({ src, alt, numbers }) => {
             widthPercent,
             heightPercent,
           } = number;
-
           if (widthPercent && heightPercent) {
             // Render rectangle annotation
             return (
-              <div
-                key={index}
-                className={`rectangle-annotation ${isHovered ? 'pulse' : ''} ${
-                  isHovered ? 'hovered' : ''
-                }`} // Add the pulse and hovered classes when appropriate
+              <span
                 style={{
-                  position: 'absolute',
-                  top: `${yPercent}%`,
-                  left: `${xPercent}%`,
-                  width: `${widthPercent}%`,
-                  height: `${heightPercent}%`,
+                  display: isOnlyOnHover && !isHovered ? 'none' : 'inherit',
                 }}
-                data-number={value}
-                onMouseEnter={() => handleNumberMouseEnter(number)}
-                onMouseLeave={handleNumberMouseLeave}
               >
                 <div
-                  className={`rectangle-value ${isHovered ? 'hovered' : ''}`}
+                  key={index}
+                  className={`rectangle-annotation ${
+                    isHovered ? 'pulse' : ''
+                  } ${isHovered ? 'hovered' : ''}`} // Add the pulse and hovered classes when appropriate
+                  style={{
+                    position: 'absolute',
+                    top: `${yPercent}%`,
+                    left: `${xPercent}%`,
+                    width: `${widthPercent}%`,
+                    height: `${heightPercent}%`,
+                  }}
+                  data-number={value}
+                  onMouseEnter={() => handleNumberMouseEnter(number)}
+                  onMouseLeave={handleNumberMouseLeave}
                 >
-                  {value}
-                </div>
-                {isHovered && tooltip && (
                   <div
-                    className="tooltip"
-                    dangerouslySetInnerHTML={{ __html: tooltip }}
-                  />
-                )}
-              </div>
+                    className={`rectangle-value ${isHovered ? 'hovered' : ''}`}
+                  >
+                    {value}
+                  </div>
+                  {isHovered && tooltip && (
+                    <div
+                      className="tooltip"
+                      dangerouslySetInnerHTML={{ __html: tooltip }}
+                    />
+                  )}
+                </div>
+              </span>
             );
           }
           // Render circle annotation
@@ -112,6 +117,7 @@ const ImageAnnotation = ({ src, alt, numbers }) => {
           );
         })}
       </div>
+      {caption && <p dangerouslySetInnerHTML={{ __html: caption }} />}
       {numbers.some((number) => number.description) && (
         <ol style={{ listStyleType: 'none' }}>
           {numbers.map((number, index) => {
@@ -126,7 +132,6 @@ const ImageAnnotation = ({ src, alt, numbers }) => {
                   display: 'flex',
                   alignItems: 'flex-start',
                   marginBottom: '10px',
-                  cursor: 'pointer',
                 }}
                 onMouseEnter={() => handleNumberMouseEnter(number)}
                 onMouseLeave={handleNumberMouseLeave}

@@ -3,6 +3,10 @@ sidebar_position: 8
 ---
 
 import { ReleasePost } from '@site/src/components/ReleasePost';
+import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
+import CustomFormulaImage from './img/CustomFormula.png';
+import CustomFormulaAdvancedImage from './img/CustomFormulaAdvanced.png';
+import CustomFormulaAdvancedExpandedImage from './img/CustomFormulaAdvancedExpanded.png';
 
 # Custom Functions
 
@@ -35,31 +39,95 @@ To create a custom function in Decipad:
 
 :::note Example
 
-Let's consider an example where you want to create a custom function that applies a 10% discount to a price.
+<br />
 
-You start by defining your custom function (`applyDiscount(Price) = Price - 10%`) on an Advanced Formula block and then you can reuse it across other formula blocks (`ApplyDiscount(Price)`).
+Let's consider an example where you want a custom function that always applies a 10% discount to a price.
 
-<ReleasePost>
+<ImageAnnotation
+  src={CustomFormulaImage}
+  alt="Custom Formula Example"
+  isOnlyOnHover
+  numbers={[
+    {
+      xPercent: 8,
+      yPercent: 3,
+      widthPercent: 79,
+      heightPercent: 35,
+      value: 1,
+      description: `Start by defining your custom function (<code>applyDiscount(Price) = Price - 10%</code>) on an Advanced Formula block.`,
+    },
+    {
+      xPercent: 45,
+      yPercent: 58,
+      value: '💡',
+      tooltip: `Define variables to make your calculations easier to follow`,
+    },
+    {
+      xPercent: 8,
+      yPercent: 66,
+      widthPercent: 45,
+      heightPercent: 20,
+      value: 2,
+      description: `Then you can reuse it on any formula block just by calling its name and passing the arguments. In this case: <code>Price</code>.`,
+    },
+  ]}
+/>
 
-![Custom Formula](./img/CustomFormula.png)
+<ImageAnnotation
+  src={CustomFormulaAdvancedImage}
+  alt="Custom Formula Example"
+  caption="Custom functions can also have more that one argument. Just separate them with a comma (,)."
+  isOnlyOnHover
+  numbers={[
+    {
+      xPercent: 8,
+      yPercent: 3,
+      widthPercent: 79,
+      heightPercent: 54,
+      value: 3,
+      description: `On this example lets consider a special discount for your VIP clients. You can add an extra argument to help with your custom formula logic called <code>ClientTier</code>.`,
+    },
+    {
+      xPercent: 8,
+      yPercent: 60,
+      widthPercent: 79,
+      heightPercent: 35,
+      value: 4,
+      description: `You can now reuse your custom function in any other formula block: (<code>ApplyDiscount(Price, ClientTier)</code>). For a <code>Price = $100</code> the discount will be <code>20%</code>, totalling <code>$80</code>.`,
+    },
+    {
+      xPercent: 73,
+      yPercent: 84,
+      value: '💡',
+      tooltip: `You can also define your arguments when you call a formula. In this case <b>ClientTier = "VIP"</b>`,
+    },
+  ]}
+/>
 
-</ReleasePost>
-
-You can also expand the original function to receive more than one argument. On this example check how you can add an extra discount for your VIP clients by using the arguments `Price` and `ClientTier`.
-
-<ReleasePost>
-
-![Custom Formula](./img/CustomFormulaAdvanced.png)
-
-</ReleasePost>
-
-In custom functions, you can pass different variables (`Price = $100` vs `PriceVIP = $200`), and the logic within the custom function will perform the calculations for you. For example, when you apply a discount, your regular customer will pay `$90`, while your VIP customer will pay `$180`.
-
-<ReleasePost>
-
-![Custom Formula](./img/CustomFormulaAdvancedExpanded.png)
-
-</ReleasePost>
+<ImageAnnotation
+  src={CustomFormulaAdvancedExpandedImage}
+  alt="Custom Formula Example"
+  caption="The advantage of custom functions is that you can reuse them with different variables."
+  isOnlyOnHover
+  numbers={[
+    {
+      xPercent: 8,
+      yPercent: 58,
+      widthPercent: 79,
+      heightPercent: 10.5,
+      value: 5,
+      description: `For example, when you apply a discount for a regular customer on a <code>Price</code> of <code>$100</code>, they will pay <code>$90</code>. ( <code>10%</code> discount).`,
+    },
+    {
+      xPercent: 8,
+      yPercent: 78,
+      widthPercent: 79,
+      heightPercent: 10.5,
+      value: 6,
+      description: `And your VIP customer will pay <code>$160</code> on a purchase of <code>$200</code>.(<code>20%</code> discount)`,
+    },
+  ]}
+/>
 
 :::
 

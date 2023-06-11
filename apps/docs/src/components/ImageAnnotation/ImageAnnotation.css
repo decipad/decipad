@@ -11,7 +11,7 @@
 }
 .tooltip {
   position: absolute;
-  top: 15px;
+  top: 12px;
   left: calc(
     100% + 10px
   ); /* Position the tooltip on the right side of the number */
@@ -43,6 +43,7 @@
   height: 50px;
   cursor: pointer;
   border-radius: 8px;
+  opacity: 0.4;
 }
 
 .rectangle-value {
@@ -54,6 +55,8 @@
   border-radius: 5px 0px 8px 0px;
   left: -1px;
   top: -1px;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
 }
 
 .rectangle-annotation.pulse {
@@ -66,4 +69,12 @@
 
 .rectangle-annotation.hovered .rectangle-value {
   background-color: rgb(22, 31, 44, 1);
+}
+
+.annotation-img {
+  width: 98%;
+  margin: auto;
+  filter: drop-shadow(0px 2px 16px rgba(0, 0, 0, 0.06));
+  border-radius: 18px;
+  border: 1px solid #ecf0f6;
 }
