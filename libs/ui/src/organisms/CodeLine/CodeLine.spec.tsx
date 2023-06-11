@@ -49,7 +49,7 @@ describe('CodeLine', () => {
       expect(getByRole('table')).toBeVisible();
     });
 
-    it('should not render the result inline', () => {
+    it('should not render the result inline', async () => {
       const { getByRole, getAllByRole, findAllByRole } = render(
         <SessionProvider>
           <CodeLine {...tabularProps} highlight />
@@ -62,7 +62,7 @@ describe('CodeLine', () => {
         ) as HTMLElement;
 
       expect(getAllByRole('status')).toHaveLength(1);
-      expect(queryInlineResultElement()).toBe({});
+      expect(await queryInlineResultElement()).toBe(undefined);
       expect(getByRole('table')).toBeVisible();
     });
   });

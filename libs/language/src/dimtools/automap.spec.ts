@@ -282,46 +282,16 @@ describe('automapValues', () => {
       Array [
         Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 4n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 8n,
-              "s": 1n,
-            },
+            DeciNumber(4),
+            DeciNumber(8),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 16n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 32n,
-              "s": 1n,
-            },
+            DeciNumber(16),
+            DeciNumber(32),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 64n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 128n,
-              "s": 1n,
-            },
+            DeciNumber(64),
+            DeciNumber(128),
           ],
         ],
       ]
@@ -333,88 +303,28 @@ describe('automapValues', () => {
     ).toMatchInlineSnapshot(`
       Array [
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
+          DeciNumber(2),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 4n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(4),
+          DeciNumber(2),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 8n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(8),
+          DeciNumber(2),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 16n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(16),
+          DeciNumber(2),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 32n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(32),
+          DeciNumber(2),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 64n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(64),
+          DeciNumber(2),
         ],
       ]
     `);
@@ -836,14 +746,7 @@ describe('automap for reducers', () => {
             )
           )?.getData()
         )
-      ).toMatchInlineSnapshot(`
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        }
-      `);
+      ).toMatchInlineSnapshot(`DeciNumber(3)`);
     });
 
     it('automapValuesForReducer can reduce', async () => {
@@ -858,18 +761,8 @@ describe('automap for reducers', () => {
         )
       ).toMatchInlineSnapshot(`
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(1),
+          DeciNumber(2),
         ]
       `);
     });
@@ -890,12 +783,7 @@ describe('automap for reducers', () => {
         )
       ).toMatchInlineSnapshot(`
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 3n,
-            "s": 1n,
-          },
+          DeciNumber(3),
         ]
       `);
     });

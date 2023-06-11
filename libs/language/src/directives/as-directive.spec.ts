@@ -70,12 +70,7 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, ne(2.5, 'hours'), ne(1, 'minutes')))
       .toMatchInlineSnapshot(`
       NumberValue {
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 150n,
-          "s": 1n,
-        },
+        "value": DeciNumber(150),
       }
     `);
   });
@@ -90,12 +85,7 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, subtractDates, ne(1, 'year')))
       .toMatchInlineSnapshot(`
       NumberValue {
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
+        "value": DeciNumber(2),
       }
     `);
   });
@@ -107,24 +97,9 @@ describe('getValue', () => {
       await (await testGetValue(getValue, quantity, ne(1, 'watts'))).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
@@ -148,26 +123,14 @@ describe('getValue', () => {
       ).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 10n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
+        DeciNumber(0.1),
       ]
     `);
     expect(
       await (
         await testGetValue(getValue, l(10), n('generic-identifier', '%'))
       ).getData()
-    ).toMatchInlineSnapshot(`
-      DeciNumber {
-        "d": 1n,
-        "infinite": false,
-        "n": 10n,
-        "s": 1n,
-      }
-    `);
+    ).toMatchInlineSnapshot(`DeciNumber(10)`);
   });
 
   it('works on a unitful column', async () => {
@@ -177,24 +140,9 @@ describe('getValue', () => {
       await (await testGetValue(getValue, quantity, ne(1, 'miles'))).getData()
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 25146n,
-          "infinite": false,
-          "n": 15625n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 12573n,
-          "infinite": false,
-          "n": 15625n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 8382n,
-          "infinite": false,
-          "n": 15625n,
-          "s": 1n,
-        },
+        DeciNumber(0.6(213711922373339696174341843633182215859381)),
+        DeciNumber(1.(242742384474667939234868368726636443171876)),
+        DeciNumber(1.8(641135767120019088523025530899546647578143)),
       ]
     `);
   });
@@ -204,13 +152,6 @@ describe('getValue', () => {
       await (
         await testGetValue(getValue, ne(30, 'days'), ne(1, 'months'))
       ).getData()
-    ).toMatchInlineSnapshot(`
-      DeciNumber {
-        "d": 1n,
-        "infinite": false,
-        "n": 1n,
-        "s": 1n,
-      }
-    `);
+    ).toMatchInlineSnapshot(`DeciNumber(1)`);
   });
 });

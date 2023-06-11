@@ -59,35 +59,10 @@ it('can parse a number', async () => {
   expect(getOnly(programChunk)).toMatchInlineSnapshot(`
     Object {
       "artificiallyDerivedFrom": undefined,
-      "block": Object {
-        "args": Array [
-          Object {
-            "args": Array [
-              Object {
-                "args": Array [
-                  "TestName",
-                ],
-                "type": "def",
-              },
-              Object {
-                "args": Array [
-                  "number",
-                  DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
-                ],
-                "type": "literal",
-              },
-            ],
-            "type": "assign",
-          },
-        ],
-        "id": "codelineid",
-        "type": "block",
-      },
+      "block": (block
+      (assign
+        (def TestName)
+        1)),
       "definesVariable": "TestName",
       "id": "codelineid",
       "isArtificial": undefined,
@@ -107,107 +82,10 @@ it('can parse code', async () => {
   expect(getOnly(programChunk)).toMatchInlineSnapshot(`
     Object {
       "artificiallyDerivedFrom": undefined,
-      "block": Object {
-        "args": Array [
-          Object {
-            "args": Array [
-              Object {
-                "args": Array [
-                  "TestName",
-                ],
-                "type": "def",
-              },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      "implicit*",
-                    ],
-                    "end": Object {
-                      "char": 6,
-                      "column": 7,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "funcref",
-                  },
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
-                          "number",
-                          DeciNumber {
-                            "d": 1n,
-                            "infinite": false,
-                            "n": 1n,
-                            "s": 1n,
-                          },
-                        ],
-                        "end": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "type": "literal",
-                      },
-                      Object {
-                        "args": Array [
-                          "meter",
-                        ],
-                        "end": Object {
-                          "char": 6,
-                          "column": 7,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 2,
-                          "column": 3,
-                          "line": 1,
-                        },
-                        "type": "ref",
-                      },
-                    ],
-                    "end": Object {
-                      "char": 6,
-                      "column": 7,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "argument-list",
-                  },
-                ],
-                "end": Object {
-                  "char": 6,
-                  "column": 7,
-                  "line": 1,
-                },
-                "start": Object {
-                  "char": 0,
-                  "column": 1,
-                  "line": 1,
-                },
-                "type": "function-call",
-              },
-            ],
-            "type": "assign",
-          },
-        ],
-        "id": "codelineid",
-        "type": "block",
-      },
+      "block": (block
+      (assign
+        (def TestName)
+        (implicit* 1 (ref meter)))),
       "definesVariable": "TestName",
       "id": "codelineid",
       "isArtificial": undefined,
@@ -227,35 +105,10 @@ it('can parse nothing', async () => {
   expect(getOnly(programChunk)).toMatchInlineSnapshot(`
     Object {
       "artificiallyDerivedFrom": undefined,
-      "block": Object {
-        "args": Array [
-          Object {
-            "args": Array [
-              Object {
-                "args": Array [
-                  "TestName",
-                ],
-                "type": "def",
-              },
-              Object {
-                "args": Array [
-                  "number",
-                  DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 0n,
-                    "s": 1n,
-                  },
-                ],
-                "type": "literal",
-              },
-            ],
-            "type": "assign",
-          },
-        ],
-        "id": "codelineid",
-        "type": "block",
-      },
+      "block": (block
+      (assign
+        (def TestName)
+        0)),
       "definesVariable": "TestName",
       "id": "codelineid",
       "isArtificial": undefined,
@@ -285,107 +138,10 @@ it('regression: deals with smart refs', async () => {
   expect(getOnly(programChunk)).toMatchInlineSnapshot(`
     Object {
       "artificiallyDerivedFrom": undefined,
-      "block": Object {
-        "args": Array [
-          Object {
-            "args": Array [
-              Object {
-                "args": Array [
-                  "TestName",
-                ],
-                "type": "def",
-              },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      "implicit*",
-                    ],
-                    "end": Object {
-                      "char": 13,
-                      "column": 14,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "funcref",
-                  },
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
-                          "number",
-                          DeciNumber {
-                            "d": 1n,
-                            "infinite": false,
-                            "n": 1n,
-                            "s": 1n,
-                          },
-                        ],
-                        "end": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "type": "literal",
-                      },
-                      Object {
-                        "args": Array [
-                          "exprRef_1234",
-                        ],
-                        "end": Object {
-                          "char": 13,
-                          "column": 14,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 2,
-                          "column": 3,
-                          "line": 1,
-                        },
-                        "type": "ref",
-                      },
-                    ],
-                    "end": Object {
-                      "char": 13,
-                      "column": 14,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "argument-list",
-                  },
-                ],
-                "end": Object {
-                  "char": 13,
-                  "column": 14,
-                  "line": 1,
-                },
-                "start": Object {
-                  "char": 0,
-                  "column": 1,
-                  "line": 1,
-                },
-                "type": "function-call",
-              },
-            ],
-            "type": "assign",
-          },
-        ],
-        "id": "codelineid",
-        "type": "block",
-      },
+      "block": (block
+      (assign
+        (def TestName)
+        (implicit* 1 (ref exprRef_1234)))),
       "definesVariable": "TestName",
       "id": "codelineid",
       "isArtificial": undefined,
@@ -415,138 +171,10 @@ it('deals with table+column smart refs', async () => {
   expect(getOnly(programChunk)).toMatchInlineSnapshot(`
     Object {
       "artificiallyDerivedFrom": undefined,
-      "block": Object {
-        "args": Array [
-          Object {
-            "args": Array [
-              Object {
-                "args": Array [
-                  "TestName",
-                ],
-                "type": "def",
-              },
-              Object {
-                "args": Array [
-                  Object {
-                    "args": Array [
-                      "implicit*",
-                    ],
-                    "end": Object {
-                      "char": 33,
-                      "column": 34,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "funcref",
-                  },
-                  Object {
-                    "args": Array [
-                      Object {
-                        "args": Array [
-                          "number",
-                          DeciNumber {
-                            "d": 1n,
-                            "infinite": false,
-                            "n": 1n,
-                            "s": 1n,
-                          },
-                        ],
-                        "end": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 0,
-                          "column": 1,
-                          "line": 1,
-                        },
-                        "type": "literal",
-                      },
-                      Object {
-                        "args": Array [
-                          Object {
-                            "args": Array [
-                              "exprRef_tableId",
-                            ],
-                            "end": Object {
-                              "char": 16,
-                              "column": 17,
-                              "line": 1,
-                            },
-                            "start": Object {
-                              "char": 2,
-                              "column": 3,
-                              "line": 1,
-                            },
-                            "type": "ref",
-                          },
-                          Object {
-                            "args": Array [
-                              "exprRef_columnId",
-                            ],
-                            "end": Object {
-                              "char": 33,
-                              "column": 34,
-                              "line": 1,
-                            },
-                            "start": Object {
-                              "char": 18,
-                              "column": 19,
-                              "line": 1,
-                            },
-                            "type": "colref",
-                          },
-                        ],
-                        "end": Object {
-                          "char": 33,
-                          "column": 34,
-                          "line": 1,
-                        },
-                        "start": Object {
-                          "char": 2,
-                          "column": 3,
-                          "line": 1,
-                        },
-                        "type": "property-access",
-                      },
-                    ],
-                    "end": Object {
-                      "char": 33,
-                      "column": 34,
-                      "line": 1,
-                    },
-                    "start": Object {
-                      "char": 0,
-                      "column": 1,
-                      "line": 1,
-                    },
-                    "type": "argument-list",
-                  },
-                ],
-                "end": Object {
-                  "char": 33,
-                  "column": 34,
-                  "line": 1,
-                },
-                "start": Object {
-                  "char": 0,
-                  "column": 1,
-                  "line": 1,
-                },
-                "type": "function-call",
-              },
-            ],
-            "type": "assign",
-          },
-        ],
-        "id": "codelineid",
-        "type": "block",
-      },
+      "block": (block
+      (assign
+        (def TestName)
+        (implicit* 1 (prop (ref exprRef_tableId).exprRef_columnId)))),
       "definesVariable": "TestName",
       "id": "codelineid",
       "isArtificial": undefined,

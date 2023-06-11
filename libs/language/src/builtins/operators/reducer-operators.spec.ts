@@ -19,12 +19,7 @@ describe('reducer operators', () => {
       ])
     ).toMatchInlineSnapshot(`
       NumberValue {
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 4n,
-          "s": 1n,
-        },
+        "value": DeciNumber(4),
       }
     `);
   });

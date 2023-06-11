@@ -357,14 +357,7 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // undefined
-  ).toMatchInlineSnapshot(`
-    DeciNumber {
-      "d": 1n,
-      "infinite": false,
-      "n": 1n,
-      "s": 1n,
-    }
-  `);
+  ).toMatchInlineSnapshot(`DeciNumber(1)`);
 
   computer.pushExtraProgramBlocks('new-stuff', [
     {
@@ -378,14 +371,7 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // Var1 is defined now
-  ).toMatchInlineSnapshot(`
-    DeciNumber {
-      "d": 1n,
-      "infinite": false,
-      "n": 42n,
-      "s": 1n,
-    }
-  `);
+  ).toMatchInlineSnapshot(`DeciNumber(42)`);
 
   computer.pushExtraProgramBlocksDelete('new-stuff');
   await timeout(0); // give time to compute
@@ -393,14 +379,7 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // undefined again
-  ).toMatchInlineSnapshot(`
-    DeciNumber {
-      "d": 1n,
-      "infinite": false,
-      "n": 1n,
-      "s": 1n,
-    }
-  `);
+  ).toMatchInlineSnapshot(`DeciNumber(1)`);
 });
 
 describe('tooling data', () => {
@@ -642,12 +621,7 @@ it('can list tables and columns', async () => {
             "kind": "column",
           },
           "value": Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
         },
         "tableName": "table",

@@ -40,18 +40,8 @@ describe('matrix op evaluation', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 70n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 90n,
-          "s": 1n,
-        },
+        DeciNumber(70),
+        DeciNumber(90),
       ]
     `);
 
@@ -66,12 +56,7 @@ describe('matrix op evaluation', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 70n,
-          "s": 1n,
-        },
+        DeciNumber(70),
       ]
     `);
   });
@@ -88,18 +73,8 @@ describe('matrix op evaluation', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 123n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 123n,
-          "s": 1n,
-        },
+        DeciNumber(123),
+        DeciNumber(123),
       ]
     `);
   });
@@ -120,18 +95,8 @@ describe('matrix op evaluation', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 123n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 90n,
-          "s": 1n,
-        },
+        DeciNumber(123),
+        DeciNumber(90),
       ]
     `);
   });
@@ -289,18 +254,8 @@ describe('assigning multidimensional values', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
+        DeciNumber(1),
+        DeciNumber(2),
       ]
     `);
   });
@@ -318,18 +273,8 @@ describe('assigning multidimensional values', () => {
       )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 70n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 150n,
-          "s": 1n,
-        },
+        DeciNumber(70),
+        DeciNumber(150),
       ]
     `);
   });

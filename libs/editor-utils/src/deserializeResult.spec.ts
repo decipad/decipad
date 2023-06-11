@@ -37,45 +37,20 @@ describe('deserialize result', () => {
               "aliasFor": Array [
                 Object {
                   "aliasFor": undefined,
-                  "exp": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
+                  "exp": DeciNumber(1),
                   "known": false,
-                  "multiplier": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
+                  "multiplier": DeciNumber(1),
                   "unit": "bananas",
                 },
               ],
-              "exp": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
+              "exp": DeciNumber(1),
               "known": false,
-              "multiplier": DeciNumber {
-                "d": 1n,
-                "infinite": false,
-                "n": 1n,
-                "s": 1n,
-              },
+              "multiplier": DeciNumber(1),
               "unit": "bananas",
             },
           ],
         },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
+        "value": DeciNumber(1),
       }
     `);
   });
@@ -122,35 +97,15 @@ describe('deserialize result', () => {
                 "aliasFor": Array [
                   Object {
                     "aliasFor": undefined,
-                    "exp": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
+                    "exp": DeciNumber(1),
                     "known": false,
-                    "multiplier": DeciNumber {
-                      "d": 1n,
-                      "infinite": false,
-                      "n": 1n,
-                      "s": 1n,
-                    },
+                    "multiplier": DeciNumber(1),
                     "unit": "bananas",
                   },
                 ],
-                "exp": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
+                "exp": DeciNumber(1),
                 "known": false,
-                "multiplier": DeciNumber {
-                  "d": 1n,
-                  "infinite": false,
-                  "n": 1n,
-                  "s": 1n,
-                },
+                "multiplier": DeciNumber(1),
                 "unit": "bananas",
               },
             ],
@@ -159,18 +114,8 @@ describe('deserialize result', () => {
           "kind": "materialized-column",
         },
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(1),
+          DeciNumber(2),
         ],
       }
     `);
@@ -227,35 +172,15 @@ describe('deserialize result', () => {
                   "aliasFor": Array [
                     Object {
                       "aliasFor": undefined,
-                      "exp": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
-                      },
+                      "exp": DeciNumber(1),
                       "known": false,
-                      "multiplier": DeciNumber {
-                        "d": 1n,
-                        "infinite": false,
-                        "n": 1n,
-                        "s": 1n,
-                      },
+                      "multiplier": DeciNumber(1),
                       "unit": "bananas",
                     },
                   ],
-                  "exp": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
+                  "exp": DeciNumber(1),
                   "known": false,
-                  "multiplier": DeciNumber {
-                    "d": 1n,
-                    "infinite": false,
-                    "n": 1n,
-                    "s": 1n,
-                  },
+                  "multiplier": DeciNumber(1),
                   "unit": "bananas",
                 },
               ],
@@ -266,18 +191,8 @@ describe('deserialize result', () => {
         },
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(1),
+            DeciNumber(2),
           ],
         ],
       }

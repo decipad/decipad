@@ -41,12 +41,7 @@ describe('math operators', () => {
       ])
     ).toMatchInlineSnapshot(`
       NumberValue {
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
+        "value": DeciNumber(2),
       }
     `);
   });

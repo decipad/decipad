@@ -51,90 +51,30 @@ it('supports a variable name with the same name as a table', async () => {
   ).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "kind": "number",
-          "unit": null,
-        },
-        "value": DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 10n,
-          "s": 1n,
-        },
+        "type": number,
+        "value": DeciNumber(10),
       },
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "Column2",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, Column2 = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
     ]
@@ -146,78 +86,26 @@ it('supports a table column named the same as the table (1 - does not refer to i
     .toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "TableName",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, TableName = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
     ]
@@ -229,78 +117,26 @@ it('supports a table column named the same as the table (2 - tricky name used in
     .toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "TableName",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, TableName = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
     ]
@@ -314,109 +150,35 @@ it('supports a table column named the same as the table (3 - defined before)', a
   expect(result).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "TableName",
-            "UsesTableName",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, TableName = number, UsesTableName = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 3n,
-              "s": 1n,
-            },
+            DeciNumber(3),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 3n,
-            "s": 1n,
-          },
+          DeciNumber(3),
         ],
       },
     ]
@@ -437,109 +199,35 @@ it('supports a table column named the same as the table (4 - defined after)', as
   ).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "Column2",
-            "TableName",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, Column2 = number, TableName = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 99999n,
-              "s": 1n,
-            },
+            DeciNumber(99999),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 99999n,
-            "s": 1n,
-          },
+          DeciNumber(99999),
         ],
       },
     ]
@@ -558,78 +246,26 @@ it('supports a table column named the same as the table (5 - defined after)', as
   ).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "TableName",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, TableName = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 42n,
-              "s": 1n,
-            },
+            DeciNumber(42),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 42n,
-            "s": 1n,
-          },
+          DeciNumber(42),
         ],
       },
     ]
@@ -646,96 +282,32 @@ it('Legacy reference to a table column ID (now we use blockId + columnId for thi
   ).toMatchInlineSnapshot(`
     Array [
       Object {
-        "type": Object {
-          "columnNames": Array [
-            "Column1",
-            "Column2",
-          ],
-          "columnTypes": Array [
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-            Object {
-              "kind": "number",
-              "unit": null,
-            },
-          ],
-          "delegatesIndexTo": "TableName",
-          "indexName": "TableName",
-          "kind": "table",
-        },
+        "type": table<Column1 = number, Column2 = number>,
         "value": Array [
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 1n,
-              "s": 1n,
-            },
+            DeciNumber(1),
           ],
           Array [
-            DeciNumber {
-              "d": 1n,
-              "infinite": false,
-              "n": 2n,
-              "s": 1n,
-            },
+            DeciNumber(2),
           ],
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          DeciNumber(1),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
+          DeciNumber(2),
         ],
       },
       Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "TableName",
-          "kind": "column",
-        },
+        "type": column<number, indexed by TableName>,
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 102n,
-            "s": 1n,
-          },
+          DeciNumber(102),
         ],
       },
     ]

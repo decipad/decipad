@@ -23,19 +23,9 @@ it('can stringify a type', () => {
       "kind": "number",
       "unit": Array [
         Object {
-          "exp": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          "exp": DeciNumber(1),
           "known": true,
-          "multiplier": DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
+          "multiplier": DeciNumber(1),
           "unit": "meter",
         },
       ],
@@ -127,13 +117,10 @@ it('can stringify a type', () => {
     `);
   expect(serializeType(t.impossible(errorCause))).toMatchInlineSnapshot(`
     Object {
-      "errorCause": Object {
-        "errType": "expected-but-got",
-        "expectedButGot": Array [
-          "A",
-          "B",
-        ],
-      },
+      "errorCause": ErrSpec:expected-but-got("expectedButGot" => Array [
+        "A",
+        "B",
+      ]),
       "errorLocation": undefined,
       "kind": "type-error",
     }

@@ -7,24 +7,9 @@ describe('column value', () => {
     expect(await materializeOneResult(await column.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
@@ -37,44 +22,14 @@ describe('column value', () => {
       .toMatchInlineSnapshot(`
       Array [
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 3n,
-            "s": 1n,
-          },
+          DeciNumber(1),
+          DeciNumber(2),
+          DeciNumber(3),
         ],
         Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 4n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 5n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 6n,
-            "s": 1n,
-          },
+          DeciNumber(4),
+          DeciNumber(5),
+          DeciNumber(6),
         ],
       ]
     `);
@@ -86,47 +41,17 @@ describe('column value', () => {
     expect(await materializeOneResult(await originalColumn.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
+        DeciNumber(3),
+        DeciNumber(1),
+        DeciNumber(2),
       ]
     `);
     expect(await materializeOneResult(await sortedColumn.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
       ]
     `);
   });
@@ -137,102 +62,27 @@ describe('column value', () => {
     expect(await materializeOneResult(await originalColumn.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 5n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 0n,
-          "s": 1n,
-        },
+        DeciNumber(3),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
+        DeciNumber(3),
+        DeciNumber(5),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
+        DeciNumber(0),
       ]
     `);
 
     expect(await materializeOneResult(await uniqueValuesColumn.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 0n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 5n,
-          "s": 1n,
-        },
+        DeciNumber(0),
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
+        DeciNumber(5),
       ]
     `);
   });
@@ -244,106 +94,31 @@ describe('column value', () => {
     expect(await materializeOneResult(await originalColumn.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 1n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 2n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 3n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 4n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 5n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 6n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 7n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 8n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 9n,
-          "s": 1n,
-        },
+        DeciNumber(1),
+        DeciNumber(2),
+        DeciNumber(3),
+        DeciNumber(4),
+        DeciNumber(5),
+        DeciNumber(6),
+        DeciNumber(7),
+        DeciNumber(8),
+        DeciNumber(9),
       ]
     `);
     expect(await materializeOneResult(await slice1.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 4n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 5n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 6n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 7n,
-          "s": 1n,
-        },
+        DeciNumber(4),
+        DeciNumber(5),
+        DeciNumber(6),
+        DeciNumber(7),
       ]
     `);
     expect(await materializeOneResult(await slice2.getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 8n,
-          "s": 1n,
-        },
-        DeciNumber {
-          "d": 1n,
-          "infinite": false,
-          "n": 9n,
-          "s": 1n,
-        },
+        DeciNumber(8),
+        DeciNumber(9),
       ]
     `);
   });
