@@ -245,9 +245,9 @@ prefs.arc
 apps/client/.env.production
 
 # Backend lambda bundles
-apps/backend/src/http/*/.js*
-apps/backend/src/ws/*/.js*
-apps/backend/src/queues/*/.js*
+apps/backend/src/http/*/*.js
+apps/backend/src/ws
+apps/backend/src/queues
 
 # Backend shared dir
 apps/backend/src/shared
