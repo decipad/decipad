@@ -13,7 +13,7 @@ interface ResourceWithTag extends Resource {
   tag: string;
 }
 
-export const handler = handle(tagsChangesHandler);
+export const handler = handle(tagsChangesHandler, 'tags-changes');
 
 async function tagsChangesHandler(event: TableRecordChanges<TagRecord>) {
   const { table } = event;

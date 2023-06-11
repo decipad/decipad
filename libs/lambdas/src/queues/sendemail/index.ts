@@ -36,4 +36,4 @@ async function handleSendEmail({
   await track({ event: 'email sent', properties: params });
 }
 
-export const handler = handle(handleSendEmail);
+export const handler = handle(handleSendEmail, 'sendemail');

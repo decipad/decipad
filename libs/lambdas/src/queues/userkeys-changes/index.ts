@@ -7,7 +7,7 @@ import { nanoid } from 'nanoid';
 import { timestamp } from '@decipad/backend-utils';
 import handle from '../handle';
 
-export const handler = handle(userKeyChangesHandler);
+export const handler = handle(userKeyChangesHandler, 'userkeys-changes');
 
 const { userKeyValidationExpirationSeconds } = authConfig();
 const { urlBase } = appConfig();

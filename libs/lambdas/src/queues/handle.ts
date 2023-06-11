@@ -11,9 +11,10 @@ type Event = {
 
 const MAX_ELAPSED = 50_000;
 
-export default function queueHandler(userHandler: Handler) {
+export default function queueHandler(userHandler: Handler, name = 'unknown') {
   const start = Date.now();
   return trace(async (event: Event) => {
+    let timedout = false;
     await pSeries(
       (event.Records ?? []).map((record) => async () => {
         const elapsed = Date.now() - start;
@@ -21,12 +22,16 @@ export default function queueHandler(userHandler: Handler) {
         if (elapsed < MAX_ELAPSED) {
           await userHandler(JSON.parse(record.body)).catch(captureException);
         } else {
-          await captureException(
-            new Error('dropped queue records because timeout')
-          );
+          timedout = true;
+          console.log('dropped queue record because timeout');
         }
       })
     );
+    if (timedout) {
+      await captureException(
+        new Error(`${name}: dropped some queue records because of timeout`)
+      );
+    }
     return { statusCode: 200 };
   });
 }

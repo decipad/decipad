@@ -12,4 +12,4 @@ const handleDocSyncUpdatePut = async (
   }
 };
 
-export const handler = handle(handleDocSyncUpdatePut);
+export const handler = handle(handleDocSyncUpdatePut, 'docsyncupdates-changes');

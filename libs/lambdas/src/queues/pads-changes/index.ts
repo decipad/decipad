@@ -7,7 +7,7 @@ import {
 import tables, { allPages } from '@decipad/tables';
 import handle from '../handle';
 
-export const handler = handle(padsChangesHandler);
+export const handler = handle(padsChangesHandler, 'pads-changes');
 
 async function padsChangesHandler(event: TableRecordChanges<Pad>) {
   const { table, action, args } = event;

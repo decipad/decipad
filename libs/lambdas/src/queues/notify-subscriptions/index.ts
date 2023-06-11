@@ -12,7 +12,7 @@ type NotifySubscriptionsArgs = {
 
 const inTesting = !!process.env.JEST_WORKER_ID;
 
-export const handler = handle(notifySubscriptions);
+export const handler = handle(notifySubscriptions, 'notify-subscriptions');
 
 async function notifySubscriptions(args: NotifySubscriptionsArgs) {
   const { userIds, type, changes } = args;
