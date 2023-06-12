@@ -49,10 +49,22 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-table').click();
+    await page.getByTestId('menu-item-table').first().click();
 
     await writeInTable(page, '13.21', 1);
     await changeToGBP(page, 0);
+  });
+
+  test('Tests if adding the number back fixes parsing error', async () => {
+    await clickCell(page, 1);
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.press('ArrowRight');
+    await page.keyboard.type('25');
+    await page.getByText('13.25').hover();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.menuOpenDelay);
+    await expect(page.getByText('Cannot parse')).toBeHidden();
   });
 
   test('Causes error by deleting values', async () => {
@@ -79,17 +91,5 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
   test('Checks other column', async () => {
     await changeToGBP(page, 1);
     await checkForError(page, '13.22', 1, 1);
-  });
-
-  test('Tests if adding the number back fixes parsing error', async () => {
-    await clickCell(page, 1);
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.press('ArrowRight');
-    await page.keyboard.type('25');
-    await page.getByText('13.25').hover();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await expect(page.getByText('Cannot parse')).toBeHidden();
   });
 });
