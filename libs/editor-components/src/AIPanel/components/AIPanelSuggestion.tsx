@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Button, ErrorMessage, Spinner, cssVar, p16Regular } from '@decipad/ui';
+import { Button, ErrorMessage, cssVar, p16Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { RemoteData } from '../hooks';
 
@@ -59,9 +59,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
     case 'error': {
       return <ErrorMessage error={completionRd.error} />;
     }
-    case 'loading': {
-      return <Spinner />;
-    }
+    case 'loading':
     case 'not asked': {
       return null;
     }

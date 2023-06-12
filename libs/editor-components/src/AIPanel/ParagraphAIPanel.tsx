@@ -34,7 +34,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
-        disabled={rd.status === 'loading'}
+        status={rd.status}
       />
       <AIPanelSuggestion
         completionRd={rd}
