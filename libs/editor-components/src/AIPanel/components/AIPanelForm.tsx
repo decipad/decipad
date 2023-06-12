@@ -19,6 +19,11 @@ const formCss = css({
   button: {
     ...setCssVar('currentTextColor', cssVar('aiSendButtonStrokeColor')),
     background: cssVar('aiSendButtonBgColor'),
+    width: 24,
+    height: 24,
+    padding: 0,
+    marginRight: 8,
+    borderRadius: 4,
     '&:disabled': {
       ...setCssVar(
         'currentTextColor',
