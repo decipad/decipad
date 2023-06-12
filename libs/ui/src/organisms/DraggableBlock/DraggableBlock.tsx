@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { BlocksInUseInformation } from '@decipad/computer';
 import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { css, SerializedStyles } from '@emotion/react';
@@ -81,6 +82,12 @@ interface DraggableBlockProps extends ComponentProps<typeof EditorBlock> {
   readonly showLine?: boolean;
 
   readonly onTurnInto?: (value: string) => void;
+  readonly aiPanel?: {
+    text: string;
+    readonly visible: boolean;
+    readonly toggle: () => void;
+  };
+
   readonly turnInto?: { title: string; value: string }[];
 
   readonly children: ReactNode;
@@ -125,6 +132,8 @@ export const DraggableBlock = ({
   disableDrag = false,
   isCentered = false,
   hasPreviousSibling,
+
+  aiPanel,
 
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
@@ -199,9 +208,7 @@ export const DraggableBlock = ({
               height: 0,
             },
             isCentered && {
-              display: 'flex',
-              alignItems: 'center',
-              height: '100%',
+              marginTop: 8,
               marginLeft: '-32px',
             },
             draggableCss,
@@ -221,6 +228,7 @@ export const DraggableBlock = ({
               showEyeLabel={showEyeLabel}
               showAddBlock={!isHidden}
               onCopyHref={onCopyHref}
+              aiPanel={aiPanel}
             >
               {turnInto != null && turnInto.length > 0 && (
                 <MenuList

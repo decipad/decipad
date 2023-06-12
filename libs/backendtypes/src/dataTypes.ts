@@ -460,6 +460,17 @@ export interface UserGoalRecord extends TableRecordBase {
   fulfilledAt: number;
 }
 
+export interface SecretRecord extends TableRecordBase {
+  name: string;
+  workspace_id: ID;
+  secret: string;
+}
+
+export interface SecretInput {
+  name: string;
+  secret: string;
+}
+
 export interface GoalFulfilmentInput {
   goalName: string;
 }
@@ -480,6 +491,15 @@ export interface ExternalKeyRecord extends TableRecordBase {
   lastUsedAt?: number;
   createdBy: ID;
   provider: ExternalDataSourceProvider;
+}
+
+export interface LogRecord extends TableRecordBase {
+  resource: string;
+  seq: string;
+  user_id: string;
+  source: string;
+  content: string;
+  expiresAt: number;
 }
 
 export interface DataTable<T extends TableRecordBase> {
@@ -531,6 +551,7 @@ export interface EnhancedDataTables {
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
+  secrets: EnhancedDataTable<SecretRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -547,7 +568,7 @@ export interface DataTables extends EnhancedDataTables {
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
-  superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
+  logs: DataTable<LogRecord>;
 }
 
 export type ConcreteRecord =
@@ -569,7 +590,9 @@ export type ConcreteRecord =
   | SubscriptionRecord
   | DocSyncRecord
   | DocSyncUpdateRecord
-  | DocSyncSnapshotRecord;
+  | DocSyncSnapshotRecord
+  | LogRecord
+  | SecretRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -621,14 +644,6 @@ export interface DocSyncSnapshotRecord extends TableRecordBase {
 export type AllowListRecord = TableRecordBase;
 
 export type SuperAdminUserRecord = TableRecordBase;
-
-export type SuperAdminActionLogRecord = TableRecordBase & {
-  user_id: string;
-  subject: string;
-  action: string;
-  args: string;
-  expiresAt: number;
-};
 
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {

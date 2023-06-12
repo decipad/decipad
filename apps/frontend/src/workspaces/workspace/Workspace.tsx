@@ -9,10 +9,10 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
-  WorkspaceMembersProps,
+  LoadingLogo,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
-import { sortBy } from 'lodash';
+import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
 import {
   ComponentProps,
@@ -33,7 +33,6 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import {
-  useChangeWorkspaceAccessLevelMutation,
   useCreateNotebookMutation,
   useCreateSectionMutation,
   useCreateWorkspaceMutation,
@@ -45,9 +44,7 @@ import {
   useImportNotebookMutation,
   useMoveNotebookMutation,
   useRenameWorkspaceMutation,
-  useShareWorkspaceWithEmailMutation,
   useUnarchiveNotebookMutation,
-  useUnshareWorkspaceWithUserMutation,
   useUpdateNotebookArchiveMutation,
   useUpdateNotebookStatusMutation,
   useUpdateSectionAddNotebookMutation,
@@ -74,6 +71,9 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditMembersModal = () =>
   import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
 const EditMembersModal = lazy(loadEditMembersModal);
+const loadEditSecretsModal = () =>
+  import(/* webpackChunkName: "edit-secrets-modal" */ './EditSecretsModal');
+const EditSecretsModal = lazy(loadEditSecretsModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -206,9 +206,23 @@ const Workspace: FC = () => {
   const { data: workspaceData, fetching: isFetching } = result;
   const fetching = isFetching || !workspaceData;
 
+  const allWorkspaces = useMemo(
+    () =>
+      workspaceData?.workspaces?.map((workspace) => ({
+        ...workspace,
+        href: workspaces({}).workspace({
+          workspaceId: workspace.id,
+        }).$,
+        numberOfMembers:
+          (workspace.access?.users?.length || 0) +
+          (workspace.access?.roles?.length || 0),
+      })) ?? [],
+    [workspaceData?.workspaces]
+  );
+
   const currentWorkspace = useMemo(
-    () => workspaceData?.workspaces.find((w) => w.id === workspaceId),
-    [workspaceData?.workspaces, workspaceId]
+    () => allWorkspaces.find((w) => w.id === workspaceId),
+    [allWorkspaces, workspaceId]
   );
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
@@ -263,10 +277,6 @@ const Workspace: FC = () => {
     [workspaceData?.padsSharedWithMe?.items]
   );
 
-  const [, shareWorkspace] = useShareWorkspaceWithEmailMutation();
-  const [, unshareWorkspace] = useUnshareWorkspaceWithUserMutation();
-  const [, changeWorkspaceAccess] = useChangeWorkspaceAccessLevelMutation();
-
   const showNotebooks = useMemo(
     () =>
       isSharedPage
@@ -285,77 +295,11 @@ const Workspace: FC = () => {
     ]
   );
 
-  const workspaceMembers: WorkspaceMembersProps | null = useMemo(
-    () =>
-      !currentWorkspace
-        ? null
-        : {
-            workspaceId: currentWorkspace.id,
-            workspaceMembers: [
-              ...(currentWorkspace.access?.users ?? []),
-              ...(currentWorkspace.access?.roles?.flatMap((access) =>
-                access.role.users?.map((roleUser) => ({
-                  permission: access.permission,
-                  user: roleUser,
-                  canComment: true,
-                }))
-              ) ?? []),
-            ],
-            currentUserId: session?.user?.id,
+  if (fetching) {
+    return <LoadingLogo />;
+  }
 
-            onInvite: (id, email, permissionType) =>
-              shareWorkspace({
-                workspaceId: id,
-                email,
-                permissionType: permissionType as any,
-                canComment: true,
-              })
-                .catch((err) => {
-                  console.error('Failed to share workspace. Error:', err);
-                  toast('Failed to share workspace.', 'error');
-                })
-                .then(() => {}),
-            onRevoke: (id, userId) =>
-              unshareWorkspace({
-                workspaceId: id,
-                userId,
-              })
-                .catch((err) => {
-                  console.error(
-                    'Failed to revoke workspace access. Error:',
-                    err
-                  );
-                  toast('Failed to revoke workspace access.', 'error');
-                })
-                .then(() => {}),
-            onPermissionChange: (id, userId, email, permissionType) =>
-              changeWorkspaceAccess({
-                workspaceId: id,
-                userId,
-                email,
-                permissionType: permissionType as any,
-                canComment: true,
-              })
-                .catch((err) => {
-                  console.error(
-                    'Failed to change workspace permission. Error:',
-                    err
-                  );
-                  toast('Failed to change workspace permission.', 'error');
-                })
-                .then(() => {}),
-          },
-    [
-      currentWorkspace,
-      shareWorkspace,
-      unshareWorkspace,
-      changeWorkspaceAccess,
-      session?.user?.id,
-      toast,
-    ]
-  );
-
-  if (!currentWorkspace || !workspaceMembers || !session) {
+  if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
 
@@ -376,17 +320,6 @@ const Workspace: FC = () => {
     }
   };
 
-  const allWorkspaces =
-    workspaceData?.workspaces?.map((workspace) => ({
-      ...workspace,
-      href: workspaces({}).workspace({
-        workspaceId: workspace.id,
-      }).$,
-      numberOfMembers:
-        (workspace.access?.users?.length || 0) +
-        (workspace.access?.roles?.length || 0),
-    })) ?? [];
-
   const sidebarWrapper = (
     <Frame
       Heading="h1"
@@ -399,10 +332,7 @@ const Workspace: FC = () => {
         name={user?.self?.name || 'Me'}
         email={session.user?.email || 'me@example.com'}
         onLogout={signoutCallback}
-        activeWorkspace={{
-          ...currentWorkspace,
-          numberOfMembers: 1,
-        }}
+        activeWorkspace={currentWorkspace}
         allWorkspaces={allWorkspaces}
         onCreateWorkspace={() =>
           navigate(currentWorkspaceRoute.createNew({}).$)
@@ -626,9 +556,20 @@ const Workspace: FC = () => {
               <LazyRoute>
                 <EditMembersModal
                   Heading="h1"
-                  name={currentWorkspace.name}
-                  workspaceMembers={workspaceMembers}
                   closeHref={currentWorkspaceRoute.$}
+                  currentWorkspace={currentWorkspace}
+                />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.connections.template}
+            element={
+              <LazyRoute>
+                <EditSecretsModal
+                  Heading="h1"
+                  closeHref={currentWorkspaceRoute.$}
+                  currentWorkspace={currentWorkspace}
                 />
               </LazyRoute>
             }
@@ -642,4 +583,5 @@ const Workspace: FC = () => {
     </>
   );
 };
+
 export default Workspace;

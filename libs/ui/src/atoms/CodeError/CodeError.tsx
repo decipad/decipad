@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { BracketError } from '@decipad/computer';
 import { css } from '@emotion/react';
@@ -77,6 +78,7 @@ export const CodeError: FC<CodeErrorProps> = ({
         <span
           css={[iconWrapperStyles, variant === 'smol' && smolStylez]}
           title={message}
+          data-testid="code-line-warning"
         >
           <Warning />
         </span>

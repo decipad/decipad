@@ -1,78 +1,63 @@
-import { BrowserContext, expect, Page, test } from '@playwright/test';
+import { BrowserContext, Page, test } from '@playwright/test';
+import fs from 'fs';
+import path from 'path';
+import { setUp } from '../utils/page/Editor';
 import {
-  getPadName,
-  navigateToNotebook,
-  setUp,
-  waitForEditorToLoad,
-} from '../utils/page/Editor';
-import { createWorkspace, importNotebook, Timeouts } from '../utils/src';
-import notebookSource from '../__fixtures__/gallery/performance-summary-letter.json';
+  checkForErrorsStep,
+  createWorkspace,
+  importNotebook,
+  navigateToNotebookPageStep,
+} from '../utils/src';
 
-test.describe('Loading and snapshot of notebook with charts', () => {
-  test.describe.configure({ mode: 'serial' });
+const matcher = process.env.SELECT_NOTEBOOK || '';
 
-  let notebookId: string;
-  let workspaceId: string;
-  let page: Page;
-  let context: BrowserContext;
-  test.beforeAll(async ({ browser }) => {
-    page = await browser.newPage();
-    context = await page.context();
+const files = fs.readdirSync(
+  path.join(__dirname, '..', '__fixtures__', 'gallery')
+);
+const jsonFiles = files
+  .filter((file) => file.endsWith('.json'))
+  .filter((file) => file.includes(matcher));
 
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: false,
-      }
-    );
-    workspaceId = await createWorkspace(page);
-    notebookId = await importNotebook(
-      workspaceId,
-      Buffer.from(JSON.stringify(notebookSource), 'utf-8').toString('base64'),
-      page
-    );
+for (const file of jsonFiles) {
+  test.describe(`Check gallery template: ${file}`, () => {
+    test.describe.configure({ mode: 'serial' });
+
+    let workspaceId: string;
+    let page: Page;
+    let context: BrowserContext;
+    test.beforeAll(async ({ browser }) => {
+      page = await browser.newPage();
+      context = await page.context();
+
+      await setUp(
+        { page, context },
+        {
+          createAndNavigateToNewPad: false,
+        }
+      );
+      workspaceId = await createWorkspace(page);
+    });
+
+    test.afterAll(async () => {
+      await page.close();
+    });
+
+    test('check notebook', async () => {
+      const filePath = path.join(
+        __dirname,
+        '..',
+        '__fixtures__',
+        'gallery',
+        file
+      );
+      const fileContent = await fs.promises.readFile(filePath, 'utf8');
+      const notebookId = await importNotebook(
+        workspaceId,
+        Buffer.from(fileContent, 'utf-8').toString('base64'),
+        page
+      );
+      await navigateToNotebookPageStep(page, notebookId, file);
+      await checkForErrorsStep(page, notebookId, file);
+    });
   });
-
-  test.afterAll(async () => {
-    await page.close();
-  });
-
-  test('navigates to notebook and loads it', async () => {
-    await navigateToNotebook(page, notebookId);
-    // some time for the notebook to render
-    await waitForEditorToLoad(page);
-    expect(await getPadName(page)).toBe(
-      '[Template] Performance summary letter'
-    );
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.chartsDelay);
-  });
-
-  test('checks for errors', async () => {
-    // note: This will stop picking up errors if we change the icon of loading
-    const hasMagicErrors = await page.locator(
-      'p span >svg title:has-text("Loading")'
-    );
-
-    // note: This will stop picking up errors if we change the icon of errors
-    const hasCodelineErrors = await page.locator(
-      'output span >svg title:has-text("Warning")'
-    );
-
-    // note: This will stop picking up errors if we change the text of an error block
-    const hasErrorBlock = await page.locator('text=Delete this block');
-
-    const mEC = await hasMagicErrors.count();
-    const cEC = await hasCodelineErrors.count();
-    const bEC = await hasErrorBlock.count();
-
-    // See if it has magic errors
-    expect.soft(mEC, `magic errors`).toBe(0);
-
-    // See if it has errors in calculations
-    expect.soft(cEC, `calculation errors`).toBe(0);
-
-    // See if it has error blocks
-    expect.soft(bEC, `broken blocks`).toBe(0);
-  });
-});
+}

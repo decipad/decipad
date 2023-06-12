@@ -46,6 +46,7 @@ const enhancedTables: (keyof EnhancedDataTables)[] = [
   'fileattachments',
   'externaldatasources',
   'externaldatasourcekeys',
+  'secrets',
 ];
 
 const observedTables: (keyof DataTables)[] = [
@@ -55,7 +56,6 @@ const observedTables: (keyof DataTables)[] = [
   'usertaggedresources',
   'fileattachments',
   'docsyncupdates',
-  'allowlist',
 ];
 
 const versionedTables: (keyof VersionedDataTables)[] = ['docsync'];
@@ -147,6 +147,7 @@ function putReplacer<T extends ConcreteRecord>(
       await retry(() => arc.queues.publish(event), awsRetry, {
         maxTimeout: 5000,
       });
+      debug('tables.%s: published`', event);
     } else {
       debug('tables.%s: NOT publishing event', tableName);
     }
