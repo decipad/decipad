@@ -139,13 +139,12 @@ export const tableOverflowStyles = css({
 });
 
 const tableAddColumnButtonWrapperStyles = css({
-  // width: '32px',
   // this is deliberately coded like this
   // to prevent a unfixable rogue cursor from slate
   // that otherwise would render
   paddingRight: 400,
-  width: '40px',
-  minWidth: '40px',
+  width: '32px',
+  minWidth: '32px',
   paddingLeft: '8px',
   position: 'relative',
   marginLeft: `calc(${scrollRightOffset} *-1)`,

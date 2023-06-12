@@ -69,6 +69,21 @@ const placeholderStyles = css(p16Medium, {
   },
 });
 
+const wrapperStyle = css({ display: 'flex' });
+
+const hideTableBtnStyles = {
+  borderTopRightRadius: '0px',
+  borderBottomRightRadius: '0px',
+  borderRight: 'none',
+  padding: '6px',
+};
+
+const hideFormulasStyles = {
+  borderTopLeftRadius: '0px',
+  borderBottomLeftRadius: '0px',
+  padding: '6px',
+};
+
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
@@ -195,7 +210,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               })}
             </MenuList>
           )}
-          <div css={{ display: 'flex' }}>
+          <div css={wrapperStyle}>
             {showToggleCollapsedButton && setCollapsed ? (
               <Tooltip
                 side="top"
@@ -203,12 +218,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                   <span>
                     <TextAndIconButton
                       text=""
-                      customStyles={{
-                        borderTopRightRadius: '0px',
-                        borderBottomRightRadius: '0px',
-                        borderRight: 'none',
-                        padding: '6px',
-                      }}
+                      customStyles={hideTableBtnStyles}
                       isHidden={isCollapsed}
                       testId="toggle-table-button"
                       onClick={() => setCollapsed(!isCollapsed)}
@@ -228,11 +238,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                   <span>
                     <TextAndIconButton
                       text=""
-                      customStyles={{
-                        borderTopLeftRadius: '0px',
-                        borderBottomLeftRadius: '0px',
-                        padding: '6px',
-                      }}
+                      customStyles={hideFormulasStyles}
                       testId="toggle-formulas-button"
                       isHidden={hideFormulas}
                       onClick={() => setHideFormulas(!hideFormulas)}
