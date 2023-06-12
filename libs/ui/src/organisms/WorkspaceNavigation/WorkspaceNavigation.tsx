@@ -108,14 +108,9 @@ const NavDivider = () => (
   </div>
 );
 
-const STRIPE_PAYMENT_LINK =
-  process.env.NODE_ENV === 'production'
-    ? 'soon'
-    : 'https://buy.stripe.com/test_7sI16U2EX4xcgVO000';
+const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/test_7sI16U2EX4xcgVO000';
 const STRIPE_CUSTOMER_PORTAL_LINK =
-  process.env.NODE_ENV === 'production'
-    ? 'soon'
-    : 'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000';
+  'https://billing.stripe.com/p/login/test_3cseXB8O17p9eMo000';
 
 export const WorkspaceNavigation = ({
   activeWorkspace,
