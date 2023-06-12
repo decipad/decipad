@@ -459,6 +459,7 @@
     "@architect/sandbox": "5.5.0",
     "@architect/utils": "~3.1.9",
     "@architect/asap": "5.0.1",
-    "@architect/functions": "5.2.2"
+    "@architect/functions": "5.2.2",
+    "@viselect/vanilla": "3.1.0"
   }
 }
