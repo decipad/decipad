@@ -207,11 +207,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                         borderTopRightRadius: '0px',
                         borderBottomRightRadius: '0px',
                         borderRight: 'none',
+                        padding: '6px',
                       }}
                       isHidden={isCollapsed}
                       onClick={() => setCollapsed(!isCollapsed)}
                     >
-                      <icons.Eye />
+                      {isCollapsed ? <icons.Hide /> : <icons.Show />}
                     </TextAndIconButton>
                   </span>
                 }
@@ -229,6 +230,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                       customStyles={{
                         borderTopLeftRadius: '0px',
                         borderBottomLeftRadius: '0px',
+                        padding: '6px',
                       }}
                       isHidden={hideFormulas}
                       onClick={() => setHideFormulas(!hideFormulas)}
