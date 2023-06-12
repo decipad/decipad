@@ -498,22 +498,12 @@
     chalk "4.1.2"
     update-notifier-cjs "5.1.6"
 
-"@architect/asap@5.0.1":
+"@architect/asap@5.0.1", "@architect/asap@~5.1.1":
   version "5.0.1"
   resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.1.tgz#473cb12617a0311ea90ff586ccdd211006fd3452"
   integrity sha512-/QI/ffbOCRNZZKwOvRj9iLcO/Wj4Zll/UBy/NCobc2nExzCTmtLpSTNcpIU0wM7vQdFhbjhHm5G7LMtFc8BkkQ==
 
-"@architect/asap@~4.0.0":
-  version "4.0.0"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-4.0.0.tgz#c1eda5708447472ad0c32d4868812508d8197331"
-  integrity sha512-+nsSVPT1+rEJN625UKuX63h3bfJQ/ZyWaeOTwe2dw9Lft0FeNXB/r+SQUw+GZkOQT1KzhHTkMATgPGqQQOhPVw==
-
-"@architect/asap@~5.1.0", "@architect/asap@~5.1.1":
-  version "5.1.1"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.1.1.tgz#e6f48cad399858730bb21904abf82b63993ae827"
-  integrity sha512-62ShtlCh28+a8fBP0pvnxlqhsYbBJW24h/IIwmY0f/yDQuG4qhonbZyYEwdJDQENbi9bCU1m5HQbsiyGU1JKZw==
-
-"@architect/create@4.2.0", "@architect/create@~4.2.0":
+"@architect/create@4.2.0", "@architect/create@~4.1.4", "@architect/create@~4.2.0":
   version "4.2.0"
   resolved "https://registry.yarnpkg.com/@architect/create/-/create-4.2.0.tgz#6e6f4ebef0e60fae9bc9c5ac73e4d8e72539b35d"
   integrity sha512-/zLxKUErZqX4S087CJnXWZVh4z5bNr0SeGJBXkIjP1TYDQyLaiuaB1Wa7xt0j9Zz74OquxMudSnFM67OxqoIEg==
@@ -523,17 +513,6 @@
     chalk "4.1.2"
     lambda-runtimes "~1.1.4"
     minimist "~1.2.8"
-
-"@architect/create@~4.1.4":
-  version "4.1.4"
-  resolved "https://registry.yarnpkg.com/@architect/create/-/create-4.1.4.tgz#a59488404815722ea4bb6ef5e9b50aba74970eaf"
-  integrity sha512-K/OWk7/4GOqVeyOF724uBBbXYD87tLCIaKZIT7GDkoHW3rzcsJ4ng7vbBlNuXvG89x1qnRJT3Zjbq/OEt66UwA==
-  dependencies:
-    "@architect/inventory" "~3.4.0"
-    "@architect/utils" "~3.1.2"
-    chalk "4.1.2"
-    lambda-runtimes "~1.1.3"
-    minimist "~1.2.7"
 
 "@architect/deploy@4.5.1":
   version "4.5.1"
@@ -558,7 +537,7 @@
     zip-dir "~2.0.0"
     zipit "~2.0.0"
 
-"@architect/destroy@3.0.12":
+"@architect/destroy@3.0.12", "@architect/destroy@3.0.7", "@architect/destroy@decipad/destroy":
   version "3.0.12"
   resolved "https://registry.yarnpkg.com/@architect/destroy/-/destroy-3.0.12.tgz#db8b3a8dd70bb100a19f5a72d3bcada08da96765"
   integrity sha512-Hot8avN77ijd38zVaLupVCB1EcsS7WNJMdnY4ds69yx6BDe54Olqur0z57kbkCabZoJ3cbqZGrYyth3cPIzY3Q==
@@ -567,29 +546,6 @@
     "@architect/utils" "~3.1.7"
     aws-sdk "^2.1363.0"
     minimist "~1.2.8"
-    run-parallel "~1.2.0"
-    run-waterfall "~1.1.7"
-
-"@architect/destroy@3.0.7":
-  version "3.0.7"
-  resolved "https://registry.yarnpkg.com/@architect/destroy/-/destroy-3.0.7.tgz#a6df89c6e03eb1167ba6d72f902ee892d2431eb0"
-  integrity sha512-JwtB1LmWS1k7CXWnt2dC/8qYQEuQC4ynRn1pOHp7kt5nfFMzwdDxx8nGqCqVA7rvyDIMrKi63nzoEEKgvwjM5w==
-  dependencies:
-    "@architect/inventory" "~3.3.0"
-    "@architect/utils" "~3.1.2"
-    aws-sdk "2.1055.0"
-    minimist "~1.2.6"
-    run-parallel "~1.2.0"
-    run-waterfall "~1.1.7"
-
-"@architect/destroy@decipad/destroy":
-  version "2.0.1"
-  resolved "https://codeload.github.com/decipad/destroy/tar.gz/0c433c76036add94ea02a7abaec9a82a2f6ada76"
-  dependencies:
-    "@architect/inventory" "~2.0.4"
-    "@architect/utils" "~3.0.2"
-    aws-sdk "2.880.0"
-    lodash.chunk "~4.2.0"
     run-parallel "~1.2.0"
     run-waterfall "~1.1.7"
 
@@ -622,7 +578,7 @@
     run-waterfall "^1.1.7"
     uid-safe "^2.1.5"
 
-"@architect/hydrate@3.2.1", "@architect/hydrate@~3.2.1":
+"@architect/hydrate@3.2.1", "@architect/hydrate@~3.1.10", "@architect/hydrate@~3.2.1":
   version "3.2.1"
   resolved "https://registry.yarnpkg.com/@architect/hydrate/-/hydrate-3.2.1.tgz#563cf8c058d4e494bdebdea1f7456efeb58baece"
   integrity sha512-Bj2aLbMSCmL7Hwo06uzbEDa8RXHXjy0Dyb6eDYt8c3DmSNHM4bk7twD9B7xdz0HlgI9YTSqt2AZwU2I1ZjQpCA==
@@ -638,23 +594,7 @@
     run-series "~1.1.9"
     symlink-or-copy "~1.3.1"
 
-"@architect/hydrate@~3.1.10":
-  version "3.1.12"
-  resolved "https://registry.yarnpkg.com/@architect/hydrate/-/hydrate-3.1.12.tgz#afaf900c54081aeffa36bd013ca9dcfc8e771a92"
-  integrity sha512-5FXrbM8muNIJRlwDaIjxJMzauXD5T28EUjTQA6ScEI0t28zBmkPfGc9VpplV6XEg3y1LXZGBltBSAW4y/XlE/Q==
-  dependencies:
-    "@architect/inventory" "~3.4.2"
-    "@architect/utils" "~3.1.5"
-    acorn-loose "~8.3.0"
-    chalk "4.1.2"
-    cpr "~3.0.1"
-    esquery "~1.5.0"
-    glob "~9.2.1"
-    minimist "~1.2.8"
-    run-series "~1.1.9"
-    symlink-or-copy "~1.3.1"
-
-"@architect/inventory@3.5.3", "@architect/inventory@~3.5.0", "@architect/inventory@~3.5.3":
+"@architect/inventory@3.5.3", "@architect/inventory@~3.3.0", "@architect/inventory@~3.4.0", "@architect/inventory@~3.5.0", "@architect/inventory@~3.5.3":
   version "3.5.3"
   resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.5.3.tgz#7dbdb440b8e348dfabbc3078a133b7d37fcff7da"
   integrity sha512-lHNpzCD39PZAn6n/nSHw3g2GawchWFANqhlIX1kJLiJjIPbG6QXGC5rDfQL6WYyqjsQFHxs95ySx1PXyYEEBJQ==
@@ -662,35 +602,6 @@
     "@architect/asap" "~5.1.1"
     "@architect/parser" "~6.0.2"
     "@architect/utils" "~3.1.7"
-    lambda-runtimes "~1.1.4"
-
-"@architect/inventory@~2.0.4":
-  version "2.0.7"
-  resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-2.0.7.tgz#6539ca3f48655d50b65d7e3b7ab0a36d28e5c8ac"
-  integrity sha512-J0Qkx5xc8dCaNnlu7L/FUmFxXoueXXwFAmExWS6XHQEPQlRaOHkxe0Kxa6pGL558ZggZt3OUQ47KuqFfYdRmOA==
-  dependencies:
-    "@architect/asap" "~4.0.0"
-    "@architect/parser" "~5.0.0"
-    "@architect/utils" "~3.0.2"
-
-"@architect/inventory@~3.3.0":
-  version "3.3.5"
-  resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.3.5.tgz#feb010a7d0faa9824ef23db82cd743fa92dc190a"
-  integrity sha512-yXem61+ymPJ0/EMwlB0EDaq6dPvugCvXhwf9ooiBDug0OHU/f82ODXW3Rji5MYcvzDwDqau9wWsl8laczW2adQ==
-  dependencies:
-    "@architect/asap" "~5.1.0"
-    "@architect/parser" "~6.0.2"
-    "@architect/utils" "~3.1.2"
-    lambda-runtimes "~1.1.3"
-
-"@architect/inventory@~3.4.0", "@architect/inventory@~3.4.2":
-  version "3.4.3"
-  resolved "https://registry.yarnpkg.com/@architect/inventory/-/inventory-3.4.3.tgz#e3298b7072fbaddf8a566cf9fc0df7532a542a1b"
-  integrity sha512-2/dZYsr29t7RceWqWS+tB/RnQ1JvQSM7mG+P/dvjU3kDIg4ULXNW7agNW49yLEi5EaxV58Umn1Yr6WJukGNCJQ==
-  dependencies:
-    "@architect/asap" "~5.1.1"
-    "@architect/parser" "~6.0.2"
-    "@architect/utils" "~3.1.6"
     lambda-runtimes "~1.1.4"
 
 "@architect/logs@4.0.9":
@@ -715,17 +626,12 @@
     "@architect/inventory" "~3.5.0"
     "@architect/utils" "~3.1.7"
 
-"@architect/parser@~5.0.0":
-  version "5.0.2"
-  resolved "https://registry.yarnpkg.com/@architect/parser/-/parser-5.0.2.tgz#bbf93d3cde99769ff205e101b7dc094f087212f1"
-  integrity sha512-3XTuB/HS3GNDXXUQ2BJt7kVOViTGCR2O4hIUEb1l8FxsSmwzgpiR2CAzUA4ZhySxW+1a+Tg88YL2Yyb2kvLmlw==
-
 "@architect/parser@~6.0.2":
   version "6.0.2"
   resolved "https://registry.yarnpkg.com/@architect/parser/-/parser-6.0.2.tgz#f75f667ab1dfc49503f0816fbcacfcecb463b394"
   integrity sha512-VYTOP9MkQG5gTCnrnhHmD7290ozNWTtU7kZ/exGvrHA8VikWTHdbhR2vBHvINoebR/VmFG+r7btYjeN87wxYDA==
 
-"@architect/sandbox@5.5.0":
+"@architect/sandbox@5.5.0", "@architect/sandbox@5.6.8":
   version "5.5.0"
   resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.5.0.tgz#a7e9b616c337680670a0e6a0b640f90e2d4e7d98"
   integrity sha512-i+dXVqJRZeZVJ1yihHbC2xSV0hFCHcbnti8lyLCyB7AJ2odcPBph+ySGZtBQN3pQqA5Q1fLVUPMB3nGLas2pjQ==
@@ -762,58 +668,7 @@
     update-notifier-cjs "~5.1.6"
     ws "~8.12.0"
 
-"@architect/sandbox@5.6.8":
-  version "5.6.8"
-  resolved "https://registry.yarnpkg.com/@architect/sandbox/-/sandbox-5.6.8.tgz#88b7cebdd4ebbd9f7826b1ca20b9c8974ce01f16"
-  integrity sha512-u+UR8mv7Yl9UQdHCSeBHSXTG4njXZMw75QWuj/mVIdsU5IV4i+XCK2akCDuURZK3gJjrnqPD6vWoMDUfRXff2A==
-  dependencies:
-    "@architect/asap" "~5.1.1"
-    "@architect/create" "~4.2.0"
-    "@architect/hydrate" "~3.2.1"
-    "@architect/inventory" "~3.5.0"
-    "@architect/utils" "~3.1.7"
-    "@aws-sdk/client-apigatewaymanagementapi" "^3.316.0"
-    "@aws-sdk/client-dynamodb" "^3.316.0"
-    "@aws-sdk/client-s3" "^3.316.0"
-    "@aws-sdk/client-sns" "^3.316.0"
-    "@aws-sdk/client-sqs" "^3.316.0"
-    "@aws-sdk/client-ssm" "^3.316.0"
-    "@aws-sdk/lib-dynamodb" "^3.316.0"
-    "@begin/hashid" "~1.0.0"
-    aws-sdk "^2.1363.0"
-    chalk "4.1.2"
-    chokidar "~3.5.3"
-    depstatus "~1.1.1"
-    dynalite "~3.2.2"
-    finalhandler "~1.2.0"
-    glob "~10.2.2"
-    http-proxy "~1.18.1"
-    lambda-runtimes "~1.1.4"
-    minimist "~1.2.8"
-    router "~1.3.8"
-    run-parallel "~1.2.0"
-    run-series "~1.1.9"
-    send "~0.18.0"
-    server-destroy "~1.0.1"
-    tmp "~0.2.1"
-    tree-kill "~1.2.2"
-    update-notifier-cjs "~5.1.6"
-    ws "~8.13.0"
-
-"@architect/utils@~3.0.2":
-  version "3.0.4"
-  resolved "https://registry.yarnpkg.com/@architect/utils/-/utils-3.0.4.tgz#e60cde79f5d1650e889088f11a4e69789538006d"
-  integrity sha512-Tmzw9p55n2euNMLUyqcNPy82FLCQ0/3jpZqv5xcZ8erq4w3ssb2Ok5Fclm+56YCioyM4xUiwsGU/uC09+BWgTg==
-  dependencies:
-    chalk "~4.1.2"
-    glob "~7.2.0"
-    path-sort "~0.1.0"
-    restore-cursor "3.1.0"
-    run-series "~1.1.9"
-    run-waterfall "~1.1.7"
-    sha "~3.0.0"
-
-"@architect/utils@~3.1.2", "@architect/utils@~3.1.5", "@architect/utils@~3.1.6", "@architect/utils@~3.1.7", "@architect/utils@~3.1.9":
+"@architect/utils@~3.1.2", "@architect/utils@~3.1.7", "@architect/utils@~3.1.9":
   version "3.1.9"
   resolved "https://registry.yarnpkg.com/@architect/utils/-/utils-3.1.9.tgz#d6fa90ad40a905e4e9f89389f9ee6aa2cef81e54"
   integrity sha512-VSjIM3+JGHqjryrURd3bwBfPhc6K0znljjQOsxEOOUFEdB8XA2cZGS2kpfhIIz3ApovoEfrCvo6y1D8qhqKHNg==
@@ -1103,7 +958,7 @@
     "@aws-sdk/util-utf8-node" "3.188.0"
     tslib "^2.3.1"
 
-"@aws-sdk/client-apigatewaymanagementapi@^3.316.0", "@aws-sdk/client-apigatewaymanagementapi@^3.319.0":
+"@aws-sdk/client-apigatewaymanagementapi@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-apigatewaymanagementapi/-/client-apigatewaymanagementapi-3.348.0.tgz#ff96305e67f751e87f49fe04e8c2017be02f17ed"
   integrity sha512-r+wzkMq0heXJQhOrp4uvG6dbnGfkvhoHh3Is5+1/ID0aSZ+jGiOCP4c/tUK9SvFMjp9Lbe1YofztUPKTGeGjkA==
@@ -1188,7 +1043,7 @@
     tslib "^2.3.1"
     uuid "^8.3.2"
 
-"@aws-sdk/client-dynamodb@^3.316.0", "@aws-sdk/client-dynamodb@^3.319.0":
+"@aws-sdk/client-dynamodb@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-dynamodb/-/client-dynamodb-3.348.0.tgz#81375cbd75f6965608168cdc919ad15c49932d12"
   integrity sha512-c9+aw1BTRq3IKgLZXG2ZDeL7CdjPkKQS2Hu7twdIXanu16rG8MD2GQT88PagLgPih0Jo+DEUnMylZHQOA7FjgQ==
@@ -1292,7 +1147,7 @@
     fast-xml-parser "4.0.11"
     tslib "^2.3.1"
 
-"@aws-sdk/client-s3@^3.316.0", "@aws-sdk/client-s3@^3.319.0":
+"@aws-sdk/client-s3@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-s3/-/client-s3-3.348.0.tgz#0a9bc3a2f2ff20371559856dea74e98cfec61c85"
   integrity sha512-19ShUJL/Kqol4pW2S6axD85oL2JIh91ctUgqPEuu5BzGyEgq5s+HP/DDNzcdsTKl7gfCfaIULf01yWU6RwY1EA==
@@ -1394,7 +1249,7 @@
     fast-xml-parser "4.0.11"
     tslib "^2.3.1"
 
-"@aws-sdk/client-sns@^3.316.0", "@aws-sdk/client-sns@^3.319.0":
+"@aws-sdk/client-sns@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-sns/-/client-sns-3.348.0.tgz#593491fa36324cde4a328e8d3b1f650032952fc9"
   integrity sha512-WIP8zrd50CT1ioGKmIy6AmjKk0ziibS+5Iodx2Je6AKoKF4TYBxF1O19VW/5+c8LwCJX2gsyFro1bJpEqptaPQ==
@@ -1480,7 +1335,7 @@
     fast-xml-parser "4.0.11"
     tslib "^2.3.1"
 
-"@aws-sdk/client-sqs@^3.316.0", "@aws-sdk/client-sqs@^3.319.0":
+"@aws-sdk/client-sqs@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-sqs/-/client-sqs-3.348.0.tgz#138d120a5b5164d0ca802a7a01a929aed7331164"
   integrity sha512-Rglio22q7LpFGcjz3YbdOG+hNEd9Ykuw1aVHA5WQtT5BSxheYPtNv2XQunpvNrXssLZYcQWK4lab450aIfjtFg==
@@ -1567,7 +1422,7 @@
     tslib "^2.3.1"
     uuid "^8.3.2"
 
-"@aws-sdk/client-ssm@^3.316.0", "@aws-sdk/client-ssm@^3.319.0":
+"@aws-sdk/client-ssm@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/client-ssm/-/client-ssm-3.348.0.tgz#bce9f589552f873023bd873553046dfaf50a9d95"
   integrity sha512-zqT7quggsJjOlhxl5D7JDNA9ufi0L9YqyHk3WygMCTjcuaaKLJJP1mVAHm2Ia3LvW3Vj4AdoXt0Tm2LmV0+cSQ==
@@ -2214,7 +2069,7 @@
     "@aws-sdk/util-dynamodb" "3.188.0"
     tslib "^2.3.1"
 
-"@aws-sdk/lib-dynamodb@^3.316.0", "@aws-sdk/lib-dynamodb@^3.319.0":
+"@aws-sdk/lib-dynamodb@^3.319.0":
   version "3.348.0"
   resolved "https://registry.yarnpkg.com/@aws-sdk/lib-dynamodb/-/lib-dynamodb-3.348.0.tgz#d86a38d32685515bbcdcaaba40a69cda5f0d5be4"
   integrity sha512-yQ442dEGeJQjdpeOLxE0GWPK61K5SRLvAAPJmdcPev0eFFGAiZAsg9goktm+W59PAnLTQuKjgeVjpkfkf7APuw==
@@ -15622,21 +15477,6 @@ aws-sdk@2.1377.0:
     uuid "8.0.0"
     xml2js "0.5.0"
 
-aws-sdk@2.880.0:
-  version "2.880.0"
-  resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.880.0.tgz#2198818f3b42bdd387e1898c8aab5fcca2409a36"
-  integrity sha512-/dBk3ejw22ED2edzGfmJB83KXDA4wLIw5Hb+2YMhly+gOWecvevy0tML2+YN/cmxyTy+wT0E0sM7fm1v7kmHtw==
-  dependencies:
-    buffer "4.9.2"
-    events "1.1.1"
-    ieee754 "1.1.13"
-    jmespath "0.15.0"
-    querystring "0.2.0"
-    sax "1.2.1"
-    url "0.10.3"
-    uuid "3.3.2"
-    xml2js "0.4.19"
-
 aws-sdk@^2.1363.0, aws-sdk@^2.1364.0, aws-sdk@^2.814.0, aws-sdk@^2.820.0:
   version "2.1394.0"
   resolved "https://registry.yarnpkg.com/aws-sdk/-/aws-sdk-2.1394.0.tgz#15c91f1f5b2251def7eebe9090c8f65dac0d0a7e"
@@ -16809,7 +16649,7 @@ chainsaw@~0.1.0:
   dependencies:
     traverse ">=0.3.0 <0.4"
 
-chalk@4.1.2, chalk@^4.0.0, chalk@^4.0.2, chalk@^4.1.0, chalk@^4.1.1, chalk@^4.1.2, chalk@~4.1.2:
+chalk@4.1.2, chalk@^4.0.0, chalk@^4.0.2, chalk@^4.1.0, chalk@^4.1.1, chalk@^4.1.2:
   version "4.1.2"
   resolved "https://registry.yarnpkg.com/chalk/-/chalk-4.1.2.tgz#aac4e2b7734a740867aeb16bf02aad556a1e7a01"
   integrity sha512-oKnbhFyRIXpUuez8iBMmyEa4nbj4IOQyuhc/wy9kY7/WVPcwIO9VA668Pu8RkO7+0G76SLROeyw9CpQ061i4mA==
@@ -21468,7 +21308,7 @@ glob@8.0.3:
     minimatch "^5.0.1"
     once "^1.3.0"
 
-glob@^7.0.0, glob@^7.1.1, glob@^7.1.2, glob@^7.1.3, glob@^7.1.4, glob@^7.1.6, glob@~7.2.0:
+glob@^7.0.0, glob@^7.1.1, glob@^7.1.2, glob@^7.1.3, glob@^7.1.4, glob@^7.1.6:
   version "7.2.3"
   resolved "https://registry.yarnpkg.com/glob/-/glob-7.2.3.tgz#b8df0fb802bbfa8e89bd1d938b4e16578ed44f2b"
   integrity sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==
@@ -21511,16 +21351,6 @@ glob@~10.2.2:
     minimatch "^9.0.1"
     minipass "^5.0.0 || ^6.0.2"
     path-scurry "^1.7.0"
-
-glob@~9.2.1:
-  version "9.2.1"
-  resolved "https://registry.yarnpkg.com/glob/-/glob-9.2.1.tgz#f47e34e1119e7d4f93a546e75851ba1f1e68de50"
-  integrity sha512-Pxxgq3W0HyA3XUvSXcFhRSs+43Jsx0ddxcFrbjxNGkL2Ak5BAUBxLqI5G6ADDeCHLfzzXFhe0b1yYcctGmytMA==
-  dependencies:
-    fs.realpath "^1.0.0"
-    minimatch "^7.4.1"
-    minipass "^4.2.4"
-    path-scurry "^1.6.1"
 
 global-dirs@^3.0.0:
   version "3.0.1"
@@ -25202,7 +25032,7 @@ lodash.capitalize@^4.2.1:
   resolved "https://registry.yarnpkg.com/lodash.capitalize/-/lodash.capitalize-4.2.1.tgz#f826c9b4e2a8511d84e3aca29db05e1a4f3b72a9"
   integrity sha512-kZzYOKspf8XVX5AvmQF94gQW0lejFVgb80G85bU4ZWzoJ6C03PQg3coYAUpSTpQWelrZELd3XWgHzw4Ck5kaIw==
 
-lodash.chunk@4.2.0, lodash.chunk@~4.2.0:
+lodash.chunk@4.2.0:
   version "4.2.0"
   resolved "https://registry.yarnpkg.com/lodash.chunk/-/lodash.chunk-4.2.0.tgz#66e5ce1f76ed27b4303d8c6512e8d1216e8106bc"
   integrity sha512-ZzydJKfUHJwHa+hF5X66zLFCBrWn5GeF28OHEr4WVWtNDXlQ/IjWKPBiikqKo2ne0+v6JgCgJ0GzJp8k8bHC7w==
@@ -26509,13 +26339,6 @@ minimatch@^5.0.1:
   version "5.1.6"
   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-5.1.6.tgz#1cfcb8cf5522ea69952cd2af95ae09477f122a96"
   integrity sha512-lKwV/1brpG6mBUFHtb7NUmtABCb2WZZmm2wNiOA5hAb8VdCS4B3dtMWyvcoViccwAW/COERjXLt0zP1zXUN26g==
-  dependencies:
-    brace-expansion "^2.0.1"
-
-minimatch@^7.4.1:
-  version "7.4.6"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-7.4.6.tgz#845d6f254d8f4a5e4fd6baf44d5f10c8448365fb"
-  integrity sha512-sBz8G/YjVniEz6lKPNpKxXwazJe4c19fEfV2GDMX6AjFz+MX9uDWIZW8XreVhkFW3fkIdTv/gxWr/Kks5FFAVw==
   dependencies:
     brace-expansion "^2.0.1"
 
@@ -30974,7 +30797,7 @@ rollup@^2.43.1:
   optionalDependencies:
     fsevents "~2.3.2"
 
-router@~1.3.7, router@~1.3.8:
+router@~1.3.7:
   version "1.3.8"
   resolved "https://registry.yarnpkg.com/router/-/router-1.3.8.tgz#1509614ae1fbc67139a728481c54b057ecfb04bf"
   integrity sha512-461UFH44NtSfIlS83PUg2N7OZo86BC/kB3dY77gJdsODsBhhw7+2uE0tzTINxrY9CahCUVk1VhpWCA5i1yoIEg==
@@ -35798,7 +35621,7 @@ write-file-atomic@^4.0.2:
     imurmurhash "^0.1.4"
     signal-exit "^3.0.7"
 
-ws@8.13.0, ws@^8.0.0, ws@^8.11.0, ws@^8.12.0, ws@^8.13.0, ws@^8.2.3, ws@~8.13.0:
+ws@8.13.0, ws@^8.0.0, ws@^8.11.0, ws@^8.12.0, ws@^8.13.0, ws@^8.2.3:
   version "8.13.0"
   resolved "https://registry.yarnpkg.com/ws/-/ws-8.13.0.tgz#9a9fb92f93cf41512a0735c8f4dd09b8a1211cd0"
   integrity sha512-x9vcZYTrFPC7aSIbj7sRCYo7L/Xb8Iy+pW0ng0wt2vCJv7M9HOMy0UoN3rr+IFC7hb7vXoqS+P9ktyLLLhO+LA==
