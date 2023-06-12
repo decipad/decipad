@@ -11,6 +11,7 @@ import {
   PromptSuggestions,
 } from './components/PromptSuggestions';
 import { CheckboxSelected, Edit } from 'libs/ui/src/icons';
+import { getAnalytics } from '@decipad/client-events';
 
 type ParagraphAIPanelProps = {
   paragraph: string;
@@ -38,6 +39,10 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   );
 
   const handleSubmit = () => {
+    const analytics = getAnalytics();
+    if (analytics) {
+      analytics.track('submit AI paragraph rewrite', { prompt });
+    }
     fetch({ prompt, paragraph });
   };
 
