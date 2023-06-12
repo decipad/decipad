@@ -124,22 +124,26 @@ const BottomNavigationArrow = ({
     }
   };
 
+  const [isHoveredBack, setIsHoveredBack] = useState(false);
+
+  const [isHoveredNext, setIsHoveredNext] = useState(false);
+
   return (
     <>
       <div
         style={{
           position: 'absolute',
-          bottom: '10px',
-          left: '20px',
+          bottom: '8px',
+          left: '18px',
           transform: 'translateY(-50%)',
-          opacity: isFirstLiSelected ? 0.5 : 1,
+          opacity: isFirstLiSelected ? 0.3 : 0.6,
         }}
       >
         <div
           style={{
             minWidth: '32px',
             height: '32px',
-            borderRadius: '4px',
+            borderRadius: '8px',
             backgroundColor: circleColor,
             display: 'flex',
             justifyContent: 'center',
@@ -147,8 +151,11 @@ const BottomNavigationArrow = ({
             color: circleTextColor,
             fontWeight: 'bold',
             cursor: isFirstLiSelected ? 'not-allowed' : 'pointer',
+            opacity: isFirstLiSelected ? 0.3 : isHoveredBack ? 0.8 : 0.6,
           }}
           onClick={handlePreviousClick}
+          onMouseEnter={() => setIsHoveredBack(true)}
+          onMouseLeave={() => setIsHoveredBack(false)}
         >
           &#9664;
         </div>
@@ -156,17 +163,17 @@ const BottomNavigationArrow = ({
       <div
         style={{
           position: 'absolute',
-          bottom: '10px',
+          bottom: '8px',
           left: '55px',
           transform: 'translateY(-50%)',
-          opacity: isLastLiSelected ? 0.5 : 1,
+          opacity: isLastLiSelected ? 0.3 : 0.6,
         }}
       >
         <div
           style={{
             minWidth: '32px',
             height: '32px',
-            borderRadius: '4px',
+            borderRadius: '8px',
             backgroundColor: circleColor,
             display: 'flex',
             justifyContent: 'center',
@@ -174,8 +181,11 @@ const BottomNavigationArrow = ({
             color: circleTextColor,
             fontWeight: 'bold',
             cursor: isLastLiSelected ? 'not-allowed' : 'pointer',
+            opacity: isLastLiSelected ? 0.3 : isHoveredNext ? 0.8 : 0.6,
           }}
           onClick={handleNextClick}
+          onMouseEnter={() => setIsHoveredNext(true)}
+          onMouseLeave={() => setIsHoveredNext(false)}
         >
           &#9654;
         </div>
