@@ -27,7 +27,12 @@ describe('getValue', () => {
     expect(await testGetValue(getValue, l(1), genericIdent('flour')))
       .toMatchInlineSnapshot(`
       NumberValue {
-        "value": DeciNumber(1),
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
       }
     `);
   });

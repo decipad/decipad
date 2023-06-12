@@ -19,9 +19,24 @@ describe('ConcatenatedColumn', () => {
     expect(await materializeOneResult(await (await concatenated).getData()))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
       ]
     `);
 

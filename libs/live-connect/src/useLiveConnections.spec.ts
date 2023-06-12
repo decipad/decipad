@@ -44,23 +44,43 @@ it('can push a new table into the computer', async () => {
         "blockid",
         [
           [
-            DeciNumber(1),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
           ],
           [
-            DeciNumber(2),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
           ],
         ],
       ],
       [
         "blockid--0",
         [
-          DeciNumber(1),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
         ],
       ],
       [
         "blockid--1",
         [
-          DeciNumber(2),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
         ],
       ],
     ]
