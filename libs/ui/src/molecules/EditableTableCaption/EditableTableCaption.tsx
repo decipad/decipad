@@ -210,6 +210,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                         padding: '6px',
                       }}
                       isHidden={isCollapsed}
+                      testId="toggle-table-button"
                       onClick={() => setCollapsed(!isCollapsed)}
                     >
                       {isCollapsed ? <icons.Hide /> : <icons.Show />}
@@ -232,6 +233,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                         borderBottomLeftRadius: '0px',
                         padding: '6px',
                       }}
+                      testId="toggle-formulas-button"
                       isHidden={hideFormulas}
                       onClick={() => setHideFormulas(!hideFormulas)}
                     >

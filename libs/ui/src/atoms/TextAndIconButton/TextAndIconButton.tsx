@@ -28,6 +28,7 @@ type IconButtonProps = {
   readonly notSelectedLook?: boolean;
   readonly customStyles?: CSSObject;
   readonly isHidden?: boolean;
+  readonly testId?: string;
 };
 
 export const TextAndIconButton = ({
@@ -43,6 +44,7 @@ export const TextAndIconButton = ({
   notSelectedLook = false,
   disabled = false,
   customStyles,
+  testId = undefined,
   isHidden = false,
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
@@ -94,6 +96,7 @@ export const TextAndIconButton = ({
       {onClick ? (
         <button
           css={buttonStyles}
+          data-testid={testId}
           onClick={(ev) => {
             if (animateIcon) {
               setAnimated(true);
