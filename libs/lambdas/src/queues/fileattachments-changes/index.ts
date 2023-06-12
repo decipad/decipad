@@ -6,10 +6,7 @@ import {
 import { remove } from '@decipad/services/blobs/attachments';
 import handle from '../handle';
 
-export const handler = handle(
-  attachmentsChangesHandler,
-  'fileattachments-changes'
-);
+export const handler = handle(attachmentsChangesHandler);
 
 async function attachmentsChangesHandler(
   event: TableRecordChanges<FileAttachmentRecord>

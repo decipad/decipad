@@ -22,7 +22,7 @@ const processAllRecords = async (
   );
   for (const result of results) {
     if (result.status === 'rejected') {
-      captureException(result.reason);
+      await captureException(result.reason);
     }
   }
 };

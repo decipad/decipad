@@ -20,7 +20,7 @@ type ParsedPermission = {
   secret?: ID;
 };
 
-export const handler = handle(permissionsChangesHandler, 'permissions-changes');
+export const handler = handle(permissionsChangesHandler);
 
 async function permissionsChangesHandler(
   event: TableRecordChanges<PermissionRecord>

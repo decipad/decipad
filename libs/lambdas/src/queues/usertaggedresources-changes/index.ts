@@ -10,10 +10,7 @@ import tables from '@decipad/tables';
 import { notifyOne } from '@decipad/services/pubsub';
 import handle from '../handle';
 
-export const handler = handle(
-  userTaggedResourcesChangesHandler,
-  'usertaggedresources-changes'
-);
+export const handler = handle(userTaggedResourcesChangesHandler);
 
 async function userTaggedResourcesChangesHandler(
   event: TableRecordChanges<UserTaggedResourceRecord>
