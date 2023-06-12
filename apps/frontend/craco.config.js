@@ -25,6 +25,7 @@ devServer = {
   ...devServer,
   hot: !e2e,
   liveReload: !e2e,
+  webSocketServer: !e2e,
 };
 
 devServer.proxy = {
@@ -37,6 +38,8 @@ devServer.proxy = {
     changeOrigin: true,
   },
 };
+
+console.log('dev server', devServer);
 
 module.exports = {
   webpack: {
