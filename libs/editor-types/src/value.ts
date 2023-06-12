@@ -14,6 +14,7 @@ import {
   ELEMENT_HR,
   ELEMENT_IMAGE,
   ELEMENT_INLINE_NUMBER,
+  ELEMENT_INTEGRATION,
   ELEMENT_LI,
   ELEMENT_LIC,
   ELEMENT_LINK,
@@ -52,6 +53,7 @@ import {
   ELEMENT_STRUCTURED_IN_CHILD,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
+  ELEMENT_JS_BLOCK,
 } from './element-kinds';
 import {
   CaptionElement,
@@ -199,12 +201,19 @@ export interface InlineNumberElement extends BaseElement {
   children: [EmptyText];
 }
 
+//
+// for now just cell, you can add more
+// decorations here
+//
+export type SmartRefDecoration = 'cell';
+
 export interface SmartRefElement extends BaseElement {
   type: typeof ELEMENT_SMART_REF;
   lastSeenVariableName?: string;
   blockId: string;
   /** Identifies the "column" part of the smart ref, if any. */
   columnId: string | null; // dont change, has to do with migration from undefined
+  decoration?: SmartRefDecoration;
   children: [PlainText];
 }
 
@@ -375,4 +384,6 @@ export const topLevelBlockKinds: string[] = [
   ELEMENT_DRAW,
   ELEMENT_DATA_MAPPING,
   ELEMENT_LIVE_QUERY,
+  ELEMENT_JS_BLOCK,
+  ELEMENT_INTEGRATION,
 ];
