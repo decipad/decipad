@@ -144,7 +144,7 @@ const BottomNavigationArrow = ({
             minWidth: '32px',
             height: '32px',
             borderRadius: '8px',
-            backgroundColor: circleColor,
+            backgroundColor: 'black',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -174,7 +174,7 @@ const BottomNavigationArrow = ({
             minWidth: '32px',
             height: '32px',
             borderRadius: '8px',
-            backgroundColor: circleColor,
+            backgroundColor: 'black',
             display: 'flex',
             justifyContent: 'center',
             alignItems: 'center',
@@ -207,7 +207,7 @@ const DescriptionList = ({
   return (
     <>
       {steps.some((number) => number.description) && (
-        <ol style={{ listStyleType: 'none' }}>
+        <ol style={{ listStyleType: 'none', paddingLeft: '10px' }}>
           {steps.map((number, index) => {
             if (!number.description) {
               return null; // Skip rendering if description is not present

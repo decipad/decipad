@@ -222,7 +222,7 @@ const ImageAnnotation = ({
       </div>
       {caption && <p dangerouslySetInnerHTML={{ __html: caption }} />}
       {numbers.some((number) => number.description) && (
-        <ol style={{ listStyleType: 'none' }}>
+        <ol style={{ listStyleType: 'none', paddingLeft: '10px' }}>
           {numbers.map((number, index) => {
             if (!number.description) {
               return null; // Skip rendering if description is not present

@@ -130,7 +130,7 @@ yPercent: 46.5,
 widthPercent: 8,
 heightPercent: 8,
 value: 2,
-description: `Click the <code>•••</code> button on the right to open up the option menu.`,
+description: `Click the <code>•••</code> button on the right to open up the option's menu.`,
 },
 {
 xPercent: 75,
