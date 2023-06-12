@@ -31,7 +31,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-table').click();
+    await page.getByTestId('menu-item-table').first().click();
 
     await page.getByText('Column1').fill('Name');
     await page.getByText('Column2').fill('Revenue');
@@ -49,7 +49,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-structured-code-line').click();
+    await page.getByTestId('menu-item-structured-code-line').first().click();
     await page.getByTestId('codeline-code').fill('100');
     await page.getByTestId('codeline-varname').dblclick();
     await page.keyboard.press('Backspace');
@@ -115,7 +115,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-structured-code-line').click();
+    await page.getByTestId('menu-item-structured-code-line').first().click();
     await page.getByTestId('codeline-code').last().fill('100');
     await page.getByTestId('codeline-varname').last().dblclick();
     await page.keyboard.press('Backspace');
@@ -125,7 +125,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-table').click();
+    await page.getByTestId('menu-item-table').first().click();
     await page.getByTestId('table-name-input').last();
 
     await page.getByText('Column1').fill('name');
