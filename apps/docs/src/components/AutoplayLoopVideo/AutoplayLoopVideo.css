@@ -58,3 +58,21 @@
   filter: drop-shadow(0px 2px 12px rgba(0, 0, 0, 0.04));
   border: 1px solid #ecf0f6;
 }
+
+.play-stop-button {
+  position: absolute;
+  bottom: 10px;
+  right: 10px;
+  padding: 8px 16px;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  transition: background-color 0.3s;
+}
+
+.play-stop-button:hover {
+  background-color: rgba(0, 0, 0, 0.7);
+}

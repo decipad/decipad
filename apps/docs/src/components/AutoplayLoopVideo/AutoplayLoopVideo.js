@@ -5,6 +5,7 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
   const videoRef = useRef(null);
   const containerRef = useRef(null);
   const [isZoomed, setIsZoomed] = useState(false);
+  const [isPlaying, setIsPlaying] = useState(true); // New state for play/pause
 
   useEffect(() => {
     const videoElement = videoRef.current;
@@ -52,6 +53,18 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
     }
   }, [isZoomed]);
 
+  const handlePlayPause = () => {
+    const videoElement = videoRef.current;
+
+    if (videoElement.paused) {
+      videoElement.play();
+      setIsPlaying(true);
+    } else {
+      videoElement.pause();
+      setIsPlaying(false);
+    }
+  };
+
   return (
     <div
       ref={containerRef}
@@ -64,6 +77,10 @@ const AutoplayLoopVideo = ({ src, playbackSpeed }) => {
         <source src={src} type="video/mp4" />
         Your browser does not support the video tag.
       </video>
+      {/* Play/Stop button */}
+      <button className="play-stop-button" onClick={handlePlayPause}>
+        {isPlaying ? 'Pause' : 'Play'}
+      </button>
     </div>
   );
 };
