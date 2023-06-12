@@ -39,6 +39,7 @@ import { BaseEditor, Editor } from 'slate';
 import { createCodeLine } from '@decipad/editor-utils';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { typeSnapshotSerializer } from '../../../../language/src/testUtils';
+import '../../../../testutils/src/deci-number-snapshot-serializer';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 

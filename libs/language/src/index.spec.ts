@@ -14,6 +14,7 @@ import { buildType as t, InferError, serializeType, Type } from './type';
 import { number } from './type/buildType';
 import { block, c, n, U, u } from './utils';
 import { materializeOneResult } from './utils/materializeOneResult';
+import '../../testutils/src/deci-number-snapshot-serializer';
 
 const makeColumn = ({
   tableName,

@@ -1,4 +1,5 @@
 import { fasterNumber } from './fasterNumber';
+import '../../testutils/src/deci-number-snapshot-serializer';
 
 const numbers = (count: number) =>
   Array.from({ length: count }).map((_, index) => index);

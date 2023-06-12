@@ -7,6 +7,7 @@ import {
   SerializedType,
   serializeType,
 } from './serialization';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const meter: Unit = { unit: 'meter', exp: N(1), multiplier: N(1), known: true };
 const errorCause = InferError.expectedButGot('A', 'B');

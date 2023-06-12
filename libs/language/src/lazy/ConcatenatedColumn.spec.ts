@@ -3,6 +3,7 @@ import { materializeOneResult } from '../utils/materializeOneResult';
 import { FilteredColumn } from '../value';
 import { createConcatenatedColumn } from './ConcatenatedColumn';
 import { jsCol } from './testUtils';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('ConcatenatedColumn', () => {
   const firstHalf = jsCol([1, 2]);

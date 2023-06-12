@@ -10,6 +10,7 @@ import { fromJS } from '../value';
 import { buildType as t, InferError } from '../type';
 import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 let testRealm: Realm;
 let testContext: Context;

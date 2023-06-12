@@ -5,6 +5,7 @@ import handler from 'serve-handler';
 import getPort from 'get-port';
 import { getDefined } from '@decipad/utils';
 import { tryImport } from '.';
+import '../../testutils/src/deci-number-snapshot-serializer';
 
 const timeoutMultiplier = process.env.CI ? 2 : 1;
 

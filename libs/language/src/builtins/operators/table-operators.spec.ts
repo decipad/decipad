@@ -6,6 +6,7 @@ import { tableOperators as operators } from './table-operators';
 import { U } from '../../utils';
 import { Realm, RuntimeError } from '../../interpreter';
 import { materializeOneResult } from '../../utils/materializeOneResult';
+import '../../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('table operators', () => {
   it('concatenates tables', async () => {

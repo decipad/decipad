@@ -1,5 +1,6 @@
 import { runCode } from '..';
 import { typeSnapshotSerializer } from '../testUtils';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 

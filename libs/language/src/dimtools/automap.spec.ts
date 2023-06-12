@@ -9,6 +9,7 @@ import {
 } from './automap';
 import { materializeOneResult } from '../utils/materializeOneResult';
 import { makeContext } from '../infer';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =

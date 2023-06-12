@@ -1,6 +1,7 @@
 import { AST, runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 import { usesRecursion } from './evaluate';
 

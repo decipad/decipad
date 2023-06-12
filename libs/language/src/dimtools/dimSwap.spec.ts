@@ -2,6 +2,7 @@ import { buildType as t } from '..';
 import { materializeOneResult } from '../utils/materializeOneResult';
 import { ColumnLikeValue, fromJS } from '../value';
 import { dimSwapTypes, dimSwapValues } from './dimSwap';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const twoDColumn = t.column(t.column(t.number(), 'X'), 'Y');
 const twoDColumnVal = fromJS([

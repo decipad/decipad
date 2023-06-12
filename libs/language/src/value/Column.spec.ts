@@ -1,5 +1,6 @@
 import { Column, fromJS, slice, sort, unique } from '.';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('column value', () => {
   it('can be constructed from values', async () => {

@@ -8,6 +8,7 @@ import { all } from '@decipad/generator-utils';
 import { Computer } from '../computer/Computer';
 import { getIdentifiedBlocks } from '../testUtils';
 import { unnestTableRows } from './unnestTableRows';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 it('unnests table rows', async () => {
   const explanation = [

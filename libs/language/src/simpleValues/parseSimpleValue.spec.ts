@@ -1,6 +1,7 @@
 import { N } from '@decipad/number';
 import { num } from '../utils';
 import { parseSimpleValue } from './parseSimpleValue';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 it('parses a simple value and its unit', () => {
   expect(parseSimpleValue('')).toMatchInlineSnapshot(`undefined`);

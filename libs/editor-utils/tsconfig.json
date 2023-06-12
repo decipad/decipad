@@ -33,6 +33,9 @@
     },
     {
       "path": "../react-utils"
+    },
+    {
+      "path": "../testutils"
     }
   ]
 }

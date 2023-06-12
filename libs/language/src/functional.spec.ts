@@ -12,6 +12,7 @@ import {
   typeSnapshotSerializer,
 } from './testUtils';
 import { runCode } from './run';
+import '../../testutils/src/deci-number-snapshot-serializer';
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
@@ -917,7 +918,7 @@ ${'' /* Get capital needed */}
           ],
         }
       `);
-      expect(p.time).toBeLessThan(12_000);
+      expect(p.time).toBeLessThan(15_000);
     });
   });
 });

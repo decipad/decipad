@@ -20,6 +20,7 @@ import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 import { ColumnDesc } from './types';
 import { getResultGenerator } from '../utils';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',

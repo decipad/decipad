@@ -29,6 +29,7 @@ import { getDefined, timeout } from '@decipad/utils';
 import { createDataViewPlugin } from './plugins';
 import { useDataView, useDataViewLayoutData } from './hooks';
 import { Column, AggregationKind } from './types';
+import '../../testutils/src/deci-number-snapshot-serializer';
 
 type TestValue = [H1Element, DataViewElement];
 type TestEditor = PlateEditor<TestValue>;

@@ -45,6 +45,9 @@
     },
     {
       "path": "../universal-compare"
+    },
+    {
+      "path": "../testutils"
     }
   ]
 }

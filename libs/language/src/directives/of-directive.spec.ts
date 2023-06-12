@@ -2,6 +2,7 @@ import { N } from '@decipad/number';
 import { l, genericIdent, ne, U, u } from '../utils';
 import { getType, getValue } from './of-directive';
 import { testGetType, testGetValue } from './testUtils';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('getType', () => {
   it('cannot set unit quality on unitless number', async () => {

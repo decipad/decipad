@@ -14,6 +14,7 @@ import {
   implies,
   fail,
 } from '.';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {

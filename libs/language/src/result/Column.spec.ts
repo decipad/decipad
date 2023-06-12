@@ -3,6 +3,7 @@ import { sort, unique, slice } from '@decipad/column';
 import { all } from '@decipad/generator-utils';
 import { Column } from './Column';
 import { compare } from '../compare';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const toN = (n: number) => N(n);
 

@@ -5,6 +5,7 @@ import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 import { makeContext } from '../infer';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const year = u('years');
 

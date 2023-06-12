@@ -10,6 +10,7 @@ import {
 } from './dateOverloads';
 import { U } from '../utils';
 import { materializeOneResult } from '../utils/materializeOneResult';
+import '../../../testutils/src/deci-number-snapshot-serializer';
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);

@@ -6,6 +6,7 @@ import { buildType as t, InferError } from '../../type';
 import { c, col, l, n, U } from '../../utils';
 import { fromJS } from '../../value';
 import { mathOperators, mathOperators as operators } from './math-operators';
+import '../../../../testutils/src/deci-number-snapshot-serializer';
 
 describe('math operators', () => {
   it('max of a list of numbers', async () => {
