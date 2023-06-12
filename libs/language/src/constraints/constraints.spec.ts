@@ -1,5 +1,5 @@
 /* eslint-disable camelcase */
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import {
   or,
   and,
@@ -14,7 +14,8 @@ import {
   implies,
   fail,
 } from '.';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('constraints', () => {
   it('can equal a var to a number', () => {

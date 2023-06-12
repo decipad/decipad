@@ -1,8 +1,9 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { U, u } from '../utils';
 import { Unit } from '../type';
 import { convertBetweenUnits, normalizeUnitName } from '.';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('convert', () => {
   it('throws when from unit is unknown', () => {

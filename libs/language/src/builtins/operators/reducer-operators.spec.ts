@@ -1,9 +1,11 @@
 import { getDefined } from '@decipad/utils';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { fromJS } from '../../value';
 import { buildType as t } from '../../type';
 import { parseFunctor } from '../parseFunctor';
 import { reducerOperators as operators } from './reducer-operators';
-import '../../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const sumif = parseFunctor(getDefined(operators.sumif.functionSignature));
 

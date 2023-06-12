@@ -1,11 +1,12 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { buildType as t } from '../type';
 import { c, col, l, U, u, ne, r, n } from '../utils';
 import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 import { makeContext } from '../infer';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const year = u('years');
 

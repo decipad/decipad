@@ -1,4 +1,4 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import {
   astNode,
   buildType as t,
@@ -20,7 +20,8 @@ import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 import { ColumnDesc } from './types';
 import { getResultGenerator } from '../utils';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',

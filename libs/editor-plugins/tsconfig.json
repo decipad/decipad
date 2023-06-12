@@ -60,9 +60,6 @@
     },
     {
       "path": "../editor-stats"
-    },
-    {
-      "path": "../testutils"
     }
   ]
 }

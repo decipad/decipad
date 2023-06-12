@@ -1,4 +1,4 @@
-import { ONE } from '@decipad/number';
+import { ONE, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { buildType as t } from '../type';
 import { DateValue as IDate, NumberValue } from '../value';
 import { Time, parseUTCDate } from '../date';
@@ -10,7 +10,8 @@ import {
 } from './dateOverloads';
 import { U } from '../utils';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const plus = overloadBuiltin('+', 2, dateOverloads['+']);
 const minus = overloadBuiltin('-', 2, dateOverloads['-']);

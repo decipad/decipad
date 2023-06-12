@@ -1,4 +1,4 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { buildType as t, Unit } from '..';
 import { U } from '../utils';
 import { InferError } from './InferError';
@@ -7,7 +7,8 @@ import {
   SerializedType,
   serializeType,
 } from './serialization';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const meter: Unit = { unit: 'meter', exp: N(1), multiplier: N(1), known: true };
 const errorCause = InferError.expectedButGot('A', 'B');

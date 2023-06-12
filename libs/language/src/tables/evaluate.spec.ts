@@ -1,9 +1,11 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { AST, runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import '../../../testutils/src/deci-number-snapshot-serializer';
 
 import { usesRecursion } from './evaluate';
+
+setupDeciNumberSnapshotSerializer();
 
 it('can find a previous symbol', () => {
   expect(usesRecursion(c('previous', l(1)))).toEqual(true);

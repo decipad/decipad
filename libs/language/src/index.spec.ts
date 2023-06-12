@@ -1,5 +1,5 @@
 // E2e tests
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { produce } from '@decipad/utils';
 import { date, parseUTCDate } from './date';
 import { runCode } from './run';
@@ -14,7 +14,8 @@ import { buildType as t, InferError, serializeType, Type } from './type';
 import { number } from './type/buildType';
 import { block, c, n, U, u } from './utils';
 import { materializeOneResult } from './utils/materializeOneResult';
-import '../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const makeColumn = ({
   tableName,

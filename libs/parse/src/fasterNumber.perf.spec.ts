@@ -1,5 +1,7 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { fasterNumber } from './fasterNumber';
-import '../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const numbers = (count: number) =>
   Array.from({ length: count }).map((_, index) => index);

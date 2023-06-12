@@ -1,5 +1,5 @@
 import { fromNumber } from '.';
-import '../../testutils/src/deci-number-snapshot-serializer';
+import './deci-number-snapshot-serializer';
 
 describe('Deci number', () => {
   it('can be constructed from a fraction-like number', () => {

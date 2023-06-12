@@ -1,7 +1,9 @@
 import { getDefined } from '@decipad/utils';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { parseSimpleValue } from './parseSimpleValue';
 import { simpleValueToString } from './simpleValueToString';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 it('can perform some operations on unitless numbers', () => {
   const num = getDefined(parseSimpleValue('1'));

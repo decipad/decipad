@@ -6,8 +6,10 @@ import {
 } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
 import { BehaviorSubject } from 'rxjs';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { pushResultToComputer } from './useLiveConnection';
-import '../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 it('can push a new table into the computer', async () => {
   // We need a first request for the computer to function

@@ -1,6 +1,8 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { Column, fromJS, slice, sort, unique } from '.';
 import { materializeOneResult } from '../utils/materializeOneResult';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('column value', () => {
   it('can be constructed from values', async () => {

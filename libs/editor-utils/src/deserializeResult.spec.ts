@@ -1,8 +1,10 @@
 import { Unit } from '@decipad/computer';
 import { OneResult } from 'libs/language/src/result';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { deserializeResult } from './deserializeResult';
 // eslint-disable-next-line import/no-relative-packages
-import '../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('deserialize result', () => {
   it('works for numbers and units', () => {

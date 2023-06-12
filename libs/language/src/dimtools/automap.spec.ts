@@ -1,4 +1,8 @@
-import DeciNumber, { N, ZERO } from '@decipad/number';
+import DeciNumber, {
+  N,
+  ZERO,
+  setupDeciNumberSnapshotSerializer,
+} from '@decipad/number';
 import * as Values from '../value';
 import { Type, buildType as t } from '../type';
 import {
@@ -9,7 +13,8 @@ import {
 } from './automap';
 import { materializeOneResult } from '../utils/materializeOneResult';
 import { makeContext } from '../infer';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 // needed because JSON.stringify(BigInt) does not work
 (BigInt.prototype as unknown as { toJSON: () => string }).toJSON =

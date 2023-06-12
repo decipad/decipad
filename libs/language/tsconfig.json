@@ -17,9 +17,6 @@
     },
     {
       "path": "../generator-utils"
-    },
-    {
-      "path": "../testutils"
     }
   ]
 }

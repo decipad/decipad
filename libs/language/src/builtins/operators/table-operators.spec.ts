@@ -1,12 +1,13 @@
 import { makeContext } from '@decipad/language';
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { Column, Table, DateValue, fromJS } from '../../value';
 import { buildType as t, Type } from '../../type';
 import { tableOperators as operators } from './table-operators';
 import { U } from '../../utils';
 import { Realm, RuntimeError } from '../../interpreter';
 import { materializeOneResult } from '../../utils/materializeOneResult';
-import '../../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('table operators', () => {
   it('concatenates tables', async () => {

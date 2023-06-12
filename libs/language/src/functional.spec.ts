@@ -1,4 +1,4 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import ptime from 'p-time';
 import { u, U } from './utils';
 import { buildType as t } from './type';
@@ -12,7 +12,8 @@ import {
   typeSnapshotSerializer,
 } from './testUtils';
 import { runCode } from './run';
-import '../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 

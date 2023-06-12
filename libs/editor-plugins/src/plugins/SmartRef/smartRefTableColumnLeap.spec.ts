@@ -37,9 +37,11 @@ import {
 import { timeout } from '@decipad/utils';
 import { BaseEditor, Editor } from 'slate';
 import { createCodeLine } from '@decipad/editor-utils';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { createSmartRefPlugin } from './createSmartRefPlugin';
 import { typeSnapshotSerializer } from '../../../../language/src/testUtils';
-import '../../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 

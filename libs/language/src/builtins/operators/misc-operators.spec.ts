@@ -1,10 +1,12 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { parseUTCDate } from '../../date';
 import { runCode } from '../../run';
 import { fromJS, DateValue as LanguageDate, Range } from '../../value';
 import { miscOperators as operators } from './misc-operators';
 import { typeSnapshotSerializer } from '../../testUtils';
 import { buildType as t } from '../../type';
-import '../../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 

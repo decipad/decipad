@@ -1,9 +1,10 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { sort, unique, slice } from '@decipad/column';
 import { all } from '@decipad/generator-utils';
 import { Column } from './Column';
 import { compare } from '../compare';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const toN = (n: number) => N(n);
 

@@ -8,8 +8,10 @@ import {
 import { Computer } from '@decipad/computer';
 import { timeout } from '@decipad/utils';
 import { insertNodes, removeNodes } from '@udecode/plate';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { withUpdateComputerOverride } from './withUpdateComputerOverride';
-import '../../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('withUpdateComputerOverride', () => {
   let editor: MyEditor;

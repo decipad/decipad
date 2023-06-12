@@ -1,7 +1,9 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { materialize } from './materialize';
 import { createSwappedDimensions } from './SwappedDimensions';
 import { jsCol } from './testUtils';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 const multiDimX = jsCol([1n, 2n, 3n]);
 

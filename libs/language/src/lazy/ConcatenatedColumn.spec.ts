@@ -1,9 +1,11 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { getLabelIndex } from '../dimtools';
 import { materializeOneResult } from '../utils/materializeOneResult';
 import { FilteredColumn } from '../value';
 import { createConcatenatedColumn } from './ConcatenatedColumn';
 import { jsCol } from './testUtils';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 describe('ConcatenatedColumn', () => {
   const firstHalf = jsCol([1, 2]);

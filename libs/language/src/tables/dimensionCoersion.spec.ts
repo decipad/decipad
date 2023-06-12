@@ -1,6 +1,8 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { runCode } from '..';
 import { typeSnapshotSerializer } from '../testUtils';
-import '../../../testutils/src/deci-number-snapshot-serializer';
+
+setupDeciNumberSnapshotSerializer();
 
 expect.addSnapshotSerializer(typeSnapshotSerializer);
 
