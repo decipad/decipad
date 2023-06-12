@@ -248,7 +248,7 @@ export function thirdParty() {
       },
     },
     openai: {
-      apiKey: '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', //env('OPENAI_API_KEY'),
+      apiKey: env('OPENAI_API_KEY'),
     },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
