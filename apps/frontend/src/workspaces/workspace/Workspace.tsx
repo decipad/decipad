@@ -52,10 +52,10 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
-import { isFlagEnabled } from '@decipad/feature-flags';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -389,6 +389,8 @@ const Workspace: FC = () => {
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
           numberOfMembers={currentWorkspace.numberOfMembers}
+          onCreateNotebook={handleCreateNotebook}
+          membersHref={currentWorkspaceRoute.members({}).$}
         />
       )}
       <NotebookList
