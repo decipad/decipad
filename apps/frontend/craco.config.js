@@ -39,8 +39,6 @@ devServer.proxy = {
   },
 };
 
-console.log('dev server', devServer);
-
 module.exports = {
   webpack: {
     configure: configureWebpack,
