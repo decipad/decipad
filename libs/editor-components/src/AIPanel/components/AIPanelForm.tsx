@@ -1,4 +1,4 @@
-import { Button, InputField, cssVar, grey300, setCssVar } from '@decipad/ui';
+import { Button, InputField, cssVar, setCssVar } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Send } from 'libs/ui/src/icons';
 
@@ -8,7 +8,7 @@ const formCss = css({
     display: 'flex',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: grey300.rgb,
+    borderColor: cssVar('aiPanelBorderColor'),
     borderRadius: 8,
     borderStyle: 'solid',
   },
@@ -17,7 +17,15 @@ const formCss = css({
     border: 'none',
   },
   button: {
-    ...setCssVar('currentTextColor', cssVar('aiSendButtonColor')),
+    ...setCssVar('currentTextColor', cssVar('aiSendButtonStrokeColor')),
+    background: cssVar('aiSendButtonBgColor'),
+    '&:disabled': {
+      ...setCssVar(
+        'currentTextColor',
+        cssVar('aiSendButtonDisabledStrokeColor')
+      ),
+      background: 'none',
+    },
     svg: {
       width: 16,
     },
