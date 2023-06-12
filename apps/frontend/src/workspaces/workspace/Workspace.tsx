@@ -10,7 +10,6 @@ import {
   TColorStatus,
   TopbarPlaceholder,
   LoadingLogo,
-  BigAssTopbar,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import sortBy from 'lodash.sortby';
@@ -60,6 +59,9 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
 const Topbar = lazy(loadTopbar);
+const loadBigAssTopbar = () =>
+  import(/* webpackChunkName: "big-ass-topbar" */ './BigAssTopbar');
+const BigAssTopbar = lazy(loadBigAssTopbar);
 const loadSidebar = () => import(/* webpackChunkName: "sidebar" */ './Sidebar');
 const Sidebar = lazy(loadSidebar);
 const loadNotebookList = () =>
@@ -383,7 +385,6 @@ const Workspace: FC = () => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
-      {/* TODO: lazyloading */}
       {showBigAssTopbar && (
         <BigAssTopbar
           name={currentWorkspace.name}
