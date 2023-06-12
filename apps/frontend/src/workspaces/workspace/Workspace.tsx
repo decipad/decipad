@@ -10,6 +10,7 @@ import {
   TColorStatus,
   TopbarPlaceholder,
   LoadingLogo,
+  BigAssTopbar,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import sortBy from 'lodash.sortby';
@@ -54,6 +55,7 @@ import {
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
@@ -295,6 +297,8 @@ const Workspace: FC = () => {
     ]
   );
 
+  const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
+
   if (fetching) {
     return <LoadingLogo />;
   }
@@ -364,7 +368,7 @@ const Workspace: FC = () => {
     </Frame>
   );
 
-  const topBarWrapper = (
+  const topBarWrapper = showBigAssTopbar ? null : (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
         onCreateNotebook={handleCreateNotebook}
@@ -379,6 +383,14 @@ const Workspace: FC = () => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
+      {/* TODO: lazyloading */}
+      {showBigAssTopbar && (
+        <BigAssTopbar
+          name={currentWorkspace.name}
+          isPremium={!!currentWorkspace.isPremium}
+          numberOfMembers={currentWorkspace.numberOfMembers}
+        />
+      )}
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
@@ -462,7 +474,7 @@ const Workspace: FC = () => {
           })
         }
         onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed}
+        showCTA={!ctaDismissed && !showBigAssTopbar}
         onPointerEnter={loadNotebooks}
       />
     </Frame>
