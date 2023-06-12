@@ -10,7 +10,7 @@ on:
 
 jobs:
   build:
-    timeout-minutes: 35
+    timeout-minutes: 45
     runs-on: buildjet-4vcpu-ubuntu-2204
 
     strategy:
