@@ -73,15 +73,9 @@ export const CodeEditor: FC<CodeEditorProps> = ({
     }
   }, [info, info.status, setLog]);
 
-  useEffect(() => {
-    if (info.status === 'secret') {
-      handleAddSecret(info.id);
-    }
-  }, [info, info.status]);
+  const editor = useRef<HTMLDivElement | null>(null);
 
-  const editor = useRef();
-
-  const { setContainer } = useCodeMirror({
+  const { setContainer, view } = useCodeMirror({
     container: editor.current,
     value: isE2E ? '' : code,
     extensions: [javascript()],
@@ -98,6 +92,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
           highlightActiveLine: false,
         },
   });
+
   useEffect(() => {
     if (editor.current) {
       setContainer(editor.current);
@@ -106,11 +101,11 @@ export const CodeEditor: FC<CodeEditorProps> = ({
 
   const handleAddSecret = useCallback(
     (secretId: string) => {
-      if (!editor.current) return;
+      if (!editor.current || !view) return;
       const secretCode = `this.secret.API_KEY = '${secretId}'`;
-      const { state } = editor.current.view.viewState;
+      const { state } = view;
       const range = state.selection.ranges[0];
-      editor.current.view.dispatch({
+      view.dispatch({
         changes: {
           from: range.from,
           to: range.to,
@@ -119,8 +114,14 @@ export const CodeEditor: FC<CodeEditorProps> = ({
         selection: { anchor: range.from + 1 },
       });
     },
-    [editor.current]
+    [view]
   );
+
+  useEffect(() => {
+    if (info.status === 'secret') {
+      handleAddSecret(info.id);
+    }
+  }, [handleAddSecret, info, info.status]);
 
   return (
     <>
