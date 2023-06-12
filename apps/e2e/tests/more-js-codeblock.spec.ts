@@ -32,7 +32,7 @@ test.describe('More JS codeblock checks', () => {
     await page.getByTestId('paragraph-content').last().fill('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-open-integration').click();
+    await page.getByTestId('menu-item-open-integration').first().click();
     await page.getByTestId('select-integration:Code').click();
 
     // First line of the CodeMirror
