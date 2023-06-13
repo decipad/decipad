@@ -2,7 +2,7 @@
 sidebar_position: 7
 ---
 
-# Number Intervals [WIP]
+# Number Intervals
 
 Decipad has two types of intervals: sequences and ranges.
 
@@ -41,10 +41,6 @@ You can have sequences of dates by specifying the step:
 If you prefer, you can also type a range as `range(start through end)`, or `range(start to end)`.
 :::
 
-Range contains 5.72832
-
-contains keyword
-
 :::note Example
 
 ```deci live
@@ -56,6 +52,14 @@ range(1 .. 10)
 range(5 through 20)
 range(1 to 37)
 ==> range(1 to 37)
+```
+
+You can also use the keyword `contains` to check wether a value is within a range.
+
+```deci live
+Range = range(1 .. 10)
+Range contains 5
+==> true
 ```
 
 :::
