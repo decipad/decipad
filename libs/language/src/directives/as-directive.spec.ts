@@ -65,6 +65,16 @@ describe('getType', () => {
       await testGetType(getType, ne(1, 'month'), ne(1, 'days'))
     ).toMatchObject(t.number(U('days'), undefined, 'month-day-conversion'));
   });
+
+  it.only('converts column to table', async () => {
+    expect(await testGetType(getType, col(1), ne(1, 'table'))).toMatchObject(
+      t.table({
+        indexName: 'Value',
+        columnNames: ['Value'],
+        columnTypes: [t.number(null)],
+      })
+    );
+  });
 });
 
 describe('getValue', () => {

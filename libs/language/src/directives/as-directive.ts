@@ -1,4 +1,4 @@
-import DeciNumber, { N } from '@decipad/number';
+import DeciNumber, { N, ONE } from '@decipad/number';
 import { produce, getDefined } from '@decipad/utils';
 import { evaluate, RuntimeError } from '../interpreter';
 import { automapTypes, automapValues } from '../dimtools';
@@ -16,6 +16,8 @@ import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { DirectiveImpl } from './types';
 import { getIdentifierString, getInstanceof, U } from '../utils';
 import { inferExpression } from '../infer';
+import { isTypeCoercionTarget } from '../type-coercion/isTypeCoercionTarget';
+import { coerceType } from '../type-coercion/coerceType';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   if (exp.type !== 'ref') {
@@ -23,6 +25,25 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   }
   const unit: Unit[] = [parseUnit(getIdentifierString(exp))];
   return !matchUnitArrays(unit, targetUnit);
+}
+
+function singleUnitRef(unit?: Unit): string | undefined {
+  if (!unit || !unit.exp.equals(ONE) || !unit.multiplier.equals(ONE)) {
+    return undefined;
+  }
+  return unit.unit;
+}
+
+function isTypeCoercion(units: Unit[]): boolean {
+  if (units.length !== 1) {
+    return false;
+  }
+  const [unit] = units;
+  const ref = singleUnitRef(unit);
+  if (!ref) {
+    return false;
+  }
+  return isTypeCoercionTarget(ref);
 }
 
 function multiplyUnitMultipliers(units: Unit[] | null | undefined): DeciNumber {
@@ -75,6 +96,11 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
       aliasFor: unit,
     });
   }
+
+  if (unit != null && isTypeCoercion(unit)) {
+    return coerceType(expressionType, getDefined(singleUnitRef(unit[0])));
+  }
+
   const ret = automapTypes(
     ctx,
     [expressionType],
