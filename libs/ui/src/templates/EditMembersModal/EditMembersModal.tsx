@@ -3,11 +3,15 @@ import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
 import { User } from '@decipad/interfaces';
 import { ClosableModal, WorkspaceMembers } from '../../organisms';
+import { EditMembersPaywall } from './EditMembersPaywall.private';
+import { ClosableModalHeader } from '../../molecules';
 
 type EditWorkspaceModalProps = {
   readonly closeHref: string;
   readonly currentWorkspace: DashboardWorkspaceFragment;
-} & Pick<ComponentProps<typeof ClosableModal>, 'Heading'>;
+} & Pick<ComponentProps<typeof ClosableModalHeader>, 'Heading'>;
+
+const STRIPE_PAYMENT_LINK = 'https://buy.stripe.com/test_7sI16U2EX4xcgVO000';
 
 export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
   closeHref,
@@ -32,6 +36,13 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
     ],
     [currentWorkspace]
   );
+
+  if (!currentWorkspace.isPremium) {
+    const paymentLink = `${STRIPE_PAYMENT_LINK}?client_reference_id=${currentWorkspace.id}`;
+    return (
+      <EditMembersPaywall closeHref={closeHref} paymentHref={paymentLink} />
+    );
+  }
 
   return (
     <ClosableModal
