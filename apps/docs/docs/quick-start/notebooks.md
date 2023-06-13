@@ -57,7 +57,7 @@ Card,
               />
              <Card
                 title="Data Integrations"
-                notebook="/docs/quick-start/import-data"
+                notebook="/docs/integrations/basics"
                 description="Quickly import data to analyze and visualize."
               />
             </GridContainer>
