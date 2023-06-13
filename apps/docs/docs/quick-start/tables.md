@@ -109,3 +109,31 @@ Within the same table, it is easy to reference other columns and reuse their val
 Let's continue with the example of a sales table. If you want to calculate the tax per item instead of the tax for all sales, you can add a new formula column and write `SalesData.SalesPrice + tax`. This calculation will determine the tax for each individual item based on its row.
 
 Since you are working within the same table, you can use the compact format that only requires a reference to the column name: `SalesPrice + tax`. Decipad will automatically calculate the tax for each row, considering the values from the respective rows in the table.
+
+## Code Tables (Legacy)
+
+Code tables are an alternative to low-code tables. They only work with **Advanced formula** blocks.
+
+:::tip Syntax
+
+```
+TableName = {
+  Column1 = [Value1, Value2, ...]
+  Column2 = [Value1, Value2, ...]
+  Column2 = [Value1, Value2, ...]
+}
+
+```
+
+:::
+
+:::note Example
+
+```
+MyTable = {
+  A = [1, 2, 3]
+  B = [4, 5, 6]
+}
+```
+
+:::
