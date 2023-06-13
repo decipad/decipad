@@ -128,9 +128,9 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('menu-item-table').first().click();
     await page.getByTestId('table-name-input').last();
 
-    await page.getByText('Column1').fill('name');
+    await page.getByText('Column1').last().fill('name');
     await page.getByText('Column2').fill('RevenueNew');
-    await page.getByText('Column3').fill('total');
+    await page.getByText('Column3').last().fill('total');
 
     await writeInTable(page, 'one', 1, 0, 'Table2');
     await writeInTable(page, 'two', 2, 0, 'Table2');
