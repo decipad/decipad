@@ -3,6 +3,12 @@ name: Deploy PR
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/e2e/**'
 
 jobs:
   deploy:
