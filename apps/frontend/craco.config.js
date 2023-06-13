@@ -21,12 +21,12 @@ if (shouldOpen) {
   };
 }
 
-devServer = {
-  ...devServer,
-  hot: !e2e,
-  liveReload: !e2e,
-  webSocketServer: e2e ? 'ws' : false,
-};
+if (e2e) {
+  devServer = {
+    ...devServer,
+    webSocketServer: false,
+  };
+}
 
 devServer.proxy = {
   '/api': {
