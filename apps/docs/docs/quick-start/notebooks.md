@@ -86,12 +86,12 @@ Card,
 ---
 
 <ImageAnnotation
-src={NewNotebook}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
-numbers={[
+steps={[
 {
+src: NewNotebook,
 xPercent: 80,
 yPercent: 1,
 widthPercent: 17,
@@ -110,13 +110,13 @@ Once you have created a notebook, you can start adding blocks to explore and sho
 ---
 
 <ImageAnnotation
-src={NotebookOptions}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
 navigationButtons
-numbers={[
+steps={[
 {
+src: NotebookOptions,
 xPercent: 28,
 yPercent: 46.5,
 widthPercent: 69,
@@ -125,6 +125,7 @@ value: 1,
 description: `On your workspace, hover a notebook.`,
 },
 {
+src: NotebookOptions,
 xPercent: 89,
 yPercent: 46.5,
 widthPercent: 8,
@@ -133,6 +134,7 @@ value: 2,
 description: `Click the <code>•••</code> button on the right to open up the option's menu.`,
 },
 {
+src: NotebookOptions,
 xPercent: 75,
 yPercent: 54,
 widthPercent: 21,
@@ -141,6 +143,7 @@ value: 3,
 description: `<b>Duplicate Notebook</b>`,
 },
 {
+src: NotebookOptions,
 xPercent: 75,
 yPercent: 58.5,
 widthPercent: 21,
@@ -149,6 +152,7 @@ value: 4,
 description: `<b>Move Notebook</b> to a different workspace.`,
 },
 {
+src: NotebookOptions,
 xPercent: 75,
 yPercent: 63.5,
 widthPercent: 21,
@@ -157,6 +161,7 @@ value: 5,
 description: `<b>Download a Notebook copy</b>. To import a notebook, drag the <code>.zip</code> file into any Decipad workspace.`,
 },
 {
+src: NotebookOptions,
 xPercent: 75,
 yPercent: 68,
 widthPercent: 21,
@@ -165,6 +170,7 @@ value: 6,
 description: `<b>Download Notebook backups</b>. To import a backup, drag the <code>.zip</code> file into any Decipad workspace.`,
 },
 {
+src: NotebookOptions,
 xPercent: 75,
 yPercent: 73,
 widthPercent: 21,
@@ -186,13 +192,13 @@ On Decipad everything is a block, that you can combine to present and analyze yo
 ### Add New Blocks
 
 <ImageAnnotation
-src={AddBlocks}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
 navigationButtons
-numbers={[
+steps={[
 {
+src: AddBlocks,
 xPercent: 16,
 yPercent: 38,
 widthPercent: 17,
@@ -201,6 +207,7 @@ value: "1",
 description: `Click the <code>+</code> button located next to an empty line.<br/> Alternatively, use the keyboard shortcut by typing <code>/</code> on a new empty line.`,
 },
 {
+src: AddBlocks,
 xPercent: 20,
 yPercent: 46.5,
 widthPercent: 30,
@@ -214,12 +221,12 @@ description: `Select the desired block from the menu that appears.`,
 ### Move Blocks
 
 <ImageAnnotation
-src={MoveBlock}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
-numbers={[
+steps={[
 {
+src: MoveBlock,
 xPercent: 16,
 yPercent: 38,
 widthPercent: 60,
@@ -228,6 +235,7 @@ value: 1,
 description: `Hover any block you want to move.`,
 },
 {
+src: MoveBlock,
 xPercent: 18,
 yPercent: 38,
 widthPercent: 6.5,
@@ -236,6 +244,7 @@ value: 2,
 description: `Hold the <code>⸬</code> button that appears on the left of the block.`,
 },
 {
+src: MoveBlock,
 xPercent: 20,
 yPercent: 55,
 widthPercent: 60,
@@ -244,6 +253,7 @@ value: 3,
 description: `Drag the block to the desired position indicated by a blue line.<br/>You can stack side-by-side widgets, paragraphs, callouts, quotes, and images.`,
 },
 {
+src: MoveBlock,
 xPercent: 20,
 yPercent: 55,
 widthPercent: 60,
@@ -257,13 +267,13 @@ description: `Release the <code>⸬</code> button to place the block in its new 
 ### Block Options
 
 <ImageAnnotation
-src={BlockOptions}
 alt="Custom Formula Example"
 isOnlyOnHover
 firstSelectedByDefault
 navigationButtons
-numbers={[
+steps={[
 {
+src:BlockOptions,
 xPercent: 18,
 yPercent: 38,
 widthPercent: 58,
@@ -272,6 +282,7 @@ value: 1,
 description: `Hover any block.`,
 },
 {
+src:BlockOptions,
 xPercent: 18,
 yPercent: 38,
 widthPercent: 6.5,
@@ -280,6 +291,7 @@ value: 2,
 description: `Click the <code>⸬</code> button that appears on the left of the block to open the options menu.`,
 },
 {
+src:BlockOptions,
 xPercent: 5,
 yPercent: 39,
 widthPercent:17,
@@ -288,6 +300,7 @@ value: 3,
 description: `<b>Hide a block</b><br/> Select <code>Hide from reader</code> to hide any block from a published notebook.<br/>The block will fade, and a hidden icon will appear on the left of the block.`,
 },
 {
+src:BlockOptions,
 xPercent: 5,
 yPercent: 43.5,
 widthPercent:17,
@@ -296,6 +309,7 @@ value: 4,
 description: `<b>Duplicate a block</b>`,
 },
 {
+src:BlockOptions,
 xPercent: 5,
 yPercent: 48.5,
 widthPercent:17,
@@ -304,6 +318,7 @@ value: 5,
 description: `<b>Transform a block</b><br/>Select <code>Turn into</code> to transform the type of your block.`,
 },
 {
+src:BlockOptions,
 xPercent: 5,
 yPercent: 55.5,
 widthPercent:17,

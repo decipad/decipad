@@ -2,7 +2,7 @@
 sidebar_position: 3
 ---
 
-import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation2';
+import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
 import NewLookup1Image from './img/NewLookup1.png';
 import NewLookup2Image from './img/NewLookup2.png';
 import NewFilter1Image from './img/NewFilter1.png';
