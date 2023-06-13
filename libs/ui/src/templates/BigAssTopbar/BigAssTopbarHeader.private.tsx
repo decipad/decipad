@@ -30,7 +30,7 @@ export const BigAssTopbarHeader: React.FC<BigAssTopbarHeaderProps> = ({
         <Button type="primaryBrand" onClick={onCreateNotebook}>
           <TextWithIcon>
             <Plus />
-            <span>New notebook</span>
+            <span>New Notebook</span>
           </TextWithIcon>
         </Button>
       </Buttons>
