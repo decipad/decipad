@@ -51,6 +51,10 @@ folder public
 @ws
 
 @tables
+workspacesubscriptions
+  id *String
+  workspace_id String
+
 users
   id *String
   name String
