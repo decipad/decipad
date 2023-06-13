@@ -498,10 +498,10 @@
     chalk "4.1.2"
     update-notifier-cjs "5.1.6"
 
-"@architect/asap@5.0.1", "@architect/asap@~5.1.1":
-  version "5.0.1"
-  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.0.1.tgz#473cb12617a0311ea90ff586ccdd211006fd3452"
-  integrity sha512-/QI/ffbOCRNZZKwOvRj9iLcO/Wj4Zll/UBy/NCobc2nExzCTmtLpSTNcpIU0wM7vQdFhbjhHm5G7LMtFc8BkkQ==
+"@architect/asap@5.1.1", "@architect/asap@~5.1.1":
+  version "5.1.1"
+  resolved "https://registry.yarnpkg.com/@architect/asap/-/asap-5.1.1.tgz#e6f48cad399858730bb21904abf82b63993ae827"
+  integrity sha512-62ShtlCh28+a8fBP0pvnxlqhsYbBJW24h/IIwmY0f/yDQuG4qhonbZyYEwdJDQENbi9bCU1m5HQbsiyGU1JKZw==
 
 "@architect/create@4.2.0", "@architect/create@~4.1.4", "@architect/create@~4.2.0":
   version "4.2.0"
