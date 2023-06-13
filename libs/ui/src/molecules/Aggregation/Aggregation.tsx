@@ -6,6 +6,14 @@ import { AnyElement } from '@decipad/editor-types';
 import { antiwiggle, cssVar, p12Medium, wiggle } from '../../primitives';
 import { CodeResult } from '../../organisms';
 
+const aggregationStyles = css({
+  display: 'block',
+  whiteSpace: 'nowrap',
+  maxWidth: '166px',
+  overflow: 'hidden',
+  textOverflow: 'ellipsis',
+});
+
 const canGrabStyles = css({
   cursor: 'grab',
 
@@ -62,7 +70,7 @@ export const Aggregation: FC<AggregationProps> = ({
   return (
     <output
       draggable
-      css={[canGrabStyles, dragging && grabbingStyles]}
+      css={[aggregationStyles, canGrabStyles, dragging && grabbingStyles]}
       onDragStart={onLocalDragStart}
       onDragEnd={onLocalDragEnd}
       contentEditable={false}
