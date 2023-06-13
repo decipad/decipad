@@ -297,7 +297,7 @@
     "workbox-routing": "^6.5.4",
     "workbox-webpack-plugin": "6.5.4",
     "y-protocols": "1.0.5",
-    "yjs": "13.5.41",
+    "yjs": "13.6.2",
     "zustand": "4.3.1"
   },
   "devDependencies": {
