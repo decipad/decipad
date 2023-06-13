@@ -82,7 +82,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.keyboard.type(' + revenue');
     await page
       .getByTestId('autocomplete-group:Table1')
-      .getByTestId('autocomplete-item:Revenue')
+      .getByTestId('autocomplete-item:RevenueTotal')
       .click();
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
