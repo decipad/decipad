@@ -466,6 +466,7 @@ export interface SecretRecord extends TableRecordBase {
 }
 export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   workspace_id: ID;
+  client_reference_id: string;
 }
 
 export interface SecretInput {

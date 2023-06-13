@@ -54,6 +54,7 @@ folder public
 workspacesubscriptions
   id *String
   workspace_id String
+  client_reference_id String
 
 users
   id *String
