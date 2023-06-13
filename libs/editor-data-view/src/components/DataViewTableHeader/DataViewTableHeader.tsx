@@ -110,7 +110,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
           )}
         </>
       </div>
-      {aggregationType && !groupIsExpanded && (
+      {aggregationType && (!collapsible || !groupIsExpanded) && (
         <div css={groupAggregationWrapper}>
           <GroupAggregation
             tableName={tableName}
