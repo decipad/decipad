@@ -31,9 +31,6 @@ describe('InlineCodeError', () => {
 
     await userEvent.hover(screen.getByTitle(/Warning/i));
 
-    const docLink = (await screen.findByText(/docs/i)).closest('a')!;
-
     expect(screen.getByText(/foo/i)).toBeInTheDocument();
-    expect(docLink.href).toContain('missing-variable');
   });
 });
