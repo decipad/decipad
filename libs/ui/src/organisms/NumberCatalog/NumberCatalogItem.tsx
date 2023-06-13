@@ -48,6 +48,22 @@ export const NumberCatalogItem = ({
     return null;
   }
 
+  const { type } = result.result;
+  const { kind } = type;
+
+  // only display supported types
+  if (
+    !(
+      kind === 'boolean' ||
+      kind === 'date' ||
+      kind === 'number' ||
+      kind === 'string' ||
+      kind === 'table'
+    )
+  ) {
+    return null;
+  }
+
   const asText = formatResultPreview(result.result);
 
   return (

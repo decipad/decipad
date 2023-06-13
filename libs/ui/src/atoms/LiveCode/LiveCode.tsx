@@ -80,7 +80,7 @@ export const LiveCode = ({
     </Tooltip>
   );
   return (
-    <div css={liveCodeWrapperStyles}>
+    <div css={liveCodeWrapperStyles} data-testid="live-code">
       <div css={liveInputStyles}>{children}</div>
       <div css={labelStyles} contentEditable="false">
         <span css={liveIconStyles}>
