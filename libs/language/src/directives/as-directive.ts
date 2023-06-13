@@ -16,8 +16,11 @@ import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { DirectiveImpl } from './types';
 import { getIdentifierString, getInstanceof, U } from '../utils';
 import { inferExpression } from '../infer';
-import { isTypeCoercionTarget } from '../type-coercion/isTypeCoercionTarget';
-import { coerceType } from '../type-coercion/coerceType';
+import {
+  isTypeCoercionTarget,
+  coerceType,
+  coerceValue,
+} from '../type-coercion';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   if (exp.type !== 'ref') {
@@ -175,16 +178,30 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     );
   }
 
+  const targetUnitExpressionType = await (
+    await inferExpression(realm.inferContext, unitsExpression)
+  ).isScalar('number');
+  const { unit: targetUnit } =
+    (targetUnitExpressionType.errorCause == null &&
+      (await targetUnitExpressionType.reducedToLowest())) ||
+    {};
+
+  // type coercions
+  if (targetUnit != null && isTypeCoercion(targetUnit)) {
+    return coerceValue(
+      expressionType,
+      expressionValue,
+      getDefined(singleUnitRef(targetUnit[0]))
+    );
+  }
+
+  const returnExpressionType = realm.getTypeAt(root);
+
   const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
   const targetUnitsData = getInstanceof(
     await targetUnitsEvalResult.getData(),
     DeciNumber,
     `units needs to be a number:`
-  );
-
-  const returnExpressionType = realm.getTypeAt(root);
-  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
-    inlineUnitAliases(returnExpressionType.unit)
   );
 
   const targetUnitsExpressionType = realm.getTypeAt(unitsExpression);
@@ -195,6 +212,9 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     targetUnitsMultiplier
   );
 
+  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
+    inlineUnitAliases(returnExpressionType.unit)
+  );
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
   return automapValues(

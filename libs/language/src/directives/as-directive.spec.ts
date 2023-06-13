@@ -66,8 +66,9 @@ describe('getType', () => {
     ).toMatchObject(t.number(U('days'), undefined, 'month-day-conversion'));
   });
 
-  it.only('converts column to table', async () => {
-    expect(await testGetType(getType, col(1), ne(1, 'table'))).toMatchObject(
+  it('converts column to table', async () => {
+    const table = await testGetType(getType, col(1), ne(1, 'table'));
+    expect(table).toMatchObject(
       t.table({
         indexName: 'Value',
         columnNames: ['Value'],
@@ -222,6 +223,54 @@ describe('getValue', () => {
         "infinite": false,
         "n": 1n,
         "s": 1n,
+      }
+    `);
+  });
+
+  it('converts column to table', async () => {
+    const table = await testGetValue(getValue, col(1, 2, 3), ne(1, 'table'));
+    expect(table).toMatchInlineSnapshot(`
+      Table {
+        "columnNames": Array [
+          "Value",
+        ],
+        "columns": Array [
+          Column {
+            "_values": Array [
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 1n,
+                  "s": 1n,
+                },
+              },
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 2n,
+                  "s": 1n,
+                },
+              },
+              NumberValue {
+                "value": DeciNumber {
+                  "d": 1n,
+                  "infinite": false,
+                  "n": 3n,
+                  "s": 1n,
+                },
+              },
+            ],
+            "defaultValue": ColumnLikeMixin {
+              "_dimensions": Array [
+                Object {
+                  "dimensionLength": 0,
+                },
+              ],
+            },
+          },
+        ],
       }
     `);
   });
