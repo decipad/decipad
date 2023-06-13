@@ -3,8 +3,23 @@ name: Run Tests
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
   pull_request:
     types: [opened, reopened, synchronize]
+    paths:
+      - '.github/test.yml'
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
+      - 'apps/e2e/**'
 
 jobs:
   build:
