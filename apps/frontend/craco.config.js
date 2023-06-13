@@ -25,7 +25,7 @@ devServer = {
   ...devServer,
   hot: !e2e,
   liveReload: !e2e,
-  webSocketServer: !e2e,
+  webSocketServer: e2e ? 'ws' : false,
 };
 
 devServer.proxy = {
