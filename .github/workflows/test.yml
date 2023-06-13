@@ -3,6 +3,8 @@ name: Run Tests
 on:
   push:
     branches: [main]
+    paths:
+      - '.github/test.yml'
     paths-ignore:
       - '.github/**'
       - '.husky/**'
