@@ -5,7 +5,6 @@ import esbuild from 'esbuild';
 import { join, dirname } from 'path';
 import { exec, spawn } from 'child_process';
 import { promisify } from 'util';
-import { fileURLToPath } from 'url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -90,10 +89,11 @@ async function esBuildOptions(env) {
       'sharp',
       'canvas',
       'jsdom',
+      'better-sqlite3',
+      'sqlite3',
       '@vue/compiler-sfc',
       'mock-aws-s3',
       'nock',
-      'sqlite3',
       'pg-query-stream',
       'mysql2',
       'pg-native',

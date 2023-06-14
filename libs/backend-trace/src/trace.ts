@@ -3,7 +3,8 @@ import {
   Context,
   Handler,
   APIGatewayProxyResultV2,
-  APIGatewayProxyEventV2,
+  APIGatewayProxyEventV2WithRequestContext,
+  APIGatewayEventRequestContextV2,
 } from 'aws-lambda';
 import { boomify } from '@hapi/boom';
 import { monitor as monitorConfig } from '@decipad/config';
@@ -21,7 +22,8 @@ const lastHandlerOptions = {
 };
 
 const handleErrors = <
-  TReq extends APIGatewayProxyEventV2 = APIGatewayProxyEventV2,
+  TReqContext extends APIGatewayEventRequestContextV2 = APIGatewayEventRequestContextV2,
+  TReq extends APIGatewayProxyEventV2WithRequestContext<TReqContext> = APIGatewayProxyEventV2WithRequestContext<TReqContext>,
   TRes extends APIGatewayProxyResultV2 = APIGatewayProxyResultV2
 >(
   handle: Handler<TReq, TRes>
@@ -64,7 +66,8 @@ const handleErrors = <
   );
 
 export const trace = <
-  TReq extends APIGatewayProxyEventV2 = APIGatewayProxyEventV2,
+  TReqContext extends APIGatewayEventRequestContextV2 = APIGatewayEventRequestContextV2,
+  TReq extends APIGatewayProxyEventV2WithRequestContext<TReqContext> = APIGatewayProxyEventV2WithRequestContext<TReqContext>,
   TRes extends APIGatewayProxyResultV2 = APIGatewayProxyResultV2
 >(
   handle: Handler<TReq, TRes>,

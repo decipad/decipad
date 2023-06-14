@@ -10,17 +10,17 @@ import EventEmitter from 'events';
 import { Handler } from 'aws-lambda';
 import { resource } from '@decipad/backend-resources';
 import { docIdFromPath } from '../path';
-import { EventType } from '../../types';
+import { TWSRequestEvent } from '../../types';
 
 EventEmitter.defaultMaxListeners = 1000;
 
 const notebooks = resource('notebook');
 
-export const handler: Handler<EventType> = trace(async (event: EventType) => {
+const handle: APIGatewayProxyHandlerV2 = async (event: TWSRequestEvent) => {
   try {
     const authResult = (await authenticate(event)).filter(isValidAuthResult);
 
-    const connId = event.requestContext.connectionId;
+    const connId = getDefined(event.requestContext.connectionId);
     const qs = getDefined(event.queryStringParameters);
     const docId = docIdFromPath(qs.doc || '');
     if (!docId) {
@@ -31,7 +31,7 @@ export const handler: Handler<EventType> = trace(async (event: EventType) => {
       throw new Error(`Invalid protocol version ${protocol}`);
     }
     const resources = await notebooks.getResourceIds(docId);
-    const versionName = qs.version;
+    const versionName = qs.version ?? '';
     await onConnect({
       connId,
       resources,
@@ -48,7 +48,7 @@ export const handler: Handler<EventType> = trace(async (event: EventType) => {
       statusCode: 200,
       headers: wsProtocol
         ? {
-            'Sec-WebSocket-Protocol': wsProtocol,
+            'Sec-WebSocket-Protocol': getDefined(wsProtocol),
           }
         : undefined,
     };
@@ -62,4 +62,6 @@ export const handler: Handler<EventType> = trace(async (event: EventType) => {
       statusCode: e.output.statusCode,
     };
   }
-});
+};
+
+export const handler: APIGatewayProxyHandlerV2 = trace(handle);
