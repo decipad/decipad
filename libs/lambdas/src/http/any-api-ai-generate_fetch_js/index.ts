@@ -48,7 +48,9 @@ ${exampleRes}
 
 JavaScript:
 \`\`\`
-// fetch from ${url}, return data, ${prompt ? `, ${prompt}` : ``}
+// fetch from ${url}, return an array of objects of the form { property_name: value }[], ${
+    prompt ? `, ${prompt}` : ``
+  }
 const fetchFn = async () => {
   `; // Indenting here should force prompt completion to indent code so we can use `\n}` as a terminator
 };
