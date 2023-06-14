@@ -2,6 +2,7 @@ import {
   BlockLengthSynchronizationProvider,
   NumberCatalog,
   TeleportEditor,
+  UploadFile,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
@@ -139,6 +140,7 @@ export const Editor = (props: EditorProps) => {
                   }}
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
+                  <UploadFile />
                   <Integrations
                     workspaceId={workspaceId}
                     notebookId={notebookId}
