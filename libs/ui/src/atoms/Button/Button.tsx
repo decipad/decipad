@@ -17,6 +17,10 @@ import {
   setCssVar,
   transparency,
   white,
+  yellow200,
+  yellow400,
+  yellow500,
+  yellow900,
 } from '../../primitives';
 import { Anchor } from '../../utils';
 
@@ -106,6 +110,19 @@ const typeStyles: Record<
       ...setCssVar('currentTextColor', white.rgb),
     },
   },
+  yellow: {
+    enabled: {
+      backgroundColor: yellow500.rgb,
+      ...setCssVar('currentTextColor', yellow900.rgb),
+      ':hover, :focus': {
+        backgroundColor: yellow400.rgb,
+      },
+    },
+    disabled: {
+      backgroundColor: yellow200.rgb,
+      ...setCssVar('currentTextColor', yellow900.rgb),
+    },
+  },
   text: {
     enabled: {
       ...setCssVar('currentTextColor', offBlack.rgb),
@@ -167,6 +184,7 @@ type ButtonProps = {
     | 'primaryBrand'
     | 'secondary'
     | 'danger'
+    | 'yellow'
     | 'text'
     | 'darkDanger'
     | 'darkWarning'

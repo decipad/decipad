@@ -1,7 +1,8 @@
 import styled from '@emotion/styled';
 import { ClosableModal } from '../../organisms';
-import { cssVar, p14Bold, p14Regular, p24Medium } from '../../primitives';
+import { cssVar, p14Bold, p14Regular, p32Medium } from '../../primitives';
 import { Button } from '../../atoms';
+import { EditMembersDecoration } from './EditMembersDecoration.private';
 
 type EditMembersPaywallProps = {
   closeHref: string;
@@ -14,70 +15,76 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
 }) => {
   return (
     <ClosableModal noHeader closeAction={closeHref}>
-      <Centered>
+      <ModalContent>
         <Section>
           <Heading>Upgrade to Pro</Heading>
           <Paragraph>$15 per seat per month</Paragraph>
         </Section>
 
-        <Section>
-          <SubHeading>Modeling Features</SubHeading>
-          <List>
-            <li>Natural language formulas</li>
-            <li>Tables & Pivot Tables</li>
-            <li>Widgets, Charts and Data Visualizations</li>
-            <li>Unit Conversions</li>
-            <li>Dimensions</li>
-          </List>
-        </Section>
+        <DeciDecoration children={<EditMembersDecoration />} />
 
-        <Section>
-          <SubHeading>Data Integrations</SubHeading>
-          <List>
-            <li>CSV Uploads: up to 300k cells</li>
-            <li>Media Uploads: Unlimited</li>
-            <li>Live Connections: 500 queries / month</li>
-          </List>
-        </Section>
+        <FeaturesCard>
+          <Section>
+            <SubHeading>Modeling Features</SubHeading>
+            <List>
+              <li>Natural language formulas</li>
+              <li>Tables & Pivot Tables</li>
+              <li>Widgets, Charts and Data Visualizations</li>
+              <li>Unit Conversions</li>
+              <li>Dimensions</li>
+            </List>
+          </Section>
 
-        <Section>
-          <SubHeading>Collaboration</SubHeading>
-          <List>
-            <li>Everything in Starter</li>
-            <li>Shared Workspace: Unlimited seats</li>
-            <li>Guest Collaborators: 10x per notebook</li>
-          </List>
-        </Section>
+          <Section>
+            <SubHeading>Data Integrations</SubHeading>
+            <List>
+              <li>CSV Uploads: up to 300k cells</li>
+              <li>Media Uploads: Unlimited</li>
+              <li>Live Connections: 500 queries / month</li>
+            </List>
+          </Section>
 
-        <Button type="primary" href={paymentHref}>
+          <Section>
+            <SubHeading>Collaboration</SubHeading>
+            <List>
+              <li>Everything in Starter</li>
+              <li>Shared Workspace: Unlimited seats</li>
+              <li>Guest Collaborators: 10x per notebook</li>
+            </List>
+          </Section>
+        </FeaturesCard>
+
+        <Button type="yellow" href={paymentHref}>
           Upgrade to Pro
         </Button>
-      </Centered>
+      </ModalContent>
     </ClosableModal>
   );
 };
 
-const Centered = styled.div({
+const ModalContent = styled.div({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
   flexDirection: 'column',
   gap: '16px',
+  padding: '8px 40px',
+});
 
-  '> *': {
-    width: '16.5rem',
-  },
+const FeaturesCard = styled.div({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  padding: '16px 24px',
+  border: `1px solid ${cssVar('borderColor')}`,
+  borderRadius: '8px',
 });
 
 const Section = styled.div({
   display: 'flex',
-  alignItems: 'center',
-  justifyContent: 'center',
   flexDirection: 'column',
   gap: '4px',
 });
 
-const Heading = styled.h3(p24Medium, {
+const Heading = styled.h3(p32Medium, {
   letterSpacing: '-0.03em',
   color: cssVar('spoilerColor'),
 });
@@ -96,6 +103,15 @@ const List = styled.ul(p14Regular, {
   listStyle: 'inside',
 
   '> li::marker': {
-    content: '"• "',
+    content: '""',
   },
+});
+
+const DeciDecoration = styled.div({
+  position: 'absolute',
+  top: '24px',
+  right: '24px',
+  height: '24px',
+  width: '24px',
+  pointerEvents: 'none',
 });
