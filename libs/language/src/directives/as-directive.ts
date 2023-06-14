@@ -101,7 +101,7 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
   }
 
   if (unit != null && isTypeCoercion(unit)) {
-    return coerceType(expressionType, getDefined(singleUnitRef(unit[0])));
+    return coerceType(ctx, expressionType, getDefined(singleUnitRef(unit[0])));
   }
 
   const ret = automapTypes(
@@ -189,6 +189,7 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
   // type coercions
   if (targetUnit != null && isTypeCoercion(targetUnit)) {
     return coerceValue(
+      realm,
       expressionType,
       expressionValue,
       getDefined(singleUnitRef(targetUnit[0]))
