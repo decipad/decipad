@@ -92,7 +92,7 @@ jobs:
           REACT_APP_INTERCOM_APP_ID: '${{secrets.INTERCOM_APP_ID}}'
           INTERCOM_SECRET_ID: '${{secrets.DEV_INTERCOM_SECRET_ID}}'
           STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
-          STRIPE_WEBHOOKS_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
+          STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"

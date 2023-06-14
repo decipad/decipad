@@ -40,6 +40,7 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     throw Boom.methodNotAllowed('Webhook error: subscription already exists');
   }
 
+  // update Stripe subscription
   data.workspacesubscriptions.put({
     id: subscriptionId,
     workspace_id: workspace?.id || '',
@@ -48,6 +49,14 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     payment_status,
     email: customer_details?.email || '',
   });
+
+  // update membership plan (premium vs free)
+  if (payment_status === 'paid') {
+    data.workspaces.put({
+      ...workspace,
+      isPremium: true,
+    });
+  }
 
   return {
     statusCode: 200,
