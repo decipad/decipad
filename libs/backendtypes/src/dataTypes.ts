@@ -1,6 +1,6 @@
+import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
-import type { PromiseOrType } from '@decipad/utils';
 
 /* Basic */
 
@@ -206,7 +206,6 @@ export type ExternalDataSourceProvider =
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite'
   | 'postgresql'
   | 'mysql'
   | 'mssql'
@@ -465,6 +464,10 @@ export interface SecretRecord extends TableRecordBase {
   workspace_id: ID;
   secret: string;
 }
+export interface WorkspaceSubscriptionRecord extends TableRecordBase {
+  workspace_id: ID;
+  client_reference_id: string;
+}
 
 export interface SecretInput {
   name: string;
@@ -552,6 +555,7 @@ export interface EnhancedDataTables {
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
+  workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -592,7 +596,8 @@ export type ConcreteRecord =
   | DocSyncUpdateRecord
   | DocSyncSnapshotRecord
   | LogRecord
-  | SecretRecord;
+  | SecretRecord
+  | WorkspaceSubscriptionRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
