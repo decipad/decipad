@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Button, ErrorMessage, Spinner, cssVar, p16Regular } from '@decipad/ui';
+import { Button, ErrorMessage, cssVar, p16Regular } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { RemoteData } from '../hooks';
 
@@ -16,19 +16,21 @@ const buttonContainerCss = css({
   gridGap: 8,
   button: {
     flex: 'none',
-    background: cssVar('highlightColor'),
+    color: cssVar('aiInsertButtonColor'),
+    background: cssVar('aiInsertButtonBgColor'),
+    radius: 4,
   },
 });
 
 type AIPanelSuggestionProps = {
   completionRd: RemoteData<{ completion: string }>;
-  useSuggestion: (s: string) => void;
+  makeUseOfSuggestion: (s: string) => void;
   regenerate?: () => void;
 };
 
 export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
   completionRd,
-  useSuggestion,
+  makeUseOfSuggestion,
   regenerate,
 }) => {
   switch (completionRd.status) {
@@ -39,11 +41,11 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
           <div css={buttonContainerCss}>
             <Button
               onClick={() => {
-                useSuggestion(completionRd.result.completion);
+                makeUseOfSuggestion(completionRd.result.completion);
               }}
               size="extraExtraSlim"
             >
-              Use this
+              Insert
             </Button>
             {regenerate && (
               <Button size="extraExtraSlim" onClick={regenerate}>
@@ -57,9 +59,7 @@ export const AIPanelSuggestion: FC<AIPanelSuggestionProps> = ({
     case 'error': {
       return <ErrorMessage error={completionRd.error} />;
     }
-    case 'loading': {
-      return <Spinner />;
-    }
+    case 'loading':
     case 'not asked': {
       return null;
     }
