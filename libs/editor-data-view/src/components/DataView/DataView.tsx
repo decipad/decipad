@@ -1,24 +1,24 @@
-import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { DraggableBlock } from '@decipad/editor-components';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_DATA_VIEW,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
-import { usePathMutatorCallback, useNodePath } from '@decipad/editor-hooks';
+import { useEditorStylesContext } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
-  UserIconKey,
-  DataView as UIDataView,
   DataViewMenu,
+  DataView as UIDataView,
+  UserIconKey,
   VoidBlock,
 } from '@decipad/ui';
-import { useEditorStylesContext } from '@decipad/react-contexts';
-import { DataViewData } from '../DataViewData';
-import { useDataView } from '../../hooks';
+import { ReactNode, useCallback, useMemo, useState } from 'react';
 import { WIDE_MIN_COL_COUNT } from '../../constants';
+import { useDataView } from '../../hooks';
 import { DataViewColumnHeader } from '../DataViewColumnHeader';
+import { DataViewData } from '../DataViewData';
 
 export const DataView: PlateComponent<{ variableName: string }> = ({
   attributes,
@@ -58,7 +58,6 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
     editor,
     element,
   });
-
   const wideTable = (sortedColumns?.length || 0) >= WIDE_MIN_COL_COUNT;
 
   const { color: defaultColor } = useEditorStylesContext();
@@ -100,14 +99,14 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
         onChangeVariableName={onVariableNameChange}
         onChangeIcon={saveIcon}
         onChangeColor={saveColor}
-        icon={(element.icon ?? 'Table') as UserIconKey}
+        icon={(element.icon ?? 'TableSmall') as UserIconKey}
         color={(element.color ?? defaultColor) as AvailableSwatchColor}
         onRotated={saveRotated}
         rotate={rotate}
         alternateRotation={element.alternateRotation ?? false}
         onChangeAlternateRotation={saveAlternateRotation}
         data={
-          (sortedColumns && tableName && (
+          sortedColumns && tableName ? (
             <DataViewData
               tableName={tableName}
               columns={sortedColumns}
@@ -119,8 +118,7 @@ export const DataView: PlateComponent<{ variableName: string }> = ({
               headers={headers}
               alternateRotation={element.alternateRotation ?? false}
             />
-          )) ||
-          null
+          ) : null
         }
       >
         {children}

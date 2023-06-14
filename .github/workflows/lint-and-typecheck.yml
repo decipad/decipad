@@ -8,8 +8,8 @@ on:
 
 jobs:
   build:
-    timeout-minutes: 15
-    runs-on: buildjet-2vcpu-ubuntu-2204
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
     concurrency:
       group: lint-typecheck-${{ github.head_ref }}
       cancel-in-progress: true
@@ -35,9 +35,6 @@ jobs:
         env:
           PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: 'true'
         run: yarn install --ignore-engines
-
-      - name: Nx workspace lint
-        run: npx nx workspace-lint
 
       - name: Lint
         run: npx nx run-many --target=lint --all --parallel=2 --skip-nx-cache

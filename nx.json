@@ -5,7 +5,7 @@
   "npmScope": "decipad",
   "tasksRunnerOptions": {
     "default": {
-      "runner": "@nrwl/nx-cloud",
+      "runner": "nx-cloud",
       "options": {
         "cacheableOperations": [
           "build",
@@ -13,7 +13,8 @@
           "test",
           "e2e",
           "build-storybook",
-          "deploy"
+          "deploy",
+          "depcheck"
         ],
         "runtimeCacheInputs": [
           "node -v",
@@ -49,7 +50,8 @@
           "echo DECI_GOOGLESHEETS_CLIENT_SECRET=$DECI_GOOGLESHEETS_CLIENT_SECRET",
           "echo DISCORD_PUBLIC_KEY=$DISCORD_PUBLIC_KEY",
           "echo DISCORD_APP_ID=$DISCORD_APP_ID",
-          "echo ARC_STATIC_SPA=$ARC_STATIC_SPA"
+          "echo ARC_STATIC_SPA=$ARC_STATIC_SPA",
+          "echo OPENAI_API_KEY=$OPENAI_API_KEY"
         ],
         "parallel": 3
       }
@@ -58,18 +60,31 @@
   "defaultProject": "frontend",
   "targetDefaults": {
     "lint": {
-      "inputs": ["default"]
+      "inputs": [
+        "default"
+      ]
     },
     "build": {
-      "inputs": ["production", "^production"]
+      "inputs": [
+        "production",
+        "^production"
+      ]
     },
     "test": {
-      "inputs": ["default", "^production", "{workspaceRoot}/jest.preset.js"]
+      "inputs": [
+        "default",
+        "^production",
+        "{workspaceRoot}/jest.preset.js"
+      ]
     }
   },
   "$schema": "./node_modules/nx/schemas/nx-schema.json",
   "namedInputs": {
-    "default": ["{projectRoot}/**/*", "sharedGlobals", "projectSpecificFiles"],
+    "default": [
+      "{projectRoot}/**/*",
+      "sharedGlobals",
+      "projectSpecificFiles"
+    ],
     "sharedGlobals": [
       "{workspaceRoot}/workspace.json",
       "{workspaceRoot}/tsconfig.json",
