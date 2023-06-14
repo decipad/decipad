@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { AnimatedIcon } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { CSSObject, css } from '@emotion/react';
+import { css } from '@emotion/react';
 import { FC, ReactNode, useEffect, useState } from 'react';
 import { Refresh } from '../../icons';
 import { black, cssVar, p13Medium, transparency } from '../../primitives';
@@ -26,9 +26,6 @@ type IconButtonProps = {
   readonly animateIcon?: boolean;
   readonly variantHover?: boolean;
   readonly notSelectedLook?: boolean;
-  readonly customStyles?: CSSObject;
-  readonly isHidden?: boolean;
-  readonly testId?: string;
 };
 
 export const TextAndIconButton = ({
@@ -43,9 +40,6 @@ export const TextAndIconButton = ({
   variantHover = false,
   notSelectedLook = false,
   disabled = false,
-  customStyles,
-  testId = undefined,
-  isHidden = false,
 }: IconButtonProps): ReturnType<FC> => {
   const onButtonClick = useEventNoEffect(disabled ? noop : onClick);
   const [animated, setAnimated] = useState(false);
@@ -58,7 +52,6 @@ export const TextAndIconButton = ({
     <span
       data-testid={`text-icon-button:${text}`}
       css={[
-        isHidden && { opacity: 0.5 },
         buttonTextStyles(size, notSelectedLook),
         notSelectedLook && { color: cssVar('weakerTextColor') },
       ]}
@@ -88,7 +81,6 @@ export const TextAndIconButton = ({
           color === 'transparent' && transparentBackgroundStyles(disabled),
           color === 'grey' && greyBackgroundStyles(disabled),
           color === 'brand' && brandBackgroundStyles(disabled),
-          customStyles,
         ],
   ]);
   return (
@@ -96,7 +88,6 @@ export const TextAndIconButton = ({
       {onClick ? (
         <button
           css={buttonStyles}
-          data-testid={testId}
           onClick={(ev) => {
             if (animateIcon) {
               setAnimated(true);
@@ -114,11 +105,11 @@ export const TextAndIconButton = ({
           {iconPosition === 'left' ? (
             <>
               {iconElement}
-              {text && textElement}
+              {textElement}
             </>
           ) : (
             <>
-              {text && textElement}
+              {textElement}
               {iconElement}
             </>
           )}
@@ -126,7 +117,7 @@ export const TextAndIconButton = ({
       ) : (
         <Anchor href={disabled ? '' : href} css={buttonStyles}>
           {iconPosition === 'left' ? iconElement : null}
-          {text && textElement}
+          {textElement}
           {iconPosition === 'right' ? iconElement : null}
         </Anchor>
       )}

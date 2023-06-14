@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
-import { MenuItem, TextAndIconButton, Tooltip } from '../../atoms';
+import { MenuItem, SegmentButtons, TextAndIconButton } from '../../atoms';
 
 import * as icons from '../../icons';
 import { FormulasDrawer } from '../../organisms';
@@ -56,6 +56,13 @@ const tableIconSizeStyles = css({
   height: '24px',
 });
 
+const buttonRowStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '4px',
+  alignItems: 'center',
+});
+
 const placeholderStyles = css(p16Medium, {
   cursor: 'text',
   display: 'flex',
@@ -70,19 +77,6 @@ const placeholderStyles = css(p16Medium, {
 });
 
 const wrapperStyle = css({ display: 'flex' });
-
-const hideTableBtnStyles = {
-  borderTopRightRadius: '0px',
-  borderBottomRightRadius: '0px',
-  borderRight: 'none',
-  padding: '6px',
-};
-
-const hideFormulasStyles = {
-  borderTopLeftRadius: '0px',
-  borderBottomLeftRadius: '0px',
-  padding: '6px',
-};
 
 const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
@@ -156,15 +150,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        <div
-          css={css({
-            display: 'flex',
-            flexDirection: 'row',
-            gap: '5px',
-            alignItems: 'center',
-          })}
-          contentEditable={false}
-        >
+        <div css={buttonRowStyles} contentEditable={false}>
           {hideAddDataViewButton || readOnly ? null : (
             <TextAndIconButton
               text="Pivot view"
@@ -211,46 +197,27 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             </MenuList>
           )}
           <div css={wrapperStyle}>
-            {showToggleCollapsedButton && setCollapsed ? (
-              <Tooltip
-                side="top"
-                trigger={
-                  <span>
-                    <TextAndIconButton
-                      text=""
-                      customStyles={hideTableBtnStyles}
-                      isHidden={isCollapsed}
-                      testId="toggle-table-button"
-                      onClick={() => setCollapsed(!isCollapsed)}
-                    >
-                      {isCollapsed ? <icons.Hide /> : <icons.Show />}
-                    </TextAndIconButton>
-                  </span>
-                }
-              >
-                {isCollapsed ? 'Show' : 'Hide'} table
-              </Tooltip>
-            ) : null}
-            {!hideAddDataViewButton && setHideFormulas ? (
-              <Tooltip
-                side="top"
-                trigger={
-                  <span>
-                    <TextAndIconButton
-                      text=""
-                      customStyles={hideFormulasStyles}
-                      testId="toggle-formulas-button"
-                      isHidden={hideFormulas}
-                      onClick={() => setHideFormulas(!hideFormulas)}
-                    >
-                      <icons.Formula />
-                    </TextAndIconButton>
-                  </span>
-                }
-              >
-                {hideFormulas ? 'Show' : 'Hide'} formulas
-              </Tooltip>
-            ) : null}
+            {showToggleCollapsedButton &&
+              setCollapsed &&
+              !hideAddDataViewButton &&
+              setHideFormulas && (
+                <SegmentButtons
+                  buttons={[
+                    {
+                      children: <icons.Formula />,
+                      tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
+                      onClick: () => setHideFormulas(!hideFormulas),
+                      testId: 'formula',
+                    },
+                    {
+                      children: isCollapsed ? <icons.Hide /> : <icons.Show />,
+                      tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
+                      onClick: () => setCollapsed(!isCollapsed),
+                      testId: 'table',
+                    },
+                  ]}
+                />
+              )}
           </div>
         </div>
       </div>

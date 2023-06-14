@@ -156,25 +156,25 @@ export function openColumnMenu(page: Page, col: number, tableName?: string) {
 
 export function hideTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
-    .getByTestId('toggle-table-button')
+    .getByTestId('segment-button-trigger-table')
     .click();
 }
 
 export function showTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
-    .getByTestId('toggle-table-button')
+    .getByTestId('segment-button-trigger-table')
     .click();
 }
 
 export function hideFormulasTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
-    .getByTestId('toggle-formulas-button')
+    .getByTestId('segment-button-trigger-formula')
     .click();
 }
 
 export function showFormulasTable(page: Page, tableName?: string) {
   return getTableOrPage(page, tableName)
-    .getByTestId('toggle-formulas-button')
+    .getByTestId('segment-button-trigger-formula')
     .click();
 }
 
