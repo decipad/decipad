@@ -1,5 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { useWindowListener } from '@decipad/react-utils';
+import {
+  useStripeCollaborationRules,
+  useWindowListener,
+} from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import uniqBy from 'lodash.uniqby';
 import { FC, useCallback, useState, useContext } from 'react';
@@ -91,6 +94,11 @@ export const NotebookAvatars = ({
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const [showInvitePopup, setShowInvitePopup] = useState<boolean>(false);
   const clientEvent = useContext(ClientEventsContext);
+
+  const { canInvite } = useStripeCollaborationRules(
+    usersWithAccess,
+    usersFromTeam
+  );
 
   const allUsers = uniqBy(
     [
@@ -186,6 +194,7 @@ export const NotebookAvatars = ({
       {showInvitePopup && (
         <div className="notebook-invitation-popup" css={popupWrapperStyles}>
           <NotebookInvitationPopUp
+            hasPaywall={!canInvite}
             usersWithAccess={allUsers}
             {...sharingProps}
           />

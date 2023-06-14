@@ -8,6 +8,7 @@ import {
   grey700,
   offBlack,
   orange300,
+  orange700,
   orange800,
   p13Bold,
   red200,
@@ -17,7 +18,9 @@ import {
   setCssVar,
   transparency,
   white,
+  yellow100,
   yellow200,
+  yellow300,
   yellow400,
   yellow500,
   yellow900,
@@ -123,6 +126,19 @@ const typeStyles: Record<
       ...setCssVar('currentTextColor', yellow900.rgb),
     },
   },
+  lightYellow: {
+    enabled: {
+      backgroundColor: yellow100.rgb,
+      ...setCssVar('currentTextColor', orange700.rgb),
+      ':hover, :focus': {
+        backgroundColor: yellow300.rgb,
+      },
+    },
+    disabled: {
+      backgroundColor: 'transparent',
+      ...setCssVar('currentTextColor', orange700.rgb),
+    },
+  },
   text: {
     enabled: {
       ...setCssVar('currentTextColor', offBlack.rgb),
@@ -185,6 +201,7 @@ type ButtonProps = {
     | 'secondary'
     | 'danger'
     | 'yellow'
+    | 'lightYellow'
     | 'text'
     | 'darkDanger'
     | 'darkWarning'
