@@ -7,7 +7,6 @@ import { getDefined } from '@decipad/utils';
 import { trace } from '@decipad/backend-trace';
 import Boom, { boomify } from '@hapi/boom';
 import EventEmitter from 'events';
-import { Handler } from 'aws-lambda';
 import { resource } from '@decipad/backend-resources';
 import { docIdFromPath } from '../path';
 import { TWSRequestEvent } from '../../types';

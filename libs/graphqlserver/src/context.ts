@@ -17,6 +17,7 @@ export default () =>
     const userCred = credentials.find(hasUser);
     if (userCred) {
       context.user = userCred.user;
+      debug('user', context.user);
     } else {
       context.user = undefined;
     }
