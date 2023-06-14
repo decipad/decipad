@@ -9,7 +9,6 @@ import {
   MyEditor,
   MyElement,
   MyElementOrText,
-  MyReactEditor,
   alwaysWritableElementTypes,
   useTEditorRef,
 } from '@decipad/editor-types';
@@ -18,6 +17,7 @@ import {
   getCodeLineSource,
   insertNodes,
   requirePathBelowBlock,
+  setSelection,
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
@@ -44,7 +44,6 @@ import {
   insertText,
   removeNodes,
   select,
-  setSelection,
 } from '@udecode/plate';
 import copyToClipboard from 'copy-to-clipboard';
 import { nanoid } from 'nanoid';
@@ -86,7 +85,7 @@ type DraggableBlockProps = {
 type OnDelete = (() => void) | 'none' | undefined;
 
 const defaultOnDelete = (
-  editor: MyReactEditor,
+  editor: MyEditor,
   element: MyElement,
   parentOnDelete?: OnDelete
 ): void => {

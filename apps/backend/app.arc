@@ -32,6 +32,8 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 any /api/externaldatasources/db/:id/data
+any /api/ai/generate-sql/:id
+any /api/ai/rewrite-paragraph
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export
@@ -49,6 +51,11 @@ folder public
 @ws
 
 @tables
+workspacesubscriptions
+  id *String
+  workspace_id String
+  client_reference_id String
+
 users
   id *String
   name String

@@ -9,6 +9,7 @@ import {
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
+  LoadingLogo,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import sortBy from 'lodash.sortby';
@@ -50,6 +51,7 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
@@ -57,6 +59,9 @@ import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 const loadTopbar = () =>
   import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
 const Topbar = lazy(loadTopbar);
+const loadBigAssTopbar = () =>
+  import(/* webpackChunkName: "big-ass-topbar" */ './BigAssTopbar');
+const BigAssTopbar = lazy(loadBigAssTopbar);
 const loadSidebar = () => import(/* webpackChunkName: "sidebar" */ './Sidebar');
 const Sidebar = lazy(loadSidebar);
 const loadNotebookList = () =>
@@ -70,6 +75,9 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditMembersModal = () =>
   import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
 const EditMembersModal = lazy(loadEditMembersModal);
+const loadEditSecretsModal = () =>
+  import(/* webpackChunkName: "edit-secrets-modal" */ './EditSecretsModal');
+const EditSecretsModal = lazy(loadEditSecretsModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -291,6 +299,12 @@ const Workspace: FC = () => {
     ]
   );
 
+  const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
+
+  if (fetching) {
+    return <LoadingLogo />;
+  }
+
   if (!currentWorkspace || !session) {
     return <ErrorPage Heading="h1" wellKnown="404" />;
   }
@@ -356,7 +370,7 @@ const Workspace: FC = () => {
     </Frame>
   );
 
-  const topBarWrapper = (
+  const topBarWrapper = showBigAssTopbar ? null : (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar
         onCreateNotebook={handleCreateNotebook}
@@ -371,6 +385,15 @@ const Workspace: FC = () => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
+      {showBigAssTopbar && (
+        <BigAssTopbar
+          name={currentWorkspace.name}
+          isPremium={!!currentWorkspace.isPremium}
+          numberOfMembers={currentWorkspace.numberOfMembers}
+          onCreateNotebook={handleCreateNotebook}
+          membersHref={currentWorkspaceRoute.members({}).$}
+        />
+      )}
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
@@ -454,7 +477,7 @@ const Workspace: FC = () => {
           })
         }
         onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed}
+        showCTA={!ctaDismissed && !showBigAssTopbar}
         onPointerEnter={loadNotebooks}
       />
     </Frame>
@@ -547,6 +570,18 @@ const Workspace: FC = () => {
             element={
               <LazyRoute>
                 <EditMembersModal
+                  Heading="h1"
+                  closeHref={currentWorkspaceRoute.$}
+                  currentWorkspace={currentWorkspace}
+                />
+              </LazyRoute>
+            }
+          />
+          <Route
+            path={currentWorkspaceRoute.connections.template}
+            element={
+              <LazyRoute>
+                <EditSecretsModal
                   Heading="h1"
                   closeHref={currentWorkspaceRoute.$}
                   currentWorkspace={currentWorkspace}
