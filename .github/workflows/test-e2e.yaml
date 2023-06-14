@@ -5,8 +5,20 @@ on:
     # Since Percy will auto-approve main, it'll become the new baseline for
     # future PRs.
     branches: [main]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
   pull_request:
     types: [opened, reopened, synchronize]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/docs/**'
 
 jobs:
   build:
@@ -49,11 +61,11 @@ jobs:
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
         run: ./scripts/e2e.sh
       - uses: actions/upload-artifact@v3
-        if: always()
+        if: failure()
         with:
           name: playwright-report
           path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
-          retention-days: 30
+          retention-days: 7
 
   notify:
     name: Discord Notification
