@@ -5,7 +5,7 @@ import { date } from '../date';
 import { getType, getValue } from './as-directive';
 import { testGetType, testGetValue } from './testUtils';
 import { makeContext } from '../infer';
-import { runAST } from '..';
+import { runASTAndGetContext } from '..';
 
 setupDeciNumberSnapshotSerializer();
 
@@ -79,7 +79,7 @@ describe('getType', () => {
   });
 
   it('converts indexed column to table', async () => {
-    const { context } = await runAST({
+    const { context } = await runASTAndGetContext({
       type: 'block',
       id: 'table-block',
       args: [
@@ -389,7 +389,7 @@ describe('getValue', () => {
   });
 
   it('converts indexed column to table', async () => {
-    const { realm } = await runAST({
+    const { realm } = await runASTAndGetContext({
       type: 'block',
       id: 'table-block',
       args: [
