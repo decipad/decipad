@@ -14,7 +14,6 @@ const sourceToName: Record<ImportElementSource, string> = {
   gsheets: 'Google Sheets',
   json: 'a JSON API',
   arrow: 'an Arrow file',
-  sqlite: 'a SQL database',
   postgresql: 'a PostgreSQL database',
   mysql: 'a MySQL database',
   oracledb: 'an OracleDB database',
@@ -22,10 +21,10 @@ const sourceToName: Record<ImportElementSource, string> = {
   redshift: 'a Redshift database',
   mariadb: 'a MariaDB database',
   mssql: 'a SQL Server database',
+  codeconnection: 'A code connection',
 };
 
 const databases = [
-  'sqlite',
   'postgresql',
   'mysql',
   'oracledb',
