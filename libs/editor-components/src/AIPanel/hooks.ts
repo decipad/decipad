@@ -37,6 +37,17 @@ type Endpoints = {
       completion: string;
     };
   };
+  'generate-fetch-js': {
+    endpoint: '/api/ai/generate-fetch-js';
+    body: {
+      url: string;
+      exampleRes: string;
+      prompt: string;
+    };
+    response: {
+      completion: string;
+    };
+  };
 };
 const notAsked = Symbol('not asked');
 

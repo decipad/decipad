@@ -9,7 +9,8 @@ import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
-import { CodeEditor, InputField, TextareaField } from '@decipad/ui';
+import { Button, CodeEditor, InputField, TextareaField } from '@decipad/ui';
+import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 
 const exampleUrl = 'https://pokeapi.co/api/v2/pokemon?limit=20';
 const exampleExample =
@@ -114,8 +115,31 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     }
   }, [info.status, onExecute, runCode]);
 
+  const [rd, fetchRd] = useRdFetch('/api/ai/generate-fetch-js');
+
   const [url, setUrl] = useState(exampleUrl);
   const [exampleRes, setExampleRes] = useState(exampleExample);
+  const [prompt, setPrompt] = useState('get the names');
+  useEffect(() => {
+    switch (rd.status) {
+      case 'error': {
+        console.log('error', rd.error);
+        return;
+      }
+      case 'loading': {
+        console.log('loading');
+        return;
+      }
+      case 'not asked': {
+        console.log('not asked');
+        return;
+      }
+      case 'success': {
+        console.log('success', rd.result);
+        return;
+      }
+    }
+  }, [rd]);
 
   return (
     <>
@@ -125,6 +149,23 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
         value={exampleRes}
         onChange={setExampleRes}
       />
+      <InputField
+        label="Instructions"
+        type="text"
+        value={prompt}
+        onChange={setPrompt}
+      />
+      <Button
+        onClick={() => {
+          fetchRd({
+            url,
+            exampleRes,
+            prompt,
+          });
+        }}
+      >
+        Generate Code
+      </Button>
       <CodeEditor
         code={code}
         setCode={(sourcecode) => setCode(sourcecode)}
