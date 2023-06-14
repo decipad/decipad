@@ -112,7 +112,8 @@ const Onboard = () => {
               next={() => {
                 // username can contain only lower case characters and numbers
                 const usernameRegex = /^[a-z0-9]+$/;
-                const usernameIsValid = usernameRegex.test(username);
+                const usernameIsValid =
+                  username !== '' && usernameRegex.test(username);
 
                 if (!usernameIsValid) {
                   toast(

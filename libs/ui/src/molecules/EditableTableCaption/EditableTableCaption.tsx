@@ -167,7 +167,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               root
               dropdown
               trigger={
-                <button css={css([hideOnPrint])}>
+                <button
+                  data-testid={'create-chart-from-table-button'}
+                  css={css([hideOnPrint])}
+                >
                   <TextAndIconButton text="Chart" iconPosition="left">
                     <icons.Plot />
                   </TextAndIconButton>
