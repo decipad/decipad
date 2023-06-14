@@ -1,10 +1,19 @@
 import { useCallback, useEffect, Context } from 'react';
-import { astNode, Computer, ProgramBlock, Result } from '@decipad/computer';
-import { zip } from '@decipad/utils';
-import { buildType, deserializeType, serializeType } from '@decipad/language';
+import {
+  astNode,
+  buildType,
+  deserializeType,
+  materializeResult,
+  serializeType,
+  Result,
+  isTableResult,
+} from '@decipad/computer';
+import type { Computer, ProgramBlock } from '@decipad/computer';
+import { PromiseOrType, zip } from '@decipad/utils';
 import {
   ColIndex,
   ImportElementSource,
+  LiveQueryElement,
   TableCellType,
 } from '@decipad/editor-types';
 import { ImportResult } from '@decipad/import';
@@ -38,7 +47,8 @@ export interface LiveConnectionProps {
   jsonPath?: string;
   delimiter?: string;
   externalDataSourceContext: Context<ExternalDataSourcesContextValue>;
-  beforeAuthenticate: (source: ExternalDataSource) => Promise<void>;
+  beforeAuthenticate: (source: ExternalDataSource) => PromiseOrType<void>;
+  liveQuery?: LiveQueryElement;
 }
 
 export const useLiveConnection = (
@@ -58,6 +68,7 @@ export const useLiveConnection = (
     delimiter,
     beforeAuthenticate,
     externalDataSourceContext,
+    liveQuery,
   }: LiveConnectionProps
 ): LiveConnectionResult => {
   const [jsonPath] = useDebounce(_jsonPath, 2000);
@@ -76,14 +87,24 @@ export const useLiveConnection = (
     useFirstRowAsHeader,
     columnTypeCoercions,
     maxCellCount,
+    liveQuery,
   });
 
   const [result, clearCache] = useCache<ImportResult | undefined>({
     blockId,
     deleted,
     value: liveConnectionResult,
+    serialize: useCallback(
+      async (importRes: ImportResult | undefined) =>
+        importRes && {
+          ...importRes,
+          result:
+            importRes.result && (await materializeResult(importRes.result)),
+        },
+      []
+    ),
     deserialize: useCallback(
-      (importRes) =>
+      (importRes: ImportResult | undefined) =>
         importRes && {
           ...importRes,
           result: deserializeResult(importRes.result),
@@ -151,7 +172,7 @@ function pushPendingResultToComputer(
         type: {
           kind: 'pending',
         },
-        value: Result.UnknownValue.getData(),
+        value: Result.Unknown,
       },
     ],
   ]);
@@ -174,7 +195,10 @@ function pushPendingResultToComputer(
   ]);
 }
 
-/** Inject a table into the computer so the rest of the notebook can read it */
+/**
+ * Inject a table into the computer so the rest of the notebook can read isTableResult
+ * Pass `computerResult` as `undefined` if you want to erase the result.
+ */
 export function pushResultToComputer(
   computer: Computer,
   blockId: string,
@@ -186,8 +210,10 @@ export function pushResultToComputer(
     computerResult?.value != null &&
     typeof computerResult.value !== 'symbol'
   ) {
-    if (computerResult.type.kind === 'table') {
-      const { type, value } = computerResult as Result.Result<'table'>;
+    if (isTableResult(computerResult)) {
+      const { type, value } = computerResult as Result.Result<
+        'table' | 'materialized-table'
+      >;
 
       const externalDatas = [] as [string, Result.Result][];
       const programBlocks: ProgramBlock[] = [

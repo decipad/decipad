@@ -1,5 +1,4 @@
-import { useCallback, useState } from 'react';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import {
   MyEditor,
@@ -8,10 +7,11 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { inferColumn } from '@decipad/parse';
+import { Computer } from '@decipad/computer';
+import { useCallback } from 'react';
+import { useEditorChangePromise } from '@decipad/editor-hooks';
 
-interface UseColumnInferredTypeResult {
-  type?: CellValueType;
-}
+type UseColumnInferredTypeResult = CellValueType | undefined;
 
 const collectColumnData = (
   editor: MyEditor,
@@ -38,29 +38,30 @@ const collectColumnData = (
   return columnData;
 };
 
+export const getColumnInferredType = async (
+  editor: MyEditor,
+  computer: Computer,
+  element?: TableHeaderElement
+): Promise<UseColumnInferredTypeResult | undefined> => {
+  if (element && element.cellType?.kind !== 'anything') {
+    return element.cellType;
+  }
+  return (
+    element &&
+    inferColumn(computer, collectColumnData(editor, element), {
+      userType: element.cellType,
+    })
+  );
+};
+
 export const useColumnInferredType = (
   element?: TableHeaderElement
 ): UseColumnInferredTypeResult => {
   const computer = useComputer();
-  const [type, setType] = useState<CellValueType | undefined>(
-    () => element?.cellType
+  return useEditorChangePromise(
+    useCallback(
+      (editor: MyEditor) => getColumnInferredType(editor, computer, element),
+      [computer, element]
+    )
   );
-  const inferColumnType = useCallback(
-    (editor: MyEditor): CellValueType | undefined => {
-      if (element && element.cellType?.kind !== 'anything') {
-        return element.cellType;
-      }
-      return (
-        element &&
-        inferColumn(computer, collectColumnData(editor, element), {
-          userType: element.cellType,
-        })
-      );
-    },
-    [computer, element]
-  );
-
-  useEditorChange(setType, inferColumnType);
-
-  return { type };
 };

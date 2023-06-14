@@ -1,47 +1,65 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import { N } from '@decipad/number';
 import { useComputer } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { N } from '@decipad/number';
+import { characterLimitStyles } from '../../styles/results';
 import { CodeResultProps } from '../../types';
 import { Tooltip } from '../Tooltip/Tooltip';
-
-const numberResultStyles = css({
-  textOverflow: 'ellipsis',
-  overflow: 'hidden',
-  display: 'inline',
-  verticalAlign: 'baseline',
-  lineHeight: 1.2,
-  fontFeatureSettings: '"tnum"',
-});
 
 export const NumberResult: FC<CodeResultProps<'number'>> = ({
   type,
   value,
   tooltip = true,
+  variant = 'block',
 }) => {
   const computer = useComputer();
 
   const formatted = computer.formatNumber(type, N(value));
+  const preciseString = formatted.asStringPrecise;
+  const unitPart = formatted.partsOf.find(
+    (part) => part.type === 'unit'
+  )?.value;
+  const currencyPart = formatted.partsOf.find(
+    (part) => part.type === 'currency'
+  )?.value;
 
-  const fullResult = <span css={numberResultStyles}>{formatted.asString}</span>;
-
+  const fullResult = <span>{formatted.asString}</span>;
   const trigger = (
     <span
       data-testid={`number-result:${formatted.asString}`}
       data-highlight-changes
-      css={numberResultStyles}
+      css={
+        tooltip && [
+          characterLimitStyles,
+          variant === 'inline' ? { maxWidth: '120px' } : { maxWidth: '205px' },
+        ]
+      }
     >
       {fullResult}
     </span>
   );
 
-  if (!tooltip || formatted.asString === formatted.asStringPrecise) {
+  if (!tooltip || formatted.asString === preciseString) {
     return trigger;
   }
 
   return (
     <Tooltip trigger={trigger} stopClickPropagation>
-      {formatted.asStringPrecise}
+      {unitPart ? (
+        <>
+          <p>
+            {currencyPart}
+            {preciseString}
+          </p>
+          <p css={css({ fontStyle: 'italic' })}>{unitPart}</p>
+        </>
+      ) : (
+        <p>
+          {currencyPart}
+          {preciseString}
+        </p>
+      )}
     </Tooltip>
   );
 };

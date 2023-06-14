@@ -26,6 +26,9 @@
       "path": "../editor-types"
     },
     {
+      "path": "../editor-hooks"
+    },
+    {
       "path": "../editor-plugins"
     },
     {
@@ -42,6 +45,9 @@
     },
     {
       "path": "../editor-data-view"
+    },
+    {
+      "path": "../editor-integrations"
     }
   ]
 }

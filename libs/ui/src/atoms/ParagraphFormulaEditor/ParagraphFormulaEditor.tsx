@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { KeyboardKey } from '..';
@@ -19,8 +20,9 @@ export const ParagraphFormulaEditor = ({
 }: ParagraphFormulaEditorProps) => {
   return (
     <>
-      <div css={pParaEditStyles} data-testid={'inline-formula-editor'}>
+      <div css={pParaEditStyles}>
         <span
+          data-testid="inline-formula-editor"
           css={[
             pFormulaEditStyles,
             disabled && {

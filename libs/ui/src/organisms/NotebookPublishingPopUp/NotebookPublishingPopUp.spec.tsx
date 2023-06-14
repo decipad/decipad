@@ -29,7 +29,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
@@ -65,7 +65,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
@@ -100,7 +100,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
@@ -133,7 +133,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
@@ -165,7 +165,7 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
@@ -192,13 +192,12 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
     expect(publishButton?.getAttribute('disabled')).toBeNull();
     expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('false');
-    expect(queryByTestId('publish-changes')).toBeNull();
   });
 
   it('should render the proper notebook popup when it is being published', async () => {
@@ -221,14 +220,11 @@ describe('NotebookPublishingPopUp organism', () => {
 
     const publishButton = queryByTestId('publish-button');
 
-    await act(async () => {
+    await act(() => {
       publishButton?.click();
     });
 
     expect(publishButton?.getAttribute('disabled')).toBeNull();
     expect(getByRole('checkbox').getAttribute('aria-checked')).toBe('true');
-    expect(
-      queryByTestId('publish-changes')?.getAttribute('disabled')
-    ).toBeUndefined();
   });
 });

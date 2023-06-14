@@ -22,9 +22,14 @@ import {
   Unit,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
-import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
-import { dequal } from 'dequal';
-import Queue from 'queue';
+import {
+  anyMappingToMap,
+  getDefined,
+  identity,
+  zip,
+  dequal,
+} from '@decipad/utils';
+import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -53,30 +58,27 @@ import type {
   Program,
   ProgramBlock,
 } from '../types';
-import { getDefinedSymbol, getGoodBlocks, getIdentifierString } from '../utils';
+import {
+  getDefinedSymbol,
+  getGoodBlocks,
+  getIdentifierString,
+  isTableResult,
+} from '../utils';
 import { astToParseable } from './astToParseable';
 import { ComputationRealm } from './ComputationRealm';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
+import { flattenTableDeclarations } from './transformTables';
+import { ColumnDesc, DimensionExplanation, TableDesc } from './types';
+import { deduplicateColumnResults } from './deduplicateColumnResults';
+import { isTable } from '../utils/isTable';
+import { isColumn } from '../utils/isColumn';
+import { ResultStreams } from '../resultStreams';
+import { emptyBlockResultSubject } from './emptyBlockSubject';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
-
-export interface ColumnDesc {
-  tableName: string;
-  columnName: string;
-  result: Result.Result<'column'>;
-  blockId?: string;
-}
-
-export interface DimensionExplanation {
-  indexedBy: string | undefined;
-  labels: readonly string[] | undefined;
-  dimensionLength: number;
-}
-
 interface ComputerOpts {
   initialProgram?: Program;
 }
@@ -96,7 +98,9 @@ export class Computer {
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
-  public results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
+  private resultStreams = new ResultStreams();
+  public results = this.resultStreams.global;
+  public stats = this.computationRealm.stats;
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -135,7 +139,6 @@ export class Computer {
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
-        // Debounce to give React an easier time
         map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
           ...computeReq,
           program: [...program, ...[...extraBlocks.values()].flat()],
@@ -144,11 +147,17 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing((req) => this.computeRequest(req)),
+        dropWhileComputing(async (req) => {
+          const start = Date.now();
+          const result = await this.computeRequest(req);
+          const fullRequestElapsedTimeMs = Date.now() - start;
+          this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
+          return result;
+        }),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe(this.results);
+      .subscribe((results) => this.resultStreams.pushResults(results));
   }
 
   getVarBlockId(varName: string) {
@@ -174,22 +183,34 @@ export class Computer {
   }
 
   getBlockIdResult$ = listenerHelper(
-    this.results,
+    (blockId?: string | null) =>
+      blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject(),
     (
-      results,
-      blockId?: string | null
-    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
-      results.blockResults[blockId ?? '']
+      result,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _blockId?: string | null
+    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
+      return result;
+    }
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
     this.getVarBlockId(varName)
   );
 
-  getVarResult$ = listenerHelper(this.results, (results, varName: string) => {
-    const blockId = this.getVarBlockId(varName);
-    return blockId ? results.blockResults[blockId] : undefined;
-  });
+  getVarResult$ = listenerHelper(
+    (varName: string) => {
+      const blockId = this.getVarBlockId(varName);
+      return blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject();
+    },
+    (result): IdentifiedError | IdentifiedResult | undefined => {
+      return result;
+    }
+  );
 
   getAllColumnsIndexedBy$ = listenerHelper(
     this.results,
@@ -197,7 +218,7 @@ export class Computer {
       return Object.values(results.blockResults).flatMap((br) => {
         if (
           br.type === 'computer-result' &&
-          br.result.type.kind === 'column' &&
+          isColumn(br.result.type) &&
           br.result.type.indexedBy === tableName
         ) {
           return [br];
@@ -366,7 +387,7 @@ export class Computer {
     this.results,
     (
       results,
-      result: Result.Result<'column'>
+      result: Result.Result<'materialized-column'>
     ): DimensionExplanation[] | undefined => {
       try {
         // We now have a column or matrix
@@ -377,15 +398,11 @@ export class Computer {
             : [];
 
         const deserialisedType = deserializeType(result.type);
-        // console.log('deserialisedType', deserialisedType);
         const dimensions = linearizeType(deserialisedType);
-        // console.log('dimensions', dimensions);
 
         dimensions.pop(); // remove tip
 
         const deepLengths = getDeepLengths(result.value);
-
-        // console.log('zip', dimensions, deepLengths);
 
         return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
           return {
@@ -401,11 +418,11 @@ export class Computer {
     }
   );
 
-  getAllTables$ = listenerHelper(this.results, (results) => {
+  getAllTables$ = listenerHelper(this.results, (results): TableDesc[] => {
     return Object.entries(results.blockResults).flatMap(([id, b]) => {
       if (!b.result) return [];
 
-      if (b.result.type.kind === 'table') {
+      if (isTableResult(b.result)) {
         return { id, tableName: b.result.type.indexName || '' };
       }
       return [];
@@ -414,17 +431,25 @@ export class Computer {
 
   public getAllColumns$ = listenerHelper(
     this.results,
-    (results, filterForBlockId?: string): ColumnDesc[] => {
-      return Object.values(results.blockResults)
-        .flatMap((b) => {
-          if (b.result?.type.kind === 'table') {
+    (results: NotebookResults, filterForBlockId?: string): ColumnDesc[] =>
+      this.getAllColumns(results, filterForBlockId)
+  );
+
+  getAllColumns(
+    results: NotebookResults,
+    filterForBlockId?: string
+  ): ColumnDesc[] {
+    return Object.values(results.blockResults)
+      .flatMap((b) => {
+        if (b.type === 'computer-result') {
+          if (isTableResult(b.result)) {
             if (filterForBlockId && b.id !== filterForBlockId) {
               return [];
             }
             // external data results in a single table
             if (this.latestExternalData.has(b.id)) {
               const extData = getDefined(this.latestExternalData.get(b.id));
-              if (extData.type.kind !== 'table') {
+              if (!isTable(extData.type)) {
                 return [];
               }
               return b.result.type.columnNames.map(
@@ -479,7 +504,7 @@ export class Computer {
                 }
               );
             }
-          } else if (b.result?.type.kind === 'column') {
+          } else if (isColumn(b.result?.type)) {
             const statement = this.latestProgram.find((p) => p.id === b.id)
               ?.block?.args[0];
             if (statement?.type !== 'table-column-assign') {
@@ -503,18 +528,17 @@ export class Computer {
               },
             ];
           }
+        }
 
-          return [];
-        })
-        .reduce(deduplicateColumnResults, []);
-    }
-  );
+        return [];
+      })
+      .reduce(deduplicateColumnResults, []);
+  }
 
   public getColumnNameDefinedInBlock$ = listenerHelper(
-    this.results,
-    (results, blockId: string): string | undefined => {
-      const block = results.blockResults[blockId];
-      if (block?.result?.type.kind === 'column') {
+    (blockId: string) => this.resultStreams.blockSubject(blockId),
+    (block): string | undefined => {
+      if (isColumn(block?.result?.type)) {
         const statement = this.latestProgram.find((p) => p.id === block.id)
           ?.block?.args[0];
         if (statement?.type === 'table-column-assign') {
@@ -544,26 +568,30 @@ export class Computer {
     );
   }
 
-  private computationQueue = new Queue({
-    concurrency: 1,
-    autostart: true,
-  });
-  private enqueueComputation<T>(
+  private computationQueue = fnQueue();
+  private async enqueueComputation<T>(
     fn: () => Promise<T>,
     priority = false
   ): Promise<T> {
     return new Promise((resolve, reject) => {
       if (priority) {
-        this.computationQueue.unshift(() => fn().then(resolve, reject));
+        this.computationQueue
+          .unshift(fn)
+          .then(resolve, reject)
+          .catch(captureException);
       } else {
-        this.computationQueue.push(() => fn().then(resolve, reject));
+        this.computationQueue
+          .push(fn)
+          .then(resolve, reject)
+          .catch(captureException);
       }
     });
   }
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
-    return this.enqueueComputation(async () => {
-      const type = inferExpression(
+    return this.enqueueComputation(async (): Promise<Result.Result> => {
+      const start = Date.now();
+      const type = await inferExpression(
         this.computationRealm.inferContext,
         expression
       );
@@ -579,7 +607,7 @@ export class Computer {
         );
 
         return {
-          value: value.getData(),
+          value: await value.getData(),
           type: serializeType(type),
         };
       } catch (err) {
@@ -593,12 +621,17 @@ export class Computer {
             },
           },
         };
+      } finally {
+        const elapsedMs = Date.now() - start;
+        this.stats.pushComputerExpressionResultStat({
+          expressionResultElapsedTimeMs: elapsedMs,
+        });
       }
     });
   }
 
-  expressionType(expression: AST.Expression): SerializedType {
-    const type = inferExpression(
+  async expressionType(expression: AST.Expression): Promise<SerializedType> {
+    const type = await inferExpression(
       this.computationRealm.inferContext,
       expression
     );
@@ -612,6 +645,7 @@ export class Computer {
   }: ComputeRequestWithExternalData) {
     const newParse = updateChangedProgramBlocks(program, this.latestProgram);
     const sortedParse = topologicalSort(newParse);
+
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
@@ -632,10 +666,14 @@ export class Computer {
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
+      this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
+        const programWithFlattenedTables = flattenTableDeclarations(
+          req.program
+        );
         const [programWithPrettyNames, automaticallyGeneratedNames] =
-          makeNamesFromIds(req.program);
+          makeNamesFromIds(programWithFlattenedTables);
         this.automaticallyGeneratedNames = automaticallyGeneratedNames;
         this.computationRealm.inferContext.autoGeneratedVarNames =
           automaticallyGeneratedNames;
@@ -665,7 +703,7 @@ export class Computer {
           blockResults: Object.fromEntries(
             updates.map((result) => [result.id, result])
           ),
-          indexLabels: this.computationRealm.getIndexLabels(),
+          indexLabels: await this.computationRealm.getIndexLabels(),
         };
       } catch (error) {
         console.error(error);
@@ -699,10 +737,7 @@ export class Computer {
     this.latestExternalData = new Map();
     this.computationRealm = new ComputationRealm();
     this.results = new BehaviorSubject<NotebookResults>(defaultComputerResults);
-    this.computationQueue = new Queue({
-      concurrency: 1,
-      autostart: true,
-    });
+    this.computationQueue = fnQueue();
     this.wireRequestsToResults();
   }
 
@@ -748,7 +783,7 @@ export class Computer {
    * Parses a unit from text.
    * NOTE: Don't use with '%', percentages are NOT units. I will crash
    */
-  getUnitFromText(text: string): Unit[] | null {
+  async getUnitFromText(text: string): Promise<Unit[] | null> {
     if (text.trim() === '%') {
       throw new Error('% is not a unit!');
     }
@@ -757,7 +792,7 @@ export class Computer {
     if (!ast) {
       return null;
     }
-    const expr = inferExpression(this.computationRealm.inferContext, ast);
+    const expr = await inferExpression(this.computationRealm.inferContext, ast);
     return expr.unit;
   }
 

@@ -1,13 +1,13 @@
-import { singular } from 'pluralize';
+import DeciNumber, { N, UNKNOWN_ASSTRING } from '@decipad/number';
 import { DateTime } from 'luxon';
-import DeciNumber, { N } from '@decipad/number';
+import { singular } from 'pluralize';
 import { AST, Unit } from '..';
-import { n, pairwise, getDefined } from '../utils';
+import { startOfDate } from '../../../utils/src/date';
+import { getDefined, n, pairwise } from '../utils';
 import { DateValue } from '../value';
 import * as Time from './time-types';
 
 export * from './time-quantities';
-
 export { Time };
 
 /*
@@ -17,12 +17,7 @@ export { Time };
 /**
  * Create a Luxon DateTime without a timezone offset from a date-like arg
  */
-export const toLuxonUTC = (
-  date: bigint | undefined | number | DateValue | DateTime
-) => {
-  if (date instanceof DateValue) {
-    date = date.getData();
-  }
+export const toLuxonUTC = (date: bigint | undefined | number | DateTime) => {
   if (typeof date === 'bigint') {
     date = Number(date);
   }
@@ -211,6 +206,9 @@ export const cleanDate = (
   date: bigint | number | undefined,
   specificity: Time.Specificity
 ): bigint | undefined => {
+  if (date == null) {
+    return undefined;
+  }
   const necessarySegments = dateToArray(date).slice(
     0,
     timeUnitToJSTimeIndex[specificity] + 1
@@ -220,9 +218,7 @@ export const cleanDate = (
     // we must treat quarters specially because
     // they must end on the beginning of the first month
     // otherwise, comparisons with roundings will fail.
-    const dateTime = DateTime.fromMillis(Number(date)).toUTC();
-    const startOfQuarter = dateTime.startOf('quarter');
-    return BigInt(startOfQuarter.toMillis());
+    return startOfDate(BigInt(date), specificity);
   }
   return arrayToDate(necessarySegments);
 };
@@ -335,7 +331,7 @@ export function stringifyDate(
   specificity: Time.Specificity
 ): string {
   if (date == null || typeof date === 'symbol') {
-    return '?';
+    return UNKNOWN_ASSTRING;
   }
   const segments = dateToArray(date);
   let out = String(segments[0]);
@@ -391,13 +387,13 @@ export const getDateFromAstForm = (
   return [dateNum, dateNodeToSpecificity(segments)];
 };
 
-export const subtractDates = (
+export const subtractDates = async (
   d1: DateValue,
   d2: DateValue,
   specificity: Time.Specificity
-): DeciNumber => {
-  const dateTime1 = toLuxonUTC(d1.getData());
-  const dateTime2 = toLuxonUTC(d2.getData());
+): Promise<DeciNumber> => {
+  const dateTime1 = await toLuxonUTC(await d1.getData());
+  const dateTime2 = await toLuxonUTC(await d2.getData());
 
   switch (specificity) {
     case 'year': {

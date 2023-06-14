@@ -1,10 +1,11 @@
 import { MyEditor, VariableDefinitionElement } from '@decipad/editor-types';
-import { useComputer, useEditorChange } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import { useCallback, useState } from 'react';
-import { dequal } from 'dequal';
+import { dequal } from '@decipad/utils';
 import { findNodePath, getNode, getNodeString } from '@udecode/plate';
 import { inferType } from '@decipad/parse';
 import { SerializedType } from '@decipad/computer';
+import { useEditorChangeCallback } from '@decipad/editor-hooks';
 
 export const useTextTypeInference = (
   element: VariableDefinitionElement
@@ -29,9 +30,9 @@ export const useTextTypeInference = (
   );
 
   const inferAndSetType = useCallback(
-    (text: string | undefined) => {
+    async (text: string | undefined) => {
       if (text != null) {
-        const { type: newType } = inferType(computer, text);
+        const { type: newType } = await inferType(computer, text);
         if (!dequal(newType, inferredType)) {
           setInferredType(newType);
         }
@@ -40,7 +41,7 @@ export const useTextTypeInference = (
     [computer, inferredType]
   );
 
-  useEditorChange(inferAndSetType, selectTextValue);
+  useEditorChangeCallback(selectTextValue, inferAndSetType);
 
   return inferredType;
 };

@@ -5,7 +5,7 @@ import './pollute-global';
 import { useState, useEffect, FC } from 'react';
 import Editor from 'react-simple-code-editor';
 import Highlight, { Prism } from 'prism-react-renderer';
-import { identity } from 'ramda';
+import { identity } from '@decipad/utils';
 // eslint-disable-next-line import/no-unresolved
 import useIsBrowser from '@docusaurus/useIsBrowser';
 // eslint-disable-next-line import/no-unresolved
@@ -20,6 +20,7 @@ import {
 import { useComputer, ComputerContextProvider } from '@decipad/react-contexts';
 import { formatError } from '@decipad/format';
 import { CodeResult } from '@decipad/ui/src/organisms/CodeResult/CodeResult';
+import maxBy from 'lodash.maxby';
 import styles from './styles.module.css';
 
 interface PreviewProps {
@@ -35,6 +36,12 @@ const Preview: FC<PreviewProps> = ({ result }) => {
       {result && <CodeResult type={result.type} value={result.value} />}
     </div>
   );
+};
+
+export const getMaxIdObject = (
+  objects: Readonly<IdentifiedError | IdentifiedResult>[]
+): Readonly<IdentifiedError | IdentifiedResult> | undefined => {
+  return maxBy(objects, (obj) => parseInt(obj.id.split('_')[0], 10));
 };
 
 interface LiveErrorProps {
@@ -98,8 +105,7 @@ function LivePreviewOrError({ code: liveCode }: LivePreviewProps) {
 
   useEffect(() => {
     const subscription = computer.results.subscribe(({ blockResults }) => {
-      const r: IdentifiedResult | IdentifiedError | undefined =
-        Object.values(blockResults).pop();
+      const r = getMaxIdObject(Object.values(blockResults));
       if (!r) {
         return;
       }

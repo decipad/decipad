@@ -1,5 +1,7 @@
 /* eslint-disable no-underscore-dangle */
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
+  ELEMENT_TABLE,
   ELEMENT_TD,
   ELEMENT_TH,
   ELEMENT_TR,
@@ -9,30 +11,29 @@ import {
   TableCellType,
   TableElement,
   TableHeaderElement,
-  TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import {
+  getNodeEntrySafe,
   insertNodes,
-  useNodePath,
-  usePathMutatorCallback,
+  isElementOfType,
+  setSelection,
   withPath,
 } from '@decipad/editor-utils';
-import { nanoid } from 'nanoid';
-import { useCallback } from 'react';
+import { useComputer } from '@decipad/react-contexts';
 import {
-  getNodeChildren,
-  getNodeEntry,
-  hasNode,
   InsertNodesOptions,
+  getNodeChildren,
+  hasNode,
   insertText,
   moveNodes,
   removeNodes,
   setNodes,
   withoutNormalizing,
 } from '@udecode/plate';
-import { BaseEditor, Path, Transforms } from 'slate';
-import { useComputer } from '@decipad/react-contexts';
+import { nanoid } from 'nanoid';
+import { useCallback } from 'react';
+import { Path } from 'slate';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
 
@@ -41,7 +42,7 @@ export interface TableActions {
   onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
   onChangeColumnType: (
     columnIndex: number,
-    newColumnType: TableCellType
+    newColumnType?: TableCellType
   ) => void;
   onSetCollapsed: (collapsed: boolean) => void;
   onSetHideFormulas: (isHidden: boolean) => void;
@@ -70,15 +71,18 @@ export const addColumn = (
   }
 ) => {
   const headerRowPath = [...tablePath, 1];
-  const headerRowEntry = getNodeEntry<TableHeaderRowElement>(
-    editor,
-    headerRowPath
-  );
-  const headerRow = headerRowEntry[0];
-  const columnCount = headerRow.children.length;
+  const headerRowEntry = getNodeEntrySafe(editor, headerRowPath);
+  const headerRow = headerRowEntry?.[0];
+  if (!isElementOfType(headerRow, ELEMENT_TR)) {
+    return;
+  }
+  const columnCount = headerRow?.children.length;
 
-  const tableEntry = getNodeEntry<TableRowElement>(editor, tablePath);
-  const table = tableEntry[0];
+  const tableEntry = getNodeEntrySafe(editor, tablePath);
+  const table = tableEntry?.[0];
+  if (!isElementOfType(table, ELEMENT_TABLE)) {
+    return;
+  }
   const [, , ...body] = table.children;
   const columnName = getColumnName(editor, tablePath, columnCount + 1);
   withoutNormalizing(editor, () => {
@@ -117,10 +121,23 @@ export const addRow = (
   options?: InsertNodesOptions<MyValue>
 ) => {
   const headerRowPath = [...tablePath, 1];
-  const [table] = getNodeEntry(editor, tablePath);
-  const elementCount = (table as TableElement).children.length;
-  const headerRowEntry = getNodeEntry(editor, headerRowPath);
-  const headerRow = headerRowEntry[0] as TableHeaderRowElement;
+  const tableEntry = getNodeEntrySafe(editor, tablePath);
+  if (!tableEntry) {
+    return;
+  }
+  const [table] = tableEntry;
+  if (!isElementOfType(table, ELEMENT_TABLE)) {
+    return;
+  }
+  const elementCount = table.children.length;
+  const headerRowEntry = getNodeEntrySafe(editor, headerRowPath);
+  if (!headerRowEntry) {
+    return;
+  }
+  const headerRow = headerRowEntry[0];
+  if (!isElementOfType(headerRow, ELEMENT_TR)) {
+    return;
+  }
   const columnCount = headerRow.children.length;
 
   const emptyCells: TableCellElement[] = Array.from(
@@ -152,6 +169,7 @@ export const useTableActions = (
   const onDelete = useCallback(() => {
     withPath(editor, element, (path) => {
       withoutNormalizing(editor, () => {
+        setSelection(editor, null);
         removeNodes(editor, { at: path });
       });
     });
@@ -174,15 +192,26 @@ export const useTableActions = (
   const computer = useComputer();
 
   const path = useNodePath(element ?? undefined);
-  const onSetHideFormulas = usePathMutatorCallback(
+  const onSetHideFormulasMutator = usePathMutatorCallback(
     editor,
     path,
     'hideFormulas'
   );
 
-  const onChangeColumnType = useCallback(
-    (columnIndex: number, cellType: TableCellType) => {
+  const onSetHideFormulas = useCallback(
+    (newHideFormulas: boolean) => {
       withoutNormalizing(editor, () => {
+        setSelection(editor, null);
+        onSetHideFormulasMutator(newHideFormulas);
+      });
+    },
+    [editor, onSetHideFormulasMutator]
+  );
+
+  const onChangeColumnType = useCallback(
+    (columnIndex: number, cellType?: TableCellType) => {
+      withoutNormalizing(editor, () => {
+        setSelection(editor, null);
         onSetHideFormulas(false);
         if (path) {
           changeColumnType(editor, path, cellType, columnIndex, computer);
@@ -200,6 +229,7 @@ export const useTableActions = (
       const columnHeaderPath = [...path, 1, columnIndex];
       if (hasNode(editor, columnHeaderPath)) {
         withoutNormalizing(editor, () => {
+          setSelection(editor, null);
           setNodes<TableHeaderElement>(
             editor,
             { aggregation },
@@ -218,6 +248,7 @@ export const useTableActions = (
       return;
     }
     withoutNormalizing(editor, () => {
+      setSelection(editor, null);
       addColumn(editor, {
         tablePath: path,
       });
@@ -230,7 +261,7 @@ export const useTableActions = (
     (newValue: boolean | undefined) => {
       if (newValue === true) {
         // Prevent a crash caused by the cursor being in a table cell
-        Transforms.deselect(editor as BaseEditor);
+        setSelection(editor, null);
       }
       mutateIsCollapsed(newValue);
     },
@@ -254,6 +285,7 @@ export const useTableActions = (
 
       if (columnIndex >= 0) {
         withoutNormalizing(editor, () => {
+          setSelection(editor, null);
           const children = Array.from(getNodeChildren(editor, path));
           children.forEach(([, childPath], childIndex) => {
             if (childIndex === 0) {
@@ -282,6 +314,7 @@ export const useTableActions = (
         return;
       }
       withoutNormalizing(editor, () => {
+        setSelection(editor, null);
         addRow(editor, path, {
           at: [...path, below ? rowNumber + 1 : rowNumber],
         });
@@ -295,6 +328,7 @@ export const useTableActions = (
       return;
     }
     withoutNormalizing(editor, () => {
+      setSelection(editor, null);
       addRow(editor, path);
     });
   }, [editor, path]);
@@ -304,11 +338,16 @@ export const useTableActions = (
       if (!path) {
         return;
       }
-      const [table] = getNodeEntry(editor, path);
+      const tableEntry = getNodeEntrySafe(editor, path);
+      if (!tableEntry) {
+        return;
+      }
+      const [table] = tableEntry;
       const rows = (table as TableElement).children;
       const rowIndex = rows.findIndex((row) => row.id === id);
       const rowPath = [...path, rowIndex];
       if (hasNode(editor, rowPath)) {
+        setSelection(editor, null);
         withoutNormalizing(editor, () => {
           removeNodes(editor, { at: rowPath });
         });
@@ -323,6 +362,7 @@ export const useTableActions = (
         return;
       }
       withoutNormalizing(editor, () => {
+        setSelection(editor, null);
         let childIndex = -1;
         // eslint-disable-next-line @typescript-eslint/no-unused-vars
         for (const _row of getNodeChildren(editor, path)) {

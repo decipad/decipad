@@ -1,4 +1,4 @@
-import type { SerializedTypes } from '@decipad/computer';
+import type { Constant, SerializedTypes } from '@decipad/computer';
 
 import type { EmptyText, PlainText, SmartRefElement, Text } from '.';
 import type {
@@ -13,7 +13,7 @@ import type {
 } from './element-kinds';
 import type { BaseElement } from './value';
 
-export type SeriesType = 'date'; // only date for now, but we could have others
+export type SeriesType = 'date' | 'number';
 
 /**
  * Used throughout the table header menu
@@ -37,15 +37,19 @@ export type TableDropdownType = Readonly<{
   type: 'string' | 'number';
 }>;
 
-export type TableCellType =
+export type SimpleTableCellType =
   | SerializedTypes.Number
   | SerializedTypes.String
   | SerializedTypes.Boolean
   | SerializedTypes.Date
-  | SerializedTypes.Anything
+  | SerializedTypes.Anything;
+
+export type TableCellType =
+  | SimpleTableCellType
   | TableDropdownType
   | Readonly<{ kind: 'table-formula' }>
-  | Readonly<{ kind: 'series'; seriesType: SeriesType }>;
+  | Readonly<{ kind: 'series'; seriesType: SeriesType }>
+  | Readonly<{ kind: 'constant'; constant: Constant }>;
 
 export interface TableColumn {
   columnName: string;

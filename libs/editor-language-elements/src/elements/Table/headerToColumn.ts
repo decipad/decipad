@@ -16,6 +16,7 @@ import {
   getNullReplacementValue,
 } from '@decipad/parse';
 import { getNodeString } from '@udecode/plate';
+import { PromiseOrType } from '@decipad/utils';
 import { formulaSourceToColumnAssign } from './formulaSourceToColumnAssign';
 import { seriesColumn } from './seriesColumn';
 import { simpleError } from './common';
@@ -90,6 +91,10 @@ const dropdownColumnToColumn = ({
   columnIndex,
   dataRows,
 }: HeaderToColumnProps): ColumnParseReturn => {
+  if (th.cellType.kind !== 'dropdown') {
+    throw new Error('Dropdown column should have dropdown type');
+  }
+
   const errors: IdentifiedError[] = [];
   const cellTexts: string[] = [];
   const cellIds: string[] = [];
@@ -99,10 +104,6 @@ const dropdownColumnToColumn = ({
       cellTexts.push(getNodeString(td));
       cellIds.push(td.id);
     }
-  }
-
-  if (th.cellType.kind !== 'dropdown') {
-    throw new Error('Dropdown column should have dropdown type');
   }
 
   const items = cellTexts.map((text): AST.Expression => {
@@ -143,7 +144,7 @@ const dataColumnToColumn = async ({
 
   const columnType =
     !th.cellType || th.cellType.kind === 'anything'
-      ? inferColumn(computer, cellTexts, { userType: th.cellType })
+      ? await inferColumn(computer, cellTexts, { userType: th.cellType })
       : th.cellType;
 
   const items = await Promise.all(
@@ -169,9 +170,9 @@ const dataColumnToColumn = async ({
   };
 };
 
-export const headerToColumn = async (
+export const headerToColumn = (
   props: HeaderToColumnProps
-): Promise<ColumnParseReturn> => {
+): PromiseOrType<ColumnParseReturn> => {
   const { th, dataRows } = props;
   const { cellType } = th;
   return cellType.kind === 'table-formula'

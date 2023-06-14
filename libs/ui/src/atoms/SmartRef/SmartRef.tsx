@@ -1,3 +1,6 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import { SmartRefDecoration } from '@decipad/editor-types';
+import { isTableIdentifier } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { CodeVariable } from '../../molecules';
@@ -9,8 +12,47 @@ type SmartRefProps = {
   readonly defBlockId?: string;
   readonly errorMessage?: string;
   readonly isSelected?: boolean;
+  readonly isInitialized?: boolean;
   readonly hasPreviousContent?: boolean;
   readonly hasNextContent?: boolean;
+  readonly decoration?: SmartRefDecoration;
+};
+
+export const SmartRef: FC<SmartRefProps> = ({
+  symbolName,
+  defBlockId,
+  errorMessage,
+  isSelected,
+  isInitialized = false,
+  hasPreviousContent,
+  hasNextContent,
+  decoration,
+}: SmartRefProps) => {
+  const [tableName, columnName] = isTableIdentifier(symbolName);
+
+  return (
+    <span
+      css={smartRefWrapperStyles(!!hasPreviousContent, !!hasNextContent)}
+      contentEditable={false}
+      data-testid="smart-ref"
+    >
+      <CodeVariable
+        defBlockId={defBlockId}
+        isSelected={isSelected}
+        provideVariableDefLink
+        tableName={tableName} // maybe undefined
+        columnName={columnName} // maybe undefined
+        isInitialized={isInitialized}
+        decoration={decoration}
+      >
+        {columnName || symbolName}
+      </CodeVariable>
+
+      {isInitialized && errorMessage && (
+        <CodeError message={errorMessage} url="/docs/" />
+      )}
+    </span>
+  );
 };
 
 const smartRefWrapperStyles = (hasPrevious: boolean, hasNext: boolean) =>
@@ -28,31 +70,3 @@ const smartRefWrapperStyles = (hasPrevious: boolean, hasNext: boolean) =>
     cursor: 'pointer',
     color: cssVar('variableHighlightTextColor'),
   });
-
-export const SmartRef: FC<SmartRefProps> = ({
-  symbolName,
-  defBlockId,
-  errorMessage,
-  isSelected,
-  hasPreviousContent,
-  hasNextContent,
-}: SmartRefProps) => {
-  return (
-    <span
-      css={smartRefWrapperStyles(!!hasPreviousContent, !!hasNextContent)}
-      contentEditable={false}
-      data-testid="smart-ref"
-    >
-      {symbolName && (
-        <CodeVariable
-          defBlockId={defBlockId}
-          isSelected={isSelected}
-          provideVariableDefLink
-        >
-          {symbolName}
-        </CodeVariable>
-      )}
-      {errorMessage && <CodeError message={errorMessage} url="/docs" />}
-    </span>
-  );
-};

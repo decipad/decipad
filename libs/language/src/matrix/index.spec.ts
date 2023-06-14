@@ -1,3 +1,4 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import {
   evaluateMatrixAssign,
   evaluateMatrixRef,
@@ -9,10 +10,13 @@ import { Realm } from '../interpreter';
 import { fromJS } from '../value';
 import { buildType as t, InferError } from '../type';
 import { c, col, l, matrixAssign, matrixRef, r } from '../utils';
+import { materializeOneResult } from '../utils/materializeOneResult';
+
+setupDeciNumberSnapshotSerializer();
 
 let testRealm: Realm;
 let testContext: Context;
-beforeEach(async () => {
+beforeEach(() => {
   testContext = makeContext({
     initialGlobalScope: {
       City: t.column(t.string(), 'City'),
@@ -29,70 +33,117 @@ beforeEach(async () => {
 describe('matrix op evaluation', () => {
   it('gets the values of a match', async () => {
     expect(
-      (
-        await evaluateMatrixRef(
-          testRealm,
-          matrixRef('CoffeePrice', [r('City')])
-        )
-      ).getData()
+      await materializeOneResult(
+        (
+          await evaluateMatrixRef(
+            testRealm,
+            matrixRef('CoffeePrice', [r('City')])
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(70),
-        DeciNumber(90),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 70n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 90n,
+          "s": 1n,
+        },
       ]
     `);
 
     expect(
-      (
-        await evaluateMatrixRef(
-          testRealm,
-          matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
-        )
-      ).getData()
+      await materializeOneResult(
+        (
+          await evaluateMatrixRef(
+            testRealm,
+            matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(70),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 70n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
   it('can be used to create a variable (runtime)', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('UnknownVar', [r('City')], l(123))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign('UnknownVar', [r('City')], l(123))
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(123),
-        DeciNumber(123),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 123n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 123n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
   it('updates the values of a match', async () => {
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [c('==', r('City'), l('Lisbon'))], l(123))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (
+          await evaluateMatrixAssign(
+            testRealm,
+            matrixAssign(
+              'CoffeePrice',
+              [c('==', r('City'), l('Lisbon'))],
+              l(123)
+            )
+          )
+        ).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(123),
-        DeciNumber(90),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 123n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 90n,
+          "s": 1n,
+        },
       ]
     `);
   });
 });
 
 describe('matrix op inference', () => {
-  it('infers the result of a match', () => {
+  it('infers the result of a match', async () => {
     expect(
-      inferMatrixRef(
+      await inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), l('Lisbon'))])
       )
@@ -101,18 +152,18 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('propagates inference errors', () => {
+  it('propagates inference errors', async () => {
     expect(
-      inferMatrixRef(
+      await inferMatrixRef(
         testContext,
         matrixRef('MissingVar', [c('==', r('City'), l('Lisbon'))])
       )
     ).toMatchObject(t.impossible(InferError.missingVariable('MissingVar')));
   });
 
-  it('infers the matchers within', () => {
+  it('infers the matchers within', async () => {
     expect(
-      inferMatrixRef(
+      await inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('MissingVar'), l('Lisbon'))])
       )
@@ -121,7 +172,7 @@ describe('matrix op inference', () => {
     const typeErrorAST = c('+', l('str'), l(1));
 
     expect(
-      inferMatrixRef(
+      await inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), typeErrorAST)])
       )
@@ -134,7 +185,7 @@ describe('matrix op inference', () => {
     });
 
     expect(
-      inferMatrixRef(
+      await inferMatrixRef(
         testContext,
         matrixRef('CoffeePrice', [c('==', r('City'), l(1))])
       )
@@ -147,9 +198,9 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('ensures new matrix content matches the existing content', () => {
+  it('ensures new matrix content matches the existing content', async () => {
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -166,9 +217,9 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('ensures matcher has the correct dimension', () => {
+  it('ensures matcher has the correct dimension', async () => {
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -185,7 +236,7 @@ describe('matrix op inference', () => {
     });
 
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign(
           'CoffeePrice',
@@ -202,8 +253,8 @@ describe('matrix op inference', () => {
     });
   });
 
-  it('can be used to create a variable', () => {
-    const newVariable = inferMatrixAssign(
+  it('can be used to create a variable', async () => {
+    const newVariable = await inferMatrixAssign(
       testContext,
       matrixAssign('CreatedVar', [r('City')], l(1))
     );
@@ -214,9 +265,9 @@ describe('matrix op inference', () => {
     expect(testContext.stack.get('CreatedVar')).toBe(newVariable);
   });
 
-  it('ensures the dimension exists', () => {
+  it('ensures the dimension exists', async () => {
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign('CreatedVar', [r('UnknownSet')], l(1))
       )
@@ -233,40 +284,62 @@ describe('matrix op inference', () => {
 
 describe('assigning multidimensional values', () => {
   it('can eval simple assignment', async () => {
+    const assign = matrixAssign('CoffeePrice', [r('City')], col(1, 2));
+    await inferMatrixAssign(testRealm.inferContext, assign);
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [r('City')], col(1, 2))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (await evaluateMatrixAssign(testRealm, assign)).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
   it('can eval filtered assignment', async () => {
+    const assign = matrixAssign(
+      'CoffeePrice',
+      [c('==', r('City'), l('Faro'))],
+      col(150)
+    );
+    await inferMatrixAssign(testRealm.inferContext, assign);
     expect(
-      (
-        await evaluateMatrixAssign(
-          testRealm,
-          matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(150))
-        )
-      ).getData()
+      await materializeOneResult(
+        await (await evaluateMatrixAssign(testRealm, assign)).getData()
+      )
     ).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(70),
-        DeciNumber(150),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 70n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 150n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
   it('can infer simple assignment', async () => {
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign('CoffeePrice', [r('City')], col(1, 2))
       )
@@ -278,7 +351,7 @@ describe('assigning multidimensional values', () => {
 
   it('can infer filtered assignment', async () => {
     expect(
-      inferMatrixAssign(
+      await inferMatrixAssign(
         testContext,
         matrixAssign('CoffeePrice', [c('==', r('City'), l('Faro'))], col(123))
       )

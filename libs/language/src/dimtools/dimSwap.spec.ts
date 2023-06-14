@@ -1,6 +1,10 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { buildType as t } from '..';
+import { materializeOneResult } from '../utils/materializeOneResult';
 import { ColumnLikeValue, fromJS } from '../value';
 import { dimSwapTypes, dimSwapValues } from './dimSwap';
+
+setupDeciNumberSnapshotSerializer();
 
 const twoDColumn = t.column(t.column(t.number(), 'X'), 'Y');
 const twoDColumnVal = fromJS([
@@ -21,37 +25,105 @@ it('can make a dimension dominant', async () => {
   );
 });
 
-it('can get the value too', async () => {
-  expect((await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData())
-    .toMatchInlineSnapshot(`
+it('can get the value too (1)', async () => {
+  expect(
+    await materializeOneResult(
+      (await dimSwapValues('Y', twoDColumn, twoDColumnVal)).getData()
+    )
+  ).toMatchInlineSnapshot(`
     Array [
       Array [
-        DeciNumber(1),
-        DeciNumber(3),
-        DeciNumber(5),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
       ],
       Array [
-        DeciNumber(2),
-        DeciNumber(4),
-        DeciNumber(6),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 4n,
+          "s": 1n,
+        },
+      ],
+      Array [
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 6n,
+          "s": 1n,
+        },
       ],
     ]
   `);
+});
 
-  expect((await dimSwapValues('Y', twoDColumn, twoDColumnVal)).getData())
-    .toMatchInlineSnapshot(`
+it('can get the value too (2)', async () => {
+  expect(
+    await materializeOneResult(
+      (await dimSwapValues('X', twoDColumn, twoDColumnVal)).getData()
+    )
+  ).toMatchInlineSnapshot(`
     Array [
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
       ],
       Array [
-        DeciNumber(3),
-        DeciNumber(4),
-      ],
-      Array [
-        DeciNumber(5),
-        DeciNumber(6),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 4n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 6n,
+          "s": 1n,
+        },
       ],
     ]
   `);

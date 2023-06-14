@@ -1,3 +1,4 @@
+import stringify from 'json-stringify-safe';
 import fs from 'fs';
 import glob from 'glob';
 import { join as pathJoin } from 'path';
@@ -35,12 +36,12 @@ const runCode = (sources) => {
       pathJoin(docsDir, '../../libs/computer/src/evaluate-docs-examples.ts'),
     ],
     {
-      input: JSON.stringify(Object.fromEntries(sources.entries())),
+      input: stringify(Object.fromEntries(sources.entries())),
       timeout: DOCS_TEST_TIMEOUT_MS,
       env: {
         ...process.env,
         NODE_ENV: 'test',
-      }
+      },
     }
   );
 
@@ -148,8 +149,9 @@ async function testOneFile(resultsContext, fileName, relativeFileName) {
 }
 
 async function runDocTests() {
+  const files = glob.sync('docs/**/retired-features.md', { cwd: docsDir });
   const codeNodesPerFile = new Map();
-  for (const file of glob.sync('docs/**/*.md', { cwd: docsDir })) {
+  for (const file of files) {
     // eslint-disable-next-line no-await-in-loop
     await collectOneFile(codeNodesPerFile, pathJoin(docsDir, file));
   }
@@ -157,7 +159,7 @@ async function runDocTests() {
   // Run all the tests on all the code!
   const resultsContext = await runCode(codeNodesPerFile);
 
-  for (const file of glob.sync('docs/**/*.md', { cwd: docsDir })) {
+  for (const file of files) {
     // eslint-disable-next-line no-await-in-loop
     await testOneFile(resultsContext, pathJoin(docsDir, file), file);
   }

@@ -1,11 +1,15 @@
 import {
+  useEditorChange,
+  useNodePath,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
+import {
   ELEMENT_SMART_REF,
   MyElement,
   SmartRefElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { useNodePath, usePathMutatorCallback } from '@decipad/editor-utils';
-import { useComputer, useEditorChangeState } from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
 import {
   getNextNode,
   getNodeString,
@@ -14,19 +18,22 @@ import {
   isElement,
   isText,
 } from '@udecode/plate';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounceTime, filter } from 'rxjs';
-import { useCallback, useEffect, useMemo } from 'react';
 import { ReactEditor, useSelected } from 'slate-react';
 
 interface UseSmartRefResult {
   symbolName?: string;
   siblingContent: { hasNext: boolean; hasPrevious: boolean };
   errorMessage?: string;
+  isInitialized?: boolean;
   isSelected: boolean;
 }
 
+const smartRefDebounceTimeMs = 500;
+
 export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
-  const siblingContent = useEditorChangeState(
+  const siblingContent = useEditorChange(
     (editor) => {
       const previousNode = getPreviousNode<MyElement>(editor, {
         at: ReactEditor.findPath(editor as ReactEditor, element),
@@ -59,7 +66,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
         hasNext,
       };
     },
-    { hasNext: false, hasPrevious: false }
+    { debounceTimeMs: smartRefDebounceTimeMs }
   );
 
   const editor = useTEditorRef();
@@ -69,6 +76,9 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
     path,
     'lastSeenVariableName'
   );
+
+  const [isInitialized, setIsInitialized] = useState(false);
+
   const mutateLastSeenVariableName = useCallback(
     (newLastSeenVariableName: string) => {
       const currentmutateLastSeenVariableNameText = getNodeString(element);
@@ -112,6 +122,9 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       .pipe(filter((name) => !!name));
 
     const sub = symbolName$.subscribe((debouncedSymbolName) => {
+      if (!isInitialized) {
+        setIsInitialized(true);
+      }
       if (
         debouncedSymbolName != null &&
         debouncedSymbolName !== element.lastSeenVariableName
@@ -127,6 +140,7 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
     element.columnId,
     element.lastSeenVariableName,
     mutateLastSeenVariableName,
+    isInitialized,
   ]);
 
   return useMemo(
@@ -134,8 +148,9 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       symbolName,
       siblingContent,
       errorMessage,
+      isInitialized,
       isSelected,
     }),
-    [errorMessage, isSelected, siblingContent, symbolName]
+    [errorMessage, isSelected, siblingContent, symbolName, isInitialized]
   );
 };

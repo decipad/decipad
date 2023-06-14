@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { FC, useRef } from 'react';
 import { css } from '@emotion/react';
 import { SerializedType, SerializedTypes } from '@decipad/computer';
@@ -15,9 +16,9 @@ interface TableResultCellProps {
   colIndex: number;
   isLiveResult?: boolean;
   allowsForLookup?: boolean;
-  onDragStartCell?: CodeResultProps<'table'>['onDragStartCell'];
-  onDragEnd?: CodeResultProps<'table'>['onDragEnd'];
-  tableType: SerializedTypes.Table;
+  onDragStartCell?: CodeResultProps<'materialized-table'>['onDragStartCell'];
+  onDragEnd?: CodeResultProps<'materialized-table'>['onDragEnd'];
+  tableType: SerializedTypes.MaterializedTable | SerializedTypes.Table;
   columnName: string;
   columnType: SerializedType;
   value: string;

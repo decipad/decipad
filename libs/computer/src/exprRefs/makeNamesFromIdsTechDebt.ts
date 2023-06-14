@@ -1,5 +1,5 @@
 import { mutateAst, AST, decilang } from '@decipad/language';
-import produce from 'immer';
+import { produce } from '@decipad/utils';
 import { Program, ProgramBlock } from '../types';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { getExprRef, isExprRef } from '.';

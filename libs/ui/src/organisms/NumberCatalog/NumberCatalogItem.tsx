@@ -1,3 +1,5 @@
+/* eslint decipad/css-prop-named-variable: 0 */
+import { isTable } from '@decipad/computer';
 import { SmartRefDragCallback } from '@decipad/editor-utils';
 import { formatResultPreview } from '@decipad/format';
 import { useComputer, useThemeFromStore } from '@decipad/react-contexts';
@@ -43,6 +45,22 @@ export const NumberCatalogItem = ({
   const baseSwatches = swatchesThemed(darkTheme);
 
   if (!result?.result) {
+    return null;
+  }
+
+  const { type } = result.result;
+  const { kind } = type;
+
+  // only display supported types
+  if (
+    !(
+      kind === 'boolean' ||
+      kind === 'date' ||
+      kind === 'number' ||
+      kind === 'string' ||
+      kind === 'table'
+    )
+  ) {
     return null;
   }
 
@@ -103,8 +121,10 @@ export const NumberCatalogItem = ({
                 color: cssVar('weakTextColor'),
               })}
             >
-              {result.result.type.kind === 'table' ? (
+              {isTable(result.result.type) ? (
                 'Table'
+              ) : result.result.type.kind === 'type-error' ? (
+                <CodeResult variant="inline" {...result.result} />
               ) : (
                 <CodeResult {...result.result} />
               )}

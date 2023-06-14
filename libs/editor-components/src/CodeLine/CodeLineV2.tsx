@@ -21,9 +21,12 @@ import {
   getCodeLineSource,
   insertNodes,
   isStructuredElement,
+} from '@decipad/editor-utils';
+import {
   useEnsureValidVariableName,
   useNodeText,
-} from '@decipad/editor-utils';
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import {
   useComputer,
   useEditorTeleportContext,
@@ -74,6 +77,8 @@ import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
+const codeLineDebounceResultMs = 500;
+
 export const CodeLineV2: PlateComponent = ({
   attributes,
   children,
@@ -98,10 +103,12 @@ export const CodeLineV2: PlateComponent = ({
   useCodeLineClickReference(editor, selected, codeLineContent);
 
   const { id: lineId } = element;
-  const [syntaxError, lineResult] = computer.getBlockIdResult$.useWithSelector(
-    (line) => [getSyntaxError(line), line] as const,
-    lineId
-  );
+  const [syntaxError, lineResult] =
+    computer.getBlockIdResult$.useWithSelectorDebounced(
+      codeLineDebounceResultMs,
+      (line) => [getSyntaxError(line), line] as const,
+      lineId
+    );
 
   const onClickedResult = useCallback(
     (result: Result.Result) => {
@@ -182,6 +189,12 @@ export const CodeLineV2: PlateComponent = ({
 
   const isPortalVisible = teleport != null && portal != null;
 
+  const setShowResult = usePathMutatorCallback<CodeLineV2Element, 'showResult'>(
+    editor,
+    path,
+    'showResult'
+  );
+
   const unitPicker = simpleValue != null && (
     <StructuredInputUnits
       unit={simpleValue.unit}
@@ -233,6 +246,8 @@ export const CodeLineV2: PlateComponent = ({
             codeChild={childrenArray[1]}
             unitPicker={unitPicker}
             readOnly={isReadOnly}
+            showResult={element.showResult}
+            setShowResult={setShowResult}
           />
         )}
       </CodeLineTeleport>

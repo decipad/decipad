@@ -1,3 +1,4 @@
+import type { PromiseOrType } from '@decipad/utils';
 import { APIGatewayProxyEventV2 } from 'aws-lambda';
 import { DocumentClient } from 'aws-sdk/clients/dynamodb';
 
@@ -205,7 +206,6 @@ export type ExternalDataSourceProvider =
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite'
   | 'postgresql'
   | 'mysql'
   | 'mssql'
@@ -459,6 +459,21 @@ export interface UserGoalRecord extends TableRecordBase {
   fulfilledAt: number;
 }
 
+export interface SecretRecord extends TableRecordBase {
+  name: string;
+  workspace_id: ID;
+  secret: string;
+}
+export interface WorkspaceSubscriptionRecord extends TableRecordBase {
+  workspace_id: ID;
+  client_reference_id: string;
+}
+
+export interface SecretInput {
+  name: string;
+  secret: string;
+}
+
 export interface GoalFulfilmentInput {
   goalName: string;
 }
@@ -479,6 +494,15 @@ export interface ExternalKeyRecord extends TableRecordBase {
   lastUsedAt?: number;
   createdBy: ID;
   provider: ExternalDataSourceProvider;
+}
+
+export interface LogRecord extends TableRecordBase {
+  resource: string;
+  seq: string;
+  user_id: string;
+  source: string;
+  content: string;
+  expiresAt: number;
 }
 
 export interface DataTable<T extends TableRecordBase> {
@@ -530,6 +554,8 @@ export interface EnhancedDataTables {
   externaldatasources: DataTable<ExternalDataSourceRecord>;
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
+  secrets: EnhancedDataTable<SecretRecord>;
+  workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -546,7 +572,7 @@ export interface DataTables extends EnhancedDataTables {
   docsyncsnapshots: DataTable<DocSyncSnapshotRecord>;
   allowlist: DataTable<AllowListRecord>;
   superadminusers: DataTable<SuperAdminUserRecord>;
-  superadminactionlogs: DataTable<SuperAdminActionLogRecord>;
+  logs: DataTable<LogRecord>;
 }
 
 export type ConcreteRecord =
@@ -568,7 +594,10 @@ export type ConcreteRecord =
   | SubscriptionRecord
   | DocSyncRecord
   | DocSyncUpdateRecord
-  | DocSyncSnapshotRecord;
+  | DocSyncSnapshotRecord
+  | LogRecord
+  | SecretRecord
+  | WorkspaceSubscriptionRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 
@@ -621,19 +650,11 @@ export type AllowListRecord = TableRecordBase;
 
 export type SuperAdminUserRecord = TableRecordBase;
 
-export type SuperAdminActionLogRecord = TableRecordBase & {
-  user_id: string;
-  subject: string;
-  action: string;
-  args: string;
-  expiresAt: number;
-};
-
 export type VersionedDataTable<T extends VersionedTableRecord> =
   DataTable<T> & {
     withLock: (
       id: string,
-      fn: (record: T | undefined) => Promise<T>
+      fn: (record: T | undefined) => PromiseOrType<T>
     ) => Promise<T>;
   };
 

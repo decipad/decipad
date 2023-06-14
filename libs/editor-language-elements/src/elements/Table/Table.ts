@@ -1,9 +1,13 @@
 import { getNodeString } from '@udecode/plate';
 import { MyElement, ELEMENT_TABLE, MyEditor } from '@decipad/editor-types';
-import { Computer, Program, AST, decilang } from '@decipad/computer';
+import {
+  Computer,
+  Program,
+  AST,
+  statementToIdentifiedBlock,
+} from '@decipad/computer';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../../utils/weakMapMemoizeInteractiveElementOutput';
-import { statementToIdentifiedBlock } from '../../utils/statementToIdentifiedBlock';
 import { InteractiveLanguageElement } from '../../types';
 import { headerToColumn } from './headerToColumn';
 
@@ -19,11 +23,12 @@ export const Table: InteractiveLanguageElement = {
 
       const [caption, headerRow, ...dataRows] = table.children;
       const tableName = getNodeString(caption.children[0]);
+      const rowCount = dataRows.length;
 
-      const tableItself = statementToIdentifiedBlock(
-        table.id,
-        decilang`${{ name: tableName }} = {}`
-      );
+      const tableItself = statementToIdentifiedBlock(table.id, {
+        type: 'table',
+        args: [{ type: 'tabledef', args: [tableName, rowCount] }],
+      } as AST.Table);
 
       const columnAssigns: Program = [];
 
@@ -40,12 +45,18 @@ export const Table: InteractiveLanguageElement = {
           });
 
         if (expression) {
-          const columnAssign = decilang<AST.TableColumnAssign>`${{
-            name: tableName,
-          }}.${{ name: columnName }} = ${expression}`;
+          const columnAssign: AST.TableColumnAssign = {
+            type: 'table-column-assign',
+            args: [
+              { type: 'tablepartialdef', args: [tableName] },
+              { type: 'coldef', args: [columnName] },
+              expression,
+              columnIndex,
+            ],
+          };
 
           columnAssigns.push(
-            statementToIdentifiedBlock(elementId, columnAssign),
+            statementToIdentifiedBlock(elementId, columnAssign, true, table.id),
             ...errors
           );
         } else {

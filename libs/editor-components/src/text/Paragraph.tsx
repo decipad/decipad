@@ -1,15 +1,34 @@
-import { MyEditor, MyElement, PlateComponent } from '@decipad/editor-types';
-import { getRangeSafe } from '@decipad/editor-utils';
 import {
-  useEditorChangeState,
-  useIsEditorReadOnly,
-} from '@decipad/react-contexts';
-import { Paragraph as UIParagraph, ParagraphPlaceholder } from '@decipad/ui';
-import { isElementEmpty, isSelectionExpanded } from '@udecode/plate';
+  COLUMN_KINDS,
+  MyEditor,
+  MyElement,
+  PlateComponent,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { getRangeSafe, isDragAndDropHorizontal } from '@decipad/editor-utils';
+import {
+  useNodePath,
+  useNodeText,
+  useEditorChange,
+} from '@decipad/editor-hooks';
+import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { ParagraphPlaceholder, Paragraph as UIParagraph } from '@decipad/ui';
+import {
+  insertText,
+  isElementEmpty,
+  isSelectionExpanded,
+  findNodePath,
+} from '@udecode/plate';
 import { Range } from 'slate';
+import { useState } from 'react';
 import { ReactEditor } from 'slate-react';
 import { DraggableBlock } from '../block-management';
+import { useDragAndDropGetAxis, useDragAndDropOnDrop } from '../hooks';
 import { useTurnIntoProps } from '../utils';
+import { ParagraphAIPanel } from '../AIPanel';
+import { getAnalytics } from '@decipad/client-events';
+
+const analytics = getAnalytics();
 
 const isSelected = (editor: MyEditor, element: MyElement) => {
   if (!editor.selection) {
@@ -31,18 +50,19 @@ export const Paragraph: PlateComponent = ({
   if (!element) {
     throw new Error('Paragraph is not a leaf');
   }
+  const paragraph = useNodeText(element);
+
   const readOnly = useIsEditorReadOnly();
 
   // Performance improvement as opposed to use something like `useTEditorState()`.
   // We couldn't use `useTEditorRef()` because we need the paragraph to re-render
   // when the amount of editor children change.
-  const showPlaceHolder = useEditorChangeState(
+  const showPlaceHolder = useEditorChange(
     (editor) =>
       (editor.children.length === 2 && isElementEmpty(editor, element)) ||
       (isElementEmpty(editor, element) &&
         isSelected(editor, element) &&
         !isSelectionExpanded(editor)),
-    false,
     {
       debounceTimeMs: 0,
     }
@@ -52,15 +72,45 @@ export const Paragraph: PlateComponent = ({
     readOnly || !showPlaceHolder ? undefined : <ParagraphPlaceholder />;
 
   const turnIntoProps = useTurnIntoProps(element);
+  const editor = useTEditorRef();
+  const path = useNodePath(element);
+  const isHorizontal = isDragAndDropHorizontal(false, editor, path);
+  const getAxis = useDragAndDropGetAxis({ isHorizontal });
+  const onDrop = useDragAndDropOnDrop({ editor, element, path, isHorizontal });
+  const [showAiPanel, setShowAiPanel] = useState(false);
+  const toggleAiPanel = () => {
+    if (analytics) {
+      analytics.track('Opening paragraph AI panel');
+    }
+    setShowAiPanel((t) => !t);
+  };
 
   return (
     <DraggableBlock
       blockKind="paragraph"
       element={element}
+      accept={isHorizontal ? COLUMN_KINDS : undefined}
+      getAxis={getAxis}
+      onDrop={onDrop}
+      aiPanel={{
+        text: 'Rewrite with AI',
+        visible: showAiPanel,
+        toggle: toggleAiPanel,
+      }}
       {...turnIntoProps}
       {...attributes}
     >
       <UIParagraph placeholder={placeholder}>{children}</UIParagraph>
+      {showAiPanel && (
+        <ParagraphAIPanel
+          paragraph={paragraph || ''}
+          toggle={toggleAiPanel}
+          updateParagraph={(s) => {
+            insertText(editor, s, { at: findNodePath(editor, element) });
+            toggleAiPanel();
+          }}
+        />
+      )}
     </DraggableBlock>
   );
 };

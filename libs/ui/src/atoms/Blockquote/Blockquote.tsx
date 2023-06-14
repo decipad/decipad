@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useIsBlockActive } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
@@ -31,7 +32,10 @@ export const Blockquote = ({
 }: BlockquoteProps): ReturnType<React.FC> => {
   const isBlockActive = useIsBlockActive();
   return (
-    <blockquote css={[styles, isBlockActive && activeStyles]}>
+    <blockquote
+      aria-label="column-content"
+      css={[styles, isBlockActive && activeStyles]}
+    >
       {children}
     </blockquote>
   );

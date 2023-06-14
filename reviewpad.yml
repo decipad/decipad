@@ -102,12 +102,16 @@ workflows:
         extra-actions:
           - $addLabel("dependencies")
 
-  # This workflow calls Reviewpad AI agent to summarize the pull request.
-  - name: summarize
-    description: Summarize the pull request
-    always-run: true
-    if:
-      # Summarize the pull requests when pull requests are opened or synchronized.
-      - rule: ($eventType() == "synchronize" || $eventType() == "opened") && $state() == "open"
-        extra-actions:
-          - $summarize()
+  # This workflow validates that the PR title follows the conventional commit standard
+  # Also, it automatically adds a label X when the title ends with [X]
+  - name: Pull request title workflow
+    run:
+      - $titleLint()
+      - if: $matchString("\[(\w+)\]$", $title())
+        then: $addLabel($sprintf("%s", $subMatchesString("\[(\w+)\]$", $title())))
+
+  # This workflow checks if there is any missing check item in the Product Pledge section
+  - name: Check product pledge checklist
+    run:
+      - if: $matchString("- \[ \]", $extractMarkdownHeadingContent($description(), "Product Pledge", 2))
+        then: $error("Product pledge checklist incomplete")

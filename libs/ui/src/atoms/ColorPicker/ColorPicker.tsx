@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Check } from '../../icons';
@@ -36,6 +37,7 @@ export const ColorPicker = ({
     <div
       role="option"
       aria-selected={selected}
+      data-testid="color-section-button"
       css={[
         styles,
         {

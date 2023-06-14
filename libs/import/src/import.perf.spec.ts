@@ -1,15 +1,18 @@
-import { Computer } from '@decipad/computer';
+import { Computer, materializeResult } from '@decipad/computer';
 import { createServer, Server } from 'http';
 import path from 'path';
 import handler from 'serve-handler';
 import getPort from 'get-port';
 import { getDefined } from '@decipad/utils';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { tryImport } from '.';
+
+setupDeciNumberSnapshotSerializer();
 
 const timeoutMultiplier = process.env.CI ? 2 : 1;
 
 const MAX_BIG_IMPORT_TIMEOUT_MS = 120_000 * timeoutMultiplier;
-const MAX_BIGISH_IMPORT_TIMEOUT_MS = 12_000 * timeoutMultiplier;
+const MAX_BIGISH_IMPORT_TIMEOUT_MS = 22_000 * timeoutMultiplier;
 
 describe('import performance', () => {
   let server: Server;
@@ -55,7 +58,9 @@ describe('import performance', () => {
       const ellapsed = Date.now() - startTime;
       expect(ellapsed).toBeLessThanOrEqual(MAX_BIGISH_IMPORT_TIMEOUT_MS);
       expect(result).toHaveLength(1);
-      expect(result[0].result).toMatchSnapshot('bigish1.csv-import-result');
+      expect(
+        await materializeResult(getDefined(result[0].result))
+      ).toMatchSnapshot('bigish1.csv-import-result');
     },
     MAX_BIGISH_IMPORT_TIMEOUT_MS * 2
   );

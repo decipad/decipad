@@ -1,6 +1,7 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { noop } from 'lodash';
+import { noop } from '@decipad/utils';
 import { useIntercom } from 'react-use-intercom';
 import { Avatar } from '../../atoms';
 import {
@@ -111,7 +112,7 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
       </div>
 
       <div css={groupStyles}>
-        {sortedUsersWithAccess.map(({ user, permission }) => (
+        {sortedUsersWithAccess.map(({ user, permission, isTeamMember }) => (
           <div css={collaboratorStyles} key={user.id}>
             <div css={avatarStyles}>
               <Avatar name={user.name} email={user.email || ''} />
@@ -140,8 +141,9 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
             )}
 
             <CollabAccessDropdown
+              disable={isTeamMember}
               currentPermission={permission}
-              isActivatedAccount={!!user.onboarded}
+              isActivatedAccount={user.name !== user.email}
               onRemove={() => onRemoveCollaborator(user.id)}
               onChange={(newPerm) => onChangePermission(user.id, newPerm)}
             />

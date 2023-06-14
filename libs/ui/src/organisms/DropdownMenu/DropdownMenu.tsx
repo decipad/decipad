@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { useWindowListener } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -16,6 +17,10 @@ const styles = css({
   flexDirection: 'column',
   alignItems: 'flex-start',
   overflowX: 'hidden',
+  top: '48px',
+  left: 0,
+  userSelect: 'none',
+
   marginTop: '8px',
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
@@ -185,7 +190,7 @@ export const DropdownMenu: FC<DropdownMenuProps> = ({
                 onExecute={onExecute}
                 onEditOption={onEditOption}
                 onRemoveOption={onRemoveOption}
-                isEditingAllowed={!isReadOnly && isEditingAllowed}
+                isEditingAllowed={isEditingAllowed}
                 focusedItem={focusedItem}
               />
             ))}

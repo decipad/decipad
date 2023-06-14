@@ -46,6 +46,7 @@ import {
   createPersistSelectionPlugin,
   createPlotPlugin,
   createPotentialFormulaHighlightPlugin,
+  createPreventInvalidSelectionPlugin,
   createRemoteCursorsPlugin,
   createRenderPerformanceStatsPlugin,
   createSelectionShortcutPlugin,
@@ -60,7 +61,9 @@ import {
   createDeduplicateElementIdsPlugin,
   createDataMappingPlugin,
   createMigrateStructuredInputs,
+  createLiveDataSetPlugin,
 } from '@decipad/editor-plugins';
+import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import { createTablePlugin } from '@decipad/editor-table';
 import {
   createTAutoformatPlugin,
@@ -119,8 +122,8 @@ export const plugins = ({
       createDividerPlugin(),
 
       createDisplayPlugin(),
-
       createDataMappingPlugin(),
+      createIntegrationPlugin(),
 
       createNotebookTitlePlugin({
         readOnly,
@@ -185,6 +188,7 @@ export const plugins = ({
       createAutoFormatCodeLinePlugin(computer)(),
       createImportPlugin(interactions),
       createLiveConnectionPlugin(),
+      createLiveDataSetPlugin(),
       createLiveQueryPlugin(),
 
       // code editing
@@ -246,6 +250,7 @@ export const plugins = ({
 
       // Migrations
       createMigrateStructuredInputs(),
+      createPreventInvalidSelectionPlugin(),
     ],
     {
       components: components(computer),

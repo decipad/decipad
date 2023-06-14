@@ -1,104 +1,302 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { sort, unique, slice } from '@decipad/column';
+import { all } from '@decipad/generator-utils';
 import { Column } from './Column';
 import { compare } from '../compare';
+
+setupDeciNumberSnapshotSerializer();
 
 const toN = (n: number) => N(n);
 
 describe('column value', () => {
-  it('can be constructed from values', () => {
+  it('can be constructed from values', async () => {
     const column = Column.fromValues([1, 2, 3].map(toN));
-    expect(column.rowCount).toBe(3);
-    expect(column.values).toMatchInlineSnapshot(`
+    expect(await column.rowCount()).toBe(3);
+    expect(await all(column.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
-  it('can be sorted', () => {
+  it('can be sorted', async () => {
     const originalColumn = Column.fromValues([3, 1, 2].map(toN));
-    const sortedColumn = sort(originalColumn, compare);
-    expect(originalColumn.values).toMatchInlineSnapshot(`
+    const sortedColumn = await sort(originalColumn, compare);
+    expect(await all(originalColumn.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(3),
-        DeciNumber(1),
-        DeciNumber(2),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
       ]
     `);
-    expect(sortedColumn.values).toMatchInlineSnapshot(`
+    expect(await all(sortedColumn.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
-  it('can derive a column with unique values', () => {
+  it('can derive a column with unique values', async () => {
     const originalColumn = Column.fromValues(
       [3, 1, 2, 3, 3, 5, 1, 2, 3, 0].map(toN)
     ) as Column;
-    const uniqueValuesColumn = unique(originalColumn, compare);
-    expect(originalColumn.values).toMatchInlineSnapshot(`
+    const uniqueValuesColumn = await unique(originalColumn, compare);
+    expect(await all(originalColumn.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(3),
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
-        DeciNumber(3),
-        DeciNumber(5),
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
-        DeciNumber(0),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 0n,
+          "s": 1n,
+        },
       ]
     `);
 
-    expect(uniqueValuesColumn.values).toMatchInlineSnapshot(`
+    expect(await all(uniqueValuesColumn.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(0),
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
-        DeciNumber(5),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 0n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
       ]
     `);
   });
 
-  it('a column can be sliced', () => {
+  it('a column can be sliced', async () => {
     const originalColumn = Column.fromValues(
       [1, 2, 3, 4, 5, 6, 7, 8, 9].map(toN)
     );
     const slice1 = slice(originalColumn, 3, 7);
     const slice2 = slice(originalColumn, 7, 9);
-    expect(originalColumn.values).toMatchInlineSnapshot(`
+    expect(await all(originalColumn.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(3),
-        DeciNumber(4),
-        DeciNumber(5),
-        DeciNumber(6),
-        DeciNumber(7),
-        DeciNumber(8),
-        DeciNumber(9),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 4n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 6n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 7n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 8n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 9n,
+          "s": 1n,
+        },
       ]
     `);
-    expect(slice1.values).toMatchInlineSnapshot(`
+    expect(await all(slice1.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(4),
-        DeciNumber(5),
-        DeciNumber(6),
-        DeciNumber(7),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 4n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 6n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 7n,
+          "s": 1n,
+        },
       ]
     `);
-    expect(slice2.values).toMatchInlineSnapshot(`
+    expect(await all(slice2.values())).toMatchInlineSnapshot(`
       Array [
-        DeciNumber(8),
-        DeciNumber(9),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 8n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 9n,
+          "s": 1n,
+        },
       ]
     `);
   });

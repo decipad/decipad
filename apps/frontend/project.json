@@ -14,12 +14,12 @@
     "build": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "BUILD_PATH='../../dist/apps/frontend' DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true craco build",
+        "command": "BUILD_PATH='../../dist/apps/frontend' DISABLE_ESLINT_PLUGIN=true TSC_COMPILE_ON_ERROR=true ../../node_modules/.bin/craco build",
         "cwd": "apps/frontend"
       }
     },
     "lint": {
-      "executor": "@nrwl/linter:eslint",
+      "executor": "@nx/linter:eslint",
       "options": {
         "lintFilePatterns": ["apps/frontend/**/*.{ts,tsx,js,jsx}"],
         "maxWarnings": 0
@@ -39,7 +39,7 @@
       }
     },
     "test": {
-      "executor": "@nrwl/jest:jest",
+      "executor": "@nx/jest:jest",
       "outputs": ["{workspaceRoot}/coverage/apps/frontend"],
       "options": {
         "jestConfig": "apps/frontend/jest.config.js"

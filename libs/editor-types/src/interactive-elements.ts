@@ -2,10 +2,11 @@ import type { SerializedType } from '@decipad/computer';
 import {
   BaseElement,
   BlockElement,
-  ELEMENT_FETCH,
   DEPRECATED_ELEMENT_INPUT,
+  ELEMENT_FETCH,
   ELEMENT_PLOT,
   EmptyText,
+  IntegrationTypes,
   PlainText,
 } from '.';
 import {
@@ -14,8 +15,11 @@ import {
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
+  ELEMENT_JS_BLOCK,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ELEMENT_LIVE_DATASET,
+  ELEMENT_LIVE_DATASET_VARIABLE_NAME,
   ELEMENT_LIVE_QUERY,
   ELEMENT_LIVE_QUERY_QUERY,
   ELEMENT_LIVE_QUERY_VARIABLE_NAME,
@@ -23,26 +27,53 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import type {
+  DeprecatedTableInputElement,
   TableCellType,
   TableElement,
-  DeprecatedTableInputElement,
 } from './table';
 
 export type { TableElement };
 
 export type ImportElementSource =
   | 'decipad'
+  | 'codeconnection'
   | 'gsheets'
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite'
   | 'postgresql'
   | 'mysql'
   | 'oracledb'
   | 'cockroachdb'
   | 'redshift'
+  | 'mssql'
   | 'mariadb';
+
+export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
+  decipad: '',
+  codeconnection: 'JS',
+  gsheets: '',
+  csv: '',
+  json: '',
+  arrow: '',
+  postgresql: '',
+  mysql: '',
+  oracledb: '',
+  cockroachdb: '',
+  redshift: '',
+  mssql: '',
+  mariadb: '',
+};
+
+export interface JavaScriptBlock extends BaseElement {
+  type: typeof ELEMENT_JS_BLOCK;
+  varName: string;
+  /** The actual JS code */
+  code: string;
+  /** Base 64 stringified result to reduce size */
+  codeResult: string;
+  children: [PlainText];
+}
 
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
@@ -56,6 +87,11 @@ export interface ImportElement extends BaseElement {
 
 export interface LiveConnectionVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
+export interface LiveDataSetVarNameElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET_VARIABLE_NAME;
   children: [PlainText];
 }
 
@@ -73,16 +109,38 @@ export interface LiveConnectionElement extends BaseElement {
   children: [LiveConnectionVarNameElement];
 }
 
+export interface LiveDataSetElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_DATASET;
+  url: string;
+  proxy?: string;
+  source?: ImportElementSource;
+  externalDataSourceId?: string;
+  isFirstRowHeaderRow: boolean;
+  columnTypeCoercions: Record<ColIndex, TableCellType>;
+  jsonPath?: string;
+  delimiter?: string;
+  children: [LiveDataSetVarNameElement, LiveQueryElement];
+  hideLiveQueryResults?: boolean;
+}
+
+export interface LiveDataSetQueryElement extends BaseElement {
+  type: typeof ELEMENT_LIVE_CONNECTION_VARIABLE_NAME;
+  children: [PlainText];
+}
+
 // Live Query
 
 export interface LiveQueryVarNameElement extends BaseElement {
   type: typeof ELEMENT_LIVE_QUERY_VARIABLE_NAME;
   children: [PlainText];
+  isHidden?: boolean;
 }
 
 export interface LiveQueryQueryElement extends BaseElement {
   type: typeof ELEMENT_LIVE_QUERY_QUERY;
+  connectionBlockId?: string;
   children: [PlainText];
+  isHidden?: boolean;
 }
 
 export interface LiveQueryElement extends BaseElement {
@@ -242,10 +300,13 @@ export type InteractiveElement =
   | FetchElement
   | ImportElement
   | LiveConnectionElement
+  | LiveDataSetElement
   | PlotElement
   | DisplayElement
   | DeprecatedInputElement
   | VariableDefinitionElement
-  | LiveQueryElement;
+  | LiveQueryElement
+  | JavaScriptBlock
+  | IntegrationTypes.IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

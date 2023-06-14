@@ -1,6 +1,7 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, smallestDesktop } from '../../primitives';
+import { cssVar, smallestDesktop, smallScreenQuery } from '../../primitives';
 
 const crossBarsQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
 const styles = css({
@@ -24,6 +25,12 @@ const styles = css({
     `,
   },
 
+  [smallScreenQuery]: {
+    header: {
+      display: 'none',
+    },
+  },
+
   '> *': {
     display: 'grid',
   },
@@ -32,6 +39,14 @@ const sidebarStyles = css({
   [crossBarsQuery]: {
     borderRight: `1px solid ${cssVar('borderColor')}`,
   },
+});
+
+const listStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '24px',
+
+  overflowY: 'auto',
 });
 
 interface DashboardProps {
@@ -46,7 +61,7 @@ export const Dashboard = ({
 }: DashboardProps): ReturnType<FC> => {
   return (
     <div css={styles} data-testid="dashboard">
-      <main css={{ gridArea: 'notebook-list', overflowY: 'auto' }}>
+      <main css={[{ gridArea: 'notebook-list' }, listStyles]}>
         {notebookList}
       </main>
       <header css={{ gridArea: 'topbar' }}>{topbar}</header>

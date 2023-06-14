@@ -48,6 +48,11 @@ export {
   simpleValueUnitToString,
   simpleValueToString,
   cleanDate,
+  materializeOneResult,
+  materializeResult,
+  serializeType,
+  buildType,
+  getConstantByName,
 } from '@decipad/language';
 
 export {
@@ -57,14 +62,22 @@ export {
   identifiedErrorToMessage,
   isTypeError,
   getDefinedSymbol,
+  statementToIdentifiedBlock,
+  isColumn,
+  isTable,
+  isTableResult,
+  getResultGenerator,
+  selectErrorFromResult,
 } from './utils';
 
 export { unnestTableRows } from './tools';
 
-export type { AutocompleteName, ErrSpec } from '@decipad/language';
+export type { AutocompleteName, ErrSpec, Constant } from '@decipad/language';
 export * from './computer';
 
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
 export type { IdentifiedBlock, BlocksInUseInformation } from './types';
+
+export * from './result';

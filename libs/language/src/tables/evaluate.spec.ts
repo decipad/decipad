@@ -1,7 +1,11 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { AST, runAST } from '..';
 import { n, c, l, block, assign, col, r, tableDef, prop } from '../utils';
+import { materializeOneResult } from '../utils/materializeOneResult';
 
 import { usesRecursion } from './evaluate';
+
+setupDeciNumberSnapshotSerializer();
 
 it('can find a previous symbol', () => {
   expect(usesRecursion(c('previous', l(1)))).toEqual(true);
@@ -12,7 +16,7 @@ it('can find a previous symbol', () => {
 });
 
 describe('evaluateTableColumn', () => {
-  const testEvaluate = async (exp: AST.Expression) => {
+  const testEvaluate = async (exp: AST.Expression): Promise<Array<unknown>> => {
     const testBlock = block(
       assign('numbers', col(1, 2, 3, 4)),
       tableDef('Table', {
@@ -22,17 +26,41 @@ describe('evaluateTableColumn', () => {
       prop('Table', 'theTestColumn')
     );
 
-    return (await runAST(testBlock)).value as unknown[];
+    return (await materializeOneResult(
+      (
+        await runAST(testBlock, { doNotValidateResults: false })
+      ).value
+    )) as Array<unknown>;
   };
 
   it('can emulate a quadratic function', async () => {
     expect(await testEvaluate(c('*', l(2), c('previous', l(1)))))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber(2),
-        DeciNumber(4),
-        DeciNumber(8),
-        DeciNumber(16),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 4n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 8n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 16n,
+          "s": 1n,
+        },
       ]
     `);
   });
@@ -41,10 +69,30 @@ describe('evaluateTableColumn', () => {
     expect(await testEvaluate(c('*', n('ref', 'numbers'), c('previous', l(1)))))
       .toMatchInlineSnapshot(`
       Array [
-        DeciNumber(1),
-        DeciNumber(2),
-        DeciNumber(6),
-        DeciNumber(24),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 6n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 24n,
+          "s": 1n,
+        },
       ]
     `);
   });
@@ -68,7 +116,7 @@ describe('evaluateTableColumn', () => {
   });
 
   it('ensures columns are consistently sized', async () => {
-    await expect(
+    await expect(async () =>
       runAST(
         block(
           tableDef('Table', {

@@ -1,40 +1,49 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { capitalize } from 'lodash';
-import { FC, useMemo, useState } from 'react';
+import capitalize from 'lodash.capitalize';
+import { create } from 'zustand';
+import { useMemo, useState } from 'react';
 import { useParams } from 'react-router-dom';
-import {
-  ArrayParam,
-  StringParam,
-  useQueryParam,
-  withDefault,
-} from 'use-query-params';
-import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
 import * as icons from '../../icons';
 import { smallestDesktop } from '../../primitives';
-import { AvailableColorStatus, ColorStatusNames } from '../../utils';
 import { FilterBubbles } from '../FilterBubbles/FilterBubbles';
 import { MenuList } from '../MenuList/MenuList';
+import { AvailableColorStatus, ColorStatusNames } from '../../utils';
+import { ColorStatusCircle, InputField, MenuItem } from '../../atoms';
 
-export const SearchBar = (): ReturnType<FC> => {
-  const [search, setSearch] = useQueryParam(
-    'search',
-    withDefault(StringParam, '')
-  );
-  const [status, setStatus] = useQueryParam(
-    'status',
-    withDefault(ArrayParam, [])
-  );
-  const [visibility, setVisibility] = useQueryParam(
-    'visibility',
-    withDefault(StringParam, '')
-  );
+type SearchBarProps = {
+  compact?: boolean;
+};
+
+const ROUTES_WHITELIST = ['', 'edit', 'members', 'connections'];
+
+export const useSearchBarStore = create<{
+  search: string;
+  status: string[];
+  visibility: string;
+  setSearch: (search: string) => void;
+  setStatus: (status: string[]) => void;
+  setVisibility: (visibility: string) => void;
+}>((set) => ({
+  search: '',
+  status: [],
+  visibility: '',
+  setSearch: (search: string) => set({ search }),
+  setStatus: (status: string[]) => set({ status }),
+  setVisibility: (visibility: string) => set({ visibility }),
+}));
+
+export const SearchBar: React.FC<SearchBarProps> = ({ compact }) => {
+  const { search, setSearch, status, setStatus, visibility, setVisibility } =
+    useSearchBarStore();
   const [statusOpen, setStatusOpen] = useState(false);
   const [visibilityOpen, setVisibilityOpen] = useState(false);
 
   const { '*': maybeWorkspaceFolder } = useParams();
-  const displaySearchBox =
-    isFlagEnabled('DASHBOARD_SEARCH') && maybeWorkspaceFolder === '';
+  const isRouteAllowed =
+    maybeWorkspaceFolder != null &&
+    ROUTES_WHITELIST.includes(maybeWorkspaceFolder);
+  const displaySearchBox = isRouteAllowed;
   const noNulls = useMemo(
     () => status.filter((x) => x !== null) as string[],
     [status]
@@ -43,22 +52,25 @@ export const SearchBar = (): ReturnType<FC> => {
   if (!displaySearchBox) {
     return <div />;
   }
+
+  const wrapperStyles = compact ? compactSearchBarStyles : searchBarStyles;
+
   return (
-    <div css={searchBarStyles}>
-      <div css={css({ display: 'flex', gap: 12, width: 'calc(100% - 300px)' })}>
+    <div css={wrapperStyles}>
+      <div css={inputStyles}>
         <span css={{ height: '18px', width: '18px' }}>
           <icons.Search />
         </span>
-        <span css={css({ width: '100%' })}>
+        <span css={css({ width: '100%' })} data-testid="search-bar">
           <InputField
             type="search"
-            placeholder="Search for notebooks, e.g. sales -qbr"
+            placeholder="Search notebook"
             value={search}
             onChange={setSearch}
           />
         </span>
       </div>
-      <div css={css({ display: 'inline-flex', gap: 8 })}>
+      <div css={filtersStyles}>
         <MenuList
           root
           dropdown
@@ -186,4 +198,27 @@ const searchBarStyles = css({
   [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
     display: 'none',
   },
+});
+
+const compactSearchBarStyles = css({
+  display: 'inline-flex',
+  gap: 8,
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  alignContent: 'flex-start',
+  justifyContent: 'space-between',
+  height: '24px',
+});
+
+const filtersStyles = css({
+  display: 'inline-flex',
+  gap: 8,
+});
+
+const inputStyles = css({
+  display: 'flex',
+  gap: 12,
+  flex: 1,
+  minWidth: '24ch',
 });

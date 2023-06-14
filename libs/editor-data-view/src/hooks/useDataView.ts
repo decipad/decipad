@@ -1,22 +1,21 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import {
   ELEMENT_DATA_VIEW_TR,
   MyEditor,
   DataViewElement,
 } from '@decipad/editor-types';
 import { assertElementType, matchNodeType } from '@decipad/editor-utils';
-import {
-  useComputer,
-  useEditorChange,
-  useEditorSelector,
-} from '@decipad/react-contexts';
+import { useComputer } from '@decipad/react-contexts';
+import { useEditorChange } from '@decipad/editor-hooks';
 import { SerializedType, AutocompleteName } from '@decipad/computer';
 import { findNode, findNodePath } from '@udecode/plate';
 import { Path } from 'slate';
-import { useDataViewActions, useSortColumns } from '.';
+import { useResolved } from '@decipad/react-utils';
+import { useDataViewActions } from '.';
 import { AggregationKind, Column } from '../types';
 import { useAvailableColumns } from './useAvailableColumns';
 import { useSourceTableNames } from './useSourceTableNames';
+import { sortColumns } from '../utils/sortColumns';
 
 interface UseDataViewProps {
   editor: MyEditor;
@@ -57,59 +56,55 @@ export const useDataView = ({
 
   const availableColumns = useAvailableColumns(element.varName ?? '');
 
-  const [sortedColumns, setSortedColumns] = useState<Column[] | undefined>();
-
-  const sortColumns = useSortColumns({
-    sortedColumns,
-    setSortedColumns,
-    availableColumns,
-  });
-
-  const selectColumnOrder = useCallback((): number[] | undefined => {
-    if (!availableColumns) {
-      return;
-    }
-    const dataViewPath = findNodePath(editor, element);
-
-    if (dataViewPath) {
-      const columnRowEntry = findNode(editor, {
-        at: dataViewPath,
-        match: matchNodeType(ELEMENT_DATA_VIEW_TR),
-      });
-      if (columnRowEntry) {
-        const [columnRow] = columnRowEntry;
-        assertElementType(columnRow, ELEMENT_DATA_VIEW_TR);
-        const columnHeaders = columnRow.children;
-        return columnHeaders
-          .map((column) =>
-            availableColumns.findIndex((c) =>
-              c.blockId != null
-                ? c.blockId === column.name
-                : c.name === column.name
-            )
-          )
-          .filter(greaterOrEqualToZero);
+  const columnOrder = useEditorChange(
+    useCallback((): number[] | undefined => {
+      if (!availableColumns) {
+        return;
       }
+      const dataViewPath = findNodePath(editor, element);
+
+      if (dataViewPath) {
+        const columnRowEntry = findNode(editor, {
+          at: dataViewPath,
+          match: matchNodeType(ELEMENT_DATA_VIEW_TR),
+        });
+        if (columnRowEntry) {
+          const [columnRow] = columnRowEntry;
+          assertElementType(columnRow, ELEMENT_DATA_VIEW_TR);
+          const columnHeaders = columnRow.children;
+          const order = columnHeaders
+            .map((column) =>
+              availableColumns.findIndex(
+                (c) => c.name === column.name || c.blockId === column.name
+              )
+            )
+            .filter(greaterOrEqualToZero);
+          return order;
+        }
+      }
+      return undefined;
+    }, [availableColumns, editor, element]),
+    {
+      injectObservable: columnChanges$,
+      debounceTimeMs: 2000,
     }
-    return undefined;
-  }, [availableColumns, editor, element]);
+  );
 
-  useEffect(() => {
-    sortColumns(selectColumnOrder());
-  }, [selectColumnOrder, sortColumns]);
+  const sortedColumns = useResolved(
+    useMemo(
+      () => columnOrder && sortColumns(availableColumns, columnOrder),
+      [availableColumns, columnOrder]
+    )
+  );
 
-  useEditorChange(sortColumns, selectColumnOrder, {
-    injectObservable: columnChanges$,
-  });
-
-  const selectedAggregationTypes = useEditorSelector(
+  const selectedAggregationTypes = useEditorChange(
     useCallback(
       () => element.children[1]?.children?.map((th) => th.aggregation),
       [element.children]
     )
   );
 
-  const selectedRoundings = useEditorSelector(
+  const selectedRoundings = useEditorChange(
     useCallback(
       () => element.children[1]?.children?.map((th) => th.rounding),
       [element.children]

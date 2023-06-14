@@ -1,7 +1,9 @@
-import { FC, useState } from 'react';
+/* eslint decipad/css-prop-named-variable: 0 */
+import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { inputStyles, MessageBlock } from '.';
-import { Sparkles, Warning } from '../../icons';
+import { FC, useState } from 'react';
+import { MessageBlock, inputStyles } from '.';
+import { AnnotationWarning, Sparkles, Warning } from '../../icons';
 import { cssVar, p13Medium } from '../../primitives';
 
 interface DatabaseQueryProps {
@@ -12,6 +14,8 @@ interface DatabaseQueryProps {
 
   state?: 'error' | 'success';
   message?: string;
+  connectionType?: ImportElementSource;
+  onReconfigure?: () => void;
 }
 
 export const DatabaseQuery: FC<DatabaseQueryProps> = ({
@@ -22,6 +26,8 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
 
   state,
   message,
+  connectionType,
+  onReconfigure,
 }) => {
   const [locked, setLocked] = useState(state === 'success');
 
@@ -31,14 +37,18 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         <MessageBlock
           type="success"
           icon={<Sparkles />}
-          title="Connection active"
+          title={`${connectionType?.toUpperCase()} Connection active`}
+          extraButtonText="Reconfigure"
+          extraButtonClick={onReconfigure}
         />
       )}
       {connection === 'error' && (
         <MessageBlock
           type="error"
           icon={<Sparkles />}
-          title="Connected failed"
+          title={`${connectionType?.toUpperCase()} Connection active`}
+          extraButtonText="Reconfigure"
+          extraButtonClick={onReconfigure}
         />
       )}
       <textarea
@@ -47,7 +57,7 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
         onDoubleClick={() => setLocked(false)}
         css={[inputStyles, textareaStyles]}
         rows={4}
-        placeholder="SELECT * FROM users ..."
+        placeholder="SELECT * FROM users"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
       />
@@ -58,14 +68,14 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
           title={state === 'error' ? 'Query error: ' : 'Success: '}
           message={
             message ??
-            'An error has occured, check your syntax or contact support'
+            'An error has occurred, check your syntax or contact support'
           }
         />
       ) : (
         <MessageBlock
-          type="warning"
-          icon={<Warning />}
-          title="Current Data Import Limits: "
+          type="annotationWarning"
+          icon={<AnnotationWarning />}
+          title="Data Import Limits: "
           message="We only support a certain number of rows"
         />
       )}
@@ -75,7 +85,6 @@ export const DatabaseQuery: FC<DatabaseQueryProps> = ({
 
 const wrapperStyles = css({
   width: '100%',
-
   display: 'flex',
   flexDirection: 'column',
   gap: '20px',

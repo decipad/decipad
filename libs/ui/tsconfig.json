@@ -14,6 +14,9 @@
       "path": "../computer"
     },
     {
+      "path": "../graphql-client"
+    },
+    {
       "path": "../react-contexts"
     },
     {
@@ -48,6 +51,9 @@
     },
     {
       "path": "../number"
+    },
+    {
+      "path": "../generator-utils"
     }
   ]
 }

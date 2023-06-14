@@ -1,9 +1,11 @@
-import { FC, useMemo, useState } from 'react';
+/* eslint decipad/css-prop-named-variable: 0 */
+import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { dividerStyles, inputStyles, MessageBlock } from '.';
+import { FC, useMemo, useState } from 'react';
+import { MessageBlock, dividerStyles, inputStyles } from '.';
+import { Table as TableIcon, Warning } from '../../icons';
 import { brand500, grey500, p13Bold } from '../../primitives';
 import { DropdownMenu, SelectItems } from '../DropdownMenu/DropdownMenu';
-import { Table as TableIcon, Warning } from '../../icons';
 
 export type DbOptions = {
   connectionString: string;
@@ -33,13 +35,31 @@ interface DatabaseConnectionProps {
   error?: string;
   values: DbOptions;
   setValues: (v: Partial<DbOptions>) => void;
+  provider?: ImportElementSource;
 }
+
+const placeholderList: Record<ImportElementSource, string> = {
+  mysql: 'mysql://',
+  oracledb: 'oracle://',
+  gsheets: 'https://',
+  json: 'https://',
+  postgresql: 'postgresql://',
+  mariadb: 'mariadb://',
+  mssql: 'mssql://',
+  redshift: 'redshift://',
+  arrow: 'https://',
+  csv: 'https://',
+  cockroachdb: 'postgresql://',
+  decipad: 'https://',
+  codeconnection: 'n/a',
+};
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   existingConnections,
   error,
   values,
   setValues,
+  provider,
 }) => {
   const [open, setOpen] = useState(false);
 
@@ -58,128 +78,133 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
     [existingConnections]
   );
 
-  return (
-    <div css={wrapperStyles}>
-      <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-        <label css={labelStyles}>URL</label>
-        <input
-          css={extraInputStyles(values.dbConnType, 'url')}
-          placeholder="mysql://"
-          value={values.connectionString}
-          onChange={(e) => setValues({ connectionString: e.target.value })}
-          onFocus={() => setValues({ dbConnType: 'url' })}
-        />
-      </div>
-
-      <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Host</label>
-        <input
-          css={extraInputStyles(values.dbConnType, 'credentials')}
-          placeholder="www.mydatabase.com"
-          onFocus={() => setValues({ dbConnType: 'credentials' })}
-          value={values.host}
-          onChange={(e) => setValues({ host: e.target.value })}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Username</label>
-        <input
-          css={extraInputStyles(values.dbConnType, 'credentials')}
-          placeholder="admin..."
-          onFocus={() => setValues({ dbConnType: 'credentials' })}
-          value={values.username}
-          onChange={(e) => setValues({ username: e.target.value })}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Password</label>
-        <input
-          type="password"
-          css={extraInputStyles(values.dbConnType, 'credentials')}
-          placeholder="password..."
-          onFocus={() => setValues({ dbConnType: 'credentials' })}
-          value={values.password}
-          onChange={(e) => setValues({ password: e.target.value })}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Database</label>
-        <input
-          css={extraInputStyles(values.dbConnType, 'credentials')}
-          placeholder="my_database..."
-          onFocus={() => setValues({ dbConnType: 'credentials' })}
-          value={values.database}
-          onChange={(e) => setValues({ database: e.target.value })}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Port</label>
-        <input
-          css={extraInputStyles(values.dbConnType, 'credentials')}
-          placeholder="5432..."
-          onFocus={() => setValues({ dbConnType: 'credentials' })}
-          value={values.port}
-          onChange={(e) => setValues({ port: e.target.value })}
-        />
-      </div>
-
-      {items.length > 0 && (
-        <>
-          <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
-          <div>
-            <label css={labelStyles}>
-              Or you can use an existing connection
-            </label>
-            <DropdownMenu
-              open={open}
-              setOpen={() => {
-                setOpen(!open);
-                setValues({ dbConnType: 'existing-conn' });
-              }}
-              onExecute={(item) => {
-                setValues({ dbConnType: 'existing-conn' });
-                setValues({
-                  existingConn: { id: item.blockId || '', name: item.item },
-                });
-              }}
-              groups={items}
-            >
-              <div
-                css={[
-                  extraInputStyles(values.dbConnType, 'existing-conn'),
-                  inputFieldWrapper,
-                  triggerStyles,
-                ]}
-              >
-                <span>
-                  {values.existingConn.name.length > 0
-                    ? values.existingConn.name
-                    : 'Existing Connection'}
-                </span>
-              </div>
-            </DropdownMenu>
+  switch (provider) {
+    default:
+      return (
+        <div css={wrapperStyles}>
+          <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+            <label css={labelStyles}>URL</label>
+            <input
+              css={extraInputStyles(values.dbConnType, 'url')}
+              placeholder={
+                provider ? placeholderList[provider] || 'https://' : 'https://'
+              }
+              value={values.connectionString}
+              onChange={(e) => setValues({ connectionString: e.target.value })}
+              onFocus={() => setValues({ dbConnType: 'url' })}
+            />
           </div>
-        </>
-      )}
 
-      {error && (
-        <div css={errorBlockStyles}>
-          <MessageBlock
-            type="error"
-            icon={<Warning />}
-            title="Authorization Error: "
-            message={error}
-          />
+          <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
+
+          <div css={inputFieldWrapper}>
+            <label css={labelStyles}>Host</label>
+            <input
+              css={extraInputStyles(values.dbConnType, 'credentials')}
+              placeholder="database.com"
+              onFocus={() => setValues({ dbConnType: 'credentials' })}
+              value={values.host}
+              onChange={(e) => setValues({ host: e.target.value })}
+            />
+          </div>
+
+          <div css={inputFieldWrapper}>
+            <label css={labelStyles}>Username</label>
+            <input
+              css={extraInputStyles(values.dbConnType, 'credentials')}
+              placeholder="admin"
+              onFocus={() => setValues({ dbConnType: 'credentials' })}
+              value={values.username}
+              onChange={(e) => setValues({ username: e.target.value })}
+            />
+          </div>
+
+          <div css={inputFieldWrapper}>
+            <label css={labelStyles}>Password</label>
+            <input
+              type="password"
+              css={extraInputStyles(values.dbConnType, 'credentials')}
+              placeholder="password"
+              onFocus={() => setValues({ dbConnType: 'credentials' })}
+              value={values.password}
+              onChange={(e) => setValues({ password: e.target.value })}
+            />
+          </div>
+
+          <div css={inputFieldWrapper}>
+            <label css={labelStyles}>Database</label>
+            <input
+              css={extraInputStyles(values.dbConnType, 'credentials')}
+              placeholder="mydb"
+              onFocus={() => setValues({ dbConnType: 'credentials' })}
+              value={values.database}
+              onChange={(e) => setValues({ database: e.target.value })}
+            />
+          </div>
+
+          <div css={inputFieldWrapper}>
+            <label css={labelStyles}>Port</label>
+            <input
+              css={extraInputStyles(values.dbConnType, 'credentials')}
+              placeholder="5432"
+              onFocus={() => setValues({ dbConnType: 'credentials' })}
+              value={values.port}
+              onChange={(e) => setValues({ port: e.target.value })}
+            />
+          </div>
+
+          {items.length > 0 && (
+            <>
+              <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
+              <div>
+                <label css={labelStyles}>
+                  Or you can use an existing connection
+                </label>
+                <DropdownMenu
+                  open={open}
+                  setOpen={() => {
+                    setOpen(!open);
+                    setValues({ dbConnType: 'existing-conn' });
+                  }}
+                  onExecute={(item) => {
+                    setValues({ dbConnType: 'existing-conn' });
+                    setValues({
+                      existingConn: { id: item.blockId || '', name: item.item },
+                    });
+                  }}
+                  groups={items}
+                >
+                  <div
+                    css={[
+                      extraInputStyles(values.dbConnType, 'existing-conn'),
+                      inputFieldWrapper,
+                      triggerStyles,
+                    ]}
+                  >
+                    <span>
+                      {values.existingConn.name.length > 0
+                        ? values.existingConn.name
+                        : 'Existing Connection'}
+                    </span>
+                  </div>
+                </DropdownMenu>
+              </div>
+            </>
+          )}
+
+          {error && (
+            <div css={errorBlockStyles}>
+              <MessageBlock
+                type="error"
+                icon={<Warning />}
+                title="Authorization Error: "
+                message={error}
+              />
+            </div>
+          )}
         </div>
-      )}
-    </div>
-  );
+      );
+  }
 };
 
 const wrapperStyles = css({

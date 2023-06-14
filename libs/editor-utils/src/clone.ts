@@ -1,9 +1,10 @@
-import { cloneDeep } from 'lodash';
+import stringify from 'json-stringify-safe';
+import cloneDeep from 'lodash.clonedeep';
 import { isElement } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { MyElement, MyNode } from '@decipad/editor-types';
 import { Computer } from '@decipad/computer';
-import { identity } from 'ramda';
+import { identity } from '@decipad/utils';
 import { deduplicateVarNameInBlock } from './deduplicateVarNameInBlock';
 
 const traverseElements = <T extends MyElement>(
@@ -22,7 +23,7 @@ const cloneAndReplaceElementIds = <T extends MyElement>(
   el: T,
   transform: (e: T) => T = identity
 ): T => {
-  let text = JSON.stringify(el);
+  let text = stringify(el);
   traverseElements(el, (e) => {
     if (e.id) {
       text = text.replaceAll(e.id, nanoid());

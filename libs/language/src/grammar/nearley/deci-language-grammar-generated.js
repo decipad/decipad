@@ -184,7 +184,7 @@ function addArrayLoc(node, locArray) {
   }
 }
 
-import DeciNumber, { N } from '@decipad/number';
+import { N } from '@decipad/number';
 
 function makeNumber(parentNode, n, numberFormat = undefined) {
   const fraction = N(n);
@@ -1333,21 +1333,6 @@ let ParserRules = [
           ],
         },
         ref
-      );
-    },
-  },
-  { name: 'tableItem$subexpression$1', symbols: [{ literal: '…' }] },
-  { name: 'tableItem$subexpression$1', symbols: [{ literal: '...' }] },
-  {
-    name: 'tableItem',
-    symbols: ['tableItem$subexpression$1', '_', 'ref'],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'table-spread',
-          args: [d[2]],
-        },
-        d
       );
     },
   },

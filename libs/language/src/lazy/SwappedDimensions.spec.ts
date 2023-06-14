@@ -1,6 +1,9 @@
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { materialize } from './materialize';
-import { SwappedDimensions } from './SwappedDimensions';
+import { createSwappedDimensions } from './SwappedDimensions';
 import { jsCol } from './testUtils';
+
+setupDeciNumberSnapshotSerializer();
 
 const multiDimX = jsCol([1n, 2n, 3n]);
 
@@ -13,101 +16,226 @@ const threeAnonDims = jsCol([
   ],
 ]);
 
-it('can swap dimensions of a hypercube', () => {
-  expect(materialize(new SwappedDimensions(twoAnonDims, 1)))
+it('can swap dimensions of a hypercube', async () => {
+  expect(await materialize(createSwappedDimensions(twoAnonDims, 1)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
-        DeciNumber(11),
-        DeciNumber(12),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 11n,
+          "s": 1n,
+        },
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 12n,
+          "s": 1n,
+        },
       ],
     ]
   `);
 });
 
-it('or left alone', () => {
-  expect(materialize(new SwappedDimensions(twoAnonDims, 0)))
+it('or left alone', async () => {
+  expect(await materialize(createSwappedDimensions(twoAnonDims, 0)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
-        DeciNumber(11),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 11n,
+          "s": 1n,
+        },
       ],
       Array [
-        DeciNumber(12),
+        DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 12n,
+          "s": 1n,
+        },
       ],
     ]
   `);
 });
 
-it('can swap nothing if the dimension is 1D', () => {
-  expect(materialize(new SwappedDimensions(multiDimX, 0)))
+it('can swap nothing if the dimension is 1D', async () => {
+  expect(await materialize(createSwappedDimensions(multiDimX, 0)))
     .toMatchInlineSnapshot(`
     Array [
-      DeciNumber(1),
-      DeciNumber(2),
-      DeciNumber(3),
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 1n,
+        "s": 1n,
+      },
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 2n,
+        "s": 1n,
+      },
+      DeciNumber {
+        "d": 1n,
+        "infinite": false,
+        "n": 3n,
+        "s": 1n,
+      },
     ]
   `);
 });
 
-it('can work with 3d', () => {
-  expect(materialize(new SwappedDimensions(threeAnonDims, 0)))
+it('can work with 3d', async () => {
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 0)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
         Array [
-          DeciNumber(11),
-          DeciNumber(101),
-          DeciNumber(1001),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 11n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 101n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1001n,
+            "s": 1n,
+          },
         ],
         Array [
-          DeciNumber(12),
-          DeciNumber(102),
-          DeciNumber(1002),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 12n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 102n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1002n,
+            "s": 1n,
+          },
         ],
       ],
     ]
   `);
 
-  expect(materialize(new SwappedDimensions(threeAnonDims, 1)))
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 1)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
         Array [
-          DeciNumber(11),
-          DeciNumber(101),
-          DeciNumber(1001),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 11n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 101n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1001n,
+            "s": 1n,
+          },
         ],
       ],
       Array [
         Array [
-          DeciNumber(12),
-          DeciNumber(102),
-          DeciNumber(1002),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 12n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 102n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1002n,
+            "s": 1n,
+          },
         ],
       ],
     ]
   `);
 
-  expect(materialize(new SwappedDimensions(threeAnonDims, 2)))
+  expect(await materialize(createSwappedDimensions(threeAnonDims, 2)))
     .toMatchInlineSnapshot(`
     Array [
       Array [
         Array [
-          DeciNumber(11),
-          DeciNumber(12),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 11n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 12n,
+            "s": 1n,
+          },
         ],
       ],
       Array [
         Array [
-          DeciNumber(101),
-          DeciNumber(102),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 101n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 102n,
+            "s": 1n,
+          },
         ],
       ],
       Array [
         Array [
-          DeciNumber(1001),
-          DeciNumber(1002),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1001n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1002n,
+            "s": 1n,
+          },
         ],
       ],
     ]
