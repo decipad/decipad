@@ -13976,7 +13976,7 @@
     "@uiw/codemirror-extensions-basic-setup" "4.21.2"
     codemirror "^6.0.0"
 
-"@urql/core@>=3.0.0", "@urql/core@^4.0.0":
+"@urql/core@>=4.0.0", "@urql/core@^4.0.0":
   version "4.0.10"
   resolved "https://registry.yarnpkg.com/@urql/core/-/core-4.0.10.tgz#b227f161910d6f22d27bb308098e1181b949c302"
   integrity sha512-Vs3nOSAnYftqOCg034Ostp/uSqWlQg5ryLIzcOrm8+O43s4M+Ew4GQAuemIH7ZDB8dek6h61zzWI3ujd8FH3NA==
@@ -13991,13 +13991,14 @@
   dependencies:
     wonka ">= 4.0.9"
 
-"@urql/exchange-graphcache@5.0.1":
-  version "5.0.1"
-  resolved "https://registry.yarnpkg.com/@urql/exchange-graphcache/-/exchange-graphcache-5.0.1.tgz#3c051d971ba79cccf4aadc2cf87b413c6682cbd3"
-  integrity sha512-sbornx6SaAADycfEex0+npdJwhImSKa+76DAnOjF48wls5bYlG+ewDe0ipWdmV+gQ+t9SDFPLAHBzFURTlQacQ==
+"@urql/exchange-graphcache@6.1.3":
+  version "6.1.3"
+  resolved "https://registry.yarnpkg.com/@urql/exchange-graphcache/-/exchange-graphcache-6.1.3.tgz#bc0cfd319608cc7246fc60c8c13e63621d31993e"
+  integrity sha512-vK/Q5dazbIz8ugYdsoB480r8Bh9PmltBzDP/j6QxpNUHejODqywh/IYKyr65WZWt61M3ch6/vtdv7TSZVQkxqg==
   dependencies:
-    "@urql/core" ">=3.0.0"
-    wonka "^6.0.0"
+    "@0no-co/graphql.web" "^1.0.1"
+    "@urql/core" ">=4.0.0"
+    wonka "^6.3.2"
 
 "@urql/introspection@^0.3.2":
   version "0.3.3"
@@ -35092,7 +35093,7 @@ winston@^3.0.0:
     triple-beam "^1.3.0"
     winston-transport "^4.5.0"
 
-"wonka@>= 4.0.9", wonka@^6.0.0, wonka@^6.3.2:
+"wonka@>= 4.0.9", wonka@^6.3.2:
   version "6.3.2"
   resolved "https://registry.yarnpkg.com/wonka/-/wonka-6.3.2.tgz#6f32992b332251d7b696b038990f4dc284b3b33d"
   integrity sha512-2xXbQ1LnwNS7egVm1HPhW2FyKrekolzhpM3mCwXdQr55gO+tAiY76rhb32OL9kKsW8taj++iP7C6hxlVzbnvrw==

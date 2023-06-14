@@ -157,7 +157,7 @@
     "@uiw/codemirror-themes": "^4.20.2",
     "@uiw/react-codemirror": "^4.20.2",
     "@urql/devtools": "2.0.3",
-    "@urql/exchange-graphcache": "5.0.1",
+    "@urql/exchange-graphcache": "6.1.3",
     "@xzar90/react-router-hash-link": "6.0.4",
     "adm-zip": "^0.5.10",
     "analytics-node": "6.2.0",
