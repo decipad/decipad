@@ -76,7 +76,6 @@ export class ComputationRealm {
       column?: ColumnLikeValue,
       cellType?: Type
     ) => {
-      console.log('addLabels', name, column);
       if (!column || !cellType) {
         return;
       }

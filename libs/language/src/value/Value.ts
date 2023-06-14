@@ -416,9 +416,6 @@ export class Table implements Value {
   constructor(columns: ColumnLikeValue[], columnNames: string[]) {
     this.columns = columns;
     this.columnNames = columnNames;
-    if (columnNames.length === 1 && columnNames[0] === 'Column1') {
-      console.trace('new Table columnNames', columnNames);
-    }
   }
 
   static fromNamedColumns(columns: Value[], columnNames: string[]) {

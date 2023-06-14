@@ -389,7 +389,6 @@ export class Computer {
       results,
       result: Result.Result<'materialized-column'>
     ): DimensionExplanation[] | undefined => {
-      console.log('explainDimensions$', result);
       try {
         // We now have a column or matrix
 
@@ -400,7 +399,6 @@ export class Computer {
 
         const deserialisedType = deserializeType(result.type);
         const dimensions = linearizeType(deserialisedType);
-        console.log('dimensions', dimensions);
 
         dimensions.pop(); // remove tip
 
@@ -669,7 +667,6 @@ export class Computer {
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
-      console.log('req.program', req.program);
       /* istanbul ignore catch */
       try {
         const programWithFlattenedTables = flattenTableDeclarations(
@@ -701,8 +698,6 @@ export class Computer {
         }
 
         updates.push(...computeResults);
-
-        console.log('computeResults', computeResults);
 
         return {
           blockResults: Object.fromEntries(
