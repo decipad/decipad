@@ -209,7 +209,7 @@ export const WorkspaceNavigation = ({
               isActive={isSharedPage}
               icon={<Key />}
             >
-              <span css={itemTextStyles}>Connection Secrets</span>
+              <span css={itemTextStyles}>Integration Secrets</span>
             </NavigationItem>
           </NavigationList>
 

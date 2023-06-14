@@ -208,7 +208,7 @@ const variableResultStyles = css({
   display: 'flex',
   flexGrow: '1',
   gap: 8,
-  alignItems: 'center',
+  alignItems: 'flex-start',
   justifyContent: 'space-between',
 });
 
@@ -222,7 +222,7 @@ const resultPreviewContainerStyles = css({
     margin: 0,
   },
   ' div > span': {
-    maxWidth: 'unset',
+    maxWidth: '400px',
     overflow: 'initial',
     whiteSpace: 'normal',
   },

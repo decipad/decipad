@@ -102,7 +102,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   const handleAddSecret = useCallback(
     (secretId: string) => {
       if (!editor.current || !view) return;
-      const secretCode = `this.secret.API_KEY = '${secretId}'`;
+      const secretCode = `this.API_KEY = '${secretId}'`;
       const { state } = view;
       const range = state.selection.ranges[0];
       view.dispatch({

@@ -33,7 +33,11 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({ buttons }) => {
           </figure>
         );
         return hasTooltip ? (
-          <Tooltip side="top" trigger={trigger}>
+          <Tooltip
+            key={`figure-segment-tooltip-${i}`}
+            side="top"
+            trigger={trigger}
+          >
             {tooltip}
           </Tooltip>
         ) : (

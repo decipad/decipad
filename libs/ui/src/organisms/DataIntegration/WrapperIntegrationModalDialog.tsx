@@ -204,12 +204,13 @@ export const WrapperIntegrationModalDialog: FC<
                               .workspace({
                                 workspaceId,
                               })
-                              .connections({}).$
+                              .connections({}).$,
+                            { replace: true }
                           );
                         }
                       }}
                     >
-                      <span>Secret management</span>
+                      <span>Integration Secrets</span>
                     </MenuItem>
                   </MenuList>
                 </div>
