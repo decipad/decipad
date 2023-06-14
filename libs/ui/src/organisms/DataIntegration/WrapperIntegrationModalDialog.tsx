@@ -178,8 +178,7 @@ const intWrapperStyles = css({
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
-  height: '740px',
-  maxHeight: '600px',
+  height: 'calc(100vh - 40px)',
   padding: '32px',
   gap: '20px',
 
