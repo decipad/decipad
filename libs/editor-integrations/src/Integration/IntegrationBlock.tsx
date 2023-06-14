@@ -15,6 +15,8 @@ import {
   AnimatedIcon,
   CodeResult,
   LiveCode,
+  SegmentButtons,
+  TextAndIconButton,
   cssVar,
   p12Medium,
 } from '@decipad/ui';
@@ -146,43 +148,42 @@ export const IntegrationBlock: PlateComponent = ({
               {readOnly ? (
                 <div css={{ visibility: 'hidden' }} />
               ) : (
-                <div
+                <TextAndIconButton
+                  text="View source"
+                  iconPosition="left"
                   onClick={() => {
                     observable.current.next('show-source');
                     removeFocusFromAllBecauseSlate();
                   }}
-                >
-                  <span>View source</span>
-                </div>
+                ></TextAndIconButton>
               )}
-              <div css={controlIconStyles(readOnly)}>
-                {readOnly ? (
-                  <figure css={{ visibility: 'hidden' }} />
-                ) : (
-                  <figure
-                    role="button"
-                    onClick={() => {
+              <SegmentButtons
+                buttons={[
+                  {
+                    children: (
+                      <AnimatedIcon icon={<Refresh />} animated={animated} />
+                    ),
+                    onClick: () => {
                       setAnimated(true);
                       setTimeout(() => {
                         setAnimated(false);
                       }, 1000);
                       observable.current.next('refresh');
                       removeFocusFromAllBecauseSlate();
-                    }}
-                  >
-                    <AnimatedIcon icon={<Refresh />} animated={animated} />
-                  </figure>
-                )}
-                <figure
-                  role="button"
-                  onClick={() => {
-                    setShowData(!showData);
-                    removeFocusFromAllBecauseSlate();
-                  }}
-                >
-                  {showData ? <Hide /> : <Show />}
-                </figure>
-              </div>
+                    },
+                    tooltip: 'Refresh data',
+                    visible: !readOnly,
+                  },
+                  {
+                    children: showData ? <Hide /> : <Show />,
+                    onClick: () => {
+                      setShowData(!showData);
+                      removeFocusFromAllBecauseSlate();
+                    },
+                    tooltip: `${showData ? 'Hide' : 'Show'} table`,
+                  },
+                ]}
+              />
             </div>
           </div>
 
@@ -209,32 +210,6 @@ const controlStyles = css(p12Medium, hideOnPrint, {
   marginLeft: 'auto',
   display: 'flex',
   cursor: 'pointer',
-  gap: '4px',
+  gap: '6px',
   color: cssVar('normalTextColor'),
-  '& div': {
-    borderRadius: '6px',
-    outline: `1px solid ${cssVar('borderHighlightColor')}`,
-    backgroundColor: cssVar('highlightColor'),
-  },
-  '& div:first-of-type': {
-    padding: '4px 8px',
-  },
 });
-
-const controlIconStyles = (readOnly: boolean) =>
-  css(
-    hideOnPrint,
-    !readOnly && {
-      '& figure:last-of-type': {
-        borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
-      },
-    },
-    {
-      display: 'flex',
-      '& svg': {
-        margin: '4px',
-        width: '16px',
-        height: '16px',
-      },
-    }
-  );
