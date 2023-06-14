@@ -15,14 +15,19 @@ const completionFromChatAPI = async (
   options?: Partial<Parameters<typeof openai.createChatCompletion>[0]>
 ) => {
   try {
-    const completion = await openai.createCompletion({
+    const completion = await openai.createChatCompletion({
       model: 'gpt-3.5-turbo',
-      prompt: [
-        { role: 'system', content: "You complete the user's inputs" },
+      messages: [
+        {
+          role: 'system',
+          content:
+            "You only complete the user's inputs with no additional commentary",
+        },
         { role: 'user', content: prompt },
       ],
       ...options,
     });
+
     return completion;
   } catch (e) {
     throw Boom.internal('OpenAI request failed', e);
@@ -43,7 +48,7 @@ ${exampleRes}
 
 JavaScript:
 \`\`\`
-// fetch from ${url}${prompt ? `, ${prompt}` : ``}
+// fetch from ${url}, return data, ${prompt ? `, ${prompt}` : ``}
 const fetchFn = async () => {
   `; // Indenting here should force prompt completion to indent code so we can use `\n}` as a terminator
 };
@@ -80,14 +85,14 @@ export const handler = handle(async (event) => {
 
   const completion = await completionFromChatAPI(prompt, {
     temperature: 0,
-    max_tokens: 300,
+    max_tokens: 1000,
     top_p: 1.0,
     frequency_penalty: 0.0,
     presence_penalty: 0.0,
     stop: [`\n}`],
   });
 
-  const newParagraph = completion.data.choices[0].text;
+  const newParagraph = completion.data.choices[0].message?.content;
   if (!newParagraph) {
     throw Boom.internal(`Failed to generate code.`);
   }
