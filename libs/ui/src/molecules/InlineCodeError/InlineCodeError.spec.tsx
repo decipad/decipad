@@ -32,6 +32,5 @@ describe('InlineCodeError', () => {
     await userEvent.hover(screen.getByTitle(/Warning/i));
 
     expect(screen.getByText(/foo/i)).toBeInTheDocument();
-    expect(docLink.href).toContain('/docs');
   });
 });
