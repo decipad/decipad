@@ -72,7 +72,7 @@ export const trace = <
 >(
   handle: Handler<TReq, TRes>,
   options: TraceOptions = {}
-): Handler<TReq, TRes> => {
+) => {
   initTrace(options);
-  return handleErrors<TReq, TRes>(handle);
+  return handleErrors(handle);
 };
