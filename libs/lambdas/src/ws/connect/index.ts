@@ -6,6 +6,7 @@ import { onConnect } from '@decipad/sync-connection-lambdas';
 import { getDefined } from '@decipad/utils';
 import { trace } from '@decipad/backend-trace';
 import Boom, { boomify } from '@hapi/boom';
+import { APIGatewayProxyHandlerV2 } from 'aws-lambda';
 import EventEmitter from 'events';
 import { resource } from '@decipad/backend-resources';
 import { docIdFromPath } from '../path';
