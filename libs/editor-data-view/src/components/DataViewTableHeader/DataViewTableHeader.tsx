@@ -9,6 +9,7 @@ import { Folder, FolderOpen } from 'libs/ui/src/icons';
 import { css } from '@emotion/react';
 import { AnyElement, useTEditorRef } from '@decipad/editor-types';
 import { deselect } from '@udecode/plate';
+import { useResolved } from '@decipad/react-utils';
 import { HeaderProps } from '../../types';
 import { GroupAggregation } from '../GroupAggregation/GroupAggregation';
 
@@ -62,6 +63,8 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
     }, [expandedGroups, editor, groupId, onChangeExpandedGroups])
   );
 
+  const rowCount = useResolved(column?.value?.rowCount?.());
+
   if (type == null) {
     return null;
   }
@@ -110,18 +113,21 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
           )}
         </>
       </div>
-      {aggregationType && (!collapsible || !groupIsExpanded) && (
-        <div css={groupAggregationWrapper}>
-          <GroupAggregation
-            tableName={tableName}
-            aggregationType={aggregationType}
-            element={element}
-            column={column}
-            previousColumns={previousColumns.slice(0, -1)}
-            roundings={roundings}
-          />
-        </div>
-      )}
+      {aggregationType &&
+        (!collapsible || !groupIsExpanded) &&
+        rowCount &&
+        rowCount > 1 && (
+          <div css={groupAggregationWrapper}>
+            <GroupAggregation
+              tableName={tableName}
+              aggregationType={aggregationType}
+              element={element}
+              column={column}
+              previousColumns={previousColumns.slice(0, -1)}
+              roundings={roundings}
+            />
+          </div>
+        )}
     </DataViewTableHeaderUI>
   );
 };
