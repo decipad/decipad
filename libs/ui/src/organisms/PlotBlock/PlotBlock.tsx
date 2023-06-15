@@ -1,6 +1,8 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { noop, zip } from 'lodash';
+import zip from 'lodash.zip';
 import { ComponentProps, ReactNode, useEffect, useState, FC } from 'react';
+import { noop } from '@decipad/utils';
 import { CellInput, ErrorMessage, Label, Toast } from '../../atoms';
 import { Plot as PlotIcon } from '../../icons';
 import { cssVar, p12Medium } from '../../primitives';
@@ -157,11 +159,15 @@ const TableSearch = ({
   return (
     <div>
       <SelectInput labelText="Select a table" value={value} setValue={setValue}>
-        <option value=""></option>
-        {tables.map(([varName, exprRef]) => {
+        <option value="" key="none"></option>
+        {tables.map(([varName, exprRef], i) => {
           if (varName === undefined || exprRef === undefined) return undefined;
 
-          return <option value={exprRef}>{varName}</option>;
+          return (
+            <option value={exprRef} key={i}>
+              {varName}
+            </option>
+          );
         })}
       </SelectInput>
     </div>

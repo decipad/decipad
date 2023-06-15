@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { currencyUnits, Unit, UnitOfMeasure } from '@decipad/computer';
 import type {
   CellValueType,
@@ -9,7 +10,7 @@ import { N, ONE } from '@decipad/number';
 import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, ReactNode, useState, useCallback } from 'react';
+import { ComponentProps, ReactNode, useCallback, useState } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
   AddToWorkspace,
@@ -33,6 +34,8 @@ import {
   getStringType,
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
+import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
+import { typeFromUnitsAction } from './typeFromUnitsAction';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
@@ -48,7 +51,7 @@ type ExpandableColumns = 'currency' | 'date' | 'series' | 'dropdowns' | null;
 interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
-  readonly onChangeColumnType?: (type: TableCellType) => void;
+  readonly onChangeColumnType?: (type: TableCellType | undefined) => void;
   readonly onRemoveColumn?: () => void;
   readonly isFirst?: boolean;
   readonly isReadOnly?: boolean;
@@ -182,7 +185,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               ))}
             </MenuList>
 
-            {!isForImportedColumn && !isFirst && (
+            {!isForImportedColumn && (
               <MenuItem
                 key="table-formula"
                 icon={<Formula />}
@@ -234,7 +237,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                         type: d.type,
                       })
                     }
-                    selected={false}
+                    selected={type.kind === 'dropdown' && type.id === d.id}
                   >
                     {d.value}
                   </MenuItem>
@@ -295,12 +298,21 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                     icon={<Leaf />}
                     selected={type.kind === 'series'}
                   >
-                    <div css={{ minWidth: '116px' }}>Series</div>
+                    <div css={{ minWidth: '116px' }}>Sequence</div>
                   </TriggerMenuItem>
                 }
                 open={currentOpen === 'series'}
                 onChangeOpen={() => onColumnExpand('series')}
               >
+                <MenuItem
+                  icon={<Number />}
+                  onSelect={() => onChangeColumnType(getSeriesType('number'))}
+                  selected={
+                    type.kind === 'series' && type.seriesType === 'number'
+                  }
+                >
+                  Number
+                </MenuItem>
                 <MenuItem
                   icon={<Calendar />}
                   onSelect={() => onChangeColumnType(getSeriesType('date'))}
@@ -313,9 +325,9 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
               </MenuList>
             )}
             <UnitMenuItem
-              placeholder="create custom"
-              onSelect={(unit) => {
-                onChangeColumnType({ kind: 'number', unit });
+              placeholder="add custom unit"
+              onSelect={(state: UnitsAction | undefined) => {
+                onChangeColumnType(typeFromUnitsAction(state));
               }}
               parseUnit={parseUnit}
             />

@@ -1,8 +1,7 @@
-import { dequal } from 'dequal';
+import { dequal, getDefined, noop } from '@decipad/utils';
 import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
-import { debounce, noop } from 'lodash';
+import debounce from 'lodash.debounce';
 import { createDocSyncEditor } from '@decipad/docsync';
-import { getDefined } from '@decipad/utils';
 import { editorToProgram } from '@decipad/editor-language-elements';
 import {
   Computer,
@@ -62,7 +61,9 @@ export const startNotebook = (
   } = liveConnections(observeExternal);
 
   const getValue = debounce(async () => {
-    computer.pushCompute(await editorToProgram(syncEditor, computer));
+    computer.pushCompute({
+      program: await editorToProgram(syncEditor, syncEditor.children, computer),
+    });
   }, debounceGetValueMs);
 
   const externalDataSubscription = getExternalData$.subscribe((data) => {

@@ -1,8 +1,8 @@
 import { Flag } from '@decipad/feature-flags';
-import { BrowserContext, Page } from 'playwright';
+import { BrowserContext, Page } from '@playwright/test';
 import { Timeouts, withTestUser } from '../src';
 import { signOut } from './Home';
-import { navigateToPlayground, isOnPlayground } from './Playground';
+import { isOnPlayground, navigateToPlayground } from './Playground';
 import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
@@ -20,7 +20,7 @@ export async function waitForEditorToLoad(page: Page) {
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
       await page.click('text=/clear all/i');
-      await page.locator('[data-testid="notebook-title"]').click({
+      await page.locator('[data-testid="notebook-title"]').first().click({
         timeout: 50_000,
       });
     }

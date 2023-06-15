@@ -1,6 +1,6 @@
 import { N } from '@decipad/number';
-import { getDefined } from '@decipad/utils';
-import produce from 'immer';
+import { getDefined, produce } from '@decipad/utils';
+import omit from 'lodash.omit';
 import { InferError, PrimitiveTypeName, Type } from '.';
 import type { AST, Time } from '..';
 import { timeUnitFromUnit } from '../date';
@@ -59,6 +59,7 @@ export const symbol = (symbol: string) =>
 
 interface BuildTableArgs {
   indexName?: string | null;
+  delegatesIndexTo?: string | null;
   columnTypes: Type[];
   columnNames: string[];
 }
@@ -67,9 +68,11 @@ export const table = ({
   indexName,
   columnTypes,
   columnNames,
+  delegatesIndexTo,
 }: BuildTableArgs) => {
   return produce(new Type(), (t) => {
     t.indexName = indexName ?? null;
+    t.delegatesIndexTo = delegatesIndexTo;
     t.columnTypes = columnTypes;
     t.columnNames = columnNames;
   });
@@ -141,23 +144,14 @@ export const anything = () =>
 export const impossible = (
   errorCause: string | InferError,
   inNode: AST.Node | null = null
-): Type => {
-  if (inNode) {
-    // IMPORTANT: avoid freezing the AST node
-    const t = new Type();
+): Type =>
+  produce(new Type(), (impossibleType) => {
     if (typeof errorCause === 'string') {
       errorCause = new InferError(errorCause);
     }
-    t.errorCause = errorCause;
-    t.node = inNode;
-    return t;
-  } else {
-    return produce(new Type(), (impossibleType) => {
-      if (typeof errorCause === 'string') {
-        errorCause = new InferError(errorCause);
-      }
 
-      impossibleType.errorCause = errorCause;
-    });
-  }
-};
+    impossibleType.errorCause = errorCause;
+    // IMPORTANT!: prevent circular structures
+    const sanitized = inNode && omit(inNode, 'inferredType');
+    impossibleType.node = sanitized as AST.Node;
+  });

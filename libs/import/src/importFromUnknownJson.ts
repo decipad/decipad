@@ -2,12 +2,13 @@ import { Result, isColumn } from '@decipad/computer';
 import { ColIndex, TableCellType } from '@decipad/editor-types';
 import { N } from '@decipad/number';
 import { columnNameFromIndex, parseBoolean, parseDate } from '@decipad/parse';
+import stringify from 'json-stringify-safe';
 import type { ImportOptions } from './import';
 import { errorResult } from './utils/errorResult';
+import { normalizeColumnName } from './utils/normalizeColumnName';
+import { rowsToColumns } from './utils/rowsToColumns';
 import { sameType } from './utils/sameType';
 import { selectUsingJsonPath } from './utils/selectUsingJsonPath';
-import { rowsToColumns } from './utils/rowsToColumns';
-import { normalizeColumnName } from './utils/normalizeColumnName';
 
 const importTableFromArray = (
   arr: Array<unknown>,
@@ -171,7 +172,7 @@ const internalImportFromUnknownJson = (
         if (date) {
           return {
             type: { ...cohersion },
-            value: BigInt(date.date.getTime()),
+            value: date.date,
           };
         }
       }
@@ -192,7 +193,7 @@ const internalImportFromUnknownJson = (
   if (tof === 'object' && json != null) {
     return importTableFromObject(json as Record<string, unknown>, options);
   }
-  throw new Error(`Don't know what to do with ${JSON.stringify(_json)}`);
+  throw new Error(`Don't know what to do with ${stringify(_json)}`);
 };
 
 export const importFromUnknownJson = (

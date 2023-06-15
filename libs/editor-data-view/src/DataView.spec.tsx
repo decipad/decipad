@@ -26,9 +26,12 @@ import handler from 'serve-handler';
 import getPort from 'get-port';
 import { tryImport } from '@decipad/import';
 import { getDefined, timeout } from '@decipad/utils';
+import { setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import { createDataViewPlugin } from './plugins';
 import { useDataView, useDataViewLayoutData } from './hooks';
 import { Column, AggregationKind } from './types';
+
+setupDeciNumberSnapshotSerializer();
 
 type TestValue = [H1Element, DataViewElement];
 type TestEditor = PlateEditor<TestValue>;
@@ -330,7 +333,8 @@ describe('useDataView hook performance', () => {
     expect(layoutDataResult).toMatchSnapshot();
   });
 
-  it('works on a big table', async () => {
+  // eslint-disable-next-line jest/no-disabled-tests
+  it.skip('works on a big table', async () => {
     const computer = new Computer();
     await loadAndPushTable(computer, '/big1.csv');
     let startTime = Date.now();

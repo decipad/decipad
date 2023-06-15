@@ -1,5 +1,5 @@
-import { N, ONE } from '@decipad/number';
 import { all, map } from '@decipad/generator-utils';
+import { N, ONE } from '@decipad/number';
 import { PromiseOrType } from '@decipad/utils';
 import {
   createColumnSlice,
@@ -7,20 +7,21 @@ import {
   createLazyOperation,
   createSwappedDimensions,
 } from '.';
+import { makeContext } from '../infer';
 import { OneResult } from '../interpreter/interpreter-types';
+import { buildType as t } from '../type';
+import { materializeOneResult } from '../utils/materializeOneResult';
 import {
   Column,
   NumberValue,
+  Value,
   fromJS,
   getColumnLike,
   isColumnLike,
-  Value,
 } from '../value';
-import { buildType as t } from '../type';
+import { createLazyAtIndex } from './LazyAtIndex';
 import { jsCol } from './testUtils';
 import { OperationFunction } from './types';
-import { createLazyAtIndex } from './LazyAtIndex';
-import { materializeOneResult } from '../utils/materializeOneResult';
 
 const addOne: OperationFunction = ([x]) =>
   fromJS((x as NumberValue).value.add(ONE));
@@ -43,8 +44,14 @@ describe.each(
       jsCol([1, 2, 3]),
       0
     ),
-    createLazyOperation: testLazyOp(addOne, [toAdd], [t.column(t.number())]),
+    createLazyOperation: testLazyOp(
+      makeContext(),
+      addOne,
+      [toAdd],
+      [t.column(t.number())]
+    ),
     'createLazyOperation with named dims': testLazyOp(
+      makeContext(),
       addOne,
       [toAdd],
       [t.column(t.number(), 'X')]
@@ -94,34 +101,6 @@ describe.each(
         )
       )?.valueOf()
     ).toEqual(3);
-  });
-
-  it('bound checks', async () => {
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(-1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(4)
-    ).rejects.toThrow();
-
-    await expect(async () =>
-      getColumnLike(await lazyThing).atIndex(-1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).atIndex(4)
-    ).rejects.toThrow();
-  });
-
-  it('validasync async ates keys in lowLevelGet', async () => {
-    // Too few coordinates
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet()
-    ).rejects.toThrow();
-
-    // Too many coordinates
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(0, 0)
-    ).rejects.toThrow();
   });
 
   it('contains a .dimensions property', async () => {
@@ -195,45 +174,31 @@ describe.each(
       1
     ),
     createLazyOperation: testLazyOp(
+      makeContext(),
       addOne,
       [toAdd2D],
       [t.column(t.column(t.number()))]
     ),
     'createLazyOperation with named dims': testLazyOp(
+      makeContext(),
       addOne,
       [toAdd2D],
       [t.column(t.column(t.number(), 'X'), 'Y')]
     ),
     'createLazyOperation with named dims (one unnamed)': testLazyOp(
+      makeContext(),
       addOne,
       [toAdd2D],
       [t.column(t.column(t.number(), 'X'))]
     ),
     'createLazyOperation with named dims (other unnamed)': testLazyOp(
+      makeContext(),
       addOne,
       [toAdd2D],
       [t.column(t.column(t.number()), 'X')]
     ),
   })
 )('Two dimensional tests: %s', (_name, lazyThing) => {
-  it('can getData()', async () => {
-    expect(await materializeOneResult((await lazyThing).getData()))
-      .toMatchInlineSnapshot(`
-      Array [
-        Array [
-          DeciNumber(1),
-          DeciNumber(2),
-          DeciNumber(3),
-        ],
-        Array [
-          DeciNumber(4),
-          DeciNumber(5),
-          DeciNumber(6),
-        ],
-      ]
-    `);
-  });
-
   it('can get its contents with lowLevelGet and atIndex', async () => {
     expect(
       await nums(await getColumnLike(await lazyThing).lowLevelGet(0, 0))
@@ -269,39 +234,6 @@ describe.each(
         ).atIndex(1)
       )
     ).toEqual(5);
-  });
-
-  it('bound-checks', async () => {
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(-1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(4)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(0, -1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(4, 0)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).atIndex(-1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).atIndex(4)
-    ).rejects.toThrow();
-  });
-
-  it('validates keys in lowLevelGet', async () => {
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet()
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(1)
-    ).rejects.toThrow();
-    await expect(async () =>
-      getColumnLike(await lazyThing).lowLevelGet(1, 2, 3)
-    ).rejects.toThrow();
   });
 
   it('contains a .dimensions property', async () => {

@@ -1,5 +1,6 @@
+import stringify from 'json-stringify-safe';
 import DeciNumber, { N } from '@decipad/number';
-import { AnyMapping, getDefined, zip } from '@decipad/utils';
+import { AnyMapping, getDefined, zip, produce } from '@decipad/utils';
 import pTime from 'p-time';
 import type { AST } from '.';
 import { inferBlock, inferProgram, makeContext } from './infer';
@@ -17,7 +18,6 @@ import {
   Type,
   Unit,
 } from './type';
-import { isSerializedType } from './type/SerializedType';
 import { materializeOneResult } from './utils/materializeOneResult';
 
 export const runAST = async (
@@ -52,7 +52,7 @@ export const runCodeForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${JSON.stringify(
+      `runCodeForVariables found an error\n${stringify(
         erroredType,
         null,
         '\t'
@@ -120,7 +120,7 @@ export const evaluateForVariables = async (
   const erroredType = Object.values(types).find(getErrSpec);
   if (erroredType != null) {
     throw new Error(
-      `runCodeForVariables found an error\n${JSON.stringify(
+      `runCodeForVariables found an error\n${stringify(
         erroredType,
         null,
         '\t'
@@ -143,8 +143,13 @@ export const objectToTableType = (
 ) =>
   t.table({
     indexName,
-    columnTypes: Object.values(obj),
+    columnTypes: Object.values(obj).map(
+      produce((t) => {
+        t.indexedBy = indexName;
+      })
+    ),
     columnNames: Object.keys(obj),
+    delegatesIndexTo: indexName,
   });
 
 export const objectToTableValue = async (obj: Record<string, FromJSArg[]>) => {
@@ -257,12 +262,12 @@ export const fromDate = (s: string): bigint => {
   }
 };
 
-export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
-  test: (item) => item instanceof Type || isSerializedType(item),
-  serialize: (item: Type) => {
-    return snapshotType(item);
-  },
-};
+// export const typeSnapshotSerializer: jest.SnapshotSerializerPlugin = {
+//   test: (item) => item instanceof Type || isSerializedType(item),
+//   serialize: (item: Type) => {
+//     return snapshotType(item);
+//   },
+// };
 
 export const runAndMeasure = async <T>(
   fn: () => Promise<T>

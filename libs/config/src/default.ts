@@ -22,7 +22,7 @@ const defaultEnvValues = {
 
   DECI_KEY_VALIDATION_EXPIRATION_SECONDS: '2592000',
 
-  DECI_MAX_ATTACHMENT_SIZE: '200000',
+  DECI_MAX_ATTACHMENT_SIZE: '500000',
   DECI_MAX_ATTACHMENT_UPLOAD_TOKEN_EXPIRATION_SECONDS: '300',
   DECI_MAX_ATTACHMENT_DOWNLOAD_TOKEN_EXPIRATION_SECONDS: '300',
 
@@ -37,6 +37,8 @@ const defaultEnvValues = {
 
   JWT_MAX_AGE: '2592000', // 1 month (30 * 24 * 60 * 60)
   JWT_SECRET: 'catwalklrjqwr92309endasjkdn023eqhjdskajhaskj',
+
+  OPENAI_API_KEY: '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',
 
   NEXTAUTH_URL: 'http://localhost:3000/api/auth',
 

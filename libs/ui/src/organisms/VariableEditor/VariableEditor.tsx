@@ -1,10 +1,11 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedType } from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
-import { noop } from 'lodash';
 import { Children, ComponentProps, FC, ReactNode, useMemo } from 'react';
 import { useSelected } from 'slate-react';
+import { noop } from '@decipad/utils';
 import { VariableEditorMenu } from '..';
 import { Ellipsis, Virus } from '../../icons';
 import { CellEditor } from '../../molecules';
@@ -159,10 +160,7 @@ export const VariableEditor = ({
   const [darkTheme] = useThemeFromStore();
   const baseSwatches = swatchesThemed(darkTheme);
 
-  const Icon = useMemo(
-    () => (type && getTypeIcon(type, true)) ?? Virus,
-    [type]
-  );
+  const Icon = useMemo(() => (type && getTypeIcon(type)) ?? Virus, [type]);
   const selected = useSelected();
   return (
     <div
@@ -190,10 +188,13 @@ export const VariableEditor = ({
             >
               {childrenArray[0]}
             </div>
-            {!readOnly && menuProps.variant !== 'display' && (
+            {menuProps.variant !== 'display' && (
               <span
                 contentEditable={false}
-                css={iconWrapperStyles({ variant: menuProps.variant })}
+                css={[
+                  iconWrapperStyles({ variant: menuProps.variant }),
+                  readOnly && { visibility: 'hidden' },
+                ]}
               >
                 <Icon />
               </span>
@@ -202,26 +203,23 @@ export const VariableEditor = ({
               contentEditable={false}
               css={iconWrapperStyles({ variant: menuProps.variant })}
             >
-              {!readOnly && (
-                // TS can't tell which variant of the union type that composes VariableEditorMenu
-                // is being used at any given moment but we're using these type definitions on
-                // VariableEditor's typings, so we know things will be ok in the end, we just need
-                // TS to shut up.
-                <VariableEditorMenu
-                  {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
-                  trigger={
-                    <button
-                      css={buttonWrapperStyles({
+              <VariableEditorMenu
+                {...(menuProps as ComponentProps<typeof VariableEditorMenu>)}
+                trigger={
+                  <button
+                    css={[
+                      buttonWrapperStyles({
                         variant: menuProps.variant,
-                      })}
-                    >
-                      <Ellipsis />
-                    </button>
-                  }
-                  type={type}
-                  onChangeType={onChangeType}
-                />
-              )}
+                      }),
+                      readOnly && { visibility: 'hidden' },
+                    ]}
+                  >
+                    <Ellipsis />
+                  </button>
+                }
+                type={type}
+                onChangeType={onChangeType}
+              />
             </div>
           </>
         </div>

@@ -20,6 +20,7 @@ import {
   UnknownValue,
   columnFromDateSequence,
   columnFromSequence,
+  defaultValue,
 } from '../value';
 import { evaluateTable, getProperty } from '../tables/evaluate';
 import { getDateSequenceIncrement } from '../infer/sequence';
@@ -33,6 +34,7 @@ import { RuntimeError } from '.';
 import { resultToValue } from '../result';
 import { getDependencies } from '../dependencies/getDependencies';
 import { CURRENT_COLUMN_SYMBOL } from './previous';
+import { sortValue } from './sortValue';
 
 // Gets a single value from an expanded AST.
 
@@ -86,12 +88,12 @@ async function internalEvaluate(
       if (c) {
         return c.value;
       }
+      const type = realm.getTypeAt(node);
       const value = realm.stack.get(identifier);
       if (value != null) {
-        return value;
+        return sortValue(type, value)[1];
       }
 
-      const type = realm.getTypeAt(node);
       return Scalar.fromValue(multiplyMultipliers(type.unit ?? []));
     }
     case 'externalref': {
@@ -197,7 +199,10 @@ async function internalEvaluate(
         node.args[0].args.map((v) => async () => evaluate(realm, v))
       );
 
-      return Column.fromValues(values);
+      return Column.fromValues(
+        values,
+        defaultValue(getDefined(node.inferredType))
+      );
     }
     case 'table': {
       return evaluateTable(realm, node);
@@ -243,6 +248,7 @@ export async function evaluate(
   realm: Realm,
   node: AST.Statement
 ): Promise<Value> {
+  realm.incrementStatsCounter('evaluateCount');
   const cachedValue = node.cacheKey
     ? realm.expressionCache.getCacheResult(node.cacheKey)
     : undefined;
@@ -262,8 +268,8 @@ export async function evaluateStatement(
   realm: Realm,
   statement: AST.Statement
 ) {
-  const value = await evaluate(realm, statement);
-  return value;
+  realm.incrementStatsCounter('evaluateStatementCount');
+  return evaluate(realm, statement);
 }
 
 export async function evaluateBlock(

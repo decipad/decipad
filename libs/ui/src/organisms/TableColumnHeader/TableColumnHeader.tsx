@@ -46,6 +46,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       readOnly?: boolean;
       isForImportedColumn?: boolean;
       attributes?: ElementAttributes;
+      error?: string;
     }
 >;
 
@@ -59,6 +60,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   isForImportedColumn = false,
   children,
   dropdownNames = [],
+  error,
   ...props
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -91,6 +93,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
       }
       highlight={isMenuOpen}
       type={type}
+      error={error}
     >
       {children}
     </TableHeader>

@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import type {
   LiveConnectionElement,
@@ -17,7 +18,7 @@ interface LiveConnectionResultProps {
   result: Result.Result;
   isFirstRowHeaderRow?: boolean;
   setIsFirstRowHeader?: (is: boolean) => void;
-  onChangeColumnType?: (columnIndex: number, type: TableCellType) => void;
+  onChangeColumnType?: (columnIndex: number, type?: TableCellType) => void;
   element: LiveConnectionElement | LiveQueryElement | LiveDataSetElement;
   showLiveQueryResults?: boolean;
 }

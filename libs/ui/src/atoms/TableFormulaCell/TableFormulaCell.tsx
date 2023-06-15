@@ -1,19 +1,23 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { PlateComponentAttributes } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import { cssVar, p12Medium, p14Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
+import { tdBaseStyles } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
 
 const lineNumberWidth = '22px';
 
-const tdBaseStyles = css(p14Medium, {
+const functionTdBaseStyles = css(p14Medium, {
   alignItems: 'center',
+  justifyContent: 'center',
   backgroundColor: cssVar('tintedBackgroundColor'),
   minHeight: table.tdMinHeight,
   verticalAlign: 'middle',
   cursor: 'default',
   caretColor: 'transparent',
+  padding: '0 8px',
 
   // Show line numbers on the first cell of each row.
   position: 'relative',
@@ -21,12 +25,12 @@ const tdBaseStyles = css(p14Medium, {
 
 const tdCounterStyles = css({
   '&:first-of-type': {
-    paddingLeft: lineNumberWidth,
+    paddingLeft: table.firstTdPaddingLeft,
   },
   '&:first-of-type::before': {
     ...setCssVar('normalTextColor', cssVar('weakTextColor')),
     ...p12Medium,
-    backgroundColor: cssVar('backgroundColor'),
+    backgroundColor: 'transparent',
 
     counterIncrement: tableRowCounter,
     content: `counter(${tableRowCounter})`,
@@ -60,7 +64,11 @@ export const TableFormulaCell = ({
   return (
     <td
       {...attributes}
-      css={[tdBaseStyles, !hiddenCounter && tdCounterStyles]}
+      css={[
+        tdBaseStyles,
+        functionTdBaseStyles,
+        !hiddenCounter && tdCounterStyles,
+      ]}
       className={className}
     >
       {children}

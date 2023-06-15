@@ -30,6 +30,7 @@ import {
   grey500,
   grey600,
   grey700,
+  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -47,6 +48,7 @@ import {
   purple600,
   purple700,
   purple800,
+  purple900,
   red100,
   red300,
   red400,
@@ -56,10 +58,13 @@ import {
   red700,
   red800,
   red900,
+  teal100,
   teal200,
+  teal300,
   teal400,
   teal500,
   teal600,
+  teal700,
   teal800,
   teal900,
   white,
@@ -84,7 +89,8 @@ export const theme: CssVariables = {
 
   formulaUnitBackground: black.hex,
 
-  errorColor: red500.hex,
+  errorColor: red100.hex,
+  errorColorLight: red500.hex,
 
   borderColor: dark500.hex,
   borderHighlightColor: purple700.hex,
@@ -125,10 +131,37 @@ export const theme: CssVariables = {
   tooltipBackground: dark300.hex,
   tooltipCodeBackground: offBlack.hex,
 
-  // slash icons
+  // legacy slash command colours
+  // used in other stuff for now
   weakerSlashIconColor: blue100.hex,
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
+
+  // slash command default colors
+  // overriden with setCssVar
+  slashColorLight: grey700.hex,
+  slashColorNormal: grey400.hex,
+  slashColorHeavy: grey300.hex,
+
+  slashColorOceanLight: blue700.hex,
+  slashColorOceanNormal: blue400.hex,
+  slashColorOceanHeavy: blue300.hex,
+
+  slashColorMintLight: teal700.hex,
+  slashColorMintNormal: teal400.hex,
+  slashColorMintHeavy: teal300.hex,
+
+  slashColorOrangeLight: orange700.hex,
+  slashColorOrangeNormal: orange400.hex,
+  slashColorOrangeHeavy: orange300.hex,
+
+  slashColorWineLight: purple700.hex,
+  slashColorWineNormal: purple400.hex,
+  slashColorWineHeavy: purple300.hex,
+
+  slashColorDaffodilLight: yellow700.hex,
+  slashColorDaffodilNormal: yellow400.hex,
+  slashColorDaffodilHeavy: yellow300.hex,
 
   buttonPrimaryText: dark700.hex,
   buttonPrimaryBackground: dark400.hex,
@@ -148,6 +181,9 @@ export const theme: CssVariables = {
   buttonBrandDisabledText: purple300.hex,
   buttonBrandDisabledBackground: purple600.hex,
 
+  buttonDangerLight: red700.hex,
+  buttonDangerHeavy: red500.hex,
+
   // hover ui buttons
   buttonHoverBackground: dark600.hex,
   buttonHoverBackgroundHover: dark500.hex,
@@ -158,23 +194,38 @@ export const theme: CssVariables = {
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
-  errorBlockAnnotationWarning: yellow200.hex,
+  errorBlockAnnotationWarning: yellow700.hex,
   errorBlockError: red700.hex,
 
   errorPageGradientEnd: dark500.hex,
-
-  bubbleColor: teal200.hex,
-  bubbleBackground: teal800.hex,
 
   mutationAnimationColor: yellow700.hex,
 
   currentTextColor: dark200.hex,
 
-  structuredCalculationSimpleColor: brand800.hex,
-  structuredCalculationVariableColor: yellow800.hex,
+  linkNormalColor: malibu700.hex,
+  linkNormalHoverColor: malibu700.hex,
+  linkDangerColor: red500.hex,
+  linkDangerHoverColor: red700.hex,
+
+  bubbleColor: teal200.hex,
+  bubbleBackground: teal800.hex,
+
+  bubbleColumnSelectedColor: teal500.hex,
+  bubbleColumnColor: dark600.hex,
+  bubbleFormulaColor: dark600.hex,
+  bubbleBackgroundColor: dark400.hex,
+
+  bubbleColumnTextSelectedColor: dark600.hex,
+  bubbleColumnTextColor: teal500.hex,
+  bubbleFormulaTextColor: teal500.hex,
+  bubbleTextColor: teal800.hex,
 
   variableHighlightColor: teal800.hex,
   variableHighlightTextColor: dark100.hex,
+
+  bubbleTableFormulaColor: dark700.hex,
+  bubbleTableFormulaTextColor: dark400.hex,
 
   selectionColor: blue700.hex,
 
@@ -184,6 +235,7 @@ export const theme: CssVariables = {
   tableFocusColor: blue500.hex,
   tableFooterBackgroundColor: grey700.hex,
 
+  liveDataWeakBackgroundColor: purple900.hex,
   liveDataBackgroundColor: purple800.hex,
   liveDataTextColor: purple200.hex,
 
@@ -196,6 +248,16 @@ export const theme: CssVariables = {
   importDataIconBgColor: orange100.hex,
   importDataIconDarkStrokeColor: orange600.hex,
   importDataIconAccentColor: orange300.hex,
+
+  // AI UI
+  aiTextColor: teal500.hex,
+  aiPanelBorderColor: dark500.hex,
+  aiBubbleBackgroundColor: teal800.hex,
+  aiSendButtonStrokeColor: teal100.hex,
+  aiSendButtonBgColor: teal700.hex,
+  aiSendButtonDisabledStrokeColor: dark500.hex,
+  aiInsertButtonColor: dark200.hex,
+  aiInsertButtonBgColor: dark500.hex,
 
   // chart themes
   chartThemeMonochromePurple1: purple600.hex,

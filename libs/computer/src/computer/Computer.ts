@@ -22,8 +22,13 @@ import {
   Unit,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
-import { anyMappingToMap, getDefined, identity, zip } from '@decipad/utils';
-import { dequal } from 'dequal';
+import {
+  anyMappingToMap,
+  getDefined,
+  identity,
+  zip,
+  dequal,
+} from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
@@ -33,8 +38,6 @@ import {
   shareReplay,
   switchMap,
 } from 'rxjs/operators';
-import { zip as _zip, unzip } from 'lodash';
-import { TableColumn } from 'libs/language/src/parser/ast-types';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
 import {
@@ -67,15 +70,12 @@ import { defaultComputerResults } from './defaultComputerResults';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
-import {
-  ColumnDesc,
-  DimensionExplanation,
-  ResultStream,
-  TableDesc,
-} from './types';
+import { ColumnDesc, DimensionExplanation, TableDesc } from './types';
 import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { isTable } from '../utils/isTable';
 import { isColumn } from '../utils/isColumn';
+import { ResultStreams } from '../resultStreams';
+import { emptyBlockResultSubject } from './emptyBlockSubject';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -98,7 +98,9 @@ export class Computer {
   private readonly extraProgramBlocks = new BehaviorSubject<
     Map<string, ProgramBlock[]>
   >(new Map());
-  public results: ResultStream = new BehaviorSubject(defaultComputerResults);
+  private resultStreams = new ResultStreams();
+  public results = this.resultStreams.global;
+  public stats = this.computationRealm.stats;
 
   constructor({ initialProgram }: ComputerOpts = {}) {
     this.wireRequestsToResults();
@@ -137,7 +139,6 @@ export class Computer {
     this.computeRequests
       .pipe(
         combineLatestWith(this.externalData, this.extraProgramBlocks),
-        // Debounce to give React an easier time
         map(([{ program, ...computeReq }, externalData, extraBlocks]) => ({
           ...computeReq,
           program: [...program, ...[...extraBlocks.values()].flat()],
@@ -146,11 +147,17 @@ export class Computer {
         // Make sure the new request is actually different
         distinctUntilChanged((prevReq, req) => dequal(prevReq, req)),
         // Compute me some computes!
-        dropWhileComputing(async (req) => this.computeRequest(req)),
+        dropWhileComputing(async (req) => {
+          const start = Date.now();
+          const result = await this.computeRequest(req);
+          const fullRequestElapsedTimeMs = Date.now() - start;
+          this.stats.pushComputerRequestStat({ fullRequestElapsedTimeMs });
+          return result;
+        }),
         switchMap((item) => (item == null ? [] : [item])),
         shareReplay(1)
       )
-      .subscribe(this.results);
+      .subscribe((results) => this.resultStreams.pushResults(results));
   }
 
   getVarBlockId(varName: string) {
@@ -176,12 +183,17 @@ export class Computer {
   }
 
   getBlockIdResult$ = listenerHelper(
-    this.results,
+    (blockId?: string | null) =>
+      blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject(),
     (
-      results,
-      blockId?: string | null
-    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined =>
-      results.blockResults[blockId ?? '']
+      result,
+      // eslint-disable-next-line @typescript-eslint/no-unused-vars
+      _blockId?: string | null
+    ): Readonly<IdentifiedError> | Readonly<IdentifiedResult> | undefined => {
+      return result;
+    }
   );
 
   getVarBlockId$ = listenerHelper(this.results, (_, varName: string) =>
@@ -189,13 +201,14 @@ export class Computer {
   );
 
   getVarResult$ = listenerHelper(
-    this.results,
-    (
-      results,
-      varName: string
-    ): IdentifiedError | IdentifiedResult | undefined => {
+    (varName: string) => {
       const blockId = this.getVarBlockId(varName);
-      return blockId ? results.blockResults[blockId] : undefined;
+      return blockId
+        ? this.resultStreams.blockSubject(blockId)
+        : emptyBlockResultSubject();
+    },
+    (result): IdentifiedError | IdentifiedResult | undefined => {
+      return result;
     }
   );
 
@@ -385,15 +398,11 @@ export class Computer {
             : [];
 
         const deserialisedType = deserializeType(result.type);
-        // console.log('deserialisedType', deserialisedType);
         const dimensions = linearizeType(deserialisedType);
-        // console.log('dimensions', dimensions);
 
         dimensions.pop(); // remove tip
 
         const deepLengths = getDeepLengths(result.value);
-
-        // console.log('zip', dimensions, deepLengths);
 
         return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
           return {
@@ -527,9 +536,8 @@ export class Computer {
   }
 
   public getColumnNameDefinedInBlock$ = listenerHelper(
-    this.results,
-    (results, blockId: string): string | undefined => {
-      const block = results.blockResults[blockId];
+    (blockId: string) => this.resultStreams.blockSubject(blockId),
+    (block): string | undefined => {
       if (isColumn(block?.result?.type)) {
         const statement = this.latestProgram.find((p) => p.id === block.id)
           ?.block?.args[0];
@@ -582,6 +590,7 @@ export class Computer {
 
   async expressionResult(expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
+      const start = Date.now();
       const type = await inferExpression(
         this.computationRealm.inferContext,
         expression
@@ -612,6 +621,11 @@ export class Computer {
             },
           },
         };
+      } finally {
+        const elapsedMs = Date.now() - start;
+        this.stats.pushComputerExpressionResultStat({
+          expressionResultElapsedTimeMs: elapsedMs,
+        });
       }
     });
   }
@@ -652,6 +666,7 @@ export class Computer {
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
     return this.enqueueComputation(async () => {
+      this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
         const programWithFlattenedTables = flattenTableDeclarations(
@@ -674,57 +689,6 @@ export class Computer {
           this.computationRealm
         );
 
-        // Topological sort shuffles the order of results, which is bad for tables whose
-        // columns were declared inline, so we need re-sort back to the initial order. I
-        // hate this code. If anyone can think of a better way of writing it please change it.
-        const sortedResults = computeResults.map((res): IdentifiedResult => {
-          if (res.type !== 'computer-result') return res;
-          const { result, id } = res;
-          if (result.type.kind !== 'table') return res;
-
-          // Find where the table was declared
-          const declaration = req.program.find((block) => block.id === id);
-
-          // Checking that declaration is a table
-          if (!declaration || declaration.type !== 'identified-block')
-            return res;
-          const table = declaration.block.args[0];
-          if (table.type !== 'table') return res;
-
-          const colNames = table.args
-            .filter((arg): arg is TableColumn => arg.type === 'table-column')
-            .map((col) => col.args[0].args[0]);
-
-          if (colNames.length === 0) return res;
-
-          const { value } = result;
-          if (!Array.isArray(value)) return res;
-
-          const sorted = _zip(
-            value,
-            result.type.columnNames,
-            result.type.columnTypes
-          ).sort(([, name1], [, name2]) => {
-            const indexA = colNames.indexOf(name1 as string);
-            const indexB = colNames.indexOf(name2 as string);
-            return indexA - indexB;
-          });
-          const [sortedValue, sortedColumnNames, sortedColumnTypes] =
-            unzip(sorted);
-
-          return {
-            ...res,
-            result: {
-              value: sortedValue as typeof value,
-              type: {
-                ...result.type,
-                columnNames: sortedColumnNames as string[],
-                columnTypes: sortedColumnTypes as SerializedType[],
-              },
-            },
-          };
-        });
-
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 
         for (const block of blocks) {
@@ -733,7 +697,7 @@ export class Computer {
           }
         }
 
-        updates.push(...sortedResults);
+        updates.push(...computeResults);
 
         return {
           blockResults: Object.fromEntries(

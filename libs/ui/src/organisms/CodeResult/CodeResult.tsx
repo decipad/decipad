@@ -1,4 +1,9 @@
-import { SerializedTypeKind, isColumn, isTable } from '@decipad/computer';
+import {
+  Result,
+  SerializedTypeKind,
+  isColumn,
+  isTable,
+} from '@decipad/computer';
 import { isDeciNumberInput } from '@decipad/number';
 import {
   ColumnResult,
@@ -13,10 +18,12 @@ import {
   BooleanResult,
   DateResult,
   DefaultFunctionResult,
+  FunctionResult,
   NumberResult,
   PendingResult,
 } from '../../atoms';
-import { InlineCodeError } from '../../molecules';
+import TextResult from '../../atoms/TextResult/TextResult';
+import { BlockCodeError, InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
 
 // Simple result components
@@ -40,6 +47,30 @@ interface ResultMatcher {
 }
 // Lazy to avoid strange cyclic import bug
 const getResultMatchers = (): ResultMatcher[] => [
+  {
+    component: InlineCodeError,
+    match: ({ type, variant }) =>
+      type.kind === 'type-error' && variant === 'inline',
+  },
+  {
+    component: BlockCodeError,
+    match: ({ type, variant }) =>
+      type.kind === 'type-error' && variant === 'block',
+  },
+  {
+    component: AnyResult,
+    match: ({ type, value }) =>
+      type.kind !== 'function' &&
+      type.kind !== 'pending' &&
+      (type.kind === 'anything' ||
+        type.kind === 'nothing' ||
+        (type.kind !== 'type-error' &&
+          (value == null || value === Result.Unknown))),
+  },
+  {
+    component: FunctionResult,
+    match: ({ type }) => type.kind === 'function',
+  },
   {
     component: NumberResult,
     match: ({ type, value }) =>
@@ -87,17 +118,12 @@ const getResultMatchers = (): ResultMatcher[] => [
     match: ({ type }) => type.kind === 'range',
   },
   {
-    component: InlineCodeError,
-    match: ({ type, variant }) =>
-      type.kind === 'type-error' && variant === 'inline',
+    component: TextResult,
+    match: ({ type }) => type.kind === 'string',
   },
   {
     component: PendingResult,
     match: ({ type }) => type.kind === 'pending',
-  },
-  {
-    component: AnyResult,
-    match: ({ type }) => type.kind === 'anything' || type.kind === 'nothing',
   },
 ];
 
@@ -117,9 +143,14 @@ function getResultComponent<T extends SerializedTypeKind>(
 export function CodeResult<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): ReturnType<React.FC> {
-  const { type, value, variant = 'block', element } = props;
-  const ResultComponent = getResultComponent({ value, variant, type, element });
-
+  const { type, value, variant = 'block', element, tooltip } = props;
+  const ResultComponent = getResultComponent({
+    value,
+    variant,
+    type,
+    element,
+    tooltip,
+  });
   // Does not present result when result is not present, except for type errors.
   if (
     !ResultComponent ||

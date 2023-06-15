@@ -1,9 +1,9 @@
-import knex from 'knex';
-import type { Knex } from 'knex';
 import Boom from '@hapi/boom';
+import stringify from 'json-stringify-safe';
+import type { Knex } from 'knex';
+import knex from 'knex';
 
 const supportedClients = new Set([
-  'sqlite',
   'postgresql',
   'mysql',
   'mariadb',
@@ -14,7 +14,6 @@ const supportedClients = new Set([
 ]);
 
 const driverForClient: Record<string, string> = {
-  sqlite: 'better-sqlite3',
   postgresql: 'pg',
   cockroachdb: 'pg',
   redshift: 'pg',
@@ -42,12 +41,12 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
   } catch (err) {
     // eslint-disable-next-line no-console
     console.error(err);
-    throw Boom.notAcceptable(`Invalid connection URL: ${JSON.stringify(_url)}`);
+    throw Boom.notAcceptable(`Invalid connection URL: ${stringify(_url)}`);
   }
   const client = url.protocol.replaceAll(':', '');
   if (!supportedClients.has(client)) {
     throw Boom.notAcceptable(
-      `We don't support databases of type ${JSON.stringify(client)}`
+      `We don't support databases of type ${stringify(client)}`
     );
   }
   const clientConfig: Knex.Config = {
@@ -57,10 +56,9 @@ export const createDatabaseClient = (_url: string): [Knex, Knex.Config] => {
     connection: {
       user: url.username,
       password: url.password,
-      host: client === 'sqlite' ? undefined : url.hostname,
-      port: client === 'sqlite' || !url.port ? undefined : Number(url.port),
-      database: client !== 'sqlite' ? url.pathname.substring(1) : undefined,
-      filename: client === 'sqlite' ? url.pathname : undefined,
+      host: url.hostname,
+      port: !url.port ? undefined : Number(url.port),
+      database: url.pathname.substring(1),
       ssl: {
         rejectUnauthorized: false,
       },

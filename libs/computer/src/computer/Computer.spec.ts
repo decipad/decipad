@@ -1,4 +1,4 @@
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
 import {
   astNode,
   buildType as t,
@@ -6,10 +6,9 @@ import {
   Result,
   serializeType,
 } from '@decipad/language';
-import { AnyMapping, timeout } from '@decipad/utils';
+import { AnyMapping, timeout, produce } from '@decipad/utils';
 import { filter, firstValueFrom } from 'rxjs';
 import { all } from '@decipad/generator-utils';
-import { clone } from 'lodash';
 import { getExprRef } from '../exprRefs';
 import {
   getIdentifiedBlock,
@@ -21,6 +20,8 @@ import { ComputeRequestWithExternalData } from '../types';
 import { Computer } from './Computer';
 import { ColumnDesc } from './types';
 import { getResultGenerator } from '../utils';
+
+setupDeciNumberSnapshotSerializer();
 
 const testProgram = getIdentifiedBlocks(
   'A = 0',
@@ -67,8 +68,9 @@ describe('caching', () => {
     await computeOnTestComputer({ program: testProgram });
 
     // Change C
-    const changedC = clone(testProgram);
-    changedC[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
+    const changedC = produce(testProgram, (program) => {
+      program[2] = getIdentifiedBlock('C = B1 + 10.1', 2);
+    });
     expect(await computeOnTestComputer({ program: changedC }))
       .toMatchInlineSnapshot(`
         Array [
@@ -82,9 +84,10 @@ describe('caching', () => {
     computer.reset();
 
     // Break it by removing B
-    const broken = clone(testProgram);
-    broken[0] = getIdentifiedBlock('A = 0.5', 0);
-    broken.splice(1, 1);
+    const broken = produce(testProgram, (program) => {
+      program[0] = getIdentifiedBlock('A = 0.5', 0);
+      program.splice(1, 1);
+    });
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
         Array [
@@ -94,8 +97,9 @@ describe('caching', () => {
         ]
       `);
 
-    const noD = clone(testProgram);
-    noD[3] = getIdentifiedBlock('', 3);
+    const noD = produce(testProgram, (program) => {
+      program[3] = getIdentifiedBlock('', 3);
+    });
     expect(await computeOnTestComputer({ program: noD }))
       .toMatchInlineSnapshot(`
         Array [
@@ -355,7 +359,14 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // undefined
-  ).toMatchInlineSnapshot(`DeciNumber(1)`);
+  ).toMatchInlineSnapshot(`
+    DeciNumber {
+      "d": 1n,
+      "infinite": false,
+      "n": 1n,
+      "s": 1n,
+    }
+  `);
 
   computer.pushExtraProgramBlocks('new-stuff', [
     {
@@ -369,7 +380,14 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // Var1 is defined now
-  ).toMatchInlineSnapshot(`DeciNumber(42)`);
+  ).toMatchInlineSnapshot(`
+    DeciNumber {
+      "d": 1n,
+      "infinite": false,
+      "n": 42n,
+      "s": 1n,
+    }
+  `);
 
   computer.pushExtraProgramBlocksDelete('new-stuff');
   await timeout(0); // give time to compute
@@ -377,7 +395,14 @@ it('can accept program bits', async () => {
   expect(
     computer.getBlockIdResult('block-0')?.result?.value
     // undefined again
-  ).toMatchInlineSnapshot(`DeciNumber(1)`);
+  ).toMatchInlineSnapshot(`
+    DeciNumber {
+      "d": 1n,
+      "infinite": false,
+      "n": 1n,
+      "s": 1n,
+    }
+  `);
 });
 
 describe('tooling data', () => {
@@ -494,6 +519,8 @@ it('getBlockIdResult$', async () => {
   computer.pushCompute({
     program: getIdentifiedBlocks('123'),
   });
+
+  await timeout(200);
 
   const x = await firstValueFrom(
     computer.getBlockIdResult$
@@ -617,7 +644,12 @@ it('can list tables and columns', async () => {
             "kind": "column",
           },
           "value": Array [
-            DeciNumber(1),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
           ],
         },
         "tableName": "table",

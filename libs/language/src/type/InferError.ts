@@ -1,3 +1,4 @@
+// eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
 import type { Time, Unit } from '..';
 import type { Type } from './Type';
@@ -103,6 +104,7 @@ export type ErrSpec = {
     }
   | {
       errType: 'unknown-reference';
+      refName: string;
     }
   | {
       errType: 'retired-feature';
@@ -307,8 +309,8 @@ export class InferError extends Error {
 
   get url() {
     if (this.spec.errType === 'retired-feature') {
-      return `/docs/basic-concepts/retired-features#${this.spec.featureName}`;
+      return `/docs`;
     }
-    return `/docs/basic-concepts/language-errors#${this.spec.errType}`;
+    return `/docs`;
   }
 }

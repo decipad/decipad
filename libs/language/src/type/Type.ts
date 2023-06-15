@@ -1,5 +1,7 @@
+// eslint-disable-next-line no-restricted-imports
 import { immerable } from 'immer';
-import { PromiseOrType } from '@decipad/utils';
+import { PromiseOrType, produce } from '@decipad/utils';
+import omit from 'lodash.omit';
 import type { AST, Time } from '..';
 import * as t from './buildType';
 import {
@@ -55,6 +57,8 @@ export class Type {
   // Table
   columnTypes: Type[] | null = null;
   columnNames: string[] | null = null;
+  rowCount?: number;
+  delegatesIndexTo?: string | null;
 
   rowIndexName: string | null = null;
   rowCellTypes: Type[] | null = null;
@@ -115,10 +119,11 @@ export class Type {
   }
 
   inNode(node: AST.Node) {
-    const t = new Type();
-    Object.assign(t, this);
-    t.node = node;
-    return t;
+    return produce(this, (newType) => {
+      // IMPORTANT!: prevent circular structures
+      const sanitizedNode = omit(node, 'inferredType');
+      newType.node = sanitizedNode as AST.Node;
+    });
   }
 
   withErrorCause(error: InferError | string): Type {

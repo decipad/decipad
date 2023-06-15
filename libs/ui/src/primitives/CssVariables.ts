@@ -17,6 +17,7 @@ export interface CssVariables {
   readonly cellDateSelected: Property.Color;
   readonly tableFocusColor: Property.Color;
   readonly tableSelectionBackgroundColor: Property.Color;
+  readonly liveDataWeakBackgroundColor: Property.Color;
   readonly liveDataBackgroundColor: Property.Color;
   readonly liveDataTextColor: Property.Color;
   readonly tableFooterBackgroundColor: Property.Color;
@@ -35,9 +36,23 @@ export interface CssVariables {
   readonly importDataIconBgColor: Property.Color;
 
   //
+  // AI UI
+  //
+  readonly aiTextColor: Property.Color;
+  readonly aiPanelBorderColor: Property.Color;
+  readonly aiBubbleBackgroundColor: Property.Color;
+  readonly aiSendButtonDisabledStrokeColor: Property.Color;
+  readonly aiSendButtonStrokeColor: Property.Color;
+  readonly aiSendButtonBgColor: Property.Color;
+  readonly aiInsertButtonColor: Property.Color;
+  readonly aiInsertButtonBgColor: Property.Color;
+
+  //
   // Errors
   //
   readonly errorColor: Property.Color;
+  readonly errorColorLight: Property.Color;
+
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
   readonly errorBlockAnnotationWarning: Property.Color;
@@ -72,6 +87,31 @@ export interface CssVariables {
   readonly weakerSlashIconColor: Property.Color;
   readonly weakSlashIconColor: Property.Color;
   readonly strongSlashIconColor: Property.Color;
+
+  readonly slashColorLight: Property.Color;
+  readonly slashColorNormal: Property.Color;
+  readonly slashColorHeavy: Property.Color;
+
+  readonly slashColorOceanLight: Property.Color;
+  readonly slashColorOceanNormal: Property.Color;
+  readonly slashColorOceanHeavy: Property.Color;
+
+  readonly slashColorMintLight: Property.Color;
+  readonly slashColorMintNormal: Property.Color;
+  readonly slashColorMintHeavy: Property.Color;
+
+  readonly slashColorOrangeLight: Property.Color;
+  readonly slashColorOrangeNormal: Property.Color;
+  readonly slashColorOrangeHeavy: Property.Color;
+
+  readonly slashColorWineLight: Property.Color;
+  readonly slashColorWineNormal: Property.Color;
+  readonly slashColorWineHeavy: Property.Color;
+
+  readonly slashColorDaffodilLight: Property.Color;
+  readonly slashColorDaffodilNormal: Property.Color;
+  readonly slashColorDaffodilHeavy: Property.Color;
+
   readonly iconBackgroundColor: Property.Color;
   readonly iconColorDark: Property.Color;
   readonly iconColorLight: Property.Color;
@@ -99,6 +139,9 @@ export interface CssVariables {
   readonly buttonBrandDisabledText: Property.Color;
   readonly buttonBrandDisabledBackground: Property.Color;
 
+  readonly buttonDangerLight: Property.Color;
+  readonly buttonDangerHeavy: Property.Color;
+
   //
   // Numbers & Bubbles
   //
@@ -108,8 +151,16 @@ export interface CssVariables {
   readonly variableHighlightTextColor: Property.Color;
   readonly variableHighlightColor: Property.Color;
 
-  readonly structuredCalculationSimpleColor: Property.Color;
-  readonly structuredCalculationVariableColor: Property.Color;
+  readonly bubbleColumnSelectedColor: Property.Color;
+  readonly bubbleColumnTextSelectedColor: Property.Color;
+  readonly bubbleColumnColor: Property.Color;
+  readonly bubbleBackgroundColor: Property.Color;
+  readonly bubbleTableFormulaColor: Property.Color;
+  readonly bubbleFormulaColor: Property.Color;
+  readonly bubbleTextColor: Property.Color;
+  readonly bubbleColumnTextColor: Property.Color;
+  readonly bubbleFormulaTextColor: Property.Color;
+  readonly bubbleTableFormulaTextColor: Property.Color;
 
   //
   // UI
@@ -156,6 +207,11 @@ export interface CssVariables {
   // Change text color
   //
   readonly currentTextColor: Property.Color;
+
+  readonly linkNormalColor: Property.Color;
+  readonly linkNormalHoverColor: Property.Color;
+  readonly linkDangerColor: Property.Color;
+  readonly linkDangerHoverColor: Property.Color;
 
   readonly formulaUnitBackground: Property.Color;
 

@@ -18,8 +18,9 @@ export {
   inferProgram,
   inferStatement,
   makeContext,
+  initialInferStats,
 } from './infer';
-export type { Context } from './infer';
+export type { Context, ContextStats } from './infer';
 export type { ColumnLikeValue, Value } from './value';
 export {
   isColumnLike,
@@ -32,8 +33,10 @@ export {
   Realm,
   runBlock,
   RuntimeError,
+  sortValue,
+  initialInterpreterStats,
 } from './interpreter';
-export type { Interpreter } from './interpreter';
+export type { Interpreter, InterpreterStats } from './interpreter';
 export { Column, DateValue, fromJS, Range, Row, Scalar, Table } from './value';
 export {
   AST,
@@ -130,3 +133,5 @@ export const getBuiltinsForAutocomplete = (): AutocompleteName[] => {
 
   return cachedBuiltins;
 };
+export { getConstantByName } from './builtins';
+export type { Constant } from './builtins';

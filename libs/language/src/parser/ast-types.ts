@@ -26,7 +26,7 @@ export interface Def extends BasicNode {
 
 export interface TableDef extends BasicNode {
   type: 'tabledef';
-  args: [varName: string];
+  args: [varName: string, rowCount?: number];
 }
 
 /** The table part of a table column definition */
@@ -196,7 +196,12 @@ export interface PropertyAccess extends BasicNode {
 
 export interface TableColumnAssign extends BasicNode {
   type: 'table-column-assign';
-  args: [tableName: TablePartialDef, columnName: ColDef, value: Expression];
+  args: [
+    tableName: TablePartialDef,
+    columnName: ColDef,
+    value: Expression,
+    sortOrder?: number
+  ];
 }
 
 // Matrix stuff

@@ -1,4 +1,5 @@
 import { getExprRef } from '@decipad/computer';
+import { useEditorChange } from '@decipad/editor-hooks';
 import {
   MyElement,
   PlateComponent,
@@ -19,22 +20,22 @@ import {
 import { useWindowListener } from '@decipad/react-utils';
 import {
   Button,
+  CodeError,
   CodeLineFloat,
-  MagicNumber as UIMagicNumber,
   ParagraphFormulaEditor,
+  MagicNumber as UIMagicNumber,
   VoidBlock,
 } from '@decipad/ui';
 import { getDefined } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
-import { dequal } from 'dequal';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Element } from 'slate';
 import { ReactEditor } from 'slate-react';
-import { useEditorChange } from '@decipad/editor-hooks';
 import { DISMISS_KEYS } from '../../CodeLine/CodeLineTeleport';
+import { BlockErrorBoundary } from '../../BlockErrorBoundary';
 
-export const MagicNumber: PlateComponent = ({
+const UnprotectedMagicNumber: PlateComponent = ({
   attributes,
   element,
   text: _text,
@@ -48,32 +49,23 @@ export const MagicNumber: PlateComponent = ({
   const blockId = useMagicNumberId(text);
   const shadow = useShadowCodeLine(blockId);
 
-  const [result, setResult] = useState(
-    computer.getBlockIdResult$.get(blockId)?.result
-  );
-  const contextResult = useResult(blockId)?.result;
-
-  useEffect(() => {
-    if (
-      contextResult &&
-      contextResult.type.kind !== 'type-error' &&
-      !dequal(result, contextResult)
-    ) {
-      setResult(contextResult);
-    }
-  }, [contextResult, result]);
+  const result = useResult(blockId)?.result;
 
   const editor = useTEditorRef();
 
   const [inlineExpEditorVisible, setInlineExpEditorVisible] = useState(false);
   const [magicNumberInput, setMagicNumberInput] = useState(exp);
 
-  const loadingState =
-    result?.type?.kind === 'type-error' ||
-    (result?.type?.kind === 'number' && result?.type?.unit?.[0].unit === exp);
+  const { editSource, isEditing } = shadow;
 
-  const { editSource } = shadow;
+  const isLoading = !result || result?.type.kind === 'pending';
+  const hasError = result?.type.kind === 'type-error';
+  const userIsEditing = inlineExpEditorVisible || isEditing;
+  const loadingState = isLoading || (hasError && userIsEditing);
 
+  // dont link to tables, because it makes
+  // formulas not be seen `Table.Column`
+  const isTableReference = !exp.includes('.');
   const sourceId = computer.getVarBlockId$.use(exp);
 
   useWindowListener(
@@ -109,7 +101,7 @@ export const MagicNumber: PlateComponent = ({
   }, [magicNumberInput, _text, editor, computer]);
 
   const onClick = useCallback(() => {
-    if (typeof sourceId !== 'string') {
+    if (typeof sourceId !== 'string' || !isTableReference) {
       setInlineExpEditorVisible(true);
       return;
     }
@@ -120,7 +112,7 @@ export const MagicNumber: PlateComponent = ({
       el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
       el?.focus();
     }
-  }, [text, editSource, sourceId]);
+  }, [sourceId, isTableReference, editSource, text]);
 
   return (
     <span {...attributes}>
@@ -198,6 +190,16 @@ export const MagicNumber: PlateComponent = ({
         {children}
       </span>
     </span>
+  );
+};
+
+export const MagicNumber: PlateComponent = (props) => {
+  return (
+    <BlockErrorBoundary
+      UserFallback={({ error }) => <CodeError message={error.message} />}
+    >
+      <UnprotectedMagicNumber {...props} />
+    </BlockErrorBoundary>
   );
 };
 

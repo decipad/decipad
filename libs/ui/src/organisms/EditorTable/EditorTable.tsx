@@ -1,13 +1,15 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import {
   useDndPreviewSelectors,
   useEditorStylesContext,
+  useIsEditorReadOnly,
 } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback, useMemo, useState } from 'react';
 import { ConnectDropTarget } from 'react-dnd';
 import { Table } from '..';
-import { Add } from '../../icons';
+import { Create } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -137,8 +139,12 @@ export const tableOverflowStyles = css({
 });
 
 const tableAddColumnButtonWrapperStyles = css({
-  width: '40px',
-  minWidth: '40px',
+  // this is deliberately coded like this
+  // to prevent a unfixable rogue cursor from slate
+  // that otherwise would render
+  paddingRight: 400,
+  width: '32px',
+  minWidth: '32px',
   paddingLeft: '8px',
   position: 'relative',
   marginLeft: `calc(${scrollRightOffset} *-1)`,
@@ -148,8 +154,7 @@ const tableAddColumnButtonWrapperStyles = css({
 });
 
 const tableAddColumnButtonStyles = css({
-  width: '40px',
-  minWidth: '40px',
+  width: '32px',
   backgroundColor: cssVar('highlightColor'),
   borderRadius: '8px',
   padding: '8px',
@@ -210,6 +215,7 @@ export const EditorTable: FC<EditorTableProps> = ({
   useDndPreviewSelectors().previewText();
 
   const { color: defaultColor } = useEditorStylesContext();
+  const readOnly = useIsEditorReadOnly();
 
   const tableStyleContextValue = useMemo(
     () => ({
@@ -282,25 +288,28 @@ export const EditorTable: FC<EditorTableProps> = ({
                   onMouseOver={setMouseOver}
                 ></Table>
               </div>
-              {!previewMode && (
-                <div
-                  css={tableAddColumnButtonWrapperStyles}
-                  contentEditable={false}
-                  onMouseEnter={onMouseEnter}
-                  onMouseLeave={onMouseLeave}
+
+              <div
+                css={tableAddColumnButtonWrapperStyles}
+                contentEditable={false}
+                onMouseEnter={onMouseEnter}
+                onMouseLeave={onMouseLeave}
+              >
+                <button
+                  onClick={onAddColumnClick}
+                  css={[
+                    tableAddColumnButtonStyles,
+                    mouseOver && mouseOverAddColumnButtonStyles,
+                    // this is deliberately coded like this
+                    // to prevent a unfixable rogue cursor from slate
+                    // that otherwise would render
+                    (previewMode || readOnly) && { visibility: 'hidden' },
+                  ]}
+                  title="Add Column"
                 >
-                  <button
-                    onClick={onAddColumnClick}
-                    css={[
-                      tableAddColumnButtonStyles,
-                      mouseOver && mouseOverAddColumnButtonStyles,
-                    ]}
-                    title="Add Column"
-                  >
-                    <Add />
-                  </button>
-                </div>
-              )}
+                  <Create />
+                </button>
+              </div>
             </div>
           ) : null}
         </div>

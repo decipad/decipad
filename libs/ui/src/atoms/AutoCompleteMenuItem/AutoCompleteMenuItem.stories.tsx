@@ -1,12 +1,12 @@
-import { Meta, Story } from '@storybook/react';
+import { Meta, StoryFn } from '@storybook/react';
 import { inMenu } from '../../storybook-utils';
-import { AutoCompleteMenuItem } from './AutoCompleteMenuItem';
+import { ACItemType, AutoCompleteMenuItem } from './AutoCompleteMenuItem';
 
 const args = {
   title: 'Title',
   kind: 'variable',
   identifier: 'MyVariable',
-  type: 'number',
+  type: 'number' as ACItemType,
 };
 
 export default {
@@ -16,10 +16,10 @@ export default {
   decorators: [inMenu],
 } as Meta;
 
-export const Normal: Story<typeof args> = (props) => (
+export const Normal: StoryFn<typeof args> = (props) => (
   <AutoCompleteMenuItem {...props} />
 );
 
-export const Active: Story<typeof args> = (props) => (
+export const Active: StoryFn<typeof args> = (props) => (
   <AutoCompleteMenuItem focused={true} {...props} />
 );

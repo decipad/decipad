@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import type { CellValueType } from '@decipad/editor-types';
 import { ElementAttributes } from '@decipad/editor-types';
 import { useThemeFromStore } from '@decipad/react-contexts';
@@ -9,7 +10,7 @@ import {
   ConnectDropTarget,
 } from 'react-dnd';
 import { useMergedRef } from '../../hooks/index';
-import { DragHandle as DragHandleIcon } from '../../icons';
+import { DragHandle as DragHandleIcon, Warning } from '../../icons';
 import {
   cssVar,
   dragHandleHighlight,
@@ -20,13 +21,14 @@ import {
 import { table } from '../../styles';
 import {
   AvailableSwatchColor,
+  Swatch,
+  TableStyleContext,
   getStringType,
   getTypeIcon,
-  Swatch,
   swatchesThemed,
-  TableStyleContext,
 } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 const columnStyles = css(p13Medium, {
   position: 'relative',
@@ -159,6 +161,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   // drop
   dropTarget?: ConnectDropTarget;
   dropDirection?: 'left' | 'right';
+  error?: string;
 }
 
 export const TableHeader = ({
@@ -175,6 +178,7 @@ export const TableHeader = ({
   dropTarget,
   dropDirection,
   onSelectColumn,
+  error,
 }: TableHeaderProps): ReturnType<FC> => {
   const Icon = getTypeIcon(type);
 
@@ -207,16 +211,36 @@ export const TableHeader = ({
             onSelectColumn={onSelectColumn}
           />
         )}
-        {showIcon && type.kind !== 'anything' && (
-          <span contentEditable={false} css={iconTypeStyles}>
-            <Icon />
-          </span>
+        {showIcon && (
+          <>
+            {error ? (
+              <Tooltip
+                hoverOnly
+                trigger={
+                  <span contentEditable={false} css={iconTypeStyles}>
+                    <Warning />
+                  </span>
+                }
+              >
+                {type.kind !== 'table-formula'
+                  ? error
+                  : "There's a problem with your formulas"}
+              </Tooltip>
+            ) : (
+              <span contentEditable={false} css={iconTypeStyles}>
+                <Icon />
+              </span>
+            )}
+          </>
         )}
 
-        <div css={[childrenWrapperStyles]} spellCheck={false}>
+        <div
+          data-testid="table-column-name"
+          css={[childrenWrapperStyles]}
+          spellCheck={false}
+        >
           {children}
         </div>
-
         {menu}
       </div>
 
