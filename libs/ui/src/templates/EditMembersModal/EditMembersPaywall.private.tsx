@@ -67,6 +67,8 @@ const ModalContent = styled.div({
   flexDirection: 'column',
   gap: '16px',
   padding: '8px 40px',
+  position: 'relative',
+  overflow: 'hidden',
 });
 
 const FeaturesCard = styled.div({

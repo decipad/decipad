@@ -167,8 +167,11 @@ export const WorkspaceNavigation = ({
 
           {paymentLink && (
             <NavigationList key={'workspace-nav-PR'}>
-              <NavigationItem icon={<DollarCircle />} href={paymentLink}>
-                <span css={itemTextStyles}>Upgrade to Premium</span>
+              <NavigationItem
+                icon={<DollarCircle />}
+                href={activeWorkspaceRoute.members({}).$}
+              >
+                <span css={itemTextStyles}>Upgrade to Pro</span>
               </NavigationItem>
             </NavigationList>
           )}
