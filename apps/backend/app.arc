@@ -55,7 +55,7 @@ folder public
 
 @tables
 workspacesubscriptions
-  id *String # Stripes's subscription id
+  id *String # Stripe's subscription id
   workspace_id String
   client_reference_id String
   payment_link String
