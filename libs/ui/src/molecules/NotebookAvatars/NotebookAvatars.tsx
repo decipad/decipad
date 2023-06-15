@@ -8,6 +8,7 @@ import uniqBy from 'lodash.uniqby';
 import { FC, useCallback, useState, useContext } from 'react';
 import { ClientEventsContext } from '@decipad/client-events';
 import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { Avatar, Tooltip } from '../../atoms';
 import { PermissionType } from '../../types';
 import { NotebookInvitationPopUp } from '../../organisms';
@@ -112,6 +113,8 @@ export const NotebookAvatars = ({
     setShowInvitePopup((show) => !show);
   }, [setShowInvitePopup]);
 
+  const hasPaywall = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') && !canInvite;
+
   const handleClickOutside = useCallback(
     (ev: MouseEvent) => {
       const target = ev.target as HTMLElement;
@@ -194,7 +197,7 @@ export const NotebookAvatars = ({
       {showInvitePopup && (
         <div className="notebook-invitation-popup" css={popupWrapperStyles}>
           <NotebookInvitationPopUp
-            hasPaywall={!canInvite}
+            hasPaywall={hasPaywall}
             usersWithAccess={allUsers}
             {...sharingProps}
           />
