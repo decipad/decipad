@@ -254,6 +254,10 @@ export function thirdParty() {
     openai: {
       apiKey: env('OPENAI_API_KEY'),
     },
+    stripe: {
+      webhookSecret: env('STRIPE_WEBHOOK_SECRET'),
+      apiKey: env('STRIPE_API_KEY'),
+    },
     defaultTokenExpirationSeconds: Number(
       env('DECI_DEFAULT_TOKEN_EXPIRATION_SECONDS')
     ),

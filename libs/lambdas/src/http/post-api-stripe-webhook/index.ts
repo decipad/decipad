@@ -2,10 +2,13 @@ import { APIGatewayProxyEventV2 } from 'aws-lambda';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import { Stripe } from 'stripe';
 import Boom from '@hapi/boom';
+import { thirdParty } from '@decipad/config';
 import handle from '../handle';
 import { processSessionComplete } from './processStripeEvents';
 
-export const stripe = new Stripe(process.env.STRIPE_API_KEY || '', {
+const stripeConfig = thirdParty().stripe;
+
+export const stripe = new Stripe(stripeConfig.apiKey, {
   apiVersion: '2022-11-15',
 });
 
@@ -21,7 +24,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     stripeEvent = stripe.webhooks.constructEvent(
       event.body,
       sig || '',
-      process.env.STRIPE_WEBHOOK_SECRET || ''
+      stripeConfig.webhookSecret || ''
     );
 
     switch (stripeEvent.type) {
