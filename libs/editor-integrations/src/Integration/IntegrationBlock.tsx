@@ -9,19 +9,24 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
   AnimatedIcon,
   CodeResult,
   LiveCode,
+  SegmentButtons,
+  TextAndIconButton,
   cssVar,
   p12Medium,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { getPreviousNode } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
-import { integrationBlockStyles } from 'libs/ui/src/styles/editor-layout';
+import {
+  hideOnPrint,
+  integrationBlockStyles,
+} from 'libs/ui/src/styles/editor-layout';
 import {
   ReactNode,
   createContext,
@@ -94,7 +99,10 @@ export const IntegrationBlock: PlateComponent = ({
   const computer = useComputer();
   const blockResult = computer.getBlockIdResult$.use(element.id);
 
+  const readOnly = useIsEditorReadOnly();
+
   const { timeOfLastRun } = element.integrationType;
+
   const [showData, setShowData] = useState(false);
 
   const resultType = blockResult?.result?.type;
@@ -137,38 +145,45 @@ export const IntegrationBlock: PlateComponent = ({
             <div contentEditable={false}>{specificIntegration}</div>
 
             <div contentEditable={false} css={controlStyles}>
-              <div
-                onClick={() => {
-                  observable.current.next('show-source');
-                  removeFocusFromAllBecauseSlate();
-                }}
-              >
-                <span>View source</span>
-              </div>
-              <div css={controlIconStyles}>
-                <figure
-                  role="button"
+              {readOnly ? (
+                <div css={{ visibility: 'hidden' }} />
+              ) : (
+                <TextAndIconButton
+                  text="View source"
+                  iconPosition="left"
                   onClick={() => {
-                    setAnimated(true);
-                    setTimeout(() => {
-                      setAnimated(false);
-                    }, 1000);
-                    observable.current.next('refresh');
+                    observable.current.next('show-source');
                     removeFocusFromAllBecauseSlate();
                   }}
-                >
-                  <AnimatedIcon icon={<Refresh />} animated={animated} />
-                </figure>
-                <figure
-                  role="button"
-                  onClick={() => {
-                    setShowData(!showData);
-                    removeFocusFromAllBecauseSlate();
-                  }}
-                >
-                  {showData ? <Hide /> : <Show />}
-                </figure>
-              </div>
+                ></TextAndIconButton>
+              )}
+              <SegmentButtons
+                buttons={[
+                  {
+                    children: (
+                      <AnimatedIcon icon={<Refresh />} animated={animated} />
+                    ),
+                    onClick: () => {
+                      setAnimated(true);
+                      setTimeout(() => {
+                        setAnimated(false);
+                      }, 1000);
+                      observable.current.next('refresh');
+                      removeFocusFromAllBecauseSlate();
+                    },
+                    tooltip: 'Refresh data',
+                    visible: !readOnly,
+                  },
+                  {
+                    children: showData ? <Hide /> : <Show />,
+                    onClick: () => {
+                      setShowData(!showData);
+                      removeFocusFromAllBecauseSlate();
+                    },
+                    tooltip: `${showData ? 'Hide' : 'Show'} table`,
+                  },
+                ]}
+              />
             </div>
           </div>
 
@@ -190,31 +205,11 @@ const codeResultStyles = css({
   display: 'flex',
 });
 
-const controlStyles = css(p12Medium, {
+const controlStyles = css(p12Medium, hideOnPrint, {
   // Shifts whole div to the right.
   marginLeft: 'auto',
   display: 'flex',
   cursor: 'pointer',
-  gap: '4px',
+  gap: '6px',
   color: cssVar('normalTextColor'),
-  '& div': {
-    borderRadius: '6px',
-    outline: `1px solid ${cssVar('borderHighlightColor')}`,
-    backgroundColor: cssVar('highlightColor'),
-  },
-  '& div:first-of-type': {
-    padding: '4px 8px',
-  },
-});
-
-const controlIconStyles = css({
-  display: 'flex',
-  '& figure:last-of-type': {
-    borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
-  },
-  '& svg': {
-    margin: '4px',
-    width: '16px',
-    height: '16px',
-  },
 });
