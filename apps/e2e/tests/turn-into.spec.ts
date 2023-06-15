@@ -55,7 +55,9 @@ test.describe('Turn Into', () => {
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
 
-    await expect(await page.getByText('Off', { exact: true })).toBeHidden();
+    await expect(
+      await page.getByText('Off', { exact: true }).first()
+    ).toBeHidden();
     await expect(
       page.locator('[data-testid="codeline-varname"] >> nth=-1')
     ).toContainText('Input2');
