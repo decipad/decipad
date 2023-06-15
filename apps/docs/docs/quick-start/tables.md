@@ -63,7 +63,7 @@ To **delete a column**, click the **`⸬`** button on a column and select `Delet
 
 8. **Update Column Data Types**:
 
-   - Click the down triangle button on a column, and choose a new column type from the list.
+   - Hover over the column header, click the drop-down triangle button on a column, and choose a new column type from the list.
 
 9. **Add Column Series**:
 
