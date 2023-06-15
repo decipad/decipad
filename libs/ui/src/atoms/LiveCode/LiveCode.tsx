@@ -14,12 +14,17 @@ import { cssVar, p10Medium, setCssVar } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { CodeError } from '../CodeError/CodeError';
 
+type Meta = {
+  readonly label: string;
+  readonly value: string;
+};
+
 type LiveCodeProps = {
   readonly children?: ReactNode;
   readonly error?: Error;
   readonly text?: string;
   readonly type?: Kind;
-  readonly timeOfLastRun: string | null;
+  readonly meta: Meta[];
 };
 
 type Kind =
@@ -66,7 +71,7 @@ export const LiveCode = ({
   text,
   type,
   error,
-  timeOfLastRun,
+  meta,
 }: LiveCodeProps) => {
   const nonErrorTooltip = (
     <Tooltip
@@ -76,8 +81,12 @@ export const LiveCode = ({
         <span css={{ cursor: 'pointer' }}>{getIconForType(type)}</span>
       }
     >
-      <p>Live code result</p>
-      {timeOfLastRun && <p>Last run: {timeOfLastRun}</p>}
+      <p>Live code</p>
+      {meta.map((m, i) => (
+        <p key={`meta-live-code-${i}`}>
+          {m.label}: {m.value}
+        </p>
+      ))}
     </Tooltip>
   );
   return (

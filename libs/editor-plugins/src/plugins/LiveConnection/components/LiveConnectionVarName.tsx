@@ -1,10 +1,6 @@
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 
-import {
-  useEnsureValidVariableName,
-  useParentNodeEntry,
-  usePathMutatorCallback,
-} from '@decipad/editor-hooks';
+import { useParentNodeEntry } from '@decipad/editor-hooks';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
@@ -16,17 +12,15 @@ import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
+import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
-  EditableLiveDataCaption,
-  LiveConnectionParams,
   TableButton,
-  Tooltip,
+  IntegrationBlock as UIIntegrationBlock,
 } from '@decipad/ui';
 import { css } from '@emotion/react';
-import { getNodeString } from '@udecode/plate';
+import { Hide, Show } from 'libs/ui/src/icons';
 import pluralize from 'pluralize';
-import { useCallback, useMemo } from 'react';
-import { useLiveConnectionPossibleJsonPaths } from '../hooks/useLiveConnectionPossibleJsonPaths';
+import { useCallback, useMemo, useState } from 'react';
 import { useLiveConnectionStore } from '../store/liveConnectionStore';
 
 const captionWrapperStyles = css({
@@ -53,6 +47,8 @@ export const LiveConnectionVarName: PlateComponent = ({
     assertElementType(parent[0], ELEMENT_LIVE_CONNECTION);
   }
 
+  const [showData, setShowData] = useState(true);
+
   const { sourceName, url, returnRange } = useMemo(() => {
     const source = parent?.[0].source ?? '';
     const parentUrl = parent?.[0].url;
@@ -78,15 +74,6 @@ export const LiveConnectionVarName: PlateComponent = ({
     };
   }, [parent]);
 
-  // ensure var name is unique
-  const tooltip = useEnsureValidVariableName(element, [parent?.[0].id]);
-
-  const possibleJsonPaths = useLiveConnectionPossibleJsonPaths();
-  const setJsonPath = usePathMutatorCallback(editor, parent?.[1], 'jsonPath');
-  const setUrl = usePathMutatorCallback(editor, parent?.[1], 'url');
-  const setSource = usePathMutatorCallback(editor, parent?.[1], 'source');
-  const setDelimiter = usePathMutatorCallback(editor, parent?.[1], 'delimiter');
-
   const computer = useComputer();
 
   const onCreateQueryPress = useCallback(() => {
@@ -100,34 +87,44 @@ export const LiveConnectionVarName: PlateComponent = ({
     }
   }, [computer, editor, parent]);
 
-  const [{ loading }] = useLiveConnectionStore(parent?.[0]) ?? {};
+  const [{ loading, result, error }] =
+    useLiveConnectionStore(parent?.[0]) ?? {};
 
-  const caption = (
+  const meta = [{ label: 'Source', value: sourceName }];
+
+  if (returnRange) {
+    meta.push({ label: 'Cells', value: returnRange });
+  }
+
+  if (url) {
+    meta.push({ label: 'URL', value: url });
+  }
+
+  if (loading) {
+    meta.push({ label: 'Status', value: loading ? 'Loading' : 'Loaded' });
+  }
+
+  return (
     <div {...attributes} css={captionWrapperStyles}>
-      <EditableLiveDataCaption
-        source={sourceName}
-        url={url}
-        empty={getNodeString(element).length === 0}
-        range={returnRange}
-        loading={loading}
-      >
-        {children}
-      </EditableLiveDataCaption>
-      {isFlagEnabled('LIVE_CONN_OPTIONS') && (
-        <div contentEditable={false}>
-          <LiveConnectionParams
-            jsonPath={parent?.[0].jsonPath ?? ''}
-            possibleJsonPaths={possibleJsonPaths}
-            setJsonPath={setJsonPath}
-            url={parent?.[0].url ?? ''}
-            setUrl={setUrl}
-            source={parent?.[0].source}
-            setSource={setSource}
-            delimiter={parent?.[0].delimiter}
-            setDelimiter={setDelimiter}
-          />
-        </div>
-      )}
+      <UIIntegrationBlock
+        result={result}
+        error={error?.message}
+        children={children}
+        buttons={[
+          {
+            children: showData ? <Hide /> : <Show />,
+            onClick: () => {
+              setShowData(!showData);
+              removeFocusFromAllBecauseSlate();
+            },
+            tooltip: `${showData ? 'Hide' : 'Show'} table`,
+          },
+        ]}
+        meta={meta}
+        integrationChildren={undefined}
+        displayResults={showData}
+      />
+
       {isFlagEnabled('LIVE_QUERY') &&
         parent &&
         isDatabaseConnection(parent[0]) && (
@@ -139,13 +136,5 @@ export const LiveConnectionVarName: PlateComponent = ({
           </div>
         )}
     </div>
-  );
-
-  return tooltip ? (
-    <Tooltip side="left" hoverOnly open trigger={caption}>
-      {tooltip}
-    </Tooltip>
-  ) : (
-    caption
   );
 };

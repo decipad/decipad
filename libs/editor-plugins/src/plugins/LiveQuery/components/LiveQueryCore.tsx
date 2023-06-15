@@ -1,11 +1,11 @@
 import { Result } from '@decipad/computer';
+import { useNodePath } from '@decipad/editor-hooks';
 import {
   LiveQueryElement,
   TableCellType,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
-import { useNodePath } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
 import { Button, LiveConnectionResult, LiveError, Spinner } from '@decipad/ui';
 import { varNamify } from '@decipad/utils';
@@ -63,7 +63,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
       const caption = element.children[0];
       const currentTitle = getNodeString(caption);
       if (!currentTitle) {
-        const newTitle = 'LiveConnection';
+        const newTitle = 'Name';
         insertText(
           editor,
           computer.getAvailableIdentifier(varNamify(newTitle), 1),

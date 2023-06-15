@@ -1,13 +1,13 @@
-import { useEffect } from 'react';
-import { getNodeString, insertText } from '@udecode/plate';
-import { varNamify } from '@decipad/utils';
-import { ImportResult } from '@decipad/import';
 import {
   LiveConnectionElement,
   LiveDataSetElement,
   useTEditorRef,
 } from '@decipad/editor-types';
+import { ImportResult } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
+import { varNamify } from '@decipad/utils';
+import { getNodeString, insertText } from '@udecode/plate';
+import { useEffect } from 'react';
 import { Path } from 'slate';
 
 interface UseSyncLiveConnectionMetadataProps {
@@ -30,7 +30,7 @@ export const useSyncLiveConnectionMetadata = ({
       const caption = element.children[0];
       const currentTitle = getNodeString(caption);
       if (!currentTitle) {
-        const newTitle = result.meta?.title || 'LiveConnection';
+        const newTitle = result.meta?.title || 'Name';
         insertText(
           editor,
           computer.getAvailableIdentifier(varNamify(newTitle), 1),
