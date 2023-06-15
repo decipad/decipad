@@ -1,3 +1,4 @@
+/* istanbul ignore file */
 import { isFlagEnabled } from '@decipad/feature-flags';
 
 type WorkspaceTrait = {
