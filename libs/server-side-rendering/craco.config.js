@@ -2,7 +2,7 @@ const path = require('path');
 const { EnvironmentPlugin, ProvidePlugin } = require('webpack');
 const webpack = require('webpack');
 
-const frontendDefaultConfigureWebpack = require('../../apps/frontend/configureWebpack');
+const frontendDefaultConfigureWebpack = require('../webpack-config/webpackConfig');
 
 const excludePlugins = ['GenerateSW'];
 
@@ -13,7 +13,10 @@ const shouldIncludePlugin = (plugin) => {
 };
 
 const configureWebpack = (_config) => {
-  const config = frontendDefaultConfigureWebpack(_config);
+  const config = frontendDefaultConfigureWebpack({
+    configureSentry: false,
+    configureServiceWorker: false,
+  })(_config);
   config.entry = path.resolve(path.join(__dirname, 'src/index.ts'));
   config.output = {
     ...config.output,

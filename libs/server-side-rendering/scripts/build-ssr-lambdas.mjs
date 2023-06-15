@@ -37,7 +37,7 @@ const buildSSRLambdas = async () => {
       if (code) {
         reject(new Error(`Build returned error code ${code}`));
       } else {
-        cp(buildPath, targetPath, {
+        cp(`${buildPath}/`, targetPath, {
           recursive: true,
           force: true,
         })
