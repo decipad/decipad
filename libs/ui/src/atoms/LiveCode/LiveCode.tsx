@@ -1,10 +1,11 @@
 import { css } from '@emotion/react';
-import { ReactNode } from 'react';
+import { ReactNode, useMemo } from 'react';
 import { Tooltip } from '..';
 import {
   Bolt,
   Calendar,
   CheckboxSelected,
+  Loading,
   Number,
   TableSmall,
   Text,
@@ -61,6 +62,8 @@ const getIconForType = (type?: Kind): ReactNode => {
       return <TableSmall />;
     case 'type-error':
       return <Warning />;
+    case 'pending':
+      return <Loading />;
     default:
       return <Bolt />;
   }
@@ -73,18 +76,18 @@ export const LiveCode = ({
   error,
   meta,
 }: LiveCodeProps) => {
+  const trigg = useMemo(
+    // eslint-disable-next-line decipad/css-prop-named-variable
+    () => <span css={{ cursor: 'pointer' }}>{getIconForType(type)}</span>,
+    [type]
+  );
   const nonErrorTooltip = (
-    <Tooltip
-      hoverOnly
-      trigger={
-        // eslint-disable-next-line decipad/css-prop-named-variable
-        <span css={{ cursor: 'pointer' }}>{getIconForType(type)}</span>
-      }
-    >
+    <Tooltip hoverOnly trigger={trigg}>
       <p>Live code</p>
       {meta.map((m, i) => (
-        <p key={`meta-live-code-${i}`}>
-          {m.label}: {m.value}
+        <p css={metaStyles} key={`meta-live-code-${i}`}>
+          {m.label}:<br />
+          {m.value}
         </p>
       ))}
     </Tooltip>
@@ -156,4 +159,8 @@ const liveIconStyles = css({
 const liveSpanStyles = css({
   paddingRight: 2,
   textTransform: 'uppercase',
+});
+
+const metaStyles = css({
+  maxWidth: 150,
 });

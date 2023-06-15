@@ -110,7 +110,8 @@ export const LiveConnectionVarName: PlateComponent = ({
         result={result}
         error={error?.message}
         children={children}
-        type={'table'}
+        text={'Google Sheet'}
+        type={loading ? 'pending' : 'table'}
         buttons={[
           {
             children: showData ? <Hide /> : <Show />,
