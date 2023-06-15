@@ -103,7 +103,7 @@ export async function writeInTable(
 export function openRowMenu(page: Page, line: number, tableName?: string) {
   return getTableOrPage(page, tableName)
     .locator(`${tableRowLocator(line)} > th > div > button`)
-    .click({ force: true });
+    .click({ force: true, delay: 100 });
 }
 
 export function focusOnTable(page: Page, tableName?: string) {
