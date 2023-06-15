@@ -55,3 +55,36 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     body: `webhook succeeded: ${client_reference_id}`,
   };
 };
+
+export const processSubscriptionDeleted = async (event: Stripe.Event) => {
+  const { id, status } = event.data.object as Stripe.Subscription;
+  const data = await tables();
+
+  const wsSubscription = await data.workspacesubscriptions.get({
+    id,
+  });
+
+  const workspace = await data.workspaces.get({ id });
+
+  if (!wsSubscription) {
+    Boom.badRequest(`Subscription does not exist: ${id}`);
+  }
+
+  if (status === 'canceled') {
+    data.workspacesubscriptions.delete({ id });
+
+    data.workspaces.put({
+      ...workspace,
+      isPremium: false,
+    });
+  }
+
+  if (!status) {
+    throw Boom.badRequest('Webhook Error: invalid client reference');
+  }
+  //throw Boom.notImplemented('Not yet implemented');
+};
+
+export const processSubscriptionUpdated = async (event: Stripe.event) => {
+  throw Boom.notImplemented('Not yet implemented');
+};
