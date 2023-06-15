@@ -7,6 +7,7 @@ import handle from '../handle';
 import {
   processSessionComplete,
   processSubscriptionUpdated,
+  processSubscriptionDeleted,
 } from './processStripeEvents';
 
 const stripeConfig = thirdParty().stripe;
@@ -33,8 +34,6 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     switch (stripeEvent.type) {
       case 'checkout.session.completed':
         return processSessionComplete(stripeEvent);
-      // case 'customer.subscription.created':
-      //   return processSubscriptionCreated(stripeEvent);
       case 'customer.subscription.updated':
         return processSubscriptionUpdated(stripeEvent);
       case 'customer.subscription.deleted':

@@ -64,27 +64,64 @@ export const processSubscriptionDeleted = async (event: Stripe.Event) => {
     id,
   });
 
-  const workspace = await data.workspaces.get({ id });
-
   if (!wsSubscription) {
-    Boom.badRequest(`Subscription does not exist: ${id}`);
+    throw Boom.badRequest(`Subscription des not exist: ${id}`);
+  }
+
+  const workspace = await data.workspaces.get({
+    id: wsSubscription.workspace_id,
+  });
+
+  if (!workspace) {
+    throw Boom.badRequest(`Workspace does not exist: ${id}`);
   }
 
   if (status === 'canceled') {
-    data.workspacesubscriptions.delete({ id });
+    await data.workspacesubscriptions.delete({ id });
 
-    data.workspaces.put({
+    await data.workspaces.put({
       ...workspace,
       isPremium: false,
     });
   }
 
-  if (!status) {
-    throw Boom.badRequest('Webhook Error: invalid client reference');
-  }
-  //throw Boom.notImplemented('Not yet implemented');
+  return {
+    statusCode: 200,
+    body: `webhook succeeded! Subscription deleted: ${id}`,
+  };
 };
 
-export const processSubscriptionUpdated = async (event: Stripe.event) => {
-  throw Boom.notImplemented('Not yet implemented');
+export const processSubscriptionUpdated = async (event: Stripe.Event) => {
+  const { id, status } = event.data.object as Stripe.Subscription;
+  const data = await tables();
+
+  const wsSubscription = await data.workspacesubscriptions.get({
+    id,
+  });
+
+  if (!wsSubscription) {
+    throw Boom.badRequest(`Subscription des not exist: ${id}`);
+  }
+
+  const workspace = await data.workspaces.get({
+    id: wsSubscription.workspace_id,
+  });
+
+  if (!workspace) {
+    throw Boom.badRequest(
+      `Workspace des not exist: ${wsSubscription.workspace_id}`
+    );
+  }
+
+  if (status === 'active') {
+    await data.workspaces.put({
+      ...workspace,
+      isPremium: true,
+    });
+  }
+
+  return {
+    statusCode: 200,
+    body: `webhook succeeded! Subscription updated: ${id}`,
+  };
 };
