@@ -22,6 +22,10 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     throw Boom.badRequest('Webhook Error: invalid client reference');
   }
 
+  if (!subscriptionId) {
+    throw Boom.badRequest('Webhook Error: subscription does not exist');
+  }
+
   const workspace = await data.workspaces.get({ id: client_reference_id });
 
   if (!workspace) {
@@ -32,16 +36,12 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     id: subscriptionId,
   });
 
-  if (!subscriptionId) {
-    throw Boom.badRequest('Webhook Error: subscription does not exist');
-  }
-
   if (wsSubscription) {
-    throw Boom.methodNotAllowed('Webhook error: subscription already exists');
+    throw Boom.conflict('Webhook error: subscription already exists');
   }
 
   // update Stripe subscription
-  data.workspacesubscriptions.put({
+  await data.workspacesubscriptions.put({
     id: subscriptionId,
     workspace_id: workspace?.id || '',
     client_reference_id,
@@ -49,14 +49,6 @@ export const processSessionComplete = async (event: Stripe.Event) => {
     payment_status,
     email: customer_details?.email || '',
   });
-
-  // update membership plan (premium vs free)
-  if (payment_status === 'paid') {
-    data.workspaces.put({
-      ...workspace,
-      isPremium: true,
-    });
-  }
 
   return {
     statusCode: 200,
