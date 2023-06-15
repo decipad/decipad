@@ -110,6 +110,7 @@ export const LiveConnectionVarName: PlateComponent = ({
         result={result}
         error={error?.message}
         children={children}
+        type={'table'}
         buttons={[
           {
             children: showData ? <Hide /> : <Show />,
