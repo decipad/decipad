@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useActiveElement } from '@decipad/react-utils';
+import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
@@ -18,6 +18,7 @@ import {
   Archive,
   Chat,
   Docs,
+  DollarCircle,
   Gear,
   Home,
   Key,
@@ -83,6 +84,7 @@ interface WorkspaceNavigationProps {
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
+    isPremium?: boolean | null;
   };
   readonly showFeedback?: () => void;
   readonly enableAccountFooter?: boolean;
@@ -146,6 +148,7 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+  const { paymentLink, customerPortalLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
@@ -154,7 +157,6 @@ export const WorkspaceNavigation = ({
         <>
           <NavigationList key={'workspace-nav-SM'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.members({}).$}
               isActive={isSharedPage}
               icon={<Users />}
@@ -163,9 +165,24 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
+          {paymentLink && (
+            <NavigationList key={'workspace-nav-PR'}>
+              <NavigationItem icon={<DollarCircle />} href={paymentLink}>
+                <span css={itemTextStyles}>Upgrade to Premium</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
+          {customerPortalLink && (
+            <NavigationList key={'workspace-nav-CP'}>
+              <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
+                <span css={itemTextStyles}>Billing settings</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
           <NavigationList key={'workspace-nav-ST'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.edit({}).$}
               isActive={isSharedPage}
               icon={<Gear />}

@@ -1,7 +1,8 @@
 const open = require('open');
-const configureWebpack = require('./configureWebpack');
+const configureWebpack = require('../../libs/webpack-config/webpackConfig');
 
-const shouldOpen = !process.env.DECI_E2E;
+const e2e = !!process.env.DECI_E2E;
+const shouldOpen = !e2e;
 let devServer;
 if (shouldOpen) {
   devServer = {
@@ -20,6 +21,13 @@ if (shouldOpen) {
   };
 }
 
+if (e2e) {
+  devServer = {
+    ...devServer,
+    webSocketServer: false,
+  };
+}
+
 devServer.proxy = {
   '/api': {
     target: 'http://localhost:3333',
@@ -33,7 +41,10 @@ devServer.proxy = {
 
 module.exports = {
   webpack: {
-    configure: configureWebpack,
+    configure: configureWebpack({
+      configureSentry: true,
+      configureServiceWorker: process.env.NODE_ENV === 'production',
+    }),
   },
   eslint: { enable: false },
   typescript: { enableTypeChecking: false },

@@ -5,7 +5,6 @@ import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { format } from 'date-fns';
-import isEmpty from 'lodash.isempty';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
@@ -159,8 +158,11 @@ export const NotebookPublishingPopUp = ({
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
+
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
+
+  const [toggleState, setToggleState] = useState(isPublished);
 
   const handleClickOutside = () => {
     setShareMenuOpen(false);
@@ -178,6 +180,7 @@ export const NotebookPublishingPopUp = ({
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
+      setToggleState(newIsPublished);
       newIsPublished ? onPublish() : onUnpublish();
     },
     [onPublish, onUnpublish]
@@ -220,10 +223,12 @@ export const NotebookPublishingPopUp = ({
             <div css={innerPopUpStyles}>
               <div css={groupStyles}>
                 <div css={titleAndToggleStyles}>
-                  <p css={css(p14Medium)}>Publish Notebook</p>
+                  <p css={css(p14Medium)}>
+                    Publish{isPublishing ? 'ing…' : isPublished ? 'ed' : ''}
+                  </p>
                   <Toggle
                     ariaRoleDescription="enable publishing"
-                    active={isPublished}
+                    active={toggleState}
                     onChange={onPublishToggle}
                     disabled={isPublishing}
                   />
@@ -277,36 +282,34 @@ export const NotebookPublishingPopUp = ({
                   </div>
                 </div>
               )}
-              {isPublished &&
-                hasUnpublishedChanges &&
-                !isEmpty(notebook.snapshots) && (
-                  <div css={groupStyles}>
-                    {(currentSnapshot?.createdAt ||
-                      currentSnapshot?.updatedAt) && (
-                      <p css={descriptionStyles} data-testid="version-date">
-                        Previous version from{' '}
-                        {format(
-                          new Date(
-                            currentSnapshot.updatedAt ??
-                              currentSnapshot.createdAt ??
-                              ''
-                          ),
-                          'LLL do, HH:mm'
-                        )}
-                      </p>
-                    )}
-                    <div css={horizontalGroupStyles}>
-                      <Button
-                        type="primaryBrand"
-                        onClick={onPublish}
-                        disabled={isPublishing}
-                        testId="publish-changes"
-                      >
-                        {isPublishing ? 'Publishing...' : 'Publish New Changes'}
-                      </Button>
-                    </div>
+              {hasUnpublishedChanges && (
+                <div css={groupStyles}>
+                  {(currentSnapshot?.createdAt ||
+                    currentSnapshot?.updatedAt) && (
+                    <p css={descriptionStyles} data-testid="version-date">
+                      Previous version from{' '}
+                      {format(
+                        new Date(
+                          currentSnapshot.updatedAt ??
+                            currentSnapshot.createdAt ??
+                            ''
+                        ),
+                        'LLL do, HH:mm'
+                      )}
+                    </p>
+                  )}
+                  <div css={horizontalGroupStyles}>
+                    <Button
+                      type="primaryBrand"
+                      onClick={onPublish}
+                      disabled={isPublishing}
+                      testId="publish-changes"
+                    >
+                      {isPublishing ? 'Publishing...' : 'Publish New Changes'}
+                    </Button>
                   </div>
-                )}
+                </div>
+              )}
             </div>
           </div>
         )}
