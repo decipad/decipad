@@ -23,6 +23,7 @@ const configureWebpack = (_config) => {
     libraryTarget: 'commonjs',
     compareBeforeEmit: true,
     clean: false,
+    filename: 'index.js',
     path: path.join(
       __dirname,
       '..',
@@ -49,19 +50,20 @@ const configureWebpack = (_config) => {
   config.module = {
     ...config.module,
     //   parser: {
-    //     ...config.module?.parser,
-    //     javascript: {
-    //       ...config.module?.parser?.javascript,
-    //       dynamicImportMode: 'eager',
-    //     },
-    //   },
-    rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
+      //     ...config.module?.parser,
+      //     javascript: {
+        //       ...config.module?.parser?.javascript,
+        //       dynamicImportMode: 'eager',
+        //     },
+        //   },
+        rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
   };
 
   config.resolve.alias = {
     ...config.resolve.alias,
     'react-datepicker/dist/react-datepicker.css': false,
     '@excalidraw/excalidraw': false,
+    '@decipad_org/safejs': false,
   };
 
   config.plugins = config.plugins.filter(shouldIncludePlugin);
@@ -71,6 +73,12 @@ const configureWebpack = (_config) => {
 
   // console.log(config);
   // config.stats = 'none';
+
+  config.cache = {
+    ...config.cache,
+    name: 'server-side-rendering',
+    cacheDirectory: path.resolve(__dirname, '.temp_cache'),
+  };
 
   return config;
 };

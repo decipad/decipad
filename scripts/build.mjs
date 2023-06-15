@@ -142,8 +142,7 @@ const buildTraditionalLambdas = async () => {
 };
 
 const buildSSRLambdas = async (watch) => {
-  const options = watch ? ['--watch'] : [];
-  spawn('nx', ['build', 'server-side-rendering', ...options], {
+  spawn('nx', ['build', 'server-side-rendering'], {
     stdio: [process.stdin, process.stdout, process.stderr],
   }).once('close', (code) => {
     if (code) {
@@ -157,8 +156,7 @@ const buildSSRLambdas = async (watch) => {
 (async () => {
   await installLambdaDependencies();
   await buildTraditionalLambdas();
-  const watch = Boolean(process.env.WATCH);
   if (!process.env.NO_SSR) {
-    await buildSSRLambdas(watch);
+    await buildSSRLambdas();
   }
 })();

@@ -296,3 +296,5 @@ libs/server-side-rendering/build
 
 # SQLite test DBs
 *.sqlite
+
+.temp_cache

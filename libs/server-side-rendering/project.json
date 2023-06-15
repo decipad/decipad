@@ -34,7 +34,7 @@
     "serve": {
       "executor": "nx:run-commands",
       "options": {
-        "command": "BUILD_PATH='../../apps/backend/src/http/get-n-000notebookid' ../../node_modules/.bin/craco start",
+        "command": "../../node_modules/.bin/craco start",
         "cwd": "libs/server-side-rendering"
       }
     }

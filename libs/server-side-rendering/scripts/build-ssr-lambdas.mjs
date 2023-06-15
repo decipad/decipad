@@ -1,24 +1,15 @@
 #!/usr/bin/env node
+/* eslint-disable import/no-extraneous-dependencies */
+/* eslint-disable no-console  */
 import { spawn } from 'node:child_process';
-/* eslint-disable no-console */
-import { join, dirname, resolve as resolvePath, extname } from 'node:path';
-// eslint-disable-next-line import/no-extraneous-dependencies
-import watch from 'node-watch';
+import { join, dirname } from 'node:path';
 import { cp } from 'node:fs/promises';
+import chalk from 'chalk';
 
 const dirName = dirname(new URL(import.meta.url).pathname);
 
-const watchExtensions = new Set(['.js', '.ts', '.tsx', '.jsx']);
 const buildPath = '../../dist/server-side-rendering/http/get-n-000notebookid';
 const targetPath = '../../apps/backend/src/http/get-n-000notebookid';
-
-const fileWatchFilter = (file) => {
-  if (watchExtensions.has(extname(file))) {
-    console.log(`change detected on ${file}`);
-    return true;
-  }
-  return false;
-};
 
 const buildSSRLambdas = async () => {
   process.chdir(join(dirName, '..'));
@@ -37,6 +28,7 @@ const buildSSRLambdas = async () => {
       if (code) {
         reject(new Error(`Build returned error code ${code}`));
       } else {
+        console.log(chalk.green('Finished building server-side lambdas'));
         cp(`${buildPath}/`, targetPath, {
           recursive: true,
           force: true,
@@ -48,40 +40,6 @@ const buildSSRLambdas = async () => {
   });
 };
 
-(async () => {
-  const option = process.argv[2];
-  const watching = option === '--watch';
-  let building = false;
-  let needsBuild = false;
-  const dir = resolvePath(join(dirName, '..', '..'));
-  console.log(`watching ${dir} for changes`);
-
-  const build = () => {
-    if (!building) {
-      building = true;
-      buildSSRLambdas().finally(() => {
-        building = false;
-        console.log('Finished building SSR lambdas');
-        if (needsBuild) {
-          needsBuild = false;
-          setTimeout(build, 0);
-        }
-      });
-    } else {
-      needsBuild = true;
-    }
-  };
-
-  if (watching) {
-    watch(
-      dir,
-      { recursive: true, persistent: true, filter: fileWatchFilter },
-      () => {
-        console.log('change detected');
-        build();
-      }
-    );
-  }
-
-  await build();
-})();
+buildSSRLambdas().finally(() => {
+  console.log('Finished building SSR lambdas');
+});
