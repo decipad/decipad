@@ -4,10 +4,13 @@ import { spawn } from 'node:child_process';
 import { join, dirname, resolve as resolvePath, extname } from 'node:path';
 // eslint-disable-next-line import/no-extraneous-dependencies
 import watch from 'node-watch';
+import { cp } from 'node:fs/promises';
 
 const dirName = dirname(new URL(import.meta.url).pathname);
 
 const watchExtensions = new Set(['.js', '.ts', '.tsx', '.jsx']);
+const buildPath = '../../dist/server-side-rendering/http/get-n-000notebookid';
+const targetPath = '../../apps/backend/src/http/get-n-000notebookid';
 
 const fileWatchFilter = (file) => {
   if (watchExtensions.has(extname(file))) {
@@ -28,13 +31,18 @@ const buildSSRLambdas = async () => {
       env: {
         ...process.env,
         CI: undefined,
-        BUILD_PATH: '../../apps/backend/src/http/get-n-000notebookid',
+        BUILD_PATH: buildPath,
       },
     }).once('close', (code) => {
       if (code) {
         reject(new Error(`Build returned error code ${code}`));
       } else {
-        resolve();
+        cp(buildPath, targetPath, {
+          recursive: true,
+          force: true,
+        })
+          .then(resolve)
+          .catch(reject);
       }
     });
   });
