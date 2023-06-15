@@ -7,36 +7,59 @@ hide_table_of_contents: true
 import { Stars, Hammer, FancyTitle } from '@site/src/components/FancyTitle';
 import { ReleasePost } from '@site/src/components/ReleasePost';
 
-<ReleasePost>
-
 ## Code Integrations
 
-![COLLABORATION](./img/integrations.png)
+<ReleasePost>
 
-**Decipad now allows you to invite teammates** to collaborate on your notebooks by simply entering their email. No prior account is required.
+![Code Integrations](./img/integrations.png)
 
-- **To invite someone as a collaborator or reader,** click the `+` button near your avatar on the top bar of your notebooks, select a role, and add their emails.
-- **To find notebooks shared with you**, go to your workspace and select **Shared with me** on the left**.** Alternatively**,** you can also click the link we send to your email.
+</ReleasePost>
 
-<br />
+We are excited to introduce a new feature that empowers you to run custom JavaScript code and fetch data directly within your notebook. Here's how it works:
+
+- **Accessing the Code Editor:**
+  - To access the code editor, simply type "/Integrations" in your notebook.
+  - Select the "Code" option from the menu that appears.
+- **Writing Custom Code:**
+  - Once in the code editor, you can start writing your own JavaScript code to fetch the desired data.
+  - Remember, you can use the "return" keyword to bring any result into your notebook.
+- **Previewing and Adding the Result:**
+  - After writing your code, preview the result to ensure it meets your expectations.
+  - Once satisfied, you can add the result to your notebook.
+  - The result will be added as a block, just like any other Decipad variable.
+  - You can assign a name to the block for easy reference, like a normal Decipad variable.
+
+We value your feedback! If you have any thoughts or questions about this new feature or our integration roadmap, please reach out to us by clicking the help button in the corner of your notebook. We hope this feature enhances your experience and gives you more flexibility when building your models. We look forward to hearing from you!
 
 ## AI Assistant
 
-![FORMULAS](./img/ai.png)
+<ReleasePost>
 
-<br />
+![AI Assistant](./img/ai.png)
+
+</ReleasePost>
+
+With this release, we are also thrilled to introduce our first AI-powered feature designed to assist you in crafting the perfect paragraph to accompany your model. Here's how you can access and utilize this new feature:
+
+- **Access the AI Assistance:**
+  - Click on the block option button (::) on any paragraph you want to enhance.
+  - From the options presented, select "AI Assistance."
+- **Simplify and Fix Mistakes:**
+  - Once in the AI Assistance section, you can choose to simplify or fix any mistakes in the paragraph.
+- **Custom Prompt:**
+  - You can also use the provided field to enter a custom prompt for further assistance.
+
+Give it a try and let us know your experience!
 
 ### <FancyTitle icon={Hammer}>Fixes and Improvements</FancyTitle>
 
-- Added several formulas for finance. `compound()`, `futurevalue()`, `netpresentvalue()` and `paymentamounts()`, to help you explore compounding and interest use cases.
-- You can now export backups for your notebooks from the workspace menu.
-- Notebooks imported to a workspace are now added to the top of the list instead of the bottom.
-- Table placeholders have been updated to say `Columns` instead of `Properties`.
-- The Decipad Language now supports the latest metric prefixes introduced in 2022.
-- Improved scientific notation for small and big numbers, with better-looking exponents.
-- The inline + button has been improved to avoid misc licks and add the correct blocks in the right context.
-- Any calculation using a column won’t break when you update their name.
-- Fixed an issue that prevented users from dragging inline results to bulleted lists.
-- Table tooltip styles fixed in dark mode.
-
-</ReleasePost>
+- **Improved Help Docs**: Our Docs have been enhanced for better navigation. Now, there is a dedicated section for all Decipad functions and a special page with videos to explore. Additionally, all features have been divided into sections, making them easier to digest.
+- **Enhanced Tables:** This release brings new improvements to tables.
+  - **Improved Variable Representation:** Any table or column variable is now represented in blue, making it easier to distinguish from the common formula variables, which continue to be represented in teal.
+  - **Compact Table Buttons:** Table buttons for hiding formulas and rows are now represented by their respective icons, reducing the space they occupy on your notebook.
+- **Improved Formatting:** Long number units are now properly formatted. For example, "$10 per month per dog" is now displayed correctly, instead of "$10 per month^-1 per dog^-1."
+- **Bug Fixes and Stability Improvements:**
+  - **Reduced Random Jumps:** The number of random jumps when interacting with the notebook blocks has been significantly reduced.
+  - **Patched Workspace Navigation Error:** An issue causing random momentary errors when navigating to the workspace has been resolved.
+  - **Fixed Random Number Catalog Flashes:** The occurrence of random flashes in the Number Catalog has been resolved.
+  - **Patched Published Flow Bug:** A bug that prevented users from publishing new updates in some instances has been fixed.
