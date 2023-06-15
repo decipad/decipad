@@ -36,8 +36,6 @@ import { UnitsAction } from '../../molecules/UnitMenuItem/UnitMenuItem';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
 
 const tableColumnMenuStyles = css({
-  // opacity is being set to 1 on hover by the parent
-  opacity: 0,
   marginLeft: 'auto',
   mixBlendMode: 'luminosity',
 });
@@ -111,11 +109,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
   );
 
   return (
-    <div
-      contentEditable={false}
-      className="table-caret"
-      css={tableColumnMenuStyles}
-    >
+    <div contentEditable={false} css={tableColumnMenuStyles}>
       {open ? (
         <MenuList
           root

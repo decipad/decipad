@@ -13,6 +13,8 @@ import { Caret } from '../../icons';
 import { getStringType } from '../../utils';
 
 const rightSlotStyles = css({
+  // opacity is being set to 1 on hover by the parent
+  opacity: 0,
   display: 'grid',
   alignItems: 'center',
   width: '16px',
@@ -77,6 +79,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             trigger={
               <button
                 data-testid="table-column-menu-button"
+                className="table-caret"
                 css={rightSlotStyles}
               >
                 <Caret variant="down" />

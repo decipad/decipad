@@ -189,7 +189,7 @@ it('Expands the series menu without any other menu opening', async () => {
 it('Successfully changes column type upon click', async () => {
   const mockOnChangeColumnType = jest.fn((type) => type);
 
-  const { queryAllByRole, findByText } = render(
+  const { queryAllByRole } = render(
     <TableColumnMenu
       trigger={<button>trigger</button>}
       type={getNumberType()}
@@ -197,10 +197,6 @@ it('Successfully changes column type upon click', async () => {
       onChangeColumnType={mockOnChangeColumnType}
     />
   );
-
-  await userEvent.click(await findByText(/change type/i), {
-    pointerEventsCheck: 0,
-  });
 
   const menuItems = queryAllByRole('menuitem');
   const menuItem = menuItems.find((element) =>

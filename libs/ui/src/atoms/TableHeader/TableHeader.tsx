@@ -53,10 +53,6 @@ const columnStyles = css(p13Medium, {
   ':hover .table-caret': {
     opacity: 1,
   },
-
-  ':hover .table-icon': {
-    display: 'none',
-  },
 });
 
 const headerWrapperStyles = css({
@@ -244,10 +240,15 @@ export const TableHeader = ({
   return (
     <th
       {...attributes}
-      data-testId="table-header"
+      data-testid="table-header"
       css={[
         columnStyles,
         thStyles(color as AvailableSwatchColor, darkTheme, baseSwatches),
+        isEditable && {
+          ':hover .table-icon': {
+            display: 'none',
+          },
+        },
       ]}
       ref={thRef}
       data-highlight={highlight}
@@ -258,51 +259,46 @@ export const TableHeader = ({
       )}
 
       <div css={headerWrapperStyles}>
-        {isEditable && (
-          <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
-            {draggable && dragSource && !error && (
-              <DropdownMenu
-                items={columOptionItems}
-                testId="table-add-remove-column-button"
-                trigger={
-                  <DropSourceAndTarget
-                    ref={dragSource}
-                    draggingOver={draggingOver}
-                    onSelectColumn={onSelectColumn}
-                  />
-                }
-              />
-            )}
-            {showIcon && type.kind !== 'anything' && (
-              <>
-                {error ? (
-                  <Tooltip
-                    hoverOnly
-                    trigger={
-                      <span contentEditable={false} css={iconTypeStyles}>
-                        <Warning />
-                      </span>
-                    }
-                  >
-                    {type.kind !== 'table-formula'
-                      ? error
-                      : "There's a problem with your formulas"}
-                  </Tooltip>
-                ) : (
-                  <>
-                    <span
-                      contentEditable={false}
-                      css={iconTypeStyles}
-                      className="table-icon"
-                    >
-                      <Icon />
-                    </span>
-                  </>
-                )}
-              </>
-            )}
-          </span>
-        )}
+        <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
+          {draggable && dragSource && !error && isEditable && (
+            <DropdownMenu
+              items={columOptionItems}
+              testId="table-add-remove-column-button"
+              trigger={
+                <DropSourceAndTarget
+                  ref={dragSource}
+                  draggingOver={draggingOver}
+                  onSelectColumn={onSelectColumn}
+                />
+              }
+            />
+          )}
+
+          {error && (
+            <Tooltip
+              hoverOnly
+              trigger={
+                <span contentEditable={false} css={iconTypeStyles}>
+                  <Warning />
+                </span>
+              }
+            >
+              {type.kind !== 'table-formula'
+                ? error
+                : "There's a problem with your formulas"}
+            </Tooltip>
+          )}
+
+          {showIcon && !error && (
+            <span
+              contentEditable={false}
+              css={iconTypeStyles}
+              className="table-icon"
+            >
+              <Icon />
+            </span>
+          )}
+        </span>
 
         <div
           data-testid="table-column-name"
