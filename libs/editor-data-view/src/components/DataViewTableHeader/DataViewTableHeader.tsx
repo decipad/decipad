@@ -9,7 +9,6 @@ import { Folder, FolderOpen } from 'libs/ui/src/icons';
 import { css } from '@emotion/react';
 import { AnyElement, useTEditorRef } from '@decipad/editor-types';
 import { deselect } from '@udecode/plate';
-import { useResolved } from '@decipad/react-utils';
 import { HeaderProps } from '../../types';
 import { GroupAggregation } from '../GroupAggregation/GroupAggregation';
 
@@ -43,6 +42,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
   rotate,
   isFirstLevelHeader,
   aggregationType,
+  replicaCount,
 }) => {
   const editor = useTEditorRef();
   const handleCollapseGroupButtonPress = useEventNoEffect(
@@ -62,8 +62,6 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       return onChangeExpandedGroups([...expandedGroups, groupId]);
     }, [expandedGroups, editor, groupId, onChangeExpandedGroups])
   );
-
-  const rowCount = useResolved(column?.value?.rowCount?.());
 
   if (type == null) {
     return null;
@@ -115,8 +113,7 @@ export const DataViewTableHeader: FC<DataViewTableHeaderProps> = ({
       </div>
       {aggregationType &&
         (!collapsible || !groupIsExpanded) &&
-        rowCount &&
-        rowCount > 1 && (
+        replicaCount > 1 && (
           <div css={groupAggregationWrapper}>
             <GroupAggregation
               tableName={tableName}
