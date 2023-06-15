@@ -20,6 +20,7 @@ any /graphql
 
 get /api/version
 
+# Auth
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
 get /api/auth/token
@@ -45,7 +46,11 @@ get /api/ws
 get /api/import/url
 get /api/clear
 
+# Server-side rendering
 get /n/:notebookid
+
+# Stripe endpoints
+post /api/stripe/webhook
 
 @static
 folder public
@@ -54,9 +59,12 @@ folder public
 
 @tables
 workspacesubscriptions
-  id *String
+  id *String # Stripe's subscription id
   workspace_id String
   client_reference_id String
+  payment_link String
+  payment_status String
+  email String
 
 users
   id *String
@@ -343,6 +351,8 @@ verificationrequests
 workspaceroles
   workspace_id *String
   name byWorkspaceId
+  payment_link String
+
 
 subscriptions
   user_id *String
