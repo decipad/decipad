@@ -123,7 +123,12 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       ]}
     >
       {shouldDisplayPreview && (
-        <LiveCode type={result.type.kind} timeOfLastRun={timeOfLastRun}>
+        <LiveCode
+          type={result.type.kind}
+          meta={
+            timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
+          }
+        >
           <ContentEditableInput
             value={name}
             onChange={(newValue) => {
