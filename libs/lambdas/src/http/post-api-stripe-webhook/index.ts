@@ -8,12 +8,9 @@ import { processSessionComplete } from './processStripeEvents';
 
 const stripeConfig = thirdParty().stripe;
 
-export const stripe = new Stripe(
-  'pk_test_51J3IJaB0kCiHMJmLLVOuP3EvQydQUapNq7cUlEJs7WxIuv6AOFix7iz7urY9vJu8mQR0q6D9KIRb5zbf9184ykzJ00w67LiHvu',
-  {
-    apiVersion: '2022-11-15',
-  }
-);
+export const stripe = new Stripe(stripeConfig.apiKey, {
+  apiVersion: '2022-11-15',
+});
 
 export const handler = handle(async (event: APIGatewayProxyEventV2) => {
   if (!event.body) {
@@ -27,7 +24,7 @@ export const handler = handle(async (event: APIGatewayProxyEventV2) => {
     stripeEvent = stripe.webhooks.constructEvent(
       event.body,
       sig || '',
-      'whsec_5OFckdB3UAvB6IzPG3FRZ9693S46b5SE'
+      stripeConfig.webhookSecret || ''
     );
 
     switch (stripeEvent.type) {
