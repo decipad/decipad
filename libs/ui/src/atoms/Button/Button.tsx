@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
-import { css, CSSObject } from '@emotion/react';
+import { css, CSSObject, SerializedStyles } from '@emotion/react';
 import { MouseEvent, ReactNode, useCallback } from 'react';
 import {
   cssVar,
@@ -180,6 +180,7 @@ type ButtonProps = {
   readonly autoFocus?: boolean;
   readonly onClick?: () => void;
   readonly submit?: boolean;
+  readonly css?: SerializedStyles;
 };
 
 export const Button = ({
@@ -193,6 +194,7 @@ export const Button = ({
   children,
   onClick = noop,
   href,
+  css: extraCss,
 }: ButtonProps): ReturnType<React.FC> => {
   const onButtonClick = useCallback(
     (ev: MouseEvent) => {
@@ -203,10 +205,12 @@ export const Button = ({
     [onClick]
   );
 
+  console.log('extraCss', extraCss);
   return href ? (
     <Anchor
       href={disabled ? '' : href}
       css={css([
+        extraCss,
         styles,
         typeStyles[type][disabled ? 'disabled' : 'enabled'],
         sizeStyles[size],
@@ -222,6 +226,7 @@ export const Button = ({
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
       css={css([
+        extraCss,
         styles,
         typeStyles[type][disabled ? 'disabled' : 'enabled'],
         sizeStyles[size],

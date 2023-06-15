@@ -34,6 +34,7 @@ export type TextareaFieldProps = {
   readonly value: string;
   readonly label?: string;
   readonly name?: string;
+  readonly disabled?: boolean;
   readonly onKeyUp?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly onKeyDown?: (
     event: React.KeyboardEvent<HTMLTextAreaElement>
@@ -49,6 +50,7 @@ export const TextareaField = ({
   value,
   label,
   name,
+  disabled = false,
   onChange = noop,
   onKeyUp = noop,
   onKeyDown = noop,
@@ -72,6 +74,7 @@ export const TextareaField = ({
       rows={height}
       value={value}
       name={name}
+      disabled={disabled}
     />
   );
 

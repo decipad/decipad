@@ -10,7 +10,10 @@ import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
 import { Button, CodeEditor, InputField, TextareaField } from '@decipad/ui';
-import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
+import {
+  RemoteData,
+  useRdFetch,
+} from 'libs/editor-components/src/AIPanel/hooks';
 
 type AiPanelProps = {
   url: string;
@@ -31,19 +34,50 @@ const AiPanel = ({
   setPrompt,
   onSubmit,
 }: AiPanelProps) => {
+  const [fetchResStatus, setFetchResStatus] = useState<
+    'not asked' | 'loading' | 'error'
+  >('not asked');
+
+  const fetchRes = useCallback(() => {
+    setFetchResStatus('loading');
+
+    fetch(url)
+      .then(async (res) => {
+        const result = await res.text();
+        setExampleRes(result);
+        setFetchResStatus('not asked');
+      })
+      .catch(() => {
+        setFetchResStatus('error');
+      });
+  }, [url, setExampleRes, setFetchResStatus]);
+
+  const loading = fetchResStatus === 'loading';
+
   return (
     <>
-      <InputField label="URL" type="url" value={url} onChange={setUrl} />
+      <InputField
+        label="URL"
+        type="url"
+        value={url}
+        onChange={setUrl}
+        disabled={loading}
+      />
+      <Button onClick={fetchRes} disabled={!url}>
+        Fetch Example Response
+      </Button>
       <TextareaField
         label="Example Response"
         value={exampleRes}
         onChange={setExampleRes}
+        disabled={loading}
       />
       <InputField
         label="Instructions"
         type="text"
         value={prompt}
         onChange={setPrompt}
+        disabled={loading}
       />
       <Button onClick={onSubmit}>Generate Code</Button>
     </>
@@ -155,7 +189,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   const [showAiPanel, setShowAiPanel] = useState(false);
   const [url, setUrl] = useState('');
   const [exampleRes, setExampleRes] = useState('');
-  const [prompt, setPrompt] = useState('get the names');
+  const [prompt, setPrompt] = useState('');
   useEffect(() => {
     switch (rd.status) {
       case 'error': {
@@ -178,7 +212,6 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <>
-      <Button onClick={() => setShowAiPanel((x) => !x)}>AI</Button>
       {showAiPanel ? (
         <AiPanel
           url={url}

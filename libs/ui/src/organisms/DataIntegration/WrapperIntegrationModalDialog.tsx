@@ -8,9 +8,9 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useContext } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
-import { Close, Play } from '../../icons';
+import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p15Medium, p16Medium } from '../../primitives';
+import { cssVar, p15Medium, p16Medium, setCssVar } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
@@ -122,17 +122,27 @@ export const WrapperIntegrationModalDialog: FC<
       </div>
       <div css={tabsBarStyles}>
         <div>{showTabs && tabs}</div>
-        <div>
+        <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
-            <TextAndIconButton
-              text="Run"
-              size="normal"
-              iconPosition="left"
-              color="brand"
-              onClick={execSource}
-            >
-              <Play />
-            </TextAndIconButton>
+            <>
+              <TextAndIconButton
+                text="AI assistance"
+                size="normal"
+                iconPosition="left"
+                color="transparent"
+              >
+                <Sparkles />
+              </TextAndIconButton>
+              <TextAndIconButton
+                text="Run"
+                size="normal"
+                iconPosition="left"
+                color="brand"
+                onClick={execSource}
+              >
+                <Play />
+              </TextAndIconButton>
+            </>
           )}
         </div>
       </div>
@@ -261,6 +271,19 @@ const tabsBarStyles = css({
   width: '100%',
   justifyContent: 'space-between',
   alignItems: 'center',
+});
+
+const rightButtonsContainerStyles = css({
+  display: 'flex',
+  a: {
+    ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
+    span: {
+      color: cssVar('aiTextColor'),
+    },
+    svg: {
+      fill: cssVar('aiTextColor'),
+    },
+  },
 });
 
 const allChildrenStyles = (tabStage: string) =>
