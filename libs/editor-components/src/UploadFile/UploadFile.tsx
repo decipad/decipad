@@ -1,6 +1,7 @@
+import { insertLiveConnection } from '@decipad/editor-components';
 import { MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { insertImageBelow } from '@decipad/editor-utils';
-import { useFileUploadStore } from '@decipad/react-contexts';
+import { useComputer, useFileUploadStore } from '@decipad/react-contexts';
 import { Dialog, UploadFileModal } from '@decipad/ui';
 import { getDefined, noop } from '@decipad/utils';
 import { getStartPoint } from '@udecode/plate';
@@ -9,6 +10,7 @@ import { FC, useCallback } from 'react';
 import { Path } from 'slate';
 
 export const UploadFile: FC = () => {
+  const computer = useComputer();
   const { dialogOpen, fileType, setDialogOpen, resetStore } =
     useFileUploadStore();
 
@@ -17,12 +19,14 @@ export const UploadFile: FC = () => {
       switch (fileType) {
         case 'image':
           return insertImageBelow(editor, path, url);
+        case 'data':
+          return insertLiveConnection({ computer, editor, url });
         default:
           // not implemented yet
           return noop;
       }
     },
-    [fileType]
+    [computer, fileType]
   );
 
   const arcEndpoint = useCallback((id: string) => `/api/pads/${id}/images`, []);
@@ -68,9 +72,19 @@ export const UploadFile: FC = () => {
           }
           break;
         }
-        default: {
-          // TODO: support other file
+        case 'data': {
+          if (uploadType === 'embed') {
+            // should not be live connection
+            // just insert normal table
+            insertByUrl(fileInfo);
+          } else {
+            throw new Error('not implemented yet');
+          }
           break;
+        }
+        default: {
+          // not implemented yet
+          throw new Error('not implemented yet');
         }
       }
       resetStore();
