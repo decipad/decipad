@@ -139,11 +139,5 @@ module.exports =
       })
     );
 
-    config.plugins.push(
-      new optimize.MinChunkSizePlugin({
-        minChunkSize: 500_000,
-      })
-    );
-
     return config;
   };
