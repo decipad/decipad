@@ -1,4 +1,4 @@
-import { useState, FC } from 'react';
+import { useState, FC, useCallback } from 'react';
 import { useRdFetch } from './hooks';
 import {
   AIPanelSuggestion,
@@ -20,28 +20,32 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
 }) => {
   const [prompt, setPrompt] = useState('');
   const [rd, fetch] = useRdFetch<'generate-sql'>(`/api/ai/generate-sql/${id}`);
+  const handleSubmit = useCallback(() => {
+    fetch(prompt);
+  }, [fetch, prompt]);
+  const makeUseOfSuggestion = useCallback(
+    (s: string) => {
+      toggle();
+      updateQueryText(s);
+    },
+    [toggle, updateQueryText]
+  );
   if (!id) {
     return null;
   }
-  const handleSubmit = () => {
-    fetch(prompt);
-  };
 
   return (
     <AIPanelContainer toggle={toggle}>
       <AIPanelTitle>Generate SQL query with AI</AIPanelTitle>
       <AIPanelForm
+        status={rd.status}
         handleSubmit={handleSubmit}
         prompt={prompt}
         setPrompt={setPrompt}
-        disabled={rd.status === 'loading'}
       />
       <AIPanelSuggestion
         completionRd={rd}
-        useSuggestion={(s) => {
-          toggle();
-          updateQueryText(s);
-        }}
+        makeUseOfSuggestion={makeUseOfSuggestion}
       />
     </AIPanelContainer>
   );

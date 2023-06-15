@@ -1,32 +1,87 @@
 import { css } from '@emotion/react';
 import { ReactNode } from 'react';
 import { Tooltip } from '..';
-import { Bolt } from '../../icons';
-import { cssVar, p10Medium, p12Medium, setCssVar } from '../../primitives';
+import {
+  Bolt,
+  Calendar,
+  CheckboxSelected,
+  Number,
+  TableSmall,
+  Text,
+  Warning,
+} from '../../icons';
+import { cssVar, p10Medium, setCssVar } from '../../primitives';
+import { codeBlock } from '../../styles';
 import { CodeError } from '../CodeError/CodeError';
 
 type LiveCodeProps = {
   readonly children?: ReactNode;
   readonly error?: Error;
   readonly text?: string;
+  readonly type?: Kind;
+  readonly timeOfLastRun: string | null;
 };
 
-export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
+type Kind =
+  | 'string'
+  | 'number'
+  | 'boolean'
+  | 'function'
+  | 'column'
+  | 'materialized-column'
+  | 'table'
+  | 'materialized-table'
+  | 'row'
+  | 'date'
+  | 'range'
+  | 'pending'
+  | 'nothing'
+  | 'anything'
+  | 'type-error';
+
+const getIconForType = (type?: Kind): ReactNode => {
+  switch (type) {
+    case 'number':
+      return <Number />;
+    case 'boolean':
+      return <CheckboxSelected />;
+    case 'string':
+      return <Text />;
+    case 'date':
+      return <Calendar />;
+    case 'materialized-column':
+    case 'materialized-table':
+    case 'column':
+    case 'table':
+      return <TableSmall />;
+    case 'type-error':
+      return <Warning />;
+    default:
+      return <Bolt />;
+  }
+};
+
+export const LiveCode = ({
+  children,
+  text,
+  type,
+  error,
+  timeOfLastRun,
+}: LiveCodeProps) => {
   const nonErrorTooltip = (
     <Tooltip
       hoverOnly
       trigger={
         // eslint-disable-next-line decipad/css-prop-named-variable
-        <span css={{ cursor: 'pointer' }}>
-          <Bolt />
-        </span>
+        <span css={{ cursor: 'pointer' }}>{getIconForType(type)}</span>
       }
     >
       <p>Live code result</p>
+      {timeOfLastRun && <p>Last run: {timeOfLastRun}</p>}
     </Tooltip>
   );
   return (
-    <div css={liveCodeWrapperStyles}>
+    <div css={liveCodeWrapperStyles} data-testid="live-code">
       <div css={liveInputStyles}>{children}</div>
       <div css={labelStyles} contentEditable="false">
         <span css={liveIconStyles}>
@@ -38,7 +93,7 @@ export const LiveCode = ({ children, text, error }: LiveCodeProps) => {
   );
 };
 
-const liveCodeWrapperStyles = css({
+const liveCodeWrapperStyles = css(codeBlock.structuredVariableStyles, {
   display: 'flex',
   gap: 2,
   backgroundColor: cssVar('highlightColor'),
@@ -47,9 +102,16 @@ const liveCodeWrapperStyles = css({
   marginBottom: 8,
   borderRadius: 6,
   margin: 'auto 0',
+  overflowWrap: 'anywhere',
+  maxWidth: '174px',
+  wordBreak: 'break-word',
+  whiteSpace: 'normal',
+  '@media print': {
+    background: 'unset',
+  },
 });
 
-const liveInputStyles = css(p12Medium, {
+const liveInputStyles = css({
   display: 'flex',
   padding: '0px 4px',
   alignItems: 'center',
@@ -61,9 +123,9 @@ const labelStyles = css(p10Medium, {
   backgroundColor: cssVar('liveDataWeakBackgroundColor'),
   borderRadius: 4,
   alignItems: 'center',
-  padding: 2,
+  padding: 4,
   cursor: 'default',
-  gap: 1,
+  gap: 4,
 });
 
 const liveIconStyles = css({
