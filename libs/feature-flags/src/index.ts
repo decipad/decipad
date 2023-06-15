@@ -20,8 +20,11 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
+  'UPLOAD_IMAGE',
+
   'JS_BLOCK',
-  'AI_FEATURES',
+  // The pop up modal that allows users to create connections and queries.
+  'INTEGRATIONS_MODEL_DIALOG',
   // saving notebook logs to the serve
   'SAVE_NOTEBOOK_LOGS',
   // show computer stats when clicking Alt-Shift-s
