@@ -36,14 +36,14 @@ export const tableParentStyles = css({
 
 export const importTableDragHandleStyles = css({
   gridArea: 'handle',
-  cursor: 'grab',
-  width: '18px',
-  height: '18px',
-  borderRadius: '6px',
+  cursor: 'pointer',
+  borderRadius: '6px 0 0px 6px',
+  backgroundColor: cssVar('tableLiveMakeHeaderButton'),
   ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-  padding: '5px',
+  ...setCssVar('slashColorLight', 'transparent'),
   ':hover': {
-    background: cssVar('highlightColor'),
+    ...setCssVar('slashColorLight', 'transparent'),
+    backgroundColor: cssVar('tableLiveMakeHeaderButtonHover'),
   },
 });
 
