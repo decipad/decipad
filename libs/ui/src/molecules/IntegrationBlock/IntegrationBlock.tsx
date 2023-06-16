@@ -1,9 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/language';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode, useCallback } from 'react';
-import { noop } from '@decipad/utils';
+import { ImportTableFirstRowControls } from '..';
 import { LiveCode, SegmentButtons, TextAndIconButton } from '../../atoms';
 import { CodeResult } from '../../organisms';
 import { cssVar, p12Medium } from '../../primitives';
@@ -11,7 +12,6 @@ import {
   hideOnPrint,
   integrationBlockStyles,
 } from '../../styles/editor-layout';
-import { ImportTableRowControls } from '..';
 
 interface IntegrationButton {
   readonly onClick: () => void;
@@ -90,14 +90,14 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
         </div>
       </div>
 
-      <div contentEditable={false} css={codeResultStyles}>
+      <div contentEditable={false}>
         {displayResults && result && (
           <CodeResult
             value={result.value}
             type={result.type}
             isLiveResult
             firstTableRowControls={
-              <ImportTableRowControls
+              <ImportTableFirstRowControls
                 isFirstRow={!isFirstRowHeaderRow}
                 toggleFirstRowIsHeader={toggleFirstRowIsHeader}
               />
@@ -116,8 +116,4 @@ const controlStyles = css(p12Medium, hideOnPrint, {
   cursor: 'pointer',
   gap: '6px',
   color: cssVar('normalTextColor'),
-});
-
-const codeResultStyles = css({
-  display: 'flex',
 });

@@ -115,7 +115,7 @@ const liveCodeWrapperStyles = css(codeBlock.structuredVariableStyles, {
   borderRadius: 6,
   margin: 'auto 0',
   overflowWrap: 'anywhere',
-  maxWidth: '174px',
+  maxWidth: '375px',
   wordBreak: 'break-word',
   whiteSpace: 'normal',
   '@media print': {

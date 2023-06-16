@@ -1,9 +1,13 @@
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 
-import { usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  useParentNodeEntry,
+  usePathMutatorCallback,
+} from '@decipad/editor-hooks';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
+  ImportElementSourcePretty,
   LiveConnectionElement,
   PlateComponent,
   useTEditorRef,
@@ -19,9 +23,7 @@ import {
 } from '@decipad/ui';
 import { css } from '@emotion/react';
 import { Hide, Show } from 'libs/ui/src/icons';
-import pluralize from 'pluralize';
 import { useCallback, useMemo, useState } from 'react';
-import { findNodePath, getParentNode } from '@udecode/plate';
 import { useLiveConnectionCore } from '../hooks/useLiveConnectionCore';
 
 const captionWrapperStyles = css({
@@ -43,13 +45,13 @@ export const LiveConnectionVarName: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
   const editor = useTEditorRef();
-  const path = findNodePath(editor, element);
-  // const parent = useParentNodeEntry<LiveConnectionElement>(element);
-  const parent = path && getParentNode(editor, path);
+  const parent = useParentNodeEntry<LiveConnectionElement>(element);
+  // code from @pgte im not sure should be here or if line above was enough?
+  // const path = findNodePath(editor, element);
+  // const parent = path && getParentNode(editor, path);
   if (parent) {
     assertElementType(parent[0], ELEMENT_LIVE_CONNECTION);
   }
-
   const setIsFirstRowHeader = usePathMutatorCallback<
     LiveConnectionElement,
     'isFirstRowHeaderRow'
@@ -77,7 +79,8 @@ export const LiveConnectionVarName: PlateComponent = ({
         : '';
     return {
       url: userUrl,
-      sourceName: `${pluralize.singular(source)} ${rangeExplanation}`,
+      sourceName: source !== '' ? source : null,
+      rangeExplanation,
       returnRange: subsheetName && subsheetName !== '0' ? formattedRange : '',
     };
   }, [parent]);
@@ -98,9 +101,8 @@ export const LiveConnectionVarName: PlateComponent = ({
   const { loading, result, error } = useLiveConnectionCore({
     element: parent?.[0],
   });
-  // useLiveConnectionStore(parent?.[0]) ?? {};
 
-  const meta = [{ label: 'Source', value: sourceName }];
+  const meta = [];
 
   if (returnRange) {
     meta.push({ label: 'Cells', value: returnRange });
@@ -113,14 +115,16 @@ export const LiveConnectionVarName: PlateComponent = ({
   if (loading) {
     meta.push({ label: 'Status', value: loading ? 'Loading' : 'Loaded' });
   }
-
+  const prettySourceName: string = sourceName
+    ? ImportElementSourcePretty[sourceName]
+    : 'Live';
   return (
     <div {...attributes} css={captionWrapperStyles}>
       <UIIntegrationBlock
         result={result}
         error={error?.message}
         children={children}
-        text={'Google Sheet'}
+        text={prettySourceName}
         type={loading ? 'pending' : 'table'}
         buttons={[
           {
