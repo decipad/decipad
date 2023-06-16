@@ -128,7 +128,7 @@ export const IntegrationBlock: PlateComponent = ({
         { at: path }
       );
     },
-    []
+    [editor, element.typeMappings, path]
   );
 
   return (
