@@ -18,6 +18,7 @@ import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
 import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
+  ImportTableFirstRowControls,
   TableButton,
   IntegrationBlock as UIIntegrationBlock,
 } from '@decipad/ui';
@@ -56,6 +57,12 @@ export const LiveConnectionVarName: PlateComponent = ({
     LiveConnectionElement,
     'isFirstRowHeaderRow'
   >(editor, parent?.[1], 'isFirstRowHeaderRow');
+
+  const isFirstRowHeaderRow = parent?.[0].isFirstRowHeaderRow;
+
+  const toggleFirstRowIsHeader = useCallback(() => {
+    setIsFirstRowHeader(!isFirstRowHeaderRow);
+  }, [isFirstRowHeaderRow, setIsFirstRowHeader]);
 
   const [showData, setShowData] = useState(false);
 
@@ -139,7 +146,12 @@ export const LiveConnectionVarName: PlateComponent = ({
         meta={meta}
         integrationChildren={undefined}
         displayResults={showData}
-        setIsFirstRowHeader={setIsFirstRowHeader}
+        firstTableRowControls={
+          <ImportTableFirstRowControls
+            isFirstRow={!isFirstRowHeaderRow}
+            toggleFirstRowIsHeader={toggleFirstRowIsHeader}
+          />
+        }
       />
 
       {isFlagEnabled('LIVE_QUERY') &&

@@ -1,10 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { SimpleTableCellType } from '@decipad/editor-types';
 import { Result } from '@decipad/language';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, ReactNode, useCallback } from 'react';
-import { ImportTableFirstRowControls } from '..';
+import { ComponentProps, FC, ReactNode } from 'react';
 import { LiveCode, SegmentButtons, TextAndIconButton } from '../../atoms';
 import { CodeResult } from '../../organisms';
 import { cssVar, p12Medium } from '../../primitives';
@@ -26,8 +26,11 @@ type IntegrationBlockProps = {
   readonly error?: string;
   readonly result?: Result.Result;
   readonly integrationChildren?: ReactNode;
-  readonly isFirstRowHeaderRow?: boolean;
-  readonly setIsFirstRowHeader?: (isFirstRowHeader: boolean) => void;
+  readonly firstTableRowControls?: ReactNode;
+  readonly onChangeColumnType?: (
+    columnIndex: number,
+    colType?: SimpleTableCellType
+  ) => void;
 } & LiveCodePartialProps &
   SegmentButtonsProps;
 
@@ -52,14 +55,10 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   actionButton,
   displayResults,
   result,
-  isFirstRowHeaderRow = false,
-  setIsFirstRowHeader = noop,
+  firstTableRowControls,
+  onChangeColumnType = noop,
 }) => {
   const readOnly = useIsEditorReadOnly();
-
-  const toggleFirstRowIsHeader = useCallback(() => {
-    setIsFirstRowHeader(!isFirstRowHeaderRow);
-  }, [isFirstRowHeaderRow, setIsFirstRowHeader]);
 
   return (
     <div css={integrationBlockStyles}>
@@ -95,13 +94,9 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
           <CodeResult
             value={result.value}
             type={result.type}
+            onChangeColumnType={onChangeColumnType}
             isLiveResult
-            firstTableRowControls={
-              <ImportTableFirstRowControls
-                isFirstRow={!isFirstRowHeaderRow}
-                toggleFirstRowIsHeader={toggleFirstRowIsHeader}
-              />
-            }
+            firstTableRowControls={firstTableRowControls}
           />
         )}
       </div>

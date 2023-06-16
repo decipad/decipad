@@ -6,6 +6,7 @@ import {
   IntegrationTypes,
   MyElement,
   PlateComponent,
+  SimpleTableCellType,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isStructuredElement } from '@decipad/editor-utils';
@@ -15,11 +16,12 @@ import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
 } from '@decipad/ui';
-import { getPreviousNode } from '@udecode/plate';
+import { getPreviousNode, setNodes } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import {
   ReactNode,
   createContext,
+  useCallback,
   useContext,
   useMemo,
   useRef,
@@ -114,6 +116,21 @@ export const IntegrationBlock: PlateComponent = ({
     [element.integrationType.type]
   );
 
+  const onChangeColumnType = useCallback(
+    (columnIndex: number, colType?: SimpleTableCellType) => {
+      const typeMappings = element.typeMappings.slice(0);
+      typeMappings[columnIndex] = colType;
+      setNodes(
+        editor,
+        {
+          typeMappings,
+        },
+        { at: path }
+      );
+    },
+    []
+  );
+
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -130,6 +147,7 @@ export const IntegrationBlock: PlateComponent = ({
           type={blockType}
           text={liveText}
           children={children} // text input
+          onChangeColumnType={onChangeColumnType}
           integrationChildren={specificIntegration}
           actionButton={{
             text: 'View source',
