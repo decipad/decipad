@@ -6,6 +6,7 @@ import {
   useThemeFromStore,
 } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
+import { noop } from '@decipad/utils';
 import { FC, MouseEvent, forwardRef, useContext, useRef } from 'react';
 import {
   ConnectDragPreview,
@@ -39,10 +40,11 @@ import {
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 import { Tooltip } from '../Tooltip/Tooltip';
 import DropdownMenu from '../DropdownMenu/DropdownMenu';
+
 const columnStyles = css(p13Medium, {
   position: 'relative',
   minHeight: table.thMinHeight,
-  paddingLeft: table.tdHorizontalPadding,
+  padding: `${table.tdVerticalPadding} ${table.tdHorizontalPadding}`,
 
   ':hover .table-drag-handle': {
     display: 'block',
@@ -54,11 +56,10 @@ const columnStyles = css(p13Medium, {
 });
 
 const headerWrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'row',
-  alignItems: 'center',
-  gap: '6px',
   position: 'relative',
+  display: 'flex',
+  justifyContent: 'space-between',
+  // width: '100%',
 });
 
 const columnTypeStyles = css({
@@ -75,11 +76,7 @@ const iconTypeStyles = css(columnTypeStyles, {
 });
 
 const childrenWrapperStyles = css({
-  whiteSpace: 'normal',
   overflow: 'hidden',
-  textAlign: 'left',
-  minWidth: '5px',
-  padding: '0 4px',
   borderRadius: '6px',
   mixBlendMode: 'luminosity',
 });
@@ -220,8 +217,6 @@ export const TableHeader = ({
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
-  // const savedWidth = usePathMutatorCallback(useTEditorRef(), useNodePath())
-
   const handleResize = (mouseDownEvent: MouseEvent) => {
     mouseDownEvent.preventDefault();
     mouseDownEvent.stopPropagation();
@@ -288,65 +283,92 @@ export const TableHeader = ({
         <ColumnDropLine dropDirection={dropDirection} />
       )}
 
-      <div css={headerWrapperStyles}>
-        <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
-          {draggable && dragSource && !error && isEditable && (
-            <DropdownMenu
-              items={columOptionItems}
-              testId="table-add-remove-column-button"
-              trigger={
-                <DropSourceAndTarget
-                  ref={dragSource}
-                  draggingOver={draggingOver}
-                  onSelectColumn={onSelectColumn}
-                />
-              }
-            />
-          )}
+      <div css={[headerWrapperStyles, { width: tempWidth.current ?? width }]}>
+        <div
+          css={{
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '5px',
+            width: '100%',
+          }}
+        >
+          <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
+            {draggable && dragSource && !error && isEditable && (
+              <DropdownMenu
+                items={columOptionItems}
+                testId="table-add-remove-column-button"
+                trigger={
+                  <DropSourceAndTarget
+                    ref={dragSource}
+                    draggingOver={draggingOver}
+                    onSelectColumn={onSelectColumn}
+                  />
+                }
+              />
+            )}
 
-          {error && (
-            <Tooltip
-              hoverOnly
-              trigger={
-                <span contentEditable={false} css={iconTypeStyles}>
-                  <Warning />
-                </span>
-              }
-            >
-              {type.kind !== 'table-formula'
-                ? error
-                : "There's a problem with your formulas"}
-            </Tooltip>
-          )}
+            {error && (
+              <Tooltip
+                hoverOnly
+                trigger={
+                  <span contentEditable={false} css={iconTypeStyles}>
+                    <Warning />
+                  </span>
+                }
+              >
+                {type.kind !== 'table-formula'
+                  ? error
+                  : "There's a problem with your formulas"}
+              </Tooltip>
+            )}
 
-          {showIcon && !error && (
-            <span
-              contentEditable={false}
-              css={iconTypeStyles}
-              className="table-icon"
-            >
-              <Icon />
-            </span>
-          )}
-        </span>
+            {showIcon && !error && (
+              <span
+                contentEditable={false}
+                css={iconTypeStyles}
+                className="table-icon"
+              >
+                <Icon />
+              </span>
+            )}
+          </span>
+
+          <div
+            data-testid="table-column-name"
+            css={[
+              childrenWrapperStyles,
+              { maxWidth: tempWidth.current ?? width - 40 },
+            ]}
+            spellCheck={false}
+          >
+            {children}
+          </div>
+        </div>
 
         <div
-          data-testid="table-column-name"
-          css={[childrenWrapperStyles]}
-          spellCheck={false}
-        >
-          {children}
-        </div>
-        {menu}
-        <span
-          onMouseDown={handleResize}
-          contentEditable={false}
           css={{
-            height: '30px',
-            width: '3px',
-            cursor: 'col-resize',
+            display: 'flex',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: '5px',
+            width: '30px',
           }}
-        ></span>
+          contentEditable={false}
+        >
+          {menu}
+          <span
+            onMouseDown={isEditable ? handleResize : noop}
+            contentEditable={false}
+            css={{
+              position: 'absolute',
+              right: `-${table.tdHorizontalPadding}`,
+              height: table.thMinHeight,
+              width: '5px',
+              cursor: 'col-resize',
+            }}
+          ></span>
+        </div>
       </div>
 
       {isEditable && dropDirection === 'right' && (
