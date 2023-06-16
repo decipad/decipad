@@ -94,6 +94,21 @@ const dragHandleStyles = css({
     fill: 'transparent',
   },
 });
+const tableHeaderStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: '5px',
+  width: '100%',
+});
+
+const tableHeaderMenuStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
+  alignItems: 'center',
+});
+
+const tableHeaderIconStyles = css({ width: '16px', height: '16px' });
 
 const DragHandle = () => {
   return (
@@ -284,16 +299,8 @@ export const TableHeader = ({
       )}
 
       <div css={[headerWrapperStyles, { width: tempWidth.current ?? width }]}>
-        <div
-          css={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: '5px',
-            width: '100%',
-          }}
-        >
-          <span css={{ width: '16px', height: '16px' }} contentEditable={false}>
+        <div css={tableHeaderStyles}>
+          <span css={tableHeaderIconStyles} contentEditable={false}>
             {draggable && dragSource && !error && isEditable && (
               <DropdownMenu
                 items={columOptionItems}
@@ -338,7 +345,7 @@ export const TableHeader = ({
             data-testid="table-column-name"
             css={[
               childrenWrapperStyles,
-              { maxWidth: tempWidth.current ?? width - 40 },
+              width && { maxWidth: tempWidth.current ?? width - 40 },
             ]}
             spellCheck={false}
           >
@@ -346,16 +353,7 @@ export const TableHeader = ({
           </div>
         </div>
 
-        <div
-          css={{
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: '5px',
-            width: '30px',
-          }}
-          contentEditable={false}
-        >
+        <div css={tableHeaderMenuStyles} contentEditable={false}>
           {menu}
           <span
             onMouseDown={isEditable ? handleResize : noop}
