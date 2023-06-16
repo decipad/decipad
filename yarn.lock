@@ -511,10 +511,10 @@
     run-waterfall "~1.1.7"
     yesno "~0.4.0"
 
-"@architect/functions@5.2.2":
-  version "5.2.2"
-  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-5.2.2.tgz#226c85ddf42000dccd02faaf32a5956074e7d605"
-  integrity sha512-UoA7T23XaGZxJaEhFh31vPhbu1yXsu/vI4Xi1b9CAuBX6Tao2kXjLZubiZ5PGWjqFiCOrxf33nepm2DBQC5ZYA==
+"@architect/functions@5.4.1":
+  version "5.4.1"
+  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-5.4.1.tgz#2407cb67441e60f312d826d79c916c4bedf7f0a9"
+  integrity sha512-F13FBUvVHjerUaSdnXIC3pZUnI10lxyVZ7HsrU8vM2qB5pFNqw5EgqcnVgORz/eqCcqevpIKayQ9yOUf/HuBAA==
   dependencies:
     cookie "^0.5.0"
     cookie-signature "^1.2.0"
