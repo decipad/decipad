@@ -44,7 +44,7 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
   const formRef = useRef<HTMLFormElement>(null);
   const [formValid, setFormValid] = useState(false);
   const [email, setEmail] = useState('');
-  const [, setIsSubmitting] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const onChangeEmail = (newEmail: string) => {
     setEmail(newEmail);
@@ -82,8 +82,8 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
           value={email}
           onChange={onChangeEmail}
         />
-        <Button submit disabled={!formValid}>
-          Submit
+        <Button submit disabled={!formValid || isSubmitting}>
+          {isSubmitting ? 'Please wait...' : 'Submit'}
         </Button>
       </form>
       <SignUpConditionsContent />
