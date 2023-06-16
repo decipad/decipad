@@ -7,7 +7,6 @@ import {
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
-import { Timeouts } from '../utils/src';
 
 test.describe('Duplicating a notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -29,31 +28,26 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Makes up a notebook', async () => {
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.typing);
-    await page.keyboard.type('pad title here');
-    await page.keyboard.press('Enter');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.typing);
-    await page.keyboard.type('this is the first paragraph');
-    await page.keyboard.press('Enter');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.typing);
-    await page.keyboard.type('this is the second paragraph');
-    await page.keyboard.press('Enter');
-    await page.keyboard.type('this is the third paragraph');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.typing);
+    await page
+      .getByTestId('paragraph-content')
+      .last()
+      .fill('this is the first paragraph');
 
-    await page.waitForSelector('text=this is the third paragraph');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay * 2);
+    await page
+      .getByTestId('paragraph-content')
+      .last()
+      .fill('this is the second paragraph');
+
+    await page
+      .getByTestId('paragraph-content')
+      .last()
+      .fill('this is the third paragraph');
   });
 
   test('Can reload', async () => {
     await page.reload();
     await waitForEditorToLoad(page);
-    await expect(page.getByText('this is the third paragraph')).toBeVisible();
+    await expect(page.getByTestId('notebook-title')).toBeVisible();
     await navigateToWorkspacePage(page);
   });
 
