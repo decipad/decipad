@@ -120,6 +120,7 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByTestId('menu-item-table').first().click();
     await page.getByTestId('table-name-input').last();
 
+    // Fill in columns
     await page.getByText('Column1').last().fill('name');
     await page.getByText('Column2').fill('RevenueNew');
     await page.getByText('Column3').last().fill('total');
