@@ -78,7 +78,7 @@
   "dependencies": {
     "@apollo/client": "3.7.0",
     "@architect/architect": "10.12.5",
-    "@architect/asap": "5.0.1",
+    "@architect/asap": "6.0.0",
     "@architect/destroy": "3.0.7",
     "@architect/functions": "5.2.2",
     "@babel/runtime": "7.22.3",
@@ -462,7 +462,7 @@
     "@architect/logs": "4.0.9",
     "@architect/sandbox": "5.5.0",
     "@architect/utils": "~3.1.9",
-    "@architect/asap": "5.0.1",
+    "@architect/asap": "6.0.0",
     "@architect/functions": "5.2.2",
     "@viselect/vanilla": "3.1.0"
   }
