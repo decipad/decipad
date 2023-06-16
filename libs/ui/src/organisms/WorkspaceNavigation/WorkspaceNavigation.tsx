@@ -73,10 +73,6 @@ interface SectionRecord {
   workspaceId: string;
 }
 
-export interface WorkspaceSubscription {
-  paymentLink?: string;
-}
-
 interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
@@ -89,7 +85,6 @@ interface WorkspaceNavigationProps {
     id: string;
     sections: Section[];
     isPremium?: boolean | null;
-    workspaceSubscription?: WorkspaceSubscription;
   };
   readonly showFeedback?: () => void;
   readonly enableAccountFooter?: boolean;
