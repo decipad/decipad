@@ -511,13 +511,13 @@
     run-waterfall "~1.1.7"
     yesno "~0.4.0"
 
-"@architect/functions@5.2.2":
-  version "5.2.2"
-  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-5.2.2.tgz#226c85ddf42000dccd02faaf32a5956074e7d605"
-  integrity sha512-UoA7T23XaGZxJaEhFh31vPhbu1yXsu/vI4Xi1b9CAuBX6Tao2kXjLZubiZ5PGWjqFiCOrxf33nepm2DBQC5ZYA==
+"@architect/functions@6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@architect/functions/-/functions-6.0.1.tgz#80f5321e414108016ab1aecc87a9b47a4368b967"
+  integrity sha512-k+lOJGhFNIg2aQnFzN3B9kq6fHgx5+xmlsJWdHZxDZfYRdnL4oXlyjwG6N3ydsv9j/vw9XwRXqexzicaG5BOCg==
   dependencies:
     cookie "^0.5.0"
-    cookie-signature "^1.2.0"
+    cookie-signature "^1.2.1"
     csrf "^3.1.0"
     node-webtokens "^1.0.4"
     run-parallel "^1.2.0"
@@ -17592,7 +17592,7 @@ cookie-signature@1.0.6:
   resolved "https://registry.yarnpkg.com/cookie-signature/-/cookie-signature-1.0.6.tgz#e303a882b342cc3ee8ca513a79999734dab3ae2c"
   integrity sha512-QADzlaHc8icV8I7vbaJXJwod9HWYp8uCqf1xa4OfNu1T7JVxQIrUgOWtHdNDtPiywmFbiS12VjotIXLrKM3orQ==
 
-cookie-signature@^1.2.0:
+cookie-signature@^1.2.1:
   version "1.2.1"
   resolved "https://registry.yarnpkg.com/cookie-signature/-/cookie-signature-1.2.1.tgz#790dea2cce64638c7ae04d9fabed193bd7ccf3b4"
   integrity sha512-78KWk9T26NhzXtuL26cIJ8/qNHANyJ/ZYrmEXFzUmhZdjpBv+DlWlOANRTGBt48YcyslsLrj0bMLFTmXvLRCOw==

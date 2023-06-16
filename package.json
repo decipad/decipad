@@ -80,7 +80,7 @@
     "@architect/architect": "10.12.5",
     "@architect/asap": "5.0.1",
     "@architect/destroy": "3.0.7",
-    "@architect/functions": "5.2.2",
+    "@architect/functions": "6.0.1",
     "@babel/runtime": "7.22.3",
     "@chakra-ui/css-reset": "2.1.1",
     "@codemirror/lang-javascript": "^6.1.8",
@@ -463,7 +463,7 @@
     "@architect/sandbox": "5.5.0",
     "@architect/utils": "~3.1.9",
     "@architect/asap": "5.0.1",
-    "@architect/functions": "5.2.2",
+    "@architect/functions": "6.0.1",
     "@viselect/vanilla": "3.1.0"
   }
 }
