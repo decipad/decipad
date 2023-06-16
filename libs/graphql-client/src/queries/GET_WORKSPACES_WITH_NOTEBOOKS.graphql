@@ -49,6 +49,10 @@ fragment WorkspaceMembers on Workspace {
   }
 }
 
+fragment WorkspaceSubscription on Workspace {
+  paymentLink
+}
+
 fragment DashboardWorkspace on Workspace {
   id
   name
@@ -59,7 +63,7 @@ fragment DashboardWorkspace on Workspace {
     }
   }
   subscription {
-
+    ...WorkspaceSubscription
   }
   sections {
     ...WorkspaceSection
