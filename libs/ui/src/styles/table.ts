@@ -47,6 +47,19 @@ export const importTableDragHandleStyles = css({
   },
 });
 
+export const normalDragHandleStyles = css({
+  gridArea: 'handle',
+  cursor: 'grab',
+  width: '18px',
+  height: '18px',
+  borderRadius: '6px',
+  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  padding: '5px',
+  ':hover': {
+    background: cssVar('highlightColor'),
+  },
+});
+
 export const getCellWrapperStyles = (type: SerializedType): CSSObject => ({
   padding: isTabularType(type)
     ? undefined
