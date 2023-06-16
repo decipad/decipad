@@ -14,14 +14,14 @@ import {
   insertNodes,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
 import { getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { ExternalProvider } from '@decipad/graphql-client';
-import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
 import { insertExternalData } from '../utils/insertExternalData';
+import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
 
 const nextBlock = (path: Path): Path => {
   const [block, ...rest] = path;

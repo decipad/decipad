@@ -39,8 +39,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
       return {
         title: 'Upload a data file',
         maxSize: 1_000_000,
-        accept:
-          '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+        accept: '.csv',
       };
     default:
       return { title: 'Upload a file', maxSize: 5_000_000 };

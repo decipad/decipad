@@ -82,9 +82,7 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
           value={email}
           onChange={onChangeEmail}
         />
-        <Button submit disabled={!formValid || isSubmitting}>
-          {isSubmitting ? 'Please wait...' : 'Submit'}
-        </Button>
+        <Button submit>Submit</Button>
       </form>
       <SignUpConditionsContent />
     </>
