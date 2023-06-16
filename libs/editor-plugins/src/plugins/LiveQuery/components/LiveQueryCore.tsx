@@ -6,10 +6,8 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
 import { Button, LiveConnectionResult, LiveError, Spinner } from '@decipad/ui';
-import { varNamify } from '@decipad/utils';
-import { getNodeString, insertText, setNodes } from '@udecode/plate';
+import { setNodes } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 
@@ -31,7 +29,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   showLiveQueryResults = false,
 }) => {
   const editor = useTEditorRef();
-  const computer = useComputer();
   const path = useNodePath(element);
 
   const liveQuery = useLiveQuery({
@@ -57,22 +54,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     [editor, element.columnTypeCoercions, path]
   );
 
-  // sync connection metadata title if needed
-  useEffect(() => {
-    if (path && status === 'success') {
-      const caption = element.children[0];
-      const currentTitle = getNodeString(caption);
-      if (!currentTitle) {
-        const newTitle = 'Name';
-        insertText(
-          editor,
-          computer.getAvailableIdentifier(varNamify(newTitle), 1),
-          { at: [...path, 0] }
-        );
-      }
-    }
-  }, [computer, editor, element.children, path, status]);
-
   // persist results
 
   const store = useMemo(
@@ -97,7 +78,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
       });
       setVersion((v) => v + 1);
     }
-  }, [element, status, store]);
+  }, [element, liveQuery.error, liveQuery.result, status, store]);
 
   const {
     result: persistedResult = liveQuery.status === 'success'
