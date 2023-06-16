@@ -39,7 +39,7 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
       return {
         title: 'Upload a data file',
         maxSize: 1_000_000,
-        accept: '.csv',
+        accept: '.csv, application/vnd.apache.arrow',
       };
     default:
       return { title: 'Upload a file', maxSize: 5_000_000 };
