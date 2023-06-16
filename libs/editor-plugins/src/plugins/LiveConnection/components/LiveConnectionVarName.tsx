@@ -1,6 +1,6 @@
 import { insertLiveQueryBelow } from '@decipad/editor-components';
 
-import { useParentNodeEntry } from '@decipad/editor-hooks';
+import { usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
@@ -21,7 +21,8 @@ import { css } from '@emotion/react';
 import { Hide, Show } from 'libs/ui/src/icons';
 import pluralize from 'pluralize';
 import { useCallback, useMemo, useState } from 'react';
-import { useLiveConnectionStore } from '../store/liveConnectionStore';
+import { findNodePath, getParentNode } from '@udecode/plate';
+import { useLiveConnectionCore } from '../hooks/useLiveConnectionCore';
 
 const captionWrapperStyles = css({
   display: 'flex',
@@ -42,12 +43,19 @@ export const LiveConnectionVarName: PlateComponent = ({
 }) => {
   assertElementType(element, ELEMENT_LIVE_CONNECTION_VARIABLE_NAME);
   const editor = useTEditorRef();
-  const parent = useParentNodeEntry<LiveConnectionElement>(element);
+  const path = findNodePath(editor, element);
+  // const parent = useParentNodeEntry<LiveConnectionElement>(element);
+  const parent = path && getParentNode(editor, path);
   if (parent) {
     assertElementType(parent[0], ELEMENT_LIVE_CONNECTION);
   }
 
-  const [showData, setShowData] = useState(true);
+  const setIsFirstRowHeader = usePathMutatorCallback<
+    LiveConnectionElement,
+    'isFirstRowHeaderRow'
+  >(editor, parent?.[1], 'isFirstRowHeaderRow');
+
+  const [showData, setShowData] = useState(false);
 
   const { sourceName, url, returnRange } = useMemo(() => {
     const source = parent?.[0].source ?? '';
@@ -87,8 +95,10 @@ export const LiveConnectionVarName: PlateComponent = ({
     }
   }, [computer, editor, parent]);
 
-  const [{ loading, result, error }] =
-    useLiveConnectionStore(parent?.[0]) ?? {};
+  const { loading, result, error } = useLiveConnectionCore({
+    element: parent?.[0],
+  });
+  // useLiveConnectionStore(parent?.[0]) ?? {};
 
   const meta = [{ label: 'Source', value: sourceName }];
 
@@ -125,6 +135,7 @@ export const LiveConnectionVarName: PlateComponent = ({
         meta={meta}
         integrationChildren={undefined}
         displayResults={showData}
+        setIsFirstRowHeader={setIsFirstRowHeader}
       />
 
       {isFlagEnabled('LIVE_QUERY') &&
