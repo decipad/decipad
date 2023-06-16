@@ -1,5 +1,5 @@
 const open = require('open');
-const configureWebpack = require('./configureWebpack');
+const configureWebpack = require('../../libs/webpack-config/webpackConfig');
 
 const e2e = !!process.env.DECI_E2E;
 const shouldOpen = !e2e;
@@ -28,6 +28,12 @@ if (e2e) {
   };
 }
 
+// Disable error overlay
+devServer.client = {
+  ...devServer.client,
+  overlay: false,
+};
+
 devServer.proxy = {
   '/api': {
     target: 'http://localhost:3333',
@@ -41,7 +47,10 @@ devServer.proxy = {
 
 module.exports = {
   webpack: {
-    configure: configureWebpack,
+    configure: configureWebpack({
+      configureSentry: true,
+      configureServiceWorker: process.env.NODE_ENV === 'production',
+    }),
   },
   eslint: { enable: false },
   typescript: { enableTypeChecking: false },
