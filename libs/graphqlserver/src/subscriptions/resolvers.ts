@@ -8,7 +8,7 @@ import tables from '@decipad/tables';
 
 const workspaces = resource('workspace');
 
-const getWorkspaceSubscriptions = async (
+const getWorkspaceSubscription = async (
   workspaceId: string,
   context: GraphqlContext
 ): Promise<WorkspaceSubscriptionRecord[]> => {
@@ -31,23 +31,13 @@ const getWorkspaceSubscriptions = async (
 };
 
 export default {
-  // Query: {
-  //   async getWorkspaceSubscriptions(
-  //     _: unknown,
-  //     { workspaceId }: { workspaceId: ID },
-  //     context: GraphqlContext
-  //   ): Promise<WorkspaceSubscriptionRecord[]> {
-  //     return getWorkspaceSubscriptions(workspaceId, context);
-  //   },
-  // },
-
   Workspace: {
-    async workspaceSubscriptions(
+    async workspaceSubscription(
       workspace: Workspace,
       _: unknown,
       context: GraphqlContext
     ) {
-      return getWorkspaceSubscriptions(workspace.id, context);
+      return getWorkspaceSubscription(workspace.id, context);
     },
   },
 };

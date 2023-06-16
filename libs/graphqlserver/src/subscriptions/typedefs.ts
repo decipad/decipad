@@ -3,12 +3,13 @@ import { gql } from 'apollo-server-lambda';
 export default gql`
   enum SubscriptionStatus {
     active
-    inactive
+    canceled
+    unpaid
   }
 
   enum SubscriptionPaymentStatus {
     paid
-    delayed
+    unpaid
   }
 
   type Subscription {
