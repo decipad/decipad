@@ -15,7 +15,6 @@ export const Normal: StoryFn = () => (
     activeWorkspace={{
       id: '42',
       sections: [],
-      workspaceSubscription: { paymentLink: 'www.foo.bar' },
     }}
   />
 );

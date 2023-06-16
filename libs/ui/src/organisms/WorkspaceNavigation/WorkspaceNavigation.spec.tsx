@@ -21,7 +21,6 @@ it('renders navigation links', async () => {
               activeWorkspace={{
                 id: '42',
                 sections: [],
-                workspaceSubscription: { paymentLink: '' },
               }}
               onDeleteSection={noop}
               onCreateSection={() => new Promise(noop)}
