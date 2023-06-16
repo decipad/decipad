@@ -68,6 +68,7 @@ const ColumnPreview = ({
       blockId,
       cellTypes: columns.map((col) => col.cellType),
       columnBlockIds: columns.map((col) => col.blockId),
+      columnWidths: columns.map((col) => col.width),
       isCollapsed: false,
     };
   }, [blockId, columns]);
