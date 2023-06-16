@@ -27,6 +27,7 @@ import { Path } from 'slate';
 import { DropZoneDetector } from './DropZoneDetector';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { attachGenericFile } from './attachGeneric';
+import { maybeSourceFromFileType } from './maybeSourceFromFileType';
 
 const uploadProgressWrapperStyles = css({
   zIndex: 3,
@@ -112,7 +113,12 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         if (file.type.startsWith('image/')) {
           insertImageBelow(editor, insertAt, url, file.name);
         } else {
-          insertLiveConnection({ computer, editor, url });
+          insertLiveConnection({
+            computer,
+            editor,
+            url,
+            source: maybeSourceFromFileType(file.type) ?? undefined,
+          });
         }
       });
     },
