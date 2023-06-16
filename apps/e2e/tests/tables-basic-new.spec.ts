@@ -24,7 +24,7 @@ import {
 } from '../utils/page/Table';
 import { Timeouts } from '../utils/src';
 
-describe.skip('Basic Table Interactions + Collisions', () => {
+test.describe.skip('Basic Table Interactions + Collisions', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
