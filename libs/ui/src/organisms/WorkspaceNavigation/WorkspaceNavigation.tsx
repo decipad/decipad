@@ -153,9 +153,7 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
-  const { customerPortalLink } = useStripeLinks(activeWorkspace);
-  console.log('customerPortalLink: ', customerPortalLink);
-  const paymentLink = activeWorkspace.workspaceSubscription?.paymentLink;
+  const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
