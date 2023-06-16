@@ -12,10 +12,15 @@ export default gql`
     unpaid
   }
 
-  type Subscription {
+  type WorkspaceSubscription {
     id: String
     status: SubscriptionStatus
     paymentStatus: SubscriptionPaymentStatus
+    paymentLink: String
     workspace: Workspace
+  }
+
+  extend type Workspace {
+    workspaceSubscription: WorkspaceSubscription
   }
 `;

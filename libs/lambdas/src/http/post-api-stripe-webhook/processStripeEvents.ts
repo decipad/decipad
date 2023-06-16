@@ -43,10 +43,10 @@ export const processSessionComplete = async (event: Stripe.Event) => {
   // update Stripe subscription
   await data.workspacesubscriptions.put({
     id: subscriptionId,
-    workspace_id: workspace?.id || '',
-    client_reference_id,
-    payment_link: paymentLink,
-    payment_status,
+    workspace_id: workspace.id,
+    clientReferenceId: client_reference_id,
+    paymentLink,
+    paymentStatus: payment_status,
     email: customer_details?.email || '',
   });
 

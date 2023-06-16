@@ -73,6 +73,10 @@ interface SectionRecord {
   workspaceId: string;
 }
 
+export interface WorkspaceSubscription {
+  paymentLink?: string;
+}
+
 interface WorkspaceNavigationProps {
   readonly onDeleteSection: (sectionId: string) => void;
   readonly onCreateSection: (
@@ -85,6 +89,7 @@ interface WorkspaceNavigationProps {
     id: string;
     sections: Section[];
     isPremium?: boolean | null;
+    workspaceSubscription?: WorkspaceSubscription;
   };
   readonly showFeedback?: () => void;
   readonly enableAccountFooter?: boolean;
@@ -148,7 +153,9 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
-  const { paymentLink, customerPortalLink } = useStripeLinks(activeWorkspace);
+  const { customerPortalLink } = useStripeLinks(activeWorkspace);
+  console.log('customerPortalLink: ', customerPortalLink);
+  const paymentLink = activeWorkspace.workspaceSubscription?.paymentLink;
 
   return (
     <nav css={workspaceNavContainerStyles}>

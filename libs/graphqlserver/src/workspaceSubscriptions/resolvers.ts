@@ -11,7 +11,7 @@ const workspaces = resource('workspace');
 const getWorkspaceSubscription = async (
   workspaceId: string,
   context: GraphqlContext
-): Promise<WorkspaceSubscriptionRecord[]> => {
+): Promise<WorkspaceSubscriptionRecord | undefined> => {
   await workspaces.expectAuthorizedForGraphql({
     context,
     recordId: workspaceId,
@@ -27,7 +27,7 @@ const getWorkspaceSubscription = async (
         ':workspace_id': workspaceId,
       },
     })
-  ).Items;
+  ).Items[0];
 };
 
 export default {

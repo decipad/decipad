@@ -2,7 +2,6 @@ import { ComponentProps, useMemo } from 'react';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { useSession } from 'next-auth/react';
 import { User } from '@decipad/interfaces';
-import { useStripeLinks } from '@decipad/react-utils';
 import { ClosableModal, WorkspaceMembers } from '../../organisms';
 import { EditMembersPaywall } from './EditMembersPaywall.private';
 import { ClosableModalHeader } from '../../molecules';
@@ -21,7 +20,9 @@ export const EditMembersModal: React.FC<EditWorkspaceModalProps> = ({
   const { data: session } = useSession();
   const user = session?.user as User;
   const currentUserId = user?.id;
-  const { paymentLink } = useStripeLinks(currentWorkspace);
+  const paymentLink = currentWorkspace.workspaceSubscription?.paymentLink;
+
+  console.log('paymentLink: ', paymentLink);
 
   const members = useMemo(
     () => [
