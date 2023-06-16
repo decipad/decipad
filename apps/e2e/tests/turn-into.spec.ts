@@ -1,5 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { createInputBelow, createToggleBelow } from '../utils/page/Block';
+import { createToggleBelow } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { Timeouts } from '../utils/src';
 
@@ -21,8 +21,10 @@ test.describe('Turn Into', () => {
   });
 
   test('Converts between widgets with different elements and sizes', async () => {
-    await keyPress(page, 'ArrowDown');
-    await createInputBelow(page, 'Input1', 'true');
+    await page.getByTestId('paragraph-content').last().fill('/i');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.menuOpenDelay);
+    await page.getByTestId('menu-item-input').click();
 
     await expect(await page.getByRole('slider')).toBeHidden();
     await expect(await page.getByRole('checkbox')).toBeHidden();
