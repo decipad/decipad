@@ -42,7 +42,7 @@ const actionWrapperStyles = css({
 
 const LoginForm = ({ onSubmit }: LoginPageProps) => {
   const formRef = useRef<HTMLFormElement>(null);
-  const [, setFormValid] = useState(false);
+  const [formValid, setFormValid] = useState(false);
   const [email, setEmail] = useState('');
   const [, setIsSubmitting] = useState(false);
 
@@ -82,7 +82,9 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
           value={email}
           onChange={onChangeEmail}
         />
-        <Button submit>Submit</Button>
+        <Button submit disabled={!formValid}>
+          Submit
+        </Button>
       </form>
       <SignUpConditionsContent />
     </>
