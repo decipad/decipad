@@ -1,5 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ExecutionContext, useConnectionStore } from '@decipad/react-contexts';
+import {
+  ExecutionContext,
+  useCodeConnectionStore,
+  useConnectionStore,
+} from '@decipad/react-contexts';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
@@ -52,8 +56,14 @@ export const WrapperIntegrationModalDialog: FC<
   children,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
-  const { resultPreview } = useConnectionStore();
+  const { resultPreview, stage, connectionType } = useConnectionStore();
+  const codeStore = useCodeConnectionStore();
   const hasDataPreview = !!resultPreview;
+
+  const showAiButton =
+    stage === 'connect' &&
+    connectionType === 'codeconnection' &&
+    !codeStore.showAi;
 
   const insertIntoNotebook = () => {
     onConnect();
@@ -125,14 +135,19 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
             <>
-              <TextAndIconButton
-                text="AI assistance"
-                size="normal"
-                iconPosition="left"
-                color="transparent"
-              >
-                <Sparkles />
-              </TextAndIconButton>
+              {showAiButton && (
+                <TextAndIconButton
+                  text="AI assistance"
+                  size="normal"
+                  iconPosition="left"
+                  color="transparent-green"
+                  onClick={() => {
+                    codeStore.toggleShowAi();
+                  }}
+                >
+                  <Sparkles />
+                </TextAndIconButton>
+              )}
               <TextAndIconButton
                 text="Run"
                 size="normal"
@@ -170,9 +185,15 @@ export const WrapperIntegrationModalDialog: FC<
               <div>
                 <Button
                   type="secondary"
-                  onClick={tabStage === 'map' ? onAbort : onReset}
+                  onClick={
+                    !showAiButton
+                      ? codeStore.toggleShowAi
+                      : tabStage === 'map'
+                      ? onAbort
+                      : onReset
+                  }
                 >
-                  {tabStage === 'map' ? 'Back' : 'Reset'}
+                  {tabStage !== 'map' || !showAiButton ? 'Back' : 'Reset'}
                 </Button>
               </div>
             </>
@@ -238,6 +259,9 @@ const iconStyles = css({
 
 const childrenStyles = css({
   width: '100%',
+  flexGrow: 1,
+  display: 'flex',
+  flexDirection: 'column',
 });
 
 const firstChildrenStyle = css({});
@@ -275,15 +299,6 @@ const tabsBarStyles = css({
 
 const rightButtonsContainerStyles = css({
   display: 'flex',
-  a: {
-    ...setCssVar('currentTextColor', cssVar('aiTextColor')), // set stroke color
-    span: {
-      color: cssVar('aiTextColor'),
-    },
-    svg: {
-      fill: cssVar('aiTextColor'),
-    },
-  },
 });
 
 const allChildrenStyles = (tabStage: string) =>

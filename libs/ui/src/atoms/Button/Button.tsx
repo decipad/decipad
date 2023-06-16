@@ -180,7 +180,7 @@ type ButtonProps = {
   readonly autoFocus?: boolean;
   readonly onClick?: () => void;
   readonly submit?: boolean;
-  readonly css?: SerializedStyles;
+  readonly styles?: SerializedStyles;
 };
 
 export const Button = ({
@@ -194,7 +194,7 @@ export const Button = ({
   children,
   onClick = noop,
   href,
-  css: extraCss,
+  styles: extraStyles,
 }: ButtonProps): ReturnType<React.FC> => {
   const onButtonClick = useCallback(
     (ev: MouseEvent) => {
@@ -205,16 +205,15 @@ export const Button = ({
     [onClick]
   );
 
-  console.log('extraCss', extraCss);
   return href ? (
     <Anchor
       href={disabled ? '' : href}
       css={css([
-        extraCss,
         styles,
         typeStyles[type][disabled ? 'disabled' : 'enabled'],
         sizeStyles[size],
         disabled ? disabledStyles : enabledStyles,
+        extraStyles,
       ])}
       onClick={onClick}
     >
@@ -226,11 +225,11 @@ export const Button = ({
       disabled={disabled}
       type={submit ? 'submit' : 'button'}
       css={css([
-        extraCss,
         styles,
         typeStyles[type][disabled ? 'disabled' : 'enabled'],
         sizeStyles[size],
         disabled ? disabledStyles : enabledStyles,
+        extraStyles,
       ])}
       tabIndex={tabIndex}
       onClick={submit ? onClick : onButtonClick}

@@ -9,11 +9,44 @@ import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
-import { Button, CodeEditor, InputField, TextareaField } from '@decipad/ui';
+import {
+  Button,
+  CodeEditor,
+  InputField,
+  Spinner,
+  TextareaField,
+  grey200,
+  teal600,
+} from '@decipad/ui';
 import {
   RemoteData,
   useRdFetch,
 } from 'libs/editor-components/src/AIPanel/hooks';
+import { css } from '@emotion/react';
+
+const fieldsetStyles = css({
+  display: 'flex',
+  alignItems: 'end',
+  gridGap: 8,
+  marginBottom: 20,
+});
+
+const fetchButtonStyles = css({
+  backgroundColor: teal600.rgb,
+  whiteSpace: 'nowrap',
+  '&:disabled': {
+    backgroundColor: grey200.rgb,
+  },
+});
+const textAreaStyles = css({
+  flex: 1,
+  display: 'flex',
+  flexDirection: 'column',
+  marginBottom: 20,
+  textarea: {
+    flex: 1,
+  },
+});
 
 type AiPanelProps = {
   url: string;
@@ -23,6 +56,7 @@ type AiPanelProps = {
   prompt: string;
   setPrompt: (s: string) => void;
   onSubmit: () => void;
+  generationRD: RemoteData<any>;
 };
 
 const AiPanel = ({
@@ -33,6 +67,7 @@ const AiPanel = ({
   prompt,
   setPrompt,
   onSubmit,
+  generationRD,
 }: AiPanelProps) => {
   const [fetchResStatus, setFetchResStatus] = useState<
     'not asked' | 'loading' | 'error'
@@ -43,7 +78,12 @@ const AiPanel = ({
 
     fetch(url)
       .then(async (res) => {
-        const result = await res.text();
+        let result = await res.text();
+        // Attempt to format JSON if possible
+        try {
+          const parsed = JSON.parse(result);
+          result = JSON.stringify(parsed, null, 2);
+        } catch (e) {}
         setExampleRes(result);
         setFetchResStatus('not asked');
       })
@@ -52,41 +92,66 @@ const AiPanel = ({
       });
   }, [url, setExampleRes, setFetchResStatus]);
 
-  const loading = fetchResStatus === 'loading';
+  const loading =
+    fetchResStatus === 'loading' || generationRD.status === 'loading';
 
   return (
     <>
-      <InputField
-        label="URL"
-        type="url"
-        value={url}
-        onChange={setUrl}
-        disabled={loading}
-      />
-      <Button onClick={fetchRes} disabled={!url}>
-        Fetch Example Response
-      </Button>
+      <form
+        css={fieldsetStyles}
+        onSubmit={(e) => {
+          e.preventDefault();
+          fetchRes();
+        }}
+      >
+        <InputField
+          label="API Endpoint URL"
+          autoFocus
+          type="url"
+          small
+          value={url}
+          onChange={setUrl}
+          disabled={loading}
+        />
+        <Button disabled={!url} type="primary" styles={fetchButtonStyles}>
+          Fetch Data
+        </Button>
+      </form>
       <TextareaField
         label="Example Response"
         value={exampleRes}
         onChange={setExampleRes}
         disabled={loading}
+        styles={textAreaStyles}
       />
-      <InputField
-        label="Instructions"
-        type="text"
-        value={prompt}
-        onChange={setPrompt}
-        disabled={loading}
-      />
-      <Button onClick={onSubmit}>Generate Code</Button>
+      <form
+        css={fieldsetStyles}
+        onSubmit={(e) => {
+          e.preventDefault();
+          onSubmit();
+        }}
+      >
+        <InputField
+          label="Instructions"
+          small
+          type="text"
+          value={prompt}
+          onChange={setPrompt}
+          disabled={loading}
+        />
+
+        <Button type="primary" styles={fetchButtonStyles}>
+          {generationRD.status === 'loading' ? <Spinner /> : 'Create Code'}
+        </Button>
+      </form>
     </>
   );
 };
 
 export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { stage } = useConnectionStore();
-  const { setCode, setLatestResult, code } = useCodeConnectionStore();
+  const { setCode, setLatestResult, code, showAi, toggleShowAi } =
+    useCodeConnectionStore();
   const { onExecute, info } = useContext(ExecutionContext);
   const [log, setLog] = useState<TExecution<boolean>[]>(
     [] as TExecution<boolean>[]
@@ -186,25 +251,23 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   const [rd, fetchRd] = useRdFetch('/api/ai/generate-fetch-js');
 
-  const [showAiPanel, setShowAiPanel] = useState(false);
   const [url, setUrl] = useState('');
   const [exampleRes, setExampleRes] = useState('');
   const [prompt, setPrompt] = useState('');
   useEffect(() => {
     switch (rd.status) {
       case 'error': {
-        console.log('error', rd.error);
+        console.error(rd.error);
         return;
       }
       case 'loading': {
-        console.log('loading');
         return;
       }
       case 'not asked': {
-        console.log('not asked');
         return;
       }
       case 'success': {
+        toggleShowAi(false);
         setCode(rd.result.completion.replace(/\n  /g, '\n'));
       }
     }
@@ -212,7 +275,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
   return (
     <>
-      {showAiPanel ? (
+      {showAi ? (
         <AiPanel
           url={url}
           setUrl={setUrl}
@@ -227,6 +290,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
               prompt,
             });
           }}
+          generationRD={rd}
         />
       ) : (
         <CodeEditor

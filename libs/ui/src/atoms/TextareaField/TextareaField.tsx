@@ -1,5 +1,5 @@
 import { noop } from '@decipad/utils';
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import { FC, useState } from 'react';
 import { nanoid } from 'nanoid';
 import { cssVar, p14Regular, setCssVar } from '../../primitives';
@@ -35,6 +35,7 @@ export type TextareaFieldProps = {
   readonly label?: string;
   readonly name?: string;
   readonly disabled?: boolean;
+  readonly styles?: SerializedStyles;
   readonly onKeyUp?: (event: React.KeyboardEvent<HTMLTextAreaElement>) => void;
   readonly onKeyDown?: (
     event: React.KeyboardEvent<HTMLTextAreaElement>
@@ -54,6 +55,7 @@ export const TextareaField = ({
   onChange = noop,
   onKeyUp = noop,
   onKeyDown = noop,
+  styles,
 }: TextareaFieldProps): ReturnType<FC> => {
   const id = `input-${useState(nanoid)[0]}`;
   const labelEl = label ? (
@@ -79,7 +81,7 @@ export const TextareaField = ({
   );
 
   return (
-    <div css={containerStyles}>
+    <div css={css([containerStyles, styles])}>
       {labelEl}
       {inputEl}
     </div>

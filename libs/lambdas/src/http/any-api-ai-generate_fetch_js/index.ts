@@ -10,30 +10,6 @@ const configuration = new Configuration({
 
 const openai = new OpenAIApi(configuration);
 
-const completionFromChatAPI = async (
-  prompt: string,
-  options?: Partial<Parameters<typeof openai.createChatCompletion>[0]>
-) => {
-  try {
-    const completion = await openai.createChatCompletion({
-      model: 'gpt-3.5-turbo',
-      messages: [
-        {
-          role: 'system',
-          content:
-            "You only complete the user's inputs with no additional commentary",
-        },
-        { role: 'user', content: prompt },
-      ],
-      ...options,
-    });
-
-    return completion;
-  } catch (e) {
-    throw Boom.internal('OpenAI request failed', e);
-  }
-};
-
 type RequestBody = {
   url: string;
   exampleRes: string;
@@ -48,7 +24,7 @@ ${exampleRes}
 
 JavaScript:
 \`\`\`
-// fetch from ${url}, return an array of objects of the form { property_name: value }[], ${
+// fetch from ${url}, return an array of objects of the form { property_name: value }[]${
     prompt ? `, ${prompt}` : ``
   }
 const fetchFn = async () => {
@@ -85,7 +61,9 @@ export const handler = handle(async (event) => {
 
   const prompt = createPrompt(requestBody);
 
-  const completion = await completionFromChatAPI(prompt, {
+  const completion = await openai.createCompletion({
+    model: 'text-davinci-003',
+    prompt,
     temperature: 0,
     max_tokens: 1000,
     top_p: 1.0,
@@ -94,7 +72,7 @@ export const handler = handle(async (event) => {
     stop: [`\n}`],
   });
 
-  const newParagraph = completion.data.choices[0].message?.content;
+  const newParagraph = completion.data.choices[0].text;
   if (!newParagraph) {
     throw Boom.internal(`Failed to generate code.`);
   }

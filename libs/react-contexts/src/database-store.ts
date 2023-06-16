@@ -272,8 +272,10 @@ interface CodeConnectionStore {
   // Latest message from worker.
   latestResult: string;
   setLatestResult: (newResult: string) => void;
-
   reset: () => void;
+
+  showAi: boolean;
+  toggleShowAi: (b?: boolean) => void;
 }
 
 export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
@@ -288,4 +290,8 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
       code: codePlaceholder(),
       latestResult: '',
     })),
+
+  showAi: false,
+  toggleShowAi: (b) =>
+    set(({ showAi }) => ({ showAi: b === undefined ? !showAi : b })),
 }));
