@@ -2,6 +2,7 @@
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { FC, useMemo } from 'react';
+import { SimpleTableCellType } from '@decipad/editor-types';
 import { PaginationControl, Table } from '..';
 import { TableHeader } from '../../atoms';
 import { useMaterializedResult } from '../../hooks/useMaterializedResult';
@@ -122,7 +123,10 @@ export const TableResult: FC<TableResultProps> = ({
                   isLiveResult
                   isForImportedColumn={isLiveResult}
                   onChangeColumnType={(columnType) =>
-                    onChangeColumnType?.(index, columnType)
+                    onChangeColumnType?.(
+                      index,
+                      columnType as SimpleTableCellType
+                    )
                   }
                 >
                   {columnName}

@@ -64,21 +64,22 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   const [, setVersion] = useState(0);
 
   useEffect(() => {
+    const { error, result } = liveQuery;
+    if (!error && !result) {
+      return;
+    }
     const persistedResult = store.get(element);
-    if (status === 'success' && persistedResult?.result !== liveQuery.result) {
-      store.set(element, { result: liveQuery.result, error: undefined });
+    if (status === 'success' && persistedResult?.result !== result) {
+      store.set(element, { result, error: undefined });
       setVersion((v) => v + 1);
-    } else if (
-      status === 'error' &&
-      persistedResult?.error !== liveQuery.error
-    ) {
+    } else if (status === 'error' && persistedResult?.error !== error) {
       store.set(element, {
         result: undefined,
-        error: liveQuery.error,
+        error,
       });
       setVersion((v) => v + 1);
     }
-  }, [element, liveQuery.error, liveQuery.result, status, store]);
+  }, [element, liveQuery, status, store]);
 
   const {
     result: persistedResult = liveQuery.status === 'success'

@@ -13,6 +13,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { assertElementType, isDatabaseConnection } from '@decipad/editor-utils';
+import { getDefined } from '@decipad/utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { SourceUrlParseResponse, parseSourceUrl } from '@decipad/import';
 import { useComputer } from '@decipad/react-contexts';
@@ -106,7 +107,8 @@ export const LiveConnectionVarName: PlateComponent = ({
   }, [computer, editor, parent]);
 
   const { loading, result, error } = useLiveConnectionCore({
-    element: parent?.[0],
+    element: getDefined(parent?.[0]),
+    deleted: false,
   });
 
   const meta = [];
