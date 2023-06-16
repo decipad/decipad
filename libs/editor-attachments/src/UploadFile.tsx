@@ -1,4 +1,3 @@
-import { attachGenericFile } from '@decipad/editor-attachments';
 import { insertLiveConnection } from '@decipad/editor-components';
 import { MyEditor, useTEditorRef } from '@decipad/editor-types';
 import { insertImageBelow } from '@decipad/editor-utils';
@@ -14,6 +13,7 @@ import { getStartPoint } from '@udecode/plate';
 import axios from 'axios';
 import { FC, useCallback } from 'react';
 import { Path } from 'slate';
+import { attachGenericFile } from './attachGeneric';
 
 export const UploadFile: FC = () => {
   const computer = useComputer();
@@ -111,7 +111,7 @@ export const UploadFile: FC = () => {
             > => {
               const result = await getCreateAttachmentForm({
                 notebookId: editor?.id,
-                fileType,
+                fileType: fileInfo.type,
                 fileName: fileInfo.name,
               });
               const form2 = result.data?.getCreateAttachmentForm;

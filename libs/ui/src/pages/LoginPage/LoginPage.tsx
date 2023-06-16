@@ -42,9 +42,9 @@ const actionWrapperStyles = css({
 
 const LoginForm = ({ onSubmit }: LoginPageProps) => {
   const formRef = useRef<HTMLFormElement>(null);
-  const [formValid, setFormValid] = useState(false);
+  const [, setFormValid] = useState(false);
   const [email, setEmail] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [, setIsSubmitting] = useState(false);
 
   const onChangeEmail = (newEmail: string) => {
     setEmail(newEmail);
