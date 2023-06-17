@@ -12,11 +12,7 @@ import {
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  getASillyVarName,
-  isDragAndDropHorizontal,
-  safeDelete,
-} from '@decipad/editor-utils';
+import { isDragAndDropHorizontal, safeDelete } from '@decipad/editor-utils';
 import {
   useComputer,
   useIsEditorReadOnly,
@@ -29,7 +25,7 @@ import {
   UserIconKey,
   VariableEditor,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
+import { getASillyVarName, noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 

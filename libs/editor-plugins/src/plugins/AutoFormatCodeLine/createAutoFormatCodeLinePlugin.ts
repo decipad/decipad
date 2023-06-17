@@ -13,7 +13,6 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
-  getASillyVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
@@ -21,6 +20,7 @@ import {
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ShadowCalcReference } from '@decipad/react-contexts';
+import { getASillyVarName } from '@decipad/utils';
 import {
   getBlockAbove,
   getEndPoint,

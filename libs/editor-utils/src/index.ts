@@ -12,7 +12,6 @@ export * from './filterDecorate';
 export * from './findDomNodePath';
 export * from './focusAndSetSelection';
 export * from './generateHash';
-export * from './getASillyVarName';
 export * from './getAboveNodeSafe';
 export * from './getCodeLineSource';
 export * from './getNodeEntrySafe';

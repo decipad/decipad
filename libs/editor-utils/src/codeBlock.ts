@@ -1,10 +1,10 @@
 import { Computer } from '@decipad/computer';
 import { ELEMENT_CODE_LINE_V2, MyEditor } from '@decipad/editor-types';
+import { getASillyVarName } from '@decipad/utils';
 import { deleteText, getEditorString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { BaseEditor, Path, Transforms } from 'slate';
 import { createCodeLine, createStructuredCodeLine } from './createCodeLine';
-import { getASillyVarName } from './getASillyVarName';
 import { insertNodes } from './insertNodes';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 

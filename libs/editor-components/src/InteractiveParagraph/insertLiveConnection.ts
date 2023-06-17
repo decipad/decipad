@@ -9,7 +9,6 @@ import {
   ParagraphElement,
 } from '@decipad/editor-types';
 import {
-  getASillyVarName,
   getNotebook,
   getURLComponents,
   insertNodes,
@@ -17,7 +16,7 @@ import {
 } from '@decipad/editor-utils';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
-import { getDefined, noop, timeout } from '@decipad/utils';
+import { getASillyVarName, getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';

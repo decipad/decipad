@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
-import { getASillyVarName } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
@@ -9,7 +8,7 @@ import {
   Tooltip,
   UserIconKey,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
+import { getASillyVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';

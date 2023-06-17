@@ -1,9 +1,8 @@
 import { Computer, identifierRegExpGlobal } from '@decipad/computer';
 import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
-import { getASillyVarName } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useBehaviorSubject } from '@decipad/react-utils';
-import { timeout } from '@decipad/utils';
+import { getASillyVarName, timeout } from '@decipad/utils';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BehaviorSubject, Observable, switchMap } from 'rxjs';

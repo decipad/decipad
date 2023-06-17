@@ -12,7 +12,6 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
-  getASillyVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
@@ -23,7 +22,7 @@ import {
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
-import { noop } from '@decipad/utils';
+import { getASillyVarName, noop } from '@decipad/utils';
 import {
   findNodePath,
   getEndPoint,

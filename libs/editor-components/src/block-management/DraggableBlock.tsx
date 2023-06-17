@@ -14,7 +14,6 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
-  getASillyVarName,
   getCodeLineSource,
   insertNodes,
   requirePathBelowBlock,
@@ -31,7 +30,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
-import { noop } from '@decipad/utils';
+import { getASillyVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
   findNodePath,

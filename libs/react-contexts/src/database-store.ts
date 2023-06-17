@@ -5,7 +5,7 @@ import {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { getASillyVarName } from '@decipad/editor-utils';
+import { getASillyVarName } from '@decipad/utils';
 import cloneDeep from 'lodash.clonedeep';
 import { create } from 'zustand';
 import { mapResultType } from './utils';
