@@ -2,10 +2,11 @@ import type { SerializedType } from '@decipad/computer';
 import {
   BaseElement,
   BlockElement,
-  ELEMENT_FETCH,
   DEPRECATED_ELEMENT_INPUT,
+  ELEMENT_FETCH,
   ELEMENT_PLOT,
   EmptyText,
+  IntegrationTypes,
   PlainText,
 } from '.';
 import {
@@ -14,6 +15,7 @@ import {
   ELEMENT_DROPDOWN,
   ELEMENT_EXPRESSION,
   ELEMENT_IMPORT,
+  ELEMENT_JS_BLOCK,
   ELEMENT_LIVE_CONNECTION,
   ELEMENT_LIVE_CONNECTION_VARIABLE_NAME,
   ELEMENT_LIVE_DATASET,
@@ -25,20 +27,20 @@ import {
   ELEMENT_VARIABLE_DEF,
 } from './element-kinds';
 import type {
+  DeprecatedTableInputElement,
   TableCellType,
   TableElement,
-  DeprecatedTableInputElement,
 } from './table';
 
 export type { TableElement };
 
 export type ImportElementSource =
   | 'decipad'
+  | 'codeconnection'
   | 'gsheets'
   | 'csv'
   | 'json'
   | 'arrow'
-  | 'sqlite'
   | 'postgresql'
   | 'mysql'
   | 'oracledb'
@@ -46,6 +48,32 @@ export type ImportElementSource =
   | 'redshift'
   | 'mssql'
   | 'mariadb';
+
+export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
+  decipad: 'Decipad',
+  codeconnection: 'JS',
+  gsheets: 'Google Sheets',
+  csv: 'CSV',
+  json: 'JSON',
+  arrow: 'Arrow',
+  postgresql: 'Postgres',
+  mysql: 'MySQL',
+  oracledb: 'Oracle',
+  cockroachdb: 'CockroachDB',
+  redshift: 'RedShift',
+  mssql: 'MySQL',
+  mariadb: 'MariaDB',
+};
+
+export interface JavaScriptBlock extends BaseElement {
+  type: typeof ELEMENT_JS_BLOCK;
+  varName: string;
+  /** The actual JS code */
+  code: string;
+  /** Base 64 stringified result to reduce size */
+  codeResult: string;
+  children: [PlainText];
+}
 
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
@@ -110,6 +138,7 @@ export interface LiveQueryVarNameElement extends BaseElement {
 
 export interface LiveQueryQueryElement extends BaseElement {
   type: typeof ELEMENT_LIVE_QUERY_QUERY;
+  connectionBlockId?: string;
   children: [PlainText];
   isHidden?: boolean;
 }
@@ -276,6 +305,8 @@ export type InteractiveElement =
   | DisplayElement
   | DeprecatedInputElement
   | VariableDefinitionElement
-  | LiveQueryElement;
+  | LiveQueryElement
+  | JavaScriptBlock
+  | IntegrationTypes.IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

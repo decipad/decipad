@@ -3,11 +3,17 @@ name: Deploy PR
 on:
   pull_request:
     types: [opened, reopened, synchronize]
+    paths-ignore:
+      - '.github/**'
+      - '.husky/**'
+      - '.vscode/**'
+      - '.yarn/**'
+      - 'apps/e2e/**'
 
 jobs:
   deploy:
     timeout-minutes: 45
-    runs-on: buildjet-2vcpu-ubuntu-2204
+    runs-on: ubuntu-latest
     concurrency:
       group: 'deploy-pr-${{ github.event.pull_request.number }}'
       cancel-in-progress: false
@@ -50,6 +56,7 @@ jobs:
       - name: Deploy
         env:
           NODE_ENV: 'production'
+          DEBUG: '@decipad/*'
           DEPLOY_NAME: '${{ github.event.pull_request.number }}'
           DECI_CUSTOM_DOMAIN: '${{ github.event.pull_request.number }}.dev.decipad.com'
           DECI_ZONE_ID: '${{secrets.DECI_ZONE_ID}}'
@@ -64,6 +71,7 @@ jobs:
           GITHUB_CLIENT_ID: '${{secrets.DECI_GITHUB_CLIENT_ID}}'
           GITHUB_CLIENT_SECRET: '${{secrets.DECI_GITHUB_CLIENT_SECRET}}'
           JWT_SECRET: '${{secrets.JWT_SECRET}}'
+          OPENAI_API_KEY: '${{secrets.OPENAI_API_KEY}}'
           DECI_SES_ACCESS_KEY_ID: '${{secrets.DECI_SES_ACCESS_KEY_ID}}'
           DECI_SES_SECRET_ACCESS_KEY: '${{secrets.DECI_SES_SECRET_ACCESS_KEY}}'
           DECI_INVITE_EXPIRATION_SECONDS: '${{secrets.DECI_INVITE_EXPIRATION_SECONDS}}'
@@ -80,9 +88,11 @@ jobs:
           DECI_GOOGLESHEETS_CLIENT_SECRET: '${{secrets.DECI_GOOGLESHEETS_CLIENT_SECRET}}'
           DISCORD_PUBLIC_KEY: '${{secrets.DISCORD_PUBLIC_KEY}}'
           DISCORD_APP_ID: '${{secrets.DISCORD_APP_ID}}'
-          NODE_OPTIONS: '--enable-source-maps'
+          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
           REACT_APP_INTERCOM_APP_ID: '${{secrets.INTERCOM_APP_ID}}'
           INTERCOM_SECRET_ID: '${{secrets.DEV_INTERCOM_SECRET_ID}}'
+          STRIPE_API_KEY: '${{secrets.DEV_STRIPE_API_KEY}}'
+          STRIPE_WEBHOOK_SECRET: '${{secrets.DEV_STRIPE_WEBHOOK_SECRET}}'
           GIT_COMMIT_HASH: '${{github.sha}}'
         run: |
           export SAM_LOCATION="s3://decipad-backend-sam/${{env.DECI_CUSTOM_DOMAIN}}"
@@ -90,7 +100,7 @@ jobs:
 
           cd apps/backend
           export PATH=../../node_modules/.bin:$PATH
-          arc env staging NODE_OPTIONS --enable-source-maps
+          arc env staging NODE_OPTIONS --enable-source-maps --max_old_space_size=16384
           cd ../..
 
           yarn deploy:pr

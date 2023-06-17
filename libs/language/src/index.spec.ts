@@ -1,5 +1,6 @@
 // E2e tests
-import { N } from '@decipad/number';
+import { N, setupDeciNumberSnapshotSerializer } from '@decipad/number';
+import { produce } from '@decipad/utils';
 import { date, parseUTCDate } from './date';
 import { runCode } from './run';
 import {
@@ -7,14 +8,54 @@ import {
   objectToTableValue,
   runAST,
   runCodeForVariables,
-  typeSnapshotSerializer,
 } from './testUtils';
-import { buildType as t, InferError, serializeType } from './type';
+import { buildType as t, InferError, serializeType, Type } from './type';
 import { number } from './type/buildType';
 import { block, c, n, U, u } from './utils';
 import { materializeOneResult } from './utils/materializeOneResult';
 
-expect.addSnapshotSerializer(typeSnapshotSerializer);
+setupDeciNumberSnapshotSerializer();
+
+const makeColumn = ({
+  tableName,
+  cellType,
+  atParentIndex,
+  cellTypeIndexedBy,
+}: {
+  tableName: string;
+  cellType: Type;
+  atParentIndex?: number;
+  cellTypeIndexedBy?: string;
+}): Type => {
+  return t.column(
+    produce(cellType, (ct) => {
+      ct.indexedBy = cellTypeIndexedBy ?? tableName;
+    }),
+    tableName,
+    atParentIndex
+  );
+};
+
+const makeTable = ({
+  tableName,
+  columnTypes,
+  columnNames,
+}: {
+  tableName: string;
+  columnTypes: Type[];
+  columnNames: string[];
+}): Type => {
+  return t.table({
+    indexName: tableName,
+    delegatesIndexTo: tableName,
+    columnNames,
+    columnTypes: columnTypes.map(
+      produce((type) => {
+        type.indexedBy = tableName;
+      })
+    ),
+  });
+};
 
 describe('basic code', () => {
   it('runs basic operations', async () => {
@@ -257,7 +298,17 @@ describe('Multidimensional operations', () => {
         (X.Col + Y.Col) + (X.Col / 10)
       `)
     ).toMatchObject({
-      type: t.column(t.column(t.number(), 'Y', 0), 'X', 0),
+      type: makeColumn({
+        tableName: 'X',
+        cellType: makeColumn({
+          tableName: 'Y',
+          cellType: t.number(),
+          atParentIndex: 0,
+          cellTypeIndexedBy: 'X',
+        }),
+        cellTypeIndexedBy: 'Y',
+        atParentIndex: 0,
+      }),
       value: [
         [N(1011, 10), N(2011, 10)],
         [N(511, 5), N(1011, 5)],
@@ -272,14 +323,139 @@ describe('Multidimensional operations', () => {
 
         (X.Col + Y.Col) + (Y.Col / 1000)
       `)
-    ).toMatchObject({
-      type: t.column(t.column(t.number(), 'Y', 0), 'X', 0),
-      value: [
-        [N(1011, 10), N(1006, 5)],
-        [N(1021, 10), N(1011, 5)],
-        [N(1031, 10), N(1016, 5)],
-      ],
-    });
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": 0,
+          "cellType": Type {
+            "anythingness": false,
+            "atParentIndex": 0,
+            "cellType": Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Y",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+            "columnNames": null,
+            "columnTypes": null,
+            "date": null,
+            "delegatesIndexTo": undefined,
+            "errorCause": null,
+            "functionArgCount": undefined,
+            "functionName": undefined,
+            "functionness": false,
+            "indexName": null,
+            "indexedBy": "Y",
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "pending": false,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowCount": undefined,
+            "rowIndexName": null,
+            "symbol": null,
+            "type": null,
+            "unit": null,
+            Symbol(immer-draftable): true,
+          },
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": "X",
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 10n,
+              "infinite": false,
+              "n": 1011n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 5n,
+              "infinite": false,
+              "n": 1006n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 10n,
+              "infinite": false,
+              "n": 1021n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 5n,
+              "infinite": false,
+              "n": 1011n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 10n,
+              "infinite": false,
+              "n": 1031n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 5n,
+              "infinite": false,
+              "n": 1016n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
   });
 
   it('can run Total over multiple dims', async () => {
@@ -420,7 +596,11 @@ describe('Tables', () => {
         Table.Col
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'Table', 0),
+      type: makeColumn({
+        tableName: 'Table',
+        cellType: t.number(),
+        atParentIndex: 0,
+      }),
       value: [N(1), N(2), N(3)],
     });
   });
@@ -436,7 +616,11 @@ describe('Tables', () => {
         Table.Col2
       `)
     ).toMatchObject({
-      type: t.column(t.number(), 'Table', 1),
+      type: makeColumn({
+        tableName: 'Table',
+        cellType: t.number(),
+        atParentIndex: 1,
+      }),
       value: [N(1), N(1), N(1)],
     });
   });
@@ -691,8 +875,41 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": number,
-        "value": DeciNumber(15),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 15n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -704,10 +921,75 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": table<B = number>,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": Array [
+            "B",
+          ],
+          "columnTypes": Array [
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Table",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "Table",
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": "Table",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
         "value": Array [
           Array [
-            DeciNumber(2),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
           ],
         ],
       }
@@ -720,9 +1002,70 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": column<number, indexed by Table>,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": 0,
+          "cellType": Type {
+            "anythingness": false,
+            "atParentIndex": null,
+            "cellType": null,
+            "columnNames": null,
+            "columnTypes": null,
+            "date": null,
+            "delegatesIndexTo": undefined,
+            "errorCause": null,
+            "functionArgCount": undefined,
+            "functionName": undefined,
+            "functionness": false,
+            "indexName": null,
+            "indexedBy": "Table",
+            "node": null,
+            "nothingness": false,
+            "numberError": null,
+            "numberFormat": null,
+            "pending": false,
+            "rangeOf": null,
+            "rowCellNames": null,
+            "rowCellTypes": null,
+            "rowCount": undefined,
+            "rowIndexName": null,
+            "symbol": null,
+            "type": "number",
+            "unit": null,
+            Symbol(immer-draftable): true,
+          },
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": "Table",
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
         "value": Array [
-          DeciNumber(3),
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
         ],
       }
     `);
@@ -736,10 +1079,75 @@ describe('Tables', () => {
       `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": table<Formula = number>,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": Array [
+            "Formula",
+          ],
+          "columnTypes": Array [
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "Table",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "Table",
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": "Table",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
         "value": Array [
           Array [
-            DeciNumber(3),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
           ],
         ],
       }
@@ -1454,8 +1862,60 @@ describe('number units work together', () => {
     expect(await runCode('100 centimeter^3 in cubicmetre'))
       .toMatchInlineSnapshot(`
       Object {
-        "type": cubicmetre,
-        "value": DeciNumber(0.0001),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "volume",
+              "baseSuperQuantity": "volume",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "cubicmetre",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 10000n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -1725,8 +2185,8 @@ describe('number units work together', () => {
         [N(1), N(27, 25)], // InterestRate
         [N(4), N(432, 100)], // Price
       ],
-      type: t.table({
-        indexName: 'Fuel',
+      type: makeTable({
+        tableName: 'Fuel',
         columnTypes: [
           t.number(),
           t.number(),
@@ -1949,8 +2409,60 @@ describe('type coercion', () => {
   it('can coerce imprecise numbers', async () => {
     expect(await runCode('(30 days in month) + 1')).toMatchInlineSnapshot(`
       Object {
-        "type": ~month,
-        "value": DeciNumber(2),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": "month-day-conversion",
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "month",
+              "baseSuperQuantity": "month",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "month",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2030,27 +2542,159 @@ describe('percentages', () => {
     });
     expect(await runCode('3% + 2')).toMatchInlineSnapshot(`
       Object {
-        "type": number,
-        "value": DeciNumber(2.03),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 100n,
+          "infinite": false,
+          "n": 203n,
+          "s": 1n,
+        },
       }
     `);
     expect(await runCode('2 + 3%')).toMatchInlineSnapshot(`
       Object {
-        "type": number,
-        "value": DeciNumber(2.06),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 50n,
+          "infinite": false,
+          "n": 103n,
+          "s": 1n,
+        },
       }
     `);
     expect(await runCode('3% + 1%')).toMatchInlineSnapshot(`
       Object {
-        "type": percentage,
-        "value": DeciNumber(0.04),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": "percentage",
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 25n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
       }
     `);
 
     expect(await runCode('100 - 10%')).toMatchInlineSnapshot(`
       Object {
-        "type": number,
-        "value": DeciNumber(90),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 90n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2107,8 +2751,41 @@ describe('percentages', () => {
   it('can be converted from a number', async () => {
     expect(await runCode('0.1 in %')).toMatchInlineSnapshot(`
       Object {
-        "type": percentage,
-        "value": DeciNumber(0.1),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": "percentage",
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 10n,
+          "infinite": false,
+          "n": 1n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2126,8 +2803,41 @@ describe('tiered function', () => {
     T(5)`;
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
-        "type": number,
-        "value": DeciNumber(104),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 104n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2143,8 +2853,60 @@ describe('tiered function', () => {
     T(5 interviews/month)`;
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
-        "type": EUR,
-        "value": DeciNumber(104),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "EUR",
+              "baseSuperQuantity": "currency",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "EUR",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 104n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2160,8 +2922,60 @@ describe('tiered function', () => {
     T(60 interviews/year)`;
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
-        "type": EUR,
-        "value": DeciNumber(104),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "EUR",
+              "baseSuperQuantity": "currency",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "EUR",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 104n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2174,8 +2988,60 @@ describe('tiered function', () => {
     }`;
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
-        "type": $,
-        "value": DeciNumber(12),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "USD",
+              "baseSuperQuantity": "currency",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "$",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 12n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2189,8 +3055,60 @@ describe('grammar extensions', () => {
     `;
     expect(await runCode(tiered)).toMatchInlineSnapshot(`
       Object {
-        "type": $,
-        "value": DeciNumber(1200),
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": Array [
+            Object {
+              "baseQuantity": "USD",
+              "baseSuperQuantity": "currency",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "$",
+            },
+          ],
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 1200n,
+          "s": 1n,
+        },
       }
     `);
   });
@@ -2207,19 +3125,149 @@ describe('first in column formula', () => {
     `)
     ).toMatchInlineSnapshot(`
       Object {
-        "type": table<A1 = number, B1 = number>,
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": Array [
+            "A1",
+            "B1",
+          ],
+          "columnTypes": Array [
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "T1",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "T1",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "T1",
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": "T1",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
         "value": Array [
           Array [
-            DeciNumber(1),
-            DeciNumber(2),
-            DeciNumber(3),
-            DeciNumber(4),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 4n,
+              "s": 1n,
+            },
           ],
           Array [
-            DeciNumber(10),
-            DeciNumber(11),
-            DeciNumber(12),
-            DeciNumber(13),
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 10n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 11n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 12n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 13n,
+              "s": 1n,
+            },
           ],
         ],
       }

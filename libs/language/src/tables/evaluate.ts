@@ -1,7 +1,15 @@
 import { getDefined, getInstanceof } from '@decipad/utils';
 import { AST } from '..';
 import { refersToOtherColumnsByName } from './inference';
-import { Column, ColumnLikeValue, Row, Scalar, Table, Value } from '../value';
+import {
+  Column,
+  ColumnLikeValue,
+  Row,
+  Scalar,
+  Table,
+  Value,
+  defaultValue,
+} from '../value';
 import { mapWithPrevious } from '../interpreter/previous';
 import { walkAst, getIdentifierString, isExpression } from '../utils';
 import { Realm, RuntimeError, evaluate } from '../interpreter';
@@ -89,7 +97,10 @@ export const evaluateTableColumnIteratively = async (
       }
     );
 
-    return Column.fromValues(cells);
+    return Column.fromValues(
+      cells,
+      defaultValue(getDefined(column.inferredType))
+    );
   });
 
 export const evaluateTable = async (

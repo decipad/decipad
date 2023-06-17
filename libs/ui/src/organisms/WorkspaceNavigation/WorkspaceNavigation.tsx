@@ -1,6 +1,7 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useActiveElement } from '@decipad/react-utils';
+import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
@@ -17,8 +18,10 @@ import {
   Archive,
   Chat,
   Docs,
+  DollarCircle,
   Gear,
   Home,
+  Key,
   Plus,
   Sparkles,
   Users,
@@ -81,8 +84,11 @@ interface WorkspaceNavigationProps {
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
+    isPremium?: boolean | null;
   };
   readonly showFeedback?: () => void;
+  readonly enableAccountFooter?: boolean;
+  readonly enableSettingsAndMembers?: boolean;
 }
 
 const NavSpacer = () => (
@@ -107,6 +113,8 @@ export const WorkspaceNavigation = ({
   onDeleteSection,
   onCreateSection,
   onUpdateSection,
+  enableAccountFooter = false,
+  enableSettingsAndMembers = false,
   showFeedback,
 }: WorkspaceNavigationProps): ReturnType<FC> => {
   const activeWorkspaceRoute = workspaces({}).workspace({
@@ -114,8 +122,6 @@ export const WorkspaceNavigation = ({
   });
 
   const { sections } = activeWorkspace;
-
-  const showSettingsAndMembers = isFlagEnabled('NO_WORKSPACE_SWITCHER');
 
   const navigate = useNavigate();
   const { '*': maybeWorkspaceFolder } = useParams();
@@ -142,14 +148,15 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+  const { paymentLink, customerPortalLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableSettingsAndMembers && (
         <>
           <NavigationList key={'workspace-nav-SM'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.members({}).$}
               isActive={isSharedPage}
               icon={<Users />}
@@ -158,14 +165,40 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
+          {paymentLink && (
+            <NavigationList key={'workspace-nav-PR'}>
+              <NavigationItem icon={<DollarCircle />} href={paymentLink}>
+                <span css={itemTextStyles}>Upgrade to Premium</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
+          {customerPortalLink && (
+            <NavigationList key={'workspace-nav-CP'}>
+              <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
+                <span css={itemTextStyles}>Billing settings</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
           <NavigationList key={'workspace-nav-ST'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.edit({}).$}
               isActive={isSharedPage}
               icon={<Gear />}
             >
               <span css={itemTextStyles}>Workspace settings</span>
+            </NavigationItem>
+          </NavigationList>
+
+          <NavigationList key={'workspace-nav-DC'}>
+            <NavigationItem
+              key={'folder-0'}
+              href={activeWorkspaceRoute.connections({}).$}
+              isActive={isSharedPage}
+              icon={<Key />}
+            >
+              <span css={itemTextStyles}>Data connections</span>
             </NavigationItem>
           </NavigationList>
 
@@ -410,7 +443,8 @@ export const WorkspaceNavigation = ({
         </NavigationItem>
       </NavigationList>
 
-      {showSettingsAndMembers && (
+      {/* TODO: cleanup NO_WORKSPACE_SWITCHER flag */}
+      {enableAccountFooter && (
         <>
           <NavDivider />
           <WorkspaceAccount />

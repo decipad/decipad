@@ -1,15 +1,13 @@
 import { Result } from '@decipad/computer';
+import { useNodePath } from '@decipad/editor-hooks';
 import {
   LiveQueryElement,
   TableCellType,
   useTEditorRef,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
-import { useNodePath } from '@decipad/editor-hooks';
-import { useComputer } from '@decipad/react-contexts';
-import { LiveConnectionResult, LiveError, Spinner } from '@decipad/ui';
-import { varNamify } from '@decipad/utils';
-import { getNodeString, insertText, setNodes } from '@udecode/plate';
+import { Button, LiveConnectionResult, LiveError, Spinner } from '@decipad/ui';
+import { setNodes } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from '../hooks/useLiveQuery';
 
@@ -31,12 +29,12 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   showLiveQueryResults = false,
 }) => {
   const editor = useTEditorRef();
-  const computer = useComputer();
   const path = useNodePath(element);
 
-  const { error, result, retry } = useLiveQuery({
+  const liveQuery = useLiveQuery({
     element,
   });
+  const { runQuery, status } = liveQuery;
 
   const onChangeColumnType = useCallback(
     (columnIndex: number, type?: TableCellType) => {
@@ -56,22 +54,6 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     [editor, element.columnTypeCoercions, path]
   );
 
-  // sync connection metadata title if needed
-  useEffect(() => {
-    if (path && result) {
-      const caption = element.children[0];
-      const currentTitle = getNodeString(caption);
-      if (!currentTitle) {
-        const newTitle = 'LiveConnection';
-        insertText(
-          editor,
-          computer.getAvailableIdentifier(varNamify(newTitle), 1),
-          { at: [...path, 0] }
-        );
-      }
-    }
-  }, [computer, editor, element.children, path, result]);
-
   // persist results
 
   const store = useMemo(
@@ -82,30 +64,41 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
   const [, setVersion] = useState(0);
 
   useEffect(() => {
+    const { error, result } = liveQuery;
+    if (!error && !result) {
+      return;
+    }
     const persistedResult = store.get(element);
-    if (result && persistedResult?.result !== result) {
-      store.set(element, { result, error });
+    if (status === 'success' && persistedResult?.result !== result) {
+      store.set(element, { result, error: undefined });
       setVersion((v) => v + 1);
-    } else if (error && persistedResult?.error !== error) {
+    } else if (status === 'error' && persistedResult?.error !== error) {
       store.set(element, {
         result: undefined,
         error,
       });
       setVersion((v) => v + 1);
     }
-  }, [element, error, result, store]);
+  }, [element, liveQuery, status, store]);
 
-  const { result: persistedResult = result, error: persistedError = error } =
-    store.get(element) ?? {};
+  const {
+    result: persistedResult = liveQuery.status === 'success'
+      ? liveQuery.result
+      : undefined,
+    error: persistedError = liveQuery.status === 'error'
+      ? liveQuery.error
+      : undefined,
+  } = store.get(element) ?? {};
 
   const clearCacheAndRetry = useCallback(() => {
     store.set(element, { result: undefined, error: undefined });
     setVersion((v) => v + 1);
-    retry();
-  }, [element, retry, store]);
+    runQuery();
+  }, [element, runQuery, store]);
 
   return (
     <div contentEditable={false}>
+      <Button onClick={runQuery}>Run Query</Button>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
@@ -121,7 +114,7 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
           onRetry={clearCacheAndRetry}
         />
       ) : null}
-      {!persistedError && !persistedResult && (
+      {status === 'loading' && (
         <div>
           <Spinner />
         </div>

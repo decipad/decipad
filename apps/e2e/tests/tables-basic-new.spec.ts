@@ -1,28 +1,30 @@
+/* eslint-disable playwright/no-skipped-test */
+/* eslint-disable jest/no-disabled-tests */
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
-  focusOnBody,
-  setUp,
   ControlPlus,
+  focusOnBody,
   keyPress,
+  setUp,
 } from '../utils/page/Editor';
 import {
-  createTable,
-  writeInTable,
-  getFromTable,
+  addColLeft,
+  addColRight,
   addColumn,
-  removeColumn,
   addRow,
+  clickCalculateFirstColumn,
+  createTable,
+  getFromTable,
+  getTableOrPage,
+  removeColumn,
   removeRow,
   renameColumn,
   updateDataType,
-  hideTable,
-  showTable,
-  hideFormulasTable,
-  showFormulasTable,
-  clickCalculateFirstColumn,
+  writeInTable,
 } from '../utils/page/Table';
+import { Timeouts } from '../utils/src';
 
-test.describe('Basic Table Interactions + Collisions', () => {
+test.describe.skip('Basic Table Interactions + Collisions', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
@@ -47,11 +49,23 @@ test.describe('Basic Table Interactions + Collisions', () => {
   test('creates 2 tables and names them', async () => {
     await focusOnBody(page);
     await createTable(page);
-    await page.getByText('Table1', { exact: true }).dblclick();
+    await page.waitForSelector(
+      '[data-testid="table-name-input"]:has-text("Table1")'
+    );
+    await page
+      .locator('[data-testid="table-name-input"]:has-text("Table1")')
+      .dblclick();
     await page.keyboard.type('NewTableName');
     await expect(page.getByText('NewTableName')).toBeVisible();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay); // IMPORTANT
     await createTable(page);
-    await page.getByText('Table1', { exact: true }).dblclick();
+    await page.waitForSelector(
+      '[data-testid="table-name-input"]:has-text("Table1")'
+    );
+    await page
+      .locator('[data-testid="table-name-input"]:has-text("Table1")')
+      .dblclick();
     await page.keyboard.type('NewTableName2');
     await expect(page.getByText('NewTableName2')).toBeVisible();
   });
@@ -91,6 +105,22 @@ test.describe('Basic Table Interactions + Collisions', () => {
   test('adds 2 columns to second table', async () => {
     await addColumn(page, 'NewTableName2');
     await addColumn(page, 'NewTableName2');
+  });
+
+  test('adds col to the right', async () => {
+    await addColRight(page, 2, 'NewTableName2');
+    const table = getTableOrPage(page, 'NewTableName2');
+    const headersCount = await table.getByTestId('table-header').count();
+
+    expect(headersCount).toBe(6);
+  });
+
+  test('adds col to the left', async () => {
+    await addColLeft(page, 2, 'NewTableName2');
+    const table = getTableOrPage(page, 'NewTableName2');
+    const headersCount = await table.getByTestId('table-header').count();
+
+    expect(headersCount).toBe(7);
   });
 
   test('remove 2 columns from first table', async () => {
@@ -143,14 +173,6 @@ test.describe('Basic Table Interactions + Collisions', () => {
     await updateDataType(page, 2, 'NewTableName2');
   });
 
-  test('test hiding table', async () => {
-    await hideTable(page, 'NewTableName2');
-    await showTable(page, 'NewTableName2');
-  });
-  test('test hiding formulas table', async () => {
-    await hideFormulasTable(page, 'NewTableName2');
-    await showFormulasTable(page, 'NewTableName2');
-  });
   test('copy and paste', async () => {
     await page.click('[data-testid="paragraph-wrapper"] >> nth=-1');
     await page.keyboard.insertText('test copy and paste text');

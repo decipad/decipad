@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Button } from '../../atoms';
@@ -47,7 +48,6 @@ export const VerifyEmail = ({ email }: { email: string }): ReturnType<FC> => {
           title="Check your inbox!"
           description={`Open the link sent to ${email}`}
         />
-
         <div css={buttonWrapperStyles}>
           <Button href="/">Back to log in</Button>
         </div>

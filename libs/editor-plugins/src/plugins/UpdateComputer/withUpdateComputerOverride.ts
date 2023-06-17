@@ -1,10 +1,12 @@
 import { MyElement, MyEditor } from '@decipad/editor-types';
 import { Computer, ProgramBlock, areBlocksEqual } from '@decipad/computer';
 import { editorToProgram } from '@decipad/editor-language-elements';
-import { cloneDeep, debounce } from 'lodash';
-import { getNode, isElement, findNode } from '@udecode/plate';
-import { affectedBlocks } from './affectedBlocks';
+import debounce from 'lodash.debounce';
+import cloneDeep from 'lodash.clonedeep';
+import { findNode, getNode, isElement } from '@udecode/plate';
+import { editorStatsStore } from '@decipad/react-contexts';
 import { allBlockIds } from './allBlockIds';
+import { affectedBlocks } from './affectedBlocks';
 
 const DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS = 500;
 
@@ -142,6 +144,14 @@ export const withUpdateComputerOverride =
       maybeCompute();
       onChange();
     };
+
+    // push statistics from computer into the notebook state
+    computer.stats.computerRequestStat$.subscribe((newStats) => {
+      editorStatsStore.getState().pushComputerRequestStat(newStats);
+    });
+    computer.stats.computerExpressionResultStat$.subscribe((newStats) => {
+      editorStatsStore.getState().pushComputerExpressionResultStat(newStats);
+    });
 
     maybeCompute();
 

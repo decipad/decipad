@@ -2,8 +2,7 @@ import DeciNumber from '@decipad/number';
 import { getDefined, getOnly } from '@decipad/utils';
 import { getOperatorByName } from './operators';
 import { automapValues, automapValuesForReducer } from '../dimtools';
-
-import { Value, fromJS } from '../value';
+import { Value, defaultValue, fromJS } from '../value';
 import { Realm, RuntimeError } from '../interpreter';
 import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
@@ -78,7 +77,13 @@ async function callBuiltinAfterAutoconvert(
     return automapValuesForReducer(onlyArgType, onlyArg, lowerDimFn);
   }
 
-  return automapValues(argTypes, args, lowerDimFn, builtin.argCardinalities);
+  return automapValues(
+    realm.inferContext,
+    argTypes,
+    args,
+    lowerDimFn,
+    builtin.argCardinalities
+  );
 }
 
 const stages = ['autoConvertArguments', 'builtin', 'autoConvertResult'];
@@ -101,7 +106,7 @@ export const callBuiltin = async (
       !!op.autoConvertArgs ||
       (!op.noAutoconvert && (await shouldAutoconvert(argTypes)));
     let args = autoConvert
-      ? await autoconvertArguments(argsBeforeConvert, argTypes)
+      ? await autoconvertArguments(realm, argsBeforeConvert, argTypes)
       : argsBeforeConvert;
 
     if (op.absoluteNumberInput && !returnType.unit) {
@@ -111,7 +116,10 @@ export const callBuiltin = async (
           if (type.type === 'number') {
             const data = await value.getData();
             if (data instanceof DeciNumber) {
-              return fromJS(convertToMultiplierUnit(data, type.unit));
+              return fromJS(
+                convertToMultiplierUnit(data, type.unit),
+                defaultValue('number')
+              );
             }
           }
           return value;
@@ -129,7 +137,7 @@ export const callBuiltin = async (
     );
     stage += 1;
     return autoConvert
-      ? autoconvertResult(resultBeforeConvertingBack, returnType)
+      ? autoconvertResult(realm, resultBeforeConvertingBack, returnType)
       : resultBeforeConvertingBack;
   } catch (err) {
     if (

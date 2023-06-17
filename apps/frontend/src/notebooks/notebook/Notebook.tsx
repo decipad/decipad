@@ -4,6 +4,7 @@ import {
   EditorStylesContext,
   EditorStylesContextValue,
   DeciEditorContextProvider,
+  EditorChangeContextProvider,
 } from '@decipad/react-contexts';
 import { notebooks, useRouteParams } from '@decipad/routing';
 import {
@@ -18,23 +19,22 @@ import {
   useGetWorkspacesIDsQuery,
   useRenameNotebookMutation,
 } from '@decipad/graphql-client';
+import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
+import Topbar from './Topbar';
 
-const loadTopbar = () =>
-  import(/* webpackChunkName: "notebook-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
 const loadEditorIcon = () =>
   import(/* webpackChunkName: "notebook-editor-icon" */ './EditorIcon');
 const EditorIcon = lazy(loadEditorIcon);
-const loadEditor = () =>
+export const loadEditor = () =>
   import(/* webpackChunkName: "notebook-editor" */ './Editor');
 const Editor = lazy(loadEditor);
 
 // prefetch
-loadTopbar().then(loadEditorIcon).then(loadEditor);
+loadEditorIcon().then(loadEditor);
 
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
@@ -191,4 +191,13 @@ const Notebook: FC = () => {
   );
 };
 
-export default Notebook;
+const ChangesNotebook: FC = () => {
+  const [changeSubject] = useState(() => new Subject<undefined>());
+  return (
+    <EditorChangeContextProvider changeSubject={changeSubject}>
+      <Notebook />
+    </EditorChangeContextProvider>
+  );
+};
+
+export default ChangesNotebook;

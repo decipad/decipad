@@ -1,8 +1,8 @@
-import DeciNumber, { N } from '@decipad/number';
+import DeciNumber, { N, ONE } from '@decipad/number';
 import { getDefined, getInstanceof, produce } from '@decipad/utils';
 import { evaluate, RuntimeError } from '../interpreter';
 import { automapTypes, automapValues } from '../dimtools';
-import { NumberValue, fromJS, Value } from '../value';
+import { NumberValue, fromJS, Value, defaultValue } from '../value';
 import { AST } from '../parser';
 import {
   buildType as t,
@@ -16,6 +16,11 @@ import { areUnitsConvertible, convertBetweenUnits, parseUnit } from '../units';
 import type { DirectiveImpl } from './types';
 import { getIdentifierString, U } from '../utils';
 import { inferExpression } from '../infer';
+import {
+  isTypeCoercionTarget,
+  coerceType,
+  coerceValue,
+} from '../type-coercion';
 
 function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   if (exp.type !== 'ref') {
@@ -23,6 +28,25 @@ function isUserUnit(exp: AST.Expression, targetUnit: Unit[]) {
   }
   const unit: Unit[] = [parseUnit(getIdentifierString(exp))];
   return !matchUnitArrays(unit, targetUnit);
+}
+
+function singleUnitRef(unit?: Unit): string | undefined {
+  if (!unit || !unit.exp.equals(ONE) || !unit.multiplier.equals(ONE)) {
+    return undefined;
+  }
+  return unit.unit;
+}
+
+function isTypeCoercion(units: Unit[]): boolean {
+  if (units.length !== 1) {
+    return false;
+  }
+  const [unit] = units;
+  const ref = singleUnitRef(unit);
+  if (!ref) {
+    return false;
+  }
+  return isTypeCoercionTarget(ref);
 }
 
 function multiplyUnitMultipliers(units: Unit[] | null | undefined): DeciNumber {
@@ -52,9 +76,13 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
   }
 
   if (representsPercentage(unitExpr)) {
-    return automapTypes([await expressionType.isScalar('number')], (): Type => {
-      return t.number(null, 'percentage');
-    });
+    return automapTypes(
+      ctx,
+      [await expressionType.isScalar('number')],
+      (): Type => {
+        return t.number(null, 'percentage');
+      }
+    );
   }
 
   const unitExpressionType = await (
@@ -71,7 +99,13 @@ export const getType: DirectiveImpl<AST.AsDirective>['getType'] = async (
       aliasFor: unit,
     });
   }
+
+  if (unit != null && isTypeCoercion(unit)) {
+    return coerceType(ctx, expressionType, getDefined(singleUnitRef(unit[0])));
+  }
+
   const ret = automapTypes(
+    ctx,
     [expressionType],
     ([expressionType]: Type[]): Type => {
       const sourceUnits = expressionType.unit;
@@ -131,6 +165,7 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
 
   if (representsPercentage(unitsExpression)) {
     return automapValues(
+      realm.inferContext,
       [expressionType],
       [expressionValue],
       ([value], [type]) => {
@@ -143,16 +178,31 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     );
   }
 
+  const targetUnitExpressionType = await (
+    await inferExpression(realm.inferContext, unitsExpression)
+  ).isScalar('number');
+  const { unit: targetUnit } =
+    (targetUnitExpressionType.errorCause == null &&
+      (await targetUnitExpressionType.reducedToLowest())) ||
+    {};
+
+  // type coercions
+  if (targetUnit != null && isTypeCoercion(targetUnit)) {
+    return coerceValue(
+      realm,
+      expressionType,
+      expressionValue,
+      getDefined(singleUnitRef(targetUnit[0]))
+    );
+  }
+
+  const returnExpressionType = realm.getTypeAt(root);
+
   const targetUnitsEvalResult = await evaluate(realm, unitsExpression);
   const targetUnitsData = getInstanceof(
     await targetUnitsEvalResult.getData(),
     DeciNumber,
     `units needs to be a number:`
-  );
-
-  const returnExpressionType = realm.getTypeAt(root);
-  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
-    inlineUnitAliases(returnExpressionType.unit)
   );
 
   const targetUnitsExpressionType = realm.getTypeAt(unitsExpression);
@@ -163,30 +213,44 @@ export const getValue: DirectiveImpl<AST.AsDirective>['getValue'] = async (
     targetUnitsMultiplier
   );
 
+  const returnTypeDivider = multiplyUnitMultipliersIfNeedsEnforcing(
+    inlineUnitAliases(returnExpressionType.unit)
+  );
   const conversionRate = targetMultiplierConversionRate.mul(returnTypeDivider);
 
-  return automapValues([expressionType], [expressionValue], async ([value]) => {
-    if (value instanceof NumberValue) {
-      if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
-        return fromJS((await value.getData()).div(conversionRate));
+  return automapValues(
+    realm.inferContext,
+    [expressionType],
+    [expressionValue],
+    async ([value]) => {
+      if (value instanceof NumberValue) {
+        if (!targetUnits || !sourceUnits || sourceUnits.length < 1) {
+          return fromJS(
+            (await value.getData()).div(conversionRate),
+            defaultValue(expressionType)
+          );
+        }
+
+        const converted = convertBetweenUnits(
+          await value.getData(),
+          sourceUnits,
+          targetUnits,
+          { tolerateImprecision: true }
+        );
+
+        return fromJS(
+          converted.div(conversionRate),
+          defaultValue(expressionType)
+        );
       }
 
-      const converted = convertBetweenUnits(
-        await value.getData(),
-        sourceUnits,
-        targetUnits,
-        { tolerateImprecision: true }
-      );
-
-      return fromJS(converted.div(conversionRate));
+      throw targetUnits
+        ? InferError.cannotConvertToUnit(targetUnits)
+        : new RuntimeError(
+            `Don't know how to convert value to ${value?.getData()?.toString()}`
+          );
     }
-
-    throw targetUnits
-      ? InferError.cannotConvertToUnit(targetUnits)
-      : new RuntimeError(
-          `Don't know how to convert value to ${value?.getData()?.toString()}`
-        );
-  });
+  );
 };
 
 export const as: DirectiveImpl<AST.AsDirective> = {

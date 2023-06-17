@@ -9,7 +9,6 @@ import {
   requireCollapsedSelection,
 } from '@decipad/editor-utils';
 import { deleteText, getEditorString, isText, wrapNodes } from '@udecode/plate';
-import { allPass } from 'ramda';
 import { BasePoint } from 'slate';
 import { getTrailingImage } from '../../utils/image';
 import { doesSelectionAllowTextStyling } from './doesSelectionAllowTextStyling';
@@ -41,7 +40,6 @@ const convertPrecedingTextWithTriggerToImage = (editor: MyEditor): void => {
   const image = getTrailingImage(
     getTextBeforeCursorWithTrigger(editor, cursor)
   );
-
   if (image === null) {
     throw new Error(
       'Trigger does not complete a image given the preceding text. Check doesTriggerCompleteImage first.'
@@ -76,7 +74,8 @@ export const autoformatImages: MyAutoformatRule[] = [
     type: ELEMENT_IMAGE,
     triggerAtBlockStart: false,
     match: TRIGGER,
-    query: allPass([doesSelectionAllowTextStyling, doesTriggerCompleteImage]),
+    query: (editor) =>
+      doesSelectionAllowTextStyling(editor) && doesTriggerCompleteImage(editor),
     format: convertPrecedingTextWithTriggerToImage,
   },
 ];

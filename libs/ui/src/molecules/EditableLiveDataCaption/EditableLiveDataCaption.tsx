@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, ReactNode } from 'react';
 import { useSelected } from 'slate-react';
@@ -95,7 +96,7 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
             (loading ? <Spinner /> : isUiIntegration ? <Data /> : <Zap />)}
         </div>
         <div
-          aria-placeholder={empty ? 'LiveConnection' : ''}
+          aria-placeholder={empty ? 'Name' : ''}
           css={[editableTableCaptionStyles, !selected && notSelectedAriaStyles]}
         >
           {caption}

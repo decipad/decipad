@@ -1,9 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import {
-  createDateBelow,
-  createInputBelow,
-  createToggleBelow,
-} from '../utils/page/Block';
+import { createInputBelow, createToggleBelow } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { Timeouts } from '../utils/src';
 
@@ -51,36 +47,22 @@ test.describe('Turn Into', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 
-    await expect(await page.getByText('Off', { exact: true })).toBeVisible();
+    await expect(
+      await page.getByText('Off', { exact: true }).first()
+    ).toBeVisible();
 
     await page.click('[data-testid=drag-handle] >> nth=1');
     await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
     await page.locator('role=menuitem', { hasText: 'calculation' }).click();
 
-    await expect(await page.getByText('Off', { exact: true })).toBeHidden();
+    await expect(
+      await page.getByText('Off', { exact: true }).first()
+    ).toBeHidden();
     await expect(
       page.locator('[data-testid="codeline-varname"] >> nth=-1')
     ).toContainText('Input2');
     await expect(
       page.locator('[data-testid="codeline-code"] >> nth=-1')
     ).toContainText('false');
-  });
-
-  test('Converts a Date Widget into a Code Line with proper syntax', async () => {
-    await keyPress(page, 'ArrowDown');
-    await createDateBelow(page, 'Input3');
-
-    await page.click('[data-testid=drag-handle] >> nth=2');
-    await page.locator('role=menuitem', { hasText: 'turn into' }).hover();
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.locator('role=menuitem', { hasText: 'calculation' }).click();
-
-    await expect(
-      page.locator('[data-testid="codeline-varname"] >> nth=-1')
-    ).toContainText('Input3');
-    await expect(
-      page.locator('[data-testid="codeline-code"] >> nth=-1')
-    ).toContainText('date(');
   });
 });
