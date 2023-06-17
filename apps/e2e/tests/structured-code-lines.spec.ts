@@ -38,7 +38,7 @@ test.describe('Calculation Blocks v2', () => {
   });
 
   test('Ensures variable name is unique', async () => {
-    await createCodeLineV2Below(page, 'Name', '1 + 1');
+    await createCodeLineV2Below(page, 'Name1', '1 + 1');
 
     await expect(
       await page
@@ -51,7 +51,18 @@ test.describe('Calculation Blocks v2', () => {
     await keyPress(page, 'End');
     await keyPress(page, 'Backspace');
 
-    // Not done editing, name is invalid and it's "Name1"
+    await expect(
+      await page
+        .locator('[data-testid="codeline-varname"]')
+        .nth(1)
+        .textContent()
+    ).toContain('Name');
+
+    await keyPress(page, 'Tab');
+
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
+
     await expect(
       await page
         .locator('[data-testid="codeline-varname"]')
