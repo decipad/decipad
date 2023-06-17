@@ -108,7 +108,7 @@ test.describe('Calculation Blocks v2', () => {
   test('lets you drag results into code lines and paragraphs', async () => {
     await createCodeLineV2Below(page, 'DragMe', '555 + 5');
 
-    await createCodeLineV2Below(page, 'DropMe', '$420');
+    await createCodeLineV2Below(page, 'DropMe', '2');
 
     await page.waitForSelector('[data-testid="number-result:560"]');
 
@@ -116,14 +116,16 @@ test.describe('Calculation Blocks v2', () => {
       .getByRole('textbox')
       .getByTestId('number-result:560');
 
-    await original.dragTo(page.getByTestId('codeline-varname').nth(4));
+    await original.dragTo(page.getByTestId('codeline-code').nth(4));
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.computerDelay);
 
-    // Drag origin and drop target have 555! yay
+    // Drag origin and drop target have 2 * DragMe ! yay
     await expect(
       (
-        await page.locator('[data-testid="number-result:560"]').all()
+        await page.getByRole('textbox').getByTestId('number-result:1,120').all()
       ).length
-    ).toBe(2);
+    ).toBe(1);
 
     // Drag into a paragraph -> creates a magic number
     await original.dragTo(
