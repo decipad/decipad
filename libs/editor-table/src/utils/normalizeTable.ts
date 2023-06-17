@@ -1,3 +1,5 @@
+import { Computer } from '@decipad/computer';
+import { NormalizerReturnValue } from '@decipad/editor-plugins';
 import {
   ELEMENT_TABLE_CAPTION,
   ELEMENT_TABLE_COLUMN_FORMULA,
@@ -19,8 +21,10 @@ import {
   isElementOfType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
+import { enumerate } from '@decipad/utils';
 import {
   ChildOf,
+  TNodeEntry,
   deleteText,
   getChildren,
   getNodeChildren,
@@ -28,17 +32,13 @@ import {
   isElement,
   isText,
   setNodes,
-  TNodeEntry,
   unwrapNodes,
   wrapNodes,
 } from '@udecode/plate';
-import { enumerate } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { Computer } from '@decipad/computer';
-import { NormalizerReturnValue } from '@decipad/editor-plugins';
-import { createTableCaption } from './createTableCaption';
 import { convertLegacyType } from './convertLegacyType';
+import { createTableCaption } from './createTableCaption';
 
 const normalizeTableStructure = (
   editor: MyEditor,
@@ -213,7 +213,7 @@ const normalizeTableHeaderCell = (
 
   const [text] = getChildren([th, path]);
   return normalizeIdentifierElement(editor, text, () =>
-    computer.getAvailableIdentifier('Column', path[2] + 1)
+    computer.getAvailableIdentifier('Column', path[2] + 1, false)
   );
 };
 

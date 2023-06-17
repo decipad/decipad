@@ -1,13 +1,13 @@
+import { Computer } from '@decipad/computer';
 import {
   createTPlateEditor,
   DECORATE_POTENTIAL_FORMULA,
   ELEMENT_PARAGRAPH,
 } from '@decipad/editor-types';
-import { TEditor } from '@udecode/plate';
-import { Computer } from '@decipad/computer';
 import { noop } from '@decipad/utils';
-import { commitPotentialFormula } from './PotentialFormulaHighlight';
+import { TEditor } from '@udecode/plate';
 import { createInlineNumberPlugin } from '../../MagicNumber/createInlineNumberPlugin';
+import { commitPotentialFormula } from './PotentialFormulaHighlight';
 
 let editor: TEditor;
 let computer: Computer;
@@ -53,7 +53,7 @@ it('turns a decoration into a magic number and a code line', () => {
         Object {
           "children": Array [
             Object {
-              "text": "Unnamed1",
+              "text": "Name",
             },
           ],
           "id": Any<String>,
