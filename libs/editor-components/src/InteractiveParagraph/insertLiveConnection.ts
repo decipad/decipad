@@ -9,6 +9,7 @@ import {
   ParagraphElement,
 } from '@decipad/editor-types';
 import {
+  getASillyVarName,
   getNotebook,
   getURLComponents,
   insertNodes,
@@ -63,7 +64,9 @@ const justInsertLiveConnection = async ({
   if (selection == null || url == null) {
     return;
   }
-  const name = computer.getAvailableIdentifier('Name', 1, true);
+
+  const defaultName = getASillyVarName();
+  const name = computer.getAvailableIdentifier(defaultName, 1, true);
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,

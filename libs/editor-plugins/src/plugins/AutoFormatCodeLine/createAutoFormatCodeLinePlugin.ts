@@ -13,6 +13,7 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  getASillyVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
@@ -88,7 +89,10 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
             }
 
             if (isFlagEnabled('CODE_LINE_NAME_SEPARATED')) {
-              const autoVarName = computer.getAvailableIdentifier('Unnamed', 1);
+              const autoVarName = computer.getAvailableIdentifier(
+                getASillyVarName(),
+                1
+              );
               const newCodeLine = createStructuredCodeLine({
                 varName: autoVarName,
                 code: '100$',
@@ -178,7 +182,7 @@ const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier('Unnamed', 1),
+    varName: computer.getAvailableIdentifier(getASillyVarName(), 1),
     code: '100$',
   });
 

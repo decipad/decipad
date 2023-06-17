@@ -4,6 +4,7 @@ import { deleteText, getEditorString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { BaseEditor, Path, Transforms } from 'slate';
 import { createCodeLine, createStructuredCodeLine } from './createCodeLine';
+import { getASillyVarName } from './getASillyVarName';
 import { insertNodes } from './insertNodes';
 import { requireBlockParentPath, requirePathBelowBlock } from './path';
 
@@ -38,7 +39,7 @@ export const insertStructuredCodeLineBelow = ({
   const newId = nanoid();
   const elm = createStructuredCodeLine({
     id: newId,
-    varName: getAvailableIdentifier(varName ?? 'Unnamed', 1),
+    varName: getAvailableIdentifier(varName ?? getASillyVarName(), 1),
     code,
   });
 

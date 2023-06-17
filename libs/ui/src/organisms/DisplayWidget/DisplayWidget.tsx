@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { IdentifiedError, IdentifiedResult } from '@decipad/computer';
+import { getASillyVarName } from '@decipad/editor-utils';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import {
   AvailableSwatchColor,
@@ -99,7 +100,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         !lineResult?.result && { color: cssVar('weakerTextColor') },
       ]}
     >
-      {result ?? 'Name'}
+      {result ?? getASillyVarName()}
     </p>
   );
 
@@ -122,7 +123,9 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          <Tooltip trigger={fullVarName}>{result ?? 'Name'}</Tooltip>
+          <Tooltip trigger={fullVarName}>
+            {result ?? getASillyVarName()}
+          </Tooltip>
         </div>
       </div>
       {children}

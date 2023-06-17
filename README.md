@@ -291,3 +291,12 @@ There is also documentation available for larger areas of the codebase that span
 Decipad uses some feature flags (that you can find listed in `libs/feature-flags`) that you can turn on and off to test multiple features. Most are enabled by default in localhost, dev and PR environments.
 
 Within the app, use Cmd+Shift+F to pop up a feature flag switcher with checkboxes.
+
+• Unit conversions for bytes → MiB seem to be missing, so have to do them manually (see screenshot)
+• Triple clicking on text and hitting backspace causes an error (I never knew I triple-clicked so much)
+• Linking between headings doesn't exist yet
+• Footnotes would be great
+• Pasting a list item into another list doesn't work
+• Export to Markdown/HTML (so I can write blog posts etc. in it)
+• The lack of spaces in columns is a bit distracting; you feel like you're writing english, not code until you have to start camel-casing or snake-casing your column names!
+• The styling of tables feels intrusive and distracting from the text

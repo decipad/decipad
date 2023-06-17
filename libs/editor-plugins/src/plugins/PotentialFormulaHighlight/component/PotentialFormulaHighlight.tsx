@@ -12,6 +12,7 @@ import {
 } from '@decipad/editor-types';
 import {
   createStructuredCodeLine,
+  getASillyVarName,
   getAboveNodeSafe,
   insertNodes,
   isElementOfType,
@@ -111,7 +112,7 @@ export const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier('Unnamed', 1),
+    varName: computer.getAvailableIdentifier(getASillyVarName(), 1),
     code: getNodeString(leaf as RichText),
   });
 

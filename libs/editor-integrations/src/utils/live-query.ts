@@ -11,6 +11,7 @@ import {
   MyEditor,
 } from '@decipad/editor-types';
 import {
+  getASillyVarName,
   getNotebook,
   getURLComponents,
   insertNodes,
@@ -83,8 +84,10 @@ const justInsertLiveDataSet = async ({
     return;
   }
   const blockId = nanoid();
+  const defaultName = getASillyVarName();
+
   const availableIdentifier = computer.getAvailableIdentifier(
-    connectionName || 'Name',
+    connectionName || defaultName,
     1
   );
   const liveConnEl: LiveDataSetElement = {
@@ -139,8 +142,10 @@ const identifyIslandsAndThenInsertLiveDataSet = async ({
   connectionName,
 }: InsertLiveDataSetProps): Promise<void> => {
   const selection = getDefined(editor.selection);
+  const defaultName = getASillyVarName();
+
   const availableIdentifier = computer.getAvailableIdentifier(
-    connectionName || 'Name',
+    connectionName || defaultName,
     1
   );
 
