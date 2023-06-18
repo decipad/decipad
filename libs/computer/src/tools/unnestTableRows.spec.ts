@@ -97,9 +97,9 @@ describe('can provide information for rendering matrices', () => {
     await timeout(0);
   });
 
-  it('can retrieve labels', () => {
+  it('can retrieve labels', async () => {
     expect(
-      computer.explainDimensions$.get(
+      await computer.explainDimensions$.get(
         computer.getBlockIdResult$.get('block-1')
           ?.result as Result.Result<'materialized-column'>
       )
@@ -127,7 +127,9 @@ describe('can provide information for rendering matrices', () => {
     const result = getDefined(
       computer.getBlockIdResult$.get('block-1')?.result
     ) as Result.Result<'materialized-column'>;
-    const dimExplanation = getDefined(computer.explainDimensions$.get(result));
+    const dimExplanation = getDefined(
+      await computer.explainDimensions$.get(result)
+    );
 
     const aTable = new AsciiTable('Matrix');
 
