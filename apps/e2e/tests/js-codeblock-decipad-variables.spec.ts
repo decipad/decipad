@@ -1,6 +1,6 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import { keyPress, setUp } from '../utils/page/Editor';
-import { createWorkspace, Timeouts } from '../utils/src';
+import { createWorkspace, getClearText, Timeouts } from '../utils/src';
 
 test.describe('More JS codeblock checks', () => {
   test.describe.configure({ mode: 'serial' });
@@ -25,6 +25,8 @@ test.describe('More JS codeblock checks', () => {
     await page.close();
   });
 
+  let generatedVarName: string;
+
   test('Create a variable', async () => {
     await keyPress(page, 'Enter');
     await keyPress(page, '=');
@@ -32,12 +34,24 @@ test.describe('More JS codeblock checks', () => {
     await page.waitForSelector(
       '[data-slate-editor] [data-testid="codeline-varname"]'
     );
+
+    generatedVarName = await page.evaluate(
+      getClearText,
+      await page.locator('[data-testid="codeline-varname"]').nth(0).innerHTML()
+    );
+
+    await expect(
+      await page
+        .locator('[data-testid="codeline-varname"]')
+        .nth(0)
+        .textContent()
+    ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
 
   test('Checks if the variable is accessible inside of the notebook', async () => {
     const code = `
-// returns variable Name
-return this.Name;`;
+// returns variable ${generatedVarName}
+return this.${generatedVarName};`;
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 

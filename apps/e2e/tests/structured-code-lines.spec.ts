@@ -4,7 +4,7 @@ import {
   getCodeV2CodeContainers,
 } from '../utils/page/Block';
 import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
-import { Timeouts } from '../utils/src';
+import { getClearText, Timeouts } from '../utils/src';
 
 // eslint-disable-next-line playwright/no-skipped-test
 test.describe('Calculation Blocks v2', () => {
@@ -63,42 +63,50 @@ test.describe('Calculation Blocks v2', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 
-    await expect(
-      await page
-        .locator('[data-testid="codeline-varname"]')
-        .nth(1)
-        .textContent()
-    ).toContain('Name2');
+    const innerText = await page.evaluate(
+      getClearText,
+      await page.locator('[data-testid="codeline-varname"]').nth(1).innerHTML()
+    );
+    await expect(innerText).toContain('Name2');
   });
+
+  let generatedVarName;
 
   test('Ensures variable name is not empty', async () => {
     await page.locator('[data-testid="codeline-varname"]').nth(1).dblclick();
     await keyPress(page, 'Backspace');
 
-    await expect(
-      await page
-        .locator('[data-testid="codeline-varname"]')
-        .nth(1)
-        .textContent()
-    ).not.toContain('Name2');
+    const innerText = await page.evaluate(
+      getClearText,
+      await page.locator('[data-testid="codeline-varname"]').nth(1).innerHTML()
+    );
+
+    await expect(innerText).not.toContain('Name2');
 
     // Blur it so it auto-fills some name into it
     await keyPress(page, 'Tab');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
 
+    generatedVarName = await page.evaluate(
+      getClearText,
+      await page.locator('[data-testid="codeline-varname"]').nth(1).innerHTML()
+    );
+
     await expect(
       await page
         .locator('[data-testid="codeline-varname"]')
         .nth(1)
         .textContent()
-    ).toContain('Name2');
+    ).toMatch(/[a-zA-Z_$][a-zA-Z0-9_$]*/);
   });
 
   test('supports smartrefs', async () => {
-    await createCodeLineV2Below(page, 'Name3', '100 + Name2 ');
+    await createCodeLineV2Below(page, 'Name3', `100 + ${generatedVarName} `);
 
-    await expect(page.locator('[data-testid="smart-ref"]')).toHaveText(/Name/);
+    await expect(page.locator('[data-testid="smart-ref"]')).toHaveText(
+      generatedVarName
+    );
 
     await page.waitForSelector('[data-testid="number-result:102"]');
   });

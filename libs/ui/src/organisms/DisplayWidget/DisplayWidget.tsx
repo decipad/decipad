@@ -122,9 +122,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          <Tooltip trigger={fullVarName}>
-            {result ?? getASillyVarName()}
-          </Tooltip>
+          <Tooltip trigger={fullVarName}>{result ?? 'Result'}</Tooltip>
         </div>
       </div>
       {children}
