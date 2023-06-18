@@ -1,7 +1,8 @@
 import { FC, useMemo } from 'react';
 import { useComputer } from '@decipad/react-contexts';
 import { useObservable } from 'rxjs-hooks';
-import { concatMap } from 'rxjs';
+import { concatMap, distinctUntilChanged } from 'rxjs';
+import { dequal } from '@decipad/utils';
 import { CodeResultProps } from '../../types';
 import { LabeledColumnResult } from './LabeledColumnResult';
 import { SimpleColumnResult } from './SimpleColumnResult';
@@ -16,7 +17,10 @@ export const ColumnResult = ({
   const result = useMemo(() => ({ type, value }), [type, value]);
 
   const labels = useObservable(() =>
-    computer.explainDimensions$.observe(result).pipe(concatMap((p) => p))
+    computer.explainDimensions$.observe(result).pipe(
+      concatMap((p) => p),
+      distinctUntilChanged((a, b) => dequal(a, b))
+    )
   );
 
   return labels ? (
