@@ -153,6 +153,7 @@ const getDisplayElement = () => {
 
 export const insertDisplayBelow = (editor: MyEditor, path: Path): void => {
   const display = getDisplayElement();
+  display.varName = 'Result';
   insertNodes(editor, display, {
     at: requirePathBelowBlock(editor, path),
   });
