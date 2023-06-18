@@ -407,8 +407,8 @@ export class Computer {
 
       const deserialisedType = deserializeType(result.type);
       const dimensions = linearizeType(deserialisedType);
-
       dimensions.pop(); // remove tip
+
       const deepLengths = await getDeepLengths(result.value);
       if (dimensions.length !== deepLengths.length) {
         return undefined;
