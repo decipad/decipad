@@ -25,7 +25,7 @@ import {
   UserIconKey,
   VariableEditor,
 } from '@decipad/ui';
-import { getASillyVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
@@ -186,7 +186,7 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
               openMenu={openMenu}
               onChangeOpen={setOpenMenu}
               lineResult={res}
-              result={element.varName || getASillyVarName()}
+              result={element.varName}
               readOnly={readOnly}
               icon={element.icon as UserIconKey}
               saveIcon={saveIcon}

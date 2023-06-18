@@ -8,7 +8,7 @@ import {
   Tooltip,
   UserIconKey,
 } from '@decipad/ui';
-import { getASillyVarName, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
 import * as icons from '../../icons';
@@ -71,7 +71,7 @@ interface DisplayWidgetDropdownProps {
   readonly openMenu: boolean;
   readonly onChangeOpen: (arg0: boolean) => void;
   readonly lineResult?: IdentifiedResult | IdentifiedError;
-  readonly result: string | null;
+  readonly result?: string;
   readonly readOnly: boolean;
   readonly children: ReactNode;
   readonly icon?: UserIconKey;
@@ -83,7 +83,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
   openMenu,
   onChangeOpen,
   lineResult,
-  result,
+  result = 'Result',
   readOnly,
   children,
   icon = 'Paperclip',
@@ -99,7 +99,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         !lineResult?.result && { color: cssVar('weakerTextColor') },
       ]}
     >
-      {result ?? getASillyVarName()}
+      {result}
     </p>
   );
 
@@ -122,7 +122,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
           />
         )}
         <div css={textWrapperStyles}>
-          <Tooltip trigger={fullVarName}>{result ?? 'Result'}</Tooltip>
+          <Tooltip trigger={fullVarName}>{result}</Tooltip>
         </div>
       </div>
       {children}

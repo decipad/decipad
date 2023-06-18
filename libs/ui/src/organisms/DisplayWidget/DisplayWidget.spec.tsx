@@ -54,7 +54,8 @@ it('dropdown menu not present', async () => {
 });
 
 it('shows 0 as a placeholder', () => {
-  const { getByText } = render(<DisplayWidget {...props} result={null} />);
+  const { getByText } = render(<DisplayWidget {...props} />);
 
   expect(getByText('0')).toBeVisible();
+  expect(getByText('Result')).toBeVisible();
 });
