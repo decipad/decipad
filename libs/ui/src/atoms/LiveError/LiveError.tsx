@@ -4,6 +4,7 @@ import { ComponentProps, FC } from 'react';
 import * as icons from '../../icons';
 import { CodeError } from '../CodeError/CodeError';
 import { TextAndIconButton } from '../TextAndIconButton/TextAndIconButton';
+import { Tooltip } from '../Tooltip/Tooltip';
 
 interface LiveErrorProps {
   error: Error;
@@ -65,7 +66,7 @@ export const LiveError: FC<LiveErrorProps> = ({
   console.error(error.message);
   const isPermissionErr = isPermissionError(error);
   const isFailedAuth = isFlagEnabled('INTEGRATIONS_AUTH') && isPermissionErr;
-  const label = isFailedAuth ? 'Authenticate' : 'Retry';
+  const label = isFailedAuth ? 'Authenticate with google' : 'Retry';
   const action = isFailedAuth ? onAuthenticate : onRetry;
 
   const defaultErr = (
@@ -80,7 +81,7 @@ export const LiveError: FC<LiveErrorProps> = ({
   const specialErrs = Object.keys(errIcons);
   const maybeMatchErr = specialErrs.find((thing) => errMsg.includes(thing));
   const { icon, color } = isPermissionErr
-    ? ({ icon: <icons.Refresh />, color: 'default' } as IconInfo)
+    ? ({ icon: <icons.Google />, color: 'default' } as IconInfo)
     : maybeMatchErr
     ? errIcons[maybeMatchErr]
     : ({
@@ -88,15 +89,24 @@ export const LiveError: FC<LiveErrorProps> = ({
         color: 'red',
       } as IconInfo);
 
-  return (
+  const btn = (
     <TextAndIconButton
       color={color}
       iconPosition="left"
       text={label}
       onClick={action}
-      animateIcon
+      animateIcon={!isFailedAuth}
+      disabled={isFailedAuth}
     >
       {icon}
     </TextAndIconButton>
+  );
+  return isFailedAuth ? (
+    <Tooltip hoverOnly trigger={<span>{btn}</span>}>
+      Sorry, we can't access your private document right now. We are waiting for
+      google to approve our app.
+    </Tooltip>
+  ) : (
+    btn
   );
 };
