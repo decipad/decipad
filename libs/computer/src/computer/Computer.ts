@@ -390,7 +390,6 @@ export class Computer {
       results,
       result: Result.Result<'materialized-column'>
     ): Promise<DimensionExplanation[] | undefined> => {
-      console.log('explainDimensions$');
       // We now have a column or matrix
 
       const getDeepLengths = async (
