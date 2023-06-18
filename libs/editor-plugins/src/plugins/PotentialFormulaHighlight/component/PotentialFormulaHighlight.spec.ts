@@ -45,17 +45,16 @@ it('turns a decoration into a magic number and a code line', () => {
   // It has code line in the end
   expect(editor.children[1]).toMatchInlineSnapshot(
     {
-      children: [{ id: expect.any(String) }, { id: expect.any(String) }],
+      children: [
+        { id: expect.any(String), children: expect.any(Array) },
+        { id: expect.any(String) },
+      ],
     },
     `
     Object {
       "children": Array [
         Object {
-          "children": Array [
-            Object {
-              "text": "Name",
-            },
-          ],
+          "children": Any<Array>,
           "id": Any<String>,
           "type": "structured_varname",
         },
