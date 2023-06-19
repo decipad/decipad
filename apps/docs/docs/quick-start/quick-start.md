@@ -8,7 +8,7 @@ pagination_prev: null
 image: https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png
 ---
 
-# Quick Start
+# Quick Start \_
 
 Decipad is an interactive notebook that helps everyone tell stories using data.
 
