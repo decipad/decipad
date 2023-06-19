@@ -20,7 +20,7 @@ import {
 } from '@decipad/editor-utils';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ShadowCalcReference } from '@decipad/react-contexts';
-import { getASillyVarName } from '@decipad/utils';
+import { generateVarName } from '@decipad/utils';
 import {
   getBlockAbove,
   getEndPoint,
@@ -90,8 +90,7 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
 
             if (isFlagEnabled('CODE_LINE_NAME_SEPARATED')) {
               const autoVarName = computer.getAvailableIdentifier(
-                getASillyVarName(isFlagEnabled('SILLY_NAMES')),
-                1
+                generateVarName(isFlagEnabled('SILLY_NAMES'))
               );
               const newCodeLine = createStructuredCodeLine({
                 varName: autoVarName,
@@ -183,8 +182,7 @@ const commitPotentialFormula = (
   const codeLineBelow = createStructuredCodeLine({
     id,
     varName: computer.getAvailableIdentifier(
-      getASillyVarName(isFlagEnabled('SILLY_NAMES')),
-      1
+      generateVarName(isFlagEnabled('SILLY_NAMES'))
     ),
     code: '100$',
   });

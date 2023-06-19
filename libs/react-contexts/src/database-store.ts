@@ -5,7 +5,7 @@ import {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
-import { getASillyVarName } from '@decipad/utils';
+import { generateVarName } from '@decipad/utils';
 import cloneDeep from 'lodash.clonedeep';
 import { create } from 'zustand';
 import { mapResultType } from './utils';
@@ -177,7 +177,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: getASillyVarName(),
+  varName: generateVarName(),
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
@@ -252,7 +252,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: getASillyVarName(),
+      varName: generateVarName(),
       // resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],

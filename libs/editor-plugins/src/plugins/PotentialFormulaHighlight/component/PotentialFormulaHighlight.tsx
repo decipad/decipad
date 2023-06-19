@@ -16,13 +16,14 @@ import {
   insertNodes,
   isElementOfType,
 } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   ShadowCalcReference,
   useComputer,
   useEditorTeleportContext,
 } from '@decipad/react-contexts';
 import { PotentialFormulaHighlight as UIPotentialFormulaHighlight } from '@decipad/ui';
-import { getASillyVarName, noop } from '@decipad/utils';
+import { generateVarName, noop } from '@decipad/utils';
 import {
   findNodePath,
   getEndPoint,
@@ -32,7 +33,6 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback, useContext, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -113,8 +113,7 @@ export const commitPotentialFormula = (
   const codeLineBelow = createStructuredCodeLine({
     id,
     varName: computer.getAvailableIdentifier(
-      getASillyVarName(isFlagEnabled('SILLY_NAMES')),
-      1
+      generateVarName(isFlagEnabled('SILLY_NAMES'))
     ),
     code: getNodeString(leaf as RichText),
   });

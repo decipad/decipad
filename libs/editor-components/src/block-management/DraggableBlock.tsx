@@ -30,7 +30,7 @@ import {
   DraggableBlock as UIDraggableBlock,
   useMergedRef,
 } from '@decipad/ui';
-import { getASillyVarName, noop } from '@decipad/utils';
+import { generateVarName, noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
   findNodePath,
@@ -340,8 +340,7 @@ const insertSameNodeType = (
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
       const autoVarName = computer.getAvailableIdentifier(
-        getASillyVarName(isFlagEnabled('SILLY_NAMES')),
-        1
+        generateVarName(isFlagEnabled('SILLY_NAMES'))
       );
 
       return createStructuredCodeLine({

@@ -3,7 +3,7 @@ import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useComputer } from '@decipad/react-contexts';
 import { useBehaviorSubject } from '@decipad/react-utils';
-import { getASillyVarName, timeout } from '@decipad/utils';
+import { generateVarName, timeout } from '@decipad/utils';
 import { findNodePath, getNodeString, insertText } from '@udecode/plate';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BehaviorSubject, Observable, switchMap } from 'rxjs';
@@ -23,7 +23,7 @@ import { useSelected } from 'slate-react';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockIds: Array<string | undefined> = [],
-  defaultVarName = getASillyVarName(isFlagEnabled('SILLY_NAMES'))
+  defaultVarName = generateVarName(isFlagEnabled('SILLY_NAMES'))
 ): string | undefined {
   const editor = useTEditorRef();
   const computer = useComputer();

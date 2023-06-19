@@ -757,7 +757,7 @@ export class Computer {
    */
   getAvailableIdentifier(
     prefix: string,
-    start: number,
+    start = 2,
     attemptNumberless = true
   ): string {
     const existingVars = new Set([

@@ -19,7 +19,7 @@ import {
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
-import { getASillyVarName, getDefined, noop, timeout } from '@decipad/utils';
+import { generateVarName, getDefined, noop, timeout } from '@decipad/utils';
 import {
   TEditor,
   findNode,
@@ -84,7 +84,7 @@ const justInsertLiveDataSet = async ({
     return;
   }
   const blockId = nanoid();
-  const defaultName = getASillyVarName(isFlagEnabled('SILLY_NAMES'));
+  const defaultName = generateVarName(true);
 
   const availableIdentifier = computer.getAvailableIdentifier(
     connectionName || defaultName,
@@ -142,7 +142,7 @@ const identifyIslandsAndThenInsertLiveDataSet = async ({
   connectionName,
 }: InsertLiveDataSetProps): Promise<void> => {
   const selection = getDefined(editor.selection);
-  const defaultName = getASillyVarName(isFlagEnabled('SILLY_NAMES'));
+  const defaultName = generateVarName(isFlagEnabled('SILLY_NAMES'));
 
   const availableIdentifier = computer.getAvailableIdentifier(
     connectionName || defaultName,

@@ -14,13 +14,13 @@ import {
   insertNodes,
   requirePathBelowBlock,
 } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { ExternalProvider } from '@decipad/graphql-client';
 import { tryImport } from '@decipad/import';
-import { getASillyVarName, getDefined, noop, timeout } from '@decipad/utils';
+import { generateVarName, getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { insertExternalData } from '../utils/insertExternalData';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
 
@@ -65,8 +65,9 @@ const justInsertLiveConnection = async ({
     return;
   }
 
-  const defaultName = getASillyVarName(isFlagEnabled('SILLY_NAMES'));
-  const name = computer.getAvailableIdentifier(defaultName, 1, true);
+  const name = computer.getAvailableIdentifier(
+    generateVarName(isFlagEnabled('SILLY_NAMES'))
+  );
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
     type: ELEMENT_LIVE_CONNECTION,

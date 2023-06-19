@@ -36,7 +36,7 @@ export const useSyncLiveConnectionMetadata = ({
         mutated.current = true;
         insertText(
           editor,
-          computer.getAvailableIdentifier(varNamify(newTitle), 1, true),
+          computer.getAvailableIdentifier(varNamify(newTitle)),
           { at: [...path, 0] }
         );
       }

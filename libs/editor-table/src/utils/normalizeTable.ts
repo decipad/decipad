@@ -21,7 +21,11 @@ import {
   isElementOfType,
   normalizeIdentifierElement,
 } from '@decipad/editor-utils';
-import { enumerate } from '@decipad/utils';
+import {
+  enumerate,
+  generateColumnName,
+  generateTableName,
+} from '@decipad/utils';
 import {
   ChildOf,
   TNodeEntry,
@@ -144,7 +148,7 @@ const normalizeTableCaption = (
   const [varName] = getChildren(caption);
   const [varNameText] = getChildren(varName);
   return normalizeIdentifierElement(editor, varNameText, () =>
-    computer.getAvailableIdentifier('Table', 1)
+    computer.getAvailableIdentifier(generateTableName())
   );
 };
 
@@ -213,7 +217,7 @@ const normalizeTableHeaderCell = (
 
   const [text] = getChildren([th, path]);
   return normalizeIdentifierElement(editor, text, () =>
-    computer.getAvailableIdentifier('Column', path[2] + 1, false)
+    computer.getAvailableIdentifier(generateColumnName(), path[2] + 1, false)
   );
 };
 
