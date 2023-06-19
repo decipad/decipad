@@ -39,8 +39,12 @@ const PositiveWords = [
 
 const Everything = [...Animals, ...Fruits];
 
-export const getASillyVarName = () => {
+const generatedNames = () => {
   const tI = Math.floor(Math.random() * Everything.length);
   const wI = Math.floor(Math.random() * PositiveWords.length);
   return `${Math.random() > 0.5 ? PositiveWords[wI] : ''}${Everything[tI]}`;
+};
+
+export const getASillyVarName = (isFlagEnabled = false) => {
+  return isFlagEnabled ? generatedNames() : 'Variable';
 };

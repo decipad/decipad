@@ -32,6 +32,7 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback, useContext, useEffect } from 'react';
 import { BaseRange, Path, Point } from 'slate';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import type { PotentialFormulaDecoration } from '../decorate/interface';
 import { useIsPotentialFormulaSelected } from './useIsPotentialFormulaSelected';
 
@@ -111,7 +112,10 @@ export const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(getASillyVarName(), 1),
+    varName: computer.getAvailableIdentifier(
+      getASillyVarName(isFlagEnabled('SILLY_NAMES')),
+      1
+    ),
     code: getNodeString(leaf as RichText),
   });
 

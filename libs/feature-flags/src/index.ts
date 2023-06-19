@@ -29,6 +29,7 @@ export const availableFlags = [
   'SAVE_NOTEBOOK_LOGS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
+  'SILLY_NAMES',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

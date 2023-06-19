@@ -1,5 +1,6 @@
 import { Computer, identifierRegExpGlobal } from '@decipad/computer';
 import { MyElement, PlainText, useTEditorRef } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useComputer } from '@decipad/react-contexts';
 import { useBehaviorSubject } from '@decipad/react-utils';
 import { getASillyVarName, timeout } from '@decipad/utils';
@@ -22,7 +23,7 @@ import { useSelected } from 'slate-react';
 export function useEnsureValidVariableName(
   element: MyElement & { children: [PlainText] },
   blockIds: Array<string | undefined> = [],
-  defaultVarName = getASillyVarName()
+  defaultVarName = getASillyVarName(isFlagEnabled('SILLY_NAMES'))
 ): string | undefined {
   const editor = useTEditorRef();
   const computer = useComputer();

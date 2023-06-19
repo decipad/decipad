@@ -20,6 +20,7 @@ import { getASillyVarName, getDefined, noop, timeout } from '@decipad/utils';
 import { isCollapsed, withoutNormalizing } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import { Path } from 'slate';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { insertExternalData } from '../utils/insertExternalData';
 import { needsToCreateExternalData } from '../utils/needsToCreateExternalData';
 
@@ -64,7 +65,7 @@ const justInsertLiveConnection = async ({
     return;
   }
 
-  const defaultName = getASillyVarName();
+  const defaultName = getASillyVarName(isFlagEnabled('SILLY_NAMES'));
   const name = computer.getAvailableIdentifier(defaultName, 1, true);
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),

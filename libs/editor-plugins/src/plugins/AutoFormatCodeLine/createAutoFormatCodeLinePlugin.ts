@@ -90,7 +90,7 @@ export const createAutoFormatCodeLinePlugin = (computer: Computer) =>
 
             if (isFlagEnabled('CODE_LINE_NAME_SEPARATED')) {
               const autoVarName = computer.getAvailableIdentifier(
-                getASillyVarName(),
+                getASillyVarName(isFlagEnabled('SILLY_NAMES')),
                 1
               );
               const newCodeLine = createStructuredCodeLine({
@@ -182,7 +182,10 @@ const commitPotentialFormula = (
 
   const codeLineBelow = createStructuredCodeLine({
     id,
-    varName: computer.getAvailableIdentifier(getASillyVarName(), 1),
+    varName: computer.getAvailableIdentifier(
+      getASillyVarName(isFlagEnabled('SILLY_NAMES')),
+      1
+    ),
     code: '100$',
   });
 

@@ -1,4 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { getASillyVarName } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, ReactNode } from 'react';
@@ -97,7 +98,9 @@ export const EditableLiveDataCaption: FC<EditableTableCaptionProps> = ({
             (loading ? <Spinner /> : isUiIntegration ? <Data /> : <Zap />)}
         </div>
         <div
-          aria-placeholder={empty ? getASillyVarName() : ''}
+          aria-placeholder={
+            empty ? getASillyVarName(isFlagEnabled('SILLY_NAMES')) : ''
+          }
           css={[editableTableCaptionStyles, !selected && notSelectedAriaStyles]}
         >
           {caption}

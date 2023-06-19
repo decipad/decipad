@@ -1,5 +1,6 @@
 import { Computer } from '@decipad/computer';
 import { ELEMENT_CODE_LINE_V2, MyEditor } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { getASillyVarName } from '@decipad/utils';
 import { deleteText, getEditorString } from '@udecode/plate';
 import { nanoid } from 'nanoid';
@@ -39,7 +40,10 @@ export const insertStructuredCodeLineBelow = ({
   const newId = nanoid();
   const elm = createStructuredCodeLine({
     id: newId,
-    varName: getAvailableIdentifier(varName ?? getASillyVarName(), 1),
+    varName: getAvailableIdentifier(
+      varName ?? getASillyVarName(isFlagEnabled('SILLY_NAMES')),
+      1
+    ),
     code,
   });
 

@@ -340,7 +340,7 @@ const insertSameNodeType = (
       const prevNodeText = getCodeLineSource(prevNode.children[1]);
       const isSimpleValue = !!parseSimpleValue(prevNodeText);
       const autoVarName = computer.getAvailableIdentifier(
-        getASillyVarName(),
+        getASillyVarName(isFlagEnabled('SILLY_NAMES')),
         1
       );
 
