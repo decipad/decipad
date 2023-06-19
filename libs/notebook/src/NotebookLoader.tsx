@@ -1,6 +1,7 @@
 import { FC, Suspense, useCallback, useEffect, useMemo } from 'react';
 import { useSession } from 'next-auth/react';
 import { useLocation } from 'react-router-dom';
+import { lastValueFrom } from 'rxjs';
 import {
   ComputerContextProvider,
   useEditorUserInteractionsContext,
@@ -9,11 +10,10 @@ import { useEditorPlugins } from '@decipad/editor-config';
 import { useNotebookState } from '@decipad/notebook-state';
 import { isServerSideRendering } from '@decipad/support';
 import { EditorPlaceholder } from '@decipad/ui';
-import { lastValueFrom } from 'rxjs';
 import { useNotebookWarning } from './useNotebookWarning';
-import type { NotebookProps } from './NotebokProps';
 import { SuspendedNotebook } from './SuspendedNotebook';
 import { ExternalDataSourcesProvider } from './ExternalDataSourcesProvider';
+import type { NotebookProps } from './types';
 
 type NotebookLoaderProps = Omit<
   NotebookProps,
@@ -22,6 +22,7 @@ type NotebookLoaderProps = Omit<
 
 export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookId,
+  workspaceId,
   notebookMetaLoaded,
   notebookTitle,
   onNotebookTitleChange,
@@ -43,10 +44,10 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     loadedFromRemote,
     timedOutLoadingFromRemote,
     destroy,
+    isNewNotebook,
   } = useNotebookState(notebookId);
 
   const loaded = loadedFromRemote || timedOutLoadingFromRemote;
-
   const interactions = useEditorUserInteractionsContext();
 
   const plugins = useEditorPlugins({
@@ -93,6 +94,8 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     session,
   ]);
 
+  useEffect(init, [init]);
+
   // notebook initialization: SSR
   if (isServerSideRendering()) {
     // we need this for SSR
@@ -138,21 +141,27 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     throw lastValueFrom(computer.results);
   }
 
-  return (
-    <ExternalDataSourcesProvider
-      notebookId={notebookId}
-      useExternalDataSources={useExternalDataSources}
-    >
-      <ComputerContextProvider computer={computer}>
-        <Suspense fallback={<EditorPlaceholder />}>
-          <SuspendedNotebook
-            notebookId={notebookId}
-            loaded={loaded}
-            editor={readOrSuspendEditor}
-            readOnly={readOnly}
-          />
-        </Suspense>
-      </ComputerContextProvider>
-    </ExternalDataSourcesProvider>
-  );
+  if (editor) {
+    return (
+      <ExternalDataSourcesProvider
+        notebookId={notebookId}
+        useExternalDataSources={useExternalDataSources}
+      >
+        <ComputerContextProvider computer={computer}>
+          <Suspense fallback={<EditorPlaceholder />}>
+            <SuspendedNotebook
+              notebookId={notebookId}
+              workspaceId={workspaceId}
+              loaded={loaded}
+              isSavedRemotely={editor.isSavedRemotely()}
+              editor={readOrSuspendEditor}
+              readOnly={readOnly}
+              isNewNotebook={isNewNotebook}
+            />
+          </Suspense>
+        </ComputerContextProvider>
+      </ExternalDataSourcesProvider>
+    );
+  }
+  return null;
 };

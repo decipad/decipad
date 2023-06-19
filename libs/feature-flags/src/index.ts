@@ -21,6 +21,7 @@ export const availableFlags = [
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
   'UPLOAD_IMAGE',
+  'UPLOAD_CSV',
   'SHEETS_ISLANDS',
   'JS_BLOCK',
   // The pop up modal that allows users to create connections and queries.
@@ -29,6 +30,8 @@ export const availableFlags = [
   'SAVE_NOTEBOOK_LOGS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
+  // Allow for secrets in JS
+  'SECRETS_IN_JS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];

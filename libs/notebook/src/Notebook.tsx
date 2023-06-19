@@ -6,9 +6,9 @@ import {
 import { EditorAttachmentsHandler } from '@decipad/editor-attachments';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { EditorStats } from '@decipad/editor-stats';
-import type { NotebookProps } from './NotebokProps';
 import { NotebookLoader } from './NotebookLoader';
 import { NotebookLogs } from './NotebookLogs';
+import type { NotebookProps } from './types';
 
 export const Notebook: FC<NotebookProps> = ({
   getAttachmentForm,
@@ -16,6 +16,7 @@ export const Notebook: FC<NotebookProps> = ({
   ...rest
 }) => {
   const { notebookId } = rest;
+
   return (
     <EditorUserInteractionsProvider>
       <EditorPasteInteractionMenuProvider>
@@ -24,7 +25,7 @@ export const Notebook: FC<NotebookProps> = ({
           getAttachmentForm={getAttachmentForm}
           onAttached={onAttached}
         />
-        <NotebookLoader key={notebookId} {...rest}></NotebookLoader>
+        <NotebookLoader key={notebookId} {...rest} />
         {!rest.readOnly && isFlagEnabled('SAVE_NOTEBOOK_LOGS') && (
           <NotebookLogs notebookId={notebookId} />
         )}
@@ -33,3 +34,4 @@ export const Notebook: FC<NotebookProps> = ({
     </EditorUserInteractionsProvider>
   );
 };
+export { NotebookProps };

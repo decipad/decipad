@@ -1,6 +1,6 @@
-import type { DocSyncEditor } from '@decipad/docsync';
-import type { MyEditor } from '@decipad/editor-types';
-import type { ExternalDataSourcesContextValue } from '@decipad/interfaces';
+import { DocSyncEditor } from '@decipad/docsync';
+import { MyEditor } from '@decipad/editor-types';
+import { ExternalDataSourcesContextValue } from '@decipad/interfaces';
 
 export interface NotebookConnectionParams {
   url: string;
@@ -9,6 +9,7 @@ export interface NotebookConnectionParams {
 
 export interface NotebookProps {
   notebookId: string;
+  workspaceId?: string;
   notebookMetaLoaded: boolean;
   notebookTitle: string;
   onNotebookTitleChange: (newValue: string) => void;

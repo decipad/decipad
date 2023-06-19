@@ -2,17 +2,16 @@ import {
   BlockLengthSynchronizationProvider,
   NumberCatalog,
   TeleportEditor,
-  UploadFile,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
 import { MyEditor, MyValue } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
-  EditorChangeContextProvider,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { UploadFile } from '@decipad/editor-attachments';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
 import { EditorLayout } from 'libs/ui/src/atoms';
@@ -30,7 +29,9 @@ import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
   notebookId: string;
-  isSavedRemotely?: BehaviorSubject<boolean>;
+  workspaceId?: string;
+  loaded: boolean;
+  isSavedRemotely: BehaviorSubject<boolean>;
   readOnly: boolean;
   editor?: MyEditor;
   children?: ReactNode;
@@ -74,7 +75,14 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const { isSavedRemotely, editor, readOnly, isNewNotebook } = props;
+  const {
+    isSavedRemotely,
+    editor,
+    readOnly,
+    isNewNotebook,
+    workspaceId,
+    notebookId,
+  } = props;
 
   // Cursor remote presence
   // useCursors(editor);
@@ -112,39 +120,40 @@ export const Editor = (props: EditorProps) => {
     <EditorReadOnlyContext.Provider
       value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
     >
-      <EditorChangeContextProvider changeSubject={changeSubject}>
-        <LoadingFilter loading={isWritingLocked}>
-          <EditorBlockParentRefProvider onRefChange={onRefChange}>
-            <EditorLayout ref={containerRef}>
-              <BlockLengthSynchronizationProvider editor={editor}>
-                <TeleportEditor editor={editor}>
-                  <Plate<MyValue>
-                    editor={editor}
-                    onChange={onChange}
-                    readOnly={
-                      // Only respect write locks here and not the readOnly prop.
-                      // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
-                      // The rest are controlled via EditorReadOnlyContext.
-                      isWritingLocked
-                    }
-                    disableCorePlugins={{
-                      history: true,
-                    }}
-                  >
-                    <InsidePlate {...props} containerRef={containerRef} />
-                    <UploadFile />
-                    <Integrations />
-                    <NotebookState
-                      isSavedRemotely={isSavedRemotely}
-                      isNewNotebook={!!isNewNotebook}
-                    />
-                  </Plate>
-                </TeleportEditor>
-              </BlockLengthSynchronizationProvider>
-            </EditorLayout>
-          </EditorBlockParentRefProvider>
-        </LoadingFilter>
-      </EditorChangeContextProvider>
+      <LoadingFilter loading={isWritingLocked}>
+        <EditorBlockParentRefProvider onRefChange={onRefChange}>
+          <EditorLayout ref={containerRef}>
+            <BlockLengthSynchronizationProvider editor={editor}>
+              <TeleportEditor editor={editor}>
+                <Plate<MyValue>
+                  editor={editor}
+                  onChange={onChange}
+                  readOnly={
+                    // Only respect write locks here and not the readOnly prop.
+                    // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
+                    // The rest are controlled via EditorReadOnlyContext.
+                    isWritingLocked
+                  }
+                  disableCorePlugins={{
+                    history: true,
+                  }}
+                >
+                  <InsidePlate {...props} containerRef={containerRef} />
+                  <UploadFile />
+                  <Integrations
+                    workspaceId={workspaceId}
+                    notebookId={notebookId}
+                  />
+                  <NotebookState
+                    isSavedRemotely={isSavedRemotely}
+                    isNewNotebook={!!isNewNotebook}
+                  />
+                </Plate>
+              </TeleportEditor>
+            </BlockLengthSynchronizationProvider>
+          </EditorLayout>
+        </EditorBlockParentRefProvider>
+      </LoadingFilter>
     </EditorReadOnlyContext.Provider>
   );
 };
