@@ -180,7 +180,7 @@ it('can provide dimension information for rendering product of 2 tables', async 
   });
   await timeout(0);
 
-  const explanation = computer.explainDimensions$.get(
+  const explanation = await computer.explainDimensions$.get(
     getDefined(computer.getBlockIdResult$.get('block-2'))
       .result as Result.Result<'materialized-column'>
   );
