@@ -131,9 +131,7 @@ test.describe('Calculation Blocks v2', () => {
 
     await page.waitForSelector('[data-testid="number-result:560"]');
 
-    const original = await page
-      .getByRole('textbox')
-      .getByTestId('number-result:560');
+    const original = page.getByRole('textbox').getByTestId('number-result:560');
 
     await original.dragTo(page.getByTestId('codeline-code').nth(4));
     // eslint-disable-next-line playwright/no-wait-for-timeout
