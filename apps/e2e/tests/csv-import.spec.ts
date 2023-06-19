@@ -9,8 +9,6 @@ test.describe('Testing CSV imports', () => {
   let context: BrowserContext;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    // Search bar hidden under 1280
-    page.setViewportSize({ width: 1300, height: 720 });
     context = await page.context();
 
     await setUp(
