@@ -107,7 +107,6 @@ export const UnitMenuItem: FC<UnitMenuItemProps> = ({
 
       try {
         const unit = await parseUnit(newUnit);
-        console.log(newUnit, unit, parseUnit.toString());
         dispatch({ type: 'unit', value: unit });
       } catch (err) {
         console.error(err);
