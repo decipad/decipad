@@ -16,7 +16,7 @@ const checkForError = (page: Page, value: string, row: number, col: number) =>
 const changeToGBP = (page: Page, nth: number) =>
   test.step(`Checking for error`, async () => {
     await page.getByTestId('table-column-menu-button').nth(nth).click();
-    await page.getByTestId('trigger-menu-item').click();
+    await page.getByTestId('trigger-menu-item').getByText('Currency').click();
     await page.getByText('Currency').click();
     await page.getByText('GBP').click();
   });
@@ -67,6 +67,8 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await clickCell(page, 2);
     await clickCell(page, 1);
     await page.getByText('13.').hover();
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
     await expect(page.getByText('Cannot parse')).toBeVisible();
   });
 
