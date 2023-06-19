@@ -5,7 +5,6 @@ import type {
   ColumnMenuDropdown,
   TableCellType,
 } from '@decipad/editor-types';
-import { } from '@decipad/language';
 import { N, ONE } from '@decipad/number';
 import { useComputer } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
