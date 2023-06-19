@@ -4,19 +4,19 @@ import { useNotebookState } from '@decipad/notebook-state';
 import { ComputerContextProvider } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { useSession } from 'next-auth/react';
-import { useEffect, useMemo, useState } from 'react';
+import { FC, useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useEditorUserInteractionsContext } from '../../react-contexts/src/editor-user-interactions';
 import { ExternalDataSourcesProvider } from './ExternalDataSourcesProvider';
 import { InitialSelection } from './InitialSelection';
-import type { NotebookProps } from './Notebook';
+import type { NotebookProps } from './types';
 
-type InsideNodebookStateProps = Omit<
+type NotebookLoaderProps = Omit<
   NotebookProps,
   'getAttachmentForm' | 'onAttached'
 >;
 
-export const NotebookLoader = ({
+export const NotebookLoader: FC<NotebookLoaderProps> = ({
   notebookId,
   workspaceId,
   notebookMetaLoaded,
@@ -29,7 +29,7 @@ export const NotebookLoader = ({
   onEditor,
   onDocsync,
   useExternalDataSources,
-}: InsideNodebookStateProps) => {
+}) => {
   // User warning
   const toast = useToast();
   const { data: session } = useSession();
