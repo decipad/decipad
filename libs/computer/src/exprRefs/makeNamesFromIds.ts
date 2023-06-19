@@ -28,13 +28,11 @@ export const replaceExprRefsWithPrettyRefs = (
   // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
   // exprRef_1234 = 1  --->  Value_1 = 1
   // exprRef_Table_Column_ID  --->  Table.Column
-  // const [renamed, generatedNames] = replaceAllBlockIdReferences(
-  //   noLegacyTableColumnReferences
-  // );
+  const [renamed, generatedNames] = replaceAllBlockIdReferences(
+    noLegacyTableColumnReferences
+  );
 
-  // return [renamed, new Set(generatedNames)];
-
-  return [noLegacyTableColumnReferences, new Set()];
+  return [renamed, new Set(generatedNames)];
 };
 
 /** Make sure every non-assignment is an assignment to a block ID */
@@ -68,19 +66,19 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
   const newProgram = program.map(
     produce((block) => {
       if (block.type === 'identified-block') {
-        mutateAst(block.block, (thing) => {
-          if (isIdentifier(thing)) {
-            const varName = getIdentifierString(thing);
-            if (isExprRef(varName)) {
-              const { newName, wasGenerated } = genVarName(varName);
-              thing.args[0] = newName;
-              if (wasGenerated) {
-                generatedNames.add(thing.args[0]);
-              }
-            }
+        mutateAst(block.block, (node) => {
+          if (isIdentifier(node)) {
+            // const varName = getIdentifierString(node);
+            // if (isExprRef(varName)) {
+            //   const { newName, wasGenerated } = genVarName(varName);
+            //   node.args[0] = newName;
+            //   if (wasGenerated) {
+            //     generatedNames.add(node.args[0]);
+            //   }
+            // }
           }
 
-          return thing;
+          return node;
         });
       }
     })
