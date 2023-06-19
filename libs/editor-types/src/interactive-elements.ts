@@ -40,7 +40,6 @@ export type ImportElementSource =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow'
   | 'postgresql'
   | 'mysql'
   | 'oracledb'
@@ -50,19 +49,18 @@ export type ImportElementSource =
   | 'mariadb';
 
 export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
-  decipad: '',
+  decipad: 'Decipad',
   codeconnection: 'JS',
-  gsheets: '',
-  csv: '',
-  json: '',
-  arrow: '',
-  postgresql: '',
-  mysql: '',
-  oracledb: '',
-  cockroachdb: '',
-  redshift: '',
-  mssql: '',
-  mariadb: '',
+  gsheets: 'Google Sheets',
+  csv: 'CSV',
+  json: 'JSON',
+  postgresql: 'Postgres',
+  mysql: 'MySQL',
+  oracledb: 'Oracle',
+  cockroachdb: 'CockroachDB',
+  redshift: 'RedShift',
+  mssql: 'MySQL',
+  mariadb: 'MariaDB',
 };
 
 export interface JavaScriptBlock extends BaseElement {
