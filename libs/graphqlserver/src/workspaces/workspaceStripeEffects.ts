@@ -21,7 +21,7 @@ export const withSubscriptionSideEffects = <TArgs>(
     const workspaceId = result.id;
     await syncWorkspaceSeats(parent, { id: workspaceId }).catch((err) => {
       // eslint-disable-next-line no-console
-      console.error(err);
+      console.error('Error running syncWorkspaceSeats:', err);
     });
 
     return result;
