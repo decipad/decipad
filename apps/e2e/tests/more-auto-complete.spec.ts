@@ -123,24 +123,24 @@ test.describe('Make sure auto-complete works', () => {
     await page.getByText('Column2').fill('RevenueNew');
     await page.getByText('Column3').last().fill('total');
 
-    await writeInTable(page, 'one', 1, 0, 'Table1');
-    await writeInTable(page, 'two', 2, 0, 'Table1');
-    await writeInTable(page, 'three', 3, 0, 'Table1');
+    await writeInTable(page, 'one', 1, 0, 'Table2');
+    await writeInTable(page, 'two', 2, 0, 'Table2');
+    await writeInTable(page, 'three', 3, 0, 'Table2');
 
-    await writeInTable(page, '1', 1, 1, 'Table1');
-    await writeInTable(page, '2', 2, 1, 'Table1');
-    await writeInTable(page, '3', 3, 1, 'Table1');
+    await writeInTable(page, '1', 1, 1, 'Table2');
+    await writeInTable(page, '2', 2, 1, 'Table2');
+    await writeInTable(page, '3', 3, 1, 'Table2');
   });
 
   test('Tests formulas with RevenueNew table', async () => {
     // Checks sum()
-    await writeInTable(page, '=', 1, 2, 'Table1');
+    await writeInTable(page, '=', 1, 2, 'Table2');
     await page.getByTestId('code-line').last().click();
-    await page.keyboard.type('sum(Table1.RevenueNew)');
+    await page.keyboard.type('sum(Table2.RevenueNew)');
 
     // Checks previous()
-    await addColumn(page, 'Table1');
-    await writeInTable(page, '=', 1, 3, 'Table1');
+    await addColumn(page, 'Table2');
+    await writeInTable(page, '=', 1, 3, 'Table2');
     await page.getByTestId('code-line').last().click();
     await page.keyboard.type('(RevenueNew / previous(0, RevenueNew)) - 1 in %');
     // eslint-disable-next-line playwright/no-wait-for-timeout
