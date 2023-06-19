@@ -159,6 +159,14 @@ const integrationsGroups = {
       enabled: isFlagEnabled('LIVE_QUERY'),
       extraSearchTerms: ['sql', 'db', 'database'],
     },
+    {
+      command: 'upload-csv',
+      title: 'CSV',
+      description: 'Upload an CSV file',
+      icon: paintIcon(<ImportTable />, 'Daffodil'),
+      enabled: isFlagEnabled('UPLOAD_CSV'),
+      extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
+    },
   ],
 };
 
@@ -291,7 +299,7 @@ const writingGroup = {
       title: 'Image',
       description: 'Upload an image',
       icon: paintIcon(<Image />, 'Ocean'),
-      enabled: isFlagEnabled('UPLOAD_IMAGE'),
+      enabled: true,
       extraSearchTerms: ['upload', 'image', 'media'],
     },
     {
