@@ -28,11 +28,13 @@ export const replaceExprRefsWithPrettyRefs = (
   // MyVar = 1 + exprRef_4567  --->  MyVar = 1 + TheVariableName
   // exprRef_1234 = 1  --->  Value_1 = 1
   // exprRef_Table_Column_ID  --->  Table.Column
-  const [renamed, generatedNames] = replaceAllBlockIdReferences(
-    noLegacyTableColumnReferences
-  );
+  // const [renamed, generatedNames] = replaceAllBlockIdReferences(
+  //   noLegacyTableColumnReferences
+  // );
 
-  return [renamed, new Set(generatedNames)];
+  // return [renamed, new Set(generatedNames)];
+
+  return [noLegacyTableColumnReferences, new Set()];
 };
 
 /** Make sure every non-assignment is an assignment to a block ID */
