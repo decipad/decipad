@@ -82,6 +82,7 @@ let overrides: Flags = {
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
   JS_BLOCK: true,
+  SILLY_NAMES: false,
 };
 
 // Unlike overrides flag switcher will have higher priority

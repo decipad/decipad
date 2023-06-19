@@ -58,7 +58,7 @@ export function useEnsureValidVariableName(
             /\d+$/,
             ''
           ) || defaultVarName;
-        const newName = computer.getAvailableIdentifier(tentativeNewName, 2);
+        const newName = computer.getAvailableIdentifier(tentativeNewName);
 
         insertText(editor, newName, { at: path });
       }

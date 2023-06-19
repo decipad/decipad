@@ -177,7 +177,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: generateVarName(),
+  varName: generateVarName(true),
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
@@ -252,7 +252,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: generateVarName(),
+      varName: generateVarName(true),
       // resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
