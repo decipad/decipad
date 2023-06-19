@@ -149,15 +149,20 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
       >
         <ComputerContextProvider computer={computer}>
           <Suspense fallback={<EditorPlaceholder />}>
-            <SuspendedNotebook
-              notebookId={notebookId}
-              workspaceId={workspaceId}
-              loaded={loaded}
-              isSavedRemotely={editor.isSavedRemotely()}
-              editor={readOrSuspendEditor}
-              readOnly={readOnly}
-              isNewNotebook={isNewNotebook}
-            />
+            <div
+              data-editorloaded={loaded}
+              data-hydrated={!isServerSideRendering() && loaded}
+            >
+              <SuspendedNotebook
+                notebookId={notebookId}
+                workspaceId={workspaceId}
+                loaded={loaded}
+                isSavedRemotely={editor.isSavedRemotely()}
+                editor={readOrSuspendEditor}
+                readOnly={readOnly}
+                isNewNotebook={isNewNotebook}
+              />
+            </div>
           </Suspense>
         </ComputerContextProvider>
       </ExternalDataSourcesProvider>
