@@ -38,7 +38,7 @@ const DropdownMenu = ({
   return (
     <div data-testid={testId} ref={ref} onClick={() => setIsOpen(!isOpen)}>
       {trigger}
-      {isOpen && readonly && (
+      {isOpen && !readonly && (
         <div css={dropdownStyles}>
           {items.map((item) => (
             <div

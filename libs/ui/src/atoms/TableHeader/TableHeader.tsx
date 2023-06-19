@@ -267,7 +267,7 @@ export const TableHeader = ({
             <DropdownMenu
               items={columOptionItems}
               testId="table-add-remove-column-button"
-              readonly={isEditable}
+              readonly={!isEditable}
               trigger={
                 <DropSourceAndTarget
                   ref={dragSource}
@@ -282,7 +282,7 @@ export const TableHeader = ({
             <DropdownMenu
               items={columOptionItems}
               testId="table-add-remove-column-button"
-              readonly={isEditable}
+              readonly={!isEditable}
               trigger={
                 <Tooltip
                   hoverOnly
