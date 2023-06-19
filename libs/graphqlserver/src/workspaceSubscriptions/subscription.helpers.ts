@@ -12,13 +12,13 @@ const stripe = new Stripe(stripeConfig.secretKey, {
   apiVersion: '2022-11-15',
 });
 
-const workspaces = resource('workspace');
+const workspacesResource = resource('workspace');
 
 export const getWorkspaceSubscription = async (
   workspaceId: string,
   context: GraphqlContext
 ): Promise<WorkspaceSubscriptionRecord | undefined> => {
-  await workspaces.expectAuthorizedForGraphql({
+  await workspacesResource.expectAuthorizedForGraphql({
     context,
     recordId: workspaceId,
     minimumPermissionType: 'READ',

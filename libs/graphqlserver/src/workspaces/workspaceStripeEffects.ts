@@ -2,7 +2,7 @@ import {
   GraphqlContext,
   WorkspaceRecord,
 } from '../../../backendtypes/src/dataTypes';
-import subscriptions from './../workspaceSubscriptions/resolvers';
+import subscriptions from '../workspaceSubscriptions/resolvers';
 
 type ResolverFn<TArgs> = (
   parent: unknown,
