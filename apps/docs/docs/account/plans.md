@@ -18,6 +18,7 @@ Invite your team to collaborate, expand data imports and schedule query executio
 | CSV Uploads                              | up to 10k cells    | up to 300k cells  | Custom          |
 | Media Uploads                            | up to 1MB per file | Unlimited         | Unlimited       |
 | Live Connections                         | 50 queries / month | 500 queries/month | Custom          |
+| Query scheduling                         | No                 | Yes               | Yes             |
 | Unlimited Notebooks                      | Yes                | Yes               | Yes             |
 | Unlimited Publishing                     | Yes                | Yes               | Yes             |
 | Shared Workspace                         | 1 seat             | Unlimited seats   | Unlimited seats |
