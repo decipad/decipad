@@ -39,11 +39,6 @@ export const getWorkspaceSubscription = async (
 export const findSubscriptionByWorkspaceId = async (workspaceId: string) => {
   const data = await tables();
 
-  console.log(
-    'Searching for a workspace subscription with workspaceId: ',
-    workspaceId
-  );
-
   const workspaces = await data.workspacesubscriptions.query({
     IndexName: 'byWorkspace',
     KeyConditionExpression: 'workspace_id = :workspace_id',
@@ -51,8 +46,6 @@ export const findSubscriptionByWorkspaceId = async (workspaceId: string) => {
       ':workspace_id': workspaceId,
     },
   });
-
-  console.log('Found workspaces: ', workspaces);
 
   if (workspaces.Count === 0) {
     throw new Error('Workspace not found');
@@ -65,11 +58,7 @@ export const updateStripeIfNeeded = async (
   subscriptionId: string,
   newQuantity: number
 ) => {
-  console.log('Updating stripe subscription: ', subscriptionId, newQuantity);
-
   const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-
-  console.log('Subscription: ', subscription);
 
   if (subscription.items.data.length === 0) {
     throw new Error('Subscription has no items');
@@ -78,19 +67,11 @@ export const updateStripeIfNeeded = async (
   const subscriptionItemID = subscription.items.data[0].id;
   const previousQuantity = subscription.items.data[0].quantity;
 
-  console.log('Updating stripe subscription item: ', {
-    subscriptionItemID,
-    newQuantity,
-    previousQuantity,
-  });
-
   if (newQuantity === previousQuantity) {
     return;
   }
 
-  const result = await stripe.subscriptionItems.update(subscriptionItemID, {
+  await stripe.subscriptionItems.update(subscriptionItemID, {
     quantity: newQuantity,
   });
-
-  console.log('Stripe subscription item updated: ', result);
 };
