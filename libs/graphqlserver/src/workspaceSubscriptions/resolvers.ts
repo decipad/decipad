@@ -19,8 +19,9 @@ export default {
 
   Mutation: {
     syncWorkspaceSeats: async (_: unknown, args: { id: string }) => {
-      const sub = await findSubscriptionByWorkspaceId(args.id);
-      const newQuantity = await getSubscriptionMembersCount(sub.id);
+      const workspaceId = args.id;
+      const sub = await findSubscriptionByWorkspaceId(workspaceId);
+      const newQuantity = await getSubscriptionMembersCount(workspaceId);
 
       await updateStripeIfNeeded(sub.id, newQuantity);
       return sub;

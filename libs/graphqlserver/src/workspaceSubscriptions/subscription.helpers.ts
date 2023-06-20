@@ -36,25 +36,15 @@ export const getWorkspaceSubscription = async (
   ).Items[0];
 };
 
-export const getSubscriptionMembersCount = async (subscriptionId: string) => {
-  console.log('Getting subscription members count: ', subscriptionId);
+export const getSubscriptionMembersCount = async (workspaceId: string) => {
+  console.log('Getting subscription members count: ', workspaceId);
 
   const data = await tables();
-  const subscription = await data.workspacesubscriptions.get({
-    id: subscriptionId,
-  });
-
-  console.log('Subscription: ', subscription);
-
-  if (!subscription) {
-    throw new Error('Subscription not found');
-  }
-
   const members = await data.workspaceroles.query({
     IndexName: 'byWorkspaceId',
     KeyConditionExpression: 'workspace_id = :workspace_id',
     ExpressionAttributeValues: {
-      ':workspace_id': subscription.workspace_id,
+      ':workspace_id': workspaceId,
     },
   });
 
