@@ -46,12 +46,18 @@ get /api/ws
 get /api/import/url
 get /api/clear
 
+# Stripe endpoints
+post /api/stripe/webhook
+
 @static
 folder public
 
 @ws
 
 @tables
+workspacesubscriptions
+  id *String # Stripe's subscription id
+
 users
   id *String
   name String
@@ -251,6 +257,10 @@ secrets
   encrypt true
 
 @tables-indexes
+workspacesubscriptions
+  workspace_id *String
+  name byWorkspace
+
 users
   secret *String
   name bySecret
@@ -337,6 +347,8 @@ verificationrequests
 workspaceroles
   workspace_id *String
   name byWorkspaceId
+  payment_link String
+
 
 subscriptions
   user_id *String

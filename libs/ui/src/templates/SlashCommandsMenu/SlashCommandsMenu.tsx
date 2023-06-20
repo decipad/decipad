@@ -16,6 +16,7 @@ import {
   FormulaSlash,
   Heading1,
   Heading2,
+  Image,
   ImportTable,
   Input,
   LineChartSlash,
@@ -158,6 +159,14 @@ const integrationsGroups = {
       enabled: isFlagEnabled('LIVE_QUERY'),
       extraSearchTerms: ['sql', 'db', 'database'],
     },
+    {
+      command: 'upload-csv',
+      title: 'CSV',
+      description: 'Upload an CSV file',
+      icon: paintIcon(<ImportTable />, 'Daffodil'),
+      enabled: isFlagEnabled('UPLOAD_CSV'),
+      extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
+    },
   ],
 };
 
@@ -284,6 +293,14 @@ const writingGroup = {
       icon: paintIcon(<Heading2 />, 'Ocean'),
       enabled: true,
       extraSearchTerms: ['h2', '##'],
+    },
+    {
+      command: 'upload-image',
+      title: 'Image',
+      description: 'Upload an image',
+      icon: paintIcon(<Image />, 'Ocean'),
+      enabled: true,
+      extraSearchTerms: ['upload', 'image', 'media'],
     },
     {
       command: 'callout',

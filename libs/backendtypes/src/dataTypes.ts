@@ -70,6 +70,7 @@ export type Workspace = {
   id: ID;
   name: string;
   isPublic?: boolean;
+  isPremium?: boolean;
   roles: Role[];
 };
 
@@ -205,7 +206,6 @@ export type ExternalDataSourceProvider =
   | 'gsheets'
   | 'csv'
   | 'json'
-  | 'arrow'
   | 'postgresql'
   | 'mysql'
   | 'mssql'
@@ -338,6 +338,7 @@ export interface SectionRecord extends TableRecordBase {
 export interface WorkspaceRecord extends TableRecordBase {
   name: string;
   isPublic?: boolean;
+  isPremium?: boolean;
 }
 
 export interface TagRecord extends TableRecordBase {
@@ -464,6 +465,13 @@ export interface SecretRecord extends TableRecordBase {
   workspace_id: ID;
   secret: string;
 }
+export interface WorkspaceSubscriptionRecord extends TableRecordBase {
+  workspace_id: ID;
+  clientReferenceId: string;
+  paymentLink: string;
+  paymentStatus: string;
+  email: string;
+}
 
 export interface SecretInput {
   name: string;
@@ -551,6 +559,7 @@ export interface EnhancedDataTables {
   externaldatasourcekeys: DataTable<ExternalKeyRecord>;
   usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
+  workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -591,7 +600,8 @@ export type ConcreteRecord =
   | DocSyncUpdateRecord
   | DocSyncSnapshotRecord
   | LogRecord
-  | SecretRecord;
+  | SecretRecord
+  | WorkspaceSubscriptionRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 

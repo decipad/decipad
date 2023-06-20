@@ -5,6 +5,7 @@ import {
   ImportElementSource,
   SimpleTableCellType,
 } from '@decipad/editor-types';
+import { generateVarName } from '@decipad/utils';
 import cloneDeep from 'lodash.clonedeep';
 import { create } from 'zustand';
 import { mapResultType } from './utils';
@@ -48,7 +49,6 @@ const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
   gsheets: [],
   csv: [],
   json: [],
-  arrow: [],
   postgresql: [],
   mysql: [],
   oracledb: [],
@@ -176,7 +176,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),
 
-  varName: 'Name',
+  varName: generateVarName(true),
   setVarName: (v) => set(() => ({ varName: v })),
 
   resultPreview: undefined,
@@ -251,8 +251,8 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
-      varName: 'Name',
-      resultPreview: undefined,
+      varName: generateVarName(true),
+      // resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
     }));
@@ -272,6 +272,9 @@ interface CodeConnectionStore {
   // Latest message from worker.
   latestResult: string;
   setLatestResult: (newResult: string) => void;
+
+  timeOfLastRun: string | null;
+
   reset: () => void;
 
   showAi: boolean;
@@ -283,12 +286,18 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
   setCode: (v) => set(() => ({ code: v })),
 
   latestResult: '',
-  setLatestResult: (v) => set(() => ({ latestResult: v })),
+  setLatestResult: (v) =>
+    set(() => {
+      return { latestResult: v, timeOfLastRun: new Date().toISOString() };
+    }),
+
+  timeOfLastRun: null,
 
   reset: () =>
     set(() => ({
       code: codePlaceholder(),
       latestResult: '',
+      timeOfLastRun: null,
     })),
 
   showAi: false,

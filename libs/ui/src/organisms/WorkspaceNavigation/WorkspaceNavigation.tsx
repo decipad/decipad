@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useActiveElement } from '@decipad/react-utils';
+import { CreateSectionMutation } from '@decipad/graphql-client';
+import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { CreateSectionMutation } from '@decipad/graphql-client';
 import {
   Divider,
   Dot,
@@ -18,6 +18,7 @@ import {
   Archive,
   Chat,
   Docs,
+  DollarCircle,
   Gear,
   Home,
   Key,
@@ -42,6 +43,7 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
@@ -83,6 +85,7 @@ interface WorkspaceNavigationProps {
   readonly activeWorkspace: {
     id: string;
     sections: Section[];
+    isPremium?: boolean | null;
   };
   readonly showFeedback?: () => void;
   readonly enableAccountFooter?: boolean;
@@ -146,6 +149,7 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+  const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
@@ -154,7 +158,6 @@ export const WorkspaceNavigation = ({
         <>
           <NavigationList key={'workspace-nav-SM'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.members({}).$}
               isActive={isSharedPage}
               icon={<Users />}
@@ -163,9 +166,27 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
+          {paymentLink && (
+            <NavigationList key={'workspace-nav-PR'}>
+              <NavigationItem
+                icon={<DeciBoxes />}
+                href={activeWorkspaceRoute.members({}).$}
+              >
+                <span css={itemTextStyles}>Upgrade to Pro</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
+          {customerPortalLink && (
+            <NavigationList key={'workspace-nav-CP'}>
+              <NavigationItem icon={<DollarCircle />} href={customerPortalLink}>
+                <span css={itemTextStyles}>Billing settings</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
+
           <NavigationList key={'workspace-nav-ST'}>
             <NavigationItem
-              key={'folder-0'}
               href={activeWorkspaceRoute.edit({}).$}
               isActive={isSharedPage}
               icon={<Gear />}
@@ -174,16 +195,18 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
-          <NavigationList key={'workspace-nav-DC'}>
-            <NavigationItem
-              key={'folder-0'}
-              href={activeWorkspaceRoute.connections({}).$}
-              isActive={isSharedPage}
-              icon={<Key />}
-            >
-              <span css={itemTextStyles}>Data connections</span>
-            </NavigationItem>
-          </NavigationList>
+          {isFlagEnabled('SECRETS_IN_JS') && (
+            <NavigationList key={'workspace-nav-DC'}>
+              <NavigationItem
+                key={'folder-0'}
+                href={activeWorkspaceRoute.connections({}).$}
+                isActive={isSharedPage}
+                icon={<Key />}
+              >
+                <span css={itemTextStyles}>Integration Secrets</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
 
           <NavDivider />
         </>

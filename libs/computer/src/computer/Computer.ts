@@ -1,3 +1,4 @@
+import { fnQueue } from '@decipad/fnqueue';
 import {
   DeciNumberRep,
   formatError,
@@ -7,29 +8,29 @@ import {
 import {
   AST,
   AutocompleteName,
-  deserializeType,
   ErrSpec,
-  evaluateStatement,
   ExternalDataMap,
-  inferExpression,
-  linearizeType,
-  parseExpression,
-  parseExpressionOrThrow,
   Result,
   SerializedType,
   SerializedTypes,
-  serializeType,
   Unit,
+  deserializeType,
+  evaluateStatement,
+  inferExpression,
+  linearizeType,
+  materializeOneResult,
+  parseExpression,
+  parseExpressionOrThrow,
+  serializeType,
 } from '@decipad/language';
 import DeciNumber from '@decipad/number';
 import {
   anyMappingToMap,
+  dequal,
   getDefined,
   identity,
   zip,
-  dequal,
 } from '@decipad/utils';
-import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
 import {
   combineLatestWith,
@@ -48,6 +49,7 @@ import {
 import { getExprRef, makeNamesFromIds } from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
+import { ResultStreams } from '../resultStreams';
 import { dropWhileComputing } from '../tools/dropWhileComputing';
 import type {
   ComputeRequest,
@@ -64,18 +66,17 @@ import {
   getIdentifierString,
   isTableResult,
 } from '../utils';
-import { astToParseable } from './astToParseable';
+import { isColumn } from '../utils/isColumn';
+import { isTable } from '../utils/isTable';
 import { ComputationRealm } from './ComputationRealm';
+import { astToParseable } from './astToParseable';
+import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
+import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
 import { ColumnDesc, DimensionExplanation, TableDesc } from './types';
-import { deduplicateColumnResults } from './deduplicateColumnResults';
-import { isTable } from '../utils/isTable';
-import { isColumn } from '../utils/isColumn';
-import { ResultStreams } from '../resultStreams';
-import { emptyBlockResultSubject } from './emptyBlockSubject';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -385,36 +386,40 @@ export class Computer {
    */
   explainDimensions$ = listenerHelper(
     this.results,
-    (
+    async (
       results,
       result: Result.Result<'materialized-column'>
-    ): DimensionExplanation[] | undefined => {
-      try {
-        // We now have a column or matrix
+    ): Promise<DimensionExplanation[] | undefined> => {
+      // We now have a column or matrix
 
-        const getDeepLengths = (value: Result.OneResult): number[] =>
-          Array.isArray(value)
-            ? [value.length, ...getDeepLengths(value[0])]
-            : [];
+      const getDeepLengths = async (
+        value: Result.OneResult
+      ): Promise<number[]> => {
+        const materializedResult = await materializeOneResult(value);
+        return Array.isArray(materializedResult)
+          ? [
+              materializedResult.length,
+              ...(await getDeepLengths(materializedResult[0])),
+            ]
+          : [];
+      };
 
-        const deserialisedType = deserializeType(result.type);
-        const dimensions = linearizeType(deserialisedType);
+      const deserialisedType = deserializeType(result.type);
+      const dimensions = linearizeType(deserialisedType);
+      dimensions.pop(); // remove tip
 
-        dimensions.pop(); // remove tip
-
-        const deepLengths = getDeepLengths(result.value);
-
-        return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
-          return {
-            indexedBy: type.indexedBy ?? undefined,
-            labels: results.indexLabels.get(type.indexedBy ?? ''),
-            dimensionLength,
-          };
-        });
-      } catch (err) {
-        // TODO: fix this
+      const deepLengths = await getDeepLengths(result.value);
+      if (dimensions.length !== deepLengths.length) {
         return undefined;
       }
+
+      return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+        return {
+          indexedBy: type.indexedBy ?? undefined,
+          labels: results.indexLabels.get(type.indexedBy ?? ''),
+          dimensionLength,
+        };
+      });
     }
   );
 
@@ -757,8 +762,8 @@ export class Computer {
    */
   getAvailableIdentifier(
     prefix: string,
-    start: number,
-    attemptNumberless = false
+    start = 2,
+    attemptNumberless = true
   ): string {
     const existingVars = new Set([
       ...this.computationRealm.inferContext.stack.globalVariables.keys(),

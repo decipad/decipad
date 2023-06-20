@@ -5,6 +5,7 @@ export {
   serializeAccountSettingsForm,
 } from './AccountSettingsForm/AccountSettingsForm';
 export { AddTableRowButton } from './AddTableRowButton/AddTableRowButton';
+export { Aggregation } from './Aggregation/Aggregation';
 export { AuthContent } from './AuthContent/AuthContent';
 export { AutoCompleteMenuGroup } from './AutoCompleteMenuGroup/AutoCompleteMenuGroup';
 export { BetaBadge } from './BetaBadge/BetaBadge';
@@ -35,10 +36,11 @@ export { FloatingLink } from './FloatingLink/FloatingLink';
 export { FormulaTableData } from './FormulaTableData/FormulaTableData';
 export { HelpButton } from './HelpButton/HelpButton';
 export { IconPopover } from './IconPopover/IconPopover';
-export { ImportTableRowControls } from './ImportTableRowControls/ImportTableRowControls';
+export { ImportTableFirstRowControls } from './ImportTableFirstRowControls/ImportTableFirstRowControls';
 export { InlineCodeError } from './InlineCodeError/InlineCodeError';
 export { InlineMenuGroup } from './InlineMenuGroup/InlineMenuGroup';
 export { InputMenuItem } from './InputMenuItem/InputMenuItem';
+export { IntegrationBlock } from './IntegrationBlock/IntegrationBlock';
 export { LabeledSelect } from './LabeledSelect/LabeledSelect';
 export { LiveConnectionPath } from './LiveConnectionPath/LiveConnectionPath';
 export { LiveQueryQuery } from './LiveQueryQuery/LiveQueryQuery';

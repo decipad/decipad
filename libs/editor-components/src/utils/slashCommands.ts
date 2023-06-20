@@ -5,22 +5,26 @@ import {
   ELEMENT_H2,
   ELEMENT_H3,
   ELEMENT_HR,
+  FileType,
   MyEditor,
 } from '@decipad/editor-types';
 import {
   insertBlockOfTypeBelow,
-  insertStructuredCodeLineBelow,
   insertCodeLineBelow,
-  insertDividerBelow,
   insertDataMapping,
+  insertDividerBelow,
   insertJavascriptBlockBelow,
+  insertStructuredCodeLineBelow,
   setSelection,
 } from '@decipad/editor-utils';
+import {
+  useConnectionStore,
+  useFileUploadStore,
+} from '@decipad/react-contexts';
 import { SlashCommandsMenu } from '@decipad/ui';
+import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
 import { ComponentProps } from 'react';
 import { Location, Path, Range } from 'slate';
-import { useConnectionStore } from '@decipad/react-contexts';
-import { deleteText, removeNodes, withoutNormalizing } from '@udecode/plate';
 import { insertDataViewBelow } from './data-view';
 import { insertDrawBelow } from './draw';
 import {
@@ -29,9 +33,9 @@ import {
   insertInputBelow,
   insertSliderInputBelow,
 } from './input';
+import { insertLiveQueryBelow } from './live-query';
 import { insertPlotBelow } from './plot';
 import { insertTableBelow } from './table';
-import { insertLiveQueryBelow } from './live-query';
 
 type SlashCommandHandler = Exclude<
   ComponentProps<typeof SlashCommandsMenu>['onExecute'],
@@ -39,7 +43,7 @@ type SlashCommandHandler = Exclude<
 >;
 export type SlashCommand = Parameters<SlashCommandHandler>[0];
 
-export type GetAvailableIdentifier = (prefix: string, start: number) => string;
+export type GetAvailableIdentifier = (prefix: string, start?: number) => string;
 export interface ExecuteProps {
   editor: MyEditor;
   path: Path;
@@ -58,6 +62,7 @@ export const execute = ({
   select = false,
 }: ExecuteProps): void => {
   const { changeOpen } = useConnectionStore.getState();
+  const { setDialogOpen, setFileType } = useFileUploadStore.getState();
 
   withoutNormalizing(editor, () => {
     setSelection(editor, null as unknown as Range);
@@ -152,6 +157,14 @@ export const execute = ({
         break;
       case 'sketch':
         insertDrawBelow(editor, path);
+        break;
+      case 'upload-image':
+        setFileType('image' as FileType);
+        setDialogOpen(true);
+        break;
+      case 'upload-csv':
+        setFileType('data' as FileType);
+        setDialogOpen(true);
         break;
     }
 

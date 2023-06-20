@@ -8,6 +8,7 @@ export const availableFlags = [
   'PERSISTENT_EXAMPLE',
   'EXPR_REFS',
   'WORKSPACE_MEMBERS',
+  'WORKSPACE_PREMIUM_FEATURES',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
   'SHARE_PAD_WITH_EMAIL',
@@ -19,12 +20,19 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
+  'UPLOAD_IMAGE',
+  'UPLOAD_CSV',
+  'SHEETS_ISLANDS',
   'JS_BLOCK',
-  'AI_FEATURES',
+  // The pop up modal that allows users to create connections and queries.
+  'INTEGRATIONS_MODEL_DIALOG',
   // saving notebook logs to the serve
   'SAVE_NOTEBOOK_LOGS',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
+  'SILLY_NAMES',
+  // Allow for secrets in JS
+  'SECRETS_IN_JS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -77,10 +85,13 @@ let overrides: Flags = {
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
   JS_BLOCK: true,
+  SILLY_NAMES: false,
 };
 
 // Unlike overrides flag switcher will have higher priority
-const flagDefaults: Flags = {};
+const flagDefaults: Flags = {
+  WORKSPACE_PREMIUM_FEATURES: false,
+};
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 

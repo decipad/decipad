@@ -4,18 +4,30 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
 } from '@decipad/react-utils';
+import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useContext } from 'react';
-import { Button, TextAndIconButton } from '../../atoms';
-import { Close, Play, Sparkles } from '../../icons';
+import { FC, ReactNode, useContext, useEffect, useState } from 'react';
+import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
+import {
+  ArrowDiagonalTopRight,
+  Caret,
+  Close,
+  Play,
+  Sparkles,
+} from '../../icons';
+import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p15Medium, p16Medium, setCssVar } from '../../primitives';
+import { cssVar, p13Medium, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
+import { hideOnPrint } from '../../styles/editor-layout';
+import { useNavigate } from 'react-router-dom';
 
 type Stages =
   | 'pick-integration'
@@ -28,6 +40,7 @@ interface WrapperIntegrationModalDialogProps {
   readonly children: ReactNode;
 
   readonly title: string;
+  readonly workspaceId?: string;
 
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
@@ -54,6 +67,7 @@ export const WrapperIntegrationModalDialog: FC<
   setOpen = noop,
   isEditing = false,
   children,
+  workspaceId,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview, stage, connectionType } = useConnectionStore();
@@ -65,10 +79,28 @@ export const WrapperIntegrationModalDialog: FC<
     connectionType === 'codeconnection' &&
     !codeStore.showAi;
 
+  interface SecretInfo {
+    readonly id: string;
+    readonly name: string;
+  }
+
+  const [secretsOpen, setSecretsOpen] = useState(false);
+  const [secret, setOrAddSecret] = useState<SecretInfo | undefined>();
+  const navigate = useNavigate();
   const insertIntoNotebook = () => {
     onConnect();
     removeFocusFromAllBecauseSlate();
   };
+
+  useEffect(() => {
+    if (secret) onExecute({ status: 'secret', ...secret });
+  }, [onExecute, secret]);
+
+  let { secrets } = useWorkspaceSecrets(workspaceId || '');
+
+  if (!secrets) {
+    secrets = [];
+  }
 
   const execSource = () => onExecute({ status: 'run' });
 
@@ -148,6 +180,71 @@ export const WrapperIntegrationModalDialog: FC<
                   <Sparkles />
                 </TextAndIconButton>
               )}
+              {isFlagEnabled('SECRETS_IN_JS') && (
+                <div css={css({ display: 'inline-block', cursor: 'pointer' })}>
+                  <MenuList
+                    root
+                    dropdown
+                    open={secretsOpen}
+                    sideOffset={12}
+                    onChangeOpen={setSecretsOpen}
+                    trigger={
+                      <span css={categoryAndCaretStyles}>
+                        <span css={p13Medium}>
+                          {/* Without text the icon has no line height, and so floats
+                upwards, hence the non-breaking space */}
+                          {'\uFEFF'}
+                          Insert Secret
+                        </span>
+                        <span
+                          css={{
+                            width: 18,
+                            display: 'grid',
+                          }}
+                          data-testid="insert-secret-button"
+                        >
+                          <Caret variant="down" />
+                        </span>
+                      </span>
+                    }
+                  >
+                    {secrets.map((secretElem, i) => (
+                      <MenuItem
+                        key={`secret-${i}`}
+                        onSelect={() => {
+                          setOrAddSecret(secretElem);
+                        }}
+                      >
+                        <span>{secretElem.name}</span>
+                      </MenuItem>
+                    ))}
+                    {secrets.length > 0 && (
+                      <div role="presentation" css={hrStyles}>
+                        <Divider />
+                      </div>
+                    )}
+
+                    <MenuItem
+                      icon={<ArrowDiagonalTopRight />}
+                      onSelect={() => {
+                        if (workspaceId) {
+                          navigate(
+                            workspaces({})
+                              .workspace({
+                                workspaceId,
+                              })
+                              .connections({}).$,
+                            { replace: true }
+                          );
+                        }
+                      }}
+                    >
+                      <span>Integration Secrets</span>
+                    </MenuItem>
+                  </MenuList>
+                </div>
+              )}
+
               <TextAndIconButton
                 text="Run"
                 size="normal"
@@ -299,6 +396,8 @@ const tabsBarStyles = css({
 
 const rightButtonsContainerStyles = css({
   display: 'flex',
+  gap: 10,
+  alignItems: 'center',
 });
 
 const allChildrenStyles = (tabStage: string) =>
@@ -307,3 +406,24 @@ const allChildrenStyles = (tabStage: string) =>
     tabStage === 'connect' && firstChildrenStyle,
     tabStage === 'map' && mapChildrenStyles
   );
+
+const categoryAndCaretStyles = css([
+  hideOnPrint,
+  {
+    width: '100%',
+    borderRadius: '16px',
+    display: 'inline-flex',
+    justifyContent: 'space-between',
+    paddingLeft: '8px',
+  },
+]);
+
+const hrStyles = css({
+  padding: '4px 0px',
+  textOverflow: 'ellipsis',
+  transform: 'translateX(0px)',
+  width: '100%',
+  hr: {
+    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
+  },
+});
