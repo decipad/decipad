@@ -169,7 +169,7 @@ export const VariableEditor = ({
         { variant: menuProps.variant },
         menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
       )}
-      data-testid="widget-editor"
+      data-testid={`widget-editor:${value}`}
     >
       <div css={widgetWrapperStyles}>
         <div

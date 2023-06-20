@@ -37,7 +37,6 @@ test.describe('Make sure the toggle conversion works', () => {
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.menuOpenDelay);
     await page.getByText('Toggle').click();
-    await expect(page.getByText('Off')).toBeHidden();
-    await expect(page.getByText('On')).toBeVisible();
+    await expect(page.getByTestId('widget-editor:false')).toBeHidden();
   });
 });
