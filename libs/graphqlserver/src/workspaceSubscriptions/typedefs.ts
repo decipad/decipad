@@ -22,7 +22,7 @@ export default gql`
   }
 
   extend type Mutation {
-    syncWorkspaceSeats(id: ID!): Subscription!
+    syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
   }
 
   extend type Workspace {
