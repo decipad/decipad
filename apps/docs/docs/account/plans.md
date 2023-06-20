@@ -1,8 +1,9 @@
 ---
 sidebar_position: 2
+draft: true
 ---
 
-# Upgrading Plans
+# --Upgrading Plans
 
 Invite your team to collaborate, expand data imports and schedule query executions.
 
