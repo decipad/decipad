@@ -8,7 +8,7 @@ import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
   display: 'grid',
-  gridGap: 8,
+  gap: 8,
   gridTemplateColumns: 'auto 1fr auto',
   gridTemplateRows: 'auto auto',
   gridTemplateAreas: `
@@ -17,6 +17,9 @@ const containerStyles = css({
   `,
   button: {
     gridArea: 'button',
+  },
+  '& > *:only-child': {
+    gridArea: '1 / 1 / 3 / 4',
   },
 });
 
