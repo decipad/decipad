@@ -86,6 +86,8 @@ let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: true,
   JS_BLOCK: true,
   SILLY_NAMES: false,
+  INTEGRATIONS_AUTH: true,
+  SHEETS_ISLANDS: true,
 };
 
 // Unlike overrides flag switcher will have higher priority
