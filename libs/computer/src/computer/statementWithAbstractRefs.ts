@@ -1,17 +1,18 @@
 import { walkAst } from '@decipad/language';
 import { getExprRef, type AST } from '..';
 import { getIdentifierString } from '../utils';
+import { VarNameToBlockMap } from './types';
 
 export const statementWithAbstractRefs = <T extends AST.Statement>(
   stmt: T,
-  varNameToBlockMap: Map<string, string>,
+  varNameToBlockMap: VarNameToBlockMap,
   maybeReplaceIdentifier: (identifier: AST.Identifier) => boolean = (
     identifier: AST.Identifier
   ): boolean => {
     const name = getIdentifierString(identifier);
-    const blockId = varNameToBlockMap.get(name);
-    if (blockId) {
-      identifier.args[0] = getExprRef(blockId);
+    const block = varNameToBlockMap.get(name);
+    if (block) {
+      identifier.args[0] = getExprRef(block.id);
       return true;
     }
     return false;
@@ -21,24 +22,30 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
   walkAst(stmt, (node) => {
     switch (node.type) {
       case 'ref':
+      case 'funcref':
         const refName = getIdentifierString(node);
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
-          blockDepencies.push(definedInBlock);
+          blockDepencies.push(definedInBlock.id);
         }
         maybeReplaceIdentifier(node);
         break;
       case 'property-access': {
         const [expr, colRef] = node.args;
         if (expr.type === 'ref') {
+          const tableName = getIdentifierString(expr);
+          const tableBlock = varNameToBlockMap.get(tableName);
+          if (tableBlock) {
+            blockDepencies.push(tableBlock.id);
+          }
           const colFullRef = [expr, colRef].map(getIdentifierString).join('.');
           const colBlock = varNameToBlockMap.get(colFullRef);
           if (colBlock) {
             Object.assign(node, {
               type: 'ref',
-              args: [getExprRef(colBlock)],
+              args: [getExprRef(colBlock.id)],
             });
-            blockDepencies.push(colBlock);
+            blockDepencies.push(colBlock.id);
           }
         }
       }

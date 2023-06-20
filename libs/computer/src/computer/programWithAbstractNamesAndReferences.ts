@@ -20,14 +20,14 @@ const getDefinedName = (statement: AST.GenericAssignment): string => {
 };
 
 const identifiedBlockWithAbstractNamesAndReferences = (
-  varNameToBlockMap: Map<string, string>,
-  blockDependents: Map<string, string[]>
+  varNameToBlockMap: VarNameToBlockMap,
+  blockDependents: BlockDependentsMap
 ) => {
   const maybeReplaceIdentifier = (identifier: AST.Identifier): boolean => {
     const name = getIdentifierString(identifier);
-    const blockId = varNameToBlockMap.get(name);
-    if (blockId) {
-      identifier.args[0] = getExprRef(blockId);
+    const block = varNameToBlockMap.get(name);
+    if (block) {
+      identifier.args[0] = getExprRef(block.id);
       return true;
     }
     return false;
@@ -65,16 +65,16 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       }
 
       const tableName = getIdentifierString(statement.args[0]);
-      const tableBlockId = varNameToBlockMap.get(tableName);
-      if (tableBlockId) {
-        addDependent(tableBlockId, block.id);
+      const tableBlock = varNameToBlockMap.get(tableName);
+      if (tableBlock) {
+        addDependent(tableBlock.id, block.id);
       }
     }
 
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
-      varNameToBlockMap.set(definesName, block.id);
+      varNameToBlockMap.set(definesName, block);
       maybeReplaceIdentifier(statement.args[0]);
     } else if (statement.type !== 'categories') {
       // turn into assignment
@@ -90,7 +90,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       };
     }
 
-    varNameToBlockMap.set(definesExprRef, block.id);
+    varNameToBlockMap.set(definesExprRef, block);
 
     // TODO: copy and change instead of AST mutation
     const [, dependencies] = statementWithAbstractRefs(
@@ -106,8 +106,8 @@ const identifiedBlockWithAbstractNamesAndReferences = (
 };
 
 const blockWithAbstractNamesAndReferences = (
-  varNameToBlockMap: Map<string, string>,
-  blockDependencies: Map<string, string[]>
+  varNameToBlockMap: VarNameToBlockMap,
+  blockDependencies: BlockDependentsMap
 ) => {
   const toIdentifiedBlockWithAbstractNamesAndReferences =
     identifiedBlockWithAbstractNamesAndReferences(
@@ -131,7 +131,7 @@ interface ProgramWithAbstractNamesAndReferencesResult {
 export const programWithAbstractNamesAndReferences = (
   program: Program
 ): ProgramWithAbstractNamesAndReferencesResult => {
-  const varNameToBlockMap = new Map<string, string>();
+  const varNameToBlockMap = new Map<string, ProgramBlock>();
   const blockDependents = new Map<string, string[]>();
   return {
     program: program.map(

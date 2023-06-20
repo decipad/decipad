@@ -1,4 +1,5 @@
-import { Result } from '@decipad/language';
+import type { Result } from '@decipad/language';
+import type { ProgramBlock } from '../types';
 
 export interface ColumnDesc {
   tableName: string;
@@ -25,6 +26,6 @@ export interface DimensionExplanation {
   dimensionLength: number;
 }
 
-export type VarNameToBlockMap = Map<string, string>;
+export type VarNameToBlockMap = Map<string, ProgramBlock>;
 
 export type BlockDependentsMap = Map<string, string[]>;

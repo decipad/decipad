@@ -95,7 +95,7 @@ export class Computer {
     Map<string, [id: string, injectedResult: Result.Result][]>
   >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
-  public latestVarNameToBlockMap = new Map<string, string>();
+  public latestVarNameToBlockMap = new Map<string, ProgramBlock>();
   public latestBlockDependents = new Map<string, string[]>();
 
   // streams
@@ -334,9 +334,7 @@ export class Computer {
   getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
-    return Array.from(
-      findNames(this.computationRealm, program, toIgnore, inBlockId)
-    );
+    return Array.from(findNames(this, program, toIgnore, inBlockId));
   }
 
   getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>

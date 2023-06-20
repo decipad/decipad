@@ -1,11 +1,12 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { getDefinedSymbol } from '../utils';
-import { ComputationRealm } from '../computer/ComputationRealm';
 import { getExprRef } from '../exprRefs';
+import type { Computer } from '..';
+import { ComputationRealm } from '../computer/ComputationRealm';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
-export function* findNames(
+function* findAbstractNames(
   realm: ComputationRealm,
   program: AST.Block[],
   ignoreNames: Set<string>,
@@ -128,3 +129,24 @@ const getSymbolOrColumn = (stat: AST.Statement) => {
     return symbol;
   }
 };
+
+export function* findNames(
+  computer: Computer,
+  program: AST.Block[],
+  ignoreNames: Set<string>,
+  inBlockId?: string
+): Iterable<AutocompleteName> {
+  for (const abstractName of findAbstractNames(
+    computer.computationRealm,
+    program,
+    ignoreNames,
+    inBlockId
+  )) {
+    const { name } = abstractName;
+    const block = computer.latestVarNameToBlockMap.get(name);
+    yield {
+      ...abstractName,
+      name: block && block.definesVariable ? block.definesVariable : name,
+    };
+  }
+}

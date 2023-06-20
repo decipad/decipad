@@ -224,17 +224,33 @@ export class Stack<T> {
     return false;
   }
 
-  get(varName: string, varGroup: VarGroup = 'lexical') {
-    return this.getNamespaced(['', varName], varGroup);
+  get(varName: string, varGroup: VarGroup = 'lexical', depth = 0) {
+    return this.getNamespaced(['', varName], varGroup, depth);
   }
 
   getNamespaced(
     [ns, name]: readonly [namespace: string, name: string],
-    varGroup: VarGroup
+    varGroup: VarGroup,
+    depth = 0
   ): T | null {
+    // console.log('[ns, name]', [ns, name]);
     const foundWithId = ns === '' && this.idMap.get(name);
-    if (foundWithId) {
-      return this.getNamespaced(foundWithId, varGroup);
+    if (foundWithId && depth < 3) {
+      try {
+        return this.getNamespaced(foundWithId, varGroup, depth + 1);
+      } catch (err) {
+        if (depth === 0) {
+          console.log(
+            'Error getting namespaced',
+            (err as Error).message,
+            foundWithId,
+            varGroup
+          );
+          console.log('previous', [ns, name]);
+          console.log((err as Error).stack);
+        }
+        throw err;
+      }
     }
 
     for (const scope of this.getVisibleScopes(varGroup)) {
@@ -247,7 +263,7 @@ export class Stack<T> {
         if (ns !== '') {
           value = this.namespaceRetriever(
             value,
-            getDefined(this.get(ns, varGroup))
+            getDefined(this.get(ns, varGroup, depth))
           );
         }
         return getDefined(value);

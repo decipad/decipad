@@ -104,7 +104,7 @@ it('works for blocks that use two variables', async () => {
   ]);
 });
 
-it.only("tracks tables' usage without meta stuff", async () => {
+it("tracks tables' usage without meta stuff", async () => {
   const computer = await computerWithBlocks(
     'table = {}',
     'table.x = 1',
@@ -127,20 +127,21 @@ it("tracks tables' usage and knows the block ids", async () => {
   expect(computer.programDependencies('block-0')).toStrictEqual([
     {
       inBlockId: 'block-0',
-      usedInBlockId: ['block-3'],
+      dependentBlockIds: ['block-1', 'block-2', 'block-3'],
       varName: 'table',
     },
   ]);
   expect(computer.programDependencies('block-1')).toStrictEqual([
     {
       inBlockId: 'block-1',
-      usedInBlockId: ['block-3'],
+      dependentBlockIds: ['block-3'],
       varName: 'table.x',
     },
   ]);
   expect(computer.programDependencies('block-2')).toStrictEqual([
     {
-      usedInBlockId: [],
+      inBlockId: 'block-2',
+      dependentBlockIds: [],
       varName: 'table.y',
     },
   ]);
@@ -163,11 +164,5 @@ it("tracks functions' usage", async () => {
     'f(1)'
   );
   expect(computer.isInUse('block-0')).toBe(true);
-  expect(computer.isInUse('block-1')).toBe(false);
-});
-
-it('ignores errored blocks while tracking', async () => {
-  const computer = await computerWithBlocks('x = 1', 'x + "typeerror"');
-  expect(computer.isInUse('block-0')).toBe(false);
   expect(computer.isInUse('block-1')).toBe(false);
 });

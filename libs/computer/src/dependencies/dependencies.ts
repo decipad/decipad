@@ -1,16 +1,23 @@
 import type { Computer } from '../computer/Computer';
 import { BlockDependents, Program } from '../types';
 
-const blockDependencies =
+const blockDependents =
   (computer: Computer, program: Program) =>
   (blockId: string): BlockDependents | undefined => {
+    if (typeof blockId !== 'string') {
+      console.error(blockId);
+      throw new TypeError('not a string!!!');
+    }
     const block = program.find((block) => block.id === blockId);
-    if (!block || !block.definesVariable) {
+    if (!block) {
       return undefined;
     }
+    const varName =
+      block.definesVariable ??
+      (block.definesTableColumn ? block.definesTableColumn?.join('.') : '');
     const dependents = computer.latestBlockDependents.get(block.id) ?? [];
     return {
-      varName: block.definesVariable,
+      varName,
       dependentBlockIds: dependents,
       inBlockId: block.id,
     };
@@ -22,7 +29,7 @@ export const programDependencies = (
   ...blockIds: string[]
 ): BlockDependents[] =>
   blockIds
-    .map(blockDependencies(computer, program))
+    .map(blockDependents(computer, program))
     .filter(Boolean) as BlockDependents[];
 
 export const blocksInUse = (
