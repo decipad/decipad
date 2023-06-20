@@ -97,8 +97,16 @@ yPercent: 1,
 widthPercent: 17,
 heightPercent: 6.5,
 value: "1",
-description: `<b>To create a new notebook</b>, go to your workspace and click on <code>+ New Notebook</code> on the top right. <br/>
-Once you have created a notebook, you can start adding blocks to explore and showcase your data`,
+description: `<b>To create a new notebook</b>, click <code>+ New Notebook</code> on the top right of your workspace.`,
+},
+{
+src: NewNotebook,
+xPercent: 80,
+yPercent: 1,
+widthPercent: 17,
+heightPercent: 6.5,
+value: "2",
+description: `Once you are in the new notebook, click on <b>Clear All</b> at the bottom right corner to begin with an <b>empty notebook.</b>`,
 },
 ]}
 />
