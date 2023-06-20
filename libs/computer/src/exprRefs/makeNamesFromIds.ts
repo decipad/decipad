@@ -68,14 +68,14 @@ function replaceAllBlockIdReferences(program: Program): [Program, Set<string>] {
       if (block.type === 'identified-block') {
         mutateAst(block.block, (node) => {
           if (isIdentifier(node)) {
-            // const varName = getIdentifierString(node);
-            // if (isExprRef(varName)) {
-            //   const { newName, wasGenerated } = genVarName(varName);
-            //   node.args[0] = newName;
-            //   if (wasGenerated) {
-            //     generatedNames.add(node.args[0]);
-            //   }
-            // }
+            const varName = getIdentifierString(node);
+            if (isExprRef(varName)) {
+              const { newName, wasGenerated } = genVarName(varName);
+              node.args[0] = newName;
+              if (wasGenerated) {
+                generatedNames.add(node.args[0]);
+              }
+            }
           }
 
           return node;

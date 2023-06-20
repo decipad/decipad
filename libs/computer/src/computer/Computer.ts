@@ -670,6 +670,7 @@ export class Computer {
   public async computeRequest(
     req: ComputeRequestWithExternalData
   ): Promise<NotebookResults | null> {
+    console.log('computeRequest', req);
     return this.enqueueComputation(async () => {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
