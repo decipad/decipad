@@ -1,10 +1,10 @@
 import { GraphqlContext, Workspace } from '@decipad/backendtypes';
 import {
   findSubscriptionByWorkspaceId,
-  getSubscriptionMembersCount,
   getWorkspaceSubscription,
   updateStripeIfNeeded,
 } from './subscription.helpers';
+import { getWorkspaceMembersCount } from '../workspaces/workspace.helpers';
 
 export default {
   Workspace: {
@@ -21,7 +21,7 @@ export default {
     syncWorkspaceSeats: async (_: unknown, args: { id: string }) => {
       const workspaceId = args.id;
       const sub = await findSubscriptionByWorkspaceId(workspaceId);
-      const newQuantity = await getSubscriptionMembersCount(workspaceId);
+      const newQuantity = await getWorkspaceMembersCount(workspaceId);
 
       await updateStripeIfNeeded(sub.id, newQuantity);
       return sub;

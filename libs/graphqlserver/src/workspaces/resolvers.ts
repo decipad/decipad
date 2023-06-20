@@ -25,6 +25,7 @@ import { isAuthorized, loadUser, requireUser } from '../authorization';
 import by from '../../../graphqlresource/src/utils/by';
 import { workspaceResource } from './workspaceResource';
 import { withSubscriptionSideEffects } from './workspaceStripeEffects';
+import { getWorkspaceMembersCount } from './workspace.helpers';
 
 const workspaces = resource('workspace');
 
@@ -267,16 +268,7 @@ export default {
     },
 
     async membersCount(workspace: Workspace) {
-      const data = await tables();
-      const members = await data.workspaceroles.query({
-        IndexName: 'byWorkspaceId',
-        KeyConditionExpression: 'workspace_id = :workspace_id',
-        ExpressionAttributeValues: {
-          ':workspace_id': workspace.id,
-        },
-      });
-
-      return members.Count;
+      return getWorkspaceMembersCount(workspace.id);
     },
 
     async myPermissionType(
