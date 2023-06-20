@@ -112,7 +112,7 @@ describe('can provide information for rendering matrices', () => {
         },
         Object {
           "dimensionLength": 3,
-          "indexedBy": "Table",
+          "indexedBy": "exprRef_block_0",
           "labels": Array [
             "10",
             "20",
@@ -189,7 +189,7 @@ it('can provide dimension information for rendering product of 2 tables', async 
     Array [
       Object {
         "dimensionLength": 3,
-        "indexedBy": "Table1",
+        "indexedBy": "exprRef_block_0",
         "labels": Array [
           "a",
           "b",
@@ -198,7 +198,7 @@ it('can provide dimension information for rendering product of 2 tables', async 
       },
       Object {
         "dimensionLength": 3,
-        "indexedBy": "Table2",
+        "indexedBy": "exprRef_block_1",
         "labels": Array [
           "d",
           "e",

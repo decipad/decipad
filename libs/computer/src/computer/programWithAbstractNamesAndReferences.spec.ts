@@ -5,7 +5,7 @@ describe('programWithAbstractNamesAndReferences', () => {
   it('turns non-assignment into exprref assignment', () => {
     expect(
       prettyPrintProgram(
-        programWithAbstractNamesAndReferences(getIdentifiedBlocks('1'))
+        programWithAbstractNamesAndReferences(getIdentifiedBlocks('1'))[0]
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -25,7 +25,7 @@ describe('programWithAbstractNamesAndReferences', () => {
   it('turns simple assignment into exprref assignment', () => {
     expect(
       prettyPrintProgram(
-        programWithAbstractNamesAndReferences(getIdentifiedBlocks('A = 1'))
+        programWithAbstractNamesAndReferences(getIdentifiedBlocks('A = 1'))[0]
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -47,7 +47,7 @@ describe('programWithAbstractNamesAndReferences', () => {
       prettyPrintProgram(
         programWithAbstractNamesAndReferences(
           getIdentifiedBlocks('A = 1', 'B = A + 2')
-        )
+        )[0]
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -76,7 +76,7 @@ describe('programWithAbstractNamesAndReferences', () => {
   it('turns table assignment into exprref assignment', () => {
     expect(
       prettyPrintProgram(
-        programWithAbstractNamesAndReferences(getIdentifiedBlocks('A = {}'))
+        programWithAbstractNamesAndReferences(getIdentifiedBlocks('A = {}'))[0]
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -96,7 +96,7 @@ describe('programWithAbstractNamesAndReferences', () => {
       prettyPrintProgram(
         programWithAbstractNamesAndReferences(
           getIdentifiedBlocks('T = {}', 'T.A = 3')
-        )
+        )[0]
       )
     ).toMatchInlineSnapshot(`
       Array [
@@ -126,7 +126,7 @@ describe('programWithAbstractNamesAndReferences', () => {
       prettyPrintProgram(
         programWithAbstractNamesAndReferences(
           getIdentifiedBlocks('T = {}', 'T.A = 3', 'T.A')
-        )
+        )[0]
       )
     ).toMatchInlineSnapshot(`
       Array [

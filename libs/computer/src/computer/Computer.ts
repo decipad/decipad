@@ -29,6 +29,7 @@ import {
   identity,
   zip,
   dequal,
+  invertMap,
 } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -78,6 +79,7 @@ import { isColumn } from '../utils/isColumn';
 import { ResultStreams } from '../resultStreams';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { programWithAbstractNamesAndReferences } from './programWithAbstractNamesAndReferences';
+import { statementWithAbstractRefs } from './statementWithAbstractRefs';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -94,6 +96,8 @@ export class Computer {
     Map<string, [id: string, injectedResult: Result.Result][]>
   >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
+  private latestVarNameToBlockMap = new Map<string, string>();
+  private latestBlockMapToVarName = new Map<string, string>();
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -170,10 +174,8 @@ export class Computer {
     return this.latestProgram.find((p) => {
       if (varName === getExprRef(p.id)) {
         return true;
-      } else if (p.type === 'identified-block' && p.block.args.length > 0) {
-        return getDefinedSymbol(p.block.args[0]) === mainIdentifier;
       } else {
-        return false;
+        return p.definesVariable === mainIdentifier;
       }
     })?.id;
   }
@@ -232,17 +234,7 @@ export class Computer {
 
   getSymbolDefinedInBlock(blockId: string): string | undefined {
     const parsed = this.latestProgram.find((p) => p.id === blockId);
-    if (parsed && parsed.type === 'identified-block') {
-      const firstNode = parsed.block.args[0];
-      if (firstNode) {
-        const symbol = getDefinedSymbol(firstNode);
-        if (symbol) {
-          if (!this.automaticallyGeneratedNames.has(symbol)) {
-            return symbol;
-          }
-        }
-      }
-    } else if (parsed?.type === 'identified-error') {
+    if (parsed && parsed.definesVariable) {
       return parsed.definesVariable;
     }
     return undefined;
@@ -594,8 +586,12 @@ export class Computer {
     });
   }
 
-  async expressionResult(expression: AST.Expression): Promise<Result.Result> {
+  async expressionResult(_expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
+      const expression = statementWithAbstractRefs(
+        _expression,
+        this.latestVarNameToBlockMap
+      );
       const start = Date.now();
       const type = await inferExpression(
         this.computationRealm.inferContext,
@@ -649,13 +645,10 @@ export class Computer {
     program,
     externalData,
   }: ComputeRequestWithExternalData) {
+    const [newProgram, varNameToBlockMap] =
+      programWithAbstractNamesAndReferences(flattenTableDeclarations(program));
     const newParse = topologicalSort(
-      updateChangedProgramBlocks(
-        programWithAbstractNamesAndReferences(
-          flattenTableDeclarations(program)
-        ),
-        this.latestProgram
-      )
+      updateChangedProgramBlocks(newProgram, this.latestProgram)
     );
 
     const newExternalData = anyMappingToMap(externalData ?? new Map());
@@ -670,6 +663,8 @@ export class Computer {
     this.computationRealm.setExternalData(newExternalData);
     this.latestExternalData = newExternalData;
     this.latestProgram = newParse;
+    this.latestVarNameToBlockMap = varNameToBlockMap;
+    this.latestBlockMapToVarName = invertMap(varNameToBlockMap);
 
     return newParse;
   }

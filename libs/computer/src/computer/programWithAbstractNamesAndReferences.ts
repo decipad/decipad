@@ -1,4 +1,4 @@
-import { AST, isAssignment, walkAst } from '@decipad/language';
+import { AST, isAssignment } from '@decipad/language';
 import {
   getExprRef,
   type IdentifiedBlock,
@@ -6,6 +6,7 @@ import {
   type ProgramBlock,
 } from '..';
 import { getIdentifierString } from '../utils';
+import { statementWithAbstractRefs } from './statementWithAbstractRefs';
 
 const getDefinedName = (statement: AST.GenericAssignment): string => {
   if (statement.type === 'table-column-assign') {
@@ -66,28 +67,12 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     }
     varNameToBlockMap.set(definesExprRef, block.id);
 
-    walkAst(statement, (node) => {
-      switch (node.type) {
-        case 'ref':
-          maybeReplaceIdentifier(node);
-          break;
-        case 'property-access': {
-          const [expr, colRef] = node.args;
-          if (expr.type === 'ref') {
-            const colFullRef = [expr, colRef]
-              .map(getIdentifierString)
-              .join('.');
-            const colBlock = varNameToBlockMap.get(colFullRef);
-            if (colBlock) {
-              Object.assign(node, {
-                type: 'ref',
-                args: [getExprRef(colBlock)],
-              });
-            }
-          }
-        }
-      }
-    });
+    // TODO: copy and change instead of AST mutation
+    statementWithAbstractRefs(
+      statement,
+      varNameToBlockMap,
+      maybeReplaceIdentifier
+    );
     return block;
   };
 };
@@ -105,9 +90,14 @@ const blockWithAbstractNamesAndReferences = (
   };
 };
 
+export type VarNameToBlockMap = Map<string, string>;
+
 export const programWithAbstractNamesAndReferences = (
   program: Program
-): Program => {
+): [Program, VarNameToBlockMap] => {
   const varNameToBlockMap = new Map<string, string>();
-  return program.map(blockWithAbstractNamesAndReferences(varNameToBlockMap));
+  return [
+    program.map(blockWithAbstractNamesAndReferences(varNameToBlockMap)),
+    varNameToBlockMap,
+  ];
 };

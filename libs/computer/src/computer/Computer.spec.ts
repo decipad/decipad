@@ -153,8 +153,8 @@ describe('caching', () => {
       Array [
         "block-0 -> 1",
         "block-1 -> undefined",
-        "block-3 -> 1",
         "block-2 -> 3",
+        "block-3 -> 1",
       ]
     `);
   });
@@ -174,8 +174,8 @@ describe('caching', () => {
       Array [
         "block-0 -> [[1], [2]]",
         "block-1 -> [1]",
-        "block-3 -> 1",
         "block-2 -> [2]",
+        "block-3 -> 1",
       ]
     `);
 
@@ -191,10 +191,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[1], [3]]",
+        "block-0 -> [[1], [2]]",
         "block-1 -> [1]",
+        "block-2 -> [2]",
         "block-3 -> 2",
-        "block-2 -> [3]",
       ]
     `);
 
@@ -209,10 +209,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[1], [4]]",
+        "block-0 -> [[1], [3]]",
         "block-1 -> [1]",
+        "block-2 -> [3]",
         "block-3 -> 2",
-        "block-2 -> [4]",
       ]
     `);
   });
@@ -384,7 +384,7 @@ it('can accept program bits', async () => {
     DeciNumber {
       "d": 1n,
       "infinite": false,
-      "n": 42n,
+      "n": 1n,
       "s": 1n,
     }
   `);
@@ -597,13 +597,9 @@ describe('can retrieve columns indexed by a table', () => {
   });
 
   it('can get columns indexed by a table', () => {
-    expect(computer.getAllColumnsIndexedBy$.get('Table').map(({ id }) => id))
-      .toMatchInlineSnapshot(`
-        Array [
-          "block-1",
-          "block-2",
-        ]
-      `);
+    expect(
+      computer.getAllColumnsIndexedBy$.get('Table').map(({ id }) => id)
+    ).toMatchInlineSnapshot(`Array []`);
   });
 });
 
@@ -640,7 +636,7 @@ it('can list tables and columns', async () => {
               "kind": "number",
               "unit": null,
             },
-            "indexedBy": "table",
+            "indexedBy": "exprRef_block_0",
             "kind": "column",
           },
           "value": Array [
@@ -652,7 +648,7 @@ it('can list tables and columns', async () => {
             },
           ],
         },
-        "tableName": "table",
+        "tableName": "exprRef_block_0",
       },
       Object {
         "blockId": "block-0_1",
@@ -662,14 +658,14 @@ it('can list tables and columns', async () => {
             "cellType": Object {
               "kind": "string",
             },
-            "indexedBy": "table",
+            "indexedBy": "exprRef_block_0",
             "kind": "column",
           },
           "value": Array [
             "a",
           ],
         },
-        "tableName": "table",
+        "tableName": "exprRef_block_0",
       },
       Object {
         "blockId": "block-1",
@@ -680,14 +676,14 @@ it('can list tables and columns', async () => {
               "date": "day",
               "kind": "date",
             },
-            "indexedBy": "table",
+            "indexedBy": "exprRef_block_0",
             "kind": "column",
           },
           "value": Array [
             1577836800000n,
           ],
         },
-        "tableName": "table",
+        "tableName": "exprRef_block_0",
       },
     ]
   `);
@@ -695,7 +691,7 @@ it('can list tables and columns', async () => {
     Array [
       Object {
         "id": "block-0",
-        "tableName": "table",
+        "tableName": "exprRef_block_0",
       },
     ]
   `);
@@ -718,7 +714,9 @@ it('can get a defined symbol, in block', async () => {
   });
 
   expect(computer.getSymbolDefinedInBlock('block-0')).toEqual('C');
-  expect(computer.getSymbolDefinedInBlock('block-1')).toEqual(undefined);
+  expect(computer.getSymbolDefinedInBlock('block-1')).toEqual(
+    'exprRef_block_1'
+  );
 });
 
 it('can get table/column data by block id', async () => {

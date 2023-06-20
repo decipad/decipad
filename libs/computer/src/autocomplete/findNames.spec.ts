@@ -25,21 +25,29 @@ it('finds names', async () => {
   ]).toMatchInlineSnapshot(`
     Array [
       Object {
+        "blockId": "block-0",
+        "kind": "variable",
+        "name": "exprRef_block_0",
+        "type": Object {
+          "kind": "string",
+        },
+      },
+      Object {
         "blockId": "block-1",
         "kind": "variable",
-        "name": "Table1",
+        "name": "exprRef_block_1",
         "type": Object {
           "columnNames": Array [],
           "columnTypes": Array [],
           "delegatesIndexTo": undefined,
-          "indexName": "Table1",
+          "indexName": "exprRef_block_1",
           "kind": "table",
         },
       },
       Object {
         "blockId": "block-1",
         "columnId": "block-1_0",
-        "inTable": "Table1",
+        "inTable": "exprRef_block_1",
         "isLocal": true,
         "kind": "column",
         "name": "Hello",
@@ -47,14 +55,14 @@ it('finds names', async () => {
           "cellType": Object {
             "kind": "string",
           },
-          "indexedBy": "Table1",
+          "indexedBy": "exprRef_block_1",
           "kind": "column",
         },
       },
       Object {
         "blockId": "block-1",
         "columnId": "block-2",
-        "inTable": "Table1",
+        "inTable": "exprRef_block_1",
         "isLocal": true,
         "kind": "column",
         "name": "Column2",
@@ -63,19 +71,19 @@ it('finds names', async () => {
             "kind": "number",
             "unit": null,
           },
-          "indexedBy": "Table1",
+          "indexedBy": "exprRef_block_1",
           "kind": "column",
         },
       },
       Object {
         "blockId": "block-4",
         "kind": "function",
-        "name": "f",
+        "name": "exprRef_block_4",
         "type": Object {
           "argCount": 1,
           "ast": null,
           "kind": "function",
-          "name": "f",
+          "name": "exprRef_block_4",
         },
       },
     ]
@@ -106,19 +114,19 @@ it('places local vars first', async () => {
       Object {
         "blockId": "block-0",
         "kind": "variable",
-        "name": "Table1",
+        "name": "exprRef_block_0",
         "type": Object {
           "columnNames": Array [],
           "columnTypes": Array [],
           "delegatesIndexTo": undefined,
-          "indexName": "Table1",
+          "indexName": "exprRef_block_0",
           "kind": "table",
         },
       },
       Object {
         "blockId": "block-2",
         "kind": "variable",
-        "name": "SomeVar",
+        "name": "exprRef_block_2",
         "type": Object {
           "kind": "number",
           "unit": null,
@@ -127,7 +135,7 @@ it('places local vars first', async () => {
       Object {
         "blockId": "block-0",
         "columnId": "block-3",
-        "inTable": "Table1",
+        "inTable": "exprRef_block_0",
         "isLocal": true,
         "kind": "column",
         "name": "Column2",
@@ -136,7 +144,7 @@ it('places local vars first', async () => {
             "kind": "number",
             "unit": null,
           },
-          "indexedBy": "Table1",
+          "indexedBy": "exprRef_block_0",
           "kind": "column",
         },
       },
