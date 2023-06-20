@@ -109,7 +109,7 @@ describe('programWithAbstractNamesAndReferences', () => {
         },
         Object {
           "block": "(block
-        (table-column-assign (tablepartialdef exprRef_block_0) (coldef exprRef_block_1) 3))",
+        (table-column-assign (tablepartialdef exprRef_block_0) (coldef A) 3))",
           "definesTableColumn": Array [
             "T",
             "A",
@@ -139,7 +139,7 @@ describe('programWithAbstractNamesAndReferences', () => {
         },
         Object {
           "block": "(block
-        (table-column-assign (tablepartialdef exprRef_block_0) (coldef exprRef_block_1) 3))",
+        (table-column-assign (tablepartialdef exprRef_block_0) (coldef A) 3))",
           "definesTableColumn": Array [
             "T",
             "A",

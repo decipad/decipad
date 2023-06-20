@@ -41,9 +41,6 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       const definesName = getDefinedName(statement);
       varNameToBlockMap.set(definesName, block.id);
       maybeReplaceIdentifier(statement.args[0]);
-      if (statement.type === 'table-column-assign') {
-        statement.args[1].args[0] = definesExprRef;
-      }
     } else if (statement.type !== 'categories') {
       // turn into assignment
       block.block.args[0] = {
@@ -64,7 +61,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     if (statement.type === 'table-column-assign' && !block.definesTableColumn) {
       block.definesTableColumn = [
         getIdentifierString(statement.args[0]),
-        definesExprRef,
+        getIdentifierString(statement.args[1]),
       ];
     }
     varNameToBlockMap.set(definesExprRef, block.id);

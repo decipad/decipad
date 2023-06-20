@@ -649,31 +649,29 @@ export class Computer {
     program,
     externalData,
   }: ComputeRequestWithExternalData) {
-    const programWithFlattenedTables = flattenTableDeclarations(program);
-    const programWithAbstractNames = programWithAbstractNamesAndReferences(
-      programWithFlattenedTables
+    const newParse = topologicalSort(
+      updateChangedProgramBlocks(
+        programWithAbstractNamesAndReferences(
+          flattenTableDeclarations(program)
+        ),
+        this.latestProgram
+      )
     );
-
-    const newParse = updateChangedProgramBlocks(
-      programWithAbstractNames,
-      this.latestProgram
-    );
-    const sortedParse = topologicalSort(newParse);
 
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
       oldBlocks: getGoodBlocks(this.latestProgram),
-      newBlocks: getGoodBlocks(sortedParse),
+      newBlocks: getGoodBlocks(newParse),
       oldExternalData: this.latestExternalData,
       newExternalData,
     });
 
     this.computationRealm.setExternalData(newExternalData);
     this.latestExternalData = newExternalData;
-    this.latestProgram = sortedParse;
+    this.latestProgram = newParse;
 
-    return sortedParse;
+    return newParse;
   }
 
   public async computeRequest(

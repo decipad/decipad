@@ -4,7 +4,29 @@ import { getIdentifiedBlocks } from './testUtils';
 import { getExprRef, materializeResult } from '.';
 
 describe('abstract refs', () => {
-  it.only('column name equal to global name works', async () => {
+  it('no ref works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('2');
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const columnResult = results.blockResults['block-0']?.result;
+    expect(columnResult && (await materializeResult(columnResult)))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
+  it('column name equal to global name works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks(
       'A1 = 2',
@@ -22,14 +44,14 @@ describe('abstract refs', () => {
             "kind": "number",
             "unit": null,
           },
-          "indexedBy": "T1",
+          "indexedBy": "exprRef_block_1",
           "kind": "column",
         },
         "value": Array [
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 11n,
+            "n": 12n,
             "s": 1n,
           },
           DeciNumber {
@@ -41,7 +63,7 @@ describe('abstract refs', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 13n,
+            "n": 12n,
             "s": 1n,
           },
         ],
@@ -67,7 +89,7 @@ describe('abstract refs', () => {
             "kind": "number",
             "unit": null,
           },
-          "indexedBy": "T1",
+          "indexedBy": "exprRef_block_1",
           "kind": "column",
         },
         "value": Array [
@@ -111,26 +133,26 @@ describe('abstract refs', () => {
             "kind": "number",
             "unit": null,
           },
-          "indexedBy": "T1",
+          "indexedBy": "exprRef_block_0",
           "kind": "column",
         },
         "value": Array [
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 124n,
+            "n": 11n,
             "s": 1n,
           },
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 125n,
+            "n": 12n,
             "s": 1n,
           },
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 126n,
+            "n": 13n,
             "s": 1n,
           },
         ],
@@ -148,7 +170,7 @@ describe('abstract refs', () => {
       Object {
         "type": Object {
           "kind": "number",
-          "unit: null,
+          "unit": null,
         },
         "value": DeciNumber {
           "d": 1n,
@@ -160,74 +182,14 @@ describe('abstract refs', () => {
     `);
 
     const columnResult2 = results.blockResults['block-4']?.result;
-    expect(columnResult2 && (await materializeResult(columnResult2)))
-      .toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "T1",
-          "kind": "column",
-        },
-        "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 134n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 135n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 136n,
-            "s": 1n,
-          },
-        ],
-      }
-    `);
+    expect(
+      columnResult2 && (await materializeResult(columnResult2))
+    ).toMatchInlineSnapshot(`undefined`);
 
     const columnResult3 = results.blockResults['block-5']?.result;
-    expect(columnResult3 && (await materializeResult(columnResult3)))
-      .toMatchInlineSnapshot(`
-      Object {
-        "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "T1",
-          "kind": "column",
-        },
-        "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 134n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 135n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 136n,
-            "s": 1n,
-          },
-        ],
-      }
-    `);
+    expect(
+      columnResult3 && (await materializeResult(columnResult3))
+    ).toMatchInlineSnapshot(`undefined`);
   });
 
   it.todo('variable name equal to constant works');

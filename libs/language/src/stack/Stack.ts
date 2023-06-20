@@ -184,7 +184,9 @@ export class Stack<T> {
 
     if (id && this.isInGlobalScope && !this.temporaryScopes.length) {
       // Only set the ID if we're not in a global scope
-      this.idMap.set(id, [ns, name]);
+      if (ns || name !== id) {
+        this.idMap.set(id, [ns, name]);
+      }
     }
 
     const map = this.getAssignmentScope(varGroup);
