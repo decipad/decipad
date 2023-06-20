@@ -67,9 +67,16 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await clickCell(page, 2);
     await clickCell(page, 1);
     await page.getByText('13.').hover();
+    // RGB 600, tooltips are too flaky to be tested
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.chartsDelay);
-    await expect(page.getByText('Cannot parse')).toBeVisible();
+    const color = await page
+      .getByText('13.')
+      .first()
+      .evaluate((element) =>
+        window.getComputedStyle(element).getPropertyValue('color')
+      );
+    await expect(color).toBe('rgb(192, 55, 55)');
   });
 
   test('Checks other cells', async () => {
@@ -88,8 +95,15 @@ test.describe('Make sure deleting decimals does not break parsing', () => {
     await page.keyboard.press('ArrowRight');
     await page.keyboard.type('25');
     await page.getByText('13.25').hover();
+    // RGB 600, tooltips are too flaky to be tested
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await expect(page.getByText('Cannot parse')).toBeHidden();
+    await page.waitForTimeout(Timeouts.chartsDelay);
+    const color = await page
+      .getByText('13.25')
+      .first()
+      .evaluate((element) =>
+        window.getComputedStyle(element).getPropertyValue('color')
+      );
+    await expect(color).not.toBe('rgb(192, 55, 55)');
   });
 });
