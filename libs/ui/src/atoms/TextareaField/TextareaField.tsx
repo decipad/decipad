@@ -5,12 +5,6 @@ import { nanoid } from 'nanoid';
 import { cssVar, p14Regular, setCssVar } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
-const containerStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-});
-
 const inputStyles = css({
   padding: '12px',
 
@@ -57,6 +51,15 @@ export const TextareaField = ({
   onKeyDown = noop,
   styles,
 }: TextareaFieldProps): ReturnType<FC> => {
+  const containerStyles = css([
+    css({
+      display: 'flex',
+      flexDirection: 'column',
+      width: '100%',
+    }),
+    styles,
+  ]);
+
   const id = `input-${useState(nanoid)[0]}`;
   const labelEl = label ? (
     <label htmlFor={id} css={inputLabel}>
@@ -81,7 +84,7 @@ export const TextareaField = ({
   );
 
   return (
-    <div css={css([containerStyles, styles])}>
+    <div css={containerStyles}>
       {labelEl}
       {inputEl}
     </div>

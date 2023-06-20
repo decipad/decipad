@@ -14,6 +14,7 @@ import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useContext, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
 import {
   ArrowDiagonalTopRight,
@@ -27,7 +28,6 @@ import { Tabs } from '../../molecules/Tabs/Tabs';
 import { cssVar, p13Medium, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { useNavigate } from 'react-router-dom';
 
 type Stages =
   | 'pick-integration'
