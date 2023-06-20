@@ -7,6 +7,7 @@ import {
   getPadList,
   navigateToWorkspacePage,
 } from '../utils/page/Workspace';
+import { Timeouts } from '../utils/src';
 
 test.describe('Duplicating a notebook', () => {
   test.describe.configure({ mode: 'serial' });
@@ -28,6 +29,8 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Makes up a notebook', async () => {
+    await page.getByTestId('notebook-title').first().fill('pad title here');
+
     await page
       .getByTestId('paragraph-content')
       .last()
@@ -42,6 +45,8 @@ test.describe('Duplicating a notebook', () => {
       .getByTestId('paragraph-content')
       .last()
       .fill('this is the third paragraph');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.syncDelay * 2);
   });
 
   test('Can reload', async () => {
@@ -52,9 +57,10 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Check if notebook has 4 paragraphs', async () => {
-    await page.waitForSelector('text=My notebook titlepad title here');
-
-    await page.click('text=My notebook titlepad title here');
+    await page.waitForSelector('text=pad title here');
+    await page.click('text=pad title here');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.redirectDelay);
     await expect(
       page.locator('text=this is the third paragraph')
     ).toBeVisible();
@@ -65,12 +71,9 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Notebook is listed', async () => {
-    await page.waitForSelector('text=My notebook titlepad title here');
+    await page.waitForSelector('text=pad title here');
     const pads = await getPadList(page);
-    padToCopyIndex = pads.findIndex(
-      (pad) => pad.name === 'My notebook titlepad title here'
-    );
-
+    padToCopyIndex = pads.findIndex((pad) => pad.name === 'pad title here');
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
   });
 
@@ -78,12 +81,10 @@ test.describe('Duplicating a notebook', () => {
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
     await duplicatePad(page, padToCopyIndex);
 
-    await page.waitForSelector('text=Copy of My notebook titlepad title here');
+    await page.waitForSelector('text=Copy of pad title here');
     const pads = await getPadList(page);
     padCopyIndex = pads.findIndex(
-      (pad) =>
-        pad.name.toLocaleLowerCase() ===
-        'copy of my notebook titlepad title here'
+      (pad) => pad.name.toLocaleLowerCase() === 'copy of pad title here'
     );
 
     expect(padCopyIndex).toBeGreaterThanOrEqual(0);
@@ -92,9 +93,9 @@ test.describe('Duplicating a notebook', () => {
     await expect(
       page
         .getByRole('heading', {
-          name: 'Copy of My notebook titlepad title here',
+          name: 'Copy of pad title here',
         })
-        .getByText('Copy of My notebook titlepad title here')
+        .getByText('Copy of pad title here')
     ).toBeVisible();
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
       4
@@ -103,10 +104,10 @@ test.describe('Duplicating a notebook', () => {
   });
 
   test('Notebook is listed again', async () => {
-    await page.waitForSelector('text=My notebook titlepad title here');
+    await page.waitForSelector('text=pad title here');
     const pads = await getPadList(page);
     padToCopyIndex = pads.findIndex(
-      (pad) => pad.name === 'Copy of My notebook titlepad title here'
+      (pad) => pad.name === 'Copy of pad title here'
     );
 
     expect(padToCopyIndex).toBeGreaterThanOrEqual(0);
@@ -120,7 +121,7 @@ test.describe('Duplicating a notebook', () => {
         {
           children: [
             {
-              text: 'Copy of My notebook titlepad title here',
+              text: 'Copy of pad title here',
             },
           ],
           type: 'h1',
