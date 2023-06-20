@@ -20,6 +20,7 @@ import type { IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { createComputerStats } from './computerStats';
+import { VarNameToBlockMap } from './types';
 
 export type CacheContents = {
   result: IdentifiedResult;
@@ -68,17 +69,20 @@ export class ComputationRealm {
   }
 
   /** Retrieve labels (first column) for each table, indexed by table name. */
-  async getIndexLabels(): Promise<Map<string, string[]>> {
+  async getIndexLabels(
+    varNameToBlockMap: VarNameToBlockMap = new Map()
+  ): Promise<Map<string, string[]>> {
     const labels = new Map();
 
     const addLabels = async (
-      name: string,
+      _name: string,
       column?: ColumnLikeValue,
       cellType?: Type
     ) => {
       if (!column || !cellType) {
         return;
       }
+      const name = varNameToBlockMap.get(_name)?.definesVariable ?? _name;
 
       const data = getResultGenerator(await column.getData());
 

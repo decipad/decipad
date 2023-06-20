@@ -341,7 +341,9 @@ export class Computer {
     this.getNamesDefined(inBlockId)
   );
 
-  getFunctionDefinition(funcName: string): AST.FunctionDefinition | undefined {
+  getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
+    const funcName =
+      this.latestVarNameToBlockMap.get(_funcName)?.definesVariable ?? _funcName;
     return this.computationRealm.inferContext.functionDefinitions.get(funcName);
   }
 
@@ -697,7 +699,9 @@ export class Computer {
           blockResults: Object.fromEntries(
             updates.map((result) => [result.id, result])
           ),
-          indexLabels: await this.computationRealm.getIndexLabels(),
+          indexLabels: await this.computationRealm.getIndexLabels(
+            this.latestVarNameToBlockMap
+          ),
         };
       } catch (error) {
         console.error(error);

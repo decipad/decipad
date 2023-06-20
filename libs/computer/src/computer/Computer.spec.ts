@@ -153,8 +153,8 @@ describe('caching', () => {
       Array [
         "block-0 -> 1",
         "block-1 -> undefined",
-        "block-2 -> 3",
         "block-3 -> 1",
+        "block-2 -> 3",
       ]
     `);
   });
@@ -174,8 +174,8 @@ describe('caching', () => {
       Array [
         "block-0 -> [[1], [2]]",
         "block-1 -> [1]",
-        "block-2 -> [2]",
         "block-3 -> 1",
+        "block-2 -> [2]",
       ]
     `);
 
@@ -191,10 +191,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[1], [2]]",
+        "block-0 -> [[1], [3]]",
         "block-1 -> [1]",
-        "block-2 -> [2]",
         "block-3 -> 2",
+        "block-2 -> [3]",
       ]
     `);
 
@@ -209,10 +209,10 @@ describe('caching', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[1], [3]]",
+        "block-0 -> [[1], [4]]",
         "block-1 -> [1]",
-        "block-2 -> [3]",
         "block-3 -> 2",
+        "block-2 -> [4]",
       ]
     `);
   });
@@ -226,8 +226,8 @@ describe('expr refs', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
+        "block-0 -> 1",
         "block-1 -> 2",
-        "block-0 -> 2",
       ]
     `);
   });
@@ -384,7 +384,7 @@ it('can accept program bits', async () => {
     DeciNumber {
       "d": 1n,
       "infinite": false,
-      "n": 1n,
+      "n": 42n,
       "s": 1n,
     }
   `);
