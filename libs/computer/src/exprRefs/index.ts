@@ -1,5 +1,3 @@
-export { replaceExprRefsWithPrettyRefs as makeNamesFromIds } from './makeNamesFromIds';
-
 export const getExprRef = (blockId: string): string => {
   // simplify the block ID to a valid identifier
   return `exprRef_${blockId.replace(/[^a-zA-Z0-9]/g, '_')}`;

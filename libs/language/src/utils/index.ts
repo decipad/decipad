@@ -303,7 +303,7 @@ const assignmentTypesSet = new Set([
   'table-column-assign',
 ]);
 
-export const isAssignment = (value: unknown): value is AST.GenericAssignment =>
+export const isAssignment = (value: AST.Node): value is AST.GenericAssignment =>
   isNode(value) && assignmentTypesSet.has(value.type);
 
 /** complete list of identifiers. It's a record so that TS will assert that all identifiers are covered. */
