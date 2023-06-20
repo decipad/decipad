@@ -107,7 +107,7 @@ yPercent: 82,
 widthPercent: 18,
 heightPercent: 15,
 value: "2",
-description: `Once you are in the new notebook, click on <b>Clear All</b> at the bottom right corner to begin with an <b>empty notebook.</b>`,
+description: `Once you are in the new notebook, click on <code>Clear All</code> at the bottom right corner to begin with an <b>empty notebook.</b>`,
 },
 ]}
 />
