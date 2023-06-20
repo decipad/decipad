@@ -337,6 +337,23 @@ description: `<b>Delete a block</b>`,
 ]}
 />
 
+## Upload Files
+
+<ImageAnnotation
+noImage
+alt="Custom Formula Example"
+steps={[
+{
+value: "1",
+description: `<b>Upload .CSV files</b>: Drag and drop your .CSV files directly into a notebook or use the slash command "/csv" on an empty paragraph.`,
+},
+{
+value: "2",
+description: `<b>Upload images</b>: Add visual elements and context to your notebooks by dragging and dropping image files or using the slash command "/image" on an empty paragraph.`,
+}
+]}
+/>
+
 <!--
 
 
