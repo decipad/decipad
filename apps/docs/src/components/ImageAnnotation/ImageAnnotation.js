@@ -292,7 +292,7 @@ const ImageAnnotation = ({
 
   return (
     <div style={{ marginBottom: '38px' }}>
-      {!noImage ? (
+      {!noImage && (
         <div
           style={{
             position: 'relative',
@@ -353,8 +353,6 @@ const ImageAnnotation = ({
             );
           })}
         </div>
-      ) : (
-        <br />
       )}
       {caption && <p dangerouslySetInnerHTML={{ __html: caption }} />}
       <DescriptionList
