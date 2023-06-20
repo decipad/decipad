@@ -23,7 +23,7 @@ export default {
       const newQuantity = await getSubscriptionMembersCount(sub.id);
 
       await updateStripeIfNeeded(sub.id, newQuantity);
-      return { id: args.id };
+      return sub;
     },
   },
 };
