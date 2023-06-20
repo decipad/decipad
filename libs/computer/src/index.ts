@@ -78,6 +78,6 @@ export * from './computer';
 export * from './reporting';
 
 export { getExprRef } from './exprRefs';
-export type { IdentifiedBlock, BlocksInUseInformation } from './types';
+export type { IdentifiedBlock, BlockDependents } from './types';
 
 export * from './result';

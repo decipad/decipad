@@ -29,7 +29,6 @@ import {
   identity,
   zip,
   dequal,
-  invertMap,
 } from '@decipad/utils';
 import { fnQueue } from '@decipad/fnqueue';
 import { BehaviorSubject, Subject } from 'rxjs';
@@ -96,8 +95,8 @@ export class Computer {
     Map<string, [id: string, injectedResult: Result.Result][]>
   >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
-  private latestVarNameToBlockMap = new Map<string, string>();
-  private latestBlockMapToVarName = new Map<string, string>();
+  public latestVarNameToBlockMap = new Map<string, string>();
+  public latestBlockDependents = new Map<string, string[]>();
 
   // streams
   private readonly computeRequests = new Subject<ComputeRequest>();
@@ -588,7 +587,7 @@ export class Computer {
 
   async expressionResult(_expression: AST.Expression): Promise<Result.Result> {
     return this.enqueueComputation(async (): Promise<Result.Result> => {
-      const expression = statementWithAbstractRefs(
+      const [expression] = statementWithAbstractRefs(
         _expression,
         this.latestVarNameToBlockMap
       );
@@ -645,12 +644,14 @@ export class Computer {
     program,
     externalData,
   }: ComputeRequestWithExternalData) {
-    const [newProgram, varNameToBlockMap] =
-      programWithAbstractNamesAndReferences(flattenTableDeclarations(program));
-    const newParse = topologicalSort(
-      updateChangedProgramBlocks(newProgram, this.latestProgram)
+    const {
+      program: newProgram,
+      varNameToBlockMap,
+      blockDependents,
+    } = programWithAbstractNamesAndReferences(
+      topologicalSort(flattenTableDeclarations(program))
     );
-
+    const newParse = updateChangedProgramBlocks(newProgram, this.latestProgram);
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
@@ -664,7 +665,7 @@ export class Computer {
     this.latestExternalData = newExternalData;
     this.latestProgram = newParse;
     this.latestVarNameToBlockMap = varNameToBlockMap;
-    this.latestBlockMapToVarName = invertMap(varNameToBlockMap);
+    this.latestBlockDependents = blockDependents;
 
     return newParse;
   }

@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { BlocksInUseInformation } from '@decipad/computer';
+import { BlockDependents } from '@decipad/computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
@@ -72,7 +72,7 @@ const plusStyle = css(handleButtonStyle, {
 interface BlockDragHandleProps {
   readonly children?: ReactNode;
   readonly menuOpen?: boolean;
-  readonly dependenciesForBlock?: BlocksInUseInformation[];
+  readonly dependenciesForBlock?: BlockDependents[];
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;

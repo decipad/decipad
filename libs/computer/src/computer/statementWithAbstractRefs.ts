@@ -16,11 +16,16 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
     }
     return false;
   }
-): T => {
-  // const stmt = cloneDeep(_stmt);
+): [T, string[]] => {
+  const blockDepencies: string[] = [];
   walkAst(stmt, (node) => {
     switch (node.type) {
       case 'ref':
+        const refName = getIdentifierString(node);
+        const definedInBlock = varNameToBlockMap.get(refName);
+        if (definedInBlock) {
+          blockDepencies.push(definedInBlock);
+        }
         maybeReplaceIdentifier(node);
         break;
       case 'property-access': {
@@ -33,11 +38,12 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
               type: 'ref',
               args: [getExprRef(colBlock)],
             });
+            blockDepencies.push(colBlock);
           }
         }
       }
     }
   });
 
-  return stmt;
+  return [stmt, blockDepencies];
 };

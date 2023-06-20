@@ -24,3 +24,7 @@ export interface DimensionExplanation {
   labels: readonly string[] | undefined;
   dimensionLength: number;
 }
+
+export type VarNameToBlockMap = Map<string, string>;
+
+export type BlockDependentsMap = Map<string, string[]>;

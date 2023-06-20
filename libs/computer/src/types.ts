@@ -57,9 +57,9 @@ export type Program = ProgramBlock[];
 export interface ComputeRequest {
   program: Program;
 }
-export interface BlocksInUseInformation {
+export interface BlockDependents {
   varName: string;
-  usedInBlockId: string[];
+  dependentBlockIds: string[];
   inBlockId?: string;
 }
 
