@@ -15,7 +15,9 @@ import {
   InputField,
   Spinner,
   TextareaField,
+  cssVar,
   grey200,
+  setCssVar,
   teal600,
 } from '@decipad/ui';
 import {
@@ -25,8 +27,8 @@ import {
 import { css } from '@emotion/react';
 
 const fieldsetStyles = css({
-  display: 'flex',
-  alignItems: 'end',
+  display: 'grid',
+  gridTemplateColumns: '1fr min-content',
   gridGap: 8,
   marginBottom: 20,
 });
@@ -34,8 +36,10 @@ const fieldsetStyles = css({
 const fetchButtonStyles = css({
   backgroundColor: teal600.rgb,
   whiteSpace: 'nowrap',
+  gridGap: 8,
   '&:disabled': {
     backgroundColor: grey200.rgb,
+    ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
   },
 });
 const textAreaStyles = css({
@@ -69,31 +73,51 @@ const AiPanel = ({
   onSubmit,
   generationRD,
 }: AiPanelProps) => {
-  const [fetchResStatus, setFetchResStatus] = useState<
-    'not asked' | 'loading' | 'error'
-  >('not asked');
+  const [res, setRes] = useState<RemoteData<string>>({
+    status: 'not asked',
+  });
 
   const fetchRes = useCallback(() => {
-    setFetchResStatus('loading');
+    setRes({ status: 'loading' });
 
     fetch(url)
       .then(async (res) => {
         let result = await res.text();
-        // Attempt to format JSON if possible
-        try {
-          const parsed = JSON.parse(result);
-          result = JSON.stringify(parsed, null, 2);
-        } catch (e) {}
-        setExampleRes(result);
-        setFetchResStatus('not asked');
+        setRes({ status: 'success', result });
       })
       .catch(() => {
-        setFetchResStatus('error');
+        setRes({
+          status: 'error',
+          error:
+            'Failed to fetch example response. Either retry or enter data manually below.',
+        });
       });
-  }, [url, setExampleRes, setFetchResStatus]);
+  }, [url, setExampleRes, setRes]);
 
-  const loading =
-    fetchResStatus === 'loading' || generationRD.status === 'loading';
+  useEffect(() => {
+    if (res.status === 'success') {
+      let { result } = res;
+      // Attempt to format JSON if possible
+      try {
+        result = JSON.stringify(JSON.parse(result), null, 2);
+      } catch (e) {}
+      setExampleRes(result);
+    }
+  }, [res]);
+
+  const loading = res.status === 'loading' || generationRD.status === 'loading';
+  const createCodeButton = (
+    <Button type="primary" styles={fetchButtonStyles} disabled={loading}>
+      {generationRD.status === 'loading' ? (
+        <>
+          <Spinner />
+          Generating
+        </>
+      ) : (
+        'Create Code'
+      )}
+    </Button>
+  );
 
   return (
     <>
@@ -109,13 +133,20 @@ const AiPanel = ({
           autoFocus
           type="url"
           small
+          error={res.status === 'error' ? res.error : undefined}
+          submitButton={
+            <Button
+              disabled={!url || loading}
+              type="primary"
+              styles={fetchButtonStyles}
+            >
+              Fetch Data
+            </Button>
+          }
           value={url}
           onChange={setUrl}
           disabled={loading}
         />
-        <Button disabled={!url} type="primary" styles={fetchButtonStyles}>
-          Fetch Data
-        </Button>
       </form>
       <TextareaField
         label="Example Response"
@@ -138,11 +169,11 @@ const AiPanel = ({
           value={prompt}
           onChange={setPrompt}
           disabled={loading}
+          submitButton={createCodeButton}
+          error={
+            generationRD.status === 'error' ? generationRD.error : undefined
+          }
         />
-
-        <Button type="primary" styles={fetchButtonStyles}>
-          {generationRD.status === 'loading' ? <Spinner /> : 'Create Code'}
-        </Button>
       </form>
     </>
   );
@@ -268,7 +299,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       }
       case 'success': {
         toggleShowAi(false);
-        setCode(rd.result.completion.replace(/\n  /g, '\n'));
+        setCode(rd.result?.completion?.replace(/\n  /g, '\n'));
       }
     }
   }, [rd]);
