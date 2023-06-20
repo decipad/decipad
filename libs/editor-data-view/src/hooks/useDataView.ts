@@ -77,9 +77,12 @@ export const useDataView = ({
           assertElementType(columnRow, ELEMENT_DATA_VIEW_TR);
           const columnHeaders = columnRow.children;
           const order = columnHeaders
-            .map((column) =>
+            .map((dataViewColumn) =>
               availableColumns.findIndex(
-                (c) => c.name === column.name || c.blockId === column.name
+                // label is used for newer data-views
+                (column) =>
+                  column.name === dataViewColumn.label ||
+                  column.blockId === dataViewColumn.name
               )
             )
             .filter(greaterOrEqualToZero);
