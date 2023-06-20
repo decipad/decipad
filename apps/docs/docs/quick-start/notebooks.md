@@ -9,6 +9,7 @@ Decipad Notebooks combine numbers and narrative to share insights on data.
 import YouTubePlayer from '@site/src/components/VideoCards/videos';
 import ImageAnnotation from '@site/src/components/ImageAnnotation/ImageAnnotation';
 import NewNotebook from './img/NewNotebook.png';
+import NewNotebook1 from './img/NewNotebook1.png';
 import AddBlocks from './img/AddBlocks.png';
 import BlockOptions from './img/BlockOptions.png';
 import MoveBlock from './img/MoveBlock.png';
@@ -92,19 +93,19 @@ firstSelectedByDefault
 steps={[
 {
 src: NewNotebook,
-xPercent: 80,
+xPercent: 83,
 yPercent: 1,
-widthPercent: 17,
+widthPercent: 14,
 heightPercent: 6.5,
 value: "1",
 description: `<b>To create a new notebook</b>, click <code>+ New Notebook</code> on the top right of your workspace.`,
 },
 {
-src: NewNotebook,
-xPercent: 80,
-yPercent: 1,
-widthPercent: 17,
-heightPercent: 6.5,
+src: NewNotebook1,
+xPercent: 78,
+yPercent: 82,
+widthPercent: 18,
+heightPercent: 15,
 value: "2",
 description: `Once you are in the new notebook, click on <b>Clear All</b> at the bottom right corner to begin with an <b>empty notebook.</b>`,
 },
