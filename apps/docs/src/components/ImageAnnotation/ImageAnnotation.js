@@ -225,15 +225,18 @@ const DescriptionList = ({
               >
                 <div
                   style={{
-                    minWidth: '24px',
-                    height: '24px',
+                    marginTop: '3px',
+                    minWidth: '20px',
+                    height: '20px',
                     borderRadius: '50%',
-                    backgroundColor: isHovered ? circleHoverColor : circleColor,
+                    backgroundColor: isHovered ? circleHoverColor : 'inherit',
+                    border: `1.2px solid ${
+                      isHovered ? circleHoverColor : circleColor
+                    }`,
+                    color: `${isHovered ? circleTextColor : circleColor}`,
                     display: 'flex',
                     justifyContent: 'center',
                     alignItems: 'center',
-                    color: circleTextColor,
-                    fontWeight: 'bold',
                     marginRight: '8px',
                   }}
                 >
