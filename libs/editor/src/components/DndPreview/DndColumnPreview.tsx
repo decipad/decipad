@@ -1,52 +1,22 @@
 import { DragColumnItem } from '@decipad/editor-table';
-import {
-  ELEMENT_TABLE,
-  TableElement,
-  TableHeaderElement,
-  useTEditorRef,
-} from '@decipad/editor-types';
+import { TableHeaderElement, useTEditorRef } from '@decipad/editor-types';
 import { ColumnDndPreview as UIColumnDndPreview } from '@decipad/ui';
-import {
-  TNodeEntry,
-  findNode,
-  getBlockAbove,
-  getNodeString,
-} from '@udecode/plate';
+import { TNodeEntry, findNode } from '@udecode/plate';
 import { CSSProperties, useMemo } from 'react';
 
 const previewOpacity = 0.7;
 
 const ColumnPreview = ({
   thEntry,
-  tableEntry,
   style,
 }: {
   style: CSSProperties;
   thEntry: TNodeEntry<TableHeaderElement>;
-  tableEntry: TNodeEntry<TableElement>;
 }) => {
-  const [, thPath] = thEntry;
-  const [tableNode] = tableEntry;
+  const [thElement] = thEntry;
 
-  const colIndex = thPath[thPath.length - 1];
-
-  const tableHeaderCell: TableHeaderElement = useMemo(() => {
-    const cells: TableHeaderElement[] = [];
-
-    tableNode.children.forEach((row, rowIndex) => {
-      row.children.forEach((cell, cellIndex) => {
-        if (rowIndex === 0) return;
-
-        if (cellIndex === colIndex && cell.type === 'th') {
-          cells.push(cell);
-        }
-      });
-    });
-
-    return cells[0];
-  }, [colIndex, tableNode.children]);
   // This doesn't happen, but if it does let's say Column is moving
-  const children = getNodeString(tableHeaderCell) || 'Column';
+  const children = thElement.children[0].text || 'Column';
 
   return (
     <div style={{ ...style, opacity: previewOpacity, zIndex: 1 }}>
@@ -72,17 +42,7 @@ export const DndColumnPreview = (props: {
     [editor, item.id]
   );
 
-  const tableEntry = useMemo(
-    () =>
-      thEntry &&
-      getBlockAbove<TableElement>(editor, {
-        match: { type: ELEMENT_TABLE },
-        at: thEntry[1],
-      }),
-    [editor, thEntry]
-  );
+  if (!thEntry) return null;
 
-  if (!thEntry || !tableEntry) return null;
-
-  return <ColumnPreview {...props} thEntry={thEntry} tableEntry={tableEntry} />;
+  return <ColumnPreview {...props} thEntry={thEntry} />;
 };
