@@ -16,7 +16,8 @@ import {
 
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
-  blockDependents: BlockDependentsMap
+  blockDependents: BlockDependentsMap,
+  tableToColumnsMap: Map<string, Set<string>>
 ) => {
   const toUserlandRef = (ref: string) => {
     const block = varNameToBlockMap.get(ref);
@@ -53,6 +54,15 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     blockDependents.set(blockId, uniq(dependents));
   };
 
+  const addTableColumn = (tableName?: string, columnName?: string) => {
+    if (tableName && columnName) {
+      const tableColumns =
+        tableToColumnsMap.get(tableName) ?? new Set<string>();
+      tableColumns.add(columnName);
+      tableToColumnsMap.set(tableName, tableColumns);
+    }
+  };
+
   return (block: IdentifiedBlock): IdentifiedBlock => {
     if (block.block.args.length !== 1) {
       throw new Error(
@@ -83,6 +93,9 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       if (tableBlock) {
         addDependent(tableBlock.id, block.id);
       }
+      if (block.definesTableColumn) {
+        addTableColumn(...block.definesTableColumn);
+      }
     }
 
     // replace assignments with expression ref assignments
@@ -106,12 +119,17 @@ const identifiedBlockWithAbstractNamesAndReferences = (
 
     varNameToBlockMap.set(definesExprRef, block);
 
-    // TODO: copy and change instead of AST mutation
+    const tableColumns =
+      statement.type === 'table-column-assign' && block.definesTableColumn
+        ? tableToColumnsMap.get(block.definesTableColumn[0])
+        : undefined;
+
     const [, dependencies] = statementWithAbstractRefs(
       statement,
       varNameToBlockMap,
       toUserlandRef,
-      maybeReplaceIdentifier
+      maybeReplaceIdentifier,
+      tableColumns
     );
     for (const dep of dependencies) {
       addDependent(dep, block.id);
@@ -122,12 +140,14 @@ const identifiedBlockWithAbstractNamesAndReferences = (
 
 const blockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
-  blockDependencies: BlockDependentsMap
+  blockDependencies: BlockDependentsMap,
+  tableColumns: Map<string, Set<string>>
 ) => {
   const toIdentifiedBlockWithAbstractNamesAndReferences =
     identifiedBlockWithAbstractNamesAndReferences(
       varNameToBlockMap,
-      blockDependencies
+      blockDependencies,
+      tableColumns
     );
   return (block: ProgramBlock) => {
     if (block.type === 'identified-error') {
@@ -148,9 +168,14 @@ export const programWithAbstractNamesAndReferences = (
 ): ProgramWithAbstractNamesAndReferencesResult => {
   const varNameToBlockMap = new Map<string, ProgramBlock>();
   const blockDependents = new Map<string, string[]>();
+  const tableToColumnsMap = new Map<string, Set<string>>();
   return {
     program: program.map(
-      blockWithAbstractNamesAndReferences(varNameToBlockMap, blockDependents)
+      blockWithAbstractNamesAndReferences(
+        varNameToBlockMap,
+        blockDependents,
+        tableToColumnsMap
+      )
     ),
     varNameToBlockMap,
     blockDependents,

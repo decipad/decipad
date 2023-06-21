@@ -26,7 +26,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.only('column name equal to global name works', async () => {
+  it('column name equal to global name works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks(
       'A1 = 2',

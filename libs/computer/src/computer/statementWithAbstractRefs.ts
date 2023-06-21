@@ -23,14 +23,15 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
       return true;
     }
     return false;
-  }
+  },
+  localIdentifiers = new Set<string>()
 ): [T, string[]] => {
   const blockDependencies: string[] = [];
 
   walkAst(stmt, (node) => {
     switch (node.type) {
       case 'funcref': {
-        const refName = getIdentifierString(node);
+        const refName = toUserlandRef(getIdentifierString(node));
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
@@ -39,13 +40,14 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         break;
       }
       case 'ref': {
-        const refName = getIdentifierString(node);
-
+        const refName = toUserlandRef(getIdentifierString(node));
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
         }
-        maybeReplaceIdentifier(node);
+        if (!localIdentifiers.has(refName)) {
+          maybeReplaceIdentifier(node);
+        }
         break;
       }
       case 'property-access': {
