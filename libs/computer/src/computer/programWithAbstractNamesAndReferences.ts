@@ -9,20 +9,34 @@ import {
 import { getIdentifierString } from '../utils';
 import { statementWithAbstractRefs } from './statementWithAbstractRefs';
 import { BlockDependentsMap, VarNameToBlockMap } from './types';
-
-const getDefinedName = (statement: AST.GenericAssignment): string => {
-  if (statement.type === 'table-column-assign') {
-    const [tableDef, columnDef] = statement.args;
-    return [tableDef, columnDef].map(getIdentifierString).join('.');
-  }
-  const [def] = statement.args;
-  return getIdentifierString(def);
-};
+import {
+  ColDef,
+  TablePartialDef,
+} from '../../../language/src/parser/ast-types';
 
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
   blockDependents: BlockDependentsMap
 ) => {
+  const toUserlandRef = (ref: string) => {
+    const block = varNameToBlockMap.get(ref);
+    if (block) {
+      return block.definesVariable ?? block.definesTableColumn?.[1] ?? ref;
+    }
+    return ref;
+  };
+
+  const getDefinedName = (statement: AST.GenericAssignment): string => {
+    if (statement.type === 'table-column-assign') {
+      return (statement.args.slice(0, 2) as [TablePartialDef, ColDef])
+        .map(getIdentifierString)
+        .map(toUserlandRef)
+        .join('.');
+    }
+    const [def] = statement.args;
+    return toUserlandRef(getIdentifierString(def));
+  };
+
   const maybeReplaceIdentifier = (identifier: AST.Identifier): boolean => {
     const name = getIdentifierString(identifier);
     const block = varNameToBlockMap.get(name);
@@ -74,7 +88,6 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
-      console.log('definesName', definesName);
       varNameToBlockMap.set(definesName, block);
       maybeReplaceIdentifier(statement.args[0]);
     } else if (statement.type !== 'categories') {
@@ -97,6 +110,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     const [, dependencies] = statementWithAbstractRefs(
       statement,
       varNameToBlockMap,
+      toUserlandRef,
       maybeReplaceIdentifier
     );
     for (const dep of dependencies) {

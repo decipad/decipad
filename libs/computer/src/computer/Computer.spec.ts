@@ -226,8 +226,8 @@ describe('expr refs', () => {
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> 1",
         "block-1 -> 2",
+        "block-0 -> 2",
       ]
     `);
   });

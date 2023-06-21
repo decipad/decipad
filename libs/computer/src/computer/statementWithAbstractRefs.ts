@@ -6,6 +6,13 @@ import { VarNameToBlockMap } from './types';
 export const statementWithAbstractRefs = <T extends AST.Statement>(
   stmt: T,
   varNameToBlockMap: VarNameToBlockMap,
+  toUserlandRef: (ref: string) => string = (ref: string) => {
+    const block = varNameToBlockMap.get(ref);
+    if (block) {
+      return block.definesVariable ?? block.definesTableColumn?.[1] ?? ref;
+    }
+    return ref;
+  },
   maybeReplaceIdentifier: (identifier: AST.Identifier) => boolean = (
     identifier: AST.Identifier
   ): boolean => {
@@ -19,6 +26,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
   }
 ): [T, string[]] => {
   const blockDependencies: string[] = [];
+
   walkAst(stmt, (node) => {
     switch (node.type) {
       case 'ref':
@@ -33,19 +41,17 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
       case 'property-access': {
         const [expr, colRef] = node.args;
         if (expr.type === 'ref') {
-          const tableName = getIdentifierString(expr);
+          const [tableName, colName] = [expr, colRef]
+            .map(getIdentifierString)
+            .map(toUserlandRef);
           const tableBlock = varNameToBlockMap.get(tableName);
           if (tableBlock) {
             blockDependencies.push(tableBlock.id);
           }
+          colRef.args[0] = colName;
           const colRefName = [expr, colRef].map(getIdentifierString).join('.');
           const colBlock = varNameToBlockMap.get(colRefName);
-          console.log('colBlock', colBlock);
           if (colBlock) {
-            const columnName = colBlock.definesTableColumn?.[1];
-            if (columnName) {
-              colRef.args[0] = columnName;
-            }
             blockDependencies.push(colBlock.id);
           }
           const colFullRef = [expr, colRef].map(getIdentifierString).join('.');

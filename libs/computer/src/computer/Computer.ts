@@ -79,7 +79,6 @@ import { ResultStreams } from '../resultStreams';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { programWithAbstractNamesAndReferences } from './programWithAbstractNamesAndReferences';
 import { statementWithAbstractRefs } from './statementWithAbstractRefs';
-import { prettyPrintProgram } from '../testUtils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -663,7 +662,7 @@ export class Computer {
     const newParse = topologicalSort(
       updateChangedProgramBlocks(newProgram, this.latestProgram)
     );
-    console.log('newParse', prettyPrintProgram(newParse));
+    // console.log('newParse', prettyPrintProgram(newParse));
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({

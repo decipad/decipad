@@ -23,7 +23,6 @@ function* findAbstractNames(
     ) ?? [];
 
   const ownTableName = _ownTableName && translateTableName(_ownTableName);
-  console.log('ownTableName', ownTableName);
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {
