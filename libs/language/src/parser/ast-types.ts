@@ -43,6 +43,7 @@ export interface CatDef extends BasicNode {
 export interface Ref extends BasicNode {
   type: 'ref';
   args: [varName: string];
+  previousVarName?: string;
 }
 
 export interface ExternalRef extends BasicNode {

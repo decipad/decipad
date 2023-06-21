@@ -1,6 +1,7 @@
 import type { AST, Context } from '@decipad/language';
 import { getExprRef } from '../exprRefs';
 import { getDefinedSymbol } from '../utils';
+import { ExprRefToVarNameMap } from './types';
 
 export interface VisibleVariables {
   global: ReadonlySet<string>;
@@ -10,8 +11,16 @@ export interface VisibleVariables {
 export const getVisibleVariables = (
   program: AST.Block[],
   blockId: string,
-  inferContext: Context
+  inferContext: Context,
+  exprRefToVarNameMap: ExprRefToVarNameMap = new Map()
 ): VisibleVariables => {
+  const toUserSymbol = (symbol: string | null): string | null => {
+    if (!symbol) {
+      return symbol;
+    }
+    return exprRefToVarNameMap.get(symbol) ?? symbol;
+  };
+
   const index = program.findIndex((block) => block.id === blockId);
   if (index === -1 || program.length === 0) {
     return {
@@ -33,7 +42,8 @@ export const getVisibleVariables = (
 
     globalVars.add(getExprRef(blockId));
 
-    const sym = getDefinedSymbol(stat);
+    const definedSymbol = getDefinedSymbol(stat);
+    const sym = toUserSymbol(definedSymbol);
     if (sym) {
       globalVars.add(sym);
 

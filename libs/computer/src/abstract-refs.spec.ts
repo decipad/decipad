@@ -26,6 +26,91 @@ describe('abstract refs', () => {
     `);
   });
 
+  it('no ref operation works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const result = results.blockResults['block-1']?.result;
+    expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
+  it('recompute with no ref works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const result = results.blockResults['block-1']?.result;
+
+    const results2 = getDefined(await computer.computeRequest({ program: p1 }));
+    const result2 = results2.blockResults['block-1']?.result;
+    expect(result2 && (await materializeResult(result2))).toEqual(result);
+  });
+
+  it('recompute with new block with no ref works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
+    await computer.computeRequest({ program: p1 });
+
+    // add a block
+    p1.push(getIdentifiedBlocks('_A = 2', '_B = _A + 1', '_C = _B + 2')[2]);
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const result = results.blockResults['block-2']?.result;
+    expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
+  it('recompute with removed block with no ref works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('_A = 2', '_B = _A + 1');
+    await computer.computeRequest({ program: p1 });
+
+    // add a block
+    p1.push(getIdentifiedBlocks('_A = 2', '_B = _A + 1', '_C = _B + 2')[2]);
+    await computer.computeRequest({ program: p1 });
+
+    p1.splice(0, 1);
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const result = results.blockResults['block-2']?.result;
+    expect(result && (await materializeResult(result))).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
   it('column name equal to global name works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks(

@@ -20,6 +20,7 @@ import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
 import { identifiedResultForTable } from './identifiedResultForTable';
+import { Computer } from '../computer';
 
 /*
  - Skip cached stuff
@@ -29,8 +30,9 @@ import { identifiedResultForTable } from './identifiedResultForTable';
 const computeStatement = async (
   program: AST.Block[],
   blockId: string,
-  realm: ComputationRealm
+  computer: Computer
 ): Promise<[IdentifiedResult, Value | undefined]> => {
+  const realm = computer.computationRealm;
   const cachedResult = realm.getFromCache(blockId);
   let value: Value | undefined;
 
@@ -46,6 +48,14 @@ const computeStatement = async (
     statement
   );
   const valueType = _valueType;
+
+  const getUsedNames = (): (readonly [string, string])[] | undefined =>
+    usedNames?.map(
+      (names): readonly [string, string] =>
+        names.map(
+          (name) => computer.latestExprRefToVarNameMap.get(name) ?? name
+        ) as [string, string]
+    );
 
   if (valueType.pending) {
     value = Result.UnknownValue;
@@ -67,9 +77,10 @@ const computeStatement = async (
           visibleVariables: getVisibleVariables(
             program,
             blockId,
-            realm.inferContext
+            realm.inferContext,
+            computer.latestExprRefToVarNameMap
           ),
-          usedNames,
+          usedNames: getUsedNames(),
         },
         undefined,
       ];
@@ -97,9 +108,14 @@ const computeStatement = async (
       return serializeResult(valueType, data);
     },
     get visibleVariables() {
-      return getVisibleVariables(program, blockId, realm.inferContext);
+      return getVisibleVariables(
+        program,
+        blockId,
+        realm.inferContext,
+        computer.latestExprRefToVarNameMap
+      );
     },
-    usedNames,
+    usedNames: getUsedNames(),
   };
   return [result, value];
 };
@@ -130,8 +146,9 @@ export const resultFromError = (
 
 export const computeProgram = async (
   program: AST.Block[],
-  realm: ComputationRealm
+  computer: Computer
 ): Promise<IdentifiedResult[]> => {
+  const realm = computer.computationRealm;
   realm.inferContext.previousStatement = undefined;
   realm.interpreterRealm.previousStatementValue = undefined;
 
@@ -141,7 +158,11 @@ export const computeProgram = async (
   for (const block of program) {
     try {
       // eslint-disable-next-line no-await-in-loop
-      const [result, value] = await computeStatement(program, block.id, realm);
+      const [result, value] = await computeStatement(
+        program,
+        block.id,
+        computer
+      );
 
       realm.inferContext.previousStatement = result.result.type;
       realm.interpreterRealm.previousStatementValue = value;

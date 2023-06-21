@@ -96,6 +96,7 @@ export class Computer {
   >(new Map());
   private automaticallyGeneratedNames = new Set<string>();
   public latestVarNameToBlockMap = new Map<string, ProgramBlock>();
+  public latestExprRefToVarNameMap = new Map<string, string>();
   public latestBlockDependents = new Map<string, string[]>();
 
   // streams
@@ -675,6 +676,12 @@ export class Computer {
     this.latestExternalData = newExternalData;
     this.latestProgram = newParse;
     this.latestVarNameToBlockMap = varNameToBlockMap;
+    this.latestExprRefToVarNameMap = new Map(
+      Array.from(varNameToBlockMap.entries()).map(([varName, block]) => [
+        getExprRef(block.id),
+        block.definesVariable ?? varName,
+      ])
+    );
     this.latestBlockDependents = blockDependents;
 
     return newParse;
@@ -690,10 +697,7 @@ export class Computer {
         const blocks = this.ingestComputeRequest(req);
         const goodBlocks = getGoodBlocks(blocks);
 
-        const computeResults = await computeProgram(
-          goodBlocks,
-          this.computationRealm
-        );
+        const computeResults = await computeProgram(goodBlocks, this);
 
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 

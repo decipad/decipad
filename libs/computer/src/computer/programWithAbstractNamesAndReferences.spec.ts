@@ -65,7 +65,7 @@ describe('programWithAbstractNamesAndReferences', () => {
           "block": "(block
         (assign
           (def exprRef_block_1)
-          (+ (ref exprRef_block_0) 2)))",
+          (+ (ref exprRef_block_0 <prev=A>) 2)))",
           "definesVariable": "B",
           "id": "block-1",
           "type": "identified-block",
@@ -153,7 +153,7 @@ describe('programWithAbstractNamesAndReferences', () => {
           "block": "(block
         (assign
           (def exprRef_block_2)
-          (prop (ref exprRef_block_0).A)))",
+          (prop (ref exprRef_block_0 <prev=T>).A)))",
           "definesVariable": "exprRef_block_2",
           "id": "block-2",
           "type": "identified-block",

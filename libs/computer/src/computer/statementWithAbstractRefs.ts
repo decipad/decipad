@@ -1,7 +1,8 @@
 import { walkAst } from '@decipad/language';
-import { getExprRef, type AST } from '..';
+import { type AST } from '..';
 import { getIdentifierString } from '../utils';
 import { VarNameToBlockMap } from './types';
+import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
 
 export const statementWithAbstractRefs = <T extends AST.Statement>(
   stmt: T,
@@ -13,17 +14,9 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
     }
     return ref;
   },
-  maybeReplaceIdentifier: (identifier: AST.Identifier) => boolean = (
+  maybeReplaceIdentifier: (
     identifier: AST.Identifier
-  ): boolean => {
-    const name = getIdentifierString(identifier);
-    const block = varNameToBlockMap.get(name);
-    if (block) {
-      identifier.args[0] = getExprRef(block.id);
-      return true;
-    }
-    return false;
-  },
+  ) => string | false = maybeReplaceIdentifierWith(varNameToBlockMap),
   localIdentifiers = new Set<string>()
 ): [T, string[]] => {
   const blockDependencies: string[] = [];
@@ -44,9 +37,14 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
+        } else if (node.previousVarName) {
+          node.args[0] = node.previousVarName;
         }
         if (!localIdentifiers.has(refName)) {
-          maybeReplaceIdentifier(node);
+          const replaced = maybeReplaceIdentifier(node);
+          if (replaced) {
+            node.previousVarName = replaced;
+          }
         }
         break;
       }

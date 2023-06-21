@@ -13,6 +13,7 @@ import {
   ColDef,
   TablePartialDef,
 } from '../../../language/src/parser/ast-types';
+import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
 
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
@@ -38,15 +39,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     return toUserlandRef(getIdentifierString(def));
   };
 
-  const maybeReplaceIdentifier = (identifier: AST.Identifier): boolean => {
-    const name = getIdentifierString(identifier);
-    const block = varNameToBlockMap.get(name);
-    if (block) {
-      identifier.args[0] = getExprRef(block.id);
-      return true;
-    }
-    return false;
-  };
+  const maybeReplaceIdentifier = maybeReplaceIdentifierWith(varNameToBlockMap);
 
   const addDependent = (blockId: string, dependent: string) => {
     const dependents = blockDependents.get(blockId) ?? [];
@@ -75,7 +68,9 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // fill `definesVariable` and `definesTableColumn` in block
     if (!block.definesVariable && statement.type !== 'table-column-assign') {
       if (isAssignment(statement)) {
-        block.definesVariable = getIdentifierString(statement.args[0]);
+        block.definesVariable = toUserlandRef(
+          getIdentifierString(statement.args[0])
+        );
       } else {
         block.definesVariable = definesExprRef;
       }
@@ -83,12 +78,12 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     if (statement.type === 'table-column-assign') {
       if (!block.definesTableColumn) {
         block.definesTableColumn = [
-          getIdentifierString(statement.args[0]),
-          getIdentifierString(statement.args[1]),
+          toUserlandRef(getIdentifierString(statement.args[0])),
+          toUserlandRef(getIdentifierString(statement.args[1])),
         ];
       }
 
-      const tableName = getIdentifierString(statement.args[0]);
+      const tableName = toUserlandRef(getIdentifierString(statement.args[0]));
       const tableBlock = varNameToBlockMap.get(tableName);
       if (tableBlock) {
         addDependent(tableBlock.id, block.id);
@@ -118,6 +113,12 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     }
 
     varNameToBlockMap.set(definesExprRef, block);
+    if (block.definesVariable) {
+      varNameToBlockMap.set(block.definesVariable, block);
+    }
+    if (block.definesTableColumn) {
+      varNameToBlockMap.set(block.definesTableColumn.join('.'), block);
+    }
 
     const tableColumns =
       statement.type === 'table-column-assign' && block.definesTableColumn

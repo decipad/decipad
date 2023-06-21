@@ -399,7 +399,7 @@ it('can accept program bits', async () => {
     DeciNumber {
       "d": 1n,
       "infinite": false,
-      "n": 1n,
+      "n": 42n,
       "s": 1n,
     }
   `);
