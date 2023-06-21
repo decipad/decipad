@@ -29,7 +29,6 @@ const columnHeaderDndStyles = css(p13Medium, {
   alignItems: 'center',
   padding: '8px 12px',
   gap: 12,
-  cursor: 'grabbing',
 });
 
 const grabIconListStyle = css({

@@ -27,7 +27,13 @@ const ColumnPreview = ({
     label = typeof thElement.label === 'string' ? thElement.label : 'Column'; // or schema is broken...
   }
   return (
-    <div style={{ ...style, opacity: previewOpacity, zIndex: 1 }}>
+    <div
+      style={{
+        ...style,
+        opacity: previewOpacity,
+        zIndex: 1,
+      }}
+    >
       <UIColumnDndPreview label={label} />
     </div>
   );
