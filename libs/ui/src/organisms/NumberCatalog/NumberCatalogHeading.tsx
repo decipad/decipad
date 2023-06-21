@@ -23,7 +23,16 @@ export const NumberCatalogHeading = ({
 }: NumberCatalogHeadingProps) => {
   const [darkTheme] = useThemeFromStore();
   return (
-    <a href={`#${blockId}`}>
+    <a
+      href={`#${blockId}`}
+      onClick={(ev) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+        const el = document.getElementById(blockId);
+        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        el?.focus();
+      }}
+    >
       <span css={numberCatalogListStyles(darkTheme)}>
         <span
           css={css({
