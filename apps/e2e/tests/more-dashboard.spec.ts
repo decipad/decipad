@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { app } from '../../../libs/config/src/index';
 import { setUp } from '../utils/page/Home';
 import { ellipsisSelector } from '../utils/page/Workspace';
 import { withTestUser, Timeouts } from '../utils/src';
@@ -37,9 +38,9 @@ test.describe('Workspace flows', () => {
     // Checking link rather than render of sign out page since that can timeout
     // Instead, check if it redirects to the right link and wait
     // To make sure it doesn't redirect to the workspace
-    await expect(page).toHaveURL('http://localhost:3000/w');
+    await expect(page).toHaveURL(`${app().urlBase}/w`);
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
-    await expect(page).toHaveURL('http://localhost:3000/w');
+    await expect(page).toHaveURL(`${app().urlBase}/w`);
   });
 });
