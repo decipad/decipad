@@ -2767,7 +2767,7 @@
               "name": null,
               "ofType": {
                 "kind": "OBJECT",
-                "name": "Subscription",
+                "name": "WorkspaceSubscription",
                 "ofType": null
               }
             },
