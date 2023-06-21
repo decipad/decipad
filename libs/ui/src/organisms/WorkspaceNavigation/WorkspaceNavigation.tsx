@@ -43,6 +43,7 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
@@ -168,8 +169,8 @@ export const WorkspaceNavigation = ({
           {paymentLink && (
             <NavigationList key={'workspace-nav-PR'}>
               <NavigationItem
-                icon={<DollarCircle />}
-                href={paymentLink}
+                icon={<DeciBoxes />}
+                href={activeWorkspaceRoute.members({}).$}
                 sameTab={false} // TODO: set to true
               >
                 <span css={itemTextStyles}>Upgrade to Pro</span>
