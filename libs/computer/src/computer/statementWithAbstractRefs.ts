@@ -38,8 +38,9 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           if (tableBlock) {
             blockDependencies.push(tableBlock.id);
           }
-          const colRefName = getIdentifierString(colRef);
+          const colRefName = [expr, colRef].map(getIdentifierString).join('.');
           const colBlock = varNameToBlockMap.get(colRefName);
+          console.log('colBlock', colBlock);
           if (colBlock) {
             const columnName = colBlock.definesTableColumn?.[1];
             if (columnName) {

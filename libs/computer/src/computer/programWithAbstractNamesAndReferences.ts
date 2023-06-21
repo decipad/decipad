@@ -74,6 +74,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
+      console.log('definesName', definesName);
       varNameToBlockMap.set(definesName, block);
       maybeReplaceIdentifier(statement.args[0]);
     } else if (statement.type !== 'categories') {
