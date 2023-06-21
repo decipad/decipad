@@ -31,17 +31,17 @@ test.describe('Test Toggle Widget', () => {
     await createToggleBelow(page, 'Input2');
     await keyPress(page, 'ArrowRight');
     await expect(page.locator('text=Input2')).toBeVisible();
-    await expect(page.locator('text=Off')).toBeVisible();
+    await expect(page.locator('text=false')).toBeVisible();
   });
 
   test('can turn on toggle', async () => {
     await page.getByTestId('widget-editor').getByRole('button').nth(2).click();
-    await expect(page.locator('text=On')).toBeVisible();
+    await expect(page.locator('text=true')).toBeVisible();
   });
 
   test('can turn off toggle', async () => {
     await page.getByTestId('widget-editor').getByRole('button').nth(2).click();
-    await expect(page.locator('text=Off')).toBeVisible();
+    await expect(page.locator('text=false')).toBeVisible();
   });
 });
 
