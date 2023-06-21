@@ -18,7 +18,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
     return false;
   }
 ): [T, string[]] => {
-  const blockDepencies: string[] = [];
+  const blockDependencies: string[] = [];
   walkAst(stmt, (node) => {
     switch (node.type) {
       case 'ref':
@@ -26,7 +26,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         const refName = getIdentifierString(node);
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
-          blockDepencies.push(definedInBlock.id);
+          blockDependencies.push(definedInBlock.id);
         }
         maybeReplaceIdentifier(node);
         break;
@@ -36,26 +36,26 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           const tableName = getIdentifierString(expr);
           const tableBlock = varNameToBlockMap.get(tableName);
           if (tableBlock) {
-            blockDepencies.push(tableBlock.id);
+            blockDependencies.push(tableBlock.id);
           }
           const colRefName = getIdentifierString(colRef);
           const colBlock = varNameToBlockMap.get(colRefName);
           if (colBlock) {
-            Object.assign(node, {
-              type: 'ref',
-              args: [getExprRef(colBlock.id)],
-            });
-            blockDepencies.push(colBlock.id);
+            const columnName = colBlock.definesTableColumn?.[1];
+            if (columnName) {
+              colRef.args[0] = columnName;
+            }
+            blockDependencies.push(colBlock.id);
           }
           const colFullRef = [expr, colRef].map(getIdentifierString).join('.');
           const colRefBlock = varNameToBlockMap.get(colFullRef);
           if (colRefBlock) {
-            blockDepencies.push(colRefBlock.id);
+            blockDependencies.push(colRefBlock.id);
           }
         }
       }
     }
   });
 
-  return [stmt, blockDepencies];
+  return [stmt, blockDependencies];
 };

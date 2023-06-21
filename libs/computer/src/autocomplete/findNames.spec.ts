@@ -8,7 +8,8 @@ it('finds names', async () => {
     `Table1 = { Hello = ["World"] }`,
     `Table1.Column2 = [1]`,
     `Table1.ColumnThatImIn = [1]`,
-    `f(x) = x + 1`
+    `f(x) = x + 1`,
+    `NewTableRef = Table1`
   );
 
   const idOfColumnThatImIn = 'block-3';
@@ -47,7 +48,7 @@ it('finds names', async () => {
       Object {
         "blockId": "block-1",
         "columnId": "block-1_0",
-        "inTable": "exprRef_block_1",
+        "inTable": "Table1",
         "isLocal": true,
         "kind": "column",
         "name": "Hello",
@@ -62,7 +63,7 @@ it('finds names', async () => {
       Object {
         "blockId": "block-1",
         "columnId": "block-2",
-        "inTable": "exprRef_block_1",
+        "inTable": "Table1",
         "isLocal": true,
         "kind": "column",
         "name": "Column2",
@@ -84,6 +85,34 @@ it('finds names', async () => {
           "ast": null,
           "kind": "function",
           "name": "exprRef_block_4",
+        },
+      },
+      Object {
+        "blockId": "block-5",
+        "kind": "variable",
+        "name": "NewTableRef",
+        "type": Object {
+          "columnNames": Array [
+            "Hello",
+            "Column2",
+            "ColumnThatImIn",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "string",
+            },
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+          ],
+          "delegatesIndexTo": "exprRef_block_1",
+          "indexName": "exprRef_block_1",
+          "kind": "table",
         },
       },
     ]
@@ -135,7 +164,7 @@ it('places local vars first', async () => {
       Object {
         "blockId": "block-0",
         "columnId": "block-3",
-        "inTable": "exprRef_block_0",
+        "inTable": "Table1",
         "isLocal": true,
         "kind": "column",
         "name": "Column2",

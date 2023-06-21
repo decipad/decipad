@@ -1,27 +1,35 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
-import { getDefined } from '@decipad/utils';
-import { getDefinedSymbol } from '../utils';
+import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { getExprRef } from '../exprRefs';
 import type { Computer } from '..';
-import { ComputationRealm } from '../computer/ComputationRealm';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
 function* findAbstractNames(
-  realm: ComputationRealm,
+  computer: Computer,
   program: AST.Block[],
   ignoreNames: Set<string>,
   inBlockId?: string
 ): Iterable<AutocompleteName> {
   const seenSymbols = new Set<string>();
 
-  const [ownTableName, ownVariableName] =
-    realm.inferContext.stack.getNsNameFromId(getExprRef(inBlockId ?? '')) ?? [];
+  const translateTableName = (name: string): string => {
+    const tableBlock = computer.latestVarNameToBlockMap.get(name);
+    return (tableBlock && tableBlock.definesVariable) ?? name;
+  };
+
+  const [_ownTableName, ownVariableName] =
+    computer.computationRealm.inferContext.stack.getNsNameFromId(
+      getExprRef(inBlockId ?? '')
+    ) ?? [];
+
+  const ownTableName = _ownTableName && translateTableName(_ownTableName);
+  console.log('ownTableName', ownTableName);
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {
       if (b.args[0]?.type === 'table') {
-        const [tName] = b.args[0].args;
-        return [[tName.args[0], b.id]];
+        const tName = getIdentifierString(b.args[0].args[0]);
+        return [[translateTableName(tName), b.id]];
       } else {
         return [];
       }
@@ -66,7 +74,9 @@ function* findAbstractNames(
           const colType = col.inferredType;
 
           if (colType) {
-            const tableName = statement.args[0].args[0];
+            const tableName = translateTableName(
+              getIdentifierString(statement.args[0])
+            );
             const columnName = col.args[0].args[0];
             const isLocal = ownTableName === tableName;
             const name = isLocal ? columnName : `${tableName}.${columnName}`;
@@ -81,10 +91,10 @@ function* findAbstractNames(
             };
           }
         }
-      }
-
-      if (statement.type === 'table-column-assign') {
-        const tableName = statement.args[0].args[0];
+      } else if (statement.type === 'table-column-assign') {
+        const tableName = translateTableName(
+          getIdentifierString(statement.args[0])
+        );
         const columnName = statement.args[1].args[0];
         const isLocal = ownTableName === tableName;
 
@@ -96,19 +106,19 @@ function* findAbstractNames(
         }
 
         const name = isLocal ? columnName : `${tableName}.${columnName}`;
+        const columnBlock = computer.latestVarNameToBlockMap.get(name);
+        const blockId = columnBlock?.id ?? tableIdsByName.get(tableName);
 
         yield {
           kind: 'column',
           type: serializeType(type),
           name,
-          blockId: getDefined(tableIdsByName.get(tableName)),
+          blockId,
           columnId: block.id,
           inTable: tableName,
           isLocal,
         };
-      }
-
-      if (statement.type === 'function-definition') {
+      } else if (statement.type === 'function-definition') {
         yield {
           kind: 'function',
           type: serializeType(type),
@@ -137,7 +147,7 @@ export function* findNames(
   inBlockId?: string
 ): Iterable<AutocompleteName> {
   for (const abstractName of findAbstractNames(
-    computer.computationRealm,
+    computer,
     program,
     ignoreNames,
     inBlockId
