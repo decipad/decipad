@@ -153,7 +153,7 @@ describe('programWithAbstractNamesAndReferences', () => {
           "block": "(block
         (assign
           (def exprRef_block_2)
-          (ref exprRef_block_1)))",
+          (prop (ref exprRef_block_0).A)))",
           "definesVariable": "exprRef_block_2",
           "id": "block-2",
           "type": "identified-block",

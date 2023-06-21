@@ -38,14 +38,19 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           if (tableBlock) {
             blockDepencies.push(tableBlock.id);
           }
-          const colFullRef = [expr, colRef].map(getIdentifierString).join('.');
-          const colBlock = varNameToBlockMap.get(colFullRef);
+          const colRefName = getIdentifierString(colRef);
+          const colBlock = varNameToBlockMap.get(colRefName);
           if (colBlock) {
             Object.assign(node, {
               type: 'ref',
               args: [getExprRef(colBlock.id)],
             });
             blockDepencies.push(colBlock.id);
+          }
+          const colFullRef = [expr, colRef].map(getIdentifierString).join('.');
+          const colRefBlock = varNameToBlockMap.get(colFullRef);
+          if (colRefBlock) {
+            blockDepencies.push(colRefBlock.id);
           }
         }
       }
