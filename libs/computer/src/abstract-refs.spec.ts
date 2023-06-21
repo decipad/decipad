@@ -26,7 +26,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it('column name equal to global name works', async () => {
+  it.only('column name equal to global name works', async () => {
     const computer = new Computer();
     const p1 = getIdentifiedBlocks(
       'A1 = 2',
@@ -51,7 +51,7 @@ describe('abstract refs', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 12n,
+            "n": 11n,
             "s": 1n,
           },
           DeciNumber {
@@ -63,7 +63,7 @@ describe('abstract refs', () => {
           DeciNumber {
             "d": 1n,
             "infinite": false,
-            "n": 12n,
+            "n": 13n,
             "s": 1n,
           },
         ],

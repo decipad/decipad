@@ -29,8 +29,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
 
   walkAst(stmt, (node) => {
     switch (node.type) {
-      case 'ref':
-      case 'funcref':
+      case 'funcref': {
         const refName = getIdentifierString(node);
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
@@ -38,6 +37,17 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         }
         maybeReplaceIdentifier(node);
         break;
+      }
+      case 'ref': {
+        const refName = getIdentifierString(node);
+
+        const definedInBlock = varNameToBlockMap.get(refName);
+        if (definedInBlock) {
+          blockDependencies.push(definedInBlock.id);
+        }
+        maybeReplaceIdentifier(node);
+        break;
+      }
       case 'property-access': {
         const [expr, colRef] = node.args;
         if (expr.type === 'ref') {
