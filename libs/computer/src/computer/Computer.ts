@@ -407,9 +407,17 @@ export class Computer {
       }
 
       return zip(dimensions, deepLengths).map(([type, dimensionLength]) => {
+        const { indexedBy: tableAbstractName } = type;
+        const tableUserBlock =
+          tableAbstractName &&
+          this.latestVarNameToBlockMap.get(tableAbstractName);
+        const indexedBy =
+          (tableUserBlock && tableUserBlock.definesVariable) ??
+          tableAbstractName ??
+          undefined;
         return {
-          indexedBy: type.indexedBy ?? undefined,
-          labels: results.indexLabels.get(type.indexedBy ?? ''),
+          indexedBy,
+          labels: results.indexLabels.get(indexedBy ?? ''),
           dimensionLength,
         };
       });
