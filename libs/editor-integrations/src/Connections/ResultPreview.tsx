@@ -4,7 +4,6 @@ import { formatError } from '@decipad/format';
 import {
   IntegrationStore,
   useCodeConnectionStore,
-  useComputer,
 } from '@decipad/react-contexts';
 import {
   CodeResult,
@@ -19,7 +18,7 @@ import {
 import { css } from '@emotion/react';
 import { Settings } from 'libs/ui/src/icons';
 import { hideOnPrint } from 'libs/ui/src/styles/editor-layout';
-import { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { FC, useCallback, useEffect, useState } from 'react';
 
 interface ResultPreviewProps {
   result?: Result.Result;
@@ -58,12 +57,6 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
       onChangeColumnType(0, type);
     },
     [onChangeColumnType]
-  );
-
-  const computer = useComputer();
-  const parseUnit = useMemo(
-    () => computer.getUnitFromText.bind(computer),
-    [computer]
   );
 
   const { timeOfLastRun } = useCodeConnectionStore();
@@ -109,21 +102,14 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
   }, [onChangeType, result]);
 
   return (
-    <div
-      css={[
-        resultPreviewContainerStyles,
-        isVariableResult && {
-          flexDirection: 'row',
-          width: '100%',
-        },
-        !isVariableResult && {
-          flexDirection: 'column',
-          height: '100%',
-        },
-      ]}
-    >
+    <div css={resultPreviewWrapperStyles(!!isVariableResult)}>
       {shouldDisplayPreview && (
-        <LiveCode type={result.type.kind} timeOfLastRun={timeOfLastRun}>
+        <LiveCode
+          type={result.type.kind}
+          meta={
+            timeOfLastRun ? [{ label: 'Last run', value: timeOfLastRun }] : []
+          }
+        >
           <ContentEditableInput
             value={name}
             onChange={(newValue) => {
@@ -132,7 +118,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
           />
         </LiveCode>
       )}
-      <div css={isVariableResult && variableResultStyles}>
+      <div css={[isVariableResult && variableResultStyles, maxWidthParaStyles]}>
         {shouldDisplayPreview ? (
           <>
             <CodeResult
@@ -145,7 +131,7 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
             {isVariableResult && (
               <TableColumnMenu
                 trigger={
-                  <div css={categoryAndCaretIntegrationStyles}>
+                  <button css={categoryAndCaretIntegrationStyles}>
                     <span
                       css={{
                         width: 14,
@@ -156,14 +142,13 @@ export const ResultPreview: FC<ResultPreviewProps> = ({
                       <Settings />
                     </span>
                     <span>Settings</span>
-                  </div>
+                  </button>
                 }
                 open={open}
                 onChangeOpen={setOpen}
                 onChangeColumnType={onChangeType}
                 isForImportedColumn={true}
                 type={result.type || getStringType()}
-                parseUnit={parseUnit}
               />
             )}
           </>
@@ -208,21 +193,38 @@ const variableResultStyles = css({
   display: 'flex',
   flexGrow: '1',
   gap: 8,
-  alignItems: 'center',
+  alignItems: 'flex-start',
   justifyContent: 'space-between',
 });
 
 const resultPreviewContainerStyles = css({
   display: 'flex',
   gap: 8,
+  overflow: 'auto',
   border: `1px solid ${cssVar('highlightColor')}`,
   borderRadius: 12,
   padding: 16,
   div: {
     margin: 0,
   },
-  ' div > span': {
-    maxWidth: 'unset',
+});
+
+const resultPreviewWrapperStyles = (isVariableResult: boolean) =>
+  css(
+    resultPreviewContainerStyles,
+    isVariableResult && {
+      flexDirection: 'row',
+      width: '100%',
+    },
+    !isVariableResult && {
+      flexDirection: 'column',
+      height: '100%',
+    }
+  );
+
+const maxWidthParaStyles = css({
+  span: {
+    maxWidth: 400,
     overflow: 'initial',
     whiteSpace: 'normal',
   },

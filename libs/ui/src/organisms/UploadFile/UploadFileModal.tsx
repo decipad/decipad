@@ -38,9 +38,8 @@ const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
     case 'data':
       return {
         title: 'Upload a data file',
-        maxSize: 500_000,
-        accept:
-          '.csv, application/vnd.openxmlformats-officedocument.spreadsheetml.sheet, application/vnd.ms-excel',
+        maxSize: 1_000_000,
+        accept: '.csv, application/vnd.apache.arrow',
       };
     default:
       return { title: 'Upload a file', maxSize: 5_000_000 };
@@ -134,11 +133,13 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
           {activeTab === 'embed' && (
             <>
               <input
+                data-testid="upload-link-input"
                 css={inputStyles}
                 value={fileName}
                 onChange={(e) => setFileName(e.target.value)}
               />
               <Button
+                testId="embed-csv-button"
                 type="primary"
                 onClick={() => {
                   onUpload(fileName, 'embed');

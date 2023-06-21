@@ -86,12 +86,12 @@ test.describe('Dropdown widget', () => {
     const dropdownMenu = page.locator(
       '[role="menuitem"]:has-text("Categories")'
     );
-    expect(await dropdownMenu.isVisible()).toBeTruthy();
+    await expect(dropdownMenu).toBeVisible();
   });
 
   test('You can open dropdown in the cell', async () => {
     await page.click('[role="menuitem"]:has-text("Categories")');
-    await page.click('[role="menuitem"]:has-text("Dropdown1")');
+    await page.click('[role="menuitem"]:has-text("Dropdown")');
 
     await page.waitForSelector('[aria-roledescription="dropdown-editor"]');
     await clickCell(page, 1, 2);

@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { css } from '@emotion/react';
 import { FC, useContext, useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import { CreateSectionMutation } from '@decipad/graphql-client';
 import {
   Divider,
   Dot,
@@ -43,6 +43,7 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
@@ -148,7 +149,7 @@ export const WorkspaceNavigation = ({
   const clientEvent = useContext(ClientEventsContext);
 
   const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
-  const { paymentLink, customerPortalLink } = useStripeLinks(activeWorkspace);
+  const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
     <nav css={workspaceNavContainerStyles}>
@@ -167,8 +168,11 @@ export const WorkspaceNavigation = ({
 
           {paymentLink && (
             <NavigationList key={'workspace-nav-PR'}>
-              <NavigationItem icon={<DollarCircle />} href={paymentLink}>
-                <span css={itemTextStyles}>Upgrade to Premium</span>
+              <NavigationItem
+                icon={<DeciBoxes />}
+                href={activeWorkspaceRoute.members({}).$}
+              >
+                <span css={itemTextStyles}>Upgrade to Pro</span>
               </NavigationItem>
             </NavigationList>
           )}
@@ -191,16 +195,18 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
-          <NavigationList key={'workspace-nav-DC'}>
-            <NavigationItem
-              key={'folder-0'}
-              href={activeWorkspaceRoute.connections({}).$}
-              isActive={isSharedPage}
-              icon={<Key />}
-            >
-              <span css={itemTextStyles}>Data connections</span>
-            </NavigationItem>
-          </NavigationList>
+          {isFlagEnabled('SECRETS_IN_JS') && (
+            <NavigationList key={'workspace-nav-DC'}>
+              <NavigationItem
+                key={'folder-0'}
+                href={activeWorkspaceRoute.connections({}).$}
+                isActive={isSharedPage}
+                icon={<Key />}
+              >
+                <span css={itemTextStyles}>Integration Secrets</span>
+              </NavigationItem>
+            </NavigationList>
+          )}
 
           <NavDivider />
         </>
