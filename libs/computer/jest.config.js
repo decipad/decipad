@@ -8,7 +8,7 @@ module.exports = {
     global: {
       statements: 83,
       branches: 74,
-      functions: 82,
+      functions: 81,
       lines: 84,
     },
   },

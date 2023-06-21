@@ -344,7 +344,6 @@ export class Computer {
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
     const blockId = this.latestVarNameToBlockMap.get(_funcName)?.id;
     const funcName = blockId ? getExprRef(blockId) : _funcName;
-    console.log('getFunctionDefinition', funcName);
     return this.computationRealm.inferContext.functionDefinitions.get(funcName);
   }
 
