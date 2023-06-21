@@ -22,14 +22,12 @@ export const DndPreview = () => {
     editor.previewRef = previewRef;
   }, [editor]);
 
-  console.log(preview.itemType);
-
   return (
     <>
       {display && preview.itemType === DRAG_ITEM_COLUMN && (
         <DndColumnPreview {...preview} />
       )}
-      {display && false && preview.itemType === DRAG_ITEM_DATAVIEW_COLUMN && (
+      {display && preview.itemType === DRAG_ITEM_DATAVIEW_COLUMN && (
         <DndColumnPreview {...preview} />
       )}
       <div

@@ -1,5 +1,9 @@
 import { DragColumnItem } from '@decipad/editor-table';
-import { TableHeaderElement, useTEditorRef } from '@decipad/editor-types';
+import {
+  DataViewHeader,
+  TableHeaderElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
 import { ColumnDndPreview as UIColumnDndPreview } from '@decipad/ui';
 import { TNodeEntry, findNode } from '@udecode/plate';
 import { CSSProperties, useMemo } from 'react';
@@ -11,16 +15,20 @@ const ColumnPreview = ({
   style,
 }: {
   style: CSSProperties;
-  thEntry: TNodeEntry<TableHeaderElement>;
+  thEntry: TNodeEntry<TableHeaderElement | DataViewHeader>;
 }) => {
   const [thElement] = thEntry;
 
-  // This doesn't happen, but if it does let's say Column is moving
-  const children = thElement.children[0].text || 'Column';
+  // table heading?
+  let label = thElement.children[0].text;
 
+  // dataview?
+  if (!label) {
+    label = typeof thElement.label === 'string' ? thElement.label : 'Column'; // or schema is broken...
+  }
   return (
     <div style={{ ...style, opacity: previewOpacity, zIndex: 1 }}>
-      <UIColumnDndPreview children={children} />
+      <UIColumnDndPreview label={label} />
     </div>
   );
 };
@@ -35,7 +43,7 @@ export const DndColumnPreview = (props: {
 
   const thEntry = useMemo(
     () =>
-      findNode<TableHeaderElement>(editor, {
+      findNode<TableHeaderElement | DataViewHeader>(editor, {
         match: { id: item.id },
         at: [],
       }),

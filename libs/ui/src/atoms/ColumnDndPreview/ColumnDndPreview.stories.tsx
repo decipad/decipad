@@ -7,5 +7,5 @@ export default {
 } as Meta;
 
 export const Normal: StoryFn<ColumnDndPreviewProps> = () => (
-  <ColumnDndPreview children={'Column'} />
+  <ColumnDndPreview label={'Column'} />
 );

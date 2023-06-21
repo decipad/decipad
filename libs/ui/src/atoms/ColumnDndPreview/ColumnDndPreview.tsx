@@ -3,18 +3,18 @@ import { List } from '../../icons';
 import { cssVar, p13Medium, setCssVar } from '../../primitives';
 
 export interface ColumnDndPreviewProps {
-  readonly children: string;
+  readonly label: string;
 }
 
 export const ColumnDndPreview: React.FC<ColumnDndPreviewProps> = ({
-  children,
+  label,
 }) => {
   return (
     <div css={columnHeaderDndStyles}>
       <span css={grabIconListStyle}>
         <List />
       </span>
-      <span>{children}</span>
+      <span>{label}</span>
     </div>
   );
 };
