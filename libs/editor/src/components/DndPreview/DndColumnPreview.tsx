@@ -1,23 +1,11 @@
-import { DragColumnItem, useTable } from '@decipad/editor-table';
+import { DragColumnItem } from '@decipad/editor-table';
 import {
   ELEMENT_TABLE,
-  TableCellElement,
-  TableCellType,
   TableElement,
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  EditorTableContext,
-  EditorTableContextValue,
-} from '@decipad/react-contexts';
-import {
-  AvailableSwatchColor,
-  EditorTable,
-  TableColumnHeader,
-  TableRow,
-  UserIconKey,
-} from '@decipad/ui';
+import { ColumnDndPreview as UIColumnDndPreview } from '@decipad/ui';
 import {
   TNodeEntry,
   findNode,
@@ -25,7 +13,6 @@ import {
   getNodeString,
 } from '@udecode/plate';
 import { CSSProperties, useMemo } from 'react';
-import { DndCellPreview } from './DndCellPreview';
 
 const previewOpacity = 0.7;
 
@@ -43,64 +30,27 @@ const ColumnPreview = ({
 
   const colIndex = thPath[thPath.length - 1];
 
-  const tableCells: TableCellElement[] = useMemo(() => {
-    const cells = [{ type: 'caption', children: [{ text: '' }] } as any];
+  const tableHeaderCell: TableHeaderElement = useMemo(() => {
+    const cells: TableHeaderElement[] = [];
 
     tableNode.children.forEach((row, rowIndex) => {
       row.children.forEach((cell, cellIndex) => {
         if (rowIndex === 0) return;
 
-        if (cellIndex === colIndex) {
-          cells.push(cell as TableCellElement);
+        if (cellIndex === colIndex && cell.type === 'th') {
+          cells.push(cell);
         }
       });
     });
 
-    return cells;
+    return cells[0];
   }, [colIndex, tableNode.children]);
-
-  const { columns } = useTable(tableNode);
-
-  const blockId = tableNode.id;
-
-  const contextValue: EditorTableContextValue = useMemo(() => {
-    return {
-      blockId,
-      cellTypes: columns.map((col) => col.cellType),
-      columnBlockIds: columns.map((col) => col.blockId),
-      isCollapsed: false,
-    };
-  }, [blockId, columns]);
+  // This doesn't happen, but if it does let's say Column is moving
+  const children = getNodeString(tableHeaderCell) || 'Column';
 
   return (
     <div style={{ ...style, opacity: previewOpacity, zIndex: 1 }}>
-      <EditorTableContext.Provider value={contextValue}>
-        <EditorTable
-          previewMode
-          icon={(tableNode.icon ?? 'TableSmall') as UserIconKey}
-          color={tableNode.color as AvailableSwatchColor}
-        >
-          {tableCells.map((cell, index) => {
-            const children = getNodeString(cell);
-
-            return (
-              <TableRow key={cell.id} previewMode>
-                {index === 1 && (
-                  <TableColumnHeader type={cell.cellType as TableCellType}>
-                    {children}
-                  </TableColumnHeader>
-                )}
-
-                {index > 1 && (
-                  <DndCellPreview colIndex={colIndex} element={cell}>
-                    {children}
-                  </DndCellPreview>
-                )}
-              </TableRow>
-            );
-          })}
-        </EditorTable>
-      </EditorTableContext.Provider>
+      <UIColumnDndPreview children={children} />
     </div>
   );
 };
