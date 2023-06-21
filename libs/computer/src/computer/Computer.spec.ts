@@ -542,7 +542,7 @@ it('getFunctionDefinition$', async () => {
       .pipe(filter((item) => item != null))
   );
 
-  expect(x?.args[0].args[0]).toMatchInlineSnapshot(`"f"`);
+  expect(x?.args[0].args[0]).toMatchInlineSnapshot(`"exprRef_block_0"`);
 });
 
 describe('getVarBlockId$', () => {

@@ -342,8 +342,9 @@ export class Computer {
   );
 
   getFunctionDefinition(_funcName: string): AST.FunctionDefinition | undefined {
-    const funcName =
-      this.latestVarNameToBlockMap.get(_funcName)?.definesVariable ?? _funcName;
+    const blockId = this.latestVarNameToBlockMap.get(_funcName)?.id;
+    const funcName = blockId ? getExprRef(blockId) : _funcName;
+    console.log('getFunctionDefinition', funcName);
     return this.computationRealm.inferContext.functionDefinitions.get(funcName);
   }
 
@@ -790,7 +791,11 @@ export class Computer {
     if (!ast) {
       return null;
     }
-    const expr = await inferExpression(this.computationRealm.inferContext, ast);
+    const [stmt] = statementWithAbstractRefs(ast, this.latestVarNameToBlockMap);
+    const expr = await inferExpression(
+      this.computationRealm.inferContext,
+      stmt
+    );
     return expr.unit;
   }
 
