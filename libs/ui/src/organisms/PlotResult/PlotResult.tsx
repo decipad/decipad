@@ -4,49 +4,12 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
 import { VegaLite } from 'react-vega';
-import type { VegaProps } from 'react-vega/lib/Vega';
 import { TextAndIconButton } from '../../atoms';
 import { mobileQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { PlotResultProps } from './PlotResult.types';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
-
-const styles = css({
-  width: '100%',
-  height: 365,
-  // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
-  '& > canvas': {
-    maxWidth: '100%',
-  },
-  [mobileQuery]: {
-    height: 225,
-  },
-});
-
-type SpecConfig = VegaProps['spec']['config'];
-
-export type PlotSpec = VegaProps['spec'] & {
-  config?: SpecConfig & {
-    encoding?: { color?: { scheme?: string | undefined } };
-  };
-  encoding?: {
-    color?: {
-      field?: string | undefined;
-      type?: string | undefined;
-      legend?: {
-        orient?: string;
-        direction?: string;
-      };
-    };
-  };
-};
-
-interface PlotResultProps {
-  spec: NonNullable<PlotSpec>;
-  data: NonNullable<VegaProps['data']>;
-  repeatedColumns?: string[];
-  onError?: VegaProps['onError'];
-}
 
 export const PlotResult = ({
   spec,
@@ -98,3 +61,15 @@ export const PlotResult = ({
     </>
   );
 };
+
+const styles = css({
+  width: '100%',
+  height: 365,
+  // Couldn't find another way to attach styles to the underlying SVG for responsiveness.
+  '& > canvas': {
+    maxWidth: '100%',
+  },
+  [mobileQuery]: {
+    height: 225,
+  },
+});

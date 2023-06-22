@@ -3,7 +3,7 @@ import { Field } from 'vega-lite/build/src/channeldef';
 import { InlineData } from 'vega-lite/build/src/data';
 import { LayerSpec } from 'vega-lite/build/src/spec';
 import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
-import { PlotSpec } from './PlotResult';
+import { PlotSpec } from './PlotResult.types';
 
 interface SerializeVisualisationSpecProps {
   readonly data: PlainObject;
