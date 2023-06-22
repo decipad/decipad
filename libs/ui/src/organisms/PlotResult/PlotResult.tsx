@@ -5,13 +5,10 @@ import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
 import { VegaLite, VisualizationSpec } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
-import { Field } from 'vega-lite/build/src/channeldef';
-import { InlineData } from 'vega-lite/build/src/data';
-import { LayerSpec } from 'vega-lite/build/src/spec';
-import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
 import { TextAndIconButton } from '../../atoms';
 import { mobileQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
+import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 import { usePlotTheme } from './usePlotTheme';
 
 const styles = css({
@@ -60,33 +57,11 @@ export const PlotResult = ({
   const chartRef = useRef<HTMLDivElement>(null);
 
   // For some reason, react-vega seems to add 10px to the width.
-  const specObject: VisualizationSpec = {
-    $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
-    data: {
-      values: data.table,
-    } as InlineData,
-    width: 'container',
-    height: 'container',
-    view: { stroke: 'transparent' },
-    repeat: (repeatedColumns
-      ? { layer: repeatedColumns }
-      : undefined) as LayerRepeatMapping,
-    spec: {
-      ...spec,
-      encoding: {
-        ...(spec.encoding || {}),
-
-        color: {
-          ...(spec.encoding?.color || {}),
-          legend: {
-            orient: 'bottom',
-            direction: 'horizontal',
-            ...(spec.encoding?.color?.legend || {}),
-          },
-        },
-      },
-    } as LayerSpec<Field>,
-  };
+  const specObject = serializeVisualisationSpec({
+    spec,
+    data,
+    repeatedColumns,
+  });
 
   const handleExportPNG = () => {
     if (chartRef.current) {
