@@ -30,6 +30,7 @@ export const getVisibleVariables = (
   }
 
   const localSymbol = getDefinedSymbol(program[index].args[0]);
+  const localSymbols = new Set([localSymbol, toUserSymbol(localSymbol)]);
 
   const globalVars = new Set<string>();
   const localVars = new Set<string>();
@@ -43,18 +44,23 @@ export const getVisibleVariables = (
     globalVars.add(getExprRef(blockId));
 
     const definedSymbol = getDefinedSymbol(stat);
-    const sym = toUserSymbol(definedSymbol);
-    if (sym) {
-      globalVars.add(sym);
+    for (const sym of [definedSymbol, toUserSymbol(definedSymbol)]) {
+      if (sym) {
+        globalVars.add(sym);
 
-      const type = inferContext.stack.get(sym, 'global');
-      if (type?.columnNames != null) {
-        for (const col of type.columnNames) {
-          // Columns are visible within a table
-          if (sym === localSymbol) {
-            localVars.add(col);
+        const type = inferContext.stack.get(sym, 'global');
+        if (type?.columnNames != null) {
+          for (const rootSymbol of [sym, toUserSymbol(sym)]) {
+            if (rootSymbol) {
+              for (const col of type.columnNames) {
+                // Columns are visible within a table
+                if (localSymbols.has(rootSymbol)) {
+                  localVars.add(col);
+                }
+                globalVars.add(`${rootSymbol}.${col}`);
+              }
+            }
           }
-          globalVars.add(`${sym}.${col}`);
         }
       }
     }
