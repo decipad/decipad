@@ -1,4 +1,4 @@
-import { ColumnDesc } from './types';
+import { ColumnDesc } from '../internalTypes';
 
 export const deduplicateColumnResults = (
   acc: ColumnDesc[],

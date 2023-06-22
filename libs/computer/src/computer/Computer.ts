@@ -46,7 +46,11 @@ import {
   isInUse,
   programDependencies,
 } from '../dependencies/dependencies';
-import { getExprRef } from '../exprRefs';
+import {
+  getExprRef,
+  programWithAbstractNamesAndReferences,
+  statementWithAbstractRefs,
+} from '../exprRefs';
 import { listenerHelper } from '../hooks';
 import { captureException } from '../reporting';
 import { ResultStreams } from '../resultStreams';
@@ -76,9 +80,8 @@ import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
-import { ColumnDesc, DimensionExplanation, TableDesc } from './types';
-import { programWithAbstractNamesAndReferences } from './programWithAbstractNamesAndReferences';
-import { statementWithAbstractRefs } from './statementWithAbstractRefs';
+import { ColumnDesc, DimensionExplanation, TableDesc } from '../internalTypes';
+import { prettyPrintProgram } from '../testUtils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -663,7 +666,7 @@ export class Computer {
     const newParse = topologicalSort(
       updateChangedProgramBlocks(newProgram, this.latestProgram)
     );
-    // console.log('newParse', prettyPrintProgram(newParse));
+    console.log('newParse', prettyPrintProgram(newParse));
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({

@@ -1,7 +1,7 @@
 import type { AST, Context } from '@decipad/language';
 import { getExprRef } from '../exprRefs';
 import { getDefinedSymbol } from '../utils';
-import { ExprRefToVarNameMap } from './types';
+import { ExprRefToVarNameMap } from '../internalTypes';
 
 export interface VisibleVariables {
   global: ReadonlySet<string>;

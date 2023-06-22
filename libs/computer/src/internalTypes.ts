@@ -1,5 +1,5 @@
 import type { Result } from '@decipad/language';
-import type { ProgramBlock } from '../types';
+import type { ProgramBlock } from './types';
 
 export interface ColumnDesc {
   tableName: string;

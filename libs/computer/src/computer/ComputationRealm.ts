@@ -20,7 +20,7 @@ import type { IdentifiedResult } from '../types';
 import { getDefinedSymbol, getStatement } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { createComputerStats } from './computerStats';
-import { VarNameToBlockMap } from './types';
+import { VarNameToBlockMap } from '../internalTypes';
 
 export type CacheContents = {
   result: IdentifiedResult;

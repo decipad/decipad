@@ -8,7 +8,7 @@ import {
 } from '..';
 import { getIdentifierString } from '../utils';
 import { statementWithAbstractRefs } from './statementWithAbstractRefs';
-import { BlockDependentsMap, VarNameToBlockMap } from './types';
+import { BlockDependentsMap, VarNameToBlockMap } from '../internalTypes';
 import {
   ColDef,
   TablePartialDef,

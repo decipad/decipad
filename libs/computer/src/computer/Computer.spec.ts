@@ -16,10 +16,9 @@ import {
   testProgram as makeTestProgram,
   simplifyComputeResponse,
 } from '../testUtils';
-import { ComputeRequestWithExternalData } from '../types';
+import { ColumnDesc, ComputeRequestWithExternalData } from '../types';
 import { getResultGenerator } from '../utils';
 import { Computer } from './Computer';
-import { ColumnDesc } from './types';
 
 setupDeciNumberSnapshotSerializer();
 

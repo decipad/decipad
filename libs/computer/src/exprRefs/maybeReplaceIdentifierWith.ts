@@ -1,4 +1,4 @@
-import { VarNameToBlockMap } from './types';
+import { VarNameToBlockMap } from '../internalTypes';
 import { type AST, getExprRef } from '..';
 import { getIdentifierString } from '../utils';
 

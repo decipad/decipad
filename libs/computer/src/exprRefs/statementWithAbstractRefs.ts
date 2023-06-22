@@ -2,9 +2,9 @@ import { walkAst } from '@decipad/language';
 import { getDefined } from '@decipad/utils';
 import { type AST } from '..';
 import { getIdentifierString } from '../utils';
-import { VarNameToBlockMap } from './types';
+import { VarNameToBlockMap } from '../internalTypes';
 import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
-import { isExprRef } from '../exprRefs';
+import { isExprRef } from '.';
 
 export const statementWithAbstractRefs = <T extends AST.Statement>(
   stmt: T,
