@@ -4,10 +4,6 @@ import { BlockDependents, Program } from '../types';
 const blockDependents =
   (computer: Computer, program: Program) =>
   (blockId: string): BlockDependents | undefined => {
-    if (typeof blockId !== 'string') {
-      console.error(blockId);
-      throw new TypeError('not a string!!!');
-    }
     const block = program.find((block) => block.id === blockId);
     if (!block) {
       return undefined;
