@@ -69,7 +69,6 @@ it('can turn text into smartrefs', async () => {
     ...editor.children,
     createCodeLine({ id: '2', code: 'var' }),
   ];
-
   computer.pushCompute({
     program: await editorToProgram(editor, editor.children, computer),
   });
@@ -107,7 +106,7 @@ it('can turn text into smartrefs (columns edition)', async () => {
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
     Object {
-      "blockId": "Table1Id",
+      "blockId": "Column1Id",
       "children": Array [
         Object {
           "text": "",

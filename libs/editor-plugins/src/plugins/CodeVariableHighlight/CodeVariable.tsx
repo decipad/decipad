@@ -6,10 +6,9 @@ import {
   findNodePath,
   focusEditor,
   getEndPoint,
-  setSelection,
   toSlateNode,
 } from '@udecode/plate';
-import { VariableInfo } from '@decipad/editor-utils';
+import { VariableInfo, setSelection } from '@decipad/editor-utils';
 
 type VariableScope = 'local' | 'global' | 'undefined';
 

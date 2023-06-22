@@ -28,43 +28,11 @@ export const convertCodeSmartRefs = (
   path: Path,
   computer: Computer
 ) => {
-  try {
-    const keepGoing = true;
-    outer: while (keepGoing) {
-      const children = Array.from(getNodeChildren(editor, path));
-      for (const lineChild of children) {
-        const [lineChildNode, lineChildPath] = lineChild;
-        // add or extend smart refs
-        if (handleNode(lineChildNode, lineChildPath, editor, computer)) {
-          continue outer;
-        }
-      }
-      return;
-    }
-  } catch (err) {
-    console.error('Error caught trying to convert to smart ref', err);
-    captureException(err);
-  }
-};
-
-type VarAndCol = [string, string | null];
-
-export const handleNode = (
-  node: MyNode,
-  path: Path,
-  editor: MyEditor,
-  computer: Computer
-) => {
   const names = computer
     .getNamesDefined()
     .flatMap((n): [VarAndCol, VarAndCol][] => {
       if (n.kind === 'variable' && n.blockId) {
-        return [
-          [
-            [n.name, null],
-            [n.blockId, null],
-          ],
-        ];
+        return [[[n.name], [n.blockId]]];
       }
       if (n.kind === 'column' && n.blockId && n.columnId) {
         return [
@@ -76,6 +44,41 @@ export const handleNode = (
   const namesToIds = names;
   const idsToNames = names.map((n) => [n[1], n[0]] as [VarAndCol, VarAndCol]);
 
+  try {
+    const keepGoing = true;
+    outer: while (keepGoing) {
+      for (const lineChild of getNodeChildren(editor, path)) {
+        const [lineChildNode, lineChildPath] = lineChild;
+        // add or extend smart refs
+        if (
+          handleNode(
+            lineChildNode,
+            lineChildPath,
+            editor,
+            namesToIds,
+            idsToNames
+          )
+        ) {
+          continue outer;
+        }
+      }
+      return;
+    }
+  } catch (err) {
+    console.error('Error caught trying to convert to smart ref', err);
+    captureException(err);
+  }
+};
+
+type VarAndCol = [string, string?];
+
+const handleNode = (
+  node: MyNode,
+  path: Path,
+  editor: MyEditor,
+  namesToIds: [VarAndCol, VarAndCol][],
+  idsToNames: [VarAndCol, VarAndCol][]
+) => {
   const inTableId =
     Editor.above<TableElement>(editor as BaseEditor, {
       at: path,
@@ -100,7 +103,7 @@ const handleSmartRefNode = (
   editor: MyEditor,
   idsToNames: [VarAndCol, VarAndCol][]
 ) => {
-  const curName = find(idsToNames, node.blockId, node.columnId);
+  const curName = find(idsToNames, node.blockId, node.columnId ?? undefined);
   if (
     !curName ||
     node.columnId ===
@@ -140,22 +143,24 @@ const handleTextNode = (
 
   for (const token of identifs) {
     let blockIdAndColumn;
-    if (!token.isDeclaration && token.tableColumn) {
-      blockIdAndColumn = find(
-        namesToIds,
-        token.tableColumn[0],
-        token.tableColumn[1]
-      );
-    } else if (!token.isDeclaration && !token.isBeforeDot) {
-      blockIdAndColumn =
-        find(namesToIds, token.text, null) ??
-        namesToIds.flatMap(([[, columnName], [tableId, columnId]]) =>
-          inTableId != null &&
-          tableId === inTableId &&
-          columnName === token.text
-            ? [[columnId, null] as VarAndCol]
-            : []
-        )?.[0];
+    if (!token.isDeclaration) {
+      if (token.tableColumn) {
+        blockIdAndColumn = find(
+          namesToIds,
+          token.tableColumn[0],
+          token.tableColumn[1]
+        );
+      } else if (!token.isBeforeDot) {
+        blockIdAndColumn =
+          find(namesToIds, token.text) ??
+          namesToIds.flatMap(([[, columnName], [tableId, columnId]]) =>
+            inTableId != null &&
+            tableId === inTableId &&
+            columnName === token.text
+              ? [[columnId] as VarAndCol]
+              : []
+          )?.[0];
+      }
     }
 
     if (blockIdAndColumn) {
@@ -192,11 +197,11 @@ export const smartRefToText = (
 
 const find = (
   items: [VarAndCol, VarAndCol][],
-  block: string,
-  column: string | null
+  symbol: string,
+  column?: string
 ) => {
   for (const item of items) {
-    if (item[0][0] === block && item[0][1] === column) {
+    if (item[0][0] === symbol && item[0][1] === column) {
       return item[1];
     }
   }
@@ -207,13 +212,13 @@ const replaceTextWithSmartRef = (
   editor: MyEditor,
   textRange: Range,
   blockId: string,
-  columnId: string | null
+  columnId?: string
 ) => {
   const smartRef: SmartRefElement = {
     id: nanoid(),
     type: ELEMENT_SMART_REF,
     blockId,
-    columnId,
+    columnId: columnId ?? null,
     children: [{ text: '' }],
   };
   insertNodes(editor, [{ text: '' }, smartRef, { text: '' }], {
