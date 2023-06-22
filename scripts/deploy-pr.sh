@@ -41,4 +41,4 @@ cd apps/backend
 ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
 
 echo "Building GraphQL schema..."
-cd ../.. && yarn build:graphql
+cd ../.. && yarn build:graphql:ci

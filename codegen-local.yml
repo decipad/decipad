@@ -1,0 +1,15 @@
+overwrite: true
+schema: 'http://localhost:3000/graphql'
+documents: 'libs/graphql-client/src/**/*.graphql'
+generates:
+  libs/graphql-client/src/generated.ts:
+    plugins:
+      - 'typescript'
+      - 'typescript-operations'
+      - 'typescript-urql'
+      - 'typescript-urql-graphcache'
+    config:
+      withHooks: true
+  libs/graphql-client/src/schema.generated.json:
+    plugins:
+      - 'introspection'
