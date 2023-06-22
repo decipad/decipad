@@ -3,7 +3,7 @@ import { icons } from '@decipad/ui';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useRef } from 'react';
-import { VegaLite, VisualizationSpec } from 'react-vega';
+import { VegaLite } from 'react-vega';
 import type { VegaProps } from 'react-vega/lib/Vega';
 import { TextAndIconButton } from '../../atoms';
 import { mobileQuery } from '../../primitives';
