@@ -60,9 +60,7 @@ jobs:
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
-        run: |
-          cd apps/e2e
-          npx percy exec -v -- npx playwright test --retries=3 --reporter line --reporter=html --shard=${{ matrix.shard }}/${{ strategy.job-total }}
+        run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
       - uses: actions/upload-artifact@v3
         if: failure()
         with:
