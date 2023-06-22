@@ -299,6 +299,70 @@ describe('abstract refs', () => {
     `);
   });
 
+  it('column name equal to table name works', async () => {
+    const computer = new Computer();
+    const program = getIdentifiedBlocks(`T1 = {
+      T1 = [1, 2]
+      T2 = T1 + 10
+    }`);
+    const results = getDefined(await computer.computeRequest({ program }));
+    const columnResult = results.blockResults['block-0']?.result;
+    expect(columnResult && (await materializeResult(columnResult)))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "columnNames": Array [
+            "T1",
+            "T2",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+          ],
+          "delegatesIndexTo": "exprRef_block_0",
+          "indexName": "exprRef_block_0",
+          "kind": "table",
+        },
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 11n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 12n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
+  });
+
   it.todo('column name equal to constant works');
   it.todo('column name with spaces works');
 });

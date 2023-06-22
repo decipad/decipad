@@ -9,8 +9,8 @@ export const maybeReplaceIdentifierWith =
     const block = varNameToBlockMap.get(name);
     if (block) {
       const exprRef = getExprRef(block.id);
-      if (identifier.args[0] !== exprRef) {
-        const previous = identifier.args[0];
+      const previous = identifier.args[0];
+      if (previous !== exprRef) {
         identifier.args[0] = exprRef;
         return previous;
       }

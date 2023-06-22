@@ -1,8 +1,10 @@
 import { walkAst } from '@decipad/language';
+import { getDefined } from '@decipad/utils';
 import { type AST } from '..';
 import { getIdentifierString } from '../utils';
 import { VarNameToBlockMap } from './types';
 import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
+import { isExprRef } from '../exprRefs';
 
 export const statementWithAbstractRefs = <T extends AST.Statement>(
   stmt: T,
@@ -21,7 +23,7 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
 ): [T, string[]] => {
   const blockDependencies: string[] = [];
 
-  walkAst(stmt, (node) => {
+  const processNode = (node: AST.Node) => {
     switch (node.type) {
       case 'funcref': {
         const refName = toUserlandRef(getIdentifierString(node));
@@ -50,15 +52,20 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
       }
       case 'property-access': {
         const [expr, colRef] = node.args;
+        const colName = getIdentifierString(colRef);
+        if (isExprRef(colName)) {
+          // we want to convert column access expr refs to the column name
+          const block = varNameToBlockMap.get(colName);
+          if (block && block.definesTableColumn) {
+            colRef.args[0] = getDefined(block.definesTableColumn.at(1));
+          }
+        }
         if (expr.type === 'ref') {
-          const [tableName, colName] = [expr, colRef]
-            .map(getIdentifierString)
-            .map(toUserlandRef);
+          const tableName = toUserlandRef(getIdentifierString(expr));
           const tableBlock = varNameToBlockMap.get(tableName);
           if (tableBlock) {
             blockDependencies.push(tableBlock.id);
           }
-          colRef.args[0] = colName;
           const colRefName = [expr, colRef].map(getIdentifierString).join('.');
           const colBlock = varNameToBlockMap.get(colRefName);
           if (colBlock) {
@@ -72,7 +79,9 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         }
       }
     }
-  });
+  };
+
+  walkAst(stmt, processNode);
 
   return [stmt, blockDependencies];
 };

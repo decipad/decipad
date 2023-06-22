@@ -663,6 +663,7 @@ export class Computer {
     const newParse = topologicalSort(
       updateChangedProgramBlocks(newProgram, this.latestProgram)
     );
+    // console.log('newParse', prettyPrintProgram(newParse));
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({
