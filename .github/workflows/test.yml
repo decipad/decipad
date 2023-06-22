@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -13,7 +12,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -32,6 +30,7 @@ jobs:
       matrix:
         node-version: [16.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+        shard: [1, 2]
 
     steps:
       - uses: actions/checkout@v3
@@ -60,10 +59,10 @@ jobs:
       - name: Build backend
         run: yarn build:backend
 
-      - name: Test
+      - name: Test (${{ matrix.shard }}/${{ strategy.job-total }})
         env:
           NODE_OPTIONS: --max_old_space_size=16384
-        run: npx nx run-many --all --parallel=3 --ci --skip-nx-cache --target test --code-coverage
+        run: npx nx affected --parallel=3 --ci --skip-nx-cache --target test --code-coverage --shard=${{ matrix.shard }} ${{ strategy.job-total }}
 
   notify:
     name: Discord Notification
