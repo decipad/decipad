@@ -1,4 +1,3 @@
-import { PlotSpec } from './PlotResult';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 
 const testCases = [
@@ -3297,12 +3296,13 @@ const testCases = [
 
 describe('serializeVisualisationSpec', () => {
   testCases.forEach(([testName, testSpec, expectedSpec], i) => {
+    // @ts-ignore
     const { data, repeatedColumns, spec } = testSpec;
     it(`VisualizationSpec#${i + 1} (${testName})`, () => {
       const result = serializeVisualisationSpec({
         data,
         repeatedColumns,
-        spec: spec as NonNullable<PlotSpec>,
+        spec,
       });
       expect(result).toEqual(expectedSpec);
     });
