@@ -27,10 +27,8 @@ export const NumberCatalogHeading = ({
       href={`#${blockId}`}
       onClick={(ev) => {
         ev.preventDefault();
-        ev.stopPropagation();
-        const el = document.getElementById(blockId);
-        el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        el?.focus();
+        window.history.pushState(null, '', `#${blockId}`);
+        window.dispatchEvent(new Event('hashchange'));
       }}
     >
       <span css={numberCatalogListStyles(darkTheme)}>
