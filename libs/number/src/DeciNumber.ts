@@ -236,9 +236,12 @@ export class DeciNumber {
     return Fraction.prototype.round.call(roundResult, 0).div(powPart);
   }
 
-  private internalPow(b: DeciNumber) {
+  private internalPow(b: DeciNumber): Fraction {
     let result: Fraction | undefined;
-    if (b.compare(ONE) >= 0) {
+    if (b.compare(ZERO) < 0) {
+      return this.internalPow(b.neg()).inverse();
+    }
+    if (b.d === 1n) {
       result = Fraction.prototype.pow.call(
         this as unknown as Fraction,
         b as unknown as Fraction
