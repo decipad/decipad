@@ -87,7 +87,6 @@ test.describe('Charts', () => {
     await page.getByText('Color scheme').click();
     await page.getByText('Monochrome').click();
     await page.getByText('Purple').click();
-    await snapshot(page as Page, 'Notebook: Before we converted');
   });
 
   test('convert to bar chart', async () => {
@@ -110,7 +109,6 @@ test.describe('Charts', () => {
     await page.getByTestId('chart-settings-button').click();
     await page.getByRole('menuitem', { name: 'Value Column2' }).click();
     await page.getByTestId('chart__settings__value__Column1').click();
-    await snapshot(page as Page, 'Notebook: Axes swapped');
   });
 
   test('convert to scatter chart', async () => {

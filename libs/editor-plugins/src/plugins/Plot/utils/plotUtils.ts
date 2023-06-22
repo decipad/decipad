@@ -196,7 +196,7 @@ export function specFromType(
         aggregate: 'sum',
         field: { repeat: 'layer' },
         type: 'quantitative',
-        title: 'Values',
+        title: '',
         axis: {},
       };
 
