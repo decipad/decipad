@@ -1,5 +1,8 @@
-import { PlainObject } from 'react-vega';
+import { PlainObject, VisualizationSpec } from 'react-vega';
+import { Field } from 'vega-lite/build/src/channeldef';
 import { InlineData } from 'vega-lite/build/src/data';
+import { LayerSpec } from 'vega-lite/build/src/spec';
+import { LayerRepeatMapping } from 'vega-lite/build/src/spec/repeat';
 import { PlotSpec } from './PlotResult';
 
 interface SerializeVisualisationSpecProps {
@@ -12,13 +15,13 @@ export const serializeVisualisationSpec = ({
   data,
   repeatedColumns,
   spec,
-}: SerializeVisualisationSpecProps) => {
+}: SerializeVisualisationSpecProps): VisualizationSpec => {
   const hasMoreThanOneDimension = (repeatedColumns || []).length > 1;
   const repeat = hasMoreThanOneDimension
     ? {
         repeat: {
           layer: repeatedColumns,
-        },
+        } as LayerRepeatMapping,
       }
     : {};
 
@@ -42,7 +45,9 @@ export const serializeVisualisationSpec = ({
     },
   };
 
-  const innerSpec = hasMoreThanOneDimension ? { spec: specInside } : specInside;
+  const innerSpec = hasMoreThanOneDimension
+    ? ({ spec: specInside } as any)
+    : (specInside as LayerSpec<Field>);
 
   return {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json',
