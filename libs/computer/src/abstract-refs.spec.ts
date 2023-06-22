@@ -277,7 +277,28 @@ describe('abstract refs', () => {
     ).toMatchInlineSnapshot(`undefined`);
   });
 
-  it.todo('variable name equal to constant works');
+  it('variable name equal to constant works', async () => {
+    const computer = new Computer();
+    const p1 = getIdentifiedBlocks('B = 2', 'B');
+    const results = getDefined(await computer.computeRequest({ program: p1 }));
+    const columnResult = results.blockResults['block-1']?.result;
+    expect(columnResult && (await materializeResult(columnResult)))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": null,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 2n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
   it.todo('column name equal to constant works');
   it.todo('column name with spaces works');
 });
