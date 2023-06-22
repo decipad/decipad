@@ -26,6 +26,7 @@ import {
   Sparkles,
   Users,
 } from '../../icons';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 import { NavigationList } from '../../molecules';
 import {
   OpaqueColor,
@@ -43,7 +44,6 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
-import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
@@ -171,6 +171,7 @@ export const WorkspaceNavigation = ({
               <NavigationItem
                 icon={<DeciBoxes />}
                 href={activeWorkspaceRoute.members({}).$}
+                sameTab // change this to false if you want to work on payments locally
               >
                 <span css={itemTextStyles}>Upgrade to Pro</span>
               </NavigationItem>
