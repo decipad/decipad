@@ -22,6 +22,7 @@ on:
 
 jobs:
   build:
+    name: name: Test (${{ matrix.shard }}/${{ strategy.job-total }})
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
 
@@ -29,6 +30,7 @@ jobs:
       matrix:
         node-version: [16.x]
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+        shard: [1, 2]
 
     steps:
       - uses: actions/checkout@v3
@@ -59,7 +61,7 @@ jobs:
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
-        run: ./scripts/e2e.sh
+        run: npx percy exec -v -- npx playwright test --retries=3 --reporter line --reporter=html --shard=${{ matrix.shard }}/${{ strategy.job-total }}
       - uses: actions/upload-artifact@v3
         if: failure()
         with:
