@@ -22,7 +22,6 @@ on:
 
 jobs:
   build:
-    name: name: Test (${{ matrix.shard }}/${{ strategy.job-total }})
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
 
@@ -57,7 +56,7 @@ jobs:
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           aws-region: eu-west-2
 
-      - name: Run end-to-end and visual regression tests
+      - name: Run end-to-end and visual regression tests (${{ matrix.shard }}/${{ strategy.job-total }})
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
