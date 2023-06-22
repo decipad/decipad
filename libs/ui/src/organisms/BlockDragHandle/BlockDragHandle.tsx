@@ -19,6 +19,9 @@ import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { useEditorState } from '@udecode/plate';
+import { MyValue } from '@decipad/editor-types';
+import { valuesToMarkup } from '@decipad/editor-utils';
 
 const gridStyles = once(() =>
   css({
@@ -173,6 +176,22 @@ export const BlockDragHandle = ({
     </MenuItem>
   ) : null;
 
+  const state = useEditorState<MyValue>();
+
+  const turboAiButton = aiPanel ? (
+    <MenuItem
+      icon={<Sparkles />}
+      onSelect={() => {
+        console.log(state.children);
+        const s = valuesToMarkup(state.children);
+        console.log(s);
+      }}
+      css={aiAssitanceCss}
+    >
+      Turbo AI<Badge styles={aiAssitanceCssNew}>New</Badge>
+    </MenuItem>
+  ) : null;
+
   return (
     <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>
       {showAddBlock && (
@@ -203,6 +222,7 @@ export const BlockDragHandle = ({
           )}
           {children}
           {aiButton}
+          {turboAiButton}
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
