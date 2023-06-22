@@ -1,4 +1,3 @@
-/* eslint-disable  */
 import { PlotSpec } from './PlotResult';
 import { serializeVisualisationSpec } from './serializeVisualisationSpec';
 
