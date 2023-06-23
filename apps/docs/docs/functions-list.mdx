@@ -14,7 +14,7 @@ Here you can find all functions supported on Decipad.
 
 | Function                | Syntax                                                                                         | Description                                                                             |
 | ----------------------- | ---------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| Absolute Number         | `abs(Number)`<br/>`abs(Table.Column)`                                                          | Returns the absolute value of a number, removing the negative sign if present.          |
+| Absolute Number         | `abs(Number)`                                                                                  | Returns the absolute value of a number, removing the negative sign if present.          |
 | Division Remainder      | `[Number] mod [Number]`                                                                        | Calculates the remainder when one number is divided by another.                         |
 | Factorial               | `factorial(Number)`                                                                            | Computes factorials, which are commonly used in probability calculations.               |
 | Get Number Units        | `getunit(Number)`                                                                              | Removes the units from a number, allowing you to work with the numbers alone.           |
@@ -28,6 +28,7 @@ Here you can find all functions supported on Decipad.
 
 | Function                         | Syntax                                            | Description                                                                                            |
 | -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Absolute Number                  | `abs(Table.Column)`                               | Returns the absolute values of a a column, removing the negative sign if present.                      |
 | Average                          | `average(Table.Column)`                           | Calculates the average of a column.                                                                    |
 | Average that Meet a Condition    | `averageif(Table.Column, Table Column Condition)` | Calculates the average of a column based on a specified condition.                                     |
 | Combine Columns                  | `cat(Table.Column, Table.Column)`                 | Joins two columns (of the same type) together, resulting in a new column.                              |
