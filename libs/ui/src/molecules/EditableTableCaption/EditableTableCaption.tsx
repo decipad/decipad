@@ -109,7 +109,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     color,
     icon,
     isCollapsed,
-    hideFormulas,
+    hideFormulas = true,
     setIcon,
     setColor,
     setCollapsed,
@@ -225,17 +225,17 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         </div>
       </div>
 
-      {shouldShowFormulaDrawer(
-        formulaEditor,
-        !!isCollapsed,
-        tableFormulaEditors
-      ) && (
-        <div css={hideFormulas ? { display: 'none' } : { display: 'block' }}>
-          <FormulasDrawer readOnly={readOnly}>
-            {tableFormulaEditors}
-          </FormulasDrawer>
-        </div>
-      )}
+      <div
+        css={
+          hideFormulas || !!isCollapsed
+            ? { display: 'none' }
+            : { display: 'block' }
+        }
+      >
+        <FormulasDrawer readOnly={readOnly}>
+          {tableFormulaEditors}
+        </FormulasDrawer>
+      </div>
     </div>
   );
 };
