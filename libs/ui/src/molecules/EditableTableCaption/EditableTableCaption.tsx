@@ -97,7 +97,6 @@ export const shouldShowFormulaDrawer = (
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
-  formulaEditor = true,
   isForWideTable = false,
   readOnly = false,
   onAddDataViewButtonPress,
@@ -209,7 +208,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                     {
                       children: <icons.Formula />,
                       tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
-                      onClick: () => setHideFormulas(!hideFormulas),
+                      onClick: () =>
+                        tableFormulaEditors.length !== 0
+                          ? setHideFormulas(!hideFormulas)
+                          : null,
                       testId: 'formula',
                     },
                     {
