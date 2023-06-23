@@ -39,6 +39,3 @@ echo "Deploying \"$DEPLOY_NAME\"..."
 mkdir -p tmp/deploy
 cd apps/backend
 ../../node_modules/.bin/arc deploy --no-hydrate --name "$DEPLOY_NAME"
-
-echo "Building GraphQL schema..."
-cd ../.. && yarn build:graphql:ci
