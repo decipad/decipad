@@ -61,7 +61,6 @@ const hrStyles = css({
     boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
   },
 });
-
 export interface Section {
   id: string;
   color: string;

@@ -28,6 +28,7 @@ import {
   NotebookList,
   NotebookListItem,
   NotebookListPlaceholder,
+  PaymentSubscriptionStatusModal,
   TColorKeys,
   TColorStatus,
   TopbarPlaceholder,
@@ -81,19 +82,13 @@ const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
 const loadEditUserModal = () =>
   import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
 const EditUserModal = lazy(loadEditUserModal);
-const loadPaymentSubscriptionStatusModal = () =>
-  import(
-    /* webpackChunkName: "payment-subscription-status--modal" */ './PaymentSubscriptionStatusModal'
-  );
-const PaymentSubscriptionStatusModal = lazy(loadPaymentSubscriptionStatusModal);
 
 const preloadModals = () => {
   timeout(3000)
     .then(loadCreateWorkspaceModal)
     .then(loadEditMembersModal)
     .then(loadEditWorkspaceModal)
-    .then(loadEditUserModal)
-    .then(loadPaymentSubscriptionStatusModal);
+    .then(loadEditUserModal);
 };
 
 // prefetch
