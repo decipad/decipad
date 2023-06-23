@@ -38,7 +38,6 @@ export const CodeVariable = ({
   variableMissing = false,
   isInitialized = true,
   defBlockId,
-  onGoToDefinition,
   isSelected = false,
   tableName,
   columnName,
@@ -110,7 +109,6 @@ export const CodeVariable = ({
       variableMissing={variableMissing}
       defBlockId={defBlockId}
       provideDefinitionLink={provideVariableDefLink}
-      onGoToDefinition={onGoToDefinition}
     >
       {decorated}
     </CodeVariableTooltip>
