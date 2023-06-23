@@ -1,3 +1,4 @@
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { css } from '@emotion/react';
 import { cssVar } from '../../primitives';
 
@@ -49,3 +50,9 @@ export const fadeLineTopLeftStyles = fadeLineStyles('top', 'left');
 export const fadeLineTopRightStyles = fadeLineStyles('top', 'right');
 export const fadeLineBotLeftStyles = fadeLineStyles('bot', 'left');
 export const fadeLineBotRightStyles = fadeLineStyles('bot', 'right');
+
+export const mutedSIStyles = isFlagEnabled('MUTED_CODELINES')
+  ? css({
+      filter: 'grayscale(100%)',
+    })
+  : {};

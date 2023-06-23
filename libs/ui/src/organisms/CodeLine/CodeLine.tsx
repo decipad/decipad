@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Result } from '@decipad/computer';
 import { AnyElement } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { useDelayedValue } from '@decipad/react-utils';
 import { css } from '@emotion/react';
 import type { DragEvent, FC } from 'react';
@@ -33,6 +34,12 @@ const formulaDrawerHighlightLineStyles = css({
   backgroundColor: cssVar('highlightColor'),
   borderRadius: 0,
 });
+
+const mutedStyles = isFlagEnabled('MUTED_CODELINES')
+  ? css({
+      filter: 'grayscale(100%)',
+    })
+  : {};
 
 const codeLineStyles = (
   variant: CodeLineProps['variant'],
@@ -237,6 +244,7 @@ export const CodeLine: FC<CodeLineProps> = ({
         codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
         highlight && highlightedLineStyles,
         variant === 'table' && highlight && formulaDrawerHighlightLineStyles,
+        !highlight && mutedStyles,
       ]}
       spellCheck={false}
       data-testid="code-line"

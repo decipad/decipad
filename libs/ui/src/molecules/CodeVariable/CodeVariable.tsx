@@ -76,6 +76,7 @@ export const CodeVariable = ({
               isCell && cellStyles,
               isSelected && isCell && isSelectedCellStyles,
               isSelected && isColumn && isSelectedColumnStyles,
+              isSelected && { userSelect: 'none' },
               isFormulaHeading && { userSelect: 'none' },
             ]
       }
@@ -182,11 +183,9 @@ const cellStyles = css({
 const isSelectedCellStyles = css({
   color: cssVar('bubbleColumnTextSelectedColor'),
   backgroundColor: cssVar('bubbleColumnSelectedColor'),
-  userSelect: 'none',
 });
 
 const isSelectedColumnStyles = css({
   color: cssVar('bubbleColumnTextSelectedColor'),
   backgroundColor: cssVar('bubbleColumnSelectedColor'),
-  userSelect: 'none',
 });
