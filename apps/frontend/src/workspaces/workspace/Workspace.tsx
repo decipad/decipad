@@ -18,7 +18,7 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
-import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import { docs, notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
   Dashboard,
@@ -81,19 +81,28 @@ const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
 const loadEditUserModal = () =>
   import(/* webpackChunkName: "edit-user-modal" */ './EditUserModal');
 const EditUserModal = lazy(loadEditUserModal);
+const loadPaymentSubscriptionStatusModal = () =>
+  import(
+    /* webpackChunkName: "payment-subscription-status--modal" */ './PaymentSubscriptionStatusModal'
+  );
+const PaymentSubscriptionStatusModal = lazy(loadPaymentSubscriptionStatusModal);
 
 const preloadModals = () => {
   timeout(3000)
     .then(loadCreateWorkspaceModal)
     .then(loadEditMembersModal)
     .then(loadEditWorkspaceModal)
-    .then(loadEditUserModal);
+    .then(loadEditUserModal)
+    .then(loadPaymentSubscriptionStatusModal);
 };
 
 // prefetch
 loadTopbar().then(preloadModals);
+type WorkspaceProps = {
+  readonly isRedirectFromStripe?: boolean;
+};
 
-const Workspace: FC = () => {
+const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const { show, showNewMessage } = useIntercom();
 
   const showFeedback = useCallback(() => {
@@ -192,7 +201,6 @@ const Workspace: FC = () => {
       window.location.pathname = '/';
     });
   }, []);
-
   const [ctaDismissed, setCtaDismissed] = useState(
     () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
   );
@@ -291,6 +299,11 @@ const Workspace: FC = () => {
       isSharedPage,
       sectionId,
     ]
+  );
+
+  const paymentStatus = useMemo(
+    () => currentWorkspace?.workspaceSubscription?.paymentStatus,
+    [currentWorkspace?.workspaceSubscription?.paymentStatus]
   );
 
   const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
@@ -584,6 +597,14 @@ const Workspace: FC = () => {
       <LazyRoute>
         <EditUserModal />
       </LazyRoute>
+      {isRedirectFromStripe && (
+        <LazyRoute>
+          <PaymentSubscriptionStatusModal
+            paymentSubscriptionStatus={paymentStatus || ''}
+            templatesHref={docs({}).page({ name: 'gallery' }).$}
+          />
+        </LazyRoute>
+      )}
     </>
   );
 };
