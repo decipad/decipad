@@ -48,6 +48,8 @@ export const CodeVariable = ({
 
   const Icon = useMemo(() => type && getTypeIcon(type), [type]);
 
+  const isFormulaHeading = type?.kind === 'table-formula';
+
   const lazyChildren =
     isInitialized || children ? (
       children
@@ -71,15 +73,16 @@ export const CodeVariable = ({
               variableScope === 'local' && localVarStyles,
               isSelected && selectedStyles,
               isColumn && columnStyles,
-              isSelected && isColumn && isSelectedColumnStyles,
               isCell && cellStyles,
               isSelected && isCell && isSelectedCellStyles,
+              isSelected && isColumn && isSelectedColumnStyles,
+              isFormulaHeading && { userSelect: 'none' },
             ]
       }
     >
       {isColumn ? (
         <span css={{ marginLeft: -4, whiteSpace: 'nowrap' }}>
-          <span css={labelStyles} contentEditable="false">
+          <span css={labelStyles} contentEditable={false}>
             <span css={[liveIconStyles, iconStyles]}>
               <List />
             </span>
@@ -171,11 +174,6 @@ const columnStyles = css({
   backgroundColor: cssVar('bubbleColumnColor'),
 });
 
-const isSelectedColumnStyles = css({
-  color: cssVar('bubbleColumnTextSelectedColor'),
-  backgroundColor: cssVar('bubbleColumnSelectedColor'),
-});
-
 const cellStyles = css({
   backgroundColor: cssVar('bubbleColumnColor'),
   color: cssVar('bubbleColumnTextColor'),
@@ -184,4 +182,11 @@ const cellStyles = css({
 const isSelectedCellStyles = css({
   color: cssVar('bubbleColumnTextSelectedColor'),
   backgroundColor: cssVar('bubbleColumnSelectedColor'),
+  userSelect: 'none',
+});
+
+const isSelectedColumnStyles = css({
+  color: cssVar('bubbleColumnTextSelectedColor'),
+  backgroundColor: cssVar('bubbleColumnSelectedColor'),
+  userSelect: 'none',
 });
