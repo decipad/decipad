@@ -81,7 +81,6 @@ import { updateChangedProgramBlocks } from './parseUtils';
 import { topologicalSort } from './topologicalSort';
 import { flattenTableDeclarations } from './transformTables';
 import { ColumnDesc, DimensionExplanation, TableDesc } from '../internalTypes';
-import { prettyPrintProgram } from '../testUtils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -656,6 +655,7 @@ export class Computer {
     program,
     externalData,
   }: ComputeRequestWithExternalData) {
+    // console.log('newProgram', program);
     const {
       program: newProgram,
       varNameToBlockMap,
@@ -666,7 +666,7 @@ export class Computer {
     const newParse = topologicalSort(
       updateChangedProgramBlocks(newProgram, this.latestProgram)
     );
-    console.log('newParse', prettyPrintProgram(newParse));
+    // console.log('newParse', prettyPrintProgram(newParse));
     const newExternalData = anyMappingToMap(externalData ?? new Map());
 
     this.computationRealm.evictCache({

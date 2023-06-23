@@ -35,14 +35,17 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         break;
       }
       case 'ref': {
-        const refName = toUserlandRef(getIdentifierString(node));
+        const originalRef = getIdentifierString(node);
+        const refName = toUserlandRef(originalRef);
         const definedInBlock = varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
         } else if (node.previousVarName) {
           node.args[0] = node.previousVarName;
         }
-        if (!localIdentifiers.has(refName)) {
+        if (definedInBlock?.definesTableColumn && isExprRef(originalRef)) {
+          node.args[0] = refName;
+        } else if (!localIdentifiers.has(refName)) {
           const replaced = maybeReplaceIdentifier(node);
           if (replaced) {
             node.previousVarName = replaced;
