@@ -227,7 +227,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
 
       <div
         css={
-          hideFormulas || !!isCollapsed
+          hideFormulas || !!isCollapsed || tableFormulaEditors.length === 0
             ? { display: 'none' }
             : { display: 'block' }
         }
