@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ReactNode } from 'react';
+import { mutedCodeblockStyles } from '../../styles/code-block';
 import {
   borderBotStyles,
   borderTopStyles,
@@ -7,7 +8,6 @@ import {
   fadeLineBotRightStyles,
   fadeLineTopLeftStyles,
   fadeLineTopRightStyles,
-  mutedSIStyles,
   siChildrenStyles,
   structuredInputContainerStyles,
 } from './styles';
@@ -22,7 +22,9 @@ export const StructuredInputLines = ({
   highlight = false,
 }: StructuredInputLinesProps): ReturnType<React.FC> => {
   return (
-    <div css={[structuredInputContainerStyles, !highlight && mutedSIStyles]}>
+    <div
+      css={[structuredInputContainerStyles, !highlight && mutedCodeblockStyles]}
+    >
       <span css={fadeLineTopLeftStyles} contentEditable={false}></span>
       <span css={borderTopStyles} contentEditable={false}></span>
       <span css={fadeLineTopRightStyles} contentEditable={false}></span>
