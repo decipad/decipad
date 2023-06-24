@@ -1,6 +1,6 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
-import { getExprRef } from '../exprRefs';
+import { getExprRef, isExprRef } from '../exprRefs';
 import type { Computer } from '..';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
@@ -153,9 +153,13 @@ export function* findNames(
   )) {
     const { name } = abstractName;
     const block = computer.latestVarNameToBlockMap.get(name);
-    yield {
-      ...abstractName,
-      name: block && block.definesVariable ? block.definesVariable : name,
-    };
+    const userName =
+      block && block.definesVariable ? block.definesVariable : name;
+    if (!isExprRef(userName)) {
+      yield {
+        ...abstractName,
+        name: userName,
+      };
+    }
   }
 }
