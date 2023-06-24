@@ -208,8 +208,8 @@ export const theme: CssVariables = {
   bubbleBackground: teal800.hex,
 
   bubbleColumnSelectedColor: teal500.hex,
-  bubbleColumnColor: dark600.hex,
-  bubbleFormulaColor: dark600.hex,
+  bubbleColumnColor: dark700.hex,
+  bubbleFormulaColor: dark700.hex,
   bubbleBackgroundColor: dark400.hex,
 
   bubbleColumnTextSelectedColor: dark600.hex,
