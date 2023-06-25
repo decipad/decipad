@@ -105,14 +105,12 @@ function* findAbstractNames(
         }
 
         const name = isLocal ? columnName : `${tableName}.${columnName}`;
-        const columnBlock = computer.latestVarNameToBlockMap.get(name);
-        const blockId = columnBlock?.id ?? tableIdsByName.get(tableName);
 
         yield {
           kind: 'column',
           type: serializeType(type),
           name,
-          blockId,
+          blockId: tableIdsByName.get(tableName),
           columnId: block.id,
           inTable: tableName,
           isLocal,

@@ -21,6 +21,7 @@ import {
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { debounceTime, filter } from 'rxjs';
 import { ReactEditor, useSelected } from 'slate-react';
+import { isExprRef } from 'vega-lite/build/src/expr';
 
 interface UseSmartRefResult {
   symbolName?: string;
@@ -84,7 +85,8 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       const currentmutateLastSeenVariableNameText = getNodeString(element);
       if (
         path &&
-        currentmutateLastSeenVariableNameText !== newLastSeenVariableName
+        currentmutateLastSeenVariableNameText !== newLastSeenVariableName &&
+        !isExprRef(newLastSeenVariableName)
       ) {
         insertText(editor, newLastSeenVariableName, { at: path });
       }

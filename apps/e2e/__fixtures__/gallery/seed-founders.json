@@ -636,7 +636,22 @@
     {
       "children": [
         {
-          "text": "TotalShares = sum(Founders.Shares )"
+          "text": "TotalShares = sum("
+        },
+        {
+          "children": [
+            {
+              "text": ""
+            }
+          ],
+          "id": "2boH__-4y5BYXqSqtKN-x",
+          "type": "smart-ref",
+          "blockId": "4VtgkVbL8xGrDW2h7QyWk",
+          "columnId": "EOX2cvbsi86pjVhQNRWnd",
+          "lastSeenVariableName": "Founders.Shares"
+        },
+        {
+          "text": "  )"
         }
       ],
       "id": "AdeVfEKLQqH5y83Cjju5z",
@@ -865,14 +880,15 @@
                       "text": ""
                     }
                   ],
-                  "id": "8emFjke_S9g2cXCo3fqty",
+                  "id": "daf26PVjJvI-l6SSsoDKQ",
                   "type": "smart-ref",
                   "blockId": "Jpv7N9DdwqWeHnvPMOPk1",
                   "columnId": null,
+                  "decoration": "cell",
                   "lastSeenVariableName": "Percentage"
                 },
                 {
-                  "text": " "
+                  "text": "  "
                 }
               ],
               "id": "7DAK1Jxc0XYjCPNe2rN4u",
@@ -890,14 +906,15 @@
                       "text": ""
                     }
                   ],
-                  "id": "TQ5Np7lQKrvSD9b91NZYw",
+                  "id": "Bz-F44EBTGifcsjR2EQd7",
                   "type": "smart-ref",
                   "blockId": "5BeperCnkNGVsFHx-Zc_1",
                   "columnId": null,
+                  "decoration": "cell",
                   "lastSeenVariableName": "Shares"
                 },
                 {
-                  "text": " * "
+                  "text": "  * "
                 },
                 {
                   "children": [

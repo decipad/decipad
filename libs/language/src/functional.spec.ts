@@ -1436,4 +1436,54 @@ describe('column assignment integration', () => {
       }
     `);
   });
+
+  it.only('works on filtered table', async () => {
+    expect(
+      await runCode(`
+      T1 = {}
+      T1.A = [ "a", "b", "c" ]
+      T1.B = [ 4, 5, 6 ]
+      myfun(s) = sum(filter(T1, T1.A == s).B)
+      myfun("b")
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
 });
