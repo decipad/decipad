@@ -25,31 +25,31 @@ Here you can find all functions supported on Decipad.
 
 ## Table Functions
 
-| Function                         | Syntax                                            | Description                                                                                            |
-| -------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Absolute Number                  | `abs(Table.Column)`                               | Returns the absolute values of a a column, removing the negative sign if present.                      |
-| Average                          | `average(Table.Column)`                           | Calculates the average of a column.                                                                    |
-| Average that Meet a Condition    | `averageif(Table.Column, Table Column Condition)` | Calculates the average of a column based on a specified condition.                                     |
-| Combine Columns                  | `cat(Table.Column, Table.Column)`                 | Joins two columns (of the same type) together, resulting in a new column.                              |
-| Combine Tables                   | `cat(Table, Table)`                               | Combines two tables into a new table.                                                                  |
-| Column Size                      | `len(Table.Column)`                               | Returns the number of elements in a column.                                                            |
-| Count Rows                       | `count(Table.Column)`                             | Counts the number of rows in a column.                                                                 |
-| Count Rows that Meet a Condition | `countif(Table.Column, Condition)`                | Counts the number of rows in a column that satisfy a specified condition.                              |
-| Filter a Table                   | `filter(Table, Table Column Condition)`           | Filters table rows based on a condition.                                                               |
-| First Column Value               | `first(Table.Column)`                             | Extracts the first element from a column.                                                              |
-| Forecast Growth                  | `grow(Initial, Rate, Table.Column)`               | Calculates the compound growth of an initial value across rows.                                        |
-| Last Column Value                | `last(Table.Column)`                              | Extracts the last element from a column.                                                               |
-| Lookup                           | `lookup(Table, Table Column Condition)`           | Finds a row that matches a condition from a table.                                                     |
-| Max Value                        | `max(Table.Column)`                               | Calculates the largest number from a column of numbers or the most recent date from a column of dates. |
-| Min Value                        | `min(Table.Column)`                               | Calculates the smallest number from a column of numbers or the earliest date from a column of dates.   |
-| Previous Values                  | `previous(InitialValue, [Table.Column])`          | References the previous value within a table.                                                          |
-| Reverse Table Rows Order         | `reverse(Table)`<br/>`reverse(Table.Column)`      | Reverses the order of rows or a single column.                                                         |
-| Sort Table Rows                  | `sort(Table.Column)`                              | Reorders a column in ascending order.                                                                  |
-| Sort Table Rows by Column        | `sortby(Table, Column)`                           | Reorders table rows based on a specific column.                                                        |
-| Step Growth                      | `stepgrowth(Table.Column)`                        | Calculates the change between values in a column.                                                      |
-| Sum Rows                         | `sum(Table.Column)`<br/>`total(Table.Column)`     | Calculates the sum of a column.                                                                        |
-| Sum Rows that Meet a Condition   | `sumif(Table.Column, Table Column Condition)`     | Calculates the sum of a column based on a specified condition.                                         |
-| Unique Values                    | `unique(Column)`                                  | Extracts the unique values from a column.                                                              |
+| Function                         | Syntax                                 | Description                                                                                            |
+| -------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Absolute Number                  | `abs(Column)`                          | Returns the absolute values of a a column, removing the negative sign if present.                      |
+| Average                          | `average(olumn)`                       | Calculates the average of a column.                                                                    |
+| Average that Meet a Condition    | `averageif(Column, Condition)`         | Calculates the average of a column based on a specified condition.                                     |
+| Combine Columns                  | `cat(Column, Column)`                  | Joins two columns (of the same type) together, resulting in a new column.                              |
+| Combine Tables                   | `cat(Table, Table)`                    | Combines two tables into a new table.                                                                  |
+| Column Size                      | `len(Column)`                          | Returns the number of elements in a column.                                                            |
+| Count Rows                       | `count(Column)`                        | Counts the number of rows in a column.                                                                 |
+| Count Rows that Meet a Condition | `countif(Column, Condition)`           | Counts the number of rows in a column that satisfy a specified condition.                              |
+| Filter a Table                   | `filter(Table, Condition)`             | Filters table rows based on a condition.                                                               |
+| First Column Value               | `first(Column)`                        | Extracts the first element from a column.                                                              |
+| Forecast Growth                  | `grow(Initial, Rate, Column)`          | Calculates the compound growth of an initial value across rows.                                        |
+| Last Column Value                | `last(Table.Column)`                   | Extracts the last element from a column.                                                               |
+| Lookup                           | `lookup(Table, Condition)`             | Finds a row that matches a condition from a table.                                                     |
+| Max Value                        | `max(Column)`                          | Calculates the largest number from a column of numbers or the most recent date from a column of dates. |
+| Min Value                        | `min(Column)`                          | Calculates the smallest number from a column of numbers or the earliest date from a column of dates.   |
+| Previous Values                  | `previous(InitialValue, [Column])`     | References the previous value within a table.                                                          |
+| Reverse Table Rows Order         | `reverse(Table)`<br/>`reverse(Column)` | Reverses the order of rows or a single column.                                                         |
+| Sort Table Rows                  | `sort(Column)`                         | Reorders a column in ascending order.                                                                  |
+| Sort Table Rows by Column        | `sortby(Table, Column)`                | Reorders table rows based on a specific column.                                                        |
+| Step Growth                      | `stepgrowth(Column)`                   | Calculates the change between values in a column.                                                      |
+| Sum Rows                         | `sum(Column)`<br/>`total(Column)`      | Calculates the sum of a column.                                                                        |
+| Sum Rows that Meet a Condition   | `sumif(Column, Condition)`             | Calculates the sum of a column based on a specified condition.                                         |
+| Unique Values                    | `unique(Column)`                       | Extracts the unique values from a column.                                                              |
 
 ## Finance Functions
 
@@ -60,7 +60,7 @@ Here you can find all functions supported on Decipad.
 | Net Present Value | `netpresentvalue(Discount Rate, Future Cashflows Column)` | Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.                        |
 | Payment Amounts   | `paymentamounts(Rate, Number of Periods, Amount)`         | Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. |
 
-## Dates Functions
+## Date Functions
 
 | Function                          | Syntax                          | Description                                                                                                                               |
 | --------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
