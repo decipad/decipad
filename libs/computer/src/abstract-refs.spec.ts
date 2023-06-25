@@ -376,37 +376,88 @@ describe('abstract refs', () => {
     );
 
     const results = getDefined(await computer.computeRequest({ program }));
-    const columnResult = results.blockResults['block-5']?.result;
+    const columnResult = results.blockResults['block-6']?.result;
     expect(columnResult && (await materializeResult(columnResult)))
       .toMatchInlineSnapshot(`
       Object {
         "type": Object {
-          "cellType": Object {
-            "kind": "number",
-            "unit": null,
-          },
-          "indexedBy": "exprRef_block_4",
-          "kind": "column",
+          "columnNames": Array [
+            "A",
+            "Col1",
+          ],
+          "columnTypes": Array [
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+            Object {
+              "kind": "number",
+              "unit": null,
+            },
+          ],
+          "delegatesIndexTo": "exprRef_block_0",
+          "indexName": "exprRef_block_4",
+          "kind": "table",
         },
         "value": Array [
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 1n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 2n,
-            "s": 1n,
-          },
-          DeciNumber {
-            "d": 1n,
-            "infinite": false,
-            "n": 3n,
-            "s": 1n,
-          },
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 4n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 5n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 6n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+          ],
         ],
       }
     `);

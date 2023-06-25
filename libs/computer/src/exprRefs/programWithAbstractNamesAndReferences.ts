@@ -80,7 +80,6 @@ const identifiedBlockWithAbstractNamesAndReferences = (
         toUserlandRef(getIdentifierString(statement.args[0])),
         toUserlandRef(getIdentifierString(statement.args[1])),
       ];
-      console.log('block.definesTableColumn', block.definesTableColumn);
 
       const tableName = toUserlandRef(getIdentifierString(statement.args[0]));
       const tableBlock = varNameToBlockMap.get(tableName);

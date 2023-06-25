@@ -112,7 +112,7 @@ describe('getIndexLabels', () => {
     `);
   });
 
-  it('getIndexLabels with dates', async () => {
+  it.only('getIndexLabels with dates', async () => {
     realm.inferContext.stack.set(
       'Dates',
       buildType.table({

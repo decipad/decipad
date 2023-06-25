@@ -175,9 +175,10 @@ export class Stack<T> {
   ) {
     let asSplitNs;
     if (ns === '' && (asSplitNs = this.namespaceSplitter(value))) {
+      // console.log(`split into `, value, asSplitNs);
       this.createNamespace(name);
       for (const [colName, value] of asSplitNs) {
-        this.setNamespaced([name, colName], value, varGroup, id);
+        this.setNamespaced([name, colName], value, varGroup);
       }
       return;
     }
