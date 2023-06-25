@@ -76,21 +76,18 @@ const identifiedBlockWithAbstractNamesAndReferences = (
       }
     }
     if (statement.type === 'table-column-assign') {
-      if (!block.definesTableColumn) {
-        block.definesTableColumn = [
-          toUserlandRef(getIdentifierString(statement.args[0])),
-          toUserlandRef(getIdentifierString(statement.args[1])),
-        ];
-      }
+      block.definesTableColumn = [
+        toUserlandRef(getIdentifierString(statement.args[0])),
+        toUserlandRef(getIdentifierString(statement.args[1])),
+      ];
+      console.log('block.definesTableColumn', block.definesTableColumn);
 
       const tableName = toUserlandRef(getIdentifierString(statement.args[0]));
       const tableBlock = varNameToBlockMap.get(tableName);
       if (tableBlock) {
         addDependent(tableBlock.id, block.id);
       }
-      if (block.definesTableColumn) {
-        addTableColumn(...block.definesTableColumn);
-      }
+      addTableColumn(...block.definesTableColumn);
     }
 
     // replace assignments with expression ref assignments

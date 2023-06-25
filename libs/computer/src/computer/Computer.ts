@@ -238,20 +238,7 @@ export class Computer {
 
   getSymbolDefinedInBlock(blockId: string): string | undefined {
     const parsed = this.latestProgramByBlockId.get(blockId);
-    if (parsed && parsed.type === 'identified-block') {
-      const firstNode = parsed.block.args[0];
-      if (firstNode) {
-        const symbol = getDefinedSymbol(firstNode);
-        if (symbol) {
-          if (!this.automaticallyGeneratedNames.has(symbol)) {
-            return symbol;
-          }
-        }
-      }
-    } else if (parsed?.type === 'identified-error') {
-      return parsed.definesVariable;
-    }
-    return undefined;
+    return parsed?.definesVariable;
   }
 
   getSymbolOrTableDotColumn$ = listenerHelper(

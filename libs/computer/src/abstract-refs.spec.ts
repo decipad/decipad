@@ -363,6 +363,55 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.todo('column name equal to constant works');
+  it.only('column assignments with expr refs all over works', async () => {
+    const computer = new Computer();
+    const program = getIdentifiedBlocks(
+      `T1 = {}`,
+      `T1.A = [1, 2, 3 ]`,
+      `T2 = {}`,
+      `T2.A =  [4, 5, 6 ]`,
+      `T3 = concatenate(T1, T2)`,
+      `T3.Col1 = [1, 2, 3]`,
+      `T3`
+    );
+
+    const results = getDefined(await computer.computeRequest({ program }));
+    const columnResult = results.blockResults['block-5']?.result;
+    expect(columnResult && (await materializeResult(columnResult)))
+      .toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "cellType": Object {
+            "kind": "number",
+            "unit": null,
+          },
+          "indexedBy": "exprRef_block_4",
+          "kind": "column",
+        },
+        "value": Array [
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 1n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 2n,
+            "s": 1n,
+          },
+          DeciNumber {
+            "d": 1n,
+            "infinite": false,
+            "n": 3n,
+            "s": 1n,
+          },
+        ],
+      }
+    `);
+  });
+
+  it.todo('column assignments with expr refs all over works');
   it.todo('column name with spaces works');
 });
