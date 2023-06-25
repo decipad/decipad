@@ -237,21 +237,7 @@ export class Stack<T> {
     // console.log('[ns, name]', [ns, name]);
     const foundWithId = ns === '' && this.idMap.get(name);
     if (foundWithId && depth < 3) {
-      try {
-        return this.getNamespaced(foundWithId, varGroup, depth + 1);
-      } catch (err) {
-        if (depth === 0) {
-          console.log(
-            'Error getting namespaced',
-            (err as Error).message,
-            foundWithId,
-            varGroup
-          );
-          console.log('previous', [ns, name]);
-          console.log((err as Error).stack);
-        }
-        throw err;
-      }
+      return this.getNamespaced(foundWithId, varGroup, depth + 1);
     }
 
     for (const scope of this.getVisibleScopes(varGroup)) {

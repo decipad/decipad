@@ -363,7 +363,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.only('column assignments with expr refs all over works', async () => {
+  it('column assignments with expr refs all over works', async () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks(
       `T1 = {}`,
@@ -463,6 +463,5 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.todo('column assignments with expr refs all over works');
   it.todo('column name with spaces works');
 });
