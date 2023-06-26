@@ -476,7 +476,7 @@ summary {
 
 table {
   border-radius: 8px;
-  border: solid #e5e9f0;
+  border: 1px solid #e5e9f0;
   font-size: 9pt;
 }
 
@@ -506,6 +506,10 @@ table td:last-child {
 
 table th:last-child {
   border-right: 0px;
+}
+
+tbody {
+  vertical-align: initial;
 }
 
 /*
