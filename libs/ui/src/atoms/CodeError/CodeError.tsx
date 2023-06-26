@@ -69,11 +69,11 @@ export const CodeError: FC<CodeErrorProps> = ({
   url = '/docs',
   bracketError,
   defaultDocsMessage = 'Check our docs',
-  isEmptyExpressionError = false,
   variant = 'default',
 }) => {
   const clientEvent = useContext(ClientEventsContext);
-  if (isEmptyExpressionError) {
+  // Muting "expected expression" when the codeLine is empty
+  if (message !== 'Expected expression') {
     return (
       <Tooltip
         trigger={
