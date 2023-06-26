@@ -1,3 +1,0 @@
-mutation CancelWorkspaceSubscription($id: ID!) {
-  cancelWorkspaceSubscription(id: $id)
-}

@@ -1,9 +1,8 @@
-import { GraphqlContext, ID, Workspace } from '@decipad/backendtypes';
+import { GraphqlContext, Workspace } from '@decipad/backendtypes';
 import {
   findSubscriptionByWorkspaceId,
   getWorkspaceSubscription,
   updateStripeIfNeeded,
-  cancelStripeSubscription,
 } from './subscription.helpers';
 import { getWorkspaceMembersCount } from '../workspaces/workspace.helpers';
 
@@ -26,13 +25,6 @@ export default {
 
       await updateStripeIfNeeded(sub.id, newQuantity);
       return sub;
-    },
-
-    cancelWorkspaceSubscription: async (_: unknown, { id }: { id: ID }) => {
-      const workspaceId = id;
-      const subscription = await findSubscriptionByWorkspaceId(workspaceId);
-
-      await cancelStripeSubscription(subscription.id);
     },
   },
 };
