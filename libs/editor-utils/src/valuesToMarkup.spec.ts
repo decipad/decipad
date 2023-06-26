@@ -22,7 +22,7 @@ describe('inlineChildToString', () => {
 });
 
 describe('valueToMarkup', () => {
-  it('should be able to parse a paragraph', () => {
+  it('should serialise a paragraph', () => {
     expect(
       valueToMarkup({
         id: 'OjoccC754LEnXJbyB3Ug9',
@@ -36,7 +36,7 @@ describe('valueToMarkup', () => {
     ).toEqual('Test paragraph');
   });
 
-  it('should be able to parse a paragraph that contains a link', () => {
+  it('should serialise a paragraph that contains a link', () => {
     expect(
       valueToMarkup({
         id: 'OjoccC754LEnXJbyB3Ug9',
@@ -63,7 +63,49 @@ describe('valueToMarkup', () => {
     ).toEqual('Here is a first [with a link](https://google.com) paragraph');
   });
 
-  it('should be able to parse a codeline', () => {
+  it('should serialise an h1', () => {
+    expect(
+      valueToMarkup({
+        type: 'h1',
+        children: [
+          {
+            text: 'header',
+          },
+        ],
+        id: 'eyQ99hkWZynOdu7btUkOq',
+      })
+    ).toEqual('# header');
+  });
+
+  it('should serialise an h2', () => {
+    expect(
+      valueToMarkup({
+        type: 'h2',
+        children: [
+          {
+            text: 'header',
+          },
+        ],
+        id: 'eyQ99hkWZynOdu7btUkOq',
+      })
+    ).toEqual('## header');
+  });
+
+  it('should serialise an h1', () => {
+    expect(
+      valueToMarkup({
+        type: 'h3',
+        children: [
+          {
+            text: 'header',
+          },
+        ],
+        id: 'eyQ99hkWZynOdu7btUkOq',
+      })
+    ).toEqual('### header');
+  });
+
+  it('should serialise a codeline', () => {
     expect(
       valueToMarkup({
         id: 'h9rwQKFFvoFyVbum9GkP_',
@@ -74,154 +116,180 @@ describe('valueToMarkup', () => {
           },
         ],
       })
-    ).toEqual('```\nx = 3 * 12\n```');
+    ).toEqual('```decilang\nx = 3 * 12\n```');
   });
 
-  it('should be able to parse a table', () => {
+  it('should serialise a table', () => {
     expect(
       valueToMarkup({
-        id: 'ZK4oR8_A03dQFrut57mM0',
-        type: 'table',
         children: [
           {
-            id: 'npwN3Pr82-vQizhguUIAz',
-            type: 'table-caption',
             children: [
               {
-                id: '99xxGdQsSU6p0qW41a2YP',
-                type: 'table-var-name',
                 children: [
                   {
                     text: 'Table1',
                   },
                 ],
+                id: 'KLjUzOdStac8E0rTNmKOO',
+                type: 'table-var-name',
               },
               {
-                id: 'eENR_NLlxyj6du4enhm1n',
-                type: 'table-column-formula',
                 children: [
                   {
-                    text: ' ',
+                    text: '',
                   },
                   {
-                    id: 'ZJwBFipyS7p8kX-Kye3xs',
-                    type: 'smart-ref',
-                    blockId: 'GWGGf7XmDtJLafyC8ZEZU',
-                    columnId: null,
                     children: [
                       {
                         text: '',
                       },
                     ],
+                    id: 'F65Qzr2gyC3NKRbHhHMAI',
+                    type: 'smart-ref',
+                    blockId: 'kbHPQtMBGPPTO5D8WLrsx',
+                    columnId: null,
                     lastSeenVariableName: 'Column1',
                   },
                   {
                     text: ' * 10%',
                   },
                 ],
-                columnId: 'YANR7XWkUF2Kl_77AnBzR',
+                id: 'w7KBwvy0KrE7SKw-1cdNp',
+                type: 'table-column-formula',
+                columnId: 'zkuzPnWpEIWGfVBn2x-Cg',
               },
             ],
+            id: 'd3eMFbLl2V7_j8S5_GKLO',
+            type: 'table-caption',
           },
           {
-            id: 'E9UWtIo6M3O3b4VR6-6vY',
-            type: 'tr',
             children: [
               {
-                id: 'GWGGf7XmDtJLafyC8ZEZU',
-                type: 'th',
-                cellType: {
-                  kind: 'anything',
-                },
                 children: [
                   {
                     text: 'Column1',
                   },
                 ],
-              },
-              {
-                id: '9BcjOBPn9ug9RyvP3ua7z',
+                id: 'kbHPQtMBGPPTO5D8WLrsx',
                 type: 'th',
                 cellType: {
                   kind: 'anything',
                 },
+              },
+              {
                 children: [
                   {
                     text: 'Column2',
                   },
                 ],
-              },
-              {
-                id: 'YANR7XWkUF2Kl_77AnBzR',
+                id: 'EgaeoC6qhc9wtovS3j3TP',
                 type: 'th',
                 cellType: {
-                  kind: 'table-formula',
+                  kind: 'string',
                 },
+              },
+              {
                 children: [
                   {
                     text: 'Column3',
                   },
                 ],
+                id: 'zkuzPnWpEIWGfVBn2x-Cg',
+                type: 'th',
+                cellType: {
+                  kind: 'table-formula',
+                },
+              },
+              {
+                id: 'uOOc3Q9M9P8eWiESORQqC',
+                type: 'th',
+                cellType: {
+                  kind: 'boolean',
+                },
+                children: [
+                  {
+                    text: 'Column4',
+                  },
+                ],
               },
             ],
+            id: 'UReoxKk_zrdQzrBEc_uHS',
+            type: 'tr',
           },
           {
-            id: '0GHG1ISu1dQC4Pt21vXIG',
-            type: 'tr',
             children: [
               {
-                id: 'Nz5XlfkWYmz0zq-yVLWbZ',
-                type: 'td',
                 children: [
                   {
                     text: '$100',
                   },
                 ],
+                id: 'yJIrzBVWvKatlitQ1M13J',
+                type: 'td',
               },
               {
-                id: 'EY5hhLNXh6e68PGLzIDq_',
-                type: 'td',
                 children: [
                   {
-                    text: '1',
+                    text: 'hello',
                   },
                 ],
+                id: 'LjaZ_ssRM1Y3TxTZ1Lmm-',
+                type: 'td',
               },
               {
-                id: 'Z194-TU8OeT-t7KdqTNol',
-                type: 'td',
                 children: [
                   {
                     text: '',
                   },
                 ],
+                id: 'E8ShcuFRf4Xv6f0oVLmNg',
+                type: 'td',
+              },
+              {
+                id: 'LuD0Bhs2Gvd3XK2h4kY6n',
+                type: 'td',
+                children: [
+                  {
+                    text: 'true',
+                  },
+                ],
               },
             ],
+            id: '02PAzIWA9NfWM3d0-dt_g',
+            type: 'tr',
           },
           {
-            id: 'YefYzrjuoAnL4W68eudgk',
-            type: 'tr',
             children: [
               {
-                id: 'rPJYos-QeHtmecABcmUay',
-                type: 'td',
                 children: [
                   {
                     text: '$200',
                   },
                 ],
+                id: 'eA4j6Vm18hBaysMz6oY2D',
+                type: 'td',
               },
               {
-                id: 'DZ935uZ9k-dlYLuH3GrS0',
-                type: 'td',
                 children: [
                   {
-                    text: '2',
+                    text: 'world',
                   },
                 ],
+                id: 'ZdWfWXK3iNukvJmwfrZry',
+                type: 'td',
               },
               {
-                id: 'TeqtzpC27nGQcUebARiOx',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: 'ALfAOO0_iBXrWoyT0YFS7',
+                type: 'td',
+              },
+              {
+                id: 'QfY9w2fliPLrO-ndWo6L-',
                 type: 'td',
                 children: [
                   {
@@ -230,31 +298,40 @@ describe('valueToMarkup', () => {
                 ],
               },
             ],
+            id: '4RTiDkx9dlCEjt8Txbb22',
+            type: 'tr',
           },
           {
-            id: 'SVkTRWeU1W_x3ozLfO9d5',
-            type: 'tr',
             children: [
               {
-                id: 'dBCMTJ6VfJk0f2TdoucvI',
-                type: 'td',
                 children: [
                   {
                     text: '$300',
                   },
                 ],
+                id: 'HkW9-Jx92lHIgJYqOu6yd',
+                type: 'td',
               },
               {
-                id: 'M-Ktd1IYhqEUVW2hXOrT8',
-                type: 'td',
                 children: [
                   {
-                    text: '3',
+                    text: '1',
                   },
                 ],
+                id: 'nBDBppJm3-86q89YdldIx',
+                type: 'td',
               },
               {
-                id: '4szVIbucVqKCAw-OQ-9N-',
+                children: [
+                  {
+                    text: '',
+                  },
+                ],
+                id: '-AbLJUDwGcnyG6fgSMBy3',
+                type: 'td',
+              },
+              {
+                id: 'NjPRadtU5QhcVcLfaB3i8',
                 type: 'td',
                 children: [
                   {
@@ -263,17 +340,392 @@ describe('valueToMarkup', () => {
                 ],
               },
             ],
+            id: 'qUGfn9ZJPmIkE2YyMNRwj',
+            type: 'tr',
           },
         ],
+        id: 'as0IKaRDdJeYlD5rpR8z_',
+        type: 'table',
         version: 2,
         hideFormulas: false,
       })
-    ).toEqual(`\`\`\`
+    ).toEqual(`\`\`\`decilang
 Table1 = {
   Column1 = [$100, $200, $300]
-  Column2 = [1, 2, 3]
+  Column2 = ["hello", "world", "1"]
   Column3 = Column1 * 10%
+  Column4 = [true, false, false]
 }
 \`\`\``);
   });
+
+  it('should serialise variable declarations', () => {
+    expect(
+      valueToMarkup({
+        id: '5yR2lMEKGibTE6aTmaiBe',
+        type: 'code_line_v2',
+        children: [
+          {
+            type: 'structured_varname',
+            id: 'fc7QlKGWXxT1kU43PWz1h',
+            children: [
+              {
+                text: 'Variable',
+              },
+            ],
+          },
+          {
+            type: 'code_line_v2_code',
+            id: 'N_OsBHz8f5qmMRWWHewE-',
+            children: [
+              {
+                text: '100$',
+              },
+            ],
+          },
+        ],
+      })
+    ).toEqual('```decilang\nVariable = 100$\n```');
+  });
+
+  it('should serialise a string input', () => {
+    expect(
+      valueToMarkup({
+        id: 'IlIVhmGiVDEegMbH42VgD',
+        type: 'def',
+        variant: 'expression',
+        coerceToType: {
+          kind: 'string',
+        },
+        children: [
+          {
+            id: 'krlFEq6XMZp76bdsk7fD7',
+            type: 'caption',
+            children: [
+              {
+                text: 'hellothere',
+              },
+            ],
+          },
+          {
+            id: '9mR3UHWi0o7n-s2nxdKlS',
+            type: 'exp',
+            children: [
+              {
+                text: 'Hello, world!',
+              },
+            ],
+          },
+        ],
+      } as any)
+    ).toEqual('```decilang\nhellothere = "Hello, world!"\n```');
+  });
+
+  it('should serialise a number input', () => {
+    expect(
+      valueToMarkup({
+        id: 'IlIVhmGiVDEegMbH42VgD',
+        type: 'def',
+        variant: 'expression',
+        coerceToType: {
+          kind: 'number',
+          unit: null,
+        },
+        children: [
+          {
+            id: 'krlFEq6XMZp76bdsk7fD7',
+            type: 'caption',
+            children: [
+              {
+                text: 'hellothere',
+              },
+            ],
+          },
+          {
+            id: '9mR3UHWi0o7n-s2nxdKlS',
+            type: 'exp',
+            children: [
+              {
+                text: '100$',
+              },
+            ],
+          },
+        ],
+      } as any)
+    ).toEqual('```decilang\nhellothere = 100$\n```');
+  });
+
+  it('should serialise a slider', () => {
+    expect(
+      valueToMarkup({
+        id: 'Cfd8WwojWXIMD5g9RNUOd',
+        type: 'def',
+        variant: 'slider',
+        children: [
+          {
+            id: '5rIKzcuD2expKgSWFAaXy',
+            type: 'caption',
+            children: [
+              {
+                text: 'Slider',
+              },
+            ],
+          },
+          {
+            id: 'rJJg7PoE-UXqJ-EhDUYrg',
+            type: 'exp',
+            children: [
+              {
+                text: '5',
+              },
+            ],
+          },
+          {
+            id: 'Oil7o4VZcTJpeEIfuKL1q',
+            type: 'slider',
+            max: '10',
+            min: '0',
+            step: '1',
+            value: '5',
+            children: [
+              {
+                text: '',
+              },
+            ],
+          },
+        ],
+      } as any)
+    ).toEqual('```decilang\nSlider = 5\n```');
+  });
+
+  it('should serialise a dropdown', () => {
+    expect(
+      valueToMarkup({
+        id: 'kg2iNfzN8dmPxElpvEyaF',
+        type: 'def',
+        variant: 'dropdown',
+        coerceToType: {
+          kind: 'string',
+        },
+        children: [
+          {
+            id: 'Lf_0hoJOvWBMKpW-kp7Jn',
+            type: 'caption',
+            children: [
+              {
+                text: 'Dropdown',
+              },
+            ],
+          },
+          {
+            id: 'jWYnbTeNpZCKl2iE6Onjp',
+            type: 'dropdown',
+            options: [
+              {
+                id: 'nX3rKpiQ67bKN_0sVv1H1',
+                value: 'First',
+              },
+              {
+                id: 'iASgl6YN837NcVXg3BYSF',
+                value: 'Second',
+              },
+              {
+                id: 'oczTre5lQ6KdhX85z6KOi',
+                value: 'Third',
+              },
+            ],
+            children: [
+              {
+                text: 'First',
+              },
+            ],
+          },
+        ],
+      } as any)
+    ).toEqual(`\`\`\`decilang\nDropdown = "First"\n\`\`\``);
+  });
+
+  it('should serialise bullet points', () => {
+    expect(
+      valueToMarkup({
+        type: 'ul',
+        children: [
+          {
+            type: 'li',
+            children: [
+              {
+                children: [
+                  {
+                    text: 'First bullet',
+                  },
+                ],
+                type: 'lic',
+                id: 'qomDr6W4eXXPz09YVoM_n',
+              },
+            ],
+            id: '2dsCb4nmGVqtjRJM4LlQp',
+          },
+          {
+            type: 'li',
+            children: [
+              {
+                type: 'lic',
+                children: [
+                  {
+                    text: 'Second bullet',
+                  },
+                ],
+                id: 'pGuHUhuJCl_6NU_jIWCVu',
+              },
+            ],
+            id: 'vjjBQYXqm8_Lqgk5FMIC9',
+          },
+        ],
+        id: 'lOm_CQQfoY7hyUkN0FxgY',
+      })
+    ).toEqual('* First bullet\n* Second bullet');
+  });
+
+  it('should serialise blockquotes', () => {
+    expect(
+      valueToMarkup({
+        id: '5RhDkFaJaHyEZPYiGloHY',
+        type: 'blockquote',
+        children: [
+          {
+            text: 'Here is a quote with ',
+          },
+          {
+            text: 'italics',
+            italic: true,
+          },
+          {
+            text: '\nand multiple lines',
+          },
+        ],
+      })
+    ).toEqual('> Here is a quote with italics\n> and multiple lines');
+  });
+});
+
+describe('valuesToMarkup', () => {
+  expect(
+    valuesToMarkup([
+      {
+        type: 'h1',
+        children: [
+          {
+            text: 'My notebook title',
+          },
+        ],
+        id: 'eJ5uuToCI4evgdvduGswK',
+      },
+      {
+        type: 'p',
+        children: [
+          {
+            text: 'First paragraph',
+          },
+        ],
+        id: 'c-THGIKGio8hHiS0RdmpK',
+      },
+      {
+        id: 'tcjdpFHpvk_5neb0EtBeQ',
+        type: 'code_line',
+        children: [
+          {
+            text: 'Table1 = {\n  col1 = [1,2]\n  col2 = col1 + 1\n}',
+          },
+        ],
+      },
+      {
+        id: 'KOZwNZe8IL46MZei3dXkS',
+        type: 'code_line_v2',
+        children: [
+          {
+            type: 'structured_varname',
+            id: '8258Q1HZrp2s7b2yZdXs2',
+            children: [
+              {
+                text: 'x',
+              },
+            ],
+          },
+          {
+            type: 'code_line_v2_code',
+            id: 'Kuts6XB0XmtfJ8UzHW5OB',
+            children: [
+              {
+                text: '50',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'JpR10ZpjgKDgVpTZSycOW',
+        type: 'code_line_v2',
+        children: [
+          {
+            type: 'structured_varname',
+            id: 'ad4bzHnpacV9KnwRzVmnm',
+            children: [
+              {
+                text: 'y',
+              },
+            ],
+          },
+          {
+            type: 'code_line_v2_code',
+            id: 'tTep6vflCjUUys_UUk2Tz',
+            children: [
+              {
+                text: '100',
+              },
+            ],
+          },
+        ],
+      },
+      {
+        type: 'p',
+        id: 'jwEY-AHWeIjl8UBYb0bLN',
+        children: [
+          {
+            text: 'Second paragraph',
+          },
+        ],
+      },
+      {
+        id: 'cxmK_stDjwB9s6H0shoib',
+        type: 'code_line',
+        children: [
+          {
+            text: '100',
+          },
+        ],
+      },
+      {
+        type: 'p',
+        id: 'qomDr6W4eXXPz09YVoM_n',
+        children: [
+          {
+            text: '',
+          },
+        ],
+      },
+    ])
+  ).toEqual(`# My notebook title
+First paragraph
+\`\`\`decilang
+Table1 = {
+  col1 = [1,2]
+  col2 = col1 + 1
+}
+x = 50
+y = 100
+\`\`\`
+Second paragraph
+\`\`\`decilang
+100
+\`\`\``);
 });

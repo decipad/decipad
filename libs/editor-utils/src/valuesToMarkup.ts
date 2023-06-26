@@ -5,8 +5,6 @@ import {
   TopLevelValue,
 } from '@decipad/editor-types';
 
-const CODE_DELIMITER = '```';
-
 export const inlineChildToString = (child: InlineDescendant): string => {
   if (!('type' in child)) {
     return child.text;
@@ -19,7 +17,7 @@ export const inlineChildToString = (child: InlineDescendant): string => {
       return inlineChildrenToString(child.children);
     }
     case 'smart-ref': {
-      return inlineChildrenToString(child.children);
+      return child.lastSeenVariableName || child.id; // not sure id is the right behaviour here...
     }
   }
 };
@@ -30,38 +28,119 @@ const inlineChildrenToString = (children: InlineChildren): string => {
   }, '');
 };
 
-export const valueToMarkup = (value: TopLevelValue): string => {
+// elements that should be wrapped in ```decilang tags
+const decilangElementTypes: TopLevelValue['type'][] = [
+  'code_line',
+  'code_line_v2',
+  'def',
+  'table',
+];
+
+export const isDecilangValue = (value: MyValue[number]): boolean => {
+  return decilangElementTypes.includes(value.type);
+};
+
+const valuetoUnwrappedMarkup = (value: TopLevelValue): string => {
   switch (value.type) {
     case 'p': {
       return inlineChildrenToString(value.children);
     }
+    case 'h1': {
+      return `# ${value.children[0].text}`;
+    }
+    case 'h2': {
+      return `## ${value.children[0].text}`;
+    }
+    case 'h3': {
+      return `### ${value.children[0].text}`;
+    }
+    case 'ul': {
+      return value.children
+        .map((li) => `* ${li.children[0].children[0].text}`)
+        .join('\n');
+    }
+    case 'blockquote': {
+      return inlineChildrenToString(value.children).replace(/^/gm, '> ');
+    }
     case 'code_line': {
-      return `${CODE_DELIMITER}\n${inlineChildrenToString(
-        value.children
-      )}\n${CODE_DELIMITER}`;
+      return inlineChildrenToString(value.children);
+    }
+    case 'code_line_v2': {
+      const [varNameEl, codeEl] = value.children;
+      const varName = varNameEl.children[0].text;
+      const code = inlineChildToString(codeEl.children[0]);
+      return `${varName} = ${code}`;
+    }
+    case 'def': {
+      const [captionEl, exprOrDropdownEl] = value.children;
+      const kind = value.coerceToType?.kind;
+      const name = captionEl.children[0].text;
+      const val = exprOrDropdownEl.children[0].text;
+      let valStr: string;
+      switch (kind) {
+        case 'boolean': {
+          valStr = val === 'true' ? 'true' : 'false';
+          break;
+        }
+        case 'string': {
+          valStr = `"${val}"`;
+          break;
+        }
+        default: {
+          valStr = val;
+        }
+      }
+      return `${name} = ${valStr}`;
     }
     case 'table': {
-      // interface TableElement extends BaseElement {
-      //   type: typeof ELEMENT_TABLE;
-      //   // track the format of the table, IE what does a smartref mean
-      //   version?: number;
-      //   children: [TableCaptionElement, TableHeaderRowElement, ...TableRowElement[]];
-      //   color?: string;
-      //   icon?: string;
-      //   isCollapsed?: boolean;
-      //   hideFormulas?: boolean;
-      // }
-      const tableCaptionEl = value.children[0];
+      const [tableCaptionEl, headerRowEl, ...rowEls] = value.children;
       const [tableVariableNameEl, ...tableColumnFnEls] =
         tableCaptionEl.children;
 
-      tableColumnFnEls.map((x) => {
+      const tableName = tableVariableNameEl.children[0].text;
+
+      const fnDict: { [columnId: string]: string } = {};
+
+      tableColumnFnEls.forEach((x) => {
         const { columnId, children } = x;
         const formula = inlineChildrenToString(children);
-        return { columnId, formula };
+        fnDict[columnId] = formula;
       });
 
-      const tableName = tableVariableNameEl.children[0].text;
+      const columns = headerRowEl.children.map((headerEl, colIndex) => {
+        const colName = headerEl.children[0].text;
+        const { cellType } = headerEl;
+
+        const fn = fnDict[headerEl.id];
+        if (fn !== undefined) {
+          return `${colName} = ${fn}`;
+        }
+
+        const columnValues = [];
+        for (let rowIndex = 0; rowIndex < 3; rowIndex += 1) {
+          let cellContent =
+            rowEls[rowIndex].children[colIndex].children[0].text;
+
+          switch (cellType.kind) {
+            case 'boolean': {
+              cellContent = cellContent === 'true' ? 'true' : 'false';
+              break;
+            }
+            case 'string': {
+              cellContent = `"${cellContent}"`;
+              break;
+            }
+            default: {
+              break;
+            }
+          }
+
+          columnValues.push(cellContent);
+        }
+        return `${colName} = [${columnValues.join(', ')}]`;
+      });
+
+      return `${tableName} = {\n  ${columns.join('\n  ')}\n}`;
     }
     default: {
       return '';
@@ -69,8 +148,34 @@ export const valueToMarkup = (value: TopLevelValue): string => {
   }
 };
 
+const wrapDecilangString = (s: string) => {
+  return `\`\`\`decilang\n${s}\n\`\`\``;
+};
+
+export const valueToMarkup = (value: TopLevelValue): string => {
+  const unwrappedMarkup = valuetoUnwrappedMarkup(value);
+  return isDecilangValue(value)
+    ? wrapDecilangString(unwrappedMarkup)
+    : unwrappedMarkup;
+};
+
 export const valuesToMarkup = (values: MyValue): string => {
-  return values.reduce((str, value) => {
-    return `${str}\n${valueToMarkup(value)}`;
-  }, '');
+  let string: string = '';
+  let prevValueIsDecilang = false;
+  for (let value of values) {
+    const valueStr = valueToMarkup(value);
+    const currentValueIsDecilang = isDecilangValue(value);
+
+    if (currentValueIsDecilang && prevValueIsDecilang) {
+      string = `${string.replace(/\n.+$/, '')}\n${valueStr.replace(
+        /^.+\n/,
+        ''
+      )}`;
+      continue;
+    }
+
+    string = `${string}\n${valueStr}`;
+    prevValueIsDecilang = currentValueIsDecilang;
+  }
+  return string.trim();
 };
