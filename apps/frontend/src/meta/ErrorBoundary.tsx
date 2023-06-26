@@ -80,7 +80,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
   );
 
   useEffect(() => {
-    setShouldRetry(errorCount < 2);
+    setShouldRetry(errorCount < 1);
   }, [errorCount]);
 
   return (
