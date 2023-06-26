@@ -77,7 +77,7 @@ export * from './computer';
 
 export * from './reporting';
 
-export { getExprRef } from './exprRefs';
+export { getExprRef, isExprRef } from './exprRefs';
 export type {
   IdentifiedBlock,
   BlockDependents,

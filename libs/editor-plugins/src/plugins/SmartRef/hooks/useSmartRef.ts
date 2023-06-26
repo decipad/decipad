@@ -129,7 +129,8 @@ export const useSmartRef = (element: SmartRefElement): UseSmartRefResult => {
       }
       if (
         debouncedSymbolName != null &&
-        debouncedSymbolName !== element.lastSeenVariableName
+        debouncedSymbolName !== element.lastSeenVariableName &&
+        !isExprRef(debouncedSymbolName)
       ) {
         mutateLastSeenVariableName(debouncedSymbolName);
       }
