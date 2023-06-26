@@ -1,17 +1,9 @@
 import * as Sentry from '@sentry/react';
-import {
-  ComponentProps,
-  ErrorInfo,
-  FC,
-  ReactNode,
-  useCallback,
-  useState,
-} from 'react';
+import { ErrorInfo, FC, ReactNode, useCallback, useState } from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import { ErrorPage } from './ErrorPage';
 
 interface ErrorBoundaryProps {
-  readonly Heading: ComponentProps<typeof ErrorPage>['Heading'];
   readonly children: ReactNode;
 }
 
@@ -26,14 +18,31 @@ class SentryError extends Error {
   }
 }
 
-export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
-  children,
-  Heading,
-}) => {
+export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
   const [errorCount, setErrorCount] = useState(0);
   const [previousErrorDate, setPreviousErrorDate] = useState<
     number | undefined
   >();
+
+  const fallbackRender = useCallback(
+    ({
+      resetErrorBoundary,
+    }: {
+      error: Error;
+      resetErrorBoundary: () => void;
+    }) => {
+      const shouldRetry = errorCount < 2;
+      if (shouldRetry) {
+        resetErrorBoundary();
+        return <ErrorPage Heading="h1" />;
+      }
+      return (
+        <ErrorPage Heading="h1" wellKnown="508" retry={resetErrorBoundary} />
+      );
+    },
+    [errorCount]
+  );
+
   const onError = useCallback(
     (error: Error, info: ErrorInfo) => {
       setPreviousErrorDate(Date.now());
@@ -66,7 +75,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({
   return (
     <ReactErrorBoundary
       onError={onError}
-      fallbackRender={() => <ErrorPage Heading={Heading} />}
+      fallbackRender={fallbackRender}
       resetKeys={[errorCount]}
     >
       {children}
