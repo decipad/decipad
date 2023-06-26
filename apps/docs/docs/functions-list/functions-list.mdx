@@ -17,7 +17,7 @@ Here you can find all functions supported on Decipad.
 | [Division Remainder](division-remainder)           | `[Number] mod [Number]`                                                                        | Calculates the remainder when one number is divided by another.                         |
 | [Factorial](factorial)                             | `factorial(Number)`                                                                            | Computes factorials, which are commonly used in probability calculations.               |
 | [Natural Logarithm](natural-logarithm)             | `ln(Number)`                                                                                   | Calculates the natural logarithm of a given number.                                     |
-| [Round a Number](round-number)                     | `round(Number, [Precision])`                                                                   | Rounds a number to a specified number of decimal places or to the nearest whole number. |
+| [Round a Number](round)                            | `round(Number, [Precision])`                                                                   | Rounds a number to a specified number of decimal places or to the nearest whole number. |
 | [Square Root](square-root)                         | `sqrt(Number)`                                                                                 | Calculates the square root of a given number.                                           |
 | [Trigonometric Functions](trigonometric-functions) | `sin(Angle)` / `asin(Angle)`<br/>`cos(Angle)` / `acos(Angle)`<br/>`tan(Angle)` / `atan(Angle)` | Computes trigonometric functions for angles.                                            |
 | [Get Number Units](get-number-units)               | `getunit(Number)`                                                                              | Removes the units from a number, allowing you to work with the numbers alone.           |
@@ -48,17 +48,17 @@ Here you can find all functions supported on Decipad.
 
 ## Finance Functions
 
-| Function          | Syntax                                                    | Description                                                                                                                                    |
-| ----------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Compound Rate     | `compoundrate(Rate, Number of Periods)`                   | Calculates the compound rate over a specified number of periods based on a constant rate.                                                      |
-| Future Value      | `futurevalue(Rate, Number of Periods, Initial Amount)`    | Calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.            |
-| Net Present Value | `netpresentvalue(Discount Rate, Future Cashflows Column)` | Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.                        |
-| Payment Amounts   | `paymentamounts(Rate, Number of Periods, Amount)`         | Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. |
+| Function                               | Syntax                                                    | Description                                                                                                                                    |
+| -------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Compound Rate](compound)              | `compoundrate(Rate, Number of Periods)`                   | Calculates the compound rate over a specified number of periods based on a constant rate.                                                      |
+| [Future Value](future-value)           | `futurevalue(Rate, Number of Periods, Initial Amount)`    | Calculates the future value of an investment considering the total number of periods, initial amount, and a constant interest rate.            |
+| [Net Present Value](net-present-value) | `netpresentvalue(Discount Rate, Future Cashflows Column)` | Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.                        |
+| [Payment Amounts](payment-amounts)     | `paymentamounts(Rate, Number of Periods, Amount)`         | Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. |
 
 ## Date Functions
 
-| Function                          | Syntax                          | Description                                                                                                                               |
-| --------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| Check if a Range Contains a Date  | `[Range] contains [Date]`       | Checks if a specific date is within a given range.                                                                                        |
-| Get Year, Month, or Day from Date | `pick(Date, [year/month/day])`  | Extracts the year, month, or day from a given date.                                                                                       |
-| Date Precision                    | `round(Date, [year/month/day])` | Adjusts the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day. |
+| Function                                     | Syntax                          | Description                                                                                                                               |
+| -------------------------------------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [Check if a Range Contains a Date](contains) | `[Range] contains [Date]`       | Checks if a specific date is within a given range.                                                                                        |
+| [Get Year, Month, or Day from Date](pick)    | `pick(Date, [year/month/day])`  | Extracts the year, month, or day from a given date.                                                                                       |
+| [Date Precision](round)                      | `round(Date, [year/month/day])` | Adjusts the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day. |
