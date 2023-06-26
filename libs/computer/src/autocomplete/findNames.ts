@@ -1,18 +1,19 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
-import { getExprRef, isExprRef } from '../exprRefs';
+import { getExprRef } from '../exprRefs';
 import type { Computer } from '..';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
-function* findAbstractNames(
+export function* findNames(
   computer: Computer,
   program: AST.Block[],
   ignoreNames: Set<string>,
   inBlockId?: string
 ): Iterable<AutocompleteName> {
+  console.log('findNames', program);
   const seenSymbols = new Set<string>();
 
-  const translateTableName = (name: string): string => {
+  const translateName = (name: string): string => {
     const tableBlock = computer.latestVarNameToBlockMap.get(name);
     return (tableBlock && tableBlock.definesVariable) ?? name;
   };
@@ -22,13 +23,13 @@ function* findAbstractNames(
       getExprRef(inBlockId ?? '')
     ) ?? [];
 
-  const ownTableName = _ownTableName && translateTableName(_ownTableName);
+  const ownTableName = _ownTableName && translateName(_ownTableName);
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {
       if (b.args[0]?.type === 'table') {
         const tName = getIdentifierString(b.args[0].args[0]);
-        return [[translateTableName(tName), b.id]];
+        return [[translateName(tName), b.id]];
       } else {
         return [];
       }
@@ -47,6 +48,13 @@ function* findAbstractNames(
         !type ||
         block.id === inBlockId
       ) {
+        console.log('giving up on', statement, [
+          !symbol,
+          seenSymbols.has(symbol),
+          ignoreNames.has(symbol),
+          !type,
+          block.id === inBlockId,
+        ]);
         continue;
       }
 
@@ -54,7 +62,7 @@ function* findAbstractNames(
         yield {
           kind: 'variable',
           type: serializeType(type),
-          name: statement.args[0].args[0],
+          name: translateName(statement.args[0].args[0]),
           blockId: block.id,
         };
       }
@@ -65,7 +73,7 @@ function* findAbstractNames(
         yield {
           kind: 'variable',
           type: serializeType(type),
-          name: tName.args[0],
+          name: translateName(tName.args[0]),
           blockId: block.id,
         };
 
@@ -73,7 +81,7 @@ function* findAbstractNames(
           const colType = col.inferredType;
 
           if (colType) {
-            const tableName = translateTableName(
+            const tableName = translateName(
               getIdentifierString(statement.args[0])
             );
             const columnName = col.args[0].args[0];
@@ -91,9 +99,7 @@ function* findAbstractNames(
           }
         }
       } else if (statement.type === 'table-column-assign') {
-        const tableName = translateTableName(
-          getIdentifierString(statement.args[0])
-        );
+        const tableName = translateName(getIdentifierString(statement.args[0]));
         const columnName = statement.args[1].args[0];
         const isLocal = ownTableName === tableName;
 
@@ -136,28 +142,3 @@ const getSymbolOrColumn = (stat: AST.Statement) => {
     return symbol;
   }
 };
-
-export function* findNames(
-  computer: Computer,
-  program: AST.Block[],
-  ignoreNames: Set<string>,
-  inBlockId?: string
-): Iterable<AutocompleteName> {
-  for (const abstractName of findAbstractNames(
-    computer,
-    program,
-    ignoreNames,
-    inBlockId
-  )) {
-    const { name } = abstractName;
-    const block = computer.latestVarNameToBlockMap.get(name);
-    const userName =
-      block && block.definesVariable ? block.definesVariable : name;
-    if (!isExprRef(userName)) {
-      yield {
-        ...abstractName,
-        name: userName,
-      };
-    }
-  }
-}

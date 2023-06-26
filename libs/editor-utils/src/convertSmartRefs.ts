@@ -1,4 +1,4 @@
-import { Computer, getUsedIdentifiers, tokenize } from '@decipad/computer';
+import { getUsedIdentifiers, tokenize } from '@decipad/computer';
 import {
   ELEMENT_SMART_REF,
   MyEditor,
@@ -26,22 +26,10 @@ import { setSelection } from './setSelection';
 export const convertCodeSmartRefs = (
   editor: MyEditor,
   path: Path,
-  computer: Computer
+  names: [VarAndCol, VarAndCol][]
 ) => {
-  const names = computer
-    .getNamesDefined()
-    .flatMap((n): [VarAndCol, VarAndCol][] => {
-      if (n.kind === 'variable' && n.blockId) {
-        return [[[n.name], [n.blockId]]];
-      }
-      if (n.kind === 'column' && n.blockId && n.columnId) {
-        return [
-          [n.name.split('.') as [string, string], [n.blockId, n.columnId]],
-        ];
-      }
-      return [];
-    });
   const namesToIds = names;
+  console.log('convertCodeSmartRefs names to ids', namesToIds);
   const idsToNames = names.map((n) => [n[1], n[0]] as [VarAndCol, VarAndCol]);
 
   try {
@@ -140,6 +128,8 @@ const handleTextNode = (
 ) => {
   const fullStr = getNodeString(node);
   const identifs = getUsedIdentifiers(fullStr);
+
+  console.log(`identifs for ${fullStr}`, identifs);
 
   for (const token of identifs) {
     let blockIdAndColumn;
