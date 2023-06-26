@@ -1,7 +1,7 @@
 import { getDefined } from '@decipad/utils';
 import { isAssignment } from '@decipad/language';
 import { IdentifiedBlock, IdentifiedError, ProgramBlock } from '../types';
-import { dependencies, findAllTables } from './dependencies';
+import { dependencies, findAllTables } from '../dependencies';
 import { getIdentifierString } from '../utils';
 
 interface Node {

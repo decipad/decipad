@@ -41,11 +41,7 @@ import {
 } from 'rxjs/operators';
 import { findNames } from '../autocomplete/findNames';
 import { computeProgram } from '../compute/computeProgram';
-import {
-  blocksInUse,
-  isInUse,
-  programDependencies,
-} from '../dependencies/dependencies';
+import { blocksInUse, isInUse, programDependencies } from '../dependencies';
 import {
   getExprRef,
   programWithAbstractNamesAndReferences,
@@ -78,7 +74,7 @@ import { deduplicateColumnResults } from './deduplicateColumnResults';
 import { defaultComputerResults } from './defaultComputerResults';
 import { emptyBlockResultSubject } from './emptyBlockSubject';
 import { updateChangedProgramBlocks } from './parseUtils';
-import { topologicalSort } from './topologicalSort';
+import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
 import { ColumnDesc, DimensionExplanation, TableDesc } from '../types';
 import { programToProgramByBlockId } from '../utils/programToProgramByBlockId';
