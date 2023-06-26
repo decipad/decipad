@@ -34,7 +34,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
       const shouldRetry = errorCount < 2;
       if (shouldRetry) {
         resetErrorBoundary();
-        return <ErrorPage Heading="h1" />;
+        return;
       }
       return (
         <ErrorPage Heading="h1" wellKnown="508" retry={resetErrorBoundary} />
