@@ -1437,7 +1437,7 @@ describe('column assignment integration', () => {
     `);
   });
 
-  it.only('works on filtered table', async () => {
+  it('works on filtered table', async () => {
     expect(
       await runCode(`
       T1 = {}
