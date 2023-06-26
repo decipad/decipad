@@ -75,3 +75,13 @@ export const updateStripeIfNeeded = async (
     quantity: newQuantity,
   });
 };
+
+export const cancelStripeSubscription = async (subscriptionId: string) => {
+  const subscription = await stripe.subscriptions.retrieve(subscriptionId);
+
+  if (!subscription) {
+    throw new Error('Stripe Subscription does not exist');
+  }
+
+  await stripe.subscriptions.cancel(subscriptionId);
+};

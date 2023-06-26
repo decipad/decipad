@@ -17,6 +17,7 @@ import {
   useUpdateSectionAddNotebookMutation,
   useUpdateSectionMutation,
   useUserQuery,
+  useCancelWorkspaceSubscriptionMutation,
 } from '@decipad/graphql-client';
 import { docs, notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
@@ -186,6 +187,11 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const movePadToSection = useMutationResultHandler(
     useUpdateSectionAddNotebookMutation()[1],
     'Failed to move notebook to section'
+  );
+
+  const cancelWorkspaceSubscription = useMutationResultHandler(
+    useCancelWorkspaceSubscriptionMutation()[1],
+    'Failed to cancel workspace subscription'
   );
 
   const signoutCallback = useCallback(() => {
@@ -550,9 +556,14 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
                   }}
                   onDelete={async () => {
                     navigate(workspaces({}).$);
+                    const { id, isPremium } = currentWorkspace;
                     const success = await deleteWorkspace({
-                      id: currentWorkspace.id,
+                      id,
                     });
+                    // if the workspace is on a paid plan, we should cancel the subscription
+                    if (isPremium) {
+                      await cancelWorkspaceSubscription({ id });
+                    }
                     if (success) {
                       toast('Workspace deleted.', 'success');
                       navigate('/');

@@ -30,6 +30,7 @@ export default gql`
 
   extend type Mutation {
     syncWorkspaceSeats(id: ID!): WorkspaceSubscription!
+    cancelWorkspaceSubscription(id: ID!): Boolean
   }
 
   extend type Workspace {
