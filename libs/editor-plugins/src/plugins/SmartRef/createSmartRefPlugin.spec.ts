@@ -106,7 +106,7 @@ it('can turn text into smartrefs (columns edition)', async () => {
 
   expect(editor.children[2].children[1]).toMatchInlineSnapshot(`
     Object {
-      "blockId": "Column1Id",
+      "blockId": "Table1Id",
       "children": Array [
         Object {
           "text": "",
