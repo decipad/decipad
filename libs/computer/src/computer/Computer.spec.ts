@@ -236,15 +236,15 @@ describe('expr refs', () => {
       await computeOnTestComputer({
         program: getIdentifiedBlocks(
           'Table = {}',
-          'Table.A = [1]',
+          'Table.A = [2]',
           'C = exprRef_block_1'
         ),
       })
     ).toMatchInlineSnapshot(`
       Array [
-        "block-0 -> [[1]]",
-        "block-1 -> [1]",
-        "block-2 -> [1]",
+        "block-0 -> [[2]]",
+        "block-1 -> [2]",
+        "block-2 -> [2]",
       ]
     `);
   });

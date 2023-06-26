@@ -11,13 +11,18 @@ type MutateFn = (node: AST.Node, path: number[]) => AST.Node;
 export const DEFAULT_PRECISION = 10;
 export const MAX_PRECISION = 15;
 
-export const walkAst = (node: AST.Node, fn: WalkFn, path: number[] = []) => {
+export const walkAst = (
+  node: AST.Node,
+  fn: WalkFn,
+  path: number[] = [],
+  parents: AST.Node[] = []
+) => {
   fn(node, path);
 
   for (let index = 0; index < node.args.length; index++) {
     const arg = node.args[index];
     if (isNode(arg)) {
-      walkAst(arg, fn, [...path, index]);
+      walkAst(arg, fn, [...path, index], [...parents, node]);
     }
   }
 };

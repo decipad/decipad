@@ -96,6 +96,8 @@ const identifiedErrorFromNode = (id: string): IdentifiedError => ({
   errorKind: 'dependency-cycle',
 });
 
+const isTesting = !!process.env.JEST_WORKER_ID;
+
 export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
   const errored = blocks.filter(badBlock);
   const sorted: IdentifiedBlock[] = [];
@@ -119,20 +121,22 @@ export const topologicalSort = (blocks: ProgramBlock[]): ProgramBlock[] => {
     }
     if (n.temporaryMark) {
       // Circular dep
-      const errorNode = identifiedErrorFromNode(n.value.id);
-      console.error(
-        'node has a dependency cycle',
-        n.value.id,
-        prettyPrintProgramBlock(n.value)
-      );
-      console.error(
-        'node depends on',
-        Array.from(n.edges ?? []).map((edge) => [
-          prettyPrintProgramBlock(edge.value),
-          Array.from(edge.edges ?? []).map((edge) => edge.value.id),
-        ])
-      );
+      if (!isTesting) {
+        console.error(
+          'node has a dependency cycle',
+          n.value.id,
+          prettyPrintProgramBlock(n.value)
+        );
+        console.error(
+          'node depends on',
+          Array.from(n.edges ?? []).map((edge) => [
+            prettyPrintProgramBlock(edge.value),
+            Array.from(edge.edges ?? []).map((edge) => edge.value.id),
+          ])
+        );
+      }
       if (!n.permanentMark) {
+        const errorNode = identifiedErrorFromNode(n.value.id);
         n.permanentMark = true;
         errored.push(errorNode);
       }

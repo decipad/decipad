@@ -44,7 +44,11 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
         } else if (node.previousVarName) {
           node.args[0] = node.previousVarName;
         }
-        if (definedInBlock?.definesTableColumn && isExprRef(originalRef)) {
+        if (
+          definedInBlock?.definesTableColumn &&
+          isExprRef(originalRef) &&
+          localIdentifiers.has(refName)
+        ) {
           node.args[0] = refName;
         } else if (!localIdentifiers.has(refName)) {
           const replaced = maybeReplaceIdentifier(node);
