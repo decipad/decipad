@@ -177,6 +177,7 @@ export { Text } from './Text/Text';
 export { Timer } from './Timer/Timer';
 export { TinyArrow } from './TinyArrow/TinyArrow';
 export { Toggle } from './Toggle/Toggle';
+export { Transpose } from './Transpose/Transpose';
 export { Trash } from './Trash/Trash';
 export { Trophy } from './Trophy/Trophy';
 export { Truck } from './Truck/Truck';

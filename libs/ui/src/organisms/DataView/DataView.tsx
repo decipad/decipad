@@ -15,7 +15,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { Bolt, CircularArrow } from '../../icons';
+import { Bolt, Transpose } from '../../icons';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -242,7 +242,7 @@ export const DataView: FC<DataViewProps> = ({
                 <SegmentButtons
                   buttons={[
                     {
-                      children: <CircularArrow />,
+                      children: <Transpose />,
                       tooltip: `Rotate Table`,
                       onClick: () => onRotated(!rotate),
                       testId: 'formula',
