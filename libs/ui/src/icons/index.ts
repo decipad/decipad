@@ -122,6 +122,7 @@ export { Message } from './Message/Message';
 export { Minus } from './Minus/Minus';
 export { Moon } from './Moon/Moon';
 export { MoonTheme } from './MoonTheme/MoonTheme';
+export { Move } from './Move/Move';
 export { Movie } from './Movie/Movie';
 export { Music } from './Music/Music';
 export { NestIndicator } from './NestIndicator/NestIndicator';

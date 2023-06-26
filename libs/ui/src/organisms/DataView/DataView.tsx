@@ -15,7 +15,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { Bolt, Transpose } from '../../icons';
+import { Move, Transpose } from '../../icons';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -248,7 +248,7 @@ export const DataView: FC<DataViewProps> = ({
                       testId: 'formula',
                     },
                     {
-                      children: <Bolt />,
+                      children: <Move />,
                       tooltip: `Test`,
                       onClick: () =>
                         onChangeAlternateRotation(!alternateRotation),
