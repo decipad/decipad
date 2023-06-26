@@ -118,7 +118,6 @@ export type Mutation = {
   addSectionToWorkspace?: Maybe<Section>;
   addTagToPad?: Maybe<Scalars['Boolean']['output']>;
   attachFileToPad?: Maybe<Attachment>;
-  cancelWorkspaceSubscription?: Maybe<Scalars['Boolean']['output']>;
   createExternalDataSource?: Maybe<ExternalDataSource>;
   createLogs?: Maybe<Scalars['Boolean']['output']>;
   createOrUpdateSnapshot: Scalars['Boolean']['output'];
@@ -192,11 +191,6 @@ export type MutationAddTagToPadArgs = {
 
 export type MutationAttachFileToPadArgs = {
   handle: Scalars['ID']['input'];
-};
-
-
-export type MutationCancelWorkspaceSubscriptionArgs = {
-  id: Scalars['ID']['input'];
 };
 
 
@@ -909,13 +903,6 @@ export type AttachFileToNotebookMutationVariables = Exact<{
 
 export type AttachFileToNotebookMutation = { __typename?: 'Mutation', attachFileToPad?: { __typename?: 'Attachment', url: string } | null };
 
-export type CancelWorkspaceSubscriptionMutationVariables = Exact<{
-  id: Scalars['ID']['input'];
-}>;
-
-
-export type CancelWorkspaceSubscriptionMutation = { __typename?: 'Mutation', cancelWorkspaceSubscription?: boolean | null };
-
 export type ChangeWorkspaceAccessLevelMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   email: Scalars['String']['input'];
@@ -1429,15 +1416,6 @@ export const AttachFileToNotebookDocument = gql`
 
 export function useAttachFileToNotebookMutation() {
   return Urql.useMutation<AttachFileToNotebookMutation, AttachFileToNotebookMutationVariables>(AttachFileToNotebookDocument);
-};
-export const CancelWorkspaceSubscriptionDocument = gql`
-    mutation CancelWorkspaceSubscription($id: ID!) {
-  cancelWorkspaceSubscription(id: $id)
-}
-    `;
-
-export function useCancelWorkspaceSubscriptionMutation() {
-  return Urql.useMutation<CancelWorkspaceSubscriptionMutation, CancelWorkspaceSubscriptionMutationVariables>(CancelWorkspaceSubscriptionDocument);
 };
 export const ChangeWorkspaceAccessLevelDocument = gql`
     mutation ChangeWorkspaceAccessLevel($workspaceId: ID!, $email: String!, $permissionType: PermissionType!, $canComment: Boolean!) {
@@ -2278,7 +2256,6 @@ export type GraphCacheOptimisticUpdaters = {
   addSectionToWorkspace?: GraphCacheOptimisticMutationResolver<MutationAddSectionToWorkspaceArgs, Maybe<WithTypename<Section>>>,
   addTagToPad?: GraphCacheOptimisticMutationResolver<MutationAddTagToPadArgs, Maybe<Scalars['Boolean']>>,
   attachFileToPad?: GraphCacheOptimisticMutationResolver<MutationAttachFileToPadArgs, Maybe<WithTypename<Attachment>>>,
-  cancelWorkspaceSubscription?: GraphCacheOptimisticMutationResolver<MutationCancelWorkspaceSubscriptionArgs, Maybe<Scalars['Boolean']>>,
   createExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationCreateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   createLogs?: GraphCacheOptimisticMutationResolver<MutationCreateLogsArgs, Maybe<Scalars['Boolean']>>,
   createOrUpdateSnapshot?: GraphCacheOptimisticMutationResolver<MutationCreateOrUpdateSnapshotArgs, Scalars['Boolean']>,
@@ -2337,7 +2314,6 @@ export type GraphCacheUpdaters = {
     addSectionToWorkspace?: GraphCacheUpdateResolver<{ addSectionToWorkspace: Maybe<WithTypename<Section>> }, MutationAddSectionToWorkspaceArgs>,
     addTagToPad?: GraphCacheUpdateResolver<{ addTagToPad: Maybe<Scalars['Boolean']> }, MutationAddTagToPadArgs>,
     attachFileToPad?: GraphCacheUpdateResolver<{ attachFileToPad: Maybe<WithTypename<Attachment>> }, MutationAttachFileToPadArgs>,
-    cancelWorkspaceSubscription?: GraphCacheUpdateResolver<{ cancelWorkspaceSubscription: Maybe<Scalars['Boolean']> }, MutationCancelWorkspaceSubscriptionArgs>,
     createExternalDataSource?: GraphCacheUpdateResolver<{ createExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationCreateExternalDataSourceArgs>,
     createLogs?: GraphCacheUpdateResolver<{ createLogs: Maybe<Scalars['Boolean']> }, MutationCreateLogsArgs>,
     createOrUpdateSnapshot?: GraphCacheUpdateResolver<{ createOrUpdateSnapshot: Scalars['Boolean'] }, MutationCreateOrUpdateSnapshotArgs>,
