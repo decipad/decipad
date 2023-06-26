@@ -255,9 +255,11 @@ export const NotebookTopbar = ({
           )
         ) : (
           <Button
-            href="/"
             // Analytics
-            onClick={onTryDecipadClick}
+            onClick={() => {
+              onTryDecipadClick();
+              window.location.replace('/');
+            }}
           >
             Try Decipad
           </Button>

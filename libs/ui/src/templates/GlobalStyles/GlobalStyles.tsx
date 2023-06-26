@@ -169,15 +169,11 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
           minHeight: '100%',
           margin: '0 !important',
           padding: '0 !important',
-          display: 'flex',
+          display: 'grid',
+          gridTemplateRows: '100%',
           overflowX: 'hidden',
           position: 'relative',
           backgroundColor: cssVar('backgroundColor'),
-        },
-
-        '#root': {
-          display: 'grid',
-          gridTemplateRows: '100%',
         },
         'button, [type="button"], [type="reset"], [type="submit"]': {
           WebkitAppearance: 'none',
