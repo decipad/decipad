@@ -5,8 +5,7 @@ import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode, useCallback } from 'react';
-import { Invisible, Spinner } from '../../atoms';
-import { Bolt, CircularArrow } from '../../icons';
+import { Invisible, SegmentButtons, Spinner } from '../../atoms';
 import { VariableNameSelector } from '../../molecules';
 import { cssVar, p14Regular, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -16,6 +15,7 @@ import {
   UserIconKey,
 } from '../../utils';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { Bolt, CircularArrow } from '../../icons';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -227,28 +227,27 @@ export const DataView: FC<DataViewProps> = ({
               onChangeVariableName={onChangeVariableName}
             />
           )}
-          {isFlagEnabled('ROTATED_DATA_VIEW') && (
-            <button
-              css={rotate && selectedIconWrapperStyles}
-              onClick={onRotatedChange}
-              title="Rotate data view"
-            >
-              <span css={iconWrapperStyles}>
-                <CircularArrow />
-              </span>
-            </button>
-          )}
-          {isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
-            <button
-              onClick={onAlternateRotationChange}
-              title="Zig-zag"
-              css={alternateRotation && selectedIconWrapperStyles}
-            >
-              <span css={iconWrapperStyles}>
-                <Bolt />
-              </span>
-            </button>
-          )}
+
+          {isFlagEnabled('ROTATED_DATA_VIEW') &&
+            isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+              <SegmentButtons
+                buttons={[
+                  {
+                    children: <CircularArrow />,
+                    tooltip: `Rotate Table`,
+                    onClick: () => onRotated(!rotate),
+                    testId: 'formula',
+                  },
+                  {
+                    children: <Bolt />,
+                    tooltip: `Test`,
+                    onClick: () =>
+                      onChangeAlternateRotation(!alternateRotation),
+                    testId: 'table',
+                  },
+                ]}
+              />
+            )}
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
