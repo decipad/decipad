@@ -168,6 +168,21 @@ const mouseOverAddColumnButtonStyles = css({
   visibility: 'unset',
 });
 
+const toggleTableStyles = (isCollapsed: boolean) => ({
+  // Casting string to its own type to avoid ts(2322) errors
+  visibility: isCollapsed
+    ? ('collapse' as 'collapse')
+    : ('visible' as 'visible'),
+});
+
+const fixRogueSlateCursorStyles = (
+  previewMode: boolean | undefined,
+  readOnly: boolean
+) => ({
+  visibility:
+    previewMode || readOnly ? ('hidden' as 'hidden') : ('visible' as 'visible'),
+});
+
 interface EditorTableProps {
   readonly id?: string;
   readonly icon: UserIconKey;
@@ -263,7 +278,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                 ? tableWrapperTransformStyles
                 : tableWrapperDraggingStyles,
               tableWrapperDefaultStyles,
-              { visibility: isCollapsed ? 'collapse' : 'visible' },
+              toggleTableStyles(!!isCollapsed),
             ]}
           >
             {!isDragging && (
@@ -303,7 +318,7 @@ export const EditorTable: FC<EditorTableProps> = ({
                   // this is deliberately coded like this
                   // to prevent a unfixable rogue cursor from slate
                   // that otherwise would render
-                  (previewMode || readOnly) && { visibility: 'hidden' },
+                  fixRogueSlateCursorStyles(previewMode, readOnly),
                 ]}
                 title="Add Column"
               >

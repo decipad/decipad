@@ -79,6 +79,18 @@ const placeholderStyles = css(p16Medium, {
 const wrapperStyle = css({ display: 'flex' });
 
 const editableTableCaptionStyles = css(p16Medium);
+
+const toggleFormulaStyles = (
+  hideFormulas: boolean,
+  isCollapsed: boolean,
+  tableFormulasEditorsLength: number
+) => ({
+  display:
+    hideFormulas || isCollapsed || tableFormulasEditorsLength === 0
+      ? 'none'
+      : 'block',
+});
+
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
   onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
@@ -118,6 +130,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
 
   const Icon = icons[icon];
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
+
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
@@ -228,11 +241,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
       </div>
 
       <div
-        css={
-          hideFormulas || !!isCollapsed || tableFormulaEditors.length === 0
-            ? { display: 'none' }
-            : { display: 'block' }
-        }
+        css={toggleFormulaStyles(
+          !!hideFormulas,
+          !!isCollapsed,
+          tableFormulaEditors.length
+        )}
       >
         <FormulasDrawer readOnly={readOnly}>
           {tableFormulaEditors}
