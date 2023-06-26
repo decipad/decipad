@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # Get Number Units
+
+### Get Number Units
+
+:::tip Syntax
+
+`getunit(Number)`
+
+:::
+
+Removes the units from a number, allowing you to work with the numbers alone.
+
+:::note Examples
+
+`stripunit(5$ per mug)` will return `5`.
+
+:::

@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # Unique Values
+
+### Unique Values
+
+:::tip Syntax
+
+`unique(Column)`
+
+:::
+
+Extracts the uniques values from a column.
+
+:::note Examples
+
+`unique(Sales.ClientsID)`
+
+:::

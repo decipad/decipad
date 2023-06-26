@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # First Column Value
+
+### First Column Value
+
+:::tip Syntax
+
+`first(Table.Column)`
+
+:::
+
+Extracts the first element from a column.
+
+:::note Examples
+
+`first(Flights.Seats)`
+
+:::

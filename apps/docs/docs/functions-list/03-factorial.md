@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # Factorial
+
+### Factorial
+
+:::tip Syntax
+
+`factorial(Number)`
+
+:::
+
+Computes factorials, which are commonly used in probability calculations.
+
+:::note Examples
+
+`factorial(3)`
+
+:::

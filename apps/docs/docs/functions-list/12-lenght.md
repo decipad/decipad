@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # Column Size
+
+### Column Size
+
+:::tip Syntax
+
+`len(Table.Column)`
+
+:::
+
+Returns the number of elements in a column.
+
+:::note Examples
+
+`len(Sales.Entries)`
+
+:::

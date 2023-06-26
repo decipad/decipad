@@ -7,3 +7,37 @@ pagination_prev: null
 ---
 
 # Sort Table Rows
+
+### Sort Table Rows
+
+:::tip Syntax
+
+`sort(Table.Column)`
+
+:::
+
+Reorders a column in ascending order.
+
+:::note Examples
+
+`sort(Flight.Prices)`
+
+:::
+
+<br />
+
+### Sort Table Rows by Column
+
+:::tip Syntax
+
+`sortby(Table, Column)`
+
+:::
+
+Reorder table rows based on a specific column.
+
+:::note Examples
+
+`sortby(Prices, Prices.Discount)`
+
+:::

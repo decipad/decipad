@@ -7,3 +7,19 @@ pagination_prev: null
 ---
 
 # Natural Logarithm
+
+### Natural Logarithm
+
+:::tip Syntax
+
+`ln(Number)`
+
+:::
+
+Calculates the natural logarithm of a given number.
+
+:::note Examples
+
+`ln(1)`
+
+:::
