@@ -1,5 +1,12 @@
 import * as Sentry from '@sentry/react';
-import { ErrorInfo, FC, ReactNode, useCallback, useState } from 'react';
+import {
+  ErrorInfo,
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useState,
+} from 'react';
 import { ErrorBoundary as ReactErrorBoundary } from 'react-error-boundary';
 import { ErrorPage } from './ErrorPage';
 
@@ -23,6 +30,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
   const [previousErrorDate, setPreviousErrorDate] = useState<
     number | undefined
   >();
+  const [shouldRetry, setShouldRetry] = useState(false);
 
   const fallbackRender = useCallback(
     ({
@@ -31,7 +39,6 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
       error: Error;
       resetErrorBoundary: () => void;
     }) => {
-      const shouldRetry = errorCount < 2;
       if (shouldRetry) {
         resetErrorBoundary();
         return;
@@ -40,7 +47,7 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
         <ErrorPage Heading="h1" wellKnown="508" retry={resetErrorBoundary} />
       );
     },
-    [errorCount]
+    [shouldRetry]
   );
 
   const onError = useCallback(
@@ -71,6 +78,10 @@ export const ErrorBoundary: FC<ErrorBoundaryProps> = ({ children }) => {
     },
     [previousErrorDate]
   );
+
+  useEffect(() => {
+    setShouldRetry(errorCount < 2);
+  }, [errorCount]);
 
   return (
     <ReactErrorBoundary
