@@ -37,7 +37,8 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
       case 'ref': {
         const originalRef = getIdentifierString(node);
         const refName = toUserlandRef(originalRef);
-        const definedInBlock = varNameToBlockMap.get(refName);
+        const definedInBlock =
+          varNameToBlockMap.get(originalRef) ?? varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
         } else if (node.previousVarName) {
