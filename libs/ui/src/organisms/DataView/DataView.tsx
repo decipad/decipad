@@ -24,7 +24,15 @@ const dataViewWrapperStyles = css({
 
 const dataViewControlsStyles = css({
   display: 'flex',
-  flexFlow: 'row wrap',
+  flexDirection: 'row',
+  gap: '4px',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+});
+
+const buttonRowStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
   gap: '4px',
 });
 
@@ -219,35 +227,37 @@ export const DataView: FC<DataViewProps> = ({
       <div css={dataViewWrapperStyles} aria-roledescription="data view">
         <div css={dataViewControlsStyles}>
           <div css={tableCaptionWrapperStyles}>{caption}</div>
-          {!readOnly && (
-            <VariableNameSelector
-              label="Source"
-              variableNames={availableVariableNames}
-              selectedVariableName={variableName}
-              onChangeVariableName={onChangeVariableName}
-            />
-          )}
-
-          {isFlagEnabled('ROTATED_DATA_VIEW') &&
-            isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
-              <SegmentButtons
-                buttons={[
-                  {
-                    children: <CircularArrow />,
-                    tooltip: `Rotate Table`,
-                    onClick: () => onRotated(!rotate),
-                    testId: 'formula',
-                  },
-                  {
-                    children: <Bolt />,
-                    tooltip: `Test`,
-                    onClick: () =>
-                      onChangeAlternateRotation(!alternateRotation),
-                    testId: 'table',
-                  },
-                ]}
+          <div css={buttonRowStyles}>
+            {!readOnly && (
+              <VariableNameSelector
+                label=""
+                variableNames={availableVariableNames}
+                selectedVariableName={variableName}
+                onChangeVariableName={onChangeVariableName}
               />
             )}
+
+            {isFlagEnabled('ROTATED_DATA_VIEW') &&
+              isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+                <SegmentButtons
+                  buttons={[
+                    {
+                      children: <CircularArrow />,
+                      tooltip: `Rotate Table`,
+                      onClick: () => onRotated(!rotate),
+                      testId: 'formula',
+                    },
+                    {
+                      children: <Bolt />,
+                      tooltip: `Test`,
+                      onClick: () =>
+                        onChangeAlternateRotation(!alternateRotation),
+                      testId: 'table',
+                    },
+                  ]}
+                />
+              )}
+          </div>
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />

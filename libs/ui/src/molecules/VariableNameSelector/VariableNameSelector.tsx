@@ -57,7 +57,7 @@ const SelectInput = ({
         </select>
       )}
     >
-      <span css={selectFontStyles}>{labelText}:</span>
+      <span css={selectFontStyles}>{labelText}</span>
     </Label>
   );
 };
