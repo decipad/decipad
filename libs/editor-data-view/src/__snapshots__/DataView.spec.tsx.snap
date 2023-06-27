@@ -4153,7 +4153,207 @@ Object {
     },
   ],
   "tableName": "exprRef_data_source",
-  "variableNames": Array [],
+  "variableNames": Array [
+    Object {
+      "blockId": "data-source",
+      "kind": "variable",
+      "name": "exprRef_data_source",
+      "type": Object {
+        "columnNames": Array [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "I",
+          "J",
+          "K",
+          "L",
+          "M",
+          "N",
+          "O",
+          "P",
+          "Q",
+          "R",
+          "S",
+          "T",
+          "U",
+          "V",
+          "W",
+          "X",
+          "Y",
+          "Z",
+          "AA",
+          "AB",
+          "AC",
+          "AD",
+          "AE",
+          "AF",
+          "AG",
+          "AH",
+          "AI",
+          "AJ",
+          "AK",
+        ],
+        "columnTypes": Array [
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+          Object {
+            "kind": "number",
+            "unit": null,
+          },
+        ],
+        "delegatesIndexTo": undefined,
+        "indexName": null,
+        "kind": "table",
+      },
+    },
+  ],
 }
 `;
 
