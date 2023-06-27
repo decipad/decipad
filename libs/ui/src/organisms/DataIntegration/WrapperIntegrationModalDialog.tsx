@@ -284,16 +284,21 @@ export const WrapperIntegrationModalDialog: FC<
                   type="secondary"
                   onClick={() => {
                     const AIPanelOpen = !showAiButton;
-                    if (AIPanelOpen) {
-                      codeStore.toggleShowAi();
-                    } else if (tabStage === 'map') {
-                      onReset();
-                    } else {
+                    if (tabStage === 'map') {
                       onAbort();
+                    } else if (tabStage === 'connect') {
+                      if (AIPanelOpen) {
+                        codeStore.toggleShowAi();
+                      } else {
+                        onReset();
+                      }
                     }
                   }}
                 >
-                  {tabStage === 'map' && !showAiButton ? 'Back' : 'Reset'}
+                  {tabStage === 'map' ||
+                  (tabStage === 'connect' && !showAiButton)
+                    ? 'Back'
+                    : 'Reset'}
                 </Button>
               </div>
             </>
