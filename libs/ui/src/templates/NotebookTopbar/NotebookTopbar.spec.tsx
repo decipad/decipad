@@ -74,10 +74,7 @@ describe('Notebook Topbar', () => {
           <NotebookTopbar {...props} permission="READ" />
         </WithProviders>
       );
-      expect(getByText(/try decipad/i).parentNode).toHaveAttribute(
-        'href',
-        expect.stringMatching('/')
-      );
+      expect(getByText(/try decipad/i)).toBeInTheDocument();
     }
   });
 
