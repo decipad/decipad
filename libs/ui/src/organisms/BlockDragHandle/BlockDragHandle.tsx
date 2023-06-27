@@ -240,11 +240,11 @@ export const BlockDragHandle = ({
     }
   };
 
-  const turboAiButton = aiPanel ? (
+  const turboAiButton = (
     <MenuItem icon={<Sparkles />} onSelect={onTurboAI} css={aiAssitanceCss}>
       Turbo AI<Badge styles={aiAssitanceCssNew}>New</Badge>
     </MenuItem>
-  ) : null;
+  );
 
   return (
     <div css={[gridStyles(), hideOnPrint]} onMouseDown={onMouseDown}>

@@ -16,6 +16,7 @@ Create a table
 \`\`\`decilang
 MyTable = {
   Column1 = [1, 2, 3]
+  Column2 = Column1 * 2
 }
 \`\`\`
 
