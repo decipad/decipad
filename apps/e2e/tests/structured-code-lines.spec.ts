@@ -102,9 +102,7 @@ test.describe('Calculation Blocks v2', () => {
   });
 
   test('supports smartrefs', async () => {
-    await createCodeLineV2Below(page, 'Name3', `100 + ${generatedVarName}`);
-    await page.waitForTimeout(1000);
-    await page.keyboard.press('Space');
+    await createCodeLineV2Below(page, 'Name3', `100 + ${generatedVarName} `);
 
     await expect(page.locator('[data-testid="smart-ref"]')).toHaveText(
       generatedVarName
