@@ -29,13 +29,23 @@ const getChangedMapKeys = <T>(
 };
 
 const mapify = (blocks: AST.Block[]) => new Map(blocks.map((b) => [b.id, b]));
+
 export const getChangedBlocks = (
   oldBlocks: AST.Block[],
   newBlocks: AST.Block[]
-) =>
-  new Set(
-    getChangedMapKeys(mapify(oldBlocks), mapify(newBlocks), areBlocksEqual)
-  );
+) => {
+  const oldBlocksMap = mapify(oldBlocks);
+  const newBlocksMap = mapify(newBlocks);
+
+  const needsReeval = newBlocks
+    .filter((block) => block.inferredType == null)
+    .map((block) => block.id);
+
+  return new Set([
+    ...needsReeval,
+    ...getChangedMapKeys(oldBlocksMap, newBlocksMap, areBlocksEqual),
+  ]);
+};
 
 /**
  * Find reassigned variables, variables being used before being defined

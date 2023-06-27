@@ -97,6 +97,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     } else if (statement.type !== 'categories') {
       // turn into assignment
       block.block.args[0] = {
+        ...statement,
         type: 'assign',
         args: [
           {

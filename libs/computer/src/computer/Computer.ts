@@ -333,7 +333,6 @@ export class Computer {
     const program = getGoodBlocks(this.latestProgram);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
     const names = Array.from(findNames(this, program, toIgnore, inBlockId));
-    console.log('getNamesDefined', names);
     return names;
   }
 
@@ -700,6 +699,11 @@ export class Computer {
         const goodBlocks = getGoodBlocks(blocks);
 
         const computeResults = await computeProgram(goodBlocks, this);
+
+        // console.log(
+        //   'new result',
+        //   this.latestProgram.map((pb) => pb.block?.args[0])
+        // );
 
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 

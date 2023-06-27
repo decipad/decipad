@@ -10,7 +10,6 @@ export function* findNames(
   ignoreNames: Set<string>,
   inBlockId?: string
 ): Iterable<AutocompleteName> {
-  console.log('findNames', program);
   const seenSymbols = new Set<string>();
 
   const translateName = (name: string): string => {
@@ -48,13 +47,6 @@ export function* findNames(
         !type ||
         block.id === inBlockId
       ) {
-        console.log('giving up on', statement, [
-          !symbol,
-          seenSymbols.has(symbol),
-          ignoreNames.has(symbol),
-          !type,
-          block.id === inBlockId,
-        ]);
         continue;
       }
 

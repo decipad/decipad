@@ -3,7 +3,7 @@ import { MyElement, useTEditorRef } from '@decipad/editor-types';
 import { convertCodeSmartRefs } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { findNodePath, isCollapsed } from '@udecode/plate';
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useSelected } from 'slate-react';
 
 type VarAndCol = [string, string?];
@@ -17,26 +17,22 @@ export const useAutoConvertToSmartRef = (element?: MyElement) => {
 
   const wasSelected = useWasSelected();
 
-  const [names, setNames] = useState<[VarAndCol, VarAndCol][]>([]);
-  useEffect(() => {
-    const names$ = computer.getNamesDefined$.observeWithSelector(
-      (autoCompleteNames) =>
-        autoCompleteNames.flatMap((n): [VarAndCol, VarAndCol][] => {
-          if (n.kind === 'variable' && n.blockId) {
-            return [[[n.name], [n.blockId]]];
-          }
-          if (n.kind === 'column' && n.blockId && n.columnId) {
-            return [
-              [n.name.split('.') as [string, string], [n.blockId, n.columnId]],
-            ];
-          }
-          return [];
-        })
-    );
-
-    const sub = names$.subscribe(setNames);
-    return () => sub.unsubscribe();
-  }, [computer.getNamesDefined$]);
+  const names = computer.getNamesDefined$.useWithSelectorDebounced(
+    1000,
+    (autoCompleteNames) =>
+      autoCompleteNames.flatMap((n): [VarAndCol, VarAndCol][] => {
+        if (n.kind === 'variable' && n.blockId) {
+          return [[[n.name], [n.blockId]]];
+        }
+        if (n.kind === 'column' && n.blockId && n.columnId) {
+          return [
+            [n.name.split('.') as [string, string], [n.blockId, n.columnId]],
+          ];
+        }
+        return [];
+      }),
+    element?.id
+  );
 
   useEffect(() => {
     if (element && (selected || wasSelected) && isCollapsed(editor.selection)) {
