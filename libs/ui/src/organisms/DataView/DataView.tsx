@@ -46,14 +46,14 @@ const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
-const tableCaptionWrapperStyles = css({
-  maxWidth: restWidthBlock,
-  display: 'inline-block',
-  [smallScreenQuery]: {
-    maxWidth: `calc(100vw - ${gutterWidth})`,
-    minWidth: '0',
-  },
-});
+// const tableCaptionWrapperStyles = css({
+//   maxWidth: restWidthBlock,
+//   display: 'inline-block',
+//   [smallScreenQuery]: {
+//     maxWidth: `calc(100vw - ${gutterWidth})`,
+//     minWidth: '0',
+//   },
+// });
 
 const dataViewTableStyles = css(p14Regular, {
   tableLayout: 'auto',

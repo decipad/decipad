@@ -20,10 +20,6 @@ const selectStyles = css({
   ':hover': { ...hoveredStyles },
 });
 
-const unselectedValueStyles = css({
-  color: cssVar('evenStrongerHighlightColor'),
-});
-
 interface SelectInputProps {
   readonly labelText: string;
   readonly children: ReactNode;
@@ -43,12 +39,7 @@ const SelectInput = ({
       onHover={setHovered}
       renderContent={(id) => (
         <select
-          css={[
-            selectFontStyles,
-            selectStyles,
-            !value && unselectedValueStyles,
-            hovered && hoveredStyles,
-          ]}
+          css={[selectFontStyles, selectStyles, hovered && hoveredStyles]}
           id={id}
           onChange={(ev) => {
             setValue(ev.target.value);
