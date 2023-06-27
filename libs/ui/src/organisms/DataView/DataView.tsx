@@ -22,11 +22,12 @@ const dataViewWrapperStyles = css({
 });
 
 const dataViewControlsStyles = css({
-  display: 'flex',
-  flexDirection: 'row',
-  gap: '4px',
   alignItems: 'center',
+  display: 'flex',
   justifyContent: 'space-between',
+  gap: '9px',
+  lineBreak: 'unset',
+  marginBottom: '8px',
 });
 
 const buttonRowStyles = css({
@@ -197,7 +198,7 @@ export const DataView: FC<DataViewProps> = ({
     >
       <div css={dataViewWrapperStyles} aria-roledescription="data view">
         <div css={dataViewControlsStyles}>
-          <div css={tableCaptionWrapperStyles}>{caption}</div>
+          {caption}
           <div css={buttonRowStyles}>
             {!readOnly && (
               <VariableNameSelector

@@ -6,7 +6,9 @@ import { Label } from '../../atoms';
 import { cssVar, p12Medium } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
-const selectFontStyles = css(p12Medium);
+const selectFontStyles = css(p12Medium, {
+  color: cssVar('normalTextColor'),
+});
 
 const hoveredStyles = css({
   backgroundColor: cssVar('strongHighlightColor'),
