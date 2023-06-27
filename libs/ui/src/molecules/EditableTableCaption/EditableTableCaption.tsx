@@ -75,11 +75,12 @@ const placeholderStyles = css(p16Medium, {
     opacity: placeholderOpacity,
   },
   lineHeight: '24px',
+  paddingTop: '2px',
 });
 
 const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
 
-const editableTableCaptionStyles = css(p16Medium, { lineHeight: '24px' });
+const editableTableCaptionStyles = css(p16Medium);
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
   onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
