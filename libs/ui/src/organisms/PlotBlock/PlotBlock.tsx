@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { ComponentProps, FC, useMemo } from 'react';
-import { CellInput, ErrorMessage } from '../../atoms';
+import { CellInput } from '../../atoms';
 import { ErrorBlock } from '../ErrorBlock/ErrorBlock';
 import { captionStyles, captionTextareaStyles } from '../MediaEmbed/styles';
 import { PlotParams } from '../PlotParams/PlotParams';
@@ -45,6 +45,22 @@ export const PlotBlock = ({
 }: PlotBlockProps): ReturnType<FC> => {
   const caption = useMemo(() => title || '', [title]);
   initializeVega();
+  const hasOptions = plotParams.sourceVarNameOptions.length > 0;
+  const displayError = useMemo(
+    () => (!plotParams.sourceVarName && !readOnly) || errorMessage,
+    [errorMessage, plotParams.sourceVarName, readOnly]
+  );
+  const errorDisplay = (
+    <ErrorBlock
+      type={errorMessage ? 'error' : 'info'}
+      message={
+        errorMessage ||
+        (hasOptions
+          ? 'Please select a table to base the chart on'
+          : "You can't create a chart because this document does not include any tables")
+      }
+    />
+  );
   return (
     <section
       data-test-id="chart-styles"
@@ -52,27 +68,21 @@ export const PlotBlock = ({
       contentEditable={false}
     >
       <div css={{ position: 'relative' }}>
-        {!readOnly && (
+        {!readOnly && !errorMessage && (
           <div css={plotTitleStyles}>
             <PlotParams {...plotParams} />
           </div>
         )}
-        {errorMessage && <ErrorMessage error={errorMessage} />}
-        {result && (
-          <output css={plotStyles}>
-            <PlotResult {...result} />
-          </output>
-        )}
-
-        {!plotParams.sourceVarName && !readOnly && (
-          <ErrorBlock
-            type="info"
-            message="You can't create a chart because this document does not include any
-      tables"
-          />
-        )}
+        {displayError
+          ? errorDisplay
+          : result && (
+              <output css={plotStyles}>
+                <PlotResult {...result} />
+              </output>
+            )}
       </div>
-      <>
+
+      {!displayError && (
         <div
           css={[
             captionStyles,
@@ -90,7 +100,7 @@ export const PlotBlock = ({
             />
           )}
         </div>
-      </>
+      )}
     </section>
   );
 };

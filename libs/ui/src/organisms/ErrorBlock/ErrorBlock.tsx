@@ -21,10 +21,10 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
 }: ErrorBlockProps) => {
   const getText = () => {
     if (type === 'error') {
-      return `Delete this block or contact support. We've been notified of the error! What now?`;
+      return `Delete this block or contact support. We've been notified of the error!`;
     }
     if (type === 'warning') {
-      return `Undo, delete this block or contact support. We've been notified of the error! What now?`;
+      return `Undo, delete this block or contact support. We've been notified of the error!`;
     }
     if (type === 'info') {
       return message;
@@ -77,13 +77,15 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
             ]}
           >
             {type !== 'info' &&
-              `Oops something is broken, and that's on us. The rest of your notebook should be fine.`}
+              `Oops something is broken, and that's on us. The rest of your notebook should be fine. `}
             {getText()}
           </span>
         </div>
-        <div css={buttonRow}>
-          <div css={centeredFlex}>{getButtons()}</div>
-        </div>
+        {type !== 'info' && (
+          <div css={buttonRow}>
+            <div css={centeredFlex}>{getButtons()}</div>
+          </div>
+        )}
       </div>
     </div>
   );
