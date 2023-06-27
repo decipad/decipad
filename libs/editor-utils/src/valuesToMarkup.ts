@@ -43,21 +43,23 @@ export const isDecilangValue = (value: MyValue[number]): boolean => {
 const valuetoUnwrappedMarkup = (value: TopLevelValue): string => {
   switch (value.type) {
     case 'p': {
-      return inlineChildrenToString(value.children);
+      return `${inlineChildrenToString(value.children)}\n`;
     }
     case 'h1': {
-      return `# ${value.children[0].text}`;
+      return `# ${value.children[0].text}\n`;
     }
     case 'h2': {
-      return `## ${value.children[0].text}`;
+      return `## ${value.children[0].text}\n`;
     }
     case 'h3': {
-      return `### ${value.children[0].text}`;
+      return `### ${value.children[0].text}\n`;
     }
     case 'ul': {
-      return value.children
-        .map((li) => `* ${li.children[0].children[0].text}`)
-        .join('\n');
+      return (
+        value.children
+          .map((li) => `* ${li.children[0].children[0].text}`)
+          .join('\n') + '\n'
+      );
     }
     case 'blockquote': {
       return inlineChildrenToString(value.children).replace(/^/gm, '> ');
@@ -159,13 +161,31 @@ export const valueToMarkup = (value: TopLevelValue): string => {
     : unwrappedMarkup;
 };
 
+/**
+ * Prepend lines of a string with line numbers.
+ * The line numbers are right-aligned and a pipe character is added after the line number.
+ **/
+function prependLinesWithNumbers(input: string) {
+  let lines = input.split('\n');
+  let padding = lines.length.toString().length;
+
+  for (let i = 0; i < lines.length; i++) {
+    let lineNumber = (i + 1).toString().padStart(padding, ' ');
+    lines[i] = `${lineNumber} | ${lines[i]}`;
+  }
+
+  return lines.join('\n');
+}
+
 export const valuesToMarkup = (values: MyValue): string => {
   let string: string = '';
   let prevValueIsDecilang = false;
+
   for (let value of values) {
     const valueStr = valueToMarkup(value);
     const currentValueIsDecilang = isDecilangValue(value);
 
+    // Merge contiguous lines of Decipad code together to remove ```s
     if (currentValueIsDecilang && prevValueIsDecilang) {
       string = `${string.replace(/\n.+$/, '')}\n${valueStr.replace(
         /^.+\n/,
@@ -177,5 +197,5 @@ export const valuesToMarkup = (values: MyValue): string => {
     string = `${string}\n${valueStr}`;
     prevValueIsDecilang = currentValueIsDecilang;
   }
-  return string.trim();
+  return prependLinesWithNumbers(string.trim());
 };

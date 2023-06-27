@@ -37,6 +37,16 @@ type Endpoints = {
       completion: string;
     };
   };
+  'complete-document': {
+    endpoint: `/api/ai/complete-document`;
+    body: {
+      prompt: string;
+      document: string;
+    };
+    response: {
+      completion: string;
+    };
+  };
   'generate-fetch-js': {
     endpoint: '/api/ai/generate-fetch-js';
     body: {

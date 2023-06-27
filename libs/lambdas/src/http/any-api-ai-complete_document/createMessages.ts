@@ -1,0 +1,36 @@
+import { CreateChatCompletionRequest } from 'openai';
+// System prompt without functions
+// const system = `You creatively combine the patterns in the DeciLang examples with elements from the User document to produce helpful code snippets that help the user achieve their goal. Provide completions only, with no commentary`;
+const system = `Use functions to update the user document according to the user goal.`;
+
+export const createMessages = (
+  doc: string,
+  instruction: string
+): CreateChatCompletionRequest['messages'] => {
+  const user = `Example decilang document: """
+Bulleted list
+* first item
+* second item
+
+Create a table
+\`\`\`decilang
+MyTable = {
+  Column1 = [1, 2, 3]
+}
+\`\`\`
+
+"""
+
+User goal: """
+${instruction}
+"""
+
+User document: """
+${doc}
+"""`;
+
+  return [
+    { role: 'system', content: system },
+    { role: 'user', content: user },
+  ];
+};

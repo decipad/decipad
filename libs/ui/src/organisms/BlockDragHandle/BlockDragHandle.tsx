@@ -2,6 +2,10 @@
 import { BlocksInUseInformation } from '@decipad/computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
+import {
+  ChatCompletionRequestMessageFunctionCall,
+  CreateChatCompletionResponse,
+} from 'openai';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
 import { Badge, MenuItem, Tooltip } from '../../atoms';
 import {
@@ -178,16 +182,66 @@ export const BlockDragHandle = ({
 
   const state = useEditorState<MyValue>();
 
+  const handleFunctionCall = (
+    doc: string,
+    call: ChatCompletionRequestMessageFunctionCall
+  ) => {
+    console.log(doc, call);
+    switch (call.name) {
+      case 'insert_content_after_line': {
+        if (!call.arguments) throw new Error("Didn't receive arguments");
+
+        const args: { text: string; line: number } = JSON.parse(call.arguments);
+        if (typeof args.text !== 'string' || typeof args.line !== 'number')
+          throw new Error('Arguments have wrong type');
+
+        console.log('args', args);
+        return doc
+          .split('\n')
+          .splice(args.line + 1, 0, args.text)
+          .join('\n');
+      }
+      case 'replace_lines': {
+      }
+      case undefined: {
+        throw new Error('Function name not defined');
+      }
+      default: {
+        throw new Error('Unknown function call');
+      }
+    }
+  };
+
+  const onTurboAI = async () => {
+    const document = valuesToMarkup(state.children);
+    const prompt = window.prompt('What do you want?');
+    try {
+      const res = await fetch('/api/ai/complete-document', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ document, prompt }),
+      });
+      const completionResponse =
+        (await res.json()) as CreateChatCompletionResponse;
+
+      const { message } = completionResponse.choices[0];
+      if (!message) {
+        throw new Error('No message in response.');
+      }
+
+      if (message.function_call) {
+        const result = handleFunctionCall(document, message.function_call);
+        console.log('result', result);
+      }
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   const turboAiButton = aiPanel ? (
-    <MenuItem
-      icon={<Sparkles />}
-      onSelect={() => {
-        console.log(state.children);
-        const s = valuesToMarkup(state.children);
-        console.log(s);
-      }}
-      css={aiAssitanceCss}
-    >
+    <MenuItem icon={<Sparkles />} onSelect={onTurboAI} css={aiAssitanceCss}>
       Turbo AI<Badge styles={aiAssitanceCssNew}>New</Badge>
     </MenuItem>
   ) : null;
