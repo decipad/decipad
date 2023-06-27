@@ -17,6 +17,7 @@ export const useAutoConvertToSmartRef = (element?: MyElement) => {
 
   const wasSelected = useWasSelected();
 
+  // TODO: make `names` more efficient to search
   const names = computer.getNamesDefined$.useWithSelectorDebounced(
     1000,
     (autoCompleteNames) =>

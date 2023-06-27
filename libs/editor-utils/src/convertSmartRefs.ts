@@ -29,7 +29,6 @@ export const convertCodeSmartRefs = (
   names: [VarAndCol, VarAndCol][]
 ) => {
   const namesToIds = names;
-  console.log('convertCodeSmartRefs names to ids', namesToIds);
   const idsToNames = names.map((n) => [n[1], n[0]] as [VarAndCol, VarAndCol]);
 
   try {
@@ -128,8 +127,6 @@ const handleTextNode = (
 ) => {
   const fullStr = getNodeString(node);
   const identifs = getUsedIdentifiers(fullStr);
-
-  console.log(`identifs for ${fullStr}`, identifs);
 
   for (const token of identifs) {
     let blockIdAndColumn;
