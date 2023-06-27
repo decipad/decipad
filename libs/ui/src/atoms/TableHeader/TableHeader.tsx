@@ -278,10 +278,11 @@ export const TableHeader = ({
             />
           )}
 
-          {error && (
+          {/* Muting "expected expression" when the codeLine is empty */}
+          {error && error !== 'Expected expression' && (
             <DropdownMenu
               items={columOptionItems}
-              testId="table-add-remove-column-button"
+              testId={`table-add-remove-column-button:${error}`}
               readonly={!isEditable}
               trigger={
                 <Tooltip
@@ -300,7 +301,8 @@ export const TableHeader = ({
             />
           )}
 
-          {showIcon && !error && (
+          {/* Muting "expected expression" when the codeLine is empty */}
+          {showIcon && (!error || error === 'Expected expression') && (
             <span
               contentEditable={false}
               css={iconTypeStyles}
