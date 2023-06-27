@@ -21,7 +21,6 @@ import {
   cssVar,
   grey200,
   setCssVar,
-  teal600,
 } from '@decipad/ui';
 import {
   RemoteData,
@@ -37,11 +36,11 @@ const fieldsetStyles = css({
 });
 
 const fetchButtonStyles = css({
-  backgroundColor: teal600.rgb,
+  backgroundColor: cssVar('aiSendButtonStrokeColor'),
   whiteSpace: 'nowrap',
   gridGap: 8,
   '&:disabled': {
-    backgroundColor: grey200.rgb,
+    backgroundColor: cssVar('aiInsertButtonBgColor'),
     ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
   },
 });
