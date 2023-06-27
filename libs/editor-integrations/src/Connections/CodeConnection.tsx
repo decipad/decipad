@@ -19,7 +19,6 @@ import {
   Spinner,
   TextareaField,
   cssVar,
-  grey200,
   setCssVar,
 } from '@decipad/ui';
 import {
