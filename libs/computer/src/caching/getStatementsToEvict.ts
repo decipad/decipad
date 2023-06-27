@@ -11,7 +11,7 @@ import {
 } from '../utils';
 import { areBlocksEqual } from './areBlocksEqual';
 
-const getChangedMapKeys = <T>(
+export const getChangedMapKeys = <T>(
   oldMap: Map<string, T>,
   newMap: Map<string, T>,
   equals: (a: T | undefined, b: T | undefined) => boolean
@@ -38,7 +38,11 @@ export const getChangedBlocks = (
   const newBlocksMap = mapify(newBlocks);
 
   const needsReeval = newBlocks
-    .filter((block) => block.inferredType == null)
+    .filter(
+      (block) =>
+        block.inferredType == null &&
+        oldBlocksMap.get(block.id)?.inferredType != null
+    )
     .map((block) => block.id);
 
   return new Set([

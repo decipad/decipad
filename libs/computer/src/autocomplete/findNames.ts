@@ -117,7 +117,7 @@ export function* findNames(
         yield {
           kind: 'function',
           type: serializeType(type),
-          name: statement.args[0].args[0],
+          name: translateName(getIdentifierString(statement.args[0])),
           blockId: block.id,
         };
       }
