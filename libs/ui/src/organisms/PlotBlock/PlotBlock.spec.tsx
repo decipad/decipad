@@ -124,11 +124,11 @@ const plotProps: (
 });
 
 it('displays the "Select a table" component if no table selected', () => {
-  const { queryByLabelText } = render(
+  const { queryByText } = render(
     <PlotBlock {...plotProps('arc', '')} readOnly={false} />
   );
 
-  expect(queryByLabelText(/select a table/i)).toBeInTheDocument();
+  expect(queryByText(/select a table/i)).toBeInTheDocument();
 });
 
 it('displays a warning if no tables exist', () => {

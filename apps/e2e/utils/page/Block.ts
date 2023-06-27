@@ -116,12 +116,6 @@ export async function createPieChartBelow(page: Page, identifier: string) {
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page.locator('role=menuitem', { hasText: 'chart' }).click();
-
-  await page.getByPlaceholder('Chart title').last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createLineChartBelow(page: Page, identifier: string) {
@@ -132,12 +126,6 @@ export async function createLineChartBelow(page: Page, identifier: string) {
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page.locator('role=menuitem', { hasText: 'chart' }).click();
-
-  await page.getByPlaceholder('Chart title').last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createBarChartBelow(page: Page, identifier: string) {
@@ -148,12 +136,6 @@ export async function createBarChartBelow(page: Page, identifier: string) {
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page.locator('role=menuitem', { hasText: 'chart' }).click();
-
-  await page.getByPlaceholder('Chart title').last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createAreaChartBelow(page: Page, identifier: string) {
@@ -164,12 +146,6 @@ export async function createAreaChartBelow(page: Page, identifier: string) {
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page.locator('role=menuitem', { hasText: 'chart' }).click();
-
-  await page.getByPlaceholder('Chart title').last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createScatterChartBelow(page: Page, identifier: string) {
@@ -180,12 +156,6 @@ export async function createScatterChartBelow(page: Page, identifier: string) {
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
   await page.locator('role=menuitem', { hasText: 'plot' }).click();
-
-  await page.getByPlaceholder('Chart title').last().dblclick();
-
-  await keyPress(page, 'Backspace');
-
-  await page.keyboard.type(identifier);
 }
 
 export async function createToggleBelow(page: Page, identifier: string) {

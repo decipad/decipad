@@ -11,8 +11,9 @@ import { initializeVega } from './initializeVega';
 
 const plotTitleStyles = css({
   position: 'absolute',
-  right: 4,
-  top: 4,
+  zIndex: 9,
+  right: 18,
+  top: 18,
   button: {
     float: 'right',
   },
@@ -57,7 +58,7 @@ export const PlotBlock = ({
         errorMessage ||
         (hasOptions
           ? 'Please select a table to base the chart on'
-          : "You can't create a chart because this document does not include any tables")
+          : "You can't create a chart because this document does not include any tables. Please delete this block and try again when you have a table.")
       }
     />
   );
@@ -68,7 +69,7 @@ export const PlotBlock = ({
       contentEditable={false}
     >
       <div css={{ position: 'relative' }}>
-        {!readOnly && !errorMessage && (
+        {!readOnly && (!displayError || hasOptions) && (
           <div css={plotTitleStyles}>
             <PlotParams {...plotParams} />
           </div>

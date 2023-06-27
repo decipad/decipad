@@ -111,6 +111,7 @@ const errorBlock = css(centeredFlex, {
 
 const errorBlockWrapperStyles = css(centeredFlex, {
   flexDirection: 'column',
+  width: '100%',
   gap: 12,
 });
 
