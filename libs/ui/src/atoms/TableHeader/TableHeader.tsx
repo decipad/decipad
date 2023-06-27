@@ -257,8 +257,8 @@ export const TableHeader = ({
       data-highlight={highlight}
       contentEditable={isEditable}
     >
-      {(isEditable || isLiveResult) && dropDirection === 'left' && (
-        <ColumnDropLine dropDirection={dropDirection} />
+      {dropDirection === 'left' && (
+        <ColumnDropLine dropDirection={dropDirection} adjustLeft={1} />
       )}
 
       <div css={headerWrapperStyles}>
@@ -267,6 +267,7 @@ export const TableHeader = ({
             <DropdownMenu
               items={columOptionItems}
               testId="table-add-remove-column-button"
+              readonly={!isEditable}
               trigger={
                 <DropSourceAndTarget
                   ref={dragSource}
@@ -278,18 +279,25 @@ export const TableHeader = ({
           )}
 
           {error && (
-            <Tooltip
-              hoverOnly
+            <DropdownMenu
+              items={columOptionItems}
+              testId="table-add-remove-column-button"
+              readonly={!isEditable}
               trigger={
-                <span contentEditable={false} css={iconTypeStyles}>
-                  <Warning />
-                </span>
+                <Tooltip
+                  hoverOnly
+                  trigger={
+                    <span contentEditable={false} css={iconTypeStyles}>
+                      <Warning />
+                    </span>
+                  }
+                >
+                  {type.kind !== 'table-formula'
+                    ? error
+                    : "There's a problem with your formulas"}
+                </Tooltip>
               }
-            >
-              {type.kind !== 'table-formula'
-                ? error
-                : "There's a problem with your formulas"}
-            </Tooltip>
+            />
           )}
 
           {showIcon && !error && (
@@ -313,7 +321,7 @@ export const TableHeader = ({
         {menu}
       </div>
 
-      {(isEditable || isLiveResult) && dropDirection === 'right' && (
+      {dropDirection === 'right' && (
         <ColumnDropLine dropDirection={dropDirection} />
       )}
     </th>

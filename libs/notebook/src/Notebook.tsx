@@ -11,6 +11,9 @@ import { NotebookLoader } from './NotebookLoader';
 import { NotebookLogs } from './NotebookLogs';
 import type { NotebookProps } from './types';
 
+const inLocalDev =
+  'location' in globalThis && /localhost/.test(globalThis.location.hostname);
+
 export const Notebook: FC<NotebookProps> = ({
   getAttachmentForm,
   onAttached,
@@ -28,7 +31,7 @@ export const Notebook: FC<NotebookProps> = ({
           onAttached={onAttached}
         />
         <NotebookLoader key={notebookId} {...rest} />
-        {!rest.readOnly && isFlagEnabled('SAVE_NOTEBOOK_LOGS') && (
+        {!rest.readOnly && !inLocalDev && (
           <NotebookLogs notebookId={notebookId} />
         )}
         {isFlagEnabled('COMPUTER_STATS') && canUseDom && <EditorStats />}

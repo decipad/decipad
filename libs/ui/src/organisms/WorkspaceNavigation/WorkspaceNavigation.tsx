@@ -26,6 +26,7 @@ import {
   Sparkles,
   Users,
 } from '../../icons';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 import { NavigationList } from '../../molecules';
 import {
   OpaqueColor,
@@ -60,7 +61,6 @@ const hrStyles = css({
     boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
   },
 });
-
 export interface Section {
   id: string;
   color: string;
@@ -167,8 +167,11 @@ export const WorkspaceNavigation = ({
 
           {paymentLink && (
             <NavigationList key={'workspace-nav-PR'}>
-              <NavigationItem icon={<DollarCircle />} href={paymentLink}>
-                <span css={itemTextStyles}>Upgrade to Premium</span>
+              <NavigationItem
+                icon={<DeciBoxes />}
+                href={activeWorkspaceRoute.members({}).$}
+              >
+                <span css={itemTextStyles}>Upgrade to Pro</span>
               </NavigationItem>
             </NavigationList>
           )}

@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ComponentProps, FC, ReactNode } from 'react';
-import { css } from '@emotion/react';
 import { useDelayedValue } from '@decipad/react-utils';
-import { cssVar, p14Medium } from '../../primitives';
+import { css } from '@emotion/react';
+import { ComponentProps, FC, ReactNode } from 'react';
 import { TableFormulaCell } from '../../atoms';
+import { cssVar, p14Medium } from '../../primitives';
 
 const tdLineStyles = css(p14Medium);
 
@@ -18,6 +18,7 @@ export type FormulaTableDataProps = ComponentProps<typeof TableFormulaCell> & {
   resultType?: string;
   selected?: boolean;
   firstChildren?: ReactNode;
+  dropDirection?: 'left' | 'right';
 };
 
 export const FormulaTableData = ({
@@ -45,7 +46,11 @@ export const FormulaTableData = ({
   // Also, be careful with the element structure:
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
-    <TableFormulaCell {...props} css={[selected ? selectedStyles : null]}>
+    <TableFormulaCell
+      selected={selected}
+      {...props}
+      css={[selected ? selectedStyles : null]}
+    >
       {firstChildren}
       <span css={noEditingStyles} contentEditable={false}>
         {children}

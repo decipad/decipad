@@ -1,8 +1,14 @@
 import styled from '@emotion/styled';
 import { ClosableModal } from '../../organisms';
-import { cssVar, p14Bold, p14Regular, p32Medium } from '../../primitives';
+import {
+  cssVar,
+  p14Bold,
+  p14Regular,
+  p32Medium,
+  setCssVar,
+} from '../../primitives';
 import { Button } from '../../atoms';
-import { EditMembersDecoration } from './EditMembersDecoration.private';
+import { DeciBoxes } from '../../icons';
 
 type EditMembersPaywallProps = {
   closeHref: string;
@@ -21,7 +27,7 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
           <Paragraph>$15 per seat per month</Paragraph>
         </Section>
 
-        <DeciDecoration children={<EditMembersDecoration />} />
+        <DeciDecoration children={<DeciBoxes />} />
 
         <FeaturesCard>
           <Section>
@@ -54,7 +60,11 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
           </Section>
         </FeaturesCard>
 
-        <Button type="yellow" href={paymentHref}>
+        <Button
+          type="yellow"
+          href={paymentHref}
+          sameTab={true} // change this to false if you want to work on payments locally
+        >
           Upgrade to Pro
         </Button>
       </ModalContent>
@@ -67,6 +77,8 @@ const ModalContent = styled.div({
   flexDirection: 'column',
   gap: '16px',
   padding: '8px 40px',
+  position: 'relative',
+  overflow: 'hidden',
 });
 
 const FeaturesCard = styled.div({
@@ -114,4 +126,7 @@ const DeciDecoration = styled.div({
   height: '24px',
   width: '24px',
   pointerEvents: 'none',
+  svg: {
+    ...setCssVar('currentTextColor', cssVar('buttonBrandBackground')),
+  },
 });

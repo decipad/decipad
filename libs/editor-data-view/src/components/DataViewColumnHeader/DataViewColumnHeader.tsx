@@ -1,22 +1,24 @@
-import {
-  ELEMENT_DATA_VIEW_TH,
-  PlateComponent,
-  DataViewElement,
-  useTEditorRef,
-  TableCellType,
-} from '@decipad/editor-types';
-import { assertElementType, getNodeEntrySafe } from '@decipad/editor-utils';
-import { usePathMutatorCallback, useNodePath } from '@decipad/editor-hooks';
-import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
-import { Path } from 'slate';
-import { useCallback, useMemo, useRef } from 'react';
+import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
 import {
   columnAggregationTypes,
   isCellAlignRight,
 } from '@decipad/editor-table';
+import {
+  DataViewElement,
+  ELEMENT_DATA_VIEW_TH,
+  PlateComponent,
+  TableCellType,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { assertElementType, getNodeEntrySafe } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
+import { DataViewColumnHeader as UIDataViewColumnHeader } from '@decipad/ui';
 import { isFirstChild } from '@udecode/plate';
-import { useDataViewActions, useDragColumn, useDropColumn } from '../../hooks';
+import { DRAG_ITEM_DATAVIEW_COLUMN } from 'libs/editor-table/src/contexts/TableDndContext';
+import { useDragColumn } from 'libs/editor-table/src/hooks/useDragColumn';
+import { useCallback, useMemo, useRef } from 'react';
+import { Path } from 'slate';
+import { useDataViewActions, useDropColumn } from '../../hooks';
 import { availableRoundings } from './availableRoundings';
 
 export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
@@ -27,10 +29,10 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
 }) => {
   assertElementType(element, ELEMENT_DATA_VIEW_TH);
   const editor = useTEditorRef();
-  const [, connectDragSource, connectDragPreview] = useDragColumn(
+  const { dragSource, dragPreview } = useDragColumn(
     editor,
-    element.id,
-    'DataViewColumn'
+    element,
+    DRAG_ITEM_DATAVIEW_COLUMN
   );
   const path = useNodePath(element);
   const actualPath = overridePath ?? path;
@@ -50,7 +52,7 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
     dataView,
     element,
     columnHeaderRef,
-    'DataViewColumn'
+    DRAG_ITEM_DATAVIEW_COLUMN
   );
 
   const availableAggregations = useMemo(() => {
@@ -66,7 +68,8 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   const onAggregationChange = usePathMutatorCallback(
     editor,
     path,
-    'aggregation'
+    'aggregation',
+    'DataViewColumnHeader'
   );
 
   const { onDeleteColumn } = useDataViewActions(editor, dataView);
@@ -78,19 +81,22 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
   }, [onDeleteColumn, actualPath]);
 
   const computer = useComputer();
-  const columnName =
-    computer.getColumnNameDefinedInBlock$.use(element.name) || element.name;
+
+  const columnName = element.label
+    ? element.label
+    : computer.getColumnNameDefinedInBlock$.use(element.name) || element.name;
 
   // roundings
   const roundings = useMemo(
     () => (element ? availableRoundings(element.cellType) : []),
     [element]
   );
-  const onRoundingChange = usePathMutatorCallback(editor, path, 'rounding');
-
-  if (!columnName) {
-    return null;
-  }
+  const onRoundingChange = usePathMutatorCallback(
+    editor,
+    path,
+    'rounding',
+    'DataViewColumnHeader'
+  );
 
   return (
     <UIDataViewColumnHeader
@@ -104,8 +110,8 @@ export const DataViewColumnHeader: PlateComponent<{ overridePath?: Path }> = ({
       onRoundingChange={onRoundingChange}
       selectedRounding={element.rounding}
       onDeleteColumn={handleColumnDelete}
-      connectDragSource={connectDragSource}
-      connectDragPreview={connectDragPreview}
+      connectDragSource={dragSource}
+      connectDragPreview={dragPreview}
       connectDropTarget={connectDropTarget}
       hoverDirection={hoverDirection}
       isOverCurrent={isOverCurrent}

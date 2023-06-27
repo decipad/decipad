@@ -3,6 +3,7 @@ import {
   convertToMultiplierUnit,
   materializeResult,
   Result,
+  safeNumberForPrecision,
   SerializedType,
 } from '@decipad/computer';
 import { PlotElement } from '@decipad/editor-types';
@@ -181,30 +182,40 @@ export function specFromType(
   // if we want to compare multiple columns in the same chart
   if (
     displayProps.y2ColumnName &&
+    displayProps.y2ColumnName !== 'None' &&
     comparableChartTypes.includes(displayProps.markType)
   ) {
-    encoding.color = {
-      datum: { repeat: 'layer' },
-    };
+    const { field } = encoding.x || {};
 
-    encoding.y = {
-      aggregate: 'sum',
-      field: { repeat: 'layer' },
-      type: 'quantitative',
-      title: '',
-      axis: {},
-    };
+    if (field) {
+      encoding.color = {
+        datum: { repeat: 'layer' },
+      };
 
-    encoding.xOffset = {
-      datum: { repeat: 'layer' },
-      type: 'nominal',
-    };
+      encoding.y = {
+        aggregate: 'sum',
+        field: { repeat: 'layer' },
+        type: 'quantitative',
+        title: '',
+        axis: {},
+      };
 
-    encoding.x = {
-      field: encoding.x?.field,
-      type: 'nominal',
-      title: '',
-    };
+      const extraOffset =
+        displayProps.markType === 'bar'
+          ? { datum: { repeat: 'layer' } }
+          : { field: 'repeat' };
+
+      encoding.xOffset = {
+        ...extraOffset,
+        type: 'nominal',
+      };
+
+      encoding.x = {
+        field,
+        type: 'nominal',
+        title: '',
+      };
+    }
   }
 
   //
@@ -287,9 +298,12 @@ function toPlotColumn(
     return column as Array<AllowedPlotValue>;
   }
   if (type.kind === 'number') {
-    return (column as Array<DeciNumber>).map((f) =>
-      convertToMultiplierUnit(f, type.unit).valueOf()
-    );
+    return (column as Array<DeciNumber>).map((f) => {
+      const [rounded] = safeNumberForPrecision(
+        convertToMultiplierUnit(f, type.unit)
+      );
+      return rounded;
+    });
   }
   if (type.kind === 'date') {
     return (column as Array<bigint>).map((d) => formatResult('en-US', d, type));
@@ -389,13 +403,15 @@ export function enhanceSpecFromWideData(
   if (spec.mark.type !== 'arc') {
     for (const encValue of Object.values(spec?.encoding)) {
       if (encValue) {
-        const { field } = encValue;
-        const domain = findWideDataDomain(field, data.table);
-        if (domain) {
-          if (!encValue.scale) {
-            encValue.scale = {};
+        const { field, type } = encValue;
+        if (type === 'quantitative') {
+          const domain = findWideDataDomain(field, data.table);
+          if (domain) {
+            if (!encValue.scale) {
+              encValue.scale = {};
+            }
+            encValue.scale.domain = domain;
           }
-          encValue.scale.domain = domain;
         }
       }
     }

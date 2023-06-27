@@ -54,7 +54,6 @@ export type NavigationItemProps = {
 export const NavigationItem = ({
   children,
   icon,
-
   href,
   exact,
   dndInfo,
