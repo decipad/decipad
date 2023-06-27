@@ -210,10 +210,11 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                       children: <icons.Formula />,
                       tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
                       onClick: () => setHideFormulas(!hideFormulas),
+                      disabled: isCollapsed,
                       testId: 'formula',
                     },
                     {
-                      children: isCollapsed ? <icons.Hide /> : <icons.Show />,
+                      children: isCollapsed ? <icons.Show /> : <icons.Hide />,
                       tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
                       onClick: () => setCollapsed(!isCollapsed),
                       testId: 'table',

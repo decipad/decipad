@@ -216,6 +216,7 @@ type ButtonProps = {
   readonly onClick?: () => void;
   readonly submit?: boolean;
   readonly styles?: SerializedStyles;
+  readonly sameTab?: boolean;
 };
 
 export const Button = ({
@@ -230,6 +231,7 @@ export const Button = ({
   onClick = noop,
   href,
   styles: extraStyles,
+  sameTab,
 }: ButtonProps): ReturnType<React.FC> => {
   const onButtonClick = useCallback(
     (ev: MouseEvent) => {
@@ -251,6 +253,7 @@ export const Button = ({
         extraStyles,
       ])}
       onClick={onClick}
+      sameTab={sameTab}
     >
       {children}
     </Anchor>
