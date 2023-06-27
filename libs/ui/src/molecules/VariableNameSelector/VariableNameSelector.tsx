@@ -13,7 +13,7 @@ const hoveredStyles = css({
 });
 
 const selectStyles = css({
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('tintedBackgroundColor'),
   fontWeight: 'bold',
   ':hover': { ...hoveredStyles },
 });
