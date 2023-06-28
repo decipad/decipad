@@ -37,18 +37,16 @@ export const getChangedBlocks = (
   const oldBlocksMap = mapify(oldBlocks);
   const newBlocksMap = mapify(newBlocks);
 
-  const needsReeval = newBlocks
-    .filter(
-      (block) =>
-        block.inferredType == null &&
-        oldBlocksMap.get(block.id)?.inferredType != null
-    )
-    .map((block) => block.id);
+  for (const block of newBlocks) {
+    if (block.inferredType == null) {
+      const old = oldBlocksMap.get(block.id);
+      if (old) {
+        block.inferredType = old.inferredType;
+      }
+    }
+  }
 
-  return new Set([
-    ...needsReeval,
-    ...getChangedMapKeys(oldBlocksMap, newBlocksMap, areBlocksEqual),
-  ]);
+  return new Set(getChangedMapKeys(oldBlocksMap, newBlocksMap, areBlocksEqual));
 };
 
 /**
@@ -87,10 +85,9 @@ export const findSymbolErrors = (program: AST.Block[]) => {
 
 export const findSymbolsAffectedByChange = (
   oldBlocks: AST.Block[],
-  newBlocks: AST.Block[]
+  newBlocks: AST.Block[],
+  changedBlockIds: Set<string> = getChangedBlocks(oldBlocks, newBlocks)
 ) => {
-  const changedBlockIds = getChangedBlocks(oldBlocks, newBlocks);
-
   const codeWhichChanged = Array.from(oldBlocks)
     .concat(Array.from(newBlocks))
     .filter(
@@ -122,7 +119,7 @@ export const getStatementsToEvict = ({
 
   const dirtySymbols = new Set([
     ...getChangedMapKeys(oldExternalData, newExternalData, dequal),
-    ...findSymbolsAffectedByChange(oldBlocks, newBlocks),
+    ...findSymbolsAffectedByChange(oldBlocks, newBlocks, changedBlockIds),
     ...findSymbolErrors(oldBlocks),
     ...findSymbolErrors(newBlocks),
   ]);
