@@ -165,7 +165,7 @@ export const DataView: FC<DataViewProps> = ({
   alternateRotation,
   onChangeAlternateRotation,
 }): ReturnType<FC> => {
-  const [, thead, addNewColumnComponent] = Children.toArray(children);
+  const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
 
   return (
@@ -182,6 +182,7 @@ export const DataView: FC<DataViewProps> = ({
         <div
           css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
         >
+          <div css={css({ display: 'none' })}>{caption}</div>
           {!readOnly && (
             <VariableNameSelector
               label=""

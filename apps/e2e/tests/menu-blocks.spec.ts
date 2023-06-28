@@ -5,6 +5,7 @@ import {
   createCalculationBlockBelow,
   createCodeLineV2Below,
   createDataViewBelow,
+  createDateBelow,
   createDropdownBelow,
   createInputBelow,
   createLineChartBelow,
@@ -64,10 +65,6 @@ test.describe('Test Menu Blocks', () => {
     await expect(page.getByText('FourthBlock')).toBeVisible();
   });
 
-  test('creates data view', async () => {
-    await createDataViewBelow(page);
-  });
-
   test('creates pie chart', async () => {
     await createPieChartBelow(page);
   });
@@ -97,7 +94,7 @@ test.describe('Test Menu Blocks', () => {
   });
 
   test('creates date widget', async () => {
-    await createDataViewBelow(page);
+    await createDateBelow(page, 'DateThing');
   });
 
   test('creates slider widget', async () => {
@@ -110,6 +107,10 @@ test.describe('Test Menu Blocks', () => {
 
   test('creates dropdown widget', async () => {
     await createDropdownBelow(page, 'SixteenthBlock');
+  });
+
+  test('creates data view', async () => {
+    await createDataViewBelow(page);
   });
 
   // missing text blocks
