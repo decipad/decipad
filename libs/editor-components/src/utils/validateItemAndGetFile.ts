@@ -8,10 +8,10 @@ const acceptableFileTypes = ['text/csv', 'application/json', 'image/'];
 const validFileType = (type: string) =>
   acceptableFileTypes.some((prefix) => type.startsWith(prefix));
 
-// TODO: change this when we cap file sizer according to subscription plan
-const plan: SubscriptionPlan = 'free';
-
-export const validateItemAndGetFile = (item: DataTransferItem): File | true => {
+export const validateItemAndGetFile = (
+  item: DataTransferItem,
+  plan: SubscriptionPlan
+): File | true => {
   if (item.kind !== 'file') throw new Error(`Item kind is not a file`);
 
   const file = item.getAsFile();

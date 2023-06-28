@@ -14,8 +14,9 @@ const acceptableFileTypes = ['application/json', 'application/zip'];
 
 const validateItemAndGetFile = (
   item: DataTransferItem,
-  maxFileSizeBytes: number
+  plan: SubscriptionPlan
 ): File | undefined => {
+  const maxFileSizeBytes = MAX_UPLOAD_FILE_SIZE.notebook[plan];
   const file = item.getAsFile();
 
   if (!file) {
@@ -67,14 +68,13 @@ export const DragAndDropImportNotebook = ({
 }: DragAndDropImportNotebookProps): ReturnType<FC> => {
   const { workspaceInfo } = useCurrentWorkspaceStore();
   const plan: SubscriptionPlan = workspaceInfo.isPremium ? 'pro' : 'free';
-  const maxFileSizeBytes = MAX_UPLOAD_FILE_SIZE.notebook[plan];
 
   const [{ canDrop, isOver }, drop] = useDrop({
     accept: [NativeTypes.FILE],
     drop: (data: DataTransfer) => {
       const items = data?.items || [];
       Array.from(items).forEach(async (item) => {
-        const file = validateItemAndGetFile(item, maxFileSizeBytes);
+        const file = validateItemAndGetFile(item, plan);
         if (file) {
           const contents = Buffer.from(await file.arrayBuffer());
           onImport(contents.toString('base64'));
@@ -84,7 +84,7 @@ export const DragAndDropImportNotebook = ({
     canDrop: (data: DataTransfer) => {
       const items = data?.items || [];
       return Array.from(items).some(
-        (item) => validateItemAndGetFile(item, maxFileSizeBytes) != null
+        (item) => validateItemAndGetFile(item, plan) != null
       );
     },
     collect: (monitor: DropTargetMonitor) => {
