@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { BlocksInUseInformation } from '@decipad/computer';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
@@ -202,7 +203,7 @@ export const BlockDragHandle = ({
             </MenuItem>
           )}
           {children}
-          {aiButton}
+          {isFlagEnabled('CODE_INTEGRATIONS_AI_BUTTON') && aiButton}
           <MenuItem disabled>
             <hr css={{ color: cssVar('highlightColor') }} />
           </MenuItem>
