@@ -226,6 +226,13 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [allWorkspaces, workspaceId]
   );
 
+  // useEffect(() => {
+  //   setCurrentWorkspaceInfo({
+  //     id: currentWorkspace?.id,
+  //     isPremium: !!currentWorkspace?.isPremium,
+  //   });
+  // }, [currentWorkspace, setCurrentWorkspaceInfo]);
+
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
     useMemo(() => {
       const sections = currentWorkspace?.sections || [];

@@ -3,6 +3,7 @@ import {
   MAX_UPLOAD_FILE_SIZE,
   SubscriptionPlan,
 } from '@decipad/editor-types';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { isValidURL } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -58,7 +59,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   onCancel,
   onUpload,
 }) => {
-  const plan = 'free';
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const plan: SubscriptionPlan = workspaceInfo.isPremium ? 'pro' : 'free';
+
   const { title, maxSize, accept } = getConfigForFileType(fileType, plan);
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
