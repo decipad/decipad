@@ -10,11 +10,10 @@ import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
-import { useWindowListener } from '@decipad/react-utils';
+import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
-import { useCanUseDom } from '@decipad/react-utils';
 import { EditorLayout } from 'libs/ui/src/atoms';
 import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
 import { BehaviorSubject } from 'rxjs';
