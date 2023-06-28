@@ -115,9 +115,7 @@ export const findSymbolsAffectedByChange = (
         changedBlockIds.has(block.id) ||
         !oldBlocks.some((b) => b.id === block.id)
     );
-  const affectedSymbols = new Set(getAllSymbolsDefined(codeWhichChanged));
-
-  return affectedSymbols;
+  return new Set(getAllSymbolsDefined(codeWhichChanged));
 };
 
 export interface GetStatementsToEvictArgs {

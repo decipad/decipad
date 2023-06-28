@@ -92,7 +92,7 @@ describe('findSymbolsAffectedByChange', () => {
       findSymbolsAffectedByChange(
         testBlocks('A = 1'),
         testBlocks('B = 1'),
-        new Set('block-0')
+        new Set(['block-0'])
       )
     ).toEqual(new Set(['A', 'B']));
 
@@ -100,7 +100,7 @@ describe('findSymbolsAffectedByChange', () => {
       findSymbolsAffectedByChange(
         testBlocks('A = 1'),
         testBlocks(),
-        new Set('block-0')
+        new Set(['block-0'])
       )
     ).toEqual(new Set(['A']));
 
@@ -108,7 +108,7 @@ describe('findSymbolsAffectedByChange', () => {
       findSymbolsAffectedByChange(
         testBlocks(),
         testBlocks('A = 1'),
-        new Set('block-0')
+        new Set(['block-0'])
       )
     ).toEqual(new Set(['A']));
   });
