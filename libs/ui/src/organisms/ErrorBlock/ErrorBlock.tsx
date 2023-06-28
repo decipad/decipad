@@ -21,10 +21,10 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
 }: ErrorBlockProps) => {
   const getText = () => {
     if (type === 'error') {
-      return `Delete this block or contact support. We've been notified of the error!`;
+      return `Delete this block or contact support. We've been notified of the error! ${message}`;
     }
     if (type === 'warning') {
-      return `Undo, delete this block or contact support. We've been notified of the error!`;
+      return `Undo, delete this block or contact support. We've been notified of the error! ${message}`;
     }
     if (type === 'info') {
       return message;

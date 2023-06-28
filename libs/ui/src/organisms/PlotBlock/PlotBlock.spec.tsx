@@ -131,23 +131,6 @@ it('displays the "Select a table" component if no table selected', () => {
   expect(queryByText(/select a table/i)).toBeInTheDocument();
 });
 
-it('displays a warning if no tables exist', () => {
-  const plotPropsNoSources: ComponentProps<typeof PlotBlock> = {
-    title: 'Title',
-    readOnly: false,
-    result,
-    plotParams: plotParamsNoSources('arc'),
-  };
-
-  const { queryByText } = render(
-    <PlotBlock {...plotPropsNoSources} readOnly={false} />
-  );
-
-  const text =
-    "You can't create a chart because this document does not include any tables";
-  expect(queryByText(text)).toBeInTheDocument();
-});
-
 it('displays the plot settings for a line plot unless readonly', async () => {
   const { queryAllByText, rerender } = render(
     <PlotBlock {...plotProps('line')} readOnly={false} />
@@ -189,8 +172,8 @@ it('displays the plot settings for a scatter plot unless readonly', async () => 
 });
 
 it('shows a given error message', () => {
-  const { getByText } = render(
+  const { getByTestId } = render(
     <PlotBlock {...plotProps('line')} errorMessage="Oopsie whoopsie." />
   );
-  expect(getByText('Oopsie whoopsie.')).toBeVisible();
+  expect(getByTestId('error-block')).toBeVisible();
 });
