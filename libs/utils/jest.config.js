@@ -6,7 +6,7 @@ module.exports = {
   displayName: 'utils',
   coverageThreshold: {
     global: {
-      statements: 50,
+      statements: 65,
       branches: 75,
       functions: 65,
     },
