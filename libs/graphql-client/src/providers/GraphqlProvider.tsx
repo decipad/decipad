@@ -6,7 +6,6 @@ import { FC, ReactNode, useMemo } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
   createClient,
-  dedupExchange,
   fetchExchange,
   Provider as UrqlProvider,
   ClientOptions,
@@ -41,7 +40,6 @@ const defaultClientOpts = () => {
     suspense: true, // React Suspense
     exchanges: [
       devtoolsExchange,
-      dedupExchange,
       cacheExchange(graphCacheConfig),
       ssrExchange,
       fetchExchange,

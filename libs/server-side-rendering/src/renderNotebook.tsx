@@ -2,7 +2,6 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import {
   createClient,
-  dedupExchange,
   cacheExchange,
   fetchExchange,
   ssrExchange as createSsrExchange,
@@ -41,7 +40,7 @@ const getDependencies = async ({
       headers: authHeaders,
     },
     suspense: true, // This activates urql's Suspense mode on the server-side
-    exchanges: [dedupExchange, cacheExchange, ssrExchange, fetchExchange],
+    exchanges: [cacheExchange, ssrExchange, fetchExchange],
   });
 
   // css
