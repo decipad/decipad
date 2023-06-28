@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuItem, SegmentButtons, TextAndIconButton } from '../../atoms';
-
 import * as icons from '../../icons';
 import { FormulasDrawer } from '../../organisms';
 import {
@@ -17,6 +17,8 @@ import {
   p13Medium,
   placeholderOpacity,
   setCssVar,
+  strongOpacity,
+  transparency,
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 import {
@@ -27,7 +29,7 @@ import {
 import {
   AvailableSwatchColor,
   TableStyleContext,
-  baseSwatches,
+  swatchesThemed,
 } from '../../utils';
 import { IconPopover } from '../IconPopover/IconPopover';
 import { MenuList } from '../MenuList/MenuList';
@@ -128,6 +130,8 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   children,
   showToggleCollapsedButton = false,
 }) => {
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
   const {
     color,
     icon,
@@ -141,9 +145,13 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
+  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
 
-  const backgroundColor =
-    color && baseSwatches[color as AvailableSwatchColor].hex;
+  const lightBgColor = bubbleColor?.hex || cssVar('strongHighlightColor');
+  const darkBgColor = bubbleColor
+    ? transparency(bubbleColor, strongOpacity).rgba
+    : cssVar('strongHighlightColor');
+  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
 
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
   return (
