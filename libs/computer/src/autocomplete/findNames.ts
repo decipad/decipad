@@ -1,12 +1,12 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
 import { getExprRef } from '../exprRefs';
-import type { Computer } from '..';
+import type { Computer, Program } from '..';
 
 /** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
 export function* findNames(
   computer: Computer,
-  program: AST.Block[],
+  program: Readonly<Program>,
   ignoreNames: Set<string>,
   inBlockId?: string
 ): Iterable<AutocompleteName> {
@@ -26,8 +26,8 @@ export function* findNames(
 
   const tableIdsByName = new Map<string, string>(
     program.flatMap((b) => {
-      if (b.args[0]?.type === 'table') {
-        const tName = getIdentifierString(b.args[0].args[0]);
+      if (b.block?.args[0]?.type === 'table') {
+        const tName = getIdentifierString(b.block.args[0].args[0]);
         return [[translateName(tName), b.id]];
       } else {
         return [];
@@ -36,7 +36,7 @@ export function* findNames(
   );
 
   for (const block of program) {
-    for (const statement of block.args) {
+    for (const statement of block.block?.args ?? []) {
       const symbol = getSymbolOrColumn(statement);
       const type = statement.inferredType;
 

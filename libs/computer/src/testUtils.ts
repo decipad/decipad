@@ -24,6 +24,13 @@ import {
   getResultGenerator,
 } from './utils';
 
+export const testProgramBlocks = (...blocks: (AST.Block | string)[]): Program =>
+  testBlocks(...blocks).map((block) => ({
+    id: block.id,
+    type: 'identified-block',
+    block,
+  }));
+
 export const testBlocks = (...blocks: (AST.Block | string)[]): AST.Block[] => {
   return blocks.map((item, index) => {
     if (typeof item === 'string') {

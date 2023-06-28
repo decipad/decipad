@@ -5,6 +5,7 @@ import type {
   IdentifiedBlock,
   IdentifiedError,
   IdentifiedResult,
+  Program,
   ProgramBlock,
 } from '../types';
 
@@ -14,6 +15,16 @@ export const getStatement = (
 ): AST.Statement => {
   return getDefined(
     program.find((b) => b.id === blockId)?.args[0],
+    `ComputationGraph: Could not find code line at ${blockId}`
+  );
+};
+
+export const getStatementFromProgram = (
+  program: Program,
+  blockId: string
+): AST.Statement => {
+  return getDefined(
+    program.find((b) => b.id === blockId)?.block?.args[0],
     `ComputationGraph: Could not find code line at ${blockId}`
   );
 };
@@ -61,7 +72,7 @@ export const getDefinedSymbol = (
 
 export const getGoodBlocks = (parsed: ProgramBlock[]) =>
   parsed.flatMap((b) => {
-    if (b.type === 'identified-block') return [b.block];
+    if (b.type === 'identified-block') return [b];
     else return [];
   });
 

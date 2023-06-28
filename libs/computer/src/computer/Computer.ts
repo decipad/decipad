@@ -698,7 +698,10 @@ export class Computer {
         const blocks = this.ingestComputeRequest(req);
         const goodBlocks = getGoodBlocks(blocks);
 
-        const computeResults = await computeProgram(goodBlocks, this);
+        const computeResults = await computeProgram(
+          goodBlocks.map((b) => b.block),
+          this
+        );
 
         // console.log(
         //   'new result',

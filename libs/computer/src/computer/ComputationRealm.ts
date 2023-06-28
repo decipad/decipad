@@ -1,5 +1,4 @@
 import {
-  AST,
   ColumnLikeValue,
   ExternalDataMap,
   isColumnLike,
@@ -16,8 +15,8 @@ import {
   getStatementsToEvict,
   GetStatementsToEvictArgs,
 } from '../caching/getStatementsToEvict';
-import type { IdentifiedResult } from '../types';
-import { getDefinedSymbol, getStatement } from '../utils';
+import type { IdentifiedResult, ProgramBlock } from '../types';
+import { getDefinedSymbol, getStatementFromProgram } from '../utils';
 import { getResultGenerator } from '../utils/getResultGenerator';
 import { createComputerStats } from './computerStats';
 import { VarNameToBlockMap } from '../internalTypes';
@@ -50,11 +49,11 @@ export class ComputationRealm {
     }
   }
 
-  evictStatement(program: AST.Block[], blockId: string) {
+  evictStatement(program: ProgramBlock[], blockId: string) {
     this.errorLocs.delete(blockId);
     this.locCache.delete(blockId);
 
-    const sym = getDefinedSymbol(getStatement(program, blockId));
+    const sym = getDefinedSymbol(getStatementFromProgram(program, blockId));
     if (sym) {
       this.interpreterRealm.stack.delete(sym, 'global');
       this.inferContext.stack.delete(sym, 'global');
