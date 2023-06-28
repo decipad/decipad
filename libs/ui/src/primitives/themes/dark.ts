@@ -190,6 +190,7 @@ export const theme: CssVariables = {
 
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
+  errorBlockInfo: grey700.hex,
   errorBlockAnnotationWarning: yellow700.hex,
   errorBlockError: red700.hex,
 
@@ -259,6 +260,8 @@ export const theme: CssVariables = {
   aiBubbleBackgroundColor: teal800.hex,
   aiSendButtonStrokeColor: teal100.hex,
   aiSendButtonBgColor: teal700.hex,
+  aiFetchButtonBgColor: teal100.hex,
+  aiFetchButtonDisabledBgColor: dark500.hex,
   aiSendButtonDisabledStrokeColor: dark500.hex,
   aiInsertButtonColor: dark200.hex,
   aiInsertButtonBgColor: dark500.hex,
