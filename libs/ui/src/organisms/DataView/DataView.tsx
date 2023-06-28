@@ -6,6 +6,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { Children, FC, ReactNode } from 'react';
 import { Invisible, SegmentButtons, Spinner } from '../../atoms';
+import { Move, Transpose } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
 import { cssVar, p14Regular, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
@@ -14,7 +15,6 @@ import {
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
-import { Move, Transpose } from '../../icons';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -27,7 +27,6 @@ const dataViewControlsStyles = css({
   justifyContent: 'space-between',
   gap: '9px',
   lineBreak: 'unset',
-  marginBottom: '8px',
 });
 
 const buttonRowStyles = css({
@@ -36,24 +35,7 @@ const buttonRowStyles = css({
   gap: '4px',
 });
 
-const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
-const totalWidth = '100vw';
-const halfTotalWidth = '50vw';
-const wideToSlimBlockWidthDifference = `${
-  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
-}px`;
 const gutterWidth = '60px';
-const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
-const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
-
-// const tableCaptionWrapperStyles = css({
-//   maxWidth: restWidthBlock,
-//   display: 'inline-block',
-//   [smallScreenQuery]: {
-//     maxWidth: `calc(100vw - ${gutterWidth})`,
-//     minWidth: '0',
-//   },
-// });
 
 const dataViewTableStyles = css(p14Regular, {
   tableLayout: 'auto',
@@ -183,7 +165,7 @@ export const DataView: FC<DataViewProps> = ({
   alternateRotation,
   onChangeAlternateRotation,
 }): ReturnType<FC> => {
-  const [caption, thead, addNewColumnComponent] = Children.toArray(children);
+  const [, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
 
   return (
@@ -197,39 +179,41 @@ export const DataView: FC<DataViewProps> = ({
       }}
     >
       <div css={dataViewWrapperStyles} aria-roledescription="data view">
-        <div css={dataViewControlsStyles}>
-          {caption}
-          <div css={buttonRowStyles}>
-            {!readOnly && (
-              <VariableNameSelector
-                label=""
-                variableNames={availableVariableNames}
-                selectedVariableName={variableName}
-                onChangeVariableName={onChangeVariableName}
-              />
-            )}
-
-            {isFlagEnabled('ROTATED_DATA_VIEW') &&
-              isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
-                <SegmentButtons
-                  buttons={[
-                    {
-                      children: <Transpose />,
-                      tooltip: `Rotate Table`,
-                      onClick: () => onRotated(!rotate),
-                      testId: 'formula',
-                    },
-                    {
-                      children: <Move />,
-                      tooltip: `Test`,
-                      onClick: () =>
-                        onChangeAlternateRotation(!alternateRotation),
-                      testId: 'table',
-                    },
-                  ]}
-                />
-              )}
-          </div>
+        <div
+          css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
+        >
+          {!readOnly && (
+            <VariableNameSelector
+              label=""
+              variableNames={availableVariableNames}
+              selectedVariableName={variableName}
+              onChangeVariableName={onChangeVariableName}
+            />
+          )}
+          {!readOnly && (
+            <div css={buttonRowStyles}>
+              {isFlagEnabled('ROTATED_DATA_VIEW') &&
+                isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+                  <SegmentButtons
+                    buttons={[
+                      {
+                        children: <Transpose />,
+                        tooltip: `Flip`,
+                        onClick: () => onRotated(!rotate),
+                        testId: 'formula',
+                      },
+                      {
+                        children: <Move />,
+                        tooltip: `Drilldown`,
+                        onClick: () =>
+                          onChangeAlternateRotation(!alternateRotation),
+                        testId: 'table',
+                      },
+                    ]}
+                  />
+                )}
+            </div>
+          )}
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>
           <div css={dataViewTableOverflowStyles} contentEditable={false} />
