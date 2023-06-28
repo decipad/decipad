@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { MAX_UPLOAD_FILE_SIZE, SubscriptionPlan } from '@decipad/editor-types';
 import { FC, ReactNode } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
@@ -8,11 +9,13 @@ import { GenericTable } from '../../icons';
 import { emptywRapperStyles } from '../../templates/NotebookList/NotebookList';
 import { DashboardDialogCTA } from '../DashboardDialogCTA/DashboardDialogCTA';
 
+const plan: SubscriptionPlan = 'free';
 const acceptableFileTypes = ['application/json', 'application/zip'];
-const maxFileSizeBytes = 10_000_000;
+const maxFileSizeBytes = MAX_UPLOAD_FILE_SIZE.notebook[plan];
 
 const validateItemAndGetFile = (item: DataTransferItem): File | undefined => {
   const file = item.getAsFile();
+
   if (!file) {
     console.warn('Expected item to be a file but received item', item);
     return;
