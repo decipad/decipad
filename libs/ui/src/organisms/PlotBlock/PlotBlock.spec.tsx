@@ -85,34 +85,6 @@ const plotParams: (
   setShape: setter('shape'),
 });
 
-const plotParamsNoSources: (
-  markType: MarkType
-) => ComponentProps<typeof PlotBlock>['plotParams'] = (markType) => ({
-  sourceVarName: '',
-  sourceExprRefOptions: [],
-  sourceVarNameOptions: [],
-  columnNameOptions: ['column name option 1', 'column name option 2'],
-  markType,
-  xColumnName: 'x column name',
-  yColumnName: 'y column name',
-  y2ColumnName: 'y2 column name',
-  sizeColumnName: 'size column name',
-  colorColumnName: 'color column name',
-  thetaColumnName: 'color column name',
-  colorScheme: 'color scheme',
-  setSourceVarName: setter('sourceVarName'),
-  setMarkType: setter('markType'),
-  setXColumnName: setter('xColumnName'),
-  setYColumnName: setter('yColumnName'),
-  setY2ColumnName: setter('y2ColumnName'),
-  setSizeColumnName: setter('sizeColumnName'),
-  setColorColumnName: setter('colorColumnName'),
-  setThetaColumnName: setter('thetaColumnName'),
-  setColorScheme: setter('colorScheme'),
-  shape: '',
-  setShape: setter('shape'),
-});
-
 const plotProps: (
   markType: MarkType,
   sourceVarName?: string
