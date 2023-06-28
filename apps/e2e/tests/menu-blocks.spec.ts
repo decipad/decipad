@@ -65,27 +65,27 @@ test.describe('Test Menu Blocks', () => {
   });
 
   test('creates data view', async () => {
-    await createDataViewBelow(page, 'FifthBlock');
+    await createDataViewBelow(page);
   });
 
   test('creates pie chart', async () => {
-    await createPieChartBelow(page, 'SixthBlock');
+    await createPieChartBelow(page);
   });
 
   test('creates line chart', async () => {
-    await createLineChartBelow(page, 'SeventhBlock');
+    await createLineChartBelow(page);
   });
 
   test('creates bar chart', async () => {
-    await createBarChartBelow(page, 'EightBlock');
+    await createBarChartBelow(page);
   });
 
   test('creates area chart', async () => {
-    await createAreaChartBelow(page, 'NinethBlock');
+    await createAreaChartBelow(page);
   });
 
   test('creates scatter chart', async () => {
-    await createScatterChartBelow(page, 'TenthBlock');
+    await createScatterChartBelow(page);
   });
 
   test('creates input widget', async () => {
@@ -97,7 +97,7 @@ test.describe('Test Menu Blocks', () => {
   });
 
   test('creates date widget', async () => {
-    await createDataViewBelow(page, 'ThirteenthBlock');
+    await createDataViewBelow(page);
   });
 
   test('creates slider widget', async () => {
