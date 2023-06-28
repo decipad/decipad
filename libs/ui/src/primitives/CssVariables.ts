@@ -44,6 +44,8 @@ export interface CssVariables {
   readonly aiSendButtonDisabledStrokeColor: Property.Color;
   readonly aiSendButtonStrokeColor: Property.Color;
   readonly aiSendButtonBgColor: Property.Color;
+  readonly aiFetchButtonBgColor: Property.Color;
+  readonly aiFetchButtonDisabledBgColor: Property.Color;
   readonly aiInsertButtonColor: Property.Color;
   readonly aiInsertButtonBgColor: Property.Color;
 
@@ -55,6 +57,7 @@ export interface CssVariables {
 
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
+  readonly errorBlockInfo: Property.Color;
   readonly errorBlockAnnotationWarning: Property.Color;
   readonly errorBlockError: Property.Color;
 
