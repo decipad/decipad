@@ -186,7 +186,7 @@ export const BlockDragHandle = ({
     doc: string,
     call: ChatCompletionRequestMessageFunctionCall
   ) => {
-    console.log(doc, call);
+    console.log(doc, call.name, JSON.parse(call.arguments as string));
     switch (call.name) {
       case 'insert_content_after_line': {
         if (!call.arguments) throw new Error("Didn't receive arguments");
@@ -195,13 +195,14 @@ export const BlockDragHandle = ({
         if (typeof args.text !== 'string' || typeof args.line !== 'number')
           throw new Error('Arguments have wrong type');
 
-        console.log('args', args);
         return doc
           .split('\n')
           .splice(args.line + 1, 0, args.text)
           .join('\n');
       }
       case 'replace_lines': {
+      }
+      case 'delete_lines': {
       }
       case undefined: {
         throw new Error('Function name not defined');

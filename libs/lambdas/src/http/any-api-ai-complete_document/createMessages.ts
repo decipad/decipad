@@ -1,18 +1,28 @@
 import { CreateChatCompletionRequest } from 'openai';
 // System prompt without functions
 // const system = `You creatively combine the patterns in the DeciLang examples with elements from the User document to produce helpful code snippets that help the user achieve their goal. Provide completions only, with no commentary`;
-const system = `Use functions to update the user document according to the user goal.`;
+const system = `You creatively combine the patterns in the DeciLang examples with elements from the User document to produce helpful function calls that help the user achieve their goal.`;
 
 export const createMessages = (
   doc: string,
   instruction: string
 ): CreateChatCompletionRequest['messages'] => {
   const user = `Example decilang document: """
-Bulleted list
+Bullet point list example:
+
 * first item
 * second item
 
-Create a table
+Unit conversion example
+
+\`\`\`decilang
+300kg in lbs
+£20 in USD
+40USD in €
+\`\`\`
+
+Create a table:
+
 \`\`\`decilang
 MyTable = {
   Column1 = [1, 2, 3]

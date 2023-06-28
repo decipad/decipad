@@ -13,9 +13,9 @@ const openai = new OpenAIApi(configuration);
 
 const functions: Array<ChatCompletionFunctions> = [
   {
-    name: 'insert_content_after',
+    name: 'insert_content',
     description:
-      "Insert text into the user's document. Takes a text string and a line number and inserts the text below the line number",
+      "Insert text into the user's document. Takes a text string and a line number and inserts the text below the line number. It is best to use this to make small insertions to update the document.",
     parameters: {
       type: 'object',
       properties: {
