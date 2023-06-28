@@ -17,8 +17,8 @@ import {
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
-import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 const gridStyles = once(() =>
   css({
