@@ -14,6 +14,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
+import { useCanUseDom } from '@decipad/react-utils';
 import { EditorLayout } from 'libs/ui/src/atoms';
 import { ReactNode, RefObject, useCallback, useContext, useRef } from 'react';
 import { BehaviorSubject } from 'rxjs';
@@ -112,10 +113,14 @@ export const Editor = (props: EditorProps) => {
     true
   );
 
+  const canUseDom = useCanUseDom();
+
   if (!editor) {
     return <EditorPlaceholder />;
   }
-  window.dispatchEvent(new Event('hashchange'));
+  if (canUseDom) {
+    window.dispatchEvent(new Event('hashchange'));
+  }
 
   return (
     <EditorReadOnlyContext.Provider
