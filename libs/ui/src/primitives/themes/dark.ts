@@ -218,7 +218,7 @@ export const theme: CssVariables = {
   bubbleFormulaTextColor: teal500.hex,
   bubbleTextColor: teal800.hex,
 
-  variableHighlightColor: teal800.hex,
+  variableHighlightColor: dark700.hex,
   variableHighlightTextColor: dark100.hex,
 
   bubbleTableFormulaColor: dark700.hex,
