@@ -199,7 +199,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         }
       });
     },
-    canDrop: canDropFile,
+    canDrop: (data: DataTransfer) => canDropFile(data, plan),
     collect: (monitor: DropTargetMonitor) => {
       return {
         canDrop: monitor.canDrop(),
