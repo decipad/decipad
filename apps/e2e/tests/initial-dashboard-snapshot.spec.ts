@@ -7,7 +7,7 @@ import {
   getPadList,
   removePad,
 } from '../utils/page/Workspace';
-import { snapshot, Timeouts } from '../utils/src';
+import { snapshot } from '../utils/src';
 
 const byName = (a: { name: string }, b: { name: string }): number => {
   return a.name.localeCompare(b.name);
