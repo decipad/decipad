@@ -92,6 +92,9 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
+      block.block.hasDuplicateName = varNameToBlockMap.has(definesName)
+        ? definesName
+        : undefined;
       varNameToBlockMap.set(definesName, block);
       maybeReplaceIdentifier(statement.args[0]);
     } else if (statement.type !== 'categories') {

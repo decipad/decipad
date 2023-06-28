@@ -276,6 +276,7 @@ export interface Block extends BasicNode {
   type: 'block';
   id: string;
   args: Statement[];
+  hasDuplicateName?: string;
 }
 
 export type GenericAssignment =

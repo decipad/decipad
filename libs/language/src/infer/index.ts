@@ -8,6 +8,7 @@ import {
   buildType as t,
   deserializeType,
   typeIsPending,
+  buildType,
 } from '../type';
 import { matchUnitArraysForColumn } from '../type/units';
 import { getDefined, getIdentifierString } from '../utils';
@@ -321,6 +322,11 @@ export const inferBlock = async (
   block: AST.Block,
   ctx = makeContext()
 ): Promise<Type> => {
+  if (block.hasDuplicateName) {
+    return buildType.impossible(
+      InferError.duplicatedName(block.hasDuplicateName)
+    );
+  }
   let last: Type | undefined;
   for (const stmt of block.args) {
     // eslint-disable-next-line no-await-in-loop

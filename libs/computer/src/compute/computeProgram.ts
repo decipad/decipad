@@ -3,7 +3,6 @@ import {
   buildType as t,
   Context,
   evaluateStatement,
-  inferStatement,
   RuntimeError,
   serializeResult,
   validateResult,
@@ -11,11 +10,12 @@ import {
   Result,
   Type,
   buildType,
+  inferBlock,
 } from '@decipad/language';
 import { getDefined, zip } from '@decipad/utils';
 import { captureException } from '../reporting';
 import { IdentifiedResult } from '../types';
-import { getStatement } from '../utils';
+import { getBlock } from '../utils';
 import { CacheContents, ComputationRealm } from '../computer/ComputationRealm';
 import { getVisibleVariables } from '../computer/getVisibleVariables';
 import { getExprRef } from '../exprRefs';
@@ -40,12 +40,13 @@ const computeStatement = async (
     return [getDefined(cachedResult.result), cachedResult.value];
   }
 
-  const statement = getStatement(program, blockId);
+  const block = getBlock(program, blockId);
+  const statement = block.args[0];
 
   realm.inferContext.statementId = getExprRef(blockId);
   const [_valueType, usedNames] = await inferWhileRetrievingNames(
     realm.inferContext,
-    statement
+    block
   );
   const valueType = _valueType;
 
@@ -195,11 +196,11 @@ export const computeProgram = async (
 
 const inferWhileRetrievingNames = async (
   ctx: Context,
-  statement: AST.Statement
+  block: AST.Block
 ): Promise<[Type, Context['usedNames']]> => {
   try {
     ctx.usedNames = [];
-    const valueType = await inferStatement(ctx, statement);
+    const valueType = await inferBlock(block, ctx);
     const { usedNames } = ctx;
     return [valueType, usedNames];
   } finally {

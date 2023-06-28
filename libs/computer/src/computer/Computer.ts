@@ -85,6 +85,10 @@ interface ComputerOpts {
   initialProgram?: Program;
 }
 
+interface IngestComputeRequestResponse {
+  program: Program;
+}
+
 export class Computer {
   private locale = 'en-US';
   private latestProgram: ProgramBlock[] = [];
@@ -650,7 +654,7 @@ export class Computer {
   private ingestComputeRequest({
     program,
     externalData,
-  }: ComputeRequestWithExternalData) {
+  }: ComputeRequestWithExternalData): IngestComputeRequestResponse {
     // console.log('newProgram', program);
     const {
       program: newProgram,
@@ -685,7 +689,9 @@ export class Computer {
     );
     this.latestBlockDependents = blockDependents;
 
-    return newParse;
+    return {
+      program: newParse,
+    };
   }
 
   public async computeRequest(
@@ -695,7 +701,7 @@ export class Computer {
       this.computationRealm.epoch += 1n;
       /* istanbul ignore catch */
       try {
-        const blocks = this.ingestComputeRequest(req);
+        const { program: blocks } = this.ingestComputeRequest(req);
         const goodBlocks = getGoodBlocks(blocks);
 
         const computeResults = await computeProgram(

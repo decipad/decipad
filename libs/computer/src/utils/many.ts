@@ -9,6 +9,12 @@ import type {
   ProgramBlock,
 } from '../types';
 
+export const getBlock = (program: AST.Block[], blockId: string): AST.Block =>
+  getDefined(
+    program.find((b) => b.id === blockId),
+    `ComputationGraph: Could not find code line at ${blockId}`
+  );
+
 export const getStatement = (
   program: AST.Block[],
   blockId: string
