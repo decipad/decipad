@@ -39,7 +39,7 @@ import {
   shareReplay,
   switchMap,
 } from 'rxjs/operators';
-import { findNames } from '../autocomplete/findNames';
+import { findNames } from '../autocomplete';
 import { computeProgram } from '../compute/computeProgram';
 import { blocksInUse, isInUse, programDependencies } from '../dependencies';
 import {
@@ -336,8 +336,7 @@ export class Computer {
   getNamesDefined(inBlockId?: string): AutocompleteName[] {
     const program = getGoodBlocks(this.latestProgram);
     const toIgnore = new Set(this.automaticallyGeneratedNames);
-    const names = Array.from(findNames(this, program, toIgnore, inBlockId));
-    return names;
+    return Array.from(findNames(this, program, toIgnore, inBlockId));
   }
 
   getNamesDefined$ = listenerHelper(this.results, (_, inBlockId?: string) =>

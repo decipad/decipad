@@ -1,10 +1,28 @@
 import { AST, AutocompleteName, serializeType } from '@decipad/language';
 import { getDefinedSymbol, getIdentifierString } from '../utils';
-import { getExprRef } from '../exprRefs';
+import { getExprRef, isExprRef } from '../exprRefs';
 import type { Computer, Program } from '..';
 
-/** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
 export function* findNames(
+  computer: Computer,
+  program: Readonly<Program>,
+  ignoreNames: Set<string>,
+  inBlockId?: string
+): Iterable<AutocompleteName> {
+  for (const name of internalFindNames(
+    computer,
+    program,
+    ignoreNames,
+    inBlockId
+  )) {
+    if (!isExprRef(name.name)) {
+      yield name;
+    }
+  }
+}
+
+/** Finds names accessible `inBlockId`. `isLocal` is adjusted if we're talking about local variables, and so is the column name if we're in a table (IE we don't need TableName.ColumnName) */
+function* internalFindNames(
   computer: Computer,
   program: Readonly<Program>,
   ignoreNames: Set<string>,
