@@ -25,18 +25,12 @@ import {
 } from 'react';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
-import {
-  cssVar,
-  setCssVar,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
 import { codeBlock } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
+import { AvailableSwatchColor, getTypeIcon } from '../../utils';
+import { bubbleColors } from '../../utils/bubbleColors';
 
 const varStyles = css(codeBlock.structuredVariableStyles, {
-  color: cssVar('normalTextColor'),
   padding: '4px 8px',
   borderRadius: '6px',
   display: 'flex',
@@ -56,13 +50,6 @@ const iconStyles = css({
   height: '16px',
   width: '16px',
   marginRight: '4px',
-});
-
-const iconColorStyles = css({
-  mixBlendMode: 'luminosity',
-  svg: {
-    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
-  },
 });
 
 const emptyStyles = css({
@@ -185,18 +172,19 @@ export const CodeVariableDefinition = ({
   const [grabbing, setGrabbing] = useState(false);
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
 
-  // refactor before merge
   const { color } = useEditorStylesContext();
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
-  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
-  const lightBgColor = bubbleColor
-    ? bubbleColor.hex
-    : cssVar('strongHighlightColor');
-  const darkBgColor = bubbleColor
-    ? transparency(bubbleColor, strongOpacity).rgba
-    : cssVar('strongHighlightColor');
-  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
+  const [isDarkTheme] = useThemeFromStore();
+  const { backgroundColor, filters, textColor } = bubbleColors({
+    color: color as AvailableSwatchColor,
+    isDarkTheme,
+  });
+
+  const varThemeStyles = {
+    backgroundColor: backgroundColor.hex,
+    color: textColor.hex,
+  };
+
+  const iconColorStyles = filters;
 
   const rootProps: HTMLAttributes<HTMLSpanElement> = useMemo(
     () =>
@@ -212,9 +200,10 @@ export const CodeVariableDefinition = ({
 
   return (
     <span
+      className="codevardef"
       css={[
         varStyles,
-        { backgroundColor },
+        varThemeStyles,
         empty && emptyStyles,
         !contentEditable &&
           onDragStartInlineResult && {
@@ -236,7 +225,7 @@ export const CodeVariableDefinition = ({
       >
         {Icon && <Icon />}
       </span>
-      <span css={{ mixBlendMode: 'luminosity' }}>{children}</span>
+      <span>{children}</span>
     </span>
   );
 };

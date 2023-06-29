@@ -48,6 +48,12 @@ interface SwatchColor {
 }
 
 type Swatches = Record<AvailableSwatchColor, SwatchColor>;
+
+interface ThemedSwatchProps {
+  readonly backgroundColor: OpaqueColor;
+  readonly color: OpaqueColor;
+}
+export type ThemedSwatch = Record<AvailableSwatchColor, ThemedSwatchProps>;
 export type Swatch = Record<AvailableSwatchColor, OpaqueColor>;
 type HexSwatch = Record<string, AvailableSwatchColor>;
 
@@ -133,3 +139,32 @@ export const swatchesThemed: (isDarkMode: boolean) => Swatch = (
     }
     return store;
   }, {} as Swatch);
+
+/**
+ * Returns either the base swatch colour or the highlight depending on dark mode.
+ *
+ * @param isDarkNode
+ */
+export const bubblesThemed = (
+  isDarkMode: boolean,
+  variant: 'normal' | 'highlighted'
+) =>
+  swatchNames.reduce((store, currentKey) => {
+    if (isDarkMode) {
+      // eslint-disable-next-line no-param-reassign
+      store[currentKey] = {
+        backgroundColor: colorSwatches[currentKey].dark,
+        color: colorSwatches[currentKey].light,
+      };
+    } else {
+      // eslint-disable-next-line no-param-reassign
+      store[currentKey] = {
+        backgroundColor:
+          variant === 'normal'
+            ? colorSwatches[currentKey].light
+            : colorSwatches[currentKey].base,
+        color: colorSwatches[currentKey].highlight,
+      };
+    }
+    return store;
+  }, {} as ThemedSwatch);

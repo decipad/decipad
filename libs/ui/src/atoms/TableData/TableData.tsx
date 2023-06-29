@@ -66,8 +66,6 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
-const liveResultStyles = css({});
-
 const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),
 });

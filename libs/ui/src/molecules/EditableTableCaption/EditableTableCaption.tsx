@@ -11,26 +11,15 @@ import {
   markTypes,
   shapes,
 } from '../../organisms/PlotParams/PlotParams';
-import {
-  cssVar,
-  display,
-  p13Medium,
-  placeholderOpacity,
-  setCssVar,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
+import { display, p14Regular, placeholderOpacity } from '../../primitives';
 import { codeBlock } from '../../styles';
 import {
   hideOnPrint,
   slimBlockWidth,
   wideBlockWidth,
 } from '../../styles/editor-layout';
-import {
-  AvailableSwatchColor,
-  TableStyleContext,
-  swatchesThemed,
-} from '../../utils';
+import { AvailableSwatchColor, TableStyleContext } from '../../utils';
+import { bubbleColors } from '../../utils/bubbleColors';
 import { IconPopover } from '../IconPopover/IconPopover';
 import { MenuList } from '../MenuList/MenuList';
 
@@ -75,7 +64,6 @@ const tableIconSizeStyles = css({
   display: 'grid',
   width: 16,
   height: 16,
-  mixBlendMode: 'luminosity',
 });
 
 const buttonRowStyles = css({
@@ -85,12 +73,12 @@ const buttonRowStyles = css({
   alignItems: 'center',
 });
 
-const placeholderStyles = css(p13Medium, {
+const placeholderStyles = css(codeBlock.structuredVariableStyles, {
   cursor: 'text',
   display: 'flex',
   '&::before': {
     ...display,
-    ...p13Medium,
+    ...p14Regular,
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
@@ -101,10 +89,7 @@ const placeholderStyles = css(p13Medium, {
 
 const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
 
-const editableTableCaptionStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('normalTextColor')),
-  mixBlendMode: 'luminosity',
-});
+const editableTableCaptionStyles = css(codeBlock.structuredVariableStyles);
 
 const toggleFormulaStyles = (
   hideFormulas: boolean,
@@ -142,8 +127,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   children,
   showToggleCollapsedButton = false,
 }) => {
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
+  const [isDarkTheme] = useThemeFromStore();
   const {
     color,
     icon,
@@ -157,13 +141,10 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
-  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
-
-  const lightBgColor = bubbleColor?.hex || cssVar('strongHighlightColor');
-  const darkBgColor = bubbleColor
-    ? transparency(bubbleColor, strongOpacity).rgba
-    : cssVar('strongHighlightColor');
-  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
+  const { backgroundColor, filters, textColor } = bubbleColors({
+    color: color as AvailableSwatchColor,
+    isDarkTheme,
+  });
 
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
 
@@ -171,9 +152,16 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
         <div
-          css={[tableTitleWrapperStyles, tableVarStyles, { backgroundColor }]}
+          css={[
+            tableTitleWrapperStyles,
+            tableVarStyles,
+            {
+              backgroundColor: backgroundColor.hex,
+            },
+            filters,
+          ]}
         >
-          <div contentEditable={false} css={tableIconSizeStyles}>
+          <div contentEditable={false} css={[tableIconSizeStyles, filters]}>
             {readOnly ? (
               <Icon />
             ) : (
@@ -192,7 +180,13 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           <div
             aria-placeholder={empty ? 'Name your table' : ''}
             aria-roledescription="table name"
-            css={[placeholderStyles, editableTableCaptionStyles]}
+            css={[
+              placeholderStyles,
+              editableTableCaptionStyles,
+              {
+                color: textColor.hex,
+              },
+            ]}
             spellCheck={false}
             contentEditable={!readOnly}
             data-testid={'table-name-input'}

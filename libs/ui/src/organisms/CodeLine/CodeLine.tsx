@@ -25,7 +25,6 @@ import {
   p14Regular,
   setCssVar,
   smallScreenQuery,
-  strongOpacity,
   transparency,
   wiggle,
 } from '../../primitives';
@@ -36,8 +35,8 @@ import {
   AvailableSwatchColor,
   TableStyleContext,
   isTabularType,
-  swatchesThemed,
 } from '../../utils';
+import { bubbleColors } from '../../utils/bubbleColors';
 
 const { lineHeight } = codeBlock;
 
@@ -224,16 +223,12 @@ export const CodeLine: FC<CodeLineProps> = ({
   const { color: tableColor } = useContext(TableStyleContext);
   const { color: defaultColor } = useEditorStylesContext();
   const color = tableColor || defaultColor;
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
-  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
-  const lightBgColor = bubbleColor
-    ? transparency(bubbleColor, 0.16).rgba
-    : cssVar('strongHighlightColor');
-  const darkBgColor = bubbleColor
-    ? transparency(bubbleColor, strongOpacity).rgba
-    : cssVar('strongHighlightColor');
-  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
+  const [isDarkTheme] = useThemeFromStore();
+  const { backgroundColor } = bubbleColors({
+    color: color as AvailableSwatchColor,
+    isDarkTheme,
+    variant: 'highlighted',
+  });
 
   const freshResult = useResultInfo({
     result,
@@ -268,7 +263,9 @@ export const CodeLine: FC<CodeLineProps> = ({
       css={[
         codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
         variant === 'table' && highlight && formulaDrawerHighlightLineStyles,
-        highlight && { backgroundColor },
+        highlight && {
+          backgroundColor: transparency(backgroundColor, 0.16).rgba,
+        },
       ]}
       spellCheck={false}
       data-testid="code-line"

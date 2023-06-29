@@ -208,7 +208,7 @@ export const theme: CssVariables = {
 
   // formula definitions x = f + 1
   bubbleFormulaColor: teal200.hex,
-  bubbleFormulaTextColor: grey600.hex,
+  bubbleFormulaTextColor: teal800.hex,
 
   // formula definitions in tables
   bubbleTableFormulaColor: grey100.hex,

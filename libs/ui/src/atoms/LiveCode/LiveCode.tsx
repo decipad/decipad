@@ -15,14 +15,10 @@ import {
   Text,
   Warning,
 } from '../../icons';
-import {
-  cssVar,
-  p10Medium,
-  strongOpacity,
-  transparency,
-} from '../../primitives';
+import { cssVar, p10Medium } from '../../primitives';
 import { codeBlock } from '../../styles';
-import { AvailableSwatchColor, swatchesThemed } from '../../utils';
+import { AvailableSwatchColor } from '../../utils';
+import { bubbleColors } from '../../utils/bubbleColors';
 import { CodeError } from '../CodeError/CodeError';
 
 type Meta = {
@@ -103,25 +99,30 @@ export const LiveCode = ({
     </Tooltip>
   );
 
-  // refactor before merge
   const { color } = useEditorStylesContext();
-  const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
-  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
-  const lightBgColor = bubbleColor
-    ? bubbleColor.hex
-    : cssVar('strongHighlightColor');
-  const darkBgColor = bubbleColor
-    ? transparency(bubbleColor, strongOpacity).rgba
-    : cssVar('strongHighlightColor');
-  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
-  const liveLabelStyles = css(labelStyles, { backgroundColor });
+  const [isDarkTheme] = useThemeFromStore();
+  const { backgroundColor, filters, hover, textColor } = bubbleColors({
+    color: color as AvailableSwatchColor,
+    isDarkTheme,
+  });
+  const liveLabelStyles = css(labelStyles, {
+    backgroundColor: backgroundColor.hex,
+    color: textColor.hex,
+    svg: {
+      ...filters,
+    },
+  });
+  const liveIconAllStyles = css(liveIconStyles, {
+    ':hover': {
+      ...hover,
+    },
+  });
 
   return (
     <div css={liveCodeWrapperStyles} data-testid="live-code">
       <div css={liveInputStyles}>{children}</div>
       <div css={liveLabelStyles} contentEditable={false}>
-        <span css={liveIconStyles}>
+        <span css={liveIconAllStyles}>
           {error ? <CodeError message={error.message} /> : nonErrorTooltip}
         </span>
         <span css={liveSpanStyles}>{text || 'LIVE CODE'}</span>
@@ -162,20 +163,12 @@ const labelStyles = css(p10Medium, {
   padding: 4,
   cursor: 'default',
   gap: 4,
-  span: {
-    mixBlendMode: 'luminosity',
-  },
 });
 
 const liveIconStyles = css({
-  mixBlendMode: 'luminosity',
   svg: {
     height: 16,
     width: 16,
-  },
-  ':hover': {
-    mixBlendMode: 'multiply',
-    borderRadius: 3,
   },
 });
 
