@@ -174,6 +174,7 @@ const toggleTableStyles = (isCollapsed: boolean) => ({
   visibility: isCollapsed
     ? ('collapse' as 'collapse')
     : ('visible' as 'visible'),
+  overflow: isCollapsed ? ('hidden' as 'hidden') : ('visible' as 'visible'),
 });
 
 interface EditorTableProps {
