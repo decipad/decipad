@@ -297,3 +297,10 @@ DatezFoo = date(2025)
 DatezA == DatezFoo
 ==> true
 ```
+
+## dividing with units
+
+```deci live
+1 banana / 2 peach
+==> 0.5 bananas per peach
+```
