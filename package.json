@@ -156,7 +156,7 @@
     "@uiw/codemirror-themes": "^4.20.2",
     "@uiw/react-codemirror": "^4.20.2",
     "@urql/devtools": "2.0.3",
-    "@urql/exchange-graphcache": "5.0.1",
+    "@urql/exchange-graphcache": "5.2.0",
     "@xzar90/react-router-hash-link": "6.0.4",
     "adm-zip": "^0.5.10",
     "analytics-node": "6.2.0",
@@ -171,6 +171,7 @@
     "copy-to-clipboard": "3.3.2",
     "core-js": "3.31.0",
     "csv-parse": "5.4.0",
+    "cypress": "^12.16.0",
     "date-fns": "2.30.0",
     "deepmerge": "^4.3.1",
     "discord-api-types": "0.37.11",
@@ -303,6 +304,7 @@
     "zustand": "4.3.1"
   },
   "devDependencies": {
+    "@apollo/server": "4.7.1",
     "@architect/deploy": "4.5.1",
     "@architect/inventory": "3.5.3",
     "@architect/sandbox": "5.5.0",
@@ -381,7 +383,6 @@
     "@types/webpack": "5.28.0",
     "@typescript-eslint/eslint-plugin": "5.60.0",
     "@typescript-eslint/parser": "5.60.0",
-    "@apollo/server": "4.7.1",
     "ascii-table": "^0.0.9",
     "babel-jest": "29.5.0",
     "babel-loader": "8.3.0",

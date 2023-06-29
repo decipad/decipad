@@ -312,6 +312,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
 
   const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
 
+  console.log({ fetching });
+
   if (fetching) {
     return <LoadingLogo />;
   }

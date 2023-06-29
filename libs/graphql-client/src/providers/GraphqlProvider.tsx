@@ -28,5 +28,6 @@ export const GraphqlProvider: FC<GraphqlProviderProps> = ({ children }) => {
     () => createClient(clientOpts as ClientOptions),
     [clientOpts]
   );
+
   return <UrqlProvider value={client}>{children}</UrqlProvider>;
 };
