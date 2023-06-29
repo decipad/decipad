@@ -1333,11 +1333,12 @@
                   "text": ""
                 }
               ],
-              "id": "kDoggGlZRHW7r-NJTUI_k",
+              "id": "EXSgAeeAvo1h7UI329bJa",
               "type": "data-view-th",
               "cellType": {
                 "kind": "string"
               },
+              "label": "Type",
               "name": "Type"
             },
             {
@@ -1346,11 +1347,12 @@
                   "text": ""
                 }
               ],
-              "id": "D5TbHt3OdnLmBYM_RUfgb",
+              "id": "3YfI72d1THh-Pjyi044bA",
               "type": "data-view-th",
               "cellType": {
                 "kind": "string"
               },
+              "label": "Holder",
               "name": "Holder"
             },
             {
@@ -1359,7 +1361,7 @@
                   "text": ""
                 }
               ],
-              "id": "i-7sfEOXmJy2IJwBGfZYb",
+              "id": "KWb_oj-ues5WUuPUcvBA3",
               "type": "data-view-th",
               "cellType": {
                 "kind": "number",
@@ -1367,21 +1369,22 @@
                   {
                     "unit": "shares",
                     "exp": {
+                      "infinite": false,
                       "n": "1",
                       "d": "1",
-                      "s": "1",
-                      "infinite": false
+                      "s": "1"
                     },
                     "multiplier": {
+                      "infinite": false,
                       "n": "1",
                       "d": "1",
-                      "s": "1",
-                      "infinite": false
+                      "s": "1"
                     },
                     "known": false
                   }
                 ]
               },
+              "label": "Shares",
               "name": "Shares",
               "aggregation": "Sum"
             },
@@ -1391,22 +1394,23 @@
                   "text": ""
                 }
               ],
-              "id": "8DSGlLe2FGzaxO3w_xx_-",
+              "id": "ubL0-4ZaT-Mu0jGQws-5e",
               "type": "data-view-th",
               "cellType": {
                 "kind": "number",
                 "numberFormat": "percentage"
               },
-              "name": "7UUaPUDfA3rI8AuYdxBys",
-              "aggregation": "Sum"
+              "label": "Percentage",
+              "name": "7UUaPUDfA3rI8AuYdxBys"
             },
             {
+              "aggregation": "Sum",
               "children": [
                 {
                   "text": ""
                 }
               ],
-              "id": "vNW8cXbSjIB7yJfXTIxsk",
+              "id": "FApXM8htPROpZ3j-5ia7V",
               "type": "data-view-th",
               "cellType": {
                 "kind": "number",
@@ -1414,16 +1418,16 @@
                   {
                     "unit": "$",
                     "exp": {
+                      "infinite": false,
                       "n": "1",
                       "d": "1",
-                      "s": "1",
-                      "infinite": false
+                      "s": "1"
                     },
                     "multiplier": {
+                      "infinite": false,
                       "n": "1",
                       "d": "1",
-                      "s": "1",
-                      "infinite": false
+                      "s": "1"
                     },
                     "known": true,
                     "baseQuantity": "USD",
@@ -1431,8 +1435,8 @@
                   }
                 ]
               },
-              "name": "YEJCV0J64018xriTyBP_S",
-              "aggregation": "Sum"
+              "label": "Value",
+              "name": "YEJCV0J64018xriTyBP_S"
             },
             {
               "children": [
@@ -1440,11 +1444,12 @@
                   "text": ""
                 }
               ],
-              "id": "PToJ-ufUf2XxZ4ubF9uEs",
+              "id": "wnT67Xa2TBahPwakwMORN",
               "type": "data-view-th",
               "cellType": {
                 "kind": "string"
               },
+              "label": "Class",
               "name": "Class"
             }
           ],
