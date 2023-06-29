@@ -1,11 +1,18 @@
 describe('template spec', () => {
   before(() => {
-    cy.login('test');
+    cy.visit('/');
     cy.blockGraphqlRequests();
+    // cy.login('test');
     cy.setFeatureFlags({
       ONBOARDING_ACCOUNT_SETUP: false,
       WORKSPACE_PREMIUM_FEATURES: true,
     });
+    console.log('before snapshotIndexedDB');
+    // cy.snapshotIndexedDB();
+    // cy.snapshotLocalStorage();
+    cy.restoreLocalStorage();
+    cy.restoreIndexedDB();
+    // cy.blockGraphqlRequests();
   });
 
   it('shows a paywall when adding new members', () => {

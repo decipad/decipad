@@ -1,0 +1,4 @@
+{
+  "deciFeatureFlags": "{\"ONBOARDING_ACCOUNT_SETUP\":false,\"WORKSPACE_PREMIUM_FEATURES\":true}",
+  "nextauth.message": "{\"event\":\"session\",\"data\":{\"trigger\":\"getSession\"},\"timestamp\":1688051619}"
+}

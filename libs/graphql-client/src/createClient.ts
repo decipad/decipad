@@ -10,7 +10,6 @@ import { graphCacheConfig } from './cacheConfig';
 // but we can take advantage of urql to implement integration tests with Cypress.
 const USE_READONLY_OFFLINE_CACHE = true;
 
-debugger;
 const storage = makeDefaultStorage({
   idbName: 'graphcache-v3', // The name of the IndexedDB database
   maxAge: 7, // The maximum age of the persisted data in days

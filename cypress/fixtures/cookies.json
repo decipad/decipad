@@ -1,0 +1,12 @@
+{
+  "next-auth.session-token": {
+    "name": "next-auth.session-token",
+    "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..KA-Opv10ibIGs6Mo._n30aphl9BiCaw8l3oUBF9SPRjSC-40PB6YoBUartfRElThVySt3Td3P_OyHynrK58zM1DY1kqAx1DpMzriJWf1L_vU_4y4FCIMhj9yazXE2OBgUPfral8L9OPn_IBTWr5swNhY_kuWth9_QRHpqwPiANfcakg.9TDhgDY_S-y5jVlMhEti-g",
+    "path": "/",
+    "secure": false,
+    "httpOnly": true,
+    "expiry": 1690644182.157807,
+    "domain": "localhost",
+    "sameSite": "lax"
+  }
+}

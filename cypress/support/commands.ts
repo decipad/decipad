@@ -36,12 +36,19 @@
 //   }
 // }
 
+import { serializeAllDatabases, deserializeAllDatabases } from './commands/idb';
+
 declare global {
   namespace Cypress {
     interface Chainable {
       login(user: 'test'): Chainable<string>;
       setFeatureFlags(flags: Record<string, boolean>): Chainable<void>;
       blockGraphqlRequests(): Chainable<void>;
+      snapshotIndexedDB(): Chainable<void>;
+      restoreIndexedDB(): Chainable<void>;
+
+      snapshotLocalStorage(): Chainable<void>;
+      restoreLocalStorage(): Chainable<void>;
     }
   }
 }
@@ -61,6 +68,10 @@ Cypress.Commands.add('login', (user) => {
 
   cy.url().should('match', /\/w\//);
 
+  cy.get('[data-testid="notebook-list-item"]:contains("Everything")').should(
+    'exist'
+  );
+
   // set localstorage flag deciFeatureFlags { ONBOARDING_ACCOUNT_SETUP: false }
   // so that the onboarding modal doesn't show up
 
@@ -77,6 +88,45 @@ Cypress.Commands.add('setFeatureFlags', (flags) => {
 Cypress.Commands.add('blockGraphqlRequests', () => {
   cy.intercept('POST', '/graphql', (req) => {
     req.destroy();
+  });
+});
+
+Cypress.Commands.add('snapshotIndexedDB', () => {
+  console.log('snapshotIndexedDB');
+
+  const databases = ['graphcache-v3'];
+
+  cy.window()
+    .then((win) => serializeAllDatabases(win, { databases }))
+    .then((data: any) => {
+      console.log('data', data);
+      // write data to fixtures
+      cy.writeFile('cypress/fixtures/indexedDB.json', data);
+    });
+});
+
+Cypress.Commands.add('restoreIndexedDB', () => {
+  cy.readFile('cypress/fixtures/indexedDB.json').then((data) => {
+    cy.window().then((win) => deserializeAllDatabases(win, data));
+  });
+});
+
+Cypress.Commands.add('snapshotLocalStorage', () => {
+  cy.getCookie('next-auth.session-token').then((cookie) => {
+    console.log('cookie', cookie);
+
+    cy.writeFile('cypress/fixtures/cookies.json', {
+      'next-auth.session-token': cookie,
+    });
+  });
+});
+
+Cypress.Commands.add('restoreLocalStorage', () => {
+  cy.readFile('cypress/fixtures/cookies.json').then((cookies) => {
+    cy.setCookie(
+      'next-auth.session-token',
+      cookies['next-auth.session-token'].value
+    );
   });
 });
 
