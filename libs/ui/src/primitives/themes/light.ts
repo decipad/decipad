@@ -197,7 +197,7 @@ export const theme: CssVariables = {
   bubbleBackground: teal200.hex,
 
   // usage of variables Foo
-  variableHighlightColor: grey100.hex,
+  variableHighlightColor: grey200.hex,
   variableHighlightTextColor: grey600.hex,
 
   // columns of tables Table1.Dogs
