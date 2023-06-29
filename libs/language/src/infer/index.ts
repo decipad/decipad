@@ -104,7 +104,7 @@ export const inferExpression = wrap(
             expr
           );
         }
-        return t.number([parseUnit(name)]); // defaults to a unit with the ref name
+        return t.number([parseUnit(expr.previousVarName ?? name)]); // defaults to a unit with the ref name
       }
       case 'externalref': {
         const [id] = expr.args;
