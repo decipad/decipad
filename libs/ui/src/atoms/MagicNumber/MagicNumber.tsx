@@ -97,7 +97,7 @@ export const MagicNumber = ({
   const noEffectOnClick = useEventNoEffect(onClick);
   const { color } = useEditorStylesContext();
   const [isDarkTheme] = useThemeFromStore();
-  const { textColor } = bubbleColors({
+  const { magicNumberColor } = bubbleColors({
     color: color as AvailableSwatchColor,
     isDarkTheme,
   });
@@ -123,7 +123,7 @@ export const MagicNumber = ({
             <span
               css={[
                 highlightStyles(isReference, readOnly),
-                { color: textColor.hex },
+                { color: magicNumberColor.hex },
               ]}
               data-testid={`code-result:${String(result.value)}`}
             >

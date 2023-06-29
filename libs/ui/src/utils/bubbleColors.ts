@@ -44,7 +44,7 @@ export const bubbleColors = ({
       : teal800;
   const magicNumberColor =
     color && color !== 'Catskill'
-      ? baseSwatches[color].color
+      ? baseSwatches[color].vivid
       : isDarkTheme
       ? dark400
       : teal600;

@@ -143,9 +143,7 @@ const iconStyles = css({
 });
 
 const typeStyles = css({
-  borderWidth: '1px',
-  borderStyle: 'solid',
-  borderColor: cssVar('bubbleTableFormulaTextColor'),
+  outline: `solid 1px ${cssVar('strongHighlightColor')}`,
   color: cssVar('bubbleTableFormulaTextColor'),
   backgroundColor: cssVar('bubbleTableFormulaColor'),
   svg: {
