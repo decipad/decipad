@@ -229,7 +229,7 @@ index 0000000..045c30e
 +}
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
 new file mode 100644
-index 0000000..d035d82
+index 0000000..7950efc
 --- /dev/null
 +++ b/node_modules/@architect/sandbox/src/invoke-lambda/nodelambda/invoke.js
 @@ -0,0 +1,83 @@
@@ -296,7 +296,7 @@ index 0000000..d035d82
 +          statusCode: 500,
 +          headers,
 +          body: `<h1>Async error</h1>
-+<p><strong>Lambda <code>${functionPath}</code> ran without executing the completion callback or returning a value.</strong></p>
++<p><strong>Lambda <code> ran without executing the completion callback or returning a value.</strong></p>
 +
 +<p>Dependency-free functions, or functions that use <code>@architect/functions arc.http.async()</code> must return a correctly formatted response object.</p>
 +

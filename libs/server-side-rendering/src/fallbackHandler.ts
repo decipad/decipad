@@ -4,11 +4,17 @@ import { loadManifest } from './utils/loadManifest';
 import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import loadingMarkup from '../public/loadingMarkup.html';
 
-export type ReplyingHandler = (req: Request) => Promise<Response>;
+export type ReplyingHandler = (
+  req: Request,
+  reason?: string
+) => Promise<Response>;
 
-export const fallbackHandler: ReplyingHandler = async (req: Request) => {
+export const fallbackHandler: ReplyingHandler = async (
+  req: Request,
+  reason = 'unknown'
+) => {
   // eslint-disable-next-line no-console
-  console.log('replying with fallback');
+  console.log(`replying with fallback because ${reason}`);
   const baseUrl = baseUrlFromReq(req);
   const manifest = await loadManifest(req);
   const jsEntryPoint = manifest.files['main.js'];

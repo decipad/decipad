@@ -18,6 +18,9 @@ export const handler: Handler = handle(async (req) => {
     loadManifest(req),
     sessionFromReq(req),
   ]);
+  // eslint-disable-next-line no-console
+  console.debug('RENDER STARTED');
+  const start = Date.now();
   const body = await renderNotebook({
     jsEntryPoint: manifest.files['main.js'],
     baseUrl: baseUrlFromReq(req),
@@ -25,6 +28,9 @@ export const handler: Handler = handle(async (req) => {
     cookies: req.cookies ?? [],
     session,
   });
+  const elapsed = Date.now() - start;
+  // eslint-disable-next-line no-console
+  console.log(`RENDER FINISHED in ${elapsed}ms`);
   return {
     statusCode: 200,
     body,

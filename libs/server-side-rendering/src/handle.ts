@@ -9,17 +9,20 @@ export const handle =
   (handler: Handler): Handler =>
   async (req, context, callback) => {
     let replied = false;
+    const abortTimeout = new AbortController();
 
     const timeoutHandler = async () => {
-      await timeout(RENDER_TIMEOUT_MS);
+      await timeout(RENDER_TIMEOUT_MS, abortTimeout.signal);
       if (replied) {
         return;
       }
+      // eslint-disable-next-line no-console
+      console.error(`SSR: timeout after ${RENDER_TIMEOUT_MS}ms`);
       // report timeout
       await captureException(
         new Error(`render timed out after ${RENDER_TIMEOUT_MS} ms`)
       );
-      return fallbackHandler(req);
+      return fallbackHandler(req, 'timeout');
     };
 
     const fallback =
@@ -27,13 +30,21 @@ export const handle =
       (...args): void | Promise<Response> => {
         const p = h(...args);
         if (p) {
-          return p.catch(async (err) => {
-            // eslint-disable-next-line no-console
-            console.error('Error caught while SSR', err, args[0]);
-            await captureException(err);
-            replied = true;
-            return fallbackHandler(req);
-          });
+          return p
+            .then((reply) => {
+              setTimeout(() => {
+                abortTimeout.abort();
+              }, 0);
+              replied = true;
+              return reply;
+            })
+            .catch(async (err) => {
+              // eslint-disable-next-line no-console
+              console.error('Error caught while SSR', err, args[0]);
+              await captureException(err);
+              replied = true;
+              return fallbackHandler(req, (err as Error).message);
+            });
         }
       };
 
