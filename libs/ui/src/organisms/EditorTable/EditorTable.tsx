@@ -171,10 +171,7 @@ const mouseOverAddColumnButtonStyles = css({
 
 const toggleTableStyles = (isCollapsed: boolean) => ({
   // Casting string to its own type to avoid ts(2322) errors
-  visibility: isCollapsed
-    ? ('collapse' as 'collapse')
-    : ('visible' as 'visible'),
-  overflow: isCollapsed ? ('hidden' as 'hidden') : ('visible' as 'visible'),
+  display: isCollapsed ? ('none' as 'none') : ('inline' as 'inline'),
 });
 
 interface EditorTableProps {
