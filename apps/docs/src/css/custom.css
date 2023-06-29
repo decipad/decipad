@@ -20,6 +20,11 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: ABCDiatypeMono-Regular;
+  src: url(ABCDiatypeMono-Regular.woff2);
+}
+
 :root {
   /* font-family */
   --ifm-font-family-base: 'Inter';
@@ -498,6 +503,7 @@ table th {
   text-align: left;
   border-left: 1px;
   color: #4d5664;
+  font-weight: 500;
 }
 
 table td:last-child {
@@ -529,6 +535,10 @@ table th:first-of-type {
 }
 table th:nth-of-type(2) {
   width: 30%;
+}
+table tr td:nth-child(2) {
+  font-family: ABCDiatypeMono-Regular;
+  color: #4d5664;
 }
 table th:nth-of-type(3) {
   width: 50%;
