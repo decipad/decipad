@@ -167,7 +167,6 @@ export const TableData = forwardRef(
           selected && selectedStyles,
           focused && focusedStyles,
           alignRight && alignRightStyles,
-          isLiveResult && liveResultStyles,
           draggable && draggableStyles,
           !isEditable && nonContentEditableStyles,
         ]}
