@@ -1,3 +1,7 @@
+import {
+  useEditorStylesContext,
+  useThemeFromStore,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { ReactNode, useMemo } from 'react';
 import { Tooltip } from '..';
@@ -11,8 +15,14 @@ import {
   Text,
   Warning,
 } from '../../icons';
-import { cssVar, p10Medium, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  p10Medium,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { codeBlock } from '../../styles';
+import { AvailableSwatchColor, swatchesThemed } from '../../utils';
 import { CodeError } from '../CodeError/CodeError';
 
 type Meta = {
@@ -92,10 +102,25 @@ export const LiveCode = ({
       ))}
     </Tooltip>
   );
+
+  // refactor before merge
+  const { color } = useEditorStylesContext();
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
+  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
+  const lightBgColor = bubbleColor
+    ? bubbleColor.hex
+    : cssVar('strongHighlightColor');
+  const darkBgColor = bubbleColor
+    ? transparency(bubbleColor, strongOpacity).rgba
+    : cssVar('strongHighlightColor');
+  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
+  const liveLabelStyles = css(labelStyles, { backgroundColor });
+
   return (
     <div css={liveCodeWrapperStyles} data-testid="live-code">
       <div css={liveInputStyles}>{children}</div>
-      <div css={labelStyles} contentEditable={false}>
+      <div css={liveLabelStyles} contentEditable={false}>
         <span css={liveIconStyles}>
           {error ? <CodeError message={error.message} /> : nonErrorTooltip}
         </span>
@@ -132,28 +157,25 @@ const liveInputStyles = css({
 });
 const labelStyles = css(p10Medium, {
   display: 'flex',
-  color: cssVar('liveDataIconDarkStrokeColor'),
-  backgroundColor: cssVar('liveDataWeakBackgroundColor'),
   borderRadius: 4,
   alignItems: 'center',
   padding: 4,
   cursor: 'default',
   gap: 4,
+  span: {
+    mixBlendMode: 'luminosity',
+  },
 });
 
 const liveIconStyles = css({
+  mixBlendMode: 'luminosity',
   svg: {
-    ...setCssVar('currentTextColor', cssVar('liveDataIconDarkStrokeColor')),
-    ...setCssVar('iconBackgroundColor', cssVar('liveDataWeakBackgroundColor')),
     height: 16,
     width: 16,
   },
   ':hover': {
-    backgroundColor: cssVar('liveDataIconStrokeColor'),
+    mixBlendMode: 'multiply',
     borderRadius: 3,
-    svg: {
-      ...setCssVar('iconBackgroundColor', cssVar('liveDataIconStrokeColor')),
-    },
   },
 });
 

@@ -17,14 +17,7 @@ import {
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import {
-  Opacity,
-  cssVar,
-  p12Medium,
-  purple100,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { cssVar, p12Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tdBaseStyles } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
@@ -73,11 +66,7 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
-const liveResultOpacity: Opacity = 0.4;
-
-const liveResultStyles = css({
-  background: transparency(purple100, liveResultOpacity).rgba,
-});
+const liveResultStyles = css({});
 
 const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),

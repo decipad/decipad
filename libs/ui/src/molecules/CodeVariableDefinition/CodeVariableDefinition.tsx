@@ -1,6 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { SerializedType } from '@decipad/computer';
 import { CellValueType, MyEditor } from '@decipad/editor-types';
+import {
+  useEditorStylesContext,
+  useThemeFromStore,
+} from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import {
   TElement,
@@ -21,33 +25,30 @@ import {
 } from 'react';
 import { Location } from 'slate';
 import { Formula, Number } from '../../icons';
-import { cssVar, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  setCssVar,
+  strongOpacity,
+  transparency,
+} from '../../primitives';
 import { codeBlock } from '../../styles';
 import { hideOnPrint } from '../../styles/editor-layout';
-import { getTypeIcon } from '../../utils';
+import { AvailableSwatchColor, getTypeIcon, swatchesThemed } from '../../utils';
 
-const varStyles = (type: 'simple' | 'formula') =>
-  css(codeBlock.structuredVariableStyles, {
-    padding: '4px 8px',
-    borderRadius: '6px',
-    color:
-      type === 'formula'
-        ? cssVar('bubbleFormulaTextColor')
-        : cssVar('bubbleTextColor'),
-    background:
-      type === 'formula'
-        ? cssVar('bubbleFormulaColor')
-        : cssVar('bubbleBackgroundColor'),
-    display: 'flex',
-    alignItems: 'center',
-    overflowWrap: 'anywhere',
-    maxWidth: '174px',
-    wordBreak: 'break-word',
-    whiteSpace: 'normal',
-    '@media print': {
-      background: 'unset',
-    },
-  });
+const varStyles = css(codeBlock.structuredVariableStyles, {
+  color: cssVar('normalTextColor'),
+  padding: '4px 8px',
+  borderRadius: '6px',
+  display: 'flex',
+  alignItems: 'center',
+  overflowWrap: 'anywhere',
+  maxWidth: '174px',
+  wordBreak: 'break-word',
+  whiteSpace: 'normal',
+  '@media print': {
+    background: 'unset',
+  },
+});
 
 const iconStyles = css({
   display: 'inline-flex',
@@ -57,19 +58,12 @@ const iconStyles = css({
   marginRight: '4px',
 });
 
-const iconColorStyles = (type: 'simple' | 'formula', hasErrors = false) =>
-  css({
-    svg: {
-      ...setCssVar(
-        'currentTextColor',
-        hasErrors
-          ? cssVar('buttonDangerHeavy')
-          : type === 'formula'
-          ? cssVar('bubbleFormulaTextColor')
-          : cssVar('bubbleTextColor')
-      ),
-    },
-  });
+const iconColorStyles = css({
+  mixBlendMode: 'luminosity',
+  svg: {
+    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+  },
+});
 
 const emptyStyles = css({
   '::after': {
@@ -190,9 +184,20 @@ export const CodeVariableDefinition = ({
 }: NonInteractiveCodeVariableProps) => {
   const [grabbing, setGrabbing] = useState(false);
   const Icon = useMemo(() => (type ? getTypeIcon(type) : Number), [type]);
-  const hasErrors = type?.kind === 'type-error';
 
-  const elementType = isValue ? 'simple' : 'formula';
+  // refactor before merge
+  const { color } = useEditorStylesContext();
+  const [darkTheme] = useThemeFromStore();
+  const baseSwatches = swatchesThemed(darkTheme);
+  const bubbleColor = color && baseSwatches[color as AvailableSwatchColor];
+  const lightBgColor = bubbleColor
+    ? bubbleColor.hex
+    : cssVar('strongHighlightColor');
+  const darkBgColor = bubbleColor
+    ? transparency(bubbleColor, strongOpacity).rgba
+    : cssVar('strongHighlightColor');
+  const backgroundColor = darkTheme ? darkBgColor : lightBgColor;
+
   const rootProps: HTMLAttributes<HTMLSpanElement> = useMemo(
     () =>
       getCodeVariableDefinitionRootProps({
@@ -208,7 +213,8 @@ export const CodeVariableDefinition = ({
   return (
     <span
       css={[
-        varStyles(elementType),
+        varStyles,
+        { backgroundColor },
         empty && emptyStyles,
         !contentEditable &&
           onDragStartInlineResult && {
@@ -220,23 +226,17 @@ export const CodeVariableDefinition = ({
       {...rootProps}
     >
       {!isValue && (
-        <span css={[formulaIconStyles, iconColorStyles(elementType)]}>
+        <span css={[formulaIconStyles, iconColorStyles]}>
           <Formula />
         </span>
       )}
       <span
-        css={
-          Icon && [
-            hideOnPrint,
-            iconStyles,
-            iconColorStyles(elementType, hasErrors),
-          ]
-        }
+        css={Icon && [hideOnPrint, iconStyles, iconColorStyles]}
         contentEditable={false}
       >
         {Icon && <Icon />}
       </span>
-      <span>{children}</span>
+      <span css={{ mixBlendMode: 'luminosity' }}>{children}</span>
     </span>
   );
 };
