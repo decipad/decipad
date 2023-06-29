@@ -89,12 +89,12 @@ describe('caching', () => {
     });
     expect(await computeOnTestComputer({ program: broken }))
       .toMatchInlineSnapshot(`
-        Array [
-          "block-0 -> 0.5",
-          "block-2 -> 11",
-          "block-3 -> 111",
-        ]
-      `);
+      Array [
+        "block-0 -> 0.5",
+        "block-2 -> Error in operation \\"+\\" (type-error, number): Unknown reference: B1",
+        "block-3 -> Error in operation \\"+\\" (type-error, number): Unknown reference: B1",
+      ]
+    `);
 
     const noD = produce(testProgram, (program) => {
       program[3] = getIdentifiedBlock('', 3);
