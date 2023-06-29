@@ -47,7 +47,6 @@ const tableCaptionInnerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '9px',
-  marginBottom: '8px',
   lineBreak: 'unset',
 });
 
@@ -69,6 +68,7 @@ const tableTitleWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
+  textAlign: 'center',
 });
 
 const tableIconSizeStyles = css({
@@ -95,9 +95,11 @@ const placeholderStyles = css(p13Medium, {
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
   },
+  lineHeight: '24px',
+  paddingTop: '2px',
 });
 
-const wrapperStyle = css({ display: 'flex' });
+const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
 
 const editableTableCaptionStyles = css(p13Medium, {
   ...setCssVar('currentTextColor', cssVar('normalTextColor')),
