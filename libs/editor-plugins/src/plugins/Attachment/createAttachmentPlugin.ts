@@ -5,7 +5,7 @@ export const createAttachmentPlugin = (): MyPlatePlugin => ({
   key: 'attachment',
   handlers: {
     onDragOver: () => (event) => {
-      canDropFile(event.dataTransfer);
+      canDropFile(event.dataTransfer, 'pro');
     },
   },
 });
