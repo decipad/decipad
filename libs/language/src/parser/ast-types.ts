@@ -44,6 +44,7 @@ export interface Ref extends BasicNode {
   type: 'ref';
   args: [varName: string];
   previousVarName?: string;
+  isMissing?: boolean;
 }
 
 export interface ExternalRef extends BasicNode {

@@ -41,6 +41,9 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           varNameToBlockMap.get(originalRef) ?? varNameToBlockMap.get(refName);
         if (definedInBlock) {
           blockDependencies.push(definedInBlock.id);
+          if (definedInBlock.definesVariable && !node.previousVarName) {
+            node.previousVarName = definedInBlock.definesVariable;
+          }
         } else if (node.previousVarName) {
           node.args[0] = node.previousVarName;
         }
@@ -50,11 +53,19 @@ export const statementWithAbstractRefs = <T extends AST.Statement>(
           localIdentifiers.has(refName)
         ) {
           node.args[0] = refName;
+          node.isMissing = false;
         } else if (!localIdentifiers.has(refName)) {
+          if (isExprRef(refName)) {
+            node.isMissing = true;
+          } else {
+            node.isMissing = false;
+          }
           const replaced = maybeReplaceIdentifier(node);
-          if (replaced) {
+          if (replaced && !node.previousVarName) {
             node.previousVarName = replaced;
           }
+        } else {
+          node.isMissing = false;
         }
         break;
       }
