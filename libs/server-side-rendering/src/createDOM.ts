@@ -4,13 +4,13 @@ import { JSDOM } from 'jsdom';
 import 'cross-fetch/polyfill';
 import { noop } from '@decipad/utils';
 
-export const createDOM = async ({
+export const createDOM = ({
   location,
   document,
 }: {
   location: string;
   document: string;
-}): Promise<JSDOM> => {
+}): JSDOM => {
   const dom = new JSDOM(document, {
     url: location,
     contentType: 'text/html',
