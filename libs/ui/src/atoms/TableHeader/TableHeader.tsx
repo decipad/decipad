@@ -10,6 +10,7 @@ import { css } from '@emotion/react';
 import {
   FC,
   MouseEvent,
+  ReactNode,
   forwardRef,
   useCallback,
   useContext,
@@ -38,6 +39,7 @@ import {
   transparency,
 } from '../../primitives';
 import { table } from '../../styles';
+import { tdMinWidth } from '../../styles/table';
 import {
   AvailableSwatchColor,
   Swatch,
@@ -54,7 +56,7 @@ interface DropSourceAndTargetProps {
   readonly draggingOver: boolean;
   readonly toggleOpen: () => void;
   readonly onSelectColumn?: () => void;
-  readonly Icon?: any;
+  readonly icon?: ReactNode;
 }
 
 export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
@@ -94,7 +96,7 @@ const DragHandle = () => {
 const DropSourceAndTarget = forwardRef<
   HTMLDivElement,
   DropSourceAndTargetProps
->(({ draggingOver, onSelectColumn, toggleOpen, Icon = <Text /> }, ref) => {
+>(({ draggingOver, onSelectColumn, toggleOpen, icon = <Text /> }, ref) => {
   return (
     <div
       css={[
@@ -126,9 +128,7 @@ const DropSourceAndTarget = forwardRef<
         toggleOpen();
       }}
     >
-      <span>
-        <Icon />
-      </span>
+      <span>{icon}</span>
       <span>
         <DragHandle />
       </span>
@@ -187,7 +187,9 @@ export const TableHeader = ({
 
     const onMouseMove = (mouseMoveEvent: MouseEvent) => {
       const newWidth = startSize - startPosition + mouseMoveEvent.pageX;
-      if (newWidth < 100) return;
+      if (newWidth < tdMinWidth) {
+        return;
+      }
       tempWidth.current = newWidth;
     };
 
@@ -224,61 +226,45 @@ export const TableHeader = ({
     },
   ];
 
-  const showDragMenuToTheLeft =
-    draggable &&
-    dragSource &&
-    (!error || error === 'Expected expression') &&
-    isEditable;
+  const showDragMenuToTheLeft = draggable && dragSource && isEditable;
 
   const hasErrors = error && error !== 'Expected expression';
-  const showErrorMenuToTheLeft = !showDragMenuToTheLeft && hasErrors;
-
-  const overrideWithUserSetWith = css(headerWrapperStyles, {
-    width: tempWidth.current ?? width,
-  });
-
-  const trigger = showDragMenuToTheLeft ? (
-    <DropSourceAndTarget
-      ref={dragSource}
-      draggingOver={draggingOver}
-      onSelectColumn={onSelectColumn}
-      toggleOpen={toggleOpen}
-      Icon={showIcon ? Icon : undefined}
-    />
-  ) : showErrorMenuToTheLeft ? (
-    <Tooltip
-      hoverOnly
-      trigger={
-        <span css={{ cursor: 'pointer' }} contentEditable={false}>
-          <Warning />
-        </span>
-      }
-      onClick={toggleOpen}
-    >
+  const chosenIcon = hasErrors ? (
+    <Tooltip onClick={toggleOpen} trigger={<Warning />}>
       {type.kind !== 'table-formula'
         ? error
         : "There's a problem with your formulas"}
     </Tooltip>
+  ) : showIcon ? (
+    <Icon />
   ) : (
     <></>
   );
+  const overrideWithUserSetWith = css(headerWrapperStyles, {
+    width: tempWidth.current ?? width,
+  });
 
-  const leftSide =
-    showDragMenuToTheLeft || showErrorMenuToTheLeft ? (
-      <DropdownMenu
-        items={columOptionItems}
-        testId="table-add-remove-column-button"
-        styles={css(iconTypeStyles)}
-        className="table-drag-handle"
-        open={open}
-        onChangeOpen={onChangeOpen}
-        trigger={trigger}
-      />
-    ) : showIcon ? (
-      <span css={iconTypeStyles}>
-        <Icon />
-      </span>
-    ) : null;
+  const leftSide = showDragMenuToTheLeft ? (
+    <DropdownMenu
+      items={columOptionItems}
+      testId="table-add-remove-column-button"
+      styles={css(iconTypeStyles)}
+      className="table-drag-handle"
+      open={open}
+      onChangeOpen={onChangeOpen}
+      trigger={
+        <DropSourceAndTarget
+          ref={dragSource}
+          draggingOver={draggingOver}
+          onSelectColumn={onSelectColumn}
+          toggleOpen={toggleOpen}
+          icon={chosenIcon}
+        />
+      }
+    />
+  ) : (
+    chosenIcon
+  );
 
   return (
     <th
@@ -374,7 +360,7 @@ const thStyles = (
       backgroundColor:
         color && swatchesThemed(darkMode)[color as AvailableSwatchColor].rgb,
     },
-
+    minWidth: tdMinWidth,
     boxShadow:
       color &&
       `inset 0px -2px 0px ${baseSwatches[color as AvailableSwatchColor].rgb}`,
@@ -382,7 +368,7 @@ const thStyles = (
 
 const columnStyles = css(p13Medium, {
   minHeight: table.thMinHeight,
-  padding: `${table.tdVerticalPadding} ${table.tdHorizontalPadding}`,
+  padding: `${table.tdVerticalPadding}px ${table.tdHorizontalPadding}px`,
 });
 
 const headerWrapperStyles = css({

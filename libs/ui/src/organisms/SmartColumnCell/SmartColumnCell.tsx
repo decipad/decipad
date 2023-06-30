@@ -54,7 +54,7 @@ const smartColumnCellStyles = css(p12Regular, {
   position: 'relative',
   width: '100%',
   justifyContent: 'space-between',
-  marginTop: `${table.smartRowHorizontalPadding}`,
+  marginTop: table.smartRowHorizontalPadding,
 });
 
 interface SmartColumnCellProps {

@@ -1,4 +1,5 @@
 import { ElementAttributes } from '@decipad/editor-types';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
   ComponentProps,
@@ -52,13 +53,20 @@ type TableColumnHeaderProps = PropsWithChildren<
     }
 >;
 
-export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
+type OptionalSetWidthTableColumnHeaderProps = Omit<
+  TableColumnHeaderProps,
+  'setWidth'
+> & {
+  setWidth?: TableColumnHeaderProps['setWidth'];
+};
+
+export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
   onChangeColumnType,
   onRemoveColumn,
   onAddColLeft,
   onAddColRight,
   parseUnit,
-  setWidth,
+  setWidth = noop,
   width,
   isFirst,
   type = getStringType(),
