@@ -73,6 +73,8 @@ export const trace = <
   handle: Handler<TReq, TRes>,
   options: TraceOptions = {}
 ) => {
-  initTrace(options);
-  return handleErrors(handle);
+  if (initTrace(options)) {
+    return handleErrors(handle);
+  }
+  return handle;
 };

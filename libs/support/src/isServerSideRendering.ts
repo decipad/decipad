@@ -4,5 +4,8 @@ type WindowWithSSR = typeof window & {
 };
 
 export const isServerSideRendering = () => {
-  return !!(window as WindowWithSSR).__DECI_IS_SSR__;
+  return (
+    !('window' in global) ||
+    !!(!(global.window as WindowWithSSR)).__DECI_IS_SSR__
+  );
 };

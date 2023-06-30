@@ -246,6 +246,7 @@
     "pg": "^8.10.0",
     "pluralize": "8.0.0",
     "postinstall-postinstall": "2.1.0",
+    "prismjs": "^1.29.0",
     "process": "0.11.10",
     "raw-body": "2.5.1",
     "raw-loader": "^4.0.2",
