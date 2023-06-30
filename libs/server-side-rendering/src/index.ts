@@ -1,14 +1,16 @@
+/* eslint-disable no-console */
 // eslint-disable-next-line import/no-extraneous-dependencies
 import Boom from '@hapi/boom';
+import { APIGatewayProxyEventV2, Callback, Context } from 'aws-lambda';
+import { renderNotebook } from './renderNotebook';
 import { handle } from './handle';
 // eslint-disable-next-line import/no-extraneous-dependencies
-import { renderNotebook } from './renderNotebook';
 import { Handler } from './types';
 import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
 
-export const handler: Handler = handle(async (req) => {
+const handler: Handler = handle(async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;
   if (!notebookId) {
     throw Boom.badRequest('no notebook id');
@@ -39,3 +41,21 @@ export const handler: Handler = handle(async (req) => {
     },
   };
 });
+
+interface MyGlobal {
+  __handleParams: {
+    request: APIGatewayProxyEventV2;
+    context: Context;
+    callback: Callback;
+  };
+}
+
+myexports.remoteHandler = async (
+  request: APIGatewayProxyEventV2,
+  context: Context,
+  callback: Callback
+) => {
+  console.log('executing remote handler');
+  // eslint-disable-next-line no-underscore-dangle
+  return handler(request, context, callback);
+};

@@ -23,7 +23,7 @@ const configureWebpack = (_config) => {
     libraryTarget: 'commonjs',
     compareBeforeEmit: true,
     clean: false,
-    filename: 'index.js',
+    filename: 'mynotebookhandler.js',
     path:
       process.env.BUILD_PATH ??
       path.join(
@@ -39,7 +39,6 @@ const configureWebpack = (_config) => {
   };
 
   config.target = 'node';
-  config.node = false;
   config.resolve.fallback = {
     ...config.resolve.fallback,
     canvas: false,
