@@ -409,7 +409,7 @@ const tableHeaderStyles = css({
   display: 'flex',
   flexDirection: 'row',
   alignItems: 'center',
-  gap: '5px',
+  gap: 10,
   width: '100%',
   position: 'relative',
 });
