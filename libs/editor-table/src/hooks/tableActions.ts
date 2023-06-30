@@ -11,6 +11,7 @@ import {
   TableCellType,
   TableElement,
   TableHeaderElement,
+  TableHeaderRowElement,
   TableRowElement,
 } from '@decipad/editor-types';
 import {
@@ -53,6 +54,7 @@ export interface TableActions {
   onAddColumn: () => void;
   onAddColumnHere: (columnIndex: number, left?: boolean) => void;
   onRemoveColumn: (columnId: string) => void;
+  onPopulateColumn: (columnId: string) => void;
   onAddRowHere: (rowNumber: number, below?: boolean) => void;
   onAddRow: () => void;
   onRemoveRow: (rowIndex: string) => void;
@@ -397,6 +399,92 @@ export const useTableActions = (
     },
     [editor, path]
   );
+  const transposeTable = (
+    headerArray: string[],
+    rowsArray: string[][]
+  ): { [header: string]: string[] } => {
+    let transposedObj: { [header: string]: string[] } = {};
+
+    // Initialize each header as a key in the transposedObj.
+    for (let i = 0; i < headerArray.length; i++) {
+      transposedObj[headerArray[i]] = [];
+    }
+
+    // Fill the arrays for each header with the corresponding values from the rowsArray.
+    for (let row of rowsArray) {
+      for (let i = 0; i < row.length; i++) {
+        transposedObj[headerArray[i]].push(row[i]);
+      }
+    }
+
+    return transposedObj;
+  };
+
+  const onPopulateColumn = useCallback(
+    async (columnHeaderId: string) => {
+      if (!path) {
+        return;
+      }
+
+      // get the column header name
+      const [_caption, header, ...rows] = Array.from(
+        getNodeChildren(editor, path)
+      );
+
+      const headerArray = header[0].children.map((h) => {
+        return (h as TableHeaderRowElement).children[0].text as string;
+      });
+
+      const columnIndex = header[0].children.findIndex(
+        (a) => (a as TableHeaderRowElement).id === columnHeaderId
+      );
+      const columnName = headerArray[columnIndex];
+
+      const rowsArray = rows.map((row) => {
+        const { children } = row[0];
+        return children
+          .map((cell) => {
+            return (cell as TableRowElement).children[0].text as string;
+          })
+          .filter((t) => t !== '');
+      });
+      const transposed = transposeTable(headerArray, rowsArray);
+
+      const body = {
+        columnName,
+        table: JSON.stringify(transposed, null, 2),
+      };
+      const result = await fetch('/api/ai/complete-column', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(body),
+      });
+      const json = await result.json();
+      const suggestions = json[columnName];
+
+      const isValid =
+        Array.isArray(suggestions) &&
+        suggestions.length === rows.length &&
+        suggestions.every((s) => typeof s === 'string');
+      if (!isValid) {
+        throw new Error('JSON does not have expected type');
+      }
+
+      suggestions.forEach((suggestion, i) => {
+        withPath(editor, element, (path) => {
+          const columnCellPath = [...path, i + 2, columnIndex];
+          if (hasNode(editor, columnCellPath)) {
+            insertText(editor, suggestion, {
+              at: columnCellPath,
+            });
+          }
+        });
+      });
+    },
+    [editor, path]
+  );
 
   const onMoveColumn = useCallback(
     (fromIndex: number, toIndex: number) => {
@@ -432,6 +520,7 @@ export const useTableActions = (
     onAddColumn,
     onAddColumnHere,
     onRemoveColumn,
+    onPopulateColumn,
     onAddRowHere,
     onAddRow,
     onRemoveRow,

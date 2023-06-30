@@ -18,6 +18,7 @@ import {
   AlignArrowRight,
   Delete,
   DragHandle as DragHandleIcon,
+  Sparkles,
   Warning,
 } from '../../icons';
 import {
@@ -170,6 +171,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   readonly isLiveResult?: boolean;
   readonly onRemoveColumn?: () => void;
   readonly onAddColRight?: () => void;
+  readonly onPopulateColumn?: () => void;
   readonly onAddColLeft?: () => void;
   // drag
   readonly draggable?: boolean;
@@ -197,6 +199,7 @@ export const TableHeader = ({
   onAddColLeft,
   onAddColRight,
   onRemoveColumn,
+  onPopulateColumn,
   dragSource,
   dropTarget,
   dropDirection,
@@ -232,6 +235,12 @@ export const TableHeader = ({
       onClick: onRemoveColumn,
       icon: <Delete />,
       disabled: length === 1,
+    },
+    {
+      label: 'Populate column',
+      onClick: onPopulateColumn,
+      icon: <Sparkles />,
+      disabled: false,
     },
   ];
 
