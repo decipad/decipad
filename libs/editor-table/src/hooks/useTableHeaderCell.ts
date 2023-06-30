@@ -1,28 +1,26 @@
-import {
-  TableHeaderElement,
-  ColumnMenuDropdown,
-  TableElement,
-  useTEditorRef,
-  TableCellType,
-  CellValueType,
-} from '@decipad/editor-types';
-import { useMemo } from 'react';
-import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
+import { Unit } from '@decipad/computer';
 import { useNodePath, usePathMutatorCallback } from '@decipad/editor-hooks';
+import {
+  CellValueType,
+  ColumnMenuDropdown,
+  TableCellType,
+  TableElement,
+  TableHeaderElement,
+  useTEditorRef,
+} from '@decipad/editor-types';
+import { useComputer, useIsEditorReadOnly } from '@decipad/react-contexts';
 import { getNode } from '@udecode/plate';
+import { useMemo } from 'react';
+import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
 import { Path } from 'slate';
 import { useSelected } from 'slate-react';
-import { ConnectDragSource, ConnectDropTarget } from 'react-dnd';
-import { Unit } from '@decipad/computer';
-import { DropDirection } from '@decipad/editor-components';
 import { useDebounce } from 'use-debounce';
-import { useDragColumn } from './useDragColumn';
 import { useColumnDropDirection, useDropColumn, useTableActions } from '.';
-import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
+import { DRAG_ITEM_COLUMN } from '../contexts/TableDndContext';
+import { sanitizeColumnDropDirection } from '../utils';
+import { useDragColumn } from './useDragColumn';
 import { useTableHeaderCellColumnInferredType } from './useTableHeaderCellColumnInferredType';
-
-const getColumnDropDirection = (dir: DropDirection) =>
-  dir == null || dir === 'left' || dir === 'right' ? dir : undefined;
+import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
 
 export interface UseTableHeaderCellResult {
   readOnly: boolean;
@@ -58,7 +56,11 @@ export const useTableHeaderCell = (
   const focused = useSelected();
   const readOnly = useIsEditorReadOnly();
 
-  const { dragSource, isDragging } = useDragColumn(editor, element);
+  const { dragSource, isDragging } = useDragColumn(
+    editor,
+    element,
+    DRAG_ITEM_COLUMN
+  );
   const [{ isOver }, dropTarget] = useDropColumn(editor, element);
   const dropDirection = useColumnDropDirection(editor, element);
 
@@ -75,7 +77,7 @@ export const useTableHeaderCell = (
   );
 
   const { width } = element;
-  const setWidth = usePathMutatorCallback(editor, path, 'width');
+  const setWidth = usePathMutatorCallback(editor, path, 'width', 'TableHeader');
 
   return useDebounce(
     useMemo(
@@ -89,7 +91,7 @@ export const useTableHeaderCell = (
         isDragging,
         isOver,
         dropTarget,
-        dropDirection: getColumnDropDirection(dropDirection),
+        dropDirection: sanitizeColumnDropDirection(dropDirection),
         parseUnit,
         columnIndex,
         path,
@@ -118,6 +120,6 @@ export const useTableHeaderCell = (
         setWidth,
       ]
     ),
-    1000
+    100
   )[0];
 };

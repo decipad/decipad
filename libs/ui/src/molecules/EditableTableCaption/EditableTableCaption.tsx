@@ -1,8 +1,8 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { Children, FC, PropsWithChildren, useContext } from 'react';
 import { MenuItem, SegmentButtons, TextAndIconButton } from '../../atoms';
-
 import * as icons from '../../icons';
 import { FormulasDrawer } from '../../organisms';
 import {
@@ -11,19 +11,15 @@ import {
   markTypes,
   shapes,
 } from '../../organisms/PlotParams/PlotParams';
-import {
-  cssVar,
-  display,
-  p16Medium,
-  placeholderOpacity,
-  setCssVar,
-} from '../../primitives';
+import { display, p14Regular, placeholderOpacity } from '../../primitives';
+import { codeBlock } from '../../styles';
 import {
   hideOnPrint,
   slimBlockWidth,
   wideBlockWidth,
 } from '../../styles/editor-layout';
 import { AvailableSwatchColor, TableStyleContext } from '../../utils';
+import { bubbleColors } from '../../utils/bubbleColors';
 import { IconPopover } from '../IconPopover/IconPopover';
 import { MenuList } from '../MenuList/MenuList';
 
@@ -40,20 +36,34 @@ const tableCaptionInnerStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   gap: '9px',
-  marginBottom: '8px',
   lineBreak: 'unset',
+});
+
+const tableVarStyles = css(codeBlock.structuredVariableStyles, {
+  padding: '4px 8px',
+  borderRadius: '6px',
+  display: 'flex',
+  alignItems: 'center',
+  overflowWrap: 'anywhere',
+  maxWidth: '174px',
+  wordBreak: 'break-word',
+  whiteSpace: 'normal',
+  '@media print': {
+    background: 'unset',
+  },
 });
 
 const tableTitleWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   gap: '8px',
+  textAlign: 'center',
 });
 
 const tableIconSizeStyles = css({
   display: 'grid',
-  width: '24px',
-  height: '24px',
+  width: 16,
+  height: 16,
 });
 
 const buttonRowStyles = css({
@@ -63,22 +73,35 @@ const buttonRowStyles = css({
   alignItems: 'center',
 });
 
-const placeholderStyles = css(p16Medium, {
+const placeholderStyles = css(codeBlock.structuredVariableStyles, {
   cursor: 'text',
   display: 'flex',
   '&::before': {
     ...display,
-    ...p16Medium,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...p14Regular,
     pointerEvents: 'none',
     content: 'attr(aria-placeholder)',
     opacity: placeholderOpacity,
   },
+  lineHeight: '24px',
+  paddingTop: '2px',
 });
 
-const wrapperStyle = css({ display: 'flex' });
+const wrapperStyle = css({ display: 'flex', textAlign: 'center' });
 
-const editableTableCaptionStyles = css(p16Medium);
+const editableTableCaptionStyles = css(codeBlock.structuredVariableStyles);
+
+const toggleFormulaStyles = (
+  hideFormulas: boolean,
+  isCollapsed: boolean,
+  tableFormulasEditorsLength: number
+) => ({
+  display:
+    hideFormulas || isCollapsed || tableFormulasEditorsLength === 0
+      ? 'none'
+      : 'block',
+});
+
 type EditableTableCaptionProps = PropsWithChildren<{
   onAddDataViewButtonPress: () => void;
   onAddChartViewButtonPress?: (type: typeof markTypes[number]) => void;
@@ -97,7 +120,6 @@ export const shouldShowFormulaDrawer = (
 
 export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   empty,
-  formulaEditor = true,
   isForWideTable = false,
   readOnly = false,
   onAddDataViewButtonPress,
@@ -105,11 +127,12 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   children,
   showToggleCollapsedButton = false,
 }) => {
+  const [isDarkTheme] = useThemeFromStore();
   const {
     color,
     icon,
     isCollapsed,
-    hideFormulas,
+    hideFormulas = true,
     setIcon,
     setColor,
     setCollapsed,
@@ -118,12 +141,27 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
   } = useContext(TableStyleContext);
 
   const Icon = icons[icon];
+  const { backgroundColor, filters, textColor } = bubbleColors({
+    color: color as AvailableSwatchColor,
+    isDarkTheme,
+  });
+
   const [caption, ...tableFormulaEditors] = Children.toArray(children);
+
   return (
     <div css={isForWideTable ? tableCaptionWideStyles : tableCaptionSlimStyles}>
       <div css={[tableCaptionInnerStyles, tableCaptionSlimStyles]}>
-        <div css={tableTitleWrapperStyles}>
-          <div contentEditable={false} css={tableIconSizeStyles}>
+        <div
+          css={[
+            tableTitleWrapperStyles,
+            tableVarStyles,
+            {
+              backgroundColor: backgroundColor.hex,
+            },
+            filters,
+          ]}
+        >
+          <div contentEditable={false} css={[tableIconSizeStyles, filters]}>
             {readOnly ? (
               <Icon />
             ) : (
@@ -142,7 +180,13 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
           <div
             aria-placeholder={empty ? 'Name your table' : ''}
             aria-roledescription="table name"
-            css={[editableTableCaptionStyles, placeholderStyles]}
+            css={[
+              placeholderStyles,
+              editableTableCaptionStyles,
+              {
+                color: textColor.hex,
+              },
+            ]}
             spellCheck={false}
             contentEditable={!readOnly}
             data-testid={'table-name-input'}
@@ -209,11 +253,14 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
                     {
                       children: <icons.Formula />,
                       tooltip: `${hideFormulas ? 'Show' : 'Hide'} formulas`,
-                      onClick: () => setHideFormulas(!hideFormulas),
+                      onClick: () =>
+                        tableFormulaEditors.length !== 0
+                          ? setHideFormulas(!hideFormulas)
+                          : null,
                       testId: 'formula',
                     },
                     {
-                      children: isCollapsed ? <icons.Hide /> : <icons.Show />,
+                      children: isCollapsed ? <icons.Show /> : <icons.Hide />,
                       tooltip: `${isCollapsed ? 'Show' : 'Hide'} table`,
                       onClick: () => setCollapsed(!isCollapsed),
                       testId: 'table',
@@ -225,17 +272,17 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
         </div>
       </div>
 
-      {shouldShowFormulaDrawer(
-        formulaEditor,
-        !!isCollapsed,
-        tableFormulaEditors
-      ) && (
-        <div css={hideFormulas ? { display: 'none' } : { display: 'block' }}>
-          <FormulasDrawer readOnly={readOnly}>
-            {tableFormulaEditors}
-          </FormulasDrawer>
-        </div>
-      )}
+      <div
+        css={toggleFormulaStyles(
+          !!hideFormulas,
+          !!isCollapsed,
+          tableFormulaEditors.length
+        )}
+      >
+        <FormulasDrawer readOnly={readOnly}>
+          {tableFormulaEditors}
+        </FormulasDrawer>
+      </div>
     </div>
   );
 };

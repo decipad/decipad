@@ -1,39 +1,4 @@
-import stringify from 'json-stringify-safe';
-import { notebooks, useRouteParams, workspaces } from '@decipad/routing';
-import { useToast } from '@decipad/toast';
-import {
-  Dashboard,
-  DashboardSidebarPlaceholder,
-  NotebookListItem,
-  NotebookListPlaceholder,
-  TColorKeys,
-  TColorStatus,
-  TopbarPlaceholder,
-  LoadingLogo,
-  NotebookList,
-  DashboardSidebar,
-} from '@decipad/ui';
-import { timeout } from '@decipad/utils';
-import sortBy from 'lodash.sortby';
-import { signOut, useSession } from 'next-auth/react';
-import {
-  ComponentProps,
-  FC,
-  lazy,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from 'react';
-import {
-  matchPath,
-  Outlet,
-  Route,
-  Routes,
-  useNavigate,
-  useParams,
-} from 'react-router-dom';
-import { useIntercom } from 'react-use-intercom';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useCreateNotebookMutation,
   useCreateSectionMutation,
@@ -53,7 +18,44 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { docs, notebooks, useRouteParams, workspaces } from '@decipad/routing';
+import { useToast } from '@decipad/toast';
+import {
+  Dashboard,
+  DashboardSidebar,
+  DashboardSidebarPlaceholder,
+  LoadingLogo,
+  NotebookList,
+  NotebookListItem,
+  NotebookListPlaceholder,
+  PaymentSubscriptionStatusModal,
+  TColorKeys,
+  TColorStatus,
+  TopbarPlaceholder,
+} from '@decipad/ui';
+import { timeout } from '@decipad/utils';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import stringify from 'json-stringify-safe';
+import sortBy from 'lodash.sortby';
+import { signOut, useSession } from 'next-auth/react';
+import {
+  ComponentProps,
+  FC,
+  lazy,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
+import {
+  Outlet,
+  Route,
+  Routes,
+  matchPath,
+  useNavigate,
+  useParams,
+} from 'react-router-dom';
+import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
@@ -92,9 +94,13 @@ const preloadModals = () => {
 
 // prefetch
 loadTopbar().then(preloadModals);
+type WorkspaceProps = {
+  readonly isRedirectFromStripe?: boolean;
+};
 
-const Workspace: FC = () => {
+const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const { show, showNewMessage } = useIntercom();
+  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const showFeedback = useCallback(() => {
     show();
@@ -122,7 +128,7 @@ const Workspace: FC = () => {
   const toast = useToast();
 
   const [result, refetch] = useGetWorkspacesQuery({
-    requestPolicy: 'network-only',
+    requestPolicy: 'cache-first',
   });
 
   const createNotebook = useMutationResultHandler(
@@ -192,7 +198,6 @@ const Workspace: FC = () => {
       window.location.pathname = '/';
     });
   }, []);
-
   const [ctaDismissed, setCtaDismissed] = useState(
     () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
   );
@@ -211,9 +216,6 @@ const Workspace: FC = () => {
         href: workspaces({}).workspace({
           workspaceId: workspace.id,
         }).$,
-        numberOfMembers:
-          (workspace.access?.users?.length || 0) +
-          (workspace.access?.roles?.length || 0),
       })) ?? [],
     [workspaceData?.workspaces]
   );
@@ -222,6 +224,13 @@ const Workspace: FC = () => {
     () => allWorkspaces.find((w) => w.id === workspaceId),
     [allWorkspaces, workspaceId]
   );
+
+  useEffect(() => {
+    setCurrentWorkspaceInfo({
+      id: currentWorkspace?.id,
+      isPremium: !!currentWorkspace?.isPremium,
+    });
+  }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
     useMemo(() => {
@@ -293,6 +302,11 @@ const Workspace: FC = () => {
     ]
   );
 
+  const paymentStatus = useMemo(
+    () => currentWorkspace?.workspaceSubscription?.paymentStatus,
+    [currentWorkspace?.workspaceSubscription?.paymentStatus]
+  );
+
   const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
 
   if (fetching) {
@@ -307,7 +321,7 @@ const Workspace: FC = () => {
     const args = {
       workspaceId,
       sectionId,
-      name: 'My notebook title',
+      name: 'My notebook',
     };
 
     const createdNotebookData = await createNotebook(args);
@@ -319,7 +333,6 @@ const Workspace: FC = () => {
       );
     }
   };
-
   const sidebarWrapper = (
     <Frame
       Heading="h1"
@@ -380,7 +393,7 @@ const Workspace: FC = () => {
         <BigAssTopbar
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
-          numberOfMembers={currentWorkspace.numberOfMembers}
+          membersCount={currentWorkspace.membersCount}
           onCreateNotebook={handleCreateNotebook}
           membersHref={currentWorkspaceRoute.members({}).$}
         />
@@ -585,6 +598,14 @@ const Workspace: FC = () => {
       <LazyRoute>
         <EditUserModal />
       </LazyRoute>
+      {isRedirectFromStripe && (
+        <LazyRoute>
+          <PaymentSubscriptionStatusModal
+            paymentSubscriptionStatus={paymentStatus || ''}
+            templatesHref={docs({}).page({ name: 'gallery' }).$}
+          />
+        </LazyRoute>
+      )}
     </>
   );
 };

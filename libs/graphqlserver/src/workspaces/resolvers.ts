@@ -24,6 +24,9 @@ import { resource } from '@decipad/backend-resources';
 import { isAuthorized, loadUser, requireUser } from '../authorization';
 import by from '../../../graphqlresource/src/utils/by';
 import { workspaceResource } from './workspaceResource';
+import { withSubscriptionSideEffects } from './workspaceStripeEffects';
+import { getWorkspaceMembersCount } from './workspace.helpers';
+import { cancelSubscriptionFromWorkspaceId } from '../workspaceSubscriptions/subscription.helpers';
 
 const workspaces = resource('workspace');
 
@@ -85,8 +88,12 @@ export default {
   },
 
   Mutation: {
-    shareWorkspaceWithEmail: workspaceResource.shareWithEmail,
-    unshareWorkspaceWithUser: workspaceResource.unshareWithUser,
+    shareWorkspaceWithEmail: withSubscriptionSideEffects(
+      workspaceResource.shareWithEmail
+    ),
+    unshareWorkspaceWithUser: withSubscriptionSideEffects(
+      workspaceResource.unshareWithUser
+    ),
     async createWorkspace(
       _: unknown,
       { workspace }: { workspace: WorkspaceInput },
@@ -153,6 +160,12 @@ export default {
           },
         })
       ).Items;
+
+      const workspace = await data.workspaces.get({ id });
+
+      if (workspace?.isPremium) {
+        await cancelSubscriptionFromWorkspaceId(id);
+      }
 
       // TODO should we use Promise.all?
       /* eslint-disable no-await-in-loop */
@@ -259,6 +272,10 @@ export default {
         roles: roleAccesses,
         users: userAccesses,
       };
+    },
+
+    async membersCount(workspace: Workspace) {
+      return getWorkspaceMembersCount(workspace.id);
     },
 
     async myPermissionType(

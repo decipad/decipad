@@ -17,17 +17,11 @@ import {
 import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import {
-  Opacity,
-  cssVar,
-  p12Medium,
-  purple100,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { cssVar, p12Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
 import { tdBaseStyles } from '../../styles/table';
 import { tableRowCounter } from '../../utils';
+import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 
 const lineNumberWidth = '22px';
 
@@ -72,12 +66,6 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
-const liveResultOpacity: Opacity = 0.4;
-
-const liveResultStyles = css({
-  background: transparency(purple100, liveResultOpacity).rgba,
-});
-
 const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),
 });
@@ -117,6 +105,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
   unit?: string;
   dropTarget?: ConnectDropTarget;
+  dropDirection?: 'left' | 'right';
   parseError?: string;
   firstChildren?: ReactNode;
   dropdownOptions?: Pick<
@@ -152,6 +141,7 @@ export const TableData = forwardRef(
       children,
       parseError,
       firstChildren,
+      dropDirection,
       dropdownOptions,
       width,
       element,
@@ -179,7 +169,6 @@ export const TableData = forwardRef(
           selected && selectedStyles,
           focused && focusedStyles,
           alignRight && alignRightStyles,
-          isLiveResult && liveResultStyles,
           draggable && draggableStyles,
           !isEditable && nonContentEditableStyles,
         ]}
@@ -207,7 +196,13 @@ export const TableData = forwardRef(
             error={parseError}
             hideError={!parseError}
           >
+            {dropDirection === 'left' && (
+              <ColumnDropLine dropDirection={dropDirection} />
+            )}
             {children}
+            {dropDirection === 'right' && (
+              <ColumnDropLine dropDirection={dropDirection} />
+            )}
           </SyntaxErrorHighlight>
         </CellEditor>
       </Component>

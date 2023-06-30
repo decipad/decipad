@@ -1,14 +1,18 @@
-import { MyEditor, MyElement, DataViewElement } from '@decipad/editor-types';
-import { ConnectDropTarget, useDrop } from 'react-dnd';
 import {
   ColumnDndDirection,
   DragColumnItem,
   findSwappableColumns,
   getHoverDirection,
 } from '@decipad/editor-table';
+import { DataViewElement, MyEditor, MyElement } from '@decipad/editor-types';
+import {
+  DRAG_ITEM_DATAVIEW_COLUMN,
+  GoodToDragColumns,
+} from 'libs/editor-table/src/contexts/TableDndContext';
 import { MutableRefObject, useState } from 'react';
+import { ConnectDropTarget, useDrop } from 'react-dnd';
+import { dndStore } from '@udecode/plate-dnd';
 import { useDataViewActions } from './useDataViewActions';
-import { ColumnType } from './useDragColumn';
 
 interface CollectedProps {
   isOver: boolean;
@@ -22,7 +26,7 @@ export const useDropColumn = (
   table: DataViewElement | undefined,
   column: MyElement,
   columnHeaderRef: MutableRefObject<HTMLTableCellElement | null>,
-  columnType: ColumnType = 'TableColumn'
+  columnType: GoodToDragColumns = DRAG_ITEM_DATAVIEW_COLUMN
 ): [CollectedProps, ConnectDropTarget, 'left' | 'right' | undefined] => {
   const { onMoveColumn } = useDataViewActions(editor, table);
   const [hoverDirection, setHoverDirection] = useState<
@@ -56,6 +60,15 @@ export const useDropColumn = (
             ref: columnHeaderRef,
           })
         );
+        // hack: we do not use the dnd store
+        // for handling data views drags,
+        // but that store is set dragging
+        // after the drag stops.
+        // Probably related to the slate errors
+        // on the drag handlers...
+        dndStore.set.isDragging(false);
+        // eslint-disable-next-line no-param-reassign
+        editor.isDragging = false;
       },
       drop: (columnItem, monitor) => {
         const columns =
@@ -63,6 +76,11 @@ export const useDropColumn = (
           findSwappableColumns(swapCtx, columnItem, monitor, hoverDirection);
         if (columns) {
           onMoveColumn(...columns);
+
+          // see above comnent about the plate dnd store
+          dndStore.set.isDragging(false);
+          // eslint-disable-next-line no-param-reassign
+          editor.isDragging = false;
         }
       },
     } // every 0.5 seconds this reavaluates

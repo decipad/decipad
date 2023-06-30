@@ -30,7 +30,6 @@ import {
   grey500,
   grey600,
   grey700,
-  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -188,12 +187,9 @@ export const theme: CssVariables = {
   buttonHoverBackground: dark600.hex,
   buttonHoverBackgroundHover: dark500.hex,
 
-  // dropline
-  droplineColor: blue300.hex,
-  droplineGreyColor: purple600.hex,
-
   errorBlockColor: red50.hex,
   errorBlockWarning: orange700.hex,
+  errorBlockInfo: grey700.hex,
   errorBlockAnnotationWarning: yellow700.hex,
   errorBlockError: red700.hex,
 
@@ -203,8 +199,8 @@ export const theme: CssVariables = {
 
   currentTextColor: dark200.hex,
 
-  linkNormalColor: malibu700.hex,
-  linkNormalHoverColor: malibu700.hex,
+  linkNormalColor: blue700.hex,
+  linkNormalHoverColor: blue700.hex,
   linkDangerColor: red500.hex,
   linkDangerHoverColor: red700.hex,
 
@@ -212,8 +208,8 @@ export const theme: CssVariables = {
   bubbleBackground: teal800.hex,
 
   bubbleColumnSelectedColor: teal500.hex,
-  bubbleColumnColor: dark600.hex,
-  bubbleFormulaColor: dark600.hex,
+  bubbleColumnColor: dark700.hex,
+  bubbleFormulaColor: dark700.hex,
   bubbleBackgroundColor: dark400.hex,
 
   bubbleColumnTextSelectedColor: dark600.hex,
@@ -221,7 +217,7 @@ export const theme: CssVariables = {
   bubbleFormulaTextColor: teal500.hex,
   bubbleTextColor: teal800.hex,
 
-  variableHighlightColor: teal800.hex,
+  variableHighlightColor: dark700.hex,
   variableHighlightTextColor: dark100.hex,
 
   bubbleTableFormulaColor: dark700.hex,
@@ -231,8 +227,13 @@ export const theme: CssVariables = {
 
   magicNumberTextColor: dark100.hex,
 
-  tableSelectionBackgroundColor: blue700.hex,
-  tableFocusColor: blue500.hex,
+  // dropline
+  droplineBgColor: blue900.hex,
+  droplineColor: blue600.hex,
+  droplineGreyColor: purple600.hex,
+
+  tableSelectionBackgroundColor: blue900.hex,
+  tableFocusColor: blue600.hex,
   tableFooterBackgroundColor: grey700.hex,
 
   tableLiveMakeHeaderButton: purple700.hex,
@@ -258,6 +259,8 @@ export const theme: CssVariables = {
   aiBubbleBackgroundColor: teal800.hex,
   aiSendButtonStrokeColor: teal100.hex,
   aiSendButtonBgColor: teal700.hex,
+  aiFetchButtonBgColor: teal100.hex,
+  aiFetchButtonDisabledBgColor: dark500.hex,
   aiSendButtonDisabledStrokeColor: dark500.hex,
   aiInsertButtonColor: dark200.hex,
   aiInsertButtonBgColor: dark500.hex,

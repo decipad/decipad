@@ -34,12 +34,12 @@ export const BooleanEditor: FC<BooleanEditorProps> = ({
   return (
     <div contentEditable={false} css={wrapperStyles}>
       <Toggle
-        active={value !== 'false' && value.trim() !== ''}
+        active={value === 'true'}
         onChange={(newValue) => onChangeValue(newValue ? 'true' : 'false')}
         parentType={parentType}
       />
       <span css={parentType === 'input' ? p24Medium : p12Medium}>
-        {parentType !== 'input' ? '' : value === 'true' ? 'On' : 'Off'}
+        {parentType !== 'input' ? '' : value === 'true' ? 'true' : 'false'}
       </span>
       <div css={hiddenChildrenStyles}>{children}</div>
     </div>

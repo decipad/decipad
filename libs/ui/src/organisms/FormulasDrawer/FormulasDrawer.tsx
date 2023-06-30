@@ -7,7 +7,14 @@ const formulasDrawerStyles = css({
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '10px',
   margin: '4px 0 16px',
-  padding: '6px 0',
+  pre: {
+    'div:first-of-type': {
+      borderRadius: '9px 9px 0 0',
+    },
+    'div:last-of-type': {
+      borderRadius: '0 0 9px 9px',
+    },
+  },
 });
 
 interface FormulasDrawerProps {

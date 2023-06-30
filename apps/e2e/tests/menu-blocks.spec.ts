@@ -1,21 +1,22 @@
-import { BrowserContext, Page, test, expect } from '@playwright/test';
-import { focusOnBody, setUp } from '../utils/page/Editor';
+import { BrowserContext, Page, expect, test } from '@playwright/test';
 import {
-  createNumberInputBelow,
-  createCodeLineV2Below,
-  createCalculationBlockBelow,
-  createDataViewBelow,
-  createPieChartBelow,
-  createLineChartBelow,
-  createBarChartBelow,
   createAreaChartBelow,
-  createScatterChartBelow,
-  createInputBelow,
-  createToggleBelow,
-  createSliderBelow,
-  createResultBelow,
+  createBarChartBelow,
+  createCalculationBlockBelow,
+  createCodeLineV2Below,
+  createDataViewBelow,
+  createDateBelow,
   createDropdownBelow,
+  createInputBelow,
+  createLineChartBelow,
+  createNumberInputBelow,
+  createPieChartBelow,
+  createResultBelow,
+  createScatterChartBelow,
+  createSliderBelow,
+  createToggleBelow,
 } from '../utils/page/Block';
+import { focusOnBody, setUp } from '../utils/page/Editor';
 
 import { createTable } from '../utils/page/Table';
 
@@ -59,33 +60,29 @@ test.describe('Test Menu Blocks', () => {
 
   test('creates table', async () => {
     await createTable(page);
-    await page.getByText('Table1', { exact: true }).dblclick();
+    await page.getByTestId('table-name-input').dblclick();
     await page.keyboard.type('FourthBlock');
     await expect(page.getByText('FourthBlock')).toBeVisible();
   });
 
-  test('creates data view', async () => {
-    await createDataViewBelow(page, 'FifthBlock');
-  });
-
   test('creates pie chart', async () => {
-    await createPieChartBelow(page, 'SixthBlock');
+    await createPieChartBelow(page);
   });
 
   test('creates line chart', async () => {
-    await createLineChartBelow(page, 'SeventhBlock');
+    await createLineChartBelow(page);
   });
 
   test('creates bar chart', async () => {
-    await createBarChartBelow(page, 'EightBlock');
+    await createBarChartBelow(page);
   });
 
   test('creates area chart', async () => {
-    await createAreaChartBelow(page, 'NinethBlock');
+    await createAreaChartBelow(page);
   });
 
   test('creates scatter chart', async () => {
-    await createScatterChartBelow(page, 'TenthBlock');
+    await createScatterChartBelow(page);
   });
 
   test('creates input widget', async () => {
@@ -97,7 +94,7 @@ test.describe('Test Menu Blocks', () => {
   });
 
   test('creates date widget', async () => {
-    await createDataViewBelow(page, 'ThirteenthBlock');
+    await createDateBelow(page, 'DateThing');
   });
 
   test('creates slider widget', async () => {
@@ -110,6 +107,10 @@ test.describe('Test Menu Blocks', () => {
 
   test('creates dropdown widget', async () => {
     await createDropdownBelow(page, 'SixteenthBlock');
+  });
+
+  test('creates data view', async () => {
+    await createDataViewBelow(page);
   });
 
   // missing text blocks
