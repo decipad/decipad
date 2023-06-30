@@ -42,14 +42,6 @@ const handler: Handler = handle(async (req) => {
   };
 });
 
-interface MyGlobal {
-  __handleParams: {
-    request: APIGatewayProxyEventV2;
-    context: Context;
-    callback: Callback;
-  };
-}
-
 myexports.remoteHandler = async (
   request: APIGatewayProxyEventV2,
   context: Context,

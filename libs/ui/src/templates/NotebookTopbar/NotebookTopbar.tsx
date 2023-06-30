@@ -250,7 +250,7 @@ export const NotebookTopbar = ({
         />
 
         {sessionStatus === 'authenticated' ? (
-          isAdmin && !isServerSideRendering() ? (
+          isAdmin ? (
             <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
           ) : (
             <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>

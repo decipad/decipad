@@ -119,7 +119,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       set({
         editor: docSyncEditor,
-        notebookHref: window.location.pathname,
+        notebookHref: 'window' in global ? window.location.pathname : '',
         syncClientState: 'created',
         loadedFromLocal: false,
         loadedFromRemote: false,

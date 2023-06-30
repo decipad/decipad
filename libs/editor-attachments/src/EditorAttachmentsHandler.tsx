@@ -223,12 +223,10 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 
   return (
     <>
-      {!isServerSideRendering() && (
-        <DropZoneDetector
-          connectDropTarget={connectDropTarget}
-          isOver={canDropState}
-        />
-      )}
+      <DropZoneDetector
+        connectDropTarget={connectDropTarget}
+        isOver={canDropState}
+      />
       {children}
       {showUploading ? (
         <div css={uploadProgressWrapperStyles}>

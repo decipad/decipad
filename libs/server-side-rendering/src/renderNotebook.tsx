@@ -10,7 +10,6 @@ import { renderToPipeableStream } from 'react-dom/server';
 import createCache from '@emotion/cache';
 import { Session } from 'next-auth';
 import { App } from './App';
-import { createDOM } from './createDOM';
 import { renderApp, RenderDependencies } from './renderApp';
 import { authCookieHeader } from './utils/authCookieHeader';
 import documentTemplate from '../public/index.html';
@@ -82,9 +81,32 @@ export const renderNotebook = async ({
   session,
 }: RenderNotebookProps): Promise<string> => {
   const path = `/n/${notebookId}`;
-  const location = `${baseUrl}${path}`;
+  // const location = `${baseUrl}${path}`;
 
-  await createDOM({ location, document: documentTemplate });
+  // const dom = createDOM({ location, document: documentTemplate });
+  // major hack
+  // global.window = dom.window;
+  // global.document = window.document;
+  // global.navigator = window.navigator;
+  // global.Element = window.Element;
+  // global.MutationObserver = window.MutationObserver;
+  // global.ResizeObserver = window.ResizeObserver;
+  // global.devicePixelRatio = window.devicePixelRatio;
+  // global.DOMException = window.DOMException;
+  // global.TextEncoder = TextEncoder;
+  // global.TextDecoder = TextDecoder;
+
+  // Object.assign(global, globalThis);
+
+  // console.log('fetch:', global.fetch);
+
+  // console.log('global.window:', global.window);
+
+  // globalThis.window = dom.window;
+  // global.document = dom.window.document;
+  // global.MutationObserver = dom.window.MutationObserver;
+  // global.ResizeObserver = dom.window.ResizeObserver;
+  // global.navigator = dom.window.navigator;
 
   const dependencies = await getDependencies({
     jsEntryPoint,

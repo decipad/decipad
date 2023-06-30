@@ -1,22 +1,18 @@
 /* eslint-disable import/no-extraneous-dependencies */
 import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
-import 'cross-fetch/polyfill';
 import { noop } from '@decipad/utils';
 
-export const createDOM = async ({
-  location,
-  document,
-}: {
-  location: string;
-  document: string;
-}): Promise<JSDOM> => {
+export const createDOM = (
+  location: string,
+  document = '<html></html>'
+): JSDOM => {
   const dom = new JSDOM(document, {
     url: location,
     contentType: 'text/html',
     includeNodeLocations: true,
     storageQuota: 10000000,
-    runScripts: 'outside-only',
+    runScripts: 'dangerously',
   });
 
   const { window } = dom;
@@ -134,7 +130,7 @@ export const createDOM = async ({
     },
   });
 
-  window.matchMedia = () => new MediaQueryList();
+  // window.matchMedia = () => new MediaQueryList();
 
   Object.defineProperty(window.HTMLCanvasElement.prototype, 'getContext', {
     configurable: true,
@@ -159,17 +155,27 @@ export const createDOM = async ({
     window.TextDecoder = TextDecoder;
   }
 
-  // major hack
-  globalThis.window = window as unknown as typeof globalThis.window;
-  globalThis.document = window.document;
-  globalThis.navigator = window.navigator;
-  globalThis.Element = window.Element;
-  globalThis.MutationObserver = window.MutationObserver;
-  globalThis.ResizeObserver = window.ResizeObserver;
-  globalThis.devicePixelRatio = window.devicePixelRatio;
-  globalThis.DOMException = window.DOMException;
-  globalThis.TextEncoder = TextEncoder;
-  globalThis.TextDecoder = TextDecoder;
+  // Object.assign(
+  //   global,
+  //   omit(window, ['setTimeout', 'clearTimeout', 'localStorage'])
+  // );
+  // global.window = window;
+
+  // // global.window = window as unknown as typeof globalThis.window;
+  // global.document = window.document;
+  // global.navigator = window.navigator;
+  // global.Element = window.Element;
+  // global.MutationObserver = window.MutationObserver;
+  // global.ResizeObserver = window.ResizeObserver;
+  // global.devicePixelRatio = window.devicePixelRatio;
+  // global.DOMException = window.DOMException;
+  // global.TextEncoder = TextEncoder;
+  // global.TextDecoder = TextDecoder;
+  // global.window = dom.window;
+  // global.document = dom.window.document;
+  // global.MutationObserver = dom.window.MutationObserver;
+  // global.ResizeObserver = dom.window.ResizeObserver;
+  // global.navigator = dom.window.navigator;
 
   return dom;
 };
