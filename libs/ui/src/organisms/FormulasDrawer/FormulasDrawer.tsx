@@ -8,11 +8,11 @@ const formulasDrawerStyles = css({
   borderRadius: '10px',
   margin: '4px 0 16px',
   pre: {
-    'div:first-child': {
-      borderRadius: '10px 10px 0 0',
+    'div:first-of-type': {
+      borderRadius: '9px 9px 0 0',
     },
-    'div:last-child': {
-      borderRadius: '0 0 10px 10px',
+    'div:last-of-type': {
+      borderRadius: '0 0 9px 9px',
     },
   },
 });
