@@ -2,7 +2,7 @@
 /* eslint-disable import/no-extraneous-dependencies */
 /* eslint-disable no-console  */
 import { spawn } from 'node:child_process';
-import { join, dirname } from 'node:path';
+import { join, dirname, resolve as fsResolve } from 'node:path';
 import { cp } from 'node:fs/promises';
 import chalk from 'chalk';
 
@@ -13,6 +13,7 @@ const targetPath = '../../apps/backend/src/http/get-n-000notebookid';
 
 const buildSSRLambdas = async () => {
   process.chdir(join(dirName, '..'));
+  console.log('in', process.cwd());
 
   return new Promise((resolve, reject) => {
     console.log('Building server-side rendering lambdas...');
@@ -22,7 +23,7 @@ const buildSSRLambdas = async () => {
       env: {
         ...process.env,
         CI: undefined,
-        BUILD_PATH: buildPath,
+        BUILD_PATH: fsResolve(buildPath),
       },
     }).once('close', (code) => {
       if (code) {

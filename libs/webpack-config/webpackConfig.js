@@ -139,5 +139,7 @@ module.exports =
       })
     );
 
+    console.log('webpack config', config);
+
     return config;
   };

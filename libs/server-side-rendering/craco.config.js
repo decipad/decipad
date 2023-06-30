@@ -24,16 +24,18 @@ const configureWebpack = (_config) => {
     compareBeforeEmit: true,
     clean: false,
     filename: 'index.js',
-    path: path.join(
-      __dirname,
-      '..',
-      '..',
-      'apps',
-      'backend',
-      'src',
-      'http',
-      'get-n-000notebookid'
-    ),
+    path:
+      process.env.BUILD_PATH ??
+      path.join(
+        __dirname,
+        '..',
+        '..',
+        'apps',
+        'backend',
+        'src',
+        'http',
+        'get-n-000notebookid'
+      ),
   };
 
   config.target = 'node';
@@ -50,13 +52,13 @@ const configureWebpack = (_config) => {
   config.module = {
     ...config.module,
     //   parser: {
-      //     ...config.module?.parser,
-      //     javascript: {
-        //       ...config.module?.parser?.javascript,
-        //       dynamicImportMode: 'eager',
-        //     },
-        //   },
-        rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
+    //     ...config.module?.parser,
+    //     javascript: {
+    //       ...config.module?.parser?.javascript,
+    //       dynamicImportMode: 'eager',
+    //     },
+    //   },
+    rules: [...config.module.rules, { test: /\.html$/, use: 'raw-loader' }],
   };
 
   config.resolve.alias = {
