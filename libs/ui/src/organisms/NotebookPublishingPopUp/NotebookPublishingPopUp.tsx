@@ -4,6 +4,7 @@ import { useWindowListener } from '@decipad/react-utils';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
@@ -18,6 +19,7 @@ import {
   smallScreenQuery,
   transparency,
 } from '../../primitives';
+import { isServerSideRendering } from '../../../../support/src/isServerSideRendering';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -169,10 +171,12 @@ export const NotebookPublishingPopUp = ({
   };
   useWindowListener('click', handleClickOutside);
 
-  const link = new URL(
-    notebooks({}).notebook({ notebook }).$,
-    window.location.origin
-  ).toString();
+  const link = isServerSideRendering()
+    ? ''
+    : new URL(
+        notebooks({}).notebook({ notebook }).$,
+        window.location.origin
+      ).toString();
 
   const buttonProps = {
     onClick: () => setShareMenuOpen(!shareMenuOpen),
