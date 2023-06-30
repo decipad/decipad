@@ -108,26 +108,35 @@ const deleteDatabase = (win: Window, name: string): Promise<void> => {
     deleteRequest.onerror = () => reject(deleteRequest.error);
   });
 };
-
 const restoreDatabase = (
   win: Window,
   database: SerializedDatabase
 ): Promise<void> => {
   return new Promise((resolve, reject) => {
     const openRequest = win.indexedDB.open(database.name, database.version);
-    openRequest.onupgradeneeded = () => {
-      const db = openRequest.result;
+    openRequest.onupgradeneeded = (event: IDBVersionChangeEvent) => {
+      const db = (event.target as any).result;
       for (const store of database.objectStores) {
-        const objectStore = db.createObjectStore(store.name, {
-          keyPath: store.keyPath,
-          autoIncrement: false,
-        });
-        for (const record of store.data) {
-          objectStore.add(record.value);
+        if (!db.objectStoreNames.contains(store.name)) {
+          const objectStore = db.createObjectStore(store.name, {
+            keyPath: store.keyPath,
+          });
+
+          for (const record of store.data) {
+            objectStore.add(record.value, record.key);
+          }
         }
       }
     };
-    openRequest.onsuccess = () => resolve();
-    openRequest.onerror = () => reject(openRequest.error);
+
+    openRequest.onsuccess = () => {
+      console.log('Database restoration successful.');
+      resolve();
+    };
+
+    openRequest.onerror = () => {
+      console.error('Failed to restore database.', openRequest.error);
+      reject(openRequest.error);
+    };
   });
 };

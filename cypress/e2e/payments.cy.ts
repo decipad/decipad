@@ -2,6 +2,9 @@ describe('template spec', () => {
   before(() => {
     cy.visit('/');
     cy.blockGraphqlRequests();
+
+    cy.restoreIndexedDB();
+    cy.restoreLocalStorage();
     // cy.login('test');
     cy.setFeatureFlags({
       ONBOARDING_ACCOUNT_SETUP: false,
@@ -10,8 +13,8 @@ describe('template spec', () => {
     console.log('before snapshotIndexedDB');
     // cy.snapshotIndexedDB();
     // cy.snapshotLocalStorage();
-    cy.restoreLocalStorage();
-    cy.restoreIndexedDB();
+    // cy.restoreLocalStorage();
+    // cy.restoreIndexedDB();
     // cy.blockGraphqlRequests();
   });
 
