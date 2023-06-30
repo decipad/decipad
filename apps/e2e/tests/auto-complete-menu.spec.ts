@@ -1,6 +1,6 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { createCalculationBlockBelow } from '../utils/page/Block';
-import { keyPress, setUp, waitForEditorToLoad } from '../utils/page/Editor';
+import { setUp, waitForEditorToLoad } from '../utils/page/Editor';
 import { snapshot } from '../utils/src';
 
 test.describe('Auto complete menu', () => {
