@@ -263,17 +263,22 @@ export const TableHeader = ({
     <></>
   );
 
-  const leftSide = (showDragMenuToTheLeft || showErrorMenuToTheLeft) && (
-    <DropdownMenu
-      items={columOptionItems}
-      testId="table-add-remove-column-button"
-      styles={css(iconTypeStyles)}
-      className="table-drag-handle"
-      open={open}
-      onChangeOpen={onChangeOpen}
-      trigger={trigger}
-    />
-  );
+  const leftSide =
+    showDragMenuToTheLeft || showErrorMenuToTheLeft ? (
+      <DropdownMenu
+        items={columOptionItems}
+        testId="table-add-remove-column-button"
+        styles={css(iconTypeStyles)}
+        className="table-drag-handle"
+        open={open}
+        onChangeOpen={onChangeOpen}
+        trigger={trigger}
+      />
+    ) : showIcon ? (
+      <span css={iconTypeStyles}>
+        <Icon />
+      </span>
+    ) : null;
 
   return (
     <th
