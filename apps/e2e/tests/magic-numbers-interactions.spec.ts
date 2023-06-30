@@ -47,9 +47,7 @@ test.describe('Testing magic numbers', () => {
     await page.getByTestId('unnamed-label').click();
 
     // Waiting for code line to load correctly
-    await expect(
-      page.getByTestId('code-line-result').getByText('B')
-    ).toBeVisible();
+    await expect(page.getByTestId('code-line-result:B')).toBeVisible();
 
     await page.getByTestId('code-result:B').click();
 
