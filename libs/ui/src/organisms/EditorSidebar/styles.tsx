@@ -1,5 +1,5 @@
 import { css } from '@emotion/react';
-import { p12Medium, p14Medium } from '../../primitives';
+import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { regularBorder } from '../Table/Table';
 
 export const sidebarWrapperStyles = css({
@@ -12,9 +12,10 @@ export const sidebarWrapperStyles = css({
   alignItems: 'center',
   zIndex: 2,
   padding: 14,
+  backgroundColor: cssVar('backgroundColor'),
 });
 
-export const sidebarTitleStyles = css`
+export const sidebarPaddingStyles = css`
   display: flex;
   width: 284px;
   padding: 8px 12px;
@@ -22,7 +23,7 @@ export const sidebarTitleStyles = css`
   align-items: center;
 `;
 
-export const sidebarTitleFontStyles = css(p14Medium);
+export const sidebarTitleFontStyles = css(p14Medium, { userSelect: 'none' });
 
 export const sidebarTitleContainerStyles = css`
   display: flex;
@@ -53,11 +54,53 @@ export const sidebarEllipsisStyles = css`
 `;
 
 export const sidebarToggleStyles = css({
-  position: 'absolute',
+  position: 'fixed',
   zIndex: 3,
   width: 20,
   height: 20,
-  top: 10,
+  top: 90,
   right: 12,
+  paddingTop: 2,
   cursor: 'pointer',
+  display: 'grid',
+  borderRadius: 4,
+  ':hover': {
+    backgroundColor: cssVar('strongHighlightColor'),
+  },
 });
+
+export const sidebarColumnStyles = css`
+  display: flex;
+  padding: 14px 14px 0px 14px;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+`;
+
+export const sidebarSearchBoxStyles = css({
+  display: 'flex',
+  width: 264,
+  height: 32,
+  padding: '6px 12px 6px 6px',
+  alignItems: 'center',
+  gap: 10,
+  borderRadius: 6,
+  border: regularBorder,
+  backgroundColor: cssVar('backgroundColor'),
+  input: {
+    borderRadius: 0,
+    border: 0,
+    padding: 0,
+    borderTop: regularBorder,
+    borderBottom: regularBorder,
+  },
+  '.input-field-container': {
+    width: '100%',
+  },
+});
+
+export const sidebarSearchIconStyles = css`
+  display: grid;
+  width: 20px;
+  height: 20px;
+`;

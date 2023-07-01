@@ -1,13 +1,13 @@
-import { useCallback, useMemo } from 'react';
+import { AutocompleteName } from '@decipad/computer';
 import { useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { AutocompleteName } from '@decipad/computer';
-import { selectCatalogNames } from './selectCatalogNames';
-import { catalogItems } from './catalogItems';
-import { toVar } from './toVar';
+import { EditorSidebar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useOnDragEnd } from '../utils/useDnd';
+import { catalogItems } from './catalogItems';
+import { selectCatalogNames } from './selectCatalogNames';
+import { toVar } from './toVar';
 
 const catalogDebounceTimeMs = 1_000;
 
@@ -29,11 +29,29 @@ export function NumberCatalog() {
     )
   );
 
+  const [search, setSearch] = useState('');
+  const [filteredItems, setFilteredItems] = useState([]);
+
+  useEffect(() => {
+    // Filter the items array based on the filter value
+    const filtered = items.filter((item) =>
+      item.name.toLowerCase().includes(search)
+    );
+    setFilteredItems(filtered);
+  }, [items, search]);
+
   return (
-    <UINumberCatalog
-      items={items}
-      onDragStart={onDragStart}
-      onDragEnd={onDragEnd}
+    <EditorSidebar
+      items={filteredItems}
+      search={search}
+      setSearch={setSearch}
+      children={
+        <UINumberCatalog
+          items={filteredItems}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+        />
+      }
     />
   );
 }

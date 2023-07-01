@@ -16,13 +16,12 @@ import {
   weakOpacity,
   white,
 } from '../../primitives';
-import { AvailableSwatchColor, swatchesThemed } from '../../utils';
+import { swatchesThemed } from '../../utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 interface NumberProps {
   name: string;
   blockId: string;
-  color: string;
   onDragStart: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
 }
@@ -30,7 +29,6 @@ interface NumberProps {
 export const NumberCatalogItem = ({
   name,
   blockId,
-  color,
   onDragStart,
   onDragEnd,
 }: NumberProps) => {
@@ -96,7 +94,7 @@ export const NumberCatalogItem = ({
                 transform: 'translateY(-4px)',
               },
               'svg > path': {
-                stroke: baseSwatches[color as AvailableSwatchColor].rgb,
+                stroke: cssVar('strongHighlightColor'),
               },
             })}
           >
