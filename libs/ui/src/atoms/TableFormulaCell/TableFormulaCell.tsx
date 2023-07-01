@@ -74,6 +74,7 @@ export const TableFormulaCell = ({
       {...attributes}
       css={css(
         tdBaseStyles,
+        { padding: 0 },
         functionTdBaseStyles,
         !hiddenCounter && tdCounterStyles,
         selected && selectedStyles
