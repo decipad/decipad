@@ -98,6 +98,7 @@ export const TableResult: FC<TableResultProps> = ({
       css={[
         isLiveResult && tableWrapperStyles,
         isLiveResult && liveTableWrapperStyles,
+        { overflow: 'auto' }, // cause of nested tables
       ]}
     >
       <div
@@ -107,7 +108,6 @@ export const TableResult: FC<TableResultProps> = ({
         ]}
         contentEditable={false}
       />
-
       <Table
         border={isNested ? 'inner' : 'all'}
         isReadOnly={!isLiveResult}

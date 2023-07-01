@@ -19,7 +19,11 @@ import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
 import { cssVar, p12Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
-import { tdBaseStyles } from '../../styles/table';
+import {
+  innerTablesNoBottomBorderStyles,
+  innerTablesNoTopBorderStyles,
+  tdBaseStyles,
+} from '../../styles/table';
 import { tableRowCounter } from '../../utils';
 import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 
@@ -172,6 +176,15 @@ export const TableData = forwardRef(
           alignRight && alignRightStyles,
           draggable && draggableStyles,
           !isEditable && nonContentEditableStyles,
+          {
+            table: {
+              height: '100%',
+              // fixme: there's an issue we can't set height to 100%
+              // because it's a table inside a td
+              ...innerTablesNoTopBorderStyles,
+              ...innerTablesNoBottomBorderStyles,
+            },
+          },
         ]}
         {...props}
       >
