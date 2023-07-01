@@ -4,10 +4,10 @@ import { useWindowListener } from '@decipad/react-utils';
 import { notebooks } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { useLocation } from 'react-router-dom';
 import { format } from 'date-fns';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
+import { isServerSideRendering } from '@decipad/support';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
 import {
@@ -19,7 +19,6 @@ import {
   smallScreenQuery,
   transparency,
 } from '../../primitives';
-import { isServerSideRendering } from '../../../../support/src/isServerSideRendering';
 
 const wrapperStyles = css({
   position: 'relative',
