@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, smallestDesktop, smallScreenQuery } from '../../primitives';
+import { cssVar, smallScreenQuery, smallestDesktop } from '../../primitives';
 
 const crossBarsQuery = `@media (min-width: ${smallestDesktop.portrait.width}px)`;
 const styles = css({

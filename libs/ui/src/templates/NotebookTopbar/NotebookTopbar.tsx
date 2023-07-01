@@ -9,22 +9,19 @@ import { ComponentProps, FC, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Deci, Cards, LeftArrowShort } from '../../icons';
+import { Cards, Deci, LeftArrowShort } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
-const wrapperStyles = css({
+const topBarWrapperStyles = css({
   display: 'flex',
   justifyContent: 'space-between',
   rowGap: '8px',
 
   padding: '16px 0',
-
-  borderBottom: '1px solid',
-  borderColor: cssVar('highlightColor'),
 });
 
 const leftSideStyles = css({
@@ -177,7 +174,7 @@ export const NotebookTopbar = ({
   }, [navigate, workspace, userWorkspaces, workspaceAccess, isSharedNotebook]);
 
   return (
-    <div css={wrapperStyles}>
+    <div css={topBarWrapperStyles}>
       {/* Left side */}
       <div css={leftSideStyles}>
         {workspaceAccess || isSharedNotebook ? (

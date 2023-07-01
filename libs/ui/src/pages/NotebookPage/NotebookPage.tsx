@@ -1,10 +1,10 @@
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
-import { mobileQuery, smallScreenQuery } from '../../primitives';
+import { regularBorder } from '../../organisms/Table/Table';
+import { cssVar, mobileQuery, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 
 const styles = css({
-  padding: '0 32px',
   display: 'grid',
   gridTemplateColumns: '100%',
   alignContent: 'start',
@@ -30,8 +30,13 @@ const notebookStyles = css({
 
 const headerStyles = css({
   zIndex: 2,
+  padding: '0 32px',
+  borderBottom: regularBorder,
+  position: 'fixed',
+  width: '100vw',
+  backgroundColor: cssVar('backgroundColor'),
   [smallScreenQuery]: {
-    margin: '0 -4px',
+    margin: '0 -24px',
   },
 });
 

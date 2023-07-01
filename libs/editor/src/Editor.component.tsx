@@ -11,7 +11,7 @@ import {
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
 import { useWindowListener } from '@decipad/react-utils';
-import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
+import { EditorPlaceholder, EditorSidebar, LoadingFilter } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
 import { EditorLayout } from 'libs/ui/src/atoms';
@@ -60,6 +60,7 @@ const InsidePlate = ({
       </ErrorBoundary>
       {readOnly ? null : (
         <ErrorBoundary fallback={<></>}>
+          <EditorSidebar children={'aaa'} />
           <NumberCatalog />
         </ErrorBoundary>
       )}
