@@ -3,20 +3,10 @@ import { Buffer } from 'buffer';
 import { JSDOM } from 'jsdom';
 import { noop } from '@decipad/utils';
 
-<<<<<<< HEAD:libs/lambdas/src/http/get-n-000notebookid/createDOM.ts
 export const createDOM = (
   location: string,
   document = '<html></html>'
 ): JSDOM => {
-=======
-export const createDOM = ({
-  location,
-  document,
-}: {
-  location: string;
-  document: string;
-}): JSDOM => {
->>>>>>> feat/ssr:libs/server-side-rendering/src/createDOM.ts
   const dom = new JSDOM(document, {
     url: location,
     contentType: 'text/html',
