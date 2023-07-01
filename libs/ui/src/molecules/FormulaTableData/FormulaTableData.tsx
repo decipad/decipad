@@ -62,9 +62,6 @@ export const FormulaTableData = ({
           padding: 0,
           table: {
             borderTop: 0,
-            boxShadow: `inset -1px 0px 0px 0px ${cssVar(
-              'backgroundColor'
-            )}, inset -2px 0px 0px 0px ${cssVar('borderColor')}`,
             borderRadius: 0,
           },
         }

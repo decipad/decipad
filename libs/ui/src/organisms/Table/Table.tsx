@@ -50,6 +50,7 @@ const tableBaseStyles = css({
 });
 
 const nestedStyles = css({
+  backgroundColor: 'transparent',
   borderBottom: 0,
   'tr:last-child td': {
     borderBottom: 0,

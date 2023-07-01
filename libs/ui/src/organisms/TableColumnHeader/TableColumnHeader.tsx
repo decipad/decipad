@@ -88,6 +88,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
       isEditable={!readOnly}
       setWidth={setWidth}
       width={width}
+      readOnly={readOnly}
       isFirst={isFirst}
       isLiveResult={isLiveResult}
       menu={

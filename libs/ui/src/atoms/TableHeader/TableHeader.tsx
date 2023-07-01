@@ -83,6 +83,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   readonly onSelectColumn?: () => void;
   readonly error?: string;
   readonly isFirst?: boolean;
+  readonly readOnly?: boolean;
 }
 
 const DragHandle = () => {
@@ -143,6 +144,7 @@ export const TableHeader = ({
   menu,
   width,
   setWidth,
+  readOnly = false,
   attributes,
   isEditable = false,
   showIcon = true,
@@ -177,6 +179,10 @@ export const TableHeader = ({
   const thRef = useMergedRef(attributes?.ref, dropTarget);
 
   const handleResize = (mouseDownEvent: MouseEvent) => {
+    if (readOnly) {
+      return;
+    }
+
     mouseDownEvent.preventDefault();
     mouseDownEvent.stopPropagation();
 
@@ -191,12 +197,12 @@ export const TableHeader = ({
         return;
       }
       tempWidth.current = newWidth;
+      setWidth?.(tempWidth.current);
     };
 
     const onMouseUp = () => {
       // @ts-ignore
       document.body.removeEventListener('mousemove', onMouseMove);
-      if (tempWidth.current) setWidth?.(tempWidth.current);
       tempWidth.current = undefined;
       document.body.style.cursor = 'auto';
     };
@@ -304,7 +310,7 @@ export const TableHeader = ({
         <span
           onMouseDown={isEditable ? handleResize : noop}
           contentEditable={false}
-          css={resizeStyles}
+          css={[resizeStyles, readOnly && { cursor: 'initial' }]}
         ></span>
         <div css={tableHeaderMenuStyles} contentEditable={false}>
           {leftSide}
