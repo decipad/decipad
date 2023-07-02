@@ -36,7 +36,8 @@ type LabeledColumnResultProps = CodeResultProps<'materialized-column'> & {
 };
 
 const targetPageSize = (labels: DimensionExplanation[]) => {
-  const mult = labels.at(-1)?.dimensionLength || 1;
+  const mult =
+    labels.slice(1).reduce((acc, label) => acc * label.dimensionLength, 1) || 1;
   return Math.ceil(MAX_CELLS_PER_PAGE / mult) * mult;
 };
 
