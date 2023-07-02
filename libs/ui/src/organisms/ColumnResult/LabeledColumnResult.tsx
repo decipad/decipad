@@ -111,7 +111,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
         </>
       }
       footer={
-        all.length > MAX_CELLS_PER_PAGE && (
+        all.length > pageSize && (
           <TableRow key="pagination" readOnly={true} tableCellControls={false}>
             <td
               colSpan={all.length}
@@ -121,7 +121,7 @@ export const LabeledColumnResult: FC<LabeledColumnResultProps> = ({
                 page={page}
                 onPageChange={setPage}
                 startAt={1}
-                maxPages={Math.ceil(all.length / MAX_CELLS_PER_PAGE)}
+                maxPages={Math.ceil(all.length / pageSize)}
               />
             </td>
           </TableRow>
