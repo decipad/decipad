@@ -4,6 +4,7 @@ import { regularBorder } from '../Table/Table';
 
 export const sidebarWrapperStyles = css({
   width: 300,
+  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
   borderLeft: regularBorder,
   position: 'fixed',
   height: '100vh',
@@ -54,13 +55,8 @@ export const sidebarEllipsisStyles = css`
 `;
 
 export const sidebarToggleStyles = css({
-  position: 'fixed',
-  zIndex: 3,
-  width: 20,
-  height: 20,
-  top: 90,
-  right: 12,
-  paddingTop: 2,
+  width: 34,
+  height: 34,
   cursor: 'pointer',
   display: 'grid',
   borderRadius: 4,
@@ -68,6 +64,26 @@ export const sidebarToggleStyles = css({
     backgroundColor: cssVar('strongHighlightColor'),
   },
 });
+
+export const sidebarSegmentButtonsStyles = (open: boolean) =>
+  css({
+    position: 'fixed',
+    zIndex: 3,
+    top: 90,
+    right: open ? 312 : 12,
+    transition: 'right 300ms ease-in-out',
+    div: {
+      backgroundColor: cssVar('backgroundColor'),
+      flexDirection: 'column',
+      gap: 4,
+      padding: 2,
+    },
+
+    svg: {
+      width: '20px !important',
+      height: '20px !important',
+    },
+  });
 
 export const sidebarColumnStyles = css`
   display: flex;

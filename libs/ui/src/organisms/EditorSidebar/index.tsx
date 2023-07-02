@@ -1,13 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { FC, useCallback, useState } from 'react';
-import { InputField } from '../../atoms';
-import { Search, SidebarOpen } from '../../icons';
+import { InputField, SegmentButtons } from '../../atoms';
+import { Formula, Plus, Search } from '../../icons';
 import {
   sidebarColumnStyles,
   sidebarEllipsisStyles,
   sidebarPaddingStyles,
   sidebarSearchBoxStyles,
   sidebarSearchIconStyles,
+  sidebarSegmentButtonsStyles,
   sidebarTitleContainerStyles,
   sidebarTitleCountStyles,
   sidebarTitleFontStyles,
@@ -28,10 +29,51 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   }, [open]);
   return (
     <div css={sidebarColumnStyles}>
-      <div css={sidebarToggleStyles} onClick={toggleOpen}>
-        <SidebarOpen />
+      <div css={sidebarSegmentButtonsStyles(open)}>
+        <SegmentButtons
+          lastBorder={false}
+          side={'left'}
+          buttons={[
+            {
+              children: (
+                <div css={sidebarToggleStyles}>
+                  <Plus />
+                </div>
+              ),
+              tooltip: 'Add new block',
+              testId: 'blocks',
+              visible: true,
+              disabled: false,
+              onClick: toggleOpen,
+            },
+            {
+              children: (
+                <div css={sidebarToggleStyles}>
+                  <Formula />
+                </div>
+              ),
+              tooltip: 'Re-use formulas & numbers',
+              testId: 'variables',
+              visible: true,
+              disabled: false,
+              selected: true,
+              onClick: toggleOpen,
+            },
+          ]}
+        />
       </div>
-      <div css={[sidebarWrapperStyles, !open && { width: 0 }]}>
+
+      <div
+        css={[
+          sidebarWrapperStyles,
+          !open
+            ? {
+                width: 0,
+                padding: 0,
+              }
+            : { transition: 'width 300ms ease-in-out' },
+        ]}
+      >
         <div css={sidebarPaddingStyles}>
           <div css={sidebarTitleContainerStyles}>
             <span css={sidebarTitleFontStyles}>Variables</span>

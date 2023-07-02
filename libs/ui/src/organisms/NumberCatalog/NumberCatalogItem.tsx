@@ -16,7 +16,6 @@ import {
   weakOpacity,
   white,
 } from '../../primitives';
-import { swatchesThemed } from '../../utils';
 import { CodeResult } from '../CodeResult/CodeResult';
 
 interface NumberProps {
@@ -40,7 +39,6 @@ export const NumberCatalogItem = ({
     undebouncedResult?.result == null
   );
   const [darkTheme] = useThemeFromStore();
-  const baseSwatches = swatchesThemed(darkTheme);
 
   if (!result?.result) {
     return null;

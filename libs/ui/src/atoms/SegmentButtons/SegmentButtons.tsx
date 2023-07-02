@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode } from 'react';
+import { ComponentProps, FC, ReactNode } from 'react';
 import { cssVar, setCssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -13,13 +13,19 @@ interface SegmentButton {
   readonly testId?: string;
   readonly visible?: boolean;
   readonly disabled?: boolean;
+  readonly selected?: boolean;
 }
 
-interface SegmentButtonsProps {
+type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
-}
+  readonly lastBorder?: boolean;
+} & Pick<ComponentProps<typeof Tooltip>, 'side'>;
 
-export const SegmentButtons: FC<SegmentButtonsProps> = ({ buttons }) => {
+export const SegmentButtons: FC<SegmentButtonsProps> = ({
+  buttons,
+  lastBorder = true,
+  side = 'top',
+}) => {
   // visible is undefined by default, so !== false is the right
   // thing to do.
   const visibleButtons = buttons.filter((btn) => btn.visible !== false);
@@ -27,11 +33,12 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({ buttons }) => {
     <div
       css={[
         segmentButtonsStyles,
-        visibleButtons.length > 1 && {
-          '& figure:last-of-type': {
-            borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+        visibleButtons.length > 1 &&
+          lastBorder && {
+            '& figure:last-of-type': {
+              borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
+            },
           },
-        },
       ]}
     >
       {buttons.map((button, i) => {
@@ -50,7 +57,15 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({ buttons }) => {
             onClick={disabled ? noop : onClick}
             key={`figure-segment-${i}`}
             data-testid={`segment-button-trigger${testId ? `-${testId}` : ''}`}
-            css={disabled ? segmentDisabledButtonStyle : segmentButtonStyle}
+            css={[
+              disabled ? segmentDisabledButtonStyle : segmentButtonStyle,
+              button.selected
+                ? setCssVar('currentTextColor', cssVar('strongSlashIconColor'))
+                : setCssVar('currentTextColor', cssVar('weakTextColor')),
+              button.selected && {
+                div: { backgroundColor: cssVar('droplineBgColor') },
+              },
+            ]}
           >
             {children}
           </figure>
@@ -58,7 +73,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({ buttons }) => {
         return visible ? (
           hasTooltip && !disabled ? (
             <Tooltip
-              side="top"
+              side={side}
               key={`figure-segment-tooltip-${i}`}
               trigger={trigger}
             >
@@ -86,7 +101,6 @@ const segmentButtonsStyles = css(hideOnPrint, {
   border: `1px solid ${cssVar('borderColor')}`,
   backgroundColor: cssVar('tintedBackgroundColor'),
   '& svg': {
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
     margin: '4px',
     width: '16px',
     height: '16px',
