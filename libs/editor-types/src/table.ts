@@ -93,6 +93,12 @@ export interface TableHeaderElement extends BaseElement {
   autoCreated?: boolean;
   aggregation?: string;
   children: [Text];
+
+  // TableHeaderElements can define categories
+  definedCategories?: Array<{
+    categoryName: string;
+    categoryItems: Array<{ id: string; value: string }>;
+  }>;
 }
 
 export interface TableHeaderRowElement extends BaseElement {

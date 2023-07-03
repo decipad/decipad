@@ -53,6 +53,7 @@ export const TableHeaderCell: PlateComponent = ({
     path,
     inferredType,
     dropDownNames,
+    onCreateCategory,
   } = useTableHeaderCell(element) ?? {};
 
   return (
@@ -77,6 +78,7 @@ export const TableHeaderCell: PlateComponent = ({
         () => path && selectColumn(editor, path),
         [editor, path]
       )}
+      onCreateCategory={onCreateCategory}
       parseUnit={parseUnit}
       type={
         element.cellType?.kind === 'anything' &&

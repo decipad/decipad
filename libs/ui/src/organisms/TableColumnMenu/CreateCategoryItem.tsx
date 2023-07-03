@@ -3,17 +3,25 @@ import { DropdownOption, MenuItem } from '@decipad/ui';
 import { useWindowListener } from '@decipad/react-utils';
 import { AddToWorkspace } from '../../icons';
 
-interface CreateCategoryItemProps {}
+interface CreateCategoryItemProps {
+  readonly onCreateCategory: (categoryName: string) => void;
+}
 
-export const CreateCategoryItem: FC<CreateCategoryItemProps> = () => {
+export const CreateCategoryItem: FC<CreateCategoryItemProps> = ({
+  onCreateCategory,
+}) => {
   const [isCreating, setIsCreating] = useState(false);
   const [newCategoryName, setNewCategoryName] = useState('');
 
-  const onKeyDown = useCallback((e: KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      setIsCreating(false);
-    }
-  }, []);
+  const onKeyDown = useCallback(
+    (e: KeyboardEvent) => {
+      if (e.key === 'Enter') {
+        setIsCreating(false);
+        onCreateCategory(newCategoryName);
+      }
+    },
+    [newCategoryName, onCreateCategory]
+  );
 
   useWindowListener('keydown', onKeyDown);
 

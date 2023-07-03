@@ -21,6 +21,7 @@ import { sanitizeColumnDropDirection } from '../utils';
 import { useDragColumn } from './useDragColumn';
 import { useTableHeaderCellColumnInferredType } from './useTableHeaderCellColumnInferredType';
 import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
+import { useCreateCategory } from './useCreateCategory';
 
 export interface UseTableHeaderCellResult {
   readOnly: boolean;
@@ -28,6 +29,7 @@ export interface UseTableHeaderCellResult {
   onChangeColumnType: (columnIndex: number, cellType?: TableCellType) => void;
   onRemoveColumn: (columnId: string) => void;
   onAddColumnHere: (columnIndex: number, left?: boolean) => void;
+  onCreateCategory: (newCategoryName: string) => void;
   dragSource: ConnectDragSource;
   isDragging: boolean;
   isOver: boolean;
@@ -74,6 +76,8 @@ export const useTableHeaderCell = (
     columnIndex
   );
 
+  const onCreateCategory = useCreateCategory(element, path);
+
   return useDebounce(
     useMemo(
       () => ({
@@ -82,6 +86,7 @@ export const useTableHeaderCell = (
         onChangeColumnType,
         onAddColumnHere,
         onRemoveColumn,
+        onCreateCategory,
         dragSource,
         isDragging,
         isOver,
@@ -94,21 +99,22 @@ export const useTableHeaderCell = (
         dropDownNames,
       }),
       [
-        columnIndex,
-        dragSource,
-        dropDirection,
-        dropDownNames,
-        dropTarget,
+        readOnly,
         focused,
-        inferredType,
-        isDragging,
-        isOver,
         onChangeColumnType,
         onAddColumnHere,
         onRemoveColumn,
+        onCreateCategory,
+        dragSource,
+        isDragging,
+        isOver,
+        dropTarget,
+        dropDirection,
         parseUnit,
+        columnIndex,
         path,
-        readOnly,
+        inferredType,
+        dropDownNames,
       ]
     ),
     100
