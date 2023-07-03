@@ -6,7 +6,6 @@ on:
     # future PRs.
     branches: [main]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -14,7 +13,6 @@ on:
   pull_request:
     types: [opened, reopened, synchronize]
     paths-ignore:
-      - '.github/**'
       - '.husky/**'
       - '.vscode/**'
       - '.yarn/**'
@@ -67,6 +65,18 @@ jobs:
           name: playwright-report
           path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
           retention-days: 7
+  
+  finalize_percy:
+    timeout-minutes: 60
+    runs-on: buildjet-4vcpu-ubuntu-2204
+    strategy:
+      matrix:
+        node-version: [16.x]
+        # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
+    steps:
+      - name: Finalizing percy
+      - run: npx percy build:finalize
+    needs: build
 
   notify:
     name: Discord Notification
