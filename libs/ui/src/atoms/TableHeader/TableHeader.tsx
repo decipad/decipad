@@ -177,6 +177,7 @@ export const TableHeader = ({
   const { length } = editorTableContext.cellTypes;
 
   const thRef = useMergedRef(attributes?.ref, dropTarget);
+  const sizeRef = useRef<HTMLDivElement>(null);
 
   const handleResize = (mouseDownEvent: MouseEvent) => {
     if (readOnly) {
@@ -188,7 +189,8 @@ export const TableHeader = ({
 
     document.body.style.cursor = 'col-resize';
 
-    const startSize = tempWidth.current ?? width ?? 150;
+    const startSize =
+      tempWidth.current ?? sizeRef.current?.offsetWidth ?? width ?? 150;
     const startPosition = mouseDownEvent.pageX;
 
     const onMouseMove = (mouseMoveEvent: MouseEvent) => {
@@ -246,7 +248,7 @@ export const TableHeader = ({
   ) : (
     <></>
   );
-  const overrideWithUserSetWith = css(headerWrapperStyles, {
+  const overrideWithUserSetWith = css({
     width: tempWidth.current ?? width,
   });
 
@@ -289,12 +291,13 @@ export const TableHeader = ({
             display: 'inline-block',
           },
         },
+        overrideWithUserSetWith,
       ]}
       ref={thRef}
       data-highlight={highlight}
       contentEditable={isEditable}
     >
-      <div css={[tableHeaderStyles, overrideWithUserSetWith]}>
+      <div ref={sizeRef} css={[tableHeaderStyles, headerWrapperStyles]}>
         {dropDirection === 'left' && (
           <ColumnDropLine
             dropDirection={dropDirection}

@@ -3539,11 +3539,254 @@
 		{
 			"children": [
 				{
+					"text": "SalaryTable = {\n  years = [1.. 60]\n  growthrate = if first then  0 * years / years else  previous( "
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						}
+					],
+					"id": "XxHswJ2M9kFLfP9jnXcJF",
+					"type": "smart-ref",
+					"blockId": "_PhaoICkAjitgzQ5F_POe",
+					"columnId": "wt-LbmoPdCxcJFeHJtv8w",
+					"lastSeenVariableName": "ScenarioAssumptions.SalaryGrowth"
+				},
+				{
+					"text": " ) + "
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						}
+					],
+					"id": "LmhNNYbyD162kqSqJFeqw",
+					"type": "smart-ref",
+					"blockId": "_PhaoICkAjitgzQ5F_POe",
+					"columnId": "wt-LbmoPdCxcJFeHJtv8w",
+					"lastSeenVariableName": "ScenarioAssumptions.SalaryGrowth"
+				},
+				{
+					"text": "  * years / years \n  salary = ("
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						}
+					],
+					"id": "7gGBE7PpmS4DZXSzeiGpk",
+					"type": "smart-ref",
+					"blockId": "_PhaoICkAjitgzQ5F_POe",
+					"columnId": "YOWME-BvCYDbAk_eQF0ST",
+					"lastSeenVariableName": "ScenarioAssumptions.StartSalary"
+				},
+				{
+					"text": " * years / years ) + ("
+				},
+				{
+					"children": [
+						{
+							"text": ""
+						}
+					],
+					"id": "7gGBE7PpmS4DZXSzeiGpk",
+					"type": "smart-ref",
+					"blockId": "_PhaoICkAjitgzQ5F_POe",
+					"columnId": "YOWME-BvCYDbAk_eQF0ST",
+					"lastSeenVariableName": "ScenarioAssumptions.StartSalary"
+				},
+				{
+					"text": " * years / years) * growthrate\n}"
+				}
+			],
+			"id": "3esxDC_4MDftv__5eDSg_",
+			"type": "code_line"
+		},
+		{
+			"children": [
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "ScenarioAssumptions"
+								}
+							],
+							"id": "2i0caamnX5_TCqPw3aazy",
+							"type": "table-var-name"
+						}
+					],
+					"id": "nbmxb5KfIAP95X8sSbOLM",
+					"type": "table-caption"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Type"
+								}
+							],
+							"id": "ypCOQqPpxz-ThquWS8sJH",
+							"type": "th",
+							"cellType": {
+								"kind": "anything"
+							}
+						},
+						{
+							"children": [
+								{
+									"text": "StartSalary"
+								}
+							],
+							"id": "YOWME-BvCYDbAk_eQF0ST",
+							"type": "th",
+							"cellType": {
+								"kind": "anything"
+							}
+						},
+						{
+							"children": [
+								{
+									"text": "SalaryGrowth"
+								}
+							],
+							"id": "wt-LbmoPdCxcJFeHJtv8w",
+							"type": "th",
+							"cellType": {
+								"kind": "number",
+								"unit": null
+							}
+						}
+					],
+					"id": "DI2_7oatXk9QP2_ZCormW",
+					"type": "tr"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Conservative"
+								}
+							],
+							"id": "uRjeua7C17opPNSe9xATc",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "€18K"
+								}
+							],
+							"id": "FFa1NyNRGEwv6V_uL14Vi",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "1.5%"
+								}
+							],
+							"id": "oLTUPrgCj6rxPuM063HhC",
+							"type": "td"
+						}
+					],
+					"id": "9ueojwyMMEC0vyEis-49s",
+					"type": "tr"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Mid"
+								}
+							],
+							"id": "tHXxCO0BhtdhH55QQtA_i",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "€20K"
+								}
+							],
+							"id": "PoELCRdT2_2BL3mbHgcGI",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "1.5%"
+								}
+							],
+							"id": "LcJOteqoT08Ib1F0iC16T",
+							"type": "td"
+						}
+					],
+					"id": "5g-VXozz7oSwI5OJMl1XW",
+					"type": "tr"
+				},
+				{
+					"children": [
+						{
+							"children": [
+								{
+									"text": "Good"
+								}
+							],
+							"id": "4oGLuNcZLdLfhcu6FwuVL",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "€25K"
+								}
+							],
+							"id": "dewY7iflk46r7Xa72kjdg",
+							"type": "td"
+						},
+						{
+							"children": [
+								{
+									"text": "1.5%"
+								}
+							],
+							"id": "j0Tp348nzJFDA9WnO8Upj",
+							"type": "td"
+						}
+					],
+					"id": "bb7yX_fPf5lDSbBlq9Hs2",
+					"type": "tr"
+				}
+			],
+			"id": "_PhaoICkAjitgzQ5F_POe",
+			"type": "table",
+			"version": 2,
+			"hideFormulas": false
+		},
+		{
+			"children": [
+				{
 					"text": ""
 				}
 			],
 			"type": "p",
-			"id": "p98CYk-AMygZ-ti-QiWpw"
+			"id": "4NYkPbwFpYO88KI7g0xRy"
+		},
+		{
+			"children": [
+				{
+					"text": ""
+				}
+			],
+			"type": "p",
+			"id": "p-RKHrGtiQF5qpkepf6XX"
 		}
 	]
 }
