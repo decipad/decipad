@@ -2,7 +2,7 @@
 draft: true
 ---
 
-# Lookups
+# Create Lookups
 
 [https://app.decipad.com/n/Cashflow-positive-for-the-month-%3A4tOWuPdwbNCGThNP9VwqE](https://app.decipad.com/n/Cashflow-positive-for-the-month-%3A4tOWuPdwbNCGThNP9VwqE)
 

@@ -141,7 +141,7 @@ const config = {
             label: 'Videos',
           },
           {
-            to: 'language/developer',
+            to: 'language/overview',
             position: 'left',
             label: 'Developer Docs',
             docId: 'language',

@@ -2,7 +2,7 @@
 draft: true
 ---
 
-# Define a Language Table
+# Define a Code Table
 
 A table is a set of values indexed by name. You can define a table in the UI and in the language.
 

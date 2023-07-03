@@ -1,9 +1,8 @@
 ---
-sidebar_class_name: formula-icon
 draft: true
 ---
 
-# Formulas
+# Create Formulas
 
 A formula is a block of reusable Decipad language used to perform a set of operations.
 
