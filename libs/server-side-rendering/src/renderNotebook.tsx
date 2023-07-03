@@ -10,7 +10,6 @@ import { renderToPipeableStream } from 'react-dom/server';
 import createCache from '@emotion/cache';
 import { Session } from 'next-auth';
 import { App } from './App';
-import { createDOM } from './createDOM';
 import { renderApp, RenderDependencies } from './renderApp';
 import { authCookieHeader } from './utils/authCookieHeader';
 import documentTemplate from '../public/index.html';
@@ -82,9 +81,8 @@ export const renderNotebook = async ({
   session,
 }: RenderNotebookProps): Promise<string> => {
   const path = `/n/${notebookId}`;
-  const location = `${baseUrl}${path}`;
 
-  await createDOM({ location, document: documentTemplate });
+  // await createDOM({ location, document: documentTemplate });
 
   const dependencies = await getDependencies({
     jsEntryPoint,

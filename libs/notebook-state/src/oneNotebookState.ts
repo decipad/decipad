@@ -8,6 +8,7 @@ import { captureException } from '@sentry/browser';
 import { take } from 'rxjs';
 import { Computer } from '@decipad/computer';
 import { createTPlateEditor } from '@decipad/editor-types';
+import { isServerSideRendering } from '@decipad/support';
 import { NotebookState, EnhancedPromise } from './state';
 import { isNewNotebook } from './isNewNotebook';
 
@@ -119,7 +120,7 @@ export const createNotebookStore = (onDestroy: () => void) =>
 
       set({
         editor: docSyncEditor,
-        notebookHref: window.location.pathname,
+        notebookHref: isServerSideRendering() ? '' : window.location.pathname,
         syncClientState: 'created',
         loadedFromLocal: false,
         loadedFromRemote: false,
