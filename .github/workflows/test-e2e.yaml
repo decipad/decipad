@@ -75,7 +75,7 @@ jobs:
         # See supported Node.js release schedule at https://nodejs.org/en/about/releases/
     steps:
       - name: Finalizing percy
-      - run: npx percy build:finalize
+        run: npx percy build:finalize
     needs: build
 
   notify:
