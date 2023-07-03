@@ -1,6 +1,3 @@
----
-draft: true
----
 # Define a Sequence
 
 In Decipad, a sequence is a list of values separated by a step.

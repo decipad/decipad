@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define a Condition
 
 ## If-Then-Else

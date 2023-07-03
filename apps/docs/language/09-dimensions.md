@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define a Dimension
 
 A dimension is a characteristic of an object that can be given different values. For example, a geographic location could have dimensions called latitude, longitude, or country.

@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define a String
 
 When working with text, words, or phrases in your notebook, you can represent them using a data type called **strings**.

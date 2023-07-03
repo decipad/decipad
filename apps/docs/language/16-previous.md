@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Reference a Previous Result
 
 If you want to do a calculation that requires many steps, you may wish to break down those steps into separate statements. To achieve that, you can store intermediary values in variables, like this:

@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Create Formulas
 
 A formula is a block of reusable Decipad language used to perform a set of operations.

@@ -1,8 +1,3 @@
----
-draft: true
----
-
-
 # Define a Time Interval
 
 A time interval represents the duration between two dates or times. In Decipad, you can calculate time intervals and convert them to different units.

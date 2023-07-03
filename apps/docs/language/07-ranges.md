@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define a Range
 
 A range represents a sequence of numbers or values between two endpoints. In Decipad, you can work with ranges in various ways.

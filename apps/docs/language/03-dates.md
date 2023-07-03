@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define a Date
 
 In Decipad, time values are represented with a specific granularity, such as a year, month, day, or a specific time.

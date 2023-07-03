@@ -1,7 +1,3 @@
----
-draft: true
----
-
 # Define Columns
 
 Columns help us organize two-dimensional data.
