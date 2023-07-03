@@ -89,7 +89,6 @@ const menuBodyStyles = (darkTheme: boolean) =>
       darkTheme ? normalOpacity : strongOpacity
     ).rgba,
     borderRadius: '10px',
-    maxHeight: '54vh',
     minHeight: '40px',
     overflowY: 'auto',
     overflowX: 'hidden',
