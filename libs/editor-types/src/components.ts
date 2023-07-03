@@ -1,5 +1,4 @@
 import { FC, PropsWithChildren } from 'react';
-import { createPlateUI } from '@udecode/plate';
 import { RichText } from './value';
 import { MyElement } from './nodes';
 
@@ -15,8 +14,6 @@ export interface ElementAttributes {
 export interface LeafAttributes {
   'data-slate-leaf': true;
 }
-
-createPlateUI();
 
 export type PlateComponentAttributes = ElementAttributes | LeafAttributes;
 
