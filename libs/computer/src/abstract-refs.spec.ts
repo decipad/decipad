@@ -463,5 +463,66 @@ describe('abstract refs', () => {
     `);
   });
 
+  it('user units work', async () => {
+    const computer = new Computer();
+    const program = getIdentifiedBlocks(
+      'feather = 3 grams',
+      '10 kg in feather'
+    );
+    const results = getDefined(await computer.computeRequest({ program }));
+    const result = results.blockResults['block-1']?.result;
+    expect(result).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": Array [
+            Object {
+              "aliasFor": Array [
+                Object {
+                  "baseQuantity": "mass",
+                  "baseSuperQuantity": "mass",
+                  "exp": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "known": true,
+                  "multiplier": DeciNumber {
+                    "d": 1n,
+                    "infinite": false,
+                    "n": 1n,
+                    "s": 1n,
+                  },
+                  "unit": "grams",
+                },
+              ],
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": false,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "unit": "feather",
+            },
+          ],
+        },
+        "value": DeciNumber {
+          "d": 3n,
+          "infinite": false,
+          "n": 10000n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
   it.todo('column name with spaces works');
 });
