@@ -15,6 +15,7 @@ import {
   useCallback,
   useMemo,
   useState,
+  FC,
 } from 'react';
 import { MenuItem, TriggerMenuItem } from '../../atoms';
 import {
@@ -39,6 +40,7 @@ import {
 } from '../../utils';
 import { getFormulaType } from '../../utils/table';
 import { typeFromUnitsAction } from './typeFromUnitsAction';
+import { CreateCategoryItem } from './CreateCategoryItem';
 
 const tableColumnMenuStyles = css({
   marginLeft: 'auto',
@@ -55,6 +57,7 @@ interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType | undefined) => void;
+  // readonly onCreateCategory: () => void;
   readonly isFirst?: boolean;
   readonly isReadOnly?: boolean;
   readonly trigger: ReactNode;
@@ -86,7 +89,7 @@ const sameUnits = (
   );
 };
 
-export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
+export const TableColumnMenu: FC<TableColumnMenuProps> = ({
   open,
   onChangeOpen,
   onChangeColumnType = noop,
@@ -204,7 +207,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
             Text
           </MenuItem>
 
-          {!isFirst && dropdownNames.length > 0 && (
+          {!isFirst && (
             <MenuList
               key="dropdown-tables"
               itemTrigger={
@@ -234,6 +237,7 @@ export const TableColumnMenu: React.FC<TableColumnMenuProps> = ({
                   {d.value}
                 </MenuItem>
               ))}
+              <CreateCategoryItem />
             </MenuList>
           )}
           <MenuList
