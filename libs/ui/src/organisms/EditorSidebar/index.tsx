@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, useCallback, useState } from 'react';
+import { Children, FC, useCallback, useState } from 'react';
 import { InputField, SegmentButtons } from '../../atoms';
 import { Formula, Plus, Search } from '../../icons';
 import {
@@ -15,7 +15,7 @@ import {
   sidebarToggleStyles,
   sidebarWrapperStyles,
 } from './styles';
-import { EditorSidebarProps } from './types';
+import { EditorSidebarProps, SelectedTab } from './types';
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
   items,
@@ -27,6 +27,23 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   const toggleOpen = useCallback(() => {
     setOpen(!open);
   }, [open]);
+  const [tab, setTab] = useState<SelectedTab>('block');
+  const [variable, block] = Children.toArray(children);
+
+  const onClickFor = useCallback(
+    (forTab: SelectedTab) => {
+      if (!open) {
+        toggleOpen();
+        setTab(forTab);
+      } else if (tab === forTab) {
+        toggleOpen();
+      } else {
+        setTab(forTab);
+      }
+    },
+    [open, tab, toggleOpen]
+  );
+
   return (
     <div css={sidebarColumnStyles}>
       <div css={sidebarSegmentButtonsStyles(open)}>
@@ -44,7 +61,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               testId: 'blocks',
               visible: true,
               disabled: false,
-              onClick: toggleOpen,
+              selected: open && tab === 'block',
+              onClick: () => onClickFor('block'),
             },
             {
               children: (
@@ -56,8 +74,8 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               testId: 'variables',
               visible: true,
               disabled: false,
-              selected: true,
-              onClick: toggleOpen,
+              selected: open && tab === 'variable',
+              onClick: () => onClickFor('variable'),
             },
           ]}
         />
@@ -76,8 +94,12 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
       >
         <div css={sidebarPaddingStyles}>
           <div css={sidebarTitleContainerStyles}>
-            <span css={sidebarTitleFontStyles}>Variables</span>
-            <span css={sidebarTitleCountStyles}>{items.length}</span>
+            <span css={sidebarTitleFontStyles}>{tab}</span>
+            <span
+              css={[sidebarTitleCountStyles, tab === 'block' && { opacity: 0 }]}
+            >
+              {items.length}
+            </span>
           </div>
           <div css={sidebarEllipsisStyles}></div>
         </div>
@@ -92,12 +114,18 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 setSearch(newValue.toLocaleLowerCase());
               }}
               small
-              placeholder="Search for variables, tables, charts..."
+              placeholder={
+                tab === 'variable'
+                  ? 'Search for variables...'
+                  : 'Search for blocks...'
+              }
             ></InputField>
           </div>
           <div css={sidebarEllipsisStyles}></div>
         </div>
-        <div css={sidebarPaddingStyles}>{children}</div>
+        <div css={sidebarPaddingStyles}>
+          {tab === 'variable' ? variable : tab === 'block' ? block : <></>}
+        </div>
       </div>
     </div>
   );

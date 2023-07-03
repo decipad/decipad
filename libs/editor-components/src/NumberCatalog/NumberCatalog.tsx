@@ -1,9 +1,15 @@
+import { ClientEventsContext } from '@decipad/client-events';
 import { AutocompleteName } from '@decipad/computer';
 import { useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
-import { EditorSidebar, NumberCatalog as UINumberCatalog } from '@decipad/ui';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import {
+  EditorSidebar,
+  SlashCommandsMenu,
+  NumberCatalog as UINumberCatalog,
+} from '@decipad/ui';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
 import { selectCatalogNames } from './selectCatalogNames';
@@ -18,6 +24,8 @@ export function NumberCatalog() {
 
   const computer = useComputer();
 
+  const clientEvent = useContext(ClientEventsContext);
+
   const catalog = useMemo(() => catalogItems(editor), [editor]);
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
     catalogDebounceTimeMs,
@@ -27,6 +35,31 @@ export function NumberCatalog() {
       },
       [catalog]
     )
+  );
+
+  const myOnExec = useCallback(
+    (command: string) => {
+      const elementPath = editor.selection?.anchor.path || [
+        editor.children.length - 1,
+      ];
+
+      if (elementPath) {
+        execute({
+          editor,
+          path: elementPath.slice(0, 1),
+          command,
+          deleteBlock: false,
+          getAvailableIdentifier:
+            computer.getAvailableIdentifier.bind(computer),
+        });
+      }
+      clientEvent({
+        type: 'action',
+        action: 'sidebar block add',
+        props: { command },
+      });
+    },
+    [clientEvent, computer, editor]
   );
 
   const [search, setSearch] = useState('');
@@ -41,17 +74,17 @@ export function NumberCatalog() {
   }, [items, search]);
 
   return (
-    <EditorSidebar
-      items={filteredItems}
-      search={search}
-      setSearch={setSearch}
-      children={
-        <UINumberCatalog
-          items={filteredItems}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-        />
-      }
-    />
+    <EditorSidebar items={filteredItems} search={search} setSearch={setSearch}>
+      <UINumberCatalog
+        items={filteredItems}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+      />
+      <SlashCommandsMenu
+        variant="inline"
+        onExecute={myOnExec}
+        search={search}
+      />
+    </EditorSidebar>
   );
 }

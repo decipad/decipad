@@ -27,6 +27,7 @@ export const sidebarPaddingStyles = css`
 export const sidebarTitleFontStyles = css(p14Medium, { userSelect: 'none' });
 
 export const sidebarTitleContainerStyles = css`
+  text-transform: capitalize;
   display: flex;
   align-items: center;
   gap: 6px;

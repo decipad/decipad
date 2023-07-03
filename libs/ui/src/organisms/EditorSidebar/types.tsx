@@ -7,3 +7,5 @@ export interface EditorSidebarProps {
   readonly search: string;
   readonly setSearch: any;
 }
+
+export type SelectedTab = 'variable' | 'block';

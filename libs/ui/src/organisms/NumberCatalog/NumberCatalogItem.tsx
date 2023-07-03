@@ -155,7 +155,7 @@ const dragHandleStyles = css({
 
 export const numberCatalogListItemStyles = (darkTheme: boolean) =>
   css(p14Medium, {
-    padding: '11px 0px 9px 15px',
+    padding: '11px 0px 9px 0px',
     display: 'grid',
     gridTemplateColumns: 'minmax(0, 1fr) 24px',
     alignItems: 'center',

@@ -33,6 +33,15 @@ const styles = css({
   },
 });
 
+const inlineStyles = css({
+  maxHeight: 'unset',
+  backgroundColor: 'transparent',
+  boxShadow: 'unset',
+  border: 'unset',
+  overflowX: 'hidden',
+  overflowY: 'auto',
+});
+
 type InlineMenuCommand = string;
 
 type MenuCommandGroup = Omit<
@@ -53,11 +62,13 @@ interface InlineMenuProps {
   readonly onExecute?: (command: InlineMenuCommand) => void;
   readonly groups: Array<MenuCommandGroup>;
   readonly search?: string;
+  readonly variant?: 'block' | 'inline';
 }
 export const InlineMenu: FC<InlineMenuProps> = ({
   groups,
   onExecute = noop,
   search = '',
+  variant = 'block',
 }) => {
   const groupsWithItemsFiltered = groups.map(({ items, ...group }) => {
     const matchingItems = items.filter(({ command, title, extraSearchTerms }) =>
@@ -81,11 +92,14 @@ export const InlineMenu: FC<InlineMenuProps> = ({
 
   const firstMatch = matchingCommands[0];
   useEffect(() => {
-    setFocusedCommand(firstMatch);
-  }, [firstMatch]);
+    variant === 'block' && setFocusedCommand(firstMatch);
+  }, [firstMatch, variant]);
 
   const onKeyDown = useCallback(
     (event: KeyboardEvent) => {
+      if (variant !== 'block') {
+        return;
+      }
       switch (true) {
         case event.key === 'ArrowDown' && !event.shiftKey:
         case event.key === 'Tab' && !event.shiftKey:
@@ -117,19 +131,24 @@ export const InlineMenu: FC<InlineMenuProps> = ({
           break;
       }
     },
-    [focusedCommand, matchingCommands]
+    [focusedCommand, matchingCommands, variant]
   );
   useWindowListener('keydown', onKeyDown, true);
 
   let foundFocusedItem = false;
 
+  const slashContainerStyles = [styles, variant === 'inline' && inlineStyles];
+
   return (
-    <div role="menu" aria-orientation="vertical" css={styles}>
+    <div role="menu" aria-orientation="vertical" css={slashContainerStyles}>
       {groupsWithItemsFiltered.map(({ matchingItems, ...group }, i) => {
         return matchingItems.length ? (
           <InlineMenuGroup key={i} {...group}>
             {matchingItems.map(({ command, extraSearchTerms, ...item }) => {
-              const setFocus = focusedCommand === command && !foundFocusedItem;
+              const setFocus =
+                variant === 'block' &&
+                focusedCommand === command &&
+                !foundFocusedItem;
               const focusedItem = (
                 <InlineMenuItem
                   {...item}

@@ -349,7 +349,7 @@ const groups = () => [
 
 type SlashCommandsMenuProps = Pick<
   ComponentProps<typeof InlineMenu>,
-  'onExecute' | 'search'
+  'onExecute' | 'search' | 'variant'
 >;
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
