@@ -16,6 +16,7 @@ export * from './getAboveNodeSafe';
 export * from './getCodeLineSource';
 export * from './getNodeEntrySafe';
 export * from './getNotebook';
+export * from './getNotebookTitle';
 export * from './getPointSafe';
 export * from './getRangeSafe';
 export * from './getResultErrorMessage';
