@@ -123,7 +123,16 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           </div>
           <div css={sidebarEllipsisStyles}></div>
         </div>
-        <div css={sidebarPaddingStyles}>
+        <div
+          css={[
+            sidebarPaddingStyles,
+            {
+              'div[role="menu"]': {
+                padding: 0,
+              },
+            },
+          ]}
+        >
           {tab === 'variable' ? variable : tab === 'block' ? block : <></>}
         </div>
       </div>
