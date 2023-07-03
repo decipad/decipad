@@ -1,5 +1,6 @@
 import { TableHeaderElement, useTEditorRef } from '@decipad/editor-types';
 import { setNodes } from '@udecode/plate';
+import { nanoid } from 'nanoid';
 import { useCallback } from 'react';
 import { Path } from 'slate';
 
@@ -19,6 +20,7 @@ export function useCreateCategory(
           definedCategories: [
             ...(element.definedCategories ?? []),
             {
+              categoryId: nanoid(),
               categoryName: newCategoryName,
               type: 'string',
               categoryItems: [],

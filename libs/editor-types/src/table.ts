@@ -99,6 +99,7 @@ export interface TableHeaderElement extends BaseElement {
 
   // TableHeaderElements can define categories
   definedCategories?: Array<{
+    categoryId: string;
     categoryName: string;
     type: 'string' | 'number';
     categoryItems: Array<{
