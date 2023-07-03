@@ -92,7 +92,7 @@ let overrides: Flags = {
 
 // Unlike overrides flag switcher will have higher priority
 const flagDefaults: Flags = {
-  WORKSPACE_PREMIUM_FEATURES: true,
+  WORKSPACE_PREMIUM_FEATURES: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
