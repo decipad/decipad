@@ -23,6 +23,9 @@ export type ColumnMenuDropdown = {
   id: string;
   value: string;
   type: 'string' | 'number';
+
+  // Is this dropdown defined in the local element?
+  isLocal?: boolean;
 };
 
 /**
@@ -97,7 +100,11 @@ export interface TableHeaderElement extends BaseElement {
   // TableHeaderElements can define categories
   definedCategories?: Array<{
     categoryName: string;
-    categoryItems: Array<{ id: string; value: string }>;
+    type: 'string' | 'number';
+    categoryItems: Array<{
+      id: string;
+      value: string;
+    }>;
   }>;
 }
 

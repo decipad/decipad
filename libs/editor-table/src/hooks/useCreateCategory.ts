@@ -20,6 +20,7 @@ export function useCreateCategory(
             ...(element.definedCategories ?? []),
             {
               categoryName: newCategoryName,
+              type: 'string',
               categoryItems: [],
             },
           ],
