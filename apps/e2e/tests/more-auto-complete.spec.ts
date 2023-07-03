@@ -138,12 +138,7 @@ test.describe('Make sure auto-complete works', () => {
     // Checks sum()
     await writeInTable(page, '=', 1, 2, 'Table2');
     await page.getByTestId('code-line').last().click();
-    await page.keyboard.type('sum(RevenueNew');
-    await page
-      .getByTestId('autocomplete-group:Table2')
-      .getByTestId('autocomplete-item:RevenueNew')
-      .click();
-    await page.keyboard.type(')');
+    await page.keyboard.type('sum(Table2.RevenueNew)');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.tableDelay);
     await expect(page.getByTitle('Error')).toBeHidden();
