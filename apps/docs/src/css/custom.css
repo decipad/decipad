@@ -543,3 +543,7 @@ table tr td:nth-child(2) {
 table th:nth-of-type(3) {
   width: 50%;
 }
+
+pre {
+  font-family: ABCDiatypeMono-Regular;
+}
