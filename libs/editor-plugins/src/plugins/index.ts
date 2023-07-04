@@ -15,6 +15,7 @@ export * from './DndSmartRef';
 export * from './DragOverCursor';
 export * from './Draw';
 export * from './EditorApplyErrorReporter';
+export * from './ElementChange';
 export * from './EventInterception';
 export * from './ExitBreakPlugin';
 export * from './Import';

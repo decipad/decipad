@@ -62,6 +62,7 @@ import {
   createDataMappingPlugin,
   createMigrateStructuredInputs,
   createLiveDataSetPlugin,
+  createElementChangePlugin,
 } from '@decipad/editor-plugins';
 import { createIntegrationPlugin } from '@decipad/editor-integrations';
 import { createTablePlugin } from '@decipad/editor-table';
@@ -246,6 +247,8 @@ export const plugins = ({
       // Migrations
       createMigrateStructuredInputs(),
       createPreventInvalidSelectionPlugin(),
+
+      createElementChangePlugin(),
     ],
     {
       components: components(computer),
