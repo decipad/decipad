@@ -2,7 +2,7 @@ import styled from '@emotion/styled';
 import { ClosableModal } from '../../organisms';
 import { cssVar, p14Bold, p14Regular, p32Medium } from '../../primitives';
 import { Button } from '../../atoms';
-import { DeciBoxes } from '../../icons';
+import { DeciBoxesFilled } from '../../icons';
 
 type EditMembersPaywallProps = {
   closeHref: string;
@@ -21,7 +21,7 @@ export const EditMembersPaywall: React.FC<EditMembersPaywallProps> = ({
           <Paragraph>$15 per seat per month</Paragraph>
         </Section>
 
-        <DeciDecoration children={<DeciBoxes />} />
+        <DeciDecoration children={<DeciBoxesFilled />} />
 
         <FeaturesCard>
           <Section>
