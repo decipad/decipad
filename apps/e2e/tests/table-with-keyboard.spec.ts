@@ -3,7 +3,6 @@ import waitForExpect from 'wait-for-expect';
 import {
   focusOnBody,
   goToPlayground,
-  keyPress,
   waitForEditorToLoad,
 } from '../utils/page/Editor';
 import {
