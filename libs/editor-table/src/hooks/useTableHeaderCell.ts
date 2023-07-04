@@ -76,7 +76,7 @@ export const useTableHeaderCell = (
     columnIndex
   );
 
-  const onCreateCategory = useCreateCategory(path);
+  const onCreateCategory = useCreateCategory(element.id, path);
 
   return useDebounce(
     useMemo(

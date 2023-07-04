@@ -3,7 +3,10 @@ import { setNodes } from '@udecode/plate';
 import { useCallback } from 'react';
 import { Path } from 'slate';
 
-export function useCreateCategory(path: Path | undefined): () => void {
+export function useCreateCategory(
+  elementId: string,
+  path: Path | undefined
+): () => void {
   const editor = useTEditorRef();
 
   const onCreateCategory = useCallback((): void => {
@@ -13,6 +16,7 @@ export function useCreateCategory(path: Path | undefined): () => void {
       {
         definedCategory: {
           type: 'string',
+          originId: elementId,
           categoryItems: [],
         },
       } satisfies Partial<TableHeaderElement>,
@@ -20,7 +24,7 @@ export function useCreateCategory(path: Path | undefined): () => void {
         at: path,
       }
     );
-  }, [editor, path]);
+  }, [editor, path, elementId]);
 
   return onCreateCategory;
 }
