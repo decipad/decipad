@@ -29,9 +29,12 @@ import {
 } from '.';
 import { useTableStore } from '../contexts/tableStore';
 import { DropdownOption } from '../types';
-import { useDropdownConsumer } from './useDropdownConsumer';
+import {
+  UseDropDownConsumerResults,
+  useDropdownConsumer,
+} from './useDropdownConsumer';
 
-interface UseTableCellResult {
+type UseTableCellResult = {
   cellType: CellValueType | undefined;
   selected: boolean;
   focused: boolean;
@@ -45,10 +48,8 @@ interface UseTableCellResult {
   parseErrorMessage: string | undefined;
   showParseError: boolean;
   onChangeValue: (newValue: string | undefined) => void;
-  dropdownResult: Result.Result | undefined;
-  dropdownOptions: DropdownOption[];
   nodeText: string;
-}
+} & UseDropDownConsumerResults;
 
 const debounceParseErrorMs = 500;
 
@@ -126,7 +127,7 @@ export const useTableCell = (
     [editor, element]
   );
 
-  const { dropdownOptions, dropdownResult } = useDropdownConsumer({
+  const { category, dropdownResult } = useDropdownConsumer({
     varName: nodeText,
     cellType,
   });
@@ -147,7 +148,7 @@ export const useTableCell = (
       showParseError,
       onChangeValue,
       dropdownResult,
-      dropdownOptions,
+      category,
       nodeText,
     }),
     [
@@ -155,7 +156,7 @@ export const useTableCell = (
       collapsed,
       disabled,
       dropTarget,
-      dropdownOptions,
+      category,
       dropdownResult,
       editable,
       focused,

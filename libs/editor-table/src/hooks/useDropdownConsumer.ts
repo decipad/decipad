@@ -4,24 +4,22 @@ import {
   useTEditorRef,
   MyElement,
   ELEMENT_TH,
-  ELEMENT_DROPDOWN,
   ELEMENT_VARIABLE_DEF,
+  TableHeaderCategory,
 } from '@decipad/editor-types';
-import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { findNode } from '@udecode/plate';
-import { DropdownOption } from '../types';
 
 interface UseDropDownConsumerProps {
   varName: string;
   cellType: CellValueType | undefined;
 }
 
-interface UseDropDownConsumerResults {
+export interface UseDropDownConsumerResults {
   dropdownResult: Result.Result | undefined;
-  dropdownOptions: DropdownOption[];
+  category: TableHeaderCategory | undefined;
 }
 
 export const useDropdownConsumer = ({
@@ -40,13 +38,11 @@ export const useDropdownConsumer = ({
     )
   );
 
-  const dropdownOptions: DropdownOption[] = useMemo(() => {
-    if (!cellType || cellType.kind !== 'dropdown') return [];
+  const category = useMemo((): TableHeaderCategory | undefined => {
+    if (!cellType || cellType.kind !== 'dropdown') return;
 
     const nodeEntry = findNode(editor, { match: { id: cellType.id } });
-    if (!nodeEntry) {
-      return [];
-    }
+    if (!nodeEntry) return;
 
     const [categoryDefining] = nodeEntry;
     if (!('type' in categoryDefining)) {
@@ -56,30 +52,33 @@ export const useDropdownConsumer = ({
     const node = categoryDefining as MyElement;
 
     if (node.type === ELEMENT_TH) {
-      if (!node.definedCategory) {
-        return [];
-      }
+      if (!node.definedCategory) return;
 
-      return node.definedCategory.categoryItems.map((o) => ({
-        ...o,
-        focused: varName === getExprRef(o.id),
-      }));
+      return {
+        type: node.definedCategory.type,
+        originId: node.id,
+        categoryItems: node.definedCategory.categoryItems.map((o) => ({
+          ...o,
+          focused: varName === getExprRef(o.id),
+        })),
+      };
     }
 
     if (node.type === ELEMENT_VARIABLE_DEF && node.variant === 'dropdown') {
-      return node.children[1].options.map((o) => ({
-        ...o,
-        focused: varName === getExprRef(o.id),
-      }));
+      return {
+        type: node.coerceToType?.kind === 'string' ? 'string' : 'number',
+        originId: node.id,
+        categoryItems: node.children[1].options,
+      };
     }
-    return [];
+    return undefined;
   }, [editor, cellType, varName]);
 
   return useMemo(
     () => ({
       dropdownResult: materializedDropdownResult,
-      dropdownOptions,
+      category,
     }),
-    [dropdownOptions, materializedDropdownResult]
+    [materializedDropdownResult, category]
   );
 };

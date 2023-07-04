@@ -33,7 +33,7 @@ export const TableCell: PlateComponent = ({
     collapsed,
     showParseError,
     parseErrorMessage,
-    dropdownOptions,
+    category,
     dropdownResult,
   } = useTableCell(element);
 
@@ -80,7 +80,7 @@ export const TableCell: PlateComponent = ({
       parseError={showParseError ? parseErrorMessage : undefined}
       dropDirection={sanitizeColumnDropDirection(dropDirection)}
       dropdownOptions={{
-        dropdownOptions,
+        category,
         dropdownResult,
       }}
       element={element}

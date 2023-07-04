@@ -87,6 +87,12 @@ export interface TableRowElement extends BaseElement {
   children: TableCellElement[];
 }
 
+export interface TableHeaderCategory {
+  type: 'string' | 'number';
+  originId: string;
+  categoryItems: Array<{ id: string; value: string }>;
+}
+
 export interface TableHeaderElement extends BaseElement {
   type: typeof ELEMENT_TH;
   cellType: TableCellType;
@@ -95,13 +101,7 @@ export interface TableHeaderElement extends BaseElement {
   children: [Text];
 
   // TableHeaderElements can define a category
-  definedCategory?: {
-    type: 'string' | 'number';
-    categoryItems: Array<{
-      id: string;
-      value: string;
-    }>;
-  };
+  definedCategory?: TableHeaderCategory;
 }
 
 export interface TableHeaderRowElement extends BaseElement {

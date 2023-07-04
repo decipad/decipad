@@ -1,10 +1,15 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { getExprRef, Result } from '@decipad/computer';
-import { CellValueType, TableCellElement } from '@decipad/editor-types';
+import {
+  CellValueType,
+  TableCellElement,
+  TableHeaderCategory,
+} from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
+import { FC, ReactNode, useMemo, useState } from 'react';
 import { Caret } from '../../icons';
 import { CodeResult, DropdownMenu } from '../../organisms';
+import { SelectItems } from '../../atoms';
 
 const dropdownPill = css({
   display: 'flex',
@@ -17,7 +22,9 @@ export interface DropdownEditorProps {
   type?: CellValueType;
   parentType?: 'table' | 'input';
   onChangeValue: (value: string | undefined) => void;
-  dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
+  /* The category this editor will use */
+  category?: TableHeaderCategory;
+  /* Currently selected result from category */
   dropdownResult?: Result.Result;
   element?: TableCellElement;
 }
@@ -26,24 +33,30 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
   dropdownResult,
-  dropdownOptions,
+  category,
   element,
 }) => {
   const [open, setOpen] = useState(false);
+
+  const dropdownGroups = useMemo(
+    () =>
+      category?.categoryItems.map(
+        (i): SelectItems => ({
+          item: i.value,
+        })
+      ),
+    [category?.categoryItems]
+  );
+
   return (
     <div contentEditable={false} aria-roledescription="dropdown-editor">
       <DropdownMenu
         open={open}
         isReadOnly={true}
         setOpen={setOpen}
-        groups={
-          dropdownOptions?.map((v) => ({
-            item: v.value,
-            focused: v.focused,
-          })) || []
-        }
+        groups={dropdownGroups || []}
         onExecute={(i) => {
-          const id = dropdownOptions?.find((v) => v.value === i.item);
+          const id = category?.categoryItems.find((v) => v.value === i.item);
           if (!id) return;
           onChangeValue(getExprRef(id.id));
           setOpen(false);

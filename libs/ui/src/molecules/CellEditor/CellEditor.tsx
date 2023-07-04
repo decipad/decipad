@@ -12,7 +12,7 @@ import React, {
 } from 'react';
 import { BooleanEditor } from './BooleanEditor';
 import { DateEditor } from './DateEditor';
-import { DropdownEditor } from './DropdownEditor';
+import { DropdownEditor, DropdownEditorProps } from './DropdownEditor';
 
 interface SpecificEditorProps {
   open: boolean;
@@ -32,7 +32,10 @@ const editorComponents: Record<string, FC<SpecificEditorProps>> = {
   dropdown: DropdownEditor,
 };
 
-interface CellEditorProps {
+type CellEditorProps = Pick<
+  DropdownEditorProps,
+  'category' | 'dropdownResult'
+> & {
   focused?: boolean;
   isEditable?: boolean;
   children: ReactNode;
@@ -43,10 +46,8 @@ interface CellEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
-  dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
-  dropdownResult?: Result.Result;
   element?: TableCellElement;
-}
+};
 
 export const CellEditor: FC<CellEditorProps> = ({
   focused = false,
@@ -56,7 +57,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   unit,
   onChangeValue: _onChangeValue,
   children,
-  dropdownOptions,
+  category,
   dropdownResult,
   parentType = 'input',
   element,
@@ -148,7 +149,7 @@ export const CellEditor: FC<CellEditorProps> = ({
         unit={unit}
         onChangeValue={onChangeValue}
         parentType={parentType}
-        dropdownOptions={dropdownOptions}
+        category={category}
         dropdownResult={dropdownResult}
         element={element}
       >
