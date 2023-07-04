@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define Variables
 
 Naming your data with variables can greatly improve the readability of notebooks by adding a layer of abstraction.

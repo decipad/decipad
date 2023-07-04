@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Create Functions
 
 A function is a block of reusable Decipad language used to perform a set of operations.

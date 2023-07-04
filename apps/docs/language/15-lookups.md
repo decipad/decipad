@@ -1,6 +1,9 @@
-# Create Lookups
+---
+pagination_next: null
+pagination_prev: null
+---
 
-[https://app.decipad.com/n/Cashflow-positive-for-the-month-%3A4tOWuPdwbNCGThNP9VwqE](https://app.decipad.com/n/Cashflow-positive-for-the-month-%3A4tOWuPdwbNCGThNP9VwqE)
+# Lookups
 
 ## Cashflow positive for the month
 

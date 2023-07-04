@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define Columns
 
 Columns help us organize two-dimensional data.

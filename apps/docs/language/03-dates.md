@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define a Date
 
 In Decipad, time values are represented with a specific granularity, such as a year, month, day, or a specific time.

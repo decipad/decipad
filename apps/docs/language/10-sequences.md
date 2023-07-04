@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define a Sequence
 
 In Decipad, a sequence is a list of values separated by a step.

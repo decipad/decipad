@@ -2,6 +2,8 @@
 sidebar_class_name: hide-from-sidebar
 docId: language
 slug: 'overview'
+pagination_next: null
+pagination_prev: null
 ---
 
 import {

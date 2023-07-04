@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define a Code Table
 
 A table is a set of values indexed by name. You can define a table in the UI and in the language.

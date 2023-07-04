@@ -1,3 +1,8 @@
+---
+pagination_next: null
+pagination_prev: null
+---
+
 # Define a Range
 
 A range represents a sequence of numbers or values between two endpoints. In Decipad, you can work with ranges in various ways.
