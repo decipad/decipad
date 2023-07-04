@@ -8,21 +8,83 @@ pagination_prev: null
 
 # Trigonometric Functions
 
-### Trigonometric Functions
-
-:::tip Syntax
-
-`sin(Angle)` / `asin(Angle)`: Computes the sine and inverse sine of an angle. <br/>
-`cos(Angle)` / `acos(Angle)`: Computes the cosine and inverse cosine of an angle. <br/>
-`tan(Angle)` / `atan(Angle)`: Computes the tangent and inverse tangent of an angle.<br/>
-
-:::
-
 Trigonometric functions can be used to calculate distances or angles.
 
-:::note Examples
 
-`sin(2 rad)` <br/>
-`sin(45 degrees)`
+## sin() / asin()
 
-:::
+**Syntax:**
+
+`sin(angle)` <br/>
+`asin(distance)`
+
+Computes the sine and inverse sine of an angle.
+
+### Examples
+
+```deci live
+sin(pi / 2)
+==> 1
+```
+
+```deci live
+sin(45 degrees)
+==> 0.7071067811865516
+```
+
+```deci live
+asin(1/2) in degrees
+==> 29.999999999999655°
+```
+
+## cos() / acos()
+
+**Syntax:**
+
+`cos(angle)` <br/>
+`acos(distance)`
+
+Computes the cosine and inverse cosine of an angle.
+
+### Examples
+
+```deci live
+cos(pi / 2)
+==> 0
+```
+
+```deci live
+cos(45 degrees)
+==> 0.7071067811865516
+```
+
+```deci live
+acos(1/2) in degrees
+==> 59.999999999998124°
+```
+
+## tan() / atan()
+
+**Syntax:**
+
+`tan(angle)` <br/>
+`atan(distance)`
+
+ Computes the tangent and inverse tangent of an angle.
+
+ ### Examples
+
+ ```deci live
+tan(pi)
+==> 0
+```
+
+```deci live
+tan(45 degrees)
+==> 1
+```
+
+```deci live
+atan(0)
+==> 0 rad
+```

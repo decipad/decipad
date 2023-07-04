@@ -46,6 +46,7 @@ img {
     var(--ifm-font-family-monospace) !important;
   color: rgb(221, 149, 149);
   background-color: white;
+  white-space: initial;
 }
 
 .playgroundFooter {
@@ -63,4 +64,9 @@ img {
   align-items: center;
   width: 100%;
   padding: 10px 5px 0px 5px;
+}
+
+.playgroundContainer table{
+  border: 0px;
+  --deci-borderTable: #eee;
 }

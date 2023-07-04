@@ -8,18 +8,15 @@ pagination_prev: null
 
 # Natural Logarithm
 
-### Natural Logarithm
-
-:::tip Syntax
+**Syntax:**
 
 `ln(Number)`
 
-:::
-
 Calculates the natural logarithm of a given number.
 
-:::note Examples
+### Examples
 
-`ln(1)`
-
-:::
+```deci live
+ln(1)
+==> 0
+```

@@ -8,18 +8,17 @@ pagination_prev: null
 
 # Remove Number Units
 
-### Remove Number Units
-
-:::tip Syntax
+**Syntax**:
 
 `stripunit(Number)`
 
-:::
-
 Retrieves the units of a given number.
 
-:::note Examples
+### Examples
 
 `getunit(10$)` will return `$`.
 
-:::
+```deci live
+getunit($10)
+==> $1
+```

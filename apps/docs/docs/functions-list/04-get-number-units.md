@@ -8,18 +8,17 @@ pagination_prev: null
 
 # Get Number Units
 
-### Get Number Units
-
-:::tip Syntax
+**Syntax:**
 
 `getunit(Number)`
 
-:::
-
 Removes the units from a number, allowing you to work with the numbers alone.
 
-:::note Examples
+### Examples
 
-`stripunit(5$ per mug)` will return `5`.
+On this example, when you remove the units from `$20 per meal` you get `20`.
 
-:::
+```deci live
+stripunit($20 per meal)
+==> 20
+```

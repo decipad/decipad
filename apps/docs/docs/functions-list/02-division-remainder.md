@@ -6,21 +6,23 @@ pagination_next: null
 pagination_prev: null
 ---
 
+
 # Division Remainder
 
-### Division Remainder
-
-:::tip Syntax
+**Syntax:**
 
 `[Number] mod [Number]`
 
-:::
+Calculates the remainder from a division.
 
-Calculates the remainder when one number is divided by another.
+### Examples
 
-:::note Examples
+```deci live
+7 mod 3
+==> 1
+```
 
-`7 mod 3` = `1` <br/>
-`10 mod 2` = `2`
-
-:::
+```deci live
+10 mod 2
+==> 0
+```

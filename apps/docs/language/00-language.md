@@ -4,7 +4,7 @@ docId: language
 slug: 'overview'
 ---
 
-# Decipad Language
+# Developer Docs
 
 import {
 newNotebookBadge,
@@ -59,7 +59,7 @@ Card,
               />
             </GridContainer>
 
-## Operations
+## Modeling Patterns
 
 <GridContainer>
               <Card

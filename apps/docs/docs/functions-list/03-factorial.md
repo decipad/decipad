@@ -8,18 +8,17 @@ pagination_prev: null
 
 # Factorial
 
-### Factorial
-
-:::tip Syntax
+**Syntax:**
 
 `factorial(Number)`
 
-:::
-
 Computes factorials, which are commonly used in probability calculations.
 
-:::note Examples
+### Examples
 
-`factorial(3)`
+On this example, `factorial(3)` gives you the factorial of 3 which is 6:
 
-:::
+```deci live
+factorial(3)
+==> 6
+```
