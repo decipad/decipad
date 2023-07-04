@@ -39,12 +39,14 @@ interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
   readonly topbar?: ReactNode;
+  readonly sidebar?: ReactNode;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebookIcon,
   notebook,
+  sidebar,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
@@ -71,6 +73,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         {notebookIcon}
         {notebook}
+        {sidebar}
       </main>
       {topbar && <header css={layoutHeaderContainerStyles}>{topbar}</header>}
     </article>

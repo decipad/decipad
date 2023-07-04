@@ -1,37 +1,44 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { AutocompleteName } from '@decipad/computer';
-import { useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import {
+  useComputer,
+  useDeciEditorContextProvider,
+} from '@decipad/react-contexts';
 import {
   SlashCommandsMenu,
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { ErrorBoundary } from '@sentry/react';
 import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
 import { selectCatalogNames } from './selectCatalogNames';
 import { toVar } from './toVar';
+import { CatalogItems } from './types';
 
 const catalogDebounceTimeMs = 1_000;
 
 export function EditorSidebar() {
-  const editor = useTEditorRef();
-  const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
+  const editor = useDeciEditorContextProvider();
+  const onDragStart = useMemo(
+    () => editor && onDragStartSmartRef(editor),
+    [editor]
+  );
   const onDragEnd = useOnDragEnd();
 
   const computer = useComputer();
 
   const clientEvent = useContext(ClientEventsContext);
 
-  const catalog = useMemo(() => catalogItems(editor), [editor]);
+  const catalog = useMemo(() => editor && catalogItems(editor), [editor]);
   const items = computer.getNamesDefined$.useWithSelectorDebounced(
     catalogDebounceTimeMs,
     useCallback(
       (_items: AutocompleteName[]) => {
-        return catalog(selectCatalogNames(_items).map(toVar));
+        return catalog ? catalog(selectCatalogNames(_items).map(toVar)) : [];
       },
       [catalog]
     )
@@ -39,9 +46,9 @@ export function EditorSidebar() {
 
   const myOnExec = useCallback(
     (command: string) => {
-      const elementPath = editor.selection?.anchor.path || [
-        editor.children.length - 1,
-      ];
+      const elementPath =
+        editor &&
+        (editor.selection?.anchor.path || [editor.children.length - 1]);
 
       if (elementPath) {
         execute({
@@ -63,32 +70,34 @@ export function EditorSidebar() {
   );
 
   const [search, setSearch] = useState('');
-  const [filteredItems, setFilteredItems] = useState([]);
+  const [filteredItems, setFilteredItems] = useState<CatalogItems>([]);
 
   useEffect(() => {
     // Filter the items array based on the filter value
     const filtered = items.filter((item) =>
-      item.name.toLowerCase().includes(search)
+      item.name.toLowerCase().includes(search.toLowerCase())
     );
     setFilteredItems(filtered);
   }, [items, search]);
 
   return (
-    <UIEditorSidebar
-      items={filteredItems}
-      search={search}
-      setSearch={setSearch}
-    >
-      <UINumberCatalog
+    <ErrorBoundary fallback={<></>}>
+      <UIEditorSidebar
         items={filteredItems}
-        onDragStart={onDragStart}
-        onDragEnd={onDragEnd}
-      />
-      <SlashCommandsMenu
-        variant="inline"
-        onExecute={myOnExec}
         search={search}
-      />
-    </UIEditorSidebar>
+        setSearch={setSearch}
+      >
+        <UINumberCatalog
+          items={filteredItems}
+          onDragStart={onDragStart}
+          onDragEnd={onDragEnd}
+        />
+        <SlashCommandsMenu
+          variant="inline"
+          onExecute={myOnExec}
+          search={search}
+        />
+      </UIEditorSidebar>
+    </ErrorBoundary>
   );
 }

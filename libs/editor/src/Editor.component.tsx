@@ -1,7 +1,6 @@
 import { UploadFile } from '@decipad/editor-attachments';
 import {
   BlockLengthSynchronizationProvider,
-  EditorSidebar,
   TeleportEditor,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
@@ -41,7 +40,6 @@ export interface EditorProps {
 const InsidePlate = ({
   containerRef,
   children,
-  readOnly,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
 }) => {
@@ -51,11 +49,6 @@ const InsidePlate = ({
   // upload / fetch data
   return (
     <>
-      {readOnly ? null : (
-        <ErrorBoundary fallback={<></>}>
-          <EditorSidebar />
-        </ErrorBoundary>
-      )}
       <Tooltip />
       <ErrorBoundary fallback={<></>}>
         <CursorOverlay containerRef={containerRef} />

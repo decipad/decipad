@@ -28,6 +28,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
   initialState,
   onEditor,
   onDocsync,
+  onComputer,
   useExternalDataSources,
 }) => {
   // User warning
@@ -97,6 +98,12 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     secret,
     session,
   ]);
+
+  useEffect(() => {
+    if (computer) {
+      onComputer(computer);
+    }
+  }, [computer, onComputer]);
 
   const location = useLocation();
 

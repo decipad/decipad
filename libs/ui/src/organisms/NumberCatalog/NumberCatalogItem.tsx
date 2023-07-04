@@ -21,7 +21,7 @@ import { CodeResult } from '../CodeResult/CodeResult';
 interface NumberProps {
   name: string;
   blockId: string;
-  onDragStart: SmartRefDragCallback;
+  onDragStart?: SmartRefDragCallback;
   onDragEnd?: (e: React.DragEvent) => void;
 }
 
@@ -66,12 +66,15 @@ export const NumberCatalogItem = ({
     <div>
       <div
         draggable
-        onDragStart={onDragStart({
-          blockId,
-          asText,
-          computer,
-          result: result.result,
-        })}
+        onDragStart={
+          onDragStart &&
+          onDragStart({
+            blockId,
+            asText,
+            computer,
+            result: result.result,
+          })
+        }
         onDragEnd={onDragEnd}
         css={numberCatalogListItemStyles(darkTheme)}
       >
