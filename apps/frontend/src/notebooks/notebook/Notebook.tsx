@@ -1,4 +1,6 @@
+import { Computer } from '@decipad/computer';
 import { DocSyncEditor } from '@decipad/docsync';
+import { EditorSidebar } from '@decipad/editor-components';
 import { MyEditor } from '@decipad/editor-types';
 import {
   useGetWorkspacesIDsQuery,
@@ -21,15 +23,14 @@ import {
   NotebookPage,
   TopbarPlaceholder,
 } from '@decipad/ui';
-import { EditorSidebar } from '@decipad/editor-components';
-import { Computer } from '@decipad/computer';
+import { SelectedTab } from 'libs/ui/src/organisms/EditorSidebar/types';
 import { FC, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Subject } from 'rxjs';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
+import Topbar from './Topbar';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
 import { useExternalDataSources } from './hooks/useExternalDataSources';
 import { useNotebookStateAndActions } from './hooks/useNotebookStateAndActions';
-import Topbar from './Topbar';
 
 const loadEditorIcon = () =>
   import(/* webpackChunkName: "notebook-editor-icon" */ './EditorIcon');
@@ -44,6 +45,12 @@ loadEditorIcon().then(loadEditor);
 const Notebook: FC = () => {
   const [editor, setEditor] = useState<MyEditor | undefined>();
   const [docsync, setDocsync] = useState<DocSyncEditor | undefined>();
+  const [sidebarTab, setSidebarTab] = useState<SelectedTab>('block');
+  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const toggleSidebar = useCallback(() => {
+    setSidebarOpen(!sidebarOpen);
+  }, [setSidebarOpen, sidebarOpen]);
+
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const {
@@ -145,6 +152,7 @@ const Notebook: FC = () => {
             suspenseFallback={<LoadingLogo />}
           >
             <NotebookPage
+              sidebarOpen={sidebarOpen}
               notebook={
                 <Frame
                   Heading="h1"
@@ -170,7 +178,16 @@ const Notebook: FC = () => {
                   />
                 </Frame>
               }
-              sidebar={isReadOnly ? null : <EditorSidebar />}
+              sidebar={
+                isReadOnly ? null : (
+                  <EditorSidebar
+                    sidebarTab={sidebarTab}
+                    setSidebarTab={setSidebarTab}
+                    sidebarOpen={sidebarOpen}
+                    setSidebarOpen={setSidebarOpen}
+                  />
+                )
+              }
               notebookIcon={
                 <Frame
                   Heading="h1"
@@ -205,6 +222,7 @@ const Notebook: FC = () => {
                     inviteEditorByEmail={inviteEditorByEmail}
                     removeEditorById={removeEditorById}
                     changeEditorAccess={changeEditorAccess}
+                    toggleSidebar={toggleSidebar}
                   />
                 </Frame>
               }

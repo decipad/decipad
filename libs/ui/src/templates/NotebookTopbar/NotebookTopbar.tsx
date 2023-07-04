@@ -6,14 +6,21 @@ import { noop } from '@decipad/utils';
 import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
-import { ComponentProps, FC, useCallback, useContext } from 'react';
+import {
+  ComponentProps,
+  FC,
+  MouseEventHandler,
+  useCallback,
+  useContext,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
-import { Cards, Deci, LeftArrowShort } from '../../icons';
+import { Cards, Deci, LeftArrowShort, SidebarOpen } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
+import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
@@ -101,6 +108,7 @@ export type NotebookTopbarProps = Pick<
     onInvite?: (email: string, permission: PermissionType) => Promise<void>;
     onChange?: (userId: string, permission: PermissionType) => Promise<void>;
     hasLocalChanges?: BehaviorSubject<boolean>;
+    toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
   };
 
 export const NotebookTopbar = ({
@@ -115,6 +123,8 @@ export const NotebookTopbar = ({
   isSharedNotebook,
   workspaceAccess,
   hasLocalChanges: hasLocalChanges$,
+  toggleSidebar,
+
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
@@ -236,6 +246,14 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
+        <button
+          css={css(closeButtonStyles, {
+            cursor: 'pointer',
+          })}
+          onClick={toggleSidebar}
+        >
+          <SidebarOpen />
+        </button>
         <NotebookAvatars
           allowInvitation={allowInvitation}
           isWriter={isWriter}

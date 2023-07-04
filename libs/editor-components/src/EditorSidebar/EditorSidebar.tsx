@@ -10,8 +10,15 @@ import {
   EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ErrorBoundary } from '@sentry/react';
+import {
+  ComponentProps,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { execute } from '../utils/slashCommands';
 import { useOnDragEnd } from '../utils/useDnd';
 import { catalogItems } from './catalogItems';
@@ -21,7 +28,12 @@ import { CatalogItems } from './types';
 
 const catalogDebounceTimeMs = 1_000;
 
-export function EditorSidebar() {
+type EditorSidebarControls = Pick<
+  ComponentProps<typeof UIEditorSidebar>,
+  'sidebarTab' | 'setSidebarTab' | 'sidebarOpen' | 'setSidebarOpen'
+>;
+
+export function EditorSidebar(props: EditorSidebarControls) {
   const editor = useDeciEditorContextProvider();
   const onDragStart = useMemo(
     () => editor && onDragStartSmartRef(editor),
@@ -83,6 +95,7 @@ export function EditorSidebar() {
   return (
     <ErrorBoundary fallback={<></>}>
       <UIEditorSidebar
+        {...props}
         items={filteredItems}
         search={search}
         setSearch={setSearch}

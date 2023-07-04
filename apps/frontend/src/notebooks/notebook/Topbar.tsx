@@ -1,15 +1,15 @@
+import { useWorkspaceMembers } from '@decipad/graphql-client';
 import { NotebookTopbar } from '@decipad/ui';
 import { noop } from '@decipad/utils';
-import { useWorkspaceMembers } from '@decipad/graphql-client';
-import { ComponentProps, FC } from 'react';
-import { BehaviorSubject } from 'rxjs';
 import { PermissionType } from 'libs/ui/src/types';
 import { useSession } from 'next-auth/react';
+import { ComponentProps, FC } from 'react';
+import { BehaviorSubject } from 'rxjs';
 import { Notebook } from './hooks/useNotebookStateAndActions';
 
 type TopbarProps = Pick<
   ComponentProps<typeof NotebookTopbar>,
-  'userWorkspaces'
+  'userWorkspaces' | 'toggleSidebar'
 > & {
   readonly notebook: Notebook;
   readonly hasLocalChanges: BehaviorSubject<boolean> | undefined;
@@ -43,6 +43,7 @@ const Topbar: FC<TopbarProps> = ({
   inviteEditorByEmail = () => Promise.resolve(),
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
+  toggleSidebar,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
@@ -85,6 +86,7 @@ const Topbar: FC<TopbarProps> = ({
       onInvite={inviteEditorByEmail}
       onRemove={removeEditorById}
       onChange={changeEditorAccess}
+      toggleSidebar={toggleSidebar}
     />
   );
 };

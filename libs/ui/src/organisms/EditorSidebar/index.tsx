@@ -1,102 +1,52 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { Children, FC, useCallback, useState } from 'react';
-import { InputField, SegmentButtons } from '../../atoms';
-import { Formula, Plus, Search } from '../../icons';
+import { Children, FC } from 'react';
+import { InputField } from '../../atoms';
+import { Search } from '../../icons';
 import {
   sidebarColumnStyles,
   sidebarEllipsisStyles,
   sidebarPaddingStyles,
   sidebarSearchBoxStyles,
   sidebarSearchIconStyles,
-  sidebarSegmentButtonsStyles,
   sidebarTitleContainerStyles,
   sidebarTitleCountStyles,
   sidebarTitleFontStyles,
-  sidebarToggleStyles,
   sidebarWrapperStyles,
 } from './styles';
-import { EditorSidebarProps, SelectedTab } from './types';
+import { EditorSidebarProps } from './types';
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
   items,
   children,
   search,
   setSearch,
+  sidebarTab,
+  sidebarOpen,
 }) => {
-  const [open, setOpen] = useState(true);
-  const toggleOpen = useCallback(() => {
-    setOpen(!open);
-  }, [open]);
-  const [tab, setTab] = useState<SelectedTab>('block');
   const [variable, block] = Children.toArray(children);
 
-  const onClickFor = useCallback(
-    (forTab: SelectedTab) => {
-      if (!open) {
-        toggleOpen();
-        setTab(forTab);
-      } else if (tab === forTab) {
-        toggleOpen();
-      } else {
-        setTab(forTab);
-      }
-    },
-    [open, tab, toggleOpen]
-  );
-
   return (
-    <aside css={sidebarColumnStyles}>
-      <div css={sidebarSegmentButtonsStyles(open)}>
-        <SegmentButtons
-          lastBorder={false}
-          side={'left'}
-          buttons={[
-            {
-              children: (
-                <div css={sidebarToggleStyles}>
-                  <Plus />
-                </div>
-              ),
-              tooltip: 'Add new block',
-              testId: 'blocks',
-              visible: true,
-              disabled: false,
-              selected: open && tab === 'block',
-              onClick: () => onClickFor('block'),
-            },
-            {
-              children: (
-                <div css={sidebarToggleStyles}>
-                  <Formula />
-                </div>
-              ),
-              tooltip: 'Re-use formulas & numbers',
-              testId: 'variables',
-              visible: true,
-              disabled: false,
-              selected: open && tab === 'variable',
-              onClick: () => onClickFor('variable'),
-            },
-          ]}
-        />
-      </div>
-
+    <div css={sidebarColumnStyles}>
       <div
         css={[
           sidebarWrapperStyles,
-          !open
+          !sidebarOpen
             ? {
                 width: 0,
                 padding: 0,
               }
-            : { transition: 'width 300ms ease-in-out' },
+            : {},
+          // : { transition: 'width 300ms ease-in-out' },
         ]}
       >
         <div css={sidebarPaddingStyles}>
           <div css={sidebarTitleContainerStyles}>
-            <span css={sidebarTitleFontStyles}>{tab}</span>
+            <span css={sidebarTitleFontStyles}>{sidebarTab}</span>
             <span
-              css={[sidebarTitleCountStyles, tab === 'block' && { opacity: 0 }]}
+              css={[
+                sidebarTitleCountStyles,
+                sidebarTab === 'block' && { opacity: 0 },
+              ]}
             >
               {items.length}
             </span>
@@ -115,7 +65,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               }}
               small
               placeholder={
-                tab === 'variable'
+                sidebarTab === 'variable'
                   ? 'Search for variables...'
                   : 'Search for blocks...'
               }
@@ -133,9 +83,15 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             },
           ]}
         >
-          {tab === 'variable' ? variable : tab === 'block' ? block : <></>}
+          {sidebarTab === 'variable' ? (
+            variable
+          ) : sidebarTab === 'block' ? (
+            block
+          ) : (
+            <></>
+          )}
         </div>
       </div>
-    </aside>
+    </div>
   );
 };

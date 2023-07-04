@@ -3,17 +3,15 @@ import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { regularBorder } from '../Table/Table';
 
 export const sidebarWrapperStyles = css({
+  borderTopLeftRadius: 16,
   overflowX: 'hidden',
   overflowY: 'scroll',
   width: 300,
-  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
-  borderLeft: regularBorder,
-  position: 'fixed',
+  //  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
   height: '100vh',
   top: 66,
   right: 0,
   alignItems: 'center',
-  zIndex: 2,
   padding: 14,
   backgroundColor: cssVar('backgroundColor'),
 });
@@ -57,43 +55,13 @@ export const sidebarEllipsisStyles = css`
   align-items: center;
 `;
 
-export const sidebarToggleStyles = css({
-  width: 34,
-  height: 34,
-  cursor: 'pointer',
-  display: 'grid',
-  borderRadius: 4,
-  ':hover': {
-    backgroundColor: cssVar('strongHighlightColor'),
-  },
-});
-
-export const sidebarSegmentButtonsStyles = (open: boolean) =>
-  css({
-    position: 'fixed',
-    zIndex: 3,
-    top: 90,
-    right: open ? 312 : 12,
-    transition: 'right 300ms ease-in-out',
-    div: {
-      backgroundColor: cssVar('backgroundColor'),
-      flexDirection: 'column',
-      gap: 4,
-      padding: 2,
-    },
-
-    svg: {
-      width: '20px !important',
-      height: '20px !important',
-    },
-  });
-
 export const sidebarColumnStyles = css`
   display: flex;
-  padding: 14px 14px 0px 14px;
-  flex-direction: column;
-  align-items: center;
+  padding: 0px 0px 0px 14px;
+  flex-direction: row;
+  align-items: flex-start;
   gap: 20px;
+  border-top-
 `;
 
 export const sidebarSearchBoxStyles = css({
