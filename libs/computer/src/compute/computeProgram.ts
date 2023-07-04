@@ -38,7 +38,6 @@ const computeStatement = async (
 
   const block = getBlockFromProgram(program, blockId);
   if (block && cachedResult) {
-    console.log(`has cached result for ${blockId}`);
     if (block?.inferredType) {
       return [getDefined(cachedResult.result), cachedResult.value];
     } else {
