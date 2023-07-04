@@ -1,24 +1,21 @@
 ---
-sidebar_position: 550
 hide_table_of_contents: true
 sidebar_class_name: hide-from-sidebar
 pagination_next: null
 pagination_prev: null
 ---
 
-# Forecast Growth
+# Compound Rate
 
 **Syntax**:
 
-`grow(Initial, Rate, Table.Column)`
+`compoundrate(Rate, Number of Periods)`
 
-Calculates the compound growth of an initial value across your rows.
+
+Calculates the compound rate over a specified number of periods based on a constant rate.
 
 ### Examples
 
 ```deci live
-Investment = {
-  Years = [date(2020)..date(2023)]
-  Growth = grow($10k, 5%, Investment.Years)
-}
+compoundrate(5%, 36 months)
 ```

@@ -18,5 +18,4 @@ Calculates the future value of an investment considering the total number of per
 
 ```deci live
 futurevalue(5%, 36 months, $50k)
-==>
 ```
