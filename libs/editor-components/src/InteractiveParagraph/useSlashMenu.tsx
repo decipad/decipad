@@ -2,12 +2,8 @@ import { useNodePath, useSelection } from '@decipad/editor-hooks';
 import { ParagraphElement, useTEditorRef } from '@decipad/editor-types';
 import { useWindowListener } from '@decipad/react-utils';
 import { dequal } from '@decipad/utils';
-import {
-  getEndPoint,
-  getNodeString,
-  isCollapsed,
-  setSelection,
-} from '@udecode/plate';
+import { getEndPoint, getNodeString, isCollapsed } from '@udecode/plate';
+import { setSelection } from '@decipad/editor-utils';
 import { RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { BaseRange, Location, Path, Range } from 'slate';
 import { useFocused, useSelected } from 'slate-react';

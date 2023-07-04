@@ -359,6 +359,9 @@ type SlashCommandsMenuProps = Pick<
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
   // It's a function because feature flags can change for each test.
-  const menuGroups = useMemo(() => groups(props.variant !== 'inline'), []);
+  const menuGroups = useMemo(
+    () => groups(props.variant !== 'inline'),
+    [props.variant]
+  );
   return <InlineMenu {...props} groups={menuGroups} />;
 };

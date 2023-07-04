@@ -4,7 +4,12 @@ import {
   EditorSidebar,
   TeleportEditor,
 } from '@decipad/editor-components';
-import { MyValue } from '@decipad/editor-types';
+import type { MyValue } from '@decipad/editor-types';
+import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
+import { ReactEditor } from 'slate-react';
+import { Subject } from 'rxjs';
+import { createPlateEditor, Plate } from '@udecode/plate';
+import { EditorLayout, LoadingFilter } from '@decipad/ui';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -12,13 +17,8 @@ import {
   useComputer,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { EditorLayout, LoadingFilter } from '@decipad/ui';
-import { Plate, createPlateEditor } from '@udecode/plate';
-import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { Subject } from 'rxjs';
-import { ReactEditor } from 'slate-react';
+import { plugins } from '@decipad/editor-config';
 import { Tooltip } from './components';
-import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
@@ -33,7 +33,7 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const editorPlugins = useMemo(
     () =>
-      configuration.plugins({
+      plugins({
         computer,
         readOnly: false,
         events,
