@@ -4,8 +4,8 @@ import { useTEditorRef } from '@decipad/editor-types';
 import { onDragStartSmartRef } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import {
-  EditorSidebar,
   SlashCommandsMenu,
+  EditorSidebar as UIEditorSidebar,
   NumberCatalog as UINumberCatalog,
 } from '@decipad/ui';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
@@ -17,7 +17,7 @@ import { toVar } from './toVar';
 
 const catalogDebounceTimeMs = 1_000;
 
-export function NumberCatalog() {
+export function EditorSidebar() {
   const editor = useTEditorRef();
   const onDragStart = useMemo(() => onDragStartSmartRef(editor), [editor]);
   const onDragEnd = useOnDragEnd();
@@ -74,7 +74,11 @@ export function NumberCatalog() {
   }, [items, search]);
 
   return (
-    <EditorSidebar items={filteredItems} search={search} setSearch={setSearch}>
+    <UIEditorSidebar
+      items={filteredItems}
+      search={search}
+      setSearch={setSearch}
+    >
       <UINumberCatalog
         items={filteredItems}
         onDragStart={onDragStart}
@@ -85,6 +89,6 @@ export function NumberCatalog() {
         onExecute={myOnExec}
         search={search}
       />
-    </EditorSidebar>
+    </UIEditorSidebar>
   );
 }

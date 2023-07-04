@@ -3,6 +3,8 @@ import { cssVar, p12Medium, p14Medium } from '../../primitives';
 import { regularBorder } from '../Table/Table';
 
 export const sidebarWrapperStyles = css({
+  overflowX: 'hidden',
+  overflowY: 'scroll',
   width: 300,
   transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
   borderLeft: regularBorder,

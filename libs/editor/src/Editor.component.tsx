@@ -1,7 +1,7 @@
 import { UploadFile } from '@decipad/editor-attachments';
 import {
   BlockLengthSynchronizationProvider,
-  NumberCatalog,
+  EditorSidebar,
   TeleportEditor,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
@@ -60,7 +60,7 @@ const InsidePlate = ({
       </ErrorBoundary>
       {readOnly ? null : (
         <ErrorBoundary fallback={<></>}>
-          <NumberCatalog />
+          <EditorSidebar />
         </ErrorBoundary>
       )}
       <ErrorBoundary fallback={<></>}>
