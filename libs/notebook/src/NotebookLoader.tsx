@@ -94,6 +94,7 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     session,
   ]);
 
+  // notebook initialization: client-side rendering
   useEffect(init, [init]);
 
   // notebook initialization: SSR
@@ -101,9 +102,6 @@ export const NotebookLoader: FC<NotebookLoaderProps> = ({
     // we need this for SSR
     init();
   }
-
-  // notebook initialization: client-side rendering
-  useEffect(init, [init]);
 
   const location = useLocation();
 
