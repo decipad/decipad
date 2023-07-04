@@ -85,7 +85,7 @@ test.describe('Adding tables with keyboard (and more)', () => {
 
   test('can change column type to a formula', async () => {
     await openColTypeMenu(page, 2);
-    await page.getByRole('menuitem').getByText('Formula').click();
+    await page.getByText('Formula').nth(2).click();
 
     const codeBlock = await page.waitForSelector('section:has-text("=")');
 

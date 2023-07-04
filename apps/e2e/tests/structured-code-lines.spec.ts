@@ -31,7 +31,7 @@ test.describe('Calculation Blocks v2', () => {
 
   test('Calculates 1 + 1', async () => {
     await createCodeLineV2Below(page, 'Name', '1 + 1');
-    await page.getByTestId('number-result:2').waitFor();
+    await page.getByTestId('number-result:2').first().waitFor();
     expect(await page.getByTestId('codeline-varname').textContent()).toContain(
       'Name'
     );
@@ -97,7 +97,7 @@ test.describe('Calculation Blocks v2', () => {
 
     await expect(page.getByTestId('smart-ref')).toHaveText(generatedVarName);
 
-    await page.getByTestId('number-result:102').waitFor();
+    await page.getByTestId('number-result:102').first().waitFor();
   });
 
   test('lets you delete smartrefs', async () => {
@@ -118,7 +118,7 @@ test.describe('Calculation Blocks v2', () => {
 
     await createCodeLineV2Below(page, 'DropMe', '2');
 
-    await page.getByTestId('number-result:560').waitFor();
+    await page.getByTestId('number-result:560').first().waitFor();
 
     const original = page.getByRole('textbox').getByTestId('number-result:560');
 
@@ -133,7 +133,7 @@ test.describe('Calculation Blocks v2', () => {
     ).toBe(1);
 
     // Drag into a paragraph -> creates a magic number
-    await original.dragTo(page.getByTestId('paragraph-wrapper').nth(1));
+    await original.dragTo(page.getByTestId('paragraph-wrapper').last());
 
     await expect(
       page.getByTestId('paragraph-wrapper').getByTestId('number-result:560')
