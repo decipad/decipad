@@ -15,9 +15,8 @@ const layoutAppContainerStyles = css({
 const layoutEditorAndSidebarContainerStyles = css({
   order: 2,
 
-  paddingBottom: '200px',
-
   width: '100%',
+  height: '100vh',
   display: 'flex',
   justifyContent: 'flex-end',
   backgroundColor: cssVar('highlightColor'),
@@ -37,9 +36,11 @@ const layoutHeaderContainerStyles = css({
 });
 
 const layoutNotebookContainerStyles = css({
+  paddingBottom: '200px',
+
+  margin: '0 24px',
   paddingTop: 64,
-  minWidth: 760,
-  maxWidth: 1066,
+  width: '100%',
   overflowY: 'auto',
   borderRadius: 16,
   backgroundColor: cssVar('backgroundColor'),
@@ -85,18 +86,23 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   return (
     <div css={layoutAppContainerStyles}>
-      <main
-        css={[
-          layoutEditorAndSidebarContainerStyles,
-          !sidebarOpen && { paddingRight: 300 },
-        ]}
-        ref={scrollToRef}
-      >
+      <main css={[layoutEditorAndSidebarContainerStyles]} ref={scrollToRef}>
         <article css={layoutNotebookContainerStyles}>
           {notebookIcon}
           {notebook}
         </article>
-        {sidebar && <aside>{sidebar}</aside>}
+        {sidebar && (
+          <aside
+            css={css({
+              minWidth: 300,
+              display: 'flex',
+              justifyContent: 'flex-end',
+              overflowY: 'auto',
+            })}
+          >
+            {sidebar}
+          </aside>
+        )}
       </main>
       {topbar && <header css={layoutHeaderContainerStyles}>{topbar}</header>}
     </div>

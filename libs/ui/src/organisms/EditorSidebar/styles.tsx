@@ -7,8 +7,8 @@ export const sidebarWrapperStyles = css({
   overflowX: 'hidden',
   overflowY: 'scroll',
   width: 300,
-  //  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
-  height: '100vh',
+  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
+  height: '100%',
   top: 66,
   right: 0,
   alignItems: 'center',
@@ -57,11 +57,9 @@ export const sidebarEllipsisStyles = css`
 
 export const sidebarColumnStyles = css`
   display: flex;
-  padding: 0px 0px 0px 14px;
   flex-direction: row;
   align-items: flex-start;
   gap: 20px;
-  border-top-
 `;
 
 export const sidebarSearchBoxStyles = css({

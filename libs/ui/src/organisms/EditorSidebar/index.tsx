@@ -35,8 +35,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 width: 0,
                 padding: 0,
               }
-            : {},
-          // : { transition: 'width 300ms ease-in-out' },
+            : { transition: 'width 300ms ease-in-out' },
         ]}
       >
         <div css={sidebarPaddingStyles}>
@@ -80,6 +79,9 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
               'div[role="menu"]': {
                 padding: 0,
               },
+            },
+            {
+              paddingBottom: 100,
             },
           ]}
         >
