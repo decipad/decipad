@@ -1,5 +1,4 @@
 ---
-sidebar_position: 550
 hide_table_of_contents: true
 sidebar_class_name: hide-from-sidebar
 pagination_next: null
@@ -8,36 +7,42 @@ pagination_prev: null
 
 # Count Rows
 
-### Count Rows
-
-:::tip Syntax
+**Syntax**:
 
 `count(Table.Column)`
 
-:::
+Counts the number of rows in a column. You can also use the alternative syntax: `len()`
 
-Counts the number of rows in a column.
+### Examples
 
-:::note Examples
+```deci live
+Errands = ["make bread", "walk dog", "do homework"]
 
-`count(Sales.Entries)`
+count(Errands)
+==> 3
+```
 
-:::
 
 <br />
 
 ### Count Rows that Meet a Condition
 
-:::tip Syntax
+**Syntax**:
 
 `countif(Table.Column, Condition)`
 
-:::
-
 Counts the number of rows on a column that satisfy the specified condition.
 
-:::note Examples
+### Examples
 
-`countif(Flights.Passengers > 100)`
+```deci live
+Flights = {
+  Number = ["TP123", "BA456", "EJ789"]
+  PassengerCount = [100, 150, 200]
+}
 
-:::
+
+countif(Flights.PassengerCount > 100)
+==> 2
+```
+

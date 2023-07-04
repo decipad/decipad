@@ -6,20 +6,30 @@ pagination_next: null
 pagination_prev: null
 ---
 
-# Average
+# Column Average
 
-## average() / mean() / avg()
+**Syntax**:
+`average(Table.Column)`
 
-This formula gives you the mean of a list of numbers:
+Calculate the average of a column. You can also use alternative syntaxes for improved readability: `avg()` and `mean()`.
+
+### Examples
 
 ```deci live
 average([1, 2, 3, 4])
 ==> 2.5
 ```
 
-## averageif() / meanif() / avgif()
+# Column Average that Meet a Condition
 
-This formula gives you the mean of a list of numbers that respect a certain condition:
+**Syntax**:
+
+`averageif(Table.Column, Table Column Condition)`
+
+
+Calculate average of a column of numbers that meet your specified condition. You can also use alternative syntaxes for improved readability: `avgif()` and `meanif()`.
+
+### Examples
 
 ```deci live
 Table = {
@@ -30,36 +40,3 @@ Table = {
 averageif(Table.A, Table.B < 6)
 ==> 1.5
 ```
-
-### Column Average
-
-:::tip Syntax
-`average(Table.Column)`
-
-:::
-
-Calculate the average of a column. You can also use alternative syntaxes for improved readability: `avg()` and `mean()`.
-
-:::note Examples
-
-`average(Sales.Prices)`
-
-:::
-
-<br />
-
-### Column Average that Meet a Condition
-
-:::tip Syntax
-
-`averageif(Table.Column, Table Column Condition)`
-
-:::
-
-Calculate average of a column of numbers that meet your specified condition. You can also use alternative syntaxes for improved readability: `avgif()` and `meanif()`.
-
-:::note Examples
-
-`average(Sales.Prices, Sales.Discount > 10) `
-
-:::
