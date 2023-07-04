@@ -158,7 +158,7 @@ const buildSSRLambdas = async (watch) => {
 (async () => {
   await installLambdaDependencies();
   await buildTraditionalLambdas();
-  // if (!process.env.NO_SSR) {
-  //   await buildSSRLambdas();
-  // }
+  if (!process.env.NO_SSR) {
+    await buildSSRLambdas();
+  }
 })();
