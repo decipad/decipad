@@ -1,49 +1,44 @@
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
-import { regularBorder } from '../../organisms/Table/Table';
-import { cssVar, mobileQuery, smallScreenQuery } from '../../primitives';
-import { editorLayout } from '../../styles';
+import { cssVar, smallScreenQuery } from '../../primitives';
 
-const styles = css({
-  display: 'grid',
-  gridTemplateColumns: '100%',
-  alignContent: 'start',
+const layoutAppContainerStyles = css({
+  width: '100%',
+  height: '100vh',
 
-  [mobileQuery]: {
-    padding: '0 24px',
-  },
+  overflow: 'hidden',
+  display: 'flex',
+  flexDirection: 'column',
 });
 
-const notebookStyles = css({
+const layoutEditorAndSidebarContainerStyles = css({
   order: 2,
 
   paddingTop: '72px',
   paddingBottom: '200px',
 
-  display: 'grid',
-  gridTemplateColumns: `minmax(100%, ${editorLayout.wideBlockWidth}px)`,
-  justifyContent: 'center',
+  width: '100%',
+  height: '100%',
+  display: 'flex',
+
   [smallScreenQuery]: {
-    paddingTop: '24px',
+    paddingTop: 24,
+    paddingBottom: 65,
   },
 });
 
-const headerStyles = css({
-  zIndex: 2,
+const layoutHeaderContainerStyles = css({
+  width: '100%',
+  height: 120,
+  position: 'sticky',
   padding: '0 32px',
-  borderBottom: regularBorder,
-  position: 'fixed',
-  width: '100vw',
-  backgroundColor: cssVar('backgroundColor'),
-  [smallScreenQuery]: {
-    margin: '0 -24px',
-  },
+  backgroundColor: cssVar('highlightColor'),
 });
 
 interface NotebookPageProps {
-  readonly topbar?: ReactNode;
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
+  readonly topbar?: ReactNode;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
@@ -72,12 +67,12 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   return (
-    <article css={styles}>
-      <main css={notebookStyles} ref={scrollToRef}>
+    <article css={layoutAppContainerStyles}>
+      <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         {notebookIcon}
         {notebook}
       </main>
-      {topbar && <header css={headerStyles}>{topbar}</header>}
+      {topbar && <header css={layoutHeaderContainerStyles}>{topbar}</header>}
     </article>
   );
 };

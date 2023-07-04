@@ -45,7 +45,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
   );
 
   return (
-    <div css={sidebarColumnStyles}>
+    <aside css={sidebarColumnStyles}>
       <div css={sidebarSegmentButtonsStyles(open)}>
         <SegmentButtons
           lastBorder={false}
@@ -136,6 +136,6 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
           {tab === 'variable' ? variable : tab === 'block' ? block : <></>}
         </div>
       </div>
-    </div>
+    </aside>
   );
 };

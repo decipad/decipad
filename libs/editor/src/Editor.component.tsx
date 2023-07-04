@@ -51,6 +51,11 @@ const InsidePlate = ({
   // upload / fetch data
   return (
     <>
+      {readOnly ? null : (
+        <ErrorBoundary fallback={<></>}>
+          <EditorSidebar />
+        </ErrorBoundary>
+      )}
       <Tooltip />
       <ErrorBoundary fallback={<></>}>
         <CursorOverlay containerRef={containerRef} />
@@ -58,11 +63,6 @@ const InsidePlate = ({
       <ErrorBoundary fallback={<></>}>
         <RemoteAvatarOverlay containerRef={containerRef} />
       </ErrorBoundary>
-      {readOnly ? null : (
-        <ErrorBoundary fallback={<></>}>
-          <EditorSidebar />
-        </ErrorBoundary>
-      )}
       <ErrorBoundary fallback={<></>}>
         <DndPreview />
       </ErrorBoundary>
