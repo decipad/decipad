@@ -1,4 +1,7 @@
+/* eslint-disable import/no-extraneous-dependencies */
+/* eslint-disable no-underscore-dangle */
 // eslint-disable-next-line import/no-extraneous-dependencies
+import './globalPolyfills';
 import Boom from '@hapi/boom';
 import { handle } from './handle';
 // eslint-disable-next-line import/no-extraneous-dependencies
@@ -7,6 +10,9 @@ import { Handler } from './types';
 import { baseUrlFromReq } from './utils/baseUrlFromReq';
 import { loadManifest } from './utils/loadManifest';
 import { sessionFromReq } from './utils/sessionFromReq';
+
+type GlobalWithSSR = typeof global & { __DECI_IS_SSR__?: boolean };
+(global as GlobalWithSSR).__DECI_IS_SSR__ = true;
 
 export const handler: Handler = handle(async (req) => {
   const notebookId = (req.pathParameters ?? {}).notebookid;

@@ -1,10 +1,8 @@
 /* eslint-disable no-underscore-dangle */
-type WindowWithSSR = typeof window & {
+type GlobalWithSSR = typeof global & {
   __DECI_IS_SSR__?: boolean;
 };
 
 export const isServerSideRendering = (): boolean => {
-  return !!(
-    !('window' in global) || (global.window as WindowWithSSR).__DECI_IS_SSR__
-  );
+  return !!(global as GlobalWithSSR).__DECI_IS_SSR__;
 };

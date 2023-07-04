@@ -31,11 +31,7 @@ ReactDOM.createPortal = (() => {
   );
 }) as unknown as typeof ReactDOM.createPortal;
 
-type WindowWithSSR = typeof window & { __DECI_IS_SSR__?: boolean };
-
 export const renderApp = (dependencies: RenderDependencies) => {
-  (global.window as WindowWithSSR).__DECI_IS_SSR__ = true;
-
   const { extractCriticalToChunks, constructStyleTagsFromChunks } =
     createEmotionServer(dependencies.emotionCache);
 
