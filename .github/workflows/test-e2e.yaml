@@ -65,7 +65,7 @@ jobs:
           name: playwright-report
           path: /home/runner/actions-runner/_work/decipad/decipad/playwright-report
           retention-days: 7
-  
+
   finalize_percy:
     timeout-minutes: 60
     runs-on: buildjet-4vcpu-ubuntu-2204
@@ -89,6 +89,8 @@ jobs:
         run: yarn install --ignore-engines
 
       - name: Finalizing percy
+        env:
+          PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
         run: npx percy build:finalize
     needs: build
 
