@@ -52,9 +52,10 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
     <div contentEditable={false} aria-roledescription="dropdown-editor">
       <DropdownMenu
         open={open}
-        isReadOnly={true}
+        isReadOnly={false}
         setOpen={setOpen}
         groups={dropdownGroups || []}
+        isEditingAllowed={true}
         onExecute={(i) => {
           const id = category?.categoryItems.find((v) => v.value === i.item);
           if (!id) return;

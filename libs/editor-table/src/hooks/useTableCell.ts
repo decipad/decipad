@@ -1,11 +1,14 @@
 import { Result } from '@decipad/computer';
 import {
   CellValueType,
+  MyElement,
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
+  ELEMENT_TH,
 } from '@decipad/editor-types';
 import {
+  useNodePath,
   useSelection,
   useTableColumnFormulaResultForCell,
 } from '@decipad/editor-hooks';
@@ -13,7 +16,7 @@ import { useComputer } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
 import {
   TElement,
-  findNodePath,
+  findNode,
   getNodeString,
   insertText,
   isCollapsed,
@@ -28,7 +31,6 @@ import {
   useIsColumnSelected,
 } from '.';
 import { useTableStore } from '../contexts/tableStore';
-import { DropdownOption } from '../types';
 import {
   UseDropDownConsumerResults,
   useDropdownConsumer,
@@ -61,7 +63,22 @@ export const useTableCell = (
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
+  const path = useNodePath(element);
   const [, dropTarget] = useDropColumn(editor, element!);
+
+  const headerElement = useMemo((): TableHeaderElement | undefined => {
+    if (!path) return;
+    const tableHeaderPath = [...path];
+    // Table header are the 1st child, hence we need to modify the path.
+    tableHeaderPath[1] = 1;
+    const findNodeRes = findNode<MyElement>(editor, { at: path });
+    if (!findNodeRes) return;
+
+    const [tableHeader] = findNodeRes;
+    if (tableHeader.type !== ELEMENT_TH) return;
+
+    return tableHeader as TableHeaderElement;
+  }, [editor, path]);
 
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
@@ -71,16 +88,14 @@ export const useTableCell = (
   const isColumnSelected = useIsColumnSelected(element);
   const isSeriesColumn = useMemo(() => cellType?.kind === 'series', [cellType]);
   const editable = useMemo(() => {
-    const path = findNodePath(editor, element);
     if (path && path[path.length - 2] !== 2 && isSeriesColumn) {
       // first data row
       return false;
     }
     return true;
-  }, [editor, element, isSeriesColumn]);
+  }, [isSeriesColumn, path]);
 
   const disabled = useMemo(() => {
-    const path = findNodePath(editor, element);
     return (
       (isSeriesColumn &&
         path &&
@@ -88,7 +103,7 @@ export const useTableCell = (
         isColumnSelected) ??
       false
     );
-  }, [editor, element, isColumnSelected, isSeriesColumn]);
+  }, [isColumnSelected, isSeriesColumn, path]);
 
   const computer = useComputer();
   // Displaying the unit on an empty cell creates a visual glitch
@@ -119,17 +134,18 @@ export const useTableCell = (
 
   const onChangeValue = useCallback(
     (newValue: string | undefined) => {
-      const path = findNodePath(editor, element);
       if (path && newValue) {
         insertText(editor, newValue, { at: path });
       }
     },
-    [editor, element]
+    [editor, path]
   );
 
-  const { category, dropdownResult } = useDropdownConsumer({
+  const { category, dropdownResult, onAddOption } = useDropdownConsumer({
     varName: nodeText,
     cellType,
+    path,
+    headerElement,
   });
 
   return useMemo(
@@ -147,26 +163,28 @@ export const useTableCell = (
       parseErrorMessage,
       showParseError,
       onChangeValue,
+      onAddOption,
       dropdownResult,
       category,
       nodeText,
     }),
     [
       cellType,
-      collapsed,
-      disabled,
-      dropTarget,
-      category,
-      dropdownResult,
-      editable,
-      focused,
-      formulaResult,
-      onChangeValue,
-      parseErrorMessage,
       selected,
+      focused,
+      collapsed,
+      editable,
+      disabled,
       selectedCells,
-      showParseError,
+      dropTarget,
+      formulaResult,
       unit,
+      parseErrorMessage,
+      showParseError,
+      onChangeValue,
+      onAddOption,
+      dropdownResult,
+      category,
       nodeText,
     ]
   );

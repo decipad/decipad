@@ -6,24 +6,32 @@ import {
   ELEMENT_TH,
   ELEMENT_VARIABLE_DEF,
   TableHeaderCategory,
+  TableHeaderElement,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { useMemo } from 'react';
+import { useCallback, useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { findNode } from '@udecode/plate';
+import { findNode, setNodes } from '@udecode/plate';
+import { Path } from 'slate';
+import { nanoid } from 'nanoid';
 
 interface UseDropDownConsumerProps {
   varName: string;
+  headerElement: TableHeaderElement | undefined;
+  path: Path | undefined;
   cellType: CellValueType | undefined;
 }
 
 export interface UseDropDownConsumerResults {
   dropdownResult: Result.Result | undefined;
   category: TableHeaderCategory | undefined;
+  onAddOption: (optionValue: string) => void;
 }
 
 export const useDropdownConsumer = ({
   varName,
+  headerElement,
+  path,
   cellType,
 }: UseDropDownConsumerProps): UseDropDownConsumerResults => {
   const computer = useComputer();
@@ -74,11 +82,37 @@ export const useDropdownConsumer = ({
     return undefined;
   }, [editor, cellType, varName]);
 
+  const onAddOption = useCallback<UseDropDownConsumerResults['onAddOption']>(
+    (optionValue) => {
+      if (!headerElement) return;
+      if (!path) return;
+      console.log('Am here');
+
+      path[1] = 1;
+
+      setNodes(editor, {
+        definedCategory: {
+          originId: headerElement.id,
+          type: 'string',
+          categoryItems: [
+            ...(headerElement.definedCategory?.categoryItems ?? []),
+            {
+              id: nanoid(),
+              value: optionValue,
+            },
+          ],
+        },
+      } satisfies Partial<TableHeaderElement>);
+    },
+    [editor, headerElement, path]
+  );
+
   return useMemo(
     () => ({
       dropdownResult: materializedDropdownResult,
       category,
+      onAddOption,
     }),
-    [materializedDropdownResult, category]
+    [materializedDropdownResult, category, onAddOption]
   );
 };
