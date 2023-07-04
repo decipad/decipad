@@ -86,23 +86,27 @@ export const useDropdownConsumer = ({
     (optionValue) => {
       if (!headerElement) return;
       if (!path) return;
-      console.log('Am here');
 
-      path[1] = 1;
+      const headerPath = [...path];
+      headerPath[1] = 1;
 
-      setNodes(editor, {
-        definedCategory: {
-          originId: headerElement.id,
-          type: 'string',
-          categoryItems: [
-            ...(headerElement.definedCategory?.categoryItems ?? []),
-            {
-              id: nanoid(),
-              value: optionValue,
-            },
-          ],
-        },
-      } satisfies Partial<TableHeaderElement>);
+      setNodes(
+        editor,
+        {
+          definedCategory: {
+            originId: headerElement.id,
+            type: 'string',
+            categoryItems: [
+              ...(headerElement.definedCategory?.categoryItems ?? []),
+              {
+                id: nanoid(),
+                value: optionValue,
+              },
+            ],
+          },
+        } satisfies Partial<TableHeaderElement>,
+        { at: headerPath }
+      );
     },
     [editor, headerElement, path]
   );

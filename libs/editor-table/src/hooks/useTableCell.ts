@@ -66,19 +66,11 @@ export const useTableCell = (
   const path = useNodePath(element);
   const [, dropTarget] = useDropColumn(editor, element!);
 
-  const headerElement = useMemo((): TableHeaderElement | undefined => {
-    if (!path) return;
-    const tableHeaderPath = [...path];
-    // Table header are the 1st child, hence we need to modify the path.
-    tableHeaderPath[1] = 1;
-    const findNodeRes = findNode<MyElement>(editor, { at: path });
-    if (!findNodeRes) return;
-
-    const [tableHeader] = findNodeRes;
-    if (tableHeader.type !== ELEMENT_TH) return;
-
-    return tableHeader as TableHeaderElement;
-  }, [editor, path]);
+  const headerElement = path
+    ? (editor.children[path[0]].children[1].children[
+        path[2]
+      ] as TableHeaderElement)
+    : undefined;
 
   const formulaResult = useTableColumnFormulaResultForCell(element);
 

@@ -35,6 +35,7 @@ export const TableCell: PlateComponent = ({
     parseErrorMessage,
     category,
     dropdownResult,
+    onAddOption,
   } = useTableCell(element);
 
   const editor = useTEditorRef();
@@ -82,6 +83,7 @@ export const TableCell: PlateComponent = ({
       dropdownOptions={{
         category,
         dropdownResult,
+        onAddOption,
       }}
       element={element}
     >

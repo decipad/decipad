@@ -112,7 +112,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   firstChildren?: ReactNode;
   dropdownOptions?: Pick<
     ComponentProps<typeof CellEditor>,
-    'category' | 'dropdownResult'
+    'category' | 'dropdownResult' | 'onAddOption'
   >;
   element?: TableCellElement;
 }

@@ -5,11 +5,13 @@ import {
   Program,
   AST,
   statementToIdentifiedBlock,
+  getExprRef,
 } from '@decipad/computer';
 import { assertElementType } from '@decipad/editor-utils';
 import { weakMapMemoizeInteractiveElementOutput } from '../../utils/weakMapMemoizeInteractiveElementOutput';
 import { InteractiveLanguageElement } from '../../types';
 import { headerToColumn } from './headerToColumn';
+import { parseElementAsVariableAssignment } from '../../utils/parseElementAsVariableAssignment';
 
 export const Table: InteractiveLanguageElement = {
   type: ELEMENT_TABLE,
@@ -64,12 +66,24 @@ export const Table: InteractiveLanguageElement = {
         }
       }
 
+      const headerCategoryProgram: Program[] = [];
       for (const c of headerRow.children) {
-        if (c.definedCategories && c.definedCategories.length > 0) {
+        if (c.definedCategory) {
+          for (const item of c.definedCategory.categoryItems) {
+            headerCategoryProgram.push(
+              parseElementAsVariableAssignment(
+                item.id,
+                getExprRef(item.id),
+                item.value,
+                true, // is Artificial
+                c.id // When this column is deleted, we clean up.
+              )
+            );
+          }
         }
       }
 
-      return [tableItself, ...columnAssigns];
+      return [tableItself, ...columnAssigns, ...headerCategoryProgram.flat()];
     }
   ),
 };

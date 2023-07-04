@@ -26,12 +26,14 @@ export interface DropdownEditorProps {
   category?: TableHeaderCategory;
   /* Currently selected result from category */
   dropdownResult?: Result.Result;
+  onAddOption?: (newOption: string) => void;
   element?: TableCellElement;
 }
 
 export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
+  onAddOption,
   dropdownResult,
   category,
   element,
@@ -56,6 +58,7 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
         setOpen={setOpen}
         groups={dropdownGroups || []}
         isEditingAllowed={true}
+        addOption={onAddOption}
         onExecute={(i) => {
           const id = category?.categoryItems.find((v) => v.value === i.item);
           if (!id) return;

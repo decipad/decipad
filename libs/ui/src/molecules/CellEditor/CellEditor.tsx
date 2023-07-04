@@ -34,7 +34,7 @@ const editorComponents: Record<string, FC<SpecificEditorProps>> = {
 
 type CellEditorProps = Pick<
   DropdownEditorProps,
-  'category' | 'dropdownResult'
+  'category' | 'dropdownResult' | 'onAddOption'
 > & {
   focused?: boolean;
   isEditable?: boolean;
@@ -56,6 +56,7 @@ export const CellEditor: FC<CellEditorProps> = ({
   type,
   unit,
   onChangeValue: _onChangeValue,
+  onAddOption,
   children,
   category,
   dropdownResult,
@@ -148,6 +149,7 @@ export const CellEditor: FC<CellEditorProps> = ({
         value={value}
         unit={unit}
         onChangeValue={onChangeValue}
+        onAddOption={onAddOption}
         parentType={parentType}
         category={category}
         dropdownResult={dropdownResult}
