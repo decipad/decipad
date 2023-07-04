@@ -111,6 +111,8 @@ export function docSyncEditor<E extends MyEditor>(
       events.removeListener('destroyed', cb);
     },
     destroy() {
+      // eslint-disable-next-line no-console
+      console.debug('docsync destroy', editor.id);
       events.emit('destroyed');
       events.removeAllListeners();
       doc.destroy();
