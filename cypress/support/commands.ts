@@ -36,7 +36,7 @@
 //   }
 // }
 
-import { serializeAllDatabases, deserializeAllDatabases } from './commands/idb';
+import { deserializeAllDatabases, serializeAllDatabases } from './idb';
 
 declare global {
   namespace Cypress {
@@ -49,6 +49,9 @@ declare global {
 
       snapshotLocalStorage(): Chainable<void>;
       restoreLocalStorage(): Chainable<void>;
+
+      goOffline(): Chainable<void>;
+      goOnline(): Chainable<void>;
     }
   }
 }
@@ -98,17 +101,27 @@ Cypress.Commands.add('snapshotIndexedDB', () => {
 
   cy.window()
     .then((win) => serializeAllDatabases(win, { databases }))
-    .then((data: any) => {
-      console.log('data', data);
-      // write data to fixtures
-      cy.writeFile('cypress/fixtures/indexedDB.json', data);
+    .then((data) => {
+      cy.writeFile('cypress/fixtures/indexedDB_2.json', data);
     });
+
+  // cy.window()
+  //   .then((win) => serializeAllDatabases(win, { databases }))
+  //   .then((data: any) => {
+  //     console.log('data', data);
+  //     // write data to fixtures
+  //     cy.writeFile('cypress/fixtures/indexedDB.json', data);
+  //   });
 });
 
 Cypress.Commands.add('restoreIndexedDB', () => {
-  cy.readFile('cypress/fixtures/indexedDB.json').then((data) => {
-    cy.window().then((win) => deserializeAllDatabases(win, data));
-  });
+  // cy.readFile('cypress/fixtures/indexedDB.json').then((data) => {
+  //   cy.window().then((win) => deserializeAllDatabases(win, data));
+  // });
+
+  cy.readFile('cypress/fixtures/indexedDB_2.json').then((data) =>
+    cy.window().then((win) => deserializeAllDatabases(win, data))
+  );
 });
 
 Cypress.Commands.add('snapshotLocalStorage', () => {
@@ -127,6 +140,42 @@ Cypress.Commands.add('restoreLocalStorage', () => {
       'next-auth.session-token',
       cookies['next-auth.session-token'].value
     );
+  });
+});
+
+Cypress.Commands.add('goOffline', () => {
+  cy.log('goOffline');
+
+  Cypress.automation('remote:debugger:protocol', {
+    command: 'Network.enable',
+  }).then(() => {
+    return Cypress.automation('remote:debugger:protocol', {
+      command: 'Network.emulateNetworkConditions',
+      params: {
+        offline: true,
+        latency: -1,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+      },
+    });
+  });
+});
+
+Cypress.Commands.add('goOnline', () => {
+  cy.log('goOnline');
+
+  Cypress.automation('remote:debugger:protocol', {
+    command: 'Network.enable',
+  }).then(() => {
+    return Cypress.automation('remote:debugger:protocol', {
+      command: 'Network.emulateNetworkConditions',
+      params: {
+        offline: false,
+        latency: -1,
+        downloadThroughput: -1,
+        uploadThroughput: -1,
+      },
+    });
   });
 });
 

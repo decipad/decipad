@@ -1,11 +1,11 @@
 {
   "next-auth.session-token": {
     "name": "next-auth.session-token",
-    "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..KA-Opv10ibIGs6Mo._n30aphl9BiCaw8l3oUBF9SPRjSC-40PB6YoBUartfRElThVySt3Td3P_OyHynrK58zM1DY1kqAx1DpMzriJWf1L_vU_4y4FCIMhj9yazXE2OBgUPfral8L9OPn_IBTWr5swNhY_kuWth9_QRHpqwPiANfcakg.9TDhgDY_S-y5jVlMhEti-g",
+    "value": "eyJhbGciOiJkaXIiLCJlbmMiOiJBMjU2R0NNIn0..aAKNgJB9O2g_-952.79Sa2Z7-P1msqJHjgbZYpbKl4Ric6MFQYgA28CQn12KTnlpjfQaCBHiEIKPzJl4QDQbZkWJNGgzical-hcNs5E9mvRUiSl-wlNVfZrshL0Cvqtol_ppEfgF-cbi2Px44A1z99URybWyWz3bDpBbz2-XRgNdfGQ.yWtGjGnzLB3-kDc-AlagvQ",
     "path": "/",
     "secure": false,
     "httpOnly": true,
-    "expiry": 1690644182.157807,
+    "expiry": 1691067343.273017,
     "domain": "localhost",
     "sameSite": "lax"
   }
