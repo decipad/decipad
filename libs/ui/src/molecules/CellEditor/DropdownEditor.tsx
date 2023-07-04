@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { getExprRef, Result } from '@decipad/computer';
-import { AnyElement, CellValueType } from '@decipad/editor-types';
+import { CellValueType, TableCellElement } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { Caret } from '../../icons';
@@ -19,7 +19,7 @@ export interface DropdownEditorProps {
   onChangeValue: (value: string | undefined) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
-  element?: AnyElement;
+  element?: TableCellElement;
 }
 
 export const DropdownEditor: FC<DropdownEditorProps> = ({

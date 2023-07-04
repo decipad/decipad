@@ -3,6 +3,7 @@ import {
   AnyElement,
   CellValueType,
   PlateComponentAttributes,
+  TableCellElement,
 } from '@decipad/editor-types';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -113,7 +114,7 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
     ComponentProps<typeof CellEditor>,
     'dropdownOptions' | 'dropdownResult'
   >;
-  element?: AnyElement;
+  element?: TableCellElement;
 }
 
 export const TableData = forwardRef(

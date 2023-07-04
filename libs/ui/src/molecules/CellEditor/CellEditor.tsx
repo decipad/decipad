@@ -1,4 +1,4 @@
-import { AnyElement, CellValueType } from '@decipad/editor-types';
+import { CellValueType, TableCellElement } from '@decipad/editor-types';
 import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
 import React, {
@@ -23,7 +23,7 @@ interface SpecificEditorProps {
   onChangeValue: (
     value: string | undefined // only booleans for now
   ) => void;
-  element?: AnyElement;
+  element?: TableCellElement;
 }
 
 const editorComponents: Record<string, FC<SpecificEditorProps>> = {
@@ -45,7 +45,7 @@ interface CellEditorProps {
   ) => void;
   dropdownOptions?: Array<{ id: string; value: string; focused?: boolean }>;
   dropdownResult?: Result.Result;
-  element?: AnyElement;
+  element?: TableCellElement;
 }
 
 export const CellEditor: FC<CellEditorProps> = ({

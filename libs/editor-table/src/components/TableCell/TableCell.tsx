@@ -1,11 +1,10 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import {
   ELEMENT_TD,
-  ELEMENT_TH,
   PlateComponent,
   useTEditorRef,
 } from '@decipad/editor-types';
-import { isElementOfType } from '@decipad/editor-utils';
+import { assertElementType } from '@decipad/editor-utils';
 import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
 import { useColumnDropDirection } from '../../hooks';
 import { useTableCell } from '../../hooks/useTableCell';
@@ -17,14 +16,7 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
-  if (
-    !isElementOfType(element, ELEMENT_TH) &&
-    !isElementOfType(element, ELEMENT_TD)
-  ) {
-    throw new Error(
-      `TableCell is meant to render table cells, not ${element?.type}`
-    );
-  }
+  assertElementType(element, ELEMENT_TD);
 
   const {
     formulaResult,
