@@ -4,8 +4,6 @@ docId: language
 slug: 'overview'
 ---
 
-# Developer Docs
-
 import {
 newNotebookBadge,
 GridContainer,
@@ -13,6 +11,10 @@ Card,
 } from '@site/src/components/GalleryCards';
 
 
+
+# Developer Docs
+
+The Decipad Language powers all calculations on any notebook. Here, you can explore examples and strategies to fully utilize its capabilities.
 
 ## Data Types
 
