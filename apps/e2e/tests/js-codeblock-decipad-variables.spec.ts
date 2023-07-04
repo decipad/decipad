@@ -1,5 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { keyPress, setUp } from '../utils/page/Editor';
+import { setUp } from '../utils/page/Editor';
 import { createWorkspace, getClearText, Timeouts } from '../utils/src';
 
 test.describe('More JS codeblock checks', () => {
@@ -9,7 +9,7 @@ test.describe('More JS codeblock checks', () => {
   let context: BrowserContext;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
+    context = page.context();
 
     await setUp(
       { page, context },
