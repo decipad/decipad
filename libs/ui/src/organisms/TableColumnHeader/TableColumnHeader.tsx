@@ -40,6 +40,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       | 'onChangeColumnType'
       | 'parseUnit'
       | 'isFirst'
+      | 'isCategoryDefined'
       | 'dropdownNames'
       | 'onCreateCategory'
     > & {
@@ -59,6 +60,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   onRemoveColumn,
   onAddColLeft,
   onAddColRight,
+  onCreateCategory,
   parseUnit,
   isFirst,
   type = getStringType(),
@@ -67,8 +69,8 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   children,
   dropdownNames = [],
   isLiveResult = false,
+  isCategoryDefined = false,
   error,
-  onCreateCategory,
   ...props
 }) => {
   const [isMenuOpen, setMenuOpen] = useState(false);
@@ -98,8 +100,9 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             onChangeColumnType={onChangeColumnType}
             parseUnit={parseUnit}
             isFirst={isFirst}
-            type={type}
+            isCategoryDefined={isCategoryDefined}
             isForImportedColumn={isForImportedColumn}
+            type={type}
             dropdownNames={dropdownNames}
             onCreateCategory={onCreateCategory}
           />

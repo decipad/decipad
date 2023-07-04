@@ -64,6 +64,11 @@ export const Table: InteractiveLanguageElement = {
         }
       }
 
+      for (const c of headerRow.children) {
+        if (c.definedCategories && c.definedCategories.length > 0) {
+        }
+      }
+
       return [tableItself, ...columnAssigns];
     }
   ),

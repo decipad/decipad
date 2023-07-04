@@ -1,20 +1,18 @@
 import { Result, getExprRef, materializeResult } from '@decipad/computer';
 import {
-  ELEMENT_VARIABLE_DEF,
   CellValueType,
   useTEditorRef,
   MyElement,
-  MyNodeEntry,
   ELEMENT_TH,
   ELEMENT_DROPDOWN,
+  ELEMENT_VARIABLE_DEF,
 } from '@decipad/editor-types';
 import { assertElementType } from '@decipad/editor-utils';
 import { useComputer } from '@decipad/react-contexts';
 import { useMemo } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { DropdownOption } from '../types';
 import { findNode } from '@udecode/plate';
-import { getDefined } from '@decipad/utils';
+import { DropdownOption } from '../types';
 
 interface UseDropDownConsumerProps {
   varName: string;
@@ -41,15 +39,16 @@ export const useDropdownConsumer = ({
       [dropdownResult]
     )
   );
+
   const dropdownOptions: DropdownOption[] = useMemo(() => {
     if (!cellType || cellType.kind !== 'dropdown') return [];
 
     const nodeEntry = findNode(editor, { match: { id: cellType.id } });
-
     if (!nodeEntry) {
       return [];
     }
-    const [categoryDefining] = nodeEntry as MyNodeEntry;
+
+    const [categoryDefining] = nodeEntry;
     if (!('type' in categoryDefining)) {
       throw new Error('Expected node with `type` field');
     }
@@ -57,24 +56,18 @@ export const useDropdownConsumer = ({
     const node = categoryDefining as MyElement;
 
     if (node.type === ELEMENT_TH) {
-      assertElementType(categoryDefining, ELEMENT_TH);
-      const category = getDefined(node.definedCategories).find(
-        (c) => c.categoryId === cellType.id
-      );
-
-      if (!category) {
+      if (!node.definedCategory) {
         return [];
       }
 
-      return category.categoryItems.map((o) => ({
+      return node.definedCategory.categoryItems.map((o) => ({
         ...o,
         focused: varName === getExprRef(o.id),
       }));
     }
 
-    if (node.type === ELEMENT_DROPDOWN) {
-      assertElementType(categoryDefining, ELEMENT_DROPDOWN);
-      return node.options.map((o) => ({
+    if (node.type === ELEMENT_VARIABLE_DEF && node.variant === 'dropdown') {
+      return node.children[1].options.map((o) => ({
         ...o,
         focused: varName === getExprRef(o.id),
       }));

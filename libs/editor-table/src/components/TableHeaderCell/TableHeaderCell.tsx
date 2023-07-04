@@ -63,6 +63,7 @@ export const TableHeaderCell: PlateComponent = ({
       empty={getNodeString(element).length === 0}
       focused={focused}
       isFirst={columnIndex === 0}
+      isCategoryDefined={element.definedCategory !== undefined}
       onChangeColumnType={useCallback(
         (newType?: TableCellType) =>
           columnIndex != null && onChangeColumnType?.(columnIndex, newType),

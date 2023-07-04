@@ -9,6 +9,7 @@ import { useCallback, useEffect } from 'react';
 import { useEditorChange, usePathMutatorCallback } from '@decipad/editor-hooks';
 import { assertElementType } from '@decipad/editor-utils';
 import type { Path } from 'slate';
+import { getNodeString } from '@udecode/plate';
 
 export const useTableHeaderCellDropdownNames = (
   element: TableHeaderElement,
@@ -38,21 +39,18 @@ export const useTableHeaderCellDropdownNames = (
           }
           assertElementType(d, ELEMENT_TABLE);
           return d.children[1].children
-            .flatMap((tableHeader) => {
-              if (!tableHeader.definedCategories) return undefined;
+            .map((tableHeader) => {
+              if (!tableHeader.definedCategory) return undefined;
 
-              return tableHeader.definedCategories.map(
-                (category): ColumnMenuDropdown => ({
-                  id: tableHeader.id,
-                  value: category.categoryName,
-                  type: category.type,
-                  isLocal: element.id === tableHeader.id,
-                })
-              );
+              return {
+                id: tableHeader.id,
+                value: getNodeString(tableHeader),
+                type: tableHeader.definedCategory.type,
+              };
             })
             .filter((x): x is ColumnMenuDropdown => x !== undefined);
         });
-    }, [editor.children, element.id])
+    }, [editor.children])
   );
 
   const mutateDropdownType = usePathMutatorCallback(

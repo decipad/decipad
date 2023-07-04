@@ -57,9 +57,10 @@ interface TableColumnMenuProps
   extends Pick<ComponentProps<typeof MenuList>, 'open' | 'onChangeOpen'>,
     Pick<ComponentProps<typeof UnitMenuItem>, 'parseUnit'> {
   readonly onChangeColumnType?: (type: TableCellType | undefined) => void;
-  readonly onCreateCategory?: (newCategoryName: string) => void;
+  readonly onCreateCategory?: () => void;
   readonly isFirst?: boolean;
   readonly isReadOnly?: boolean;
+  readonly isCategoryDefined?: boolean;
   readonly trigger: ReactNode;
   readonly type: CellValueType;
   readonly isForImportedColumn?: boolean;
@@ -98,6 +99,7 @@ export const TableColumnMenu: FC<TableColumnMenuProps> = ({
   trigger,
   type,
   isForImportedColumn = false,
+  isCategoryDefined = false,
   dropdownNames = [],
 }) => {
   const computer = useComputer();
@@ -238,7 +240,9 @@ export const TableColumnMenu: FC<TableColumnMenuProps> = ({
                   {d.value}
                 </MenuItem>
               ))}
-              <CreateCategoryItem onCreateCategory={onCreateCategory} />
+              {!isCategoryDefined && (
+                <CreateCategoryItem onCreateCategory={onCreateCategory} />
+              )}
             </MenuList>
           )}
           <MenuList

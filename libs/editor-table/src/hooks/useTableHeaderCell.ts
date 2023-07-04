@@ -29,7 +29,7 @@ export interface UseTableHeaderCellResult {
   onChangeColumnType: (columnIndex: number, cellType?: TableCellType) => void;
   onRemoveColumn: (columnId: string) => void;
   onAddColumnHere: (columnIndex: number, left?: boolean) => void;
-  onCreateCategory: (newCategoryName: string) => void;
+  onCreateCategory: () => void;
   dragSource: ConnectDragSource;
   isDragging: boolean;
   isOver: boolean;
@@ -76,7 +76,7 @@ export const useTableHeaderCell = (
     columnIndex
   );
 
-  const onCreateCategory = useCreateCategory(element, path);
+  const onCreateCategory = useCreateCategory(path);
 
   return useDebounce(
     useMemo(
