@@ -524,26 +524,6 @@ table tr:nth-child(2n) {
 }
 */
 
-table tr {
-  border-left: 0px;
-  border-bottom: none;
-  border-right: 0px;
-}
-
-table th:first-of-type {
-  width: 20%;
-}
-table th:nth-of-type(2) {
-  width: 30%;
-}
-table tr td:nth-child(2) {
-  font-family: ABCDiatypeMono-Regular;
-  color: #4d5664;
-}
-table th:nth-of-type(3) {
-  width: 50%;
-}
-
 pre {
   font-family: ABCDiatypeMono-Regular;
 }

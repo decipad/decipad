@@ -9,7 +9,11 @@ pagination_prev: null
 
 Here you can find all functions supported on Decipad.
 
+import { FunctionsListTable } from '@site/src/components/FunctionsListTable';
+
 ## Date Functions
+
+<FunctionsListTable>
 
 | Name                 | Syntax                        | Description                                                                                                                               |
 | -------------------- | ----------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
@@ -17,7 +21,11 @@ Here you can find all functions supported on Decipad.
 | [pick()](pick)       | pick(Date, [year/month/day])  | Extracts the year, month, or day from a given date.                                                                                       |
 | [round()x](round)     | round(Date, [year/month/day]) | Adjusts the precision of a date. It is useful when you want to perform calculations based on the month or year instead of a specific day. |
 
+</FunctionsListTable>
+
 ## Finance Functions
+
+<FunctionsListTable>
 
 | Name                                   | Syntax                                                  | Description                                                                                                                                    |
 | -------------------------------------- | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -26,7 +34,11 @@ Here you can find all functions supported on Decipad.
 | [netpresentvalue()](net-present-value) | netpresentvalue(Discount Rate, Future Cashflows Column) | Calculates the net present value of an investment based on a list or column of periodic cash flows and a discount rate.                        |
 | [paymentamounts()](payment-amounts)    | paymentamounts(Rate, Number of Periods, Amount)         | Calculates the annual payment amount of a loan considering the borrowed amount, the number of repayment periods, and a constant interest rate. |
 
+</FunctionsListTable>
+
 ## Number Functions
+
+<FunctionsListTable>
 
 | Name                               | Syntax                     | Description                                                                             |
 | ---------------------------------- | -------------------------- | --------------------------------------------------------------------------------------- |
@@ -45,7 +57,11 @@ Here you can find all functions supported on Decipad.
 | [stripunit()](remove-number-units) | stripunit(Number)          | Retrieves the units of a given number.                                                  |
 | [tan()](/functions-list/trigonometric-functions#tan--atan)   | tan(Angle)                 | Computes trigonometric functions for angles.                                            |
 
+</FunctionsListTable>
+
 ## Table Functions
+
+<FunctionsListTable>
 
 | Name                       | Syntax                           | Description                                                                                            |
 | -------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------ |
@@ -65,3 +81,5 @@ Here you can find all functions supported on Decipad.
 | [stepgrowth()](stepgrowth) | stepgrowth(Column)               | Calculates the change between values in a column.                                                      |
 | [sum()](sum)               | sum(Column)                      | Calculates the sum of a column.                                                                        |
 | [unique()](unique)         | unique(Column)                   | Extracts the unique values from a column.                                                              |
+
+</FunctionsListTable>
