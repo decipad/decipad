@@ -1,4 +1,9 @@
-import { ElementKind, MyElement, MyPlatePlugin } from '@decipad/editor-types';
+import {
+  ElementKind,
+  MyEditor,
+  MyElement,
+  MyPlatePlugin,
+} from '@decipad/editor-types';
 import { getNodeAncestors, isEditor } from '@udecode/plate';
 import { Observable, Subject, filter } from 'rxjs';
 
@@ -27,27 +32,29 @@ export function ElementObserverFactory<T extends ElementKind>(
   return newObservable$;
 }
 
+export function elementChangeFunction(editor: MyEditor): MyEditor {
+  const { apply } = editor;
+
+  // eslint-disable-next-line no-param-reassign
+  editor.apply = (op) => {
+    apply(op);
+
+    if (Array.isArray(op.path) && op.path.length > 0) {
+      const ancestorGen = getNodeAncestors(editor, op.path);
+      for (const [node] of ancestorGen) {
+        if (!isEditor(node)) {
+          allElements$.next(node);
+        }
+      }
+    }
+  };
+
+  return editor;
+}
+
 export const createElementChangePlugin = (): MyPlatePlugin => {
   return {
     key: 'ELEMENT_CHANGE_PLUGIN',
-    withOverrides: (editor) => {
-      const { apply } = editor;
-
-      // eslint-disable-next-line no-param-reassign
-      editor.apply = (op) => {
-        apply(op);
-
-        if (Array.isArray(op.path) && op.path.length > 0) {
-          const ancestorGen = getNodeAncestors(editor, op.path);
-          for (const [node] of ancestorGen) {
-            if (!isEditor(node)) {
-              allElements$.next(node);
-            }
-          }
-        }
-      };
-
-      return editor;
-    },
+    withOverrides: elementChangeFunction,
   };
 };
