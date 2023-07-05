@@ -37,16 +37,16 @@ const layoutHeaderContainerStyles = css({
 
 const layoutNotebookContainerStyles = css({
   paddingBottom: '200px',
-
-  margin: '0 24px',
+  //  maxWidth: smallestDesktop.landscape.width,
   paddingTop: 64,
-  width: '100%',
-  overflowY: 'auto',
   borderRadius: 16,
   backgroundColor: cssVar('backgroundColor'),
-  'div[role="textbox"]': {
-    overflow: 'scroll',
-  },
+});
+
+const layoutArticleWrapperStyles = css({
+  margin: '0 24px',
+  width: '100%',
+  overflowY: 'auto',
 });
 
 interface NotebookPageProps {
@@ -62,7 +62,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   notebookIcon,
   notebook,
   sidebar,
-  sidebarOpen,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
@@ -87,10 +86,13 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   return (
     <div css={layoutAppContainerStyles}>
       <main css={[layoutEditorAndSidebarContainerStyles]} ref={scrollToRef}>
-        <article css={layoutNotebookContainerStyles}>
-          {notebookIcon}
-          {notebook}
-        </article>
+        <div css={layoutArticleWrapperStyles}>
+          <article css={layoutNotebookContainerStyles}>
+            {notebookIcon}
+            {notebook}
+          </article>
+        </div>
+
         {sidebar && (
           <aside
             css={css({

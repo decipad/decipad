@@ -1,7 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { ComponentProps, FC, ReactNode } from 'react';
+import { FC, ReactNode } from 'react';
 import { cssVar, setCssVar } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
@@ -18,14 +18,15 @@ interface SegmentButton {
 
 type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
-  readonly lastBorder?: boolean;
-} & Pick<ComponentProps<typeof Tooltip>, 'side'>;
+  readonly variant?: 'default' | 'editor-sidebar';
+};
 
 export const SegmentButtons: FC<SegmentButtonsProps> = ({
   buttons,
-  lastBorder = true,
-  side = 'top',
+  variant = 'default',
 }) => {
+  const lastBorder = variant !== 'editor-sidebar';
+  const side = variant === 'editor-sidebar' ? 'bottom' : 'top';
   // visible is undefined by default, so !== false is the right
   // thing to do.
   const visibleButtons = buttons.filter((btn) => btn.visible !== false);
@@ -39,6 +40,10 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
               borderLeft: `1px solid ${cssVar('borderHighlightColor')}`,
             },
           },
+        variant === 'editor-sidebar' && {
+          backgroundColor: 'transparent',
+          border: 0,
+        },
       ]}
     >
       {buttons.map((button, i) => {
@@ -49,6 +54,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           testId,
           visible = true,
           disabled = false,
+          selected = false,
         } = button;
         const hasTooltip = !!tooltip;
         const trigger = (
@@ -58,12 +64,16 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             key={`figure-segment-${i}`}
             data-testid={`segment-button-trigger${testId ? `-${testId}` : ''}`}
             css={[
+              { borderRadius: 4 },
               disabled ? segmentDisabledButtonStyle : segmentButtonStyle,
-              button.selected
-                ? setCssVar('currentTextColor', cssVar('strongSlashIconColor'))
-                : setCssVar('currentTextColor', cssVar('weakTextColor')),
-              button.selected && {
-                div: { backgroundColor: cssVar('droplineBgColor') },
+              selected && {
+                div: { backgroundColor: cssVar('highlightColor') },
+              },
+              variant === 'editor-sidebar' && {
+                ':hover, :focus': {
+                  backgroundColor: 'initial',
+                  color: cssVar('strongTextColor'),
+                },
               },
             ]}
           >
@@ -110,7 +120,6 @@ const segmentButtonsStyles = css(hideOnPrint, {
 const segmentButtonStyle = css({
   ':hover, :focus': {
     backgroundColor: cssVar('strongHighlightColor'),
-    borderRadius: 4,
   },
 });
 

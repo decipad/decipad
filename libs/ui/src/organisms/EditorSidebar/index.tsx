@@ -1,26 +1,46 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Children, FC } from 'react';
-import { InputField } from '../../atoms';
-import { Search } from '../../icons';
+import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
+import { Formula, Plus, Search, Sheet } from '../../icons';
 import {
   sidebarColumnStyles,
   sidebarEllipsisStyles,
   sidebarPaddingStyles,
   sidebarSearchBoxStyles,
   sidebarSearchIconStyles,
-  sidebarTitleContainerStyles,
-  sidebarTitleCountStyles,
-  sidebarTitleFontStyles,
   sidebarWrapperStyles,
 } from './styles';
-import { EditorSidebarProps } from './types';
+import { EditorSidebarProps, SelectedTab } from './types';
+
+const availableTabs: SelectedTab[] = ['block', 'variable'];
+
+const getMetaForTab = (tab: SelectedTab) => {
+  switch (tab) {
+    case 'variable':
+      return {
+        tooltip: 'Re-use data and variables',
+        children: <SidebarIcon description={'Data'} icon={<Sheet />} />,
+      };
+    case 'block':
+      return {
+        tooltip: 'Insert new blocks',
+        children: <SidebarIcon description={'Insert'} icon={<Plus />} />,
+      };
+    default:
+      return {
+        tooltip: tab,
+        children: <SidebarIcon description={tab} icon={<Formula />} />,
+      };
+  }
+};
 
 export const EditorSidebar: FC<EditorSidebarProps> = ({
-  items,
   children,
   search,
   setSearch,
   sidebarTab,
+  setSidebarTab,
   sidebarOpen,
 }) => {
   const [variable, block] = Children.toArray(children);
@@ -38,19 +58,20 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
             : { transition: 'width 300ms ease-in-out' },
         ]}
       >
-        <div css={sidebarPaddingStyles}>
-          <div css={sidebarTitleContainerStyles}>
-            <span css={sidebarTitleFontStyles}>{sidebarTab}</span>
-            <span
-              css={[
-                sidebarTitleCountStyles,
-                sidebarTab === 'block' && { opacity: 0 },
-              ]}
-            >
-              {items.length}
-            </span>
-          </div>
-          <div css={sidebarEllipsisStyles}></div>
+        <div css={[sidebarPaddingStyles, { paddingTop: 0 }]}>
+          <SegmentButtons
+            buttons={availableTabs.map((tab) => {
+              const { tooltip, children: buttonChildren } = getMetaForTab(tab);
+              return {
+                children: buttonChildren,
+                onClick: () => setSidebarTab(tab),
+                tooltip,
+                testId: `sidebar-${tab}`,
+                selected: sidebarTab === tab,
+              };
+            })}
+            variant="editor-sidebar"
+          />
         </div>
         <div css={sidebarPaddingStyles}>
           <div css={sidebarSearchBoxStyles}>
