@@ -88,10 +88,10 @@ export async function goToPlayground(page: Page) {
 }
 
 export async function getPadName(page: Page) {
-  await page.waitForSelector('[data-slate-editor] h1');
+  await page.waitForSelector(editorTitleLocator());
   // eslint-disable-next-line playwright/no-element-handle
   const name = await page.$('[data-slate-editor] h1');
-  return (await name!.textContent())!.trim();
+  return (await name?.textContent())?.trim();
 }
 
 export async function focusOnBody(page: Page, paragraphNumber = 0) {

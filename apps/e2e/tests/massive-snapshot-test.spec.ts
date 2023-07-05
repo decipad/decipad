@@ -1,7 +1,9 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import stringify from 'json-stringify-safe';
+import waitForExpect from 'wait-for-expect';
 import notebookSource from '../__fixtures__/001-notebook.json';
 import {
+  editorTitleLocator,
   getPadName,
   navigateToNotebook,
   setUp,
@@ -54,16 +56,11 @@ test.describe('Loading and snapshot of big notebook', () => {
     await navigateToNotebook(page, notebookId);
     // some time for the notebook to render
     await waitForEditorToLoad(page);
-    expect(await getPadName(page)).toBe('Everything, everywhere, all at once');
-
-    expect(
-      // eslint-disable-next-line playwright/no-element-handle
-      await page.$(
-        'text=You can change the participation and multiplier above, and it will be reflected in the calculation below'
-      )
-    ).toBeDefined();
-
-    await page.waitForSelector('text="This is a string"');
+    // eslint-disable-next-line playwright/valid-expect
+    await expect(page.locator(editorTitleLocator())).toHaveText(
+      'Everything, everywhere, all at once'
+    );
+    await page.waitForSelector('text="ם עוד. על בקר"');
 
     await snapshot(page as Page, 'Notebook: All elements');
   });
@@ -88,8 +85,8 @@ test.describe('Loading and snapshot of big notebook', () => {
     await navigateToNotebook(publishedNotebookPage, notebookId);
 
     await waitForNotebookToLoad(publishedNotebookPage);
-    // make sure screenshot is captured
-    expect(publishedNotebookPage).toBeDefined();
+
+    await publishedNotebookPage.waitForSelector('text="ם עוד. על בקר"');
   });
 
   // eslint-disable-next-line playwright/no-skipped-test
@@ -100,9 +97,7 @@ test.describe('Loading and snapshot of big notebook', () => {
     await page.waitForTimeout(2_000);
 
     await waitForNotebookToLoad(publishedNotebookPage);
-    await publishedNotebookPage.waitForSelector(
-      'text="Everything, everywhere, all at once"'
-    );
+    await publishedNotebookPage.waitForSelector('text="ם עוד. על בקר"');
 
     await expect(page.locator('[data-testid="paragraph-wrapper"]')).toHaveCount(
       24
