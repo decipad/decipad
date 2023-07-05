@@ -1,16 +1,22 @@
 import {
   CodeLineV2Element,
+  DropdownElement,
+  ELEMENT_CAPTION,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
+  ELEMENT_DROPDOWN,
   ELEMENT_H1,
   ELEMENT_STRUCTURED_VARNAME,
+  ELEMENT_VARIABLE_DEF,
   MyElement,
+  VariableDropdownElement,
   createTPlateEditor,
 } from '@decipad/editor-types';
 import {
   ElementObserverFactory,
   elementChangeFunction,
 } from './elementChangeObservable';
+import { setNodes } from '@udecode/plate';
 
 describe('observes changes in specific elements', () => {
   let editor = createTPlateEditor();
@@ -223,5 +229,64 @@ describe('observes changes in specific elements', () => {
 
     expect(codelineItems).toHaveLength(2);
     expect(varnameItems).toHaveLength(1);
+  });
+
+  it.only('should listen on set_node operations', () => {
+    editor.children = [
+      ...editor.children,
+      {
+        id: '5',
+        type: ELEMENT_VARIABLE_DEF,
+        variant: 'dropdown',
+        children: [
+          {
+            id: '6',
+            type: ELEMENT_CAPTION,
+            children: [{ text: 'Name' }],
+            icon: 'some',
+            color: 'color',
+          },
+          {
+            id: '7',
+            type: ELEMENT_DROPDOWN,
+            options: [{ id: 'dropdown-1', value: '12' }],
+            children: [{ text: '' }],
+          },
+        ],
+      } satisfies VariableDropdownElement,
+    ];
+
+    const changes: MyElement[] = [];
+    const dropdown$ = ElementObserverFactory(editor, ELEMENT_DROPDOWN);
+
+    dropdown$?.subscribe((v) => changes.push(v));
+
+    setNodes(
+      editor,
+      {
+        options: [{ id: 'dropdown-2', value: '13' }],
+      } satisfies Partial<DropdownElement>,
+      { at: [editor.children.length - 1, 1] }
+    );
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "children": Array [
+            Object {
+              "text": "",
+            },
+          ],
+          "id": "7",
+          "options": Array [
+            Object {
+              "id": "dropdown-2",
+              "value": "13",
+            },
+          ],
+          "type": "dropdown",
+        },
+      ]
+    `);
   });
 });

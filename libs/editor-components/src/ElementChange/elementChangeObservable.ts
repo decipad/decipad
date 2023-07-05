@@ -4,7 +4,7 @@ import {
   MyElement,
   MyPlatePlugin,
 } from '@decipad/editor-types';
-import { getNodeAncestors, isEditor } from '@udecode/plate';
+import { getNode, getNodeAncestors, isEditor } from '@udecode/plate';
 import { Observable, Subject, filter } from 'rxjs';
 
 export function ElementObserverFactory<T extends ElementKind>(
@@ -54,7 +54,15 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
         op.type === 'remove_text' ||
         op.type === 'set_node')
     ) {
-      const ancestorGen = getNodeAncestors(editor, op.path);
+      const ancestorGen = Array.from(getNodeAncestors(editor, op.path));
+
+      if (op.type === 'set_node') {
+        const node = getNode<MyElement>(editor, op.path);
+        if (node) {
+          ancestorGen.push([node, op.path]);
+        }
+      }
+
       for (const [node] of ancestorGen) {
         if (!isEditor(node)) {
           editor.changeObserver$?.next(node);
