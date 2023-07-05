@@ -2,7 +2,6 @@ import stringify from 'json-stringify-safe';
 import { BrowserContext, expect, Page, test } from '@playwright/test';
 import {
   editorTitleLocator,
-  getPadName,
   navigateToNotebook,
   setUp,
   waitForEditorToLoad,
