@@ -44,6 +44,7 @@ export type MyReactEditor = TReactEditor<MyValue>;
  */
 
 export type MyElement = EElement<MyValue>;
+
 export type MyElementEntry = EElementEntry<MyValue>;
 
 /**

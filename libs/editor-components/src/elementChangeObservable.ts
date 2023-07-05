@@ -1,17 +1,16 @@
-import { MyPlatePlugin, MyValue } from '@decipad/editor-types';
-import { getNode } from '@udecode/plate';
+import { ElementKind, MyElement, MyPlatePlugin } from '@decipad/editor-types';
+import { getNodeAncestors, isEditor } from '@udecode/plate';
 import { Observable, Subject, filter } from 'rxjs';
 
-const allElements$ = new Subject<MyValue[number]>();
+// TODO: Fix types
+const allElements$ = new Subject<MyElement>();
 
-export function ElementObserverFactory<T extends MyValue[number]['type']>(
+export function ElementObserverFactory<T extends ElementKind>(
   elementType: T
-): Observable<Extract<MyValue[number], { type: typeof elementType }>> {
+): Observable<Extract<MyElement, { type: typeof elementType }>> {
   const newObservable$ = allElements$.pipe(
     filter(
-      (
-        value
-      ): value is Extract<MyValue[number], { type: typeof elementType }> =>
+      (value): value is Extract<MyElement, { type: typeof elementType }> =>
         value.type === elementType
     )
   );
@@ -30,11 +29,12 @@ export const createElementChangePlugin = (): MyPlatePlugin => {
         apply(op);
 
         if (Array.isArray(op.path) && op.path.length > 0) {
-          const node = getNode(editor, [op.path[0]]);
-          if (!node) return;
-          if (!('type' in node)) return;
-
-          allElements$.next(node as MyValue[number]);
+          const ancestorGen = getNodeAncestors(editor, op.path);
+          for (const [node] of ancestorGen) {
+            if (!isEditor(node)) {
+              allElements$.next(node);
+            }
+          }
         }
       };
 
