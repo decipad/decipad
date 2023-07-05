@@ -54,7 +54,7 @@ test.describe('Dashboard snapshot', () => {
             '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
             '[Template] Sprint Capacity Calculation for Scrum Teams',
             '[Template] Understanding stock options at an early stage startup',
-l            'Everything, everywhere, all at once',
+            'Everything, everywhere, all at once',
             'Very weird loading when editing',
             'Welcome to Decipad!',
             'Starting a Business - Example Notebook',
