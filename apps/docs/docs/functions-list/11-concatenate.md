@@ -11,7 +11,7 @@ pagination_prev: null
 
 `concatenate(Table, Table)`
 
-Combines two tables into a new table.
+Combines two tables into a new table. These tables have to have the same column types and names.
 
 ### Examples
 
