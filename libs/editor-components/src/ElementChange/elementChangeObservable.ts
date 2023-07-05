@@ -39,7 +39,13 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
   editor.apply = (op) => {
     apply(op);
 
-    if (Array.isArray(op.path) && op.path.length > 0) {
+    if (
+      Array.isArray(op.path) &&
+      op.path.length > 0 &&
+      (op.type === 'insert_text' ||
+        op.type === 'remove_text' ||
+        op.type === 'set_node')
+    ) {
       const ancestorGen = getNodeAncestors(editor, op.path);
       for (const [node] of ancestorGen) {
         if (!isEditor(node)) {
