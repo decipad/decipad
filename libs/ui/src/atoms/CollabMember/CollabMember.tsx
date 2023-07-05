@@ -10,7 +10,11 @@ export const CollabMember: React.FC<{ avatar: NotebookAvatar }> = ({
   return (
     <>
       <div css={avatarStyles}>
-        <Avatar name={user.name} email={user.email || ''} />
+        <Avatar
+          name={user.name}
+          email={user.email || ''}
+          useSecondLetter={false}
+        />
       </div>
       {user.email === user.name ? (
         <div css={userDetailsStyles}>

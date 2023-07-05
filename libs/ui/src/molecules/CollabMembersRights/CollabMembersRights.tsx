@@ -1,9 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, useCallback } from 'react';
-import { noop } from '@decipad/utils';
 import { useIntercom } from 'react-use-intercom';
+import { CollabAccessDropdown } from '..';
 import { Avatar } from '../../atoms';
+import { Sparkles } from '../../icons';
 import {
   cssVar,
   ellipsis,
@@ -12,10 +14,8 @@ import {
   p14Medium,
   setCssVar,
 } from '../../primitives';
-import { CollabAccessDropdown } from '..';
-import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
 import { PermissionType } from '../../types';
-import { Sparkles } from '../../icons';
+import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
 
 type CollabMembersRightsProps = {
   usersWithAccess?: NotebookAvatar[] | null;
@@ -78,9 +78,9 @@ const Disclaimer = () => {
 
   return (
     <p css={disclaimerStyles}>
-      <div css={{ height: '18px', width: '18px', flexShrink: 0 }}>
+      <span css={{ height: '18px', width: '18px', flexShrink: 0 }}>
         <Sparkles />
-      </div>
+      </span>
       <span>
         We're testing collaboration!{' '}
         <button onClick={showFeedback} css={{ textDecoration: 'underline' }}>
@@ -115,7 +115,11 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
         {sortedUsersWithAccess.map(({ user, permission, isTeamMember }) => (
           <div css={collaboratorStyles} key={user.id}>
             <div css={avatarStyles}>
-              <Avatar name={user.name} email={user.email || ''} />
+              <Avatar
+                name={user.name}
+                email={user.email || ''}
+                useSecondLetter={false}
+              />
             </div>
             {user.email === user.name ? (
               <div css={userDetailsStyles}>

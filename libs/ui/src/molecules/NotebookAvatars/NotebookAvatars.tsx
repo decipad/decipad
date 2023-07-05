@@ -1,18 +1,24 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { ClientEventsContext } from '@decipad/client-events';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useStripeCollaborationRules,
   useWindowListener,
 } from '@decipad/react-utils';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import uniqBy from 'lodash.uniqby';
-import { FC, useCallback, useState, useContext } from 'react';
-import { ClientEventsContext } from '@decipad/client-events';
-import { noop } from '@decipad/utils';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { FC, useCallback, useContext, useState } from 'react';
 import { Avatar, Tooltip } from '../../atoms';
-import { PermissionType } from '../../types';
 import { NotebookInvitationPopUp } from '../../organisms';
-import { cssVar, p12Regular, p13Medium, setCssVar } from '../../primitives';
+import {
+  cssVar,
+  p12Regular,
+  p13Bold,
+  p13Medium,
+  setCssVar,
+} from '../../primitives';
+import { PermissionType } from '../../types';
 
 export interface NotebookAvatar {
   isTeamMember?: boolean;
@@ -43,7 +49,7 @@ const avatarsWrapperStyles = css({
   position: 'relative',
   display: 'flex',
   alignItems: 'center',
-  marginLeft: '6px',
+  marginLeft: '8px',
   zIndex: 2,
 });
 
@@ -56,10 +62,10 @@ const popupWrapperStyles = css({
 const avatarStyles = css({
   width: '28px',
   height: '28px',
-  marginLeft: '-6px',
+  marginLeft: '-8px',
 });
 
-const plusAvatarStyles = css(avatarStyles, {
+const plusAvatarStyles = css(p13Bold, {
   cursor: 'pointer',
 });
 
@@ -112,8 +118,8 @@ export const NotebookAvatars = ({
   );
 
   const toggleInvitePopup = useCallback(() => {
-    setShowInvitePopup((show) => !show);
-  }, [setShowInvitePopup]);
+    setShowInvitePopup(!showInvitePopup);
+  }, [showInvitePopup]);
 
   const hasPaywall =
     isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
@@ -140,12 +146,16 @@ export const NotebookAvatars = ({
 
   useWindowListener('click', showInvitePopup ? handleClickOutside : noop);
 
+  const showHowMany = 3;
+  const firstThree = allUsers.slice(0, showHowMany).reverse();
+  const showPlus = allUsers.length > showHowMany;
+
   return (
-    <div css={avatarsWrapperStyles} className="notebook-avatars">
+    <>
       {allowInvitation && (
         <Tooltip
           trigger={
-            <div
+            <button
               key="invite"
               css={plusAvatarStyles}
               onClick={() => {
@@ -156,9 +166,10 @@ export const NotebookAvatars = ({
                 });
               }}
               data-testid="avatar-invite"
+              className="notebook-avatars"
             >
-              <Avatar name={showInvitePopup ? '×' : '+'} greyedOut={true} />
-            </div>
+              Share
+            </button>
           }
           open={showInvitePopup ? false : undefined}
         >
@@ -167,47 +178,57 @@ export const NotebookAvatars = ({
           </div>
         </Tooltip>
       )}
-      {allUsers?.map((avatar, index) => {
-        const email = avatar.user.email || avatar.user.name;
-
-        return isWriter ? (
-          <Tooltip
-            key={index}
-            trigger={
-              <div css={avatarStyles}>
-                <Avatar
-                  name={avatar.user.name}
-                  email={email}
-                  greyedOut={avatar.permission !== 'ADMIN'}
-                  onClick={avatar.onClick}
-                />
-              </div>
-            }
-          >
-            <div css={{ textAlign: 'center' }}>
-              <p css={tooltipNameStyles}>{avatar.user.name}</p>
-              <p css={tooltipRoleStyles}>{genRole(avatar.permission)}</p>
-            </div>
-          </Tooltip>
-        ) : (
-          <div key={index} css={avatarStyles}>
+      <div css={avatarsWrapperStyles}>
+        {showPlus && (
+          <div css={avatarStyles}>
             <Avatar
-              name={avatar.user.name}
-              email={email}
-              greyedOut={avatar.permission !== 'ADMIN'}
+              name={`+${showHowMany - allUsers.length}`}
+              greyedOut={true}
             />
           </div>
-        );
-      })}
-      {showInvitePopup && (
-        <div className="notebook-invitation-popup" css={popupWrapperStyles}>
-          <NotebookInvitationPopUp
-            hasPaywall={hasPaywall}
-            usersWithAccess={allUsers}
-            {...sharingProps}
-          />
-        </div>
-      )}
-    </div>
+        )}
+        {firstThree?.map((avatar, index) => {
+          const email = avatar.user.email || avatar.user.name;
+
+          return isWriter ? (
+            <Tooltip
+              key={index}
+              trigger={
+                <div css={avatarStyles}>
+                  <Avatar
+                    name={avatar.user.name}
+                    email={email}
+                    onClick={avatar.onClick}
+                    useSecondLetter={false}
+                  />
+                </div>
+              }
+            >
+              <div css={{ textAlign: 'center' }}>
+                <p css={tooltipNameStyles}>{avatar.user.name}</p>
+                <p css={tooltipRoleStyles}>{genRole(avatar.permission)}</p>
+              </div>
+            </Tooltip>
+          ) : (
+            <div key={index} css={avatarStyles}>
+              <Avatar
+                name={avatar.user.name}
+                email={email}
+                greyedOut={avatar.permission !== 'ADMIN'}
+              />
+            </div>
+          );
+        })}
+        {showInvitePopup && (
+          <div className="notebook-invitation-popup" css={popupWrapperStyles}>
+            <NotebookInvitationPopUp
+              hasPaywall={hasPaywall}
+              usersWithAccess={allUsers}
+              {...sharingProps}
+            />
+          </div>
+        )}
+      </div>
+    </>
   );
 };
