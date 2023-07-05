@@ -96,6 +96,9 @@ test.describe('Loading and snapshot of big notebook', () => {
   test('a random user can duplicate', async () => {
     await publishedNotebookPage.click('text=Duplicate notebook');
 
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(2_000);
+
     await waitForNotebookToLoad(publishedNotebookPage);
     await publishedNotebookPage.waitForSelector(
       'text="Everything, everywhere, all at once"'
