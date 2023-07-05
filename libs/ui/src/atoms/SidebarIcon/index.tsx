@@ -22,6 +22,7 @@ const sidebarIconDescriptionStyles = css(p12Medium, {
   textTransform: 'capitalize',
   color: cssVar('weakTextColor'),
   textAlign: 'center',
+  userSelect: 'none',
 });
 
 const sidebarIconWrapperStyles = css`
