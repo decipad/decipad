@@ -31,9 +31,12 @@ export async function waitForEditorToLoad(page: Page) {
 }
 
 export async function waitForNotebookToLoad(page: Page) {
-  await page.waitForSelector('[data-testid="notebook-title"]', {
-    timeout: 50_000,
-  });
+  await page.waitForSelector(
+    '[data-editorloaded][data-hydrated] [data-testid="notebook-title"]',
+    {
+      timeout: 50_000,
+    }
+  );
 }
 
 interface SetupProps {
@@ -112,14 +115,4 @@ export async function ControlPlus(page: Page, key: string) {
 
 export async function navigateToNotebook(page: Page, notebookId: string) {
   await page.goto(`/n/pad-title:${notebookId}`);
-}
-
-export async function navigateToNotebookWithClassicUrl(
-  page: Page,
-  notebookId: string,
-  searchParams = ''
-) {
-  await page.goto(
-    `/workspaces/ignoredWorkspaceId/pads/pad-title:${notebookId}${searchParams}`
-  );
 }
