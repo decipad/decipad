@@ -1,21 +1,19 @@
-import { AnyElement, ElementKind, MyPlatePlugin } from '@decipad/editor-types';
-import { getNode, getNodeString } from '@udecode/plate';
-import { Observable, Subject, filter, map } from 'rxjs';
+import { MyPlatePlugin, MyValue } from '@decipad/editor-types';
+import { getNode } from '@udecode/plate';
+import { Observable, Subject, filter } from 'rxjs';
 
-interface ObservableChange {
-  text: string;
-}
+const allElements$ = new Subject<MyValue[number]>();
 
-type AllElementsChange = ObservableChange & { elementType: ElementKind };
-
-const allElements$ = new Subject<AllElementsChange>();
-
-export function ElementObserverFactory(
-  elementType: ElementKind
-): Observable<ObservableChange> {
+export function ElementObserverFactory<T extends MyValue[number]['type']>(
+  elementType: T
+): Observable<Extract<MyValue[number], { type: typeof elementType }>> {
   const newObservable$ = allElements$.pipe(
-    filter((value) => value.elementType === elementType),
-    map((value): ObservableChange => ({ text: value.text }))
+    filter(
+      (
+        value
+      ): value is Extract<MyValue[number], { type: typeof elementType }> =>
+        value.type === elementType
+    )
   );
 
   return newObservable$;
@@ -36,10 +34,7 @@ export const createElementChangePlugin = (): MyPlatePlugin => {
           if (!node) return;
           if (!('type' in node)) return;
 
-          allElements$.next({
-            elementType: (node as AnyElement).type,
-            text: getNodeString(node),
-          });
+          allElements$.next(node as MyValue[number]);
         }
       };
 
