@@ -8,9 +8,14 @@ pagination_prev: null
 
 # Sum Rows
 
-## sum() / total()
+**Syntax**:
 
-This formula gives you the sum of all numbers in a list or a table column:
+`sum(Table.Column)` <br/>
+`total(Table.Column)`
+
+This formula gives you the sum of all numbers in a list or a table column. You can use `total()`as an alternative syntax:
+
+### Example
 
 ```deci live
 my_table = {
@@ -18,42 +23,28 @@ my_table = {
   column_B = [4, 5, 6]
 }
 
-total(my_table.column_B)
+sum(my_table.column_B)
 ==> 15
 ```
 
-### Sum Rows
 
-:::tip Syntax
+# Sum Rows that Meet a Condition
 
-`sum(Table.Column)` <br/>
-`total(Table.Column)`
-
-:::
-
-Calculates the sum of your column.
-
-:::note Examples
-
-`sum(Prices)` <br/>
-`sum(Sales.Prices)`
-
-:::
-
-<br />
-
-### Sum Rows that Meet a Condition
-
-:::tip Syntax
+**Syntax**:
 
 `sumif(Table.Column, Table Column Condition)`
 
-:::
-
 Calculates the sum of an entire column based on your specified condition.
 
-:::note Examples
+### Examples
 
-`sumif(Sales.Prices, Sales.Discount > 10) `
 
-:::
+```deci live
+my_table = {
+  column_A = [1, 2, 3]
+  column_B = [4, 5, 6]
+}
+
+sumif(my_table.column_B, my_table.column_B > 4)
+==> 15
+```

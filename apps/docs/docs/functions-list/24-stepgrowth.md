@@ -6,9 +6,7 @@ pagination_next: null
 pagination_prev: null
 ---
 
-# Step Growth
-
-## grow()
+# Growth
 
 This formula compounds an initial value by a specific rate over any sequence or list of values.
 
@@ -19,7 +17,7 @@ grow(500, 10%, Years)
 ==> [ 500, 550, 605, 665.5 ]
 ```
 
-## stepgrowth()
+# Step Growth
 
 This formula gives you the increments (or decrements) between values in a sequence or list.
 
@@ -32,19 +30,3 @@ BooksRead = {
 stepgrowth(BooksRead.Total)
 ==> [ 15, -3, 13, -5 ]
 ```
-
-### Step Growth
-
-:::tip Syntax
-
-`stepgrowth(Table.Column)`
-
-:::
-
-Calculates the change between values in a column.
-
-:::note Examples
-
-`stepgrowth(SalaryYears.Amount)`
-
-:::

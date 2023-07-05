@@ -8,19 +8,17 @@ pagination_prev: null
 
 # Reverse Table Rows Order
 
-### Reverse Table Rows Order
-
-:::tip Syntax
+**Syntax**:
 
 `reverse(Table)`
 
-:::
-
 Reverses the order of rows. Also works with single columns: `reverse(Table.Column)`.
 
-:::note Examples
+```deci live
+Sales={
+  Year=[date(2020)..date(2023)]
+  Growth=previous($10) + 5%
+}
 
-`reverse(Purchases)` <br/>
-`reverse(Purchases.Dates)`
-
-:::
+reverse(Sales)
+```

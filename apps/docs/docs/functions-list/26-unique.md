@@ -8,18 +8,15 @@ pagination_prev: null
 
 # Unique Values
 
-### Unique Values
-
-:::tip Syntax
+**Syntax**:
 
 `unique(Column)`
 
-:::
-
 Extracts the uniques values from a column.
 
-:::note Examples
+### Examples
 
-`unique(Sales.ClientsID)`
-
-:::
+```deci live
+unique([4 USD, 3 USD, 1 USD, 1 USD, 4 USD, 3 USD, 3 USD])
+==> [ 1 $, 3 $, 4 $ ]
+```
