@@ -264,7 +264,12 @@ export const NotebookPublishingPopUp = ({
               <div css={groupStyles}>
                 <div css={titleAndToggleStyles}>
                   <p css={css(p14Medium)}>
-                    Publish{isPublishing ? 'ing…' : isPublished ? 'ed' : ''}
+                    {isPublishing
+                      ? 'Sharing'
+                      : isPublished
+                      ? 'Link shared'
+                      : 'Share'}{' '}
+                    with anyone
                   </p>
                   <Toggle
                     ariaRoleDescription="enable publishing"
@@ -345,7 +350,7 @@ export const NotebookPublishingPopUp = ({
                       disabled={isPublishing}
                       testId="publish-changes"
                     >
-                      {isPublishing ? 'Publishing...' : 'Publish New Changes'}
+                      {isPublishing ? 'Sharing...' : 'Share new changes'}
                     </Button>
                   </div>
                 </div>

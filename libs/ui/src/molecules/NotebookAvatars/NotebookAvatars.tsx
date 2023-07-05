@@ -59,7 +59,7 @@ export type NotebookAvatarsProps = {
   isWriter?: boolean;
   usersWithAccess?: NotebookAvatar[];
   usersFromTeam?: NotebookAvatar[];
-  allUsers?: NotebookAvatar[] | null;
+  allUsers?: NotebookAvatar[];
   allowInvitation?: boolean;
   isPremiumWorkspace?: boolean;
 
