@@ -111,8 +111,6 @@ export function docSyncEditor<E extends MyEditor>(
       events.removeListener('destroyed', cb);
     },
     destroy() {
-      // eslint-disable-next-line no-console
-      console.debug('docsync destroy', editor.id);
       events.emit('destroyed');
       events.removeAllListeners();
       doc.destroy();
@@ -139,6 +137,8 @@ export function docSyncEditor<E extends MyEditor>(
       events.emit('loaded', 'remote');
     },
     isDocSyncEnabled: true,
+    isLoadedLocally: false,
+    isLoadedRemotely: false,
     markVersion: (version: string) =>
       store?.markVersion(version) || Promise.resolve(),
     sameVersion: (version: string) =>
