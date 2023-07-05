@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { FC, useRef, useState } from 'react';
 import { Button, InputField } from '../../atoms';
 import { AuthContent, SignUpConditionsContent } from '../../molecules';

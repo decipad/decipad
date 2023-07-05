@@ -25,6 +25,11 @@ export function createAuthHandler(): APIGatewayProxyHandlerV2 {
   ];
 
   const callbacks: NextAuthOptions['callbacks'] = {
+    // Redirecting to a Welcome notebook instead of workspace
+    async redirect({ baseUrl }) {
+      return `${baseUrl}/n/welcome`;
+    },
+
     async signIn({ user, account }) {
       // uncommment this when enabling Github logins
       // if (account.provider === 'github' && metadata && metadata.id) {
