@@ -1,19 +1,10 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, useCallback } from 'react';
-import { useIntercom } from 'react-use-intercom';
+import { FC } from 'react';
 import { CollabAccessDropdown } from '..';
 import { Avatar } from '../../atoms';
-import { Sparkles } from '../../icons';
-import {
-  cssVar,
-  ellipsis,
-  p12Medium,
-  p13Regular,
-  p14Medium,
-  setCssVar,
-} from '../../primitives';
+import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
 import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
 
@@ -51,46 +42,6 @@ const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
 });
-
-const disclaimerStyles = css(p13Regular, {
-  display: 'flex',
-  alignItems: 'flex-start',
-  padding: '8px',
-  gap: '8px',
-
-  backgroundColor: cssVar('strongHighlightColor'),
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
-  borderRadius: '8px',
-});
-
-const Disclaimer = () => {
-  const { show, showNewMessage } = useIntercom();
-
-  const showFeedback = useCallback(
-    (ev: React.MouseEvent) => {
-      ev.preventDefault();
-      show();
-      showNewMessage();
-    },
-    [show, showNewMessage]
-  );
-
-  return (
-    <p css={disclaimerStyles}>
-      <span css={{ height: '18px', width: '18px', flexShrink: 0 }}>
-        <Sparkles />
-      </span>
-      <span>
-        We're testing collaboration!{' '}
-        <button onClick={showFeedback} css={{ textDecoration: 'underline' }}>
-          Let us know
-        </button>
-        , if something doesn't work as expected.
-      </span>
-    </p>
-  );
-};
 
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
@@ -154,8 +105,6 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
           </div>
         ))}
       </div>
-
-      <Disclaimer />
     </>
   );
 };

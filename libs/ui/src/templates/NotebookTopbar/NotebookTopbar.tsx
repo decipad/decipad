@@ -1,10 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useStripeCollaborationRules } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import uniqBy from 'lodash.uniqby';
 import { useSession } from 'next-auth/react';
 import {
   ComponentProps,
@@ -183,6 +185,25 @@ export const NotebookTopbar = ({
     }
   }, [navigate, workspace, userWorkspaces, workspaceAccess, isSharedNotebook]);
 
+  const { canInvite } = useStripeCollaborationRules(
+    usersWithAccess,
+    usersFromTeam
+  );
+
+  const allUsers = uniqBy(
+    [
+      ...(usersFromTeam || []).map((user) => ({ ...user, isTeamMember: true })),
+      ...(usersWithAccess || []),
+    ],
+    (access) => access.user.id
+  );
+
+  const isPremiumWorkspace = Boolean(workspace?.isPremium);
+  const hasPaywall =
+    isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
+    !canInvite &&
+    !isPremiumWorkspace;
+
   return (
     <div css={topBarWrapperStyles}>
       {/* Left side */}
@@ -265,16 +286,21 @@ export const NotebookTopbar = ({
         <NotebookAvatars
           allowInvitation={allowInvitation}
           isWriter={isWriter}
-          isPremiumWorkspace={Boolean(workspace?.isPremium)}
-          usersWithAccess={usersWithAccess}
-          usersFromTeam={usersFromTeam}
+          allUsers={allUsers}
           notebook={notebook}
           {...sharingProps}
         />
 
         {sessionStatus === 'authenticated' ? (
           isAdmin && !isServerSideRendering() ? (
-            <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
+            <NotebookPublishingPopUp
+              notebook={notebook}
+              {...sharingProps}
+              hasPaywall={hasPaywall}
+              allUsers={allUsers}
+              allowInvitation={allowInvitation}
+              {...sharingProps}
+            />
           ) : (
             <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>
           )

@@ -2,14 +2,15 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { useWindowListener } from '@decipad/react-utils';
 import { notebooks } from '@decipad/routing';
+import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { format } from 'date-fns';
 import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
-import { isServerSideRendering } from '@decipad/support';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
+import { NotebookAvatar } from '../../molecules';
 import {
   black,
   cssVar,
@@ -19,6 +20,7 @@ import {
   smallScreenQuery,
   transparency,
 } from '../../primitives';
+import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 
 const wrapperStyles = css({
   position: 'relative',
@@ -125,6 +127,9 @@ const padLinkTextStyles = css(
 );
 
 interface NotebookSharingPopUpProps {
+  hasPaywall?: boolean;
+  allUsers?: NotebookAvatar[] | null;
+  allowInvitation?: boolean;
   notebook: {
     id: string;
     name: string;
@@ -144,6 +149,21 @@ interface NotebookSharingPopUpProps {
 
 const SNAPSHOT_NAME = 'Published 1';
 
+const VerticalDivider = () => (
+  <div
+    css={[
+      {
+        width: '100%',
+        height: '1px',
+        backgroundColor: cssVar('strongerHighlightColor'),
+        [smallScreenQuery]: {
+          display: 'none',
+        },
+      },
+    ]}
+  />
+);
+
 /**
  * A component that handles the rendering of the notebook sharing pop up and the toggle logic.
  * @param link The notebook link to be rendered in the text box and copied to the clipboard on button click.
@@ -155,7 +175,11 @@ export const NotebookPublishingPopUp = ({
   isPublished = false,
   isPublishing = false,
   onPublish = noop,
+  hasPaywall,
+  allUsers,
+  allowInvitation = false,
   onUnpublish = noop,
+  ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
@@ -206,17 +230,17 @@ export const NotebookPublishingPopUp = ({
               {...buttonProps}
               testId="publish-button"
             >
-              Publish
+              Share
             </Button>
           </Dot>
         ) : (
           <Button type="secondary" {...buttonProps} testId="publish-button">
-            Publish
+            Share
           </Button>
         )
       ) : (
         <Button type="primaryBrand" {...buttonProps} testId="publish-button">
-          Publish
+          Share
         </Button>
       )}
 
@@ -224,6 +248,19 @@ export const NotebookPublishingPopUp = ({
         {shareMenuOpen && (
           <div css={[popUpStyles]}>
             <div css={innerPopUpStyles}>
+              {allowInvitation && (
+                <>
+                  <div css={groupStyles} className="notebook-invitation-popup">
+                    <NotebookInvitationPopUp
+                      notebook={notebook}
+                      hasPaywall={hasPaywall}
+                      usersWithAccess={allUsers}
+                      {...sharingProps}
+                    />
+                  </div>
+                  <VerticalDivider />
+                </>
+              )}
               <div css={groupStyles}>
                 <div css={titleAndToggleStyles}>
                   <p css={css(p14Medium)}>
