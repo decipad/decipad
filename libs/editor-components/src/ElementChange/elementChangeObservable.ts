@@ -7,33 +7,41 @@ import {
 import { getNodeAncestors, isEditor } from '@udecode/plate';
 import { Observable, Subject, filter } from 'rxjs';
 
-const allElements$ = new Subject<MyElement>();
-
-const observerPool = new Map<ElementKind, Observable<MyElement>>();
-
 export function ElementObserverFactory<T extends ElementKind>(
+  editor: MyEditor,
   elementType: T
-): Observable<Extract<MyElement, { type: typeof elementType }>> {
-  if (observerPool.has(elementType)) {
-    return observerPool.get(elementType) as Observable<
+): Observable<Extract<MyElement, { type: typeof elementType }>> | undefined {
+  if (editor.observerPool?.has(elementType)) {
+    return editor.observerPool?.get(elementType) as Observable<
       Extract<MyElement, { type: typeof elementType }>
     >;
   }
 
-  const newObservable$ = allElements$.pipe(
+  const newObservable$ = editor.changeObserver$?.pipe(
     filter(
       (value): value is Extract<MyElement, { type: typeof elementType }> =>
         value.type === elementType
     )
   );
 
-  observerPool.set(elementType, newObservable$);
+  if (!newObservable$) return undefined;
+
+  editor.observerPool?.set(elementType, newObservable$);
 
   return newObservable$;
 }
 
 export function elementChangeFunction(editor: MyEditor): MyEditor {
   const { apply } = editor;
+  if (!editor.changeObserver$) {
+    // eslint-disable-next-line no-param-reassign
+    editor.changeObserver$ = new Subject<MyElement>();
+  }
+
+  if (!editor.observerPool) {
+    // eslint-disable-next-line no-param-reassign
+    editor.observerPool = new Map<ElementKind, Observable<MyElement>>();
+  }
 
   // eslint-disable-next-line no-param-reassign
   editor.apply = (op) => {
@@ -49,7 +57,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       const ancestorGen = getNodeAncestors(editor, op.path);
       for (const [node] of ancestorGen) {
         if (!isEditor(node)) {
-          allElements$.next(node);
+          editor.changeObserver$?.next(node);
         }
       }
     }

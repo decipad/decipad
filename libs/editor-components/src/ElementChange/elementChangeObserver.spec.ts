@@ -24,8 +24,9 @@ describe('observes changes in specific elements', () => {
   it('listens to changes on H1 element', () => {
     const items: MyElement[] = [];
 
-    const $ = ElementObserverFactory(ELEMENT_H1);
-    $.subscribe((v) => items.push(v));
+    const $ = ElementObserverFactory(editor, ELEMENT_H1);
+
+    $?.subscribe((v) => items.push(v));
 
     editor.selection = {
       anchor: {
@@ -58,8 +59,8 @@ describe('observes changes in specific elements', () => {
   it('listens to various changes on H1 element', () => {
     const items: MyElement[] = [];
 
-    const $ = ElementObserverFactory(ELEMENT_H1);
-    $.subscribe((v) => items.push(v));
+    const $ = ElementObserverFactory(editor, ELEMENT_H1);
+    $?.subscribe((v) => items.push(v));
 
     editor.selection = {
       anchor: {
@@ -113,9 +114,11 @@ describe('observes changes in specific elements', () => {
   });
 
   it('Reuses observable objects from pool', () => {
-    const $1 = ElementObserverFactory(ELEMENT_H1);
-    const $2 = ElementObserverFactory(ELEMENT_H1);
+    const $1 = ElementObserverFactory(editor, ELEMENT_H1);
+    const $2 = ElementObserverFactory(editor, ELEMENT_H1);
 
+    expect($1).toBeDefined();
+    expect($2).toBeDefined();
     expect($1).toBe($2);
   });
 
@@ -154,11 +157,11 @@ describe('observes changes in specific elements', () => {
     const codelineItems: MyElement[] = [];
     const varnameItems: MyElement[] = [];
 
-    const codeline$ = ElementObserverFactory(ELEMENT_CODE_LINE_V2);
-    const varname$ = ElementObserverFactory(ELEMENT_STRUCTURED_VARNAME);
+    const codeline$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2);
+    const varname$ = ElementObserverFactory(editor, ELEMENT_STRUCTURED_VARNAME);
 
-    codeline$.subscribe((v) => codelineItems.push(v));
-    varname$.subscribe((v) => varnameItems.push(v));
+    codeline$?.subscribe((v) => codelineItems.push(v));
+    varname$?.subscribe((v) => varnameItems.push(v));
 
     editor.insertText('e');
 

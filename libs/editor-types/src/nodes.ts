@@ -13,8 +13,10 @@ import {
 } from '@udecode/plate';
 import { RefObject } from 'react';
 import { UndoManager } from 'yjs';
+import { Observable, Subject } from 'rxjs';
 import { EventInterceptor } from './event-interception';
 import { MyValue } from './value';
+import { ElementKind } from '.';
 
 /**
  * Node
@@ -36,6 +38,8 @@ export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
   previewRef?: RefObject<HTMLDivElement>;
+  observerPool?: Map<ElementKind, Observable<MyElement>>;
+  changeObserver$?: Subject<MyElement>;
 } & UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 
