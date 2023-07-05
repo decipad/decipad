@@ -105,6 +105,7 @@ export { ImportRangeCopies } from './ImportRangeCopies/ImportRangeCopies';
 export { ImportTable } from './ImportTable/ImportTable';
 export { Info } from './Info/Info';
 export { Input } from './Input/Input';
+export { Integrations } from './Integrations';
 export { Italic } from './Italic/Italic';
 export { Key } from './Key/Key';
 export { Leaf } from './Leaf/Leaf';

@@ -127,9 +127,9 @@ export const theme: CssVariables = {
 
   // slash command default colors
   // overriden with setCssVar
-  slashColorLight: grey100.hex,
-  slashColorNormal: grey200.hex,
-  slashColorHeavy: grey500.hex,
+  slashColorLight: grey200.hex,
+  slashColorNormal: grey500.hex,
+  slashColorHeavy: grey600.hex,
 
   slashColorOceanLight: blue100.hex,
   slashColorOceanNormal: blue200.hex,
