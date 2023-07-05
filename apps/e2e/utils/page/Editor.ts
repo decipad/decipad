@@ -7,23 +7,28 @@ import { clickNewPadButton, navigateToWorkspacePage } from './Workspace';
 
 interface SetupOptions {
   createAndNavigateToNewPad?: boolean;
-  featureFlags?: Record<Flag, boolean>;
+  featureFlags?: Partial<Record<Flag, boolean>>;
 }
 
+export const editorLocator = (): string => {
+  return '[data-editorloaded][data-hydrated]';
+};
+
+export const editorTitleLocator = (): string => {
+  return `${editorLocator()} [data-testid="notebook-title"]`;
+};
+
 export async function waitForEditorToLoad(page: Page) {
-  await page.waitForSelector(
-    '[data-editorloaded][data-hydrated] [data-testid="notebook-title"]',
-    {
-      timeout: 50_000,
-    }
-  );
-  await page.locator('[data-testid="notebook-title"]').click({
+  await page.waitForSelector(editorTitleLocator(), {
+    timeout: 50_000,
+  });
+  await page.locator(editorTitleLocator()).click({
     timeout: 50_000,
   });
   if (!isOnPlayground(page)) {
     if (await page.isVisible('text=/clear all/i')) {
       await page.click('text=/clear all/i');
-      await page.locator('[data-testid="notebook-title"]').first().click({
+      await page.locator(editorTitleLocator()).first().click({
         timeout: 50_000,
       });
     }
@@ -31,12 +36,9 @@ export async function waitForEditorToLoad(page: Page) {
 }
 
 export async function waitForNotebookToLoad(page: Page) {
-  await page.waitForSelector(
-    '[data-editorloaded][data-hydrated] [data-testid="notebook-title"]',
-    {
-      timeout: 50_000,
-    }
-  );
+  await page.waitForSelector(editorTitleLocator(), {
+    timeout: 50_000,
+  });
 }
 
 interface SetupProps {
