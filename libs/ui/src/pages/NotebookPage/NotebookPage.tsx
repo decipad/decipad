@@ -17,10 +17,14 @@ const styles = css({
 
 const stylesEmebed = css({
   padding: '0px',
+  [mobileQuery]: {
+    padding: '0 24px',
+  },
 });
 
 const notebookStylesEmbed = css({
   paddingTop: '0px',
+  marginTop: '-30px',
 });
 
 const notebookStyles = css({
@@ -86,25 +90,34 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
       {topbar && !embed && <header css={headerStyles}>{topbar}</header>}
       {embed && (
         <div
-          style={{
+          css={css({
             position: 'fixed',
+            display: 'flex',
             bottom: '0',
             width: '100%',
-            height: '50px',
+            height: '30px',
             backgroundColor: '#f5f5f5',
-            textAlign: 'center',
+            textAlign: 'left',
+            borderTop: '1px solid #eee',
+            padding: '0px 12px',
+            color: '#333',
+            fontSize: '10pt',
+            lineHeight: '30px',
             zIndex: 999,
-          }}
+            gap: '6px',
+            [mobileQuery]: {
+              marginLeft: '-24px',
+            },
+          })}
         >
-          <div
+          <span
             style={{
-              lineHeight: '50px',
               fontWeight: 'bold',
-              color: '#333',
             }}
           >
-            Super Cool Embed
-          </div>
+            Decipad Embed
+          </span>
+          <span>Explore Numbers</span>
         </div>
       )}
     </article>
