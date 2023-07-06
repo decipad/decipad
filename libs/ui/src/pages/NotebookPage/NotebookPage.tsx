@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import { mobileQuery, smallScreenQuery } from '../../primitives';
@@ -12,6 +13,14 @@ const styles = css({
   [mobileQuery]: {
     padding: '0 24px',
   },
+});
+
+const stylesEmebed = css({
+  padding: '0 24px',
+});
+
+const notebookStylesEmbed = css({
+  paddingTop: '0px',
 });
 
 const notebookStyles = css({
@@ -69,8 +78,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   return (
-    <article css={styles}>
-      <main css={notebookStyles} ref={scrollToRef}>
+    <article css={embed ? stylesEmebed : styles}>
+      <main css={embed ? notebookStylesEmbed : notebookStyles} ref={scrollTo}>
         {notebookIcon}
         {notebook}
       </main>
