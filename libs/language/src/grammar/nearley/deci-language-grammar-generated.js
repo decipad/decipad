@@ -1734,7 +1734,12 @@ let ParserRules = [
   },
   {
     name: 'slashOp',
-    symbols: ['ref', '_', 'slashOperator', '_', 'number'],
+    symbols: ['notNumImpMulOp', '_', 'slashOperator', '_', 'number'],
+    postprocess: basicBinop,
+  },
+  {
+    name: 'slashOp',
+    symbols: ['slashOp', '_', 'slashOperator', '_', 'number'],
     postprocess: basicBinop,
   },
   {
@@ -1772,15 +1777,25 @@ let ParserRules = [
       return makeNumber(d, n);
     },
   },
-  { name: 'noNumImpMulOp', symbols: ['noNumPowOp'], postprocess: id },
+  { name: 'notNumImpMulOp', symbols: ['noNumPowOp'], postprocess: id },
   {
-    name: 'noNumImpMulOp',
-    symbols: ['noNumImpMulOp', 'ref'],
+    name: 'notNumImpMulOp',
+    symbols: ['number', 'ref'],
     postprocess: implicitMultHandler,
   },
   {
-    name: 'noNumImpMulOp',
-    symbols: ['noNumImpMulOp', '__', 'powOp'],
+    name: 'notNumImpMulOp',
+    symbols: ['notNumImpMulOp', 'ref'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'notNumImpMulOp',
+    symbols: ['number', '__', 'powOp'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'notNumImpMulOp',
+    symbols: ['notNumImpMulOp', '__', 'powOp'],
     postprocess: implicitMultHandler,
   },
   { name: 'powOp', symbols: ['primary'], postprocess: id },

@@ -179,7 +179,9 @@ divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ fraction {% basicBinop %}
 
 # slash op
-slashOp            -> ref _ slashOperator _ number    {% basicBinop %}
+slashOp            -> notNumImpMulOp _ slashOperator _ number    {% basicBinop %}
+#                     ^ this really needs to be anything but a number, so 1kg and kg are acceptable
+slashOp            -> slashOp _ slashOperator _ number    {% basicBinop %}
 
 quantity           -> number ref                        {% implicitMultHandler %}
 
@@ -204,9 +206,11 @@ fraction           -> fraction _ "/" _ number           {%
                                                         }
                                                         %}
 
-noNumImpMulOp      -> noNumPowOp                        {% id %}
-noNumImpMulOp      -> noNumImpMulOp ref                 {% implicitMultHandler %}
-noNumImpMulOp      -> noNumImpMulOp  __  powOp          {% implicitMultHandler %}
+notNumImpMulOp      -> noNumPowOp                        {% id %}
+notNumImpMulOp      -> number ref                 {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp ref                 {% implicitMultHandler %}
+notNumImpMulOp      -> number  __  powOp          {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp  __  powOp          {% implicitMultHandler %}
 
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}
