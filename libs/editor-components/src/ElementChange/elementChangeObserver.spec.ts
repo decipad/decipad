@@ -444,6 +444,50 @@ describe('Listens to change on specific IDs', () => {
     `);
   });
 
+  it('Only listens to change for the specific element', () => {
+    editor.children = [
+      ...editor.children,
+      { type: ELEMENT_H1, id: 'another_h1', children: [{ text: '' }] },
+    ];
+
+    const changes: EditorObserverMessage[] = [];
+    const id1$ = ElementObserverFactory(editor, ELEMENT_H1, '1');
+
+    id1$?.subscribe((v) => changes.push(v));
+
+    editor.selection = {
+      anchor: {
+        path: [0, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [0, 0],
+        offset: 0,
+      },
+    };
+
+    editor.insertText('a');
+
+    // 1 change to the 1st h1 element.
+    expect(changes).toHaveLength(1);
+
+    editor.selection = {
+      anchor: {
+        path: [1, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [1, 0],
+        offset: 0,
+      },
+    };
+
+    editor.insertText('a');
+
+    // Same as before, because we don't listen to changes on other elements of same type.
+    expect(changes).toHaveLength(1);
+  });
+
   it('Doesnt listen to random ID changes', () => {
     const changes: EditorObserverMessage[] = [];
     const id1$ = ElementObserverFactory(editor, ELEMENT_H1, 'random_id');
@@ -483,11 +527,11 @@ describe('Listens to change on specific IDs', () => {
 
     editor.selection = {
       anchor: {
-        path: [1, 0, 0],
+        path: [editor.children.length - 1, 0, 0],
         offset: 'Varname'.length,
       },
       focus: {
-        path: [1, 0, 0],
+        path: [editor.children.length - 1, 0, 0],
         offset: 'Varname'.length,
       },
     };
@@ -560,7 +604,7 @@ describe('Listens to change on specific IDs', () => {
     id2$?.subscribe((v) => changes.push(v));
 
     removeNodes(editor, {
-      at: [1],
+      at: [editor.children.length - 1],
     });
 
     expect(changes).toMatchInlineSnapshot(`
