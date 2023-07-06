@@ -31,11 +31,13 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const containerRef = useRef<HTMLDivElement>(null);
 
+  const embed = true;
+
   const editorPlugins = useMemo(
     () =>
       plugins({
         computer,
-        readOnly: false,
+        readOnly: embed,
         events,
         interactions,
       }),
