@@ -97,7 +97,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
         op.type === 'set_node' ||
         op.type === 'remove_node')
     ) {
-      const ancestorGen = Array.from(getNodeAncestors(editor, op.path));
+      const ancestors = Array.from(getNodeAncestors(editor, op.path));
 
       // --------- Edge Cases ---------
 
@@ -106,7 +106,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       if (op.type === 'set_node') {
         const node = getNode<MyElement>(editor, op.path);
         if (node) {
-          ancestorGen.push([node, op.path]);
+          ancestors.push([node, op.path]);
         }
       }
 
@@ -114,13 +114,13 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       // so we must get it from the `op` object itself.
       if (op.type === 'remove_node') {
         if (isElement(op.node)) {
-          ancestorGen.push([op.node as MyElement, op.path]);
+          ancestors.push([op.node as MyElement, op.path]);
         }
       }
 
       // --------- End Edge Cases ---------
 
-      for (const [node] of ancestorGen) {
+      for (const [node] of ancestors) {
         if (!isEditor(node)) {
           editor.changeObserver$?.next({
             opType: op.type,
