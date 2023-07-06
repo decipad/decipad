@@ -401,3 +401,198 @@ describe('observes changes in specific elements', () => {
     expect(changes).toHaveLength(0);
   });
 });
+
+describe('Listens to change on specific IDs', () => {
+  let editor = createTPlateEditor();
+  editor.children = [{ type: ELEMENT_H1, id: '1', children: [{ text: '' }] }];
+  editor = elementChangeFunction(editor);
+
+  it('Listens to changes on id: 1', () => {
+    const changes: EditorObserverMessage[] = [];
+    const id1$ = ElementObserverFactory(editor, ELEMENT_H1, '1');
+
+    id1$?.subscribe((v) => changes.push(v));
+
+    editor.selection = {
+      anchor: {
+        path: [0, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [0, 0],
+        offset: 0,
+      },
+    };
+
+    editor.insertText('Hello');
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "Hello",
+              },
+            ],
+            "id": "1",
+            "type": "h1",
+          },
+          "opType": "insert_text",
+        },
+      ]
+    `);
+  });
+
+  it('Doesnt listen to random ID changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const id1$ = ElementObserverFactory(editor, ELEMENT_H1, 'random_id');
+
+    id1$?.subscribe((v) => changes.push(v));
+
+    editor.insertText('hello_world');
+
+    expect(changes).toHaveLength(0);
+  });
+
+  it('Listens to ID change on parent when child changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const id2$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2, '2');
+
+    id2$?.subscribe((v) => changes.push(v));
+
+    editor.children = [
+      ...editor.children,
+      {
+        type: ELEMENT_CODE_LINE_V2,
+        id: '2',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: '3',
+            children: [{ text: 'Varname' }],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            id: '4',
+            children: [{ text: '1 + 1' }],
+          },
+        ],
+      },
+    ];
+
+    editor.selection = {
+      anchor: {
+        path: [1, 0, 0],
+        offset: 'Varname'.length,
+      },
+      focus: {
+        path: [1, 0, 0],
+        offset: 'Varname'.length,
+      },
+    };
+
+    editor.insertText('e');
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "Varnamee",
+                  },
+                ],
+                "id": "3",
+                "type": "structured_varname",
+              },
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "1 + 1",
+                  },
+                ],
+                "id": "4",
+                "type": "code_line_v2_code",
+              },
+            ],
+            "id": "2",
+            "type": "code_line_v2",
+          },
+          "opType": "insert_text",
+        },
+      ]
+    `);
+  });
+
+  it('Doesnt listen to random ID', () => {
+    const changes: EditorObserverMessage[] = [];
+    const random$ = ElementObserverFactory(
+      editor,
+      ELEMENT_CODE_LINE_V2,
+      'random_id'
+    );
+
+    random$?.subscribe((v) => changes.push(v));
+
+    editor.insertText('a');
+
+    expect(changes).toHaveLength(0);
+  });
+
+  it('Doesnt listen to changes if type and id dont match a specific element', () => {
+    const changes: EditorObserverMessage[] = [];
+    const nonMatch$ = ElementObserverFactory(editor, ELEMENT_H1, '2');
+
+    nonMatch$?.subscribe((v) => changes.push(v));
+
+    editor.insertText('a');
+
+    expect(changes).toHaveLength(0);
+  });
+
+  it('Listens to deletion on id', () => {
+    const changes: EditorObserverMessage[] = [];
+    const id2$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2, '2');
+
+    id2$?.subscribe((v) => changes.push(v));
+
+    removeNodes(editor, {
+      at: [1],
+    });
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "Varnameeaa",
+                  },
+                ],
+                "id": "3",
+                "type": "structured_varname",
+              },
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "1 + 1",
+                  },
+                ],
+                "id": "4",
+                "type": "code_line_v2_code",
+              },
+            ],
+            "id": "2",
+            "type": "code_line_v2",
+          },
+          "opType": "remove_node",
+        },
+      ]
+    `);
+  });
+});

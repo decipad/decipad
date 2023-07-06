@@ -14,10 +14,31 @@ type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
 
 export function ElementObserverFactory<T extends ElementKind>(
   editor: MyEditor,
-  elementType: T
+  elementType: T,
+  elementId?: string
 ): Observable<SpecificObserver<T>> | undefined {
-  if (editor.observerPool?.has(elementType)) {
-    return editor.observerPool?.get(elementType) as Observable<
+  if (elementId) {
+    if (editor.specificElementObserverPool?.has(elementId)) {
+      return editor.specificElementObserverPool?.get(elementType) as Observable<
+        EditorObserverMessage<Extract<MyElement, { type: typeof elementType }>>
+      >;
+    }
+
+    const newIdObservable$ = editor.changeObserver$?.pipe(
+      filter(
+        (value): value is SpecificObserver<T> =>
+          value.element.type === elementType && value.element.id === elementId
+      )
+    );
+
+    if (!newIdObservable$) return undefined;
+    editor.specificElementObserverPool?.set(elementType, newIdObservable$);
+
+    return newIdObservable$;
+  }
+
+  if (editor.elementObserverPool?.has(elementType)) {
+    return editor.elementObserverPool?.get(elementType) as Observable<
       EditorObserverMessage<Extract<MyElement, { type: typeof elementType }>>
     >;
   }
@@ -31,7 +52,7 @@ export function ElementObserverFactory<T extends ElementKind>(
 
   if (!newObservable$) return undefined;
 
-  editor.observerPool?.set(elementType, newObservable$);
+  editor.elementObserverPool?.set(elementType, newObservable$);
 
   return newObservable$;
 }
@@ -43,9 +64,17 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
     editor.changeObserver$ = new Subject<EditorObserverMessage>();
   }
 
-  if (!editor.observerPool) {
+  if (!editor.specificElementObserverPool) {
     // eslint-disable-next-line no-param-reassign
-    editor.observerPool = new Map<
+    editor.specificElementObserverPool = new Map<
+      string,
+      Observable<EditorObserverMessage>
+    >();
+  }
+
+  if (!editor.elementObserverPool) {
+    // eslint-disable-next-line no-param-reassign
+    editor.elementObserverPool = new Map<
       ElementKind,
       Observable<EditorObserverMessage>
     >();
