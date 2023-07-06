@@ -265,11 +265,10 @@ export const NotebookPublishingPopUp = ({
                 <div css={titleAndToggleStyles}>
                   <p css={css(p14Medium)}>
                     {isPublishing
-                      ? 'Sharing'
+                      ? 'Creating shared link'
                       : isPublished
-                      ? 'Link shared'
-                      : 'Share'}{' '}
-                    with anyone
+                      ? 'Share link active'
+                      : 'Share with anyone'}
                   </p>
                   <Toggle
                     ariaRoleDescription="enable publishing"
@@ -281,7 +280,7 @@ export const NotebookPublishingPopUp = ({
                 <p css={descriptionStyles}>
                   {isPublished
                     ? 'Anyone with this link can view your notebook.'
-                    : 'Notebook is only visible to you.'}
+                    : ''}
                 </p>
               </div>
 
@@ -299,6 +298,7 @@ export const NotebookPublishingPopUp = ({
                               setCopiedPublicStatusVisible(true);
                               setTimeout(() => {
                                 setCopiedPublicStatusVisible(false);
+                                setShareMenuOpen(false);
                               }, 1000);
                               // Analytics
                               clientEvent({
