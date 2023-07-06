@@ -151,6 +151,7 @@ smoothOp      -> addSubOp                               {% id %}
 smoothOp      -> smoothOp _ smoothOperator _ addSubOp   {% basicBinop %}
 
 addSubOp      -> divMulOp                               {% id %}
+addSubOp      -> slashOp                               {% id %}
 addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         (d, _l, reject) => {
                                                           const left = d[0]
@@ -173,13 +174,19 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 
 
-divMulOp           -> fraction                          {% id %}
 divMulOp           -> impMulOp                          {% id %}
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ fraction {% basicBinop %}
 
 # slash op
-divMulOp           -> fraction _ slashOperator _ noNumImpMulOp {% basicBinop %}
+slashOp            -> ref _ slashOperator _ number    {% basicBinop %}
+
+quantity           -> number ref                        {% implicitMultHandler %}
+
+impMulOp           -> fraction                          {% id %}
+impMulOp           -> powOp                             {% id %}
+impMulOp           -> impMulOp ref                      {% implicitMultHandler %}
+impMulOp           -> impMulOp __  powOp                {% implicitMultHandler %}
 
 # There must be at least one "/" for fraction otherwise it's ambiguous with impMulOp
 fraction           -> number _ "/" _ number             {% 
@@ -196,10 +203,6 @@ fraction           -> fraction _ "/" _ number           {%
                                                           return makeNumber(d, n);
                                                         }
                                                         %}
-
-impMulOp           -> powOp                             {% id %}
-impMulOp           -> impMulOp ref                      {% implicitMultHandler %}
-impMulOp           -> impMulOp __  powOp                {% implicitMultHandler %}
 
 noNumImpMulOp      -> noNumPowOp                        {% id %}
 noNumImpMulOp      -> noNumImpMulOp ref                 {% implicitMultHandler %}
@@ -281,7 +284,8 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
-slashOperator      -> "/"                               {% simpleOperator %}
+# Believe it or not the () around "/" are significant, don't remove them!
+slashOperator      -> ("/")                               {% simpleOperator %}
 nonSlashDivMulOperator -> ("for" | "*" | "per" | "contains")  {% simpleOperator %}
 divMulOperator     -> __ ("mod" | "modulo")             {%
                                                         (d) => {

@@ -1700,6 +1700,7 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   { name: 'addSubOp', symbols: ['divMulOp'], postprocess: id },
+  { name: 'addSubOp', symbols: ['slashOp'], postprocess: id },
   {
     name: 'addSubOp',
     symbols: ['addSubOp', '_', 'additiveOperator', '_', 'divMulOp'],
@@ -1720,7 +1721,6 @@ let ParserRules = [
       return basicBinop(d);
     },
   },
-  { name: 'divMulOp', symbols: ['fraction'], postprocess: id },
   { name: 'divMulOp', symbols: ['impMulOp'], postprocess: id },
   {
     name: 'divMulOp',
@@ -1733,9 +1733,26 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   {
-    name: 'divMulOp',
-    symbols: ['fraction', '_', 'slashOperator', '_', 'noNumImpMulOp'],
+    name: 'slashOp',
+    symbols: ['ref', '_', 'slashOperator', '_', 'number'],
     postprocess: basicBinop,
+  },
+  {
+    name: 'quantity',
+    symbols: ['number', 'ref'],
+    postprocess: implicitMultHandler,
+  },
+  { name: 'impMulOp', symbols: ['fraction'], postprocess: id },
+  { name: 'impMulOp', symbols: ['powOp'], postprocess: id },
+  {
+    name: 'impMulOp',
+    symbols: ['impMulOp', 'ref'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'impMulOp',
+    symbols: ['impMulOp', '__', 'powOp'],
+    postprocess: implicitMultHandler,
   },
   {
     name: 'fraction',
@@ -1754,17 +1771,6 @@ let ParserRules = [
       const n = left.args[1].div(right.args[1]);
       return makeNumber(d, n);
     },
-  },
-  { name: 'impMulOp', symbols: ['powOp'], postprocess: id },
-  {
-    name: 'impMulOp',
-    symbols: ['impMulOp', 'ref'],
-    postprocess: implicitMultHandler,
-  },
-  {
-    name: 'impMulOp',
-    symbols: ['impMulOp', '__', 'powOp'],
-    postprocess: implicitMultHandler,
   },
   { name: 'noNumImpMulOp', symbols: ['noNumPowOp'], postprocess: id },
   {
@@ -1924,9 +1930,10 @@ let ParserRules = [
     symbols: ['additiveOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
+  { name: 'slashOperator$subexpression$1', symbols: [{ literal: '/' }] },
   {
     name: 'slashOperator',
-    symbols: [{ literal: '/' }],
+    symbols: ['slashOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
   {

@@ -56,23 +56,38 @@ it.only('scratchpad', () => {
     "(block
       (* 1 2))"
   `);
+
   expect(prettyParse('1 / 2')).toMatchInlineSnapshot(`
     "(block
       0.5)"
   `);
+
   expect(prettyParse('1 / 2 / 3')).toMatchInlineSnapshot(`
     "(block
       0.1(6))"
   `);
+
   expect(prettyParse('1^2kg')).toMatchInlineSnapshot(`
     "(block
       (implicit* (^ 1 2) (ref kg)))"
   `);
+
   expect(prettyParse('kg')).toMatchInlineSnapshot(`
     "(block
       (ref kg))"
   `);
-  expect(prettyParse('1/2 kg')).toEqual('');
+
+  expect(prettyParse('1/2 kg')).toMatchInlineSnapshot(`
+    "(block
+      (implicit* 0.5 (ref kg)))"
+  `);
+
+  expect(prettyParse('kg/2')).toMatchInlineSnapshot(`
+    "(block
+      (/ (ref kg) 2))"
+  `);
+
+  // expect(prettyParse('kg/2/2')).toEqual('');
 });
 
 async function check(sourceCode: string) {
