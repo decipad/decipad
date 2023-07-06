@@ -16,7 +16,7 @@ const styles = css({
 });
 
 const stylesEmebed = css({
-  padding: '0 24px',
+  padding: '0px',
 });
 
 const notebookStylesEmbed = css({
@@ -84,6 +84,29 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         {notebook}
       </main>
       {topbar && !embed && <header css={headerStyles}>{topbar}</header>}
+      {embed && (
+        <div
+          style={{
+            position: 'fixed',
+            bottom: '0',
+            width: '100%',
+            height: '50px',
+            backgroundColor: '#f5f5f5',
+            textAlign: 'center',
+            zIndex: 999,
+          }}
+        >
+          <div
+            style={{
+              lineHeight: '50px',
+              fontWeight: 'bold',
+              color: '#333',
+            }}
+          >
+            Super Cool Embed
+          </div>
+        </div>
+      )}
     </article>
   );
 };
