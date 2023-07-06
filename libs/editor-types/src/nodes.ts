@@ -9,6 +9,7 @@ import {
   EText,
   ETextEntry,
   PlateEditor,
+  TOperation,
   TReactEditor,
 } from '@udecode/plate';
 import { RefObject } from 'react';
@@ -34,12 +35,17 @@ export type UndoEditor = {
   withoutCapturingUndo?: (cb: () => void) => void;
 };
 
+export interface EditorObserverMessage<T extends MyElement = MyElement> {
+  opType: TOperation['type'];
+  element: T;
+}
+
 export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
   previewRef?: RefObject<HTMLDivElement>;
-  observerPool?: Map<ElementKind, Observable<MyElement>>;
-  changeObserver$?: Subject<MyElement>;
+  observerPool?: Map<ElementKind, Observable<EditorObserverMessage>>;
+  changeObserver$?: Subject<EditorObserverMessage>;
 } & UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;
 

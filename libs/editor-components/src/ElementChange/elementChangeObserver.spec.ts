@@ -8,15 +8,16 @@ import {
   ELEMENT_H1,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
-  MyElement,
+  EditorObserverMessage,
   VariableDropdownElement,
   createTPlateEditor,
 } from '@decipad/editor-types';
+import { removeNodes, setNodes } from '@udecode/plate';
+import { setSelection } from '@decipad/editor-utils';
 import {
   ElementObserverFactory,
   elementChangeFunction,
 } from './elementChangeObservable';
-import { setNodes } from '@udecode/plate';
 
 describe('observes changes in specific elements', () => {
   let editor = createTPlateEditor();
@@ -28,7 +29,7 @@ describe('observes changes in specific elements', () => {
    * therefore any observer calls are done prior to `insertText` moving on.
    */
   it('listens to changes on H1 element', () => {
-    const items: MyElement[] = [];
+    const items: EditorObserverMessage[] = [];
 
     const $ = ElementObserverFactory(editor, ELEMENT_H1);
 
@@ -50,20 +51,23 @@ describe('observes changes in specific elements', () => {
     expect(items).toMatchInlineSnapshot(`
       Array [
         Object {
-          "children": Array [
-            Object {
-              "text": "hello",
-            },
-          ],
-          "id": "1",
-          "type": "h1",
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "hello",
+              },
+            ],
+            "id": "1",
+            "type": "h1",
+          },
+          "opType": "insert_text",
         },
       ]
     `);
   });
 
   it('listens to various changes on H1 element', () => {
-    const items: MyElement[] = [];
+    const items: EditorObserverMessage[] = [];
 
     const $ = ElementObserverFactory(editor, ELEMENT_H1);
     $?.subscribe((v) => items.push(v));
@@ -82,39 +86,48 @@ describe('observes changes in specific elements', () => {
     editor.deleteBackward('character');
     expect(items[0]).toMatchInlineSnapshot(`
       Object {
-        "children": Array [
-          Object {
-            "text": "hell",
-          },
-        ],
-        "id": "1",
-        "type": "h1",
+        "element": Object {
+          "children": Array [
+            Object {
+              "text": "hell",
+            },
+          ],
+          "id": "1",
+          "type": "h1",
+        },
+        "opType": "remove_text",
       }
     `);
 
     editor.deleteBackward('character');
     expect(items[1]).toMatchInlineSnapshot(`
       Object {
-        "children": Array [
-          Object {
-            "text": "hel",
-          },
-        ],
-        "id": "1",
-        "type": "h1",
+        "element": Object {
+          "children": Array [
+            Object {
+              "text": "hel",
+            },
+          ],
+          "id": "1",
+          "type": "h1",
+        },
+        "opType": "remove_text",
       }
     `);
 
     editor.insertText('b');
     expect(items[2]).toMatchInlineSnapshot(`
       Object {
-        "children": Array [
-          Object {
-            "text": "helb",
-          },
-        ],
-        "id": "1",
-        "type": "h1",
+        "element": Object {
+          "children": Array [
+            Object {
+              "text": "helb",
+            },
+          ],
+          "id": "1",
+          "type": "h1",
+        },
+        "opType": "insert_text",
       }
     `);
   });
@@ -160,8 +173,8 @@ describe('observes changes in specific elements', () => {
       },
     };
 
-    const codelineItems: MyElement[] = [];
-    const varnameItems: MyElement[] = [];
+    const codelineItems: EditorObserverMessage[] = [];
+    const varnameItems: EditorObserverMessage[] = [];
 
     const codeline$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2);
     const varname$ = ElementObserverFactory(editor, ELEMENT_STRUCTURED_VARNAME);
@@ -175,41 +188,47 @@ describe('observes changes in specific elements', () => {
     expect(codelineItems).toMatchInlineSnapshot(`
       Array [
         Object {
-          "children": Array [
-            Object {
-              "children": Array [
-                Object {
-                  "text": "Varnamee",
-                },
-              ],
-              "id": "3",
-              "type": "structured_varname",
-            },
-            Object {
-              "children": Array [
-                Object {
-                  "text": "1 + 1",
-                },
-              ],
-              "id": "4",
-              "type": "code_line_v2_code",
-            },
-          ],
-          "id": "2",
-          "type": "code_line_v2",
+          "element": Object {
+            "children": Array [
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "Varnamee",
+                  },
+                ],
+                "id": "3",
+                "type": "structured_varname",
+              },
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "1 + 1",
+                  },
+                ],
+                "id": "4",
+                "type": "code_line_v2_code",
+              },
+            ],
+            "id": "2",
+            "type": "code_line_v2",
+          },
+          "opType": "insert_text",
         },
       ]
     `);
     expect(varnameItems).toMatchInlineSnapshot(`
       Array [
         Object {
-          "children": Array [
-            Object {
-              "text": "Varnamee",
-            },
-          ],
-          "id": "3",
-          "type": "structured_varname",
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "Varnamee",
+              },
+            ],
+            "id": "3",
+            "type": "structured_varname",
+          },
+          "opType": "insert_text",
         },
       ]
     `);
@@ -231,7 +250,7 @@ describe('observes changes in specific elements', () => {
     expect(varnameItems).toHaveLength(1);
   });
 
-  it.only('should listen on set_node operations', () => {
+  it('should listen on set_node operations', () => {
     editor.children = [
       ...editor.children,
       {
@@ -256,7 +275,7 @@ describe('observes changes in specific elements', () => {
       } satisfies VariableDropdownElement,
     ];
 
-    const changes: MyElement[] = [];
+    const changes: EditorObserverMessage[] = [];
     const dropdown$ = ElementObserverFactory(editor, ELEMENT_DROPDOWN);
 
     dropdown$?.subscribe((v) => changes.push(v));
@@ -272,21 +291,113 @@ describe('observes changes in specific elements', () => {
     expect(changes).toMatchInlineSnapshot(`
       Array [
         Object {
-          "children": Array [
-            Object {
-              "text": "",
-            },
-          ],
-          "id": "7",
-          "options": Array [
-            Object {
-              "id": "dropdown-2",
-              "value": "13",
-            },
-          ],
-          "type": "dropdown",
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "",
+              },
+            ],
+            "id": "7",
+            "options": Array [
+              Object {
+                "id": "dropdown-2",
+                "value": "13",
+              },
+            ],
+            "type": "dropdown",
+          },
+          "opType": "set_node",
         },
       ]
     `);
+  });
+
+  it('gets notified of element deletion', () => {
+    const changes: EditorObserverMessage[] = [];
+    const varDef$ = ElementObserverFactory(editor, ELEMENT_VARIABLE_DEF);
+
+    varDef$?.subscribe((v) => changes.push(v));
+
+    removeNodes(editor, {
+      at: [editor.children.length - 1],
+    });
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "Name",
+                  },
+                ],
+                "color": "color",
+                "icon": "some",
+                "id": "6",
+                "type": "caption",
+              },
+              Object {
+                "children": Array [
+                  Object {
+                    "text": "",
+                  },
+                ],
+                "id": "7",
+                "options": Array [
+                  Object {
+                    "id": "dropdown-2",
+                    "value": "13",
+                  },
+                ],
+                "type": "dropdown",
+              },
+            ],
+            "id": "5",
+            "type": "def",
+            "variant": "dropdown",
+          },
+          "opType": "remove_node",
+        },
+      ]
+    `);
+  });
+
+  it('doesnt get updated on selection changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const varDef$ = ElementObserverFactory(editor, ELEMENT_VARIABLE_DEF);
+
+    varDef$?.subscribe((v) => changes.push(v));
+
+    // Let's set the selection to the H1;
+
+    setSelection(editor, {
+      anchor: {
+        path: [0, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [0, 0],
+        offset: 0,
+      },
+    });
+
+    expect(changes).toHaveLength(0);
+
+    // And now on the variable def
+
+    setSelection(editor, {
+      anchor: {
+        path: [editor.children.length - 1, 0, 0],
+        offset: 0,
+      },
+      focus: {
+        path: [editor.children.length - 1, 0, 0],
+        offset: 0,
+      },
+    });
+
+    expect(changes).toHaveLength(0);
   });
 });

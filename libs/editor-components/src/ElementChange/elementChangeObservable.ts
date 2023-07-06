@@ -3,24 +3,29 @@ import {
   MyEditor,
   MyElement,
   MyPlatePlugin,
+  EditorObserverMessage,
 } from '@decipad/editor-types';
-import { getNode, getNodeAncestors, isEditor } from '@udecode/plate';
+import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
 import { Observable, Subject, filter } from 'rxjs';
+
+type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
+  Extract<MyElement, { type: T }>
+>;
 
 export function ElementObserverFactory<T extends ElementKind>(
   editor: MyEditor,
   elementType: T
-): Observable<Extract<MyElement, { type: typeof elementType }>> | undefined {
+): Observable<SpecificObserver<T>> | undefined {
   if (editor.observerPool?.has(elementType)) {
     return editor.observerPool?.get(elementType) as Observable<
-      Extract<MyElement, { type: typeof elementType }>
+      EditorObserverMessage<Extract<MyElement, { type: typeof elementType }>>
     >;
   }
 
   const newObservable$ = editor.changeObserver$?.pipe(
     filter(
-      (value): value is Extract<MyElement, { type: typeof elementType }> =>
-        value.type === elementType
+      (value): value is SpecificObserver<T> =>
+        value.element.type === elementType
     )
   );
 
@@ -35,12 +40,15 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
   const { apply } = editor;
   if (!editor.changeObserver$) {
     // eslint-disable-next-line no-param-reassign
-    editor.changeObserver$ = new Subject<MyElement>();
+    editor.changeObserver$ = new Subject<EditorObserverMessage>();
   }
 
   if (!editor.observerPool) {
     // eslint-disable-next-line no-param-reassign
-    editor.observerPool = new Map<ElementKind, Observable<MyElement>>();
+    editor.observerPool = new Map<
+      ElementKind,
+      Observable<EditorObserverMessage>
+    >();
   }
 
   // eslint-disable-next-line no-param-reassign
@@ -52,10 +60,15 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       op.path.length > 0 &&
       (op.type === 'insert_text' ||
         op.type === 'remove_text' ||
-        op.type === 'set_node')
+        op.type === 'set_node' ||
+        op.type === 'remove_node')
     ) {
       const ancestorGen = Array.from(getNodeAncestors(editor, op.path));
 
+      // --------- Edge Cases ---------
+
+      // Because set_node on the element node itself (And not on any Leaf children)
+      // We must add the element to the array, otherwise only the ancestors (elements above are added)
       if (op.type === 'set_node') {
         const node = getNode<MyElement>(editor, op.path);
         if (node) {
@@ -63,9 +76,22 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
         }
       }
 
+      // remove_node has already been appplied in :23, so we no longer have access to it.
+      // so we must get it from the `op` object itself.
+      if (op.type === 'remove_node') {
+        if (isElement(op.node)) {
+          ancestorGen.push([op.node as MyElement, op.path]);
+        }
+      }
+
+      // --------- End Edge Cases ---------
+
       for (const [node] of ancestorGen) {
         if (!isEditor(node)) {
-          editor.changeObserver$?.next(node);
+          editor.changeObserver$?.next({
+            opType: op.type,
+            element: node,
+          });
         }
       }
     }
