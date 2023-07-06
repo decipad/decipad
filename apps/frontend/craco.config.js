@@ -45,7 +45,7 @@ devServer.proxy = {
   },
 };
 
-if (!process.env.NO_SSR) {
+if (process.env.DECI_SSR) {
   devServer.proxy['/n'] = {
     target: 'http://localhost:3333',
     changeOrigin: true,
