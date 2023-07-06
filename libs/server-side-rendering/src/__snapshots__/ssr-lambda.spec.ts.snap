@@ -5,13 +5,13 @@ exports[`sync many works for the user 1`] = `
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <link rel="icon" href="http://localhost:4333/favicon.png" />
+    <link rel="icon" href="http://localhost:xxxx/favicon.png" />
     <link
       rel="shortcut icon"
       type="image/x-icon"
-      href="http://localhost:4333/favicon.png"
+      href="http://localhost:xxxx/favicon.png"
     />
-    <link rel="apple-touch-icon" href="http://localhost:4333/favicon.png" />
+    <link rel="apple-touch-icon" href="http://localhost:xxxx/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#fff" />
     <meta
@@ -27,12 +27,12 @@ exports[`sync many works for the user 1`] = `
       content="Decipad is an interactive notebook that helps everyone tell stories using data"
     />
     <meta property="og:url" content="https://decipad.com" />
-    <meta property="og:image" content="http://localhost:4333/preview.png" />
+    <meta property="og:image" content="http://localhost:xxxx/preview.png" />
     <meta property="og:image:alt" content="Decipad cover image" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:site_name" content="Decipad" />
-    <link rel="manifest" href="http://localhost:4333/manifest.json" />
+    <link rel="manifest" href="http://localhost:xxxx/manifest.json" />
     <link rel="preconnect" href="https://fonts.gstatic.com/" />
     <link rel="preconnect" href="https://fonts.googleapis.com/" />
     <title>Decipad — Make sense of numbers</title>

@@ -77,10 +77,9 @@ test('sync many', (ctx) => {
   it('works for the user', async () => {
     const fetch = ctx.http.withAuth(userAuth.token);
     expect(
-      (await (await fetch(`/n/Title%3A${pad.id}`)).text()).replace(
-        /<script>window\.__SESSION__.*<\/script>/g,
-        ''
-      )
+      (await (await fetch(`/n/Title%3A${pad.id}`)).text())
+        .replace(/<script>window\.__SESSION__.*<\/script>/g, '')
+        .replaceAll(/http:\/\/localhost:[\d]+/g, 'http://localhost:xxxx')
     ).toMatchSnapshot();
   });
 });
