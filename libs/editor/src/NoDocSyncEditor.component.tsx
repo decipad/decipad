@@ -68,11 +68,7 @@ export const NoDocSyncEditorInternal: FC = () => {
                 <Plate<MyValue>
                   editor={editor}
                   onChange={onChange}
-                  initialValue={
-                    window.localStorage.getItem(POPULATE_PLAYGROUND) === 'true'
-                      ? introNotebook()
-                      : emptyNotebook()
-                  }
+                  initialValue={introNotebook()}
                   readOnly={isWritingLocked}
                 >
                   <NumberCatalog />

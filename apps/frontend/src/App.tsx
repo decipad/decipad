@@ -6,6 +6,7 @@ import {
   onboard,
   playground,
   workspaces,
+  embed,
 } from '@decipad/routing';
 import { FeatureFlagsSwitcher, HelpMenu } from '@decipad/ui';
 import { useSession } from 'next-auth/react';
@@ -24,6 +25,10 @@ const Workspaces = lazy(loadWorkspaces);
 export const loadPlayground = () =>
   import(/* webpackChunkName: "playground" */ './playground/Playground');
 const Playground = lazy(loadPlayground);
+
+export const loadEmbed = () =>
+  import(/* webpackChunkName: "embed" */ './Embed/Embed');
+const Embed = lazy(loadEmbed);
 
 export const App: FC = () => {
   const session = useSession();
@@ -74,6 +79,17 @@ export const App: FC = () => {
             <RouteEvents category="playground">
               <LazyRoute>
                 <Playground />
+              </LazyRoute>
+            </RouteEvents>
+          }
+        />
+
+        <Route
+          path={embed.template}
+          element={
+            <RouteEvents category="embed">
+              <LazyRoute>
+                <Embed />
               </LazyRoute>
             </RouteEvents>
           }
