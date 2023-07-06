@@ -164,6 +164,7 @@ export type Mutation = {
   unshareWorkspaceWithUser?: Maybe<Workspace>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updatePad: Pad;
+  updatePadQueryCount?: Maybe<Scalars['Boolean']['output']>;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
@@ -460,6 +461,11 @@ export type MutationUpdateExternalDataSourceArgs = {
 export type MutationUpdatePadArgs = {
   id: Scalars['ID']['input'];
   pad: PadInput;
+};
+
+
+export type MutationUpdatePadQueryCountArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -1163,6 +1169,13 @@ export type UpdatePadPermissionMutationVariables = Exact<{
 
 export type UpdatePadPermissionMutation = { __typename?: 'Mutation', unsharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null } }> | null } } | null, sharePadWithUser?: { __typename?: 'Pad', id: string, name: string, access: { __typename?: 'PadAccess', users?: Array<{ __typename?: 'UserAccess', permission: PermissionType, canComment: boolean, user: { __typename?: 'User', id: string, image?: string | null, name: string, email?: string | null, username?: string | null, onboarded?: boolean | null } }> | null } } | null };
 
+export type UpdatePadQueryCountMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type UpdatePadQueryCountMutation = { __typename?: 'Mutation', updatePadQueryCount?: boolean | null };
+
 export type UpdateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
   sectionId: Scalars['ID']['input'];
@@ -1844,6 +1857,15 @@ export const UpdatePadPermissionDocument = gql`
 export function useUpdatePadPermissionMutation() {
   return Urql.useMutation<UpdatePadPermissionMutation, UpdatePadPermissionMutationVariables>(UpdatePadPermissionDocument);
 };
+export const UpdatePadQueryCountDocument = gql`
+    mutation UpdatePadQueryCount($id: ID!) {
+  updatePadQueryCount(id: $id)
+}
+    `;
+
+export function useUpdatePadQueryCountMutation() {
+  return Urql.useMutation<UpdatePadQueryCountMutation, UpdatePadQueryCountMutationVariables>(UpdatePadQueryCountDocument);
+};
 export const UpdateSectionDocument = gql`
     mutation UpdateSection($workspaceId: ID!, $sectionId: ID!, $name: String!, $color: String!) {
   updateSectionInWorkspace(
@@ -2303,6 +2325,7 @@ export type GraphCacheOptimisticUpdaters = {
   unshareWorkspaceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareWorkspaceWithUserArgs, Maybe<WithTypename<Workspace>>>,
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationUpdateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   updatePad?: GraphCacheOptimisticMutationResolver<MutationUpdatePadArgs, WithTypename<Pad>>,
+  updatePadQueryCount?: GraphCacheOptimisticMutationResolver<MutationUpdatePadQueryCountArgs, Maybe<Scalars['Boolean']>>,
   updateSecret?: GraphCacheOptimisticMutationResolver<MutationUpdateSecretArgs, WithTypename<Secret>>,
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
@@ -2361,6 +2384,7 @@ export type GraphCacheUpdaters = {
     unshareWorkspaceWithUser?: GraphCacheUpdateResolver<{ unshareWorkspaceWithUser: Maybe<WithTypename<Workspace>> }, MutationUnshareWorkspaceWithUserArgs>,
     updateExternalDataSource?: GraphCacheUpdateResolver<{ updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationUpdateExternalDataSourceArgs>,
     updatePad?: GraphCacheUpdateResolver<{ updatePad: WithTypename<Pad> }, MutationUpdatePadArgs>,
+    updatePadQueryCount?: GraphCacheUpdateResolver<{ updatePadQueryCount: Maybe<Scalars['Boolean']> }, MutationUpdatePadQueryCountArgs>,
     updateSecret?: GraphCacheUpdateResolver<{ updateSecret: WithTypename<Secret> }, MutationUpdateSecretArgs>,
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,
