@@ -2,7 +2,7 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode } from 'react';
-import { cssVar, setCssVar } from '../../primitives';
+import { cssVar, setCssVar, smallScreenQuery } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 import { Tooltip } from '../Tooltip/Tooltip';
 
@@ -25,10 +25,10 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
   buttons,
   variant = 'default',
 }) => {
-  const lastBorder = variant !== 'editor-sidebar';
+  const lastBorder = variant === 'default';
   const side = variant === 'editor-sidebar' ? 'bottom' : 'top';
   const selectedColor =
-    variant === 'topbar' ? 'buttonHoverBackground' : 'highlightColor';
+    variant === 'topbar' ? 'strongerHighlightColor' : 'highlightColor';
   // visible is undefined by default, so !== false is the right
   // thing to do.
   const visibleButtons = buttons.filter((btn) => btn.visible !== false);
@@ -36,6 +36,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
     <div
       css={[
         segmentButtonsStyles,
+        variant === 'topbar' && { gap: 6 },
         visibleButtons.length > 1 &&
           lastBorder && {
             '& figure:last-of-type': {
@@ -45,10 +46,24 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
         variant === 'editor-sidebar' && {
           backgroundColor: 'transparent',
           border: 0,
+          svg: { margin: 0, height: 20, width: 20 },
         },
         variant === 'topbar' && {
           backgroundColor: 'transparent',
           border: 0,
+          figure: {
+            height: 30,
+            width: 30,
+          },
+          svg: {
+            height: 16,
+            width: 16,
+            margin: 'auto',
+            marginTop: 6,
+          },
+          [smallScreenQuery]: {
+            display: 'none',
+          },
         },
       ]}
     >
@@ -71,12 +86,18 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             key={`figure-segment-${i}`}
             data-testid={`segment-button-trigger${testId ? `-${testId}` : ''}`}
             css={[
-              { borderRadius: 4 },
               disabled ? segmentDisabledButtonStyle : segmentButtonStyle,
               variant === 'editor-sidebar' && {
+                borderRadius: 6,
                 ':hover, :focus': {
                   backgroundColor: 'initial',
                   color: cssVar('strongTextColor'),
+                },
+              },
+              variant === 'topbar' && {
+                borderRadius: 4,
+                ':hover, :focus': {
+                  filter: 'brightness(95%)',
                 },
               },
               selected && {

@@ -121,7 +121,7 @@ export const NotebookInvitationPopUp = ({
     onInvite(email, permission).finally(() => {
       setIsLoading(false);
       setSuccess(true);
-      setTimeout(() => setSuccess(false), 2000);
+      setTimeout(() => setSuccess(false), 4000);
     });
   }, [
     email,

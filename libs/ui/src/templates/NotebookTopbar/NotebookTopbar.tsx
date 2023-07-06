@@ -63,16 +63,16 @@ const linksStyles = css({
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('buttonHoverBackground'),
+  backgroundColor: cssVar('strongerHighlightColor'),
   ':hover': {
-    backgroundColor: cssVar('buttonHoverBackgroundHover'),
+    filter: 'brightness(95%)',
   },
   borderRadius: 6,
   justifyContent: 'center',
   alignItems: 'center',
   padding: '8px',
 });
-const helpLinkStyles = css(p13Bold);
+const topbarButtonStyles = css(p13Bold);
 
 const iconStyles = css({
   display: 'grid',
@@ -243,7 +243,7 @@ export const NotebookTopbar = ({
             }}
           >
             <div css={[linksStyles, hideForSmallScreenStyles]}>
-              <em css={helpLinkStyles}>
+              <em css={topbarButtonStyles}>
                 <Anchor
                   href={docs({}).page({ name: 'gallery' }).$}
                   // Analytics
@@ -265,21 +265,21 @@ export const NotebookTopbar = ({
                 </Anchor>
               </em>
             </div>
+            <SegmentButtons
+              variant="topbar"
+              buttons={[
+                {
+                  children: <SidebarOpen />,
+                  onClick: toggleSidebar || noop,
+                  selected: sidebarOpen,
+                  tooltip: 'Open the sidebar',
+                  testId: 'top-bar-sidebar',
+                },
+              ]}
+            />
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        {isWriter && (
-          <SegmentButtons
-            variant="topbar"
-            buttons={[
-              {
-                children: <SidebarOpen />,
-                onClick: toggleSidebar || noop,
-                selected: sidebarOpen,
-              },
-            ]}
-          />
-        )}
         <NotebookAvatars
           allowInvitation={allowInvitation}
           isWriter={isWriter}

@@ -2,7 +2,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { Children, FC } from 'react';
 import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
-import { Formula, Plus, Search, Sheet } from '../../icons';
+import { AreaChart, Formula, Plus, Search } from '../../icons';
 import { shortAnimationDuration } from '../../primitives';
 import {
   sidebarColumnStyles,
@@ -21,7 +21,7 @@ const getMetaForTab = (tab: SelectedTab) => {
     case 'variable':
       return {
         tooltip: 'Re-use data and variables',
-        children: <SidebarIcon description={'Data'} icon={<Sheet />} />,
+        children: <SidebarIcon description={'Data'} icon={<AreaChart />} />,
       };
     case 'block':
       return {

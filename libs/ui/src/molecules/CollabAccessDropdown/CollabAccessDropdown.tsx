@@ -27,9 +27,9 @@ type CollabAccessDropdownProps = {
 };
 
 const HumanReadablePermission: Record<PermissionType, string> = {
-  READ: 'reader',
-  WRITE: 'collaborator',
-  ADMIN: 'owner',
+  READ: 'Reader',
+  WRITE: 'Collaborator',
+  ADMIN: 'Author',
 };
 
 export const CollabAccessDropdown: FC<CollabAccessDropdownProps> = ({

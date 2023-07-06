@@ -10,7 +10,7 @@ interface SidebarIconProps {
 export const SidebarIcon: FC<SidebarIconProps> = ({ icon, description }) => {
   return (
     <div css={sidebarIconWrapperStyles}>
-      <div css={sidebarIconSizeStyles}>{icon}</div>
+      <div>{icon}</div>
       {description && (
         <div css={sidebarIconDescriptionStyles}>{description}</div>
       )}
@@ -20,7 +20,7 @@ export const SidebarIcon: FC<SidebarIconProps> = ({ icon, description }) => {
 
 const sidebarIconDescriptionStyles = css(p12Medium, {
   textTransform: 'capitalize',
-  color: cssVar('weakTextColor'),
+  color: cssVar('strongTextColor'),
   textAlign: 'center',
   userSelect: 'none',
 });
@@ -35,10 +35,4 @@ const sidebarIconWrapperStyles = css`
   align-items: center;
   gap: 4px;
   flex-shrink: 0;
-`;
-
-const sidebarIconSizeStyles = css`
-  display: grid;
-  width: 20px;
-  height: 20px;
 `;

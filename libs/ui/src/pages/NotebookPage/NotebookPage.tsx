@@ -39,7 +39,7 @@ const layoutHeaderContainerStyles = css({
 });
 
 const layoutNotebookFixedHeightContainerStyles = css({
-  height: 'calc(100vh - 90px)',
+  height: 'calc(100vh - 75px)',
   borderRadius: 16,
   backgroundColor: cssVar('backgroundColor'),
 });

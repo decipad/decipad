@@ -47,6 +47,7 @@ export { Cluster } from './Cluster';
 export { Code } from './Code/Code';
 export { CodeBlock } from './CodeBlock/CodeBlock';
 export { Coffee } from './Coffee/Coffee';
+export { Comments } from './Comments';
 export { Compass } from './Compass/Compass';
 export { ConnectRanges } from './ConnectRanges/ConnectRanges';
 export { ConnectTable } from './ConnectTable/ConnectTable';

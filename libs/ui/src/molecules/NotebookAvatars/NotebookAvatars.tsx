@@ -22,11 +22,11 @@ export interface NotebookAvatar {
 const genRole = (permission: PermissionType) => {
   switch (permission) {
     case 'ADMIN':
-      return 'Owner';
+      return 'Author';
     case 'WRITE':
-      return 'Can Edit';
+      return 'Collaborator';
     case 'READ':
-      return 'View Only';
+      return 'Reader';
   }
 };
 

@@ -9,7 +9,7 @@ import { format } from 'date-fns';
 import { FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
-import { Link } from '../../icons';
+import { Link, World } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
 import {
   black,
@@ -59,6 +59,18 @@ const horizontalGroupStyles = css(groupStyles, { flexDirection: 'row' });
 
 const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
+  padding: 8,
+  alignItems: 'flex-start',
+  backgroundColor: cssVar('highlightColor'),
+  borderRadius: 8,
+  button: {
+    height: 18,
+    width: 34,
+  },
+  'button span': {
+    height: 14,
+    width: 14,
+  },
 });
 
 /**
@@ -78,7 +90,7 @@ const clipboardWrapperStyles = css({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '12px',
+  gap: '6px',
   whiteSpace: 'nowrap',
 });
 
@@ -182,10 +194,9 @@ export const NotebookPublishingPopUp = ({
 
   const link = isServerSideRendering()
     ? ''
-    : new URL(
-        notebooks({}).notebook({ notebook }).$,
-        window.location.origin
-      ).toString();
+    : new URL(notebooks({}).notebook({ notebook }).$, window.location.origin)
+        .toString()
+        .replace(/https?:\/\//, '');
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
@@ -220,14 +231,41 @@ export const NotebookPublishingPopUp = ({
           </>
         )}
         <div css={groupStyles}>
-          <div css={titleAndToggleStyles}>
-            <p css={css(p14Medium)}>
-              {isPublishing
-                ? 'Creating shared link'
-                : isPublished
-                ? 'Share link active'
-                : 'Share with anyone'}
-            </p>
+          <div
+            css={[
+              titleAndToggleStyles,
+              toggleState && {
+                'button span': { left: `calc(100% - 15px) !important` },
+              },
+            ]}
+          >
+            <span
+              css={{
+                display: 'flex',
+                gap: 4,
+                alignItems: 'center',
+                svg: {
+                  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+                },
+              }}
+            >
+              <span css={{ display: 'grid', width: 16, height: 16 }}>
+                <World />
+              </span>
+              <p
+                css={css(
+                  p14Medium,
+                  setCssVar('currentTextColor', cssVar('weakTextColor'))
+                )}
+              >
+                {isPublishing
+                  ? 'Creating link...'
+                  : isPublished
+                  ? 'Anyone with link can view'
+                  : 'Anyone with link can view'}
+              </p>
+            </span>
+
             <Toggle
               ariaRoleDescription="enable publishing"
               active={toggleState}
