@@ -22,12 +22,14 @@ export const NumberCatalogHeading = ({
   name,
 }: NumberCatalogHeadingProps) => {
   const [darkTheme] = useThemeFromStore();
+  // #h{id} is because of css query selectors, dont remove the h
+  const cssSelector = `#h${blockId}`;
   return (
     <a
-      href={`#${blockId}`}
+      href={cssSelector}
       onClick={(ev) => {
         ev.preventDefault();
-        window.history.pushState(null, '', `#${blockId}`);
+        window.history.pushState(null, '', cssSelector);
         window.dispatchEvent(new Event('hashchange'));
       }}
     >

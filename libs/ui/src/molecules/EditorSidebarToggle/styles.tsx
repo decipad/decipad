@@ -1,12 +1,12 @@
 import { css } from '@emotion/react';
-import { cssVar } from '../../primitives';
+import { cssVar, shortAnimationDuration } from '../../primitives';
 
 export const sidebarSegmentButtonsStyles = (open: boolean) =>
   css({
     zIndex: 3,
     top: 90,
     right: open ? 312 : 12,
-    transition: 'right 300ms ease-in-out',
+    transition: `right ${shortAnimationDuration} ease-in-out`,
     div: {
       backgroundColor: cssVar('backgroundColor'),
       flexDirection: 'column',

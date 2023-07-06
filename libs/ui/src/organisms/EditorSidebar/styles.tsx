@@ -1,13 +1,17 @@
 import { css } from '@emotion/react';
-import { cssVar, p12Medium, p14Medium } from '../../primitives';
+import {
+  cssVar,
+  p12Medium,
+  p14Medium,
+  shortAnimationDuration,
+} from '../../primitives';
 import { regularBorder } from '../Table/Table';
 
 export const sidebarWrapperStyles = css({
-  borderTopLeftRadius: 16,
   overflowX: 'hidden',
   overflowY: 'auto',
   width: 300,
-  transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
+  transition: `width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   height: '100%',
   top: 66,
   right: 0,

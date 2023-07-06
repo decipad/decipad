@@ -3,6 +3,7 @@
 import { Children, FC } from 'react';
 import { InputField, SegmentButtons, SidebarIcon } from '../../atoms';
 import { Formula, Plus, Search, Sheet } from '../../icons';
+import { shortAnimationDuration } from '../../primitives';
 import {
   sidebarColumnStyles,
   sidebarEllipsisStyles,
@@ -55,7 +56,7 @@ export const EditorSidebar: FC<EditorSidebarProps> = ({
                 width: 0,
                 padding: 0,
               }
-            : { transition: 'width 300ms ease-in-out' },
+            : { transition: `width ${shortAnimationDuration} ease-in-out` },
         ]}
       >
         <div css={[sidebarPaddingStyles, { paddingTop: 0 }]}>

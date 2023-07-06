@@ -1,7 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
-import { cssVar, smallScreenQuery } from '../../primitives';
+import {
+  cssVar,
+  shortAnimationDuration,
+  smallScreenQuery,
+} from '../../primitives';
 
 const layoutAppContainerStyles = css({
   width: '100%',
@@ -29,24 +33,29 @@ const layoutEditorAndSidebarContainerStyles = css({
 
 const layoutHeaderContainerStyles = css({
   width: '100%',
-  height: 120,
   position: 'sticky',
   padding: '0 32px',
   backgroundColor: cssVar('highlightColor'),
 });
 
-const layoutNotebookContainerStyles = css({
-  paddingBottom: '200px',
-  //  maxWidth: smallestDesktop.landscape.width,
-  paddingTop: 64,
+const layoutNotebookFixedHeightContainerStyles = css({
+  height: 'calc(100vh - 90px)',
   borderRadius: 16,
   backgroundColor: cssVar('backgroundColor'),
+});
+
+const layoutNotebookScrollerStyles = css({
+  overflowY: 'auto',
+  overflowX: 'hidden',
+  height: '100%',
+  width: '100%',
+  paddingBottom: '200px',
+  paddingTop: 64,
 });
 
 const layoutArticleWrapperStyles = css({
   margin: '0 24px',
   width: '100%',
-  overflowY: 'auto',
 });
 
 interface NotebookPageProps {
@@ -73,6 +82,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         const targetElement = document.querySelector(hash);
         if (targetElement) {
           targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.history.pushState(null, '', ' ');
         }
       }
     };
@@ -88,9 +98,11 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     <div css={layoutAppContainerStyles}>
       <main css={[layoutEditorAndSidebarContainerStyles]} ref={scrollToRef}>
         <div css={layoutArticleWrapperStyles}>
-          <article css={layoutNotebookContainerStyles}>
-            {notebookIcon}
-            {notebook}
+          <article css={layoutNotebookFixedHeightContainerStyles}>
+            <div css={layoutNotebookScrollerStyles}>
+              {notebookIcon}
+              {notebook}
+            </div>
           </article>
         </div>
 
@@ -102,12 +114,13 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                 justifyContent: 'flex-end',
                 overflowY: 'auto',
                 minWidth: 0,
-                transition:
-                  'min-width 300ms ease-in-out, padding 0ms linear 300ms',
+                transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
               },
               sidebarOpen && {
                 minWidth: 300,
-              }
+              },
+              layoutNotebookFixedHeightContainerStyles,
+              { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
             )}
           >
             {sidebar}
