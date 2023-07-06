@@ -44,7 +44,7 @@ const schedule = (_editor: MyEditor) => {
                 style: {
                   _backgroundColor: color,
                   backgroundColor: color.rgb,
-                  width: 2,
+                  width: 3,
                 },
               },
             };

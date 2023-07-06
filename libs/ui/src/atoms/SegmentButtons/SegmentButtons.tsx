@@ -18,7 +18,7 @@ interface SegmentButton {
 
 type SegmentButtonsProps = {
   readonly buttons: SegmentButton[];
-  readonly variant?: 'default' | 'editor-sidebar';
+  readonly variant?: 'default' | 'editor-sidebar' | 'topbar';
 };
 
 export const SegmentButtons: FC<SegmentButtonsProps> = ({
@@ -27,6 +27,8 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
 }) => {
   const lastBorder = variant !== 'editor-sidebar';
   const side = variant === 'editor-sidebar' ? 'bottom' : 'top';
+  const selectedColor =
+    variant === 'topbar' ? 'buttonHoverBackground' : 'highlightColor';
   // visible is undefined by default, so !== false is the right
   // thing to do.
   const visibleButtons = buttons.filter((btn) => btn.visible !== false);
@@ -44,6 +46,10 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           backgroundColor: 'transparent',
           border: 0,
         },
+        variant === 'topbar' && {
+          backgroundColor: 'transparent',
+          border: 0,
+        },
       ]}
     >
       {buttons.map((button, i) => {
@@ -56,6 +62,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
           disabled = false,
           selected = false,
         } = button;
+
         const hasTooltip = !!tooltip;
         const trigger = (
           <figure
@@ -66,13 +73,16 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
             css={[
               { borderRadius: 4 },
               disabled ? segmentDisabledButtonStyle : segmentButtonStyle,
-              selected && {
-                div: { backgroundColor: cssVar('highlightColor') },
-              },
               variant === 'editor-sidebar' && {
                 ':hover, :focus': {
                   backgroundColor: 'initial',
                   color: cssVar('strongTextColor'),
+                },
+              },
+              selected && {
+                backgroundColor: cssVar(selectedColor),
+                ':hover, :focus': {
+                  backgroundColor: cssVar(selectedColor),
                 },
               },
             ]}

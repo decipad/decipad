@@ -223,6 +223,7 @@ const Notebook: FC = () => {
                     removeEditorById={removeEditorById}
                     changeEditorAccess={changeEditorAccess}
                     toggleSidebar={toggleSidebar}
+                    sidebarOpen={sidebarOpen}
                   />
                 </Frame>
               }

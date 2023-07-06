@@ -111,7 +111,7 @@ export const NotebookAvatars = ({
             <Avatar
               name={avatar.user.name}
               email={email}
-              greyedOut={avatar.permission !== 'ADMIN'}
+              useSecondLetter={false}
             />
           </div>
         );

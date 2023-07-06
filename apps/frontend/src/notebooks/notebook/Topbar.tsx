@@ -28,6 +28,7 @@ type TopbarProps = Pick<
   readonly removeEditorById?: (userId: string) => Promise<void>;
   readonly publishNotebook?: () => void;
   readonly unpublishNotebook?: () => void;
+  readonly sidebarOpen: boolean;
 };
 
 const Topbar: FC<TopbarProps> = ({
@@ -44,6 +45,7 @@ const Topbar: FC<TopbarProps> = ({
   changeEditorAccess = () => Promise.resolve(),
   removeEditorById = () => Promise.resolve(),
   toggleSidebar,
+  sidebarOpen,
 }) => {
   const workspaceId = notebook?.workspace?.id || '';
   const { data: session } = useSession();
@@ -55,6 +57,7 @@ const Topbar: FC<TopbarProps> = ({
 
   return (
     <NotebookTopbar
+      sidebarOpen={sidebarOpen}
       notebook={notebook}
       userWorkspaces={userWorkspaces}
       workspace={notebook.workspace}

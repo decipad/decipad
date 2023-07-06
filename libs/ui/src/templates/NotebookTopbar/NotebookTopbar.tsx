@@ -17,11 +17,11 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
-import { Button, IconButton, Link } from '../../atoms';
+import { Button, IconButton, Link, SegmentButtons } from '../../atoms';
 import { Cards, Deci, LeftArrowShort, SidebarOpen } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, p13Bold, setCssVar, smallScreenQuery } from '../../primitives';
+import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
@@ -110,6 +110,7 @@ export type NotebookTopbarProps = Pick<
     onChange?: (userId: string, permission: PermissionType) => Promise<void>;
     hasLocalChanges?: BehaviorSubject<boolean>;
     toggleSidebar?: MouseEventHandler<HTMLSpanElement>;
+    sidebarOpen: boolean;
   };
 
 export const NotebookTopbar = ({
@@ -125,6 +126,7 @@ export const NotebookTopbar = ({
   workspaceAccess,
   hasLocalChanges: hasLocalChanges$,
   toggleSidebar,
+  sidebarOpen,
 
   ...sharingProps
 }: NotebookTopbarProps): ReturnType<FC> => {
@@ -266,23 +268,18 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        <button
-          css={css({
-            width: '16px',
-            height: '16px',
-            borderRadius: 4,
-            ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-            ':hover': {
-              ...setCssVar('currentTextColor', cssVar('normalTextColor')),
-            },
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-          })}
-          onClick={toggleSidebar}
-        >
-          <SidebarOpen />
-        </button>
+        {isWriter && (
+          <SegmentButtons
+            variant="topbar"
+            buttons={[
+              {
+                children: <SidebarOpen />,
+                onClick: toggleSidebar || noop,
+                selected: sidebarOpen,
+              },
+            ]}
+          />
+        )}
         <NotebookAvatars
           allowInvitation={allowInvitation}
           isWriter={isWriter}

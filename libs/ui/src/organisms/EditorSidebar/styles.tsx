@@ -5,7 +5,7 @@ import { regularBorder } from '../Table/Table';
 export const sidebarWrapperStyles = css({
   borderTopLeftRadius: 16,
   overflowX: 'hidden',
-  overflowY: 'scroll',
+  overflowY: 'auto',
   width: 300,
   transition: 'width 300ms ease-in-out, padding 0ms linear 300ms',
   height: '100%',
