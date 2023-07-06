@@ -3,6 +3,8 @@ import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { fetch } from '@decipad/fetch';
 import { baseUrlFromReq } from './baseUrlFromReq';
 
+const isTesting = !!process.env.JEST_WORKER_ID;
+
 export interface Manifest {
   files: {
     'main.js': string;
@@ -11,19 +13,6 @@ export interface Manifest {
 const tryLoadingRemoteManifest = async (
   req: APIGatewayProxyEvent
 ): Promise<Manifest> => {
-  // console.log(process.cwd());
-  // if (await canAccess('asset-manifest.json')) {
-  //   return JSON.parse(
-  //     await readFile('asset-manifest.json', { encoding: 'utf-8' })
-  //   );
-  // }
-  // if (await canAccess('src/http/get-n-000notebookid/asset-manifest.json')) {
-  //   return JSON.parse(
-  //     await readFile('src/http/get-n-000notebookid/asset-manifest.json', {
-  //       encoding: 'utf-8',
-  //     })
-  //   );
-  // }
   const base = baseUrlFromReq(req);
   const manifestUrl = new URL('/asset-manifest.json', base);
   // eslint-disable-next-line no-console
@@ -41,12 +30,15 @@ export const loadManifest = async (
   try {
     return await tryLoadingRemoteManifest(req);
   } catch (err) {
-    // eslint-disable-next-line no-console
-    console.warn('failed loading manifest from remote', err);
-    return {
-      files: {
-        'main.js': '/static/js/bundle.js',
-      },
-    };
+    if (isTesting) {
+      // eslint-disable-next-line no-console
+      console.warn('failed loading manifest from remote');
+      return {
+        files: {
+          'main.js': '/static/js/bundle.js',
+        },
+      };
+    }
+    throw err;
   }
 };
