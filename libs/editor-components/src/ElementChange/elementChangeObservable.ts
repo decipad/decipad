@@ -95,7 +95,8 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
       (op.type === 'insert_text' ||
         op.type === 'remove_text' ||
         op.type === 'set_node' ||
-        op.type === 'remove_node')
+        op.type === 'remove_node' ||
+        op.type === 'insert_node')
     ) {
       const ancestors = Array.from(getNodeAncestors(editor, op.path));
 

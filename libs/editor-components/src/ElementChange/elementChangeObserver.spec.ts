@@ -6,13 +6,22 @@ import {
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_DROPDOWN,
   ELEMENT_H1,
+  ELEMENT_SMART_REF,
   ELEMENT_STRUCTURED_VARNAME,
   ELEMENT_VARIABLE_DEF,
   EditorObserverMessage,
+  ParagraphElement,
+  SmartRefElement,
   VariableDropdownElement,
   createTPlateEditor,
 } from '@decipad/editor-types';
-import { removeNodes, setNodes } from '@udecode/plate';
+import {
+  ELEMENT_PARAGRAPH,
+  insertNodes,
+  moveNodes,
+  removeNodes,
+  setNodes,
+} from '@udecode/plate';
 import { setSelection } from '@decipad/editor-utils';
 import {
   ElementObserverFactory,
@@ -638,5 +647,150 @@ describe('Listens to change on specific IDs', () => {
         },
       ]
     `);
+  });
+
+  it('Listens to insertions in the children', () => {
+    const changes: EditorObserverMessage[] = [];
+    const id4$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2_CODE, '4');
+
+    id4$?.subscribe((v) => changes.push(v));
+
+    editor.children = [
+      ...editor.children,
+      {
+        type: ELEMENT_CODE_LINE_V2,
+        id: '2',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: '3',
+            children: [{ text: 'Varname' }],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            id: '4',
+            children: [{ text: '1 + 1' }],
+          },
+        ],
+      },
+    ];
+
+    insertNodes(
+      editor,
+      {
+        type: ELEMENT_SMART_REF,
+        blockId: 'some_id',
+        columnId: null,
+        id: 'smart_ref_1',
+        children: [{ text: '' }],
+      } satisfies SmartRefElement,
+      {
+        at: [editor.children.length - 1, 1, 1],
+      }
+    );
+
+    expect(changes).toMatchInlineSnapshot(`
+      Array [
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "1 + 1",
+              },
+              Object {
+                "blockId": "some_id",
+                "children": Array [
+                  Object {
+                    "text": "",
+                  },
+                ],
+                "columnId": null,
+                "id": "smart_ref_1",
+                "type": "smart-ref",
+              },
+            ],
+            "id": "4",
+            "type": "code_line_v2_code",
+          },
+          "opType": "insert_node",
+        },
+        Object {
+          "element": Object {
+            "children": Array [
+              Object {
+                "text": "1 + 1",
+              },
+            ],
+            "id": "4",
+            "type": "code_line_v2_code",
+          },
+          "opType": "remove_node",
+        },
+      ]
+    `);
+  });
+});
+
+describe('Doesnt care about paths', () => {
+  let editor = createTPlateEditor();
+  editor.children = [
+    { type: ELEMENT_H1, id: '1', children: [{ text: '' }] },
+    {
+      type: ELEMENT_PARAGRAPH,
+      id: 'p1',
+      children: [{ text: 'sometext' }],
+    } satisfies ParagraphElement,
+    {
+      type: ELEMENT_PARAGRAPH,
+      id: 'p2',
+      children: [{ text: 'some other text' }],
+    } satisfies ParagraphElement,
+  ];
+  editor = elementChangeFunction(editor);
+
+  it('listens to element even if its path changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const p1$ = ElementObserverFactory(editor, ELEMENT_PARAGRAPH, 'p1');
+
+    p1$?.subscribe((v) => changes.push(v));
+
+    editor.selection = {
+      anchor: {
+        path: [1, 0],
+        offset: 'sometext'.length,
+      },
+      focus: {
+        path: [1, 0],
+        offset: 'sometext'.length,
+      },
+    };
+
+    editor.insertText('a');
+
+    expect(changes).toHaveLength(1);
+
+    // Now let's move the node.
+    moveNodes(editor, {
+      at: [1],
+      to: [2],
+    });
+
+    // Because the selection was on the node we modes, we need to reset it to the first element.
+    // Otherwise the selection follows the node.
+    editor.selection = {
+      anchor: {
+        path: [1, 0],
+        offset: 'sometext'.length,
+      },
+      focus: {
+        path: [1, 0],
+        offset: 'sometext'.length,
+      },
+    };
+
+    // But now inserting text means inserting into the other paragraph.
+    editor.insertText('a');
+
+    expect(changes).toHaveLength(1);
   });
 });
