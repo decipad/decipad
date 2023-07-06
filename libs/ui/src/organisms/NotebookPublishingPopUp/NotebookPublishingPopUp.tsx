@@ -1,12 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { useWindowListener } from '@decipad/react-utils';
 import { notebooks } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
+import * as Popover from '@radix-ui/react-popover';
 import { format } from 'date-fns';
-import { FC, MouseEvent, useCallback, useContext, useState } from 'react';
+import { FC, useCallback, useContext, useState } from 'react';
 import { CopyToClipboard } from 'react-copy-to-clipboard';
 import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link } from '../../icons';
@@ -22,19 +22,10 @@ import {
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 
-const wrapperStyles = css({
-  position: 'relative',
-  zIndex: 3,
-});
-
 /**
  * The parent div styles, this handles the position of the pop up relative to the button.
  */
 const popUpStyles = css({
-  position: 'absolute',
-  right: 0,
-  top: 50,
-
   width: '310px',
   padding: '16px',
   [smallScreenQuery]: {
@@ -45,7 +36,7 @@ const popUpStyles = css({
   border: '1px solid',
   borderColor: cssVar('strongHighlightColor'),
   borderRadius: '8px',
-  boxShadow: `0px 2px 16px -4px ${transparency(black, 0.06)}`,
+  boxShadow: `0px 2px 16px -4px ${transparency(black, 0.06).rgba}`,
 });
 
 /**
@@ -189,21 +180,12 @@ export const NotebookPublishingPopUp = ({
 
   const [toggleState, setToggleState] = useState(isPublished);
 
-  const handleClickOutside = () => {
-    setShareMenuOpen(false);
-  };
-  useWindowListener('click', handleClickOutside);
-
   const link = isServerSideRendering()
     ? ''
     : new URL(
         notebooks({}).notebook({ notebook }).$,
         window.location.origin
       ).toString();
-
-  const buttonProps = {
-    onClick: () => setShareMenuOpen(!shareMenuOpen),
-  };
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
@@ -213,152 +195,164 @@ export const NotebookPublishingPopUp = ({
     [onPublish, onUnpublish]
   );
 
+  const toggleMenuOpen = useCallback(() => {
+    setShareMenuOpen(!shareMenuOpen);
+  }, [shareMenuOpen]);
+
   const currentSnapshot = notebook.snapshots?.find(
     (ss) => ss.snapshotName === SNAPSHOT_NAME
   );
 
-  return (
-    <div
-      css={wrapperStyles}
-      onClick={useCallback((ev: MouseEvent) => ev.stopPropagation(), [])}
-    >
-      {isPublished ? (
-        hasUnpublishedChanges ? (
-          <Dot top={-5} right={-5}>
-            <Button
-              type="primaryBrand"
-              {...buttonProps}
-              testId="publish-button"
-            >
-              Share
-            </Button>
-          </Dot>
-        ) : (
-          <Button type="secondary" {...buttonProps} testId="publish-button">
-            Share
-          </Button>
-        )
-      ) : (
-        <Button type="primaryBrand" {...buttonProps} testId="publish-button">
-          Share
-        </Button>
-      )}
+  const popoverDiv = (
+    <div css={popUpStyles}>
+      <div css={innerPopUpStyles}>
+        {allowInvitation && (
+          <>
+            <div css={groupStyles} className="notebook-invitation-popup">
+              <NotebookInvitationPopUp
+                notebook={notebook}
+                hasPaywall={hasPaywall}
+                usersWithAccess={allUsers}
+                {...sharingProps}
+              />
+            </div>
+            <VerticalDivider />
+          </>
+        )}
+        <div css={groupStyles}>
+          <div css={titleAndToggleStyles}>
+            <p css={css(p14Medium)}>
+              {isPublishing
+                ? 'Creating shared link'
+                : isPublished
+                ? 'Share link active'
+                : 'Share with anyone'}
+            </p>
+            <Toggle
+              ariaRoleDescription="enable publishing"
+              active={toggleState}
+              onChange={onPublishToggle}
+              disabled={isPublishing}
+            />
+          </div>
+          <p css={descriptionStyles}>
+            {isPublished ? 'Anyone with this link can view your notebook.' : ''}
+          </p>
+        </div>
 
-      <div>
-        {shareMenuOpen && (
-          <div css={[popUpStyles]}>
-            <div css={innerPopUpStyles}>
-              {allowInvitation && (
-                <>
-                  <div css={groupStyles} className="notebook-invitation-popup">
-                    <NotebookInvitationPopUp
-                      notebook={notebook}
-                      hasPaywall={hasPaywall}
-                      usersWithAccess={allUsers}
-                      {...sharingProps}
-                    />
-                  </div>
-                  <VerticalDivider />
-                </>
-              )}
-              <div css={groupStyles}>
-                <div css={titleAndToggleStyles}>
-                  <p css={css(p14Medium)}>
-                    {isPublishing
-                      ? 'Creating shared link'
-                      : isPublished
-                      ? 'Share link active'
-                      : 'Share with anyone'}
-                  </p>
-                  <Toggle
-                    ariaRoleDescription="enable publishing"
-                    active={toggleState}
-                    onChange={onPublishToggle}
-                    disabled={isPublishing}
-                  />
-                </div>
-                <p css={descriptionStyles}>
-                  {isPublished
-                    ? 'Anyone with this link can view your notebook.'
-                    : ''}
-                </p>
-              </div>
-
-              {isPublished && (
-                <div css={groupStyles}>
-                  <div css={clipboardWrapperStyles}>
-                    <Tooltip
-                      variant="small"
-                      open={copiedPublicStatusVisible}
-                      trigger={
-                        <div>
-                          <CopyToClipboard
-                            text={link}
-                            onCopy={() => {
-                              setCopiedPublicStatusVisible(true);
-                              setTimeout(() => {
-                                setCopiedPublicStatusVisible(false);
-                                setShareMenuOpen(false);
-                              }, 1000);
-                              // Analytics
-                              clientEvent({
-                                type: 'action',
-                                action: 'notebook share link copied',
-                              });
-                            }}
-                          >
-                            <button
-                              css={copyButtonStyles}
-                              aria-roledescription="copy url to clipboard"
-                              data-test-id="copy-published-link"
-                            >
-                              <span css={copyButtonIconStyles}>
-                                <Link />
-                              </span>{' '}
-                              Copy
-                            </button>
-                          </CopyToClipboard>
-                        </div>
-                      }
+        {isPublished && (
+          <div css={groupStyles}>
+            <div css={clipboardWrapperStyles}>
+              <Tooltip
+                variant="small"
+                open={copiedPublicStatusVisible}
+                usePortal={false}
+                trigger={
+                  <div>
+                    <CopyToClipboard
+                      text={link}
+                      onCopy={() => {
+                        setCopiedPublicStatusVisible(true);
+                        setTimeout(() => {
+                          setCopiedPublicStatusVisible(false);
+                          setShareMenuOpen(false);
+                        }, 1000);
+                        // Analytics
+                        clientEvent({
+                          type: 'action',
+                          action: 'notebook share link copied',
+                        });
+                      }}
                     >
-                      <p>Copied!</p>
-                    </Tooltip>
-                    <p css={padLinkTextStyles}>{link}</p>
+                      <button
+                        css={copyButtonStyles}
+                        aria-roledescription="copy url to clipboard"
+                        data-test-id="copy-published-link"
+                      >
+                        <span css={copyButtonIconStyles}>
+                          <Link />
+                        </span>{' '}
+                        Copy
+                      </button>
+                    </CopyToClipboard>
                   </div>
-                </div>
-              )}
-              {hasUnpublishedChanges && (
-                <div css={groupStyles}>
-                  {(currentSnapshot?.createdAt ||
-                    currentSnapshot?.updatedAt) && (
-                    <p css={descriptionStyles} data-testid="version-date">
-                      Previous version from{' '}
-                      {format(
-                        new Date(
-                          currentSnapshot.updatedAt ??
-                            currentSnapshot.createdAt ??
-                            ''
-                        ),
-                        'LLL do, HH:mm'
-                      )}
-                    </p>
-                  )}
-                  <div css={horizontalGroupStyles}>
-                    <Button
-                      type="primaryBrand"
-                      onClick={onPublish}
-                      disabled={isPublishing}
-                      testId="publish-changes"
-                    >
-                      {isPublishing ? 'Sharing...' : 'Share new changes'}
-                    </Button>
-                  </div>
-                </div>
-              )}
+                }
+              >
+                <p>Copied!</p>
+              </Tooltip>
+              <p css={padLinkTextStyles}>{link}</p>
+            </div>
+          </div>
+        )}
+        {hasUnpublishedChanges && (
+          <div css={groupStyles}>
+            {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
+              <p css={descriptionStyles} data-testid="version-date">
+                Previous version from{' '}
+                {format(
+                  new Date(
+                    currentSnapshot.updatedAt ?? currentSnapshot.createdAt ?? ''
+                  ),
+                  'LLL do, HH:mm'
+                )}
+              </p>
+            )}
+            <div css={horizontalGroupStyles}>
+              <Button
+                type="primaryBrand"
+                onClick={onPublish}
+                disabled={isPublishing}
+                testId="publish-changes"
+              >
+                {isPublishing ? 'Sharing...' : 'Share with new changes'}
+              </Button>
             </div>
           </div>
         )}
       </div>
     </div>
+  );
+
+  return (
+    <Popover.Root
+      defaultOpen
+      open={shareMenuOpen}
+      onOpenChange={setShareMenuOpen}
+    >
+      <Popover.Trigger asChild>
+        {isPublished ? (
+          hasUnpublishedChanges ? (
+            <Button
+              type="primaryBrand"
+              onClick={toggleMenuOpen}
+              testId="publish-button"
+            >
+              <div css={{ position: 'relative' }}>
+                <Dot top={-13} right={-20}>
+                  Share
+                </Dot>
+              </div>
+            </Button>
+          ) : (
+            <Button
+              type="secondary"
+              onClick={toggleMenuOpen}
+              testId="publish-button"
+            >
+              Share
+            </Button>
+          )
+        ) : (
+          <Button
+            type="primaryBrand"
+            onClick={toggleMenuOpen}
+            testId="publish-button"
+          >
+            Share
+          </Button>
+        )}
+      </Popover.Trigger>
+      <Popover.Content sideOffset={15}>{popoverDiv}</Popover.Content>
+    </Popover.Root>
   );
 };

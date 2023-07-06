@@ -62,6 +62,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   notebookIcon,
   notebook,
   sidebar,
+  sidebarOpen,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
@@ -95,12 +96,19 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
         {sidebar && (
           <aside
-            css={css({
-              minWidth: 300,
-              display: 'flex',
-              justifyContent: 'flex-end',
-              overflowY: 'auto',
-            })}
+            css={css(
+              {
+                display: 'flex',
+                justifyContent: 'flex-end',
+                overflowY: 'auto',
+                minWidth: 0,
+                transition:
+                  'min-width 300ms ease-in-out, padding 0ms linear 300ms',
+              },
+              sidebarOpen && {
+                minWidth: 300,
+              }
+            )}
           >
             {sidebar}
           </aside>

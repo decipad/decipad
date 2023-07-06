@@ -107,7 +107,6 @@ export const NotebookInvitationPopUp = ({
   const [email, setEmail] = useState('');
   const [loading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
-  // TODO: fix input floating label
   const [permission, setPermission] = useState<PermissionType>('WRITE');
 
   const isInvalidEmail = !email.includes('@') || email === session?.user?.email;
@@ -180,22 +179,22 @@ export const NotebookInvitationPopUp = ({
           </span>
         </div>
 
-        <Button
-          size="extraSlim"
-          onClick={handleAddCollaborator}
-          disabled={hasPaywall}
-          testId="send-invitation"
-        >
-          <div css={invitationButtonContentStyles}>
-            {success && <CheckMark />}
-            {loading && <LoadingDots />}
-            Send invite
-          </div>
-        </Button>
-
-        {hasPaywall && (
-          <Button type="lightYellow">
+        {hasPaywall ? (
+          <Button size="extraSlim" type={'primary'} href="/">
             Upgrade to Pro to invite more people
+          </Button>
+        ) : (
+          <Button
+            size="extraSlim"
+            onClick={handleAddCollaborator}
+            disabled={hasPaywall}
+            testId="send-invitation"
+          >
+            <div css={invitationButtonContentStyles}>
+              {success && <CheckMark />}
+              {loading && <LoadingDots />}
+              Send invite
+            </div>
           </Button>
         )}
       </div>

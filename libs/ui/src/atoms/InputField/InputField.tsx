@@ -50,6 +50,11 @@ const errorStyles = css([
   { gridArea: 'error', color: cssVar('errorColor') },
 ]);
 
+const disabledStyles = css({
+  backgroundColor: cssVar('tintedBackgroundColor'),
+  cursor: 'not-allowed',
+});
+
 type FieldType =
   | 'text'
   | 'search'
@@ -120,6 +125,7 @@ export const InputField = ({
               borderRadius: '6px',
             }
           : { width: '100%', padding: 0 },
+        disabled && disabledStyles,
       ]}
       type={type}
       required={required}
