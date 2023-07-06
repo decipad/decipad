@@ -10,6 +10,7 @@ import { FC, ReactNode, useMemo, useState } from 'react';
 import { Caret } from '../../icons';
 import { CodeResult, DropdownMenu } from '../../organisms';
 import { SelectItems } from '../../atoms';
+import { noop } from '@decipad/utils';
 
 const dropdownPill = css({
   display: 'flex',
@@ -27,13 +28,17 @@ export interface DropdownEditorProps {
   /* Currently selected result from category */
   dropdownResult?: Result.Result;
   onAddOption?: (newOption: string) => void;
+  onEditOption?: (optionId: string, newValue: string) => void;
+  onDeleteOption?: (optionId: string) => void;
   element?: TableCellElement;
 }
 
 export const DropdownEditor: FC<DropdownEditorProps> = ({
   children,
   onChangeValue,
-  onAddOption,
+  onAddOption = noop,
+  onEditOption = noop,
+  onDeleteOption = noop,
   dropdownResult,
   category,
   element,
@@ -64,6 +69,24 @@ export const DropdownEditor: FC<DropdownEditorProps> = ({
           if (!id) return;
           onChangeValue(getExprRef(id.id));
           setOpen(false);
+        }}
+        onRemoveOption={(a) => {
+          const option = category?.categoryItems.find(
+            (c) => c.value === a.item
+          );
+          if (option) {
+            onDeleteOption(option.id);
+          }
+        }}
+        onEditOption={(a, newValue) => {
+          const option = category?.categoryItems.find(
+            (c) => c.value === a.item
+          );
+          if (option) {
+            onEditOption(option.id, newValue);
+            return true;
+          }
+          return false;
         }}
       >
         <div onClick={() => setOpen(!open)} css={dropdownPill}>

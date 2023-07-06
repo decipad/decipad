@@ -89,7 +89,6 @@ export interface TableRowElement extends BaseElement {
 
 export interface TableHeaderCategory {
   type: 'string' | 'number';
-  originId: string;
   categoryItems: Array<{ id: string; value: string }>;
 }
 

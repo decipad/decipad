@@ -1,11 +1,9 @@
 import { Result } from '@decipad/computer';
 import {
   CellValueType,
-  MyElement,
   TableCellElement,
   TableHeaderElement,
   useTEditorRef,
-  ELEMENT_TH,
 } from '@decipad/editor-types';
 import {
   useNodePath,
@@ -16,7 +14,6 @@ import { useComputer } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
 import {
   TElement,
-  findNode,
   getNodeString,
   insertText,
   isCollapsed,
@@ -65,12 +62,6 @@ export const useTableCell = (
   const selectedCells = useTableStore().get.selectedCells();
   const path = useNodePath(element);
   const [, dropTarget] = useDropColumn(editor, element!);
-
-  const headerElement = path
-    ? (editor.children[path[0]].children[1].children[
-        path[2]
-      ] as TableHeaderElement)
-    : undefined;
 
   const formulaResult = useTableColumnFormulaResultForCell(element);
 
@@ -133,11 +124,16 @@ export const useTableCell = (
     [editor, path]
   );
 
-  const { category, dropdownResult, onAddOption } = useDropdownConsumer({
+  const {
+    category,
+    dropdownResult,
+    onAddOption,
+    onEditOption,
+    onDeleteOption,
+  } = useDropdownConsumer({
     varName: nodeText,
     cellType,
     path,
-    headerElement,
   });
 
   return useMemo(
@@ -156,6 +152,8 @@ export const useTableCell = (
       showParseError,
       onChangeValue,
       onAddOption,
+      onEditOption,
+      onDeleteOption,
       dropdownResult,
       category,
       nodeText,
@@ -175,6 +173,8 @@ export const useTableCell = (
       showParseError,
       onChangeValue,
       onAddOption,
+      onEditOption,
+      onDeleteOption,
       dropdownResult,
       category,
       nodeText,

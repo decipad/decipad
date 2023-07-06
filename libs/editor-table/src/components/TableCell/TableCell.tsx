@@ -36,6 +36,8 @@ export const TableCell: PlateComponent = ({
     category,
     dropdownResult,
     onAddOption,
+    onEditOption,
+    onDeleteOption,
   } = useTableCell(element);
 
   const editor = useTEditorRef();
@@ -84,6 +86,8 @@ export const TableCell: PlateComponent = ({
         category,
         dropdownResult,
         onAddOption,
+        onEditOption,
+        onDeleteOption,
       }}
       element={element}
     >

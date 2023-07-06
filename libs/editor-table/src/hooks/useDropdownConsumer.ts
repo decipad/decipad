@@ -9,15 +9,15 @@ import {
   TableHeaderElement,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useResolved } from '@decipad/react-utils';
-import { findNode, setNodes } from '@udecode/plate';
+import { findNode, getNode, setNodes } from '@udecode/plate';
 import { Path } from 'slate';
 import { nanoid } from 'nanoid';
+import { ElementObserverFactory } from '@decipad/editor-components';
 
 interface UseDropDownConsumerProps {
   varName: string;
-  headerElement: TableHeaderElement | undefined;
   path: Path | undefined;
   cellType: CellValueType | undefined;
 }
@@ -26,11 +26,12 @@ export interface UseDropDownConsumerResults {
   dropdownResult: Result.Result | undefined;
   category: TableHeaderCategory | undefined;
   onAddOption: (optionValue: string) => void;
+  onEditOption: (optionId: string, newValue: string) => void;
+  onDeleteOption: (optionId: string) => void;
 }
 
 export const useDropdownConsumer = ({
   varName,
-  headerElement,
   path,
   cellType,
 }: UseDropDownConsumerProps): UseDropDownConsumerResults => {
@@ -46,6 +47,37 @@ export const useDropdownConsumer = ({
     )
   );
 
+  const headerPath = useMemo<Path>(() => {
+    if (!path) return [];
+    const h = [...path];
+    h[1] = 1;
+    return h;
+  }, [path]);
+
+  const headerNode = getNode<TableHeaderElement>(editor, headerPath);
+
+  const [category, setCategory] = useState<TableHeaderCategory | undefined>(
+    undefined
+  );
+
+  useEffect(() => {
+    if (!headerNode?.id) return;
+    if (cellType?.kind !== 'dropdown') return;
+
+    const sub = ElementObserverFactory(editor, ELEMENT_TH, headerNode.id);
+
+    const sub$ = sub?.subscribe((v) => {
+      if (v.opType === 'set_node') {
+        setCategory(v.element.definedCategory);
+      }
+    });
+
+    return () => {
+      sub$?.unsubscribe();
+    };
+  }, [cellType?.kind, editor, headerNode?.id, path]);
+
+  /*
   const category = useMemo((): TableHeaderCategory | undefined => {
     if (!cellType || cellType.kind !== 'dropdown') return;
 
@@ -64,7 +96,6 @@ export const useDropdownConsumer = ({
 
       return {
         type: node.definedCategory.type,
-        originId: node.id,
         categoryItems: node.definedCategory.categoryItems.map((o) => ({
           ...o,
           focused: varName === getExprRef(o.id),
@@ -75,29 +106,22 @@ export const useDropdownConsumer = ({
     if (node.type === ELEMENT_VARIABLE_DEF && node.variant === 'dropdown') {
       return {
         type: node.coerceToType?.kind === 'string' ? 'string' : 'number',
-        originId: node.id,
         categoryItems: node.children[1].options,
       };
     }
     return undefined;
   }, [editor, cellType, varName]);
+  */
 
   const onAddOption = useCallback<UseDropDownConsumerResults['onAddOption']>(
     (optionValue) => {
-      if (!headerElement) return;
-      if (!path) return;
-
-      const headerPath = [...path];
-      headerPath[1] = 1;
-
       setNodes(
         editor,
         {
           definedCategory: {
-            originId: headerElement.id,
             type: 'string',
             categoryItems: [
-              ...(headerElement.definedCategory?.categoryItems ?? []),
+              ...(headerNode?.definedCategory?.categoryItems ?? []),
               {
                 id: nanoid(),
                 value: optionValue,
@@ -108,7 +132,55 @@ export const useDropdownConsumer = ({
         { at: headerPath }
       );
     },
-    [editor, headerElement, path]
+    [editor, headerNode?.definedCategory?.categoryItems, headerPath]
+  );
+
+  const onEditOption = useCallback<UseDropDownConsumerResults['onEditOption']>(
+    (optionId, newValue) => {
+      setNodes(
+        editor,
+        {
+          definedCategory: {
+            type: 'string',
+            categoryItems: [
+              ...(headerNode?.definedCategory?.categoryItems.map((c) => {
+                if (c.id === optionId) {
+                  return {
+                    id: c.id,
+                    value: newValue,
+                  };
+                }
+                return c;
+              }) ?? []),
+            ],
+          },
+        } satisfies Partial<TableHeaderElement>,
+        { at: headerPath }
+      );
+    },
+    [editor, headerNode?.definedCategory?.categoryItems, headerPath]
+  );
+
+  const onDeleteOption = useCallback<
+    UseDropDownConsumerResults['onDeleteOption']
+  >(
+    (optionId) => {
+      setNodes(
+        editor,
+        {
+          definedCategory: {
+            type: 'string',
+            categoryItems: [
+              ...(headerNode?.definedCategory?.categoryItems.filter(
+                (c) => c.id !== optionId
+              ) ?? []),
+            ],
+          },
+        } satisfies Partial<TableHeaderElement>,
+        { at: headerPath }
+      );
+    },
+    [editor, headerNode?.definedCategory?.categoryItems, headerPath]
   );
 
   return useMemo(
@@ -116,7 +188,15 @@ export const useDropdownConsumer = ({
       dropdownResult: materializedDropdownResult,
       category,
       onAddOption,
+      onEditOption,
+      onDeleteOption,
     }),
-    [materializedDropdownResult, category, onAddOption]
+    [
+      materializedDropdownResult,
+      category,
+      onAddOption,
+      onEditOption,
+      onDeleteOption,
+    ]
   );
 };
