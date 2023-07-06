@@ -3,8 +3,6 @@ import { APIGatewayProxyEventV2 as APIGatewayProxyEvent } from 'aws-lambda';
 import { fetch } from '@decipad/fetch';
 import { baseUrlFromReq } from './baseUrlFromReq';
 
-const isTesting = !!process.env.JEST_WORKER_ID;
-
 export interface Manifest {
   files: {
     'main.js': string;
@@ -30,15 +28,12 @@ export const loadManifest = async (
   try {
     return await tryLoadingRemoteManifest(req);
   } catch (err) {
-    if (isTesting) {
-      // eslint-disable-next-line no-console
-      console.warn('failed loading manifest from remote');
-      return {
-        files: {
-          'main.js': '/static/js/bundle.js',
-        },
-      };
-    }
-    throw err;
+    // eslint-disable-next-line no-console
+    console.warn('failed loading manifest from remote');
+    return {
+      files: {
+        'main.js': '/static/js/bundle.js',
+      },
+    };
   }
 };
