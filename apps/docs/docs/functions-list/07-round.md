@@ -12,20 +12,19 @@ pagination_prev: null
 
 `round(Number, [Precision])`
 
-
 Rounds a number to a specified number of decimal places or to the nearest whole number. You can also round a number down with `floor()` or `rounddown()` and round a number up with `ceil()` or `roundup()`.
 
 ### Examples
 
-
 ```deci live
 roundup(3.145)
+==> 4
 ```
 
 ```deci live
 roundup(3.145, 2)
- ```
-
+==> 3.15
+```
 
 # Round a Date
 
@@ -39,4 +38,5 @@ Adjusts the precision of a date. It is useful when you want to perform calculati
 
 ```deci live
 round(date(2050-Jan-01), month)
+==> 2050-01
 ```

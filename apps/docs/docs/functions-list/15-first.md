@@ -15,10 +15,9 @@ Extracts the first element from a column.
 
 ### Examples
 
-
 ```deci live
 Errands = ["make bread", "walk dog", "do homework"]
 
 first(Errands)
-==> "make bread"
+==> 'make bread'
 ```

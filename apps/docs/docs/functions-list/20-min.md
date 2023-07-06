@@ -11,7 +11,6 @@ pagination_prev: null
 
 `min(Table.Column)`
 
-
 Calculate the smallest number from a column of numbers or the earliest date from a column of dates.
 
 ### Examples
@@ -24,7 +23,7 @@ min(Prices.Discounts)
 ==> 10%
 ```
 
-
 ```deci live
 min([date(2050-Jan-01), date(2025-Jun-01)])
+==> 2025-06-01
 ```

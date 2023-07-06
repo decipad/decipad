@@ -19,5 +19,5 @@ Extracts the last element from a column.
 Errands = ["make bread", "walk dog", "do homework"]
 
 last(Errands)
-==> "do homework"
+==> 'do homework'
 ```

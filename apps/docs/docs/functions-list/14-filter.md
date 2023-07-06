@@ -23,4 +23,9 @@ Employees = {
 }
 
 filter(Employees, Employees.Salary > 55k)
+==> {
+  name = [ 'Jane', 'Peter' ],
+  Office = [ 'USA', 'Germany' ],
+  Salary = [ 80000, 60000 ]
+}
 ```

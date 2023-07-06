@@ -27,16 +27,19 @@ SalesDay2 = {
 }
 concatenate(SalesDay1, SalesDay2)
 
+==> {
+  Number = [ 1, 2, 3, 1, 2, 3 ],
+  Sales = [ 5 $, 10 $, 100 $, 20 $, 30 $, 5 $ ]
+}
 ```
 
-<br/>
+<br />
 
 # Combine Columns
 
 **Syntax**:
 
 `cat(Table.Column, Table.Column)`
-
 
 This formula joins two columns (of the same type) together, resulting in a new column. It can also add an element to the end or beginning of a column `cat(Item, Column)`.
 
@@ -54,6 +57,7 @@ SalesDay2 = {
 }
 cat(SalesDay1.Sales, SalesDay2.Sales)
 
+==> [ 5 $, 10 $, 100 $, 20 $, 30 $, 5 $ ]
 ```
 
 ```deci live
@@ -64,4 +68,5 @@ SalesDay1 = {
 
 cat(SalesDay1.Sales, [$500])
 
+==> [ 5 $, 10 $, 100 $, 500 $ ]
 ```

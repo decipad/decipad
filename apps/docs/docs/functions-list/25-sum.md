@@ -10,7 +10,7 @@ pagination_prev: null
 
 **Syntax**:
 
-`sum(Table.Column)` <br/>
+`sum(Table.Column)` <br />
 `total(Table.Column)`
 
 This formula gives you the sum of all numbers in a list or a table column. You can use `total()`as an alternative syntax:
@@ -27,7 +27,6 @@ sum(my_table.column_B)
 ==> 15
 ```
 
-
 # Sum Rows that Meet a Condition
 
 **Syntax**:
@@ -38,7 +37,6 @@ Calculates the sum of an entire column based on your specified condition.
 
 ### Examples
 
-
 ```deci live
 my_table = {
   column_A = [1, 2, 3]
@@ -46,5 +44,5 @@ my_table = {
 }
 
 sumif(my_table.column_B, my_table.column_B > 4)
-==> 15
+==> 11
 ```

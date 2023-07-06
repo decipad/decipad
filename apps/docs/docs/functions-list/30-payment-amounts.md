@@ -19,4 +19,5 @@ Calculates the annual payment amount of a loan considering the borrowed amount, 
 
 ```deci live
 paymentamounts(3%, 36 months, $10k)
+==> 458.0379 $ per month
 ```

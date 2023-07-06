@@ -20,5 +20,5 @@ Extracts the year, month, or day from a given date.
 
 ```deci live
 pick(date(2050-Jan-01), year)
-==> 2,050
+==> 2050
 ```

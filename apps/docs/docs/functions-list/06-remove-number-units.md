@@ -20,5 +20,5 @@ Retrieves the units of a given number.
 
 ```deci live
 getunit($10)
-==> $1
+==> 1 $
 ```

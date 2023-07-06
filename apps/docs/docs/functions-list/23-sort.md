@@ -28,7 +28,6 @@ sort([date(2021-03), date(2020-12), date(2023-01)])
 
 Reorder table rows based on a specific column.
 
-
 ```deci live
 Flights = {
   Number = ["TP123", "BA456", "EJ789"]
@@ -36,4 +35,8 @@ Flights = {
 }
 
 sortby(Flights, Flights.Number)
+==> {
+  Number = [ 'BA456', 'EJ789', 'TP123' ],
+  PassengerCount = [ 150, 200, 100 ]
+}
 ```

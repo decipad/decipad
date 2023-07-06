@@ -22,4 +22,5 @@ Revenue = {
 }
 
  NPV = netpresentvalue(5%, Revenue.Cashflows)
+==> 1050.6013 $
 ```

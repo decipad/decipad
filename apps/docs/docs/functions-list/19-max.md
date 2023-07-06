@@ -11,7 +11,6 @@ pagination_prev: null
 
 `max(Table.Column)`
 
-
 Calculate the largest number from a column of numbers or the most recent date from a column of dates.
 
 ### Examples
@@ -26,4 +25,5 @@ max(Prices.Discounts)
 
 ```deci live
 max([date(2050-Jan-01), date(2025-Jun-01)])
+==> 2050-01-01
 ```

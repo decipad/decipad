@@ -26,7 +26,6 @@ average([1, 2, 3, 4])
 
 `averageif(Table.Column, Table Column Condition)`
 
-
 Calculate average of a column of numbers that meet your specified condition. You can also use alternative syntaxes for improved readability: `avgif()` and `meanif()`.
 
 ### Examples

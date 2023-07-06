@@ -22,7 +22,6 @@ count(Errands)
 ==> 3
 ```
 
-
 <br />
 
 ### Count Rows that Meet a Condition
@@ -45,4 +44,3 @@ Flights = {
 countif(Flights.PassengerCount > 100)
 ==> 2
 ```
-

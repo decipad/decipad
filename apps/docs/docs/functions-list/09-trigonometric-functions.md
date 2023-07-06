@@ -10,12 +10,11 @@ pagination_prev: null
 
 Trigonometric functions can be used to calculate distances or angles.
 
-
 ## sin() / asin()
 
 **Syntax:**
 
-`sin(angle)` <br/>
+`sin(angle)` <br />
 `asin(distance)`
 
 Computes the sine and inverse sine of an angle.
@@ -29,19 +28,19 @@ sin(pi / 2)
 
 ```deci live
 sin(45 degrees)
-==> 0.7071067811865516
+==> 0.7071
 ```
 
 ```deci live
 asin(1/2) in degrees
-==> 29.999999999999655°
+==> 29.9999 °
 ```
 
 ## cos() / acos()
 
 **Syntax:**
 
-`cos(angle)` <br/>
+`cos(angle)` <br />
 `acos(distance)`
 
 Computes the cosine and inverse cosine of an angle.
@@ -55,28 +54,28 @@ cos(pi / 2)
 
 ```deci live
 cos(45 degrees)
-==> 0.7071067811865516
+==> 0.7071
 ```
 
 ```deci live
 acos(1/2) in degrees
-==> 59.999999999998124°
+==> 59.9999 °
 ```
 
 ## tan() / atan()
 
 **Syntax:**
 
-`tan(angle)` <br/>
+`tan(angle)` <br />
 `atan(distance)`
 
- Computes the tangent and inverse tangent of an angle.
+Computes the tangent and inverse tangent of an angle.
 
- ### Examples
+### Examples
 
- ```deci live
+```deci live
 tan(pi)
-==> 0
+==> -0
 ```
 
 ```deci live
