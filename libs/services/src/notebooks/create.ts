@@ -20,6 +20,8 @@ export async function create(
     id: padId ?? nanoid(),
     workspace_id: workspaceId,
     createdAt: timestamp(),
+    queryCount: 0,
+    queryResetDate: timestamp(),
   };
 
   const data = await tables();

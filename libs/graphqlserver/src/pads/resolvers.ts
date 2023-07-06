@@ -34,6 +34,7 @@ import { importPad } from './importPad';
 import { setPadPublic } from './setPadPublic';
 import { movePad } from './movePad';
 import { padResource } from './padResource';
+import { updatePadQueryCount } from './updatePadQueryCount';
 
 const workspaces = resource('workspace');
 
@@ -120,6 +121,7 @@ const resolvers = {
       args: { workspaceId: ID; source: string },
       context: GraphqlContext
     ) => padResource.toGraphql(await importPad(parent, args, context)),
+    updatePadQueryCount,
   },
 
   Subscription: {

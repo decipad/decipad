@@ -326,6 +326,8 @@ export interface PadRecord extends TableRecordBase {
   createdAt: number;
   section_id?: string;
   archived?: boolean;
+  queryCount?: number;
+  queryResetDate?: number;
 }
 
 export interface SectionRecord extends TableRecordBase {

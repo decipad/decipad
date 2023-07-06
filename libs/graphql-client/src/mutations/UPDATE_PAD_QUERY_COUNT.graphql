@@ -1,0 +1,3 @@
+mutation updatePadQueryCount($id: ID!) {
+  updatePadQueryCount(id: $id)
+}

@@ -28,7 +28,7 @@ export const MAX_IMPORT_CELL_COUNT = {
   pro: 30000,
 };
 
-export const MAX_REFRESH_EXEC_COUNT = {
+export const MAX_QUERY_EXEC_COUNT = {
   free: 50,
   pro: 500,
 };

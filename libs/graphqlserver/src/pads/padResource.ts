@@ -32,6 +32,8 @@ export const padResource = Resource({
     workspace_id: workspaceId,
     section_id: pad.section_id,
     createdAt: timestamp(),
+    queryCount: 0,
+    queryResetDate: timestamp(),
   }),
 
   updateRecordFrom: (record: PadRecord, { pad }: { pad: PadInput }) => {

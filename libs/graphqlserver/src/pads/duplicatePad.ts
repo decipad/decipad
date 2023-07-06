@@ -9,6 +9,7 @@ import {
 } from '@decipad/services/notebooks';
 import { UserInputError, ForbiddenError } from 'apollo-server-lambda';
 import { resource } from '@decipad/backend-resources';
+import { timestamp } from '@decipad/backend-utils';
 
 const notebooks = resource('notebook');
 const workspaces = resource('workspace');
@@ -43,6 +44,8 @@ export const duplicatePad = async (
   previousPad.name = newName;
   previousPad.isPublic = false;
   previousPad.archived = false;
+  previousPad.queryCount = 0;
+  previousPad.queryResetDate = timestamp();
 
   const workspaceId = targetWorkspace || previousPad.workspace_id;
 
