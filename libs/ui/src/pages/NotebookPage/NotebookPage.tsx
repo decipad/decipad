@@ -16,6 +16,8 @@ const styles = css({
 });
 
 const stylesEmebed = css({
+  border: '1px solid #eee',
+  overflow: 'hidden',
   padding: '0px',
   [mobileQuery]: {
     padding: '0 24px',
