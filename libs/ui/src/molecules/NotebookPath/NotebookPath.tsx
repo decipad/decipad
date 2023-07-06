@@ -38,18 +38,16 @@ export const NotebookPath = ({
   workspaceName,
   href,
 }: NotebookPathProps): ReturnType<FC> => {
-  const notebookName = _notebookName || '<unnamed-notebook>';
-  const link = href ? (
-    <a css={anchorStyles} href={href}>
-      <em css={[notebookNameStyles, anchorStyles]}>{notebookName}</em>
-    </a>
-  ) : (
-    <em css={notebookNameStyles}>{notebookName}</em>
-  );
+  const notebookName = _notebookName || 'Unnamed notebook';
   return (
     <div css={wrapperStyles}>
-      {workspaceName && <em css={workspaceNameStyles}>{workspaceName} / </em>}
-      {link}
+      {href ? (
+        <a css={anchorStyles} href={href}>
+          <em css={[notebookNameStyles, anchorStyles]}>{notebookName}</em>
+        </a>
+      ) : (
+        <em css={workspaceNameStyles}>{workspaceName}</em>
+      )}
     </div>
   );
 };

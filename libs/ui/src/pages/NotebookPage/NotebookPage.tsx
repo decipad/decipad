@@ -3,8 +3,12 @@ import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import {
   cssVar,
+  offBlack,
   shortAnimationDuration,
   smallScreenQuery,
+  tabletScreenQuery,
+  transparency,
+  weakOpacity,
 } from '../../primitives';
 
 const layoutAppContainerStyles = css({
@@ -26,7 +30,7 @@ const layoutEditorAndSidebarContainerStyles = css({
   backgroundColor: cssVar('highlightColor'),
 
   [smallScreenQuery]: {
-    paddingTop: 24,
+    paddingTop: 0,
     paddingBottom: 65,
   },
 });
@@ -56,7 +60,25 @@ const layoutNotebookScrollerStyles = css({
 const layoutArticleWrapperStyles = css({
   margin: '0 24px',
   width: '100%',
+  [smallScreenQuery]: {
+    backgroundColor: cssVar('backgroundColor'),
+    margin: 0,
+    padding: '0 24px',
+    borderRadius: 16,
+  },
 });
+
+const layoutAsideStyles = css(
+  {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    minWidth: 0,
+    transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
+  },
+  layoutNotebookFixedHeightContainerStyles,
+  { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
+);
 
 interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
@@ -108,20 +130,26 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
         {sidebar && (
           <aside
-            css={css(
-              {
-                display: 'flex',
-                justifyContent: 'flex-end',
-                overflowY: 'auto',
-                minWidth: 0,
-                transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
-              },
+            css={[
+              layoutAsideStyles,
               sidebarOpen && {
                 minWidth: 300,
               },
-              layoutNotebookFixedHeightContainerStyles,
-              { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
-            )}
+              {
+                [smallScreenQuery]: {
+                  display: 'none',
+                },
+                [tabletScreenQuery]: {
+                  position: 'fixed',
+                  border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
+                  boxShadow: `0px 2px 24px -4px ${transparency(
+                    offBlack,
+                    weakOpacity
+                  )}`,
+                  zIndex: 9,
+                },
+              },
+            ]}
           >
             {sidebar}
           </aside>
