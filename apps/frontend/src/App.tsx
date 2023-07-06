@@ -41,6 +41,8 @@ export const App: FC = () => {
     ? `${workspaces({}).$}?fromStripe=true`
     : workspaces({}).$;
 
+  const embedsimao = true;
+
   return (
     <>
       <Routes>
@@ -108,7 +110,7 @@ export const App: FC = () => {
         <Route path="*" element={<ErrorPage Heading="h1" wellKnown="404" />} />
       </Routes>
 
-      {canUseDom && session.status === 'authenticated' && (
+      {canUseDom && session.status === 'authenticated' && !embedsimao && (
         <HelpMenu
           discordUrl="https://discord.gg/CUtKEd3rBn"
           docsUrl={docs({}).$}

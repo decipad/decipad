@@ -117,6 +117,8 @@ const Notebook: FC = () => {
     [iconColor]
   ) as EditorStylesContextValue;
 
+  const embed = true;
+
   if (error) {
     if (/no such/i.test(error?.message))
       return <ErrorPage Heading="h1" wellKnown="404" />;
@@ -151,7 +153,7 @@ const Notebook: FC = () => {
                   onNotebookTitleChange={onNotebookTitleChange}
                   notebookId={notebookId}
                   workspaceId={workspaceId}
-                  readOnly={isReadOnly}
+                  readOnly={!embed}
                   secret={secret}
                   connectionParams={connectionParams}
                   initialState={initialState}
@@ -169,13 +171,15 @@ const Notebook: FC = () => {
                 title={null}
                 suspenseFallback={<NotebookIconPlaceholder />}
               >
-                <EditorIcon
-                  color={iconColor}
-                  icon={icon ?? 'Rocket'}
-                  onChangeIcon={updateIcon}
-                  onChangeColor={updateIconColor}
-                  readOnly={isReadOnly}
-                />
+                {!embed && (
+                  <EditorIcon
+                    color={iconColor}
+                    icon={icon ?? 'Rocket'}
+                    onChangeIcon={updateIcon}
+                    onChangeColor={updateIconColor}
+                    readOnly={!embed}
+                  />
+                )}
               </Frame>
             }
             topbar={

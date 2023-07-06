@@ -48,6 +48,8 @@ const InsidePlate = ({
   // setup undo
   useUndo();
 
+  const embed = true;
+
   // upload / fetch data
   return (
     <>
@@ -60,7 +62,7 @@ const InsidePlate = ({
       </ErrorBoundary>
       {readOnly ? null : (
         <ErrorBoundary fallback={<></>}>
-          <NumberCatalog />
+          {!embed && <NumberCatalog />}
         </ErrorBoundary>
       )}
       <ErrorBoundary fallback={<></>}>
@@ -121,9 +123,11 @@ export const Editor = (props: EditorProps) => {
     window.dispatchEvent(new Event('hashchange'));
   }
 
+  const embed = true;
+
   return (
     <EditorReadOnlyContext.Provider
-      value={{ readOnly: readOnly || isWritingLocked, lockWriting }}
+      value={{ readOnly: readOnly || embed, lockWriting }}
     >
       <LoadingFilter loading={isWritingLocked}>
         <EditorBlockParentRefProvider onRefChange={onRefChange}>
@@ -137,7 +141,7 @@ export const Editor = (props: EditorProps) => {
                     // Only respect write locks here and not the readOnly prop.
                     // Even if !readOnly, we never lock the entire editor but always keep some elements editable.
                     // The rest are controlled via EditorReadOnlyContext.
-                    isWritingLocked
+                    embed
                   }
                   disableCorePlugins={{
                     history: true,
@@ -149,10 +153,12 @@ export const Editor = (props: EditorProps) => {
                     workspaceId={workspaceId}
                     notebookId={notebookId}
                   />
-                  <NotebookState
-                    isSavedRemotely={isSavedRemotely}
-                    isNewNotebook={!!isNewNotebook}
-                  />
+                  {!embed && (
+                    <NotebookState
+                      isSavedRemotely={isSavedRemotely}
+                      isNewNotebook={!!isNewNotebook}
+                    />
+                  )}
                 </Plate>
               </TeleportEditor>
             </BlockLengthSynchronizationProvider>

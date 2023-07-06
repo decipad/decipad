@@ -15,6 +15,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
 
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
+  const embed = true;
 
   return (
     <EditorBlock
@@ -23,16 +24,18 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
       {...attributes}
       contentEditable={readOnly ? false : undefined}
     >
-      <EditorTitle
-        Heading="h1"
-        placeholder={
-          isElementEmpty(editor, element) && !readOnly
-            ? 'My notebook'
-            : undefined
-        }
-      >
-        {children}
-      </EditorTitle>
+      {!embed && (
+        <EditorTitle
+          Heading="h1"
+          placeholder={
+            isElementEmpty(editor, element) && !readOnly
+              ? 'My notebook'
+              : undefined
+          }
+        >
+          {children}
+        </EditorTitle>
+      )}
     </EditorBlock>
   );
 };

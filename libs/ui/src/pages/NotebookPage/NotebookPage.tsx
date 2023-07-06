@@ -48,6 +48,8 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
+  const embed = true;
+
   useEffect(() => {
     const handleHashChange = () => {
       const { hash } = window.location;
@@ -72,7 +74,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         {notebookIcon}
         {notebook}
       </main>
-      {topbar && <header css={headerStyles}>{topbar}</header>}
+      {topbar && !embed && <header css={headerStyles}>{topbar}</header>}
     </article>
   );
 };
