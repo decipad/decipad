@@ -12,6 +12,11 @@ type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
 >;
 
+/** Used to listen to changes on an element type, with support for narrowing down to a specific ID.
+ * Note: The changes occur synchronously and AFTER they have been applied.
+ *
+ * @param @elementId provide this field if you want to listen to a specific element, with specific ID.
+ */
 export function ElementObserverFactory<T extends ElementKind>(
   editor: MyEditor,
   elementType: T,
