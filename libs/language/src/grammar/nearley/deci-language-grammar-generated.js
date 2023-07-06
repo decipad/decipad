@@ -573,16 +573,17 @@ let ParserRules = [
       );
     },
   },
-  { name: 'literal', symbols: ['boolean'], postprocess: id },
-  { name: 'literal', symbols: ['string'], postprocess: id },
   { name: 'literal', symbols: ['number'], postprocess: id },
-  { name: 'literal', symbols: ['percentage'], postprocess: id },
-  { name: 'literal', symbols: ['permille'], postprocess: id },
-  { name: 'literal', symbols: ['permyriad'], postprocess: id },
-  { name: 'literal', symbols: ['column'], postprocess: id },
-  { name: 'literal', symbols: ['date'], postprocess: id },
-  { name: 'literal', symbols: ['range'], postprocess: id },
-  { name: 'literal', symbols: ['sequence'], postprocess: id },
+  { name: 'literal', symbols: ['noNumLiteral'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['boolean'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['string'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['percentage'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['permille'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['permyriad'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['column'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['date'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['range'], postprocess: id },
+  { name: 'noNumLiteral', symbols: ['sequence'], postprocess: id },
   {
     name: 'boolean',
     symbols: [{ literal: 'true' }],
@@ -1719,13 +1720,42 @@ let ParserRules = [
       return basicBinop(d);
     },
   },
+  { name: 'divMulOp', symbols: ['fraction'], postprocess: id },
   { name: 'divMulOp', symbols: ['impMulOp'], postprocess: id },
   {
     name: 'divMulOp',
-    symbols: ['divMulOp', '_', 'divMulOperator', '_', 'impMulOp'],
+    symbols: ['divMulOp', '_', 'nonSlashDivMulOperator', '_', 'impMulOp'],
     postprocess: basicBinop,
   },
-  { name: 'impMulOp', symbols: ['ofExp'], postprocess: id },
+  {
+    name: 'divMulOp',
+    symbols: ['divMulOp', '_', 'nonSlashDivMulOperator', '_', 'fraction'],
+    postprocess: basicBinop,
+  },
+  {
+    name: 'divMulOp',
+    symbols: ['fraction', '_', 'slashOperator', '_', 'noNumImpMulOp'],
+    postprocess: basicBinop,
+  },
+  {
+    name: 'fraction',
+    symbols: ['number', '_', { literal: '/' }, '_', 'number'],
+    postprocess: (d) => {
+      const [left, , _op, , right] = d;
+      const n = left.args[1].div(right.args[1]);
+      return makeNumber(d, n);
+    },
+  },
+  {
+    name: 'fraction',
+    symbols: ['fraction', '_', { literal: '/' }, '_', 'number'],
+    postprocess: (d) => {
+      const [left, , _op, , right] = d;
+      const n = left.args[1].div(right.args[1]);
+      return makeNumber(d, n);
+    },
+  },
+  { name: 'impMulOp', symbols: ['powOp'], postprocess: id },
   {
     name: 'impMulOp',
     symbols: ['impMulOp', 'ref'],
@@ -1733,22 +1763,19 @@ let ParserRules = [
   },
   {
     name: 'impMulOp',
-    symbols: ['impMulOp', '__', 'ofExp'],
+    symbols: ['impMulOp', '__', 'powOp'],
     postprocess: implicitMultHandler,
   },
-  { name: 'ofExp', symbols: ['powOp'], postprocess: id },
+  { name: 'noNumImpMulOp', symbols: ['noNumPowOp'], postprocess: id },
   {
-    name: 'ofExp',
-    symbols: ['ofExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
-    postprocess: (d) => {
-      return addArrayLoc(
-        {
-          type: 'directive',
-          args: ['of', d[0], d[4]],
-        },
-        d
-      );
-    },
+    name: 'noNumImpMulOp',
+    symbols: ['noNumImpMulOp', 'ref'],
+    postprocess: implicitMultHandler,
+  },
+  {
+    name: 'noNumImpMulOp',
+    symbols: ['noNumImpMulOp', '__', 'powOp'],
+    postprocess: implicitMultHandler,
   },
   { name: 'powOp', symbols: ['primary'], postprocess: id },
   {
@@ -1756,28 +1783,40 @@ let ParserRules = [
     symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
     postprocess: powHandler,
   },
-  { name: 'primary', symbols: ['literal'], postprocess: id },
-  { name: 'primary', symbols: ['functionCall'], postprocess: id },
-  { name: 'primary', symbols: ['select'], postprocess: id },
-  { name: 'primary', symbols: ['matrixRef'], postprocess: id },
-  { name: 'primary', symbols: ['ref'], postprocess: id },
-  { name: 'primary', symbols: ['currency'], postprocess: id },
-  { name: 'primary', symbols: ['parenthesizedExpression'], postprocess: id },
+  { name: 'noNumPowOp', symbols: ['noNumPrimary'], postprocess: id },
   {
-    name: 'primary',
+    name: 'noNumPowOp',
+    symbols: ['noNumPrimary', '_', 'powOperator', '_', 'powOp'],
+    postprocess: powHandler,
+  },
+  { name: 'primary', symbols: ['number'], postprocess: id },
+  { name: 'primary', symbols: ['noNumPrimary'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['noNumLiteral'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['functionCall'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['select'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['matrixRef'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['ref'], postprocess: id },
+  { name: 'noNumPrimary', symbols: ['currency'], postprocess: id },
+  {
+    name: 'noNumPrimary',
+    symbols: ['parenthesizedExpression'],
+    postprocess: id,
+  },
+  {
+    name: 'noNumPrimary',
     symbols: [{ literal: '-' }, '_', 'parenthesizedExpression'],
     postprocess: unaryMinusHandler,
   },
   {
-    name: 'primary',
+    name: 'noNumPrimary',
     symbols: [{ literal: '-' }, '_', 'ref'],
     postprocess: unaryMinusHandler,
   },
-  { name: 'primary$subexpression$1', symbols: [{ literal: '!' }] },
-  { name: 'primary$subexpression$1', symbols: [{ literal: 'not' }] },
+  { name: 'noNumPrimary$subexpression$1', symbols: [{ literal: '!' }] },
+  { name: 'noNumPrimary$subexpression$1', symbols: [{ literal: 'not' }] },
   {
-    name: 'primary',
-    symbols: ['primary$subexpression$1', '_', 'expression'],
+    name: 'noNumPrimary',
+    symbols: ['noNumPrimary$subexpression$1', '_', 'expression'],
     postprocess: (d) => {
       return addArrayLoc(
         {
@@ -1803,14 +1842,17 @@ let ParserRules = [
       );
     },
   },
-  { name: 'primary$subexpression$2', symbols: ['ref'] },
-  { name: 'primary$subexpression$2', symbols: ['functionCall'] },
-  { name: 'primary$subexpression$2', symbols: ['parenthesizedExpression'] },
-  { name: 'primary$subexpression$2', symbols: ['select'] },
+  { name: 'noNumPrimary$subexpression$2', symbols: ['ref'] },
+  { name: 'noNumPrimary$subexpression$2', symbols: ['functionCall'] },
   {
-    name: 'primary',
+    name: 'noNumPrimary$subexpression$2',
+    symbols: ['parenthesizedExpression'],
+  },
+  { name: 'noNumPrimary$subexpression$2', symbols: ['select'] },
+  {
+    name: 'noNumPrimary',
     symbols: [
-      'primary$subexpression$2',
+      'noNumPrimary$subexpression$2',
       '_',
       { literal: '.' },
       '_',
@@ -1882,24 +1924,37 @@ let ParserRules = [
     symbols: ['additiveOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'for' }] },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '*' }] },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: '/' }] },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'per' }] },
   {
-    name: 'divMulOperator$subexpression$1',
+    name: 'slashOperator',
+    symbols: [{ literal: '/' }],
+    postprocess: simpleOperator,
+  },
+  {
+    name: 'nonSlashDivMulOperator$subexpression$1',
+    symbols: [{ literal: 'for' }],
+  },
+  {
+    name: 'nonSlashDivMulOperator$subexpression$1',
+    symbols: [{ literal: '*' }],
+  },
+  {
+    name: 'nonSlashDivMulOperator$subexpression$1',
+    symbols: [{ literal: 'per' }],
+  },
+  {
+    name: 'nonSlashDivMulOperator$subexpression$1',
     symbols: [{ literal: 'contains' }],
   },
   {
-    name: 'divMulOperator',
-    symbols: ['divMulOperator$subexpression$1'],
+    name: 'nonSlashDivMulOperator',
+    symbols: ['nonSlashDivMulOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
-  { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'mod' }] },
-  { name: 'divMulOperator$subexpression$2', symbols: [{ literal: 'modulo' }] },
+  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'mod' }] },
+  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'modulo' }] },
   {
     name: 'divMulOperator',
-    symbols: ['__', 'divMulOperator$subexpression$2'],
+    symbols: ['__', 'divMulOperator$subexpression$1'],
     postprocess: (d) => {
       return addArrayLoc({ name: 'mod' }, d);
     },

@@ -173,38 +173,60 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 
 
+divMulOp           -> fraction                          {% id %}
 divMulOp           -> impMulOp                          {% id %}
-divMulOp           -> divMulOp _ divMulOperator _ impMulOp {% basicBinop %}
-impMulOp           -> ofExp                             {% id %}
-impMulOp           -> impMulOp ref                      {% implicitMultHandler %}
-impMulOp           -> impMulOp __  ofExp                {% implicitMultHandler %}
+divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
+divMulOp           -> divMulOp _ nonSlashDivMulOperator _ fraction {% basicBinop %}
 
-ofExp         -> powOp                                  {% id %}
-ofExp         -> ofExp _ "of" _ genericIdentifier       {%
+# slash op
+divMulOp           -> fraction _ slashOperator _ noNumImpMulOp {% basicBinop %}
+
+# There must be at least one "/" for fraction otherwise it's ambiguous with impMulOp
+fraction           -> number _ "/" _ number             {% 
                                                         (d) => {
-                                                          return addArrayLoc({
-                                                            type: 'directive',
-                                                            args: ['of', d[0], d[4]]
-                                                          }, d)
+                                                          const [left, , _op, , right] = d;
+                                                          const n = left.args[1].div(right.args[1]);
+                                                          return makeNumber(d, n);
+                                                        }
+                                                        %}
+fraction           -> fraction _ "/" _ number           {% 
+                                                        (d) => {
+                                                          const [left, , _op, , right] = d;
+                                                          const n = left.args[1].div(right.args[1]);
+                                                          return makeNumber(d, n);
                                                         }
                                                         %}
 
+impMulOp           -> powOp                             {% id %}
+impMulOp           -> impMulOp ref                      {% implicitMultHandler %}
+impMulOp           -> impMulOp __  powOp                {% implicitMultHandler %}
+
+noNumImpMulOp      -> noNumPowOp                        {% id %}
+noNumImpMulOp      -> noNumImpMulOp ref                 {% implicitMultHandler %}
+noNumImpMulOp      -> noNumImpMulOp  __  powOp          {% implicitMultHandler %}
 
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
-primary            -> literal                           {% id %}
-primary            -> functionCall                      {% id %}
-primary            -> select                            {% id %}
-primary            -> matrixRef                         {% id %}
-primary            -> ref                               {% id %}
-primary            -> currency                          {% id %}
-primary            -> parenthesizedExpression           {% id %}
+# noNum here is a bit of a misnomer as it does allow numbers on the RHS
+noNumPowOp         -> noNumPrimary                           {% id %}
+noNumPowOp         -> noNumPrimary _ powOperator _ powOp     {% powHandler %}
 
-primary            -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
-primary            -> "-" _ ref                         {% unaryMinusHandler %}
+primary            -> number                            {% id %}
+primary            -> noNumPrimary                      {% id %}
 
-primary            -> ("!" | "not") _ expression        {%
+noNumPrimary       -> noNumLiteral                      {% id %}
+noNumPrimary       -> functionCall                      {% id %}
+noNumPrimary       -> select                            {% id %}
+noNumPrimary       -> matrixRef                         {% id %}
+noNumPrimary       -> ref                               {% id %}
+noNumPrimary       -> currency                          {% id %}
+noNumPrimary       -> parenthesizedExpression           {% id %}
+
+noNumPrimary       -> "-" _ parenthesizedExpression     {% unaryMinusHandler %}
+noNumPrimary       -> "-" _ ref                         {% unaryMinusHandler %}
+
+noNumPrimary       -> ("!" | "not") _ expression        {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'function-call',
@@ -222,7 +244,7 @@ primary            -> ("!" | "not") _ expression        {%
                                                         }
                                                         %}
 
-primary       -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
+noNumPrimary       -> (ref | functionCall | parenthesizedExpression | select) _ "." _ %identifier {%
                                                         (d) =>
                                                           addArrayLoc({
                                                             type: 'property-access',
@@ -259,7 +281,8 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
-divMulOperator     -> ("for" | "*" | "/" | "per" | "contains")  {% simpleOperator %}
+slashOperator      -> "/"                               {% simpleOperator %}
+nonSlashDivMulOperator -> ("for" | "*" | "per" | "contains")  {% simpleOperator %}
 divMulOperator     -> __ ("mod" | "modulo")             {%
                                                         (d) => {
                                                           return addArrayLoc({ name: 'mod' }, d)

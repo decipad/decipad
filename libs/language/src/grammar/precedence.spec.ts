@@ -47,6 +47,34 @@ it('correctly precedes logical ops', async () => {
   }
 });
 
+const prettyParse = (s: string) => {
+  return prettyPrintAST(parseBlockOrThrow(s));
+};
+
+it.only('scratchpad', () => {
+  expect(prettyParse('1 * 2')).toMatchInlineSnapshot(`
+    "(block
+      (* 1 2))"
+  `);
+  expect(prettyParse('1 / 2')).toMatchInlineSnapshot(`
+    "(block
+      0.5)"
+  `);
+  expect(prettyParse('1 / 2 / 3')).toMatchInlineSnapshot(`
+    "(block
+      0.1(6))"
+  `);
+  expect(prettyParse('1^2kg')).toMatchInlineSnapshot(`
+    "(block
+      (implicit* (^ 1 2) (ref kg)))"
+  `);
+  expect(prettyParse('kg')).toMatchInlineSnapshot(`
+    "(block
+      (ref kg))"
+  `);
+  expect(prettyParse('1/2 kg')).toEqual('');
+});
+
 async function check(sourceCode: string) {
   const codeMsg = () =>
     [`\`${sourceCode}\``, prettyPrintAST(parseBlockOrThrow(sourceCode))].join(
