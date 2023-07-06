@@ -793,4 +793,66 @@ describe('Doesnt care about paths', () => {
 
     expect(changes).toHaveLength(1);
   });
+
+  it('doesnt listen when a parent node changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const varname3$ = ElementObserverFactory(
+      editor,
+      ELEMENT_STRUCTURED_VARNAME,
+      '3'
+    );
+
+    varname3$?.subscribe((v) => changes.push(v));
+
+    editor.children = [
+      ...editor.children,
+      {
+        type: ELEMENT_CODE_LINE_V2,
+        id: '2',
+        children: [
+          {
+            type: ELEMENT_STRUCTURED_VARNAME,
+            id: '3',
+            children: [{ text: 'Varname' }],
+          },
+          {
+            type: ELEMENT_CODE_LINE_V2_CODE,
+            id: '4',
+            children: [{ text: '1 + 1' }],
+          },
+        ],
+      },
+    ];
+
+    setNodes(
+      editor,
+      {
+        someProperty: 'hello',
+      },
+      { at: [editor.children.length - 1] }
+    );
+
+    expect(changes).toHaveLength(0);
+  });
+
+  it('doesnt listen when a subling node changes', () => {
+    const changes: EditorObserverMessage[] = [];
+    const varname3$ = ElementObserverFactory(
+      editor,
+      ELEMENT_STRUCTURED_VARNAME,
+      '3'
+    );
+
+    varname3$?.subscribe((v) => changes.push(v));
+
+    setNodes(
+      editor,
+      {
+        someProperty: 'hello',
+      },
+      { at: [editor.children.length - 1, 1] }
+    );
+
+    expect(changes).toHaveLength(0);
+  });
 });
