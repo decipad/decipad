@@ -357,28 +357,18 @@ export const NotebookPublishingPopUp = ({
       onOpenChange={setShareMenuOpen}
     >
       <Popover.Trigger asChild>
-        {isPublished ? (
-          hasUnpublishedChanges ? (
-            <Button
-              type="primaryBrand"
-              onClick={toggleMenuOpen}
-              testId="publish-button"
-            >
-              <div css={{ position: 'relative' }}>
-                <Dot top={-13} right={-20}>
-                  Share
-                </Dot>
-              </div>
-            </Button>
-          ) : (
-            <Button
-              type="secondary"
-              onClick={toggleMenuOpen}
-              testId="publish-button"
-            >
-              Share
-            </Button>
-          )
+        {isPublished && hasUnpublishedChanges ? (
+          <Button
+            type="primaryBrand"
+            onClick={toggleMenuOpen}
+            testId="publish-button"
+          >
+            <div css={{ position: 'relative' }}>
+              <Dot top={-13} right={-20}>
+                Share
+              </Dot>
+            </div>
+          </Button>
         ) : (
           <Button
             type="primaryBrand"

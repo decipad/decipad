@@ -7,7 +7,6 @@ import { CircularArrow, CurvedArrow } from '../../icons';
 import {
   cssVar,
   grey500,
-  mediumShadow,
   p13Bold,
   red100,
   red200,
@@ -22,7 +21,6 @@ const wrapperStyles = css({
   gap: '4px',
   position: 'fixed',
   height: '42px',
-  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
   borderRadius: '8px',
   bottom: '11px',
   zIndex: 666,
