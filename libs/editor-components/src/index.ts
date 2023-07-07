@@ -7,6 +7,7 @@ export * from './CodeLine';
 export * from './DataMapping';
 export * from './Display';
 export * from './EditorSidebar';
+export * from './ElementChange';
 export * from './Import/Import';
 export * from './InteractiveParagraph';
 export * from './Media/Image';
