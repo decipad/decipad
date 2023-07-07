@@ -126,6 +126,11 @@ it.only('scratchpad', () => {
     "(block
       (mod 55 2))"
   `);
+
+  expect(prettyParse('4 miles/hour * 2')).toMatchInlineSnapshot(`
+    "(block
+      (* (/ (implicit* 4 (ref miles)) (ref hour)) 2))"
+  `);
 });
 
 async function check(sourceCode: string) {

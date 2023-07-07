@@ -1748,6 +1748,11 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   {
+    name: 'divMulOp',
+    symbols: ['slashOp', '_', 'nonSlashDivMulOperator', '_', 'impMulOp'],
+    postprocess: basicBinop,
+  },
+  {
     name: 'slashOp',
     symbols: ['notNumImpMulOp', '_', 'slashOperator', '_', 'nonFracImpMulOp'],
     postprocess: basicBinop,

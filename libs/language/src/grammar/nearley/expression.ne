@@ -194,6 +194,7 @@ addSubOp      -> addSubOp _ additiveOperator _ slashOp {%
 
 divMulOp           -> impMulOp                          {% id %}
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
+divMulOp           -> slashOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
 
 # slash op
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
