@@ -1,6 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { FC, useCallback, useRef, useState } from 'react';
+import { FC, useCallback, useEffect, useRef, useState } from 'react';
 import { Button, InputField } from '../../atoms';
 import {
   AuthContent,
@@ -8,11 +8,12 @@ import {
   SignUpContent,
 } from '../../molecules';
 import { cssVar } from '../../primitives';
+import { gridTile } from '../../images';
 
 const outerBorderStyles = css({
   border: `1px solid ${cssVar('borderColor')}`,
   boxShadow: `0px 2px 16px ${cssVar('highlightColor')}`,
-  borderRadius: '8px',
+  borderRadius: '32px',
 });
 
 const outerWrapperStyles = css({
@@ -20,7 +21,12 @@ const outerWrapperStyles = css({
   justifyItems: 'center',
   alignContent: 'center',
 
-  padding: '16px',
+  padding: '10px',
+
+  background: `
+    radial-gradient(rgba(0,0,0,0), ${cssVar('backgroundColor')} 70%),
+    center repeat url(${gridTile})
+  `,
 });
 
 const wrapperStyles = css({
@@ -29,15 +35,36 @@ const wrapperStyles = css({
   width: '100%',
   maxWidth: '440px',
 
-  gridGap: '12px',
+  gridGap: '16px',
 
-  padding: '24px 12px',
+  padding: '56px 64px',
+
+  backgroundColor: cssVar('backgroundColor'),
+
+  zIndex: 1,
 });
 
 const actionWrapperStyles = css({
   marginTop: '10px',
   display: 'grid',
   width: '100%',
+});
+
+const shadowStyles = css({
+  position: 'absolute',
+  top: '0',
+  left: '0',
+  bottom: '0',
+  right: '0',
+
+  margin: 'auto',
+
+  height: '182px',
+  width: '320px',
+
+  background: cssVar('weakerTextColor'),
+  filter: 'blur(80px)',
+  transform: 'translateY(52px)',
 });
 
 const LoginForm = ({ onSubmit }: LoginPageProps) => {
@@ -62,7 +89,7 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
           justifySelf: 'stretch',
 
           display: 'grid',
-          gridGap: '12px',
+          gridGap: '16px',
         }}
         onSubmit={async (event) => {
           event.preventDefault();
@@ -76,14 +103,15 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
       >
         <InputField
           autoFocus
-          placeholder="Your Email"
+          small
+          placeholder="Enter your email"
           type="email"
           required
           value={email}
           onChange={onChangeEmail}
         />
-        <Button submit disabled={!formValid || isSubmitting}>
-          {isSubmitting ? 'Please wait...' : 'Submit'}
+        <Button submit type="primary" disabled={!formValid || isSubmitting}>
+          {isSubmitting ? 'Please wait...' : 'Continue with email'}
         </Button>
       </form>
       <SignUpConditionsContent />
@@ -100,19 +128,15 @@ export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
 
   const continueWithEmail = useCallback(() => setUsingEmail(true), []);
 
+  useEffect(() => {
+    setUsingEmail(true);
+  }, []);
+
   return (
     <div css={outerWrapperStyles}>
+      <div css={shadowStyles} />
       <div css={[wrapperStyles, outerBorderStyles]}>
-        <AuthContent
-          title={
-            usingEmail ? 'Continue with an email link' : 'Log in to Decipad'
-          }
-          description={
-            usingEmail
-              ? 'Enter your email and we will send you a link'
-              : 'A new way to make sense of numbers'
-          }
-        />
+        <AuthContent title="Welcome to Decipad" />
         {usingEmail ? (
           <LoginForm onSubmit={onSubmit} />
         ) : (
