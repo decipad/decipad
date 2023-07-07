@@ -1728,18 +1728,13 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   {
-    name: 'divMulOp',
-    symbols: ['divMulOp', '_', 'nonSlashDivMulOperator', '_', 'fraction'],
+    name: 'slashOp',
+    symbols: ['notNumImpMulOp', '_', 'slashOperator', '_', 'nonFracImpMulOp'],
     postprocess: basicBinop,
   },
   {
     name: 'slashOp',
-    symbols: ['notNumImpMulOp', '_', 'slashOperator', '_', 'number'],
-    postprocess: basicBinop,
-  },
-  {
-    name: 'slashOp',
-    symbols: ['slashOp', '_', 'slashOperator', '_', 'number'],
+    symbols: ['slashOp', '_', 'slashOperator', '_', 'nonFracImpMulOp'],
     postprocess: basicBinop,
   },
   {
@@ -1748,14 +1743,15 @@ let ParserRules = [
     postprocess: implicitMultHandler,
   },
   { name: 'impMulOp', symbols: ['fraction'], postprocess: id },
-  { name: 'impMulOp', symbols: ['powOp'], postprocess: id },
+  { name: 'impMulOp', symbols: ['nonFracImpMulOp'], postprocess: id },
+  { name: 'nonFracImpMulOp', symbols: ['powOp'], postprocess: id },
   {
-    name: 'impMulOp',
+    name: 'nonFracImpMulOp',
     symbols: ['impMulOp', 'ref'],
     postprocess: implicitMultHandler,
   },
   {
-    name: 'impMulOp',
+    name: 'nonFracImpMulOp',
     symbols: ['impMulOp', '__', 'powOp'],
     postprocess: implicitMultHandler,
   },

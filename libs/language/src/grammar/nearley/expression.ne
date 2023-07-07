@@ -176,19 +176,19 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 divMulOp           -> impMulOp                          {% id %}
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
-divMulOp           -> divMulOp _ nonSlashDivMulOperator _ fraction {% basicBinop %}
 
 # slash op
-slashOp            -> notNumImpMulOp _ slashOperator _ number    {% basicBinop %}
+slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
 #                     ^ this really needs to be anything but a number, so 1kg and kg are acceptable
-slashOp            -> slashOp _ slashOperator _ number    {% basicBinop %}
+slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
 
 quantity           -> number ref                        {% implicitMultHandler %}
 
 impMulOp           -> fraction                          {% id %}
-impMulOp           -> powOp                             {% id %}
-impMulOp           -> impMulOp ref                      {% implicitMultHandler %}
-impMulOp           -> impMulOp __  powOp                {% implicitMultHandler %}
+impMulOp           -> nonFracImpMulOp                   {% id %}
+nonFracImpMulOp    -> powOp                             {% id %}
+nonFracImpMulOp    -> impMulOp ref                      {% implicitMultHandler %}
+nonFracImpMulOp    -> impMulOp __  powOp                {% implicitMultHandler %}
 
 # There must be at least one "/" for fraction otherwise it's ambiguous with impMulOp
 fraction           -> number _ "/" _ number             {% 
@@ -206,11 +206,11 @@ fraction           -> fraction _ "/" _ number           {%
                                                         }
                                                         %}
 
-notNumImpMulOp      -> noNumPowOp                        {% id %}
-notNumImpMulOp      -> number ref                 {% implicitMultHandler %}
-notNumImpMulOp      -> notNumImpMulOp ref                 {% implicitMultHandler %}
-notNumImpMulOp      -> number  __  powOp          {% implicitMultHandler %}
-notNumImpMulOp      -> notNumImpMulOp  __  powOp          {% implicitMultHandler %}
+notNumImpMulOp      -> noNumPowOp                       {% id %}
+notNumImpMulOp      -> number ref                       {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp ref               {% implicitMultHandler %}
+notNumImpMulOp      -> number  __  powOp                {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp  __  powOp        {% implicitMultHandler %}
 
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}
