@@ -44,8 +44,14 @@ export type MyEditor = PlateEditor<MyValue> & {
   isDragging?: boolean;
   interceptEvent?: EventInterceptor;
   previewRef?: RefObject<HTMLDivElement>;
-  elementObserverPool?: Map<ElementKind, Observable<EditorObserverMessage>>;
-  specificElementObserverPool?: Map<string, Observable<EditorObserverMessage>>;
+  elementObserverPool?: Map<
+    ElementKind,
+    { observer: Observable<EditorObserverMessage>; subsribers: number }
+  >;
+  specificElementObserverPool?: Map<
+    string,
+    { observer: Observable<EditorObserverMessage>; subsribers: number }
+  >;
   changeObserver$?: Subject<EditorObserverMessage>;
 } & UndoEditor;
 export type MyReactEditor = TReactEditor<MyValue>;

@@ -6,11 +6,19 @@ import {
   EditorObserverMessage,
 } from '@decipad/editor-types';
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
-import { Observable, Subject, filter } from 'rxjs';
+import { Observable, Subject, filter, finalize } from 'rxjs';
 
 type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
 >;
+
+function onSubscribe<T>(customLogic: () => void) {
+  return (source: Observable<T>) =>
+    new Observable<T>((subscriber) => {
+      customLogic();
+      return source.subscribe(subscriber);
+    });
+}
 
 /** Used to listen to changes on an element type, with support for narrowing down to a specific ID.
  * Note: The changes occur synchronously and AFTER they have been applied.
@@ -24,40 +32,77 @@ export function ElementObserverFactory<T extends ElementKind>(
 ): Observable<SpecificObserver<T>> | undefined {
   if (elementId) {
     if (editor.specificElementObserverPool?.has(elementId)) {
-      return editor.specificElementObserverPool?.get(elementType) as Observable<
-        EditorObserverMessage<Extract<MyElement, { type: typeof elementType }>>
-      >;
+      return editor.specificElementObserverPool?.get(elementType)
+        ?.observer as Observable<SpecificObserver<typeof elementType>>;
     }
 
     const newIdObservable$ = editor.changeObserver$?.pipe(
+      onSubscribe(() => {
+        const observer = editor.specificElementObserverPool?.get(elementId);
+        if (observer) {
+          observer.subsribers += 1;
+          editor.specificElementObserverPool?.set(elementId, observer);
+        }
+      }),
       filter(
         (value): value is SpecificObserver<T> =>
           value.element.type === elementType && value.element.id === elementId
-      )
+      ),
+      finalize(() => {
+        const observer = editor.specificElementObserverPool?.get(elementId);
+        if (observer) {
+          observer.subsribers -= 1;
+          if (observer.subsribers <= 0) {
+            editor.specificElementObserverPool?.delete(elementId);
+          }
+        }
+      })
     );
 
     if (!newIdObservable$) return undefined;
-    editor.specificElementObserverPool?.set(elementType, newIdObservable$);
+    editor.specificElementObserverPool?.set(elementType, {
+      observer: newIdObservable$,
+      subsribers: 0,
+    });
 
     return newIdObservable$;
   }
 
   if (editor.elementObserverPool?.has(elementType)) {
-    return editor.elementObserverPool?.get(elementType) as Observable<
-      EditorObserverMessage<Extract<MyElement, { type: typeof elementType }>>
+    return editor.elementObserverPool?.get(elementType)?.observer as Observable<
+      SpecificObserver<typeof elementType>
     >;
   }
 
   const newObservable$ = editor.changeObserver$?.pipe(
+    onSubscribe(() => {
+      const observer = editor.elementObserverPool?.get(elementType);
+      if (observer) {
+        observer.subsribers += 1;
+        editor.elementObserverPool?.set(elementType, observer);
+      }
+    }),
     filter(
       (value): value is SpecificObserver<T> =>
         value.element.type === elementType
-    )
+    ),
+    finalize(() => {
+      const observer = editor.elementObserverPool?.get(elementType);
+      if (observer) {
+        observer.subsribers -= 1;
+        if (observer.subsribers <= 0) {
+          editor.elementObserverPool?.delete(elementType);
+        }
+      }
+    })
   );
 
   if (!newObservable$) return undefined;
 
-  editor.elementObserverPool?.set(elementType, newObservable$);
+  editor.elementObserverPool?.set(elementType, {
+    observer: newObservable$,
+    subsribers: 0,
+  });
 
   return newObservable$;
 }
@@ -73,7 +118,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
     // eslint-disable-next-line no-param-reassign
     editor.specificElementObserverPool = new Map<
       string,
-      Observable<EditorObserverMessage>
+      { observer: Observable<EditorObserverMessage>; subsribers: number }
     >();
   }
 
@@ -81,7 +126,7 @@ export function elementChangeFunction(editor: MyEditor): MyEditor {
     // eslint-disable-next-line no-param-reassign
     editor.elementObserverPool = new Map<
       ElementKind,
-      Observable<EditorObserverMessage>
+      { observer: Observable<EditorObserverMessage>; subsribers: number }
     >();
   }
 
