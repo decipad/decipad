@@ -378,7 +378,7 @@ describe('observes changes in specific elements', () => {
     const changes: EditorObserverMessage[] = [];
     const varDef$ = ElementObserverFactory(editor, ELEMENT_VARIABLE_DEF);
 
-    varDef$?.subscribe((v) => changes.push(v));
+    const varDef = varDef$?.subscribe((v) => changes.push(v));
 
     // Let's set the selection to the H1;
 
@@ -409,6 +409,8 @@ describe('observes changes in specific elements', () => {
     });
 
     expect(changes).toHaveLength(0);
+
+    varDef?.unsubscribe();
   });
 });
 
@@ -421,7 +423,7 @@ describe('Listens to change on specific IDs', () => {
     const changes: EditorObserverMessage[] = [];
     const id1$ = ElementObserverFactory(editor, ELEMENT_H1, '1');
 
-    id1$?.subscribe((v) => changes.push(v));
+    const id1 = id1$?.subscribe((v) => changes.push(v));
 
     editor.selection = {
       anchor: {
@@ -452,6 +454,8 @@ describe('Listens to change on specific IDs', () => {
         },
       ]
     `);
+
+    id1?.unsubscribe();
   });
 
   it('Only listens to change for the specific element', () => {
@@ -463,7 +467,7 @@ describe('Listens to change on specific IDs', () => {
     const changes: EditorObserverMessage[] = [];
     const id1$ = ElementObserverFactory(editor, ELEMENT_H1, '1');
 
-    id1$?.subscribe((v) => changes.push(v));
+    const id1 = id1$?.subscribe((v) => changes.push(v));
 
     editor.selection = {
       anchor: {
@@ -496,24 +500,28 @@ describe('Listens to change on specific IDs', () => {
 
     // Same as before, because we don't listen to changes on other elements of same type.
     expect(changes).toHaveLength(1);
+
+    id1?.unsubscribe();
   });
 
   it('Doesnt listen to random ID changes', () => {
     const changes: EditorObserverMessage[] = [];
     const id1$ = ElementObserverFactory(editor, ELEMENT_H1, 'random_id');
 
-    id1$?.subscribe((v) => changes.push(v));
+    const id1 = id1$?.subscribe((v) => changes.push(v));
 
     editor.insertText('hello_world');
 
     expect(changes).toHaveLength(0);
+
+    id1?.unsubscribe();
   });
 
   it('Listens to ID change on parent when child changes', () => {
     const changes: EditorObserverMessage[] = [];
     const id2$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2, '2');
 
-    id2$?.subscribe((v) => changes.push(v));
+    const id2 = id2$?.subscribe((v) => changes.push(v));
 
     editor.children = [
       ...editor.children,
@@ -579,6 +587,8 @@ describe('Listens to change on specific IDs', () => {
         },
       ]
     `);
+
+    id2?.unsubscribe();
   });
 
   it('Doesnt listen to random ID', () => {
@@ -600,18 +610,20 @@ describe('Listens to change on specific IDs', () => {
     const changes: EditorObserverMessage[] = [];
     const nonMatch$ = ElementObserverFactory(editor, ELEMENT_H1, '2');
 
-    nonMatch$?.subscribe((v) => changes.push(v));
+    const nonMatch = nonMatch$?.subscribe((v) => changes.push(v));
 
     editor.insertText('a');
 
     expect(changes).toHaveLength(0);
+
+    nonMatch?.unsubscribe();
   });
 
   it('Listens to deletion on id', () => {
     const changes: EditorObserverMessage[] = [];
     const id2$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2, '2');
 
-    id2$?.subscribe((v) => changes.push(v));
+    const id2 = id2$?.subscribe((v) => changes.push(v));
 
     removeNodes(editor, {
       at: [editor.children.length - 1],
@@ -648,13 +660,15 @@ describe('Listens to change on specific IDs', () => {
         },
       ]
     `);
+
+    id2?.unsubscribe();
   });
 
   it('Listens to insertions in the children', () => {
     const changes: EditorObserverMessage[] = [];
     const id4$ = ElementObserverFactory(editor, ELEMENT_CODE_LINE_V2_CODE, '4');
 
-    id4$?.subscribe((v) => changes.push(v));
+    const id4 = id4$?.subscribe((v) => changes.push(v));
 
     editor.children = [
       ...editor.children,
@@ -689,6 +703,8 @@ describe('Listens to change on specific IDs', () => {
         at: [editor.children.length - 1, 1, 1],
       }
     );
+
+    id4?.unsubscribe();
 
     expect(changes).toMatchInlineSnapshot(`
       Array [
@@ -858,7 +874,7 @@ describe('Doesnt care about paths', () => {
   });
 });
 
-describe.only('Observer clean up', () => {
+describe('Observer clean up', () => {
   let editor = createTPlateEditor();
   editor.children = [{ type: ELEMENT_H1, id: '1', children: [{ text: '' }] }];
   editor = elementChangeFunction(editor);
