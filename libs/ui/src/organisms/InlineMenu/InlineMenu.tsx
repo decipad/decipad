@@ -4,13 +4,7 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
-import {
-  cssVar,
-  offBlack,
-  p14Regular,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { cssVar, mediumShadow, p14Regular, setCssVar } from '../../primitives';
 
 const styles = css({
   maxWidth: '80vw',
@@ -24,7 +18,7 @@ const styles = css({
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
-  boxShadow: `0px 2px 24px -4px ${transparency(offBlack, 0.08).rgba}`,
+  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
 
   ':empty::before': {
     ...p14Regular,

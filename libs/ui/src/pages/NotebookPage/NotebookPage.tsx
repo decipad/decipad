@@ -3,12 +3,10 @@ import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import {
   cssVar,
-  offBlack,
+  mediumShadow,
   shortAnimationDuration,
   smallScreenQuery,
   tabletScreenQuery,
-  transparency,
-  weakOpacity,
 } from '../../primitives';
 
 const layoutAppContainerStyles = css({
@@ -142,10 +140,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                 [tabletScreenQuery]: {
                   position: 'fixed',
                   border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
-                  boxShadow: `0px 2px 24px -4px ${transparency(
-                    offBlack,
-                    weakOpacity
-                  )}`,
+                  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
                   zIndex: 9,
                 },
               },

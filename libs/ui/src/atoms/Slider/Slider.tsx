@@ -54,8 +54,8 @@ const rangeStyles = css({
 
 const thumbStyles = css({
   all: 'unset',
-  boxShadow: `0px 2px 20px ${transparency(grey700, 1)},
-  0px 2px 8px ${transparency(offBlack, 0.02)}`,
+  boxShadow: `0px 2px 20px ${transparency(grey700, 1).rgba},
+  0px 2px 8px ${transparency(offBlack, 0.02).rgba}`,
 
   border: `${thumbBorderWidth}px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',

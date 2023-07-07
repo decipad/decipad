@@ -22,7 +22,7 @@ const wrapperStyles = css({
   gap: '4px',
   position: 'fixed',
   height: '42px',
-  boxShadow: `0px 2px 24px -4px ${mediumShadow}`,
+  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
   borderRadius: '8px',
   bottom: '11px',
   zIndex: 666,

@@ -12,13 +12,12 @@ import { Button, Dot, Toggle, Tooltip } from '../../atoms';
 import { Link, World } from '../../icons';
 import { NotebookAvatar } from '../../molecules';
 import {
-  black,
   cssVar,
   p13Regular,
   p14Medium,
   setCssVar,
   smallScreenQuery,
-  transparency,
+  smallShadow,
 } from '../../primitives';
 import { NotebookInvitationPopUp } from '../NotebookInvitationPopUp/NotebookInvitationPopUp';
 
@@ -36,7 +35,7 @@ const popUpStyles = css({
   border: '1px solid',
   borderColor: cssVar('strongHighlightColor'),
   borderRadius: '8px',
-  boxShadow: `0px 2px 16px -4px ${transparency(black, 0.06).rgba}`,
+  boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
 
 /**
@@ -152,7 +151,7 @@ interface NotebookSharingPopUpProps {
 
 const SNAPSHOT_NAME = 'Published 1';
 
-const VerticalDivider = () => (
+const HorizontalDivider = () => (
   <div
     css={[
       {
@@ -227,7 +226,7 @@ export const NotebookPublishingPopUp = ({
                 {...sharingProps}
               />
             </div>
-            <VerticalDivider />
+            <HorizontalDivider />
           </>
         )}
         <div css={groupStyles}>
