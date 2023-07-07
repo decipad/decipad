@@ -151,8 +151,27 @@ smoothOp      -> addSubOp                               {% id %}
 smoothOp      -> smoothOp _ smoothOperator _ addSubOp   {% basicBinop %}
 
 addSubOp      -> divMulOp                               {% id %}
-addSubOp      -> slashOp                               {% id %}
+addSubOp      -> slashOp                                {% id %}
 addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
+                                                        (d, _l, reject) => {
+                                                          const left = d[0]
+                                                          const op = d[2]
+                                                          const right = d[4]
+
+                                                          if (
+                                                            (op.name === '+') &&
+                                                            (left.type === 'date') &&
+                                                            (right.type === 'literal') &&
+                                                            (right.args[0] === 'number')
+                                                          ) {
+                                                            return reject
+                                                          }
+
+                                                          return basicBinop(d)
+                                                        }
+                                                        %}
+
+addSubOp      -> addSubOp _ additiveOperator _ slashOp {%
                                                         (d, _l, reject) => {
                                                           const left = d[0]
                                                           const op = d[2]
@@ -173,7 +192,6 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
 
 
 
-
 divMulOp           -> impMulOp                          {% id %}
 divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
 
@@ -187,6 +205,7 @@ quantity           -> number ref                        {% implicitMultHandler %
 
 impMulOp           -> fraction                          {% id %}
 impMulOp           -> nonFracImpMulOp                   {% id %}
+
 nonFracImpMulOp    -> powOp                             {% id %}
 nonFracImpMulOp    -> impMulOp ref                      {% implicitMultHandler %}
 nonFracImpMulOp    -> impMulOp __  powOp                {% implicitMultHandler %}
@@ -207,6 +226,7 @@ fraction           -> fraction _ "/" _ number           {%
                                                         }
                                                         %}
 
+# May contain a number (e.g. 1kg) but is not entirely a number (e.g. 1).
 notNumImpMulOp      -> noNumPowOp                       {% id %}
 notNumImpMulOp      -> number ref                       {% implicitMultHandler %}
 notNumImpMulOp      -> notNumImpMulOp ref               {% implicitMultHandler %}
@@ -218,6 +238,7 @@ powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
 # noNum here is a bit of a misnomer as it does allow numbers on the RHS
 noNumPowOp         -> noNumPrimary                           {% id %}
+noNumPowOp         -> primary _ powOperator _ powOp     {% powHandler %}
 noNumPowOp         -> noNumPrimary _ powOperator _ powOp     {% powHandler %}
 
 primary            -> number                            {% id %}
@@ -292,7 +313,7 @@ additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
 # Believe it or not the () around "/" are significant, don't remove them!
 slashOperator      -> ("/")                               {% simpleOperator %}
 nonSlashDivMulOperator -> ("for" | "*" | "per" | "contains")  {% simpleOperator %}
-divMulOperator     -> __ ("mod" | "modulo")             {%
+nonSlashDivMulOperator -> __ ("mod" | "modulo")             {%
                                                         (d) => {
                                                           return addArrayLoc({ name: 'mod' }, d)
                                                         }

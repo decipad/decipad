@@ -1721,6 +1721,26 @@ let ParserRules = [
       return basicBinop(d);
     },
   },
+  {
+    name: 'addSubOp',
+    symbols: ['addSubOp', '_', 'additiveOperator', '_', 'slashOp'],
+    postprocess: (d, _l, reject) => {
+      const left = d[0];
+      const op = d[2];
+      const right = d[4];
+
+      if (
+        op.name === '+' &&
+        left.type === 'date' &&
+        right.type === 'literal' &&
+        right.args[0] === 'number'
+      ) {
+        return reject;
+      }
+
+      return basicBinop(d);
+    },
+  },
   { name: 'divMulOp', symbols: ['impMulOp'], postprocess: id },
   {
     name: 'divMulOp',
@@ -1806,6 +1826,11 @@ let ParserRules = [
     postprocess: powHandler,
   },
   { name: 'noNumPowOp', symbols: ['noNumPrimary'], postprocess: id },
+  {
+    name: 'noNumPowOp',
+    symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
+    postprocess: powHandler,
+  },
   {
     name: 'noNumPowOp',
     symbols: ['noNumPrimary', '_', 'powOperator', '_', 'powOp'],
@@ -1973,11 +1998,17 @@ let ParserRules = [
     symbols: ['nonSlashDivMulOperator$subexpression$1'],
     postprocess: simpleOperator,
   },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'mod' }] },
-  { name: 'divMulOperator$subexpression$1', symbols: [{ literal: 'modulo' }] },
   {
-    name: 'divMulOperator',
-    symbols: ['__', 'divMulOperator$subexpression$1'],
+    name: 'nonSlashDivMulOperator$subexpression$2',
+    symbols: [{ literal: 'mod' }],
+  },
+  {
+    name: 'nonSlashDivMulOperator$subexpression$2',
+    symbols: [{ literal: 'modulo' }],
+  },
+  {
+    name: 'nonSlashDivMulOperator',
+    symbols: ['__', 'nonSlashDivMulOperator$subexpression$2'],
     postprocess: (d) => {
       return addArrayLoc({ name: 'mod' }, d);
     },

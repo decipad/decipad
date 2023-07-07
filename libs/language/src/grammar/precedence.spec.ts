@@ -106,9 +106,25 @@ it.only('scratchpad', () => {
     "(block
       (/ 1 (ref kg)))"
   `);
-  expect(prettyParse('1/kg / s')).toMatchInlineSnapshot(`
+
+  expect(prettyParse('1/ kg / s')).toMatchInlineSnapshot(`
     "(block
       (/ (/ 1 (ref kg)) (ref s)))"
+  `);
+
+  expect(prettyParse('1 + 2 / 3')).toMatchInlineSnapshot(`
+    "(block
+      (+ 1 0.(6)))"
+  `);
+
+  expect(prettyParse('2 ** 5 / 42')).toMatchInlineSnapshot(`
+    "(block
+      (/ (** 2 5) 42))"
+  `);
+
+  expect(prettyParse('55 mod 2')).toMatchInlineSnapshot(`
+    "(block
+      (mod 55 2))"
   `);
 });
 
