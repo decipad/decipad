@@ -5,36 +5,41 @@ import { ComponentProps, FC, useCallback, useEffect, useState } from 'react';
 import { InlineMenuItem } from '../../atoms';
 import { InlineMenuGroup } from '../../molecules';
 import { cssVar, mediumShadow, p14Regular, setCssVar } from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
-const styles = css({
-  maxWidth: '80vw',
-  maxHeight: '50vh',
-  overflowX: 'hidden',
-  overflowY: 'scroll',
-  display: 'grid',
-  gridTemplateColumns: 'fit-content(75vw)',
-  padding: '12px',
+const styles = css(
+  {
+    maxWidth: '80vw',
+    maxHeight: '50vh',
+    overflowX: 'hidden',
+    display: 'grid',
+    gridTemplateColumns: 'fit-content(75vw)',
+    padding: '12px',
 
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
-  borderRadius: '8px',
-  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+    backgroundColor: cssVar('backgroundColor'),
+    border: `1px solid ${cssVar('borderColor')}`,
+    borderRadius: '8px',
+    boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
 
-  ':empty::before': {
-    ...p14Regular,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-    content: '"No matching items found"',
+    ':empty::before': {
+      ...p14Regular,
+      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+      content: '"No matching items found"',
+    },
   },
-});
+  deciOverflowYStyles
+);
 
-const inlineStyles = css({
-  maxHeight: 'unset',
-  backgroundColor: 'transparent',
-  boxShadow: 'unset',
-  border: 'unset',
-  overflowX: 'hidden',
-  overflowY: 'auto',
-});
+const inlineStyles = css(
+  {
+    maxHeight: 'unset',
+    backgroundColor: 'transparent',
+    boxShadow: 'unset',
+    border: 'unset',
+    overflowX: 'hidden',
+  },
+  deciOverflowYStyles
+);
 
 type InlineMenuCommand = string;
 

@@ -90,6 +90,5 @@ const menuBodyStyles = (darkTheme: boolean) =>
     ).rgba,
     borderRadius: '10px',
     minHeight: '40px',
-    overflowY: 'auto',
     overflowX: 'hidden',
   });

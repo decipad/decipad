@@ -125,6 +125,9 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
+  // scrollbar color
+  scrollbarColor: grey300.hex,
+
   // slash command default colors
   // overriden with setCssVar
   slashColorLight: grey200.hex,

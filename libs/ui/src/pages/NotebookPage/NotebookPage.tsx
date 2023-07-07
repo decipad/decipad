@@ -8,6 +8,7 @@ import {
   smallScreenQuery,
   tabletScreenQuery,
 } from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const layoutAppContainerStyles = css({
   width: '100%',
@@ -46,14 +47,16 @@ const layoutNotebookFixedHeightContainerStyles = css({
   backgroundColor: cssVar('backgroundColor'),
 });
 
-const layoutNotebookScrollerStyles = css({
-  overflowY: 'auto',
-  overflowX: 'hidden',
-  height: '100%',
-  width: '100%',
-  paddingBottom: '200px',
-  paddingTop: 64,
-});
+const layoutNotebookScrollerStyles = css(
+  {
+    overflowX: 'hidden',
+    height: '100%',
+    width: '100%',
+    paddingBottom: '200px',
+    paddingTop: 64,
+  },
+  deciOverflowYStyles
+);
 
 const layoutArticleWrapperStyles = css({
   margin: '0 24px',

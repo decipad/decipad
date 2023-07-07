@@ -160,15 +160,6 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
     <ChakraCssReset />
     <Global
       styles={{
-        '*::-webkit-scrollbar-track': {
-          backgroundColor: 'transparent',
-        },
-        '*::-webkit-scrollbar': {
-          backgroundColor: 'transparent',
-        },
-        '*::-webkit-scrollbar-track-piece': {
-          backgroundColor: 'transparent',
-        },
         '*': {
           boxSizing: 'border-box',
         },

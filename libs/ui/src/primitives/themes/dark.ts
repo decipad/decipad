@@ -118,6 +118,8 @@ export const theme: CssVariables = {
   strongerHighlightColor: dark400.hex,
   evenStrongerHighlightColor: dark300.hex,
 
+  scrollbarColor: dark400.hex,
+
   weakerTextColor: dark400.hex,
   weakTextColor: dark300.hex,
   normalTextColor: dark200.hex,

@@ -5,20 +5,23 @@ import {
   p14Medium,
   shortAnimationDuration,
 } from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { regularBorder } from '../Table/Table';
 
-export const sidebarWrapperStyles = css({
-  overflowX: 'hidden',
-  overflowY: 'auto',
-  width: 300,
-  transition: `width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
-  height: '100%',
-  top: 66,
-  right: 0,
-  alignItems: 'center',
-  padding: 14,
-  backgroundColor: cssVar('backgroundColor'),
-});
+export const sidebarWrapperStyles = css(
+  {
+    overflowX: 'hidden',
+    width: 300,
+    transition: `width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
+    height: '100%',
+    top: 66,
+    right: 0,
+    alignItems: 'center',
+    padding: 14,
+    backgroundColor: cssVar('backgroundColor'),
+  },
+  deciOverflowYStyles
+);
 
 export const sidebarPaddingStyles = css`
   display: flex;
