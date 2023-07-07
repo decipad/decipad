@@ -19,7 +19,12 @@ import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
-import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
+import {
+  BetaBadge,
+  NotebookAvatar,
+  NotebookAvatars,
+  NotebookPath,
+} from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
 import { cssVar, p13Bold, p13Medium, smallScreenQuery } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
@@ -193,9 +198,12 @@ export const NotebookTopbar = ({
     usersFromTeam
   );
 
-  const allUsers = uniqBy(
+  const allUsers: NotebookAvatar[] = uniqBy(
     [
-      ...(usersFromTeam || []).map((user) => ({ ...user, isTeamMember: true })),
+      ...(usersFromTeam || []).map((user) => ({
+        ...user,
+        isTeamMember: true,
+      })),
       ...(usersWithAccess || []),
     ],
     (access) => access.user.id
