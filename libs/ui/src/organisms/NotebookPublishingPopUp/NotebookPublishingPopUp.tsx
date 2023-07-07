@@ -285,6 +285,57 @@ export const NotebookPublishingPopUp = ({
                   </div>
                 </div>
               )}
+
+              {isPublished && (
+                <>
+                  <div css={groupStyles}>
+                    <p css={descriptionStyles}>
+                      Anyone with this link can embed your notebook.
+                    </p>
+                  </div>
+                  <div css={groupStyles}>
+                    <div css={clipboardWrapperStyles}>
+                      <Tooltip
+                        variant="small"
+                        open={copiedPublicStatusVisible}
+                        trigger={
+                          <div>
+                            <CopyToClipboard
+                              text={`${link}?embed=true`}
+                              onCopy={() => {
+                                setCopiedPublicStatusVisible(true);
+                                setTimeout(() => {
+                                  setCopiedPublicStatusVisible(false);
+                                }, 1000);
+                                // Analytics
+                                clientEvent({
+                                  type: 'action',
+                                  action: 'notebook share link copied',
+                                });
+                              }}
+                            >
+                              <button
+                                css={copyButtonStyles}
+                                aria-roledescription="copy url to clipboard"
+                                data-test-id="copy-published-link"
+                              >
+                                <span css={copyButtonIconStyles}>
+                                  <Link />
+                                </span>{' '}
+                                Copy
+                              </button>
+                            </CopyToClipboard>
+                          </div>
+                        }
+                      >
+                        <p>Copied!</p>
+                      </Tooltip>
+                      <p css={padLinkTextStyles}>{link}</p>
+                    </div>
+                  </div>
+                </>
+              )}
+
               {hasUnpublishedChanges && (
                 <div css={groupStyles}>
                   {(currentSnapshot?.createdAt ||

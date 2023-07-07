@@ -1,3 +1,4 @@
+/* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -15,11 +16,11 @@ const styles = css({
   },
 });
 
-const notebookStyles = css({
+const notebookStyles = (isEmbed: boolean) => ({
   order: 2,
 
   paddingTop: '72px',
-  paddingBottom: '200px',
+  paddingBottom: isEmbed ? '0px' : '200px',
 
   display: 'grid',
   gridTemplateColumns: `minmax(100%, ${editorLayout.wideBlockWidth}px)`,
@@ -72,7 +73,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   return (
     <article css={styles}>
-      <main css={notebookStyles} ref={scrollToRef}>
+      <main css={notebookStyles(isEmbed)} ref={scrollToRef}>
         {!isEmbed && notebookIcon}
         {notebook}
       </main>
