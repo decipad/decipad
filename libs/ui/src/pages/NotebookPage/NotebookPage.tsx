@@ -81,6 +81,8 @@ const layoutAsideStyles = css(
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
 
+const isE2E = 'navigator' in globalThis && navigator.webdriver;
+
 interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
@@ -119,7 +121,14 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   return (
     <div css={layoutAppContainerStyles}>
-      <main css={[layoutEditorAndSidebarContainerStyles]} ref={scrollToRef}>
+      <main
+        css={[
+          layoutEditorAndSidebarContainerStyles,
+          // needed for screenshot testing
+          isE2E && { height: 'unset' },
+        ]}
+        ref={scrollToRef}
+      >
         <div css={layoutArticleWrapperStyles}>
           <article css={layoutNotebookFixedHeightContainerStyles}>
             <div css={layoutNotebookScrollerStyles}>
