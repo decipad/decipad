@@ -180,6 +180,8 @@ divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop
 # slash op
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
 slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
+# implement num / unit case
+slashOp            -> number _ slashOperator _ ref             {% basicBinop %}
 
 quantity           -> number ref                        {% implicitMultHandler %}
 

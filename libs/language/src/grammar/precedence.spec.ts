@@ -102,7 +102,14 @@ it.only('scratchpad', () => {
       (/ (implicit* 3 (ref miles)) (implicit* 2 (ref hours))))"
   `);
 
-  expect(prettyParse('1/kg')).toEqual('');
+  expect(prettyParse('1/kg')).toMatchInlineSnapshot(`
+    "(block
+      (/ 1 (ref kg)))"
+  `);
+  expect(prettyParse('1/kg / s')).toMatchInlineSnapshot(`
+    "(block
+      (/ (/ 1 (ref kg)) (ref s)))"
+  `);
 });
 
 async function check(sourceCode: string) {

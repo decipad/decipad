@@ -1738,6 +1738,11 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   {
+    name: 'slashOp',
+    symbols: ['number', '_', 'slashOperator', '_', 'ref'],
+    postprocess: basicBinop,
+  },
+  {
     name: 'quantity',
     symbols: ['number', 'ref'],
     postprocess: implicitMultHandler,
