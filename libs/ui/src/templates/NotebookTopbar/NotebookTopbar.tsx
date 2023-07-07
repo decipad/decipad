@@ -7,7 +7,7 @@ import { isServerSideRendering } from '@decipad/support';
 import { css } from '@emotion/react';
 import { useSession } from 'next-auth/react';
 import { ComponentProps, FC, useCallback, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link } from '../../atoms';
 import { Deci, Cards, LeftArrowShort } from '../../icons';
@@ -144,6 +144,9 @@ export const NotebookTopbar = ({
 
   const navigate = useNavigate();
 
+  const [searchParams] = useSearchParams();
+  const isEmbed = searchParams.get('embed') === 'true';
+
   const workspaceName = isSharedNotebook
     ? 'Shared with me'
     : isWriter && workspace
@@ -178,93 +181,102 @@ export const NotebookTopbar = ({
   }, [navigate, workspace, userWorkspaces, workspaceAccess, isSharedNotebook]);
 
   return (
-    <div css={wrapperStyles}>
-      {/* Left side */}
-      <div css={leftSideStyles}>
-        {workspaceAccess || isSharedNotebook ? (
-          <div css={{ width: '32px', display: 'grid' }}>
-            <IconButton onClick={onBack}>
-              <LeftArrowShort />
-            </IconButton>
+    <>
+      {!isEmbed && (
+        <div css={wrapperStyles}>
+          {/* Left side */}
+          <div css={leftSideStyles}>
+            {workspaceAccess || isSharedNotebook ? (
+              <div css={{ width: '32px', display: 'grid' }}>
+                <IconButton onClick={onBack}>
+                  <LeftArrowShort />
+                </IconButton>
+              </div>
+            ) : (
+              <span css={{ display: 'grid', height: '16px', width: '16px' }}>
+                <Link href="https://decipad.com">
+                  <Deci />
+                </Link>
+              </span>
+            )}
+            <NotebookPath
+              notebookName={
+                isWriter ? notebook.name : 'Decipad — interactive notebook'
+              }
+              workspaceName={workspaceName}
+              href={!isWriter ? 'https://decipad.com' : undefined}
+            />
+            <BetaBadge />
           </div>
-        ) : (
-          <span css={{ display: 'grid', height: '16px', width: '16px' }}>
-            <Link href="https://decipad.com">
-              <Deci />
-            </Link>
-          </span>
-        )}
-        <NotebookPath
-          notebookName={
-            isWriter ? notebook.name : 'Decipad — interactive notebook'
-          }
-          workspaceName={workspaceName}
-          href={!isWriter ? 'https://decipad.com' : undefined}
-        />
-        <BetaBadge />
-      </div>
 
-      {/* Right side */}
-      <div css={rightSideStyles}>
-        {isWriter && (
-          <div
-            style={{
-              display: 'flex',
-              gap: '5px',
-            }}
-          >
-            <div css={[linksStyles, hideForSmallScreenStyles]}>
-              <em css={helpLinkStyles}>
-                <Anchor
-                  href={docs({}).page({ name: 'gallery' }).$}
-                  // Analytics
-                  onClick={onGalleryClick}
-                >
-                  <span
-                    css={{
-                      display: 'grid',
-                      gridTemplateColumns: '1fr auto',
-                      gap: '8px',
-                      alignItems: 'center',
-                    }}
-                  >
-                    <span css={iconStyles}>
-                      <Cards />
-                    </span>
-                    Templates
-                  </span>
-                </Anchor>
-              </em>
-            </div>
+          {/* Right side */}
+          <div css={rightSideStyles}>
+            {isWriter && (
+              <div
+                style={{
+                  display: 'flex',
+                  gap: '5px',
+                }}
+              >
+                <div css={[linksStyles, hideForSmallScreenStyles]}>
+                  <em css={helpLinkStyles}>
+                    <Anchor
+                      href={docs({}).page({ name: 'gallery' }).$}
+                      // Analytics
+                      onClick={onGalleryClick}
+                    >
+                      <span
+                        css={{
+                          display: 'grid',
+                          gridTemplateColumns: '1fr auto',
+                          gap: '8px',
+                          alignItems: 'center',
+                        }}
+                      >
+                        <span css={iconStyles}>
+                          <Cards />
+                        </span>
+                        Templates
+                      </span>
+                    </Anchor>
+                  </em>
+                </div>
+              </div>
+            )}
+            {isWriter && <VerticalDivider />}
+            <NotebookAvatars
+              allowInvitation={allowInvitation}
+              isWriter={isWriter}
+              isPremiumWorkspace={Boolean(workspace?.isPremium)}
+              usersWithAccess={usersWithAccess}
+              usersFromTeam={usersFromTeam}
+              notebook={notebook}
+              {...sharingProps}
+            />
+
+            {sessionStatus === 'authenticated' ? (
+              isAdmin && !isServerSideRendering() ? (
+                <NotebookPublishingPopUp
+                  notebook={notebook}
+                  {...sharingProps}
+                />
+              ) : (
+                <Button onClick={onDuplicateNotebook}>
+                  Duplicate notebook
+                </Button>
+              )
+            ) : (
+              <Button
+                href="/"
+                // Analytics
+                onClick={onTryDecipadClick}
+              >
+                Try Decipad
+              </Button>
+            )}
           </div>
-        )}
-        {isWriter && <VerticalDivider />}
-        <NotebookAvatars
-          allowInvitation={allowInvitation}
-          isWriter={isWriter}
-          isPremiumWorkspace={Boolean(workspace?.isPremium)}
-          usersWithAccess={usersWithAccess}
-          usersFromTeam={usersFromTeam}
-          notebook={notebook}
-          {...sharingProps}
-        />
-
-        {sessionStatus === 'authenticated' ? (
-          isAdmin && !isServerSideRendering() ? (
-            <NotebookPublishingPopUp notebook={notebook} {...sharingProps} />
-          ) : (
-            <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>
-          )
-        ) : (
-          <Button
-            href="/"
-            // Analytics
-            onClick={onTryDecipadClick}
-          >
-            Try Decipad
-          </Button>
-        )}
-      </div>
-    </div>
+        </div>
+      )}
+    </>
   );
 };

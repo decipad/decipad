@@ -1,5 +1,6 @@
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { mobileQuery, smallScreenQuery } from '../../primitives';
 import { editorLayout } from '../../styles';
 
@@ -48,6 +49,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
+  const [searchParams] = useSearchParams();
+  const isEmbed = searchParams.get('embed') === 'true';
+
   useEffect(() => {
     const handleHashChange = () => {
       const { hash } = window.location;
@@ -69,7 +73,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   return (
     <article css={styles}>
       <main css={notebookStyles} ref={scrollToRef}>
-        {notebookIcon}
+        {!isEmbed && notebookIcon}
         {notebook}
       </main>
       {topbar && <header css={headerStyles}>{topbar}</header>}
