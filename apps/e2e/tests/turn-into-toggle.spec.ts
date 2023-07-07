@@ -34,9 +34,8 @@ test.describe('Make sure the toggle conversion works', () => {
 
     page.getByText('Turn into').waitFor();
     await page.getByText('Turn into').click();
-
-    await page.getByText('Toggle').waitFor();
-    await page.getByText('Toggle').click();
+    await page.getByRole('menuitem').getByText('Toggle').waitFor();
+    await page.getByRole('menuitem').getByText('Toggle').click();
 
     await expect(page.getByTestId('widget-editor:false')).toBeHidden();
   });

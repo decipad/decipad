@@ -45,9 +45,7 @@ test.describe('Sharing pad with email', () => {
       .getByTestId('avatar-img')
       .count();
 
-    // we always insert an extra avatar because of gravatar
-    // this might change in the future
-    expect(avatarsCountAfterInvitation).toBe(4);
+    expect(avatarsCountAfterInvitation).toBe(2);
 
     // TODO: do we need to show avatars for unregistered users?
     // TODO: how do we communicate that user is added? (toast?)
