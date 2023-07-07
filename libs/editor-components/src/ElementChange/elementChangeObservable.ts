@@ -60,7 +60,8 @@ export function ElementObserverFactory<T extends ElementKind>(
     );
 
     if (!newIdObservable$) return undefined;
-    editor.specificElementObserverPool?.set(elementType, {
+
+    editor.specificElementObserverPool?.set(elementId, {
       observer: newIdObservable$,
       subsribers: 0,
     });

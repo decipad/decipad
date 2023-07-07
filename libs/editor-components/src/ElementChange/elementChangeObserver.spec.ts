@@ -16,6 +16,7 @@ import {
   createTPlateEditor,
 } from '@decipad/editor-types';
 import {
+  ELEMENT_H2,
   ELEMENT_PARAGRAPH,
   insertNodes,
   moveNodes,
@@ -854,5 +855,81 @@ describe('Doesnt care about paths', () => {
     );
 
     expect(changes).toHaveLength(0);
+  });
+});
+
+describe.only('Observer clean up', () => {
+  let editor = createTPlateEditor();
+  editor.children = [{ type: ELEMENT_H1, id: '1', children: [{ text: '' }] }];
+  editor = elementChangeFunction(editor);
+
+  it('cleans up editor observer pool when unsubscribed', () => {
+    const test = ElementObserverFactory(editor, ELEMENT_H1);
+
+    const test$ = test?.subscribe(() => {});
+
+    expect(editor.elementObserverPool?.size).toBe(1);
+
+    test$?.unsubscribe();
+
+    expect(editor.elementObserverPool?.size).toBe(0);
+  });
+
+  it('doesnt remove subscriber is another subscription is active', () => {
+    const test = ElementObserverFactory(editor, ELEMENT_H1);
+
+    const test1$ = test?.subscribe(() => {});
+    const test2$ = test?.subscribe(() => {});
+
+    expect(editor.elementObserverPool?.size).toBe(1);
+
+    test1$?.unsubscribe();
+    expect(editor.elementObserverPool?.size).toBe(1);
+
+    test2$?.unsubscribe();
+    expect(editor.elementObserverPool?.size).toBe(0);
+  });
+
+  it('works same with specific element ids', () => {
+    const test = ElementObserverFactory(editor, ELEMENT_H1, '1');
+
+    const test1$ = test?.subscribe(() => {});
+    const test2$ = test?.subscribe(() => {});
+
+    expect(editor.specificElementObserverPool?.size).toBe(1);
+
+    test1$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(1);
+
+    test2$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(0);
+  });
+
+  it('works with various subscriptions', () => {
+    const h1Observable = ElementObserverFactory(editor, ELEMENT_H1, '1');
+    const h2Observable = ElementObserverFactory(editor, ELEMENT_H2, '2');
+
+    const h1Observable1$ = h1Observable?.subscribe(() => {});
+    const h1Observable2$ = h1Observable?.subscribe(() => {});
+
+    const h2Observable1$ = h2Observable?.subscribe(() => {});
+    const h2Observable2$ = h2Observable?.subscribe(() => {});
+
+    expect(editor.specificElementObserverPool?.size).toBe(2);
+
+    // Size of 2 because even though this unsubscribed, other subscriptions are
+    // active
+
+    h1Observable1$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(2);
+
+    h2Observable1$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(2);
+
+    h1Observable2$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(1);
+
+    h2Observable2$?.unsubscribe();
+    expect(editor.specificElementObserverPool?.size).toBe(0);
   });
 });
