@@ -17,6 +17,8 @@ type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
 /**
  * React hook to observer change in a type of element, or a specific element.
  * Life cycle fully managed, so no need to unsubscribe.
+ *
+ * Note: For better performance, use `useCallback` on the callback
  */
 export function useElementObserver<T extends ElementKind>(
   callback: (value: SpecificObserver<T>) => void,
