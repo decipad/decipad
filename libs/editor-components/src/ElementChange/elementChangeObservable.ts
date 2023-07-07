@@ -6,6 +6,7 @@ import {
   EditorObserverMessage,
 } from '@decipad/editor-types';
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
+import { useEffect } from 'react';
 import { Observable, Subject, filter, finalize } from 'rxjs';
 
 type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
@@ -20,8 +21,33 @@ function onSubscribe<T>(customLogic: () => void) {
     });
 }
 
+/**
+ * React hook to observer change in a type of element, or a specific element.
+ * Life cycle fully managed, so no need to unsubscribe.
+ */
+export function useElementObserver<T extends ElementKind>(
+  callback: (value: SpecificObserver<T>) => void,
+  editor: MyEditor,
+  elementType: T,
+  elementId?: string
+): void {
+  useEffect(() => {
+    const observer = ElementObserverFactory(editor, elementType, elementId);
+    if (!observer) return;
+
+    const observer$ = observer.subscribe(callback);
+
+    return () => {
+      observer$.unsubscribe();
+    };
+  }, [callback, editor, elementId, elementType]);
+}
+
 /** Used to listen to changes on an element type, with support for narrowing down to a specific ID.
  * Note: The changes occur synchronously and AFTER they have been applied.
+ *
+ * Use with care, if you create an observer, and don't properly subscribe and unsubribe, this will
+ * cause a memory leak. Use @see `useElementObserver` above if you want a managed life cycle for a react component
  *
  * @param @elementId provide this field if you want to listen to a specific element, with specific ID.
  */
