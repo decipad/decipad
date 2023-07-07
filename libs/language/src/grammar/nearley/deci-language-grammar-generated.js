@@ -1700,7 +1700,6 @@ let ParserRules = [
     postprocess: basicBinop,
   },
   { name: 'addSubOp', symbols: ['divMulOp'], postprocess: id },
-  { name: 'addSubOp', symbols: ['slashOp'], postprocess: id },
   {
     name: 'addSubOp',
     symbols: ['addSubOp', '_', 'additiveOperator', '_', 'divMulOp'],
@@ -1721,35 +1720,28 @@ let ParserRules = [
       return basicBinop(d);
     },
   },
-  {
-    name: 'addSubOp',
-    symbols: ['addSubOp', '_', 'additiveOperator', '_', 'slashOp'],
-    postprocess: (d, _l, reject) => {
-      const left = d[0];
-      const op = d[2];
-      const right = d[4];
-
-      if (
-        op.name === '+' &&
-        left.type === 'date' &&
-        right.type === 'literal' &&
-        right.args[0] === 'number'
-      ) {
-        return reject;
-      }
-
-      return basicBinop(d);
-    },
-  },
   { name: 'divMulOp', symbols: ['impMulOp'], postprocess: id },
+  { name: 'divMulOp', symbols: ['mulOp'], postprocess: id },
+  { name: 'divMulOp', symbols: ['slashOp'], postprocess: id },
   {
-    name: 'divMulOp',
-    symbols: ['divMulOp', '_', 'nonSlashDivMulOperator', '_', 'impMulOp'],
+    name: 'mulOp',
+    symbols: [
+      'nonFracImpMulOp',
+      '_',
+      'nonSlashDivMulOperator',
+      '_',
+      'impMulOp',
+    ],
     postprocess: basicBinop,
   },
   {
-    name: 'divMulOp',
+    name: 'mulOp',
     symbols: ['slashOp', '_', 'nonSlashDivMulOperator', '_', 'impMulOp'],
+    postprocess: basicBinop,
+  },
+  {
+    name: 'mulOp',
+    symbols: ['mulOp', '_', 'divMulOperator', '_', 'impMulOp'],
     postprocess: basicBinop,
   },
   {
@@ -1764,7 +1756,7 @@ let ParserRules = [
   },
   {
     name: 'slashOp',
-    symbols: ['number', '_', 'slashOperator', '_', 'ref'],
+    symbols: ['number', '_', 'slashOperator', '_', 'noNumPrimary'],
     postprocess: basicBinop,
   },
   {
@@ -1975,6 +1967,12 @@ let ParserRules = [
     name: 'additiveOperator',
     symbols: ['additiveOperator$subexpression$1'],
     postprocess: simpleOperator,
+  },
+  { name: 'divMulOperator', symbols: ['slashOperator'], postprocess: id },
+  {
+    name: 'divMulOperator',
+    symbols: ['nonSlashDivMulOperator'],
+    postprocess: id,
   },
   { name: 'slashOperator$subexpression$1', symbols: [{ literal: '/' }] },
   {

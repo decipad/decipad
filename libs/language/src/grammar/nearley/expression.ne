@@ -151,7 +151,6 @@ smoothOp      -> addSubOp                               {% id %}
 smoothOp      -> smoothOp _ smoothOperator _ addSubOp   {% basicBinop %}
 
 addSubOp      -> divMulOp                               {% id %}
-addSubOp      -> slashOp                                {% id %}
 addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         (d, _l, reject) => {
                                                           const left = d[0]
@@ -171,36 +170,21 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         }
                                                         %}
 
-addSubOp      -> addSubOp _ additiveOperator _ slashOp {%
-                                                        (d, _l, reject) => {
-                                                          const left = d[0]
-                                                          const op = d[2]
-                                                          const right = d[4]
+divMulOp        -> impMulOp                          {% id %}
+divMulOp        -> mulOp                             {% id %}
+divMulOp        -> slashOp                           {% id %}
 
-                                                          if (
-                                                            (op.name === '+') &&
-                                                            (left.type === 'date') &&
-                                                            (right.type === 'literal') &&
-                                                            (right.args[0] === 'number')
-                                                          ) {
-                                                            return reject
-                                                          }
+# mulOp is a misnomer as it allows any divMulOperator character that isn't "/"
+mulOp           -> nonFracImpMulOp _ nonSlashDivMulOperator _ impMulOp   {% basicBinop %}
+mulOp           -> slashOp _ nonSlashDivMulOperator _ impMulOp           {% basicBinop %}
+mulOp           -> mulOp _ divMulOperator _ impMulOp                     {% basicBinop %}
 
-                                                          return basicBinop(d)
-                                                        }
-                                                        %}
-
-
-
-divMulOp           -> impMulOp                          {% id %}
-divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
-divMulOp           -> slashOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop %}
 
 # slash op
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
 slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
 # implement num / unit case
-slashOp            -> number _ slashOperator _ ref             {% basicBinop %}
+slashOp            -> number _ slashOperator _ noNumPrimary             {% basicBinop %}
 
 quantity           -> number ref                        {% implicitMultHandler %}
 
@@ -311,6 +295,8 @@ eqDiffOperator     -> ("==" | "!=")                     {% simpleOperator %}
 cmpOperator        -> (">" | "<" | "<=" | ">=")         {% simpleOperator %}
 smoothOperator     -> ("smooth")                        {% simpleOperator %}
 additiveOperator   -> ("-" | "+")                       {% simpleOperator %}
+divMulOperator     -> slashOperator                     {% id %}
+divMulOperator     -> nonSlashDivMulOperator            {% id %}
 # Believe it or not the () around "/" are significant, don't remove them!
 slashOperator      -> ("/")                               {% simpleOperator %}
 nonSlashDivMulOperator -> ("for" | "*" | "per" | "contains")  {% simpleOperator %}

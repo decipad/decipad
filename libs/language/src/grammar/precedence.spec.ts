@@ -131,6 +131,41 @@ it.only('scratchpad', () => {
     "(block
       (* (/ (implicit* 4 (ref miles)) (ref hour)) 2))"
   `);
+
+  expect(prettyParse(`10*meter/sec`)).toMatchInlineSnapshot(`
+    "(block
+      (/ (* 10 (ref meter)) (ref sec)))"
+  `);
+
+  expect(prettyParse(`10*meter/11`)).toMatchInlineSnapshot(`
+    "(block
+      (/ (* 10 (ref meter)) 11))"
+  `);
+
+  expect(prettyParse(`kg*meter/sec`)).toMatchInlineSnapshot(`
+    "(block
+      (/ (* (ref kg) (ref meter)) (ref sec)))"
+  `);
+  expect(prettyParse(`kg*1/sec`)).toMatchInlineSnapshot(`
+    "(block
+      (/ (* (ref kg) 1) (ref sec)))"
+  `);
+  expect(prettyParse(`2*1/sec`)).toMatchInlineSnapshot(`
+    "(block
+      (/ (* 2 1) (ref sec)))"
+  `);
+  expect(prettyParse(`10 kg*meter/sec^2 in newtons`)).toMatchInlineSnapshot(`
+    "(block
+      (directive as (/ (* (implicit* 10 (ref kg)) (ref meter)) (^ (ref sec) 2)) (ref newtons)))"
+  `);
+  expect(prettyParse(`psi + newton/inch^2`)).toMatchInlineSnapshot(`
+    "(block
+      (+ (ref psi) (/ (ref newton) (^ (ref inch) 2))))"
+  `);
+  expect(prettyParse('1 / Animals.Speed')).toMatchInlineSnapshot(`
+    "(block
+      (/ 1 (prop (ref Animals).Speed)))"
+  `);
 });
 
 async function check(sourceCode: string) {
