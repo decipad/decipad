@@ -10,18 +10,26 @@ import { useEffect } from 'react';
 import { Observable, Subject, filter, finalize } from 'rxjs';
 import { onSubscribe } from '@decipad/utils';
 
-type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
+export type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
 >;
+
+export type UseElementObserverCallback<T extends ElementKind> = (
+  value: SpecificObserver<T> | 'on_mount'
+) => void;
 
 /**
  * React hook to observer change in a type of element, or a specific element.
  * Life cycle fully managed, so no need to unsubscribe.
  *
- * Note: For better performance, use `useCallback` on the callback
+ * Note: For better performance, use `useCallback` on the callback, you can use the
+ * generic in the `useCallback` as `UseElementObserverCallback<ElementKind>` to get types.
+ *
+ * Another Note: An `on_mount` string is sent to be executed when the hook is first used, this
+ * is to avoid double state setting, as you can do initial state and next state all from this callback.
  */
 export function useElementObserver<T extends ElementKind>(
-  callback: (value: SpecificObserver<T>) => void,
+  callback: UseElementObserverCallback<T>,
   editor: MyEditor,
   elementType: T,
   elementId?: string
@@ -29,6 +37,8 @@ export function useElementObserver<T extends ElementKind>(
   useEffect(() => {
     const observer = ElementObserverFactory(editor, elementType, elementId);
     if (!observer) return;
+
+    callback('on_mount');
 
     const observer$ = observer.subscribe(callback);
 

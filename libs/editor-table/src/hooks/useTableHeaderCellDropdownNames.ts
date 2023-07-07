@@ -2,83 +2,62 @@ import {
   TableHeaderElement,
   ELEMENT_VARIABLE_DEF,
   useTEditorRef,
-  ELEMENT_TABLE,
   ColumnMenuDropdown,
+  VariableDropdownElement,
+  MyEditor,
 } from '@decipad/editor-types';
-import { useCallback, useEffect } from 'react';
-import { useEditorChange, usePathMutatorCallback } from '@decipad/editor-hooks';
-import { assertElementType } from '@decipad/editor-utils';
-import type { Path } from 'slate';
+import { useCallback, useState } from 'react';
+import {
+  UseElementObserverCallback,
+  useElementObserver,
+} from '@decipad/editor-components';
 import { getNodeString } from '@udecode/plate';
 
+function getDropdowns(editor: MyEditor): ColumnMenuDropdown[] {
+  return editor.children
+    .filter(
+      (c): c is VariableDropdownElement =>
+        c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown'
+    )
+    .map(
+      (n): ColumnMenuDropdown => ({
+        id: n.id,
+        value: getNodeString(n.children[0]),
+        type: n.coerceToType?.kind === 'number' ? 'number' : 'string',
+      })
+    );
+}
+
 export const useTableHeaderCellDropdownNames = (
-  element: TableHeaderElement,
-  path?: Path
+  element: TableHeaderElement
 ) => {
   const editor = useTEditorRef();
 
-  const dropDownNames = useEditorChange(
-    useCallback(() => {
-      return editor.children
-        .filter(
-          (c) =>
-            (c.type === ELEMENT_VARIABLE_DEF && c.variant === 'dropdown') ||
-            c.type === ELEMENT_TABLE
-        )
-        .flatMap((d) => {
-          if (d.type === ELEMENT_VARIABLE_DEF) {
-            assertElementType(d, ELEMENT_VARIABLE_DEF);
-            return {
-              id: d.id,
-              value: d.children[0].children[0].text,
-              type:
-                d.coerceToType?.kind === 'string'
-                  ? ('string' as const)
-                  : ('number' as const),
-            };
-          }
-          assertElementType(d, ELEMENT_TABLE);
-          return d.children[1].children
-            .map((tableHeader) => {
-              if (!tableHeader.definedCategory) return undefined;
+  const [dropdownNames, setDropdownNames] = useState<ColumnMenuDropdown[]>([]);
 
-              return {
-                id: tableHeader.id,
-                value: getNodeString(tableHeader),
-                type: tableHeader.definedCategory.type,
-              };
-            })
-            .filter((x): x is ColumnMenuDropdown => x !== undefined);
-        });
-    }, [editor.children])
-  );
-
-  const mutateDropdownType = usePathMutatorCallback(
-    editor,
-    path,
-    'cellType',
-    'useTableHeaderCellDropdownNames'
-  );
-  useEffect(() => {
-    if (element.cellType.kind === 'dropdown') {
-      const selectedDropdown = dropDownNames.find((d) => {
-        if (element.cellType.kind === 'dropdown') {
-          return element.cellType.id === d.id;
+  useElementObserver(
+    useCallback<UseElementObserverCallback<typeof ELEMENT_VARIABLE_DEF>>(
+      (value) => {
+        if (value === 'on_mount' || value.element.variant === 'dropdown') {
+          setDropdownNames(getDropdowns(editor));
         }
-        return undefined;
-      });
-      if (
-        selectedDropdown?.type !== element.cellType.type &&
-        selectedDropdown
-      ) {
-        mutateDropdownType({
-          kind: 'dropdown',
-          id: selectedDropdown.id,
-          type: selectedDropdown.type,
-        });
-      }
-    }
-  }, [dropDownNames, element.cellType, mutateDropdownType]);
+      },
+      [editor]
+    ),
+    editor,
+    ELEMENT_VARIABLE_DEF
+  );
 
-  return dropDownNames;
+  if (element.definedCategory) {
+    return [
+      ...dropdownNames,
+      {
+        id: element.id,
+        value: getNodeString(element),
+        type: element.definedCategory?.type,
+      },
+    ];
+  }
+
+  return [...dropdownNames];
 };

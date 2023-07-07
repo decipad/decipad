@@ -69,7 +69,7 @@ export const useTableHeaderCell = (
     [computer]
   );
 
-  const dropDownNames = useTableHeaderCellDropdownNames(element, path);
+  const dropDownNames = useTableHeaderCellDropdownNames(element);
 
   const inferredType = useTableHeaderCellColumnInferredType(
     element,
