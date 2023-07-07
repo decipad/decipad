@@ -48,7 +48,7 @@ const paintIcon = (icon: ReactNode, theme?: Theme): ReactNode => {
 const integrationCmd = (paint?: Theme) => ({
   command: 'open-integration',
   title: 'Integrations',
-  description: 'Take your existing data and bring it over to Deci seamlessly',
+  description: 'Connect to existing data',
   icon: paintIcon(<Integrations />, paint),
   enabled: true,
   extraSearchTerms: [

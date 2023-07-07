@@ -2,10 +2,9 @@
 import { cursorStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Avatar, Dot, Tooltip } from '../../atoms';
+import { Avatar, Tooltip } from '../../atoms';
 import {
   OpaqueColor,
-  brand400,
   cssVar,
   p12Regular,
   p13Medium,
@@ -132,18 +131,6 @@ export const NotebookAvatars = ({
             key={index}
             trigger={
               <div css={avatarStyles}>
-                {cursorColor && (
-                  <span css={{ zIndex: 2, position: 'absolute' }}>
-                    <Dot
-                      color={brand400}
-                      strokeColor={cursorColor}
-                      top={-3}
-                      left={-3}
-                      size={8}
-                    />
-                  </span>
-                )}
-
                 <Avatar
                   name={avatar.user.name}
                   cursorColor={cursorColor}
