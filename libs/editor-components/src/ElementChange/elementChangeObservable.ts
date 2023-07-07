@@ -8,18 +8,11 @@ import {
 import { getNode, getNodeAncestors, isEditor, isElement } from '@udecode/plate';
 import { useEffect } from 'react';
 import { Observable, Subject, filter, finalize } from 'rxjs';
+import { onSubscribe } from '@decipad/utils';
 
 type SpecificObserver<T extends ElementKind> = EditorObserverMessage<
   Extract<MyElement, { type: T }>
 >;
-
-function onSubscribe<T>(customLogic: () => void) {
-  return (source: Observable<T>) =>
-    new Observable<T>((subscriber) => {
-      customLogic();
-      return source.subscribe(subscriber);
-    });
-}
 
 /**
  * React hook to observer change in a type of element, or a specific element.
@@ -56,82 +49,59 @@ export function ElementObserverFactory<T extends ElementKind>(
   elementType: T,
   elementId?: string
 ): Observable<SpecificObserver<T>> | undefined {
-  if (elementId) {
-    if (editor.specificElementObserverPool?.has(elementId)) {
-      return editor.specificElementObserverPool?.get(elementId)
-        ?.observer as Observable<SpecificObserver<typeof elementType>>;
-    }
+  const observerPool = elementId
+    ? editor.specificElementObserverPool
+    : editor.elementObserverPool;
 
-    const newIdObservable$ = editor.changeObserver$?.pipe(
-      onSubscribe(() => {
-        const observer = editor.specificElementObserverPool?.get(elementId);
-        if (observer) {
-          observer.subsribers += 1;
-          editor.specificElementObserverPool?.set(elementId, observer);
-        }
-      }),
-      filter(
-        (value): value is SpecificObserver<T> =>
-          value.element.type === elementType && value.element.id === elementId
-      ),
-      finalize(() => {
-        const observer = editor.specificElementObserverPool?.get(elementId);
-        if (observer) {
-          observer.subsribers -= 1;
-          if (observer.subsribers <= 0) {
-            editor.specificElementObserverPool?.delete(elementId);
-          }
-        }
-      })
-    );
+  if (!observerPool) return undefined;
 
-    if (!newIdObservable$) return undefined;
+  const mapKey = elementId ?? elementType;
 
-    editor.specificElementObserverPool?.set(elementId, {
-      observer: newIdObservable$,
-      subsribers: 0,
-    });
-
-    return newIdObservable$;
-  }
-
-  if (editor.elementObserverPool?.has(elementType)) {
-    return editor.elementObserverPool?.get(elementType)?.observer as Observable<
+  // --- Cache Check ---
+  if (elementId && observerPool.has(elementId)) {
+    return observerPool.get(elementId)?.observer as Observable<
       SpecificObserver<typeof elementType>
     >;
   }
 
-  const newObservable$ = editor.changeObserver$?.pipe(
+  if (!elementId && observerPool.has(elementType)) {
+    return observerPool.get(elementType)?.observer as Observable<
+      SpecificObserver<typeof elementType>
+    >;
+  }
+  // --- End Cache Check ---
+
+  const newObserver = editor.changeObserver$?.pipe(
     onSubscribe(() => {
-      const observer = editor.elementObserverPool?.get(elementType);
+      const observer = observerPool.get(mapKey);
       if (observer) {
         observer.subsribers += 1;
-        editor.elementObserverPool?.set(elementType, observer);
+        observerPool?.set(mapKey, observer);
       }
     }),
-    filter(
-      (value): value is SpecificObserver<T> =>
-        value.element.type === elementType
-    ),
+    filter((value): value is SpecificObserver<T> => {
+      if (elementId) {
+        return (
+          value.element.type === elementType && value.element.id === elementId
+        );
+      }
+      return value.element.type === elementType;
+    }),
     finalize(() => {
-      const observer = editor.elementObserverPool?.get(elementType);
+      const observer = observerPool.get(mapKey);
       if (observer) {
         observer.subsribers -= 1;
         if (observer.subsribers <= 0) {
-          editor.elementObserverPool?.delete(elementType);
+          observerPool.delete(mapKey);
         }
       }
     })
   );
 
-  if (!newObservable$) return undefined;
+  if (!newObserver) return undefined;
+  observerPool.set(mapKey, { observer: newObserver, subsribers: 0 });
 
-  editor.elementObserverPool?.set(elementType, {
-    observer: newObservable$,
-    subsribers: 0,
-  });
-
-  return newObservable$;
+  return newObserver;
 }
 
 export function elementChangeFunction(editor: MyEditor): MyEditor {
