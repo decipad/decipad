@@ -17,11 +17,12 @@ import {
 } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
-import { Button, IconButton, Link, SegmentButtons } from '../../atoms';
-import { Cards, Deci, LeftArrowShort, SidebarOpen } from '../../icons';
+import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
+import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
 import { BetaBadge, NotebookAvatars, NotebookPath } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, p13Bold, smallScreenQuery } from '../../primitives';
+import { cssVar, p13Bold, p13Medium, smallScreenQuery } from '../../primitives';
+import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
 
@@ -217,7 +218,13 @@ export const NotebookTopbar = ({
             </IconButton>
           </div>
         ) : (
-          <span css={{ display: 'grid', height: '16px', width: '16px' }}>
+          <span
+            css={{
+              display: 'grid',
+              height: '16px',
+              width: '16px',
+            }}
+          >
             <Link href="https://decipad.com">
               <Deci />
             </Link>
@@ -280,6 +287,42 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
+        {sessionStatus === 'authenticated' ? (
+          isWriter && !isServerSideRendering() ? null : (
+            <div
+              css={css(p13Medium, {
+                color: cssVar('weakTextColor'),
+                display: 'flex',
+              })}
+            >
+              <Tooltip
+                side="bottom"
+                hoverOnly
+                trigger={
+                  <span
+                    css={{
+                      cursor: 'pointer',
+                      width: 16,
+                      height: 16,
+                      ':hover': {
+                        ...closeButtonStyles,
+                      },
+                    }}
+                  >
+                    <Show />
+                  </span>
+                }
+              >
+                Ask to be a collaborator to save your changes
+              </Tooltip>
+              You are in reading mode
+            </div>
+          )
+        ) : (
+          <p css={css(p13Medium, { color: cssVar('weakTextColor') })}>
+            Authors behind this notebook
+          </p>
+        )}
         <NotebookAvatars
           allowInvitation={allowInvitation}
           isWriter={isWriter}
@@ -299,12 +342,15 @@ export const NotebookTopbar = ({
               {...sharingProps}
             />
           ) : (
-            <Button onClick={onDuplicateNotebook}>Duplicate notebook</Button>
+            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+              Duplicate notebook
+            </Button>
           )
         ) : (
           <Button
             href="/"
             // Analytics
+            type={'primaryBrand'}
             onClick={onTryDecipadClick}
           >
             Try Decipad

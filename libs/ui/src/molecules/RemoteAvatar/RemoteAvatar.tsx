@@ -31,8 +31,10 @@ export const RemoteAvatar: FC<RemoteAvatarProps> = ({
   left,
   cursorColor,
 }) => {
-  const rightDisplacement =
-    Math.max(Math.min(left, slimBlockWidth) - slimBlockWidth, 0) + 75;
+  const rightDisplacement = Math.max(
+    Math.min(left, slimBlockWidth) - slimBlockWidth,
+    0
+  );
   return (
     <div
       css={[
@@ -40,6 +42,7 @@ export const RemoteAvatar: FC<RemoteAvatarProps> = ({
         {
           top: `${top}px`,
           right: `calc((-${avatarSize} - ${avatarMarginLeft} - ${rightDisplacement}px))`,
+          zIndex: 3,
         },
       ]}
     >

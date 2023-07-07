@@ -1,4 +1,4 @@
-import { cursorStore } from '@decipad/editor-plugins';
+import { cursorStore } from '@decipad/react-contexts';
 import { RemoteAvatarOverlay as UIRemoteAvatarOverlay } from '@decipad/ui';
 import { ErrorBoundary } from '@sentry/react';
 import { ComponentProps, FC, RefObject } from 'react';
@@ -12,7 +12,6 @@ export const RemoteAvatarOverlay: FC<RemoteAvatarOverlayProps> = ({
   containerRef,
 }) => {
   const cursors = cursorStore.use.cursors();
-
   return (
     <UIRemoteAvatarOverlay>
       {Object.entries(cursors)

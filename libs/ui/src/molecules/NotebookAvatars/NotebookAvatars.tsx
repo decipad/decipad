@@ -1,8 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { cursorStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { Avatar, Tooltip } from '../../atoms';
-import { cssVar, p12Regular, p13Medium, setCssVar } from '../../primitives';
+import { Avatar, Dot, Tooltip } from '../../atoms';
+import {
+  OpaqueColor,
+  brand400,
+  cssVar,
+  p12Regular,
+  p13Medium,
+  setCssVar,
+} from '../../primitives';
 import { PermissionType } from '../../types';
 
 export interface NotebookAvatar {
@@ -17,6 +25,20 @@ export interface NotebookAvatar {
   };
   permission: PermissionType;
   onClick?: () => void;
+}
+
+export interface Cursor {
+  data: Data;
+}
+export interface Data {
+  user: User;
+  style: Style;
+}
+export interface User {
+  email?: string;
+}
+export interface Style {
+  _backgroundColor: OpaqueColor;
 }
 
 const genRole = (permission: PermissionType) => {
@@ -42,6 +64,7 @@ const avatarStyles = css({
   width: '28px',
   height: '28px',
   marginLeft: '-8px',
+  position: 'relative',
 });
 
 export const tooltipNameStyles = css({
@@ -76,6 +99,23 @@ export const NotebookAvatars = ({
   const showHowMany = 3;
   const firstThree = allUsers.slice(0, showHowMany).reverse();
   const showPlus = allUsers.length > showHowMany;
+  const cursors = cursorStore.use.cursors();
+
+  const backgroundColorFor = Object.entries(cursors)
+    .filter(([cursorName]) => cursorName !== 'drag')
+    .map(([, cursor]) => cursor)
+    .reduce((previous, current) => {
+      const cursor = current as Cursor;
+      const {
+        data: { user, style },
+      } = cursor;
+      const { _backgroundColor } = style;
+      const { email } = user;
+      if (email && email !== '') {
+        previous[email] = _backgroundColor;
+      }
+      return previous;
+    }, {});
 
   return (
     <div css={avatarsWrapperStyles}>
@@ -86,14 +126,27 @@ export const NotebookAvatars = ({
       )}
       {firstThree?.map((avatar, index) => {
         const email = avatar.user.email || avatar.user.name;
-
+        const cursorColor = backgroundColorFor[email] || null;
         return isWriter ? (
           <Tooltip
             key={index}
             trigger={
               <div css={avatarStyles}>
+                {cursorColor && (
+                  <span css={{ zIndex: 2, position: 'absolute' }}>
+                    <Dot
+                      color={brand400}
+                      strokeColor={cursorColor}
+                      top={-3}
+                      left={-3}
+                      size={8}
+                    />
+                  </span>
+                )}
+
                 <Avatar
                   name={avatar.user.name}
+                  cursorColor={cursorColor}
                   email={email}
                   onClick={avatar.onClick}
                   useSecondLetter={false}

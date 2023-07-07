@@ -1,13 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { cssVar, mobileQuery, p14Medium } from '../../primitives';
+import { cssVar, p14Medium, smallScreenQuery } from '../../primitives';
 
 const wrapperStyles = css({
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   overflow: 'hidden',
-  [mobileQuery]: {
+  [smallScreenQuery]: {
     display: 'none',
   },
 });
