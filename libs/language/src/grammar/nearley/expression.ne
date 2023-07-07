@@ -179,7 +179,6 @@ divMulOp           -> divMulOp _ nonSlashDivMulOperator _ impMulOp {% basicBinop
 
 # slash op
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
-#                     ^ this really needs to be anything but a number, so 1kg and kg are acceptable
 slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
 
 quantity           -> number ref                        {% implicitMultHandler %}

@@ -101,6 +101,8 @@ it.only('scratchpad', () => {
     "(block
       (/ (implicit* 3 (ref miles)) (implicit* 2 (ref hours))))"
   `);
+
+  expect(prettyParse('1/kg')).toEqual('');
 });
 
 async function check(sourceCode: string) {
