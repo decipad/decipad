@@ -52,7 +52,7 @@ export const TableHeaderCell: PlateComponent = ({
     columnIndex,
     path,
     inferredType,
-    dropDownNames,
+    categoryNames,
     onCreateCategory,
   } = useTableHeaderCell(element) ?? {};
 
@@ -92,7 +92,7 @@ export const TableHeaderCell: PlateComponent = ({
       dropTarget={dropTarget}
       draggingOver={!isDragging && isOver}
       dropDirection={dropDirection}
-      dropdownNames={dropDownNames}
+      categoryNames={categoryNames}
       key={element.id}
       error={
         (errorResult &&

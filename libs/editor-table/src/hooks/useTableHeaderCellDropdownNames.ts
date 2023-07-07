@@ -28,7 +28,7 @@ function getDropdowns(editor: MyEditor): ColumnMenuDropdown[] {
     );
 }
 
-export const useTableHeaderCellDropdownNames = (
+export const useTableHeaderCellCategoryNames = (
   element: TableHeaderElement
 ) => {
   const editor = useTEditorRef();

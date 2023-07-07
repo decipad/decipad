@@ -20,7 +20,7 @@ import { DRAG_ITEM_COLUMN } from '../contexts/TableDndContext';
 import { sanitizeColumnDropDirection } from '../utils';
 import { useDragColumn } from './useDragColumn';
 import { useTableHeaderCellColumnInferredType } from './useTableHeaderCellColumnInferredType';
-import { useTableHeaderCellDropdownNames } from './useTableHeaderCellDropdownNames';
+import { useTableHeaderCellCategoryNames } from './useTableHeaderCellDropdownNames';
 import { useCreateCategory } from './useCreateCategory';
 
 export interface UseTableHeaderCellResult {
@@ -39,7 +39,7 @@ export interface UseTableHeaderCellResult {
   columnIndex: number | undefined;
   path: Path | undefined;
   inferredType: CellValueType | undefined;
-  dropDownNames: ColumnMenuDropdown[];
+  categoryNames: ColumnMenuDropdown[];
 }
 
 export const useTableHeaderCell = (
@@ -69,7 +69,7 @@ export const useTableHeaderCell = (
     [computer]
   );
 
-  const dropDownNames = useTableHeaderCellDropdownNames(element);
+  const categoryNames = useTableHeaderCellCategoryNames(element);
 
   const inferredType = useTableHeaderCellColumnInferredType(
     element,
@@ -96,7 +96,7 @@ export const useTableHeaderCell = (
         columnIndex,
         path,
         inferredType,
-        dropDownNames,
+        categoryNames,
       }),
       [
         readOnly,
@@ -114,7 +114,7 @@ export const useTableHeaderCell = (
         columnIndex,
         path,
         inferredType,
-        dropDownNames,
+        categoryNames,
       ]
     ),
     100

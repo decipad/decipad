@@ -41,7 +41,7 @@ type TableColumnHeaderProps = PropsWithChildren<
       | 'parseUnit'
       | 'isFirst'
       | 'isCategoryDefined'
-      | 'dropdownNames'
+      | 'categoryNames'
       | 'onCreateCategory'
     > & {
       readonly as?: ElementType;
@@ -67,7 +67,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
   readOnly = false,
   isForImportedColumn = false,
   children,
-  dropdownNames = [],
+  categoryNames = [],
   isLiveResult = false,
   isCategoryDefined = false,
   error,
@@ -103,7 +103,7 @@ export const TableColumnHeader: FC<TableColumnHeaderProps> = ({
             isCategoryDefined={isCategoryDefined}
             isForImportedColumn={isForImportedColumn}
             type={type}
-            dropdownNames={dropdownNames}
+            categoryNames={categoryNames}
             onCreateCategory={onCreateCategory}
           />
         )
