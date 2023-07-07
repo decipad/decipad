@@ -58,7 +58,7 @@ export function ElementObserverFactory<T extends ElementKind>(
 ): Observable<SpecificObserver<T>> | undefined {
   if (elementId) {
     if (editor.specificElementObserverPool?.has(elementId)) {
-      return editor.specificElementObserverPool?.get(elementType)
+      return editor.specificElementObserverPool?.get(elementId)
         ?.observer as Observable<SpecificObserver<typeof elementType>>;
     }
 
