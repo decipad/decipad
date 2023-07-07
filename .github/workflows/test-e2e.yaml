@@ -58,14 +58,14 @@ jobs:
 
       - name: Build back-end
         env:
-          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
+          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
         run: yarn build:backend
 
       - name: Run end-to-end and visual regression tests (${{ matrix.shard }}/${{ strategy.job-total }})
         env:
           NX_CLOUD_ACCESS_TOKEN: ${{ secrets.NX_CLOUD_ACCESS_TOKEN }}
           PERCY_TOKEN: '${{ secrets.PERCY_TOKEN }}'
-          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
+          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
         run: ./scripts/e2e.sh ${{ matrix.shard }} ${{ strategy.job-total }}
       - uses: actions/upload-artifact@v3
         if: failure()
