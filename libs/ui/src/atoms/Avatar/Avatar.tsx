@@ -83,7 +83,7 @@ interface AvatarProps {
   readonly useSecondLetter?: boolean;
 }
 
-const DEFAULT_LETTER = '?';
+const DEFAULT_WORD = 'Abacus';
 
 export const Avatar = ({
   name,
@@ -97,8 +97,11 @@ export const Avatar = ({
   title,
   useSecondLetter = true,
 }: AvatarProps): ReturnType<FC> => {
-  const selectedWord = name || email;
-  const firstLetter = selectedWord?.[0]?.toUpperCase() || DEFAULT_LETTER;
+  const selectedWord =
+    name ||
+    (email !== 'thisemaildoesnthaveagravatar@n1n.co' && email) ||
+    DEFAULT_WORD;
+  const firstLetter = selectedWord?.[0]?.toUpperCase();
   const secondLetter = selectedWord?.[1]?.toLocaleLowerCase() || '';
   const color = avatarColor(name);
 

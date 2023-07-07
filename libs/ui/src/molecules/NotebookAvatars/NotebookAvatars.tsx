@@ -85,11 +85,15 @@ export type NotebookAvatarsProps = {
   allowInvitation?: boolean;
   isPremiumWorkspace?: boolean;
 
-  notebook: { id: string; name: string; snapshots?: { createdAt?: string }[] };
+  notebook?: { id: string; name: string; snapshots?: { createdAt?: string }[] };
   onInvite?: (email: string, permission: PermissionType) => Promise<void>;
   onChange?: (userId: string, permission: PermissionType) => Promise<void>;
   onRemove?: (userId: string) => Promise<void>;
 };
+
+interface EmailLookup {
+  [key: string]: OpaqueColor;
+}
 
 export const NotebookAvatars = ({
   isWriter,
@@ -103,7 +107,7 @@ export const NotebookAvatars = ({
   const backgroundColorFor = Object.entries(cursors)
     .filter(([cursorName]) => cursorName !== 'drag')
     .map(([, cursor]) => cursor)
-    .reduce((previous, current) => {
+    .reduce((previous: EmailLookup, current) => {
       const cursor = current as Cursor;
       const {
         data: { user, style },
@@ -111,6 +115,7 @@ export const NotebookAvatars = ({
       const { _backgroundColor } = style;
       const { email } = user;
       if (email && email !== '') {
+        // eslint-disable-next-line no-param-reassign
         previous[email] = _backgroundColor;
       }
       return previous;
