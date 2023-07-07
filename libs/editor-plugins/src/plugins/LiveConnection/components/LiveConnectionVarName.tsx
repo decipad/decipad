@@ -110,7 +110,7 @@ export const LiveConnectionVarName: PlateComponent = ({
     }
   }, [computer, editor, parent, parentElem.id, parentPath]);
 
-  const { loading, result, error } = useLiveConnectionCore({
+  const { loading, result, error, onChangeColumnType } = useLiveConnectionCore({
     element: getDefined(parentElem),
     deleted: false,
   });
@@ -158,6 +158,7 @@ export const LiveConnectionVarName: PlateComponent = ({
             toggleFirstRowIsHeader={toggleFirstRowIsHeader}
           />
         }
+        onChangeColumnType={onChangeColumnType}
       />
 
       {isFlagEnabled('LIVE_QUERY') &&
