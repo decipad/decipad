@@ -122,7 +122,7 @@ export const NotebookAvatars = ({
     }, {});
 
   return (
-    <div css={avatarsWrapperStyles}>
+    <div data-testid="notebook-avatars" css={avatarsWrapperStyles}>
       {showPlus && (
         <div css={avatarStyles}>
           <Avatar name={`+${showHowMany - allUsers.length}`} greyedOut={true} />

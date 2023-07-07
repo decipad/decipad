@@ -51,7 +51,7 @@ test.describe('Loading reference notebook', () => {
     await navigateToNotebook(page, notebookId);
     await waitForEditorToLoad(page);
     await expect(
-      page.getByTestId('[data-test-id="editor-table"]')
+      page.getByTestId('[data-testid="editor-table"]')
     ).toBeDefined();
   });
 

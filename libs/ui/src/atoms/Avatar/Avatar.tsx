@@ -114,6 +114,7 @@ export const Avatar = ({
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
         <div
+          data-testid={'avatar-img'}
           css={[
             { width: '100%', borderRadius: roundedSquare ? '8px' : '50%' },
             variant && {

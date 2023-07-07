@@ -28,7 +28,6 @@ export { DividerBlock } from './DividerBlock/DividerBlock';
 export { DropdownOption } from './DropdownOption/DropdownOption';
 export { EditableLiveDataCaption } from './EditableLiveDataCaption/EditableLiveDataCaption';
 export { EditableTableCaption } from './EditableTableCaption/EditableTableCaption';
-export { EditorSidebarToggle } from './EditorSidebarToggle';
 export { EditorTitle } from './EditorTitle/EditorTitle';
 export { Expression } from './Expression/Expression';
 export { FeatureFlagsSwitcher } from './FeatureFlagsSwitcher/FeatureFlagsSwitcher';
