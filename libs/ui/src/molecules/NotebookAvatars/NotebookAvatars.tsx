@@ -97,11 +97,12 @@ interface EmailLookup {
 
 export const NotebookAvatars = ({
   isWriter,
-  allUsers = [],
+  allUsers,
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const showHowMany = 3;
-  const firstThree = allUsers.slice(0, showHowMany).reverse();
-  const showPlus = allUsers.length > showHowMany;
+  const users = allUsers || [];
+  const firstThree = users.slice(0, showHowMany).reverse();
+  const showPlus = users.length > showHowMany;
   const cursors = cursorStore.use.cursors();
 
   const backgroundColorFor = Object.entries(cursors)
@@ -125,7 +126,7 @@ export const NotebookAvatars = ({
     <div data-testid="notebook-avatars" css={avatarsWrapperStyles}>
       {showPlus && (
         <div css={avatarStyles}>
-          <Avatar name={`+${showHowMany - allUsers.length}`} greyedOut={true} />
+          <Avatar name={`+${showHowMany - users.length}`} greyedOut={true} />
         </div>
       )}
       {firstThree?.map((avatar, index) => {
