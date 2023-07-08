@@ -10,29 +10,35 @@ import {
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
 
-const layoutAppContainerStyles = css({
-  width: '100%',
-  height: '100vh',
+// needed for screenshot testing
+const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-  overflow: 'hidden',
-  display: 'flex',
-  flexDirection: 'column',
-});
-
-const layoutEditorAndSidebarContainerStyles = css({
-  order: 2,
-
-  width: '100%',
-  height: '100vh',
-  display: 'flex',
-  justifyContent: 'flex-end',
-  backgroundColor: cssVar('highlightColor'),
-
-  [smallScreenQuery]: {
-    paddingTop: 0,
-    paddingBottom: 65,
+const layoutAppContainerStyles = css(
+  {
+    width: '100%',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
   },
-});
+  !isE2E && { height: '100vh' }
+);
+
+const layoutEditorAndSidebarContainerStyles = css(
+  {
+    order: 2,
+
+    width: '100%',
+    display: 'flex',
+    justifyContent: 'flex-end',
+    backgroundColor: cssVar('highlightColor'),
+
+    [smallScreenQuery]: {
+      paddingTop: 0,
+      paddingBottom: 65,
+    },
+  },
+  !isE2E && { height: '100vh' }
+);
 
 const layoutHeaderContainerStyles = css({
   width: '100%',
@@ -41,20 +47,22 @@ const layoutHeaderContainerStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const layoutNotebookFixedHeightContainerStyles = css({
-  height: 'calc(100vh - 75px)',
-  borderRadius: 16,
-  backgroundColor: cssVar('backgroundColor'),
-});
+const layoutNotebookFixedHeightContainerStyles = css(
+  {
+    borderRadius: 16,
+    backgroundColor: cssVar('backgroundColor'),
+  },
+  !isE2E && { height: 'calc(100vh - 75px)' }
+);
 
 const layoutNotebookScrollerStyles = css(
   {
     overflowX: 'hidden',
-    height: '100%',
     width: '100%',
     paddingBottom: '200px',
     paddingTop: 64,
   },
+  !isE2E && { height: '100%' },
   deciOverflowYStyles
 );
 
@@ -78,10 +86,9 @@ const layoutAsideStyles = css(
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
   layoutNotebookFixedHeightContainerStyles,
+  isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
-
-const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
@@ -121,14 +128,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   return (
     <div css={layoutAppContainerStyles}>
-      <main
-        css={[
-          layoutEditorAndSidebarContainerStyles,
-          // needed for screenshot testing
-          isE2E && { height: 'unset' },
-        ]}
-        ref={scrollToRef}
-      >
+      <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         <div css={layoutArticleWrapperStyles}>
           <article css={layoutNotebookFixedHeightContainerStyles}>
             <div css={layoutNotebookScrollerStyles}>

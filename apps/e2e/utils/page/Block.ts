@@ -78,7 +78,8 @@ export async function createDropdownBelow(page: Page, identifier: string) {
   await page
     .locator('article')
     .getByRole('menuitem')
-    .getByText('dropdown')
+    .getByText('Dropdown')
+    .nth(1)
     .click();
 
   await page.getByText('Dropdown', { exact: true }).last().dblclick();
@@ -99,6 +100,7 @@ export async function createResultBelow(page: Page) {
     .locator('article')
     .getByRole('menuitem')
     .getByText('result')
+    .nth(1)
     .click();
 
   page.locator('[data-testid="widget-caption"] >> text=/Unnammed/').last();
@@ -111,7 +113,12 @@ export async function createDataViewBelow(page: Page) {
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.locator('article').getByRole('menuitem').getByText('data').click();
+  await page
+    .locator('article')
+    .getByRole('menuitem')
+    .getByText('data view')
+    .nth(0)
+    .click();
 }
 
 export async function createPieChartBelow(page: Page) {
@@ -125,6 +132,7 @@ export async function createPieChartBelow(page: Page) {
     .locator('article')
     .getByRole('menuitem')
     .getByText('chart')
+    .nth(0)
     .click();
 }
 
@@ -139,6 +147,7 @@ export async function createLineChartBelow(page: Page) {
     .locator('article')
     .getByRole('menuitem')
     .getByText('chart')
+    .nth(0)
     .click();
 }
 
@@ -153,6 +162,7 @@ export async function createBarChartBelow(page: Page) {
     .locator('article')
     .getByRole('menuitem')
     .getByText('chart')
+    .nth(0)
     .click();
 }
 
@@ -167,6 +177,7 @@ export async function createAreaChartBelow(page: Page) {
     .locator('article')
     .getByRole('menuitem')
     .getByText('chart')
+    .nth(0)
     .click();
 }
 
@@ -177,7 +188,12 @@ export async function createScatterChartBelow(page: Page) {
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.locator('article').getByRole('menuitem').getByText('plot').click();
+  await page
+    .locator('article')
+    .getByRole('menuitem')
+    .getByText('plot')
+    .nth(0)
+    .click();
 }
 
 export async function createToggleBelow(page: Page, identifier: string) {
@@ -214,7 +230,7 @@ export async function createSliderBelow(
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.locator('role=menuitem', { hasText: 'slider' }).click();
+  await page.locator('role=menuitem', { hasText: 'slider' }).nth(0).click();
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Slider/')
@@ -244,7 +260,7 @@ export async function createDateBelow(page: Page, identifier: string) {
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.locator('role=menuitem', { hasText: 'date' }).click();
+  await page.locator('role=menuitem', { hasText: 'date' }).nth(0).click();
 
   await page
     .locator('[data-testid="widget-caption"] >> text=/Input/')
@@ -331,7 +347,12 @@ export async function createCSVBelow(page: Page) {
 
   await page.waitForSelector('[data-slate-editor] [role="menuitem"]');
 
-  await page.locator('article').getByRole('menuitem').getByText('csv').click();
+  await page
+    .locator('article')
+    .getByRole('menuitem')
+    .getByText('CSV')
+    .nth(0)
+    .click();
 }
 
 export function getCodeLineBlockLocator(page: Page) {
