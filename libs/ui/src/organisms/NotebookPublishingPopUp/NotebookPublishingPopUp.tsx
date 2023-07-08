@@ -193,9 +193,10 @@ export const NotebookPublishingPopUp = ({
 
   const link = isServerSideRendering()
     ? ''
-    : new URL(notebooks({}).notebook({ notebook }).$, window.location.origin)
-        .toString()
-        .replace(/https?:\/\//, '');
+    : new URL(
+        notebooks({}).notebook({ notebook }).$,
+        window.location.origin
+      ).toString();
 
   const onPublishToggle = useCallback(
     (newIsPublished: boolean) => {
@@ -317,7 +318,7 @@ export const NotebookPublishingPopUp = ({
               >
                 <p>Copied!</p>
               </Tooltip>
-              <p css={padLinkTextStyles}>{link}</p>
+              <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
             </div>
           </div>
         )}

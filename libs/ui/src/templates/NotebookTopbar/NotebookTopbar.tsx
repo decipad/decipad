@@ -26,7 +26,13 @@ import {
   NotebookPath,
 } from '../../molecules';
 import { NotebookPublishingPopUp } from '../../organisms';
-import { cssVar, p13Bold, p13Medium, smallScreenQuery } from '../../primitives';
+import {
+  cssVar,
+  p13Bold,
+  p13Medium,
+  smallScreenQuery,
+  tinyPhone,
+} from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { PermissionType } from '../../types';
 import { Anchor } from '../../utils';
@@ -323,11 +329,20 @@ export const NotebookTopbar = ({
               >
                 Ask to be a collaborator to save your changes
               </Tooltip>
-              You are in reading mode
+              <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                You are in reading mode
+              </span>
             </div>
           )
         ) : (
-          <p css={css(p13Medium, { color: cssVar('weakTextColor') })}>
+          <p
+            css={css(p13Medium, {
+              color: cssVar('weakTextColor'),
+              [tinyPhone]: {
+                display: 'none',
+              },
+            })}
+          >
             Authors behind this notebook
           </p>
         )}
