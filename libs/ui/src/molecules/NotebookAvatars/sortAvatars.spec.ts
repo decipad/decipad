@@ -1,4 +1,4 @@
-import { NotebookAvatar } from './NotebookAvatars';
+import { NotebookAvatar } from './NotebookAvatars.types';
 import { sortAvatars } from './sortAvatars';
 
 describe('sortAvatars', () => {

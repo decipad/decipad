@@ -2,11 +2,10 @@
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC } from 'react';
-import { CollabAccessDropdown } from '..';
+import { CollabAccessDropdown, NotebookAvatar } from '..';
 import { Avatar } from '../../atoms';
 import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
-import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
 
 type CollabMembersRightsProps = {
   usersWithAccess?: NotebookAvatar[] | null;

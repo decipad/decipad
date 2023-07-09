@@ -4,9 +4,9 @@ import { useSession } from 'next-auth/react';
 import { FC, useCallback, useState } from 'react';
 import { Button, InputField } from '../../atoms';
 import { Check, Loading } from '../../icons';
+import { NotebookAvatar } from '../../molecules';
 import { CollabAccessDropdown } from '../../molecules/CollabAccessDropdown/CollabAccessDropdown';
 import { CollabMembersRights } from '../../molecules/CollabMembersRights/CollabMembersRights';
-import { NotebookAvatar } from '../../molecules/NotebookAvatars/NotebookAvatars';
 import { cssVar, p13Regular, p14Medium, setCssVar } from '../../primitives';
 import { PermissionType } from '../../types';
 
