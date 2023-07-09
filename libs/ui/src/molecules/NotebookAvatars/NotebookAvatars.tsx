@@ -11,6 +11,7 @@ import {
   setCssVar,
 } from '../../primitives';
 import { PermissionType } from '../../types';
+import { sortAvatars } from './sortAvatars';
 
 export interface NotebookAvatar {
   isTeamMember?: boolean;
@@ -100,7 +101,7 @@ export const NotebookAvatars = ({
   allUsers,
 }: NotebookAvatarsProps): ReturnType<FC> => {
   const showHowMany = 3;
-  const users = allUsers || [];
+  const users = sortAvatars(allUsers || []);
   const firstThree = users.slice(0, showHowMany).reverse();
   const showPlus = users.length > showHowMany;
   const cursors = cursorStore.use.cursors();
@@ -126,7 +127,7 @@ export const NotebookAvatars = ({
     <div data-testid="notebook-avatars" css={avatarsWrapperStyles}>
       {showPlus && (
         <div css={avatarStyles}>
-          <Avatar name={`+${showHowMany - users.length}`} greyedOut={true} />
+          <Avatar name={`+${users.length - showHowMany}`} greyedOut={true} />
         </div>
       )}
       {firstThree?.map((avatar, index) => {
@@ -135,6 +136,8 @@ export const NotebookAvatars = ({
         return isWriter ? (
           <Tooltip
             key={index}
+            hoverOnly
+            side={'right'}
             trigger={
               <div css={avatarStyles}>
                 <Avatar

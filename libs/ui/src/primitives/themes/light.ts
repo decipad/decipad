@@ -232,8 +232,8 @@ export const theme: CssVariables = {
   tableFocusColor: blue300.hex,
   tableFooterBackgroundColor: grey100.hex,
 
-  tableLiveMakeHeaderButton: purple200.hex,
-  tableLiveMakeHeaderButtonHover: purple300.hex,
+  tableLiveMakeHeaderButton: blue200.hex,
+  tableLiveMakeHeaderButtonHover: blue300.hex,
 
   liveDataWeakBackgroundColor: yellow300.hex,
   liveDataBackgroundColor: yellow400.hex,
