@@ -212,7 +212,7 @@ export const WrapperIntegrationModalDialog: FC<
                       <MenuItem
                         key={`secret-${i}`}
                         onSelect={() => {
-                          setOrAddSecret(secretElem);
+                          setOrAddSecret({ ...secretElem });
                         }}
                       >
                         <span>{secretElem.name}</span>
