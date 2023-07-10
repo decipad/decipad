@@ -29,6 +29,12 @@ export interface ICreateInviteArguments {
   parentResourceUri?: string;
 }
 
+export interface ITestNotifyInviteArguments {
+  isRegistered: boolean;
+  email: string;
+  resourceLink: string;
+}
+
 export async function create(args: ICreateInviteArguments) {
   const data = await tables();
   const resource = `/${args.resourceType}/${args.resourceId}`;
@@ -90,7 +96,9 @@ export async function notify(args: INotifyInviteArguments) {
   });
 }
 
-async function generateAuthLink(args: INotifyInviteArguments) {
+export async function generateAuthLink(
+  args: INotifyInviteArguments | ITestNotifyInviteArguments
+) {
   const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
   const { urlBase } = appConfig();
 

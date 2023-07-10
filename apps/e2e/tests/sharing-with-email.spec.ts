@@ -1,5 +1,11 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
+import { app, auth as authConfig } from '../../../libs/config/src/index';
+import { createVerifier } from '../../../libs/services/src/authentication/verifier';
+import {
+  generateAuthLink,
+  ITestNotifyInviteArguments,
+} from '../../../libs/services/src/invites/create';
 
 test.describe('Sharing pad with email', () => {
   test.describe.configure({ mode: 'serial' });
@@ -9,12 +15,12 @@ test.describe('Sharing pad with email', () => {
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
+    context = page.context();
 
     await setUp(
       { page, context },
       {
-        createAndNavigateToNewPad: true,
+        createAndNavigateToNewPad: false,
       }
     );
   });
@@ -23,7 +29,14 @@ test.describe('Sharing pad with email', () => {
     await page.close();
   });
 
-  test('opens the invitation popup', async () => {
+  test('invites an unregistered user', async () => {
+    await page
+      .getByTestId('notebook-list-item')
+      .getByText('Welcome to Decipad')
+      .click();
+
+    await page.getByTestId('notebook-title').fill('');
+
     await focusOnBody(page);
 
     // Is hidden by default
@@ -33,9 +46,7 @@ test.describe('Sharing pad with email', () => {
     await page.getByRole('button').getByText('Share').click();
     await expect(page.locator('.notebook-invitation-popup')).toHaveCount(1);
     await expect(page.locator('.notebook-invitation-popup')).toBeVisible();
-  });
 
-  test('invites an unregistered user', async () => {
     await page
       .locator('.notebook-invitation-popup input')
       .fill('invited-lama@ranch.org');
@@ -45,7 +56,7 @@ test.describe('Sharing pad with email', () => {
       .getByTestId('avatar-img')
       .count();
 
-    expect(avatarsCountAfterInvitation).toBe(2);
+    expect(avatarsCountAfterInvitation).toBe(4);
 
     // TODO: do we need to show avatars for unregistered users?
     // TODO: how do we communicate that user is added? (toast?)
@@ -53,5 +64,27 @@ test.describe('Sharing pad with email', () => {
 
   test('an registered user can collaborate after registration', async () => {
     // TODO: we need an invitation link, can we get it from the backend/queue?
+
+    // page.goto(
+    //   await generateAuthLink({
+    //     isRegistered: false,
+    //     email: 'invited-lama@ranch.org',
+    //     resourceLink: page.url(),
+    //   })
+    // );
+
+    const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
+    const verifier = createVerifier({
+      secret: jwtConfig.secret,
+      baseUrl: app().urlBase,
+    });
+
+    const { loginLink } = await verifier.createStandaloneVerificationToken({
+      email: 'invited-lama@ranch.org',
+      resourceLink: page.url(),
+      expirationSeconds: inviteExpirationSeconds,
+    });
+
+    await page.goto(loginLink);
   });
 });
