@@ -55,10 +55,8 @@ const replaceWithSecrets = (
 const toRecord = (
   headers: Headers | Record<string, string>,
   map: ([key, value]: [string, string]) => [string, string] = identity
-): Record<string, string> => {
-  console.log('toRecord', headers);
-  return Object.fromEntries(Object.entries(headers).map(map));
-};
+): Record<string, string> =>
+  Object.fromEntries(Object.entries(headers).map(map));
 
 const replaceRequestWithSecrets = (
   request: MyRequest,
