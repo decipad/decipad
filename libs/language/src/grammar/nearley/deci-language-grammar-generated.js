@@ -1761,7 +1761,7 @@ let ParserRules = [
   },
   { name: 'impMulOp', symbols: ['fraction'], postprocess: id },
   { name: 'impMulOp', symbols: ['nonFracImpMulOp'], postprocess: id },
-  { name: 'nonFracImpMulOp', symbols: ['powOp'], postprocess: id },
+  { name: 'nonFracImpMulOp', symbols: ['ofExp'], postprocess: id },
   {
     name: 'nonFracImpMulOp',
     symbols: ['impMulOp', 'ref'],
@@ -1769,7 +1769,7 @@ let ParserRules = [
   },
   {
     name: 'nonFracImpMulOp',
-    symbols: ['impMulOp', '__', 'powOp'],
+    symbols: ['impMulOp', '__', 'ofExp'],
     postprocess: implicitMultHandler,
   },
   {
@@ -1790,7 +1790,7 @@ let ParserRules = [
       return makeNumber(d, n);
     },
   },
-  { name: 'notNumImpMulOp', symbols: ['noNumPowOp'], postprocess: id },
+  { name: 'notNumImpMulOp', symbols: ['noNumOfExp'], postprocess: id },
   {
     name: 'notNumImpMulOp',
     symbols: ['number', 'ref'],
@@ -1803,19 +1803,32 @@ let ParserRules = [
   },
   {
     name: 'notNumImpMulOp',
-    symbols: ['number', '__', 'noNumPowOp'],
+    symbols: ['number', '__', 'noNumOfExp'],
     postprocess: implicitMultHandler,
   },
   {
     name: 'notNumImpMulOp',
-    symbols: ['notNumImpMulOp', '__', 'noNumPowOp'],
+    symbols: ['notNumImpMulOp', '__', 'noNumOfExp'],
     postprocess: implicitMultHandler,
   },
   { name: 'ofExp', symbols: ['powOp'], postprocess: id },
-  { name: 'ofExp', symbols: ['noNumPowOp'], postprocess: id },
   {
     name: 'ofExp',
     symbols: ['ofExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['of', d[0], d[4]],
+        },
+        d
+      );
+    },
+  },
+  { name: 'noNumOfExp', symbols: ['noNumPowOp'], postprocess: id },
+  {
+    name: 'noNumOfExp',
+    symbols: ['noNumOfExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
     postprocess: (d) => {
       return addArrayLoc(
         {

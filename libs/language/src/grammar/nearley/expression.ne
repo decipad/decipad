@@ -182,7 +182,7 @@ noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ impMulOp           {% basi
 noSlashMulOp    -> noSlashMulOp _ divMulOperator _ impMulOp              {% basicBinop %}
 
 
-# here we can allow `notNum (/ notNum)+`, `num / notNum` but must be careful to avoid 
+# We can allow `notNum (/ notNum)+`, `num / notNum` here, but must be careful to avoid 
 # `num / num` as that is handled as a fraction.
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
 slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
@@ -192,9 +192,10 @@ impMulOp           -> fraction                          {% id %}
 impMulOp           -> nonFracImpMulOp                   {% id %}
 
 
-nonFracImpMulOp    -> powOp                             {% id %}
+# We use this in place of mulOp where using ordinary mulOp could cause ambiguity e.g. in kg/2/3
+nonFracImpMulOp    -> ofExp                             {% id %}
 nonFracImpMulOp    -> impMulOp ref                      {% implicitMultHandler %}
-nonFracImpMulOp    -> impMulOp __ powOp                 {% implicitMultHandler %}
+nonFracImpMulOp    -> impMulOp __ ofExp                 {% implicitMultHandler %}
 
 # There must be at least one "/" for fraction otherwise it's ambiguous with nonFracImpMulOp
 fraction           -> number _ "/" _ number             {% 
@@ -212,18 +213,28 @@ fraction           -> fraction _ "/" _ number           {%
                                                         }
                                                         %}
 
-# notNumImpMulOp contain a number (e.g. 1kg) but is not entirely a number (e.g. 1)
-notNumImpMulOp      -> noNumPowOp                       {% id %}
+# notNumImpMulOp contain a number (e.g. 1kg) but is not entirely a number (e.g. 1) it's used
+# at the start of slashOp to ensure that it's not ambiguous with fraction
+notNumImpMulOp      -> noNumOfExp                       {% id %}
 notNumImpMulOp      -> number ref                       {% implicitMultHandler %}
 notNumImpMulOp      -> notNumImpMulOp ref               {% implicitMultHandler %}
-notNumImpMulOp      -> number  __  noNumPowOp                {% implicitMultHandler %}
-notNumImpMulOp      -> notNumImpMulOp  __  noNumPowOp        {% implicitMultHandler %}
+notNumImpMulOp      -> number  __  noNumOfExp                {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp  __  noNumOfExp        {% implicitMultHandler %}
 
 # impMulOp           -> ofExp                             {% id %}
 
 ofExp         -> powOp                                  {% id %}
-ofExp         -> noNumPowOp                             {% id %}
 ofExp         -> ofExp _ "of" _ genericIdentifier       {%
+                                                        (d) => {
+                                                          return addArrayLoc({
+                                                            type: 'directive',
+                                                            args: ['of', d[0], d[4]]
+                                                          }, d)
+                                                        }
+                                                        %}
+
+noNumOfExp    -> noNumPowOp                             {% id %}
+noNumOfExp    -> noNumOfExp _ "of" _ genericIdentifier  {%
                                                         (d) => {
                                                           return addArrayLoc({
                                                             type: 'directive',
