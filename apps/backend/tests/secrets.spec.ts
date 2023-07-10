@@ -118,9 +118,9 @@ test('secrets', (ctx) => {
     const result = await fetch(`/api/pads/${pad.id}/fetch`, {
       method: 'POST',
       body: JSON.stringify({
-        url: 'https://postman-echo.com/headers?test={{secrets.Secret1}}',
-        // body: 'hey{{secrets.Secret1}}',
-        method: 'GET',
+        url: 'https://postman-echo.com/post?test={{secrets.Secret1}}',
+        body: 'hey{{secrets.Secret1}}',
+        method: 'POST',
         headers: {
           'X-Test': 'ABC{{secrets.Secret1}}',
         },
@@ -132,21 +132,37 @@ test('secrets', (ctx) => {
     ).toMatchInlineSnapshot(`
       {
         "connection": "close",
-        "content-length": "364",
+        "content-length": "652",
         "content-type": "text/plain; charset=utf-8",
       }
     `);
-    expect(omit(await result.json(), ['x-amzn-trace-id'])).toMatchObject({
-      headers: {
-        accept: '*/*',
-        'accept-encoding': 'gzip,deflate',
-        host: 'postman-echo.com',
-        'user-agent': 'node-fetch/1.0 (+https://github.com/bitinn/node-fetch)',
-        'x-forwarded-port': '443',
-        'x-forwarded-proto': 'https',
-        'x-test': 'ABCsecret content updated',
-      },
-    });
+    const resultJson = await result.json();
+    expect({
+      ...resultJson,
+      headers: omit(resultJson.headers, ['x-amzn-trace-id']),
+    }).toMatchInlineSnapshot(`
+      {
+        "args": {
+          "test": "secret content updated",
+        },
+        "data": "heysecret content updated",
+        "files": {},
+        "form": {},
+        "headers": {
+          "accept": "*/*",
+          "accept-encoding": "gzip,deflate",
+          "content-length": "25",
+          "content-type": "text/plain;charset=UTF-8",
+          "host": "postman-echo.com",
+          "user-agent": "node-fetch/1.0 (+https://github.com/bitinn/node-fetch)",
+          "x-forwarded-port": "443",
+          "x-forwarded-proto": "https",
+          "x-test": "ABCsecret content updated",
+        },
+        "json": null,
+        "url": "https://postman-echo.com/post?test=secret%20content%20updated",
+      }
+    `);
   });
 
   it('other user cannot update secret', async () => {
