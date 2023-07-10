@@ -1,15 +1,11 @@
-import React, { useEffect } from 'react';
-import {
-  useGetWorkspacesQuery,
-  useUpdateUserMutation,
-} from '@decipad/graphql-client';
+import React from 'react';
+import { useGetWorkspacesQuery } from '@decipad/graphql-client';
 import { Navigate } from 'react-router-dom';
 import { notebooks } from '@decipad/routing';
 import { initialNotebook } from '@decipad/docsync';
 import { LoadingLogo } from '@decipad/ui';
 
 export const WelcomeNotebookRedirect: React.FC = () => {
-  useSetOnboardingStatus();
   const [result] = useGetWorkspacesQuery({
     requestPolicy: 'cache-first',
   });
@@ -39,12 +35,4 @@ export const WelcomeNotebookRedirect: React.FC = () => {
   }).$;
 
   return <Navigate replace to={redirectTo} />;
-};
-
-const useSetOnboardingStatus = () => {
-  const [, updateUser] = useUpdateUserMutation();
-
-  useEffect(() => {
-    updateUser({ props: { onboarded: true } });
-  }, [updateUser]);
 };
