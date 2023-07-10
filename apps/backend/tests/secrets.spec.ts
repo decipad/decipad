@@ -3,13 +3,16 @@
 // existing tests very granular
 /* eslint-disable jest/expect-expect */
 
-import { SecretRecord, Workspace } from '@decipad/backendtypes';
+import { SecretRecord, Workspace, PadRecord } from '@decipad/backendtypes';
 import { testWithSandbox as test } from '@decipad/backend-test-sandbox';
+import omit from 'lodash.omit';
+import { ensureGraphqlResponseIsErrorFree } from './utils/ensureGraphqlResponseIsErrorFree';
 
 test('secrets', (ctx) => {
   const { test: it } = ctx;
   let workspace: Workspace;
   let secret: SecretRecord;
+  let pad: PadRecord;
 
   beforeAll(async () => {
     const client = ctx.graphql.withAuth(await ctx.auth());
@@ -35,7 +38,7 @@ test('secrets', (ctx) => {
       await client.mutate({
         mutation: ctx.gql`
         mutation {
-          createSecret(workspaceId: "${workspace.id}" secret: { name: "Secret 1" secret: "secret content 1" }) {
+          createSecret(workspaceId: "${workspace.id}" secret: { name: "Secret1" secret: "secret content 1" }) {
             id
             name
           }
@@ -45,7 +48,7 @@ test('secrets', (ctx) => {
     ).data.createSecret;
 
     expect(secret).toMatchObject({
-      name: 'Secret 1',
+      name: 'Secret1',
     });
   });
 
@@ -55,7 +58,7 @@ test('secrets', (ctx) => {
       client.mutate({
         mutation: ctx.gql`
         mutation {
-          createSecret(workspaceId: "${workspace.id}" secret: { name: "Secret 2" secret: "secret content 2" }) {
+          createSecret(workspaceId: "${workspace.id}" secret: { name: "Secret2" secret: "secret content 2" }) {
             id
             name
           }
@@ -81,7 +84,68 @@ test('secrets', (ctx) => {
     ).data.updateSecret;
 
     expect(secret).toMatchObject({
-      name: 'Secret 1',
+      name: 'Secret1',
+    });
+  });
+
+  it('owner can create notebook', async () => {
+    const client = ctx.graphql.withAuth(await ctx.auth());
+    pad = (
+      await ensureGraphqlResponseIsErrorFree(
+        client.mutate({
+          mutation: ctx.gql`
+          mutation {
+            createPad(
+              workspaceId: "${workspace.id}"
+              pad: { name: "Pad 1", icon: "icon" }
+            ) {
+              id
+              name
+            }
+          }
+        `,
+        })
+      )
+    ).data.createPad;
+
+    expect(pad).toMatchObject({
+      name: 'Pad 1',
+    });
+  });
+
+  it('the owner can proxy requests', async () => {
+    const fetch = ctx.http.withAuth((await ctx.auth()).token);
+    const result = await fetch(`/api/pads/${pad.id}/fetch`, {
+      method: 'POST',
+      body: JSON.stringify({
+        url: 'https://postman-echo.com/headers?test={{secrets.Secret1}}',
+        // body: 'hey{{secrets.Secret1}}',
+        method: 'GET',
+        headers: {
+          'X-Test': 'ABC{{secrets.Secret1}}',
+        },
+      }),
+    });
+    expect(result.status).toMatchInlineSnapshot(`200`);
+    expect(
+      omit(Object.fromEntries(Array.from(result.headers.entries())), 'date')
+    ).toMatchInlineSnapshot(`
+      {
+        "connection": "close",
+        "content-length": "364",
+        "content-type": "text/plain; charset=utf-8",
+      }
+    `);
+    expect(omit(await result.json(), ['x-amzn-trace-id'])).toMatchObject({
+      headers: {
+        accept: '*/*',
+        'accept-encoding': 'gzip,deflate',
+        host: 'postman-echo.com',
+        'user-agent': 'node-fetch/1.0 (+https://github.com/bitinn/node-fetch)',
+        'x-forwarded-port': '443',
+        'x-forwarded-proto': 'https',
+        'x-test': 'ABCsecret content updated',
+      },
     });
   });
 
