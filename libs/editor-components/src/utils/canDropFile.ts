@@ -1,6 +1,6 @@
 import { SubscriptionPlan } from '@decipad/editor-types';
 import { dndStore } from './useDnd';
-import { validFileType } from './validateItemAndGetFile';
+import { validateItemAndGetFile } from './validateItemAndGetFile';
 
 export const canDropFile = (data: DataTransfer, plan: SubscriptionPlan) => {
   const items = data.items || [];
@@ -8,7 +8,7 @@ export const canDropFile = (data: DataTransfer, plan: SubscriptionPlan) => {
     try {
       if (item.kind === 'file') {
         const file = item.getAsFile();
-        if (file && validFileType(item.type)) {
+        if (file && validateItemAndGetFile(item, plan)) {
           dndStore.set.canDrop(true);
           return true;
         }
