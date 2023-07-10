@@ -37,6 +37,7 @@ type TableColumnHeaderProps = PropsWithChildren<
     | 'onRemoveColumn'
     | 'onAddColRight'
     | 'onAddColLeft'
+    | 'anonymiseColData'
   > &
     Pick<
       ComponentProps<typeof TableColumnMenu>,
@@ -65,6 +66,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
   onRemoveColumn,
   onAddColLeft,
   onAddColRight,
+  anonymiseColData,
   parseUnit,
   setWidth = noop,
   width,
@@ -85,6 +87,7 @@ export const TableColumnHeader: FC<OptionalSetWidthTableColumnHeaderProps> = ({
       onRemoveColumn={onRemoveColumn}
       onAddColLeft={onAddColLeft}
       onAddColRight={onAddColRight}
+      anonymiseColData={anonymiseColData}
       isEditable={!readOnly}
       setWidth={setWidth}
       width={width}

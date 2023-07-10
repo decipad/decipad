@@ -36,6 +36,7 @@ any /api/externaldatasources/db/:id/data
 any /api/ai/generate-sql/:id
 any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
+any /api/ai/anonymise-col-data
 get /api/pads/:padid/attachments/:attachmentid
 post /api/pads/:padid/images
 any /api/pads/:padid/export

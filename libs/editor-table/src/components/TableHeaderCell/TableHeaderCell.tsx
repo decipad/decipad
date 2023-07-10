@@ -73,6 +73,21 @@ export const TableHeaderCell: PlateComponent = ({
       )}
       onAddColRight={() => columnIndex && onAddColumnHere?.(columnIndex)}
       onAddColLeft={() => columnIndex && onAddColumnHere?.(columnIndex, true)}
+      anonymiseColData={async () => {
+        console.log('anonymising the data!');
+        const res = await fetch('/api/ai/anonymise-col-data', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+          },
+          body: JSON.stringify({
+            colHeader: 'name',
+            colData: ['Joe Bloggs', 'Jane Doe', 'John Doe'],
+          }),
+        });
+        const json = await res.json();
+        console.log(json);
+      }}
       onRemoveColumn={useCallback(
         () => onRemoveColumn?.(element.id),
         [element.id, onRemoveColumn]

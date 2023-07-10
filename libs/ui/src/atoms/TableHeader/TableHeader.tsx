@@ -72,6 +72,7 @@ export interface TableHeaderProps extends Partial<DropSourceAndTargetProps> {
   readonly isLiveResult?: boolean;
   readonly onRemoveColumn?: () => void;
   readonly onAddColRight?: () => void;
+  readonly anonymiseColData?: () => void;
   readonly onAddColLeft?: () => void;
   // drag
   readonly draggable?: boolean;
@@ -153,6 +154,7 @@ export const TableHeader = ({
   isLiveResult = false,
   onAddColLeft,
   onAddColRight,
+  anonymiseColData,
   onRemoveColumn,
   dragSource,
   dropTarget,
@@ -223,6 +225,12 @@ export const TableHeader = ({
     {
       label: 'Add column right',
       onClick: onAddColRight,
+      icon: <AlignArrowRight />,
+      disabled: isFirst,
+    },
+    {
+      label: 'Anonymise column data',
+      onClick: anonymiseColData,
       icon: <AlignArrowRight />,
       disabled: isFirst,
     },
