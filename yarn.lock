@@ -5072,10 +5072,10 @@
     enabled "2.0.x"
     kuler "^2.0.0"
 
-"@decipad_org/safejs@^0.4.0":
-  version "0.4.0"
-  resolved "https://registry.yarnpkg.com/@decipad_org/safejs/-/safejs-0.4.0.tgz#bbc62f00c371c014b1054075221580244607e40c"
-  integrity sha512-u6T21GK/c8aV/HYnSjYN6vupVulf/Yf7eEN4NqkbVL5Ttsu93OzvBnOgbEVIx8s2dOtnTb+jrk++70mdxWELdw==
+"@decipad_org/safejs@^0.5.0":
+  version "0.5.0"
+  resolved "https://registry.yarnpkg.com/@decipad_org/safejs/-/safejs-0.5.0.tgz#caa0bfa45186383e5af4726730ab96926c98051a"
+  integrity sha512-zGTlyI9ZZ6GnAlrIBcsjL82VOPs1eFMusf2gss/pzm5shxNBpLrc6jv3SptHRwpZb1YokE37okVJjdRiCQn3qQ==
 
 "@dependents/detective-less@^3.0.1":
   version "3.0.2"
