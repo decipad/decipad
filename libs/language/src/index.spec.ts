@@ -2476,6 +2476,64 @@ describe('type coercion', () => {
   });
 });
 
+describe('unit qualities', () => {
+  it('cannot be applied to numbers without units', async () => {
+    expect(await runCode('3 of sugar')).toMatchObject({
+      type: {
+        errorCause: InferError.needOneAndOnlyOneUnit(),
+      },
+      value: N(3),
+    });
+  });
+
+  it('applies to numbers with single unit', async () => {
+    expect(await runCode('3 grams of sugar')).toMatchObject({
+      value: N(3),
+      type: t.number(U('grams', { quality: 'sugar' })),
+    });
+  });
+
+  it('applies to numbers with single unit with exponent', async () => {
+    expect(await runCode('600 meter^2 of land')).toMatchObject({
+      value: N(600),
+      type: t.number(U('meters', { exp: N(2), quality: 'land' })),
+    });
+  });
+
+  it('applies to multi-dimensional values', async () => {
+    expect(await runCode('[1, 2, 3] grams of sugar')).toMatchObject({
+      value: [N(1), N(2), N(3)],
+      type: t.column(t.number(U('grams', { quality: 'sugar' }))),
+    });
+  });
+
+  it('propagates through addition', async () => {
+    expect(await runCode('3 grams of sugar + 1')).toMatchObject({
+      value: N(4),
+      type: t.number(U('grams', { quality: 'sugar' })),
+    });
+  });
+
+  it('propagates when divided by unitless number', async () => {
+    expect(await runCode('3 grams of sugar / 2')).toMatchObject({
+      value: N(3, 2),
+      type: t.number(U('grams', { quality: 'sugar' })),
+    });
+  });
+
+  it('propagates when divided by number with quality', async () => {
+    expect(await runCode('3 grams / kilogram of bodymass')).toMatchObject({
+      value: N(3, 1000),
+      type: t.number(
+        U([
+          u('grams', { quality: 'bodymass', exp: N(-1), multiplier: N(1000) }),
+          u('grams'),
+        ])
+      ),
+    });
+  });
+});
+
 describe('percentages', () => {
   it('can be added and subtracted from numbers', async () => {
     expect(await runCode('3%')).toMatchObject({

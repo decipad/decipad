@@ -171,31 +171,32 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         %}
 
 divMulOp        -> impMulOp                          {% id %}
-divMulOp        -> mulOp                             {% id %}
+# div/mul ops that use the "/" operator after the first term have to be handled separately
+# so as not to include "num/num" at least at their start as this is handled as a fraction.
+# This way we can parse 1/2kg as (1/2)kg while 3 miles/2 hours is (3 miles)/(2 hours).
 divMulOp        -> slashOp                           {% id %}
+divMulOp        -> noSlashMulOp                      {% id %}
 
-# mulOp is a misnomer as it allows any divMulOperator character that isn't "/"
-mulOp           -> nonFracImpMulOp _ nonSlashDivMulOperator _ impMulOp   {% basicBinop %}
-mulOp           -> slashOp _ nonSlashDivMulOperator _ impMulOp           {% basicBinop %}
-mulOp           -> mulOp _ divMulOperator _ impMulOp                     {% basicBinop %}
+noSlashMulOp    -> nonFracImpMulOp _ nonSlashDivMulOperator _ impMulOp   {% basicBinop %}
+noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ impMulOp           {% basicBinop %}
+noSlashMulOp    -> noSlashMulOp _ divMulOperator _ impMulOp              {% basicBinop %}
 
 
-# slash op
+# here we can allow `notNum (/ notNum)+`, `num / notNum` but must be careful to avoid 
+# `num / num` as that is handled as a fraction.
 slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
 slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
-# implement num / unit case
-slashOp            -> number _ slashOperator _ noNumPrimary             {% basicBinop %}
-
-quantity           -> number ref                        {% implicitMultHandler %}
+slashOp            -> number _ slashOperator _ noNumPrimary               {% basicBinop %}
 
 impMulOp           -> fraction                          {% id %}
 impMulOp           -> nonFracImpMulOp                   {% id %}
 
+
 nonFracImpMulOp    -> powOp                             {% id %}
 nonFracImpMulOp    -> impMulOp ref                      {% implicitMultHandler %}
-nonFracImpMulOp    -> impMulOp __  powOp                {% implicitMultHandler %}
+nonFracImpMulOp    -> impMulOp __ powOp                 {% implicitMultHandler %}
 
-# There must be at least one "/" for fraction otherwise it's ambiguous with impMulOp
+# There must be at least one "/" for fraction otherwise it's ambiguous with nonFracImpMulOp
 fraction           -> number _ "/" _ number             {% 
                                                         (d) => {
                                                           const [left, , _op, , right] = d;
@@ -211,19 +212,31 @@ fraction           -> fraction _ "/" _ number           {%
                                                         }
                                                         %}
 
-# May contain a number (e.g. 1kg) but is not entirely a number (e.g. 1).
+# notNumImpMulOp contain a number (e.g. 1kg) but is not entirely a number (e.g. 1)
 notNumImpMulOp      -> noNumPowOp                       {% id %}
 notNumImpMulOp      -> number ref                       {% implicitMultHandler %}
 notNumImpMulOp      -> notNumImpMulOp ref               {% implicitMultHandler %}
-notNumImpMulOp      -> number  __  powOp                {% implicitMultHandler %}
-notNumImpMulOp      -> notNumImpMulOp  __  powOp        {% implicitMultHandler %}
+notNumImpMulOp      -> number  __  noNumPowOp                {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp  __  noNumPowOp        {% implicitMultHandler %}
+
+# impMulOp           -> ofExp                             {% id %}
+# 
+# ofExp         -> powOp                                  {% id %}
+# ofExp         -> ofExp _ "of" _ genericIdentifier       {%
+#                                                         (d) => {
+#                                                           return addArrayLoc({
+#                                                             type: 'directive',
+#                                                             args: ['of', d[0], d[4]]
+#                                                           }, d)
+#                                                         }
+#                                                         %}
 
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}
 
-# noNum here is a bit of a misnomer as it does allow numbers on the RHS
+# noNum here is a bit of a misnomer as it does allow numbers on the RHS, just not the LHS
 noNumPowOp         -> noNumPrimary                           {% id %}
-noNumPowOp         -> primary _ powOperator _ powOp     {% powHandler %}
+noNumPowOp         -> primary _ powOperator _ powOp          {% powHandler %}
 noNumPowOp         -> noNumPrimary _ powOperator _ powOp     {% powHandler %}
 
 primary            -> number                            {% id %}

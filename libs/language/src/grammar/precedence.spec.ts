@@ -51,121 +51,174 @@ const prettyParse = (s: string) => {
   return prettyPrintAST(parseBlockOrThrow(s));
 };
 
-it.only('scratchpad', () => {
-  expect(prettyParse('1 * 2')).toMatchInlineSnapshot(`
+describe.only('operator/implicit mul precedence', () => {
+  it("should parse '1 * 2' correctly", () => {
+    expect(prettyParse('1 * 2')).toMatchInlineSnapshot(`
     "(block
       (* 1 2))"
   `);
+  });
 
-  expect(prettyParse('1 / 2')).toMatchInlineSnapshot(`
+  it("should parse '1 / 2' correctly", () => {
+    expect(prettyParse('1 / 2')).toMatchInlineSnapshot(`
     "(block
       0.5)"
   `);
+  });
 
-  expect(prettyParse('1 / 2 / 3')).toMatchInlineSnapshot(`
+  it("should parse '1 / 2 / 3' correctly", () => {
+    expect(prettyParse('1 / 2 / 3')).toMatchInlineSnapshot(`
     "(block
       0.1(6))"
   `);
+  });
 
-  expect(prettyParse('1^2kg')).toMatchInlineSnapshot(`
+  it("should parse '1^2kg' correctly", () => {
+    expect(prettyParse('1^2kg')).toMatchInlineSnapshot(`
     "(block
       (implicit* (^ 1 2) (ref kg)))"
   `);
+  });
 
-  expect(prettyParse('kg')).toMatchInlineSnapshot(`
+  it("should parse 'kg' correctly", () => {
+    expect(prettyParse('kg')).toMatchInlineSnapshot(`
     "(block
       (ref kg))"
   `);
+  });
 
-  expect(prettyParse('1/2 kg')).toMatchInlineSnapshot(`
+  it("should parse '1/2 kg' correctly", () => {
+    expect(prettyParse('1/2 kg')).toMatchInlineSnapshot(`
     "(block
       (implicit* 0.5 (ref kg)))"
   `);
+  });
 
-  expect(prettyParse('kg/2')).toMatchInlineSnapshot(`
+  it("should parse 'kg/2' correctly", () => {
+    expect(prettyParse('kg/2')).toMatchInlineSnapshot(`
     "(block
       (/ (ref kg) 2))"
   `);
+  });
 
-  expect(prettyParse('kg/2/3')).toMatchInlineSnapshot(`
+  it("should parse 'kg/2/3' correctly", () => {
+    expect(prettyParse('kg/2/3')).toMatchInlineSnapshot(`
     "(block
       (/ (/ (ref kg) 2) 3))"
   `);
+  });
 
-  expect(prettyParse('1kg/2/3')).toMatchInlineSnapshot(`
+  it("should parse '1kg/2/3' correctly", () => {
+    expect(prettyParse('1kg/2/3')).toMatchInlineSnapshot(`
     "(block
       (/ (/ (implicit* 1 (ref kg)) 2) 3))"
   `);
+  });
 
-  expect(prettyParse('3 miles / 2 hours')).toMatchInlineSnapshot(`
+  it("should parse '3 miles / 2 hours' correctly", () => {
+    expect(prettyParse('3 miles / 2 hours')).toMatchInlineSnapshot(`
     "(block
       (/ (implicit* 3 (ref miles)) (implicit* 2 (ref hours))))"
   `);
+  });
 
-  expect(prettyParse('1/kg')).toMatchInlineSnapshot(`
+  it("should parse '1/kg' correctly", () => {
+    expect(prettyParse('1/kg')).toMatchInlineSnapshot(`
     "(block
       (/ 1 (ref kg)))"
   `);
+  });
 
-  expect(prettyParse('1/ kg / s')).toMatchInlineSnapshot(`
+  it("should parse '1/ kg / s' correctly", () => {
+    expect(prettyParse('1/ kg / s')).toMatchInlineSnapshot(`
     "(block
       (/ (/ 1 (ref kg)) (ref s)))"
   `);
+  });
 
-  expect(prettyParse('1 + 2 / 3')).toMatchInlineSnapshot(`
+  it("should parse '1 + 2 / 3' correctly", () => {
+    expect(prettyParse('1 + 2 / 3')).toMatchInlineSnapshot(`
     "(block
       (+ 1 0.(6)))"
   `);
+  });
 
-  expect(prettyParse('2 ** 5 / 42')).toMatchInlineSnapshot(`
+  it("should parse '2 ** 5 / 42' correctly", () => {
+    expect(prettyParse('2 ** 5 / 42')).toMatchInlineSnapshot(`
     "(block
       (/ (** 2 5) 42))"
   `);
+  });
 
-  expect(prettyParse('55 mod 2')).toMatchInlineSnapshot(`
+  it("should parse '55 mod 2' correctly", () => {
+    expect(prettyParse('55 mod 2')).toMatchInlineSnapshot(`
     "(block
       (mod 55 2))"
   `);
+  });
 
-  expect(prettyParse('4 miles/hour * 2')).toMatchInlineSnapshot(`
+  it("should parse '4 miles/hour * 2' correctly", () => {
+    expect(prettyParse('4 miles/hour * 2')).toMatchInlineSnapshot(`
     "(block
       (* (/ (implicit* 4 (ref miles)) (ref hour)) 2))"
   `);
+  });
 
-  expect(prettyParse(`10*meter/sec`)).toMatchInlineSnapshot(`
+  it('should parse `10*meter/sec` correctly', () => {
+    expect(prettyParse(`10*meter/sec`)).toMatchInlineSnapshot(`
     "(block
       (/ (* 10 (ref meter)) (ref sec)))"
   `);
+  });
 
-  expect(prettyParse(`10*meter/11`)).toMatchInlineSnapshot(`
+  it('should parse `10*meter/11` correctly', () => {
+    expect(prettyParse(`10*meter/11`)).toMatchInlineSnapshot(`
     "(block
       (/ (* 10 (ref meter)) 11))"
   `);
+  });
 
-  expect(prettyParse(`kg*meter/sec`)).toMatchInlineSnapshot(`
+  it('should parse `kg*meter/sec` correctly', () => {
+    expect(prettyParse(`kg*meter/sec`)).toMatchInlineSnapshot(`
     "(block
       (/ (* (ref kg) (ref meter)) (ref sec)))"
   `);
-  expect(prettyParse(`kg*1/sec`)).toMatchInlineSnapshot(`
+  });
+
+  it('should parse `kg*1/sec` correctly', () => {
+    expect(prettyParse(`kg*1/sec`)).toMatchInlineSnapshot(`
     "(block
       (/ (* (ref kg) 1) (ref sec)))"
   `);
-  expect(prettyParse(`2*1/sec`)).toMatchInlineSnapshot(`
+  });
+
+  it('should parse `2*1/sec` correctly', () => {
+    expect(prettyParse(`2*1/sec`)).toMatchInlineSnapshot(`
     "(block
       (/ (* 2 1) (ref sec)))"
   `);
-  expect(prettyParse(`10 kg*meter/sec^2 in newtons`)).toMatchInlineSnapshot(`
+  });
+
+  it('should parse `10 kg*meter/sec^2 in newtons` correctly', () => {
+    expect(prettyParse(`10 kg*meter/sec^2 in newtons`)).toMatchInlineSnapshot(`
     "(block
       (directive as (/ (* (implicit* 10 (ref kg)) (ref meter)) (^ (ref sec) 2)) (ref newtons)))"
   `);
-  expect(prettyParse(`psi + newton/inch^2`)).toMatchInlineSnapshot(`
+  });
+
+  it('should parse `psi + newton/inch^2` correctly', () => {
+    expect(prettyParse(`psi + newton/inch^2`)).toMatchInlineSnapshot(`
     "(block
       (+ (ref psi) (/ (ref newton) (^ (ref inch) 2))))"
   `);
-  expect(prettyParse('1 / Animals.Speed')).toMatchInlineSnapshot(`
+  });
+
+  it("should parse '1 / Animals.Speed' correctly", () => {
+    expect(prettyParse('1 / Animals.Speed')).toMatchInlineSnapshot(`
     "(block
       (/ 1 (prop (ref Animals).Speed)))"
   `);
+  });
 });
 
 async function check(sourceCode: string) {
