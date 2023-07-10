@@ -25,7 +25,10 @@ export function useWorker(
 
     return {
       ...initOptions,
-      fetchProxyUrl: new URL(`/api/pad/${editor.id}/fetch`, baseUrl).toString(),
+      fetchProxyUrl: new URL(
+        `/api/pads/${editor.id}/fetch`,
+        baseUrl
+      ).toString(),
     };
   }, [editor.id, initOptions]);
 
