@@ -33,7 +33,6 @@ const fetchSecrets = async (
         },
       })
     ).Items.map((secret) => {
-      console.log('secret', secret);
       return [secret.name, secret.secret];
     })
   );
