@@ -8,8 +8,19 @@ import {
   useComputer,
   useConnectionStore,
 } from '@decipad/react-contexts';
-import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
-import { FC, useCallback, useContext, useEffect, useState } from 'react';
+import type {
+  ErrorMessageType,
+  SafeJs,
+  WorkerMessageType,
+} from '@decipad_org/safejs';
+import {
+  FC,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useWorker } from '../hooks';
 import { ConnectionProps } from './types';
 import {
@@ -26,6 +37,7 @@ import {
   useRdFetch,
 } from 'libs/editor-components/src/AIPanel/hooks';
 import { css } from '@emotion/react';
+import { useTEditorRef } from '@decipad/editor-types';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -191,6 +203,8 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   const { setResultPreview } = props;
   const computer = useComputer();
 
+  const editor = useTEditorRef();
+
   useEffect(() => {
     if (stage === 'connect') {
       onExecute({ status: 'unset' });
@@ -303,7 +317,18 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     [onExecute, setResultPreview]
   );
 
-  const worker = useWorker(msgStream, errorStream);
+  const workerOptions = useMemo(() => {
+    const baseUrl =
+      'window' in global && 'location' in window
+        ? window.location.origin
+        : process.env.DECI_APP_URL_BASE || 'http://localhost:3000';
+
+    return {
+      fetchProxyUrl: new URL(`/api/pad/${editor.id}/fetch`, baseUrl).toString(),
+    };
+  }, [editor.id]);
+
+  const worker = useWorker(msgStream, errorStream, workerOptions);
 
   const runCode = useCallback(() => {
     try {
