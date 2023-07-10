@@ -102,7 +102,7 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   const handleAddSecret = useCallback(
     (secretName: string) => {
       if (!editor.current || !view) return;
-      const secretCode = `this.workspaceSecrets.${secretName}`;
+      const secretCode = `{{ secrets.${secretName} }}`;
       const { state } = view;
       const range = state.selection.ranges[0];
       view.dispatch({
