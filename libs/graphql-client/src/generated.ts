@@ -164,7 +164,7 @@ export type Mutation = {
   unshareWorkspaceWithUser?: Maybe<Workspace>;
   updateExternalDataSource?: Maybe<ExternalDataSource>;
   updatePad: Pad;
-  updatePadQueryCount?: Maybe<Scalars['Boolean']['output']>;
+  updatePadQueryCount?: Maybe<Scalars['Int']['output']>;
   updateSecret: Secret;
   updateSectionInWorkspace?: Maybe<Scalars['Boolean']['output']>;
   updateSelf: User;
@@ -1174,7 +1174,7 @@ export type UpdatePadQueryCountMutationVariables = Exact<{
 }>;
 
 
-export type UpdatePadQueryCountMutation = { __typename?: 'Mutation', updatePadQueryCount?: boolean | null };
+export type UpdatePadQueryCountMutation = { __typename?: 'Mutation', updatePadQueryCount?: number | null };
 
 export type UpdateSectionMutationVariables = Exact<{
   workspaceId: Scalars['ID']['input'];
@@ -2325,7 +2325,7 @@ export type GraphCacheOptimisticUpdaters = {
   unshareWorkspaceWithUser?: GraphCacheOptimisticMutationResolver<MutationUnshareWorkspaceWithUserArgs, Maybe<WithTypename<Workspace>>>,
   updateExternalDataSource?: GraphCacheOptimisticMutationResolver<MutationUpdateExternalDataSourceArgs, Maybe<WithTypename<ExternalDataSource>>>,
   updatePad?: GraphCacheOptimisticMutationResolver<MutationUpdatePadArgs, WithTypename<Pad>>,
-  updatePadQueryCount?: GraphCacheOptimisticMutationResolver<MutationUpdatePadQueryCountArgs, Maybe<Scalars['Boolean']>>,
+  updatePadQueryCount?: GraphCacheOptimisticMutationResolver<MutationUpdatePadQueryCountArgs, Maybe<Scalars['Int']>>,
   updateSecret?: GraphCacheOptimisticMutationResolver<MutationUpdateSecretArgs, WithTypename<Secret>>,
   updateSectionInWorkspace?: GraphCacheOptimisticMutationResolver<MutationUpdateSectionInWorkspaceArgs, Maybe<Scalars['Boolean']>>,
   updateSelf?: GraphCacheOptimisticMutationResolver<MutationUpdateSelfArgs, WithTypename<User>>,
@@ -2384,7 +2384,7 @@ export type GraphCacheUpdaters = {
     unshareWorkspaceWithUser?: GraphCacheUpdateResolver<{ unshareWorkspaceWithUser: Maybe<WithTypename<Workspace>> }, MutationUnshareWorkspaceWithUserArgs>,
     updateExternalDataSource?: GraphCacheUpdateResolver<{ updateExternalDataSource: Maybe<WithTypename<ExternalDataSource>> }, MutationUpdateExternalDataSourceArgs>,
     updatePad?: GraphCacheUpdateResolver<{ updatePad: WithTypename<Pad> }, MutationUpdatePadArgs>,
-    updatePadQueryCount?: GraphCacheUpdateResolver<{ updatePadQueryCount: Maybe<Scalars['Boolean']> }, MutationUpdatePadQueryCountArgs>,
+    updatePadQueryCount?: GraphCacheUpdateResolver<{ updatePadQueryCount: Maybe<Scalars['Int']> }, MutationUpdatePadQueryCountArgs>,
     updateSecret?: GraphCacheUpdateResolver<{ updateSecret: WithTypename<Secret> }, MutationUpdateSecretArgs>,
     updateSectionInWorkspace?: GraphCacheUpdateResolver<{ updateSectionInWorkspace: Maybe<Scalars['Boolean']> }, MutationUpdateSectionInWorkspaceArgs>,
     updateSelf?: GraphCacheUpdateResolver<{ updateSelf: WithTypename<User> }, MutationUpdateSelfArgs>,

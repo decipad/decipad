@@ -13,7 +13,10 @@ interface IntegrationProps {
   readonly notebookId?: string;
 }
 
-export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
+export const Integrations: FC<IntegrationProps> = ({
+  workspaceId,
+  notebookId,
+}) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
 
@@ -31,6 +34,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
         <WrapperIntegrationModalDialog
           title="Connect to your data"
           workspaceId={workspaceId}
+          notebookId={notebookId}
           tabStage={store.stage}
           showTabs={store.stage !== 'pick-integration'}
           onTabClick={(stage) => store.setStage(stage)}

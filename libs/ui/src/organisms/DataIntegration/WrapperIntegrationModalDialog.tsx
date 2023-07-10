@@ -5,7 +5,10 @@ import {
   useConnectionStore,
 } from '@decipad/react-contexts';
 import { isFlagEnabled } from '@decipad/feature-flags';
-import { useWorkspaceSecrets } from '@decipad/graphql-client';
+import {
+  useWorkspaceSecrets,
+  useUpdatePadQueryCountMutation,
+} from '@decipad/graphql-client';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
@@ -13,7 +16,14 @@ import {
 import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useContext, useEffect, useState } from 'react';
+import {
+  FC,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
 import {
@@ -41,6 +51,7 @@ interface WrapperIntegrationModalDialogProps {
 
   readonly title: string;
   readonly workspaceId?: string;
+  readonly notebookId?: string;
 
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
@@ -68,6 +79,7 @@ export const WrapperIntegrationModalDialog: FC<
   isEditing = false,
   children,
   workspaceId,
+  notebookId,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview, stage, connectionType } = useConnectionStore();
@@ -92,6 +104,14 @@ export const WrapperIntegrationModalDialog: FC<
     removeFocusFromAllBecauseSlate();
   };
 
+  const [, updateQueryExecCount] = useUpdatePadQueryCountMutation();
+
+  const updateQueryExecutionCount = useCallback(async () => {
+    return updateQueryExecCount({
+      id: notebookId || '',
+    });
+  }, [notebookId, updateQueryExecCount]);
+
   useEffect(() => {
     if (secret) onExecute({ status: 'secret', ...secret });
   }, [onExecute, secret]);
@@ -102,7 +122,15 @@ export const WrapperIntegrationModalDialog: FC<
     secrets = [];
   }
 
-  const execSource = () => onExecute({ status: 'run' });
+  const execSource = async () => {
+    const result = await updateQueryExecutionCount();
+
+    if (!result.data?.updatePadQueryCount) {
+      onExecute({ status: 'run' });
+    } else {
+      console.log('error');
+    }
+  };
 
   useEnterListener(() => {
     switch (tabStage) {

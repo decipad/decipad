@@ -115,7 +115,7 @@ export default gql`
 
     createOrUpdateSnapshot(notebookId: ID!, snapshotName: String!): Boolean!
 
-    updatePadQueryCount(id: ID!): Boolean
+    updatePadQueryCount(id: ID!): Int
   }
 
   extend type Subscription {

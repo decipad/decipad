@@ -1,4 +1,4 @@
 export const MAX_QUERY_EXEC_COUNT = {
-  free: 50,
+  free: 5,
   pro: 500,
 };
