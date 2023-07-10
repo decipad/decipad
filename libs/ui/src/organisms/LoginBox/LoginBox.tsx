@@ -2,7 +2,7 @@
 import { PropsWithChildren } from 'react';
 import { css } from '@emotion/react';
 
-import { cssVar } from '../../primitives';
+import { cssVar, mobileQuery } from '../../primitives';
 import { gridTile } from '../../images';
 
 export const LoginBox: React.FC<PropsWithChildren> = ({ children }) => {
@@ -43,6 +43,11 @@ const wrapperStyles = css({
 
   backgroundColor: cssVar('backgroundColor'),
   zIndex: 1,
+
+  [mobileQuery]: {
+    padding: '32px 24px',
+    maxWidth: '320px',
+  },
 });
 
 const shadowStyles = css({
