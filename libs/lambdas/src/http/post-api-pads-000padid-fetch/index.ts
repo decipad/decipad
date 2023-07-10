@@ -65,10 +65,15 @@ const replaceRequestWithSecrets = (
   request: MyRequest,
   secrets: Record<string, string>
 ): MyRequest => {
+  const body = request.body
+    ? request.isBase64Encoded
+      ? Buffer.from(request.body, 'base64').toString('base64')
+      : request.body
+    : request.body;
   return {
     ...request,
     url: replaceWithSecrets(request.url, secrets),
-    body: request.body && replaceWithSecrets(request.body, secrets),
+    body: body && replaceWithSecrets(body, secrets),
     headers:
       request.headers &&
       toRecord(request.headers, ([key, value]) => [
