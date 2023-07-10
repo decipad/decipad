@@ -1,12 +1,6 @@
-import { format } from 'date-fns';
 import { EmailGenerator } from './types';
 
-const date = `${format(Date.now(), "PPPP 'at' H:m")} UTC`;
-
-const authMagiclink: EmailGenerator<{ url: string; expires: string }> = ({
-  url,
-  expires,
-}) => ({
+const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
   subject: `Log in to Decipad`,
   body: `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd">
   <html>
