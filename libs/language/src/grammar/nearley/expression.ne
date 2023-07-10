@@ -218,8 +218,8 @@ fraction           -> fraction _ "/" _ number           {%
 notNumImpMulOp      -> noNumOfExp                       {% id %}
 notNumImpMulOp      -> number ref                       {% implicitMultHandler %}
 notNumImpMulOp      -> notNumImpMulOp ref               {% implicitMultHandler %}
-notNumImpMulOp      -> number  __  noNumOfExp                {% implicitMultHandler %}
-notNumImpMulOp      -> notNumImpMulOp  __  noNumOfExp        {% implicitMultHandler %}
+notNumImpMulOp      -> number  __ ofExp                 {% implicitMultHandler %}
+notNumImpMulOp      -> notNumImpMulOp  __  ofExp        {% implicitMultHandler %}
 
 # impMulOp           -> ofExp                             {% id %}
 

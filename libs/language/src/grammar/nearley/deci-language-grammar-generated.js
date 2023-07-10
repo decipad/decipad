@@ -1803,12 +1803,12 @@ let ParserRules = [
   },
   {
     name: 'notNumImpMulOp',
-    symbols: ['number', '__', 'noNumOfExp'],
+    symbols: ['number', '__', 'ofExp'],
     postprocess: implicitMultHandler,
   },
   {
     name: 'notNumImpMulOp',
-    symbols: ['notNumImpMulOp', '__', 'noNumOfExp'],
+    symbols: ['notNumImpMulOp', '__', 'ofExp'],
     postprocess: implicitMultHandler,
   },
   { name: 'ofExp', symbols: ['powOp'], postprocess: id },
