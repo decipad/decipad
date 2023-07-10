@@ -317,18 +317,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     [onExecute, setResultPreview]
   );
 
-  const workerOptions = useMemo(() => {
-    const baseUrl =
-      'window' in global && 'location' in window
-        ? window.location.origin
-        : process.env.DECI_APP_URL_BASE || 'http://localhost:3000';
-
-    return {
-      fetchProxyUrl: new URL(`/api/pad/${editor.id}/fetch`, baseUrl).toString(),
-    };
-  }, [editor.id]);
-
-  const worker = useWorker(msgStream, errorStream, workerOptions);
+  const worker = useWorker(msgStream, errorStream);
 
   const runCode = useCallback(() => {
     try {
