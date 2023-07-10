@@ -109,7 +109,12 @@ export const handler = handle(
     if (typeof userRequest.url !== 'string') {
       throw Boom.notAcceptable('missing url');
     }
-    const ourRequest = replaceRequestWithSecrets(userRequest, secrets);
+    let ourRequest: MyRequest;
+    try {
+      ourRequest = replaceRequestWithSecrets(userRequest, secrets);
+    } catch (err) {
+      throw Boom.notAcceptable((err as Error).message);
+    }
     if (ourRequest.url.includes('decipad.com')) {
       throw Boom.notAcceptable('invalid domain');
     }
