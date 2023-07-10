@@ -220,16 +220,17 @@ notNumImpMulOp      -> number  __  noNumPowOp                {% implicitMultHand
 notNumImpMulOp      -> notNumImpMulOp  __  noNumPowOp        {% implicitMultHandler %}
 
 # impMulOp           -> ofExp                             {% id %}
-# 
-# ofExp         -> powOp                                  {% id %}
-# ofExp         -> ofExp _ "of" _ genericIdentifier       {%
-#                                                         (d) => {
-#                                                           return addArrayLoc({
-#                                                             type: 'directive',
-#                                                             args: ['of', d[0], d[4]]
-#                                                           }, d)
-#                                                         }
-#                                                         %}
+
+ofExp         -> powOp                                  {% id %}
+ofExp         -> noNumPowOp                             {% id %}
+ofExp         -> ofExp _ "of" _ genericIdentifier       {%
+                                                        (d) => {
+                                                          return addArrayLoc({
+                                                            type: 'directive',
+                                                            args: ['of', d[0], d[4]]
+                                                          }, d)
+                                                        }
+                                                        %}
 
 powOp              -> primary                           {% id %}
 powOp              -> primary _ powOperator _ powOp     {% powHandler %}

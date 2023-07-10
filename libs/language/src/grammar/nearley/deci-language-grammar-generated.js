@@ -1811,6 +1811,21 @@ let ParserRules = [
     symbols: ['notNumImpMulOp', '__', 'noNumPowOp'],
     postprocess: implicitMultHandler,
   },
+  { name: 'ofExp', symbols: ['powOp'], postprocess: id },
+  { name: 'ofExp', symbols: ['noNumPowOp'], postprocess: id },
+  {
+    name: 'ofExp',
+    symbols: ['ofExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
+    postprocess: (d) => {
+      return addArrayLoc(
+        {
+          type: 'directive',
+          args: ['of', d[0], d[4]],
+        },
+        d
+      );
+    },
+  },
   { name: 'powOp', symbols: ['primary'], postprocess: id },
   {
     name: 'powOp',
