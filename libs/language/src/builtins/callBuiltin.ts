@@ -9,7 +9,6 @@ import { Realm, RuntimeError } from '../interpreter';
 import { convertToMultiplierUnit, Type } from '../type';
 import { autoconvertResult, autoconvertArguments } from '../units';
 import { BuiltinSpec } from './interfaces';
-import { Val } from '../constraints/Binding';
 
 async function shouldAutoconvert(types: Type[]): Promise<boolean> {
   // console.log(
