@@ -7,7 +7,6 @@ import {
   NumberValue,
   Value,
   defaultValue,
-  StringValue,
 } from '../../value';
 import { Type, buildType as t } from '../../type';
 import { overloadBuiltin } from '../overloadBuiltin';
