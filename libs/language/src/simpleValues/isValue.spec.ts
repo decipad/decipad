@@ -32,6 +32,7 @@ it('returns false on invalid statement', () => {
 it('returns false on basic calculations', () => {
   expect(isValue('1 + 1')).toBeFalsy();
   expect(isValue('1 * 1')).toBeFalsy();
+  expect(isValue('1 / 1')).toBeFalsy();
 
   expect(isValue('1 + unit')).toBeFalsy();
   expect(isValue('1 * unit')).toBeFalsy();

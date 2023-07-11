@@ -1794,21 +1794,13 @@ let ParserRules = [
   },
   {
     name: 'fraction',
-    symbols: ['number', '_', { literal: '/' }, '_', 'number'],
-    postprocess: (d) => {
-      const [left, , _op, , right] = d;
-      const n = left.args[1].div(right.args[1]);
-      return makeNumber(d, n);
-    },
+    symbols: ['number', '_', 'slashOperator', '_', 'number'],
+    postprocess: basicBinop,
   },
   {
     name: 'fraction',
-    symbols: ['fraction', '_', { literal: '/' }, '_', 'number'],
-    postprocess: (d) => {
-      const [left, , _op, , right] = d;
-      const n = left.args[1].div(right.args[1]);
-      return makeNumber(d, n);
-    },
+    symbols: ['fraction', '_', 'slashOperator', '_', 'number'],
+    postprocess: basicBinop,
   },
   { name: 'notNumImpMulOp', symbols: ['notNumOfExp'], postprocess: id },
   {

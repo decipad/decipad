@@ -199,20 +199,8 @@ notFracImpMulOp    -> fraction __ ofExp                 {% implicitMultHandler %
 notFracImpMulOp    -> notFracImpMulOp __ ofExp          {% implicitMultHandler %}
 
 # There must be at least one "/" for fraction otherwise it's ambiguous with notFracImpMulOp
-fraction           -> number _ "/" _ number             {% 
-                                                        (d) => {
-                                                          const [left, , _op, , right] = d;
-                                                          const n = left.args[1].div(right.args[1]);
-                                                          return makeNumber(d, n);
-                                                        }
-                                                        %}
-fraction           -> fraction _ "/" _ number           {% 
-                                                        (d) => {
-                                                          const [left, , _op, , right] = d;
-                                                          const n = left.args[1].div(right.args[1]);
-                                                          return makeNumber(d, n);
-                                                        }
-                                                        %}
+fraction           -> number _ slashOperator _ number             {% basicBinop %}
+fraction           -> fraction _ slashOperator _ number           {% basicBinop %}
 
 # notNumImpMulOp contain a number (e.g. 1kg) but is not entirely a number (e.g. 1) it's used
 # at the start of slashOp to ensure that it's not ambiguous with fraction

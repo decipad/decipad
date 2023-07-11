@@ -66,16 +66,16 @@ describe('operator/implicit mul precedence', () => {
 
   it("should parse '1 / 2' correctly", () => {
     expect(prettyParse('1 / 2')).toMatchInlineSnapshot(`
-          "(block
-            0.5)"
-      `);
+      "(block
+        (/ 1 2))"
+    `);
   });
 
   it("should parse '1 / 2 / 3' correctly", () => {
     expect(prettyParse('1 / 2 / 3')).toMatchInlineSnapshot(`
-          "(block
-            0.1(6))"
-      `);
+      "(block
+        (/ (/ 1 2) 3))"
+    `);
   });
 
   it("should parse '1^2kg' correctly", () => {
@@ -94,9 +94,9 @@ describe('operator/implicit mul precedence', () => {
 
   it("should parse '1/2 kg' correctly", () => {
     expect(prettyParse('1/2 kg')).toMatchInlineSnapshot(`
-          "(block
-            (implicit* 0.5 (ref kg)))"
-      `);
+      "(block
+        (implicit* (/ 1 2) (ref kg)))"
+    `);
   });
 
   it("should parse 'kg/2' correctly", () => {
@@ -109,14 +109,14 @@ describe('operator/implicit mul precedence', () => {
   it("should parse '2 / 3 * 5' correctly", () => {
     expect(prettyParse('2 / 3 * 5')).toMatchInlineSnapshot(`
       "(block
-        (* 0.(6) 5))"
+        (* (/ 2 3) 5))"
     `);
   });
 
   it("should parse '2 / 3kg * 5' correctly", () => {
     expect(prettyParse('2 / 3kg * 5')).toMatchInlineSnapshot(`
       "(block
-        (* (implicit* 0.(6) (ref kg)) 5))"
+        (* (implicit* (/ 2 3) (ref kg)) 5))"
     `);
   });
 
@@ -185,9 +185,9 @@ describe('operator/implicit mul precedence', () => {
 
   it("should parse '1 + 2 / 3' correctly", () => {
     expect(prettyParse('1 + 2 / 3')).toMatchInlineSnapshot(`
-          "(block
-            (+ 1 0.(6)))"
-      `);
+      "(block
+        (+ 1 (/ 2 3)))"
+    `);
   });
 
   it("should parse '2 ** 5 / 42' correctly", () => {
