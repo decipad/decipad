@@ -10,24 +10,14 @@ import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
 } from '@decipad/react-utils';
-import { workspaces } from '@decipad/routing';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useContext, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
-import {
-  ArrowDiagonalTopRight,
-  Caret,
-  Close,
-  Play,
-  Sparkles,
-} from '../../icons';
-import { MenuList } from '../../molecules';
+import { FC, ReactNode, useContext } from 'react';
+import { Button, TextAndIconButton } from '../../atoms';
+import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p13Medium, p15Medium, p16Medium } from '../../primitives';
+import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
-import { hideOnPrint } from '../../styles/editor-layout';
 
 type Stages =
   | 'pick-integration'
@@ -83,22 +73,10 @@ export const WrapperIntegrationModalDialog: FC<
     connectionType === 'codeconnection' &&
     !codeStore.showAi;
 
-  interface SecretInfo {
-    readonly id: string;
-    readonly name: string;
-  }
-
-  const [secretsOpen, setSecretsOpen] = useState(false);
-  const [secret, setOrAddSecret] = useState<SecretInfo | undefined>();
-  const navigate = useNavigate();
   const insertIntoNotebook = () => {
     onConnect();
     removeFocusFromAllBecauseSlate();
   };
-
-  useEffect(() => {
-    if (secret) onExecute({ status: 'secret', ...secret });
-  }, [onExecute, secret]);
 
   let { secrets } = useWorkspaceSecrets(workspaceId || '');
 
