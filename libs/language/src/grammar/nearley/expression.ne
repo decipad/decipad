@@ -171,32 +171,32 @@ addSubOp      -> addSubOp _ additiveOperator _ divMulOp {%
                                                         %}
 
 divMulOp        -> fraction                          {% id %}
-divMulOp        -> nonFracImpMulOp                   {% id %}
+divMulOp        -> notFracImpMulOp                   {% id %}
 # div/mul ops that use the "/" operator after the first term have to be handled separately
 # so as not to include "num/num" at least at their start as this is handled as a fraction.
 # This way we can parse 1/2kg as (1/2)kg while 3 miles/2 hours is (3 miles)/(2 hours).
 divMulOp        -> slashOp                           {% id %}
 divMulOp        -> noSlashMulOp                      {% id %}
 
-noSlashMulOp    -> nonFracImpMulOp _ nonSlashDivMulOperator _ nonFracImpMulOp {% basicBinop %}
-noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ nonFracImpMulOp         {% basicBinop %}
-noSlashMulOp    -> noSlashMulOp _ divMulOperator _ nonFracImpMulOp            {% basicBinop %}
+noSlashMulOp    -> notFracImpMulOp _ nonSlashDivMulOperator _ notFracImpMulOp {% basicBinop %}
+noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ notFracImpMulOp         {% basicBinop %}
+noSlashMulOp    -> noSlashMulOp _ divMulOperator _ notFracImpMulOp            {% basicBinop %}
 
 
 # We can allow `notNum (/ notNum)+`, `num / notNum` here, but must be careful to avoid 
 # `num / num` as that is handled as a fraction.
-slashOp            -> notNumImpMulOp _ slashOperator _ nonFracImpMulOp    {% basicBinop %}
-slashOp            -> slashOp _ slashOperator _ nonFracImpMulOp           {% basicBinop %}
+slashOp            -> notNumImpMulOp _ slashOperator _ notFracImpMulOp    {% basicBinop %}
+slashOp            -> slashOp _ slashOperator _ notFracImpMulOp           {% basicBinop %}
 slashOp            -> number _ slashOperator _ noNumPrimary               {% basicBinop %}
 
 # We use this in place of mulOp where using ordinary mulOp could cause ambiguity e.g. in kg/2/3
-nonFracImpMulOp    -> ofExp                             {% id %}
-nonFracImpMulOp    -> fraction ref                      {% implicitMultHandler %}
-nonFracImpMulOp    -> nonFracImpMulOp ref               {% implicitMultHandler %}
-nonFracImpMulOp    -> fraction __ ofExp                 {% implicitMultHandler %}
-nonFracImpMulOp    -> nonFracImpMulOp __ ofExp          {% implicitMultHandler %}
+notFracImpMulOp    -> ofExp                             {% id %}
+notFracImpMulOp    -> fraction ref                      {% implicitMultHandler %}
+notFracImpMulOp    -> notFracImpMulOp ref               {% implicitMultHandler %}
+notFracImpMulOp    -> fraction __ ofExp                 {% implicitMultHandler %}
+notFracImpMulOp    -> notFracImpMulOp __ ofExp          {% implicitMultHandler %}
 
-# There must be at least one "/" for fraction otherwise it's ambiguous with nonFracImpMulOp
+# There must be at least one "/" for fraction otherwise it's ambiguous with notFracImpMulOp
 fraction           -> number _ "/" _ number             {% 
                                                         (d) => {
                                                           const [left, , _op, , right] = d;
