@@ -3,6 +3,7 @@ import {
   ExecutionContext,
   useCodeConnectionStore,
   useConnectionStore,
+  useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import {
@@ -25,6 +26,8 @@ import {
   useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { MAX_QUERY_EXEC_COUNT } from '@decipad/editor-types';
+import { getAnalytics } from '@decipad/client-events';
 import { Button, Divider, MenuItem, TextAndIconButton } from '../../atoms';
 import {
   ArrowDiagonalTopRight,
@@ -35,7 +38,13 @@ import {
 } from '../../icons';
 import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p13Medium, p15Medium, p16Medium } from '../../primitives';
+import {
+  cssVar,
+  p13Bold,
+  p13Medium,
+  p15Medium,
+  p16Medium,
+} from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -46,6 +55,7 @@ type Stages =
   | 'settings'
   | 'map';
 
+const analytics = getAnalytics();
 interface WrapperIntegrationModalDialogProps {
   readonly children: ReactNode;
 
@@ -85,6 +95,8 @@ export const WrapperIntegrationModalDialog: FC<
   const { resultPreview, stage, connectionType } = useConnectionStore();
   const codeStore = useCodeConnectionStore();
   const hasDataPreview = !!resultPreview;
+  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const plan = workspaceInfo.isPremium ? 'pro' : 'free';
 
   const showAiButton =
     stage === 'connect' &&
@@ -98,6 +110,7 @@ export const WrapperIntegrationModalDialog: FC<
 
   const [secretsOpen, setSecretsOpen] = useState(false);
   const [secret, setOrAddSecret] = useState<SecretInfo | undefined>();
+  const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const navigate = useNavigate();
   const insertIntoNotebook = () => {
     onConnect();
@@ -125,10 +138,29 @@ export const WrapperIntegrationModalDialog: FC<
   const execSource = async () => {
     const result = await updateQueryExecutionCount();
 
-    if (!result.data?.updatePadQueryCount) {
+    const nrOfExecutions = result.data?.updatePadQueryCount;
+    const errors = result.error?.graphQLErrors;
+    const limitExceededError = errors?.find(
+      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+    );
+
+    if (nrOfExecutions) {
       onExecute({ status: 'run' });
+    } else if (limitExceededError) {
+      setMaxQueryExecution(true);
+      analytics?.track('query limit exceeded', {
+        type: limitExceededError.cause,
+        name: limitExceededError.name,
+        stack: limitExceededError.stack,
+        url: global.location.pathname,
+      });
     } else {
-      console.log('error');
+      analytics?.track('error', {
+        type: result?.error?.cause,
+        name: result?.error?.name,
+        stack: result?.error?.stack,
+        url: global.location.pathname,
+      });
     }
   };
 
@@ -287,6 +319,36 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
+      {maxQueryExecution && (
+        <div css={upgradeProStyles}>
+          <p>
+            You have run over {MAX_QUERY_EXEC_COUNT[plan]} executions.{<br />}
+            Upgrade to Pro to continue running your code.
+          </p>
+          <div>
+            <Button
+              styles={upgradeProButtonStyles}
+              type="yellow"
+              onClick={() => {
+                if (workspaceId) {
+                  navigate(
+                    workspaces({})
+                      .workspace({
+                        workspaceId,
+                      })
+                      .members({}).$,
+                    { replace: true }
+                  );
+                }
+              }}
+              sameTab={true} // change this to false if you want to work on payments locally
+              testId="paywall_upgrade_pro"
+            >
+              Upgrade to Pro
+            </Button>
+          </div>
+        </div>
+      )}
       {showTabs && (
         <div css={bottomBarStyles}>
           {isEditing ? (
@@ -341,12 +403,26 @@ export const WrapperIntegrationModalDialog: FC<
   );
 };
 
+const upgradeProStyles = css({
+  ...p13Medium,
+  backgroundColor: cssVar('errorBlockAnnotationWarning'),
+  padding: '12px 16px',
+  display: 'flex',
+  width: '100%',
+  gap: '20px',
+  justifyContent: 'space-between',
+});
+
+const upgradeProButtonStyles = css({
+  ...p13Bold,
+});
+
 const intWrapperStyles = css({
   display: 'flex',
   flexDirection: 'column',
   alignItems: 'center',
   width: '740px',
-  height: '632px',
+  height: '662px',
   maxHeight: 'calc(100vh - 40px)',
   padding: '32px',
   gap: '20px',
