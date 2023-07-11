@@ -8,7 +8,6 @@ import {
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
 import { timestamp } from '@decipad/backend-utils';
-import Boom from '@hapi/boom';
 import { AuthenticationError, UserInputError } from 'apollo-server-lambda';
 import { loadUser, requireUser } from '../authorization';
 import { forbiddenUsernamePrefixes } from './forbiddenUsernamePrefixes';
