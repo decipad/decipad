@@ -28,6 +28,7 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
         resourceLink?: string;
       }
     ) {
+      console.log('createVerificationToken', verification);
       const { identifier, expires, token, resourceLink } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -47,19 +48,22 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
       };
 
       await data.verificationrequests.put(newVerificationRequest);
+      console.log('created verification token', newVerificationRequest);
 
       return verification;
     },
 
-    async createStandaloneVerificationToken({
-      email,
-      resourceLink,
-      expirationSeconds,
-    }: {
+    async createStandaloneVerificationToken(verification: {
       email: string;
       resourceLink: string;
       expirationSeconds: number;
     }) {
+      const { email, resourceLink, expirationSeconds } = verification;
+      console.log('createStandaloneVerificationToken', {
+        email,
+        resourceLink,
+        expirationSeconds,
+      });
       const token = randomString(32);
       const hashedToken = await hashToken(token);
 
@@ -68,9 +72,14 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
         identifier: email,
         expires: new Date(Date.now() + 1000 * expirationSeconds),
         resourceLink,
+        ...(process.env.NODE_ENV === 'production'
+          ? {}
+          : {
+              openTokenForTestsOnly: token,
+            }),
       });
 
-      console.log(`Create Standalone Verification Token:`, verificationToken);
+      // console.log(`Create Standalone Verification Token:`, verificationToken);
 
       const loginLink = `${baseUrl}/api/auth/callback/email?callbackUrl=${encodeURIComponent(
         resourceLink

@@ -114,5 +114,7 @@ export async function generateAuthLink(
     expirationSeconds: inviteExpirationSeconds,
   });
 
+  console.log('LOGIN LINK', loginLink);
+
   return loginLink;
 }
