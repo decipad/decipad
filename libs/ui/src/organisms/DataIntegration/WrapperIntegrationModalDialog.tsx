@@ -228,14 +228,19 @@ export const WrapperIntegrationModalDialog: FC<
                       icon={<ArrowDiagonalTopRight />}
                       onSelect={() => {
                         if (workspaceId) {
-                          navigate(
-                            workspaces({})
-                              .workspace({
-                                workspaceId,
-                              })
-                              .connections({}).$,
-                            { replace: true }
-                          );
+                          // Important, as it release the click trap set by the modal.
+                          // Async navigation to allow for all changes to happen.
+                          setOpen(false);
+                          setTimeout(() => {
+                            navigate(
+                              workspaces({})
+                                .workspace({
+                                  workspaceId,
+                                })
+                                .connections({}).$,
+                              { replace: true }
+                            );
+                          }, 0);
                         }
                       }}
                     >
