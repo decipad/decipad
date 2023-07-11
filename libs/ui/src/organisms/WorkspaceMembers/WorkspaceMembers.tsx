@@ -129,6 +129,9 @@ export const WorkspaceMembers: React.FC<WorkspaceMembersProps> = ({
 
             <div css={columnInviteStatusStyles}>
               {/* TODO: use member.user.onboarded */}
+              {member.user.emailValidatedAt == null && (
+                <span css={pendingInviteStyles}>invite pending</span>
+              )}
               {currentUserId !== member.user.id && (
                 <WorkspaceMemberOptions
                   onRevoke={handleRevoke(member.user.id)}
