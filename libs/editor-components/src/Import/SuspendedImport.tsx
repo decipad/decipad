@@ -14,7 +14,7 @@ interface SuspendedImportProps {
   element: ImportElement;
 }
 
-const MAX_IMPORT_CELL_COUNT = 1000;
+const MAX_IMPORT_CELL_COUNT = Infinity;
 
 export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
   const editor = useTEditorRef();
