@@ -167,7 +167,7 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
             <>
-              {showAiButton && (
+              {isFlagEnabled('CODE_INTEGRATIONS_AI_BUTTON') && showAiButton && (
                 <TextAndIconButton
                   text="AI assistance"
                   size="normal"
@@ -263,7 +263,11 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={bottomBarStyles}>
           {isEditing ? (
             <div css={connectStyles}>
-              <Button type={'primary'} onClick={insertIntoNotebook}>
+              <Button
+                type={'primary'}
+                disabled={!hasDataPreview}
+                onClick={insertIntoNotebook}
+              >
                 Save
               </Button>
             </div>
