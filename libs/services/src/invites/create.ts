@@ -100,6 +100,7 @@ export async function generateAuthLink(
   args: INotifyInviteArguments | ITestNotifyInviteArguments
 ) {
   const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
+  console.log(inviteExpirationSeconds);
   const { urlBase } = appConfig();
 
   const verifier = createVerifier({

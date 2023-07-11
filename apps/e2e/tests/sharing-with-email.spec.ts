@@ -2,7 +2,7 @@ import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { app, auth } from '../../../libs/config/src/index';
 import { createCalculationBlockBelow } from '../utils/page/Block';
-// import { generateAuthLink } from '../../../libs/services/src/invites/create';
+import { generateAuthLink } from '../../../libs/services/src/invites/create';
 // import { createVerifier } from '../../../libs/services/src/authentication/verifier';
 
 test.describe('Sharing pad with email', () => {
@@ -64,13 +64,23 @@ test.describe('Sharing pad with email', () => {
     publishedNotebookPage = (await incognito.newPage()) as Page;
     // TODO: we need an invitation link, can we get it from the backend/queue?
 
-    // page.goto(
+    // console.log(
     //   await generateAuthLink({
     //     isRegistered: false,
     //     email: 'invited-lama@ranch.org',
     //     resourceLink: page.url(),
     //   })
     // );
+
+    const authLink = await generateAuthLink({
+      isRegistered: false,
+      email: 'invited-lama@ranch.org',
+      resourceLink: page.url(),
+    });
+
+    publishedNotebookPage.goto(authLink);
+
+    publishedNotebookPage.getByTestId('notebook-title').waitFor();
 
     // const { jwt: jwtConfig, inviteExpirationSeconds } = auth();
     // const verifier = createVerifier({
@@ -84,10 +94,13 @@ test.describe('Sharing pad with email', () => {
     // });
     // await page.goto(loginLink);
 
+    // Expected:
+    // http://localhost:3000/api/auth/callback/email?callbackUrl=http%3A%2F%2Flocalhost%3A3000%2Fn%2FhP3beCbiqmwO1AMOB1wRA&token=bf1534b025af0e3e1570245c40ce6be247689ed9d216c639a9baa23c73f1ae13&email=invited-lama%40ranch.org
+
     // http://localhost:3000/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=5a848fe6da276a58f301e520aaea595c1c0485e32818e698d3e03504fe2f12f6&email=ry%40n1n.co
     // http://localhost:3000/api/auth/callback/email?callbackUrl=http%3A%2F%2Flocalhost%3A3000%2Fn%2FnWIAFNh2Ledw_9deStkiI&token=ef8b167253792986d837378edafa853abf41010b0c70a3c4ad34e592063454ee&email=asdasd%40gmail.com%20
 
-    await createCalculationBlockBelow(page, 'Test = 68');
-    expect(page.getByTestId('code-line').count()).toBe(1);
+    await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
+    expect(publishedNotebookPage.getByTestId('code-line').count()).toBe(1);
   });
 });
