@@ -13,7 +13,6 @@ import {
 import { MyValue } from '@decipad/editor-types';
 import {
   TeleportEditor,
-  NumberCatalog,
   BlockLengthSynchronizationProvider,
 } from '@decipad/editor-components';
 import { ClientEventsContext } from '@decipad/client-events';
@@ -68,7 +67,6 @@ export const NoDocSyncEmbedInternal: FC = () => {
                   initialValue={embedNotebook()}
                   readOnly={true}
                 >
-                  <NumberCatalog />
                   <Tooltip />
                 </Plate>
               </TeleportEditor>

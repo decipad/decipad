@@ -2,51 +2,110 @@
 import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { mobileQuery, smallScreenQuery } from '../../primitives';
-import { editorLayout } from '../../styles';
+import {
+  cssVar,
+  mediumShadow,
+  shortAnimationDuration,
+  mobileQuery,
+  smallScreenQuery,
+  tabletScreenQuery,
+} from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
-const styles = css({
+// needed for screenshot testing
+const isE2E = 'navigator' in globalThis && navigator.webdriver;
+
+const layoutAppContainerStyles = css(
+  {
+    width: '100%',
+    overflow: 'hidden',
+    display: 'flex',
+    flexDirection: 'column',
+  },
+  !isE2E && { height: '100vh' }
+);
+
+const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
+  {
+    order: 2,
+
+    width: '100%',
+    display: 'flex',
+    justifyContent: isEmbed ? 'flex-start' : 'flex-end',
+    backgroundColor: cssVar('highlightColor'),
+
+    [smallScreenQuery]: {
+      paddingTop: 0,
+      paddingBottom: 65,
+    },
+  },
+  !isE2E && { height: '100vh' },
+];
+
+const layoutHeaderContainerStyles = css({
+  width: '100%',
+  position: 'sticky',
   padding: '0 32px',
-  display: 'grid',
-  gridTemplateColumns: '100%',
-  alignContent: 'start',
+  backgroundColor: cssVar('highlightColor'),
+});
 
-  [mobileQuery]: {
+const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
+  {
+    borderRadius: isEmbed ? 0 : 16,
+    backgroundColor: cssVar('backgroundColor'),
+  },
+  !isE2E && { height: 'calc(100vh - 75px)' },
+];
+
+const layoutNotebookScrollerStyles = css(
+  {
+    overflowX: 'hidden',
+    width: '100%',
+    paddingBottom: '200px',
+    paddingTop: 64,
+  },
+  !isE2E && { height: '100%' },
+  deciOverflowYStyles
+);
+
+const layoutArticleWrapperStyles = css({
+  margin: '0 24px',
+  width: '100%',
+  [smallScreenQuery]: {
+    backgroundColor: cssVar('backgroundColor'),
+    margin: 0,
     padding: '0 24px',
+    borderRadius: 16,
   },
 });
 
-const notebookStyles = (isEmbed: boolean) => ({
-  order: 2,
-
-  paddingTop: '72px',
-  paddingBottom: isEmbed ? '0px' : '200px',
-
-  display: 'grid',
-  gridTemplateColumns: `minmax(100%, ${editorLayout.wideBlockWidth}px)`,
-  justifyContent: 'center',
-  [smallScreenQuery]: {
-    paddingTop: '24px',
+const layoutAsideStyles = css(
+  {
+    display: 'flex',
+    justifyContent: 'flex-end',
+    overflowY: 'auto',
+    minWidth: 0,
+    transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-});
-
-const headerStyles = css({
-  zIndex: 2,
-  [smallScreenQuery]: {
-    margin: '0 -4px',
-  },
-});
+  layoutNotebookFixedHeightContainerStyles,
+  isE2E && { height: 'unset' },
+  { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
+);
 
 interface NotebookPageProps {
-  readonly topbar?: ReactNode;
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
+  readonly topbar?: ReactNode;
+  readonly sidebar?: ReactNode;
+  readonly sidebarOpen: boolean;
 }
 
 export const NotebookPage: React.FC<NotebookPageProps> = ({
   topbar,
   notebookIcon,
   notebook,
+  sidebar,
+  sidebarOpen,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
 
@@ -60,6 +119,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         const targetElement = document.querySelector(hash);
         if (targetElement) {
           targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          window.history.pushState(null, '', ' ');
         }
       }
     };
@@ -72,12 +132,45 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   return (
-    <article css={styles}>
-      <main css={notebookStyles(isEmbed)} ref={scrollToRef}>
-        {!isEmbed && notebookIcon}
-        {notebook}
+    <div css={layoutAppContainerStyles}>
+      <main
+        css={layoutEditorAndSidebarContainerStyles(isEmbed)}
+        ref={scrollToRef}
+      >
+        <div css={layoutArticleWrapperStyles}>
+          <article css={layoutNotebookFixedHeightContainerStyles(isEmbed)}>
+            <div css={layoutNotebookScrollerStyles}>
+              {!isEmbed && notebookIcon}
+              {notebook}
+            </div>
+          </article>
+        </div>
+
+        {sidebar && (
+          <aside
+            css={[
+              layoutAsideStyles,
+              sidebarOpen && {
+                minWidth: 300,
+              },
+              {
+                [smallScreenQuery]: {
+                  display: 'none',
+                },
+                [tabletScreenQuery]: {
+                  position: 'fixed',
+                  border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
+                  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
+                  zIndex: 9,
+                },
+              },
+            ]}
+          >
+            {sidebar}
+          </aside>
+        )}
       </main>
-      {topbar && <header css={headerStyles}>{topbar}</header>}
-    </article>
+      {topbar && <header css={layoutHeaderContainerStyles}>{topbar}</header>}
+    </div>
   );
 };
