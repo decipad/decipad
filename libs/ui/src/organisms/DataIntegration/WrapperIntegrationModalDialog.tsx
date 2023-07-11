@@ -117,6 +117,7 @@ export const WrapperIntegrationModalDialog: FC<
     removeFocusFromAllBecauseSlate();
   };
 
+  const [runButtonDisabled, setRunButtonDisabled] = useState(false);
   const [, updateQueryExecCount] = useUpdatePadQueryCountMutation();
 
   const updateQueryExecutionCount = useCallback(async () => {
@@ -136,6 +137,7 @@ export const WrapperIntegrationModalDialog: FC<
   }
 
   const execSource = async () => {
+    setRunButtonDisabled(true);
     const result = await updateQueryExecutionCount();
 
     const nrOfExecutions = result.data?.updatePadQueryCount;
@@ -146,6 +148,7 @@ export const WrapperIntegrationModalDialog: FC<
 
     if (nrOfExecutions) {
       onExecute({ status: 'run' });
+      setRunButtonDisabled(false);
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
       analytics?.track('query limit exceeded', {
@@ -155,6 +158,7 @@ export const WrapperIntegrationModalDialog: FC<
         url: global.location.pathname,
       });
     } else {
+      setRunButtonDisabled(false);
       analytics?.track('error', {
         type: result?.error?.cause,
         name: result?.error?.name,
@@ -311,6 +315,7 @@ export const WrapperIntegrationModalDialog: FC<
                 iconPosition="left"
                 color="brand"
                 onClick={execSource}
+                disabled={runButtonDisabled}
               >
                 <Play />
               </TextAndIconButton>
