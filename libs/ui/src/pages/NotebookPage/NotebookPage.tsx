@@ -87,7 +87,7 @@ const layoutAsideStyles = css(
     minWidth: 0,
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-  layoutNotebookFixedHeightContainerStyles(true),
+  layoutNotebookFixedHeightContainerStyles(false),
   isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
