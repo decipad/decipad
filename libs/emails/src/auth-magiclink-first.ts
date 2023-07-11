@@ -1,7 +1,7 @@
 import { EmailGenerator } from './types';
 
 const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
-  subject: `Verify your Email`,
+  subject: `Decipad - Verify your email`,
   body: `<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN" "http://www.w3.org/TR/REC-html40/loose.dtd">
   <html>
     <head>
@@ -776,7 +776,7 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                                   padding: 0px;
                                                   border-style: none;
                                                 "
-                                                >Verify Email Address</a
+                                                >Log in to Decipad</a
                                               >
                                             </td>
                                           </tr>
@@ -784,10 +784,19 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                       </table>
   
                                       <p>
-                                        If you have any questions, feel free to
-                                        reply to this email. We're here to help.
+                                        Alternatively, you can use this link:
+                                        <a
+                                          href="${url}"
+                                          target="_blank"
+                                          class="content-link"
+                                          >${url}
+                                        </a>
                                       </p>
-                                      <p>The Decipad Team</p>
+  
+                                      <p>
+                                        If you didn't try to log in, you can
+                                        safely ignore this email.
+                                      </p>
   
                                       <!-- ### END CONTENT ### -->
   
@@ -826,70 +835,6 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                         Interactive notebook that helps everyone
                                         tell stories using data.
                                       </p>
-                                      <table
-                                        cellpadding="0"
-                                        cellspacing="0"
-                                        border="0"
-                                        style="
-                                          margin-top: 24px;
-                                          margin-bottom: 24px;
-                                        "
-                                      >
-                                        <tr>
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://twitter.com/decipad"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >Twitter
-                                            </a>
-                                          </td>
-                                          <td style="width: 10px"></td>
-                                          <!-- Add spacing between buttons -->
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://www.linkedin.com/company/decipad/"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >LinkedIn
-                                            </a>
-                                          </td>
-                                          <td style="width: 10px"></td>
-                                          <!-- Add spacing between buttons -->
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://discord.gg/53zxVRTcPf"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >Discord
-                                            </a>
-                                          </td>
-                                        </tr>
-                                      </table>
                                     </td>
                                   </tr>
                                 </tbody>

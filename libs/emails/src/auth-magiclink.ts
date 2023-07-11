@@ -778,6 +778,16 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                       </table>
   
                                       <p>
+                                        Alternatively, you can use this link:
+                                        <div><a
+                                          href="${url}"
+                                          target="_blank"
+                                          class="content-link"
+                                          >${url}
+                                        </a>
+                                      </p>
+  
+                                      <p>
                                         If you didn't try to log in, you can
                                         safely ignore this email.
                                       </p>
@@ -819,70 +829,6 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                         Interactive notebook that helps everyone
                                         tell stories using data.
                                       </p>
-                                      <table
-                                        cellpadding="0"
-                                        cellspacing="0"
-                                        border="0"
-                                        style="
-                                          margin-top: 24px;
-                                          margin-bottom: 24px;
-                                        "
-                                      >
-                                        <tr>
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://twitter.com/decipad"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >Twitter
-                                            </a>
-                                          </td>
-                                          <td style="width: 10px"></td>
-                                          <!-- Add spacing between buttons -->
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://www.linkedin.com/company/decipad/"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >LinkedIn
-                                            </a>
-                                          </td>
-                                          <td style="width: 10px"></td>
-                                          <!-- Add spacing between buttons -->
-                                          <td style="border-radius: 8px">
-                                            <a
-                                              href="https://discord.gg/53zxVRTcPf"
-                                              style="
-                                                line-height: 16px;
-                                                font-size: 14px;
-                                                border: 1px solid #e5e9f0;
-                                                display: inline-block;
-                                                border-radius: 8px;
-                                                color: #4d5664;
-                                                text-decoration: none;
-                                                padding: 8px 16px;
-                                              "
-                                              >Discord
-                                            </a>
-                                          </td>
-                                        </tr>
-                                      </table>
                                     </td>
                                   </tr>
                                 </tbody>
@@ -905,7 +851,6 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                 </table>
               <![endif]-->
     </body>
-  </html>
-`,
+  </html>`,
 });
 export default authMagiclink;
