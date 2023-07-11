@@ -49,6 +49,8 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
           placeholder="Name of secret"
           value={name}
           onChange={setName}
+          pattern="^\S*$"
+          title="No whitespaces allowed"
         />
 
         <InputField
