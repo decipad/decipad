@@ -52,6 +52,8 @@ interface WrapperIntegrationModalDialogProps {
   readonly setOpen: (open: boolean) => void;
 
   readonly isEditing?: boolean;
+
+  readonly secretsMenu: ReactNode;
 }
 
 export const WrapperIntegrationModalDialog: FC<
@@ -68,6 +70,8 @@ export const WrapperIntegrationModalDialog: FC<
   isEditing = false,
   children,
   workspaceId,
+
+  secretsMenu,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview, stage, connectionType } = useConnectionStore();
@@ -180,76 +184,7 @@ export const WrapperIntegrationModalDialog: FC<
                   <Sparkles />
                 </TextAndIconButton>
               )}
-              {isFlagEnabled('SECRETS_IN_JS') && (
-                <div css={css({ display: 'inline-block', cursor: 'pointer' })}>
-                  <MenuList
-                    root
-                    dropdown
-                    open={secretsOpen}
-                    sideOffset={12}
-                    onChangeOpen={setSecretsOpen}
-                    trigger={
-                      <span css={categoryAndCaretStyles}>
-                        <span css={p13Medium}>
-                          {/* Without text the icon has no line height, and so floats
-                upwards, hence the non-breaking space */}
-                          {'\uFEFF'}
-                          Insert Secret
-                        </span>
-                        <span
-                          css={{
-                            width: 18,
-                            display: 'grid',
-                          }}
-                          data-testid="insert-secret-button"
-                        >
-                          <Caret variant="down" />
-                        </span>
-                      </span>
-                    }
-                  >
-                    {secrets.map((secretElem, i) => (
-                      <MenuItem
-                        key={`secret-${i}`}
-                        onSelect={() => {
-                          setOrAddSecret({ ...secretElem });
-                        }}
-                      >
-                        <span>{secretElem.name}</span>
-                      </MenuItem>
-                    ))}
-                    {secrets.length > 0 && (
-                      <div role="presentation" css={hrStyles}>
-                        <Divider />
-                      </div>
-                    )}
-
-                    <MenuItem
-                      icon={<ArrowDiagonalTopRight />}
-                      onSelect={() => {
-                        if (workspaceId) {
-                          // Important, as it release the click trap set by the modal.
-                          // Async navigation to allow for all changes to happen.
-                          setOpen(false);
-                          setTimeout(() => {
-                            navigate(
-                              workspaces({})
-                                .workspace({
-                                  workspaceId,
-                                })
-                                .connections({}).$,
-                              { replace: true }
-                            );
-                          }, 0);
-                        }
-                      }}
-                    >
-                      <span>Integration Secrets</span>
-                    </MenuItem>
-                  </MenuList>
-                </div>
-              )}
-
+              {secretsMenu}
               <TextAndIconButton
                 text="Run"
                 size="normal"
@@ -423,24 +358,3 @@ const allChildrenStyles = (tabStage: string) =>
     tabStage === 'connect' && firstChildrenStyle,
     tabStage === 'map' && mapChildrenStyles
   );
-
-const categoryAndCaretStyles = css([
-  hideOnPrint,
-  {
-    width: '100%',
-    borderRadius: '16px',
-    display: 'inline-flex',
-    justifyContent: 'space-between',
-    paddingLeft: '8px',
-  },
-]);
-
-const hrStyles = css({
-  padding: '4px 0px',
-  textOverflow: 'ellipsis',
-  transform: 'translateX(0px)',
-  width: '100%',
-  hr: {
-    boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
-  },
-});
