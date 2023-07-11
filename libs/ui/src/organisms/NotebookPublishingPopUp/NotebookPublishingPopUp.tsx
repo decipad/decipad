@@ -186,6 +186,9 @@ export const NotebookPublishingPopUp = ({
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
 
+  const [copiedPublicEmbedStatusVisible, setCopiedPublicEmbedStatusVisible] =
+    useState(false);
+
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
   const clientEvent = useContext(ClientEventsContext);
 
@@ -273,55 +276,106 @@ export const NotebookPublishingPopUp = ({
               disabled={isPublishing}
             />
           </div>
-          <p css={descriptionStyles}>
-            {isPublished ? 'Anyone with this link can view your notebook.' : ''}
-          </p>
+          {isPublished && (
+            <>
+              <p css={descriptionStyles}>
+                Anyone with this link can view your notebook.
+              </p>
+              <div css={groupStyles}>
+                <div css={clipboardWrapperStyles}>
+                  <Tooltip
+                    variant="small"
+                    open={copiedPublicStatusVisible}
+                    usePortal={false}
+                    trigger={
+                      <div>
+                        <CopyToClipboard
+                          text={link}
+                          onCopy={() => {
+                            setCopiedPublicStatusVisible(true);
+                            setTimeout(() => {
+                              setCopiedPublicStatusVisible(false);
+                              setShareMenuOpen(false);
+                            }, 1000);
+                            // Analytics
+                            clientEvent({
+                              type: 'action',
+                              action: 'notebook share link copied',
+                            });
+                          }}
+                        >
+                          <button
+                            css={copyButtonStyles}
+                            aria-roledescription="copy url to clipboard"
+                            data-testid="copy-published-link"
+                          >
+                            <span css={copyButtonIconStyles}>
+                              <Link />
+                            </span>{' '}
+                            Copy
+                          </button>
+                        </CopyToClipboard>
+                      </div>
+                    }
+                  >
+                    <p>Copied!</p>
+                  </Tooltip>
+                  <p css={padLinkTextStyles}>
+                    {link.replace(/https?:\/\//, '')}
+                  </p>
+                </div>
+              </div>
+              <p css={descriptionStyles}>
+                Anyone with this link can embed your notebook.
+              </p>
+              <div css={groupStyles}>
+                <div css={clipboardWrapperStyles}>
+                  <Tooltip
+                    variant="small"
+                    open={copiedPublicEmbedStatusVisible}
+                    usePortal={false}
+                    trigger={
+                      <div>
+                        <CopyToClipboard
+                          text={`${link}?embed=true`}
+                          onCopy={() => {
+                            setCopiedPublicEmbedStatusVisible(true);
+                            setTimeout(() => {
+                              setCopiedPublicEmbedStatusVisible(false);
+                              setShareMenuOpen(false);
+                            }, 1000);
+                            // Analytics
+                            clientEvent({
+                              type: 'action',
+                              action: 'notebook share link copied',
+                            });
+                          }}
+                        >
+                          <button
+                            css={copyButtonStyles}
+                            aria-roledescription="copy url to clipboard"
+                            data-testid="copy-published-link"
+                          >
+                            <span css={copyButtonIconStyles}>
+                              <Link />
+                            </span>{' '}
+                            Copy
+                          </button>
+                        </CopyToClipboard>
+                      </div>
+                    }
+                  >
+                    <p>Copied!</p>
+                  </Tooltip>
+                  <p css={padLinkTextStyles}>
+                    {link.replace(/https?:\/\//, '')}
+                  </p>
+                </div>
+              </div>
+            </>
+          )}
         </div>
 
-        {isPublished && (
-          <div css={groupStyles}>
-            <div css={clipboardWrapperStyles}>
-              <Tooltip
-                variant="small"
-                open={copiedPublicStatusVisible}
-                usePortal={false}
-                trigger={
-                  <div>
-                    <CopyToClipboard
-                      text={link}
-                      onCopy={() => {
-                        setCopiedPublicStatusVisible(true);
-                        setTimeout(() => {
-                          setCopiedPublicStatusVisible(false);
-                          setShareMenuOpen(false);
-                        }, 1000);
-                        // Analytics
-                        clientEvent({
-                          type: 'action',
-                          action: 'notebook share link copied',
-                        });
-                      }}
-                    >
-                      <button
-                        css={copyButtonStyles}
-                        aria-roledescription="copy url to clipboard"
-                        data-testid="copy-published-link"
-                      >
-                        <span css={copyButtonIconStyles}>
-                          <Link />
-                        </span>{' '}
-                        Copy
-                      </button>
-                    </CopyToClipboard>
-                  </div>
-                }
-              >
-                <p>Copied!</p>
-              </Tooltip>
-              <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
-            </div>
-          </div>
-        )}
         {hasUnpublishedChanges && (
           <div css={groupStyles}>
             {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
