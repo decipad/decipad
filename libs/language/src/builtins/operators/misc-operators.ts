@@ -107,34 +107,6 @@ export const miscOperators: Record<string, BuiltinSpec> = {
     syntax: 'stripunit(Number with unit)',
     formulaGroup: 'Units',
   },
-  prompt_ai: {
-    argCount: 1,
-    fnValues: async ([prompt]) => {
-      const string = (await prompt.getData())?.toString();
-      const res = await fetch('/api/ai/prompt-function', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ prompt: string }),
-      });
-      const json: { completion: string } = await res.json();
-      if (typeof json.completion !== 'string') {
-        throw new Error('something went wrong');
-      }
-      return new StringValue(json.completion);
-    },
-    noAutoconvert: true,
-    functor: async ([expression]) => {
-      return (await expression.isScalar('string')).mapType((s) => {
-        return t.string();
-      });
-    },
-    explanation: 'Removes the unit from an expression.',
-    example: 'promptai(5 minutes)',
-    syntax: 'promptai(String)',
-    formulaGroup: 'Units',
-  },
   getunit: {
     argCount: 1,
     fnValues: () => new NumberValue(1),
