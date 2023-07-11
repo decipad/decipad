@@ -24,8 +24,10 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
 
       if (isDisabled) return;
 
+      const secretName = name.replaceAll(' ', '_');
+
       setLoading(true);
-      onAdd({ name, secret })
+      onAdd({ name: secretName, secret })
         .then(() => {
           setName('');
           setSecret('');
@@ -49,8 +51,6 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
           placeholder="Name of secret"
           value={name}
           onChange={setName}
-          pattern="^\S*$"
-          title="No whitespaces allowed"
         />
 
         <InputField
