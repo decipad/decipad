@@ -7,13 +7,18 @@ import {
   ELEMENT_VARIABLE_DEF,
   TableHeaderCategory,
   TableHeaderElement,
+  MyNode,
 } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
-import { useCallback, useMemo } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { useResolved } from '@decipad/react-utils';
 import { findNode, setNodes } from '@udecode/plate';
 import { Path } from 'slate';
 import { nanoid } from 'nanoid';
+import {
+  UseElementObserverCallback,
+  useElementObserver,
+} from '@decipad/editor-components';
 
 interface UseDropDownConsumerProps {
   varName: string;
@@ -46,41 +51,50 @@ export const useDropdownConsumer = ({
     )
   );
 
-  const category = useMemo((): TableHeaderCategory | undefined => {
+  const categoryNodeType = useMemo((): MyElement | undefined => {
     if (!cellType || cellType.kind !== 'dropdown') return;
-
-    const nodeEntry = findNode(editor, { match: { id: cellType.id } });
+    const nodeEntry = findNode<MyElement>(editor, {
+      match: { id: cellType.id },
+    });
     if (!nodeEntry) return;
 
-    const [categoryDefining] = nodeEntry;
-    if (!('type' in categoryDefining)) {
-      throw new Error('Expected node with `type` field');
-    }
+    const [node] = nodeEntry;
+    return node;
+  }, [cellType, editor]);
 
-    const node = categoryDefining as MyElement;
+  const [category, setCategory] = useState<TableHeaderCategory | undefined>(
+    undefined
+  );
 
-    if (node.type === ELEMENT_TH) {
-      if (!node.definedCategory) return;
+  const categoryNodeObserver = useCallback<UseElementObserverCallback>(
+    (value) => {
+      if (!categoryNodeType) return;
+      if (
+        !(
+          categoryNodeType.type === ELEMENT_TH &&
+          categoryNodeType.definedCategory
+        )
+      )
+        return;
 
-      return {
-        type: node.definedCategory.type,
-        originId: node.id,
-        categoryItems: node.definedCategory.categoryItems.map((o) => ({
-          ...o,
-          focused: varName === getExprRef(o.id),
-        })),
-      };
-    }
+      if (value === 'on_mount') {
+        setCategory(categoryNodeType.definedCategory);
+      } else if (
+        value.element.type === ELEMENT_TH &&
+        value.element.definedCategory
+      ) {
+        setCategory(value.element.definedCategory);
+      }
+    },
+    [categoryNodeType]
+  );
 
-    if (node.type === ELEMENT_VARIABLE_DEF && node.variant === 'dropdown') {
-      return {
-        type: node.coerceToType?.kind === 'string' ? 'string' : 'number',
-        originId: node.id,
-        categoryItems: node.children[1].options,
-      };
-    }
-    return undefined;
-  }, [editor, cellType, varName]);
+  useElementObserver(
+    categoryNodeObserver,
+    editor,
+    categoryNodeType?.type,
+    categoryNodeType?.id
+  );
 
   const onAddOption = useCallback<UseDropDownConsumerResults['onAddOption']>(
     (optionValue) => {
