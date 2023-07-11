@@ -131,7 +131,7 @@ const padLinkTextStyles = css(
 interface NotebookSharingPopUpProps {
   hasPaywall?: boolean;
   allUsers?: NotebookAvatar[] | null;
-  allowInvitation?: boolean;
+  isAdmin?: boolean;
   notebook: {
     id: string;
     name: string;
@@ -179,7 +179,7 @@ export const NotebookPublishingPopUp = ({
   onPublish = noop,
   hasPaywall,
   allUsers,
-  allowInvitation = false, // means that the user is an admin
+  isAdmin = false,
   onUnpublish = noop,
   ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
@@ -222,12 +222,12 @@ export const NotebookPublishingPopUp = ({
             notebook={notebook}
             hasPaywall={hasPaywall}
             usersWithAccess={allUsers}
-            isAdmin={allowInvitation}
+            isAdmin={isAdmin}
             {...sharingProps}
           />
         </div>
 
-        {allowInvitation && (
+        {isAdmin && (
           <>
             <HorizontalDivider />
             <div css={groupStyles}>
@@ -326,7 +326,7 @@ export const NotebookPublishingPopUp = ({
             </div>
           </div>
         )}
-        {allowInvitation && hasUnpublishedChanges && (
+        {isAdmin && hasUnpublishedChanges && (
           <div css={groupStyles}>
             {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
               <p css={descriptionStyles} data-testid="version-date">

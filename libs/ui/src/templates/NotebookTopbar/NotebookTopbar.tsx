@@ -366,7 +366,7 @@ export const NotebookTopbar = ({
               {...sharingProps}
               hasPaywall={hasPaywall}
               allUsers={allUsers}
-              allowInvitation={isAdmin}
+              isAdmin={isAdmin}
               {...sharingProps}
             />
           ) : (
