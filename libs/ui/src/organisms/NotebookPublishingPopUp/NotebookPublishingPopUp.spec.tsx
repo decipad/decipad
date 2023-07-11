@@ -1,12 +1,15 @@
 import { noop } from '@decipad/utils';
 import { act, render } from '@testing-library/react';
-import { ComponentProps } from 'react';
 import fetch from 'jest-fetch-mock';
+import { ComponentProps } from 'react';
 import { NotebookPublishingPopUp } from './NotebookPublishingPopUp';
 
 describe('NotebookPublishingPopUp organism', () => {
   beforeAll(() => {
     fetch.enableMocks();
+    jest.mock('../NotebookInvitationPopUp/NotebookInvitationPopUp', () => ({
+      NotebookInvitationPopUp: () => null,
+    }));
   });
 
   afterAll(() => {
