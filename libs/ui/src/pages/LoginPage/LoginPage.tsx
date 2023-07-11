@@ -1,43 +1,14 @@
-/* eslint decipad/css-prop-named-variable: 0 */
+import { FC, useRef, useState } from 'react';
 import { css } from '@emotion/react';
-import { FC, useCallback, useRef, useState } from 'react';
 import { Button, InputField } from '../../atoms';
-import {
-  AuthContent,
-  SignUpConditionsContent,
-  SignUpContent,
-} from '../../molecules';
-import { cssVar } from '../../primitives';
+import { AuthContent, SignUpConditionsContent } from '../../molecules';
+import { LoginBox } from '../../organisms/LoginBox/LoginBox';
 
-const outerBorderStyles = css({
-  border: `1px solid ${cssVar('borderColor')}`,
-  boxShadow: `0px 2px 16px ${cssVar('highlightColor')}`,
-  borderRadius: '8px',
-});
+const formStyle = css({
+  justifySelf: 'stretch',
 
-const outerWrapperStyles = css({
   display: 'grid',
-  justifyItems: 'center',
-  alignContent: 'center',
-
-  padding: '16px',
-});
-
-const wrapperStyles = css({
-  display: 'flex',
-  flexDirection: 'column',
-  width: '100%',
-  maxWidth: '440px',
-
-  gridGap: '12px',
-
-  padding: '24px 12px',
-});
-
-const actionWrapperStyles = css({
-  marginTop: '10px',
-  display: 'grid',
-  width: '100%',
+  gridGap: '16px',
 });
 
 const LoginForm = ({ onSubmit }: LoginPageProps) => {
@@ -58,12 +29,7 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
     <>
       <form
         ref={formRef}
-        css={{
-          justifySelf: 'stretch',
-
-          display: 'grid',
-          gridGap: '12px',
-        }}
+        css={formStyle}
         onSubmit={async (event) => {
           event.preventDefault();
           setIsSubmitting(true);
@@ -76,14 +42,15 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
       >
         <InputField
           autoFocus
-          placeholder="Your Email"
+          small
+          placeholder="Enter your email"
           type="email"
           required
           value={email}
           onChange={onChangeEmail}
         />
-        <Button submit disabled={!formValid || isSubmitting}>
-          {isSubmitting ? 'Please wait...' : 'Submit'}
+        <Button submit type="primary" disabled={!formValid || isSubmitting}>
+          {isSubmitting ? 'Please wait...' : 'Continue with email'}
         </Button>
       </form>
       <SignUpConditionsContent />
@@ -96,32 +63,10 @@ export interface LoginPageProps {
 }
 
 export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
-  const [usingEmail, setUsingEmail] = useState(false);
-
-  const continueWithEmail = useCallback(() => setUsingEmail(true), []);
-
   return (
-    <div css={outerWrapperStyles}>
-      <div css={[wrapperStyles, outerBorderStyles]}>
-        <AuthContent
-          title={
-            usingEmail ? 'Continue with an email link' : 'Log in to Decipad'
-          }
-          description={
-            usingEmail
-              ? 'Enter your email and we will send you a link'
-              : 'A new way to make sense of numbers'
-          }
-        />
-        {usingEmail ? (
-          <LoginForm onSubmit={onSubmit} />
-        ) : (
-          <div css={actionWrapperStyles}>
-            <Button onClick={continueWithEmail}>Continue with email</Button>
-            <SignUpContent />
-          </div>
-        )}
-      </div>
-    </div>
+    <LoginBox>
+      <AuthContent title="Welcome to Decipad" />
+      <LoginForm onSubmit={onSubmit} />
+    </LoginBox>
   );
 };
