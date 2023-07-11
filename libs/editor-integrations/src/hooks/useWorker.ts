@@ -1,4 +1,5 @@
 import { useTEditorRef } from '@decipad/editor-types';
+import { BackendUrl } from '@decipad/utils';
 import { SafeJs } from '@decipad_org/safejs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
@@ -17,20 +18,13 @@ export function useWorker(
 
   const editor = useTEditorRef();
 
-  const workerOptions = useMemo(() => {
-    const baseUrl =
-      'window' in global && 'location' in window
-        ? window.location.origin
-        : process.env.DECI_APP_URL_BASE || 'http://localhost:3000';
-
-    return {
+  const workerOptions = useMemo(
+    () => ({
       ...initOptions,
-      fetchProxyUrl: new URL(
-        `/api/pads/${editor.id}/fetch`,
-        baseUrl
-      ).toString(),
-    };
-  }, [editor.id, initOptions]);
+      fetchProxyUrl: BackendUrl.fetchProxy(editor.id).toString(),
+    }),
+    [editor.id, initOptions]
+  );
 
   // Clean up the worker when component unmounts.
   useEffect(() => {
