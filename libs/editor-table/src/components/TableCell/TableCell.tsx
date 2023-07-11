@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { SerializedType } from '@decipad/computer';
 import {
   ELEMENT_TD,
@@ -9,19 +9,20 @@ import {
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
 import { CodeResult, FormulaTableData, TableData } from '@decipad/ui';
+import { dndStore } from '@udecode/plate-dnd';
 import { useColumnDropDirection } from '../../hooks';
 import { useTableCell } from '../../hooks/useTableCell';
 import { sanitizeColumnDropDirection } from '../../utils';
 import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
-import { dndStore } from '@udecode/plate-dnd';
 
 export const TableCell: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
-  const [tableDataElement, tableDataRef] = useState<HTMLTableCellElement | null>(null);
+  const [tableDataElement, tableDataRef] =
+    useState<HTMLTableCellElement | null>(null);
 
   if (
     !isElementOfType(element, ELEMENT_TH) &&
@@ -31,8 +32,6 @@ export const TableCell: PlateComponent = ({
       `TableCell is meant to render table cells, not ${element?.type}`
     );
   }
-
-  useEffect(() => console.log('re-render'));
 
   const {
     formulaResult,
@@ -86,10 +85,12 @@ export const TableCell: PlateComponent = ({
 
   return (
     <>
-      {isDragging && <TableCellDropColumnEffect
-        element={element}
-        dropTarget={tableDataElement}
-      />}
+      {isDragging && (
+        <TableCellDropColumnEffect
+          element={element}
+          dropTarget={tableDataElement}
+        />
+      )}
 
       <TableData
         ref={tableDataRef}
