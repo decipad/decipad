@@ -1,5 +1,5 @@
 import { MyPlatePlugin } from '@decipad/editor-types';
-import { hasNode } from '@udecode/plate';
+import { hasNode, isText, getNode } from '@udecode/plate';
 import { Point } from 'slate';
 
 export const createPreventInvalidSelectionPlugin = (): MyPlatePlugin => ({
@@ -7,8 +7,10 @@ export const createPreventInvalidSelectionPlugin = (): MyPlatePlugin => ({
   withOverrides: (editor) => {
     const { apply } = editor;
 
-    const hasPathPoint = (point?: Point): boolean =>
-      point ? hasNode(editor, point.path) : true;
+    const isValidPoint = (point?: Point): boolean =>
+      point
+        ? hasNode(editor, point.path) && isText(getNode(editor, point.path))
+        : true;
 
     // eslint-disable-next-line no-param-reassign
     editor.apply = (op) => {
@@ -17,7 +19,7 @@ export const createPreventInvalidSelectionPlugin = (): MyPlatePlugin => ({
         const paths = newSelection
           ? [newSelection.anchor, newSelection.focus]
           : [];
-        if (!paths.every(hasPathPoint)) {
+        if (!paths.every(isValidPoint)) {
           return;
         }
       }
