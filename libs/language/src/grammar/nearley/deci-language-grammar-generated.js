@@ -1752,12 +1752,12 @@ let ParserRules = [
   },
   {
     name: 'slashOp',
-    symbols: ['slashOp', '_', 'slashOperator', '_', 'notFracImpMulOp'],
+    symbols: ['number', '_', 'slashOperator', '_', 'noNumPrimary'],
     postprocess: basicBinop,
   },
   {
     name: 'slashOp',
-    symbols: ['number', '_', 'slashOperator', '_', 'noNumPrimary'],
+    symbols: ['slashOp', '_', 'slashOperator', '_', 'notFracImpMulOp'],
     postprocess: basicBinop,
   },
   { name: 'notFracImpMulOp', symbols: ['ofExp'], postprocess: id },
@@ -1799,7 +1799,7 @@ let ParserRules = [
       return makeNumber(d, n);
     },
   },
-  { name: 'notNumImpMulOp', symbols: ['noNumOfExp'], postprocess: id },
+  { name: 'notNumImpMulOp', symbols: ['notNumOfExp'], postprocess: id },
   {
     name: 'notNumImpMulOp',
     symbols: ['number', 'ref'],
@@ -1834,10 +1834,10 @@ let ParserRules = [
       );
     },
   },
-  { name: 'noNumOfExp', symbols: ['noNumPowOp'], postprocess: id },
+  { name: 'notNumOfExp', symbols: ['notNumPowOp'], postprocess: id },
   {
-    name: 'noNumOfExp',
-    symbols: ['noNumOfExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
+    name: 'notNumOfExp',
+    symbols: ['notNumOfExp', '_', { literal: 'of' }, '_', 'genericIdentifier'],
     postprocess: (d) => {
       return addArrayLoc(
         {
@@ -1854,14 +1854,14 @@ let ParserRules = [
     symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
     postprocess: powHandler,
   },
-  { name: 'noNumPowOp', symbols: ['noNumPrimary'], postprocess: id },
+  { name: 'notNumPowOp', symbols: ['noNumPrimary'], postprocess: id },
   {
-    name: 'noNumPowOp',
+    name: 'notNumPowOp',
     symbols: ['primary', '_', 'powOperator', '_', 'powOp'],
     postprocess: powHandler,
   },
   {
-    name: 'noNumPowOp',
+    name: 'notNumPowOp',
     symbols: ['noNumPrimary', '_', 'powOperator', '_', 'powOp'],
     postprocess: powHandler,
   },

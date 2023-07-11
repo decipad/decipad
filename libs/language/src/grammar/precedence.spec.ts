@@ -51,7 +51,7 @@ const prettyParse = (s: string) => {
   return prettyPrintAST(parseBlockOrThrow(s));
 };
 
-describe.only('operator/implicit mul precedence', () => {
+describe('operator/implicit mul precedence', () => {
   it("should parse '1 * 2' correctly", () => {
     expect(prettyParse('1 * 2')).toMatchInlineSnapshot(`
           "(block
@@ -101,21 +101,21 @@ describe.only('operator/implicit mul precedence', () => {
       `);
   });
 
-  it("it should parse '2 * 3 / 5' correctly", () => {
+  it("should parse '2 * 3 / 5' correctly", () => {
     expect(prettyParse('2 * 3 / 5')).toMatchInlineSnapshot(`
       "(block
         (/ (* 2 3) 5))"
     `);
   });
 
-  it("it should parse '2 * 3 / 5 / 4' correctly", () => {
+  it("should parse '2 * 3 / 5 / 4' correctly", () => {
     expect(prettyParse('2 * 3 / 5 / 4')).toMatchInlineSnapshot(`
       "(block
         (/ (/ (* 2 3) 5) 4))"
     `);
   });
 
-  it("it should parse '2 * 3 / 5 / 4 /3' correctly", () => {
+  it("should parse '2 * 3 / 5 / 4 /3' correctly", () => {
     expect(prettyParse('2 * 3 / 5 / 4 / 3')).toMatchInlineSnapshot(`
       "(block
         (/ (/ (/ (* 2 3) 5) 4) 3))"
