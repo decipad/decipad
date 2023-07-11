@@ -20,7 +20,12 @@ const evaluateInJs = (code: string) => globalThis.eval(code);
 
 it('correctly precedes', async () => {
   for (const [first, second] of combinations(binops)) {
-    await check(`2 ${first} 3 ${second} 5`);
+    try {
+      await check(`2 ${first} 3 ${second} 5`);
+    } catch (e) {
+      console.log(`parsing '2 ${first} 3 ${second} 5' failed`);
+      throw e;
+    }
   }
 });
 
@@ -99,6 +104,27 @@ describe('operator/implicit mul precedence', () => {
           "(block
             (/ (ref kg) 2))"
       `);
+  });
+
+  it("should parse '2 / 3 * 5' correctly", () => {
+    expect(prettyParse('2 / 3 * 5')).toMatchInlineSnapshot(`
+      "(block
+        (* 0.(6) 5))"
+    `);
+  });
+
+  it("should parse '2 / 3kg * 5' correctly", () => {
+    expect(prettyParse('2 / 3kg * 5')).toMatchInlineSnapshot(`
+      "(block
+        (* (implicit* 0.(6) (ref kg)) 5))"
+    `);
+  });
+
+  it("should parse '2 / 3 ** 5' correctly", () => {
+    expect(prettyParse('2 / 3 ** 5')).toMatchInlineSnapshot(`
+      "(block
+        (/ 2 (** 3 5)))"
+    `);
   });
 
   it("should parse '2 * 3 / 5' correctly", () => {
@@ -256,7 +282,6 @@ async function check(sourceCode: string) {
   } catch (e) {
     throw new Error(`${codeMsg()}\ncrashed with:\n${String(e)}`);
   }
-
   langResult = Math.round(langResult * 10) / 10;
   jsResult = Math.round(jsResult * 10) / 10;
 

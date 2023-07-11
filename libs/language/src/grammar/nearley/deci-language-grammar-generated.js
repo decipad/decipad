@@ -1727,6 +1727,17 @@ let ParserRules = [
   {
     name: 'noSlashMulOp',
     symbols: [
+      'fraction',
+      '_',
+      'nonSlashDivMulOperator',
+      '_',
+      'notFracImpMulOp',
+    ],
+    postprocess: basicBinop,
+  },
+  {
+    name: 'noSlashMulOp',
+    symbols: [
       'notFracImpMulOp',
       '_',
       'nonSlashDivMulOperator',
@@ -1752,7 +1763,7 @@ let ParserRules = [
   },
   {
     name: 'slashOp',
-    symbols: ['number', '_', 'slashOperator', '_', 'noNumPrimary'],
+    symbols: ['number', '_', 'slashOperator', '_', 'notNumPowOp'],
     postprocess: basicBinop,
   },
   {

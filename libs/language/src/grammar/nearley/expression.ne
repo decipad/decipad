@@ -180,6 +180,7 @@ divMulOp        -> slashOp                           {% id %}
 divMulOp        -> noSlashMulOp                      {% id %}
 
 # division/multiplication operations that don't use "/" at the start
+noSlashMulOp    -> fraction _ nonSlashDivMulOperator _ notFracImpMulOp {% basicBinop %}
 noSlashMulOp    -> notFracImpMulOp _ nonSlashDivMulOperator _ notFracImpMulOp {% basicBinop %}
 noSlashMulOp    -> slashOp _ nonSlashDivMulOperator _ notFracImpMulOp         {% basicBinop %}
 noSlashMulOp    -> noSlashMulOp _ divMulOperator _ notFracImpMulOp            {% basicBinop %}
@@ -187,7 +188,7 @@ noSlashMulOp    -> noSlashMulOp _ divMulOperator _ notFracImpMulOp            {%
 # We can allow `notNum (/ notNum)+`, `num / notNum` here, but must be careful to avoid 
 # `num / num` as that is handled as a fraction.
 slashOp            -> notNumImpMulOp _ slashOperator _ notFracImpMulOp    {% basicBinop %}
-slashOp            -> number _ slashOperator _ noNumPrimary               {% basicBinop %}
+slashOp            -> number _ slashOperator _ notNumPowOp                {% basicBinop %}
 slashOp            -> slashOp _ slashOperator _ notFracImpMulOp           {% basicBinop %}
 
 # We use this in place of mulOp where using ordinary mulOp could cause ambiguity e.g. in kg/2/3
