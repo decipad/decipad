@@ -54,7 +54,7 @@ const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
     borderRadius: isEmbed ? 0 : 16,
     backgroundColor: cssVar('backgroundColor'),
   },
-  !isE2E && { height: 'calc(100vh - 75px)' },
+  !isE2E && { height: isEmbed ? '100vh' : 'calc(100vh - 75px)' },
 ];
 
 const layoutNotebookScrollerStyles = css(
@@ -68,8 +68,8 @@ const layoutNotebookScrollerStyles = css(
   deciOverflowYStyles
 );
 
-const layoutArticleWrapperStyles = css({
-  margin: '0 24px',
+const layoutArticleWrapperStyles = (isEmbed: boolean) => ({
+  margin: isEmbed ? '0' : '0 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundColor'),
@@ -87,7 +87,7 @@ const layoutAsideStyles = css(
     minWidth: 0,
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-  layoutNotebookFixedHeightContainerStyles,
+  layoutNotebookFixedHeightContainerStyles(true),
   isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
@@ -137,7 +137,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         css={layoutEditorAndSidebarContainerStyles(isEmbed)}
         ref={scrollToRef}
       >
-        <div css={layoutArticleWrapperStyles}>
+        <div css={layoutArticleWrapperStyles(isEmbed)}>
           <article css={layoutNotebookFixedHeightContainerStyles(isEmbed)}>
             <div css={layoutNotebookScrollerStyles}>
               {!isEmbed && notebookIcon}
