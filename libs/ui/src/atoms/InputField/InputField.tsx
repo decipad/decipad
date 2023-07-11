@@ -1,9 +1,9 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { FC, ReactNode, useState } from 'react';
 import { nanoid } from 'nanoid';
-import { cssVar, p14Regular, setCssVar, p13Medium } from '../../primitives';
+import { FC, ReactNode, useState } from 'react';
+import { cssVar, p13Medium, p14Regular, setCssVar } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
@@ -50,6 +50,11 @@ const errorStyles = css([
   { gridArea: 'error', color: cssVar('errorColor') },
 ]);
 
+const disabledStyles = css({
+  backgroundColor: cssVar('tintedBackgroundColor'),
+  cursor: 'not-allowed',
+});
+
 type FieldType =
   | 'text'
   | 'search'
@@ -69,6 +74,8 @@ export type InputFieldProps = {
   readonly label?: string;
   readonly placeholder?: string;
   readonly name?: string;
+  readonly pattern?: string;
+  readonly title?: string;
 
   readonly value: string;
   readonly error?: string;
@@ -89,6 +96,8 @@ export const InputField = ({
   label,
   placeholder,
   name,
+  pattern,
+  title,
 
   value,
   error,
@@ -120,12 +129,15 @@ export const InputField = ({
               borderRadius: '6px',
             }
           : { width: '100%', padding: 0 },
+        disabled && disabledStyles,
       ]}
       type={type}
       required={required}
       placeholder={placeholder}
       name={name}
       value={value}
+      pattern={pattern}
+      title={title}
       tabIndex={tabIndex}
       onChange={(event) => onChange(event.currentTarget.value)}
       onKeyDown={(event) => {
@@ -137,7 +149,7 @@ export const InputField = ({
   );
 
   return (
-    <div css={containerStyles}>
+    <div className="input-field-container" css={containerStyles}>
       {labelEl}
       {errorEl}
       {inputEl}
