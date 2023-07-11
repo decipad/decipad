@@ -7,7 +7,7 @@ import { editorStatsStore } from '@decipad/react-contexts';
 import { affectedPaths } from './affectedPaths';
 import { allBlockIds } from './allBlockIds';
 
-const DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS = 500;
+const DEBFAULT_DEBOUNCE_UPDATE_COMPUTER_MS = Infinity;
 
 export interface WithUpdateComputerOverrideOptions {
   debounceEditorChangesMs?: number;
