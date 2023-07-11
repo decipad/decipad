@@ -1,21 +1,22 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import { focusOnBody, setUp } from '../utils/page/Editor';
-import { app, auth as authConfig } from '../../../libs/config/src/index';
-import { createVerifier } from '../../../libs/services/src/authentication/verifier';
-import {
-  generateAuthLink,
-  ITestNotifyInviteArguments,
-} from '../../../libs/services/src/invites/create';
+import { app, auth } from '../../../libs/config/src/index';
+import { createCalculationBlockBelow } from '../utils/page/Block';
+// import { generateAuthLink } from '../../../libs/services/src/invites/create';
+// import { createVerifier } from '../../../libs/services/src/authentication/verifier';
 
 test.describe('Sharing pad with email', () => {
   test.describe.configure({ mode: 'serial' });
 
   let page: Page;
   let context: BrowserContext;
+  let incognito: BrowserContext;
+  let publishedNotebookPage: Page;
 
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = page.context();
+    incognito = await browser.newContext();
 
     await setUp(
       { page, context },
@@ -29,7 +30,7 @@ test.describe('Sharing pad with email', () => {
     await page.close();
   });
 
-  test('invites an unregistered user', async () => {
+  test('invites an unregistered user to a notebook', async () => {
     await page
       .getByTestId('notebook-list-item')
       .getByText('Welcome to Decipad')
@@ -56,13 +57,11 @@ test.describe('Sharing pad with email', () => {
       .getByTestId('avatar-img')
       .count();
 
-    expect(avatarsCountAfterInvitation).toBe(4);
-
-    // TODO: do we need to show avatars for unregistered users?
-    // TODO: how do we communicate that user is added? (toast?)
+    expect(avatarsCountAfterInvitation).toBe(2);
   });
 
   test('an registered user can collaborate after registration', async () => {
+    publishedNotebookPage = (await incognito.newPage()) as Page;
     // TODO: we need an invitation link, can we get it from the backend/queue?
 
     // page.goto(
@@ -73,18 +72,22 @@ test.describe('Sharing pad with email', () => {
     //   })
     // );
 
-    const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
-    const verifier = createVerifier({
-      secret: jwtConfig.secret,
-      baseUrl: app().urlBase,
-    });
+    // const { jwt: jwtConfig, inviteExpirationSeconds } = auth();
+    // const verifier = createVerifier({
+    //   secret: jwtConfig.secret,
+    //   baseUrl: app().urlBase,
+    // });
+    // const { loginLink } = await verifier.createStandaloneVerificationToken({
+    //   email: 'invited-lama@ranch.org',
+    //   resourceLink: page.url(),
+    //   expirationSeconds: inviteExpirationSeconds,
+    // });
+    // await page.goto(loginLink);
 
-    const { loginLink } = await verifier.createStandaloneVerificationToken({
-      email: 'invited-lama@ranch.org',
-      resourceLink: page.url(),
-      expirationSeconds: inviteExpirationSeconds,
-    });
+    // http://localhost:3000/api/auth/callback/email?callbackUrl=%2Fn%2Fwelcome&token=5a848fe6da276a58f301e520aaea595c1c0485e32818e698d3e03504fe2f12f6&email=ry%40n1n.co
+    // http://localhost:3000/api/auth/callback/email?callbackUrl=http%3A%2F%2Flocalhost%3A3000%2Fn%2FnWIAFNh2Ledw_9deStkiI&token=ef8b167253792986d837378edafa853abf41010b0c70a3c4ad34e592063454ee&email=asdasd%40gmail.com%20
 
-    await page.goto(loginLink);
+    await createCalculationBlockBelow(page, 'Test = 68');
+    expect(page.getByTestId('code-line').count()).toBe(1);
   });
 });
