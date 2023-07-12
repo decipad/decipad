@@ -54,7 +54,7 @@ const Topbar: FC<TopbarProps> = ({
   if (!notebook) {
     return null;
   }
-  console.log(usersFromTeam);
+
   return (
     <NotebookTopbar
       sidebarOpen={sidebarOpen}
