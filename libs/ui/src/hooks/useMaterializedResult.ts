@@ -6,6 +6,11 @@ export const useMaterializedResult = <TResult extends Result.OneResult>(
   result: TResult | null
 ): TResult | undefined => {
   return useResolved(
-    useMemo(() => (result ? materializeOneResult(result) : undefined), [result])
+    useMemo(
+      // result `false` is ok, we support booleans in our language
+      // this is for typecheck
+      () => (result != null ? materializeOneResult(result) : undefined),
+      [result]
+    )
   ) as TResult | undefined;
 };

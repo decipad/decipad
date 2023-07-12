@@ -23,9 +23,9 @@ import {
   PendingResult,
 } from '../../atoms';
 import TextResult from '../../atoms/TextResult/TextResult';
+import { useMaterializedResult } from '../../hooks';
 import { BlockCodeError, InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
-import { useMaterializedResult } from '../../hooks';
 
 // Simple result components
 
@@ -147,6 +147,7 @@ export function CodeResult<T extends SerializedTypeKind>(
   const value = useMaterializedResult(props.value) as
     | CodeResultProps<T>['value']
     | undefined;
+  console.log('a', value, props.value);
   const { type, variant = 'block', element, tooltip, isLiveResult } = props;
   const ResultComponent =
     value != null &&
