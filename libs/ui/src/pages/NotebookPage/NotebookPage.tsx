@@ -25,13 +25,13 @@ const layoutAppContainerStyles = css(
   !isE2E && { height: '100vh' }
 );
 
-const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
+const layoutEditorAndSidebarContainerStyles = css([
   {
     order: 2,
 
     width: '100%',
     display: 'flex',
-    justifyContent: isEmbed ? 'flex-start' : 'flex-end',
+    justifyContent: 'flex-end',
     backgroundColor: cssVar('highlightColor'),
 
     [smallScreenQuery]: {
@@ -40,7 +40,7 @@ const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
     },
   },
   !isE2E && { height: '100vh' },
-];
+]);
 
 const layoutHeaderContainerStyles = css({
   width: '100%',
@@ -49,13 +49,13 @@ const layoutHeaderContainerStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
+const layoutNotebookFixedHeightContainerStyles = css([
   {
-    borderRadius: isEmbed ? 0 : 16,
+    borderRadius: 16,
     backgroundColor: cssVar('backgroundColor'),
   },
-  !isE2E && { height: isEmbed ? '100vh' : 'calc(100vh - 75px)' },
-];
+  !isE2E && { height: 'calc(100vh - 75px)' },
+]);
 
 const layoutNotebookScrollerStyles = css(
   {
@@ -68,8 +68,8 @@ const layoutNotebookScrollerStyles = css(
   deciOverflowYStyles
 );
 
-const layoutArticleWrapperStyles = (isEmbed: boolean) => ({
-  margin: isEmbed ? '0' : '0 24px',
+const layoutArticleWrapperStyles = css({
+  margin: '0 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundColor'),
@@ -87,16 +87,16 @@ const layoutAsideStyles = css(
     minWidth: 0,
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-  layoutNotebookFixedHeightContainerStyles(false),
+  layoutNotebookFixedHeightContainerStyles,
   isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
 
-const footerLinkStyles = () =>
-  css({
-    fontWeight: 'bold',
-    textDecoration: 'underline',
-  });
+// const footerLinkStyles = () =>
+//   css({
+//     fontWeight: 'bold',
+//     textDecoration: 'underline',
+//   });
 
 interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
@@ -137,20 +137,17 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
     };
   }, []);
 
-  const url = window.location.href.split(/[?#]/)[0];
+  // const url = window.location.href.split(/[?#]/)[0];
 
   return (
     <div css={layoutAppContainerStyles}>
-      <main
-        css={layoutEditorAndSidebarContainerStyles(isEmbed)}
-        ref={scrollToRef}
-      >
-        <div css={layoutArticleWrapperStyles(isEmbed)}>
-          <article css={layoutNotebookFixedHeightContainerStyles(isEmbed)}>
+      <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
+        <div css={layoutArticleWrapperStyles}>
+          <article css={layoutNotebookFixedHeightContainerStyles}>
             <div css={layoutNotebookScrollerStyles}>
               {!isEmbed && notebookIcon}
               {notebook}
-              {isEmbed && (
+              {/* {isEmbed && (
                 <div
                   css={css({
                     position: 'fixed',
@@ -200,7 +197,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                     See Notebook
                   </a>
                 </div>
-              )}
+              )} */}
             </div>
           </article>
         </div>
