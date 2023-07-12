@@ -30,8 +30,11 @@ export const createPreventInvalidSelectionPlugin = (): MyPlatePlugin => ({
       };
     };
 
-    const tryApply = (op: TOperation): void => {
+    const tryApply = (op: TOperation, attempts = 0): void => {
       if (op.type === 'set_selection') {
+        if (attempts > 1) {
+          return;
+        }
         const newSelection = op.newProperties;
         const points = newSelection
           ? [newSelection.anchor, newSelection.focus]
@@ -39,14 +42,17 @@ export const createPreventInvalidSelectionPlugin = (): MyPlatePlugin => ({
         if (!points.every(isValidPoint)) {
           const newPoints = (points as Point[]).map(fixPoint);
           if (newPoints.every(Boolean)) {
-            return tryApply({
-              ...op,
-              newProperties: {
-                ...op.newProperties,
-                anchor: (newPoints as [Point, Point])[0],
-                focus: (newPoints as [Point, Point])[1],
+            return tryApply(
+              {
+                ...op,
+                newProperties: {
+                  ...op.newProperties,
+                  anchor: (newPoints as [Point, Point])[0],
+                  focus: (newPoints as [Point, Point])[1],
+                },
               },
-            });
+              attempts + 1
+            );
           }
           console.warn('prevented set_selection', op);
           return;
