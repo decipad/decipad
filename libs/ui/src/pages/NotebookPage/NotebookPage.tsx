@@ -3,9 +3,9 @@ import { css } from '@emotion/react';
 import { ReactNode, useEffect, useRef } from 'react';
 import {
   cssVar,
-  mediumShadow,
   shortAnimationDuration,
   smallScreenQuery,
+  smallShadow,
   tabletScreenQuery,
 } from '../../primitives';
 import { deciOverflowYStyles } from '../../styles/scrollbars';
@@ -49,6 +49,7 @@ const layoutHeaderContainerStyles = css({
 
 const layoutNotebookFixedHeightContainerStyles = css(
   {
+    boxShadow: `0px 0px 12px 0px ${smallShadow.rgba}`,
     borderRadius: 16,
     backgroundColor: cssVar('backgroundColor'),
   },
@@ -152,7 +153,6 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                 [tabletScreenQuery]: {
                   position: 'fixed',
                   border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
-                  boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
                   zIndex: 9,
                 },
               },

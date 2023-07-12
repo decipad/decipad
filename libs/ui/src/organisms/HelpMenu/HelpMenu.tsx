@@ -1,5 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css, keyframes } from '@emotion/react';
 import { ComponentProps, useCallback, useContext, useState } from 'react';
 import { useIntercom } from 'react-use-intercom';
@@ -13,7 +14,9 @@ import {
 } from '../../icons';
 import { HelpButton, MenuList } from '../../molecules';
 import {
+  boldOpacity,
   offBlack,
+  offWhite,
   p12Regular,
   p14Medium,
   setCssVar,
@@ -39,9 +42,12 @@ const menuItemSmallTextStyles = css(
 
 const helpMenuStyles = css({
   position: 'fixed',
-  bottom: '16px',
+  bottom: '11px',
   right: '16px',
   zIndex: 666,
+  padding: '4px',
+  height: '42px',
+  borderRadius: '8px',
 });
 
 const pulse = keyframes`
@@ -187,6 +193,7 @@ export const HelpMenu = ({
     show();
     showNewMessage();
   }, [show, showNewMessage]);
+  const [darkTheme] = useThemeFromStore();
 
   return (
     <MenuList
@@ -203,7 +210,14 @@ export const HelpMenu = ({
         setOpen(!open);
       }}
       trigger={
-        <div css={[helpMenuStyles, hideOnPrint]}>
+        <div
+          css={css(helpMenuStyles, hideOnPrint, {
+            backgroundColor: transparency(
+              darkTheme ? offBlack : offWhite,
+              boldOpacity
+            ).rgba,
+          })}
+        >
           <HelpButton />
         </div>
       }

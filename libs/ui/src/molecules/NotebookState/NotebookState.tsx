@@ -1,16 +1,21 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { isFlagEnabled } from '@decipad/feature-flags';
+import { useThemeFromStore } from '@decipad/react-contexts';
 import { css } from '@emotion/react';
 import { FC, useCallback, useState } from 'react';
 import { Tooltip } from '../../atoms';
 import { CircularArrow, CurvedArrow } from '../../icons';
 import {
+  boldOpacity,
   cssVar,
   grey500,
+  offBlack,
+  offWhite,
   p13Bold,
   red100,
   red200,
   red500,
+  transparency,
 } from '../../primitives';
 import { hideOnPrint } from '../../styles/editor-layout';
 
@@ -215,6 +220,7 @@ export const NotebookState: FC<NotebookStateProps> = ({
   }, []);
 
   const [showClearAllDirection, setShowClearAllDirection] = useState(true);
+  const [darkTheme] = useThemeFromStore();
 
   return (
     <div
@@ -222,9 +228,15 @@ export const NotebookState: FC<NotebookStateProps> = ({
         wrapperStyles,
         hideOnPrint,
         {
-          right: !authed ? '14px' : '80px',
+          right: !authed ? '14px' : '90px',
         },
         !canUndo && readOnly && { display: 'none' },
+        {
+          backgroundColor: transparency(
+            darkTheme ? offBlack : offWhite,
+            boldOpacity
+          ).rgba,
+        },
       ]}
     >
       {!readOnly &&
