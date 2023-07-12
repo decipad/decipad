@@ -583,7 +583,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             }
           />
           <Route
-            path={currentWorkspaceRoute.connections.template}
+            path={`${currentWorkspaceRoute.connections.template}/*`}
             element={
               <LazyRoute>
                 <EditDataConnectionsModal

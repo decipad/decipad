@@ -1,10 +1,12 @@
 import { ComponentProps } from 'react';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
-import { ClosableModal, WorkspaceSecrets } from '../../organisms';
+import { css } from '@emotion/react';
+import { workspaces } from '@decipad/routing';
+import { ClosableModal } from '../../organisms';
 import { ClosableModalHeader } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { TextAndIconButton } from '../../atoms';
-import { css } from '@emotion/react';
 
 type EditDataConnectionsModalProps = {
   readonly closeHref: string;
@@ -19,6 +21,15 @@ export const EditDataConnectionsModal: React.FC<
 
   ...modalProps
 }) => {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
+
+  const connections = workspaces({})
+    .workspace({
+      workspaceId: currentWorkspace.id,
+    })
+    .connections({});
+
   return (
     <ClosableModal
       {...modalProps}
@@ -32,19 +43,29 @@ export const EditDataConnectionsModal: React.FC<
               size="normal"
               text="Code Secrets"
               variantHover
-              notSelectedLook={false}
-              color="grey"
+              notSelectedLook={pathname !== connections.codeSecrets({}).$}
+              color={
+                pathname === connections.codeSecrets({}).$
+                  ? 'grey'
+                  : 'transparent'
+              }
+              onClick={() => navigate(connections.codeSecrets({}).$)}
             />
             <TextAndIconButton
               size="normal"
               text="SQL Connections"
               variantHover
-              notSelectedLook={true}
-              color="transparent"
+              notSelectedLook={pathname !== connections.sqlConnections({}).$}
+              color={
+                pathname === connections.sqlConnections({}).$
+                  ? 'grey'
+                  : 'transparent'
+              }
+              onClick={() => navigate(connections.sqlConnections({}).$)}
             />
           </Tabs>
         </div>
-        <WorkspaceSecrets workspaceId={currentWorkspace.id} />
+        <Outlet />
       </div>
     </ClosableModal>
   );
