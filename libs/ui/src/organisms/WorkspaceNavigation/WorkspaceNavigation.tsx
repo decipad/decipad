@@ -201,7 +201,7 @@ export const WorkspaceNavigation = ({
             <NavigationList key={'workspace-nav-DC'}>
               <NavigationItem
                 key={'folder-0'}
-                href={activeWorkspaceRoute.connections({}).$}
+                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
                 isActive={isSharedPage}
                 icon={<Key />}
               >
