@@ -777,15 +777,19 @@ const authMagiclink: EmailGenerator<{ url: string }> = ({ url }) => ({
                                         </tbody>
                                       </table>
   
-                                      <p>
-                                        Alternatively, you can use this link:
-                                        <div><a
+                                      <p style="margin-bottom: 5px">
+                                      Alternatively, you can use this link:
+                                    </p>
+                                    <p>
+                                      <code
+                                        ><a
                                           href="${url}"
                                           target="_blank"
                                           class="content-link"
                                           >${url}
-                                        </a>
-                                      </p>
+                                        </a></code
+                                      >
+                                    </p>
   
                                       <p>
                                         If you didn't try to log in, you can
