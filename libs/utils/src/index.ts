@@ -1,6 +1,7 @@
 export * from './PromiseOrType';
 export * from './any-mapping-to-map';
 export * from './assert-defined';
+export * from './backendUrl';
 export * from './bigint';
 export * from './byDesc';
 export * from './chunks';
@@ -24,6 +25,7 @@ export * from './memoizePrimitive';
 export * from './noop';
 export * from './once';
 export * from './produce';
+export * from './rxjs';
 export * from './storage';
 export * from './thro';
 export * from './timeout';

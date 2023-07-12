@@ -1,5 +1,10 @@
-import { ReactEditor } from 'slate-react';
-import { EditorLayout, LoadingFilter } from '@decipad/ui';
+import { ClientEventsContext } from '@decipad/client-events';
+import {
+  BlockLengthSynchronizationProvider,
+  TeleportEditor,
+} from '@decipad/editor-components';
+import { plugins } from '@decipad/editor-config';
+import type { MyValue } from '@decipad/editor-types';
 import {
   ComputerContextProvider,
   EditorChangeContextProvider,
@@ -7,18 +12,12 @@ import {
   useComputer,
   useEditorUserInteractionsContext,
 } from '@decipad/react-contexts';
-import { createPlateEditor, Plate } from '@udecode/plate';
+import { EditorLayout, LoadingFilter } from '@decipad/ui';
+import { Plate, createPlateEditor } from '@udecode/plate';
 import { FC, useCallback, useContext, useMemo, useRef, useState } from 'react';
-import { MyValue } from '@decipad/editor-types';
-import {
-  TeleportEditor,
-  NumberCatalog,
-  BlockLengthSynchronizationProvider,
-} from '@decipad/editor-components';
-import { ClientEventsContext } from '@decipad/client-events';
 import { Subject } from 'rxjs';
+import { ReactEditor } from 'slate-react';
 import { Tooltip } from './components';
-import * as configuration from './configuration';
 import { emptyNotebook, introNotebook } from './exampleNotebooks';
 import { POPULATE_PLAYGROUND } from './utils/storage';
 import { useWriteLock } from './utils/useWriteLock';
@@ -33,7 +32,7 @@ export const NoDocSyncEditorInternal: FC = () => {
 
   const editorPlugins = useMemo(
     () =>
-      configuration.plugins({
+      plugins({
         computer,
         readOnly: false,
         events,
@@ -75,7 +74,6 @@ export const NoDocSyncEditorInternal: FC = () => {
                   }
                   readOnly={isWritingLocked}
                 >
-                  <NumberCatalog />
                   <Tooltip />
                 </Plate>
               </TeleportEditor>

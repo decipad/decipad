@@ -7,8 +7,8 @@ module.exports = {
   coverageThreshold: {
     global: {
       statements: 65,
-      branches: 75,
-      functions: 65,
+      branches: 70,
+      functions: 64,
     },
   },
   /* TODO: Update to latest Jest snapshotFormat

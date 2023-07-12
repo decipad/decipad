@@ -59,6 +59,11 @@ export default {
       if (!name) {
         throw new UserInputError('secret name needs to be filled');
       }
+
+      if (name.replaceAll(' ', '') !== name) {
+        throw new UserInputError('secret name cannot have spaces');
+      }
+
       const newSecret: SecretRecord = {
         id: `/workspaces/${workspaceId}/secrets/${name}`,
         workspace_id: workspaceId,
@@ -72,7 +77,7 @@ export default {
 
     async updateSecret(
       _: unknown,
-      { secretId, newSecret }: { secretId: string; newSecret: string },
+      { secretId, secret: newSecret }: { secretId: string; secret: string },
       context: GraphqlContext
     ): Promise<SecretRecord> {
       const data = await tables();

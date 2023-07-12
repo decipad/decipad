@@ -30,6 +30,11 @@ import {
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { resultBubbleStyles } from '../../styles/results';
+import { deciInsideNotebookOverflowXStyles } from '../../styles/scrollbars';
+import {
+  innerTablesNoBottomBorderStyles,
+  innerTablesNoTopBorderStyles,
+} from '../../styles/table';
 import { CodeResultProps } from '../../types';
 import {
   AvailableSwatchColor,
@@ -90,7 +95,7 @@ const codeLineStyles = (
           gridTemplate: `
   "code            inline-res  " 1fr
   "expanded-res    expanded-res" auto
-  /minmax(0, 66%) 1fr
+  /minmax(0, 80%) 1fr
 `,
         }
       : {
@@ -165,7 +170,11 @@ const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
   display: 'grid',
   marginTop: '4px',
-  overflowX: 'auto',
+  ...deciInsideNotebookOverflowXStyles,
+  'td table': {
+    ...innerTablesNoTopBorderStyles,
+    ...innerTablesNoBottomBorderStyles,
+  },
 });
 
 const canGrabStyles = css({

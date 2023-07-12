@@ -12,7 +12,7 @@ import { Table } from '..';
 import { Create } from '../../icons';
 import { AddTableRowButton } from '../../molecules';
 import { cssVar, smallScreenQuery } from '../../primitives';
-import { editorLayout } from '../../styles';
+import { editorLayout, scrollbars } from '../../styles';
 import { tableControlWidth } from '../../styles/table';
 import {
   AvailableSwatchColor,
@@ -32,7 +32,7 @@ const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
 
-const scrollRightOffset = `(((100vw - 610px) / 2) + ${tableControlWidth})`;
+const scrollRightOffset = `(((100vw - 610px) / 2) + ${tableControlWidth}px)`;
 
 const wrapperStyles = css({
   margin: '0',
@@ -52,74 +52,30 @@ const tableCaptionWrapperStyles = css({
 
 const tableWrapperTransformStyles = css({
   position: 'relative',
-  transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}) * -1 ))`,
+  transform: `translateX(calc((((100vw - 580px) / 2) + ${tableControlWidth}px) * -1 ))`,
   left: tableControlWidth,
 });
 
 const tableWrapperDraggingStyles = css({
-  left: `-${tableControlWidth}`,
+  left: `-${tableControlWidth}px`,
 });
 
-const tableWrapperDefaultStyles = css({
-  width: '100vw',
-  minWidth: editorLayout.slimBlockWidth,
-  overflowX: 'auto',
-  overflowY: 'hidden',
-  scrollbarWidth: 'none',
-  msOverflowStyle: 'none',
-  position: 'relative',
-  whiteSpace: 'nowrap',
-  display: 'flex',
-  '&:hover': {
-    scrollbarWidth: 'inherit',
-    msOverflowStyle: 'inherit',
-    '&::-webkit-scrollbar-thumb': {
-      backgroundColor: cssVar('highlightColor'),
+const tableWrapperDefaultStyles = css(
+  {
+    width: '100vw',
+    minWidth: editorLayout.slimBlockWidth,
+    overflowY: 'hidden',
+    position: 'relative',
+    whiteSpace: 'nowrap',
+    display: 'flex',
+    [smallScreenQuery]: {
+      maxWidth: `calc(100vw - ${gutterWidth})`,
+      transform: `translateX(-40px)`,
+      minWidth: '0',
     },
   },
-  '&::-webkit-scrollbar': {
-    width: '100px',
-    height: '8px',
-  },
-
-  '&::-webkit-scrollbar-thumb': {
-    width: '3px',
-    height: '3px',
-    backgroundColor: 'transparent',
-    borderRadius: '8px',
-  },
-
-  '&::-webkit-scrollbar-track': {
-    backgroundColor: 'transparent',
-    height: '3px',
-  },
-
-  '&::-webkit-scrollbar-button': {
-    width: `calc((100vw - 580px)/4)`,
-  },
-
-  '&::-ms-scrollbar-thumb': {
-    width: '3px',
-    height: '3px',
-    backgroundColor: cssVar('highlightColor'),
-    borderRadius: '8px',
-  },
-
-  '&::-ms-scrollbar-track': {
-    backgroundColor: 'transparent',
-    height: '3px',
-  },
-
-  '&::-ms-scrollbar-button': {
-    width: `calc((100vw - 580px)/4)`,
-  },
-
-  [smallScreenQuery]: {
-    maxWidth: `calc(100vw - ${gutterWidth})`,
-    transform: `translateX(-40px)`,
-    minWidth: '0',
-  },
-});
+  scrollbars.deciInsideNotebookOverflowXStyles
+);
 
 export const tableWrapperStyles = css([
   tableWrapperTransformStyles,
@@ -136,7 +92,7 @@ export const tableScroll = css({
 export const tableOverflowStyles = css({
   display: 'inline-block',
   height: '20px',
-  minWidth: `calc(((100vw - 580px) / 2) - ${tableControlWidth})`,
+  minWidth: `calc(((100vw - 580px) / 2) - ${tableControlWidth}px)`,
 });
 
 const tableAddColumnButtonWrapperStyles = css({
@@ -169,12 +125,11 @@ const mouseOverAddColumnButtonStyles = css({
   visibility: 'unset',
 });
 
-const toggleTableStyles = (isCollapsed: boolean) => ({
-  // Casting string to its own type to avoid ts(2322) errors
-  visibility: isCollapsed
-    ? ('collapse' as 'collapse')
-    : ('visible' as 'visible'),
-});
+const toggleTableStyles = (isCollapsed: boolean) =>
+  // visibility collapsed doesnt work in safari
+  isCollapsed
+    ? { height: 0, overflow: 'hidden' }
+    : { height: 'initial', overflow: 'auto' };
 
 interface EditorTableProps {
   readonly id?: string;
