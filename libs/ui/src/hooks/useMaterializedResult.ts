@@ -3,9 +3,9 @@ import { useResolved } from '@decipad/react-utils';
 import { useMemo } from 'react';
 
 export const useMaterializedResult = <TResult extends Result.OneResult>(
-  result: TResult
+  result: TResult | null
 ): TResult | undefined => {
-  return useResolved(useMemo(() => materializeOneResult(result), [result])) as
-    | TResult
-    | undefined;
+  return useResolved(
+    useMemo(() => (result ? materializeOneResult(result) : undefined), [result])
+  ) as TResult | undefined;
 };

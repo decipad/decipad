@@ -25,6 +25,7 @@ import {
 import TextResult from '../../atoms/TextResult/TextResult';
 import { BlockCodeError, InlineCodeError } from '../../molecules';
 import { CodeResultProps } from '../../types';
+import { useMaterializedResult } from '../../hooks';
 
 // Simple result components
 
@@ -143,22 +144,20 @@ function getResultComponent<T extends SerializedTypeKind>(
 export function CodeResult<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): ReturnType<React.FC> {
-  const {
-    type,
-    value,
-    variant = 'block',
-    element,
-    tooltip,
-    isLiveResult,
-  } = props;
-  const ResultComponent = getResultComponent({
-    value,
-    variant,
-    type,
-    element,
-    tooltip,
-    isLiveResult,
-  });
+  const value = useMaterializedResult(props.value) as
+    | CodeResultProps<T>['value']
+    | undefined;
+  const { type, variant = 'block', element, tooltip, isLiveResult } = props;
+  const ResultComponent =
+    value != null &&
+    getResultComponent({
+      value,
+      variant,
+      type,
+      element,
+      tooltip,
+      isLiveResult,
+    });
   // Does not present result when result is not present, except for type errors.
   if (
     !ResultComponent ||

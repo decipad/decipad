@@ -29,6 +29,10 @@ export const DateResult = ({
       format = 'MMM d yyyy';
       break;
     }
+    case 'second': {
+      format = 'MMM d yyyy HH:mm:ss';
+      break;
+    }
     default: {
       if (date.getUTCSeconds() === 0 && date.getUTCMilliseconds() === 0) {
         fullUTC = true;
@@ -38,12 +42,9 @@ export const DateResult = ({
     }
   }
 
-  let string;
-  try {
-    string = format ? formatUTCDate(date, format, fullUTC) : date.toISOString();
-  } catch (e) {
-    console.error(e);
-  }
+  const dateAsString = format
+    ? formatUTCDate(date, format, fullUTC)
+    : date.toISOString();
 
-  return <span data-highlight-changes>{string}</span>;
+  return <span data-highlight-changes>{dateAsString}</span>;
 };
