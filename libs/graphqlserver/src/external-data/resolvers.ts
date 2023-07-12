@@ -114,7 +114,7 @@ const resolvers = {
       return paginate(
         data.externaldatasources,
         {
-          IndexName: 'byWorkspaceId',
+          IndexName: 'byWorkspace',
           KeyConditionExpression: 'workspace_id = :workspaceId',
           ExpressionAttributeValues: {
             ':workspaceId': workspaceId,
