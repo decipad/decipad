@@ -6,7 +6,6 @@ import {
   getNode,
   TOperation,
   getStartPoint,
-  getEndPoint,
 } from '@udecode/plate';
 import { Point } from 'slate';
 
