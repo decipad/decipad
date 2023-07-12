@@ -266,6 +266,13 @@ describe('operator/implicit mul precedence', () => {
             (/ 1 (prop (ref Animals).Speed)))"
       `);
   });
+
+  it("should parse '10 s/kmeter^2 in kmeter^2/s' correctly", () => {
+    expect(prettyParse('10 s/kmeter^2 in kmeter^2/s')).toMatchInlineSnapshot(`
+      "(block
+        (directive as (/ (implicit* 10 (ref s)) (^ (ref kmeter) 2)) (/ (^ (ref kmeter) 2) (ref s))))"
+    `);
+  });
 });
 
 async function check(sourceCode: string) {
