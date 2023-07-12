@@ -38,8 +38,12 @@ export const DateResult = ({
     }
   }
 
-  const string = format
-    ? formatUTCDate(date, format, fullUTC)
-    : date.toISOString();
+  let string;
+  try {
+    string = format ? formatUTCDate(date, format, fullUTC) : date.toISOString();
+  } catch (e) {
+    console.error(e);
+  }
+
   return <span data-highlight-changes>{string}</span>;
 };
