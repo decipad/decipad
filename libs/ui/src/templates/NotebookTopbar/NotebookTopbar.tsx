@@ -144,9 +144,8 @@ export const NotebookTopbar = ({
 }: NotebookTopbarProps): ReturnType<FC> => {
   const { status: sessionStatus } = useSession();
   const isAdmin = permission === 'ADMIN';
-  const isWriter = permission === 'ADMIN' || permission === 'WRITE';
-  const allowInvitation =
-    permission === 'ADMIN' && isFlagEnabled('SHARE_PAD_WITH_EMAIL');
+  const isWriter =
+    permission === 'ADMIN' || permission === 'WRITE' || workspaceAccess;
 
   const clientEvent = useContext(ClientEventsContext);
   const onGalleryClick = useCallback(
@@ -218,6 +217,8 @@ export const NotebookTopbar = ({
     (access) => access.user.id
   );
 
+  const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
+
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
   const hasPaywall =
     isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
@@ -225,176 +226,178 @@ export const NotebookTopbar = ({
     !isPremiumWorkspace;
 
   return (
-    <>
-      <div css={topBarWrapperStyles}>
-        {/* Left side */}
-        <div css={leftSideStyles}>
-          {workspaceAccess || isSharedNotebook ? (
-            <div css={{ width: '32px', display: 'grid' }}>
-              <IconButton onClick={onBack}>
-                <LeftArrowShort />
-              </IconButton>
-            </div>
-          ) : (
-            <span
-              css={{
-                display: 'grid',
-                height: '16px',
-                width: '16px',
-              }}
-            >
-              <Link href="https://decipad.com">
-                <Deci />
-              </Link>
-            </span>
-          )}
-          <NotebookPath
-            notebookName={
-              isWriter ? notebook.name : 'Decipad — interactive notebook'
-            }
-            workspaceName={workspaceName}
-            href={!isWriter ? 'https://decipad.com' : undefined}
-          />
-          <BetaBadge />
-        </div>
+    <div css={topBarWrapperStyles}>
+      {/* Left side */}
+      <div css={leftSideStyles}>
+        {workspaceAccess || isSharedNotebook ? (
+          <div css={{ width: '32px', display: 'grid' }}>
+            <IconButton onClick={onBack}>
+              <LeftArrowShort />
+            </IconButton>
+          </div>
+        ) : (
+          <span
+            css={{
+              display: 'grid',
+              height: '16px',
+              width: '16px',
+            }}
+          >
+            <Link href="https://decipad.com">
+              <Deci />
+            </Link>
+          </span>
+        )}
+        <NotebookPath
+          notebookName={
+            isWriter ? notebook.name : 'Decipad — interactive notebook'
+          }
+          workspaceName={workspaceName}
+          href={!isWriter ? 'https://decipad.com' : undefined}
+        />
+        <BetaBadge />
+      </div>
 
-        {/* Right side */}
-        <div css={rightSideStyles}>
-          {isWriter && (
-            <div
-              style={{
-                display: 'flex',
-                gap: '5px',
-              }}
-            >
-              <div css={[linksStyles, hideForSmallScreenStyles]}>
-                <em css={topbarButtonStyles}>
-                  <Anchor
-                    href={docs({}).page({ name: 'gallery' }).$}
-                    // Analytics
-                    onClick={onGalleryClick}
-                  >
-                    <span
-                      css={{
-                        display: 'grid',
-                        gridTemplateColumns: '1fr auto',
-                        gap: '8px',
-                        alignItems: 'center',
-                      }}
-                    >
-                      <span css={iconStyles}>
-                        <Cards />
-                      </span>
-                      Templates
-                    </span>
-                  </Anchor>
-                </em>
-              </div>
-              <SegmentButtons
-                variant="topbar"
-                buttons={[
-                  {
-                    children: <SidebarOpen />,
-                    onClick: toggleSidebar || noop,
-                    selected: sidebarOpen,
-                    tooltip: 'Open the sidebar',
-                    testId: 'top-bar-sidebar',
-                  },
-                ]}
-              />
-            </div>
-          )}
-          {isWriter && <VerticalDivider />}
-          {sessionStatus === 'authenticated' ? (
-            isWriter && !isServerSideRendering() ? null : (
-              <div
-                css={css(p13Medium, {
-                  color: cssVar('weakTextColor'),
-                  display: 'flex',
-                })}
-              >
-                <Tooltip
-                  side="bottom"
-                  hoverOnly
-                  trigger={
-                    <span
-                      css={{
-                        cursor: 'pointer',
-                        width: 16,
-                        height: 16,
-                        ':hover': {
-                          ...closeButtonStyles,
-                        },
-                      }}
-                    >
-                      <Show />
-                    </span>
-                  }
+      {/* Right side */}
+      <div css={rightSideStyles}>
+        {isWriter && (
+          <div
+            style={{
+              display: 'flex',
+              gap: '5px',
+            }}
+          >
+            <div css={[linksStyles, hideForSmallScreenStyles]}>
+              <em css={topbarButtonStyles}>
+                <Anchor
+                  href={docs({}).page({ name: 'gallery' }).$}
+                  // Analytics
+                  onClick={onGalleryClick}
                 >
-                  Ask to be a collaborator to save your changes
-                </Tooltip>
-                <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                  You are in reading mode
-                </span>
-              </div>
-            )
-          ) : (
-            <p
+                  <span
+                    css={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr auto',
+                      gap: '8px',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <span css={iconStyles}>
+                      <Cards />
+                    </span>
+                    Templates
+                  </span>
+                </Anchor>
+              </em>
+            </div>
+            <SegmentButtons
+              variant="topbar"
+              buttons={[
+                {
+                  children: <SidebarOpen />,
+                  onClick: toggleSidebar || noop,
+                  selected: sidebarOpen,
+                  tooltip: 'Open the sidebar',
+                  testId: 'top-bar-sidebar',
+                },
+              ]}
+            />
+          </div>
+        )}
+        {isWriter && <VerticalDivider />}
+        {sessionStatus === 'authenticated' ? (
+          isWriter && !isServerSideRendering() ? null : (
+            <div
               css={css(p13Medium, {
                 color: cssVar('weakTextColor'),
-                [tinyPhone]: {
-                  display: 'none',
-                },
+                display: 'flex',
               })}
             >
-              {isEmbed
-                ? 'You are in reading mode'
-                : 'Authors behind this notebook'}
-            </p>
-          )}
-          <NotebookAvatars
-            allowInvitation={allowInvitation}
-            isWriter={isWriter}
-            allUsers={allUsers}
-            notebook={notebook}
-            {...sharingProps}
-          />
+              <Tooltip
+                side="bottom"
+                hoverOnly
+                trigger={
+                  <span
+                    css={{
+                      cursor: 'pointer',
+                      width: 16,
+                      height: 16,
+                      ':hover': {
+                        ...closeButtonStyles,
+                      },
+                    }}
+                  >
+                    <Show />
+                  </span>
+                }
+              >
+                {`Ask ${
+                  oneAdminUser && oneAdminUser.user.name
+                    ? oneAdminUser.user.name
+                    : 'an admin'
+                } to change this`}
+              </Tooltip>
+              <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                You are in reading mode
+              </span>
+            </div>
+          )
+        ) : (
+          <p
+            css={css(p13Medium, {
+              color: cssVar('weakTextColor'),
+              [tinyPhone]: {
+                display: 'none',
+              },
+            })}
+          >
+            {isEmbed
+              ? 'You are in reading mode'
+              : 'Authors behind this notebook'}
+          </p>
+        )}
+        <NotebookAvatars
+          allowInvitation={isAdmin}
+          isWriter={!!isWriter}
+          allUsers={allUsers}
+          notebook={notebook}
+          {...sharingProps}
+        />
 
-          {sessionStatus === 'authenticated' ? (
-            isAdmin && !isServerSideRendering() ? (
-              <NotebookPublishingPopUp
-                notebook={notebook}
-                {...sharingProps}
-                hasPaywall={hasPaywall}
-                allUsers={allUsers}
-                allowInvitation={allowInvitation}
-                {...sharingProps}
-              />
-            ) : (
-              <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-                Duplicate notebook
-              </Button>
-            )
+        {sessionStatus === 'authenticated' ? (
+          (isAdmin || isWriter) && !isServerSideRendering() ? (
+            <NotebookPublishingPopUp
+              notebook={notebook}
+              {...sharingProps}
+              hasPaywall={hasPaywall}
+              allUsers={allUsers}
+              isAdmin={isAdmin}
+              {...sharingProps}
+            />
           ) : (
-            <Button
-              href="/"
-              // Analytics
-              type={'primaryBrand'}
-              onClick={
-                isEmbed
-                  ? () => {
-                      // eslint-disable-next-line prefer-destructuring
-                      window.location.href =
-                        window.location.href.split(/[?#]/)[0];
-                    }
-                  : onTryDecipadClick
-              }
-            >
-              {isEmbed ? 'View Notebook' : 'Try Decipad'}
+            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+              Duplicate notebook
             </Button>
-          )}
-        </div>
+          )
+        ) : (
+          <Button
+            href="/"
+            // Analytics
+            type={'primaryBrand'}
+            onClick={
+              isEmbed
+                ? () => {
+                    // eslint-disable-next-line prefer-destructuring
+                    window.location.href =
+                      window.location.href.split(/[?#]/)[0];
+                  }
+                : onTryDecipadClick
+            }
+          >
+            {isEmbed ? 'Open Notebook' : 'Try Decipad'}
+          </Button>
+        )}
       </div>
-    </>
+    </div>
   );
 };

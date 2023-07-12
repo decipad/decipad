@@ -131,7 +131,7 @@ const padLinkTextStyles = css(
 interface NotebookSharingPopUpProps {
   hasPaywall?: boolean;
   allUsers?: NotebookAvatar[] | null;
-  allowInvitation?: boolean;
+  isAdmin?: boolean;
   notebook: {
     id: string;
     name: string;
@@ -179,13 +179,12 @@ export const NotebookPublishingPopUp = ({
   onPublish = noop,
   hasPaywall,
   allUsers,
-  allowInvitation = false,
+  isAdmin = false,
   onUnpublish = noop,
   ...sharingProps
 }: NotebookSharingPopUpProps): ReturnType<FC> => {
   const [copiedPublicStatusVisible, setCopiedPublicStatusVisible] =
     useState(false);
-
   const [copiedPublicEmbedStatusVisible, setCopiedPublicEmbedStatusVisible] =
     useState(false);
 
@@ -220,163 +219,165 @@ export const NotebookPublishingPopUp = ({
   const popoverDiv = (
     <div css={popUpStyles}>
       <div css={innerPopUpStyles}>
-        {allowInvitation && (
-          <>
-            <div css={groupStyles} className="notebook-invitation-popup">
-              <NotebookInvitationPopUp
-                notebook={notebook}
-                hasPaywall={hasPaywall}
-                usersWithAccess={allUsers}
-                {...sharingProps}
-              />
-            </div>
-            <HorizontalDivider />
-          </>
-        )}
-        <div css={groupStyles}>
-          <div
-            css={[
-              titleAndToggleStyles,
-              toggleState && {
-                'button span': { left: `calc(100% - 15px) !important` },
-              },
-            ]}
-          >
-            <span
-              css={{
-                display: 'flex',
-                gap: 4,
-                alignItems: 'center',
-                svg: {
-                  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-                },
-              }}
-            >
-              <span css={{ display: 'grid', width: 16, height: 16 }}>
-                <World />
-              </span>
-              <p
-                css={css(
-                  p14Medium,
-                  setCssVar('currentTextColor', cssVar('weakTextColor'))
-                )}
-              >
-                {isPublishing
-                  ? 'Creating link...'
-                  : isPublished
-                  ? 'Anyone with link can view'
-                  : 'Anyone with link can view'}
-              </p>
-            </span>
-
-            <Toggle
-              ariaRoleDescription="enable publishing"
-              active={toggleState}
-              onChange={onPublishToggle}
-              disabled={isPublishing}
-            />
-          </div>
-          {isPublished && (
-            <>
-              <p css={descriptionStyles}>
-                Anyone with this link can view your notebook.
-              </p>
-              <div css={groupStyles}>
-                <div css={clipboardWrapperStyles}>
-                  <Tooltip
-                    variant="small"
-                    open={copiedPublicStatusVisible}
-                    usePortal={false}
-                    trigger={
-                      <div>
-                        <CopyToClipboard
-                          text={link}
-                          onCopy={() => {
-                            setCopiedPublicStatusVisible(true);
-                            setTimeout(() => {
-                              setCopiedPublicStatusVisible(false);
-                              setShareMenuOpen(false);
-                            }, 1000);
-                            // Analytics
-                            clientEvent({
-                              type: 'action',
-                              action: 'notebook share link copied',
-                            });
-                          }}
-                        >
-                          <button
-                            css={copyButtonStyles}
-                            aria-roledescription="copy url to clipboard"
-                            data-testid="copy-published-link"
-                          >
-                            <span css={copyButtonIconStyles}>
-                              <Link />
-                            </span>{' '}
-                            Copy
-                          </button>
-                        </CopyToClipboard>
-                      </div>
-                    }
-                  >
-                    <p>Copied!</p>
-                  </Tooltip>
-                  <p css={padLinkTextStyles}>
-                    {link.replace(/https?:\/\//, '')}
-                  </p>
-                </div>
-              </div>
-              <p css={descriptionStyles}>
-                Anyone with this link can embed your notebook.
-              </p>
-              <div css={groupStyles}>
-                <div css={clipboardWrapperStyles}>
-                  <Tooltip
-                    variant="small"
-                    open={copiedPublicEmbedStatusVisible}
-                    usePortal={false}
-                    trigger={
-                      <div>
-                        <CopyToClipboard
-                          text={`${link}?embed=true`}
-                          onCopy={() => {
-                            setCopiedPublicEmbedStatusVisible(true);
-                            setTimeout(() => {
-                              setCopiedPublicEmbedStatusVisible(false);
-                              setShareMenuOpen(false);
-                            }, 1000);
-                            // Analytics
-                            clientEvent({
-                              type: 'action',
-                              action: 'notebook share link copied',
-                            });
-                          }}
-                        >
-                          <button
-                            css={copyButtonStyles}
-                            aria-roledescription="copy url to clipboard"
-                            data-testid="copy-published-link"
-                          >
-                            <span css={copyButtonIconStyles}>
-                              <Link />
-                            </span>{' '}
-                            Copy
-                          </button>
-                        </CopyToClipboard>
-                      </div>
-                    }
-                  >
-                    <p>Copied!</p>
-                  </Tooltip>
-                  <p css={padLinkTextStyles}>
-                    {link.replace(/https?:\/\//, '')}
-                  </p>
-                </div>
-              </div>
-            </>
-          )}
+        <div css={groupStyles} className="notebook-invitation-popup">
+          <NotebookInvitationPopUp
+            notebook={notebook}
+            hasPaywall={hasPaywall}
+            usersWithAccess={allUsers}
+            isAdmin={isAdmin}
+            {...sharingProps}
+          />
         </div>
 
-        {hasUnpublishedChanges && (
+        {isAdmin && (
+          <>
+            <HorizontalDivider />
+            <div css={groupStyles}>
+              <div
+                css={[
+                  titleAndToggleStyles,
+                  toggleState && {
+                    'button span': { left: `calc(100% - 15px) !important` },
+                  },
+                ]}
+              >
+                <span
+                  css={{
+                    display: 'flex',
+                    gap: 4,
+                    alignItems: 'center',
+                    svg: {
+                      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+                    },
+                  }}
+                >
+                  <span css={{ display: 'grid', width: 16, height: 16 }}>
+                    <World />
+                  </span>
+                  <p
+                    css={css(
+                      p14Medium,
+                      setCssVar('currentTextColor', cssVar('weakTextColor'))
+                    )}
+                  >
+                    {isPublishing
+                      ? 'Creating link...'
+                      : isPublished
+                      ? 'Anyone with link can view'
+                      : 'Anyone with link can view'}
+                  </p>
+                </span>
+
+                <Toggle
+                  ariaRoleDescription="enable publishing"
+                  active={toggleState}
+                  onChange={onPublishToggle}
+                  disabled={isPublishing}
+                />
+              </div>
+              <p css={descriptionStyles}>
+                {isPublished
+                  ? 'Anyone with this link can view your notebook.'
+                  : ''}
+              </p>
+            </div>
+          </>
+        )}
+
+        {isPublished && (
+          <>
+            <div css={groupStyles}>
+              <div css={clipboardWrapperStyles}>
+                <Tooltip
+                  variant="small"
+                  open={copiedPublicStatusVisible}
+                  usePortal={false}
+                  trigger={
+                    <div>
+                      <CopyToClipboard
+                        text={link}
+                        onCopy={() => {
+                          setCopiedPublicStatusVisible(true);
+                          setTimeout(() => {
+                            setCopiedPublicStatusVisible(false);
+                            setShareMenuOpen(false);
+                          }, 1000);
+                          // Analytics
+                          clientEvent({
+                            type: 'action',
+                            action: 'notebook share link copied',
+                          });
+                        }}
+                      >
+                        <button
+                          css={copyButtonStyles}
+                          aria-roledescription="copy url to clipboard"
+                          data-testid="copy-published-link"
+                        >
+                          <span css={copyButtonIconStyles}>
+                            <Link />
+                          </span>{' '}
+                          Copy
+                        </button>
+                      </CopyToClipboard>
+                    </div>
+                  }
+                >
+                  <p>Copied!</p>
+                </Tooltip>
+                <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
+              </div>
+            </div>
+            <p css={descriptionStyles}>
+              {isPublished
+                ? 'Anyone with this link can embed your notebook.'
+                : ''}
+            </p>
+            <div css={groupStyles}>
+              <div css={clipboardWrapperStyles}>
+                <Tooltip
+                  variant="small"
+                  open={copiedPublicEmbedStatusVisible}
+                  usePortal={false}
+                  trigger={
+                    <div>
+                      <CopyToClipboard
+                        text={`${link}?embed=true`}
+                        onCopy={() => {
+                          setCopiedPublicEmbedStatusVisible(true);
+                          setTimeout(() => {
+                            setCopiedPublicEmbedStatusVisible(false);
+                            setShareMenuOpen(false);
+                          }, 1000);
+                          // Analytics
+                          clientEvent({
+                            type: 'action',
+                            action: 'notebook share link copied',
+                          });
+                        }}
+                      >
+                        <button
+                          css={copyButtonStyles}
+                          aria-roledescription="copy url to clipboard"
+                          data-testid="copy-published-link"
+                        >
+                          <span css={copyButtonIconStyles}>
+                            <Link />
+                          </span>
+                          Copy
+                        </button>
+                      </CopyToClipboard>
+                    </div>
+                  }
+                >
+                  <p>Copied!</p>
+                </Tooltip>
+                <p css={padLinkTextStyles}>{link.replace(/https?:\/\//, '')}</p>
+              </div>
+            </div>
+          </>
+        )}
+        {isAdmin && hasUnpublishedChanges && (
           <div css={groupStyles}>
             {(currentSnapshot?.createdAt || currentSnapshot?.updatedAt) && (
               <p css={descriptionStyles} data-testid="version-date">
