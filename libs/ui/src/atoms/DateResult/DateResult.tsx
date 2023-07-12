@@ -29,6 +29,14 @@ export const DateResult = ({
       format = 'MMM d yyyy';
       break;
     }
+    case 'hour': {
+      format = 'MMM d yyyy HH';
+      break;
+    }
+    case 'minute': {
+      format = 'MMM d yyyy HH:mm';
+      break;
+    }
     case 'second': {
       format = 'MMM d yyyy HH:mm:ss';
       break;
