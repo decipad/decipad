@@ -144,21 +144,27 @@ function getResultComponent<T extends SerializedTypeKind>(
 export function CodeResult<T extends SerializedTypeKind>(
   props: CodeResultProps<T>
 ): ReturnType<React.FC> {
-  const value = useMaterializedResult(props.value) as
+  const {
+    type,
+    value,
+    variant = 'block',
+    element,
+    tooltip,
+    isLiveResult,
+  } = props;
+  const materializedValue = useMaterializedResult(value) as
     | CodeResultProps<T>['value']
     | undefined;
-  console.log('a', value, props.value);
-  const { type, variant = 'block', element, tooltip, isLiveResult } = props;
-  const ResultComponent =
-    value != null &&
-    getResultComponent({
-      value,
-      variant,
-      type,
-      element,
-      tooltip,
-      isLiveResult,
-    });
+  const shouldUseMaterializedValue =
+    isLiveResult && value != null && materializedValue;
+  const ResultComponent = getResultComponent({
+    value: shouldUseMaterializedValue ? materializedValue : value,
+    variant,
+    type,
+    element,
+    tooltip,
+    isLiveResult,
+  });
   // Does not present result when result is not present, except for type errors.
   if (
     !ResultComponent ||
