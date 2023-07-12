@@ -25,7 +25,8 @@ export default gql`
 
   input ExternalDataSourceCreateInput {
     name: String!
-    padId: ID!
+    workspaceId: ID
+    padId: ID
     provider: ExternalProvider!
     externalId: String!
   }
@@ -53,6 +54,10 @@ export default gql`
   extend type Query {
     getExternalDataSource(id: ID!): ExternalDataSource!
     getExternalDataSources(notebookId: ID!, page: PageInput!): PagedResult!
+    getExternalDataSourcesWorkspace(
+      workspaceId: ID!
+      page: PageInput!
+    ): PagedResult!
   }
 
   extend type Mutation {
