@@ -401,7 +401,7 @@ export const useTableActions = (
   );
   const transposeTable = (
     headerArray: string[],
-    rowsArray: string[][]
+    rowsArray: { rowId: string; cells: string[] }[]
   ): { [header: string]: string[] } => {
     let transposedObj: { [header: string]: string[] } = {};
 
@@ -410,10 +410,16 @@ export const useTableActions = (
       transposedObj[headerArray[i]] = [];
     }
 
+    // Initialize __index__ to store rowIds.
+    transposedObj['__index__'] = [];
+
     // Fill the arrays for each header with the corresponding values from the rowsArray.
     for (let row of rowsArray) {
-      for (let i = 0; i < row.length; i++) {
-        transposedObj[headerArray[i]].push(row[i]);
+      // Add rowId to __index__ array.
+      transposedObj['__index__'].push(row.rowId);
+
+      for (let i = 0; i < row.cells.length; i++) {
+        transposedObj[headerArray[i]].push(row.cells[i]);
       }
     }
 
@@ -441,15 +447,23 @@ export const useTableActions = (
       const columnName = headerArray[columnIndex];
 
       const rowsArray = rows.map((row) => {
-        const { children } = row[0];
-        return children
-          .map((cell) => {
-            return (cell as TableRowElement).children[0].text as string;
-          })
-          .filter((t) => t !== '');
-      });
-      const transposed = transposeTable(headerArray, rowsArray);
+        const { children, id: rowId } = row[0];
+        const cells = children.map((cell) => {
+          return (cell as TableRowElement).children[0].text as string;
+        });
 
+        return { cells, rowId };
+      });
+
+      // add an id to the row
+      const filterFilledColumns = rowsArray.filter(
+        (row) => !row.cells[columnIndex].trim()
+      );
+      console.log('filtered', filterFilledColumns);
+      const transposed = transposeTable(headerArray, filterFilledColumns);
+      console.log(transposed);
+
+      return;
       const body = {
         columnName,
         table: JSON.stringify(transposed, null, 2),
