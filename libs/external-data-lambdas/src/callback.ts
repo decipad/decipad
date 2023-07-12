@@ -36,7 +36,7 @@ export const callback = async (
   }
 
   const user = await checkNotebookOrWorkspaceAccess({
-    workspaceId: externalDataSource.workspaceId,
+    workspaceId: externalDataSource.workspace_id,
     notebookId: externalDataSource.padId,
     event,
     permissionType: 'READ',

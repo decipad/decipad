@@ -497,7 +497,7 @@
             "deprecationReason": null
           },
           {
-            "name": "workspaceId",
+            "name": "workspace_id",
             "description": null,
             "type": {
               "kind": "SCALAR",

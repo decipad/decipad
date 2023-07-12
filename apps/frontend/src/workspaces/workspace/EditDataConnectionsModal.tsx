@@ -1,7 +1,6 @@
 import { workspaces } from '@decipad/routing';
 import {
   DatabaseConnectionScreen,
-  DbOptions,
   EditDataConnectionsModal as UIEditDataConnectionsModal,
   WorkspaceSecrets,
 } from '@decipad/ui';
@@ -35,21 +34,7 @@ const EditDataConnectionsModal: FC<EditDataConnectionsModalProps> = (props) => {
         <Route
           path={currentWorkspaceRoute.connections({}).sqlConnections.template}
           element={
-            <DatabaseConnectionScreen
-              values={{
-                connectionString: '',
-                host: '',
-                username: '',
-                password: '',
-                database: '',
-                port: '',
-                dbConnType: undefined,
-                query: '',
-              }}
-              setValues={function (v: Partial<DbOptions>): void {
-                throw new Error('Function not implemented.');
-              }}
-            />
+            <DatabaseConnectionScreen workspaceId={props.currentWorkspace.id} />
           }
         />
       </Route>

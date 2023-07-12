@@ -1,7 +1,13 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, FormEventHandler, useCallback, useRef, useState } from 'react';
+import { FC, FormEventHandler, useCallback, useState } from 'react';
+import {
+  ExternalProvider,
+  useCreateExternalDataSourceMutation,
+  useGetExternalDataSourcesWorkspaceQuery,
+  useWorkspaceExternalData,
+} from '@decipad/graphql-client';
 import { MessageBlock, dividerStyles, inputStyles } from '.';
 import { Warning } from '../../icons';
 import { brand500, p13Bold } from '../../primitives';
@@ -21,7 +27,9 @@ export type DbOptions = {
   query: string;
 };
 
-interface DatabaseConnectionProps {}
+interface DatabaseConnectionProps {
+  workspaceId: string;
+}
 
 const placeholderList: Record<ImportElementSource, string> = {
   mysql: 'mysql://',
@@ -38,30 +46,56 @@ const placeholderList: Record<ImportElementSource, string> = {
   codeconnection: 'n/a',
 };
 
-export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
+export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
+  workspaceId,
+}) => {
   // STUB;
   const error = false;
 
-  const fullUrl = useRef<HTMLInputElement>(null);
-  const url = useRef<HTMLInputElement>(null);
-  const databaseName = useRef<HTMLInputElement>(null);
-  const username = useRef<HTMLInputElement>(null);
-  const password = useRef<HTMLInputElement>(null);
-  const port = useRef<HTMLInputElement>(null);
+  const [fullUrl, setFullUrl] = useState('');
+  const [host, setHost] = useState('');
+  const [databaseName, setdatabaseName] = useState('');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
+  const [port, setPort] = useState('');
 
   const [connMethod, setConnMethod] = useState<
     'full-url' | 'manual' | undefined
   >(undefined);
 
+  const { add } = useWorkspaceExternalData(workspaceId);
+
   const onSubmitConnection = useCallback<FormEventHandler<HTMLFormElement>>(
     (e) => {
       e.preventDefault();
       e.stopPropagation();
-      if (connMethod === 'full-url') {
-        // TODO
-      }
+      if (!connMethod) return;
+
+      // TODO: Allow all protocols
+      const url =
+        connMethod === 'full-url'
+          ? fullUrl
+          : `postgresql://${username}:${password}@${host}:${port}/${databaseName}`;
+
+      add({
+        name: `data-source/${workspaceId}/${ExternalProvider.Postgresql}/${url}`,
+        externalId: url,
+        workspace_id: workspaceId,
+        padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
+        provider: ExternalProvider.Postgresql,
+      });
     },
-    [connMethod]
+    [
+      connMethod,
+      databaseName,
+      fullUrl,
+      host,
+      password,
+      port,
+      username,
+      workspaceId,
+      add,
+    ]
   );
 
   return (
@@ -70,9 +104,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
         <label css={labelStyles}>URL</label>
         <input
-          ref={fullUrl}
           css={extraInputStyles(connMethod === 'full-url')}
           placeholder="mysql://user:password@host.com:3306/your_database"
+          value={fullUrl}
+          onChange={(e) => setFullUrl(e.target.value)}
           onFocus={() => setConnMethod('full-url')}
         />
       </div>
@@ -82,9 +117,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
         <label css={labelStyles}>Manual Connection</label>
         <input
-          ref={url}
           css={extraInputStyles(connMethod === 'manual')}
           placeholder="database.com"
+          value={host}
+          onChange={(e) => setHost(e.target.value)}
           onFocus={() => setConnMethod('manual')}
         />
       </div>
@@ -92,9 +128,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={inputFieldWrapper}>
         <label css={labelStyles}>Username</label>
         <input
-          ref={username}
           css={extraInputStyles(connMethod === 'manual')}
           placeholder="admin"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
           onFocus={() => setConnMethod('manual')}
         />
       </div>
@@ -102,10 +139,11 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={inputFieldWrapper}>
         <label css={labelStyles}>Password</label>
         <input
-          ref={password}
           type="password"
           css={extraInputStyles(connMethod === 'manual')}
           placeholder="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
           onFocus={() => setConnMethod('manual')}
         />
       </div>
@@ -113,9 +151,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={inputFieldWrapper}>
         <label css={labelStyles}>Database</label>
         <input
-          ref={databaseName}
           css={extraInputStyles(connMethod === 'manual')}
           placeholder="mydb"
+          value={databaseName}
+          onChange={(e) => setdatabaseName(e.target.value)}
           onFocus={() => setConnMethod('manual')}
         />
       </div>
@@ -123,9 +162,10 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({}) => {
       <div css={inputFieldWrapper}>
         <label css={labelStyles}>Port</label>
         <input
-          ref={port}
           css={extraInputStyles(connMethod === 'manual')}
           placeholder="5432"
+          value={port}
+          onChange={(e) => setPort(e.target.value)}
           onFocus={() => setConnMethod('manual')}
         />
       </div>

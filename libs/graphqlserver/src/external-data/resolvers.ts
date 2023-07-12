@@ -55,7 +55,7 @@ const externalDataResource = Resource({
       id: nanoid(),
       name: dataSource.name,
       padId: dataSource.padId,
-      workspaceId: dataSource.workspaceId,
+      workspace_id: dataSource.workspace_id,
       provider: dataSource.provider,
       externalId: dataSource.externalId,
     };
@@ -111,6 +111,10 @@ const resolvers = {
         minimumPermissionType: 'READ',
       });
       const data = await tables();
+
+      const test = await data.externaldatasources.scan();
+      console.log(test.Items);
+
       return paginate(
         data.externaldatasources,
         {

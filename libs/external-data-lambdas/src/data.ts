@@ -88,7 +88,7 @@ export const data: Handler = async (event) => {
   }
 
   await checkNotebookOrWorkspaceAccess({
-    workspaceId: externalDataSource.workspaceId,
+    workspaceId: externalDataSource.workspace_id,
     notebookId: externalDataSource.padId,
     event,
   });

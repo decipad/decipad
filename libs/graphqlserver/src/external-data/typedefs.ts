@@ -25,7 +25,7 @@ export default gql`
 
   input ExternalDataSourceCreateInput {
     name: String!
-    workspaceId: ID
+    workspace_id: ID
     padId: ID
     provider: ExternalProvider!
     externalId: String!

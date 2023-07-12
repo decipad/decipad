@@ -214,8 +214,7 @@ fileattachments
 
 externaldatasources
   id *String
-  padId: String
-  workspaceId: String
+  encrypt true
 
 externaldatasourcekeys
   id *String

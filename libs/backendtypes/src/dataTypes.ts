@@ -192,7 +192,7 @@ export interface ExternalDataSourceCreateInput
   extends ExternalDataSourceUpdateInput {
   id: ID;
   padId?: ID;
-  workspaceId?: ID;
+  workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
 }
@@ -450,7 +450,7 @@ export interface ConnectionRecord extends TableRecordBase {
 export interface ExternalDataSourceRecord extends TableRecordBase {
   name: string;
   padId?: ID;
-  workspaceId?: ID;
+  workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
 }

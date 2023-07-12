@@ -63,7 +63,7 @@ export type ExternalDataSourceCreateInput = {
   name: Scalars['String']['input'];
   padId?: InputMaybe<Scalars['ID']['input']>;
   provider: ExternalProvider;
-  workspaceId?: InputMaybe<Scalars['ID']['input']>;
+  workspace_id?: InputMaybe<Scalars['ID']['input']>;
 };
 
 export type ExternalDataSourceUpdateInput = {
