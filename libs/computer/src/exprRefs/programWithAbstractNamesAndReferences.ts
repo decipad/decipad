@@ -19,7 +19,8 @@ import { maybeReplaceIdentifierWith } from './maybeReplaceIdentifierWith';
 const identifiedBlockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
   blockDependents: BlockDependentsMap,
-  tableToColumnsMap: Map<string, Set<string>>
+  tableToColumnsMap: Map<string, Set<string>>,
+  markDuplicates = true
 ) => {
   const toUserlandRef = (ref: string) => {
     const block = varNameToBlockMap.get(ref);
@@ -93,7 +94,7 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
-      if (!isExprRef(definesName)) {
+      if (markDuplicates && !isExprRef(definesName)) {
         block.block.hasDuplicateName = varNameToBlockMap.has(definesName)
           ? definesName
           : undefined;
@@ -145,13 +146,15 @@ const identifiedBlockWithAbstractNamesAndReferences = (
 const blockWithAbstractNamesAndReferences = (
   varNameToBlockMap: VarNameToBlockMap,
   blockDependencies: BlockDependentsMap,
-  tableColumns: Map<string, Set<string>>
+  tableColumns: Map<string, Set<string>>,
+  markDuplicates = true
 ) => {
   const toIdentifiedBlockWithAbstractNamesAndReferences =
     identifiedBlockWithAbstractNamesAndReferences(
       varNameToBlockMap,
       blockDependencies,
-      tableColumns
+      tableColumns,
+      markDuplicates
     );
   return (block: ProgramBlock) => {
     if (block.type === 'identified-error') {
@@ -174,13 +177,27 @@ export const programWithAbstractNamesAndReferences = (
   const blockDependents = new Map<string, string[]>();
   const tableToColumnsMap = new Map<string, Set<string>>();
   return {
-    program: program.map(
-      blockWithAbstractNamesAndReferences(
-        varNameToBlockMap,
-        blockDependents,
-        tableToColumnsMap
+    // we have to map the program twice because some identifiers on varNameToBlockMap
+    // will not have been pre-populated on the first pass.
+    // So, first pass will populate the references, the second will make sure
+    // all the references are definitely switched to abstract references.
+    program: program
+      .map(
+        blockWithAbstractNamesAndReferences(
+          varNameToBlockMap,
+          blockDependents,
+          tableToColumnsMap,
+          true
+        )
       )
-    ),
+      .map(
+        blockWithAbstractNamesAndReferences(
+          varNameToBlockMap,
+          blockDependents,
+          tableToColumnsMap,
+          false
+        )
+      ),
     varNameToBlockMap,
     blockDependents,
   };
