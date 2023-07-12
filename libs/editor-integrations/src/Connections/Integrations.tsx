@@ -4,7 +4,11 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
-import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
+import {
+  Dialog,
+  SecretsMenu,
+  WrapperIntegrationModalDialog,
+} from '@decipad/ui';
 import { FC, useState } from 'react';
 import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
@@ -14,7 +18,7 @@ interface IntegrationProps {
 }
 
 export const Integrations: FC<IntegrationProps> = ({
-  workspaceId,
+  workspaceId = '',
   notebookId,
 }) => {
   const store = useConnectionStore();
@@ -43,6 +47,17 @@ export const Integrations: FC<IntegrationProps> = ({
           onContinue={store.next}
           setOpen={store.changeOpen}
           isEditing={!!store.existingIntegration}
+          secretsMenu={
+            <SecretsMenu
+              workspaceId={workspaceId}
+              onAddSecret={(secretName) =>
+                onExecute({
+                  status: 'secret',
+                  name: secretName,
+                })
+              }
+            />
+          }
         >
           {screen}
         </WrapperIntegrationModalDialog>
