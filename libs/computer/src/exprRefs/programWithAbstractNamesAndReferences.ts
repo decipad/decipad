@@ -94,10 +94,11 @@ const identifiedBlockWithAbstractNamesAndReferences = (
     // replace assignments with expression ref assignments
     if (isAssignment(statement)) {
       const definesName = getDefinedName(statement);
-      if (markDuplicates && !isExprRef(definesName)) {
-        block.block.hasDuplicateName = varNameToBlockMap.has(definesName)
-          ? definesName
-          : undefined;
+      if (!isExprRef(definesName)) {
+        block.block.hasDuplicateName =
+          varNameToBlockMap.has(definesName) && markDuplicates
+            ? definesName
+            : undefined;
       }
       varNameToBlockMap.set(definesName, block);
       maybeReplaceIdentifier(statement.args[0]);
