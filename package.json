@@ -71,8 +71,8 @@
     "*.{js,jsx,ts,tsx,json,yml,yaml,md}": [
       "prettier --write"
     ],
-    "*.{js,jsx,ts,tsx}": [
-      "eslint --cache --fix --max-warnings 0"
+    "*.{js,jsx,ts,tsx} !jest-*.config.js": [
+      "eslint  --cache --fix --max-warnings 0"
     ]
   },
   "dependencies": {
