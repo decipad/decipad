@@ -91,7 +91,7 @@ export const WrapperIntegrationModalDialog: FC<
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const [runButtonDisabled, setRunButtonDisabled] = useState(false);
   const [, updateQueryExecCount] = useUpdatePadQueryCountMutation();
-  const [nrQueriesLeft, setNrQueriesLeft] = useState(null);
+  const [nrQueriesLeft, setNrQueriesLeft] = useState(-1);
 
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
@@ -238,7 +238,6 @@ export const WrapperIntegrationModalDialog: FC<
           </p>
           <div>
             <Button
-              styles={upgradeProButtonStyles}
               type="yellow"
               onClick={() => {
                 if (workspaceId) {
@@ -253,7 +252,7 @@ export const WrapperIntegrationModalDialog: FC<
                 }
               }}
               sameTab={true} // change this to false if you want to work on payments locally
-              testId="paywall_upgrade_pro"
+              testId="integration_upgrade_pro"
             >
               Upgrade to Pro
             </Button>
@@ -316,7 +315,7 @@ export const WrapperIntegrationModalDialog: FC<
               >
                 <Play />
               </TextAndIconButton>
-              {!!nrQueriesLeft && (
+              {nrQueriesLeft && (
                 <p css={queriesLeftStyles}>
                   {nrQueriesLeft} of {maxQueryExecCount} code runs left
                 </p>

@@ -29,6 +29,7 @@ import {
   jsCode,
   setCssVar,
 } from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 interface CodeEditorProps {
   code: string;
@@ -236,15 +237,18 @@ const mainStyles = (hasLogs: boolean) =>
     },
   });
 
-const outputWrapperStyles = css(codeLog, {
-  overflow: 'auto',
-  overflowX: 'hidden',
-  height: logDetailHeight + 1, // as per design
-  backgroundColor: cssVar('highlightColor'),
-  borderRadius: '0 0 12px 12px',
-  borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
-  padding: '10px',
-});
+const outputWrapperStyles = css(
+  codeLog,
+  {
+    overflowX: 'hidden',
+    height: logDetailHeight + 1, // as per design
+    backgroundColor: cssVar('highlightColor'),
+    borderRadius: '0 0 12px 12px',
+    borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
+    padding: '10px',
+  },
+  deciOverflowYStyles
+);
 
 const iconWrapper = css({
   width: '16px',
