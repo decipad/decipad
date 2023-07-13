@@ -216,7 +216,12 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
           </Button>
         </div>
         <div>
-          <Button type="secondary">Cancel</Button>
+          <Button
+            type="secondary"
+            onClick={() => workspaces({}).workspace({ workspaceId }).$}
+          >
+            Cancel
+          </Button>
         </div>
       </div>
     </form>
