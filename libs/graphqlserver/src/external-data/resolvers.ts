@@ -113,9 +113,6 @@ const resolvers = {
       });
       const data = await tables();
 
-      const test = await data.externaldatasources.scan();
-      console.log(test.Items);
-
       return paginate(
         data.externaldatasources,
         {
