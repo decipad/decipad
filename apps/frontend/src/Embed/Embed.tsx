@@ -24,6 +24,7 @@ const Embed: React.FC = () => {
         </div>
       }
       notebookIcon={<></>}
+      sidebarOpen={false}
     />
   );
 };

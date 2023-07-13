@@ -56,14 +56,15 @@ const layoutNotebookFixedHeightContainerStyles = css([
   !isE2E && { height: 'calc(100vh - 75px)' },
 ]);
 
-const layoutNotebookSpacingTopStyles = (isEmbed: boolean) =>
-  isEmbed ? { paddingTop: 32 } : { paddingTop: 64 };
+const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
+  isEmbed
+    ? { paddingTop: 32, paddingBottom: 32 }
+    : { paddingTop: 64, paddingBottom: '200px' };
 
 const layoutNotebookScrollerStyles = css([
   {
     overflowX: 'hidden',
     width: '100%',
-    paddingBottom: '200px',
   },
   !isE2E && { height: '100%' },
   deciOverflowYStyles,
@@ -147,7 +148,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
           <article css={layoutNotebookFixedHeightContainerStyles}>
             <div
               css={[
-                layoutNotebookSpacingTopStyles(isEmbed),
+                layoutNotebookSpacingStyles(isEmbed),
                 layoutNotebookScrollerStyles,
               ]}
             >
