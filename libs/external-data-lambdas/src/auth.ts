@@ -27,7 +27,7 @@ export const auth = async (
   }
 
   await checkNotebookOrWorkspaceAccess({
-    workspaceId: externalDataSourceworkspace_id,
+    workspaceId: externalDataSource.workspace_id,
     notebookId: externalDataSource.padId,
     event,
   });

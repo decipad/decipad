@@ -149,20 +149,7 @@ export const DatabaseConnectionScreenError: StoryFn<
 > = (props) => {
   return (
     <WrapperIntegrationModalDialog {...props}>
-      <UIDatabaseConnection
-        values={existingConn}
-        setValues={(v) => {
-          existingConn = {
-            ...existingConn,
-            ...v,
-          };
-        }}
-        existingConnections={[
-          ['con-id-1', 'Connection 1'],
-          ['con-id-2', 'Conn2'],
-        ]}
-        error="This is an error!"
-      />
+      <UIDatabaseConnection workspaceId="workspaceid" />
     </WrapperIntegrationModalDialog>
   );
 };

@@ -7,7 +7,6 @@ import { ClosableModal } from '../../organisms';
 import { ClosableModalHeader } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { TextAndIconButton } from '../../atoms';
-import { P24Bold } from '../../primitives/text.stories';
 
 type EditDataConnectionsModalProps = {
   readonly closeHref: string;
