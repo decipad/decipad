@@ -51,13 +51,14 @@ const externalDataResource = Resource({
   }: {
     dataSource: ExternalDataSourceCreateInput;
   }) => {
-    const eds = {
+    const eds: ExternalDataSourceRecord = {
       id: nanoid(),
       name: dataSource.name,
       padId: dataSource.padId,
       workspace_id: dataSource.workspace_id,
       provider: dataSource.provider,
       externalId: dataSource.externalId,
+      dataSourceName: dataSource.dataSourceName,
     };
     return eds;
   },

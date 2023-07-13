@@ -29,10 +29,12 @@ export default gql`
     padId: ID
     provider: ExternalProvider!
     externalId: String!
+    dataSourceName: String
   }
 
   input ExternalDataSourceUpdateInput {
     name: String
+    dataSourceName: String
   }
 
   type ExternalDataSourceAccess {

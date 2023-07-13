@@ -195,6 +195,7 @@ export interface ExternalDataSourceCreateInput
   workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
+  dataSourceName?: string;
 }
 
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
@@ -453,6 +454,7 @@ export interface ExternalDataSourceRecord extends TableRecordBase {
   workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
+  dataSourceName?: string;
 }
 
 // User goals
