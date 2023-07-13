@@ -188,14 +188,16 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   setExistingIntegration: (v) => set(() => ({ existingIntegration: v })),
 }));
 
-interface CodeConnectionStore {
+interface ConnectionStore {
+  /* Latest result from the connection, so we can fallback on it. */
+  latestResult: string;
+  timeOfLastRun: string | null;
+}
+
+interface CodeConnectionStore extends ConnectionStore {
   code: string;
   setCode: (newCode: string) => void;
-  // Latest message from worker.
-  latestResult: string;
   setLatestResult: (newResult: string) => void;
-
-  timeOfLastRun: string | null;
 
   reset: () => void;
 
@@ -225,4 +227,25 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
   showAi: false,
   toggleShowAi: (b) =>
     set(({ showAi }) => ({ showAi: b === undefined ? !showAi : b })),
+}));
+
+interface SQLConnectionStore extends ConnectionStore {
+  ExternalDataId: string | undefined;
+  Query: string;
+
+  Set: (NewState: Partial<SQLConnectionStore>) => void;
+}
+
+export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
+  /* Generic Connection Fields */
+  latestResult: '',
+  timeOfLastRun: null,
+
+  /* SQL Specific Fields */
+  ExternalDataId: undefined,
+  Query: '',
+
+  Set(NewState) {
+    set(() => NewState);
+  },
 }));

@@ -44,8 +44,11 @@ export const IntegrationList: ComponentProps<
     title: 'SQL',
     description:
       'Effortlessly access data from SQL databases through simple queries.',
-    onClick: noop,
-    enabled: false,
+    onClick: () => {
+      store.setConnectionType('mysql');
+      store.setStage('connect');
+    },
+    enabled: true,
   },
   {
     icon: <img alt="MongoDB" src={MongoDb} />,

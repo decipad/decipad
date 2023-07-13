@@ -21,14 +21,12 @@ export const useIntegrationScreenFactory = () => {
   const componentMap: Record<IntegrationStore['stage'], ReactNode> = useMemo(
     () => ({
       'pick-integration': <SelectIntegration integrations={IntegrationList} />,
-      'pick-source': null,
       connect: (
         <Connection
           type={store.connectionType}
           setResultPreview={store.setResultPreview}
         />
       ),
-      'create-query': null,
       map: (
         <ResultPreview
           result={store.resultPreview}
