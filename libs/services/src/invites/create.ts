@@ -100,7 +100,6 @@ export async function generateAuthLink(
   args: INotifyInviteArguments | ITestNotifyInviteArguments
 ) {
   const { jwt: jwtConfig, inviteExpirationSeconds } = authConfig();
-  console.log(inviteExpirationSeconds);
   const { urlBase } = appConfig();
 
   const verifier = createVerifier({
@@ -113,8 +112,6 @@ export async function generateAuthLink(
     resourceLink: args.resourceLink,
     expirationSeconds: inviteExpirationSeconds,
   });
-
-  console.log('LOGIN LINK', loginLink);
 
   return loginLink;
 }

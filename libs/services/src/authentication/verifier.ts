@@ -28,7 +28,6 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
         resourceLink?: string;
       }
     ) {
-      console.log('createVerificationToken', verification);
       const { identifier, expires, token, resourceLink } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
@@ -48,7 +47,6 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
       };
 
       await data.verificationrequests.put(newVerificationRequest);
-      console.log('created verification token', newVerificationRequest);
 
       return verification;
     },
@@ -59,11 +57,6 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
       expirationSeconds: number;
     }) {
       const { email, resourceLink, expirationSeconds } = verification;
-      console.log('createStandaloneVerificationToken', {
-        email,
-        resourceLink,
-        expirationSeconds,
-      });
       const token = randomString(32);
       const hashedToken = await hashToken(token);
 
@@ -79,8 +72,6 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
             }),
       });
 
-      // console.log(`Create Standalone Verification Token:`, verificationToken);
-
       const loginLink = `${baseUrl}/api/auth/callback/email?callbackUrl=${encodeURIComponent(
         resourceLink
       )}&token=${token}&email=${encodeURIComponent(email)}`;
@@ -92,21 +83,17 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
     },
 
     async useVerificationToken(verification: VerificationRequest) {
-      console.log(`Use Verification Token:`, verification);
       const { identifier, token } = verification;
       const data = await tables();
       const hashedToken = hashToken(token);
       const id = hashToken(`${identifier}:${hashedToken}`);
 
       const verificationRequest = await data.verificationrequests.get({ id });
-      console.log(id);
 
       if (verificationRequest) {
         const expirationDate = new Date(verificationRequest.expires * 1000);
-        console.log(`ID${verificationRequest.identifier}`);
         if (expirationDate.getTime() <= Date.now()) {
           if (verificationRequest.resourceLink) {
-            console.log(`Resource${verificationRequest.resourceLink}`);
             await track({
               event: 'accepted invitation',
               properties: {
@@ -115,15 +102,12 @@ export const createVerifier = ({ secret, baseUrl }: AdapterOptions) => {
               },
             });
           }
-        } else {
-          console.log(1111);
         }
         return {
           ...verificationRequest,
           expires: expirationDate,
         };
       }
-      console.log('asdasd');
       return null;
     },
   };
