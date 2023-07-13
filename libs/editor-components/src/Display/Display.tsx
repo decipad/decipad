@@ -25,14 +25,7 @@ import {
   SelectItems,
   UserIconKey,
 } from '@decipad/ui';
-import {
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
 
