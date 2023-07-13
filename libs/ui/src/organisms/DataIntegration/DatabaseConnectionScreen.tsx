@@ -1,4 +1,3 @@
-/* eslint decipad/css-prop-named-variable: 0 */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, FormEvent, useState } from 'react';
@@ -10,9 +9,16 @@ import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MessageBlock, dividerStyles, inputStyles } from '.';
-import { Warning } from '../../icons';
-import { brand500, p13Bold, p16Regular, p24Medium } from '../../primitives';
-import { Button } from '../../atoms';
+import { Caret, Warning } from '../../icons';
+import {
+  brand500,
+  cssVar,
+  p13Bold,
+  p16Regular,
+  p24Medium,
+} from '../../primitives';
+import { Button, MenuItem } from '../../atoms';
+import { MenuList } from '../../molecules';
 
 export type DbOptions = {
   connectionString: string;
@@ -59,6 +65,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   const [name, setName] = useState('');
   const [fullUrl, setFullUrl] = useState('');
   const [host, setHost] = useState('');
+  const [protocol, setProtocol] = useState<ImportElementSource>('mysql');
   const [databaseName, setdatabaseName] = useState('');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -81,7 +88,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
     const url =
       connMethod === 'full-url'
         ? fullUrl
-        : `postgresql://${username}:${password}@${host}:${port}/${databaseName}`;
+        : `${protocol}://${username}:${password}@${host}:${port}/${databaseName}`;
 
     add({
       name: `data-source/${workspaceId}/${ExternalProvider.Postgresql}/${url}`,
@@ -140,13 +147,49 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
 
         <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
           <label css={labelStyles}>Manual Connection</label>
-          <input
-            css={extraInputStyles(connMethod === 'manual')}
-            placeholder="database.com"
-            value={host}
-            onChange={(e) => setHost(e.target.value)}
-            onFocus={() => setConnMethod('manual')}
-          />
+          <div css={{ display: 'flex' }}>
+            <MenuList
+              root
+              dropdown
+              trigger={
+                <div
+                  css={{
+                    width: 'fit-content',
+                    display: 'flex',
+                    padding: '8px 8px 8px 12px',
+                    alignItems: 'center',
+                    gap: '8px',
+                    cursor: 'pointer',
+                    backgroundColor: cssVar('strongerHighlightColor'),
+                    borderRadius: '8px 0px 0px 8px',
+                  }}
+                >
+                  {protocol ?? placeholderList.mysql}
+                  <div css={{ width: '16px' }}>
+                    <Caret variant="down" />
+                  </div>
+                </div>
+              }
+            >
+              {Object.entries(placeholderList).map(([key, value]) => (
+                <MenuItem
+                  onSelect={() => setProtocol(key as ImportElementSource)}
+                >
+                  <div css={{ minWidth: '136px' }}>{value}</div>
+                </MenuItem>
+              ))}
+            </MenuList>
+            <input
+              css={[
+                extraInputStyles(connMethod === 'manual'),
+                { borderRadius: '0px 8px 8px 0px' },
+              ]}
+              placeholder="database.com"
+              value={host}
+              onChange={(e) => setHost(e.target.value)}
+              onFocus={() => setConnMethod('manual')}
+            />
+          </div>
         </div>
 
         <div css={inputFieldWrapper}>
