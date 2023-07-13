@@ -305,104 +305,99 @@ export const NotebookTopbar = ({
           </div>
         )}
         {isWriter && <VerticalDivider />}
-        {sessionStatus === 'authenticated' ? (
-          isWriter && !isServerSideRendering() ? null : (
-            <div
-              css={css(p13Medium, {
-                color: cssVar('weakTextColor'),
-                display: 'flex',
-              })}
-            >
-              <Tooltip
-                side="bottom"
-                hoverOnly
-                trigger={
-                  <span
-                    css={{
-                      cursor: 'pointer',
-                      width: 16,
-                      height: 16,
-                      ':hover': {
-                        ...closeButtonStyles,
-                      },
-                    }}
-                  >
-                    <Show />
-                  </span>
-                }
-              >
-                {`Ask ${
-                  oneAdminUser && oneAdminUser.user.name
-                    ? oneAdminUser.user.name
-                    : 'an admin'
-                } to change this`}
-              </Tooltip>
-              <span css={css({ [tinyPhone]: { display: 'none' } })}>
-                You are in reading mode
-              </span>
-            </div>
-          )
-        ) : (
-          <>
-            {!isEmbed && (
-              <p
-                css={css(p13Medium, {
-                  color: cssVar('weakTextColor'),
-                  [tinyPhone]: {
-                    display: 'none',
-                  },
-                })}
-              >
-                Authors behind this notebook
-              </p>
-            )}
-          </>
-        )}
 
         {!isEmbed && (
-          <NotebookAvatars
-            allowInvitation={isAdmin}
-            isWriter={!!isWriter}
-            allUsers={allUsers}
-            notebook={notebook}
-            {...sharingProps}
-          />
-        )}
+          <>
+            {sessionStatus === 'authenticated' ? (
+              isWriter && !isServerSideRendering() ? null : (
+                <div
+                  css={css(p13Medium, {
+                    color: cssVar('weakTextColor'),
+                    display: 'flex',
+                  })}
+                >
+                  <Tooltip
+                    side="bottom"
+                    hoverOnly
+                    trigger={
+                      <span
+                        css={{
+                          cursor: 'pointer',
+                          width: 16,
+                          height: 16,
+                          ':hover': {
+                            ...closeButtonStyles,
+                          },
+                        }}
+                      >
+                        <Show />
+                      </span>
+                    }
+                  >
+                    {`Ask ${
+                      oneAdminUser && oneAdminUser.user.name
+                        ? oneAdminUser.user.name
+                        : 'an admin'
+                    } to change this`}
+                  </Tooltip>
+                  <span css={css({ [tinyPhone]: { display: 'none' } })}>
+                    You are in reading mode
+                  </span>
+                </div>
+              )
+            ) : (
+              <>
+                {!isEmbed && (
+                  <p
+                    css={css(p13Medium, {
+                      color: cssVar('weakTextColor'),
+                      [tinyPhone]: {
+                        display: 'none',
+                      },
+                    })}
+                  >
+                    Authors behind this notebook
+                  </p>
+                )}
+              </>
+            )}
 
-        {sessionStatus === 'authenticated' ? (
-          (isAdmin || isWriter) && !isServerSideRendering() ? (
-            <NotebookPublishingPopUp
+            <NotebookAvatars
+              allowInvitation={isAdmin}
+              isWriter={!!isWriter}
+              allUsers={allUsers}
               notebook={notebook}
               {...sharingProps}
-              hasPaywall={hasPaywall}
-              allUsers={allUsers}
-              isAdmin={isAdmin}
-              {...sharingProps}
             />
-          ) : (
-            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-              Duplicate notebook
-            </Button>
-          )
-        ) : (
-          <>
-            {!isEmbed && (
-              <Button
-                href="/"
-                // Analytics
-                type={'primaryBrand'}
-                onClick={
-                  isEmbed
-                    ? () => {
-                        // eslint-disable-next-line prefer-destructuring
-                        window.location.href =
-                          window.location.href.split(/[?#]/)[0];
-                      }
-                    : onTryDecipadClick
-                }
-              >
-                {isEmbed ? 'Open Notebook' : 'Try Decipad'}
-              </Button>
+
+            {sessionStatus === 'authenticated' ? (
+              (isAdmin || isWriter) && !isServerSideRendering() ? (
+                <NotebookPublishingPopUp
+                  notebook={notebook}
+                  {...sharingProps}
+                  hasPaywall={hasPaywall}
+                  allUsers={allUsers}
+                  isAdmin={isAdmin}
+                  {...sharingProps}
+                />
+              ) : (
+                <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+                  Duplicate notebook
+                </Button>
+              )
+            ) : (
+              <>
+                {!isEmbed && (
+                  <Button
+                    href="/"
+                    // Analytics
+                    type={'primaryBrand'}
+                    onClick={onTryDecipadClick}
+                  >
+                    Try Decipad
+                  </Button>
+                )}
+              </>
             )}
           </>
         )}
