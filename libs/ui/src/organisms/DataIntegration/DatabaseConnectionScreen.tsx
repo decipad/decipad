@@ -1,3 +1,4 @@
+/* eslint-disable decipad/css-prop-named-variable */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import { FC, FormEvent, useState } from 'react';
