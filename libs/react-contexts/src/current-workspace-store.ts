@@ -1,4 +1,3 @@
-import { number } from 'libs/language/src/type/buildType';
 import { create } from 'zustand';
 
 export type WorkspaceInfo = {

@@ -1,6 +1,5 @@
 export type FileType = 'image' | 'media' | 'data';
 
-// TODO: changes this to enable different thresholds per plan
 export const MAX_UPLOAD_FILE_SIZE = {
   // attachments
   image: 10_000_000,
