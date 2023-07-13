@@ -7,6 +7,7 @@ import { ClosableModal } from '../../organisms';
 import { ClosableModalHeader } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
 import { TextAndIconButton } from '../../atoms';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 type EditDataConnectionsModalProps = {
   readonly closeHref: string;
@@ -51,18 +52,20 @@ export const EditDataConnectionsModal: React.FC<
               }
               onClick={() => navigate(connections.codeSecrets({}).$)}
             />
-            <TextAndIconButton
-              size="normal"
-              text="SQL Connections"
-              variantHover
-              notSelectedLook={pathname !== connections.sqlConnections({}).$}
-              color={
-                pathname === connections.sqlConnections({}).$
-                  ? 'grey'
-                  : 'transparent'
-              }
-              onClick={() => navigate(connections.sqlConnections({}).$)}
-            />
+            {isFlagEnabled('WORKSPACE_CONNECTIONS') && (
+              <TextAndIconButton
+                size="normal"
+                text="SQL Connections"
+                variantHover
+                notSelectedLook={pathname !== connections.sqlConnections({}).$}
+                color={
+                  pathname === connections.sqlConnections({}).$
+                    ? 'grey'
+                    : 'transparent'
+                }
+                onClick={() => navigate(connections.sqlConnections({}).$)}
+              />
+            )}
           </Tabs>
         </div>
         <Outlet />
