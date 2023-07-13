@@ -98,6 +98,7 @@ const Notebook: FC = () => {
     setCurrentWorkspaceInfo({
       id: workspace?.id,
       isPremium: !!workspace?.isPremium,
+      queryCount: workspace?.queryCount,
     });
   }, [workspace, setCurrentWorkspaceInfo]);
 

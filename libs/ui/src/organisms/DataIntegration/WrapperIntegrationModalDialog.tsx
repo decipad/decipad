@@ -28,6 +28,7 @@ import {
   cssVar,
   p13Bold,
   p13Medium,
+  p13Regular,
   p15Medium,
   p16Medium,
 } from '../../primitives';
@@ -85,10 +86,12 @@ export const WrapperIntegrationModalDialog: FC<
   const hasDataPreview = !!resultPreview;
   const { workspaceInfo } = useCurrentWorkspaceStore();
   const plan = workspaceInfo.isPremium ? 'pro' : 'free';
+  const maxQueryExecCount = MAX_QUERY_EXEC_COUNT[plan];
   const navigate = useNavigate();
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const [runButtonDisabled, setRunButtonDisabled] = useState(false);
   const [, updateQueryExecCount] = useUpdatePadQueryCountMutation();
+  const [nrQueriesLeft, setNrQueriesLeft] = useState(null);
 
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
@@ -117,6 +120,7 @@ export const WrapperIntegrationModalDialog: FC<
     const result = await updateQueryExecutionCount();
 
     const nrOfExecutions = result.data?.updatePadQueryCount;
+    setNrQueriesLeft(nrOfExecutions ? maxQueryExecCount - nrOfExecutions : 0);
     const errors = result.error?.graphQLErrors;
     const limitExceededError = errors?.find(
       (err) => err.extensions.code === 'LIMIT_EXCEEDED'
@@ -221,16 +225,6 @@ export const WrapperIntegrationModalDialog: FC<
                 </TextAndIconButton>
               )}
               {secretsMenu}
-              <TextAndIconButton
-                text="Run"
-                size="normal"
-                iconPosition="left"
-                color="brand"
-                onClick={execSource}
-                disabled={runButtonDisabled}
-              >
-                <Play />
-              </TextAndIconButton>
             </>
           )}
         </div>
@@ -239,7 +233,7 @@ export const WrapperIntegrationModalDialog: FC<
       {maxQueryExecution && (
         <div css={upgradeProStyles}>
           <p>
-            You have run over {MAX_QUERY_EXEC_COUNT[plan]} executions.{<br />}
+            You have run over {maxQueryExecCount} executions.{<br />}
             Upgrade to Pro to continue running your code.
           </p>
           <div>
@@ -280,7 +274,7 @@ export const WrapperIntegrationModalDialog: FC<
             </div>
           ) : (
             <>
-              <div css={connectStyles}>
+              <div css={[connectStyles, buttonWrapperStyles]}>
                 <Button
                   type={'primary'}
                   disabled={!hasDataPreview}
@@ -290,7 +284,7 @@ export const WrapperIntegrationModalDialog: FC<
                   {tabStage === 'map' ? 'Insert' : 'Continue'}
                 </Button>
               </div>
-              <div>
+              <div css={buttonWrapperStyles}>
                 <Button
                   type="secondary"
                   onClick={() => {
@@ -312,6 +306,21 @@ export const WrapperIntegrationModalDialog: FC<
                     : 'Reset'}
                 </Button>
               </div>
+              <TextAndIconButton
+                text="Run"
+                size="normal"
+                iconPosition="left"
+                color="brand"
+                onClick={execSource}
+                disabled={runButtonDisabled}
+              >
+                <Play />
+              </TextAndIconButton>
+              {!!nrQueriesLeft && (
+                <p css={queriesLeftStyles}>
+                  {nrQueriesLeft} of {maxQueryExecCount} code runs left
+                </p>
+              )}
             </>
           )}
         </div>
@@ -319,6 +328,17 @@ export const WrapperIntegrationModalDialog: FC<
     </div>
   );
 };
+
+const buttonWrapperStyles = css({
+  button: {
+    height: '32px',
+  },
+});
+
+const queriesLeftStyles = css({
+  ...p13Regular,
+  paddingLeft: '5px',
+});
 
 const upgradeProStyles = css({
   ...p13Medium,
@@ -410,6 +430,7 @@ export const dividerStyles = css({
 const bottomBarStyles = css({
   width: '100%',
   justifyContent: 'flex-start',
+  alignItems: 'center',
   marginTop: 'auto',
   display: 'flex',
   gap: '8px',
