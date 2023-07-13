@@ -6,21 +6,14 @@ import {
   SimpleTableCellType,
 } from '@decipad/editor-types';
 import { generateVarName } from '@decipad/utils';
-import cloneDeep from 'lodash.clonedeep';
 import { create } from 'zustand';
 import { mapResultType } from './utils';
 
 export type Stage =
   | 'pick-integration'
   | 'connect' // Actually connect to your source.
-  | 'create-query' // Mostly for databases, but you might need to specify a query seperate from connection.
   | 'map' // Map your data into the deci notebook.
   | 'settings';
-
-type States = {
-  connectionState: { type: 'success' | 'error'; message: string } | undefined;
-  queryState: { type: 'success' | 'error'; message: string } | undefined;
-};
 
 export type DbOptions = {
   connectionString: string;
@@ -65,13 +58,6 @@ export interface IntegrationStore {
   connectionType?: ImportElementSource;
   setConnectionType: (v: ImportElementSource | undefined) => void;
 
-  dbOptions: DbOptions;
-  setDbOptions: (v: Partial<DbOptions>) => void;
-
-  /** Deals with error states and success states, and messages for both */
-  states: States;
-  setStates: (v: Partial<States>) => void;
-
   /** Reference to the backend proxy url, through which we query external data */
   externalDataSource?: string;
   setExternalDataSource: (v: string | undefined) => void;
@@ -111,25 +97,6 @@ export type EasyExternalDataProps = {
   provider: ImportElementSource;
 };
 
-const initialDbOptions: IntegrationStore['dbOptions'] = {
-  query: '',
-  connectionString: '',
-  host: '',
-  username: '',
-  password: '',
-  database: '',
-  port: '',
-  existingConn: {
-    name: '',
-    id: '',
-  },
-};
-
-const initialStates: IntegrationStore['states'] = {
-  connectionState: undefined,
-  queryState: undefined,
-};
-
 /**
  * Returns the zustand store for the data integrations creation.
  *
@@ -152,24 +119,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   connectionType: undefined,
   setConnectionType: (v) => set(() => ({ connectionType: v })),
-
-  dbOptions: initialDbOptions,
-  setDbOptions: (v) =>
-    set(() => ({
-      dbOptions: {
-        ...get().dbOptions,
-        ...v,
-      },
-    })),
-
-  states: initialStates,
-  setStates: (v) =>
-    set(() => ({
-      states: {
-        ...get().states,
-        ...v,
-      },
-    })),
 
   setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
@@ -246,8 +195,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   abort: (keepOpen = false) => {
     set(() => ({
       stage: 'pick-integration',
-      states: cloneDeep(initialStates),
-      dbOptions: cloneDeep(initialDbOptions),
       open: keepOpen,
       connectionType: undefined,
       createIntegration: false,
