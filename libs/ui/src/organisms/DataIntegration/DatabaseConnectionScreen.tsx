@@ -4,13 +4,12 @@ import { css } from '@emotion/react';
 import { FC, FormEventHandler, useCallback, useState } from 'react';
 import {
   ExternalProvider,
-  useCreateExternalDataSourceMutation,
-  useGetExternalDataSourcesWorkspaceQuery,
   useWorkspaceExternalData,
 } from '@decipad/graphql-client';
 import { MessageBlock, dividerStyles, inputStyles } from '.';
 import { Warning } from '../../icons';
-import { brand500, p13Bold } from '../../primitives';
+import { brand500, p13Bold, p16Regular, p24Medium } from '../../primitives';
+import { Button } from '../../atoms';
 
 export type DbOptions = {
   connectionString: string;
@@ -52,6 +51,7 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   // STUB;
   const error = false;
 
+  const [name, setName] = useState('');
   const [fullUrl, setFullUrl] = useState('');
   const [host, setHost] = useState('');
   const [databaseName, setdatabaseName] = useState('');
@@ -83,104 +83,138 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
         workspace_id: workspaceId,
         padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
         provider: ExternalProvider.Postgresql,
+        dataSourceName: name,
       });
     },
     [
       connMethod,
-      databaseName,
       fullUrl,
-      host,
-      password,
-      port,
       username,
-      workspaceId,
+      password,
+      host,
+      port,
+      databaseName,
       add,
+      workspaceId,
+      name,
     ]
   );
 
   return (
-    <form css={wrapperStyles} onSubmit={onSubmitConnection}>
-      <input type="submit" hidden />
-      <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-        <label css={labelStyles}>URL</label>
-        <input
-          css={extraInputStyles(connMethod === 'full-url')}
-          placeholder="mysql://user:password@host.com:3306/your_database"
-          value={fullUrl}
-          onChange={(e) => setFullUrl(e.target.value)}
-          onFocus={() => setConnMethod('full-url')}
-        />
+    <div css={mainWrapperStyles}>
+      <div>
+        <h1 css={p24Medium}>SQL Connections</h1>
+        <p css={p16Regular}>
+          Accounts connections will be accessible by all workspace members for
+          all notebooks.
+        </p>
       </div>
+      <form css={wrapperStyles} onSubmit={onSubmitConnection}>
+        <input type="submit" hidden />
 
-      <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
-
-      <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-        <label css={labelStyles}>Manual Connection</label>
-        <input
-          css={extraInputStyles(connMethod === 'manual')}
-          placeholder="database.com"
-          value={host}
-          onChange={(e) => setHost(e.target.value)}
-          onFocus={() => setConnMethod('manual')}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Username</label>
-        <input
-          css={extraInputStyles(connMethod === 'manual')}
-          placeholder="admin"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-          onFocus={() => setConnMethod('manual')}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Password</label>
-        <input
-          type="password"
-          css={extraInputStyles(connMethod === 'manual')}
-          placeholder="password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          onFocus={() => setConnMethod('manual')}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Database</label>
-        <input
-          css={extraInputStyles(connMethod === 'manual')}
-          placeholder="mydb"
-          value={databaseName}
-          onChange={(e) => setdatabaseName(e.target.value)}
-          onFocus={() => setConnMethod('manual')}
-        />
-      </div>
-
-      <div css={inputFieldWrapper}>
-        <label css={labelStyles}>Port</label>
-        <input
-          css={extraInputStyles(connMethod === 'manual')}
-          placeholder="5432"
-          value={port}
-          onChange={(e) => setPort(e.target.value)}
-          onFocus={() => setConnMethod('manual')}
-        />
-      </div>
-
-      {error && (
-        <div css={errorBlockStyles}>
-          <MessageBlock
-            type="error"
-            icon={<Warning />}
-            title="Authorization Error: "
-            message={error}
+        <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+          <label css={labelStyles}>Connection Name</label>
+          <input
+            css={inputStyles}
+            placeholder="SQL #1"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </div>
-      )}
-    </form>
+
+        <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+          <label css={labelStyles}>URL</label>
+          <input
+            css={extraInputStyles(connMethod === 'full-url')}
+            placeholder="mysql://user:password@host.com:3306/your_database"
+            value={fullUrl}
+            onChange={(e) => setFullUrl(e.target.value)}
+            onFocus={() => setConnMethod('full-url')}
+          />
+        </div>
+
+        <hr css={[dividerStyles, { gridColumn: 'span 2' }]} />
+
+        <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+          <label css={labelStyles}>Manual Connection</label>
+          <input
+            css={extraInputStyles(connMethod === 'manual')}
+            placeholder="database.com"
+            value={host}
+            onChange={(e) => setHost(e.target.value)}
+            onFocus={() => setConnMethod('manual')}
+          />
+        </div>
+
+        <div css={inputFieldWrapper}>
+          <label css={labelStyles}>Username</label>
+          <input
+            css={extraInputStyles(connMethod === 'manual')}
+            placeholder="admin"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            onFocus={() => setConnMethod('manual')}
+          />
+        </div>
+
+        <div css={inputFieldWrapper}>
+          <label css={labelStyles}>Password</label>
+          <input
+            type="password"
+            css={extraInputStyles(connMethod === 'manual')}
+            placeholder="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            onFocus={() => setConnMethod('manual')}
+          />
+        </div>
+
+        <div css={inputFieldWrapper}>
+          <label css={labelStyles}>Database</label>
+          <input
+            css={extraInputStyles(connMethod === 'manual')}
+            placeholder="mydb"
+            value={databaseName}
+            onChange={(e) => setdatabaseName(e.target.value)}
+            onFocus={() => setConnMethod('manual')}
+          />
+        </div>
+
+        <div css={inputFieldWrapper}>
+          <label css={labelStyles}>Port</label>
+          <input
+            css={extraInputStyles(connMethod === 'manual')}
+            placeholder="5432"
+            value={port}
+            onChange={(e) => setPort(e.target.value)}
+            onFocus={() => setConnMethod('manual')}
+          />
+        </div>
+
+        <div>
+          <Button type="secondary">Test Connection</Button>
+        </div>
+
+        {error && (
+          <div css={errorBlockStyles}>
+            <MessageBlock
+              type="error"
+              icon={<Warning />}
+              title="Authorization Error: "
+              message={error}
+            />
+          </div>
+        )}
+      </form>
+      <div css={bottomButtons}>
+        <div>
+          <Button type="primary">Add</Button>
+        </div>
+        <div>
+          <Button type="secondary">Cancel</Button>
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -214,3 +248,13 @@ const labelStyles = css(p13Bold);
 const errorBlockStyles = css({
   gridColumn: 'span 2',
 });
+
+const mainWrapperStyles = css({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
+  width: '100%',
+  height: '100%',
+});
+
+const bottomButtons = css({ marginTop: 'auto', display: 'flex', gap: '20px' });
