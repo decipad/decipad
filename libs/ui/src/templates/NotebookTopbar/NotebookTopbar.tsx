@@ -343,26 +343,31 @@ export const NotebookTopbar = ({
             </div>
           )
         ) : (
-          <p
-            css={css(p13Medium, {
-              color: cssVar('weakTextColor'),
-              [tinyPhone]: {
-                display: 'none',
-              },
-            })}
-          >
-            {isEmbed
-              ? 'You are in reading mode'
-              : 'Authors behind this notebook'}
-          </p>
+          <>
+            {!isEmbed && (
+              <p
+                css={css(p13Medium, {
+                  color: cssVar('weakTextColor'),
+                  [tinyPhone]: {
+                    display: 'none',
+                  },
+                })}
+              >
+                Authors behind this notebook
+              </p>
+            )}
+          </>
         )}
-        <NotebookAvatars
-          allowInvitation={isAdmin}
-          isWriter={!!isWriter}
-          allUsers={allUsers}
-          notebook={notebook}
-          {...sharingProps}
-        />
+
+        {!isEmbed && (
+          <NotebookAvatars
+            allowInvitation={isAdmin}
+            isWriter={!!isWriter}
+            allUsers={allUsers}
+            notebook={notebook}
+            {...sharingProps}
+          />
+        )}
 
         {sessionStatus === 'authenticated' ? (
           (isAdmin || isWriter) && !isServerSideRendering() ? (
@@ -380,22 +385,26 @@ export const NotebookTopbar = ({
             </Button>
           )
         ) : (
-          <Button
-            href="/"
-            // Analytics
-            type={'primaryBrand'}
-            onClick={
-              isEmbed
-                ? () => {
-                    // eslint-disable-next-line prefer-destructuring
-                    window.location.href =
-                      window.location.href.split(/[?#]/)[0];
-                  }
-                : onTryDecipadClick
-            }
-          >
-            {isEmbed ? 'Open Notebook' : 'Try Decipad'}
-          </Button>
+          <>
+            {!isEmbed && (
+              <Button
+                href="/"
+                // Analytics
+                type={'primaryBrand'}
+                onClick={
+                  isEmbed
+                    ? () => {
+                        // eslint-disable-next-line prefer-destructuring
+                        window.location.href =
+                          window.location.href.split(/[?#]/)[0];
+                      }
+                    : onTryDecipadClick
+                }
+              >
+                {isEmbed ? 'Open Notebook' : 'Try Decipad'}
+              </Button>
+            )}
+          </>
         )}
       </div>
     </div>
