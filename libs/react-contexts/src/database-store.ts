@@ -15,27 +15,6 @@ export type Stage =
   | 'map' // Map your data into the deci notebook.
   | 'settings';
 
-export type DbOptions = {
-  connectionString: string;
-
-  // Credential connection
-  host: string;
-  username: string;
-  password: string;
-  database: string;
-  port: string;
-
-  existingConn: {
-    name: string;
-    id: string;
-  };
-
-  dbConnType?: 'url' | 'credentials' | 'existing-conn';
-
-  query: string;
-  showQueryResults?: boolean;
-};
-
 const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
   codeconnection: ['connect', 'map'],
   decipad: [],
@@ -101,10 +80,6 @@ export type EasyExternalDataProps = {
  * Returns the zustand store for the data integrations creation.
  *
  * The store handles connection options, errors and current stages of the modal.
- *
- * @dbOptions -> Handles everything database related, except errors.
- * @states -> Is the connection ok? is the query ok? each one is undefined
- * if it hasn't been attempted yet.
  *
  * @stage -> Which part of the modal should you click? And what should the 'connect' button do.
  */
