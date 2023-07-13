@@ -19,10 +19,11 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
 
   const add = useCallback(
     async (externalData: ExternalDataSourceCreateInput) => {
-      await createExternalData({
+      const newExternalData = await createExternalData({
         dataSource: externalData,
       });
       refetch({ requestPolicy: 'network-only' });
+      return newExternalData != null;
     },
     []
   );

@@ -1,11 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, FormEventHandler, useCallback, useState } from 'react';
+import { FC, FormEvent, useState } from 'react';
 import {
   ExternalProvider,
   useWorkspaceExternalData,
 } from '@decipad/graphql-client';
+import { useToast } from '@decipad/toast';
+import { useNavigate } from 'react-router-dom';
+import { workspaces } from '@decipad/routing';
 import { MessageBlock, dividerStyles, inputStyles } from '.';
 import { Warning } from '../../icons';
 import { brand500, p13Bold, p16Regular, p24Medium } from '../../primitives';
@@ -51,6 +54,8 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   // STUB;
   const error = false;
 
+  const navigate = useNavigate();
+
   const [name, setName] = useState('');
   const [fullUrl, setFullUrl] = useState('');
   const [host, setHost] = useState('');
@@ -64,44 +69,43 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   >(undefined);
 
   const { add } = useWorkspaceExternalData(workspaceId);
+  const toast = useToast();
 
-  const onSubmitConnection = useCallback<FormEventHandler<HTMLFormElement>>(
-    (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      if (!connMethod) return;
+  // Function would get recreated too many times with `useCallback`
+  function onSubmitConnection(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    e.stopPropagation();
+    if (!connMethod) return;
 
-      // TODO: Allow all protocols
-      const url =
-        connMethod === 'full-url'
-          ? fullUrl
-          : `postgresql://${username}:${password}@${host}:${port}/${databaseName}`;
+    // TODO: Allow all protocols
+    const url =
+      connMethod === 'full-url'
+        ? fullUrl
+        : `postgresql://${username}:${password}@${host}:${port}/${databaseName}`;
 
-      add({
-        name: `data-source/${workspaceId}/${ExternalProvider.Postgresql}/${url}`,
-        externalId: url,
-        workspace_id: workspaceId,
-        padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
-        provider: ExternalProvider.Postgresql,
-        dataSourceName: name,
-      });
-    },
-    [
-      connMethod,
-      fullUrl,
-      username,
-      password,
-      host,
-      port,
-      databaseName,
-      add,
-      workspaceId,
-      name,
-    ]
-  );
+    add({
+      name: `data-source/${workspaceId}/${ExternalProvider.Postgresql}/${url}`,
+      externalId: url,
+      workspace_id: workspaceId,
+      padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
+      provider: ExternalProvider.Postgresql,
+      dataSourceName: name,
+    }).then((success) => {
+      if (success) {
+        toast('Successfully added connection', 'success');
+        navigate(
+          workspaces({}).workspace({
+            workspaceId,
+          }).$
+        );
+      } else {
+        toast('Error creating connection', 'error');
+      }
+    });
+  }
 
   return (
-    <div css={mainWrapperStyles}>
+    <form css={mainWrapperStyles} onSubmit={onSubmitConnection}>
       <div>
         <h1 css={p24Medium}>SQL Connections</h1>
         <p css={p16Regular}>
@@ -109,9 +113,8 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
           all notebooks.
         </p>
       </div>
-      <form css={wrapperStyles} onSubmit={onSubmitConnection}>
+      <div css={wrapperStyles}>
         <input type="submit" hidden />
-
         <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
           <label css={labelStyles}>Connection Name</label>
           <input
@@ -205,16 +208,18 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
             />
           </div>
         )}
-      </form>
+      </div>
       <div css={bottomButtons}>
         <div>
-          <Button type="primary">Add</Button>
+          <Button submit type="primary">
+            Add
+          </Button>
         </div>
         <div>
           <Button type="secondary">Cancel</Button>
         </div>
       </div>
-    </div>
+    </form>
   );
 };
 
