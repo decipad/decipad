@@ -63,7 +63,7 @@ jobs:
       - name: Test
         env:
           NODE_OPTIONS: --max_old_space_size=32768
-        run: npx nx test --parallel=3 --ci --skip-nx-cache --code-coverage
+        run: npx nx affected --parallel=3 --ci --skip-nx-cache --target test --code-coverage
 
   notify:
     name: Discord Notification
