@@ -231,7 +231,7 @@ const wrapperStyles = css({
   gridTemplateColumns: '1fr 1fr',
   gridColumnGap: '10px',
 
-  gridTemplateRows: '1.2fr 0.1fr 1fr 1fr 1fr',
+  gridTemplateRows: '1fr 1fr 0.4fr 1fr 1fr 1fr',
   gridRowGap: '10px',
 });
 
