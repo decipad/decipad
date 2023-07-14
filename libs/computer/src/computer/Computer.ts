@@ -78,6 +78,7 @@ import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
 import { ColumnDesc, DimensionExplanation, TableDesc } from '../types';
 import { programToProgramByBlockId } from '../utils/programToProgramByBlockId';
+import { prettyPrintProgram } from '../testUtils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
