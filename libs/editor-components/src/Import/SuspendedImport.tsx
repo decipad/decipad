@@ -53,7 +53,7 @@ export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
           const p = tryImport(
             { computer, url: new URL(element.url), provider: element.source },
             {
-              maxCellCount: MAX_IMPORT_CELL_COUNT[plan],
+              maxCellCount: MAX_IMPORT_CELL_COUNT,
             }
           );
           setPromise(p);
