@@ -705,11 +705,11 @@ export class Computer {
 
         const computeResults = await computeProgram(goodBlocks, this);
 
-        const updates: (IdentifiedError | IdentifiedResult)[] = [];
+        const updates: Array<IdentifiedError | IdentifiedResult> = [];
 
         for (const block of blocks) {
           if (block.type === 'identified-error') {
-            block.error.updates.push(block);
+            updates.push(block);
           }
         }
 

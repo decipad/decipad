@@ -600,7 +600,7 @@ describe('abstract refs', () => {
     `);
   });
 
-  it.only('custom units work', async () => {
+  it('custom units work', async () => {
     const computer = new Computer();
     const program = getIdentifiedBlocks(
       `flour = 2 kg of flour`,
