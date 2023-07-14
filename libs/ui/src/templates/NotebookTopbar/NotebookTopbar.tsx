@@ -254,6 +254,7 @@ export const NotebookTopbar = ({
           }
           workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
+          target="_blank"
         />
         <BetaBadge />
       </div>
@@ -386,18 +387,14 @@ export const NotebookTopbar = ({
                 </Button>
               )
             ) : (
-              <>
-                {!isEmbed && (
-                  <Button
-                    href="/"
-                    // Analytics
-                    type={'primaryBrand'}
-                    onClick={onTryDecipadClick}
-                  >
-                    Try Decipad
-                  </Button>
-                )}
-              </>
+              <Button
+                href="/"
+                // Analytics
+                type={'primaryBrand'}
+                onClick={onTryDecipadClick}
+              >
+                Try Decipad
+              </Button>
             )}
           </>
         )}

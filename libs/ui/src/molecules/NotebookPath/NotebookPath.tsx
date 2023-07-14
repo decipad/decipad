@@ -31,18 +31,20 @@ interface NotebookPathProps {
   notebookName: string;
   workspaceName?: string;
   href?: string;
+  target?: string;
 }
 
 export const NotebookPath = ({
   notebookName: _notebookName,
   workspaceName,
   href,
+  target,
 }: NotebookPathProps): ReturnType<FC> => {
   const notebookName = _notebookName || 'Unnamed notebook';
   return (
     <div css={wrapperStyles}>
       {href ? (
-        <a css={anchorStyles} href={href}>
+        <a css={anchorStyles} href={href} target={target}>
           <em css={[notebookNameStyles, anchorStyles]}>{notebookName}</em>
         </a>
       ) : (
