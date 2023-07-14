@@ -1,26 +1,20 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
-import { FC, useCallback } from 'react';
 import { noop } from '@decipad/utils';
-import { useIntercom } from 'react-use-intercom';
+import { css } from '@emotion/react';
+import { FC } from 'react';
+import { CollabAccessDropdown, NotebookAvatar } from '..';
 import { Avatar } from '../../atoms';
-import {
-  cssVar,
-  ellipsis,
-  p12Medium,
-  p13Regular,
-  p14Medium,
-  setCssVar,
-} from '../../primitives';
-import { CollabAccessDropdown } from '..';
-import { NotebookAvatar } from '../NotebookAvatars/NotebookAvatars';
+import { ellipsis, p12Medium, p14Medium } from '../../primitives';
 import { PermissionType } from '../../types';
-import { Sparkles } from '../../icons';
 
 type CollabMembersRightsProps = {
-  usersWithAccess?: NotebookAvatar[] | null;
-  onRemoveCollaborator?: (userId: string) => void;
-  onChangePermission?: (userId: string, permission: PermissionType) => void;
+  readonly usersWithAccess?: NotebookAvatar[] | null;
+  readonly onRemoveCollaborator?: (userId: string) => void;
+  readonly onChangePermission?: (
+    userId: string,
+    permission: PermissionType
+  ) => void;
+  readonly disabled: boolean;
 };
 
 const collaboratorStyles = css({
@@ -52,50 +46,11 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
 });
 
-const disclaimerStyles = css(p13Regular, {
-  display: 'flex',
-  alignItems: 'flex-start',
-  padding: '8px',
-  gap: '8px',
-
-  backgroundColor: cssVar('strongHighlightColor'),
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
-
-  borderRadius: '8px',
-});
-
-const Disclaimer = () => {
-  const { show, showNewMessage } = useIntercom();
-
-  const showFeedback = useCallback(
-    (ev: React.MouseEvent) => {
-      ev.preventDefault();
-      show();
-      showNewMessage();
-    },
-    [show, showNewMessage]
-  );
-
-  return (
-    <p css={disclaimerStyles}>
-      <div css={{ height: '18px', width: '18px', flexShrink: 0 }}>
-        <Sparkles />
-      </div>
-      <span>
-        We're testing collaboration!{' '}
-        <button onClick={showFeedback} css={{ textDecoration: 'underline' }}>
-          Let us know
-        </button>
-        , if something doesn't work as expected.
-      </span>
-    </p>
-  );
-};
-
 export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
   usersWithAccess,
   onRemoveCollaborator = noop,
   onChangePermission = noop,
+  disabled = false,
 }) => {
   if (!usersWithAccess?.length) {
     return null;
@@ -115,7 +70,11 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
         {sortedUsersWithAccess.map(({ user, permission, isTeamMember }) => (
           <div css={collaboratorStyles} key={user.id}>
             <div css={avatarStyles}>
-              <Avatar name={user.name} email={user.email || ''} />
+              <Avatar
+                name={user.name}
+                email={user.email || ''}
+                useSecondLetter={false}
+              />
             </div>
             {user.email === user.name ? (
               <div css={userDetailsStyles}>
@@ -141,17 +100,15 @@ export const CollabMembersRights: FC<CollabMembersRightsProps> = ({
             )}
 
             <CollabAccessDropdown
-              disable={isTeamMember}
+              disable={isTeamMember || disabled}
               currentPermission={permission}
-              isActivatedAccount={user.name !== user.email}
+              isActivatedAccount={user.emailValidatedAt != null}
               onRemove={() => onRemoveCollaborator(user.id)}
               onChange={(newPerm) => onChangePermission(user.id, newPerm)}
             />
           </div>
         ))}
       </div>
-
-      <Disclaimer />
     </>
   );
 };

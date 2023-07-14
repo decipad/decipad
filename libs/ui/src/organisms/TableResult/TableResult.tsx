@@ -1,13 +1,14 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { SimpleTableCellType } from '@decipad/editor-types';
 import { css } from '@emotion/react';
 import pluralize from 'pluralize';
 import { FC, useMemo } from 'react';
-import { SimpleTableCellType } from '@decipad/editor-types';
 import { PaginationControl, Table } from '..';
 import { TableHeader } from '../../atoms';
 import { useMaterializedResult } from '../../hooks/useMaterializedResult';
 import { TableHeaderRow, TableRow } from '../../molecules';
 import { cssVar, p13Regular } from '../../primitives';
+import { deciOverflowStyles } from '../../styles/scrollbars';
 import { tableControlWidth } from '../../styles/table';
 import { CodeResultProps } from '../../types';
 import { isTabularType, toTableHeaderType } from '../../utils';
@@ -98,6 +99,7 @@ export const TableResult: FC<TableResultProps> = ({
       css={[
         isLiveResult && tableWrapperStyles,
         isLiveResult && liveTableWrapperStyles,
+        deciOverflowStyles, // cause of nested tables
       ]}
     >
       <div

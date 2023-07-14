@@ -77,8 +77,7 @@ export const tdBaseStyles = css(p14Medium, {
   background: cssVar('backgroundColor'),
 
   minHeight: tdMinHeight,
-  minWidth: tdMinWidth,
-  maxWidth: tdMaxWidth,
+  minWidth: tdMinWidth + 50,
   whiteSpace: 'break-spaces',
   cursor: 'default',
   verticalAlign: 'middle',
