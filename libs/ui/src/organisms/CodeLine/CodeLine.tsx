@@ -165,15 +165,11 @@ const expandedResultStyles = css(p14Medium, {
   gridArea: 'expanded-res',
   display: 'grid',
   marginTop: '4px',
-<<<<<<< HEAD
-  overflowX: 'auto',
-=======
   ...deciInsideNotebookOverflowXStyles,
   'td table': {
     ...innerTablesNoTopBorderStyles,
     ...innerTablesNoBottomBorderStyles,
   },
->>>>>>> main
 });
 
 const canGrabStyles = css({
