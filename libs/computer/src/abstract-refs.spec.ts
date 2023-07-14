@@ -600,5 +600,70 @@ describe('abstract refs', () => {
     `);
   });
 
+  it.only('custom units work', async () => {
+    const computer = new Computer();
+    const program = getIdentifiedBlocks(
+      `flour = 2 kg of flour`,
+      `butter = 150 g of butter`,
+      `ratio = butter / flour`
+    );
+
+    const results = getDefined(await computer.computeRequest({ program }));
+    const result = await materializeResult(
+      getDefined(results.blockResults['block-2']?.result)
+    );
+    expect(result).toMatchInlineSnapshot(`
+      Object {
+        "type": Object {
+          "kind": "number",
+          "unit": Array [
+            Object {
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": -1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1000n,
+                "s": 1n,
+              },
+              "quality": "flour",
+              "unit": "g",
+            },
+            Object {
+              "baseQuantity": "mass",
+              "baseSuperQuantity": "mass",
+              "exp": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "known": true,
+              "multiplier": DeciNumber {
+                "d": 1n,
+                "infinite": false,
+                "n": 1n,
+                "s": 1n,
+              },
+              "quality": "butter",
+              "unit": "g",
+            },
+          ],
+        },
+        "value": DeciNumber {
+          "d": 40n,
+          "infinite": false,
+          "n": 3n,
+          "s": 1n,
+        },
+      }
+    `);
+  });
+
   it.todo('column name with spaces works');
 });

@@ -1,5 +1,5 @@
 import { AnyResult } from 'libs/language/src/result';
-import { Computer, ErrSpec, IdentifiedResult } from '..';
+import { Computer, ErrSpec, IdentifiedResult, Unit } from '..';
 
 const translateIdentifier = (
   identifier: string,
@@ -35,10 +35,48 @@ const toUserlandError = (err: ErrSpec, computer: Computer): ErrSpec => {
   return err;
 };
 
+const toUserlandUnit = <T extends Unit[] | null | undefined>(
+  units: T,
+  computer: Computer
+): T => {
+  if (units == null) {
+    return units;
+  }
+  return units.map((unit) => {
+    if (!unit.quality) {
+      return unit;
+    }
+    return {
+      ...unit,
+      quality: translateIdentifier(unit.quality, computer),
+    };
+  }) as T;
+};
+
 const toUserlandType = (
   type: AnyResult['type'],
   computer: Computer
 ): AnyResult['type'] => {
+  if (type.kind === 'table' || type.kind === 'materialized-table') {
+    return {
+      ...type,
+      columnTypes: type.columnTypes.map((colType) =>
+        toUserlandType(colType, computer)
+      ),
+    };
+  }
+  if (type.kind === 'column') {
+    return {
+      ...type,
+      cellType: toUserlandType(type.cellType, computer),
+    };
+  }
+  if (type.kind === 'number' && type.unit) {
+    return {
+      ...type,
+      unit: type.unit && toUserlandUnit(type.unit, computer),
+    };
+  }
   if (type.kind === 'type-error') {
     return {
       ...type,

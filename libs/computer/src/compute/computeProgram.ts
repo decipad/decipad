@@ -135,10 +135,7 @@ const computeStatement = async (
     blockId,
     computer
   );
-  let result = resultWithAbstractRefs;
-  if (resultWithAbstractRefs.result.type.kind === 'type-error') {
-    result = toUserlandResult(resultWithAbstractRefs, computer);
-  }
+  const result = toUserlandResult(resultWithAbstractRefs, computer);
   return [result, value];
 };
 
