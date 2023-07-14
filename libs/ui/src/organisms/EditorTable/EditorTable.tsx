@@ -26,9 +26,8 @@ import { TableWidth } from '../Table/Table';
 const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
 const totalWidth = cssVar('editorWidth');
 const halfTotalWidth = '50vw';
-const wideToSlimBlockWidthDifference = `${
-  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
-}px`;
+const wideToSlimBlockWidthDifference = `${editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
+  }px`;
 const gutterWidth = '60px';
 const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
 const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
@@ -47,7 +46,7 @@ const tableCaptionWrapperStyles = css({
   maxWidth: restWidthBlock,
   display: 'inline-block',
   [smallScreenQuery]: {
-    maxWidth: `calc(${cssVar('editorWidth')} - ${gutterWidth})`,
+    maxWidth: cssVar('editorWidth'),
     minWidth: '0',
   },
   marginBottom: '8px',
@@ -74,7 +73,7 @@ const tableWrapperDefaultStyles = css(
     whiteSpace: 'nowrap',
     display: 'flex',
     [smallScreenQuery]: {
-      maxWidth: `calc(${cssVar('editorWidth')} - ${gutterWidth})`,
+      maxWidth: cssVar('editorWidth'),
       transform: `translateX(-40px)`,
       minWidth: '0',
     },
