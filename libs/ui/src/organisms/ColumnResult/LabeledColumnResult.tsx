@@ -1,16 +1,16 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { FC, useMemo } from 'react';
-import { css } from '@emotion/react';
-import { unnestTableRows, DimensionExplanation } from '@decipad/computer';
+import { DimensionExplanation, unnestTableRows } from '@decipad/computer';
 import { all as allElements } from '@decipad/generator-utils';
 import { useResolved } from '@decipad/react-utils';
-import { cssVar, setCssVar } from '../../primitives';
+import { css } from '@emotion/react';
+import { FC, useMemo } from 'react';
+import { CodeResult, PaginationControl, Table } from '..';
 import { TableData } from '../../atoms';
 import { TableRow } from '../../molecules';
-import { CodeResult, Table, PaginationControl } from '..';
+import { cssVar, setCssVar } from '../../primitives';
 import { table } from '../../styles';
-import { CodeResultProps } from '../../types';
 import { cellLeftPaddingStyles } from '../../styles/table';
+import { CodeResultProps } from '../../types';
 import { useSimplePagination } from '../../utils/usePagination';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {

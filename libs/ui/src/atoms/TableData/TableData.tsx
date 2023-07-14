@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import {
-  AnyElement,
   CellValueType,
   PlateComponentAttributes,
   TableCellElement,

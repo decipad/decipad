@@ -1,16 +1,14 @@
 import { CellValueType, TableCellElement } from '@decipad/editor-types';
-import { Result } from '@decipad/computer';
 import { useWindowListener } from '@decipad/react-utils';
-import { css } from '@emotion/react';
 import {
   FC,
+  MouseEvent as RMouseEvent,
   ReactNode,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
-  MouseEvent as RMouseEvent,
 } from 'react';
 import { BooleanEditor } from './BooleanEditor';
 import { DateEditor } from './DateEditor';

@@ -84,3 +84,15 @@ export const tdBaseStyles = css(p14Medium, {
   paddingTop: tdVerticalPadding,
   paddingBottom: tdVerticalPadding,
 });
+
+export const innerTablesNoTopBorderStyles = {
+  borderTop: 0,
+  borderTopLeftRadius: '0 !important',
+  borderTopRightRadius: '0 !important',
+};
+
+export const innerTablesNoBottomBorderStyles = {
+  borderBottom: 0,
+  borderBottomLeftRadius: '0 !important',
+  borderBottomRightRadius: '0 !important',
+};

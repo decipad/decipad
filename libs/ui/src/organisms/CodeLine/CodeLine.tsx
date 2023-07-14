@@ -30,6 +30,11 @@ import {
 } from '../../primitives';
 import { codeBlock } from '../../styles';
 import { resultBubbleStyles } from '../../styles/results';
+import { deciInsideNotebookOverflowXStyles } from '../../styles/scrollbars';
+import {
+  innerTablesNoBottomBorderStyles,
+  innerTablesNoTopBorderStyles,
+} from '../../styles/table';
 import { CodeResultProps } from '../../types';
 import {
   AvailableSwatchColor,
