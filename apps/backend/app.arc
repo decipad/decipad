@@ -49,7 +49,7 @@ get /api/import/url
 get /api/clear
 
 # Server-side rendering
-# get /n/:notebookid
+get /n/:notebookid
 
 # Stripe endpoints
 post /api/stripe/webhook
@@ -214,7 +214,7 @@ fileattachments
 
 externaldatasources
   id *String
-  padId: String
+  encrypt true
 
 externaldatasourcekeys
   id *String
@@ -395,6 +395,10 @@ fileattachments
 externaldatasources
   padId *String
   name byPadId
+
+externaldatasources
+  workspace_id *String
+  name byWorkspace
 
 externaldatasourcekeys
   resource_uri *String
