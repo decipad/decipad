@@ -93,6 +93,10 @@ const Notebook: FC = () => {
 
   const workspace = notebook?.workspace;
   const workspaceId = workspace?.id;
+  const notebookData = {
+    id: notebookId,
+    queryCount: notebook?.queryCount,
+  };
 
   useEffect(() => {
     setCurrentWorkspaceInfo({
@@ -165,7 +169,7 @@ const Notebook: FC = () => {
                     notebookMetaLoaded={notebook != null}
                     notebookTitle={notebook?.name ?? ''}
                     onNotebookTitleChange={onNotebookTitleChange}
-                    notebookId={notebookId}
+                    notebookData={notebookData}
                     workspaceId={workspaceId}
                     readOnly={isReadOnly}
                     secret={secret}

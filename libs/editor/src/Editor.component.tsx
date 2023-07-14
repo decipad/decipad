@@ -4,7 +4,7 @@ import {
   TeleportEditor,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
-import { MyEditor, MyValue } from '@decipad/editor-types';
+import { MyEditor, MyValue, NotebookData } from '@decipad/editor-types';
 import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
@@ -27,7 +27,7 @@ import { useUndo } from './hooks/useUndo';
 import { useWriteLock } from './utils/useWriteLock';
 
 export interface EditorProps {
-  notebookId: string;
+  notebookData: NotebookData;
   workspaceId?: string;
   loaded: boolean;
   isSavedRemotely: BehaviorSubject<boolean>;
@@ -74,7 +74,7 @@ export const Editor = (props: EditorProps) => {
     readOnly,
     isNewNotebook,
     workspaceId,
-    notebookId,
+    notebookData,
   } = props;
 
   // Cursor remote presence
@@ -140,7 +140,7 @@ export const Editor = (props: EditorProps) => {
                   <UploadFile />
                   <Integrations
                     workspaceId={workspaceId}
-                    notebookId={notebookId}
+                    notebookData={notebookData}
                   />
                   <NotebookState
                     isSavedRemotely={isSavedRemotely}

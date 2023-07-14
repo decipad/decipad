@@ -14,12 +14,12 @@ import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
-  readonly notebookId?: string;
+  readonly notebookData?: any;
 }
 
 export const Integrations: FC<IntegrationProps> = ({
   workspaceId = '',
-  notebookId,
+  notebookData,
 }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
@@ -38,7 +38,7 @@ export const Integrations: FC<IntegrationProps> = ({
         <WrapperIntegrationModalDialog
           title="Connect to your data"
           workspaceId={workspaceId}
-          notebookId={notebookId}
+          notebookData={notebookData}
           tabStage={store.stage}
           showTabs={store.stage !== 'pick-integration'}
           onTabClick={(stage) => store.setStage(stage)}

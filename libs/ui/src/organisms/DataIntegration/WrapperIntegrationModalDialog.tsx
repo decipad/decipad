@@ -16,7 +16,7 @@ import {
 } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { MAX_QUERY_EXEC_COUNT } from '@decipad/editor-types';
+import { MAX_QUERY_EXEC_COUNT, NotebookData } from '@decipad/editor-types';
 import { getAnalytics } from '@decipad/client-events';
 import { workspaces } from '@decipad/routing';
 import { useNavigate } from 'react-router-dom';
@@ -47,7 +47,7 @@ interface WrapperIntegrationModalDialogProps {
 
   readonly title: string;
   readonly workspaceId?: string;
-  readonly notebookId?: string;
+  readonly notebookData?: NotebookData;
 
   readonly showTabs: boolean;
   readonly tabStage?: Stages;
@@ -77,7 +77,7 @@ export const WrapperIntegrationModalDialog: FC<
   isEditing = false,
   children,
   workspaceId,
-  notebookId,
+  notebookData,
   secretsMenu,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
@@ -91,13 +91,15 @@ export const WrapperIntegrationModalDialog: FC<
   const [maxQueryExecution, setMaxQueryExecution] = useState(false);
   const [runButtonDisabled, setRunButtonDisabled] = useState(false);
   const [, updateQueryExecCount] = useUpdatePadQueryCountMutation();
-  const [nrQueriesLeft, setNrQueriesLeft] = useState(-1);
+  const [nrQueriesLeft, setNrQueriesLeft] = useState(
+    maxQueryExecCount - (notebookData?.queryCount || 0)
+  );
 
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
-      id: notebookId || '',
+      id: notebookData?.id || '',
     });
-  }, [notebookId, updateQueryExecCount]);
+  }, [notebookData?.id, updateQueryExecCount]);
 
   const showAiButton =
     stage === 'connect' &&
