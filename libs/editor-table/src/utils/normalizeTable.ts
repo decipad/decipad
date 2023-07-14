@@ -216,8 +216,12 @@ const normalizeTableHeaderCell = (
   }
 
   const [text] = getChildren([th, path]);
-  return normalizeIdentifierElement(editor, text, () =>
-    computer.getAvailableIdentifier(generateColumnName(), path[2] + 1, false)
+  return normalizeIdentifierElement(
+    editor,
+    text,
+    () =>
+      computer.getAvailableIdentifier(generateColumnName(), path[2] + 1, false),
+    false
   );
 };
 

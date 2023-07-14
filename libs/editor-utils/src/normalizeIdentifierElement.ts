@@ -6,15 +6,19 @@ import { Path } from 'slate';
 export const normalizeIdentifierElement = (
   editor: MyEditor,
   [node, path]: TNodeEntry,
-  getUniqueName?: () => string
+  getUniqueName?: () => string,
+  forceIdentifierFormat = true
 ): false | (() => void) => {
   const text = getNodeString(node);
   const { selection } = editor;
 
-  const replacement =
-    text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
-  if (replacement !== text) {
-    return () => insertText(editor, replacement, { at: path });
+  if (forceIdentifierFormat) {
+    console.log('normalizeIdentifierElement', text);
+    const replacement =
+      text.match(new RegExp(identifierRegExpGlobal))?.join('') || '';
+    if (replacement !== text) {
+      return () => insertText(editor, replacement, { at: path });
+    }
   }
 
   /** If the user is NOT on the given path, then we can

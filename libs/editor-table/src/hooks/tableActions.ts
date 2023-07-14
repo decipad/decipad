@@ -25,7 +25,6 @@ import {
   InsertNodesOptions,
   getNodeChildren,
   hasNode,
-  insertText,
   moveNodes,
   removeNodes,
   setNodes,
@@ -39,7 +38,6 @@ import { changeColumnType } from '../utils/changeColumnType';
 
 export interface TableActions {
   onDelete: () => void;
-  onChangeColumnName: (columnIndex: number, newColumnName: string) => void;
   onChangeColumnType: (
     columnIndex: number,
     newColumnType?: TableCellType
@@ -178,20 +176,6 @@ export const useTableActions = (
       });
     });
   }, [editor, element]);
-
-  const onChangeColumnName = useCallback(
-    (columnIndex: number, newColumnName: string) => {
-      withPath(editor, element, (path) => {
-        const columnHeaderPath = [...path, 1, columnIndex];
-        if (hasNode(editor, columnHeaderPath)) {
-          insertText(editor, newColumnName, {
-            at: path,
-          });
-        }
-      });
-    },
-    [editor, element]
-  );
 
   const computer = useComputer();
 
@@ -426,7 +410,6 @@ export const useTableActions = (
 
   return {
     onDelete,
-    onChangeColumnName,
     onChangeColumnType,
     onChangeColumnAggregation,
     onAddColumn,
