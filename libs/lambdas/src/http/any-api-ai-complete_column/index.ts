@@ -19,7 +19,8 @@ Suggest a completion for ${columnName} that is just an array of strings.
 };
 
 type RequestBody = {
-  table: string;
+  table: { cells: string[]; rowId: string }[];
+  headerArray: string[];
   columnName: string;
 };
 
@@ -34,7 +35,6 @@ export const handler = handle(async (event) => {
   } else {
     throw Boom.notFound(`Missing request body`);
   }
-  console.log(requestBodyString);
 
   let requestBody: RequestBody;
   try {
@@ -42,16 +42,57 @@ export const handler = handle(async (event) => {
   } catch (e) {
     throw Boom.badData('Request body is not valid JSON');
   }
+
   if (
-    typeof requestBody.table !== 'string' ||
-    typeof requestBody.columnName !== 'string'
+    typeof requestBody.columnName === 'string' &&
+    Array.isArray(requestBody.headerArray) && // headerArray is an array
+    requestBody.headerArray.every((s) => typeof s === 'string') && // headerArray is array of strings
+    Array.isArray(requestBody.table) && // table is an array
+    requestBody.table.every((row) => {
+      return (
+        typeof row.rowId === 'string' &&
+        Array.isArray(row.cells) &&
+        row.cells.every((cell) => typeof cell === 'string')
+      );
+    }) // table array has right contents
   ) {
+    // ^ I didn't want to write all of these as negatives so this is empty
+    console.log('valid');
+  } else {
+    console.log('invalid');
     throw Boom.badData('Request body has wrong format');
   }
 
-  const { table, columnName } = requestBody;
+  const { table, columnName, headerArray } = requestBody;
 
-  console.log('message', createUserMessageContent(table, columnName));
+  // convert table into string
+  let tableString = '';
+
+  tableString = headerArray
+    .map((header, i) => {
+      if (header === columnName) {
+        return [header, 'completion'];
+      }
+      const column = table
+        .map((row) => row.cells[i])
+        .filter((c) => c.trim() !== '');
+      return [header, column];
+    })
+    .filter(([, column]) => column.length > 0)
+    .map(
+      ([header, column]) =>
+        `\t"${header}": ${
+          typeof column === 'string' ? column : JSON.stringify(column)
+        }`
+    )
+    .join(',\n');
+
+  tableString = `const table = {\n${tableString}\n}`;
+
+  const userMessageContent = createUserMessageContent(tableString, columnName);
+
+  console.log('message', userMessageContent);
+
   const completion = await openai.createChatCompletion({
     model: 'gpt-3.5-turbo-0613',
     messages: [
@@ -62,7 +103,7 @@ export const handler = handle(async (event) => {
       },
       {
         role: 'user',
-        content: createUserMessageContent(table, columnName),
+        content: userMessageContent,
       },
     ],
     functions: [
@@ -73,7 +114,7 @@ export const handler = handle(async (event) => {
         parameters: {
           type: 'object',
           properties: {
-            [columnName]: {
+            suggestions: {
               type: 'array',
               items: {
                 type: 'string',
@@ -92,21 +133,50 @@ export const handler = handle(async (event) => {
   });
 
   const message = completion.data.choices[0].message;
-  if (message && message.function_call) {
+  try {
+    if (!message || !message.function_call) {
+      throw new Error('ChatGPT call failed.');
+    }
+    const argString = message.function_call.arguments;
+    const parsedArgs: { suggestions: string[] } = JSON.parse(
+      argString as string
+    );
+
+    if (
+      !parsedArgs.suggestions ||
+      !parsedArgs.suggestions.every((s) => typeof s === 'string')
+    ) {
+      throw new Error('Badly formed ChatGPT response.');
+    }
+
+    const indexArgs = parsedArgs.suggestions.map((suggestion, i) => {
+      console.log(suggestion, i, table[i], table[i].rowId);
+      const id = table[i].rowId;
+      if (!id) {
+        throw new Error('Badly formed ChatGPT response.');
+      }
+
+      return {
+        id,
+        suggestion,
+      };
+    });
+
     return {
       statusCode: 200,
       headers: {
         'Content-Type': 'application/json',
       },
-      body: message.function_call.arguments,
+      body: JSON.stringify(indexArgs),
     };
-  } else {
+  } catch (e) {
+    console.error(e);
     return {
       statusCode: 500,
       headers: {
         'Content-Type': 'application/json',
       },
-      body: 'ChatGPT call failed',
+      body: e instanceof Error ? e.message : 'An unknown error occurred.',
     };
   }
 });

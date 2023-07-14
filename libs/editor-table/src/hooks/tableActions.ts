@@ -399,10 +399,11 @@ export const useTableActions = (
     },
     [editor, path]
   );
+  type TransposedTable = { [header: string]: string[] };
   const transposeTable = (
     headerArray: string[],
     rowsArray: { rowId: string; cells: string[] }[]
-  ): { [header: string]: string[] } => {
+  ): TransposedTable => {
     let transposedObj: { [header: string]: string[] } = {};
 
     // Initialize each header as a key in the transposedObj.
@@ -455,18 +456,25 @@ export const useTableActions = (
         return { cells, rowId };
       });
 
-      // add an id to the row
-      const filterFilledColumns = rowsArray.filter(
-        (row) => !row.cells[columnIndex].trim()
-      );
-      console.log('filtered', filterFilledColumns);
-      const transposed = transposeTable(headerArray, filterFilledColumns);
-      console.log(transposed);
+      // Rearrange so that rows with empty cells on focused column are at the end
+      const unpopulated = rowsArray.filter((row) => {
+        return row.cells[columnIndex].trim() === '';
+      });
+      const rearranged = unpopulated;
 
-      return;
+      // const transposed = transposeTable(headerArray);
+
+      // const noEmptyCols: TransposedTable = {};
+      // for (const column in transposed) {
+      //   if (!transposed[column].every((val) => val.trim() === '')) {
+      //     noEmptyCols[column] = transposed[column];
+      //   }
+      // }
+
       const body = {
         columnName,
-        table: JSON.stringify(transposed, null, 2),
+        headerArray,
+        table: rearranged,
       };
       const result = await fetch('/api/ai/complete-column', {
         method: 'POST',
