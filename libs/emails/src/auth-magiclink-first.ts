@@ -786,7 +786,7 @@ const authMagiclinkFirst: EmailGenerator<{ url: string }> = ({ url }) => ({
                                       <p style="margin-bottom: 5px">
                                       Alternatively, you can use this link:
                                     </p>
-                                    <p style="padding: 12px 16px; background-color: #F5F7FA; border-radius:10px;">
+                                    <p style="padding: 12px 16px; background-color: #F5F7FA; border-radius:10px; font-size: 14px;">
                                       <code
                                         ><a
                                           href="${url}"
