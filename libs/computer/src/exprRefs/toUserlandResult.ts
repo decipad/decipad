@@ -1,4 +1,4 @@
-import { AnyResult } from 'libs/language/src/result';
+import { Result } from '@decipad/language';
 import { Computer, ErrSpec, IdentifiedResult, Unit } from '..';
 
 const translateIdentifier = (
@@ -45,9 +45,9 @@ const toUserlandUnit = <T extends Unit[] | null | undefined>(
 };
 
 const toUserlandType = (
-  type: AnyResult['type'],
+  type: Result.AnyResult['type'],
   computer: Computer
-): AnyResult['type'] => {
+): Result.AnyResult['type'] => {
   if (type.kind === 'table' || type.kind === 'materialized-table') {
     type.columnTypes = type.columnTypes.map((colType) =>
       toUserlandType(colType, computer)
