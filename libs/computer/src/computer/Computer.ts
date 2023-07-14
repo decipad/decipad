@@ -78,7 +78,6 @@ import { topologicalSort } from '../topological-sort';
 import { flattenTableDeclarations } from './transformTables';
 import { ColumnDesc, DimensionExplanation, TableDesc } from '../types';
 import { programToProgramByBlockId } from '../utils/programToProgramByBlockId';
-import { prettyPrintProgram } from '../testUtils';
 
 export { getUsedIdentifiers } from './getUsedIdentifiers';
 export type { TokenPos } from './getUsedIdentifiers';
@@ -706,16 +705,11 @@ export class Computer {
 
         const computeResults = await computeProgram(goodBlocks, this);
 
-        // console.log(
-        //   'new result',
-        //   this.latestProgram.map((pb) => pb.block?.args[0])
-        // );
-
         const updates: (IdentifiedError | IdentifiedResult)[] = [];
 
         for (const block of blocks) {
           if (block.type === 'identified-error') {
-            updates.push(block);
+            block.error.updates.push(block);
           }
         }
 
