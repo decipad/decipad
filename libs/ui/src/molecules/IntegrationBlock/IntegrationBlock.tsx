@@ -6,17 +6,25 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { LiveCode, SegmentButtons, TextAndIconButton } from '../../atoms';
 import { CodeResult } from '../../organisms';
+import { MarkType } from '../../organisms/PlotParams/PlotParams';
 import { cssVar, p12Medium } from '../../primitives';
 import {
   hideOnPrint,
   integrationBlockStyles,
 } from '../../styles/editor-layout';
+import { CreateChartMenu } from '../CreateChartMenu/CreateChartMenu';
 
-interface IntegrationButton {
-  readonly onClick: () => void;
-  readonly text: string;
-  readonly icon?: ReactNode;
-}
+type IntegrationButton =
+  | {
+      readonly type: 'button';
+      readonly onClick: () => void;
+      readonly text: string;
+      readonly icon?: ReactNode;
+    }
+  | {
+      readonly type: 'chart';
+      readonly onClick: (mark: MarkType) => void;
+    };
 
 type IntegrationBlockProps = {
   readonly children: ReactNode;
@@ -77,7 +85,9 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
             <div css={{ visibility: 'hidden' }} />
           ) : (
             actionButtons.map((button, i) => {
-              return (
+              return button.type === 'chart' ? (
+                <CreateChartMenu onAddChartViewButtonPress={button.onClick} />
+              ) : (
                 <TextAndIconButton
                   key={`text-and-icon-integration-block-${i}`}
                   text={button.text}
