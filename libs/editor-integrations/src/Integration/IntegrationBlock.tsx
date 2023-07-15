@@ -15,7 +15,9 @@ import { removeFocusFromAllBecauseSlate } from '@decipad/react-utils';
 import {
   AnimatedIcon,
   IntegrationBlock as UIIntegrationBlock,
+  icons,
 } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import { getPreviousNode, setNodes } from '@udecode/plate';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import {
@@ -149,13 +151,26 @@ export const IntegrationBlock: PlateComponent = ({
           children={children} // text input
           onChangeColumnType={onChangeColumnType}
           integrationChildren={specificIntegration}
-          actionButton={{
-            text: 'View source',
-            onClick: () => {
-              observable.current.next('show-source');
-              removeFocusFromAllBecauseSlate();
+          actionButtons={[
+            {
+              text: 'Edit',
+              onClick: () => {
+                observable.current.next('show-source');
+                removeFocusFromAllBecauseSlate();
+              },
+              icon: <icons.Frame />,
             },
-          }}
+            {
+              text: 'Pivot view',
+              onClick: noop,
+              icon: <icons.TableRows />,
+            },
+            {
+              text: 'Chart',
+              onClick: noop,
+              icon: <icons.Plot />,
+            },
+          ]}
           buttons={[
             {
               children: <AnimatedIcon icon={<Refresh />} animated={animated} />,

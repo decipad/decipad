@@ -20,7 +20,7 @@ interface IntegrationButton {
 
 type IntegrationBlockProps = {
   readonly children: ReactNode;
-  readonly actionButton?: IntegrationButton;
+  readonly actionButtons?: IntegrationButton[];
   readonly displayResults: boolean;
   readonly error?: string;
   readonly result?: Result.Result;
@@ -51,7 +51,7 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
   error,
   text,
   buttons,
-  actionButton,
+  actionButtons = [],
   displayResults,
   result,
   firstTableRowControls,
@@ -73,16 +73,21 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
         <div contentEditable={false}>{integrationChildren}</div>
 
         <div contentEditable={false} css={controlStyles}>
-          {readOnly || !actionButton ? (
+          {readOnly || actionButtons.length === 0 ? (
             <div css={{ visibility: 'hidden' }} />
           ) : (
-            <TextAndIconButton
-              text={actionButton.text}
-              iconPosition="left"
-              onClick={actionButton.onClick}
-            >
-              {actionButton.icon}
-            </TextAndIconButton>
+            actionButtons.map((button, i) => {
+              return (
+                <TextAndIconButton
+                  key={`text-and-icon-integration-block-${i}`}
+                  text={button.text}
+                  iconPosition="left"
+                  onClick={button.onClick}
+                >
+                  {button.icon}
+                </TextAndIconButton>
+              );
+            })
           )}
           <SegmentButtons buttons={buttons} />
         </div>

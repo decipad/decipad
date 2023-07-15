@@ -69,7 +69,7 @@ const tableIconSizeStyles = css({
 const buttonRowStyles = css({
   display: 'flex',
   flexDirection: 'row',
-  gap: '4px',
+  gap: '6px',
   alignItems: 'center',
 });
 
@@ -194,7 +194,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             {caption}
           </div>
         </div>
-        <div css={buttonRowStyles} contentEditable={false}>
+        <div css={css(buttonRowStyles, hideOnPrint)} contentEditable={false}>
           {hideAddDataViewButton || readOnly ? null : (
             <TextAndIconButton
               text="Pivot view"
