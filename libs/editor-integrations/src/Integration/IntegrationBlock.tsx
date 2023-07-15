@@ -133,6 +133,34 @@ export const IntegrationBlock: PlateComponent = ({
     [editor, element.typeMappings, path]
   );
 
+  const canBePlotted =
+    resultType?.kind === 'materialized-column' ||
+    resultType?.kind === 'column' ||
+    resultType?.kind === 'table' ||
+    resultType?.kind === 'materialized-table';
+  const editButton = {
+    text: 'Edit',
+    onClick: () => {
+      observable.current.next('show-source');
+      removeFocusFromAllBecauseSlate();
+    },
+    icon: <icons.Frame />,
+  };
+  const actionButtons = canBePlotted
+    ? [
+        editButton,
+        {
+          text: 'Pivot view',
+          onClick: noop,
+          icon: <icons.TableRows />,
+        },
+        {
+          text: 'Chart',
+          onClick: noop,
+          icon: <icons.Plot />,
+        },
+      ]
+    : [editButton];
   return (
     <IntegrationBlockContext.Provider value={observable.current}>
       <DraggableBlock
@@ -151,26 +179,7 @@ export const IntegrationBlock: PlateComponent = ({
           children={children} // text input
           onChangeColumnType={onChangeColumnType}
           integrationChildren={specificIntegration}
-          actionButtons={[
-            {
-              text: 'Edit',
-              onClick: () => {
-                observable.current.next('show-source');
-                removeFocusFromAllBecauseSlate();
-              },
-              icon: <icons.Frame />,
-            },
-            {
-              text: 'Pivot view',
-              onClick: noop,
-              icon: <icons.TableRows />,
-            },
-            {
-              text: 'Chart',
-              onClick: noop,
-              icon: <icons.Plot />,
-            },
-          ]}
+          actionButtons={actionButtons}
           buttons={[
             {
               children: <AnimatedIcon icon={<Refresh />} animated={animated} />,

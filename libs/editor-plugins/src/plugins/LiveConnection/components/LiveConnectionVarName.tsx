@@ -19,7 +19,9 @@ import {
   ImportTableFirstRowControls,
   TableButton,
   IntegrationBlock as UIIntegrationBlock,
+  icons,
 } from '@decipad/ui';
+import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { TNodeEntry, findNodePath, getParentNode } from '@udecode/plate';
 import { Hide, Show } from 'libs/ui/src/icons';
@@ -136,6 +138,27 @@ export const LiveConnectionVarName: PlateComponent = ({
   const prettySourceName: string = sourceName
     ? ImportElementSourcePretty[sourceName]
     : 'Live';
+
+  const canBePlotted =
+    result?.type.kind === 'materialized-column' ||
+    result?.type.kind === 'column' ||
+    result?.type.kind === 'table' ||
+    result?.type.kind === 'materialized-table';
+
+  const actionButtons = canBePlotted
+    ? [
+        {
+          text: 'Pivot view',
+          onClick: noop,
+          icon: <icons.TableRows />,
+        },
+        {
+          text: 'Chart',
+          onClick: noop,
+          icon: <icons.Plot />,
+        },
+      ]
+    : [];
   return (
     <div {...attributes} css={captionWrapperStyles}>
       <UIIntegrationBlock
@@ -144,6 +167,7 @@ export const LiveConnectionVarName: PlateComponent = ({
         children={children}
         text={prettySourceName}
         type={loading ? 'pending' : 'table'}
+        actionButtons={actionButtons}
         buttons={[
           {
             children: showData ? <Hide /> : <Show />,
