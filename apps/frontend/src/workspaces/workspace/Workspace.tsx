@@ -231,6 +231,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     setCurrentWorkspaceInfo({
       id: currentWorkspace?.id,
       isPremium: !!currentWorkspace?.isPremium,
+      quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit || 0,
+      queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount || 0,
     });
   }, [currentWorkspace, setCurrentWorkspaceInfo]);
 

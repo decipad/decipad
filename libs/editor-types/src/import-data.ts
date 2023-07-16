@@ -15,12 +15,7 @@ export const SUPPORTED_FILE_TYPES = Object.keys(MAX_UPLOAD_FILE_SIZE);
 
 export const MAX_IMPORT_CELL_COUNT = 10000;
 
-export const MAX_CREDITS_EXEC_COUNT = {
-  free: 50,
-  pro: 500,
-};
-
-// NOT YET USED
+// NOT USED YET
 export const MAX_ATTACHMENT_SIZE = {
   free: 50_000_000,
   pro: 200_000_000,
