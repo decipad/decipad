@@ -1,0 +1,3 @@
+mutation IncrementQueryCount($id: ID!) {
+  incrementQueryCount(id: $id)
+}
