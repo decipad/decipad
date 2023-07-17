@@ -572,7 +572,7 @@ export interface EnhancedDataTables {
   usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
-  workspacexecutedequeries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
+  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {

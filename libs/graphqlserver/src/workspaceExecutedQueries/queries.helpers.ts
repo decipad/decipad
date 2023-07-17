@@ -5,10 +5,12 @@ import {
   WorkspaceExecutedQueryRecord,
 } from '@decipad/backendtypes';
 import tables from '@decipad/tables';
+import { ApolloServerErrorCode } from '@apollo/server/errors';
 import { isSameMonth, addMonths } from 'date-fns';
+import { GraphQLError } from 'graphql';
 
 export const MAX_CREDITS_EXEC_COUNT = {
-  free: 50,
+  free: 10,
   pro: 500,
 };
 
@@ -25,21 +27,7 @@ export const getWorkspaceExecutedQuery = async (
   });
 
   const data = await tables();
-  return data.workspacexecutedequeries.get({ id: workspaceId });
-};
-
-const findQueryByWorkspaceId = async (workspaceId: string) => {
-  const data = await tables();
-
-  const workspace = await data.workspacexecutedequeries.get({
-    id: workspaceId,
-  });
-
-  if (!workspace) {
-    throw new Error('Workspace not found');
-  }
-
-  return workspace;
+  return data.workspacexecutedqueries.get({ id: workspaceId });
 };
 
 export const incrementQueryCount = async (
@@ -50,16 +38,22 @@ export const incrementQueryCount = async (
   const workspace = await data.workspaces.get({ id: workspaceId });
 
   if (!workspace) {
-    throw new Error('Workspace not found');
+    throw new GraphQLError('Workspace does not exist!', {
+      extensions: {
+        code: ApolloServerErrorCode.BAD_USER_INPUT,
+      },
+    });
   }
 
-  const executedQuery = await findQueryByWorkspaceId(workspaceId);
+  const executedQuery = await data.workspacexecutedqueries.get({
+    id: workspaceId,
+  });
   const maxCreditsPerPlan = workspace.isPremium
     ? MAX_CREDITS_EXEC_COUNT.pro
     : MAX_CREDITS_EXEC_COUNT.free;
 
   if (!executedQuery) {
-    data.workspacexecutedequeries.put({
+    data.workspacexecutedqueries.put({
       queryCount: 1,
       query_reset_date: timestamp(),
       quotaLimit: maxCreditsPerPlan,
@@ -72,10 +66,12 @@ export const incrementQueryCount = async (
   const { queryCount, query_reset_date } = executedQuery;
 
   if (queryCount > maxCreditsPerPlan) {
-    throw new Error(
+    throw new GraphQLError(
       `Query execution limit of ${maxCreditsPerPlan}/month exceeded.`,
       {
-        cause: 'LIMIT_EXCEEDED',
+        extensions: {
+          code: 'LIMIT_EXCEEDED',
+        },
       }
     );
   } else {
@@ -96,7 +92,7 @@ export const incrementQueryCount = async (
       newQueryCount = (queryCount || 0) + 1;
     }
 
-    data.workspacexecutedequeries.put({
+    data.workspacexecutedqueries.put({
       ...executedQuery,
       queryCount: newQueryCount,
       // eslint-disable-next-line camelcase

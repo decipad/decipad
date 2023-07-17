@@ -3,8 +3,8 @@ import { create } from 'zustand';
 export type WorkspaceInfo = {
   id?: string;
   isPremium: boolean;
-  quotaLimit: number;
-  queryCount: number;
+  quotaLimit?: number;
+  queryCount?: number;
 };
 
 interface CurrentWorkspaceStore {

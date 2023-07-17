@@ -63,7 +63,7 @@ folder public
 workspacesubscriptions
   id *String # Stripe's subscription id
 
-workspaceexecutedqueries
+workspacexecutedqueries
   id *String
 
 users
@@ -269,7 +269,7 @@ workspacesubscriptions
   workspace_id *String
   name byWorkspace
 
-workspaceexecutedqueries
+workspacexecutedqueries
   id *String
 
 users
