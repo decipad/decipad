@@ -3,14 +3,8 @@ import {
   TExecution,
   useCodeConnectionStore,
   useConnectionStore,
-  useSQLConnectionStore,
 } from '@decipad/react-contexts';
-import {
-  ConnectionsMenu,
-  Dialog,
-  SecretsMenu,
-  WrapperIntegrationModalDialog,
-} from '@decipad/ui';
+import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import { FC, useState } from 'react';
 import {
   useConnectionActionMenu,
