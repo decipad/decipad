@@ -399,33 +399,6 @@ export const useTableActions = (
     },
     [editor, path]
   );
-  type TransposedTable = { [header: string]: string[] };
-  const transposeTable = (
-    headerArray: string[],
-    rowsArray: { rowId: string; cells: string[] }[]
-  ): TransposedTable => {
-    let transposedObj: { [header: string]: string[] } = {};
-
-    // Initialize each header as a key in the transposedObj.
-    for (let i = 0; i < headerArray.length; i++) {
-      transposedObj[headerArray[i]] = [];
-    }
-
-    // Initialize __index__ to store rowIds.
-    transposedObj['__index__'] = [];
-
-    // Fill the arrays for each header with the corresponding values from the rowsArray.
-    for (let row of rowsArray) {
-      // Add rowId to __index__ array.
-      transposedObj['__index__'].push(row.rowId);
-
-      for (let i = 0; i < row.cells.length; i++) {
-        transposedObj[headerArray[i]].push(row.cells[i]);
-      }
-    }
-
-    return transposedObj;
-  };
 
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
@@ -456,20 +429,10 @@ export const useTableActions = (
         return { cells, rowId };
       });
 
-      // Rearrange so that rows with empty cells on focused column are at the end
       const unpopulated = rowsArray.filter((row) => {
         return row.cells[columnIndex].trim() === '';
       });
       const rearranged = unpopulated;
-
-      // const transposed = transposeTable(headerArray);
-
-      // const noEmptyCols: TransposedTable = {};
-      // for (const column in transposed) {
-      //   if (!transposed[column].every((val) => val.trim() === '')) {
-      //     noEmptyCols[column] = transposed[column];
-      //   }
-      // }
 
       const body = {
         columnName,
@@ -483,22 +446,30 @@ export const useTableActions = (
         },
         body: JSON.stringify(body),
       });
-      const json = await result.json();
-      const suggestions = json[columnName];
+      const suggestions: { id: string; suggestion: string }[] =
+        await result.json();
+      console.log('suggestions', suggestions);
 
       const isValid =
         Array.isArray(suggestions) &&
-        suggestions.length === rows.length &&
-        suggestions.every((s) => typeof s === 'string');
+        suggestions.every(
+          (s) => typeof s.id === 'string' && typeof s.suggestion === 'string'
+        );
+
       if (!isValid) {
         throw new Error('JSON does not have expected type');
       }
+      console.log('isValid');
 
-      suggestions.forEach((suggestion, i) => {
+      rows.forEach((row, i) => {
+        const { id: rowId } = row[0];
+        const suggestion = suggestions.find(({ id }) => rowId === id);
+        if (!suggestion) return;
+
         withPath(editor, element, (path) => {
           const columnCellPath = [...path, i + 2, columnIndex];
           if (hasNode(editor, columnCellPath)) {
-            insertText(editor, suggestion, {
+            insertText(editor, suggestion.suggestion, {
               at: columnCellPath,
             });
           }
