@@ -38,6 +38,7 @@ import { Path } from 'slate';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
+import { useToast } from '@decipad/toast';
 
 export interface TableActions {
   onDelete: () => void;
@@ -402,6 +403,7 @@ export const useTableActions = (
   );
 
   const [rd, fetchRd] = useRdFetch('complete-column');
+  const toast = useToast();
 
   // populate column
   useEffect(() => {
@@ -410,7 +412,7 @@ export const useTableActions = (
         return;
       }
       case 'error': {
-        return;
+        return toast('Unable to populate column.', 'error');
       }
       case 'success': {
         const suggestions = rd.result;

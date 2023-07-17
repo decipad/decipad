@@ -27,8 +27,8 @@ type RequestBody = {
 
 export const handler = handle(async (event) => {
   const { body: requestBodyRaw } = event;
-  console.log(requestBodyRaw);
   let requestBodyString: string;
+  throw Boom.notFound(`fake error`);
 
   if (event.isBase64Encoded && requestBodyRaw) {
     requestBodyString = Buffer.from(requestBodyRaw, 'base64').toString('utf8');
