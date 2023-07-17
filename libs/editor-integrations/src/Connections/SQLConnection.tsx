@@ -1,6 +1,7 @@
-import { FC, useCallback, useContext, useEffect } from 'react';
+import { FC, useCallback, useContext, useEffect, useState } from 'react';
 import {
   ExecutionContext,
+  TExecution,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
@@ -10,6 +11,8 @@ import { fetchQuery } from '../utils';
 
 export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
   const sqlStore = useSQLConnectionStore();
+
+  const [log, setLog] = useState<TExecution<boolean>[]>([]);
 
   const { onExecute, info } = useContext(ExecutionContext);
   const runCode = useCallback(async () => {
@@ -28,6 +31,7 @@ export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
         onExecute({ status: 'success', ok: true });
       } else {
         onExecute({ status: 'error', err: queryExec.message });
+        setLog([{ status: 'error', err: queryExec.message }]);
       }
     } else {
       console.error('NO EXTERNAL DATA ID');
@@ -37,7 +41,7 @@ export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
   useEffect(() => {
     if (info.status === 'run') {
       onExecute({ status: 'unset' });
-      // setLog([{ status: 'run' }]);
+      setLog([{ status: 'run' }]);
       runCode();
     }
   }, [info.status, onExecute, runCode]);
@@ -47,8 +51,8 @@ export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
       code={sqlStore.Query}
       setCode={(code) => sqlStore.Set({ Query: code })}
       lang="sql"
-      log={[]}
-      setLog={() => {}}
+      log={log}
+      setLog={setLog}
     />
   );
 };
