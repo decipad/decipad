@@ -38,7 +38,10 @@ interface WrapperIntegrationModalDialogProps {
 
   readonly isEditing?: boolean;
 
-  readonly secretsMenu: ReactNode;
+  /** Display custom react component to perform some actions
+   * Currently being used for SecretsMenu or ConnectionsMenu
+   */
+  readonly actionMenu: ReactNode;
 }
 
 export const WrapperIntegrationModalDialog: FC<
@@ -56,7 +59,7 @@ export const WrapperIntegrationModalDialog: FC<
   children,
   workspaceId,
 
-  secretsMenu,
+  actionMenu,
 }) => {
   const { onExecute } = useContext(ExecutionContext);
   const { resultPreview, stage, connectionType } = useConnectionStore();
@@ -157,7 +160,7 @@ export const WrapperIntegrationModalDialog: FC<
                   <Sparkles />
                 </TextAndIconButton>
               )}
-              {secretsMenu}
+              {actionMenu}
               <TextAndIconButton
                 text="Run"
                 size="normal"

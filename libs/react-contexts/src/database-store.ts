@@ -37,10 +37,6 @@ export interface IntegrationStore {
   connectionType?: ImportElementSource;
   setConnectionType: (v: ImportElementSource | undefined) => void;
 
-  /** Reference to the backend proxy url, through which we query external data */
-  externalDataSource?: string;
-  setExternalDataSource: (v: string | undefined) => void;
-
   stage: Stage;
   setStage: (v: Stage) => void;
 
@@ -94,8 +90,6 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
 
   connectionType: undefined,
   setConnectionType: (v) => set(() => ({ connectionType: v })),
-
-  setExternalDataSource: (v) => set(() => ({ externalDataSource: v })),
 
   stage: 'pick-integration',
   setStage: (v) => set(() => ({ stage: v })),

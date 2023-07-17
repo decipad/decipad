@@ -1,10 +1,46 @@
-import { useSQLConnectionStore } from '@decipad/react-contexts';
+import { FC, useCallback, useContext, useEffect } from 'react';
+import {
+  ExecutionContext,
+  useSQLConnectionStore,
+} from '@decipad/react-contexts';
 import { CodeEditor } from '@decipad/ui';
-import { FC } from 'react';
+import { importFromUnknownJson } from '@decipad/import';
 import { ConnectionProps } from './types';
+import { fetchQuery } from '../utils';
 
 export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
   const sqlStore = useSQLConnectionStore();
+
+  const { onExecute, info } = useContext(ExecutionContext);
+  const runCode = useCallback(async () => {
+    if (sqlStore.ExternalDataId) {
+      const queryExec = await fetchQuery(
+        sqlStore.ExternalDataId,
+        sqlStore.Query
+      );
+      if (!queryExec) {
+        // TODO: Handle Error
+        return;
+      }
+
+      if (queryExec.type === 'success') {
+        setResultPreview(importFromUnknownJson(queryExec.data, {}));
+        onExecute({ status: 'success', ok: true });
+      } else {
+        onExecute({ status: 'error', err: queryExec.message });
+      }
+    } else {
+      console.error('NO EXTERNAL DATA ID');
+    }
+  }, [onExecute, setResultPreview, sqlStore.ExternalDataId, sqlStore.Query]);
+
+  useEffect(() => {
+    if (info.status === 'run') {
+      onExecute({ status: 'unset' });
+      // setLog([{ status: 'run' }]);
+      runCode();
+    }
+  }, [info.status, onExecute, runCode]);
 
   return (
     <CodeEditor

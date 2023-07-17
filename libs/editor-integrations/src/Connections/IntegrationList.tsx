@@ -9,6 +9,7 @@ import {
   icons,
 } from '@decipad/ui';
 import { noop } from '@decipad/utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 
 const store = useConnectionStore.getState();
 export const IntegrationList: ComponentProps<
@@ -48,7 +49,7 @@ export const IntegrationList: ComponentProps<
       store.setConnectionType('mysql');
       store.setStage('connect');
     },
-    enabled: true,
+    enabled: isFlagEnabled('WORKSPACE_CONNECTIONS'),
   },
   {
     icon: <img alt="MongoDB" src={MongoDb} />,

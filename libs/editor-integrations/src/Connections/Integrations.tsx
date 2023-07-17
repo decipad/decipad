@@ -3,8 +3,10 @@ import {
   TExecution,
   useCodeConnectionStore,
   useConnectionStore,
+  useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import {
+  ConnectionsMenu,
   Dialog,
   SecretsMenu,
   WrapperIntegrationModalDialog,
@@ -20,6 +22,8 @@ interface IntegrationProps {
 export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
+  // TODO BEFORE MERGE: Remove dependency on SQL code store. And potential from code connection.
+  const sqlStore = useSQLConnectionStore();
 
   // TODO: Remove this from here, but for now it works.
   const [info, onExecute] = useState<TExecution<boolean>>({
@@ -43,16 +47,29 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           onContinue={store.next}
           setOpen={store.changeOpen}
           isEditing={!!store.existingIntegration}
-          secretsMenu={
-            <SecretsMenu
-              workspaceId={workspaceId}
-              onAddSecret={(secretName) =>
-                onExecute({
-                  status: 'secret',
-                  name: secretName,
-                })
-              }
-            />
+          /* TODO BEFORE MERGE: Refactor this into a hook (its connection specific so in the <Connections /> component) */
+          actionMenu={
+            store.connectionType === 'codeconnection' ? (
+              <SecretsMenu
+                workspaceId={workspaceId}
+                onAddSecret={(secretName) =>
+                  onExecute({
+                    status: 'secret',
+                    name: secretName,
+                  })
+                }
+              />
+            ) : (
+              <ConnectionsMenu
+                workspaceId={workspaceId}
+                selectedDataSource={undefined}
+                onSelectConnection={(connectionId) => {
+                  sqlStore.Set({
+                    ExternalDataId: connectionId,
+                  });
+                }}
+              />
+            )
           }
         >
           {screen}

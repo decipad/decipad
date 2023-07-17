@@ -45,6 +45,7 @@ export default gql`
   type ExternalDataSource {
     id: ID!
     name: String!
+    dataSourceName: String
     workspaceId: ID
     padId: ID
     provider: ExternalProvider!

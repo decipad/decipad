@@ -1,5 +1,6 @@
 fragment ExternalDataSourceFragment on ExternalDataSource {
   id
+  dataSourceName
   name
   workspaceId
   padId
