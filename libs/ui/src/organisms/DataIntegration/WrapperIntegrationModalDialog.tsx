@@ -19,7 +19,7 @@ import { Tabs } from '../../molecules/Tabs/Tabs';
 import { cssVar, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
-type Stages = 'pick-integration' | 'connect' | 'settings' | 'map';
+type Stages = 'pick-integration' | 'connect' | 'map';
 
 interface WrapperIntegrationModalDialogProps {
   readonly children: ReactNode;
