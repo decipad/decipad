@@ -448,7 +448,6 @@ export const useTableActions = (
       });
       const suggestions: { id: string; suggestion: string }[] =
         await result.json();
-      console.log('suggestions', suggestions);
 
       const isValid =
         Array.isArray(suggestions) &&
@@ -459,7 +458,6 @@ export const useTableActions = (
       if (!isValid) {
         throw new Error('JSON does not have expected type');
       }
-      console.log('isValid');
 
       rows.forEach((row, i) => {
         const { id: rowId } = row[0];
