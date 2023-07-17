@@ -142,7 +142,8 @@ export const handler = handle(async (event) => {
 
     if (
       !parsedArgs.suggestions ||
-      !parsedArgs.suggestions.every((s) => typeof s === 'string')
+      !parsedArgs.suggestions.every((s) => typeof s === 'string') ||
+      parsedArgs.suggestions.length !== requestBody.table.length
     ) {
       throw new Error('Badly formed ChatGPT response.');
     }
