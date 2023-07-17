@@ -7,6 +7,7 @@ import {
 } from '@decipad/react-contexts';
 import { findNode, insertNodes, setNodes } from '@udecode/plate';
 import { useEffect } from 'react';
+import { getDefined } from '@decipad/utils';
 import { getNewIntegration } from '../utils';
 
 /**
@@ -67,6 +68,8 @@ export const useCreateIntegration = () => {
                 latestResult: sqlStore.latestResult,
                 timeOfLastRun: sqlStore.timeOfLastRun,
                 type: 'mysql',
+                externalDataName: getDefined(sqlStore.ExternalDataName),
+                externalDataUrl: getDefined(sqlStore.ExternalDataId),
               } satisfies IntegrationTypes.IntegrationBlock['integrationType'],
             },
             { at: path }

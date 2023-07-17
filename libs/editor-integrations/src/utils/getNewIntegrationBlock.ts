@@ -8,6 +8,7 @@ import {
   useConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
+import { getDefined } from '@decipad/utils';
 import { nanoid } from 'nanoid';
 
 /**
@@ -53,6 +54,8 @@ export function getNewIntegration(
           query: sqlStore.Query,
           latestResult: sqlStore.latestResult,
           timeOfLastRun: null,
+          externalDataUrl: getDefined(sqlStore.ExternalDataId),
+          externalDataName: getDefined(sqlStore.ExternalDataName),
         },
       };
     }

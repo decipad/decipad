@@ -5,18 +5,21 @@ import {
   SimpleTableCellType,
 } from '.';
 
-export interface CodeBlockIntegration {
-  type: 'codeconnection';
-  code: string;
+interface BlockIntegration {
   latestResult: string;
   timeOfLastRun: string | null;
 }
 
-export interface SQLBlockIntegration {
+export interface CodeBlockIntegration extends BlockIntegration {
+  type: 'codeconnection';
+  code: string;
+}
+
+export interface SQLBlockIntegration extends BlockIntegration {
   type: 'mysql';
   query: string;
-  latestResult: string;
-  timeOfLastRun: string | null;
+  externalDataUrl: string;
+  externalDataName: string;
 }
 
 type IntegrationTypes = CodeBlockIntegration | SQLBlockIntegration;

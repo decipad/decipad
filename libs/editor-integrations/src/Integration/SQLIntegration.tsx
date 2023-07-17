@@ -8,7 +8,7 @@ import {
 } from '@decipad/react-contexts';
 import { IntegrationTypes } from '@decipad/editor-types';
 import { useIntegrationContext } from './IntegrationBlock';
-import { MaybeResultFromWorker } from '../utils';
+import { MaybeResultFromWorker, fetchQuery } from '../utils';
 
 interface SQLIntegrationProps {
   id: string;
@@ -48,6 +48,18 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
     const sub = observable?.subscribe((action) => {
       switch (action) {
         case 'refresh':
+          fetchQuery(blockOptions.externalDataUrl, blockOptions.query).then(
+            (res) => {
+              if (res?.type === 'success') {
+                const result = MaybeResultFromWorker(JSON.stringify(res.data));
+                if (!result) return;
+
+                const mappedResult = mapResultType(result, typeMappings);
+                pushResultToComputer(computer, id, varName, mappedResult);
+              }
+              // TODO: Handle error case
+            }
+          );
           break;
         case 'show-source': {
           store.abort();
@@ -75,6 +87,8 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
     id,
     typeMappings,
     blockOptions.query,
+    blockOptions.externalDataUrl,
+    computer,
   ]);
 
   return null;
