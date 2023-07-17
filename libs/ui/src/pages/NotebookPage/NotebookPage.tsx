@@ -26,7 +26,7 @@ const layoutAppContainerStyles = css(
   !isE2E && { height: '100vh' }
 );
 
-const layoutEditorAndSidebarContainerStyles = css([
+const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
   {
     order: 2,
 
@@ -40,8 +40,8 @@ const layoutEditorAndSidebarContainerStyles = css([
       paddingBottom: 65,
     },
   },
-  !isE2E && { height: '100vh' },
-]);
+  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' },
+];
 
 const layoutHeaderContainerStyles = css({
   width: '100%',
@@ -50,19 +50,12 @@ const layoutHeaderContainerStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const layoutNotebookFixedHeightContainerHeightStyles = (isEmbed: boolean) =>
-  isEmbed && !isE2E
-    ? { height: 'fit-content' }
-    : !isE2E
-    ? { height: 'calc(100vh - 75px)' }
-    : { height: 'inherit' };
-
 const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
     borderRadius: 16,
     backgroundColor: cssVar('backgroundColor'),
   },
-  layoutNotebookFixedHeightContainerHeightStyles(isEmbed),
+  !isE2E && { height: isEmbed ? 'fit-content' : 'calc(100vh - 75px)' },
 ];
 
 const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
@@ -80,7 +73,7 @@ const layoutNotebookScrollerStyles = css([
 ]);
 
 const layoutArticleWrapperStyles = css({
-  margin: '0 24px',
+  margin: '0 24px 24px 24px',
   width: '100%',
   [smallScreenQuery]: {
     backgroundColor: cssVar('backgroundColor'),
@@ -175,7 +168,10 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
 
   return (
     <div css={layoutAppContainerStyles}>
-      <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
+      <main
+        css={layoutEditorAndSidebarContainerStyles(isEmbed)}
+        ref={scrollToRef}
+      >
         <div css={layoutArticleWrapperStyles}>
           <article
             ref={articleRef}
