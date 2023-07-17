@@ -63,16 +63,6 @@ export const ImportElementSourcePretty: Record<ImportElementSource, string> = {
   mariadb: 'MariaDB',
 };
 
-export interface JavaScriptBlock extends BaseElement {
-  type: typeof ELEMENT_JS_BLOCK;
-  varName: string;
-  /** The actual JS code */
-  code: string;
-  /** Base 64 stringified result to reduce size */
-  codeResult: string;
-  children: [PlainText];
-}
-
 export interface ImportElement extends BaseElement {
   type: typeof ELEMENT_IMPORT;
   source?: ImportElementSource;
@@ -305,7 +295,6 @@ export type InteractiveElement =
   | ExpressionElement
   | VariableDefinitionElement
   | LiveQueryElement
-  | JavaScriptBlock
   | IntegrationTypes.IntegrationBlock;
 
 export type VariableElement = VariableDefinitionElement | VariableSliderElement;

@@ -1,0 +1,81 @@
+import { FC, useEffect } from 'react';
+import { pushResultToComputer } from '@decipad/live-connect';
+import {
+  mapResultType,
+  useComputer,
+  useConnectionStore,
+  useSQLConnectionStore,
+} from '@decipad/react-contexts';
+import { IntegrationTypes } from '@decipad/editor-types';
+import { useIntegrationContext } from './IntegrationBlock';
+import { MaybeResultFromWorker } from '../utils';
+
+interface SQLIntegrationProps {
+  id: string;
+  varName: string;
+  typeMappings: IntegrationTypes.IntegrationBlock['typeMappings'];
+  blockOptions: IntegrationTypes.SQLBlockIntegration;
+}
+
+export const SQLIntegration: FC<SQLIntegrationProps> = ({
+  typeMappings,
+  blockOptions,
+  id,
+  varName,
+}): null => {
+  const computer = useComputer();
+  const observable = useIntegrationContext();
+
+  const store = useConnectionStore();
+  const sqlStore = useSQLConnectionStore();
+
+  useEffect(() => {
+    const result = MaybeResultFromWorker(blockOptions.latestResult);
+    if (!result) return;
+
+    const mappedResult = mapResultType(result, typeMappings);
+    pushResultToComputer(computer, id, varName, mappedResult);
+  }, [computer, blockOptions.latestResult, id, varName, typeMappings]);
+
+  useEffect(() => {
+    return () => {
+      pushResultToComputer(computer, id, varName, undefined);
+    };
+  }, [computer, id, varName]);
+
+  // REFACTOR: Depending on store and codeStore is inefficient and clunky.
+  useEffect(() => {
+    const sub = observable?.subscribe((action) => {
+      switch (action) {
+        case 'refresh':
+          break;
+        case 'show-source': {
+          store.abort();
+          store.setConnectionType('codeconnection');
+          store.setStage('connect');
+          store.setExistingIntegration(id);
+          store.setResultPreview(undefined);
+
+          store.setAllTypeMapping(typeMappings);
+          sqlStore.Set({ Query: blockOptions.query });
+          store.setVarName(varName);
+          store.changeOpen(true);
+          break;
+        }
+      }
+    });
+    return () => {
+      sub?.unsubscribe();
+    };
+  }, [
+    observable,
+    store,
+    sqlStore,
+    varName,
+    id,
+    typeMappings,
+    blockOptions.query,
+  ]);
+
+  return null;
+};

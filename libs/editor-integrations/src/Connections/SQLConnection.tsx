@@ -27,6 +27,7 @@ export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
       }
 
       if (queryExec.type === 'success') {
+        sqlStore.Set({ latestResult: JSON.stringify(queryExec.data) });
         setResultPreview(importFromUnknownJson(queryExec.data, {}));
         onExecute({ status: 'success', ok: true });
       } else {
@@ -36,7 +37,7 @@ export const SQLConnection: FC<ConnectionProps> = ({ setResultPreview }) => {
     } else {
       console.error('NO EXTERNAL DATA ID');
     }
-  }, [onExecute, setResultPreview, sqlStore.ExternalDataId, sqlStore.Query]);
+  }, [onExecute, setResultPreview, sqlStore]);
 
   useEffect(() => {
     if (info.status === 'run') {

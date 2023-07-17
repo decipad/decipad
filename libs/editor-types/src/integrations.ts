@@ -8,12 +8,18 @@ import {
 export interface CodeBlockIntegration {
   type: 'codeconnection';
   code: string;
-  /** Base64 encoded */
   latestResult: string;
   timeOfLastRun: string | null;
 }
 
-type IntegrationTypes = CodeBlockIntegration;
+export interface SQLBlockIntegration {
+  type: 'mysql';
+  query: string;
+  latestResult: string;
+  timeOfLastRun: string | null;
+}
+
+type IntegrationTypes = CodeBlockIntegration | SQLBlockIntegration;
 
 export interface IntegrationBlock extends BaseElement {
   type: typeof ELEMENT_INTEGRATION;

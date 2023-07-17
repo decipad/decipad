@@ -6,6 +6,7 @@ import {
 import {
   useCodeConnectionStore,
   useConnectionStore,
+  useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { nanoid } from 'nanoid';
 
@@ -35,6 +36,23 @@ export function getNewIntegration(
           code: codeStore.code,
           latestResult: codeStore.latestResult,
           timeOfLastRun: codeStore.timeOfLastRun,
+        },
+      };
+    }
+    case 'mysql': {
+      const sqlStore = useSQLConnectionStore.getState();
+      const store = useConnectionStore.getState();
+
+      return {
+        id: nanoid(),
+        type: ELEMENT_INTEGRATION,
+        children: [{ text: varName }],
+        typeMappings: store.resultTypeMapping,
+        integrationType: {
+          type: 'mysql',
+          query: sqlStore.Query,
+          latestResult: sqlStore.latestResult,
+          timeOfLastRun: null,
         },
       };
     }
