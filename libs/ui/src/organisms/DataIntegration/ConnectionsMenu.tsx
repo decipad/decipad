@@ -12,7 +12,7 @@ import { editorLayout } from '../../styles';
 interface ConnectionMenuProps {
   workspaceId: string;
   selectedDataSource: string | undefined;
-  onSelectConnection: (connectionId: string) => void;
+  onSelectConnection: (connectionId: string, connectionName: string) => void;
 }
 
 export const ConnectionsMenu: FC<ConnectionMenuProps> = ({
@@ -63,10 +63,10 @@ export const ConnectionsMenu: FC<ConnectionMenuProps> = ({
             <MenuItem
               key={source.id}
               onSelect={() => {
-                if (source.dataUrl) {
-                  onSelectConnection(source.dataUrl);
+                if (source.dataUrl && source.dataSourceName) {
+                  onSelectConnection(source.dataUrl, source.dataSourceName);
                 } else {
-                  throw new Error('DATA URL NOT FOUND');
+                  throw new Error('DATA URL NOT FOUND OR NO NAME');
                 }
               }}
             >

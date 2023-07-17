@@ -62,10 +62,11 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
             ) : (
               <ConnectionsMenu
                 workspaceId={workspaceId}
-                selectedDataSource={undefined}
-                onSelectConnection={(connectionId) => {
+                selectedDataSource={sqlStore.ExternalDataName}
+                onSelectConnection={(ExternalDataId, ExternalDataName) => {
                   sqlStore.Set({
-                    ExternalDataId: connectionId,
+                    ExternalDataId,
+                    ExternalDataName,
                   });
                 }}
               />

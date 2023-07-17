@@ -225,6 +225,7 @@ export const useCodeConnectionStore = create<CodeConnectionStore>((set) => ({
 
 interface SQLConnectionStore extends ConnectionStore {
   ExternalDataId: string | undefined;
+  ExternalDataName: string | undefined;
   Query: string;
 
   Set: (NewState: Partial<SQLConnectionStore>) => void;
@@ -237,6 +238,7 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
 
   /* SQL Specific Fields */
   ExternalDataId: undefined,
+  ExternalDataName: undefined,
   Query: '',
 
   Set(NewState) {
