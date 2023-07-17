@@ -33,10 +33,11 @@ import {
   withoutNormalizing,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Path } from 'slate';
 import { getColumnName } from '../utils';
 import { changeColumnType } from '../utils/changeColumnType';
+import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 
 export interface TableActions {
   onDelete: () => void;
@@ -400,6 +401,51 @@ export const useTableActions = (
     [editor, path]
   );
 
+  const [rd, fetchRd] = useRdFetch('complete-column');
+
+  // populate column
+  useEffect(() => {
+    switch (rd.status) {
+      case 'loading': {
+        return;
+      }
+      case 'error': {
+        return;
+      }
+      case 'success': {
+        const suggestions = rd.result;
+
+        const isValid =
+          Array.isArray(suggestions) &&
+          suggestions.every(
+            (s) => typeof s.id === 'string' && typeof s.suggestion === 'string'
+          );
+
+        if (!isValid) {
+          throw new Error('JSON does not have expected type');
+        }
+
+        if (!path) return;
+        const [, , ...rows] = Array.from(getNodeChildren(editor, path));
+
+        rows.forEach((row, i) => {
+          const { id: rowId } = row[0];
+          const suggestion = suggestions.find(({ id }) => rowId === id);
+          if (!suggestion) return;
+
+          withPath(editor, element, (path) => {
+            const columnCellPath = [...path, i + 2, suggestion.columnIndex];
+            if (hasNode(editor, columnCellPath)) {
+              insertText(editor, suggestion.suggestion, {
+                at: columnCellPath,
+              });
+            }
+          });
+        });
+      }
+    }
+  }, [rd]);
+
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
       if (!path) {
@@ -407,9 +453,7 @@ export const useTableActions = (
       }
 
       // get the column header name
-      const [_caption, header, ...rows] = Array.from(
-        getNodeChildren(editor, path)
-      );
+      const [, header, ...rows] = Array.from(getNodeChildren(editor, path));
 
       const headerArray = header[0].children.map((h) => {
         return (h as TableHeaderRowElement).children[0].text as string;
@@ -437,42 +481,11 @@ export const useTableActions = (
       const body = {
         columnName,
         headerArray,
+        columnIndex,
         table: rearranged,
       };
-      const result = await fetch('/api/ai/complete-column', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(body),
-      });
-      const suggestions: { id: string; suggestion: string }[] =
-        await result.json();
 
-      const isValid =
-        Array.isArray(suggestions) &&
-        suggestions.every(
-          (s) => typeof s.id === 'string' && typeof s.suggestion === 'string'
-        );
-
-      if (!isValid) {
-        throw new Error('JSON does not have expected type');
-      }
-
-      rows.forEach((row, i) => {
-        const { id: rowId } = row[0];
-        const suggestion = suggestions.find(({ id }) => rowId === id);
-        if (!suggestion) return;
-
-        withPath(editor, element, (path) => {
-          const columnCellPath = [...path, i + 2, columnIndex];
-          if (hasNode(editor, columnCellPath)) {
-            insertText(editor, suggestion.suggestion, {
-              at: columnCellPath,
-            });
-          }
-        });
-      });
+      fetchRd(body);
     },
     [editor, path]
   );

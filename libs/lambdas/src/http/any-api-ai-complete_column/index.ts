@@ -22,10 +22,12 @@ type RequestBody = {
   table: { cells: string[]; rowId: string }[];
   headerArray: string[];
   columnName: string;
+  columnIndex: number;
 };
 
 export const handler = handle(async (event) => {
   const { body: requestBodyRaw } = event;
+  console.log(requestBodyRaw);
   let requestBodyString: string;
 
   if (event.isBase64Encoded && requestBodyRaw) {
@@ -45,6 +47,7 @@ export const handler = handle(async (event) => {
 
   if (
     typeof requestBody.columnName === 'string' &&
+    typeof requestBody.columnIndex === 'number' &&
     Array.isArray(requestBody.headerArray) && // headerArray is an array
     requestBody.headerArray.every((s) => typeof s === 'string') && // headerArray is array of strings
     Array.isArray(requestBody.table) && // table is an array
@@ -159,6 +162,7 @@ export const handler = handle(async (event) => {
       return {
         id,
         suggestion,
+        columnIndex: requestBody.columnIndex,
       };
     });
 
