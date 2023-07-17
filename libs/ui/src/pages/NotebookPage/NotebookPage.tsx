@@ -16,15 +16,15 @@ import { deciOverflowYStyles } from '../../styles/scrollbars';
 // needed for screenshot testing
 const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
-const layoutAppContainerStyles = css(
-  {
-    width: '100%',
-    overflow: 'hidden',
-    display: 'flex',
-    flexDirection: 'column',
-  },
-  !isE2E && { height: '100vh' }
-);
+const layoutAppContainerHeightStyles = (isEmbed: boolean) =>
+  !isE2E && { height: isEmbed ? 'fit-content' : '100vh' };
+
+const layoutAppContainerStyles = css({
+  width: '100%',
+  overflow: 'hidden',
+  display: 'flex',
+  flexDirection: 'column',
+});
 
 const layoutEditorAndSidebarContainerStyles = (isEmbed: boolean) => [
   {
@@ -96,12 +96,6 @@ const layoutAsideStyles = css(
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
 
-// const footerLinkStyles = () =>
-//   css({
-//     fontWeight: 'bold',
-//     textDecoration: 'underline',
-//   });
-
 interface NotebookPageProps {
   readonly notebookIcon: ReactNode;
   readonly notebook: ReactNode;
@@ -167,7 +161,9 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   return (
-    <div css={layoutAppContainerStyles}>
+    <div
+      css={[layoutAppContainerStyles, layoutAppContainerHeightStyles(isEmbed)]}
+    >
       <main
         css={layoutEditorAndSidebarContainerStyles(isEmbed)}
         ref={scrollToRef}
