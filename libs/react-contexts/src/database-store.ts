@@ -9,26 +9,8 @@ import { generateVarName } from '@decipad/utils';
 import { create } from 'zustand';
 import { mapResultType } from './utils';
 
-export type Stage =
-  | 'pick-integration'
-  | 'connect' // Actually connect to your source.
-  | 'map' // Map your data into the deci notebook.
-  | 'settings';
-
-const IntegrationSteps: Record<ImportElementSource, Array<Stage>> = {
-  codeconnection: ['connect', 'map'],
-  decipad: [],
-  gsheets: [],
-  csv: [],
-  json: [],
-  postgresql: [],
-  mysql: [],
-  oracledb: [],
-  cockroachdb: [],
-  redshift: [],
-  mssql: [],
-  mariadb: [],
-};
+const IntegrationSteps = ['pick-integration', 'connect', 'map'] as const;
+export type Stage = typeof IntegrationSteps[number];
 
 export interface IntegrationStore {
   open: boolean;
@@ -123,42 +105,38 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
   },
 
   next() {
-    const { connectionType, stage, existingIntegration } = get();
-    // If it is the last element, it must be the last, so we do something different.
-    if (
-      connectionType &&
-      IntegrationSteps[connectionType].at(-1) !== stage &&
-      !existingIntegration
-    ) {
-      set((state) => ({
-        stage: state.connectionType
-          ? IntegrationSteps[state.connectionType][
-              IntegrationSteps[state.connectionType].indexOf(state.stage) + 1
-            ]
-          : state.stage,
-      }));
-    } else {
+    const { stage, setStage } = get();
+
+    const index = IntegrationSteps.indexOf(stage);
+    if (index === -1) {
+      throw new Error(
+        `Could not find the current stage in IntegrationSteps: ${stage}`
+      );
+    }
+
+    if (index === IntegrationSteps.length - 1) {
       // User clicked continue on last page, create integration.
       set(() => ({ createIntegration: true }));
+    } else {
+      setStage(IntegrationSteps[index + 1]);
     }
   },
 
   back() {
-    const { abort, connectionType, stage } = get();
-    if (!connectionType) return;
-    // If we are at one, if means going back will lead us to the "New integrations page".
-    if (IntegrationSteps[connectionType].indexOf(stage) === 1) {
-      abort(true);
-      return;
+    const { stage, setStage, abort } = get();
+
+    const index = IntegrationSteps.indexOf(stage);
+    if (index === -1) {
+      throw new Error(
+        `Could not find the current stage in IntegrationSteps: ${stage}`
+      );
     }
 
-    set((state) => ({
-      stage: state.connectionType
-        ? IntegrationSteps[state.connectionType][
-            IntegrationSteps[state.connectionType].indexOf(state.stage) - 1
-          ]
-        : state.stage,
-    }));
+    if (index === 0) {
+      abort(false);
+    } else {
+      setStage(IntegrationSteps[index - 1]);
+    }
   },
 
   abort: (keepOpen = false) => {
