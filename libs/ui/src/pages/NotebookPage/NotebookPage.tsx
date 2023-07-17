@@ -1,10 +1,12 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { ReactNode, useEffect, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
+import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   cssVar,
+  cssVarName,
   mediumShadow,
+  setCssVar,
   shortAnimationDuration,
   smallScreenQuery,
   tabletScreenQuery,
@@ -116,6 +118,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   sidebarOpen,
 }) => {
   const scrollToRef = useRef<HTMLDivElement>(null);
+  const articleRef = useRef<HTMLDivElement>(null);
 
   const [searchParams] = useSearchParams();
   const isEmbed = searchParams.get('embed') === 'true';
@@ -140,12 +143,37 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   // const url = window.location.href.split(/[?#]/)[0];
+  const [editorWidth, setEditorWidth] = useState(
+    setCssVar('editorWidth', '100vw')
+  );
+  useEffect(() => {
+    // const refWidth = articleRef.current?.offsetWidth;
+    const resizeObserver = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const refWidth = entry.contentRect.width;
+        setEditorWidth(setCssVar('editorWidth', `${refWidth.toString()}px`));
+        const root = document.documentElement;
+        root.style.setProperty(cssVarName('editorWidth'), `${refWidth}px`);
+      }
+    });
+
+    if (articleRef.current) {
+      resizeObserver.observe(articleRef.current);
+    }
+
+    return () => {
+      resizeObserver.disconnect();
+    };
+  }, []);
 
   return (
     <div css={layoutAppContainerStyles}>
       <main css={layoutEditorAndSidebarContainerStyles} ref={scrollToRef}>
         <div css={layoutArticleWrapperStyles}>
-          <article css={layoutNotebookFixedHeightContainerStyles}>
+          <article
+            ref={articleRef}
+            css={layoutNotebookFixedHeightContainerStyles}
+          >
             <div
               css={[
                 layoutNotebookSpacingStyles(isEmbed),
