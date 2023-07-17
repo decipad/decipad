@@ -316,7 +316,7 @@ export const NotebookPublishingPopUp = ({
                         >
                           <span css={copyButtonIconStyles}>
                             <Link />
-                          </span>{' '}
+                          </span>
                           Copy
                         </button>
                       </CopyToClipboard>
@@ -359,7 +359,7 @@ export const NotebookPublishingPopUp = ({
                         <button
                           css={copyButtonStyles}
                           aria-roledescription="copy url to clipboard"
-                          data-testid="copy-published-link"
+                          data-testid="copy-published-embed-link"
                         >
                           <span css={copyButtonIconStyles}>
                             <Link />
