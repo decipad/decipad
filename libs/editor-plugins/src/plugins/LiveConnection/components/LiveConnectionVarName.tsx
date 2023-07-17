@@ -1,4 +1,5 @@
 import {
+  insertDataViewBelow,
   insertLiveQueryBelow,
   insertPlotBelow,
 } from '@decipad/editor-components';
@@ -33,7 +34,6 @@ import {
   getNodeString,
   getParentNode,
 } from '@udecode/plate';
-import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
 import { Hide, Show } from 'libs/ui/src/icons';
 import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import { ComponentProps, useCallback, useMemo, useState } from 'react';

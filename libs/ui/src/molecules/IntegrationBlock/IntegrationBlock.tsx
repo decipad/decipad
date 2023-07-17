@@ -86,10 +86,13 @@ export const IntegrationBlock: FC<IntegrationBlockProps> = ({
           ) : (
             actionButtons.map((button, i) => {
               return button.type === 'chart' ? (
-                <CreateChartMenu onAddChartViewButtonPress={button.onClick} />
+                <CreateChartMenu
+                  key={`create-chart-button-integration-block-${i}`}
+                  onAddChartViewButtonPress={button.onClick}
+                />
               ) : (
                 <TextAndIconButton
-                  key={`text-and-icon-integration-block-${i}`}
+                  key={button.text}
                   text={button.text}
                   iconPosition="left"
                   onClick={button.onClick}

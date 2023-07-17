@@ -1,5 +1,9 @@
 import { getExprRef } from '@decipad/computer';
-import { DraggableBlock, insertPlotBelow } from '@decipad/editor-components';
+import {
+  DraggableBlock,
+  insertDataViewBelow,
+  insertPlotBelow,
+} from '@decipad/editor-components';
 import { useNodePath } from '@decipad/editor-hooks';
 import {
   ELEMENT_INTEGRATION,
@@ -19,7 +23,6 @@ import {
   icons,
 } from '@decipad/ui';
 import { getPreviousNode, setNodes } from '@udecode/plate';
-import { insertDataViewBelow } from 'libs/editor-components/src/utils/data-view';
 import { Hide, Refresh, Show } from 'libs/ui/src/icons';
 import { MarkType } from 'libs/ui/src/organisms/PlotParams/PlotParams';
 import {
