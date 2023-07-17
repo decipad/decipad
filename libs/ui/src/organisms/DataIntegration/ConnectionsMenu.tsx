@@ -26,14 +26,17 @@ export const ConnectionsMenu: FC<ConnectionMenuProps> = ({
   const { workspaceExternalData } = useWorkspaceExternalData(workspaceId);
 
   const onNavigateToConnections = useCallback(() => {
-    navigate(
-      workspaces({})
-        .workspace({
-          workspaceId,
-        })
-        .connections({})
-        .sqlConnections({}).$
-    );
+    setOpen(false);
+    setTimeout(() => {
+      navigate(
+        workspaces({})
+          .workspace({
+            workspaceId,
+          })
+          .connections({})
+          .sqlConnections({}).$
+      );
+    }, 0);
   }, [navigate, workspaceId]);
 
   return (

@@ -43,13 +43,10 @@ interface DatabaseConnectionProps {
 const placeholderList: Partial<Record<ImportElementSource, string>> = {
   mysql: 'mysql://',
   oracledb: 'oracle://',
-  gsheets: 'https://',
-  json: 'https://',
   postgresql: 'postgresql://',
   mariadb: 'mariadb://',
   mssql: 'mssql://',
   redshift: 'redshift://',
-  csv: 'https://',
   cockroachdb: 'postgresql://',
 };
 
