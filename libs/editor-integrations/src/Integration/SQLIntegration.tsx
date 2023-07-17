@@ -51,7 +51,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
           break;
         case 'show-source': {
           store.abort();
-          store.setConnectionType('codeconnection');
+          store.setConnectionType('mysql');
           store.setStage('connect');
           store.setExistingIntegration(id);
           store.setResultPreview(undefined);
