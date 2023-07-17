@@ -114,17 +114,6 @@ export const WrapperIntegrationModalDialog: FC<
         color={tabStage === 'map' ? 'grey' : 'transparent'}
         onClick={() => onTabClick('map')}
       />
-      {false && (
-        <TextAndIconButton
-          key="tab-3"
-          size="normal"
-          text="Settings"
-          variantHover
-          notSelectedLook={tabStage !== 'settings'}
-          color={tabStage === 'settings' ? 'grey' : 'transparent'}
-          onClick={() => onTabClick('settings')}
-        />
-      )}
     </Tabs>
   );
 
