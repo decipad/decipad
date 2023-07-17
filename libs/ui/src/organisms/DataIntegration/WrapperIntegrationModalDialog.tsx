@@ -24,7 +24,7 @@ import {
   ReactNode,
   useCallback,
   useContext,
-  useMemo,
+  useEffect,
   useState,
 } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -90,19 +90,34 @@ export const WrapperIntegrationModalDialog: FC<
   const { resultPreview, stage, connectionType } = useConnectionStore();
   const codeStore = useCodeConnectionStore();
   const hasDataPreview = !!resultPreview;
-  const { workspaceInfo } = useCurrentWorkspaceStore();
+  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
   const navigate = useNavigate();
   const [maxQueryExecution, setMaxQueryExecution] = useState(
-    quotaLimit && queryCount && quotaLimit <= queryCount
+    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
   );
-  const [runButtonDisabled, setRunButtonDisabled] = useState(
-    quotaLimit && queryCount && quotaLimit <= queryCount
-  );
+  const [runButtonDisabled, setRunButtonDisabled] = useState(maxQueryExecution);
   const [, updateQueryExecCount] = useIncrementQueryCountMutation();
   const [nrQueriesLeft, setNrQueriesLeft] = useState(
     quotaLimit && queryCount ? quotaLimit - queryCount : null
   );
+  const [showQueryQuotaLimit, setShowQueryQuotaLimit] = useState(
+    !!nrQueriesLeft &&
+      !!quotaLimit &&
+      nrQueriesLeft !== 0 &&
+      nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE
+  );
+
+  useEffect(() => {
+    if (queryCount && quotaLimit) {
+      setNrQueriesLeft(quotaLimit - queryCount);
+      setShowQueryQuotaLimit(
+        (nrQueriesLeft || 0) <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
+          nrQueriesLeft !== 0
+      );
+      setMaxQueryExecution(quotaLimit <= queryCount);
+    }
+  }, [quotaLimit, queryCount, nrQueriesLeft]);
 
   const updateQueryExecutionCount = useCallback(async () => {
     return updateQueryExecCount({
@@ -130,17 +145,19 @@ export const WrapperIntegrationModalDialog: FC<
     setRunButtonDisabled(true);
     const result = await updateQueryExecutionCount();
 
-    const nrOfExecutions = result.data?.incrementQueryCount;
-    setNrQueriesLeft(
-      nrOfExecutions && quotaLimit ? quotaLimit - nrOfExecutions : 0
-    );
+    const newExecutedQueryData = result.data?.incrementQueryCount;
     const errors = result.error?.graphQLErrors;
     const limitExceededError = errors?.find(
       (err) => err.extensions.code === 'LIMIT_EXCEEDED'
     );
 
-    if (nrOfExecutions) {
+    if (newExecutedQueryData) {
       onExecute({ status: 'run' });
+      setCurrentWorkspaceInfo({
+        ...workspaceInfo,
+        queryCount: newExecutedQueryData.queryCount,
+        quotaLimit: newExecutedQueryData.quotaLimit,
+      });
       setRunButtonDisabled(false);
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
@@ -170,15 +187,6 @@ export const WrapperIntegrationModalDialog: FC<
         insertIntoNotebook();
     }
   });
-
-  const showQueryQuotaLimit = useMemo(() => {
-    return (
-      nrQueriesLeft &&
-      quotaLimit &&
-      nrQueriesLeft >= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
-      nrQueriesLeft !== 0
-    );
-  }, [nrQueriesLeft, quotaLimit]);
 
   const tabs = (
     <Tabs variant>

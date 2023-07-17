@@ -32,7 +32,7 @@ export const getWorkspaceExecutedQuery = async (
 
 export const incrementQueryCount = async (
   workspaceId: string
-): Promise<number> => {
+): Promise<WorkspaceExecutedQueryRecord> => {
   const data = await tables();
 
   const workspace = await data.workspaces.get({ id: workspaceId });
@@ -53,14 +53,16 @@ export const incrementQueryCount = async (
     : MAX_CREDITS_EXEC_COUNT.free;
 
   if (!executedQuery) {
-    data.workspacexecutedqueries.put({
+    const execQuery = {
       queryCount: 1,
       query_reset_date: timestamp(),
       quotaLimit: maxCreditsPerPlan,
       id: workspaceId,
-    });
+    };
 
-    return 1;
+    await data.workspacexecutedqueries.put(execQuery);
+
+    return execQuery;
   }
   // eslint-disable-next-line camelcase
   const { queryCount, query_reset_date } = executedQuery;
@@ -91,14 +93,15 @@ export const incrementQueryCount = async (
     } else {
       newQueryCount = (queryCount || 0) + 1;
     }
-
-    data.workspacexecutedqueries.put({
+    const newQuery = {
       ...executedQuery,
       queryCount: newQueryCount,
       // eslint-disable-next-line camelcase
       query_reset_date: newQueryResetDate || query_reset_date,
-    });
+    };
 
-    return newQueryCount;
+    await data.workspacexecutedqueries.put(newQuery);
+
+    return newQuery;
   }
 };

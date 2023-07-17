@@ -135,7 +135,7 @@ export type Mutation = {
   fulfilGoal: Scalars['Boolean']['output'];
   getCreateAttachmentForm: CreateAttachmentForm;
   importPad: Pad;
-  incrementQueryCount: Scalars['Int']['output'];
+  incrementQueryCount: WorkspaceExecutedQuery;
   inviteUserToRole: Array<RoleInvitation>;
   movePad: Pad;
   pretendUser?: Maybe<Scalars['Boolean']['output']>;
@@ -1222,7 +1222,7 @@ export type IncrementQueryCountMutationVariables = Exact<{
 }>;
 
 
-export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQueryCount: number };
+export type IncrementQueryCountMutation = { __typename?: 'Mutation', incrementQueryCount: { __typename?: 'WorkspaceExecutedQuery', queryCount: number, quotaLimit: number } };
 
 export type ExternalDataSourceFragmentFragment = { __typename?: 'ExternalDataSource', id: string, name: string, workspaceId?: string | null, padId?: string | null, provider: ExternalProvider, dataUrl?: string | null, authUrl?: string | null, keys: Array<{ __typename?: 'ExternalKey', lastError?: string | null, createdAt: any, expiresAt?: any | null, lastUsedAt?: any | null }> };
 
@@ -1945,7 +1945,10 @@ export function useUpdateUserMutation() {
 };
 export const IncrementQueryCountDocument = gql`
     mutation IncrementQueryCount($id: ID!) {
-  incrementQueryCount(id: $id)
+  incrementQueryCount(id: $id) {
+    queryCount
+    quotaLimit
+  }
 }
     `;
 
@@ -2372,7 +2375,7 @@ export type GraphCacheOptimisticUpdaters = {
   fulfilGoal?: GraphCacheOptimisticMutationResolver<MutationFulfilGoalArgs, Scalars['Boolean']>,
   getCreateAttachmentForm?: GraphCacheOptimisticMutationResolver<MutationGetCreateAttachmentFormArgs, WithTypename<CreateAttachmentForm>>,
   importPad?: GraphCacheOptimisticMutationResolver<MutationImportPadArgs, WithTypename<Pad>>,
-  incrementQueryCount?: GraphCacheOptimisticMutationResolver<MutationIncrementQueryCountArgs, Scalars['Int']>,
+  incrementQueryCount?: GraphCacheOptimisticMutationResolver<MutationIncrementQueryCountArgs, WithTypename<WorkspaceExecutedQuery>>,
   inviteUserToRole?: GraphCacheOptimisticMutationResolver<MutationInviteUserToRoleArgs, Array<WithTypename<RoleInvitation>>>,
   movePad?: GraphCacheOptimisticMutationResolver<MutationMovePadArgs, WithTypename<Pad>>,
   pretendUser?: GraphCacheOptimisticMutationResolver<MutationPretendUserArgs, Maybe<Scalars['Boolean']>>,
@@ -2431,7 +2434,7 @@ export type GraphCacheUpdaters = {
     fulfilGoal?: GraphCacheUpdateResolver<{ fulfilGoal: Scalars['Boolean'] }, MutationFulfilGoalArgs>,
     getCreateAttachmentForm?: GraphCacheUpdateResolver<{ getCreateAttachmentForm: WithTypename<CreateAttachmentForm> }, MutationGetCreateAttachmentFormArgs>,
     importPad?: GraphCacheUpdateResolver<{ importPad: WithTypename<Pad> }, MutationImportPadArgs>,
-    incrementQueryCount?: GraphCacheUpdateResolver<{ incrementQueryCount: Scalars['Int'] }, MutationIncrementQueryCountArgs>,
+    incrementQueryCount?: GraphCacheUpdateResolver<{ incrementQueryCount: WithTypename<WorkspaceExecutedQuery> }, MutationIncrementQueryCountArgs>,
     inviteUserToRole?: GraphCacheUpdateResolver<{ inviteUserToRole: Array<WithTypename<RoleInvitation>> }, MutationInviteUserToRoleArgs>,
     movePad?: GraphCacheUpdateResolver<{ movePad: WithTypename<Pad> }, MutationMovePadArgs>,
     pretendUser?: GraphCacheUpdateResolver<{ pretendUser: Maybe<Scalars['Boolean']> }, MutationPretendUserArgs>,

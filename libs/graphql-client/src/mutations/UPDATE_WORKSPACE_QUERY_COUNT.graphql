@@ -1,3 +1,6 @@
 mutation IncrementQueryCount($id: ID!) {
-  incrementQueryCount(id: $id)
+  incrementQueryCount(id: $id) {
+    queryCount
+    quotaLimit
+  }
 }

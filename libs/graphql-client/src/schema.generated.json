@@ -1642,8 +1642,8 @@
               "kind": "NON_NULL",
               "name": null,
               "ofType": {
-                "kind": "SCALAR",
-                "name": "Int",
+                "kind": "OBJECT",
+                "name": "WorkspaceExecutedQuery",
                 "ofType": null
               }
             },

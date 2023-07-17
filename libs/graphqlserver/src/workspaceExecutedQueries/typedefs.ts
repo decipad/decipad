@@ -10,7 +10,7 @@ export default gql`
   }
 
   extend type Mutation {
-    incrementQueryCount(id: ID!): Int!
+    incrementQueryCount(id: ID!): WorkspaceExecutedQuery!
   }
 
   extend type Workspace {
