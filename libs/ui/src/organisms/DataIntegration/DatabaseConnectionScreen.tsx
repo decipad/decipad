@@ -40,7 +40,7 @@ interface DatabaseConnectionProps {
   workspaceId: string;
 }
 
-const placeholderList: Record<ImportElementSource, string> = {
+const placeholderList: Partial<Record<ImportElementSource, string>> = {
   mysql: 'mysql://',
   oracledb: 'oracle://',
   gsheets: 'https://',
@@ -51,8 +51,6 @@ const placeholderList: Record<ImportElementSource, string> = {
   redshift: 'redshift://',
   csv: 'https://',
   cockroachdb: 'postgresql://',
-  decipad: 'https://',
-  codeconnection: 'n/a',
 };
 
 export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
@@ -85,7 +83,19 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
     e.stopPropagation();
     if (!connMethod) return;
 
-    // TODO: Allow all protocols
+    if (
+      connMethod === 'manual' &&
+      !(host.length > 0 && databaseName.length > 0 && username.length > 0)
+    ) {
+      // Handle error
+      return;
+    }
+
+    if (connMethod === 'full-url' && fullUrl.length === 0) {
+      // Handle error
+      return;
+    }
+
     const url =
       connMethod === 'full-url'
         ? fullUrl
