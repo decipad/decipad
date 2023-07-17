@@ -478,6 +478,11 @@ export const useTableActions = (
       const unpopulated = rowsArray.filter((row) => {
         return row.cells[columnIndex].trim() === '';
       });
+
+      if (unpopulated.length === 0) {
+        toast('No empty cells to populate.', 'error');
+        return;
+      }
       const rearranged = unpopulated;
 
       const body = {

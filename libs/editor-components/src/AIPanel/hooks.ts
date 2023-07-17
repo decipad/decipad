@@ -105,8 +105,8 @@ export const useRdFetch = <Name extends keyof Endpoints>(endpoint: Name) => {
     })
       .then(async (res) => {
         if (res.status !== 200) {
-          console.error(`Error generating code (${res.status})`, res);
-          setRd({ status: 'error', error: 'Failed to generate code' });
+          console.error(`Request failed (${res.status})`, res);
+          setRd({ status: 'error', error: 'Request failed.' });
           return;
         }
 

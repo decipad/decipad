@@ -59,9 +59,7 @@ export const handler = handle(async (event) => {
     }) // table array has right contents
   ) {
     // ^ I didn't want to write all of these as negatives so this is empty
-    console.log('valid');
   } else {
-    console.log('invalid');
     throw Boom.badData('Request body has wrong format');
   }
 
@@ -73,7 +71,7 @@ export const handler = handle(async (event) => {
   tableString = headerArray
     .map((header, i) => {
       if (header === columnName) {
-        return [header, 'completion'];
+        return [header, '/* completion */'];
       }
       const column = table
         .map((row) => row.cells[i])
@@ -93,15 +91,13 @@ export const handler = handle(async (event) => {
 
   const userMessageContent = createUserMessageContent(tableString, columnName);
 
-  console.log('message', userMessageContent);
-
   const completion = await openai.createChatCompletion({
     model: 'gpt-3.5-turbo-0613',
     messages: [
       {
         role: 'system',
         content:
-          'You use your judgement to create sensible completions for table data, if you think you have a completion then submit it with the `submit_completion` button. The completion must be a simple array of strings',
+          'You use your judgement to create sensible completions for table data, if you think you have a completion then submit it with the `submit_completion` button. The completion must be a simple array of strings. ',
       },
       {
         role: 'user',
@@ -152,7 +148,6 @@ export const handler = handle(async (event) => {
     }
 
     const indexArgs = parsedArgs.suggestions.map((suggestion, i) => {
-      console.log(suggestion, i, table[i], table[i].rowId);
       const id = table[i].rowId;
       if (!id) {
         throw new Error('Badly formed ChatGPT response.');
