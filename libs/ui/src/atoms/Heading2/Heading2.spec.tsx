@@ -1,5 +1,4 @@
 import { findParentWithStyle } from '@decipad/dom-test-utils';
-import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { render, screen } from '@testing-library/react';
 import { Heading2 } from './Heading2';
 
@@ -25,11 +24,9 @@ describe('when active', () => {
     )?.boxShadow;
 
     rerender(
-      <BlockIsActiveProvider>
-        <Heading2 id="1" Heading="h3">
-          text
-        </Heading2>
-      </BlockIsActiveProvider>
+      <Heading2 id="1" Heading="h3">
+        text
+      </Heading2>
     );
     const activeBoxShadow = findParentWithStyle(
       screen.getByText('text'),

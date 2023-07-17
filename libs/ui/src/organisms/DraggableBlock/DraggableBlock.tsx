@@ -1,16 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { BlockDependents } from '@decipad/computer';
-import { BlockIsActiveProvider } from '@decipad/react-contexts';
 import { css, SerializedStyles } from '@emotion/react';
-import {
-  ComponentProps,
-  FC,
-  Fragment,
-  HTMLProps,
-  ReactNode,
-  Ref,
-  useState,
-} from 'react';
+import { ComponentProps, FC, HTMLProps, ReactNode, Ref, useState } from 'react';
 import { ConnectDragSource } from 'react-dnd';
 import { BlockDragHandle } from '..';
 import { DropLine, EditorBlock, MenuItem, TriggerMenuItem } from '../../atoms';
@@ -19,8 +10,10 @@ import { CircularArrow } from '../../icons';
 import { MenuList } from '../../molecules';
 import {
   mouseMovingOverTransitionDelay,
+  offBlack,
   Opacity,
   shortAnimationDuration,
+  transparency,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
@@ -138,7 +131,6 @@ export const DraggableBlock = ({
   ...props
 }: DraggableBlockProps): ReturnType<FC> => {
   const [menuOpen, setMenuOpen] = useState(false);
-  const BlockActiveProvider = menuOpen ? BlockIsActiveProvider : Fragment;
 
   const { typography } = blockAlignment[blockKind];
 
@@ -267,7 +259,33 @@ export const DraggableBlock = ({
             show={showLine}
             hasPreviousSibling={hasPreviousSibling}
           />
-          <BlockActiveProvider>{children}</BlockActiveProvider>
+          <div
+            css={css(
+              menuOpen && {
+                'blockquote, h2, h3, .block-p': {
+                  backgroundColor: transparency(offBlack, 0.02).rgba,
+                  boxShadow: `0px 0px 0px 100vmin ${
+                    transparency(offBlack, 0.02).rgba
+                  }`,
+                  clipPath: `inset(0 -8px 0 -8px round 8px)`,
+                },
+                '.block-figure': {
+                  clipPath: `inset(0 -8px 0 -8px round 8px)`,
+                  filter: 'opacity(0.5)',
+                },
+                '.block-li': {
+                  backgroundColor: transparency(offBlack, 0.02).rgba,
+                  boxShadow: `0px 0px 0px 100vmin ${
+                    transparency(offBlack, 0.02).rgba
+                  }`,
+                  clipPath: 'inset(-2px -8px -2px -8px round 8px)',
+                },
+              }
+            )}
+          >
+            {children}
+          </div>
+
           {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>
       </div>

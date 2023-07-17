@@ -137,7 +137,7 @@ export const LiveConnectionVarName: PlateComponent = ({
     ? ImportElementSourcePretty[sourceName]
     : 'Live';
   return (
-    <div {...attributes} css={captionWrapperStyles}>
+    <div className={'block-figure'} {...attributes} css={captionWrapperStyles}>
       <UIIntegrationBlock
         result={result}
         error={error?.message}

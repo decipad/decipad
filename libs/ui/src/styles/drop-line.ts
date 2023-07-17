@@ -1,1 +1,1 @@
-export const dropLineWidth = 2;
+export const dropLineWidth = 50;
