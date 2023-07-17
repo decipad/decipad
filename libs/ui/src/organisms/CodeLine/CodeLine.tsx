@@ -269,7 +269,7 @@ export const CodeLine: FC<CodeLineProps> = ({
 
   return (
     <div
-      className={'block-p'}
+      className={'block-code'}
       css={[
         codeLineStyles(variant, hasNextSibling, hasPreviousSibling),
         variant === 'table' && highlight && formulaDrawerHighlightLineStyles,

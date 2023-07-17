@@ -136,7 +136,7 @@ export const DataView: FC<DataViewProps> = ({
       }}
     >
       <div
-        className={'block-figure'}
+        className={'block-table'}
         css={dataViewWrapperStyles}
         aria-roledescription="data view"
       >

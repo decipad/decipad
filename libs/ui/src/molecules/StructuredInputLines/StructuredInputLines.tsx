@@ -35,7 +35,7 @@ export const StructuredInputLines = ({
   });
   return (
     <div
-      className={'block-figure'}
+      className={'block-p'}
       css={[
         structuredInputContainerStyles,
         {

@@ -65,7 +65,7 @@ export const PlotBlock = ({
   return (
     <section
       data-testid="chart-styles"
-      className={'block-figure'}
+      className={'block-p'}
       css={plotBlockStyles}
       contentEditable={false}
     >

@@ -9,11 +9,11 @@ import { NewElementLine } from '../../atoms/NewElementLine/NewElementLine';
 import { CircularArrow } from '../../icons';
 import { MenuList } from '../../molecules';
 import {
+  cssVar,
+  largestDesktop,
   mouseMovingOverTransitionDelay,
-  offBlack,
   Opacity,
   shortAnimationDuration,
-  transparency,
 } from '../../primitives';
 import { blockAlignment, editorLayout } from '../../styles';
 import { slimBlockWidth } from '../../styles/editor-layout';
@@ -259,32 +259,7 @@ export const DraggableBlock = ({
             show={showLine}
             hasPreviousSibling={hasPreviousSibling}
           />
-          <div
-            css={css(
-              menuOpen && {
-                'blockquote, h2, h3, .block-p': {
-                  backgroundColor: transparency(offBlack, 0.02).rgba,
-                  boxShadow: `0px 0px 0px 100vmin ${
-                    transparency(offBlack, 0.02).rgba
-                  }`,
-                  clipPath: `inset(0 -8px 0 -8px round 8px)`,
-                },
-                '.block-figure': {
-                  clipPath: `inset(0 -8px 0 -8px round 8px)`,
-                  filter: 'opacity(0.5)',
-                },
-                '.block-li': {
-                  backgroundColor: transparency(offBlack, 0.02).rgba,
-                  boxShadow: `0px 0px 0px 100vmin ${
-                    transparency(offBlack, 0.02).rgba
-                  }`,
-                  clipPath: 'inset(-2px -8px -2px -8px round 8px)',
-                },
-              }
-            )}
-          >
-            {children}
-          </div>
+          <div css={selectedBlockStyles(menuOpen)}>{children}</div>
 
           {(dropLine === 'bottom' || dropLine === 'right') && dropLineEl}
         </div>
@@ -292,3 +267,32 @@ export const DraggableBlock = ({
     </EditorBlock>
   );
 };
+
+const selectedBlockStyles = (menuOpen: boolean) =>
+  css(
+    menuOpen && {
+      'blockquote, h2, h3, .block-p': {
+        backgroundColor: cssVar('highlightColor'),
+        boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
+        clipPath: `inset(0 -8px 0 -8px round 8px)`,
+      },
+      '.block-table': {
+        backgroundColor: cssVar('highlightColor'),
+        boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
+        clipPath: `inset(0 -${largestDesktop.landscape.width}px 0 -8px round 8px)`,
+      },
+      '.block-code': {
+        backgroundColor: cssVar('highlightColor'),
+        clipPath: `inset(0 -8px 0 -8px round 8px)`,
+      },
+      '.block-figure': {
+        clipPath: `inset(0 -8px 0 -8px round 8px)`,
+        filter: 'brightness(0.9)',
+      },
+      '.block-li': {
+        backgroundColor: cssVar('highlightColor'),
+        boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
+        clipPath: 'inset(-2px -8px -2px -8px round 8px)',
+      },
+    }
+  );

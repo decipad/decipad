@@ -165,7 +165,7 @@ export const VariableEditor = ({
   return (
     <div
       aria-label="column-content"
-      className={'block-figure'}
+      className={'block-table'}
       css={wrapperStyles(
         { variant: menuProps.variant },
         menuProps.variant === 'display' ? '#FFFFFF' : baseSwatches[color].rgb
