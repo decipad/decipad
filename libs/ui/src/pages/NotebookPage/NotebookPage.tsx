@@ -50,13 +50,20 @@ const layoutHeaderContainerStyles = css({
   backgroundColor: cssVar('highlightColor'),
 });
 
-const layoutNotebookFixedHeightContainerStyles = css([
+const layoutNotebookFixedHeightContainerHeightStyles = (isEmbed: boolean) =>
+  isEmbed && !isE2E
+    ? { height: 'fit-content' }
+    : !isE2E
+    ? { height: 'calc(100vh - 75px)' }
+    : { height: 'inherit' };
+
+const layoutNotebookFixedHeightContainerStyles = (isEmbed: boolean) => [
   {
     borderRadius: 16,
     backgroundColor: cssVar('backgroundColor'),
   },
-  !isE2E && { height: 'calc(100vh - 75px)' },
-]);
+  layoutNotebookFixedHeightContainerHeightStyles(isEmbed),
+];
 
 const layoutNotebookSpacingStyles = (isEmbed: boolean) =>
   isEmbed
@@ -91,7 +98,7 @@ const layoutAsideStyles = css(
     minWidth: 0,
     transition: `min-width ${shortAnimationDuration} ease-in-out, padding 0ms linear ${shortAnimationDuration}`,
   },
-  layoutNotebookFixedHeightContainerStyles,
+  layoutNotebookFixedHeightContainerStyles(false),
   isE2E && { height: 'unset' },
   { borderTopRightRadius: 0, borderBottomRightRadius: 0 }
 );
@@ -172,7 +179,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
         <div css={layoutArticleWrapperStyles}>
           <article
             ref={articleRef}
-            css={layoutNotebookFixedHeightContainerStyles}
+            css={layoutNotebookFixedHeightContainerStyles(isEmbed)}
           >
             <div
               css={[
