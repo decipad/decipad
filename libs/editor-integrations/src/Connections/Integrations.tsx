@@ -20,7 +20,6 @@ import {
 
 interface IntegrationProps {
   readonly workspaceId?: string;
-  readonly notebookId?: string;
 }
 
 export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
