@@ -283,15 +283,16 @@ function NewDataConnection({
   }
 
   return (
-    <div
+    <form
       css={{
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
         width: '100%',
       }}
+      onSubmit={onSubmitConnection}
     >
-      <form css={wrapperStyles} onSubmit={onSubmitConnection}>
+      <div css={wrapperStyles}>
         <input type="submit" hidden />
         <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
           <label css={labelStyles}>Connection Name</label>
@@ -464,7 +465,7 @@ function NewDataConnection({
             />
           </div>
         )}
-      </form>
+      </div>
       <div css={bottomButtons}>
         <div>
           <Button submit type="primary">
@@ -477,7 +478,7 @@ function NewDataConnection({
           </Button>
         </div>
       </div>
-    </div>
+    </form>
   );
 }
 
