@@ -219,7 +219,6 @@ function NewDataConnection({
               notSelectedLook={connMethod !== 'manual'}
               color={connMethod === 'manual' ? 'grey' : 'transparent'}
               onClick={() => setConnMethod('manual')}
-              onFocus={() => setErrorMessage(undefined)}
             />
             <TextAndIconButton
               size="normal"
@@ -228,7 +227,6 @@ function NewDataConnection({
               notSelectedLook={connMethod !== 'full-url'}
               color={connMethod === 'full-url' ? 'grey' : 'transparent'}
               onClick={() => setConnMethod('full-url')}
-              onFocus={() => setErrorMessage(undefined)}
             />
           </Tabs>
         </div>
