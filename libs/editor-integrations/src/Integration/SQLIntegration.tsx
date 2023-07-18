@@ -7,7 +7,7 @@ import {
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { IntegrationTypes } from '@decipad/editor-types';
-import { useIntegrationContext } from './IntegrationBlock';
+import { useIntegrationContext } from '.';
 import { MaybeResultFromWorker, fetchQuery } from '../utils';
 
 interface SQLIntegrationProps {
