@@ -105,5 +105,15 @@ async function generateAuthLink(args: INotifyInviteArguments) {
     expirationSeconds: inviteExpirationSeconds,
   });
 
-  return loginLink;
+  const signUpMessage =
+    `You have been invited to ` +
+    `${args.invitedByUser.name}'s ${args.resourceType.humanName} "${args.resourceName}"`;
+
+  const params = new URLSearchParams({
+    email: args.email,
+    message: signUpMessage,
+    redirect: loginLink,
+  });
+
+  return `${urlBase}/w?${params.toString()}`;
 }
