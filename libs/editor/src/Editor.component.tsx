@@ -138,10 +138,7 @@ export const Editor = (props: EditorProps) => {
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
-                  <Integrations
-                    workspaceId={workspaceId}
-                    notebookId={notebookId}
-                  />
+                  <Integrations workspaceId={workspaceId} />
                   <NotebookState
                     isSavedRemotely={isSavedRemotely}
                     isNewNotebook={!!isNewNotebook}
