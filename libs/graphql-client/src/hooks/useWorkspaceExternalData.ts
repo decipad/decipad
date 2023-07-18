@@ -3,9 +3,11 @@ import { useCallback } from 'react';
 import {
   ExternalDataSource,
   ExternalDataSourceCreateInput,
+  ExternalDataSourceUpdateInput,
   useCreateExternalDataSourceMutation,
   useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
+  useUpdateExternalDataMutation,
 } from '../generated';
 import { useMutationResultHandler } from '../utils/useMutationResultHandler';
 
@@ -29,6 +31,11 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
     'Failed to delete external data'
   );
 
+  const updateExternalData = useMutationResultHandler(
+    useUpdateExternalDataMutation()[1],
+    'Failed to update external data'
+  );
+
   const add = useCallback(
     async (externalData: ExternalDataSourceCreateInput) => {
       const newExternalData = await createExternalData({
@@ -48,5 +55,19 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
     return !!res?.removeExternalDataSource;
   }, []);
 
-  return { workspaceExternalData, add, remove };
+  const update = useCallback(
+    async (
+      externalDataId: string | number,
+      externalDataInput: ExternalDataSourceUpdateInput
+    ) => {
+      const res = await updateExternalData({
+        id: externalDataId,
+        dataSource: externalDataInput,
+      });
+      return res?.updateExternalDataSource;
+    },
+    []
+  );
+
+  return { workspaceExternalData, add, remove, update };
 };

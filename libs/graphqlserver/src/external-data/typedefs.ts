@@ -35,6 +35,7 @@ export default gql`
   input ExternalDataSourceUpdateInput {
     name: String
     dataSourceName: String
+    externalId: String
   }
 
   type ExternalDataSourceAccess {
@@ -46,11 +47,12 @@ export default gql`
     id: ID!
     name: String!
     dataSourceName: String
-    workspaceId: ID
+    workspace_id: ID
     padId: ID
     provider: ExternalProvider!
     dataUrl: String
     authUrl: String
+    externalId: String
     access: ExternalDataSourceAccess!
     keys: [ExternalKey!]!
   }

@@ -15,11 +15,16 @@ import { cssVar, p13Bold, p16Bold, p16Regular } from '../../primitives';
 import { Button, MenuItem, TextAndIconButton } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { setErrorReporter } from '@decipad/computer';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
 }
+
+type EditConnectionValues = {
+  id: string | number;
+  name: string;
+  fullUrl: string;
+};
 
 const placeholderList: Partial<Record<ImportElementSource, string>> = {
   mysql: 'mysql://',
@@ -35,6 +40,9 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   workspaceId,
 }) => {
   const [isAddingNewConnection, setIsAddingNewConnection] = useState(false);
+  const [editConnectionValues, setEditConnectionValues] = useState<
+    EditConnectionValues | undefined
+  >(undefined);
 
   const { workspaceExternalData, remove } =
     useWorkspaceExternalData(workspaceId);
@@ -44,6 +52,8 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
       <NewDataConnection
         workspaceId={workspaceId}
         onExit={() => setIsAddingNewConnection(false)}
+        initialValues={editConnectionValues}
+        resetInitialValues={() => setEditConnectionValues(undefined)}
       />
     );
   }
@@ -88,7 +98,22 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
             </div>
           }
         >
-          <MenuItem>
+          <MenuItem
+            onSelect={() => {
+              if (!externalData.externalId) {
+                throw new Error('External ID should be present');
+              }
+              if (!externalData.dataSourceName) {
+                throw new Error('Datasource should always have a name');
+              }
+              setEditConnectionValues({
+                id: externalData.id,
+                name: externalData.dataSourceName,
+                fullUrl: externalData.externalId,
+              });
+              setIsAddingNewConnection(true);
+            }}
+          >
             <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
               <span css={{ width: '16px' }}>
                 <Edit />
@@ -119,15 +144,19 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
 interface NewDataConnectionProps {
   workspaceId: string;
   onExit: () => void;
+  initialValues?: EditConnectionValues;
+  resetInitialValues: () => void;
 }
 
 function NewDataConnection({
   workspaceId,
   onExit,
+  initialValues,
+  resetInitialValues,
 }: NewDataConnectionProps): JSX.Element {
   // --- Input Field States --- //
-  const [name, setName] = useState('');
-  const [fullUrl, setFullUrl] = useState('');
+  const [name, setName] = useState(initialValues?.name ?? '');
+  const [fullUrl, setFullUrl] = useState(initialValues?.fullUrl ?? '');
   const [host, setHost] = useState('');
   const [protocol, setProtocol] = useState<ImportElementSource>('mysql');
   const [databaseName, setdatabaseName] = useState('');
@@ -145,7 +174,7 @@ function NewDataConnection({
 
   const toast = useToast();
   const navigate = useNavigate();
-  const { add } = useWorkspaceExternalData(workspaceId);
+  const { add, update } = useWorkspaceExternalData(workspaceId);
 
   // Function would get recreated too many times with `useCallback`
   function onSubmitConnection(e: FormEvent<HTMLFormElement>) {
@@ -176,8 +205,29 @@ function NewDataConnection({
         ? fullUrl
         : `${protocol}://${username}:${password}@${host}:${port}/${databaseName}`;
 
+    if (initialValues) {
+      update(initialValues.id, {
+        dataSourceName: name,
+        name: `data-source/${workspaceId}/${protocol}/${url}`,
+        externalId: url,
+      }).then((success) => {
+        if (success) {
+          toast('Successfully updated connection', 'success');
+          navigate(
+            workspaces({}).workspace({
+              workspaceId,
+            }).$
+          );
+        } else {
+          toast('Error updating connection', 'error');
+        }
+      });
+      resetInitialValues();
+      return;
+    }
+
     add({
-      name: `data-source/${workspaceId}/${ExternalProvider.Postgresql}/${url}`,
+      name: `data-source/${workspaceId}/${protocol}/${url}`,
       externalId: url,
       workspace_id: workspaceId,
       padId: undefined, // Resource belongs to the workspace, and not a spefic notebook
