@@ -36,7 +36,12 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   const [isAddingNewConnection, setIsAddingNewConnection] = useState(false);
 
   if (isAddingNewConnection) {
-    return <NewDataConnection workspaceId={workspaceId} />;
+    return (
+      <NewDataConnection
+        workspaceId={workspaceId}
+        onExit={() => setIsAddingNewConnection(false)}
+      />
+    );
   }
 
   return (
@@ -61,10 +66,12 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
 
 interface NewDataConnectionProps {
   workspaceId: string;
+  onExit: () => void;
 }
 
 function NewDataConnection({
   workspaceId,
+  onExit,
 }: NewDataConnectionProps): JSX.Element {
   // --- Input Field States --- //
   const [name, setName] = useState('');
@@ -293,12 +300,7 @@ function NewDataConnection({
           </Button>
         </div>
         <div>
-          <Button
-            type="secondary"
-            onClick={() =>
-              navigate(workspaces({}).workspace({ workspaceId }).$)
-            }
-          >
+          <Button type="secondary" onClick={onExit}>
             Cancel
           </Button>
         </div>
