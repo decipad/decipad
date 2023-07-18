@@ -1,4 +1,4 @@
-import { useState, FC } from 'react';
+import { useState, FC, useCallback } from 'react';
 import { CheckboxSelected, Edit } from 'libs/ui/src/icons';
 import { getAnalytics } from '@decipad/client-events';
 import {
@@ -12,6 +12,8 @@ import {
   PromptSuggestion,
   PromptSuggestions,
 } from './components/PromptSuggestions';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 
 type ParagraphAIPanelProps = {
   paragraph: string;
@@ -38,12 +40,40 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
     '/api/ai/rewrite-paragraph'
   );
 
-  const handleSubmit = () => {
+  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const { quotaLimit, queryCount, id } = workspaceInfo;
+  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
+  const [maxQueryExecution, setMaxQueryExecution] = useState(
+    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
+  );
+  const updateQueryExecutionCount = useCallback(async () => {
+    return updateQueryExecCount({
+      id: id || '',
+    });
+  }, [id, updateQueryExecCount]);
+
+  const handleSubmit = async () => {
     const analytics = getAnalytics();
     if (analytics) {
       analytics.track('submit AI paragraph rewrite', { prompt });
     }
-    fetch({ prompt, paragraph });
+    const result = await updateQueryExecutionCount();
+    const newExecutedQueryData = result.data?.incrementQueryCount;
+    const errors = result.error?.graphQLErrors;
+    const limitExceededError = errors?.find(
+      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+    );
+
+    if (newExecutedQueryData) {
+      fetch({ prompt, paragraph });
+      setCurrentWorkspaceInfo({
+        ...workspaceInfo,
+        queryCount: newExecutedQueryData.queryCount,
+        quotaLimit: newExecutedQueryData.quotaLimit,
+      });
+    } else if (limitExceededError) {
+      setMaxQueryExecution(true);
+    }
   };
 
   return (
@@ -51,7 +81,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
       <AIPanelTitle>Rewrite paragraph with AI</AIPanelTitle>
       <PromptSuggestions
         prompts={promptSuggestions}
-        disabled={rd.status === 'loading'}
+        disabled={rd.status === 'loading' || maxQueryExecution}
         runPrompt={(prmpt) => {
           setPrompt(prmpt);
           handleSubmit();
