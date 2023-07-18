@@ -115,7 +115,10 @@ export const Modal = ({
   testId,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
-  const animatedDialog = css(animationsDialog(props.fadeOut), dialogStyles);
+  const animatedDialog = css(
+    animationsDialog(props.fadeOut),
+    modalDialogStyles
+  );
   const animatedOverlay = css(animationsOverlay(props.fadeOut), overlayStyles);
 
   return (
