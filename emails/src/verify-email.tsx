@@ -77,7 +77,7 @@ export const VerifyEmail = ({ loginLink }: VerifyEmailProps) => {
         </Text>
 
         <Hr style={hr} />
-        <Heading style={h2}>Decipad</Heading>
+        <Text style={h2}>Decipad</Text>
         <Text style={footer}>
           Interactive notebook that helps everyone tell stories using data.
         </Text>
