@@ -46,7 +46,7 @@ export default function Hello() {
             img2="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
             title="Get started with Decipad"
             notebook="/docs/quick-start/notebooks#video-create-your-first-notebook"
-            description="Decipad is an smart document where you can create and explain calculations, empowering you to make better decisions with numbers."
+            description="Decipad is a smart document where you can create and explain calculations, empowering you to make better decisions with numbers."
           />
           <Card
             img2="https://user-images.githubusercontent.com/12210180/162471244-15b6b5ba-5ed3-45ee-a6e0-475d1b018053.png"
