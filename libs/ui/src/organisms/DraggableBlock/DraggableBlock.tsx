@@ -279,7 +279,7 @@ const selectedBlockStyles = (menuOpen: boolean) =>
       '.block-table': {
         backgroundColor: cssVar('highlightColor'),
         boxShadow: `0px 0px 0px 100vmin ${cssVar('highlightColor')}`,
-        clipPath: `inset(0 -${largestDesktop.landscape.width}px 0 -8px round 8px)`,
+        clipPath: `inset(0 -${largestDesktop.landscape.width}px 0 -20px round 8px)`,
       },
       '.block-code': {
         backgroundColor: cssVar('highlightColor'),
