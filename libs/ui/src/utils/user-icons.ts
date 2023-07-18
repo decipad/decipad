@@ -42,6 +42,7 @@ export const userIconKeys = [
   'Rocket',
   'Sparkles',
   'Beach',
+  'Deci',
 ] as const;
 
 userIconKeys.forEach((key) => {

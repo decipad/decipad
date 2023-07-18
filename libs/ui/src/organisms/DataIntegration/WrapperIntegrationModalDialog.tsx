@@ -1,11 +1,11 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { isFlagEnabled } from '@decipad/feature-flags';
+import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import {
   ExecutionContext,
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
@@ -16,7 +16,13 @@ import { FC, ReactNode, useContext } from 'react';
 import { Button, TextAndIconButton } from '../../atoms';
 import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p15Medium, p16Medium } from '../../primitives';
+import {
+  cssVar,
+  mobileQuery,
+  p15Medium,
+  p16Medium,
+  smallestMobile,
+} from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages =
@@ -245,6 +251,7 @@ const intWrapperStyles = css({
   borderRadius: '24px',
 
   backgroundColor: cssVar('backgroundColor'),
+  [mobileQuery]: { width: smallestMobile.landscape.width },
 });
 
 const titleWrapperStyles = css(p15Medium, {
