@@ -10,7 +10,11 @@ const genericInvite: EmailGenerator<{
   resourceName: string;
   inviteAcceptLink: string;
 }> = ({ from, to, resource, resourceName, inviteAcceptLink }) => ({
-  subject: `Decipad: ${from.name} invites you to a ${resource.humanName}`,
+  subject: `${
+    from.name
+      ? `${from.name} has invited you to collaborate in Decipad`
+      : 'Invite to collaborate in Decipad'
+  }`,
 
   body: render(
     <GenericInvite

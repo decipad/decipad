@@ -1,13 +1,16 @@
+import { Body } from '@react-email/body';
 import { Button } from '@react-email/button';
-import { Container } from '@react-email/container';
+import { Font } from '@react-email/font';
 import { Head } from '@react-email/head';
 import { Hr } from '@react-email/hr';
+import { Heading } from '@react-email/heading';
 import { Html } from '@react-email/html';
 import { Img } from '@react-email/img';
 import { Link } from '@react-email/link';
 import { Preview } from '@react-email/preview';
-import { Section } from '@react-email/section';
 import { Text } from '@react-email/text';
+
+import React from 'react';
 
 type GenericInviteProps = {
   resourceType: string;
@@ -20,8 +23,6 @@ type GenericInviteProps = {
   inviteeEmail?: string;
 };
 
-const serviceName = 'Decipad';
-
 export default function GenericInvite({
   inviterName,
   inviterEmail,
@@ -30,74 +31,84 @@ export default function GenericInvite({
   resourceName,
   resourceUrl,
 }: GenericInviteProps) {
-  const preview = `Join ${inviterName} on ${serviceName}`;
+  const preview = `Join your team on Decipad`;
 
   return (
     <Html>
-      <Head />
-      <Preview>{preview}</Preview>
-      <Section style={main}>
-        <style>
-          {`
-            @media (prefers-color-scheme: dark) {
-              .button {
-                color: #161f2c;
-                background-color: #c1fa6b;
-              }
-            }
-          `}
+      <Head>
+        <style type="text/css">
+          @import
+          url(https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap);
         </style>
-        <Container style={container}>
-          <Section style={{ marginTop: '32px' }}>
-            <Img
-              src="https://user-images.githubusercontent.com/12210180/209393578-9c5e655d-bb5b-4098-9ddd-99dbead69e6e.png"
-              alt="Decipad"
-              style={logo}
-              height={42}
-              width={42}
-            />
-          </Section>
-          <Text style={h1}>
-            Join <strong>{resourceName}</strong> on <strong>Decipad</strong>
-          </Text>
-          <Text style={text}>Hello {inviteeName},</Text>
-          <Text style={text}>
-            Your friend,{' '}
-            <Inviter inviterEmail={inviterEmail} inviterName={inviterEmail} />{' '}
-            has invited you to the <strong>{resourceName}</strong> on{' '}
-            <strong>{serviceName}</strong>.
-          </Text>
-          <Section style={{ textAlign: 'center' }}>
-            <Button
-              pX={20}
-              pY={12}
-              style={btn}
-              href={resourceUrl}
-              className="button"
-            >
-              View the {resourceType}
-            </Button>
-          </Section>
-          <Text style={text}>
-            <br />
-            or copy and paste this URL into your browser:{' '}
-            <Link
-              href={resourceUrl}
-              target="_blank"
-              style={link}
-              rel="noreferrer"
-            >
-              {resourceUrl}
-            </Link>
-          </Text>
-          <Hr style={hr} />
-          <Text style={footer}>
-            This invitation was intended for{' '}
-            <span style={black}>{inviteeName}</span>. If you were not expecting
-            this invitation, you can ignore this email.
-          </Text>
-        </Container>
-      </Section>
+        <Font
+          fontFamily="Inter"
+          fallbackFontFamily="Helvetica"
+          webFont={{
+            url: 'https://github.com/rsms/inter/raw/master/docs/font-files/Inter-Regular.woff2',
+            format: 'woff2',
+          }}
+          fontWeight={400}
+          fontStyle="normal"
+        />
+        <Font
+          fontFamily="Inter"
+          fallbackFontFamily="Helvetica"
+          webFont={{
+            url: 'https://github.com/rsms/inter/raw/master/docs/font-files/Bold.woff2',
+            format: 'woff2',
+          }}
+          fontWeight={600}
+          fontStyle="bold"
+        />
+      </Head>
+      <Preview>{preview}</Preview>
+      <Body style={main}>
+        <Img
+          src={`https://user-images.githubusercontent.com/12210180/251700875-656a507b-4b2a-4d03-b947-34f44d71e926.png`}
+          width="56"
+          height="56"
+          alt="Decipad's Logo"
+        />
+        <Heading style={h1}>Join your team on Decipad</Heading>
+        <Text style={paragraph}>
+          Hello{inviteeName ? ' ' + inviteeName : ''}, <br />
+          <Inviter inviterEmail={inviterEmail} inviterName={inviterName} /> has
+          invited you to join {resourceName} on Decipad.
+        </Text>
+        <Button
+          pX={16}
+          pY={10}
+          style={button}
+          href={resourceUrl}
+          className="button"
+        >
+          {resourceType == 'Notebook'
+            ? 'View the Notebook'
+            : 'Join the Workspace'}
+        </Button>
+
+        <Text style={linkParagraph}>Alternatively, you can use this link:</Text>
+        <code style={code}>
+          <Link
+            href={resourceUrl}
+            target="_blank"
+            style={link}
+            rel="noreferrer"
+          >
+            {resourceUrl}
+          </Link>
+        </code>
+        <Text style={linkParagraph}>
+          If you weren't expecting this invite, you can safely ignore this
+          email.
+        </Text>
+
+        <Hr style={hr} />
+        <Heading style={h2}>Decipad</Heading>
+        <Text style={footer}>
+          Interactive notebook that helps everyone tell stories using data.
+        </Text>
+      </Body>
     </Html>
   );
 }
@@ -120,83 +131,88 @@ const Inviter: React.FC<{ inviterName?: string; inviterEmail?: string }> = ({
 
   return (
     <>
-      <strong>{inviterName}</strong> ({inviterEmail && inviterEmailEl})
+      {inviterName} ({inviterEmail && inviterEmailEl})
     </>
   );
 };
 
-const main: React.CSSProperties = {
-  backgroundColor: '#f5f7Fa',
+const main = {
+  fontFamily: "'Inter', Helvetica, Arial, sans-serif",
   margin: '0 auto',
-  padding: 0,
+  color: '#161F2C',
+  backgroundColor: '#ffffff',
+  paddingTop: '64px',
+  paddingBottom: '64px',
+  paddingRight: '24px',
+  paddingLeft: '24px',
+  maxWidth: '480px',
 };
-
-const container = {
-  backgroundColor: '#fff',
-  borderRadius: '24px',
-  margin: '40px auto',
-  padding: '20px',
-  width: '465px',
-};
-
-const logo: React.CSSProperties = {
-  display: 'block',
-  margin: '0 auto',
-};
-
 const h1 = {
-  color: '#000',
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  fontSize: '24px',
-  fontWeight: 'normal',
-  textAlign: 'center' as const,
-  margin: '30px 0',
-  padding: '0',
+  fontFamily: "'Inter', Helvetica, Arial, sans-serif",
+  fontSize: '32px',
+  lineHeight: '44px',
+  marginBottom: '32px',
+  fontWeight: 'bold',
+};
+
+const h2 = {
+  fontSize: '20px',
+  lineHeight: '28px',
+  marginBottom: '8px',
+  fontWeight: 'bold',
+  marginTop: '0',
 };
 
 const link: React.CSSProperties = {
-  color: '#067df7',
-  textDecoration: 'none',
+  color: '#3266F5',
+  maxWidth: '480px',
   wordWrap: 'break-word',
+  wordBreak: 'break-all',
 };
 
-const text = {
-  color: '#323B49',
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  fontSize: '14px',
-  lineHeight: '24px',
-};
-
-const black = {
-  color: 'black',
-};
-
-const btn = {
-  backgroundColor: '#c1fa6b',
-  borderRadius: '6px',
-  color: '#161f2c',
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
+const paragraph = {
+  fontFamily: "'Inter', Helvetica, Arial, sans-serif",
   fontSize: '16px',
-  fontWeight: 500,
-  lineHeight: '40px',
-  textDecoration: 'none',
-  textAlign: 'center' as const,
+  marginBottom: '16px',
+  marginTop: '0',
 };
 
-const hr = {
-  border: 'none',
-  borderTop: '1px solid #eaeaea',
-  margin: '26px 0',
-  width: '100%',
+const linkParagraph = {
+  fontSize: '16px',
+  margin: '8px 0',
 };
 
 const footer = {
-  color: '#666666',
-  fontFamily:
-    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif",
-  fontSize: '12px',
+  fontSize: '14px',
+  marginBottom: '8px',
+  marginTop: '0',
+};
+
+const code = {
+  display: 'inline-block',
+  padding: '16px',
+  backgroundColor: '#F5F7FA',
+  borderRadius: '10px',
+  width: '90.5%',
+  maxWidth: '480px',
+  fontSize: '14px',
+};
+
+const button = {
+  backgroundColor: '#CDFB89',
+  borderRadius: '10px',
+  fontSize: '16px',
+  fontWeight: '600',
+  textDecoration: 'none',
+  textAlign: 'center' as const,
+  display: 'block',
+  color: '#161F2C',
   lineHeight: '24px',
+  padding: '10px 16px',
+  marginBottom: '16px',
+};
+
+const hr = {
+  borderColor: '#E5E9F0',
+  margin: '24px 0',
 };
