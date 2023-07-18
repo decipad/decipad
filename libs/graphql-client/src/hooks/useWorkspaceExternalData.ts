@@ -64,6 +64,7 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
         id: externalDataId,
         dataSource: externalDataInput,
       });
+      refetch({ requestPolicy: 'network-only' });
       return res?.updateExternalDataSource;
     },
     []
