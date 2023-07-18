@@ -1,7 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, FormEvent, useState } from 'react';
+import { FC, FormEvent, useCallback, useState } from 'react';
 import {
   ExternalProvider,
   useWorkspaceExternalData,
@@ -15,6 +15,7 @@ import { cssVar, p13Bold, p16Bold, p16Regular } from '../../primitives';
 import { Button, MenuItem, TextAndIconButton } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
+import { BackendUrl } from '@decipad/utils';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
@@ -172,9 +173,43 @@ function NewDataConnection({
     undefined
   );
 
+  const [pingStatus, setPingStatus] = useState<
+    'Pinging...' | 'Connection Worked' | 'Connection Failed' | undefined
+  >(undefined);
+
   const toast = useToast();
   const navigate = useNavigate();
   const { add, update } = useWorkspaceExternalData(workspaceId);
+
+  const resetOnFocus = useCallback(() => {
+    setPingStatus(undefined);
+    setErrorMessage(undefined);
+  }, []);
+
+  function pingDatabase() {
+    setPingStatus('Pinging...');
+
+    const url =
+      connMethod === 'full-url'
+        ? fullUrl
+        : `${protocol}://${username}:${password}@${host}:${port}/${databaseName}`;
+
+    fetch(BackendUrl.pingDatabase(), {
+      method: 'POST',
+      body: url,
+    })
+      .then((res) => {
+        if (res.status === 200) {
+          setPingStatus('Connection Worked');
+        } else {
+          setPingStatus('Connection Failed');
+        }
+      })
+      .catch((err) => {
+        console.error(err);
+        setPingStatus('Connection Failed');
+      });
+  }
 
   // Function would get recreated too many times with `useCallback`
   function onSubmitConnection(e: FormEvent<HTMLFormElement>) {
@@ -265,7 +300,7 @@ function NewDataConnection({
             placeholder="SQL #1"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            onFocus={() => setErrorMessage(undefined)}
+            onFocus={resetOnFocus}
           />
         </div>
 
@@ -300,7 +335,7 @@ function NewDataConnection({
               placeholder="mysql://user:password@host.com:3306/your_database"
               value={fullUrl}
               onChange={(e) => setFullUrl(e.target.value)}
-              onFocus={() => setErrorMessage(undefined)}
+              onFocus={resetOnFocus}
             />
           </div>
         ) : (
@@ -344,7 +379,7 @@ function NewDataConnection({
                   placeholder="database.com"
                   value={host}
                   onChange={(e) => setHost(e.target.value)}
-                  onFocus={() => setErrorMessage(undefined)}
+                  onFocus={resetOnFocus}
                 />
               </div>
             </div>
@@ -356,7 +391,7 @@ function NewDataConnection({
                 placeholder="admin"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                onFocus={() => setErrorMessage(undefined)}
+                onFocus={resetOnFocus}
               />
             </div>
 
@@ -368,7 +403,7 @@ function NewDataConnection({
                 placeholder="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                onFocus={() => setErrorMessage(undefined)}
+                onFocus={resetOnFocus}
               />
             </div>
 
@@ -379,7 +414,7 @@ function NewDataConnection({
                 placeholder="mydb"
                 value={databaseName}
                 onChange={(e) => setdatabaseName(e.target.value)}
-                onFocus={() => setErrorMessage(undefined)}
+                onFocus={resetOnFocus}
               />
             </div>
 
@@ -390,14 +425,33 @@ function NewDataConnection({
                 placeholder="5432"
                 value={port}
                 onChange={(e) => setPort(e.target.value)}
-                onFocus={() => setErrorMessage(undefined)}
+                onFocus={resetOnFocus}
               />
             </div>
           </>
         )}
 
-        <div>
-          <Button type="secondary">Test Connection</Button>
+        <div css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <div>
+            <Button type="secondary" onClick={pingDatabase}>
+              Test Connection
+            </Button>
+          </div>
+          <span
+            css={[
+              pingStatus === 'Connection Worked' ||
+              pingStatus === 'Connection Failed'
+                ? {
+                    color:
+                      pingStatus === 'Connection Worked'
+                        ? cssVar('notebookStateOkHeavy')
+                        : cssVar('toastDanger'),
+                  }
+                : {},
+            ]}
+          >
+            {pingStatus}
+          </span>
         </div>
 
         {errorMessage && (
