@@ -119,6 +119,7 @@ export const useTableHeaderCell = (
         onChangeColumnType,
         onAddColumnHere,
         onRemoveColumn,
+        onPopulateColumn,
         parseUnit,
         path,
         readOnly,

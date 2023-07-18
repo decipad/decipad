@@ -35,10 +35,10 @@ import {
 import { nanoid } from 'nanoid';
 import { useCallback, useEffect } from 'react';
 import { Path } from 'slate';
-import { getColumnName } from '../utils';
-import { changeColumnType } from '../utils/changeColumnType';
 import { useRdFetch } from 'libs/editor-components/src/AIPanel/hooks';
 import { useToast } from '@decipad/toast';
+import { getColumnName } from '../utils';
+import { changeColumnType } from '../utils/changeColumnType';
 
 export interface TableActions {
   onDelete: () => void;
@@ -439,23 +439,20 @@ export const useTableActions = (
           const suggestion = suggestions.find(({ id }) => rowId === id);
           if (!suggestion) return;
 
-          withPath(editor, element, (path) => {
-            const columnCellPath = [...path, i + 2, suggestion.columnIndex];
-            if (hasNode(editor, columnCellPath)) {
-              insertText(editor, suggestion.suggestion, {
-                at: columnCellPath,
-              });
-            }
-          });
+          const columnCellPath = [...path, i + 2, suggestion.columnIndex];
+          if (hasNode(editor, columnCellPath)) {
+            insertText(editor, suggestion.suggestion, {
+              at: columnCellPath,
+            });
+          }
         });
         return;
       }
       case 'not asked': {
         setTableFrozen(false);
-        return;
       }
     }
-  }, [rd, setTableFrozen]);
+  }, [rd, setTableFrozen, editor, path, toast]);
 
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
@@ -503,7 +500,7 @@ export const useTableActions = (
 
       fetchRd(body);
     },
-    [editor, path]
+    [editor, path, fetchRd, toast]
   );
 
   const onMoveColumn = useCallback(

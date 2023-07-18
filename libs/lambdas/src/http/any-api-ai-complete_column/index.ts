@@ -130,7 +130,7 @@ export const handler = handle(async (event) => {
     presence_penalty: 0,
   });
 
-  const message = completion.data.choices[0].message;
+  const { message } = completion.data.choices[0];
   try {
     if (!message || !message.function_call) {
       throw new Error('ChatGPT call failed.');
