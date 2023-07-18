@@ -1,5 +1,9 @@
 import { isTableResult } from '@decipad/computer';
-import { ImportElement, useTEditorRef } from '@decipad/editor-types';
+import {
+  ImportElement,
+  useTEditorRef,
+  MAX_IMPORT_CELL_COUNT,
+} from '@decipad/editor-types';
 import { requirePathBelowBlock } from '@decipad/editor-utils';
 import { formatError } from '@decipad/format';
 import { ImportResult, tryImport } from '@decipad/import';
@@ -13,8 +17,6 @@ import { importTable } from './importTable';
 interface SuspendedImportProps {
   element: ImportElement;
 }
-
-const MAX_IMPORT_CELL_COUNT = 1000;
 
 export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
   const editor = useTEditorRef();

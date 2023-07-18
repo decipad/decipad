@@ -32,6 +32,7 @@ fragment WorkspaceMembers on Workspace {
         name
         email
         image
+        emailValidatedAt
       }
     }
     roles {
@@ -43,6 +44,7 @@ fragment WorkspaceMembers on Workspace {
           name
           email
           image
+          emailValidatedAt
         }
       }
     }
@@ -51,6 +53,11 @@ fragment WorkspaceMembers on Workspace {
 
 fragment WorkspaceSubscriptionWithData on WorkspaceSubscription {
   paymentStatus
+}
+
+fragment WorkspaceExecutedQueryData on WorkspaceExecutedQuery {
+  queryCount
+  quotaLimit
 }
 
 fragment DashboardWorkspace on Workspace {
@@ -64,6 +71,9 @@ fragment DashboardWorkspace on Workspace {
   }
   workspaceSubscription {
     ...WorkspaceSubscriptionWithData
+  }
+  workspaceExecutedQuery {
+    ...WorkspaceExecutedQueryData
   }
   membersCount
   sections {

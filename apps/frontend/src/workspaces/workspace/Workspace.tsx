@@ -34,6 +34,7 @@ import {
   TopbarPlaceholder,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import stringify from 'json-stringify-safe';
 import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
@@ -73,9 +74,11 @@ const CreateWorkspaceModal = lazy(loadCreateWorkspaceModal);
 const loadEditMembersModal = () =>
   import(/* webpackChunkName: "edit-members-modal" */ './EditMembersModal');
 const EditMembersModal = lazy(loadEditMembersModal);
-const loadEditSecretsModal = () =>
-  import(/* webpackChunkName: "edit-secrets-modal" */ './EditSecretsModal');
-const EditSecretsModal = lazy(loadEditSecretsModal);
+const loadEditDataConnectionsModal = () =>
+  import(
+    /* webpackChunkName: "edit-secrets-modal" */ './EditDataConnectionsModal'
+  );
+const EditDataConnectionsModal = lazy(loadEditDataConnectionsModal);
 const loadEditWorkspaceModal = () =>
   import(/* webpackChunkName: "edit-workspace-modal" */ './EditWorkspaceModal');
 const EditWorkspaceModal = lazy(loadEditWorkspaceModal);
@@ -99,6 +102,7 @@ type WorkspaceProps = {
 
 const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
   const { show, showNewMessage } = useIntercom();
+  const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
   const showFeedback = useCallback(() => {
     show();
@@ -214,9 +218,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         href: workspaces({}).workspace({
           workspaceId: workspace.id,
         }).$,
-        numberOfMembers:
-          (workspace.access?.users?.length || 0) +
-          (workspace.access?.roles?.length || 0),
       })) ?? [],
     [workspaceData?.workspaces]
   );
@@ -225,6 +226,15 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     () => allWorkspaces.find((w) => w.id === workspaceId),
     [allWorkspaces, workspaceId]
   );
+
+  useEffect(() => {
+    setCurrentWorkspaceInfo({
+      id: currentWorkspace?.id,
+      isPremium: !!currentWorkspace?.isPremium,
+      quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
+    });
+  }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
   const pageInfo: ComponentProps<typeof NotebookListItem>['page'] =
     useMemo(() => {
@@ -387,7 +397,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
         <BigAssTopbar
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
-          numberOfMembers={currentWorkspace.numberOfMembers}
+          membersCount={currentWorkspace.membersCount}
           onCreateNotebook={handleCreateNotebook}
           membersHref={currentWorkspaceRoute.members({}).$}
         />
@@ -575,10 +585,10 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             }
           />
           <Route
-            path={currentWorkspaceRoute.connections.template}
+            path={`${currentWorkspaceRoute.connections.template}/*`}
             element={
               <LazyRoute>
-                <EditSecretsModal
+                <EditDataConnectionsModal
                   Heading="h1"
                   closeHref={currentWorkspaceRoute.$}
                   currentWorkspace={currentWorkspace}

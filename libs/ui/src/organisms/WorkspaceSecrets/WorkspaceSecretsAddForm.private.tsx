@@ -24,8 +24,10 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
 
       if (isDisabled) return;
 
+      const secretName = name.replaceAll(' ', '_');
+
       setLoading(true);
-      onAdd({ name, secret })
+      onAdd({ name: secretName, secret })
         .then(() => {
           setName('');
           setSecret('');
@@ -45,6 +47,7 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
       <form css={secretFormStyles} onSubmit={handleAddSecret}>
         <InputField
           required
+          size="full"
           testId="input-secret-name"
           placeholder="Name of secret"
           value={name}
@@ -53,6 +56,7 @@ export const WorkspaceSecretsAddForm: React.FC<AddFormProps> = ({ onAdd }) => {
 
         <InputField
           required
+          size="full"
           testId="input-secret-value"
           placeholder="Value"
           value={secret}

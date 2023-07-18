@@ -20,8 +20,8 @@ on:
 
 jobs:
   build:
-    timeout-minutes: 30
-    runs-on: buildjet-2vcpu-ubuntu-2204
+    timeout-minutes: 40
+    runs-on: ubuntu-latest
     concurrency:
       group: test-${{ github.head_ref }}
       cancel-in-progress: true
@@ -56,11 +56,13 @@ jobs:
           aws-region: eu-west-2
 
       - name: Build backend
-        run: yarn build:backend
+        env:
+          NODE_OPTIONS: '--max_old_space_size=32768'
+        run: yarn build:backend:ssr
 
       - name: Test
         env:
-          NODE_OPTIONS: --max_old_space_size=16384
+          NODE_OPTIONS: --max_old_space_size=32768
         run: npx nx affected --parallel=3 --ci --skip-nx-cache --target test --code-coverage
 
   notify:

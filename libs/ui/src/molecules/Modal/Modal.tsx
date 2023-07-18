@@ -9,10 +9,10 @@ const pageCoverStyles = css({
   height: '100%',
   top: 0,
   left: 0,
-
   display: 'grid',
   gridTemplate: '100% / 100%',
   overflow: 'hidden',
+  backdropFilter: 'brightness(50%)',
 });
 
 const overlayStyles = css({
@@ -79,7 +79,6 @@ const dialogStyles = css({
   gridArea: '1 / 1',
   justifySelf: 'center',
   alignSelf: 'center',
-  maxWidth: 'min(100% - 24px, 480px)',
   maxHeight: '75%',
   overflowY: 'auto',
 
@@ -87,7 +86,6 @@ const dialogStyles = css({
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '24px',
-  width: '480px',
   boxShadow: `
     0px 2px 20px ${transparency(grey700, 0.04).rgba},
     0px 2px 8px ${transparency(offBlack, 0.02).rgba}
@@ -97,17 +95,19 @@ const dialogStyles = css({
 type ModalProps = {
   readonly children: ReactNode;
   readonly fadeOut?: boolean;
+  readonly testId?: string;
 } & ComponentProps<typeof Overlay>;
 
 export const Modal = ({
   children,
+  testId,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
   const animatedDialog = css(animationsDialog(props.fadeOut), dialogStyles);
   const animatedOverlay = css(animationsOverlay(props.fadeOut), overlayStyles);
 
   return (
-    <div css={pageCoverStyles}>
+    <div css={pageCoverStyles} data-testid={testId}>
       <div css={animatedOverlay}>
         <Overlay {...props} />
       </div>

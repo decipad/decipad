@@ -191,9 +191,11 @@ export interface ExternalDataSourceUpdateInput {
 export interface ExternalDataSourceCreateInput
   extends ExternalDataSourceUpdateInput {
   id: ID;
-  padId: ID;
+  padId?: ID;
+  workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
+  dataSourceName?: string;
 }
 
 export interface ExternalDataSource extends ExternalDataSourceCreateInput {
@@ -418,6 +420,7 @@ export interface VerificationRequestRecord extends TableRecordBase {
   token: string;
   expires: number;
   resourceLink?: string;
+  openTokenForTestsOnly?: string;
 }
 
 interface SubscriptionRecord extends TableRecordBase {
@@ -447,9 +450,11 @@ export interface ConnectionRecord extends TableRecordBase {
 
 export interface ExternalDataSourceRecord extends TableRecordBase {
   name: string;
-  padId: ID;
+  padId?: ID;
+  workspace_id?: ID;
   provider: ExternalDataSourceProvider;
   externalId: string;
+  dataSourceName?: string;
 }
 
 // User goals
@@ -472,6 +477,12 @@ export interface WorkspaceSubscriptionRecord extends TableRecordBase {
   paymentLink: string;
   paymentStatus: string;
   email: string;
+}
+
+export interface WorkspaceExecutedQueryRecord extends TableRecordBase {
+  queryCount: number;
+  query_reset_date?: number;
+  quotaLimit: number;
 }
 
 export interface SecretInput {
@@ -561,6 +572,7 @@ export interface EnhancedDataTables {
   usergoals: DataTable<UserGoalRecord>;
   secrets: EnhancedDataTable<SecretRecord>;
   workspacesubscriptions: EnhancedDataTable<WorkspaceSubscriptionRecord>;
+  workspacexecutedqueries: EnhancedDataTable<WorkspaceExecutedQueryRecord>;
 }
 
 export interface DataTables extends EnhancedDataTables {
@@ -602,7 +614,8 @@ export type ConcreteRecord =
   | DocSyncSnapshotRecord
   | LogRecord
   | SecretRecord
-  | WorkspaceSubscriptionRecord;
+  | WorkspaceSubscriptionRecord
+  | WorkspaceExecutedQueryRecord;
 
 export type TableRecord = VirtualRecord | ConcreteRecord;
 

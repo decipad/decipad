@@ -1,6 +1,6 @@
 import { noop } from '@decipad/utils';
 import { createContext, useContext } from 'react';
-import type { CellValueType } from '../../editor-types/src';
+import type { CellValueType } from '@decipad/editor-types';
 
 export type EditorTableContextValue = Readonly<{
   blockId: string;
@@ -8,6 +8,7 @@ export type EditorTableContextValue = Readonly<{
   columnBlockIds: string[];
   tableFrozen: boolean;
   setTableFrozen: (b: boolean) => void;
+  columnWidths: Array<number | undefined>;
 }>;
 
 const defaultValue: EditorTableContextValue = {
@@ -16,6 +17,7 @@ const defaultValue: EditorTableContextValue = {
   columnBlockIds: [],
   tableFrozen: false,
   setTableFrozen: noop,
+  columnWidths: [],
 };
 
 export const EditorTableContext =

@@ -4,8 +4,11 @@ import { css } from '@emotion/react';
 import { ComponentProps, FC, ReactNode } from 'react';
 import { TableFormulaCell } from '../../atoms';
 import { cssVar, p14Medium } from '../../primitives';
+import { innerTablesNoTopBorderStyles } from '../../styles/table';
 
-const tdLineStyles = css(p14Medium);
+const tdLineStyles = css(p14Medium, {
+  padding: '0 13px',
+});
 
 const selectedStyles = css({
   backgroundColor: cssVar('selectionColor'),
@@ -32,7 +35,12 @@ export const FormulaTableData = ({
   const isError = resultType === 'nothing' || resultType === 'type-error';
   const delayedResult = useDelayedValue(
     <span
-      css={resultType !== 'table' ? tdLineStyles : null}
+      css={css(
+        resultType !== 'table' && resultType !== 'column' && tdLineStyles,
+        resultType === 'column' && {
+          backgroundColor: 'transparent',
+        }
+      )}
       contentEditable={false}
     >
       {result}
@@ -47,9 +55,19 @@ export const FormulaTableData = ({
   // https://github.com/ianstormtaylor/slate/issues/3930#issuecomment-723288696
   return (
     <TableFormulaCell
+      className={`formula-cell:${resultType}`}
       selected={selected}
       {...props}
-      css={[selected ? selectedStyles : null]}
+      css={css(
+        selected && selectedStyles,
+        resultType === 'column' && {
+          padding: 0,
+          table: {
+            height: '100%',
+            ...innerTablesNoTopBorderStyles,
+          },
+        }
+      )}
     >
       {firstChildren}
       <span css={noEditingStyles} contentEditable={false}>

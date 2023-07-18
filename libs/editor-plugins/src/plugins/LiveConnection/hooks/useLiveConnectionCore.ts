@@ -1,8 +1,9 @@
-import { useCallback, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { getNodeString } from '@udecode/plate';
 import {
   LiveConnectionElement,
   LiveDataSetElement,
+  MAX_IMPORT_CELL_COUNT,
   TableCellType,
 } from '@decipad/editor-types';
 import { useNodePath } from '@decipad/editor-hooks';
@@ -12,13 +13,9 @@ import {
   ExternalDataSourceContext,
 } from '@decipad/react-contexts';
 import { Result } from '@decipad/computer';
-import { useSyncLiveConnectionResultToContext } from './useSyncLiveConnectionResultToContext';
-import { useLiveConnectionPersistResult } from './useLiveConnectionPersistResult';
-import { useLiveConnectionStore } from '../store/liveConnectionStore';
 import { useCoreLiveConnectionActions } from './useCoreLiveConnectionActions';
 import { useSyncLiveConnectionMetadata } from './useSyncLiveConnectionMetadata';
-
-const MAX_CELL_COUNT = 50_000;
+import { useLiveConnectionResult$ } from '../contexts/LiveConnectionResultContext';
 
 interface UseLiveConnectionCoreProps {
   element: LiveConnectionElement | LiveDataSetElement;
@@ -41,13 +38,12 @@ export const useLiveConnectionCore = ({
 }: UseLiveConnectionCoreProps): UseLiveConnectionCoreResult => {
   const computer = useComputer();
   const path = useNodePath(element);
-
   const { onChangeColumnType, setIsFirstRowHeader, beforeAuthenticate } =
     useCoreLiveConnectionActions({
       path,
       element,
     });
-  const { error, result, retry, authenticate } = useLiveConnection(computer, {
+  const liveConnectionResult = useLiveConnection(computer, {
     blockId: element.id,
     variableName: getNodeString(element.children[0]),
     url: element.url,
@@ -57,20 +53,20 @@ export const useLiveConnectionCore = ({
     columnTypeCoercions: element.columnTypeCoercions,
     jsonPath: element.jsonPath,
     delimiter: element.delimiter,
-    maxCellCount: MAX_CELL_COUNT,
+    maxCellCount: MAX_IMPORT_CELL_COUNT,
     deleted,
     beforeAuthenticate,
     externalDataSourceContext: ExternalDataSourceContext,
   });
-  useSyncLiveConnectionMetadata({ path, element, result });
-  useLiveConnectionPersistResult({ element, result, error });
-  useSyncLiveConnectionResultToContext({ element });
-  const [, store] = useLiveConnectionStore(element);
 
-  const clearCacheAndRetry = useCallback(() => {
-    store({ result: undefined, error: undefined, loading: false });
-    retry();
-  }, [retry, store]);
+  const { error, result, retry, authenticate } = liveConnectionResult;
+
+  useSyncLiveConnectionMetadata({ path, element, result });
+
+  const result$ = useLiveConnectionResult$();
+  useEffect(() => {
+    result$?.next(liveConnectionResult);
+  }, [liveConnectionResult, result$]);
 
   return useMemo(
     () => ({
@@ -80,15 +76,15 @@ export const useLiveConnectionCore = ({
       loading: result.loading ?? false,
       onChangeColumnType,
       setIsFirstRowHeader,
-      clearCacheAndRetry,
+      clearCacheAndRetry: retry,
     }),
     [
       authenticate,
-      clearCacheAndRetry,
       error,
       onChangeColumnType,
       result.loading,
       result.result,
+      retry,
       setIsFirstRowHeader,
     ]
   );

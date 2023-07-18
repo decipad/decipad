@@ -34,6 +34,8 @@ export const availableFlags = [
   'SECRETS_IN_JS',
   // make codelines greyscale when they are not focused
   'MUTED_CODELINES',
+  // SQL Connections from workspace
+  'WORKSPACE_CONNECTIONS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -97,7 +99,9 @@ const flagDefaults: Flags = {
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = { CODE_LINE_NAME_SEPARATED: true };
+const testOverrides: Flags = {
+  CODE_LINE_NAME_SEPARATED: true,
+};
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

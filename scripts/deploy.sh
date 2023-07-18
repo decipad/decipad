@@ -16,8 +16,8 @@ echo "REACT_APP_SENTRY_AUTH_TOKEN=${SENTRY_AUTH_TOKEN:-}" >> apps/frontend/.env.
 echo "REACT_APP_SENTRY_ENVIRONMENT=${SENTRY_ENVIRONMENT}" >> apps/frontend/.env.production
 echo "REACT_APP_ANALYTICS_WRITE_KEY=${REACT_APP_ANALYTICS_WRITE_KEY:-}" >> apps/frontend/.env.production
 echo "REACT_APP_GOOGLE_SHEETS_KEY=${REACT_APP_GOOGLE_SHEETS_KEY:-}" >> apps/frontend/.env.production
-echo "STRIPE_PAYMENT_LINK"=${STRIPE_PAYMENT_LINK:-} >> apps/frontend/.env.production
-echo "STRIPE_CUSTOMER_PORTAL_LINK"=${STRIPE_CUSTOMER_PORTAL_LINK:-} >> apps/frontend/.env.production
+echo "REACT_APP_STRIPE_PAYMENT_LINK"=${REACT_APP_STRIPE_PAYMENT_LINK:-} >> apps/frontend/.env.production
+echo "REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK"=${REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK:-} >> apps/frontend/.env.production
 
 echo "Building frontend..."
 yarn build:frontend
@@ -29,7 +29,7 @@ mkdir -p apps/backend/public/docs
 cp -rT apps/docs/build/. apps/backend/public/docs
 
 echo "Building the backend..."
-yarn build:backend
+yarn build:backend:ssr
 
 echo "Clearing sourcemaps..."
 (find apps/backend/public/ | grep '\.map$' | xargs -r rm) || true

@@ -20,6 +20,7 @@ any /graphql
 
 get /api/version
 
+# Auth
 post /api/auth/signin/:provider
 get /api/auth/callback/:provider
 get /api/auth/token
@@ -42,10 +43,14 @@ any /api/pads/:padid/export
 get /api/pads/:padid/logs
 get /api/pads/:padid/backups/export
 get /api/pads/:padid
+post /api/pads/:padid/fetch
 post /api/discord
 get /api/ws
 get /api/import/url
 get /api/clear
+
+# Server-side rendering
+get /n/:notebookid
 
 # Stripe endpoints
 post /api/stripe/webhook
@@ -58,6 +63,9 @@ folder public
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
+
+workspacexecutedqueries
+  id *String
 
 users
   id *String
@@ -210,7 +218,7 @@ fileattachments
 
 externaldatasources
   id *String
-  padId: String
+  encrypt true
 
 externaldatasourcekeys
   id *String
@@ -261,6 +269,9 @@ secrets
 workspacesubscriptions
   workspace_id *String
   name byWorkspace
+
+workspacexecutedqueries
+  id *String
 
 users
   secret *String
@@ -391,6 +402,10 @@ fileattachments
 externaldatasources
   padId *String
   name byPadId
+
+externaldatasources
+  workspace_id *String
+  name byWorkspace
 
 externaldatasourcekeys
   resource_uri *String
