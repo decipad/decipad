@@ -9,13 +9,13 @@ import {
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
+import { BackendUrl } from '@decipad/utils';
 import { MessageBlock, inputStyles } from '.';
 import { Caret, Edit, Loading, Trash, Warning } from '../../icons';
 import { cssVar, p13Bold, p16Bold, p16Regular } from '../../primitives';
 import { Button, MenuItem, TextAndIconButton } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { BackendUrl } from '@decipad/utils';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
