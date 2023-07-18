@@ -68,14 +68,8 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const {
-    isSavedRemotely,
-    editor,
-    readOnly,
-    isNewNotebook,
-    workspaceId,
-    notebookId,
-  } = props;
+  const { isSavedRemotely, editor, readOnly, isNewNotebook, workspaceId } =
+    props;
 
   // Cursor remote presence
   // useCursors(editor);
