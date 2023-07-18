@@ -10,7 +10,7 @@ import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
 import { MessageBlock, inputStyles } from '.';
-import { Caret, Edit, Trash, Warning } from '../../icons';
+import { Caret, Edit, Loading, Trash, Warning } from '../../icons';
 import { cssVar, p13Bold, p16Bold, p16Regular } from '../../primitives';
 import { Button, MenuItem, TextAndIconButton } from '../../atoms';
 import { MenuList } from '../../molecules';
@@ -64,8 +64,17 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
       </div>
 
       <div>Existing Connections</div>
+      {workspaceExternalData == null && (
+        <div css={{ display: 'flex' }}>
+          Loading
+          <div css={{ width: '16px' }}>
+            <Loading />
+          </div>
+        </div>
+      )}
       {workspaceExternalData?.map((externalData) => (
         <MenuList
+          key={externalData.id}
           root
           dropdown
           trigger={
