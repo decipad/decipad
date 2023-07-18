@@ -4,7 +4,6 @@ import {
   insertLiveConnection,
   validateItemAndGetFile,
 } from '@decipad/editor-components';
-import { SubscriptionPlan } from '@decipad/editor-types';
 import { insertImageBelow } from '@decipad/editor-utils';
 import { useNotebookState } from '@decipad/notebook-state';
 import { useComputer } from '@decipad/react-contexts';
