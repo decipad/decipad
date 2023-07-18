@@ -69,7 +69,7 @@ export const WorkspaceItem = ({
     <NavigationItem
       href={workspacePath.$}
       onLinkClick={handleNavigate}
-      icon={<Avatar name={name} useSecondLetter={false} />}
+      icon={<Avatar name={name} email={name} useSecondLetter={false} />}
       iconStyles={avatarStyles}
     >
       <div css={gridStyles}>
