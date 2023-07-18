@@ -104,7 +104,7 @@ export const WrapperIntegrationModalDialog: FC<
   const [showQueryQuotaLimit, setShowQueryQuotaLimit] = useState(
     !!nrQueriesLeft &&
       !!quotaLimit &&
-      nrQueriesLeft !== 0 &&
+      nrQueriesLeft > 0 &&
       nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE
   );
 
@@ -112,8 +112,9 @@ export const WrapperIntegrationModalDialog: FC<
     if (queryCount && quotaLimit) {
       setNrQueriesLeft(quotaLimit - queryCount);
       setShowQueryQuotaLimit(
-        (nrQueriesLeft || 0) <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
-          nrQueriesLeft !== 0
+        !!nrQueriesLeft &&
+          nrQueriesLeft <= quotaLimit * WARNING_CREDITS_LEFT_PERCENTAGE &&
+          nrQueriesLeft > 0
       );
       setMaxQueryExecution(quotaLimit <= queryCount);
     }

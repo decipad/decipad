@@ -67,7 +67,7 @@ export const incrementQueryCount = async (
   // eslint-disable-next-line camelcase
   const { queryCount, query_reset_date } = executedQuery;
 
-  if (queryCount > maxCreditsPerPlan) {
+  if (queryCount >= maxCreditsPerPlan) {
     throw new GraphQLError(
       `Query execution limit of ${maxCreditsPerPlan}/month exceeded.`,
       {
