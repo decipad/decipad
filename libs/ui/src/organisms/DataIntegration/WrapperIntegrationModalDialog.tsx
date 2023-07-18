@@ -162,6 +162,7 @@ export const WrapperIntegrationModalDialog: FC<
       setRunButtonDisabled(false);
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
+      setRunButtonDisabled(true);
       analytics?.track('query limit exceeded', {
         type: 'LIMIT_EXCEEDED',
         name: result.error?.name,
