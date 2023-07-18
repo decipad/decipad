@@ -30,9 +30,6 @@ export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
   const session = useSession();
   const [promise, setPromise] = useState<Promise<ImportResult[]> | undefined>();
   const insertedTable = useRef(false);
-  const { workspaceInfo } = useCurrentWorkspaceStore();
-
-  const plan: SubscriptionPlan = workspaceInfo.isPremium ? 'pro' : 'free';
 
   if (!fetched && fetching && promise) {
     throw promise;
@@ -82,7 +79,6 @@ export const SuspendedImport: FC<SuspendedImportProps> = ({ element }) => {
     element.url,
     fetched,
     fetching,
-    plan,
     session.data?.user?.id,
   ]);
 
