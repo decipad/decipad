@@ -4,6 +4,7 @@ import {
   ExternalDataSource,
   ExternalDataSourceCreateInput,
   useCreateExternalDataSourceMutation,
+  useDeleteExternalDataMutation,
   useGetExternalDataSourcesWorkspaceQuery,
 } from '../generated';
 import { useMutationResultHandler } from '../utils/useMutationResultHandler';
@@ -23,6 +24,11 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
     'Failed to create external data'
   );
 
+  const deleteExternalData = useMutationResultHandler(
+    useDeleteExternalDataMutation()[1],
+    'Failed to delete external data'
+  );
+
   const add = useCallback(
     async (externalData: ExternalDataSourceCreateInput) => {
       const newExternalData = await createExternalData({
@@ -34,5 +40,13 @@ export const useWorkspaceExternalData = (workspaceId: string) => {
     []
   );
 
-  return { workspaceExternalData, add };
+  const remove = useCallback(async (externalDataId: string | number) => {
+    const res = await deleteExternalData({
+      id: externalDataId,
+    });
+    refetch({ requestPolicy: 'network-only' });
+    return !!res?.removeExternalDataSource;
+  }, []);
+
+  return { workspaceExternalData, add, remove };
 };

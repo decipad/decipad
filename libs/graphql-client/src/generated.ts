@@ -1005,6 +1005,13 @@ export type DeleteWorkspaceMutationVariables = Exact<{
 
 export type DeleteWorkspaceMutation = { __typename?: 'Mutation', removeWorkspace?: boolean | null };
 
+export type DeleteExternalDataMutationVariables = Exact<{
+  id: Scalars['ID']['input'];
+}>;
+
+
+export type DeleteExternalDataMutation = { __typename?: 'Mutation', removeExternalDataSource?: boolean | null };
+
 export type DeleteWorkspaceSecretMutationVariables = Exact<{
   secretId: Scalars['ID']['input'];
 }>;
@@ -1569,6 +1576,15 @@ export const DeleteWorkspaceDocument = gql`
 
 export function useDeleteWorkspaceMutation() {
   return Urql.useMutation<DeleteWorkspaceMutation, DeleteWorkspaceMutationVariables>(DeleteWorkspaceDocument);
+};
+export const DeleteExternalDataDocument = gql`
+    mutation DeleteExternalData($id: ID!) {
+  removeExternalDataSource(id: $id)
+}
+    `;
+
+export function useDeleteExternalDataMutation() {
+  return Urql.useMutation<DeleteExternalDataMutation, DeleteExternalDataMutationVariables>(DeleteExternalDataDocument);
 };
 export const DeleteWorkspaceSecretDocument = gql`
     mutation DeleteWorkspaceSecret($secretId: ID!) {

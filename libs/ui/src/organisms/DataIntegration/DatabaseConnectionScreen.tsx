@@ -1,7 +1,7 @@
 /* eslint-disable decipad/css-prop-named-variable */
 import { ImportElementSource } from '@decipad/editor-types';
 import { css } from '@emotion/react';
-import { FC, FormEvent, ReactNode, useState } from 'react';
+import { FC, FormEvent, useState } from 'react';
 import {
   ExternalProvider,
   useWorkspaceExternalData,
@@ -9,12 +9,13 @@ import {
 import { useToast } from '@decipad/toast';
 import { useNavigate } from 'react-router-dom';
 import { workspaces } from '@decipad/routing';
-import { MessageBlock, dividerStyles, inputStyles } from '.';
-import { Caret, Warning } from '../../icons';
-import { cssVar, p13Bold, p16Regular } from '../../primitives';
+import { MessageBlock, inputStyles } from '.';
+import { Caret, Edit, Trash, Warning } from '../../icons';
+import { cssVar, p13Bold, p16Bold, p16Regular } from '../../primitives';
 import { Button, MenuItem, TextAndIconButton } from '../../atoms';
 import { MenuList } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
+import { setErrorReporter } from '@decipad/computer';
 
 interface DatabaseConnectionProps {
   workspaceId: string;
@@ -34,6 +35,9 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
   workspaceId,
 }) => {
   const [isAddingNewConnection, setIsAddingNewConnection] = useState(false);
+
+  const { workspaceExternalData, remove } =
+    useWorkspaceExternalData(workspaceId);
 
   if (isAddingNewConnection) {
     return (
@@ -60,6 +64,45 @@ export const DatabaseConnectionScreen: FC<DatabaseConnectionProps> = ({
       </div>
 
       <div>Existing Connections</div>
+      {workspaceExternalData?.map((externalData) => (
+        <MenuList
+          root
+          dropdown
+          trigger={
+            <div css={existingConStyle}>
+              <span css={[p16Bold, { cursor: 'pointer' }]}>
+                {externalData.dataSourceName}
+              </span>
+              <div css={{ width: '16px' }}>
+                <Caret variant="down" />
+              </div>
+            </div>
+          }
+        >
+          <MenuItem>
+            <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span css={{ width: '16px' }}>
+                <Edit />
+              </span>
+              <span>Edit Connection</span>
+            </span>
+          </MenuItem>
+          <MenuItem onSelect={() => remove(externalData.id)}>
+            <span css={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <span css={{ width: '16px' }}>
+                <Trash />
+              </span>
+              <span
+                css={{
+                  color: cssVar('errorColor'),
+                }}
+              >
+                Delete Connection
+              </span>
+            </span>
+          </MenuItem>
+        </MenuList>
+      ))}
     </div>
   );
 };
@@ -87,6 +130,10 @@ function NewDataConnection({
     'full-url'
   );
 
+  const [errorMessage, setErrorMessage] = useState<string | undefined>(
+    undefined
+  );
+
   const toast = useToast();
   const navigate = useNavigate();
   const { add } = useWorkspaceExternalData(workspaceId);
@@ -97,16 +144,21 @@ function NewDataConnection({
     e.stopPropagation();
     if (!connMethod) return;
 
+    if (name.length === 0) {
+      setErrorMessage('Connection should have a name');
+      return;
+    }
+
     if (
       connMethod === 'manual' &&
       !(host.length > 0 && databaseName.length > 0 && username.length > 0)
     ) {
-      // Handle error
+      setErrorMessage('You must fill out all the fields');
       return;
     }
 
     if (connMethod === 'full-url' && fullUrl.length === 0) {
-      // Handle error
+      setErrorMessage('URL was empty');
       return;
     }
 
@@ -154,6 +206,7 @@ function NewDataConnection({
             placeholder="SQL #1"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            onFocus={() => setErrorMessage(undefined)}
           />
         </div>
 
@@ -166,6 +219,7 @@ function NewDataConnection({
               notSelectedLook={connMethod !== 'manual'}
               color={connMethod === 'manual' ? 'grey' : 'transparent'}
               onClick={() => setConnMethod('manual')}
+              onFocus={() => setErrorMessage(undefined)}
             />
             <TextAndIconButton
               size="normal"
@@ -174,22 +228,24 @@ function NewDataConnection({
               notSelectedLook={connMethod !== 'full-url'}
               color={connMethod === 'full-url' ? 'grey' : 'transparent'}
               onClick={() => setConnMethod('full-url')}
+              onFocus={() => setErrorMessage(undefined)}
             />
           </Tabs>
         </div>
 
-        {connMethod === 'manual' ? (
-          <>
-            <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-              <label css={labelStyles}>URL</label>
-              <input
-                css={inputStyles}
-                placeholder="mysql://user:password@host.com:3306/your_database"
-                value={fullUrl}
-                onChange={(e) => setFullUrl(e.target.value)}
-              />
-            </div>
-          </>
+        {connMethod === 'full-url' ? (
+          <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+            <label css={labelStyles}>
+              SQL URL (Containing credentials, port and database host)
+            </label>
+            <input
+              css={inputStyles}
+              placeholder="mysql://user:password@host.com:3306/your_database"
+              value={fullUrl}
+              onChange={(e) => setFullUrl(e.target.value)}
+              onFocus={() => setErrorMessage(undefined)}
+            />
+          </div>
         ) : (
           <>
             <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
@@ -231,6 +287,7 @@ function NewDataConnection({
                   placeholder="database.com"
                   value={host}
                   onChange={(e) => setHost(e.target.value)}
+                  onFocus={() => setErrorMessage(undefined)}
                 />
               </div>
             </div>
@@ -242,6 +299,7 @@ function NewDataConnection({
                 placeholder="admin"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
+                onFocus={() => setErrorMessage(undefined)}
               />
             </div>
 
@@ -253,6 +311,7 @@ function NewDataConnection({
                 placeholder="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setErrorMessage(undefined)}
               />
             </div>
 
@@ -263,6 +322,7 @@ function NewDataConnection({
                 placeholder="mydb"
                 value={databaseName}
                 onChange={(e) => setdatabaseName(e.target.value)}
+                onFocus={() => setErrorMessage(undefined)}
               />
             </div>
 
@@ -273,6 +333,7 @@ function NewDataConnection({
                 placeholder="5432"
                 value={port}
                 onChange={(e) => setPort(e.target.value)}
+                onFocus={() => setErrorMessage(undefined)}
               />
             </div>
           </>
@@ -282,13 +343,13 @@ function NewDataConnection({
           <Button type="secondary">Test Connection</Button>
         </div>
 
-        {false && (
+        {errorMessage && (
           <div css={errorBlockStyles}>
             <MessageBlock
               type="error"
               icon={<Warning />}
-              title="Authorization Error: "
-              message={'bruh'}
+              title="Error: "
+              message={errorMessage}
             />
           </div>
         )}
@@ -348,4 +409,11 @@ const bottomButtons = css({
   display: 'flex',
   gap: '20px',
   gridColumn: 'span 2',
+});
+
+const existingConStyle = css({
+  display: 'flex',
+  padding: '4px',
+  gap: '4px',
+  alignItems: 'center',
 });
