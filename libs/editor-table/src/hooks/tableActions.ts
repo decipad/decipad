@@ -21,7 +21,7 @@ import {
   setSelection,
   withPath,
 } from '@decipad/editor-utils';
-import { useComputer } from '@decipad/react-contexts';
+import { useComputer, useEditorTableContext } from '@decipad/react-contexts';
 import {
   InsertNodesOptions,
   getNodeChildren,
@@ -405,16 +405,20 @@ export const useTableActions = (
   const [rd, fetchRd] = useRdFetch('complete-column');
   const toast = useToast();
 
+  const { setTableFrozen } = useEditorTableContext();
   // populate column
   useEffect(() => {
     switch (rd.status) {
       case 'loading': {
+        setTableFrozen(true);
         return;
       }
       case 'error': {
+        setTableFrozen(false);
         return toast('Unable to populate column.', 'error');
       }
       case 'success': {
+        setTableFrozen(false);
         const suggestions = rd.result;
 
         const isValid =
@@ -444,9 +448,14 @@ export const useTableActions = (
             }
           });
         });
+        return;
+      }
+      case 'not asked': {
+        setTableFrozen(false);
+        return;
       }
     }
-  }, [rd]);
+  }, [rd, setTableFrozen]);
 
   const onPopulateColumn = useCallback(
     async (columnHeaderId: string) => {
