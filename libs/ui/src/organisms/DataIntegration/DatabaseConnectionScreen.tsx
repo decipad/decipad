@@ -130,154 +130,162 @@ function NewDataConnection({
   }
 
   return (
-    <form css={wrapperStyles} onSubmit={onSubmitConnection}>
-      <input type="submit" hidden />
-      <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-        <label css={labelStyles}>Connection Name</label>
-        <input
-          css={inputStyles}
-          placeholder="SQL #1"
-          value={name}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </div>
-
-      <div css={{ width: '100%' }}>
-        <Tabs variant>
-          <TextAndIconButton
-            size="normal"
-            text="Manual Connection"
-            variantHover
-            notSelectedLook={connMethod === 'manual'}
-            color={connMethod === 'manual' ? 'grey' : 'transparent'}
-            onClick={() => setConnMethod('manual')}
-          />
-          <TextAndIconButton
-            size="normal"
-            text="Use a Full SQL URL"
-            variantHover
-            notSelectedLook={connMethod === 'full-url'}
-            color={connMethod === 'full-url' ? 'grey' : 'transparent'}
-            onClick={() => setConnMethod('full-url')}
-          />
-        </Tabs>
-      </div>
-
-      {connMethod === 'manual' ? (
-        <>
-          <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-            <label css={labelStyles}>URL</label>
-            <input
-              css={inputStyles}
-              placeholder="mysql://user:password@host.com:3306/your_database"
-              value={fullUrl}
-              onChange={(e) => setFullUrl(e.target.value)}
-            />
-          </div>
-        </>
-      ) : (
-        <>
-          <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
-            <label css={labelStyles}>Manual Connection</label>
-            <div css={{ display: 'flex' }}>
-              <MenuList
-                root
-                dropdown
-                trigger={
-                  <div
-                    css={{
-                      width: 'fit-content',
-                      display: 'flex',
-                      padding: '8px 8px 8px 12px',
-                      alignItems: 'center',
-                      gap: '8px',
-                      cursor: 'pointer',
-                      backgroundColor: cssVar('strongerHighlightColor'),
-                      borderRadius: '8px 0px 0px 8px',
-                    }}
-                  >
-                    {protocol ?? placeholderList.mysql}
-                    <div css={{ width: '16px' }}>
-                      <Caret variant="down" />
-                    </div>
-                  </div>
-                }
-              >
-                {Object.entries(placeholderList).map(([key, value]) => (
-                  <MenuItem
-                    onSelect={() => setProtocol(key as ImportElementSource)}
-                  >
-                    <div css={{ minWidth: '136px' }}>{value}</div>
-                  </MenuItem>
-                ))}
-              </MenuList>
-              <input
-                css={[inputFieldWrapper, { borderRadius: '0px 8px 8px 0px' }]}
-                placeholder="database.com"
-                value={host}
-                onChange={(e) => setHost(e.target.value)}
-              />
-            </div>
-          </div>
-
-          <div css={inputFieldWrapper}>
-            <label css={labelStyles}>Username</label>
-            <input
-              css={inputStyles}
-              placeholder="admin"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-            />
-          </div>
-
-          <div css={inputFieldWrapper}>
-            <label css={labelStyles}>Password</label>
-            <input
-              type="password"
-              css={inputStyles}
-              placeholder="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-
-          <div css={inputFieldWrapper}>
-            <label css={labelStyles}>Database</label>
-            <input
-              css={inputStyles}
-              placeholder="mydb"
-              value={databaseName}
-              onChange={(e) => setdatabaseName(e.target.value)}
-            />
-          </div>
-
-          <div css={inputFieldWrapper}>
-            <label css={labelStyles}>Port</label>
-            <input
-              css={inputStyles}
-              placeholder="5432"
-              value={port}
-              onChange={(e) => setPort(e.target.value)}
-            />
-          </div>
-        </>
-      )}
-
-      <div>
-        <Button type="secondary">Test Connection</Button>
-      </div>
-
-      {false && (
-        <div css={errorBlockStyles}>
-          <MessageBlock
-            type="error"
-            icon={<Warning />}
-            title="Authorization Error: "
-            message={'bruh'}
+    <div
+      css={{
+        display: 'flex',
+        flexDirection: 'column',
+        height: '100%',
+        width: '100%',
+      }}
+    >
+      <form css={wrapperStyles} onSubmit={onSubmitConnection}>
+        <input type="submit" hidden />
+        <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+          <label css={labelStyles}>Connection Name</label>
+          <input
+            css={inputStyles}
+            placeholder="SQL #1"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
           />
         </div>
-      )}
 
+        <div css={{ width: '100%' }}>
+          <Tabs variant>
+            <TextAndIconButton
+              size="normal"
+              text="Manual Connection"
+              variantHover
+              notSelectedLook={connMethod !== 'manual'}
+              color={connMethod === 'manual' ? 'grey' : 'transparent'}
+              onClick={() => setConnMethod('manual')}
+            />
+            <TextAndIconButton
+              size="normal"
+              text="Use a Full SQL URL"
+              variantHover
+              notSelectedLook={connMethod !== 'full-url'}
+              color={connMethod === 'full-url' ? 'grey' : 'transparent'}
+              onClick={() => setConnMethod('full-url')}
+            />
+          </Tabs>
+        </div>
+
+        {connMethod === 'manual' ? (
+          <>
+            <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+              <label css={labelStyles}>URL</label>
+              <input
+                css={inputStyles}
+                placeholder="mysql://user:password@host.com:3306/your_database"
+                value={fullUrl}
+                onChange={(e) => setFullUrl(e.target.value)}
+              />
+            </div>
+          </>
+        ) : (
+          <>
+            <div css={[inputFieldWrapper, { gridColumn: 'span 2' }]}>
+              <label css={labelStyles}>Manual Connection</label>
+              <div css={{ display: 'flex' }}>
+                <MenuList
+                  root
+                  dropdown
+                  trigger={
+                    <div
+                      css={{
+                        width: 'fit-content',
+                        display: 'flex',
+                        padding: '8px 8px 8px 12px',
+                        alignItems: 'center',
+                        gap: '8px',
+                        cursor: 'pointer',
+                        backgroundColor: cssVar('strongerHighlightColor'),
+                        borderRadius: '8px 0px 0px 8px',
+                      }}
+                    >
+                      {protocol ?? placeholderList.mysql}
+                      <div css={{ width: '16px' }}>
+                        <Caret variant="down" />
+                      </div>
+                    </div>
+                  }
+                >
+                  {Object.entries(placeholderList).map(([key, value]) => (
+                    <MenuItem
+                      onSelect={() => setProtocol(key as ImportElementSource)}
+                    >
+                      <div css={{ minWidth: '136px' }}>{value}</div>
+                    </MenuItem>
+                  ))}
+                </MenuList>
+                <input
+                  css={[inputStyles, { borderRadius: '0px 8px 8px 0px' }]}
+                  placeholder="database.com"
+                  value={host}
+                  onChange={(e) => setHost(e.target.value)}
+                />
+              </div>
+            </div>
+
+            <div css={inputFieldWrapper}>
+              <label css={labelStyles}>Username</label>
+              <input
+                css={inputStyles}
+                placeholder="admin"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+              />
+            </div>
+
+            <div css={inputFieldWrapper}>
+              <label css={labelStyles}>Password</label>
+              <input
+                type="password"
+                css={inputStyles}
+                placeholder="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </div>
+
+            <div css={inputFieldWrapper}>
+              <label css={labelStyles}>Database</label>
+              <input
+                css={inputStyles}
+                placeholder="mydb"
+                value={databaseName}
+                onChange={(e) => setdatabaseName(e.target.value)}
+              />
+            </div>
+
+            <div css={inputFieldWrapper}>
+              <label css={labelStyles}>Port</label>
+              <input
+                css={inputStyles}
+                placeholder="5432"
+                value={port}
+                onChange={(e) => setPort(e.target.value)}
+              />
+            </div>
+          </>
+        )}
+
+        <div>
+          <Button type="secondary">Test Connection</Button>
+        </div>
+
+        {false && (
+          <div css={errorBlockStyles}>
+            <MessageBlock
+              type="error"
+              icon={<Warning />}
+              title="Authorization Error: "
+              message={'bruh'}
+            />
+          </div>
+        )}
+      </form>
       <div css={bottomButtons}>
         <div>
           <Button submit type="primary">
@@ -295,7 +303,7 @@ function NewDataConnection({
           </Button>
         </div>
       </div>
-    </form>
+    </div>
   );
 }
 
@@ -333,4 +341,9 @@ const mainWrapperStyles = css({
   height: '100%',
 });
 
-const bottomButtons = css({ marginTop: 'auto', display: 'flex', gap: '20px' });
+const bottomButtons = css({
+  marginTop: 'auto',
+  display: 'flex',
+  gap: '20px',
+  gridColumn: 'span 2',
+});
