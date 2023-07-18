@@ -155,8 +155,6 @@ const button = {
   display: 'block',
   color: '#161F2C',
   lineHeight: '24px',
-  padding: '10px 16px',
-  marginBottom: '16px',
 };
 
 const hr = {

@@ -71,7 +71,7 @@ export default function GenericInvite({
         />
         <Heading style={h1}>Join your team on Decipad</Heading>
         <Text style={paragraph}>
-          Hello{inviteeName ? ' ' + inviteeName : ''}, <br />
+          Hello, <br />
           <Inviter inviterEmail={inviterEmail} inviterName={inviterName} /> has
           invited you to join {resourceName} on Decipad.
         </Text>
@@ -82,9 +82,7 @@ export default function GenericInvite({
           href={resourceUrl}
           className="button"
         >
-          {resourceType == 'Notebook'
-            ? 'View the Notebook'
-            : 'Join the Workspace'}
+          {resourceType == 'Notebook' ? 'Join Notebook' : 'Join Workspace'}
         </Button>
 
         <Text style={linkParagraph}>Alternatively, you can use this link:</Text>
@@ -208,8 +206,6 @@ const button = {
   display: 'block',
   color: '#161F2C',
   lineHeight: '24px',
-  padding: '10px 16px',
-  marginBottom: '16px',
 };
 
 const hr = {
