@@ -1,13 +1,13 @@
+import { css } from '@emotion/react';
 import {
   FC,
+  FormEvent,
+  useCallback,
+  useEffect,
+  useMemo,
   useRef,
   useState,
-  useMemo,
-  useEffect,
-  useCallback,
-  FormEvent,
 } from 'react';
-import { css } from '@emotion/react';
 import { useLocation } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
 import { AuthContent, SignUpConditionsContent } from '../../molecules';
@@ -21,7 +21,7 @@ const formStyle = css({
   gridGap: '16px',
 });
 
-const useParameter = (name: string) => {
+export const useParameter = (name: string) => {
   const { search } = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
@@ -103,7 +103,7 @@ export interface LoginPageProps {
 export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
   return (
     <LoginBox>
-      <AuthContent title="Get started making sense of numbers with Decipad!" />
+      <AuthContent title="Welcome to Decipad!" />
       <LoginForm onSubmit={onSubmit} />
     </LoginBox>
   );
