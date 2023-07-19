@@ -448,7 +448,7 @@ export const useTableActions = (
         });
         return;
       }
-      case 'not asked': {
+      default: {
         setTableFrozen(false);
       }
     }
