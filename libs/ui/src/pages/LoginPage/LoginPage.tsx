@@ -34,9 +34,9 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
   const [email, setEmail] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const signUpEmail = useParameter('email') ?? '';
-  const signUpMessage = useParameter('message') ?? '';
-  const signUpRedirect = useParameter('redirect') ?? '';
+  const signUpEmail = useParameter('email');
+  const signUpMessage = useParameter('message');
+  const signUpRedirect = useParameter('redirect');
 
   const onChangeEmail = (newEmail: string) => {
     setEmail(newEmail);
@@ -73,27 +73,23 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
     <>
       <form ref={formRef} css={formStyle} onSubmit={handleSubmit}>
         {signUpMessage && <InvitationMessage children={signUpMessage} />}
-
         <InputField
           autoFocus
           size="small"
           placeholder="Enter your email"
           type="email"
           required
-          value={email || signUpEmail}
-          disabled={signUpEmail !== ''}
+          value={signUpEmail || email}
+          disabled={Boolean(signUpEmail)}
           onChange={onChangeEmail}
         />
-        {signUpRedirect && (
-          <Button submit type="primary">
-            {isSubmitting ? 'Please wait...' : 'Create Account to Enter'}
-          </Button>
-        )}
-        {!signUpRedirect && (
-          <Button submit type="primary" disabled={!formValid || isSubmitting}>
-            {isSubmitting ? 'Please wait...' : 'Login'}
-          </Button>
-        )}
+        <Button
+          submit
+          type="primaryBrand"
+          disabled={!signUpRedirect && (!formValid || isSubmitting)}
+        >
+          Continue
+        </Button>
       </form>
       <SignUpConditionsContent />
     </>
@@ -107,7 +103,7 @@ export interface LoginPageProps {
 export const LoginPage = ({ onSubmit }: LoginPageProps): ReturnType<FC> => {
   return (
     <LoginBox>
-      <AuthContent title="Welcome to Decipad" />
+      <AuthContent title="Get started making sense of numbers with Decipad!" />
       <LoginForm onSubmit={onSubmit} />
     </LoginBox>
   );

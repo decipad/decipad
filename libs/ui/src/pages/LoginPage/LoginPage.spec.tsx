@@ -10,7 +10,7 @@ describe('Login page', () => {
         <LoginPage onSubmit={jest.fn()} />
       </MemoryRouter>
     );
-    await act(async () => (await findByText('Login')).click());
+    await act(async () => (await findByText('Continue')).click());
 
     const input = getByRole('textbox');
     const submitButton = getByRole('button');
@@ -30,12 +30,12 @@ describe('Login page', () => {
         <LoginPage onSubmit={jest.fn()} />
       </MemoryRouter>
     );
-    await act(async () => (await findByText('Login')).click());
+    await act(async () => (await findByText('Continue')).click());
 
     const input = getByRole('textbox');
     expect(input).toHaveAttribute('type', 'email');
 
     await userEvent.type(input, 'johndoe@example.com');
-    await userEvent.click(getByText(/Login/i));
+    await userEvent.click(getByText(/Continue/i));
   });
 });

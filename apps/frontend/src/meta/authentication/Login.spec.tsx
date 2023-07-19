@@ -30,12 +30,12 @@ it('shows a message when the signin request is processed', async () => {
       <Login />
     </MemoryRouter>
   );
-  await act(async () => (await findByText('Login')).click());
+  await act(async () => (await findByText('Continue')).click());
   await userEvent.type(
     await findByPlaceholderText(/e-?mail/i),
     'me@example.com'
   );
-  await userEvent.click(await findByText(/Login/i));
+  await userEvent.click(await findByText(/Continue/i));
 
   await act(() =>
     resolveSignIn({ ok: true, error: undefined, status: 200, url: null })

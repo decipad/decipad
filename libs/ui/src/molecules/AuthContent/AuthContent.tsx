@@ -2,13 +2,22 @@
 import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Deci } from '../../icons';
-import { cssVar, setCssVar, p14Regular, p24Medium } from '../../primitives';
+import {
+  cssVar,
+  setCssVar,
+  p14Regular,
+  p24Medium,
+  brand500,
+} from '../../primitives';
 
 const deciLogoWrapper = css({
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  width: '40px',
-  height: '40px',
+  width: '44px',
+  height: '44px',
+  padding: '10px',
   marginBottom: '10px',
+  borderRadius: '8px',
+  backgroundColor: brand500.rgb,
 });
 
 const authContentWrapperStyles = css({
@@ -21,7 +30,10 @@ const authContentWrapperStyles = css({
 
 const headingStyles = css(
   p24Medium,
-  setCssVar('currentTextColor', cssVar('strongTextColor'))
+  setCssVar('currentTextColor', cssVar('strongTextColor')),
+  {
+    textAlign: 'center',
+  }
 );
 
 const descriptionStyles = css(p14Regular, {
