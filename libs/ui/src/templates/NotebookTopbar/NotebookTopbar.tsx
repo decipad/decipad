@@ -267,7 +267,7 @@ export const NotebookTopbar = ({
             <div css={[linksStyles, hideForSmallScreenStyles]}>
               <em css={topbarButtonStyles}>
                 <Anchor
-                  href={docs({}).page({ name: 'gallery' }).$}
+                  href={'http://www.decipad.com/templates'}
                   // Analytics
                   onClick={onGalleryClick}
                 >
