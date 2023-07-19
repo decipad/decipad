@@ -131,51 +131,51 @@ export const handler = handle(async (event) => {
   });
 
   const { message } = completion.data.choices[0];
-  try {
-    if (!message || !message.function_call) {
-      throw new Error('ChatGPT call failed.');
-    }
-    const argString = message.function_call.arguments;
-    const parsedArgs: { suggestions: string[] } = JSON.parse(
-      argString as string
-    );
-
-    if (
-      !parsedArgs.suggestions ||
-      !parsedArgs.suggestions.every((s) => typeof s === 'string') ||
-      parsedArgs.suggestions.length !== requestBody.table.length
-    ) {
-      throw new Error('Badly formed ChatGPT response.');
-    }
-
-    const indexArgs = parsedArgs.suggestions.map((suggestion, i) => {
-      const id = table[i].rowId;
-      if (!id) {
-        throw new Error('Badly formed ChatGPT response.');
-      }
-
-      return {
-        id,
-        suggestion,
-        columnIndex: requestBody.columnIndex,
-      };
-    });
-
-    return {
-      statusCode: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(indexArgs),
-    };
-  } catch (e) {
-    console.error(e);
-    return {
-      statusCode: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: e instanceof Error ? e.message : 'An unknown error occurred.',
-    };
+  if (!message || !message.function_call) {
+    throw new Error('ChatGPT call failed.');
   }
+  const argString = message.function_call.arguments;
+  let parsedArgs: { suggestions: string[] };
+  try {
+    parsedArgs = JSON.parse(argString as string);
+  } catch (e) {
+    throw new Error(
+      `Badly formed ChatGPT response to submit_completion (not parseable JSON): \n\n${argString}`
+    );
+  }
+
+  if (
+    !parsedArgs.suggestions ||
+    !parsedArgs.suggestions.every((s) => typeof s === 'string') ||
+    parsedArgs.suggestions.length !== requestBody.table.length
+  ) {
+    throw new Error(
+      `Badly formed ChatGPT response to submit_completion: \n\n${JSON.stringify(
+        parsedArgs,
+        null,
+        2
+      )}`
+    );
+  }
+
+  const indexArgs = parsedArgs.suggestions.map((suggestion, i) => {
+    const id = table[i].rowId;
+    if (!id) {
+      throw new Error('Badly formed ChatGPT response to submit_completion.');
+    }
+
+    return {
+      id,
+      suggestion,
+      columnIndex: requestBody.columnIndex,
+    };
+  });
+
+  return {
+    statusCode: 200,
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(indexArgs),
+  };
 });
