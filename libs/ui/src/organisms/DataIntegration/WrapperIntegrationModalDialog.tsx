@@ -5,7 +5,6 @@ import {
   useConnectionStore,
   useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useWorkspaceSecrets,
   useIncrementQueryCountMutation,
