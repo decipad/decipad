@@ -24,9 +24,12 @@ export const SecretsMenu: FC<SecretsMenuProps> = ({
   const navigate = useNavigate();
 
   const onNavigateToSecrets = useCallback(() => {
-    navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
-      replace: true,
-    });
+    setSecretsOpen(false);
+    setTimeout(() => {
+      navigate(workspaces({}).workspace({ workspaceId }).connections({}).$, {
+        replace: true,
+      });
+    }, 0);
   }, [navigate, workspaceId]);
 
   return (
