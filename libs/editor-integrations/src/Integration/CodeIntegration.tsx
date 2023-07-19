@@ -30,7 +30,7 @@ export const CodeIntegration = function CodeIntegration({
   blockOptions,
   id,
   varName,
-}: CodeIntegrationProps) {
+}: CodeIntegrationProps): null {
   const computer = useComputer();
   const observable = useIntegrationContext();
 
