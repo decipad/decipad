@@ -1,7 +1,6 @@
 /* eslint-disable no-param-reassign */
-import { Result } from '@decipad/computer';
-import { SimpleTableCellType } from '@decipad/editor-types';
 import { produce } from '@decipad/utils';
+import { Result, SerializedType } from '..';
 
 /**
  * Takes a result and a type mapping (Array of types),
@@ -9,7 +8,7 @@ import { produce } from '@decipad/utils';
  */
 export function mapResultType(
   result: Result.Result,
-  typeMapping: Array<SimpleTableCellType | undefined>
+  typeMapping: Array<SerializedType | undefined>
 ): Result.Result {
   switch (result.type.kind) {
     case 'materialized-table': {
@@ -22,6 +21,7 @@ export function mapResultType(
       });
       return tableResult as Result.Result;
     }
+    case 'materialized-column':
     case 'column':
       if (!typeMapping.at(0)) return result;
       const newResult = produce(
