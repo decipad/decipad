@@ -243,7 +243,3 @@ ClientActions.subscribe((event) => {
     useConnectionStore.getState().abort();
   }
 });
-
-window.addEventListener('popstate', () => {
-  useConnectionStore.getState().abort();
-});
