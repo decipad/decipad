@@ -2,13 +2,12 @@ import { FC, useCallback, useState } from 'react';
 import { css } from '@emotion/react';
 import { useWorkspaceSecrets } from '@decipad/graphql-client';
 import { useNavigate, Link } from 'react-router-dom';
-import { workspaces } from '@decipad/routing';
+import { workspaces, docs } from '@decipad/routing';
 import { MenuList } from '../../molecules';
 import { ArrowDiagonalTopRight, Caret } from '../../icons';
 import { editorLayout } from '../../styles';
 import { cssVar, p12Bold, p12Medium, p13Medium } from '../../primitives';
 import { Divider, MenuItem } from '../../atoms';
-import { docs } from '@decipad/routing';
 
 interface SecretsMenuProps {
   workspaceId: string;
