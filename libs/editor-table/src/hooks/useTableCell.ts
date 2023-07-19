@@ -5,10 +5,7 @@ import {
   TableHeaderElement,
   useTEditorRef,
 } from '@decipad/editor-types';
-import {
-  useSelection,
-  useTableColumnFormulaResultForCell,
-} from '@decipad/editor-hooks';
+import { useSelection } from '@decipad/editor-hooks';
 import { useComputer } from '@decipad/react-contexts';
 import { useDelayedTrue } from '@decipad/react-utils';
 import {
@@ -34,7 +31,6 @@ interface UseTableCellResult {
   editable: boolean;
   disabled: boolean;
   selectedCells: TElement[] | null;
-  formulaResult: Result.Result | undefined;
   unit: string | undefined;
   parseErrorMessage: string | undefined;
   showParseError: boolean;
@@ -55,9 +51,6 @@ export const useTableCell = (
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
-
-  // FIXME: Causes re-render on unrelated computer update
-  const formulaResult = useTableColumnFormulaResultForCell(element);
 
   const width = useTableCellWidth(element);
 
@@ -137,7 +130,6 @@ export const useTableCell = (
       editable,
       disabled,
       selectedCells,
-      formulaResult,
       unit,
       parseErrorMessage,
       showParseError,
@@ -155,7 +147,6 @@ export const useTableCell = (
       dropdownResult,
       editable,
       focused,
-      formulaResult,
       onChangeValue,
       parseErrorMessage,
       selected,
