@@ -1,10 +1,9 @@
 ---
 sidebar_position: 3
 pagination_next: null
-draft: true
 ---
 
-# --Billing & Payments
+# Billing & Payments
 
 ## Billing basics
 
