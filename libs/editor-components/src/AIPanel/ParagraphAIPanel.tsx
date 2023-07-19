@@ -1,6 +1,8 @@
 import { useState, FC, useCallback } from 'react';
 import { CheckboxSelected, Edit } from 'libs/ui/src/icons';
 import { getAnalytics } from '@decipad/client-events';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 import {
   AIPanelSuggestion,
   AIPanelForm,
@@ -12,8 +14,6 @@ import {
   PromptSuggestion,
   PromptSuggestions,
 } from './components/PromptSuggestions';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
-import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
 
 type ParagraphAIPanelProps = {
   paragraph: string;
