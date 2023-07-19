@@ -22,6 +22,16 @@ export function mapResultType(
       });
       return tableResult as Result.Result;
     }
+    case 'column':
+      if (!typeMapping.at(0)) return result;
+      const newResult = produce(
+        result as Result.Result<'column'>,
+        (draftState) => {
+          // eslint-disable-next-line prefer-destructuring
+          draftState.type.cellType = typeMapping[0]!;
+        }
+      );
+      return newResult as Result.Result;
     case 'date':
     case 'string':
     case 'number':
@@ -29,7 +39,7 @@ export function mapResultType(
       if (!typeMapping.at(0)) return result;
       result = produce(result, (draftState) => {
         // eslint-disable-next-line prefer-destructuring
-        draftState.type = typeMapping[0] as SimpleTableCellType;
+        draftState.type = typeMapping[0]!;
       });
       return result;
     }
