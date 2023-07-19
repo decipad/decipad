@@ -33,6 +33,7 @@ get /api/externaldatasources/:id/auth
 get /api/externaldatasources/callback
 get /api/externaldatasources/:id/data
 any /api/externaldatasources/db/:id/data
+any /api/externaldatasources/db/testconn
 any /api/ai/generate-sql/:id
 any /api/ai/rewrite-paragraph
 any /api/ai/generate-fetch-js
@@ -62,6 +63,9 @@ folder public
 @tables
 workspacesubscriptions
   id *String # Stripe's subscription id
+
+workspacexecutedqueries
+  id *String
 
 users
   id *String
@@ -265,6 +269,9 @@ secrets
 workspacesubscriptions
   workspace_id *String
   name byWorkspace
+
+workspacexecutedqueries
+  id *String
 
 users
   secret *String
