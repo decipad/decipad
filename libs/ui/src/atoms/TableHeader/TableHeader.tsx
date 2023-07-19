@@ -218,6 +218,13 @@ export const TableHeader = ({
   };
   const columOptionItems = [
     {
+      label: 'Populate column',
+      onClick: onPopulateColumn,
+      icon: <Sparkles />,
+      badgeText: 'New',
+      isNew: true,
+    },
+    {
       label: 'Add column left',
       onClick: onAddColLeft,
       icon: <AlignArrowLeft />,
@@ -234,12 +241,6 @@ export const TableHeader = ({
       onClick: onRemoveColumn,
       icon: <Delete />,
       disabled: length === 1,
-    },
-    {
-      label: 'Populate column',
-      onClick: onPopulateColumn,
-      icon: <Sparkles />,
-      disabled: false,
     },
   ];
 
