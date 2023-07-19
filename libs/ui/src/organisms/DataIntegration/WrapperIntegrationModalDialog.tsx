@@ -243,19 +243,9 @@ export const WrapperIntegrationModalDialog: FC<
                   <Sparkles />
                 </TextAndIconButton>
               )}
-              {actionMenu}
-              <TextAndIconButton
-                text="Run"
-                size="normal"
-                iconPosition="left"
-                color="brand"
-                onClick={execSource}
-              >
-                <Play />
-              </TextAndIconButton>
-              {secretsMenu}
             </>
           )}
+          {actionMenu}
         </div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
@@ -342,16 +332,6 @@ export const WrapperIntegrationModalDialog: FC<
                     : 'Reset'}
                 </Button>
               </div>
-              <TextAndIconButton
-                text="Run"
-                size="normal"
-                iconPosition="left"
-                color="brand"
-                onClick={execSource}
-                disabled={runButtonDisabled}
-              >
-                <Play />
-              </TextAndIconButton>
               {showQueryQuotaLimit && (
                 <p css={queriesLeftStyles}>
                   {nrQueriesLeft} of {quotaLimit} credits left
@@ -359,6 +339,16 @@ export const WrapperIntegrationModalDialog: FC<
               )}
             </>
           )}
+          <TextAndIconButton
+            text="Run"
+            size="normal"
+            iconPosition="left"
+            color="brand"
+            onClick={execSource}
+            disabled={runButtonDisabled}
+          >
+            <Play />
+          </TextAndIconButton>
         </div>
       )}
     </div>
