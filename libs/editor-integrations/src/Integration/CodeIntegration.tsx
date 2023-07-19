@@ -83,10 +83,11 @@ export const CodeIntegration = function CodeIntegration({
           }
 
           store.setAllTypeMapping(typeMappings);
-          codeStore.setCode(blockOptions.code);
-          // code review: does this cycle?
           store.setVarName(varName);
           store.changeOpen(true);
+
+          codeStore.setCode(blockOptions.code);
+          codeStore.setLatestResult(blockOptions.latestResult);
           break;
         }
       }
