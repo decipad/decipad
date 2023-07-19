@@ -88,7 +88,6 @@ export const modalDialogStyles = css(
     gridArea: '1 / 1',
     justifySelf: 'center',
     alignSelf: 'center',
-
     padding: '24px',
     backgroundColor: cssVar('backgroundColor'),
     border: `1px solid ${cssVar('borderColor')}`,
