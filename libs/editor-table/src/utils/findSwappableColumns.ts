@@ -1,29 +1,27 @@
-import { DropTargetMonitor } from 'react-dnd';
-import { findNodePath, getNodeChildren } from '@udecode/plate';
 import { MyEditor, MyElement } from '@decipad/editor-types';
-import { DragColumnItem } from '../types';
+import { getNodeChildren } from '@udecode/plate';
+import { Path } from 'slate';
+import { DropTargetMonitor } from 'react-dnd';
 import { getHoverDirection } from '.';
+import { DragColumnItem } from '../types';
 
 export const findSwappableColumns = (
   {
     editor,
     column,
-    table,
+    tablePath,
   }: {
     editor: MyEditor;
     column: MyElement;
-    table: MyElement;
+    tablePath: Path | undefined;
   },
   dragItem: DragColumnItem,
   monitor: DropTargetMonitor,
   hoverDirection?: 'left' | 'right'
 ): [number, number] | null => {
-  const path = findNodePath(editor, table);
+  if (!tablePath) return null;
 
-  if (!path) {
-    return null;
-  }
-  const children = Array.from(getNodeChildren(editor, path));
+  const children = Array.from(getNodeChildren(editor, tablePath));
   const firstRow = children[1];
   if (!firstRow) {
     return null;
@@ -50,9 +48,7 @@ export const findSwappableColumns = (
     if (swappableColumns[0] < swappableColumns[1]) {
       swappableColumns = [swappableColumns[0], swappableColumns[1] - 1];
     }
-    if (swappableColumns[0] === swappableColumns[1]) {
-      return null;
-    }
+
     return swappableColumns;
   }
   return null;

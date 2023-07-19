@@ -1,6 +1,7 @@
-import { BrowserContext, Page, test, expect } from '@playwright/test';
+import { BrowserContext, Page, expect, test } from '@playwright/test';
 import notebookSource from '../__fixtures__/005-magic-numbers.json';
 import {
+  editorTitleLocator,
   navigateToNotebook,
   setUp,
   waitForEditorToLoad,
@@ -16,14 +17,9 @@ test.describe('Testing magic numbers', () => {
   let context: BrowserContext;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
+    context = page.context();
 
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: false,
-      }
-    );
+    await setUp({ page, context });
     workspaceId = await createWorkspace(page);
     notebookId = await importNotebook(
       workspaceId,
@@ -47,9 +43,7 @@ test.describe('Testing magic numbers', () => {
     await page.getByTestId('unnamed-label').click();
 
     // Waiting for code line to load correctly
-    await expect(
-      page.getByTestId('code-line-result').getByText('B')
-    ).toBeVisible();
+    await expect(page.getByTestId('code-line-result:B')).toBeVisible();
 
     await page.getByTestId('code-result:B').click();
 
@@ -106,7 +100,7 @@ test.describe('Testing magic numbers', () => {
       .fill('AdvancedChanged');
 
     // Unfocusing magic number menu
-    await page.getByTestId('notebook-title').click();
+    await page.locator(editorTitleLocator()).click();
 
     await page.getByText('AdvancedChanged').click();
   });

@@ -1,5 +1,7 @@
+export * from './avatarColor';
 export * from './counter';
 export * from './dnd';
+export * from './getEmptyImage';
 export * from './heading';
 export * from './isValidUrl';
 export * from './link';

@@ -1,6 +1,6 @@
+import { UploadFile } from '@decipad/editor-attachments';
 import {
   BlockLengthSynchronizationProvider,
-  NumberCatalog,
   TeleportEditor,
 } from '@decipad/editor-components';
 import { Integrations } from '@decipad/editor-integrations';
@@ -9,9 +9,8 @@ import {
   EditorBlockParentRefProvider,
   EditorReadOnlyContext,
 } from '@decipad/react-contexts';
-import { useWindowListener } from '@decipad/react-utils';
+import { useWindowListener, useCanUseDom } from '@decipad/react-utils';
 import { EditorPlaceholder, LoadingFilter } from '@decipad/ui';
-import { UploadFile } from '@decipad/editor-attachments';
 import { ErrorBoundary } from '@sentry/react';
 import { Plate } from '@udecode/plate';
 import { EditorLayout } from 'libs/ui/src/atoms';
@@ -33,7 +32,7 @@ export interface EditorProps {
   loaded: boolean;
   isSavedRemotely: BehaviorSubject<boolean>;
   readOnly: boolean;
-  editor: MyEditor;
+  editor?: MyEditor;
   children?: ReactNode;
   isNewNotebook?: boolean;
 }
@@ -41,7 +40,6 @@ export interface EditorProps {
 const InsidePlate = ({
   containerRef,
   children,
-  readOnly,
 }: EditorProps & {
   containerRef: RefObject<HTMLDivElement>;
 }) => {
@@ -58,11 +56,6 @@ const InsidePlate = ({
       <ErrorBoundary fallback={<></>}>
         <RemoteAvatarOverlay containerRef={containerRef} />
       </ErrorBoundary>
-      {readOnly ? null : (
-        <ErrorBoundary fallback={<></>}>
-          <NumberCatalog />
-        </ErrorBoundary>
-      )}
       <ErrorBoundary fallback={<></>}>
         <DndPreview />
       </ErrorBoundary>
@@ -75,15 +68,8 @@ const InsidePlate = ({
  * TODO: remove Plate.id after plate patch
  */
 export const Editor = (props: EditorProps) => {
-  const {
-    loaded,
-    isSavedRemotely,
-    editor,
-    readOnly,
-    isNewNotebook,
-    workspaceId,
-    notebookId,
-  } = props;
+  const { isSavedRemotely, editor, readOnly, isNewNotebook, workspaceId } =
+    props;
 
   // Cursor remote presence
   // useCursors(editor);
@@ -113,8 +99,13 @@ export const Editor = (props: EditorProps) => {
     true
   );
 
-  if (!loaded || !editor) {
+  const canUseDom = useCanUseDom();
+
+  if (!editor) {
     return <EditorPlaceholder />;
+  }
+  if (canUseDom) {
+    window.dispatchEvent(new Event('hashchange'));
   }
 
   return (
@@ -141,10 +132,7 @@ export const Editor = (props: EditorProps) => {
                 >
                   <InsidePlate {...props} containerRef={containerRef} />
                   <UploadFile />
-                  <Integrations
-                    workspaceId={workspaceId}
-                    notebookId={notebookId}
-                  />
+                  <Integrations workspaceId={workspaceId} />
                   <NotebookState
                     isSavedRemotely={isSavedRemotely}
                     isNewNotebook={!!isNewNotebook}

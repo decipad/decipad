@@ -8,7 +8,7 @@ import {
 import { useComputer, useFileUploadStore } from '@decipad/react-contexts';
 import { useToast } from '@decipad/toast';
 import { Dialog, UploadFileModal } from '@decipad/ui';
-import { getDefined, noop } from '@decipad/utils';
+import { noop } from '@decipad/utils';
 import { getStartPoint } from '@udecode/plate';
 import axios from 'axios';
 import { FC, useCallback } from 'react';
@@ -21,12 +21,19 @@ export const UploadFile: FC = () => {
     useFileUploadStore();
 
   const insertFunctionForFileType = useCallback(
-    (editor: MyEditor, path: Path, url: string) => {
+    (editor: MyEditor, path: Path, url: string, fileName?: string) => {
       switch (fileType) {
         case 'image':
           return insertImageBelow(editor, path, url);
         case 'data':
-          return insertLiveConnection({ computer, editor, url, source: 'csv' });
+          return insertLiveConnection({
+            computer,
+            editor,
+            url,
+            path,
+            fileName,
+            source: 'csv',
+          });
         default:
           // not implemented yet
           return noop;
@@ -41,18 +48,14 @@ export const UploadFile: FC = () => {
   const toast = useToast();
 
   const insertByUrl = useCallback(
-    (fileUrl: string): void => {
-      let path;
-      const selection = getDefined(editor.selection);
+    (fileUrl: string, fileName?: string): void => {
+      const { selection } = editor;
+      const point =
+        selection?.anchor ??
+        getStartPoint(editor, [editor.children.length - 1]);
+      const path = point.path.slice(0, 1);
 
-      if (selection == null) {
-        const point = getStartPoint(editor, [editor.children.length - 1]);
-        path = point.path;
-      } else {
-        path = selection.anchor.path.slice(0, 1);
-      }
-
-      insertFunctionForFileType(editor, path, fileUrl);
+      insertFunctionForFileType(editor, path, fileUrl, fileName);
     },
     [editor, insertFunctionForFileType]
   );
@@ -63,7 +66,7 @@ export const UploadFile: FC = () => {
       const response = await axios.post(targetURL, file);
       const url = response.data;
 
-      insertByUrl(url);
+      insertByUrl(url, file.name);
     },
     [arcEndpoint, editor?.id, insertByUrl]
   );
@@ -133,7 +136,7 @@ export const UploadFile: FC = () => {
                     'warning'
                   );
                 }
-                insertByUrl(response.url);
+                insertByUrl(response.url, fileInfo.name);
               })
               .catch((err) => {
                 console.error(err);

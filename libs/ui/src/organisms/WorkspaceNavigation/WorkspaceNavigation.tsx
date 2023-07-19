@@ -26,6 +26,7 @@ import {
   Sparkles,
   Users,
 } from '../../icons';
+import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 import { NavigationList } from '../../molecules';
 import {
   OpaqueColor,
@@ -34,6 +35,7 @@ import {
   opaqueColorToHex,
   smallScreenQuery,
 } from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 import { CreateOrEditSectionModal } from '../../templates';
 import {
   AvailableSwatchColor,
@@ -43,7 +45,6 @@ import {
   swatchNames,
 } from '../../utils';
 import { WorkspaceAccount } from '../WorkspaceAccount/WorkspaceAccount';
-import { DeciBoxes } from '../../icons/DeciBoxes/DeciBoxes';
 
 const workspaceNavContainerStyles = css({
   display: 'flex',
@@ -61,7 +62,6 @@ const hrStyles = css({
     boxShadow: `0 0 0 0.5px ${cssVar('borderColor')}`,
   },
 });
-
 export interface Section {
   id: string;
   color: string;
@@ -172,7 +172,9 @@ export const WorkspaceNavigation = ({
                 icon={<DeciBoxes />}
                 href={activeWorkspaceRoute.members({}).$}
               >
-                <span css={itemTextStyles}>Upgrade to Pro</span>
+                <span css={itemTextStyles} data-testid="workspace_upgrade_pro">
+                  Upgrade to Pro
+                </span>
               </NavigationItem>
             </NavigationList>
           )}
@@ -199,11 +201,11 @@ export const WorkspaceNavigation = ({
             <NavigationList key={'workspace-nav-DC'}>
               <NavigationItem
                 key={'folder-0'}
-                href={activeWorkspaceRoute.connections({}).$}
+                href={activeWorkspaceRoute.connections({}).codeSecrets({}).$}
                 isActive={isSharedPage}
                 icon={<Key />}
               >
-                <span css={itemTextStyles}>Integration Secrets</span>
+                <span css={itemTextStyles}>Data Connections</span>
               </NavigationItem>
             </NavigationList>
           )}
@@ -233,9 +235,10 @@ export const WorkspaceNavigation = ({
                   { paddingTop: 6 },
                   sections.length > 5 && {
                     overflow: 'hidden',
-                    overflowY: 'auto',
+
                     height: '185px', // about five items
                   },
+                  deciOverflowYStyles,
                 ])
               }
               key={'sections-list'}

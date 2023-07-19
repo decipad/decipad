@@ -3,7 +3,7 @@ import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
 import { FC, ReactNode, useState } from 'react';
 import { nanoid } from 'nanoid';
-import { cssVar, p14Regular, setCssVar, p13Medium } from '../../primitives';
+import { cssVar, p13Medium, p14Regular, setCssVar } from '../../primitives';
 import { inputLabel } from '../../primitives/text';
 
 const containerStyles = css({
@@ -50,6 +50,15 @@ const errorStyles = css([
   { gridArea: 'error', color: cssVar('errorColor') },
 ]);
 
+const disabledStyles = css({
+  backgroundColor: cssVar('tintedBackgroundColor'),
+  cursor: 'not-allowed',
+});
+
+const fullWidth = css({
+  width: '100%',
+});
+
 type FieldType =
   | 'text'
   | 'search'
@@ -63,12 +72,14 @@ export type InputFieldProps = {
   readonly required?: boolean;
   readonly autoFocus?: boolean;
   readonly disabled?: boolean;
-  readonly small?: boolean;
+  readonly size?: 'small' | 'regular' | 'full';
 
   readonly testId?: string;
   readonly label?: string;
   readonly placeholder?: string;
   readonly name?: string;
+  readonly pattern?: string;
+  readonly title?: string;
 
   readonly value: string;
   readonly error?: string;
@@ -83,12 +94,14 @@ export const InputField = ({
   required = false,
   autoFocus = false,
   disabled = false,
-  small,
+  size,
 
   testId,
   label,
   placeholder,
   name,
+  pattern,
+  title,
 
   value,
   error,
@@ -113,19 +126,23 @@ export const InputField = ({
       autoFocus={autoFocus}
       disabled={disabled}
       css={[
-        small ? inputStylesSmall : inputStyles,
+        size === 'small' ? inputStylesSmall : inputStyles,
+        size === 'full' && fullWidth,
         type !== 'search'
           ? {
               border: `1px solid ${cssVar('borderColor')}`,
               borderRadius: '6px',
             }
           : { width: '100%', padding: 0 },
+        disabled && disabledStyles,
       ]}
       type={type}
       required={required}
       placeholder={placeholder}
       name={name}
       value={value}
+      pattern={pattern}
+      title={title}
       tabIndex={tabIndex}
       onChange={(event) => onChange(event.currentTarget.value)}
       onKeyDown={(event) => {
@@ -137,7 +154,7 @@ export const InputField = ({
   );
 
   return (
-    <div css={containerStyles}>
+    <div className="input-field-container" css={containerStyles}>
       {labelEl}
       {errorEl}
       {inputEl}

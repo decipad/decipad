@@ -1,4 +1,5 @@
 import { BrowserContext, expect, Page, test } from '@playwright/test';
+import waitForExpect from 'wait-for-expect';
 import { setUp } from '../utils/page/Editor';
 import {
   clickNewPadButton,
@@ -6,7 +7,7 @@ import {
   getPadList,
   removePad,
 } from '../utils/page/Workspace';
-import { snapshot, Timeouts } from '../utils/src';
+import { snapshot } from '../utils/src';
 
 const byName = (a: { name: string }, b: { name: string }): number => {
   return a.name.localeCompare(b.name);
@@ -44,6 +45,15 @@ test.describe('Dashboard snapshot', () => {
         )
       : expect(pads).toMatchObject(
           [
+            '[Template] Capitalisation table for seed founders',
+            '[Template] Decipad Investor Update: Mar 2023',
+            '[Template] How much is Apple worth? Breaking down a DCF model.',
+            '[Template] Offer Letter',
+            '[Template] Performance summary letter',
+            '[Template] Sales Report: Monthly Pipeline Update',
+            '[Template] Shilling Founders Fund | An innovative approach to profit sharing',
+            '[Template] Sprint Capacity Calculation for Scrum Teams',
+            '[Template] Understanding stock options at an early stage startup',
             'Everything, everywhere, all at once',
             'Very weird loading when editing',
             'Welcome to Decipad!',
@@ -90,29 +100,33 @@ test.describe('Dashboard operations', () => {
     expect(padIndex).toBeGreaterThanOrEqual(0);
     await removePad(page, padIndex);
 
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
-    const pads = await getPadList(page);
-    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
-    process.env.CI
-      ? expect(pads).toHaveLength(3)
-      : expect(pads).toHaveLength(5);
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      const pads = await getPadList(page);
+      // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+      process.env.CI
+        ? expect(pads).toHaveLength(3)
+        : expect(pads).toHaveLength(14);
+    });
   });
 
   test('can duplicate pad', async () => {
     await duplicatePad(page, 0);
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
 
-    let pads = await getPadList(page);
-    // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
-    process.env.CI
-      ? expect(pads).toHaveLength(4)
-      : expect(pads).toHaveLength(6);
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      let pads = await getPadList(page);
+      // eslint-disable-next-line no-unused-expressions, playwright/no-conditional-in-test
+      process.env.CI
+        ? expect(pads).toHaveLength(4)
+        : expect(pads).toHaveLength(15);
 
-    pads = await getPadList(page);
-    const copyIndex = pads.findIndex((pad) => pad.name?.startsWith('Copy of'));
-    expect(copyIndex).toBeGreaterThanOrEqual(0);
+      pads = await getPadList(page);
+      const copyIndex = pads.findIndex((pad) =>
+        pad.name?.startsWith('Copy of')
+      );
+      expect(copyIndex).toBeGreaterThanOrEqual(0);
+    });
   });
 
   test('can navigate to pad detail', async () => {

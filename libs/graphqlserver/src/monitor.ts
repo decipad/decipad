@@ -2,50 +2,78 @@ import type {
   ApolloServerPlugin,
   GraphQLRequestContext,
 } from 'apollo-server-plugin-base';
-import { withScope, captureException } from '@sentry/serverless';
+import {
+  setTag,
+  setExtra,
+  addBreadcrumb,
+  setExtras,
+  setUser,
+} from '@sentry/serverless';
 import { GraphqlContext } from '@decipad/backendtypes';
+import { GraphQLError } from 'graphql';
+import { ForbiddenError, UserInputError } from 'apollo-server-lambda';
+import { Class } from 'utility-types';
+import { captureException } from '@decipad/backend-trace';
+import { boomify } from '@hapi/boom';
 
-const onError = (rc: GraphQLRequestContext) => {
-  withScope((scope) => {
-    scope.clear();
-    scope.setTag('kind', rc.operationName);
-    scope.setExtra('query', rc.request.query);
-    scope.setExtra('variables', rc.request.variables);
-    if (rc.errors) {
-      for (const error of rc.errors) {
+const UserErrors: Array<Class<Error>> = [ForbiddenError, UserInputError];
+
+const isGraphqlUserError = (error: Error): boolean =>
+  UserErrors.some((UserError) => error instanceof UserError);
+
+const isServerError = (error: Error): boolean => {
+  const b = boomify(error);
+  return b.isServer;
+};
+
+const isUserError = (error: GraphQLError): boolean =>
+  isGraphqlUserError(error) ||
+  !isServerError(error) ||
+  (error.originalError instanceof Error &&
+    (isGraphqlUserError(error.originalError) ||
+      !isServerError(error.originalError)));
+
+const onError = async (rc: GraphQLRequestContext) => {
+  setTag('kind', rc.operationName);
+  setExtra('query', rc.request.query);
+  setExtra('variables', rc.request.variables);
+  if (rc.errors) {
+    for (const error of rc.errors) {
+      // eslint-disable-next-line no-console
+      if (error.path || error.name !== 'GraphQLError') {
+        addBreadcrumb({
+          category: 'query-path',
+          message: error?.path?.join(' > '),
+          level: 'debug',
+        });
+        setExtras({
+          path: error.path,
+        });
+      }
+
+      if (!process.env.CI) {
         // eslint-disable-next-line no-console
-        if (error.path || error.name !== 'GraphQLError') {
-          scope.addBreadcrumb({
-            category: 'query-path',
-            message: error?.path?.join(' > '),
-            level: 'debug',
-          });
-          scope.setExtras({
-            path: error.path,
-          });
-        }
+        console.error(
+          'error detected by graphql monitor',
+          error,
+          error.originalError
+        );
+      }
 
-        if (!process.env.CI) {
-          // eslint-disable-next-line no-console
-          console.error(
-            'error detected by graphql monitor',
-            error,
-            error.originalError
-          );
-        }
+      const contextWithUser = rc as unknown as GraphqlContext;
 
-        const contextWithUser = rc as unknown as GraphqlContext;
-
-        const userId = contextWithUser.user?.id;
-        if (userId) {
-          scope.setUser({
-            id: userId,
-          });
-        }
-        captureException(error, scope);
+      const userId = contextWithUser.user?.id;
+      if (userId) {
+        setUser({
+          id: userId,
+        });
+      }
+      if (!isUserError(error)) {
+        // eslint-disable-next-line no-await-in-loop
+        await captureException(error);
       }
     }
-  });
+  }
 };
 
 export const monitor: ApolloServerPlugin = {
@@ -55,7 +83,7 @@ export const monitor: ApolloServerPlugin = {
     }
     return {
       async didEncounterErrors(): Promise<void> {
-        onError(rc);
+        await onError(rc);
       },
     };
   },

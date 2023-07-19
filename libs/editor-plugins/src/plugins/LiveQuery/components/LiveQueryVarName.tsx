@@ -53,13 +53,14 @@ export const LiveQueryVarName: PlateComponent = ({
         {children}
       </EditableLiveDataCaption>
       <VariableNameSelector
-        label="Source"
+        label="Source:"
         variableNames={useSourceLiveConnections()}
         selectedVariableName={parent?.[0].connectionBlockId}
         onChangeVariableName={usePathMutatorCallback(
           editor,
           parent?.[1],
-          'connectionBlockId'
+          'connectionBlockId',
+          'LiveQueryVarName'
         )}
       />
     </div>

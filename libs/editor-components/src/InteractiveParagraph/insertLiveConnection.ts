@@ -30,11 +30,13 @@ const nextBlock = (path: Path): Path => {
 };
 
 export interface InsertLiveConnectionProps {
-  computer: Computer;
-  editor: MyEditor;
-  source?: ImportElementSource;
-  url?: string;
-  identifyIslands?: boolean;
+  readonly computer: Computer;
+  readonly editor: MyEditor;
+  readonly source?: ImportElementSource;
+  readonly fileName?: string;
+  readonly url?: string;
+  readonly identifyIslands?: boolean;
+  readonly path?: Path;
 }
 
 /**
@@ -44,7 +46,9 @@ const justInsertLiveConnection = async ({
   editor,
   source,
   url,
+  path,
   computer,
+  fileName,
 }: InsertLiveConnectionProps): Promise<string | undefined> => {
   if (source === 'decipad' && url) {
     const { docId } = getURLComponents(url);
@@ -61,12 +65,14 @@ const justInsertLiveConnection = async ({
     }
   }
   const { selection } = editor;
-  if (selection == null || url == null) {
+  if ((selection == null && !path) || url == null) {
     return;
   }
 
   const name = computer.getAvailableIdentifier(
-    generateVarName(isFlagEnabled('SILLY_NAMES'))
+    fileName
+      ? fileName.replace(/[^A-Za-z0-9_]/g, '_').slice(0, 10)
+      : generateVarName(isFlagEnabled('SILLY_NAMES'))
   );
   const liveConnEl: LiveConnectionElement = {
     id: nanoid(),
@@ -83,9 +89,15 @@ const justInsertLiveConnection = async ({
       },
     ],
   };
-  insertNodes(editor, liveConnEl, {
-    at: requirePathBelowBlock(editor, selection.anchor.path),
-  });
+
+  const insertAtPath = path || selection?.anchor.path;
+
+  if (insertAtPath) {
+    insertNodes(editor, liveConnEl, {
+      at: requirePathBelowBlock(editor, insertAtPath),
+    });
+  }
+
   return liveConnEl.id;
 };
 
@@ -94,11 +106,12 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
   editor,
   source,
   url,
+  path,
   identifyIslands,
 }: InsertLiveConnectionProps): Promise<void> => {
-  const selection = getDefined(editor.selection);
+  const { selection } = editor;
 
-  let blockPath = [selection.anchor.path[0]];
+  let blockPath = path || ([selection?.anchor.path[0]] as Path);
 
   const nextPath = () => {
     blockPath = nextBlock(blockPath);
@@ -162,9 +175,9 @@ const identifyIslandsAndThenInsertLiveConnection = async ({
 export const insertLiveConnection = async (
   props: InsertLiveConnectionProps
 ): Promise<string | undefined> => {
-  const { editor, url, identifyIslands } = props;
+  const { editor, url, identifyIslands, path } = props;
   const { selection } = editor;
-  if (isCollapsed(selection) && selection?.anchor && url) {
+  if ((isCollapsed(selection) && selection?.anchor && url) || path) {
     if (identifyIslands) {
       await identifyIslandsAndThenInsertLiveConnection(props);
       return;

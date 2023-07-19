@@ -6,14 +6,17 @@ import {
 } from '@decipad/react-contexts';
 import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
 import { FC, useState } from 'react';
-import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
+import {
+  useConnectionActionMenu,
+  useCreateIntegration,
+  useIntegrationScreenFactory,
+} from '../hooks';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
-  readonly notebookId?: string;
 }
 
-export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
+export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
 
@@ -23,6 +26,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
   });
 
   const screen = useIntegrationScreenFactory();
+  const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
   useCreateIntegration();
 
   return (
@@ -39,6 +43,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId }) => {
           onContinue={store.next}
           setOpen={store.changeOpen}
           isEditing={!!store.existingIntegration}
+          actionMenu={actionMenu}
         >
           {screen}
         </WrapperIntegrationModalDialog>

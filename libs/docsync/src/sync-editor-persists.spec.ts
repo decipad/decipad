@@ -1,12 +1,12 @@
-import waitForExpect from 'wait-for-expect';
-import { getDefined } from '@decipad/utils';
-import { TElement } from '@udecode/plate';
 import { createTPlateEditor } from '@decipad/editor-types';
 import { disable } from '@decipad/feature-flags';
+import { getDefined } from '@decipad/utils';
+import { TElement } from '@udecode/plate';
+import waitForExpect from 'wait-for-expect';
 import { createDocSyncEditor, DocSyncEditor } from '.';
 
 describe('pad editor persistence', () => {
-  let editor: DocSyncEditor | undefined;
+  let editor: DocSyncEditor;
   let onLoadedImpl: ((source: string) => void) | undefined;
   const onLoaded = (source: string) => {
     if (onLoadedImpl) {
@@ -40,7 +40,7 @@ describe('pad editor persistence', () => {
   });
 
   test('loads', async () => {
-    let loaded = false;
+    let loaded = editor.isLoadedLocally;
     onLoadedImpl = (source: string) => {
       expect(source).toBe('local');
       loaded = true;
@@ -87,7 +87,7 @@ describe('pad editor persistence', () => {
       {
         children: [
           {
-            text: 'My notebook title',
+            text: 'My notebook',
           },
         ],
         type: 'h1',
@@ -132,7 +132,7 @@ describe('pad editor persistence', () => {
       {
         children: [
           {
-            text: 'My notebook title',
+            text: 'My notebook',
           },
         ],
         type: 'h1',

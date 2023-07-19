@@ -58,6 +58,7 @@ test.describe('Formula highlighting', () => {
     await page.keyboard.type('+1');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
+    // eslint-disable-next-line playwright/valid-expect
     await waitForExpect(async () => {
       const potentialFormula = await getMagicNumberContent(page);
       expect(potentialFormula).toEqual('4');
@@ -72,9 +73,9 @@ test.describe('Formula highlighting', () => {
   });
 
   test('result could be dragged out', async () => {
-    await keyPress(page, 'ArrowDown');
-    await keyPress(page, 'ArrowDown');
-    await keyPress(page, 'ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
 
     const selector = '[data-type="paragraph"]:last-child';
     const lastParagraphNode = page.locator(selector);
@@ -97,8 +98,11 @@ test.describe('Formula highlighting', () => {
     await page.keyboard.type('+1');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.computerDelay);
-    const potentialFormula = await getMagicNumberContent(page);
-    expect(potentialFormula).toEqual('5');
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      const potentialFormula = await getMagicNumberContent(page);
+      expect(potentialFormula).toEqual('5');
+    });
 
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(10000);

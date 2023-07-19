@@ -24,11 +24,13 @@ teardown () {
 
 trap "teardown" EXIT
 
-if [[ -z "${CI:-}" ]]; then
+if [[ -z "${DECI_E2E:-}" ]]; then
   yarn build:backend:watch&
   SERVICE_PIDS="${SERVICE_PIDS} ${!}"
-else
-  yarn build:backend
+  if "${DECI_SSR:-}"; then
+    nx serve server-side-rendering&
+    SERVICE_PIDS="${SERVICE_PIDS} ${!}"
+  fi
 fi
 
 cd apps/backend

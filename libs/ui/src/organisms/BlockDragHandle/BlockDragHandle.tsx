@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { BlocksInUseInformation } from '@decipad/computer';
+import { BlockDependents } from '@decipad/computer';
 import { noop, once } from '@decipad/utils';
 import { css } from '@emotion/react';
 import {
@@ -7,6 +7,9 @@ import {
   CreateChatCompletionResponse,
 } from 'openai';
 import { FC, HTMLProps, ReactNode, useCallback, useState } from 'react';
+import { useEditorState } from '@udecode/plate';
+import { MyValue } from '@decipad/editor-types';
+import { valuesToMarkup } from '@decipad/editor-utils';
 import { Badge, MenuItem, Tooltip } from '../../atoms';
 import {
   Delete,
@@ -21,11 +24,8 @@ import {
 import { DeleteWithDepsMenuItem, MenuList } from '../../molecules';
 import { cssVar, p12Medium, p12Regular, setCssVar } from '../../primitives';
 import { editorLayout } from '../../styles';
-import { hideOnPrint } from '../../styles/editor-layout';
 import { useEventNoEffect } from '../../utils/useEventNoEffect';
-import { useEditorState } from '@udecode/plate';
-import { MyValue } from '@decipad/editor-types';
-import { valuesToMarkup } from '@decipad/editor-utils';
+import { hideOnPrint } from '../../styles/editor-layout';
 
 const gridStyles = once(() =>
   css({
@@ -79,7 +79,7 @@ const plusStyle = css(handleButtonStyle, {
 interface BlockDragHandleProps {
   readonly children?: ReactNode;
   readonly menuOpen?: boolean;
-  readonly dependenciesForBlock?: BlocksInUseInformation[];
+  readonly dependenciesForBlock?: BlockDependents[];
   readonly onMouseDown?: HTMLProps<HTMLDivElement>['onMouseDown'];
   readonly onChangeMenuOpen?: (newMenuOpen: boolean) => void;
   readonly isHidden?: boolean;

@@ -1,17 +1,17 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
 import md5 from 'md5';
-import { FC } from 'react';
+import { ComponentProps, FC } from 'react';
 import Gravatar from 'react-gravatar';
 import {
+  OpaqueColor,
   cssVar,
   grey200,
-  OpaqueColor,
   p12Medium,
-  purple300,
   shortAnimationDuration,
   transparency,
 } from '../../primitives';
+import { avatarColor } from '../../utils';
 
 const containerStyles = (variant: boolean) =>
   css([
@@ -37,8 +37,6 @@ const containerStyles = (variant: boolean) =>
       },
     },
   ]);
-
-const baseColors = [purple300];
 
 interface InitialBackgroundStylesProps {
   color: OpaqueColor;
@@ -72,27 +70,23 @@ const initialTextStyles = css({
   fontSize: '1.2em',
 });
 
-interface AvatarProps {
+type AvatarProps = {
   readonly name: string;
   readonly email?: string;
   readonly roundedSquare?: boolean;
   readonly hoverSelector?: string;
   readonly greyedOut?: boolean;
-  readonly backgroundColor?: OpaqueColor;
+  readonly cursorColor?: OpaqueColor;
   readonly variant?: boolean;
   readonly title?: string;
   readonly onClick?: () => void;
-}
-
-const DEFAULT_LETTER = '?';
-
-const getAvatarColor = (name = '?') => {
-  const hashString = name
-    .split('')
-    .map((c: string) => c.charCodeAt(0))
-    .reduce((a: number, b: number) => a + b, 0);
-  return baseColors[hashString % baseColors.length];
+  readonly useSecondLetter?: boolean;
+  readonly gravatarBackdrop?:
+    | ComponentProps<typeof Gravatar>['default']
+    | 'robohash';
 };
+
+const DEFAULT_WORD = 'Abacus';
 
 export const Avatar = ({
   name,
@@ -100,14 +94,20 @@ export const Avatar = ({
   roundedSquare = false,
   hoverSelector,
   greyedOut = false,
-  backgroundColor,
+  cursorColor,
   variant = false,
   onClick,
   title,
+  useSecondLetter = true,
+  gravatarBackdrop = 'blank',
 }: AvatarProps): ReturnType<FC> => {
-  const firstLetter = name?.[0]?.toUpperCase() || DEFAULT_LETTER;
-  const secondLetter = name?.[1]?.toLocaleLowerCase() || '';
-  const avatarColor = backgroundColor ?? getAvatarColor(name);
+  const selectedWord =
+    name ||
+    (email !== 'thisemaildoesnthaveagravatar@n1n.co' && email) ||
+    DEFAULT_WORD;
+  const firstLetter = selectedWord?.[0]?.toUpperCase();
+  const secondLetter = selectedWord?.[1]?.toLocaleLowerCase() || '';
+  const color = avatarColor(name);
 
   return (
     <div
@@ -118,10 +118,15 @@ export const Avatar = ({
     >
       <div css={{ display: 'flex', height: '100%', width: '100%' }}>
         <div
+          data-testid={'avatar-img'}
           css={[
             { width: '100%', borderRadius: roundedSquare ? '8px' : '50%' },
             variant && {
               border: `1px solid ${cssVar('borderColor')}`,
+            },
+            cursorColor && {
+              borderRadius: '50%',
+              boxShadow: `0 0 0 2px ${cursorColor.hex}`,
             },
           ]}
         >
@@ -137,7 +142,7 @@ export const Avatar = ({
               width="100"
               height="100"
               css={initialBackgroundStyles({
-                color: avatarColor,
+                color,
                 greyedOut,
                 variant,
                 hoverSelector,
@@ -154,8 +159,11 @@ export const Avatar = ({
                   : { fill: cssVar('iconColorDark') },
               ])}
             >
-              {firstLetter}
-              {secondLetter}
+              {gravatarBackdrop === 'blank' && firstLetter}
+              {gravatarBackdrop === 'blank' &&
+                useSecondLetter &&
+                secondLetter !== '@' &&
+                secondLetter}
             </text>
           </svg>
         </div>
@@ -164,7 +172,7 @@ export const Avatar = ({
         <Gravatar
           md5={md5(email, { encoding: 'binary' })}
           style={{ borderRadius: roundedSquare ? '8px' : '50%', zIndex: 2 }}
-          default={'blank'}
+          default={gravatarBackdrop as any} // bug in type definitions, robohash is allowed see https://en.gravatar.com/site/implement/images/#default-image
         />
       </div>
     </div>

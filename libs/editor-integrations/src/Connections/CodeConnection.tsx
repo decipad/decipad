@@ -1,15 +1,16 @@
+import { safeNumberForPrecision } from '@decipad/computer';
 import { importFromUnknownJson, tableFlip } from '@decipad/import';
+import DeciNumber from '@decipad/number';
 import {
   ExecutionContext,
   TExecution,
   useCodeConnectionStore,
   useComputer,
   useConnectionStore,
+  useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
 import type { ErrorMessageType, WorkerMessageType } from '@decipad_org/safejs';
 import { FC, useCallback, useContext, useEffect, useState } from 'react';
-import { useWorker } from '../hooks';
-import { ConnectionProps } from './types';
 import {
   Button,
   CodeEditor,
@@ -17,15 +18,16 @@ import {
   Spinner,
   TextareaField,
   cssVar,
-  grey200,
   setCssVar,
-  teal600,
 } from '@decipad/ui';
+import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
+import { css } from '@emotion/react';
 import {
   RemoteData,
   useRdFetch,
 } from 'libs/editor-components/src/AIPanel/hooks';
-import { css } from '@emotion/react';
+import { useWorker } from '../hooks';
+import { ConnectionProps } from './types';
 
 const fieldsetStyles = css({
   display: 'grid',
@@ -35,11 +37,11 @@ const fieldsetStyles = css({
 });
 
 const fetchButtonStyles = css({
-  backgroundColor: teal600.rgb,
+  backgroundColor: cssVar('aiSendButtonStrokeColor'),
   whiteSpace: 'nowrap',
   gridGap: 8,
   '&:disabled': {
-    backgroundColor: grey200.rgb,
+    backgroundColor: cssVar('aiInsertButtonBgColor'),
     ...setCssVar('normalTextColor', cssVar('buttonPrimaryDisabledText')),
   },
 });
@@ -62,6 +64,7 @@ type AiPanelProps = {
   setPrompt: (s: string) => void;
   onSubmit: () => void;
   generationRD: RemoteData<any>;
+  maxQueryExecution: boolean;
 };
 
 const AiPanel = ({
@@ -73,6 +76,7 @@ const AiPanel = ({
   setPrompt,
   onSubmit,
   generationRD,
+  maxQueryExecution,
 }: AiPanelProps) => {
   const [res, setRes] = useState<RemoteData<string>>({
     status: 'not asked',
@@ -82,8 +86,8 @@ const AiPanel = ({
     setRes({ status: 'loading' });
 
     fetch(url)
-      .then(async (res) => {
-        let result = await res.text();
+      .then(async (r) => {
+        const result = await r.text();
         setRes({ status: 'success', result });
       })
       .catch(() => {
@@ -93,7 +97,7 @@ const AiPanel = ({
             'Failed to fetch example response. Either retry or enter data manually below.',
         });
       });
-  }, [url, setExampleRes, setRes]);
+  }, [url, setRes]);
 
   useEffect(() => {
     if (res.status === 'success') {
@@ -101,14 +105,20 @@ const AiPanel = ({
       // Attempt to format JSON if possible
       try {
         result = JSON.stringify(JSON.parse(result), null, 2);
-      } catch (e) {}
+      } catch (e) {
+        // do nothing
+      }
       setExampleRes(result);
     }
-  }, [res]);
+  }, [res, setExampleRes]);
 
   const loading = res.status === 'loading' || generationRD.status === 'loading';
   const createCodeButton = (
-    <Button type="primary" styles={fetchButtonStyles} disabled={loading}>
+    <Button
+      type="primary"
+      styles={fetchButtonStyles}
+      disabled={loading || maxQueryExecution}
+    >
       {generationRD.status === 'loading' ? (
         <>
           <Spinner />
@@ -133,11 +143,11 @@ const AiPanel = ({
           label="API Endpoint URL"
           autoFocus
           type="url"
-          small
+          size="small"
           error={res.status === 'error' ? res.error : undefined}
           submitButton={
             <Button
-              disabled={!url || loading}
+              disabled={!url || loading || maxQueryExecution}
               type="primary"
               styles={fetchButtonStyles}
             >
@@ -165,7 +175,7 @@ const AiPanel = ({
       >
         <InputField
           label="Instructions"
-          small
+          size="small"
           type="text"
           value={prompt}
           onChange={setPrompt}
@@ -190,6 +200,17 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
   );
   const { setResultPreview } = props;
   const computer = useComputer();
+  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const { quotaLimit, queryCount, id } = workspaceInfo;
+  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
+  const [maxQueryExecution, setMaxQueryExecution] = useState(
+    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
+  );
+  const updateQueryExecutionCount = useCallback(async () => {
+    return updateQueryExecCount({
+      id: id || '',
+    });
+  }, [id, updateQueryExecCount]);
 
   useEffect(() => {
     if (stage === 'connect') {
@@ -213,11 +234,18 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
 
           switch (r.result.type.kind) {
             case 'string':
-            case 'number':
             case 'boolean': {
               const varName = computer.getSymbolDefinedInBlock(r.id);
               if (!varName) return undefined;
               return [varName, r.result.value?.valueOf()] as const;
+            }
+            case 'number': {
+              const varName = computer.getSymbolDefinedInBlock(r.id);
+              if (!varName) return undefined;
+              const resVal = r.result.value as DeciNumber;
+              if (!resVal) return undefined;
+              const [, valOf] = safeNumberForPrecision(resVal);
+              return [varName, valOf] as const;
             }
           }
           return undefined;
@@ -335,10 +363,34 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       }
       case 'success': {
         toggleShowAi(false);
-        setCode(rd.result?.completion?.replace(/\n  /g, '\n'));
+        setCode(rd.result?.completion?.replace(/\n {2}/g, '\n'));
       }
     }
-  }, [rd]);
+  }, [rd, setCode, toggleShowAi]);
+
+  const onSubmitAi = async () => {
+    const result = await updateQueryExecutionCount();
+    const newExecutedQueryData = result.data?.incrementQueryCount;
+    const errors = result.error?.graphQLErrors;
+    const limitExceededError = errors?.find(
+      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+    );
+
+    if (newExecutedQueryData) {
+      fetchRd({
+        url,
+        exampleRes,
+        prompt,
+      });
+      setCurrentWorkspaceInfo({
+        ...workspaceInfo,
+        queryCount: newExecutedQueryData.queryCount,
+        quotaLimit: newExecutedQueryData.quotaLimit,
+      });
+    } else if (limitExceededError) {
+      setMaxQueryExecution(true);
+    }
+  };
 
   return (
     <>
@@ -350,19 +402,15 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
           setExampleRes={setExampleRes}
           prompt={prompt}
           setPrompt={setPrompt}
-          onSubmit={() => {
-            fetchRd({
-              url,
-              exampleRes,
-              prompt,
-            });
-          }}
+          onSubmit={onSubmitAi}
           generationRD={rd}
+          maxQueryExecution={maxQueryExecution}
         />
       ) : (
         <CodeEditor
           code={code}
           setCode={(sourcecode) => setCode(sourcecode)}
+          lang="javascript"
           log={log}
           setLog={setLog}
         />

@@ -4,18 +4,17 @@ import { isFlagEnabled } from '@decipad/feature-flags';
 import { useIsEditorReadOnly } from '@decipad/react-contexts';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { Children, FC, ReactNode, useCallback } from 'react';
-import { Invisible, Spinner } from '../../atoms';
-import { Bolt, CircularArrow } from '../../icons';
+import { Children, FC, ReactNode } from 'react';
+import { Invisible, SegmentButtons, Spinner } from '../../atoms';
+import { Move, Transpose } from '../../icons';
 import { VariableNameSelector } from '../../molecules';
-import { cssVar, p14Regular, smallScreenQuery } from '../../primitives';
-import { editorLayout } from '../../styles';
+import { p14Regular, smallScreenQuery } from '../../primitives';
+import { editorLayout, scrollbars } from '../../styles';
 import {
   AvailableSwatchColor,
   TableStyleContext,
   UserIconKey,
 } from '../../utils';
-import { useEventNoEffect } from '../../utils/useEventNoEffect';
 
 const dataViewWrapperStyles = css({
   display: 'flex',
@@ -23,29 +22,20 @@ const dataViewWrapperStyles = css({
 });
 
 const dataViewControlsStyles = css({
+  alignItems: 'center',
   display: 'flex',
-  flexFlow: 'row wrap',
+  justifyContent: 'space-between',
+  gap: '9px',
+  lineBreak: 'unset',
+});
+
+const buttonRowStyles = css({
+  display: 'flex',
+  flexDirection: 'row',
   gap: '4px',
 });
 
-const halfSlimBlockWidth = `${Math.round(editorLayout.slimBlockWidth / 2)}px`;
-const totalWidth = '100vw';
-const halfTotalWidth = '50vw';
-const wideToSlimBlockWidthDifference = `${
-  editorLayout.wideBlockWidth - editorLayout.slimBlockWidth
-}px`;
 const gutterWidth = '60px';
-const leftMargin = `calc(${halfTotalWidth} - ${halfSlimBlockWidth} - ${wideToSlimBlockWidthDifference})`;
-const restWidthBlock = `calc(${totalWidth} - ${leftMargin} - ${gutterWidth} - ${gutterWidth})`;
-
-const tableCaptionWrapperStyles = css({
-  maxWidth: restWidthBlock,
-  display: 'inline-block',
-  [smallScreenQuery]: {
-    maxWidth: `calc(100vw - ${gutterWidth})`,
-    minWidth: '0',
-  },
-});
 
 const dataViewTableStyles = css(p14Regular, {
   tableLayout: 'auto',
@@ -64,66 +54,23 @@ const dataViewAlternateRotationTableStyles = css({
   },
 });
 
-const dataViewTableWrapperStyles = css({
-  transform: `translateX(calc((((100vw - 580px) / 2)) * -1 ))`,
-  width: '100vw',
-  minWidth: editorLayout.slimBlockWidth,
-  overflowX: 'auto',
-  scrollbarWidth: 'none',
-  msOverflowStyle: 'none',
-  paddingBottom: '12px',
-  position: 'relative',
-  whiteSpace: 'nowrap',
-  display: 'flex',
-  '&:hover': {
-    scrollbarWidth: 'inherit',
-    msOverflowStyle: 'inherit',
-    '&::-webkit-scrollbar-thumb': {
-      backgroundColor: cssVar('highlightColor'),
+const dataViewTableWrapperStyles = css(
+  {
+    transform: `translateX(calc((((100vw - 580px) / 2)) * -1 ))`,
+    width: '100vw',
+    minWidth: editorLayout.slimBlockWidth,
+    paddingBottom: '12px',
+    position: 'relative',
+    whiteSpace: 'nowrap',
+    display: 'flex',
+    [smallScreenQuery]: {
+      maxWidth: `calc(100vw - ${gutterWidth})`,
+      minWidth: '0',
+      transform: `translateX(0)`,
     },
   },
-  '&::-webkit-scrollbar': {
-    width: '100px',
-    height: '8px',
-  },
-
-  '&::-webkit-scrollbar-thumb': {
-    width: '3px',
-    height: '3px',
-    backgroundColor: 'transparent',
-    borderRadius: '8px',
-  },
-
-  '&::-webkit-scrollbar-track': {
-    backgroundColor: 'transparent',
-    height: '3px',
-  },
-
-  '&::-webkit-scrollbar-button': {
-    width: `calc((100vw - 580px)/4)`,
-  },
-
-  '&::-ms-scrollbar-thumb': {
-    width: '3px',
-    height: '3px',
-    backgroundColor: cssVar('highlightColor'),
-    borderRadius: '8px',
-  },
-
-  '&::-ms-scrollbar-track': {
-    backgroundColor: 'transparent',
-    height: '3px',
-  },
-
-  '&::-ms-scrollbar-button': {
-    width: `calc((100vw - 580px)/4)`,
-  },
-  [smallScreenQuery]: {
-    maxWidth: `calc(100vw - ${gutterWidth})`,
-    minWidth: '0',
-    transform: `translateX(0)`,
-  },
-});
+  scrollbars.deciInsideNotebookOverflowXStyles
+);
 
 const scrollRightOffset = `(((100vw - 1055px) / 2) + 200px)`;
 
@@ -142,23 +89,6 @@ const dataViewTableOverflowStyles = css({
   display: 'inline-block',
   height: '20px',
   minWidth: `calc((100vw - 700px) / 2)`,
-});
-
-const iconWrapperStyles = css({
-  display: 'inline-flex',
-  //
-  // strange safari bug makes errors not show
-  // if this is replaced with simply height and width
-  //
-  '> svg': {
-    height: '16px',
-    width: '16px',
-  },
-});
-
-const selectedIconWrapperStyles = css({
-  border: `solid 1px ${cssVar('strongerHighlightColor')}`,
-  borderRadius: '8px',
 });
 
 interface DataViewProps {
@@ -195,17 +125,6 @@ export const DataView: FC<DataViewProps> = ({
   const [caption, thead, addNewColumnComponent] = Children.toArray(children);
   const readOnly = useIsEditorReadOnly();
 
-  const onRotatedChange = useEventNoEffect(
-    useCallback(() => onRotated(!rotate), [onRotated, rotate])
-  );
-
-  const onAlternateRotationChange = useEventNoEffect(
-    useCallback(
-      () => onChangeAlternateRotation(!alternateRotation),
-      [alternateRotation, onChangeAlternateRotation]
-    )
-  );
-
   return (
     <TableStyleContext.Provider
       value={{
@@ -216,38 +135,46 @@ export const DataView: FC<DataViewProps> = ({
         hideAddDataViewButton: true,
       }}
     >
-      <div css={dataViewWrapperStyles} aria-roledescription="data view">
-        <div css={dataViewControlsStyles}>
-          <div css={tableCaptionWrapperStyles}>{caption}</div>
+      <div
+        className={'block-table'}
+        css={dataViewWrapperStyles}
+        aria-roledescription="data view"
+      >
+        <div
+          css={[dataViewControlsStyles, !readOnly && { marginBottom: '8px' }]}
+        >
+          <div css={css({ display: 'none' })}>{caption}</div>
           {!readOnly && (
             <VariableNameSelector
-              label="Source"
+              label=""
               variableNames={availableVariableNames}
               selectedVariableName={variableName}
               onChangeVariableName={onChangeVariableName}
             />
           )}
-          {isFlagEnabled('ROTATED_DATA_VIEW') && (
-            <button
-              css={rotate && selectedIconWrapperStyles}
-              onClick={onRotatedChange}
-              title="Rotate data view"
-            >
-              <span css={iconWrapperStyles}>
-                <CircularArrow />
-              </span>
-            </button>
-          )}
-          {isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
-            <button
-              onClick={onAlternateRotationChange}
-              title="Zig-zag"
-              css={alternateRotation && selectedIconWrapperStyles}
-            >
-              <span css={iconWrapperStyles}>
-                <Bolt />
-              </span>
-            </button>
+          {!readOnly && (
+            <div css={buttonRowStyles}>
+              {isFlagEnabled('ROTATED_DATA_VIEW') &&
+                isFlagEnabled('ALTERNATE_ROTATION_DATA_VIEW') && (
+                  <SegmentButtons
+                    buttons={[
+                      {
+                        children: <Transpose />,
+                        tooltip: `Flip`,
+                        onClick: () => onRotated(!rotate),
+                        testId: 'formula',
+                      },
+                      {
+                        children: <Move />,
+                        tooltip: `Drilldown`,
+                        onClick: () =>
+                          onChangeAlternateRotation(!alternateRotation),
+                        testId: 'table',
+                      },
+                    ]}
+                  />
+                )}
+            </div>
           )}
         </div>
         <div css={dataViewTableWrapperStyles} contentEditable={false}>

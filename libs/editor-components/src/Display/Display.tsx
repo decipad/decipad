@@ -20,14 +20,14 @@ import {
 } from '@decipad/react-contexts';
 import {
   DisplayWidget,
+  VariableEditor,
   DropdownMenu,
   SelectItems,
   UserIconKey,
-  VariableEditor,
 } from '@decipad/ui';
+import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { noop } from '@decipad/utils';
 import { Number } from 'libs/ui/src/icons';
-import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 
 const displayDebounceNamesDefinedMs = 500;
 
@@ -49,9 +49,19 @@ export const Display: PlateComponent = ({ attributes, element, children }) => {
   const editor = useTEditorRef();
   const path = useNodePath(element);
 
-  const saveIcon = usePathMutatorCallback(editor, path, 'icon');
-  const changeBlockId = usePathMutatorCallback(editor, path, 'blockId');
-  const changeVarName = usePathMutatorCallback(editor, path, 'varName');
+  const saveIcon = usePathMutatorCallback(editor, path, 'icon', 'Display');
+  const changeBlockId = usePathMutatorCallback(
+    editor,
+    path,
+    'blockId',
+    'Display'
+  );
+  const changeVarName = usePathMutatorCallback(
+    editor,
+    path,
+    'varName',
+    'Display'
+  );
 
   const res = useResult(element.blockId);
   const computer = useComputer();

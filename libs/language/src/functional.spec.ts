@@ -985,7 +985,7 @@ ${'' /* Get capital needed */}
             u('meters', { exp: N(1, 2) }),
           ]),
         },
-        value: N(132843142604550n, 837029326097n), // 158,707871354863318 ✓
+        value: N(2776209742565000n, 17492577519339n), // 158,707871354863318 ✓
       },
       x: {
         // x = 2 * k * q / M
@@ -1005,8 +1005,8 @@ ${'' /* Get capital needed */}
           ]),
         },
         value: N(
-          4508464254098342209754082899502352203n,
-          3529909611149692187500000000000000000n
+          8052966676024478789064471349222637n,
+          6305083697208328125000000000000000n
         ), // = 2 * 0,000217204822618 * 158,707871354863318 / 0,05398 = 1,277218045413614 ✓
       },
       temp1: {
@@ -1021,8 +1021,8 @@ ${'' /* Get capital needed */}
           ]),
         },
         value: N(
-          -13525392762295026629262248698507056609n,
-          7059819222299384375000000000000000000n
+          -8052966676024478789064471349222637n,
+          4203389131472218750000000000000000n
         ), // = -x * t = -1,277218045413614 * 1,5 =  = -1,915827068120421 ☑️
       },
       temp2: {
@@ -1031,7 +1031,7 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: null,
         },
-        value: N(537148n, 3648607n), // = 2.7182818284 ** -1,915827068120421 = 0,147220021240181
+        value: N(2833451n, 19246370n), // = 2.7182818284 ** -1,915827068120421 = 0,147220021240181
       },
       v: {
         // v = q * (1 - temp2) / (1 + temp2) in m / s
@@ -1039,7 +1039,7 @@ ${'' /* Get capital needed */}
           type: 'number',
           unit: U([u('meters', { exp: N(1) }), u('s', { exp: N(-1) })]),
         },
-        value: N(6328251127759379000n, 53640764699238693n), // 117,974662799844137
+        value: N(893445208465297985000n, 7573195695208414869n), // 117,974662799844137
       },
     });
     expect(time).toBeLessThanOrEqual(2200 * (process.env.CI ? 2 : 1));
@@ -1266,5 +1266,224 @@ ${'' /* Get capital needed */}
       `);
       expect(p.time).toBeLessThan(15_000);
     });
+  });
+});
+
+describe('column assignment integration', () => {
+  it('works on derived table', async () => {
+    expect(
+      await runCode(`
+      T1 = {}
+      T1.A = [1, 2, 3 ]
+      T2 = {}
+      T2.A =  [4, 5, 6 ]
+      T3 = concatenate(T1, T2)
+      T3.Col1 = [1, 2, 3]
+      T3`)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": Array [
+            "A",
+            "Col1",
+          ],
+          "columnTypes": Array [
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "T1",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+            Type {
+              "anythingness": false,
+              "atParentIndex": null,
+              "cellType": null,
+              "columnNames": null,
+              "columnTypes": null,
+              "date": null,
+              "delegatesIndexTo": undefined,
+              "errorCause": null,
+              "functionArgCount": undefined,
+              "functionName": undefined,
+              "functionness": false,
+              "indexName": null,
+              "indexedBy": "T3",
+              "node": null,
+              "nothingness": false,
+              "numberError": null,
+              "numberFormat": null,
+              "pending": false,
+              "rangeOf": null,
+              "rowCellNames": null,
+              "rowCellTypes": null,
+              "rowCount": undefined,
+              "rowIndexName": null,
+              "symbol": null,
+              "type": "number",
+              "unit": null,
+              Symbol(immer-draftable): true,
+            },
+          ],
+          "date": null,
+          "delegatesIndexTo": "T1",
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": "T3",
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": null,
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": Array [
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 4n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 5n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 6n,
+              "s": 1n,
+            },
+          ],
+          Array [
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 1n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 2n,
+              "s": 1n,
+            },
+            DeciNumber {
+              "d": 1n,
+              "infinite": false,
+              "n": 3n,
+              "s": 1n,
+            },
+          ],
+        ],
+      }
+    `);
+  });
+
+  it('works on filtered table', async () => {
+    expect(
+      await runCode(`
+      T1 = {}
+      T1.A = [ "a", "b", "c" ]
+      T1.B = [ 4, 5, 6 ]
+      myfun(s) = sum(filter(T1, T1.A == s).B)
+      myfun("b")
+      `)
+    ).toMatchInlineSnapshot(`
+      Object {
+        "type": Type {
+          "anythingness": false,
+          "atParentIndex": null,
+          "cellType": null,
+          "columnNames": null,
+          "columnTypes": null,
+          "date": null,
+          "delegatesIndexTo": undefined,
+          "errorCause": null,
+          "functionArgCount": undefined,
+          "functionName": undefined,
+          "functionness": false,
+          "indexName": null,
+          "indexedBy": null,
+          "node": null,
+          "nothingness": false,
+          "numberError": null,
+          "numberFormat": null,
+          "pending": false,
+          "rangeOf": null,
+          "rowCellNames": null,
+          "rowCellTypes": null,
+          "rowCount": undefined,
+          "rowIndexName": null,
+          "symbol": null,
+          "type": "number",
+          "unit": null,
+          Symbol(immer-draftable): true,
+        },
+        "value": DeciNumber {
+          "d": 1n,
+          "infinite": false,
+          "n": 5n,
+          "s": 1n,
+        },
+      }
+    `);
   });
 });

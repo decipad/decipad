@@ -10,9 +10,14 @@ import {
 const executeCode = (page: Page, sourcecode: string, x: number) =>
   test.step(`Executing ${x}`, async () => {
     await page.getByTestId('paragraph-content').last().fill('/i');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-open-integration').click();
+    await page
+      .locator('article')
+      .getByTestId('menu-item-open-integration')
+      .waitFor();
+    await page
+      .locator('article')
+      .getByTestId('menu-item-open-integration')
+      .click();
     await page.getByTestId('select-integration:Code').click();
 
     // First line of the CodeMirror
@@ -43,14 +48,28 @@ const executeCode = (page: Page, sourcecode: string, x: number) =>
     await page.waitForTimeout(Timeouts.liveBlockDelay);
 
     // Making a formula to test them
-    await page.getByTestId('paragraph-content').last().fill('/');
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.menuOpenDelay);
-    await page.getByTestId('menu-item-calculation-block').click();
+    await page
+      .locator('article')
+      .getByTestId('paragraph-content')
+      .last()
+      .fill('/');
+    await page
+      .locator('article')
+      .getByTestId('menu-item-calculation-block')
+      .waitFor();
+    await page
+      .locator('article')
+      .getByTestId('menu-item-calculation-block')
+      .click();
     await page
       .getByTestId('code-line')
       .last()
       .fill(String.fromCharCode(x + 65));
+    await page
+      .getByTestId('auto-complete-variable-drawer')
+      .getByText(String.fromCharCode(x + 65), { exact: true })
+      .last()
+      .click();
     await expect(page.getByTitle('Error')).toBeHidden();
   });
 
@@ -61,7 +80,7 @@ test.describe('Make sure our js code templates work', () => {
   let context: BrowserContext;
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
-    context = await page.context();
+    context = page.context();
 
     await setUp(
       { page, context },
@@ -95,6 +114,8 @@ test.describe('Make sure our js code templates work', () => {
       allSources[allSources.length - 1],
       allSources.length - 1
     );
-    await expect(page.getByTestId('code-line-warning').first()).toBeVisible();
+    await expect(
+      page.locator('span').filter({ hasText: 'Warning' }).nth(2)
+    ).toBeVisible();
   });
 });

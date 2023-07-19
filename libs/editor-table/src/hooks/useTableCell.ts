@@ -19,17 +19,12 @@ import {
   isCollapsed,
 } from '@udecode/plate';
 import { useCallback, useMemo } from 'react';
-import { ConnectDropTarget } from 'react-dnd';
 import { useSelected } from 'slate-react';
-import {
-  useCellType,
-  useDropColumn,
-  useIsCellSelected,
-  useIsColumnSelected,
-} from '.';
+import { useCellType, useIsCellSelected, useIsColumnSelected } from '.';
 import { useTableStore } from '../contexts/tableStore';
 import { DropdownOption } from '../types';
 import { useDropdownConsumer } from './useDropdownConsumer';
+import { useTableCellWidth } from './useTableCellWidth';
 
 interface UseTableCellResult {
   cellType: CellValueType | undefined;
@@ -39,7 +34,6 @@ interface UseTableCellResult {
   editable: boolean;
   disabled: boolean;
   selectedCells: TElement[] | null;
-  dropTarget: ConnectDropTarget;
   formulaResult: Result.Result | undefined;
   unit: string | undefined;
   parseErrorMessage: string | undefined;
@@ -48,6 +42,7 @@ interface UseTableCellResult {
   dropdownResult: Result.Result | undefined;
   dropdownOptions: DropdownOption[];
   nodeText: string;
+  width?: number;
 }
 
 const debounceParseErrorMs = 500;
@@ -60,9 +55,11 @@ export const useTableCell = (
   const focused = useSelected();
   const collapsed = isCollapsed(useSelection());
   const selectedCells = useTableStore().get.selectedCells();
-  const [, dropTarget] = useDropColumn(editor, element!);
 
+  // FIXME: Causes re-render on unrelated computer update
   const formulaResult = useTableColumnFormulaResultForCell(element);
+
+  const width = useTableCellWidth(element);
 
   // series
   const cellType = useCellType(element);
@@ -140,7 +137,6 @@ export const useTableCell = (
       editable,
       disabled,
       selectedCells,
-      dropTarget,
       formulaResult,
       unit,
       parseErrorMessage,
@@ -149,12 +145,12 @@ export const useTableCell = (
       dropdownResult,
       dropdownOptions,
       nodeText,
+      width,
     }),
     [
       cellType,
       collapsed,
       disabled,
-      dropTarget,
       dropdownOptions,
       dropdownResult,
       editable,
@@ -167,6 +163,7 @@ export const useTableCell = (
       showParseError,
       unit,
       nodeText,
+      width,
     ]
   );
 };

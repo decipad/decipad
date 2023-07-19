@@ -1,5 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { css } from '@emotion/react';
+import { SerializedStyles, css } from '@emotion/react';
 import { DropLine } from './DropLine';
 
 const dropStyles = css({
@@ -8,26 +8,21 @@ const dropStyles = css({
   height: 'calc(100% + 1px)',
 });
 
-const leftDropStyles = css({
-  left: -1,
-});
-
-const rightDropStyles = css({
-  right: 0,
-});
-
 export const ColumnDropLine = ({
   dropDirection,
+  rightStyles = css({ right: 0 }),
+  leftStyles = css({ left: -1 }),
 }: {
   dropDirection: 'left' | 'right';
+  leftStyles?: SerializedStyles;
+  rightStyles?: SerializedStyles;
 }) => {
   return (
     <div
       css={[
         dropStyles,
-
-        dropDirection === 'left' && leftDropStyles,
-        dropDirection === 'right' && rightDropStyles,
+        dropDirection === 'left' && leftStyles,
+        dropDirection === 'right' && rightStyles,
       ]}
       contentEditable={false}
     >

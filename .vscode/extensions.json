@@ -20,6 +20,8 @@
     "pkief.material-icon-theme",
     "nrwl.angular-console",
     "esbenp.prettier-vscode",
-    "kamikillerto.vscode-colorize"
+    "kamikillerto.vscode-colorize",
+    "figma.figma-vscode-extension",
+    "stateful.runme"
   ]
 }

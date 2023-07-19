@@ -44,6 +44,8 @@ export interface CssVariables {
   readonly aiSendButtonDisabledStrokeColor: Property.Color;
   readonly aiSendButtonStrokeColor: Property.Color;
   readonly aiSendButtonBgColor: Property.Color;
+  readonly aiFetchButtonBgColor: Property.Color;
+  readonly aiFetchButtonDisabledBgColor: Property.Color;
   readonly aiInsertButtonColor: Property.Color;
   readonly aiInsertButtonBgColor: Property.Color;
 
@@ -55,6 +57,7 @@ export interface CssVariables {
 
   readonly errorBlockColor: Property.Color;
   readonly errorBlockWarning: Property.Color;
+  readonly errorBlockInfo: Property.Color;
   readonly errorBlockAnnotationWarning: Property.Color;
   readonly errorBlockError: Property.Color;
 
@@ -66,6 +69,7 @@ export interface CssVariables {
   //
   // Drag&Drop: Dropline
   //
+  readonly droplineBgColor: Property.Color;
   readonly droplineColor: Property.Color;
   readonly droplineGreyColor: Property.Color;
 
@@ -142,6 +146,8 @@ export interface CssVariables {
   readonly buttonDangerLight: Property.Color;
   readonly buttonDangerHeavy: Property.Color;
 
+  readonly scrollbarColor: Property.Color;
+
   //
   // Numbers & Bubbles
   //
@@ -212,6 +218,7 @@ export interface CssVariables {
 
   readonly linkNormalColor: Property.Color;
   readonly linkNormalHoverColor: Property.Color;
+  readonly linkLighterColor: Property.Color;
   readonly linkDangerColor: Property.Color;
   readonly linkDangerHoverColor: Property.Color;
 
@@ -384,4 +391,6 @@ export interface CssVariables {
   readonly chartThemeMonochromeOrange9: Property.Color;
   readonly chartThemeMonochromeOrange10: Property.Color;
   readonly chartThemeMonochromeOrange11: Property.Color;
+
+  readonly editorWidth: string;
 }

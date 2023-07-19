@@ -30,7 +30,7 @@ export const CodeIntegration = function CodeIntegration({
   blockOptions,
   id,
   varName,
-}: CodeIntegrationProps) {
+}: CodeIntegrationProps): null {
   const computer = useComputer();
   const observable = useIntegrationContext();
 
@@ -76,6 +76,7 @@ export const CodeIntegration = function CodeIntegration({
           store.setConnectionType('codeconnection');
           store.setStage('connect');
           store.setExistingIntegration(id);
+          store.setResultPreview(undefined);
 
           store.setAllTypeMapping(typeMappings);
           codeStore.setCode(blockOptions.code);

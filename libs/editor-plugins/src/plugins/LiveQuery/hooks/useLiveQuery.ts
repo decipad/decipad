@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { getNodeString } from '@udecode/plate';
 import { Result } from '@decipad/computer';
-import { LiveQueryElement } from '@decipad/editor-types';
+import { LiveQueryElement, MAX_IMPORT_CELL_COUNT } from '@decipad/editor-types';
 import { useComputer } from '@decipad/react-contexts';
 import { importFromUnknown } from '@decipad/import';
 import { fetch } from '@decipad/fetch';
@@ -23,8 +23,6 @@ export type RemoteData = {
 export type UseLiveQueryResult = {
   runQuery: () => void;
 } & RemoteData;
-
-const MAX_LIVE_QUERY_RESULT_CELL_COUNT = 50_000; // fow now
 
 export const useLiveQuery = ({
   element,
@@ -50,7 +48,7 @@ export const useLiveQuery = ({
         .then(async (fetchResult) => {
           if (fetchResult.ok) {
             return importFromUnknown(computer, fetchResult, {
-              maxCellCount: MAX_LIVE_QUERY_RESULT_CELL_COUNT,
+              maxCellCount: MAX_IMPORT_CELL_COUNT,
             });
           }
           const error =

@@ -45,7 +45,6 @@ jobs:
       - name: Deploy
         env:
           DEPLOY_NAME: 'alpha'
-          DEBUG: '@decipad/*'
           NODE_ENV: 'production'
           DECI_ZONE_ID: '${{secrets.DECI_ZONE_ID}}'
           DECI_CERTIFICATE_ARN: '${{secrets.DECI_ALPHA_CERTIFICATE_ARN}}'
@@ -80,8 +79,11 @@ jobs:
           REACT_APP_INTERCOM_APP_ID: '${{secrets.ALPHA_INTERCOM_APP_ID}}'
           INTERCOM_SECRET_ID: '${{secrets.ALPHA_INTERCOM_SECRET_ID}}'
           STRIPE_API_KEY: '${{secrets.ALPHA_STRIPE_API_KEY}}'
+          STRIPE_SECRET_KEY: '${{secrets.ALPHA_STRIPE_SECRET_KEY}}'
           STRIPE_WEBHOOK_SECRET: '${{secrets.ALPHA_STRIPE_WEBHOOK_SECRET}}'
-          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=16384'
+          REACT_APP_STRIPE_PAYMENT_LINK: '${{secrets.ALPHA_STRIPE_PAYMENT_LINK}}'
+          REACT_APP_STRIPE_CUSTOMER_PORTAL_LINK: '${{secrets.ALPHA_STRIPE_CUSTOMER_PORTAL_LINK}}'
+          NODE_OPTIONS: '--enable-source-maps --max_old_space_size=32768'
           GIT_COMMIT_HASH: '${{github.sha}}'
 
         run: |
@@ -90,7 +92,7 @@ jobs:
 
           cd apps/backend
           export PATH=./node_modules/.bin:$PATH
-          arc env staging NODE_OPTIONS --enable-source-maps --max_old_space_size=16384
+          arc env staging NODE_OPTIONS --enable-source-maps --max_old_space_size=32768
           cd ../..
 
           yarn deploy:prod

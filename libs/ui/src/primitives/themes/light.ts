@@ -6,6 +6,7 @@ import {
   blue50,
   blue500,
   blue600,
+  blue700,
   brand100,
   brand200,
   brand300,
@@ -21,7 +22,6 @@ import {
   grey500,
   grey600,
   grey700,
-  malibu700,
   offBlack,
   offWhite,
   orange100,
@@ -125,11 +125,14 @@ export const theme: CssVariables = {
   weakSlashIconColor: blue200.hex,
   strongSlashIconColor: blue500.hex,
 
+  // scrollbar color
+  scrollbarColor: grey300.hex,
+
   // slash command default colors
   // overriden with setCssVar
-  slashColorLight: grey100.hex,
-  slashColorNormal: grey200.hex,
-  slashColorHeavy: grey500.hex,
+  slashColorLight: grey200.hex,
+  slashColorNormal: grey500.hex,
+  slashColorHeavy: grey600.hex,
 
   slashColorOceanLight: blue100.hex,
   slashColorOceanNormal: blue200.hex,
@@ -174,12 +177,9 @@ export const theme: CssVariables = {
   buttonHoverBackground: grey200.hex,
   buttonHoverBackgroundHover: grey300.hex,
 
-  // dropline
-  droplineColor: blue300.hex,
-  droplineGreyColor: grey300.hex,
-
   errorBlockColor: orange700.hex,
   errorBlockWarning: orange50.hex,
+  errorBlockInfo: grey100.hex,
   errorBlockAnnotationWarning: yellow100.hex,
   errorBlockError: red50.hex,
 
@@ -189,8 +189,9 @@ export const theme: CssVariables = {
 
   currentTextColor: grey600.hex,
 
-  linkNormalColor: malibu700.hex,
-  linkNormalHoverColor: malibu700.hex,
+  linkNormalColor: blue700.hex,
+  linkLighterColor: blue500.hex,
+  linkNormalHoverColor: blue700.hex,
   linkDangerColor: red500.hex,
   linkDangerHoverColor: red700.hex,
 
@@ -200,8 +201,8 @@ export const theme: CssVariables = {
   bubbleBackground: teal200.hex,
 
   // usage of variables Foo
-  variableHighlightColor: teal50.hex,
-  variableHighlightTextColor: teal500.hex,
+  variableHighlightColor: grey200.hex,
+  variableHighlightTextColor: grey600.hex,
 
   // columns of tables Table1.Dogs
   bubbleColumnSelectedColor: blue500.hex,
@@ -211,7 +212,7 @@ export const theme: CssVariables = {
 
   // formula definitions x = f + 1
   bubbleFormulaColor: teal200.hex,
-  bubbleFormulaTextColor: grey600.hex,
+  bubbleFormulaTextColor: teal800.hex,
 
   // formula definitions in tables
   bubbleTableFormulaColor: grey100.hex,
@@ -223,12 +224,17 @@ export const theme: CssVariables = {
 
   magicNumberTextColor: teal600.hex,
 
-  tableSelectionBackgroundColor: teal100.hex,
-  tableFocusColor: teal500.hex,
+  // dropline
+  droplineBgColor: blue100.hex,
+  droplineColor: blue300.hex,
+  droplineGreyColor: grey300.hex,
+
+  tableSelectionBackgroundColor: blue50.hex,
+  tableFocusColor: blue300.hex,
   tableFooterBackgroundColor: grey100.hex,
 
-  tableLiveMakeHeaderButton: purple200.hex,
-  tableLiveMakeHeaderButtonHover: purple300.hex,
+  tableLiveMakeHeaderButton: blue200.hex,
+  tableLiveMakeHeaderButtonHover: blue300.hex,
 
   liveDataWeakBackgroundColor: yellow300.hex,
   liveDataBackgroundColor: yellow400.hex,
@@ -250,6 +256,8 @@ export const theme: CssVariables = {
   aiBubbleBackgroundColor: teal50.hex,
   aiSendButtonStrokeColor: teal600.hex,
   aiSendButtonBgColor: teal100.hex,
+  aiFetchButtonBgColor: teal600.hex,
+  aiFetchButtonDisabledBgColor: grey100.hex,
   aiSendButtonDisabledStrokeColor: grey400.hex,
   aiInsertButtonColor: grey600.hex,
   aiInsertButtonBgColor: grey100.hex,
@@ -421,4 +429,6 @@ export const theme: CssVariables = {
   chartThemeMulticolorOrange9: grey400.hex,
   chartThemeMulticolorOrange10: orange600.hex,
   chartThemeMulticolorOrange11: red600.hex,
+
+  editorWidth: '100vw',
 };

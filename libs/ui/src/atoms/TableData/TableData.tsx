@@ -14,20 +14,17 @@ import {
   ReactNode,
   forwardRef,
 } from 'react';
-import { ConnectDropTarget } from 'react-dnd';
 import { useMergedRef } from '../../hooks';
 import { CellEditor, SyntaxErrorHighlight } from '../../molecules';
-import {
-  Opacity,
-  cssVar,
-  p12Medium,
-  purple100,
-  setCssVar,
-  transparency,
-} from '../../primitives';
+import { cssVar, p12Medium, setCssVar } from '../../primitives';
 import { table } from '../../styles';
-import { tdBaseStyles } from '../../styles/table';
+import {
+  innerTablesNoBottomBorderStyles,
+  innerTablesNoTopBorderStyles,
+  tdBaseStyles,
+} from '../../styles/table';
 import { tableRowCounter } from '../../utils';
+import { ColumnDropLine } from '../DropLine/ColumnDropLine';
 
 const lineNumberWidth = '22px';
 
@@ -72,12 +69,6 @@ const alignRightStyles = css({
   textAlign: 'right',
 });
 
-const liveResultOpacity: Opacity = 0.4;
-
-const liveResultStyles = css({
-  background: transparency(purple100, liveResultOpacity).rgba,
-});
-
 const selectedStyles = css({
   backgroundColor: cssVar('tableSelectionBackgroundColor'),
 });
@@ -96,6 +87,7 @@ const draggableStyles = css({
 
 const nonContentEditableStyles = css({
   whiteSpace: 'nowrap',
+  backgroundColor: 'transparent',
 });
 
 export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
@@ -116,13 +108,14 @@ export interface TableDataProps extends HTMLAttributes<HTMLDivElement> {
   value?: string;
   onChangeValue?: ComponentProps<typeof CellEditor>['onChangeValue'];
   unit?: string;
-  dropTarget?: ConnectDropTarget;
+  dropDirection?: 'left' | 'right';
   parseError?: string;
   firstChildren?: ReactNode;
   dropdownOptions?: Pick<
     ComponentProps<typeof CellEditor>,
     'dropdownOptions' | 'dropdownResult'
   >;
+  width?: number;
   element?: AnyElement;
 }
 
@@ -140,7 +133,6 @@ export const TableData = forwardRef(
       selected,
       focused,
       collapsed,
-      dropTarget,
       rowSpan,
       disabled = false,
       type,
@@ -151,7 +143,9 @@ export const TableData = forwardRef(
       children,
       parseError,
       firstChildren,
+      dropDirection,
       dropdownOptions,
+      width,
       element,
       ...props
     }: TableDataProps,
@@ -159,7 +153,7 @@ export const TableData = forwardRef(
   ): ReturnType<FC> => {
     const existingRef =
       attributes && 'ref' in attributes ? attributes.ref : undefined;
-    const tdRef = useMergedRef(existingRef, ref, dropTarget);
+    const tdRef = useMergedRef(existingRef, ref);
     const additionalProps = isEditable ? {} : { contentEditable: false };
 
     return (
@@ -177,9 +171,17 @@ export const TableData = forwardRef(
           selected && selectedStyles,
           focused && focusedStyles,
           alignRight && alignRightStyles,
-          isLiveResult && liveResultStyles,
           draggable && draggableStyles,
           !isEditable && nonContentEditableStyles,
+          {
+            table: {
+              height: '100%',
+              // fixme: there's an issue we can't set height to 100%
+              // because it's a table inside a td
+              ...innerTablesNoTopBorderStyles,
+              ...innerTablesNoBottomBorderStyles,
+            },
+          },
         ]}
         {...props}
       >
@@ -188,6 +190,7 @@ export const TableData = forwardRef(
         <CellEditor
           focused={focused}
           isEditable={isEditable}
+          width={width}
           type={type}
           value={value}
           unit={unit}
@@ -204,7 +207,13 @@ export const TableData = forwardRef(
             error={parseError}
             hideError={!parseError}
           >
+            {dropDirection === 'left' && (
+              <ColumnDropLine dropDirection={dropDirection} />
+            )}
             {children}
+            {dropDirection === 'right' && (
+              <ColumnDropLine dropDirection={dropDirection} />
+            )}
           </SyntaxErrorHighlight>
         </CellEditor>
       </Component>

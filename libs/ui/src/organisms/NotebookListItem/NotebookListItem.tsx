@@ -6,7 +6,6 @@ import { css } from '@emotion/react';
 import format from 'date-fns/format';
 import { FC, useEffect, useState } from 'react';
 import { XYCoord, useDrag, useDragLayer } from 'react-dnd';
-import { getEmptyImage } from 'react-dnd-html5-backend';
 import { ColorStatusCircle, MenuItem, TriggerMenuItem } from '../../atoms';
 import * as icons from '../../icons';
 import { FilterBubbles, MenuList, NotebookIcon } from '../../molecules';
@@ -16,7 +15,7 @@ import {
   p14Medium,
   setCssVar,
   shortAnimationDuration,
-  smallestDesktop,
+  tabletScreenQuery,
 } from '../../primitives';
 import { notebookList } from '../../styles';
 import { mainIconButtonStyles } from '../../styles/buttons';
@@ -28,6 +27,7 @@ import {
   DNDItemTypes,
   TColorStatus,
   UserIconKey,
+  getEmptyImage,
   swatchesThemed,
 } from '../../utils';
 import { Section } from '../WorkspaceNavigation/WorkspaceNavigation';
@@ -162,7 +162,7 @@ export const NotebookListItem = ({
   onUnarchive = noop,
   onChangeStatus = noop,
   icon = 'Rocket',
-  iconColor = 'Sulu',
+  iconColor = 'Catskill',
   page,
   otherWorkspaces,
 }: NotebookListItemProps): ReturnType<FC> => {
@@ -213,7 +213,7 @@ export const NotebookListItem = ({
             data-testid="list-notebook-title"
             css={[nameStyles, name || noNameNameStyles]}
           >
-            {name || 'My notebook title'}
+            {name || 'My notebook'}
           </strong>
           <div css={notebookListTagsStyles}>
             <span css={notebookListInlineTags}>
@@ -431,7 +431,7 @@ const notebookListTagsStyles = css({
   gridArea: 'tags',
   display: 'grid',
   paddingLeft: 36,
-  [`@media (max-width: ${smallestDesktop.landscape.width}px)`]: {
+  [tabletScreenQuery]: {
     display: 'none',
   },
 });

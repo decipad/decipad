@@ -1,8 +1,12 @@
-const acceptableFileTypes = ['text/csv', 'application/json', 'image/'];
-const validFileType = (type: string) =>
-  acceptableFileTypes.some((prefix) => type.startsWith(prefix));
+import {
+  FileType,
+  MAX_UPLOAD_FILE_SIZE,
+  SUPPORTED_FILE_TYPES,
+} from '@decipad/editor-types';
 
-const maxFileSizeBytes = 1_000_000;
+const acceptableFileTypes = ['text/csv', 'application/json', 'image/'];
+export const validFileType = (type: string) =>
+  acceptableFileTypes.some((prefix) => type.startsWith(prefix));
 
 export const validateItemAndGetFile = (item: DataTransferItem): File | true => {
   if (item.kind !== 'file') throw new Error(`Item kind is not a file`);
@@ -13,6 +17,14 @@ export const validateItemAndGetFile = (item: DataTransferItem): File | true => {
       throw new Error(`Cannot import file of type ${item.type}`);
     }
     return true;
+  }
+  const fileType = file.type.split('/')[0] as FileType;
+
+  let maxFileSizeBytes;
+  if (!SUPPORTED_FILE_TYPES.includes(fileType)) {
+    maxFileSizeBytes = MAX_UPLOAD_FILE_SIZE.data;
+  } else {
+    maxFileSizeBytes = MAX_UPLOAD_FILE_SIZE[fileType];
   }
 
   if (!validFileType(file.type)) {

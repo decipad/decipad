@@ -24,6 +24,7 @@ import { FC, PropsWithChildren, useCallback, useEffect, useState } from 'react';
 import { DropTargetMonitor, useDrop } from 'react-dnd';
 import { NativeTypes } from 'react-dnd-html5-backend';
 import { Path } from 'slate';
+import { isServerSideRendering } from '../../support/src/isServerSideRendering';
 import { DropZoneDetector } from './DropZoneDetector';
 import { defaultEditorAttachmentsContextValue } from './EditorAttachmentsContext';
 import { attachGenericFile } from './attachGeneric';
@@ -50,7 +51,6 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
   const toast = useToast();
   const computer = useComputer();
   const { editor } = useNotebookState(notebookId);
-
   const [attachments, setAttachments] = useState(
     defaultEditorAttachmentsContextValue
   );
@@ -118,6 +118,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
             editor,
             url,
             source: maybeSourceFromFileType(file.type) ?? undefined,
+            fileName: file.name,
           });
         }
       });
@@ -196,7 +197,7 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
         }
       });
     },
-    canDrop: canDropFile,
+    canDrop: (data: DataTransfer) => canDropFile(data),
     collect: (monitor: DropTargetMonitor) => {
       return {
         canDrop: monitor.canDrop(),
@@ -219,10 +220,12 @@ export const EditorAttachmentsHandler: FC<EditorAttachmentsHandlerProps> = ({
 
   return (
     <>
-      <DropZoneDetector
-        connectDropTarget={connectDropTarget}
-        isOver={canDropState}
-      />
+      {!isServerSideRendering() && (
+        <DropZoneDetector
+          connectDropTarget={connectDropTarget}
+          isOver={canDropState}
+        />
+      )}
       {children}
       {showUploading ? (
         <div css={uploadProgressWrapperStyles}>
