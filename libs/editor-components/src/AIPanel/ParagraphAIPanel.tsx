@@ -38,9 +38,7 @@ export const ParagraphAIPanel: FC<ParagraphAIPanelProps> = ({
   toggle,
 }) => {
   const [prompt, setPrompt] = useState('');
-  const [rd, fetch] = useRdFetch<'rewrite-paragraph'>(
-    '/api/ai/rewrite-paragraph'
-  );
+  const [rd, fetch] = useRdFetch('rewrite-paragraph');
 
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount, id } = workspaceInfo;

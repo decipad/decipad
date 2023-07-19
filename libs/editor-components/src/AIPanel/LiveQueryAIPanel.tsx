@@ -25,7 +25,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
   toggle,
 }) => {
   const [prompt, setPrompt] = useState('');
-  const [rd, fetch] = useRdFetch<'generate-sql'>(`/api/ai/generate-sql/${id}`);
+  const [rd, fetch] = useRdFetch(`generate-sql`);
 
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
@@ -74,7 +74,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
     );
 
     if (newExecutedQueryData) {
-      fetch(prompt);
+      fetch({ externalDataSourceId: id, prompt });
       setCurrentWorkspaceInfo({
         ...workspaceInfo,
         queryCount: newExecutedQueryData.queryCount,
@@ -89,6 +89,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
     setCurrentWorkspaceInfo,
     updateQueryExecutionCount,
     workspaceInfo,
+    id,
   ]);
   const makeUseOfSuggestion = useCallback(
     (s: string) => {
