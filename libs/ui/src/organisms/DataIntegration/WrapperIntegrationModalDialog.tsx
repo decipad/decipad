@@ -230,7 +230,7 @@ export const WrapperIntegrationModalDialog: FC<
         <div css={rightButtonsContainerStyles}>
           {tabStage === 'connect' && (
             <>
-              {isFlagEnabled('CODE_INTEGRATIONS_AI_BUTTON') && showAiButton && (
+              {showAiButton && (
                 <TextAndIconButton
                   text="AI assistance"
                   size="normal"
