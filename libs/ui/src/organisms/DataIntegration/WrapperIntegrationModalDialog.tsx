@@ -16,8 +16,6 @@ import {
 } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { getAnalytics } from '@decipad/client-events';
-import { workspaces } from '@decipad/routing';
 import { WARNING_CREDITS_LEFT_PERCENTAGE } from '@decipad/editor-types';
 import {
   FC,
@@ -27,17 +25,10 @@ import {
   useEffect,
   useState,
 } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button, TextAndIconButton } from '../../atoms';
+import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
 import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import {
-  cssVar,
-  p13Medium,
-  p13Regular,
-  p15Medium,
-  p16Medium,
-} from '../../primitives';
+import { cssVar, p13Regular, p15Medium, p16Medium } from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages = 'pick-integration' | 'connect' | 'map';
@@ -65,8 +56,6 @@ interface WrapperIntegrationModalDialogProps {
   readonly actionMenu: ReactNode;
 }
 
-const analytics = getAnalytics();
-
 export const WrapperIntegrationModalDialog: FC<
   WrapperIntegrationModalDialogProps
 > = ({
@@ -90,7 +79,6 @@ export const WrapperIntegrationModalDialog: FC<
   const hasDataPreview = !!resultPreview;
   const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
   const { quotaLimit, queryCount } = workspaceInfo;
-  const navigate = useNavigate();
   const [maxQueryExecution, setMaxQueryExecution] = useState(
     !!quotaLimit && !!queryCount && quotaLimit <= queryCount
   );
@@ -161,20 +149,8 @@ export const WrapperIntegrationModalDialog: FC<
     } else if (limitExceededError) {
       setMaxQueryExecution(true);
       setRunButtonDisabled(true);
-      analytics?.track('query limit exceeded', {
-        type: 'LIMIT_EXCEEDED',
-        name: result.error?.name,
-        stack: result.error?.stack,
-        url: global.location.pathname,
-      });
     } else {
       setRunButtonDisabled(false);
-      analytics?.track('error', {
-        type: result?.error?.cause,
-        name: result?.error?.name,
-        stack: result?.error?.stack,
-        url: global.location.pathname,
-      });
     }
   };
 
@@ -249,43 +225,16 @@ export const WrapperIntegrationModalDialog: FC<
         </div>
       </div>
       <div css={allChildrenStyles(tabStage)}>{children}</div>
-      {(showQueryQuotaLimit || maxQueryExecution) && (
-        <div css={upgradeProStyles}>
-          {maxQueryExecution && (
-            <p>
-              You have used all of your {quotaLimit} credits.{<br />}
-              Upgrade to Pro for more credits.
-            </p>
-          )}
-          {showQueryQuotaLimit && (
-            <p>
-              You are about to reach the limit of {quotaLimit} credits.{<br />}
-              Upgrade to Pro for more credits.
-            </p>
-          )}
-          <div>
-            <Button
-              type="yellow"
-              onClick={() => {
-                if (workspaceId) {
-                  navigate(
-                    workspaces({})
-                      .workspace({
-                        workspaceId,
-                      })
-                      .members({}).$,
-                    { replace: true }
-                  );
-                }
-              }}
-              sameTab={true} // change this to false if you want to work on payments locally
-              testId="integration_upgrade_pro"
-            >
-              Upgrade to Pro
-            </Button>
-          </div>
-        </div>
-      )}
+      {(showQueryQuotaLimit || maxQueryExecution) &&
+        workspaceId &&
+        quotaLimit && (
+          <UpgradePlanWarning
+            workspaceId={workspaceId}
+            showQueryQuotaLimit={showQueryQuotaLimit}
+            maxQueryExecution={maxQueryExecution}
+            quotaLimit={quotaLimit}
+          />
+        )}
       {showTabs && (
         <div css={bottomBarStyles}>
           {isEditing ? (
@@ -364,16 +313,6 @@ const buttonWrapperStyles = css({
 const queriesLeftStyles = css({
   ...p13Regular,
   paddingLeft: '5px',
-});
-
-const upgradeProStyles = css({
-  ...p13Medium,
-  backgroundColor: cssVar('errorBlockAnnotationWarning'),
-  padding: '12px 16px',
-  display: 'flex',
-  width: '100%',
-  gap: '20px',
-  justifyContent: 'space-between',
 });
 
 const intWrapperStyles = css({

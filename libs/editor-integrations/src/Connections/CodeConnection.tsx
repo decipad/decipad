@@ -217,7 +217,10 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
       onExecute({ status: 'unset' });
       setLog([]);
     }
-  }, [onExecute, stage]);
+    if (quotaLimit && queryCount) {
+      setMaxQueryExecution(quotaLimit <= queryCount);
+    }
+  }, [onExecute, stage, quotaLimit, queryCount]);
 
   /**
    * We take the results from the computer
