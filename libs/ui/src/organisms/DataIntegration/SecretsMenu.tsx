@@ -76,7 +76,7 @@ export const SecretsMenu: FC<SecretsMenuProps> = ({
           icon={<ArrowDiagonalTopRight />}
           onSelect={onNavigateToSecrets}
         >
-          <span>Integration Secrets</span>
+          <span>API Secrets</span>
         </MenuItem>
       </MenuList>
     </div>
