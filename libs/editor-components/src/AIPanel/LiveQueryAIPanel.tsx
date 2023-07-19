@@ -39,7 +39,7 @@ export const LiveQueryAIPanel: FC<LiveQueryAIPanelProps> = ({
   const handleSubmit = useCallback(async () => {
     const analytics = getAnalytics();
     if (analytics) {
-      analytics.track('submit AI paragraph rewrite', { prompt });
+      analytics.track('submit AI live query', { prompt });
     }
     const result = await updateQueryExecutionCount();
     const newExecutedQueryData = result.data?.incrementQueryCount;

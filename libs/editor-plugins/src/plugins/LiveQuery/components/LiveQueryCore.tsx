@@ -1,3 +1,4 @@
+import { getAnalytics } from '@decipad/client-events';
 import { Result } from '@decipad/computer';
 import { useNodePath } from '@decipad/editor-hooks';
 import {
@@ -6,6 +7,8 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { pluginStore } from '@decipad/editor-utils';
+import { useIncrementQueryCountMutation } from '@decipad/graphql-client';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { Button, LiveConnectionResult, LiveError, Spinner } from '@decipad/ui';
 import { setNodes } from '@udecode/plate';
 import { FC, useCallback, useEffect, useMemo, useState } from 'react';
@@ -63,6 +66,18 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
 
   const [, setVersion] = useState(0);
 
+  const { workspaceInfo, setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
+  const { quotaLimit, queryCount } = workspaceInfo;
+  const [, updateQueryExecCount] = useIncrementQueryCountMutation();
+  const [maxQueryExecution, setMaxQueryExecution] = useState(
+    !!quotaLimit && !!queryCount && quotaLimit <= queryCount
+  );
+  const updateQueryExecutionCount = useCallback(async () => {
+    return updateQueryExecCount({
+      id: workspaceInfo.id || '',
+    });
+  }, [workspaceInfo.id, updateQueryExecCount]);
+
   useEffect(() => {
     const { error, result } = liveQuery;
     if (!error && !result) {
@@ -96,9 +111,35 @@ export const LiveQueryCore: FC<LiveConnectionCoreProps> = ({
     runQuery();
   }, [element, runQuery, store]);
 
+  const onRunQuery = async () => {
+    const analytics = getAnalytics();
+    if (analytics) {
+      analytics.track('run live query', { prompt });
+    }
+    const result = await updateQueryExecutionCount();
+    const newExecutedQueryData = result.data?.incrementQueryCount;
+    const errors = result.error?.graphQLErrors;
+    const limitExceededError = errors?.find(
+      (err) => err.extensions.code === 'LIMIT_EXCEEDED'
+    );
+
+    if (newExecutedQueryData) {
+      runQuery();
+      setCurrentWorkspaceInfo({
+        ...workspaceInfo,
+        queryCount: newExecutedQueryData.queryCount,
+        quotaLimit: newExecutedQueryData.quotaLimit,
+      });
+    } else if (limitExceededError) {
+      setMaxQueryExecution(true);
+    }
+  };
+
   return (
     <div contentEditable={false}>
-      <Button onClick={runQuery}>Run Query</Button>
+      <Button onClick={onRunQuery} disabled={maxQueryExecution}>
+        Run Query
+      </Button>
       {persistedResult && (
         <LiveConnectionResult
           result={persistedResult}
