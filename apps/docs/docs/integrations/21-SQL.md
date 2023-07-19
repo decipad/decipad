@@ -25,6 +25,6 @@ In order to get data from the SQL integration into your document, run the code w
 
 ## Previewing Data
 
-![result preview](./img/sql-preview.png)
+![result preview](./img/code-preview.png)
 
 On the preview pane you see the result and the format it will be available in. Here you can change the data type of your result, and verify that you actually got the data you wanted. Once done with this step, the "Insert"-button will give you a new integration block that you can then re-use in your document just like any other variable (see [Integration Basics](/docs/integrations/basics) for details).
