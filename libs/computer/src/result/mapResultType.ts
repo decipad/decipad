@@ -27,8 +27,10 @@ export function mapResultType(
       const newResult = produce(
         result as Result.Result<'column'>,
         (draftState) => {
-          // eslint-disable-next-line prefer-destructuring
-          draftState.type.cellType = typeMapping[0]!;
+          if (typeMapping[0]) {
+            // eslint-disable-next-line prefer-destructuring
+            draftState.type.cellType = typeMapping[0];
+          }
         }
       );
       return newResult as Result.Result;
@@ -38,8 +40,10 @@ export function mapResultType(
     case 'boolean': {
       if (!typeMapping.at(0)) return result;
       result = produce(result, (draftState) => {
-        // eslint-disable-next-line prefer-destructuring
-        draftState.type = typeMapping[0]!;
+        if (typeMapping[0]) {
+          // eslint-disable-next-line prefer-destructuring
+          draftState.type = typeMapping[0];
+        }
       });
       return result;
     }

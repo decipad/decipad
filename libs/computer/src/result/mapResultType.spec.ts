@@ -1,5 +1,5 @@
-import { Result, SerializedTypes } from '..';
 import DeciNumber from '@decipad/number';
+import { Result, SerializedTypes } from '..';
 import { mapResultType } from './mapResultType';
 
 it('Can map simple results', () => {
