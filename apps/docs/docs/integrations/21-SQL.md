@@ -7,7 +7,7 @@ sidebar_class_name: new
 
 import YouTubePlayer from '@site/src/components/VideoCards/videos';
 
-<YouTubePlayer videoId="RMrxUdhKVlE" thumbnailUrl="/docs/img/thumbnails/thumbnail-sql-integrations.png" />
+<YouTubePlayer videoId="irTKNI61DPA" thumbnailUrl="/docs/img/thumbnails/thumbnail-sql-integrations.png" />
 
 <br />
 
