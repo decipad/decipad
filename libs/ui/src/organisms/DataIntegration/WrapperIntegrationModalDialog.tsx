@@ -1,22 +1,22 @@
 /* eslint decipad/css-prop-named-variable: 0 */
+import { WARNING_CREDITS_LEFT_PERCENTAGE } from '@decipad/editor-types';
+import { isFlagEnabled } from '@decipad/feature-flags';
+import {
+  useIncrementQueryCountMutation,
+  useWorkspaceSecrets,
+} from '@decipad/graphql-client';
 import {
   ExecutionContext,
   useCodeConnectionStore,
   useConnectionStore,
   useCurrentWorkspaceStore,
 } from '@decipad/react-contexts';
-import { isFlagEnabled } from '@decipad/feature-flags';
-import {
-  useWorkspaceSecrets,
-  useIncrementQueryCountMutation,
-} from '@decipad/graphql-client';
 import {
   removeFocusFromAllBecauseSlate,
   useEnterListener,
 } from '@decipad/react-utils';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
-import { WARNING_CREDITS_LEFT_PERCENTAGE } from '@decipad/editor-types';
 import {
   FC,
   ReactNode,
@@ -28,7 +28,14 @@ import {
 import { Button, TextAndIconButton, UpgradePlanWarning } from '../../atoms';
 import { Close, Play, Sparkles } from '../../icons';
 import { Tabs } from '../../molecules/Tabs/Tabs';
-import { cssVar, p13Regular, p15Medium, p16Medium } from '../../primitives';
+import {
+  cssVar,
+  mobileQuery,
+  p13Regular,
+  p15Medium,
+  p16Medium,
+  smallestMobile,
+} from '../../primitives';
 import { closeButtonStyles } from '../../styles/buttons';
 
 type Stages = 'pick-integration' | 'connect' | 'map';
@@ -329,6 +336,7 @@ const intWrapperStyles = css({
   borderRadius: '24px',
 
   backgroundColor: cssVar('backgroundColor'),
+  [mobileQuery]: { width: smallestMobile.landscape.width },
 });
 
 const titleWrapperStyles = css(p15Medium, {
