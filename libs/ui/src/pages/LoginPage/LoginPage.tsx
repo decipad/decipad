@@ -21,7 +21,7 @@ const formStyle = css({
   gridGap: '16px',
 });
 
-export const useParameter = (name: string) => {
+const useParameter = (name: string) => {
   const { search } = useLocation();
   const params = useMemo(() => new URLSearchParams(search), [search]);
 
