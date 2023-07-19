@@ -1,4 +1,12 @@
-import { FC, useRef, useState, useMemo, useEffect } from 'react';
+import {
+  FC,
+  useRef,
+  useState,
+  useMemo,
+  useEffect,
+  useCallback,
+  FormEvent,
+} from 'react';
 import { css } from '@emotion/react';
 import { useLocation } from 'react-router-dom';
 import { Button, InputField } from '../../atoms';
@@ -38,25 +46,32 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
     setFormValid(formRef.current!.checkValidity());
   };
 
+  const handleSubmit = useCallback(
+    async (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+
+      if (signUpRedirect) {
+        window.location.href = signUpRedirect;
+        return;
+      }
+
+      setIsSubmitting(true);
+      try {
+        await onSubmit(email);
+      } finally {
+        setIsSubmitting(false);
+      }
+    },
+    [email, signUpRedirect, onSubmit]
+  );
+
   useEffect(() => {
     if (signUpEmail) onChangeEmail(signUpEmail);
   }, [signUpEmail]);
 
   return (
     <>
-      <form
-        ref={formRef}
-        css={formStyle}
-        onSubmit={async (event) => {
-          event.preventDefault();
-          setIsSubmitting(true);
-          try {
-            await onSubmit(email);
-          } finally {
-            setIsSubmitting(false);
-          }
-        }}
-      >
+      <form ref={formRef} css={formStyle} onSubmit={handleSubmit}>
         {signUpMessage && <InvitationMessage children={signUpMessage} />}
 
         <InputField
@@ -69,9 +84,8 @@ const LoginForm = ({ onSubmit }: LoginPageProps) => {
           disabled={signUpEmail !== ''}
           onChange={onChangeEmail}
         />
-
         {signUpRedirect && (
-          <Button submit type="primary" href={signUpRedirect}>
+          <Button submit type="primary">
             {isSubmitting ? 'Please wait...' : 'Create Account to Enter'}
           </Button>
         )}
