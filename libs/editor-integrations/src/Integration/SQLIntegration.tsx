@@ -66,7 +66,11 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
           store.setConnectionType('mysql');
           store.setStage('connect');
           store.setExistingIntegration(id);
-          store.setResultPreview(undefined);
+
+          const res = MaybeResultFromWorker(blockOptions.latestResult);
+          if (res) {
+            store.setResultPreview(res);
+          }
 
           store.setAllTypeMapping(typeMappings);
           sqlStore.Set({ Query: blockOptions.query });
@@ -89,6 +93,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
     blockOptions.query,
     blockOptions.externalDataUrl,
     computer,
+    blockOptions.latestResult,
   ]);
 
   return null;
