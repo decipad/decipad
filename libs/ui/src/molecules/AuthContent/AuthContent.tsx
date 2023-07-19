@@ -3,17 +3,18 @@ import { css } from '@emotion/react';
 import { FC } from 'react';
 import { Deci } from '../../icons';
 import {
+  brand500,
   cssVar,
-  setCssVar,
   p14Regular,
   p24Medium,
-  brand500,
+  setCssVar,
 } from '../../primitives';
 
 const deciLogoWrapper = css({
   ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  width: '44px',
-  height: '44px',
+  display: 'grid',
+  width: '60px',
+  height: '60px',
   padding: '10px',
   marginBottom: '10px',
   borderRadius: '8px',
