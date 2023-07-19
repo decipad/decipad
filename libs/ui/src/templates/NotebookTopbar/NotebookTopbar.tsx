@@ -2,7 +2,7 @@
 import { ClientEventsContext } from '@decipad/client-events';
 import { isFlagEnabled } from '@decipad/feature-flags';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
-import { docs, workspaces } from '@decipad/routing';
+import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
