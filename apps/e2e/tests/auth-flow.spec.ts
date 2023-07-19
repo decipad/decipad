@@ -11,7 +11,7 @@ test.describe('Authentication flow', () => {
     await page.goto('/');
     // eslint-disable-next-line playwright/no-wait-for-timeout
     await page.waitForTimeout(Timeouts.redirectDelay);
-    await page.waitForSelector('text=/Welcome to Deci/i');
+    await page.waitForSelector('text=/with Deci/i');
     await snapshot(page as Page, 'Auth: Login Window');
   });
 
