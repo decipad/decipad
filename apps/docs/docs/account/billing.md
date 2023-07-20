@@ -5,15 +5,13 @@ pagination_next: null
 
 # Billing & Cancellations
 
-Decipad offers two plan types: Starter and Pro. The Starter plan is free for individual users, while the Pro plan is a paid option billed monthly.
+Decipad offers two plan types: Starter and Pro. The Starter plan is free for individual users, while the Professional (Pro) plan is a paid option billed monthly.
 
-With the Pro plan, you get access to a shared workspace to collaborate with your team and increased data capacity. You can find detailed information about our plans [here](https://www.decipad.com/billing).
-
-For Pro subscriptions, billing occurs on a monthly basis per workspace per user. Your billing cycle starts at the beginning of the subscription period, and the subscription is automatically renewed at the end of each cycle.
-
-Please note that only workspace administrators are able to manage billing and workspace settings.
+With the Pro plan, you get access to a shared workspace to collaborate with your team and increased data capacity. To find what is included in each plane see [the pricing page](https://www.decipad.com/billing).
 
 ## How You're Billed for Adding Workspace Members
+
+For Pro subscriptions, billing occurs on a monthly basis per workspace per user. Your billing cycle starts at the beginning of the subscription period, and the subscription is automatically renewed at the end of each cycle.
 
 When you add new members to your workspace, you will incur charges based on the following process:
 
@@ -24,8 +22,10 @@ When you add new members to your workspace, you will incur charges based on the 
 
 **Example:**
 
-- Let's say on 15th August, you upgrade your workspace to a pro plan. Your billing period runs until 15th September, and your subscription will automatically renew at that time.
+- Let's say on 15th August, you upgrade your workspace to a Pro plan. Your billing period runs until 15th September, and your subscription will automatically renew at that time.
 - If your monthly subscription cost is $15, and you add 2 more members to your workspace, your next bill will include $45 ($15 x 3 seats) along with proration for the time the new members joined during the current billing period.
+
+**Note**: Only workspace administrators are able to manage billing and workspace settings.
 
 ## How Decipad Probates Your Bill
 
@@ -62,43 +62,39 @@ To review all the invoices for your workspace, follow these steps:
 
 ## Cancellation Policy
 
-Free users can stop using the service at any time, and pro users can cancel their paid plan at any time. For pro plans The cancellation is effective from the next renewal date.
+Users on the Starter plan can stop using the service at any time, and Pro users can cancel their paid plan at any time. For Pro plans The cancellation is effective from the next renewal date.
 
 If you cancel your plan before the next renewal period, you will continue to have access to paid features until your subscription period ends. However, once your subscription expires, access to paid features will be lost.
 
 _Your ability to downgrade, adjust, or cancel your plan is subject to our user terms or the applicable subscription agreement separately entered into by the parties._
 
-For more information, please refer to our documentation.
-
 ## How to Cancel Your Plan
 
-As a workspace admin, cancelling a plan might depend on how many workspaces you have (just a reminder at Decipad you can own multiple) and which plan you want to cancel.
+Workspace admins can cancel a plan at any time.
 
-If you only own **one workspace** (paid or free) or if you want to **delete your account**, you need to contact customer support.
+### Cancel Your Starter Plan
 
-### Cancel Your Free Plan
-
-To cancel your free plan for a specific workspace, follow these steps:
+To cancel your starter plan for a specific workspace, follow these steps:
 
 1. Open "Workspace settings" for the workspace you wish to cancel.
 2. Find the "Delete Workspace" section.
 3. Enter the name of the workspace you want to delete (it must match the current workspace name).
 4. Click the "Delete" button.
 
-**Note**: By canceling your free plan, you will effectively delete all notebooks from your workspace, and this action cannot be undone. Please proceed with caution.
+**Note**: By canceling your Starter plan, you will effectively delete all notebooks from your workspace, and this action cannot be undone. Please proceed with caution. If you only own **one workspace**, or if you want to **delete your account**, you need to [contact support](mailto:support@decipad.com).
 
-### Downgrading Your Pro Workspace
+### Downgrading Your Pro Plan
 
-To downgrade your pro plan for a specific workspace, follow these steps:
+To downgrade your Pro plan for a specific workspace, follow these steps:
 
 1. Go to "Billing settings" in the workspace you want to downgrade.
 2. Provide your **billing email** address and click "Send." An email with a login URL to the billing platform will be sent to you.
 3. Log in using the provided URL, then click on "Cancel plan" in the top right corner of the web page.
 4. Click "Cancel plan".
 
-**Note**: When downgrading a pro plan, your workspace members **may lose access to it**.
+**Note**: When downgrading a Pro plan, your workspace members **may lose access to it**.
 
-Your subscription will remain active **until the end of your billing period**. After the cancellation date, your plan will be downgraded to a free plan. If you decide to continue, you can renew your plan by clicking "Renew plan" on the cancellation page. Renewing your plan will not result in any changes or additional charges to your bill or plan.
+Your subscription will remain active **until the end of your billing period**. After the cancellation date, your plan will be downgraded to Starter. If you decide to continue, you can renew your plan by clicking "Renew plan" on the cancellation page. Renewing your plan will not result in any changes or additional charges to your bill or plan.
 
 ### Cancel Your Pro Plan
 
@@ -111,7 +107,7 @@ To cancel your pro plan for a specific workspace, follow these steps:
 
 After completing these steps, your subscription will be automatically canceled.
 
-**Note**: By canceling your pro plan, you will delete all notebooks from your workspace, and this action cannot be undone. Please proceed with caution.
+**Note**: By canceling your Pro plan, you will delete all notebooks from your workspace, and this action cannot be undone. Please proceed with caution.
 
 ## Reasons for Invoice & Plan Price Differences
 

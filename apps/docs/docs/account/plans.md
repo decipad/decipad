@@ -8,28 +8,29 @@ Invite your team to collaborate, expand data imports and schedule query executio
 
 ## Plans
 
-|                                          | Free               | Pro                | Custom          |
-| ---------------------------------------- | ------------------ | ------------------ | --------------- |
-| Natural language formulas                | Yes                | Yes                | Yes             |
-| Tables & Pivot Tables                    | Yes                | Yes                | Yes             |
-| Widgets, Charts, and Data Visualizations | Yes                | Yes                | Yes             |
-| Unit Conversions                         | Yes                | Yes                | Yes             |
-| Dimensions                               | Yes                | Yes                | Yes             |
-| CSV Uploads                              | up to 10k cells    | up to 10k cells    | Custom          |
-| Media Uploads                            | up to 1MB per file | up to 1MB per file | Unlimited       |
-| Live Connections                         | 50 queries / month | 500 queries/month  | Custom          |
-| Query scheduling                         | No                 | Yes                | Yes             |
-| Unlimited Notebooks                      | Yes                | Yes                | Yes             |
-| Unlimited Publishing                     | Yes                | Yes                | Yes             |
-| Shared Workspace                         | 1 seat             | Unlimited seats    | Unlimited seats |
-| Guest Collaborators                      | 3x per notebook    | 10x per notebook   | Custom          |
-| Custom Integrations                      | No                 | No                 | Yes             |
-| Dedicated Customer Support               | No                 | No                 | Yes             |
-| Security Requirements                    | No                 | No                 | Yes             |
+|                                          | **Starter**        | **Professional (Pro)** | **Team**                              |
+| ---------------------------------------- | ------------------ | ---------------------- | ------------------------------------- |
+| Natural language formulas                | Yes                | Yes                    | Yes                                   |
+| Tables & Pivot Tables                    | Yes                | Yes                    | Yes                                   |
+| Widgets, Charts, and Data Visualizations | Yes                | Yes                    | Yes                                   |
+| Unit Conversions                         | Yes                | Yes                    | Yes                                   |
+| Dimensions                               | Yes                | Yes                    | Yes                                   |
+| CSV Uploads                              | up to 10k cells    | up to 10k cells        | Custom                                |
+| Media Uploads                            | up to 1MB per file | up to 1MB per file     | Unlimited                             |
+| Live Connections                         | 50 queries / month | 500 queries/month      | Custom                                |
+| Query scheduling                         | No                 | Yes                    | Yes                                   |
+| Unlimited Notebooks                      | Yes                | Yes                    | Yes                                   |
+| Unlimited Publishing                     | Yes                | Yes                    | Yes                                   |
+| Shared Workspace                         | 1 seat             | Unlimited              | Unlimited                             |
+| Guest Collaborators                      | 3x per notebook    | 10x per notebook       | Custom                                |
+| Custom Integrations                      | No                 | No                     | Yes                                   |
+| Dedicated Customer Support               | No                 | No                     | Yes                                   |
+| Security Requirements                    | No                 | No                     | Yes                                   |
+| **Price**                                | Free               | $15 per seat/month     | [Contact](mailto:support@decipad.com) |
 
 ## Upgrading Your Plan
 
-You have the flexibility to upgrade or downgrade your current plan at any time. Follow these steps to upgrade from a free plan to the Pro plan:
+You have the flexibility to upgrade or downgrade your current plan at any time. Follow these steps to upgrade from a the Starter plan to the Pro plan:
 
 1. Click the "Upgrade to Pro" button. A modal will appear, displaying all the features included in the Pro plan.
 2. Click the "Upgrade to Pro" button at the bottom of the modal. You will be redirected to the payment page.
@@ -42,7 +43,7 @@ Please note that by upgrading, you authorize Decipad to charge your card for the
 
 ## Managing Workspace Members
 
-As a Pro plan user, you can add and remove members to your workspace. Keep in mind that you will be billed for each member invited to your workspace. Only workspace administrators have the authority to grant or revoke access to members at any time.
+Admins on Pro workspaces can add and remove members at any time. Keep in mind that you will be billed for each member invited to your workspace.
 
 To manage your workspace members:
 
