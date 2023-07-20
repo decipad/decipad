@@ -13,7 +13,6 @@ import {
   insertCodeLineBelow,
   insertDataMapping,
   insertDividerBelow,
-  insertJavascriptBlockBelow,
   insertStructuredCodeLineBelow,
   setSelection,
 } from '@decipad/editor-utils';
@@ -69,9 +68,6 @@ export const execute = ({
   withoutNormalizing(editor, () => {
     setSelection(editor, null as unknown as Range);
     switch (command) {
-      case 'javascript-block':
-        insertJavascriptBlockBelow(editor, path, getAvailableIdentifier);
-        break;
       case 'structured-input':
         insertStructuredCodeLineBelow({
           editor,
@@ -166,6 +162,10 @@ export const execute = ({
         break;
       case 'upload-csv':
         setFileType('data' as FileType);
+        setDialogOpen(true);
+        break;
+      case 'upload-notion-db':
+        setFileType('notion-data' as FileType);
         setDialogOpen(true);
         break;
     }

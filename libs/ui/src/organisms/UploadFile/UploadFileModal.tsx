@@ -1,9 +1,4 @@
-import {
-  FileType,
-  MAX_UPLOAD_FILE_SIZE,
-  SubscriptionPlan,
-} from '@decipad/editor-types';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
+import { FileType, MAX_UPLOAD_FILE_SIZE } from '@decipad/editor-types';
 import { useToast } from '@decipad/toast';
 import { isValidURL } from '@decipad/ui';
 import { css } from '@emotion/react';
@@ -26,28 +21,31 @@ interface FileCfg {
   accept?: string;
 }
 
-const getConfigForFileType = (
-  fileType: FileType | undefined,
-  plan: SubscriptionPlan
-): FileCfg => {
+const getConfigForFileType = (fileType: FileType | undefined): FileCfg => {
   switch (fileType) {
     case 'image':
       return {
         title: 'Insert image',
-        maxSize: MAX_UPLOAD_FILE_SIZE.image[plan],
+        maxSize: MAX_UPLOAD_FILE_SIZE.image,
         accept: 'image/jpeg, image/png, image/gif',
       };
     case 'media':
       return {
         title: 'Insert video',
-        maxSize: MAX_UPLOAD_FILE_SIZE.media[plan],
+        maxSize: MAX_UPLOAD_FILE_SIZE.media,
         accept: 'video/*',
       };
     case 'data':
       return {
         title: 'Upload a data file',
-        maxSize: MAX_UPLOAD_FILE_SIZE.data[plan],
+        maxSize: MAX_UPLOAD_FILE_SIZE.data,
         accept: '.csv, application/vnd.apache.arrow',
+      };
+    case 'notion-data':
+      return {
+        title: 'Upload a Notion database',
+        maxSize: MAX_UPLOAD_FILE_SIZE.notion,
+        accept: 'application/vnd.apache.arrow', // TODO: Fix with proper files
       };
     default:
       return { title: 'Upload a file', maxSize: 5_000_000 };
@@ -59,13 +57,12 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
   onCancel,
   onUpload,
 }) => {
-  const { workspaceInfo } = useCurrentWorkspaceStore();
-  const plan: SubscriptionPlan = workspaceInfo.isPremium ? 'pro' : 'free';
-
-  const { title, maxSize, accept } = getConfigForFileType(fileType, plan);
+  const { title, maxSize, accept } = getConfigForFileType(fileType);
   const MAX_LABEL = `${maxSize / 1_000_000}MB`;
 
-  const [activeTab, setActiveTab] = useState('upload');
+  const [activeTab, setActiveTab] =
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    fileType === 'notion-data' ? useState('embed') : useState('upload');
   const [fileName, setFileName] = useState('');
   const toast = useToast();
 
@@ -107,16 +104,18 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
       </div>
       <div css={tabWrapStyles}>
         <Tabs variant>
-          <TextAndIconButton
-            key="tab-1"
-            size="fit"
-            text="Upload"
-            variantHover
-            aria-selected={activeTab === 'upload'}
-            notSelectedLook={activeTab !== 'upload'}
-            color={activeTab === 'upload' ? 'grey' : 'transparent'}
-            onClick={() => setActiveTab('upload')}
-          />
+          {fileType !== 'notion-data' && (
+            <TextAndIconButton
+              key="tab-1"
+              size="fit"
+              text="Upload"
+              variantHover
+              aria-selected={activeTab === 'upload'}
+              notSelectedLook={activeTab !== 'upload'}
+              color={activeTab === 'upload' ? 'grey' : 'transparent'}
+              onClick={() => setActiveTab('upload')}
+            />
+          )}
           <TextAndIconButton
             key="tab-2"
             size="fit"
@@ -143,7 +142,9 @@ export const UploadFileModal: FC<UploadFileModalProps> = ({
                 testId="embed-csv-button"
                 type="primary"
                 onClick={() => {
-                  onUpload(fileName, 'embed');
+                  fileType === 'notion-data'
+                    ? onUpload(fileName, 'notion-data')
+                    : onUpload(fileName, 'embed');
                 }}
                 disabled={!isValidURL(fileName)}
               >

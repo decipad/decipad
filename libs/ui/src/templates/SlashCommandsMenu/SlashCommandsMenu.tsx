@@ -172,6 +172,14 @@ const integrationsGroups = (paint: boolean) => ({
       enabled: isFlagEnabled('UPLOAD_CSV'),
       extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
     },
+    {
+      command: 'upload-notion-db',
+      title: 'Notion Database',
+      description: 'Integrate a Notion database',
+      icon: paintIcon(<ImportTable />, paint ? 'Daffodil' : undefined),
+      enabled: isFlagEnabled('UPLOAD_CSV'),
+      extraSearchTerms: ['notion', 'database'],
+    },
   ],
 });
 
