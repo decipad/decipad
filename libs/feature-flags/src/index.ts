@@ -2,7 +2,8 @@ export const availableFlags = [
   // Allows user to copy reference from block, and use it in others.
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
-
+  // allows the user to download a chart as a PNG image
+  'DOWNLOAD_CHART',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
   'FEATURE_FLAG_SWITCHER',
@@ -14,8 +15,6 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
-  // Allowing user to upload CSV through the slash commands.
-  'UPLOAD_CSV',
   'SHEETS_ISLANDS',
   'CODE_INTEGRATIONS_AI_BUTTON',
   // The pop up modal that allows users to create connections and queries.
@@ -80,7 +79,6 @@ let overrides: Flags = {
   // For July 2023 launch, could be removed after.
   CODE_INTEGRATIONS_AI_BUTTON: true,
   WORKSPACE_CONNECTIONS: true,
-  UPLOAD_CSV: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();

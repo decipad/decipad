@@ -169,7 +169,7 @@ const integrationsGroups = (paint: boolean) => ({
       title: 'CSV',
       description: 'Upload an CSV file',
       icon: paintIcon(<ImportTable />, paint ? 'Daffodil' : undefined),
-      enabled: isFlagEnabled('UPLOAD_CSV'),
+      enabled: true,
       extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
     },
   ],
