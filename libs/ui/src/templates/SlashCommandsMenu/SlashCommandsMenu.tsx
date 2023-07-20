@@ -136,14 +136,6 @@ const dataItems = (paint: boolean) => {
       enabled: true,
       extraSearchTerms: ['decipad', 'calculation', 'language', 'formula'],
     },
-    {
-      command: 'data-mapping',
-      title: 'Data Mapping',
-      description: 'Map data into variables',
-      icon: paintIcon(<ImportTable />, color),
-      enabled: isFlagEnabled('DATA_MAPPINGS'),
-      extraSearchTerms: [],
-    },
   ];
 };
 
