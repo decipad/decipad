@@ -10,7 +10,7 @@ import {
 } from '@decipad/editor-types';
 import { DragEvent } from 'react';
 import { onDragStartInlineResult } from '@decipad/editor-components';
-import { disable, reset } from '@decipad/feature-flags';
+import { reset } from '@decipad/feature-flags';
 // eslint-disable-next-line no-restricted-imports
 import * as plate from '@udecode/plate';
 import { onDropInlineResult } from './onDropInlineResult';
@@ -31,8 +31,6 @@ describe('onDropInlineResult', () => {
   let result: any;
   let asText: string;
   beforeEach(() => {
-    disable('EXPR_REFS');
-
     editor = createTPlateEditor();
 
     asText = '';

@@ -1,10 +1,7 @@
 export const availableFlags = [
-  'DOWNLOAD_CHART',
-  'INLINE_BUBBLES',
   'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
-  'EXPR_REFS',
   'WORKSPACE_MEMBERS',
   'WORKSPACE_PREMIUM_FEATURES',
   'NO_WORKSPACE_SWITCHER',
@@ -21,7 +18,6 @@ export const availableFlags = [
   'UPLOAD_IMAGE',
   'UPLOAD_CSV',
   'SHEETS_ISLANDS',
-  'JS_BLOCK',
   'CODE_INTEGRATIONS_AI_BUTTON',
   // The pop up modal that allows users to create connections and queries.
   'INTEGRATIONS_MODEL_DIALOG',
@@ -82,9 +78,7 @@ export const getQueryStringOverrides = (): Flags => {
 let overrides: Flags = {
   ONBOARDING_ACCOUNT_SETUP: true,
   SHARE_PAD_WITH_EMAIL: true,
-  EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
-  JS_BLOCK: true,
   SILLY_NAMES: false,
   UPLOAD_CSV: true,
 
