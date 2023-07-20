@@ -82,12 +82,14 @@ let overrides: Flags = {
   ONBOARDING_ACCOUNT_SETUP: true,
   POPULATED_NEW_NOTEBOOK: true,
   SILLY_NAMES: false,
-  UPLOAD_CSV: true,
 
   // For July 2023 launch, could be removed after.
   CODE_INTEGRATIONS_AI_BUTTON: true,
   SECRETS_IN_JS: true,
   WORKSPACE_CONNECTIONS: true,
+  WORKSPACE_MEMBERS: true,
+  WORKSPACE_PREMIUM_FEATURES: true,
+  UPLOAD_CSV: true,
 };
 
 // Unlike overrides flag switcher will have higher priority
