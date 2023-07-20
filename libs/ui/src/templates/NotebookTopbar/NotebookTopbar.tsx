@@ -217,10 +217,7 @@ export const NotebookTopbar = ({
   const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
-  const hasPaywall =
-    isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
-    !canInvite &&
-    !isPremiumWorkspace;
+  const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   return (
     <div css={topBarWrapperStyles}>

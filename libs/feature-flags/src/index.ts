@@ -5,8 +5,6 @@ export const availableFlags = [
 
   // Allows user to view WORKSPACE_MEMBERS.
   'WORKSPACE_MEMBERS',
-  // Premium features (View billing, add more members, etc...)
-  'WORKSPACE_PREMIUM_FEATURES',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
   'FEATURE_FLAG_SWITCHER',
@@ -92,11 +90,6 @@ let overrides: Flags = {
   UPLOAD_CSV: true,
 };
 
-// Unlike overrides flag switcher will have higher priority
-const flagDefaults: Flags = {
-  WORKSPACE_PREMIUM_FEATURES: false,
-};
-
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
 const testOverrides: Flags = {};
@@ -115,7 +108,6 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   overrides[flag] ??
   localStorageOverrides[flag] ??
   queryStringOverrides[flag] ??
-  flagDefaults[flag] ??
   (inJest || inE2E ? testOverrides[flag] : undefined) ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&

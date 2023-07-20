@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useCreateNotebookMutation,
   useCreateSectionMutation,
@@ -311,8 +310,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [currentWorkspace?.workspaceSubscription?.paymentStatus]
   );
 
-  const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
-
   if (fetching) {
     return <LoadingLogo />;
   }
@@ -381,7 +378,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     </Frame>
   );
 
-  const topBarWrapper = showBigAssTopbar ? null : (
+  const topBarWrapper = (
     <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
       <Topbar onCreateNotebook={handleCreateNotebook} />
     </Frame>
@@ -393,7 +390,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
-      {showBigAssTopbar && (
+      {
         <WorkspaceHero
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
@@ -401,7 +398,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           onCreateNotebook={handleCreateNotebook}
           membersHref={currentWorkspaceRoute.members({}).$}
         />
-      )}
+      }
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
@@ -485,7 +482,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
           })
         }
         onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed && !showBigAssTopbar}
+        showCTA={!ctaDismissed}
       />
     </Frame>
   );
