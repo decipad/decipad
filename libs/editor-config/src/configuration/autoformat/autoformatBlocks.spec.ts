@@ -80,7 +80,7 @@ describe('inserting a code block', () => {
         children: [{ text: 'text' }],
       },
       {
-        ELEMENT_CODE_LINE_V2,
+        type: ELEMENT_CODE_LINE_V2,
       },
     ]);
   });
