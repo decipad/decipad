@@ -2,7 +2,6 @@ export const availableFlags = [
   'INPUT_COPY',
   'DOWNLOAD_CHART',
   'INLINE_BUBBLES',
-  'CODE_LINE_NAME_SEPARATED',
   'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
@@ -84,7 +83,6 @@ export const getQueryStringOverrides = (): Flags => {
 let overrides: Flags = {
   ONBOARDING_ACCOUNT_SETUP: true,
   SHARE_PAD_WITH_EMAIL: true,
-  CODE_LINE_NAME_SEPARATED: true,
   EXPR_REFS: true,
   POPULATED_NEW_NOTEBOOK: true,
   JS_BLOCK: true,
@@ -104,9 +102,7 @@ const flagDefaults: Flags = {
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
-const testOverrides: Flags = {
-  CODE_LINE_NAME_SEPARATED: true,
-};
+const testOverrides: Flags = {};
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
 

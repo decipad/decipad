@@ -102,7 +102,7 @@ const structuredCmd = (paint?: Theme) => ({
   title: 'Number Input',
   description: 'Create a number',
   icon: paintIcon(<Value />, paint),
-  enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+  enabled: true,
   extraSearchTerms: ['number', 'input'],
 });
 
@@ -124,7 +124,7 @@ const dataItems = (paint: boolean) => {
       title: 'Formula',
       description: 'Create a calculation',
       icon: paintIcon(<FormulaSlash />, color),
-      enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+      enabled: true,
       extraSearchTerms: ['formula', 'calculation'],
     },
     tableCmd(color),
