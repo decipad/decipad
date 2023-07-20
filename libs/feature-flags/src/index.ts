@@ -1,7 +1,11 @@
 export const availableFlags = [
+  // Allows user to copy reference from block, and use it in others.
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
+
+  // Allows user to view WORKSPACE_MEMBERS.
   'WORKSPACE_MEMBERS',
+  // Premium features (View billing, add more members, etc...)
   'WORKSPACE_PREMIUM_FEATURES',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
