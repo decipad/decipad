@@ -17,7 +17,6 @@ Invite your team to collaborate, expand data imports and schedule query executio
 | Dimensions                               | Yes                | Yes                    | Yes                                   |
 | CSV Uploads                              | 500kB              | 500kB                  | Custom                                |
 | Image Uploads                            | up to 5MB per file | up to 5MB per file     | Unlimited                             |
-| Media Uploads                            | up to 5MB per file | up to 5MB per file     | Unlimited                             |
 | Live Connections                         | 50 queries / month | 500 queries/month      | Custom                                |
 | Query scheduling                         | No                 | Yes                    | Yes                                   |
 | Unlimited Notebooks                      | Yes                | Yes                    | Yes                                   |
