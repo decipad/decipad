@@ -92,7 +92,7 @@ export const handler = handle(async (event) => {
   const userMessageContent = createUserMessageContent(tableString, columnName);
 
   const completion = await openai.createChatCompletion({
-    model: 'gpt-3.5-turbo-0613',
+    model: 'gpt-3.5-turbo-03',
     messages: [
       {
         role: 'system',
