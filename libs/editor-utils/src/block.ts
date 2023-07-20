@@ -1,19 +1,15 @@
-import { Computer } from '@decipad/computer';
 import {
   ELEMENT_BLOCKQUOTE,
   ELEMENT_CALLOUT,
-  ELEMENT_DATA_MAPPING,
   ELEMENT_IMAGE,
   ELEMENT_INLINE_NUMBER,
   ELEMENT_LIC,
   ELEMENT_PARAGRAPH,
-  ELEMENT_STRUCTURED_VARNAME,
   ElementKind,
   InlineNumberElement,
   MyEditor,
   MyElement,
 } from '@decipad/editor-types';
-import { generateVarName } from '@decipad/utils';
 import {
   TDescendant,
   TElement,
