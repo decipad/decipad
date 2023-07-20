@@ -1,12 +1,12 @@
 import { FC, useEffect } from 'react';
 import { pushResultToComputer } from '@decipad/live-connect';
 import {
-  mapResultType,
   useComputer,
   useConnectionStore,
   useSQLConnectionStore,
 } from '@decipad/react-contexts';
 import { IntegrationTypes } from '@decipad/editor-types';
+import { mapResultType } from '@decipad/computer';
 import { useIntegrationContext } from '.';
 import { MaybeResultFromWorker, fetchQuery } from '../utils';
 
@@ -66,12 +66,22 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
           store.setConnectionType('mysql');
           store.setStage('connect');
           store.setExistingIntegration(id);
-          store.setResultPreview(undefined);
+
+          const res = MaybeResultFromWorker(blockOptions.latestResult);
+          if (res) {
+            store.setResultPreview(res);
+          }
 
           store.setAllTypeMapping(typeMappings);
-          sqlStore.Set({ Query: blockOptions.query });
           store.setVarName(varName);
           store.changeOpen(true);
+
+          sqlStore.Set({
+            Query: blockOptions.query,
+            latestResult: blockOptions.latestResult,
+            ExternalDataName: blockOptions.externalDataName,
+            ExternalDataId: blockOptions.externalDataUrl,
+          });
           break;
         }
       }
@@ -86,8 +96,7 @@ export const SQLIntegration: FC<SQLIntegrationProps> = ({
     varName,
     id,
     typeMappings,
-    blockOptions.query,
-    blockOptions.externalDataUrl,
+    blockOptions,
     computer,
   ]);
 

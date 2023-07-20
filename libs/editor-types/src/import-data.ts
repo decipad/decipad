@@ -1,4 +1,4 @@
-export type FileType = 'image' | 'media' | 'data' | 'notion-data';
+export type FileType = 'image' | 'media' | 'data';
 
 export const MAX_UPLOAD_FILE_SIZE = {
   // JPEG, JPG, GIF, PNG
@@ -9,8 +9,6 @@ export const MAX_UPLOAD_FILE_SIZE = {
   data: 500_000,
   // notebooks --> check if needed
   notebook: 10_000_000,
-  // Notion databases
-  notion: 1_000, // TODO: Decide how many
 };
 
 export const SUPPORTED_FILE_TYPES = Object.keys(MAX_UPLOAD_FILE_SIZE);

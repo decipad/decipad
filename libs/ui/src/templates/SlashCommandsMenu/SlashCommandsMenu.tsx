@@ -5,6 +5,7 @@ import {
   AreaChartSlash,
   BarChartSlash,
   Blockquote,
+  CSV,
   Calculations,
   Callout,
   ConnectTable,
@@ -102,7 +103,7 @@ const structuredCmd = (paint?: Theme) => ({
   title: 'Number Input',
   description: 'Create a number',
   icon: paintIcon(<Value />, paint),
-  enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+  enabled: true,
   extraSearchTerms: ['number', 'input'],
 });
 
@@ -124,7 +125,7 @@ const dataItems = (paint: boolean) => {
       title: 'Formula',
       description: 'Create a calculation',
       icon: paintIcon(<FormulaSlash />, color),
-      enabled: isFlagEnabled('CODE_LINE_NAME_SEPARATED'),
+      enabled: true,
       extraSearchTerms: ['formula', 'calculation'],
     },
     tableCmd(color),
@@ -168,8 +169,8 @@ const integrationsGroups = (paint: boolean) => ({
       command: 'upload-csv',
       title: 'CSV',
       description: 'Upload an CSV file',
-      icon: paintIcon(<ImportTable />, paint ? 'Daffodil' : undefined),
-      enabled: isFlagEnabled('UPLOAD_CSV'),
+      icon: paintIcon(<CSV />, paint ? 'Daffodil' : undefined),
+      enabled: true,
       extraSearchTerms: ['upload', 'csv', 'data', 'excel'],
     },
     {
@@ -344,7 +345,7 @@ const writingGroup = (paint: boolean) => ({
       title: 'Sketch',
       icon: paintIcon(<Sketch />, paint ? 'Ocean' : undefined),
       description: 'Express yourself with a drawing',
-      enabled: isFlagEnabled('SKETCH'),
+      enabled: true,
       extraSearchTerms: ['draw', 'paint'],
     },
   ],
@@ -363,13 +364,12 @@ const groups = (paint: boolean) => [
 type SlashCommandsMenuProps = Pick<
   ComponentProps<typeof InlineMenu>,
   'onExecute' | 'search' | 'variant'
->;
+> & {
+  readonly colorize?: boolean;
+};
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
   // It's a function because feature flags can change for each test.
-  const menuGroups = useMemo(
-    () => groups(props.variant !== 'inline'),
-    [props.variant]
-  );
+  const menuGroups = useMemo(() => groups(false), []);
   return <InlineMenu {...props} groups={menuGroups} />;
 };
