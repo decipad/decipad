@@ -91,4 +91,4 @@ To delete your workspace, follow these steps:
 3. Enter the name of the workspace you want to delete (it must match the current workspace name).
 4. Click the "Delete" button.
 
-**Note**: By deleting your workspace you will effectively delete all notebooks from your workspace, and this action cannot be undone. Please proceed with caution. If you only own **one workspace**, or if you want to **delete your account**, you need to [contact support](mailto:support@decipad.com).
+**Note**: Deleting a workspace with a Pro plan will cancel your subscription. Be aware that deleting a workspace also permanently removes all notebooks within it, and this action cannot be undone. Please exercise caution. If you have only one workspace or wish to delete your account, please [contact support](mailto:support@decipad.com).
