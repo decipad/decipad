@@ -1,5 +1,4 @@
 export const availableFlags = [
-  'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
   'WORKSPACE_MEMBERS',

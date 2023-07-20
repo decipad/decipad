@@ -336,7 +336,7 @@ const writingGroup = (paint: boolean) => ({
       title: 'Sketch',
       icon: paintIcon(<Sketch />, paint ? 'Ocean' : undefined),
       description: 'Express yourself with a drawing',
-      enabled: isFlagEnabled('SKETCH'),
+      enabled: true,
       extraSearchTerms: ['draw', 'paint'],
     },
   ],
