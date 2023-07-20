@@ -15,6 +15,7 @@ export const availableFlags = [
   'INTEGRATIONS_AUTH',
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
+  // Allowing user to upload CSV through the slash commands.
   'UPLOAD_CSV',
   'SHEETS_ISLANDS',
   'CODE_INTEGRATIONS_AI_BUTTON',
