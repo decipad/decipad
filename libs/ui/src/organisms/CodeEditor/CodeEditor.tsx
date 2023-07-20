@@ -1,6 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
+import { isE2E } from '@decipad/utils';
 import {
   ExecutionContext,
   TExecution,
@@ -58,7 +59,6 @@ export const CodeEditor: FC<CodeEditorProps> = ({
   }, [isDarkMode]);
 
   const [userCopyPastedCode, setUserCopyPastedCode] = useState(false);
-  const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
   const handleCode = useCallback<
     NonNullable<ComponentProps<typeof CodeMirror>['onChange']>

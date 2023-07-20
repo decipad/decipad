@@ -16,6 +16,7 @@ export * from './get-defined';
 export * from './get-defined-promise';
 export * from './get-only';
 export * from './identity';
+export * from './isE2E';
 export * from './isTableIdentifier';
 export * from './last';
 export * from './lenient-zip';

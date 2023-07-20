@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { isE2E } from '@decipad/utils';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -16,11 +17,28 @@ import { isCellAlignRight } from '../../utils/isCellAlignRight';
 import { TableCellDropColumnEffect } from './TableCellDropColumnEffect';
 import { TableCellFormulaTableData } from './TableCellFormulaTableData';
 
+declare global {
+  interface Window {
+    tableCellRenderCount: number;
+  }
+}
+
+if (isE2E) {
+  window.tableCellRenderCount = 0;
+}
+
 export const TableCell: PlateComponent = ({
   attributes,
   children,
   element,
 }) => {
+  if (isE2E) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useEffect(() => {
+      window.tableCellRenderCount += 1;
+    });
+  }
+
   const [tableDataElement, tableDataRef] =
     useState<HTMLTableCellElement | null>(null);
 
