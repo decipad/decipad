@@ -23,6 +23,7 @@ const wrapperStyles = css({
   height: '42px',
   borderRadius: '8px',
   bottom: '11px',
+  zIndex: 666,
 });
 
 const buttonStyles = css({
