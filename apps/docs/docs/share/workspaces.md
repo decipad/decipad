@@ -34,7 +34,7 @@ Invite guests to specific notebooks as readers or collaborators.
 - **Rename Workspace**: In Workspace settings, enter the new name for your workspace in the rename section. Click the red "Rename" button to confirm the update.
 - **Delete Workspace**: Go to Workspace settings and select the delete option. Confirm the deletion by clicking the red "Delete" button.
 
-## Invite and Manage Workspace Members (PRO Feature)
+## Invite and Manage Workspace Members (Pro Feature)
 
 Invite team members to your workspace and collaborate together. Since this is a pro feature you will need to upgrade your workspace. See [Upgrading Plans](/account/plans) to learn more.
 
