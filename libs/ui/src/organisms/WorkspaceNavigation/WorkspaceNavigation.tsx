@@ -148,7 +148,6 @@ export const WorkspaceNavigation = ({
   const location = useLocation();
   const clientEvent = useContext(ClientEventsContext);
 
-  const isSharedSectionEnabled = isFlagEnabled('SHARE_PAD_WITH_EMAIL');
   const { customerPortalLink, paymentLink } = useStripeLinks(activeWorkspace);
 
   return (
@@ -399,18 +398,16 @@ export const WorkspaceNavigation = ({
 
       <NavDivider />
 
-      {isSharedSectionEnabled && (
-        <NavigationList key={'workspace-nav-S'}>
-          <NavigationItem
-            key={'folder-0'}
-            href={activeWorkspaceRoute.shared({}).$}
-            isActive={isSharedPage}
-            icon={<Users />}
-          >
-            <span css={itemTextStyles}>Shared with me</span>
-          </NavigationItem>
-        </NavigationList>
-      )}
+      <NavigationList key={'workspace-nav-S'}>
+        <NavigationItem
+          key={'folder-0'}
+          href={activeWorkspaceRoute.shared({}).$}
+          isActive={isSharedPage}
+          icon={<Users />}
+        >
+          <span css={itemTextStyles}>Shared with me</span>
+        </NavigationItem>
+      </NavigationList>
 
       <div key="div-empty-grid-spaces" role="presentation" />
       <NavigationList key={'navigation-footer-0'}>
