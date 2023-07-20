@@ -1,7 +1,14 @@
 import { css } from '@emotion/react';
 import { ComponentProps, ReactNode } from 'react';
 import { Overlay } from '../../atoms';
-import { cssVar, grey700, offBlack, transparency } from '../../primitives';
+import {
+  cssVar,
+  grey700,
+  offBlack,
+  smallestMobile,
+  transparency,
+} from '../../primitives';
+import { deciOverflowYStyles } from '../../styles/scrollbars';
 
 const pageCoverStyles = css({
   position: 'fixed',
@@ -75,21 +82,25 @@ const animationsOverlay = (fadeOut?: boolean) =>
     animationFillMode: 'both',
   });
 
-const dialogStyles = css({
-  gridArea: '1 / 1',
-  justifySelf: 'center',
-  alignSelf: 'center',
-  overflowY: 'auto',
-
-  padding: '24px',
-  backgroundColor: cssVar('backgroundColor'),
-  border: `1px solid ${cssVar('borderColor')}`,
-  borderRadius: '24px',
-  boxShadow: `
+export const modalDialogStyles = css(
+  {
+    gridArea: '1 / 1',
+    justifySelf: 'center',
+    alignSelf: 'center',
+    padding: '24px',
+    backgroundColor: cssVar('backgroundColor'),
+    border: `1px solid ${cssVar('borderColor')}`,
+    maxHeight: '75vh',
+    minWidth: smallestMobile.portrait.width,
+    maxWidth: '100vw',
+    borderRadius: '24px',
+    boxShadow: `
     0px 2px 20px ${transparency(grey700, 0.04).rgba},
     0px 2px 8px ${transparency(offBlack, 0.02).rgba}
   `,
-});
+  },
+  deciOverflowYStyles
+);
 
 type ModalProps = {
   readonly children: ReactNode;
@@ -102,7 +113,10 @@ export const Modal = ({
   testId,
   ...props
 }: ModalProps): ReturnType<React.FC> => {
-  const animatedDialog = css(animationsDialog(props.fadeOut), dialogStyles);
+  const animatedDialog = css(
+    animationsDialog(props.fadeOut),
+    modalDialogStyles
+  );
   const animatedOverlay = css(animationsOverlay(props.fadeOut), overlayStyles);
 
   return (
