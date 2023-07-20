@@ -81,5 +81,5 @@ export const createMarksPlugins = (): StrictPlugin[] => [
   highlightPlugin(),
   magicNumberPlugin(),
   spoilerPlugin(),
-  ...valueBubblePlugin(),
+  valueBubblePlugin(),
 ];
