@@ -1,4 +1,3 @@
-import { isFlagEnabled } from '@decipad/feature-flags';
 import {
   useCreateNotebookMutation,
   useCreateSectionMutation,
@@ -18,6 +17,7 @@ import {
   useUpdateSectionMutation,
   useUserQuery,
 } from '@decipad/graphql-client';
+import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import { docs, notebooks, useRouteParams, workspaces } from '@decipad/routing';
 import { useToast } from '@decipad/toast';
 import {
@@ -31,10 +31,8 @@ import {
   PaymentSubscriptionStatusModal,
   TColorKeys,
   TColorStatus,
-  TopbarPlaceholder,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
-import { useCurrentWorkspaceStore } from '@decipad/react-contexts';
 import stringify from 'json-stringify-safe';
 import sortBy from 'lodash.sortby';
 import { signOut, useSession } from 'next-auth/react';
@@ -45,7 +43,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useState,
 } from 'react';
 import {
   Outlet,
@@ -57,15 +54,12 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
+import { filterPads, makeIcons } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 
-const loadTopbar = () =>
-  import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
-const loadBigAssTopbar = () =>
-  import(/* webpackChunkName: "big-ass-topbar" */ './BigAssTopbar');
-const BigAssTopbar = lazy(loadBigAssTopbar);
+const loadWorkspaceHero = () =>
+  import(/* webpackChunkName: "workspace-hero" */ './WorkspaceHero');
+const WorkspaceHero = lazy(loadWorkspaceHero);
 const loadCreateWorkspaceModal = () =>
   import(
     /* webpackChunkName: "create-workspace-modal" */ './CreateWorkspaceModal'
@@ -95,7 +89,7 @@ const preloadModals = () => {
 };
 
 // prefetch
-loadTopbar().then(preloadModals);
+preloadModals();
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
 };
@@ -200,13 +194,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
       window.location.pathname = '/';
     });
   }, []);
-  const [ctaDismissed, setCtaDismissed] = useState(
-    () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
-  );
-  const onCTADismiss = useCallback(() => {
-    global.localStorage.setItem(workspaceCtaDismissKey, '1');
-    setCtaDismissed(true);
-  }, []);
 
   const { data: workspaceData, fetching: isFetching } = result;
   const fetching = isFetching || !workspaceData;
@@ -231,6 +218,8 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     setCurrentWorkspaceInfo({
       id: currentWorkspace?.id,
       isPremium: !!currentWorkspace?.isPremium,
+      quotaLimit: currentWorkspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: currentWorkspace?.workspaceExecutedQuery?.queryCount,
     });
   }, [currentWorkspace, setCurrentWorkspaceInfo]);
 
@@ -309,8 +298,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     [currentWorkspace?.workspaceSubscription?.paymentStatus]
   );
 
-  const showBigAssTopbar = isFlagEnabled('WORKSPACE_PREMIUM_FEATURES');
-
   if (fetching) {
     return <LoadingLogo />;
   }
@@ -379,27 +366,21 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     </Frame>
   );
 
-  const topBarWrapper = showBigAssTopbar ? null : (
-    <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
-      <Topbar onCreateNotebook={handleCreateNotebook} />
-    </Frame>
-  );
-
   const notebookListWrapper = (
     <Frame
       Heading="h1"
       title={null}
       suspenseFallback={<NotebookListPlaceholder />}
     >
-      {showBigAssTopbar && (
-        <BigAssTopbar
+      {
+        <WorkspaceHero
           name={currentWorkspace.name}
           isPremium={!!currentWorkspace.isPremium}
           membersCount={currentWorkspace.membersCount}
           onCreateNotebook={handleCreateNotebook}
           membersHref={currentWorkspaceRoute.members({}).$}
         />
-      )}
+      }
       <NotebookList
         Heading="h1"
         notebooks={showNotebooks}
@@ -482,8 +463,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             toast('Failed to move notebook to all notebooks.', 'error');
           })
         }
-        onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed && !showBigAssTopbar}
+        showCTA={false}
       />
     </Frame>
   );
@@ -497,7 +477,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             <LazyRoute title={currentWorkspace.name}>
               <Dashboard
                 sidebar={sidebarWrapper}
-                topbar={topBarWrapper}
+                topbar={null}
                 notebookList={notebookListWrapper}
               />
               <Outlet />

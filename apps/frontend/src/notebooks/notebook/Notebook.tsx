@@ -102,6 +102,8 @@ const Notebook: FC = () => {
     setCurrentWorkspaceInfo({
       id: workspace?.id,
       isPremium: !!workspace?.isPremium,
+      quotaLimit: workspace?.workspaceExecutedQuery?.quotaLimit,
+      queryCount: workspace?.workspaceExecutedQuery?.queryCount,
     });
   }, [workspace, setCurrentWorkspaceInfo]);
 
@@ -202,7 +204,7 @@ const Notebook: FC = () => {
                 >
                   <EditorIcon
                     color={iconColor}
-                    icon={icon ?? 'Rocket'}
+                    icon={icon ?? 'Deci'}
                     onChangeIcon={updateIcon}
                     onChangeColor={updateIconColor}
                     readOnly={isReadOnly}
