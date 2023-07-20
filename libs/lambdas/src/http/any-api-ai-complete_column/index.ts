@@ -2,7 +2,6 @@ import { Configuration, OpenAIApi } from 'openai';
 import Boom from '@hapi/boom';
 import { thirdParty } from '@decipad/config';
 import handle from '../handle';
-import { zipWith } from 'lodash';
 import zip from 'lodash.zip';
 
 const configuration = new Configuration({
