@@ -347,6 +347,37 @@ export const WorkspaceNavigation = ({
                     </span>
                   </NavigationItem>
                 </NavigationList>
+                {openMenu && (
+                  <CreateOrEditSectionModal
+                    onClose={() => setOpenMenu(!openMenu)}
+                    onSubmit={(sectionName: string, color: OpaqueColor) => {
+                      onCreateSection({
+                        workspaceId: activeWorkspace.id,
+                        name: sectionName,
+                        color: opaqueColorToHex(color),
+                      })
+                        .then((res) => {
+                          if (res) {
+                            if (res.addSectionToWorkspace?.id) {
+                              navigate(
+                                activeWorkspaceRoute.section({
+                                  sectionId: res.addSectionToWorkspace.id,
+                                }).$
+                              );
+                            }
+                          } else {
+                            console.error('Failed to create section.', res);
+                          }
+                        })
+                        .catch((err) => {
+                          console.error(
+                            'Failed to create section. Error:',
+                            err
+                          );
+                        });
+                    }}
+                  />
+                )}
               </span>
             </div>,
           ]
@@ -459,34 +490,6 @@ export const WorkspaceNavigation = ({
             }}
           />
         </div>
-      )}
-      {openMenu && (
-        <CreateOrEditSectionModal
-          onClose={() => setOpenMenu(!openMenu)}
-          onSubmit={(sectionName: string, color: OpaqueColor) => {
-            onCreateSection({
-              workspaceId: activeWorkspace.id,
-              name: sectionName,
-              color: opaqueColorToHex(color),
-            })
-              .then((res) => {
-                if (res) {
-                  if (res.addSectionToWorkspace?.id) {
-                    navigate(
-                      activeWorkspaceRoute.section({
-                        sectionId: res.addSectionToWorkspace.id,
-                      }).$
-                    );
-                  }
-                } else {
-                  console.error('Failed to create section.', res);
-                }
-              })
-              .catch((err) => {
-                console.error('Failed to create section. Error:', err);
-              });
-          }}
-        />
       )}
     </nav>
   );
