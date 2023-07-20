@@ -79,6 +79,7 @@
   },
   "dependencies": {
     "@apollo/client": "3.7.0",
+    "@apollo/server": "4.7.1",
     "@architect/architect": "10.13.1",
     "@architect/asap": "5.0.1",
     "@architect/destroy": "3.0.7",
@@ -86,6 +87,7 @@
     "@babel/runtime": "7.22.3",
     "@chakra-ui/css-reset": "2.1.1",
     "@codemirror/lang-javascript": "^6.1.8",
+    "@codemirror/lang-sql": "^6.5.2",
     "@decipad_org/safejs": "^0.6.3",
     "@docusaurus/core": "2.4.1",
     "@docusaurus/plugin-client-redirects": "^2.4.1",
@@ -314,7 +316,6 @@
     "zustand": "4.3.1"
   },
   "devDependencies": {
-    "@apollo/server": "4.7.1",
     "@architect/deploy": "4.5.1",
     "@architect/inventory": "3.5.3",
     "@architect/sandbox": "5.5.0",
@@ -355,7 +356,7 @@
     "@storybook/react-webpack5": "7.0.20",
     "@storybook/theming": "7.0.20",
     "@svgr/webpack": "8.0.1",
-    "@testing-library/jest-dom": "5.16.5",
+    "@testing-library/jest-dom": "5.17.0",
     "@testing-library/react": "14.0.0",
     "@testing-library/user-event": "14.4.3",
     "@types/adm-zip": "^0.5.0",

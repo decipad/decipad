@@ -4,22 +4,38 @@ import {
   useCodeConnectionStore,
   useConnectionStore,
 } from '@decipad/react-contexts';
+import { Dialog, WrapperIntegrationModalDialog } from '@decipad/ui';
+import { FC, useEffect, useState } from 'react';
 import {
-  Dialog,
-  SecretsMenu,
-  WrapperIntegrationModalDialog,
-} from '@decipad/ui';
-import { FC, useState } from 'react';
-import { useCreateIntegration, useIntegrationScreenFactory } from '../hooks';
+  useConnectionActionMenu,
+  useCreateIntegration,
+  useIntegrationScreenFactory,
+} from '../hooks';
 
 interface IntegrationProps {
   readonly workspaceId?: string;
-  readonly notebookId?: string;
+}
+
+/** When you navigate to the workspace, you might `leave` the store open.
+ * So we need to clean up after the user.
+ */
+function useAbortOnMount() {
+  const abort = useConnectionStore((store) => store.abort);
+
+  useEffect(() => {
+    abort();
+
+    return () => {
+      abort();
+    };
+  }, [abort]);
 }
 
 export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   const store = useConnectionStore();
   const codeStore = useCodeConnectionStore();
+
+  useAbortOnMount();
 
   // TODO: Remove this from here, but for now it works.
   const [info, onExecute] = useState<TExecution<boolean>>({
@@ -27,6 +43,7 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
   });
 
   const screen = useIntegrationScreenFactory();
+  const actionMenu = useConnectionActionMenu(workspaceId, onExecute);
   useCreateIntegration();
 
   return (
@@ -43,17 +60,8 @@ export const Integrations: FC<IntegrationProps> = ({ workspaceId = '' }) => {
           onContinue={store.next}
           setOpen={store.changeOpen}
           isEditing={!!store.existingIntegration}
-          secretsMenu={
-            <SecretsMenu
-              workspaceId={workspaceId}
-              onAddSecret={(secretName) =>
-                onExecute({
-                  status: 'secret',
-                  name: secretName,
-                })
-              }
-            />
-          }
+          actionMenu={actionMenu}
+          isCode={store.connectionType === 'codeconnection'}
         >
           {screen}
         </WrapperIntegrationModalDialog>
