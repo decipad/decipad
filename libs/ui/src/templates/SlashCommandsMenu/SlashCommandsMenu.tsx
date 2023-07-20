@@ -356,13 +356,12 @@ const groups = (paint: boolean) => [
 type SlashCommandsMenuProps = Pick<
   ComponentProps<typeof InlineMenu>,
   'onExecute' | 'search' | 'variant'
->;
+> & {
+  readonly colorize?: boolean;
+};
 
 export const SlashCommandsMenu: FC<SlashCommandsMenuProps> = (props) => {
   // It's a function because feature flags can change for each test.
-  const menuGroups = useMemo(
-    () => groups(props.variant !== 'inline'),
-    [props.variant]
-  );
+  const menuGroups = useMemo(() => groups(false), []);
   return <InlineMenu {...props} groups={menuGroups} />;
 };

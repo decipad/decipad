@@ -9,17 +9,17 @@ export const Blockquote = (): ReturnType<React.FC> => (
       fill={cssVar('backgroundColor')}
       fillOpacity={normalOpacity}
       stroke={cssVar('slashColorHeavy')}
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
     <path
       d="M27.25 25.25C27.25 26.3546 26.3546 27.25 25.25 27.25H22.75C21.6454 27.25 20.75 26.3546 20.75 25.25V23.0635C20.75 22.2262 21.0999 21.427 21.7152 20.8591L24 18.75V21.75H25.25C26.3546 21.75 27.25 22.6454 27.25 23.75V25.25Z"
       fill={cssVar('slashColorNormal')}
       stroke={cssVar('slashColorHeavy')}
-      stroke-width="1.3"
-      stroke-linecap="round"
-      stroke-linejoin="round"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+      strokeLinejoin="round"
     />
   </svg>
 );

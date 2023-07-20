@@ -7,7 +7,7 @@ export const Slider = (): ReturnType<FC> => {
       <title>Slider</title>
 
       <rect width="40" height="40" rx="8" fill={cssVar('slashColorLight')} />
-      <g clip-path="url(#clip0_507_34780)">
+      <g clipPath="url(#clip0_507_34780)">
         <rect
           x="8"
           y="19"
@@ -40,7 +40,7 @@ export const Slider = (): ReturnType<FC> => {
             height="11.3"
             rx="5.65"
             stroke={cssVar('slashColorHeavy')}
-            stroke-width="1.3"
+            strokeWidth="1.3"
           />
         </g>
       </g>
@@ -52,9 +52,9 @@ export const Slider = (): ReturnType<FC> => {
           width="34.5996"
           height="34.6"
           filterUnits="userSpaceOnUse"
-          color-interpolation-filters="sRGB"
+          colorInterpolationFilters="sRGB"
         >
-          <feFlood flood-opacity="0" result="BackgroundImageFix" />
+          <feFlood floodOpacity="0" result="BackgroundImageFix" />
           <feColorMatrix
             in="SourceAlpha"
             type="matrix"
