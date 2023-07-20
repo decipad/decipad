@@ -1,5 +1,4 @@
 export const availableFlags = [
-  'INPUT_COPY',
   'DOWNLOAD_CHART',
   'INLINE_BUBBLES',
   'SKETCH',

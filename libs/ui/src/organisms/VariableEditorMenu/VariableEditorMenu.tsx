@@ -199,9 +199,7 @@ export const VariableEditorMenu: React.FC<VariableEditorMenuProps> = ({
           </MenuList>
         )
       )}
-      {isFlagEnabled('INPUT_COPY') && (
-        <MenuItem onSelect={onCopy}>Copy</MenuItem>
-      )}
+      <MenuItem onSelect={onCopy}>Copy</MenuItem>
 
       <MenuItem onSelect={onDelete}>
         <div css={{ minWidth: '165px' }}>Delete</div>

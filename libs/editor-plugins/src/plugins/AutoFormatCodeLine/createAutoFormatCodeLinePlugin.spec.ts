@@ -2,7 +2,6 @@
 import { Computer } from '@decipad/computer';
 import {
   createTPlateEditor,
-  ELEMENT_CODE_LINE,
   ELEMENT_CODE_LINE_V2,
   ELEMENT_CODE_LINE_V2_CODE,
   ELEMENT_PARAGRAPH,
