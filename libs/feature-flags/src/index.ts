@@ -3,8 +3,6 @@ export const availableFlags = [
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
 
-  // Allows user to view WORKSPACE_MEMBERS.
-  'WORKSPACE_MEMBERS',
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
   'FEATURE_FLAG_SWITCHER',
@@ -85,8 +83,6 @@ let overrides: Flags = {
   CODE_INTEGRATIONS_AI_BUTTON: true,
   SECRETS_IN_JS: true,
   WORKSPACE_CONNECTIONS: true,
-  WORKSPACE_MEMBERS: true,
-  WORKSPACE_PREMIUM_FEATURES: true,
   UPLOAD_CSV: true,
 };
 

@@ -38,8 +38,6 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
     useState('');
   const [isSubmitting, setIsSubmitting] = useSafeState(false);
 
-  const membersEnabled = isFlagEnabled('WORKSPACE_MEMBERS');
-
   const renameWorkspace = useCallback(
     async (event: React.FormEvent) => {
       event.preventDefault();
@@ -89,7 +87,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
             Rename
           </Button>
         </form>
-        {membersEnabled && (
+        {
           <div css={membersStyle}>
             <h3 css={headingStyles}>Workspace members</h3>
             <Button type="secondary" href={membersHref}>
@@ -99,7 +97,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
               Manage members
             </Button>
           </div>
-        )}
+        }
         {allowDelete && (
           <form css={formStyles} onSubmit={deleteWorkspace}>
             <h3 css={headingStyles}>Delete Workspace</h3>
