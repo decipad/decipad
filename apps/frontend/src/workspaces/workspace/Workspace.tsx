@@ -43,7 +43,6 @@ import {
   useCallback,
   useEffect,
   useMemo,
-  useState,
 } from 'react';
 import {
   Outlet,
@@ -55,7 +54,7 @@ import {
 } from 'react-router-dom';
 import { useIntercom } from 'react-use-intercom';
 import { ErrorPage, Frame, LazyRoute } from '../../meta';
-import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
+import { filterPads, makeIcons } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 
 const loadWorkspaceHero = () =>
@@ -194,13 +193,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     signOut({ redirect: false }).then(() => {
       window.location.pathname = '/';
     });
-  }, []);
-  const [ctaDismissed, setCtaDismissed] = useState(
-    () => global.localStorage.getItem(workspaceCtaDismissKey) === '1'
-  );
-  const onCTADismiss = useCallback(() => {
-    global.localStorage.setItem(workspaceCtaDismissKey, '1');
-    setCtaDismissed(true);
   }, []);
 
   const { data: workspaceData, fetching: isFetching } = result;
@@ -471,8 +463,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             toast('Failed to move notebook to all notebooks.', 'error');
           })
         }
-        onCTADismiss={onCTADismiss}
-        showCTA={!ctaDismissed}
+        showCTA={false}
       />
     </Frame>
   );
