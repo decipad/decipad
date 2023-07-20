@@ -1,29 +1,31 @@
+import stringify from 'json-stringify-safe';
 import { BrowserContext, expect, Page, test } from '@playwright/test';
-import { focusOnBody, setUp } from '../utils/page/Editor';
 import {
-  createTable,
-  getFromTable,
-  openColTypeMenu,
-  writeInTable,
-} from '../utils/page/Table';
-import { Timeouts } from '../utils/src/timeout';
-import { createCodeLineV2Below } from '../utils/page/Block';
+  getPadName,
+  navigateToNotebook,
+  setUp,
+  waitForEditorToLoad,
+} from '../utils/page/Editor';
+import { createWorkspace, importNotebook, Timeouts } from '../utils/src';
+import notebookSource from '../__fixtures__/008-simple-inline-number-notebook.json';
 
 test.describe('Check references break', () => {
   test.describe.configure({ mode: 'serial' });
 
+  let notebookId: string;
+  let workspaceId: string;
   let page: Page;
   let context: BrowserContext;
-
   test.beforeAll(async ({ browser }) => {
     page = await browser.newPage();
     context = await page.context();
 
-    await setUp(
-      { page, context },
-      {
-        createAndNavigateToNewPad: true,
-      }
+    await setUp({ page, context });
+    workspaceId = await createWorkspace(page);
+    notebookId = await importNotebook(
+      workspaceId,
+      Buffer.from(stringify(notebookSource), 'utf-8').toString('base64'),
+      page
     );
   });
 
@@ -31,32 +33,34 @@ test.describe('Check references break', () => {
     await page.close();
   });
 
-  test('Created Formulas', async () => {
-    await createCodeLineV2Below(page, 'MyVariable', '1 + 1');
-    await expect(
-      page.getByTestId('codeline-code').last().getByTestId('code-line-result:2')
-    ).toBeVisible();
+  test('navigates to notebook and loads it', async () => {
+    await navigateToNotebook(page, notebookId);
+    // some time for the notebook to render
+    await waitForEditorToLoad(page);
+    expect(await getPadName(page)).toBe('Check notebook references');
+    // eslint-disable-next-line playwright/no-wait-for-timeout
+    await page.waitForTimeout(Timeouts.chartsDelay);
+  });
+
+  test('deletes calculation to break inline results', async () => {
+    await page.locator('article').getByTestId('drag-handle').nth(3).click();
+
+    page.getByText('Delete').waitFor();
+    await page.getByText('Delete').click();
   });
 
   test('checks for errors', async () => {
-    expect(await page.getByTestId('code-line-warning').count()).toBe(0);
-  });
-
-  test('reload page', async () => {
-    page.reload();
-  });
-
-  test('hide and show table', async () => {
-    await page.getByTestId('segment-button-trigger-table').click();
     // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
-    await page.getByTestId('segment-button-trigger-table').click();
-  });
+    await page.waitForTimeout(Timeouts.chartsDelay);
 
-  test('checks for again', async () => {
-    // eslint-disable-next-line playwright/no-wait-for-timeout
-    await page.waitForTimeout(Timeouts.syncDelay);
-    // check that no calculations broke due to broken asl
-    expect(await page.getByTestId('code-line-warning').count()).toBe(0);
+    // note: This will stop picking up errors if we change the icon of errors
+    const hasCodelineErrors = page.locator(
+      'output span >svg title:has-text("Warning")'
+    );
+
+    const cEC = await hasCodelineErrors.count();
+
+    // See if it has errors in calculations
+    expect.soft(cEC, `calculation errors`).toBeGreaterThan(0);
   });
 });
