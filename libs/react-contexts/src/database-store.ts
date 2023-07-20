@@ -146,7 +146,7 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       connectionType: undefined,
       createIntegration: false,
       varName: generateVarName(true),
-      // resultPreview: undefined,
+      resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
     }));
