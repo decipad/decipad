@@ -103,7 +103,7 @@ export default function Terms() {
                     color: '#5f6486',
                   }}
                 >
-                  Last Updated: May 16, 2023
+                  Last Updated: July 21, 2023
                 </p>
               </center>
             </div>
@@ -377,7 +377,15 @@ export default function Terms() {
                 our affiliates, partners, you, or other third parties.
               </li>
             </ul>
-
+            <p>
+              <b>Payment Processing.</b>Any payments made via the Service are
+              processed by Stripe, and we do not directly collect, store, or
+              maintain any payment card information provided. You can read
+              Stripe's Privacy Policy at: https://stripe.com/privacy.
+              Accordingly, in addition to this Privacy Policy and our Terms of
+              Service, information related to your purchases is also processed
+              according to Stripe's Services Agreement and Privacy Policy.
+            </p>
             <p>
               <b>Aggregated or Anonymized Information.</b> We may collect or
               generate aggregated and/or anonymized Personal Data and use the
