@@ -80,7 +80,6 @@ export const getQueryStringOverrides = (): Flags => {
 // Overrides will always have the highest priority
 let overrides: Flags = {
   ONBOARDING_ACCOUNT_SETUP: true,
-  SHARE_PAD_WITH_EMAIL: true,
   POPULATED_NEW_NOTEBOOK: true,
   SILLY_NAMES: false,
   UPLOAD_CSV: true,
