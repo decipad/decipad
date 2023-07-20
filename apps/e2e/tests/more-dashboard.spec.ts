@@ -27,7 +27,9 @@ test.describe('Workspace flows', () => {
     await page.getByPlaceholder('Team workspace').click();
     await page.getByPlaceholder('Team workspace').fill('Wtf');
     await page.getByRole('button', { name: 'Create Workspace' }).click();
-    await expect(page.getByText('Wtf')).toBeVisible();
+    await expect(page.getByTestId('workspace-hero-title')).toHaveText(
+      'Welcome toWtf'
+    );
   });
 
   test('user can logout', async ({ page }) => {
