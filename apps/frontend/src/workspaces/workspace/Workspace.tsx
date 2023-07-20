@@ -31,7 +31,6 @@ import {
   PaymentSubscriptionStatusModal,
   TColorKeys,
   TColorStatus,
-  TopbarPlaceholder,
 } from '@decipad/ui';
 import { timeout } from '@decipad/utils';
 import stringify from 'json-stringify-safe';
@@ -59,9 +58,6 @@ import { ErrorPage, Frame, LazyRoute } from '../../meta';
 import { filterPads, makeIcons, workspaceCtaDismissKey } from '../../utils';
 import { useMutationResultHandler } from '../../utils/useMutationResultHandler';
 
-const loadTopbar = () =>
-  import(/* webpackChunkName: "workspace-topbar" */ './Topbar');
-const Topbar = lazy(loadTopbar);
 const loadWorkspaceHero = () =>
   import(/* webpackChunkName: "workspace-hero" */ './WorkspaceHero');
 const WorkspaceHero = lazy(loadWorkspaceHero);
@@ -94,7 +90,7 @@ const preloadModals = () => {
 };
 
 // prefetch
-loadTopbar().then(preloadModals);
+preloadModals();
 type WorkspaceProps = {
   readonly isRedirectFromStripe?: boolean;
 };
@@ -378,12 +374,6 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
     </Frame>
   );
 
-  const topBarWrapper = (
-    <Frame Heading="h1" title={null} suspenseFallback={<TopbarPlaceholder />}>
-      <Topbar onCreateNotebook={handleCreateNotebook} />
-    </Frame>
-  );
-
   const notebookListWrapper = (
     <Frame
       Heading="h1"
@@ -496,7 +486,7 @@ const Workspace: FC<WorkspaceProps> = ({ isRedirectFromStripe }) => {
             <LazyRoute title={currentWorkspace.name}>
               <Dashboard
                 sidebar={sidebarWrapper}
-                topbar={topBarWrapper}
+                topbar={null}
                 notebookList={notebookListWrapper}
               />
               <Outlet />
