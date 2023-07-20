@@ -79,11 +79,7 @@ export default {
           id: permission.resource_id,
         });
         if (workspace) {
-          const ws = {
-            ...workspace,
-            isPremium: true,
-          };
-          workspaceRecords.push(ws);
+          workspaceRecords.push(workspace);
         }
       }
 
