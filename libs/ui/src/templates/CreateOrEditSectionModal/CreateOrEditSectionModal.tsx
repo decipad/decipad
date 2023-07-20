@@ -6,7 +6,7 @@ import { useState } from 'react';
 import { Button, ColorPicker, InputField } from '../../atoms';
 import { ClosableModal } from '../../organisms';
 import { OpaqueColor, p13Regular } from '../../primitives';
-import { AvailableSwatchColor, swatchesThemed, swatchNames } from '../../utils';
+import { AvailableSwatchColor, swatchNames, swatchesThemed } from '../../utils';
 
 type CreateSectionModalProps = {
   readonly onClose: () => void;
@@ -52,7 +52,7 @@ export const CreateOrEditSectionModal = ({
         }}
       >
         {op === 'create' && (
-          <p css={css(p13Regular)}>
+          <p css={css(p13Regular, { maxWidth: 350 })}>
             Sections are how you can organize your documents within a workspace.
             For instance, you can create a <em>personal</em> and a <em>work</em>{' '}
             section in your default workspace.

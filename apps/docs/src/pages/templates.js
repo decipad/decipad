@@ -4,38 +4,38 @@ import '../css/custom.css';
 
 /* Avatars */
 import {
+  Card,
+  GridContainer,
+  IconAnnotationWarning,
+  IconAnnouncement,
+  IconCar,
+  IconCard,
+  IconCoffee,
+  IconCompass,
+  IconHappy,
+  IconHeart,
+  IconKey,
+  IconLeaf,
+  IconMessage,
+  IconMoon,
+  IconPercentage,
+  IconRocket,
+  IconServer,
+  IconShoppingCart,
+  IconSparkles,
+  IconStar,
+  IconSunrise,
+  IconVirus,
+  IconWallet,
+  IconWorld,
+  avatarAnna,
   avatarFabio,
   avatarGiulia,
-  avatarSimao,
-  avatarPeyton,
-  avatarKelly,
   avatarJohn,
+  avatarKelly,
   avatarNuno,
-  avatarAnna,
-  IconAnnouncement,
-  IconCoffee,
-  IconWorld,
-  IconAnnotationWarning,
-  IconStar,
-  IconKey,
-  IconMoon,
-  IconCard,
-  IconServer,
-  IconLeaf,
-  IconPercentage,
-  IconCar,
-  IconVirus,
-  IconRocket,
-  IconSparkles,
-  IconWallet,
-  GridContainer,
-  IconShoppingCart,
-  IconMessage,
-  IconHappy,
-  Card,
-  IconHeart,
-  IconCompass,
-  IconSunrise,
+  avatarPeyton,
+  avatarSimao,
 } from '@site/src/components/GalleryCards';
 
 export default function Templates() {
@@ -829,7 +829,7 @@ export default function Templates() {
               <p>
                 We can help you build it! Talk to us on{' '}
                 <u>
-                  <a href="https://discord.gg/CUtKEd3rBn">Discord</a>
+                  <a href="http://discord.gg/decipad">Discord</a>
                 </u>
                 , or via email{' '}
                 <u>

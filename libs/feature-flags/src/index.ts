@@ -3,7 +3,6 @@ export const availableFlags = [
   'DOWNLOAD_CHART',
   'INLINE_BUBBLES',
   'CODE_LINE_NAME_SEPARATED',
-  'SKETCH',
   'COPY_HREF',
   'PERSISTENT_EXAMPLE',
   'EXPR_REFS',
