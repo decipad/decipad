@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { ClientEventsContext } from '@decipad/client-events';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { CreateSectionMutation } from '@decipad/graphql-client';
 import { useActiveElement, useStripeLinks } from '@decipad/react-utils';
 import { docs, workspaces } from '@decipad/routing';
@@ -196,7 +195,7 @@ export const WorkspaceNavigation = ({
             </NavigationItem>
           </NavigationList>
 
-          {isFlagEnabled('SECRETS_IN_JS') && (
+          {
             <NavigationList key={'workspace-nav-DC'}>
               <NavigationItem
                 key={'folder-0'}
@@ -207,7 +206,7 @@ export const WorkspaceNavigation = ({
                 <span css={itemTextStyles}>Data Connections</span>
               </NavigationItem>
             </NavigationList>
-          )}
+          }
 
           <NavDivider />
         </>

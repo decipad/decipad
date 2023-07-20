@@ -23,8 +23,6 @@ export const availableFlags = [
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
   'SILLY_NAMES',
-  // Allow for secrets in JS
-  'SECRETS_IN_JS',
   // make codelines greyscale when they are not focused
   'MUTED_CODELINES',
   // SQL Connections from workspace
@@ -81,7 +79,6 @@ let overrides: Flags = {
 
   // For July 2023 launch, could be removed after.
   CODE_INTEGRATIONS_AI_BUTTON: true,
-  SECRETS_IN_JS: true,
   WORKSPACE_CONNECTIONS: true,
   UPLOAD_CSV: true,
 };
