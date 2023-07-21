@@ -1,7 +1,6 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { javascript } from '@codemirror/lang-javascript';
 import { sql } from '@codemirror/lang-sql';
-import { isE2E } from '@decipad/utils';
 import {
   ExecutionContext,
   TExecution,
@@ -31,6 +30,8 @@ import {
   jsCode,
   setCssVar,
 } from '../../primitives';
+
+const isE2E = 'navigator' in globalThis && navigator.webdriver;
 
 interface CodeEditorProps {
   code: string;

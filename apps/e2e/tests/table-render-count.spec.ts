@@ -58,6 +58,7 @@ test.describe('Count how many times table cells render', () => {
     await writeInTable(page, 'b', 1, 1);
     const renderCount = await waitUntilStopRendering(page);
 
+    expect(renderCount).toBeGreaterThan(0);
     expect(renderCount - previousRenderCount).toBeLessThanOrEqual(2);
   });
 });

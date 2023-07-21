@@ -36,6 +36,8 @@ export const availableFlags = [
   'MUTED_CODELINES',
   // SQL Connections from workspace
   'WORKSPACE_CONNECTIONS',
+  // Count the number of times TableCell renders
+  'COUNT_TABLE_CELL_RENDERS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -95,12 +97,14 @@ let overrides: Flags = {
 // Unlike overrides flag switcher will have higher priority
 const flagDefaults: Flags = {
   WORKSPACE_PREMIUM_FEATURES: false,
+  COUNT_TABLE_CELL_RENDERS: false,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
 
 const testOverrides: Flags = {
   CODE_LINE_NAME_SEPARATED: true,
+  COUNT_TABLE_CELL_RENDERS: true,
 };
 
 const queryStringOverrides: Flags = getQueryStringOverrides();
@@ -117,8 +121,8 @@ export const isFlagEnabled = (flag: Flag): boolean =>
   overrides[flag] ??
   localStorageOverrides[flag] ??
   queryStringOverrides[flag] ??
-  flagDefaults[flag] ??
   (inJest || inE2E ? testOverrides[flag] : undefined) ??
+  flagDefaults[flag] ??
   envDefaults[process.env.NODE_ENV ?? 'production'] ??
   (!inE2E &&
     'location' in globalThis &&

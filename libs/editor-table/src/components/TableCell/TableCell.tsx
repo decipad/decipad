@@ -1,6 +1,5 @@
 /* eslint-disable @typescript-eslint/no-non-null-assertion */
 import { useState, useEffect } from 'react';
-import { isE2E } from '@decipad/utils';
 import {
   ELEMENT_TD,
   ELEMENT_TH,
@@ -8,6 +7,7 @@ import {
   useTEditorRef,
 } from '@decipad/editor-types';
 import { isElementOfType } from '@decipad/editor-utils';
+import { isFlagEnabled } from '@decipad/feature-flags';
 import { TableData } from '@decipad/ui';
 import { dndStore } from '@udecode/plate-dnd';
 import { useColumnDropDirection } from '../../hooks';
@@ -23,7 +23,9 @@ declare global {
   }
 }
 
-if (isE2E) {
+const shouldCountRenders = isFlagEnabled('COUNT_TABLE_CELL_RENDERS');
+
+if (shouldCountRenders) {
   window.tableCellRenderCount = 0;
 }
 
@@ -32,7 +34,7 @@ export const TableCell: PlateComponent = ({
   children,
   element,
 }) => {
-  if (isE2E) {
+  if (shouldCountRenders) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     useEffect(() => {
       window.tableCellRenderCount += 1;
