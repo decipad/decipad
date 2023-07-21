@@ -85,31 +85,6 @@ interface NonInteractiveCodeVariableProps {
   readonly onDragEnd?: (e: React.DragEvent) => void;
 }
 
-export const shouldResetContentEditable = (
-  editor: MyEditor,
-  id: string,
-  contentEditable: boolean
-) => {
-  if (!editor.selection) return false;
-  if (eventEditorSelectors.blur() && !contentEditable) return false;
-
-  const hasNode = someNode(editor, {
-    match: {
-      id,
-    },
-  });
-
-  if (!contentEditable) {
-    if (hasNode) {
-      return true;
-    }
-  } else if (!hasNode) {
-    return false;
-  }
-
-  return null;
-};
-
 export const focusMouseEventLocation = (
   editor: MyEditor,
   element: TElement,

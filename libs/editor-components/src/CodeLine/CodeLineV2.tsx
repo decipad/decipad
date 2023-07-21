@@ -44,7 +44,6 @@ import {
   getNodeString,
   getPreviousNode,
   useElement,
-  useEventEditorSelectors,
 } from '@udecode/plate';
 import { nanoid } from 'nanoid';
 import {
@@ -59,10 +58,7 @@ import {
 } from 'react';
 import { useSelected } from 'slate-react';
 import { css } from '@emotion/react';
-import {
-  focusMouseEventLocation,
-  shouldResetContentEditable,
-} from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
+import { focusMouseEventLocation } from '@decipad/ui/src/molecules/CodeVariableDefinition/CodeVariableDefinition';
 import { DraggableBlock } from '../block-management';
 import { BlockLengthSynchronizationReceiver } from '../BlockLengthSynchronization/BlockLengthSynchronizationReceiver';
 import { CodeLineTeleport } from './CodeLineTeleport';
@@ -73,7 +69,6 @@ import { useCodeLineClickReference } from './useCodeLineClickReference';
 import { useSimpleValueInfo } from './useSimpleValueInfo';
 import { useTurnIntoProps } from './useTurnIntoProps';
 import { useAutoConvertToSmartRef } from './useAutoConvertToSmartRef';
-import { CodeVariableDefinitionEffects } from './CodeVariableDefinitionEffects';
 
 export type Variant = 'error' | 'calculation' | 'value';
 
@@ -283,13 +278,6 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
   ]);
   const empty = getNodeString(props.element).trim() === '';
 
-  const blurred = useEventEditorSelectors.blur();
-  useEffect(() => {
-    if (blurred) {
-      setContentEditable(false);
-    }
-  }, [blurred]);
-
   const handleDragStartInlineResult = useMemo(
     () =>
       isReadOnly
@@ -302,16 +290,13 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
     [computer, editor, element, isReadOnly, lineResult]
   );
 
-  const onEditorChange = useCallback(() => {
-    const shouldReset = shouldResetContentEditable(
-      editor,
-      props.element.id as string,
-      contentEditable
-    );
-    if (shouldReset !== null) {
-      setContentEditable(shouldReset);
+  // Only re-renders on the first unselect.
+  const selected = useSelected();
+  useEffect(() => {
+    if (!selected) {
+      setContentEditable(false);
     }
-  }, [contentEditable, editor, props.element.id, setContentEditable]);
+  }, [selected]);
 
   const handleCodeVariableDefinitionClick = useCallback(
     (event: MouseEvent<HTMLSpanElement>) => {
@@ -346,7 +331,6 @@ export const CodeLineV2Varname: PlateComponent = (props) => {
               onClick={handleCodeVariableDefinitionClick}
               onDragStartInlineResult={handleDragStartInlineResult}
             >
-              <CodeVariableDefinitionEffects onEditorChange={onEditorChange} />
               {props.children}
             </CodeVariableDefinition>
           </BlockLengthSynchronizationReceiver>
