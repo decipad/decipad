@@ -217,7 +217,6 @@ const resultPreviewWrapperStyles = (isVariableResult: boolean) =>
     resultPreviewContainerStyles,
     isVariableResult && {
       flexDirection: 'row',
-
       width: '100%',
     },
     !isVariableResult && {
