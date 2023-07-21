@@ -194,7 +194,7 @@ const variableResultStyles = css({
   display: 'flex',
   flexGrow: '1',
   gap: 8,
-  alignItems: 'flex-start',
+  alignItems: 'center',
   justifyContent: 'space-between',
 });
 
@@ -217,6 +217,7 @@ const resultPreviewWrapperStyles = (isVariableResult: boolean) =>
     resultPreviewContainerStyles,
     isVariableResult && {
       flexDirection: 'row',
+
       width: '100%',
     },
     !isVariableResult && {
