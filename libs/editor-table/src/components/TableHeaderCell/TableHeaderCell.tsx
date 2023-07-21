@@ -16,7 +16,6 @@ import { useComputer } from '@decipad/react-contexts';
 import { useSelection } from '@decipad/editor-hooks';
 import { selectColumn } from '../../utils/selectColumn';
 import { useTableHeaderCell } from '../../hooks/useTableHeaderCell';
-import { useIsFormulaSelected } from '../../hooks/useIsFormulaSelected';
 
 const errorDebounceMs = 500;
 
@@ -34,7 +33,6 @@ export const TableHeaderCell: PlateComponent = ({
     element.id
   );
 
-  const formulaIsSelected = useIsFormulaSelected(element.id);
   const isHeaderSelected = useSelection();
 
   const {
@@ -102,7 +100,6 @@ export const TableHeaderCell: PlateComponent = ({
       key={element.id}
       error={
         (errorResult &&
-          !formulaIsSelected &&
           !isHeaderSelected &&
           getResultErrorMessage(errorResult)) ||
         undefined
