@@ -219,6 +219,12 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     }
   }, [onExecute, stage]);
 
+  useEffect(() => {
+    setMaxQueryExecution(
+      !!quotaLimit && !!queryCount && quotaLimit <= queryCount
+    );
+  }, [quotaLimit, queryCount]);
+
   /**
    * We take the results from the computer
    * Do some restrictions on the type that can go through
@@ -344,7 +350,7 @@ export const CodeConnection: FC<ConnectionProps> = (props) => {
     }
   }, [info.status, onExecute, runCode]);
 
-  const [rd, fetchRd] = useRdFetch('/api/ai/generate-fetch-js');
+  const [rd, fetchRd] = useRdFetch('generate-fetch-js');
 
   const [url, setUrl] = useState('');
   const [exampleRes, setExampleRes] = useState('');
