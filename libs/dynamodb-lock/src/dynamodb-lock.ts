@@ -1,4 +1,3 @@
-import { promisify } from 'util';
 import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { tables } from '@architect/functions';
 import {

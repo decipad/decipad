@@ -18,7 +18,7 @@ import { withLock, WithLockUserFunction } from '@decipad/dynamodb-lock';
 import { unique } from '@decipad/utils';
 import { awsRetry, retry } from '@decipad/retry';
 import assert from 'assert';
-import { DocumentClient } from 'aws-sdk/clients/dynamodb';
+import { DynamoDBDocument } from '@aws-sdk/lib-dynamodb';
 import { timestamp } from './timestamp';
 import { debug } from './debug';
 import { batchDelete } from './batchDelete';
@@ -191,7 +191,7 @@ function deleteReplacer<T extends ConcreteRecord>(
 function enhance(
   dataTables: DataTables,
   tableName: TableName,
-  db: DocumentClient,
+  db: DynamoDBDocument,
   services: ArcServices
 ): EnhancedDataTable<any> {
   const table = dataTables[
@@ -233,7 +233,6 @@ function enhance(
     };
     return db
       .batchGet(query)
-      .promise()
       .then((data) => data.Responses?.[realTableName] ?? []);
   };
 
@@ -250,7 +249,7 @@ function enhance(
 
 function withWithVersion(
   dataTables: DataTables,
-  db: DocumentClient,
+  db: DynamoDBDocument,
   tableName: keyof VersionedDataTables
 ): VersionedDataTable<VersionedTableRecord> {
   assert(db, 'need a db');
