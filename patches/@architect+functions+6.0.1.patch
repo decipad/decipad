@@ -25,6 +25,36 @@ index 70f27a8..67506f9 100644
  
  let http = require('./http')
  let _static = require('./static')
+diff --git a/node_modules/@architect/functions/src/tables/dynamo.js b/node_modules/@architect/functions/src/tables/dynamo.js
+index adfe2e3..6dda9bd 100644
+--- a/node_modules/@architect/functions/src/tables/dynamo.js
++++ b/node_modules/@architect/functions/src/tables/dynamo.js
+@@ -49,7 +49,11 @@ function getDynamo (type, callback) {
+       }
+     }
+     db = new DB(config)
+-    doc = isNode18 ? Doc.from(db) : new Doc(config)
++    doc = isNode18 ? Doc.from(db, {
++      marshallOptions: {
++        removeUndefinedValues: true
++      }
++    }) : new Doc(config)
+     return callback(null, type === 'db' ? db : doc)
+   }
+   else {
+@@ -73,7 +77,11 @@ function getDynamo (type, callback) {
+           })
+         }
+         db = new DB(config)
+-        doc = isNode18 ? Doc.from(db) : new Doc(config)
++        doc = isNode18 ? Doc.from(db, {
++          marshallOptions: {
++            removeUndefinedValues: true
++          }
++        }) : new Doc(config)
+         return callback(null, type === 'db' ? db : doc)
+       }
+     })
 diff --git a/node_modules/@architect/functions/src/ws/index.js b/node_modules/@architect/functions/src/ws/index.js
 index d018a21..2075fbb 100644
 --- a/node_modules/@architect/functions/src/ws/index.js

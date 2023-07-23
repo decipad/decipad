@@ -42,7 +42,8 @@ const realBatchDelete = async (
         })),
       },
     };
-    await db.batchWrite(query).promise();
+    // eslint-disable-next-line no-await-in-loop
+    await db.batchWrite(query);
   }
 };
 
