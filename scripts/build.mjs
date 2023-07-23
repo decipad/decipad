@@ -91,6 +91,7 @@ async function esBuildOptions(env) {
     format: 'cjs',
     external: [
       'aws-sdk',
+      '@aws-sdk/*',
       'sharp',
       'canvas',
       'jsdom',
