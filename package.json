@@ -10,7 +10,7 @@
     "libs/ui"
   ],
   "engines": {
-    "node": ">=v18.17.0"
+    "node": ">=v18.16.1"
   },
   "scripts": {
     "start": "yarn serve:all",
