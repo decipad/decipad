@@ -7567,7 +7567,7 @@
 
 "@notionhq/client@^2.2.8":
   version "2.2.8"
-  resolved "https://registry.npmjs.org/@notionhq/client/-/client-2.2.8.tgz"
+  resolved "https://registry.yarnpkg.com/@notionhq/client/-/client-2.2.8.tgz#713137851cc88eeef649d78a5a1a0d98314a34f9"
   integrity sha512-tRA6fqi9CgeWFyBA4NLU4OLAqETxCO44J6R9fv93kJQtYDNiQ5IB5Oqz7kC+vLT6Mlxc2zqrJa5rgzLfRnbiSA==
   dependencies:
     "@types/node-fetch" "^2.5.10"
