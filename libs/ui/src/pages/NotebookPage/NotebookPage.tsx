@@ -137,9 +137,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   // const url = window.location.href.split(/[?#]/)[0];
-  const [editorWidth, setEditorWidth] = useState(
-    setCssVar('editorWidth', '100vw')
-  );
+  const [, setEditorWidth] = useState(setCssVar('editorWidth', '100vw'));
   useEffect(() => {
     // const refWidth = articleRef.current?.offsetWidth;
     const resizeObserver = new ResizeObserver((entries) => {
