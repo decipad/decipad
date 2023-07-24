@@ -1,0 +1,13 @@
+diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/warn.js b/node_modules/@architect/sandbox/src/invoke-lambda/warn.js
+index 2413332..625da81 100644
+--- a/node_modules/@architect/sandbox/src/invoke-lambda/warn.js
++++ b/node_modules/@architect/sandbox/src/invoke-lambda/warn.js
+@@ -20,7 +20,7 @@ module.exports = function warn (params) {
+     })
+ 
+     // Remove AWS-SDK, that's bundled in Lambda
+-    missing = missing.filter(dep => !dep.endsWith('::aws-sdk'))
++    missing = missing.filter(dep => !dep.includes('aws-sdk'))
+     // Do we still have anything left?
+     if (missing.length) {
+       let plural = missing.length > 1
