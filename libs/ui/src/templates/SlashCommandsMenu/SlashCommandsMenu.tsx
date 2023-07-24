@@ -17,7 +17,6 @@ import {
   Heading1,
   Heading2,
   Image,
-  ImportTable,
   Input,
   Integrations,
   LineChartSlash,
