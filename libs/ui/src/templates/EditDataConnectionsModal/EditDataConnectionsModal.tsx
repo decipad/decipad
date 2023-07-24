@@ -52,20 +52,18 @@ export const EditDataConnectionsModal: React.FC<
               }
               onClick={() => navigate(connections.codeSecrets({}).$)}
             />
-            {isFlagEnabled('WORKSPACE_CONNECTIONS') && (
-              <TextAndIconButton
-                size="normal"
-                text="SQL Connections"
-                variantHover
-                notSelectedLook={pathname !== connections.sqlConnections({}).$}
-                color={
-                  pathname === connections.sqlConnections({}).$
-                    ? 'grey'
-                    : 'transparent'
-                }
-                onClick={() => navigate(connections.sqlConnections({}).$)}
-              />
-            )}
+            <TextAndIconButton
+              size="normal"
+              text="SQL Connections"
+              variantHover
+              notSelectedLook={pathname !== connections.sqlConnections({}).$}
+              color={
+                pathname === connections.sqlConnections({}).$
+                  ? 'grey'
+                  : 'transparent'
+              }
+              onClick={() => navigate(connections.sqlConnections({}).$)}
+            />
           </Tabs>
         </div>
         <Outlet />

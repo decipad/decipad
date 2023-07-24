@@ -23,8 +23,6 @@ export const availableFlags = [
   'SILLY_NAMES',
   // make codelines greyscale when they are not focused
   'MUTED_CODELINES',
-  // SQL Connections from workspace
-  'WORKSPACE_CONNECTIONS',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
@@ -76,7 +74,6 @@ let overrides: Flags = {
   SILLY_NAMES: false,
 
   // For July 2023 launch, could be removed after.
-  WORKSPACE_CONNECTIONS: true,
   NO_WORKSPACE_SWITCHER: true,
 };
 
