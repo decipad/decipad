@@ -1,8 +1,7 @@
 /* eslint decipad/css-prop-named-variable: 0 */
-import { ClientActions, ClientEventsContext } from '@decipad/client-events';
-import { isFlagEnabled } from '@decipad/feature-flags';
+import { ClientEventsContext } from '@decipad/client-events';
 import { useStripeCollaborationRules } from '@decipad/react-utils';
-import { docs, workspaces } from '@decipad/routing';
+import { workspaces } from '@decipad/routing';
 import { isServerSideRendering } from '@decipad/support';
 import { noop } from '@decipad/utils';
 import { css } from '@emotion/react';
@@ -189,7 +188,6 @@ export const NotebookTopbar = ({
             .shared({}).$
         : null;
 
-    ClientActions.next('notebook-to-workspace');
     if (redirectToWorkspace) {
       navigate(redirectToWorkspace);
     } else if (redirectToShared) {
@@ -218,10 +216,7 @@ export const NotebookTopbar = ({
   const oneAdminUser = allUsers.filter((u) => u.permission === 'ADMIN')[0];
 
   const isPremiumWorkspace = Boolean(workspace?.isPremium);
-  const hasPaywall =
-    isFlagEnabled('WORKSPACE_PREMIUM_FEATURES') &&
-    !canInvite &&
-    !isPremiumWorkspace;
+  const hasPaywall = !canInvite && !isPremiumWorkspace;
 
   return (
     <div css={topBarWrapperStyles}>
@@ -266,7 +261,7 @@ export const NotebookTopbar = ({
             <div css={[linksStyles, hideForSmallScreenStyles]}>
               <em css={topbarButtonStyles}>
                 <Anchor
-                  href={docs({}).page({ name: 'gallery' }).$}
+                  href={'http://www.decipad.com/templates'}
                   // Analytics
                   onClick={onGalleryClick}
                 >
