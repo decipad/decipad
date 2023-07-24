@@ -19,7 +19,7 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
   membersHref,
   onCreateNotebook,
 }) => {
-  const plan = !isPremium ? (
+  const plan = isPremium ? (
     <span css={RainbowText}>Pro Plan</span>
   ) : (
     'Free plan'
@@ -34,11 +34,13 @@ export const WorkspaceHero: React.FC<WorkspaceHeroProps> = ({
       />
 
       <DeciLogo children={<Deci />} />
-      <Title>
-        Welcome to
-        <br />
-        {name}
-      </Title>
+      <div data-testid="workspace-hero-title">
+        <Title>
+          Welcome to
+          <br />
+          {name}
+        </Title>
+      </div>
 
       <StatusLine>
         {members} • {plan}

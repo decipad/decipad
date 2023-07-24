@@ -145,13 +145,14 @@ export const useConnectionStore = create<IntegrationStore>((set, get) => ({
       connectionType: undefined,
       createIntegration: false,
       varName: generateVarName(true),
-      // resultPreview: undefined,
+      resultPreview: undefined,
       existingIntegration: undefined,
       resultTypeMapping: [],
     }));
 
     // Reset dependent stores.
     useCodeConnectionStore.getState().reset();
+    useSQLConnectionStore.getState().reset();
   },
 
   createIntegration: false,
@@ -205,6 +206,7 @@ interface SQLConnectionStore extends ConnectionStore {
   ExternalDataName: string | undefined;
   Query: string;
 
+  reset: () => void;
   Set: (NewState: Partial<SQLConnectionStore>) => void;
 }
 
@@ -217,6 +219,16 @@ export const useSQLConnectionStore = create<SQLConnectionStore>((set) => ({
   ExternalDataId: undefined,
   ExternalDataName: undefined,
   Query: '',
+
+  reset() {
+    set(() => ({
+      Query: '',
+      latestResult: '',
+      timeOfLastRun: null,
+      ExternalDataId: undefined,
+      ExternalDataName: undefined,
+    }));
+  },
 
   Set(NewState) {
     set(() => NewState);
