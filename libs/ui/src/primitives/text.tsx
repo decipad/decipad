@@ -220,8 +220,7 @@ export const jsCode: TypographyStyles = {
 };
 
 export const code: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
-  color: cssVar('currentTextColor'),
+  color: cssVar('textHeavy'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
   fontWeight: 'normal',
