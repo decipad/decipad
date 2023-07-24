@@ -11,7 +11,7 @@ export interface CssVariables {
   readonly textHeavy: Property.Color;
   readonly textTitle: Property.Color;
 
-  readonly backgroundWhite: Property.Color;
+  readonly backgroundMain: Property.Color;
   readonly backgroundSubdued: Property.Color;
   readonly backgroundDefault: Property.Color;
   readonly backgroundHeavy: Property.Color;

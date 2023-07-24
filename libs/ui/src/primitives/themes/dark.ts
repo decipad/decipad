@@ -90,7 +90,7 @@ export const theme: CssVariables = {
   textHeavy: grey700.hex,
   textTitle: offBlack.hex,
 
-  backgroundWhite: white.hex,
+  backgroundMain: white.hex,
   backgroundSubdued: grey50.hex,
   backgroundDefault: grey100.hex,
   backgroundHeavy: grey200.hex,
