@@ -7,8 +7,6 @@ export const availableFlags = [
   'NO_WORKSPACE_SWITCHER',
   'ONBOARDING_ACCOUNT_SETUP',
   'FEATURE_FLAG_SWITCHER',
-  'DATA_MAPPINGS',
-  // A pre-populated notebook instead of a big empty one.
   'POPULATED_NEW_NOTEBOOK',
   'ROTATED_DATA_VIEW',
   'ALTERNATE_ROTATION_DATA_VIEW',
@@ -79,6 +77,7 @@ let overrides: Flags = {
   // For July 2023 launch, could be removed after.
   CODE_INTEGRATIONS_AI_BUTTON: true,
   WORKSPACE_CONNECTIONS: true,
+  NO_WORKSPACE_SWITCHER: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
