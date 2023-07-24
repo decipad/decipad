@@ -40,17 +40,5 @@ export const Paragraph = ({
   children,
   placeholder,
 }: ParagraphProps): ReturnType<React.FC> => {
-  return (
-    <div
-      aria-label="column-content"
-      className="block-p"
-      css={styles}
-      data-testid="paragraph-wrapper"
-    >
-      <label data-testid="paragraph-placeholder" contentEditable={false}>
-        {placeholder}
-      </label>
-      <span data-testid="paragraph-content">{children}</span>
-    </div>
-  );
+  return <></>;
 };
