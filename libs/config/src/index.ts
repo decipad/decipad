@@ -162,25 +162,14 @@ function env(name: SupportedEnvKey): string {
   }
 }
 
-const defaultPort = () => (process.env.NODE_ENV === 'production' ? 443 : 80);
-
 const awsEndpoint = (_url: string) => {
   let url = _url;
   if (!url.startsWith('http')) {
     url =
       (process.env.NODE_ENV === 'production' ? 'https://' : 'http://') + url;
   }
-  const parsed = new URL(url);
-  const href = parsed.href.endsWith('/')
-    ? parsed.href.slice(0, -1)
-    : parsed.href;
-  const port = Number(parsed.port);
   return {
-    host: parsed.host,
-    hostname: parsed.hostname,
-    href,
-    protocol: parsed.protocol,
-    port: Number.isNaN(port) ? defaultPort() : port,
+    url: new URL(url),
   };
 };
 
