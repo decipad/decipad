@@ -1,7 +1,6 @@
 export const availableFlags = [
   // Allows user to copy reference from block, and use it in others.
   'COPY_HREF',
-  'PERSISTENT_EXAMPLE',
   // allows the user to download a chart as a PNG image
   'DOWNLOAD_CHART',
   'FEATURE_FLAG_SWITCHER',
@@ -14,13 +13,9 @@ export const availableFlags = [
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
   'SHEETS_ISLANDS',
-  // The pop up modal that allows users to create connections and queries.
-  'INTEGRATIONS_MODEL_DIALOG',
   // show computer stats when clicking Alt-Shift-s
   'COMPUTER_STATS',
   'SILLY_NAMES',
-  // make codelines greyscale when they are not focused
-  'MUTED_CODELINES',
 ] as const;
 
 export type Flag = typeof availableFlags[number];
