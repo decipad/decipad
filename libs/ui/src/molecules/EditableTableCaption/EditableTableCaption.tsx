@@ -149,8 +149,6 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             tableVarStyles,
             {
               backgroundColor: cssVar('themeBackgroundSubdued'),
-            },
-            {
               mixBlendMode: 'luminosity',
             },
           ]}
