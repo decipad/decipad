@@ -18,6 +18,8 @@ function createClient(): DynamoDBDocument {
   const client = new DynamoDBClient({
     endpoint: { url: new URL(`http://localhost:${port}`) },
     region: process.env.AWS_REGION || 'us-west-2',
+    maxAttempts: 10,
+    retryMode: 'adaptive',
   });
   return DynamoDBDocument.from(client);
 }

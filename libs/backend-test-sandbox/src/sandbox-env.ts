@@ -2,7 +2,6 @@ import stringify from 'json-stringify-safe';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseDotEnv } from 'dotenv';
-import AWS from 'aws-sdk';
 import { nanoid } from 'nanoid';
 import { Config } from './config';
 import baseUrl from './base-url';
@@ -11,31 +10,12 @@ import getPorts from './get-ports';
 export type Env = NodeJS.ProcessEnv & Record<string, string | undefined>;
 type ISandboxEnvReturn = [Env, Config];
 
-function loadAWSConfig(): Promise<Record<string, string>> {
-  return new Promise((resolve, reject) => {
-    AWS.config.getCredentials((err, credentials) => {
-      if (err) {
-        reject(err);
-      } else {
-        if (!credentials?.accessKeyId || !credentials?.secretAccessKey) {
-          return reject(new Error('Could not load AWS credentials'));
-        }
-        resolve({
-          AWS_ACCESS_KEY_ID: credentials?.accessKeyId,
-          AWS_SECRET_ACCESS_KEY: credentials?.secretAccessKey,
-        });
-      }
-    });
-  });
-}
-
 export async function createSandboxEnv(
   workerId: number
 ): Promise<ISandboxEnvReturn> {
   // read the testing env config file
   const envConfigFilePath =
     process.env.DECI_ENV_CONFIG_FILE_PATH || join('tests', '.testing.env');
-  const awsConfig = await loadAWSConfig();
   const baseConfig = parseDotEnv(readFileSync(envConfigFilePath));
 
   // we have to inject some of these variables into the worker
@@ -93,7 +73,6 @@ export async function createSandboxEnv(
 
   // the final sandbox environment:
   const env = {
-    ...awsConfig,
     ...baseConfig,
     ...envBaseConfig,
     ...appConfig,

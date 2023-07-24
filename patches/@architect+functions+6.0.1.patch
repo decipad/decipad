@@ -26,32 +26,39 @@ index 70f27a8..67506f9 100644
  let http = require('./http')
  let _static = require('./static')
 diff --git a/node_modules/@architect/functions/src/tables/dynamo.js b/node_modules/@architect/functions/src/tables/dynamo.js
-index adfe2e3..6dda9bd 100644
+index adfe2e3..391fd6f 100644
 --- a/node_modules/@architect/functions/src/tables/dynamo.js
 +++ b/node_modules/@architect/functions/src/tables/dynamo.js
-@@ -49,7 +49,11 @@ function getDynamo (type, callback) {
+@@ -5,6 +5,14 @@ let { getPorts, isNode18, useAWS } = require('../lib')
+  */
+ let db, doc
+ 
++const clientOptions = {
++  marshallOptions: {
++    removeUndefinedValues: true
++  },
++  maxAttempts: 10,
++  retryMode: 'adaptive',
++};
++
+ function getDynamo (type, callback) {
+ 
+   if (!type)
+@@ -49,7 +57,7 @@ function getDynamo (type, callback) {
        }
      }
      db = new DB(config)
 -    doc = isNode18 ? Doc.from(db) : new Doc(config)
-+    doc = isNode18 ? Doc.from(db, {
-+      marshallOptions: {
-+        removeUndefinedValues: true
-+      }
-+    }) : new Doc(config)
++    doc = isNode18 ? Doc.from(db, clientOptions) : new Doc(config)
      return callback(null, type === 'db' ? db : doc)
    }
    else {
-@@ -73,7 +77,11 @@ function getDynamo (type, callback) {
+@@ -73,7 +81,7 @@ function getDynamo (type, callback) {
            })
          }
          db = new DB(config)
 -        doc = isNode18 ? Doc.from(db) : new Doc(config)
-+        doc = isNode18 ? Doc.from(db, {
-+          marshallOptions: {
-+            removeUndefinedValues: true
-+          }
-+        }) : new Doc(config)
++        doc = isNode18 ? Doc.from(db, clientOptions) : new Doc(config)
          return callback(null, type === 'db' ? db : doc)
        }
      })
