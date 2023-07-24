@@ -31,6 +31,8 @@ export const WorkspaceSwitcher: React.FC<DashboardSidebarProps> = ({
   const [openMenu, setOpenMenu] = useState(false);
   const openUserSettings = useEditUserModalStore((state) => state.open);
 
+  console.log('WORKSPACE SWITCHER!!!!!');
+
   const ref = useActiveElement(() => {
     setOpenMenu(false);
   });

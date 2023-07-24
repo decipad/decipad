@@ -4,7 +4,6 @@ export const availableFlags = [
   'PERSISTENT_EXAMPLE',
   // allows the user to download a chart as a PNG image
   'DOWNLOAD_CHART',
-  'NO_WORKSPACE_SWITCHER',
   'FEATURE_FLAG_SWITCHER',
   'DATA_MAPPINGS',
   // A pre-populated notebook instead of a big empty one.
@@ -70,9 +69,6 @@ export const getQueryStringOverrides = (): Flags => {
 let overrides: Flags = {
   POPULATED_NEW_NOTEBOOK: true,
   SILLY_NAMES: false,
-
-  // For July 2023 launch, could be removed after.
-  NO_WORKSPACE_SWITCHER: true,
 };
 
 const localStorageOverrides: Flags = getLocalStorageOverrides();
