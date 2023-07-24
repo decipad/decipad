@@ -1,6 +1,5 @@
 /* eslint decipad/css-prop-named-variable: 0 */
 import { css } from '@emotion/react';
-import { useSearchParams } from 'react-router-dom';
 import { ReactNode, useEffect, useRef, useState } from 'react';
 import {
   cssVar,
@@ -114,7 +113,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   useEffect(() => {
@@ -137,9 +136,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   }, []);
 
   // const url = window.location.href.split(/[?#]/)[0];
-  const [editorWidth, setEditorWidth] = useState(
-    setCssVar('editorWidth', '100vw')
-  );
+  const [, setEditorWidth] = useState(setCssVar('editorWidth', '100vw'));
   useEffect(() => {
     // const refWidth = articleRef.current?.offsetWidth;
     const resizeObserver = new ResizeObserver((entries) => {
