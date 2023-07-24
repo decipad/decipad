@@ -11,6 +11,32 @@ index 6345b24..a4732bc 100644
        if (!ports._arc) {
          return callback(ReferenceError('Sandbox internal port not found'))
        }
+diff --git a/node_modules/@architect/functions/src/events/publish.js b/node_modules/@architect/functions/src/events/publish.js
+index 4ef878e..9e25c9e 100644
+--- a/node_modules/@architect/functions/src/events/publish.js
++++ b/node_modules/@architect/functions/src/events/publish.js
+@@ -73,12 +73,20 @@ function _publishSandbox (type, params, callback) {
+   req.end('\n')
+ }
+ 
++const clientOptions = {
++  marshallOptions: {
++    removeUndefinedValues: true
++  },
++  maxAttempts: 10,
++    retryMode: 'adaptive',
++};
++
+ function eventFactory (arc) {
+   return function live ({ name, payload }, callback) {
+     let method
+     if (isNode18) {
+       let { SNS } = require('@aws-sdk/client-sns')
+-      let sns = new SNS
++      let sns = new SNS(clientOptions)
+       method = (params, callback) => {
+         return sns.publish(params, callback)
+       }
 diff --git a/node_modules/@architect/functions/src/index.js b/node_modules/@architect/functions/src/index.js
 index 70f27a8..67506f9 100644
 --- a/node_modules/@architect/functions/src/index.js
@@ -26,7 +52,7 @@ index 70f27a8..67506f9 100644
  let http = require('./http')
  let _static = require('./static')
 diff --git a/node_modules/@architect/functions/src/tables/dynamo.js b/node_modules/@architect/functions/src/tables/dynamo.js
-index adfe2e3..391fd6f 100644
+index adfe2e3..bbedbfc 100644
 --- a/node_modules/@architect/functions/src/tables/dynamo.js
 +++ b/node_modules/@architect/functions/src/tables/dynamo.js
 @@ -5,6 +5,14 @@ let { getPorts, isNode18, useAWS } = require('../lib')
@@ -38,7 +64,7 @@ index adfe2e3..391fd6f 100644
 +    removeUndefinedValues: true
 +  },
 +  maxAttempts: 10,
-+  retryMode: 'adaptive',
++    retryMode: 'adaptive',
 +};
 +
  function getDynamo (type, callback) {
@@ -63,10 +89,22 @@ index adfe2e3..391fd6f 100644
        }
      })
 diff --git a/node_modules/@architect/functions/src/ws/index.js b/node_modules/@architect/functions/src/ws/index.js
-index d018a21..2075fbb 100644
+index d018a21..2786a81 100644
 --- a/node_modules/@architect/functions/src/ws/index.js
 +++ b/node_modules/@architect/functions/src/ws/index.js
-@@ -86,7 +86,7 @@ function send ({ id, payload }, callback) {
+@@ -33,6 +33,11 @@ function instantiateAPI () {
+       apiVersion: '2018-11-29',
+       endpoint: `http://localhost:${port}/_arc/ws`,
+       region: AWS_REGION || 'us-west-2',
++      marshallOptions: {
++        removeUndefinedValues: true
++      },
++      maxAttempts: 10,
++      retryMode: 'adaptive',
+     })
+   }
+ 
+@@ -86,7 +91,7 @@ function send ({ id, payload }, callback) {
    instantiateAPI()
    return _send({
      ConnectionId: id,
