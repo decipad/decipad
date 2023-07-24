@@ -5,7 +5,6 @@ export const availableFlags = [
   // allows the user to download a chart as a PNG image
   'DOWNLOAD_CHART',
   'NO_WORKSPACE_SWITCHER',
-  'ONBOARDING_ACCOUNT_SETUP',
   'FEATURE_FLAG_SWITCHER',
   'DATA_MAPPINGS',
   // A pre-populated notebook instead of a big empty one.
@@ -69,7 +68,6 @@ export const getQueryStringOverrides = (): Flags => {
 
 // Overrides will always have the highest priority
 let overrides: Flags = {
-  ONBOARDING_ACCOUNT_SETUP: true,
   POPULATED_NEW_NOTEBOOK: true,
   SILLY_NAMES: false,
 
