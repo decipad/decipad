@@ -3,7 +3,6 @@ import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { DashboardWorkspaceFragment } from '@decipad/graphql-client';
 import { css } from '@emotion/react';
 import { workspaces } from '@decipad/routing';
-import { isFlagEnabled } from '@decipad/feature-flags';
 import { ClosableModal } from '../../organisms';
 import { ClosableModalHeader } from '../../molecules';
 import { Tabs } from '../../molecules/Tabs/Tabs';
