@@ -114,7 +114,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
   const scrollToRef = useRef<HTMLDivElement>(null);
   const articleRef = useRef<HTMLDivElement>(null);
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   useEffect(() => {
