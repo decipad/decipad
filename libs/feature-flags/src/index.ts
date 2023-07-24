@@ -16,7 +16,6 @@ export const availableFlags = [
   'LIVE_CONN_OPTIONS',
   'LIVE_QUERY',
   'SHEETS_ISLANDS',
-  'CODE_INTEGRATIONS_AI_BUTTON',
   // The pop up modal that allows users to create connections and queries.
   'INTEGRATIONS_MODEL_DIALOG',
   // show computer stats when clicking Alt-Shift-s
@@ -77,7 +76,6 @@ let overrides: Flags = {
   SILLY_NAMES: false,
 
   // For July 2023 launch, could be removed after.
-  CODE_INTEGRATIONS_AI_BUTTON: true,
   WORKSPACE_CONNECTIONS: true,
   NO_WORKSPACE_SWITCHER: true,
 };
