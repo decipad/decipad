@@ -9,6 +9,7 @@ import {
   blue700,
   blue800,
   blue900,
+  brand100,
   brand300,
   brand400,
   brand500,
@@ -27,6 +28,7 @@ import {
   grey200,
   grey300,
   grey400,
+  grey50,
   grey500,
   grey600,
   grey700,
@@ -49,6 +51,7 @@ import {
   purple800,
   purple900,
   red100,
+  red200,
   red300,
   red400,
   red50,
@@ -80,6 +83,47 @@ import { CssVariables } from '../CssVariables';
 
 export const theme: CssVariables = {
   theme: 'dark',
+
+  textDisabled: grey400.hex,
+  textSubdued: grey500.hex,
+  textDefault: grey600.hex,
+  textHeavy: grey700.hex,
+  textTitle: offBlack.hex,
+
+  backgroundWhite: white.hex,
+  backgroundSubdued: grey50.hex,
+  backgroundDefault: grey100.hex,
+  backgroundHeavy: grey200.hex,
+
+  borderSubdued: grey200.hex,
+  borderDefault: grey300.hex,
+
+  themeTextSubdued: '',
+  themeTextDefault: '',
+  themeBackgroundSubdued: '',
+  themeBackgroundDefault: '',
+  themeBackgroundHeavy: '',
+
+  stateDangerBackground: red500.hex,
+  stateDangerText: white.hex,
+  stateDangerIconBackground: red200.hex,
+  stateDangerIconOutline: red700.hex,
+
+  stateWarningBackground: yellow600.hex,
+  stateWarningText: offBlack.hex,
+  stateWarningIconBackground: yellow200.hex,
+  stateWarningIconOutline: yellow700.hex,
+
+  stateOkBackground: brand300.hex,
+  stateOkText: offBlack.hex,
+  stateOkIconBackground: brand100.hex,
+  stateOkIconOutline: brand700.hex,
+
+  stateNeutralBackground: offBlack.hex,
+  stateNeutralText: white.hex,
+  stateNeutralIconBackground: grey200.hex,
+  stateNeutralIconOutline: grey600.hex,
+
   toastOk: brand700.hex,
   toastDanger: red600.hex,
   toastWarning: yellow700.hex,
