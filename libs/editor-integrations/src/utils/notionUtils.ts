@@ -85,7 +85,9 @@ function getDatabaseResponse(url: string): Promise<any> {
   });
 }
 
-async function getDatabase(url: string): Promise<Array<Array<NotionResponse>>> {
+export async function getDatabase(
+  url: string
+): Promise<Array<Array<NotionResponse>>> {
   const response: any = (await getDatabaseResponse(url)).results;
   if (typeof response === 'undefined') throw new Error('No response found');
 
