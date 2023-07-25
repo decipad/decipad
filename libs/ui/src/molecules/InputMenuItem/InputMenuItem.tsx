@@ -35,7 +35,7 @@ const inputStyles = css(p13Medium, {
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   '*:hover > &, :focus': {
-    borderColor: `${cssVar('strongerHighlightColor')}`,
+    borderColor: `${cssVar('borderSubdued')}`,
   },
 
   padding: '4px 12px',

@@ -119,23 +119,23 @@ const collapsedBaseStyles = css(baseStyles, {
 });
 
 const errorStyle = css(baseStyles, {
-  backgroundColor: cssVar('toastDanger'),
-  color: cssVar('backgroundMain'),
+  backgroundColor: cssVar('stateDangerBackground'),
+  color: cssVar('stateDangerText'),
 });
 
 const infoStyle = css(baseStyles, {
-  backgroundColor: cssVar('textHeavy'),
-  color: cssVar('backgroundMain'),
+  backgroundColor: cssVar('stateNeutralBackground'),
+  color: cssVar('stateNeutralText'),
 });
 
 const successStyle = css(baseStyles, {
-  backgroundColor: cssVar('toastOk'),
-  color: cssVar('textHeavy'),
+  backgroundColor: cssVar('stateOkBackground'),
+  color: cssVar('stateOkText'),
 });
 
 const warningStyle = css(baseStyles, {
-  backgroundColor: cssVar('toastWarning'),
-  color: cssVar('textHeavy'),
+  backgroundColor: cssVar('stateWarningBackground'),
+  color: cssVar('stateWarningText'),
 });
 
 const iconStyles = css({

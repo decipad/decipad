@@ -11,9 +11,6 @@ const errorStyles = css(
 );
 
 const iconWrapperStyles = css({
-  ...setCssVar('iconBackgroundColor', cssVar('errorColorLight')),
-  ...setCssVar('currentTextColor', cssVar('stateDangerBackground')),
-
   display: 'inline-flex',
   //
   // strange safari bug makes errors not show

@@ -76,7 +76,7 @@ const getMessageBlockType = (type: string) => {
       };
     default:
       return {
-        backgroundColor: cssVar('toastOk'),
+        backgroundColor: cssVar('stateOkBackground'),
         color: cssVar('textDefault'),
       };
   }

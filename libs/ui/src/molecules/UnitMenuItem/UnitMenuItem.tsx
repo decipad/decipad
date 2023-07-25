@@ -13,7 +13,7 @@ const menuItemStyles = css({
   border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   ':hover, :focus-within': {
-    borderColor: `${cssVar('strongerHighlightColor')}`,
+    borderColor: `${cssVar('borderSubdued')}`,
   },
 
   display: 'flex',

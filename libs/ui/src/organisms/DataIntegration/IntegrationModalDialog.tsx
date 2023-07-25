@@ -143,7 +143,7 @@ export const inputStyles = css({
   background: cssVar('backgroundMain'),
   borderRadius: '6px',
   padding: '6px 12px',
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
 
   width: '100%',
 });

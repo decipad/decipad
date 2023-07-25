@@ -225,9 +225,7 @@ const mainStyles = (hasLogs: boolean) =>
   css(jsCode, {
     width: '100%',
     borderRadius: '0 0 12px 12px',
-    borderBottom: hasLogs
-      ? 'unset'
-      : `1px solid ${cssVar('borderDefault')}`,
+    borderBottom: hasLogs ? 'unset' : `1px solid ${cssVar('borderDefault')}`,
     '.cm-focused': {
       outline: 0,
     },
@@ -269,7 +267,7 @@ const successExecutionStyles = css({
 
 const warningExecutionStyles = css({
   color: 'transparent',
-  textShadow: `0 0 0 ${cssVar('toastWarning')}`,
+  textShadow: `0 0 0 ${cssVar('stateWarningBackground')}`,
 });
 
 const logExecutionStyles = css({

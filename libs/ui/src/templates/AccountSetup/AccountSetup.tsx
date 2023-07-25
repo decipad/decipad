@@ -6,7 +6,7 @@ const styles = css({
   display: 'grid',
   gridTemplateColumns: '430px 1fr',
 
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '32px',
 
   height: '552px',

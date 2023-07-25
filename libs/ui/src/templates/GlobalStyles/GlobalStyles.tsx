@@ -27,7 +27,7 @@ const DarkThemeStyles = (): ReturnType<React.FC> => {
 };
 
 const dateCellStyles = {
-  backgroundColor: cssVar('cellDateSelected'),
+  backgroundColor: cssVar('stateOkBackground'),
   color: 'black',
 };
 
@@ -70,11 +70,11 @@ const DatePickerStyles: FC = () => {
           },
         'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle::before':
           {
-            borderBottomColor: cssVar('strongerHighlightColor'),
+            borderBottomColor: cssVar('borderSubdued'),
           },
         'div.react-datepicker-popper[data-placement^=top] div.react-datepicker__triangle::before':
           {
-            borderTopColor: cssVar('strongerHighlightColor'),
+            borderTopColor: cssVar('borderSubdued'),
           },
         'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle::after':
           {

@@ -90,23 +90,23 @@ const getColour = (
   switch (state) {
     case 'saved':
       return {
-        background: cssVar('notebookStateOkLight'),
-        foreground: cssVar('notebookStateOkHeavy'),
+        background: cssVar('stateOkIconOutline'),
+        foreground: cssVar('stateOkBackground'),
       };
     case 'unsaved':
       return {
-        background: cssVar('notebookStateWarningLight'),
-        foreground: cssVar('notebookStateWarningHeavy'),
+        background: cssVar('stateWarningIconOutline'),
+        foreground: cssVar('stateWarningBackground'),
       };
     case 'offline':
       return {
-        background: cssVar('notebookStateDisabledLight'),
-        foreground: cssVar('notebookStateDisabledHeavy'),
+        background: cssVar('stateNeutralIconOutline'),
+        foreground: cssVar('stateNeutralBackground'),
       };
     case 'error':
       return {
-        background: cssVar('notebookStateDangerLight'),
-        foreground: cssVar('notebookStateDangerHeavy'),
+        background: cssVar('stateDangerIconOutline'),
+        foreground: cssVar('stateDangerBackground'),
       };
   }
 };

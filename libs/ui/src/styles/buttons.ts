@@ -13,7 +13,7 @@ export const mainIconButtonStyles = css({
 
   ':hover, :focus': {
     backgroundColor: transparency(
-      hexToOpaqueColor(cssVar('strongerHighlightColor')) || black,
+      hexToOpaqueColor(cssVar('borderSubdued')) || black,
       weakOpacity
     ).rgba,
   },

@@ -157,7 +157,7 @@ const HorizontalDivider = () => (
       {
         width: '100%',
         height: '1px',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
         [smallScreenQuery]: {
           display: 'none',
         },

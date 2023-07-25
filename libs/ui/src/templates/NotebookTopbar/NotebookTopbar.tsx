@@ -74,7 +74,7 @@ const linksStyles = css({
   display: 'flex',
   gap: '12px',
   height: '32px',
-  backgroundColor: cssVar('strongerHighlightColor'),
+  backgroundColor: cssVar('borderSubdued'),
   ':hover': {
     filter: 'brightness(95%)',
   },
@@ -97,7 +97,7 @@ const VerticalDivider = () => (
       {
         width: '1px',
         height: '100%',
-        backgroundColor: cssVar('strongerHighlightColor'),
+        backgroundColor: cssVar('borderSubdued'),
       },
       hideForSmallScreenStyles,
     ]}

@@ -26,7 +26,7 @@ export const ParagraphFormulaEditor = ({
           css={[
             pFormulaEditStyles,
             disabled && {
-              backgroundColor: cssVar('strongerHighlightColor'),
+              backgroundColor: cssVar('borderSubdued'),
               cursor: 'not-allowed',
             },
           ]}
@@ -51,9 +51,9 @@ const pUnitsStyle = css({
   maxHeight: '40px',
   height: '40px',
   color: cssVar('currentTextColor'),
-  background: cssVar('formulaUnitBackground'),
+  background: cssVar('backgroundMain'),
   paddingRight: 4,
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   overflow: 'hidden',
   textOverflow: 'ellipsis',
@@ -79,7 +79,7 @@ const pFormulaEditStyles = css({
   padding: '6px 12px',
   minHeight: '40px',
   background: cssVar('backgroundMain'),
-  border: `1px solid ${cssVar('strongerHighlightColor')}`,
+  border: `1px solid ${cssVar('borderSubdued')}`,
   borderRadius: '6px',
   flex: 'none',
   order: 0,

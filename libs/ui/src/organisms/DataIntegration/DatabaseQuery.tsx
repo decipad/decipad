@@ -96,6 +96,6 @@ const textareaStyles = css(p13Medium, {
   paddingTop: '12px',
   paddingBottom: '12px',
   '&[aria-details="locked"]': {
-    border: `1px solid ${cssVar('toastOk')}`,
+    border: `1px solid ${cssVar('stateOkBackground')}`,
   },
 });

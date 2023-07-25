@@ -64,7 +64,7 @@ const dataViewColumnHeaderStyles = css({
     top: 0,
   },
   borderBottom: '1px solid',
-  borderBottomColor: cssVar('evenStrongerHighlightColor'),
+  borderBottomColor: cssVar('borderDefault'),
 });
 
 const dataViewColumnHeaderBorderLeftStyles = css({
@@ -90,7 +90,7 @@ const dataViewColumnHeaderGlobalStyles = {
 };
 
 const dataViewColumnHeaderRotateStyles = css({
-  borderColor: cssVar('strongerHighlightColor'),
+  borderColor: cssVar('borderSubdued'),
 });
 
 export const DataViewColumnHeader = forwardRef<

@@ -6,7 +6,7 @@ export const BarChart = (): ReturnType<FC> => (
     <title>Bar Chart</title>
     <path
       d="M3.8 5H3.2C2.53726 5 2 5.41787 2 5.93333V11.0667C2 11.5821 2.53726 12 3.2 12H3.8C4.46274 12 5 11.5821 5 11.0667V5.93333C5 5.41787 4.46274 5 3.8 5Z"
-      fill={cssVar('strongerHighlightColor')}
+      fill={cssVar('borderSubdued')}
       stroke={cssVar('textHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"

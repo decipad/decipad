@@ -349,7 +349,7 @@ const hotKeyStyle = css({
   boxSizing: 'border-box',
   borderRadius: '6px',
   padding: '0 4px',
-  border: `1px ${cssVar('strongerHighlightColor')} solid`,
+  border: `1px ${cssVar('borderSubdued')} solid`,
   backgroundColor: cssVar('backgroundMain'),
   color: cssVar('textSubdued'),
 });

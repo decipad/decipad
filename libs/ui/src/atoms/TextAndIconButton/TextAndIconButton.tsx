@@ -196,11 +196,11 @@ const blueBackgroundStyles = (_disabled: boolean) =>
 
 const redBackgroundStyles = (_disabled: boolean) =>
   css({
-    backgroundColor: cssVar('buttonDangerLight'),
+    backgroundColor: cssVar('stateDangerBackground'),
     border: `solid 1px ${transparency(black, 0.08).rgba}`,
 
     ':hover, :focus': {
-      backgroundColor: cssVar('buttonDangerHeavy'),
+      backgroundColor: cssVar('stateDangerIconBackground'),
     },
   });
 

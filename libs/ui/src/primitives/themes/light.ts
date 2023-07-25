@@ -111,38 +111,9 @@ export const theme: CssVariables = {
   stateNeutralIconBackground: grey200.hex,
   stateNeutralIconOutline: grey600.hex,
 
-  toastOk: brand300.hex,
-  toastDanger: red500.hex,
-  toastWarning: yellow600.hex,
+  // Old ones down here
 
-  cellDateSelected: brand300.hex,
-
-  formulaUnitBackground: white.hex,
-  thumbColor: white.hex,
-
-  errorColor: red500.hex,
-  errorColorLight: red100.hex,
-
-  borderColor: grey200.hex,
-  borderHighlightColor: grey300.hex,
-  borderTable: grey200.hex,
-
-  notebookStateDangerLight: red100.hex,
-  notebookStateDangerHeavy: red300.hex,
-  notebookStateWarningLight: orange100.hex,
-  notebookStateWarningHeavy: orange500.hex,
-  notebookStateOkLight: brand200.hex,
-  notebookStateOkHeavy: brand600.hex,
-  notebookStateDisabledLight: grey100.hex,
-  notebookStateDisabledHeavy: grey600.hex,
-
-  buttonDangerLight: red100.hex,
-  buttonDangerHeavy: red300.hex,
-
-  backgroundColor: white.hex,
-  tintedBackgroundColor: grey50.hex,
-  iconBackgroundColor: grey200.hex,
-  offColor: offWhite.hex,
+  // TODO: Remove
   spoilerColor: offBlack.hex,
 
   highlightColor: grey100.hex,

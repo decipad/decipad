@@ -356,7 +356,7 @@ function NewDataConnection({
                         alignItems: 'center',
                         gap: '8px',
                         cursor: 'pointer',
-                        backgroundColor: cssVar('strongerHighlightColor'),
+                        backgroundColor: cssVar('borderSubdued'),
                         borderRadius: '8px 0px 0px 8px',
                       }}
                     >
@@ -446,7 +446,7 @@ function NewDataConnection({
                     color:
                       pingStatus === 'Connection Worked'
                         ? cssVar('notebookStateOkHeavy')
-                        : cssVar('toastDanger'),
+                        : cssVar('stateWarningBackground'),
                   }
                 : {},
             ]}
