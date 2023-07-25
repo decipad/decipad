@@ -11,7 +11,7 @@ import {
   p14Regular,
   placeholderOpacity,
 } from '../../primitives';
-import { ThemeColors, codeBlock, translateOldThemeColor } from '../../styles';
+import { codeBlock, getThemeColor } from '../../styles';
 import {
   hideOnPrint,
   slimBlockWidth,
@@ -149,7 +149,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
             tableVarStyles,
             {
               backgroundColor: color
-                ? ThemeColors[translateOldThemeColor(color)].Background.Subdued
+                ? getThemeColor(color).Background.Subdued
                 : cssVar('themeBackgroundSubdued'),
               mixBlendMode: 'luminosity',
             },
@@ -187,7 +187,7 @@ export const EditableTableCaption: FC<EditableTableCaptionProps> = ({
               editableTableCaptionStyles,
               {
                 color: color
-                  ? ThemeColors[translateOldThemeColor(color)].Text.Default
+                  ? getThemeColor(color).Text.Default
                   : cssVar('themeTextDefault'),
               },
             ]}
