@@ -14,7 +14,7 @@ import {
   useCallback,
   useContext,
 } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { BehaviorSubject } from 'rxjs';
 import { Button, IconButton, Link, SegmentButtons, Tooltip } from '../../atoms';
 import { Cards, Deci, LeftArrowShort, Show, SidebarOpen } from '../../icons';
