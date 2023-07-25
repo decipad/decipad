@@ -1,5 +1,6 @@
 import { Global } from '@emotion/react';
 import { FC, useMemo } from 'react';
+import { themeStore } from '@decipad/react-contexts';
 import {
   blue100,
   blue200,
@@ -47,7 +48,6 @@ import {
   yellow800,
 } from '../primitives';
 import { AvailableSwatchColor } from '../utils';
-import { themeStore } from '@decipad/react-contexts';
 
 type ColorPalette = {
   Text: {
