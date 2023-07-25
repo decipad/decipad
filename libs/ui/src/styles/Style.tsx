@@ -69,24 +69,10 @@ type ThemeColorsType = Record<
 export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
   color,
 }) => {
-  const ThemeColor = useMemo<keyof typeof ThemeColors>(() => {
-    switch (color) {
-      case 'Catskill':
-        return 'Teal';
-      case 'Sulu':
-        return 'Brand';
-      case 'Sun':
-        return 'Yellow';
-      case 'Grapefruit':
-        return 'Orange';
-      case 'Rose':
-        return 'Red';
-      case 'Malibu':
-        return 'Purple';
-      case 'Perfume':
-        return 'Blue';
-    }
-  }, [color]);
+  const ThemeColor = useMemo<keyof typeof ThemeColors>(
+    () => translateOldThemeColor(color),
+    [color]
+  );
 
   return (
     <Global
@@ -117,6 +103,30 @@ export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
     />
   );
 };
+
+/**
+ * Returns the new theme colors based on old theme names (Catskill, Malibu, etc...)
+ */
+export function translateOldThemeColor(
+  color: AvailableSwatchColor
+): keyof typeof ThemeColors {
+  switch (color) {
+    case 'Catskill':
+      return 'Teal';
+    case 'Sulu':
+      return 'Brand';
+    case 'Sun':
+      return 'Yellow';
+    case 'Grapefruit':
+      return 'Orange';
+    case 'Rose':
+      return 'Red';
+    case 'Malibu':
+      return 'Blue';
+    case 'Perfume':
+      return 'Purple';
+  }
+}
 
 export const ThemeColors: ThemeColorsType = {
   Teal: {
