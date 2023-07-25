@@ -180,7 +180,7 @@ export const NotebookPage: React.FC<NotebookPageProps> = ({
                 },
                 [tabletScreenQuery]: {
                   position: 'fixed',
-                  border: `solid 1px ${cssVar('aiPanelBorderColor')}`,
+                  border: `solid 1px ${cssVar('borderDefault')}`,
                   boxShadow: `0px 2px 24px -4px ${mediumShadow.rgba}`,
                   zIndex: 9,
                 },

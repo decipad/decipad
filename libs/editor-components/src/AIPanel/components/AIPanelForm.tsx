@@ -23,7 +23,7 @@ const formCss = css({
     gridTemplateColumns: '1fr auto',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: cssVar('aiPanelBorderColor'),
+    borderColor: cssVar('borderDefault'),
     borderRadius: 8,
     borderStyle: 'solid',
   },

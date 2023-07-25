@@ -20,3 +20,5 @@ cat toChange.txt | xargs sed -i "s/cssVar('iconBackgroundColor')/cssVar('backgro
 
 cat toChange.txt | xargs sed -i "s/cssVar('strongerHighlightColor')/cssVar('borderSubdued')/g"
 cat toChange.txt | xargs sed -i "s/cssVar('evenStrongerHighlightColor')/cssVar('borderDefault')/g"
+
+cat toChange.txt | xargs sed -i "s/cssVar('aiPanelBorderColor')/cssVar('borderDefault')/g"
