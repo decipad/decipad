@@ -77,6 +77,11 @@ type Themes =
 
 type ThemeColorsType = Record<Themes, ThemeColorObject>;
 
+/**
+ * Component rendered alongside the editor to apply the global theme CSS Variables.
+ * These variables change depending on the editor icon color, and also if the app is in
+ * light/dark mode.
+ */
 export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
   color,
 }) => {
@@ -152,6 +157,10 @@ export function getThemeColor(swatchColor: AvailableSwatchColor): ColorPalette {
   return ThemeColors[theme][isDarkMode ? 'Dark' : 'Light'];
 }
 
+/**
+ * Global object containing the different themes in our app.
+ * These are not themselves CSS Variables, but are used to SET the CSS Variables.
+ */
 export const ThemeColors: ThemeColorsType = {
   Teal: {
     Light: {
