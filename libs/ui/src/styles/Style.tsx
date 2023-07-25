@@ -1,3 +1,5 @@
+import { Global } from '@emotion/react';
+import { FC, useMemo } from 'react';
 import {
   blue100,
   blue200,
@@ -32,6 +34,7 @@ import {
   red500,
   red600,
   red700,
+  setCssVar,
   teal100,
   teal200,
   teal600,
@@ -44,6 +47,7 @@ import {
   yellow700,
   yellow800,
 } from '../primitives';
+import { AvailableSwatchColor } from '../utils';
 
 type ThemeColorObject = {
   Text: {
@@ -62,7 +66,59 @@ type ThemeColorsType = Record<
   ThemeColorObject
 >;
 
-const ThemeColors: ThemeColorsType = {
+export const GlobalThemeStyles: FC<{ color: AvailableSwatchColor }> = ({
+  color,
+}) => {
+  const ThemeColor = useMemo<keyof typeof ThemeColors>(() => {
+    switch (color) {
+      case 'Catskill':
+        return 'Teal';
+      case 'Sulu':
+        return 'Brand';
+      case 'Sun':
+        return 'Yellow';
+      case 'Grapefruit':
+        return 'Orange';
+      case 'Rose':
+        return 'Red';
+      case 'Malibu':
+        return 'Purple';
+      case 'Perfume':
+        return 'Blue';
+    }
+  }, [color]);
+
+  return (
+    <Global
+      styles={{
+        ':root': {
+          ...setCssVar(
+            'themeTextSubdued',
+            ThemeColors[ThemeColor].Text.Subdued
+          ),
+          ...setCssVar(
+            'themeTextDefault',
+            ThemeColors[ThemeColor].Text.Default
+          ),
+          ...setCssVar(
+            'themeBackgroundSubdued',
+            ThemeColors[ThemeColor].Background.Subdued
+          ),
+          ...setCssVar(
+            'themeBackgroundDefault',
+            ThemeColors[ThemeColor].Background.Default
+          ),
+          ...setCssVar(
+            'themeBackgroundHeavy',
+            ThemeColors[ThemeColor].Background.Heavy
+          ),
+        },
+      }}
+    />
+  );
+};
+
+export const ThemeColors: ThemeColorsType = {
   Teal: {
     Text: {
       Subdued: teal600.hex,
