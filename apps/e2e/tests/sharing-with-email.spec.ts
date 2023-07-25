@@ -1,5 +1,6 @@
 import { BrowserContext, Page, expect, test } from '@playwright/test';
 import arc from '@architect/functions';
+import waitForExpect from 'wait-for-expect';
 import { focusOnBody, setUp } from '../utils/page/Editor';
 import { createCalculationBlockBelow } from '../utils/page/Block';
 
@@ -91,9 +92,14 @@ test.describe('Sharing pad with email', () => {
     publishedNotebookPage.getByTestId('notebook-title').waitFor();
 
     await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
-    const count = await publishedNotebookPage.getByTestId('code-line').count();
-    // eslint-disable-next-line playwright/no-conditional-in-test
-    const acceptableCount = count === 4 || count === 2;
-    expect(acceptableCount).toBe(true);
+    // eslint-disable-next-line playwright/valid-expect
+    await waitForExpect(async () => {
+      const count = await publishedNotebookPage
+        .getByTestId('code-line')
+        .count();
+      // eslint-disable-next-line playwright/no-conditional-in-test
+      const acceptableCount = count === 4 || count === 2;
+      expect(acceptableCount).toBe(true);
+    });
   });
 });
