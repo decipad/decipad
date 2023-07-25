@@ -245,7 +245,7 @@ export const NotebookTopbar = ({
           </span>
         )}
         <NotebookPath
-          notebookName={isWriter ? notebook.name : 'Decipad — smart document'}
+          notebookName={isWriter ? notebook.name : `Decipad — ${notebook.name}`}
           workspaceName={workspaceName}
           href={!isWriter ? 'https://decipad.com' : undefined}
           target="_blank"
@@ -364,33 +364,33 @@ export const NotebookTopbar = ({
               notebook={notebook}
               {...sharingProps}
             />
-
-            {sessionStatus === 'authenticated' ? (
-              (isAdmin || isWriter) && !isServerSideRendering() ? (
-                <NotebookPublishingPopUp
-                  notebook={notebook}
-                  {...sharingProps}
-                  hasPaywall={hasPaywall}
-                  allUsers={allUsers}
-                  isAdmin={isAdmin}
-                  {...sharingProps}
-                />
-              ) : (
-                <Button type="primaryBrand" onClick={onDuplicateNotebook}>
-                  Duplicate notebook
-                </Button>
-              )
-            ) : (
-              <Button
-                href="/"
-                // Analytics
-                type={'primaryBrand'}
-                onClick={onTryDecipadClick}
-              >
-                Try Decipad
-              </Button>
-            )}
           </>
+        )}
+        {sessionStatus === 'authenticated' ? (
+          (isAdmin || isWriter) && !isServerSideRendering() ? (
+            <NotebookPublishingPopUp
+              notebook={notebook}
+              {...sharingProps}
+              hasPaywall={hasPaywall}
+              allUsers={allUsers}
+              isAdmin={isAdmin}
+              {...sharingProps}
+            />
+          ) : (
+            <Button type="primaryBrand" onClick={onDuplicateNotebook}>
+              Duplicate notebook
+            </Button>
+          )
+        ) : (
+          <Button
+            href={isEmbed ? '?' : '/'}
+            sameTab={false}
+            // Analytics
+            type={'primaryBrand'}
+            onClick={onTryDecipadClick}
+          >
+            {isEmbed ? 'Try Notebook' : 'Try Decipad'}
+          </Button>
         )}
       </div>
     </div>
