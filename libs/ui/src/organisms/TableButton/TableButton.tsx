@@ -72,7 +72,7 @@ export const TableButton: FC<TableButtonProps> = ({
 };
 
 const chevronStyles = css(
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     width: '8px',
     transition: `padding-top ease-in-out ${shortAnimationDuration}`,

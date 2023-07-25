@@ -55,7 +55,7 @@ const editableTableCaptionStyles = css({
 
 const notSelectedAriaStyles = css({
   '::before': {
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textSubdued')),
     content: 'attr(aria-placeholder)',
   },
 });

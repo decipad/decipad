@@ -6,7 +6,7 @@ export interface LightBulbProps {
 }
 
 export const LightBulb: FC<LightBulbProps> = ({ background }) => {
-  const fill = background ? cssVar('highlightColor') : 'transparent';
+  const fill = background ? cssVar('backgroundDefault') : 'transparent';
   return (
     <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
       <title>LightBulb</title>

@@ -22,7 +22,7 @@ const avatarGridStyles = css(p12Medium, {
 });
 
 const chevronStyles = (hoverSelector: string) =>
-  css(setCssVar('currentTextColor', cssVar('weakTextColor')), {
+  css(setCssVar('currentTextColor', cssVar('textSubdued')), {
     width: '8px',
     transition: `padding-top ease-in-out ${shortAnimationDuration}`,
     [`${hoverSelector} &`]: {

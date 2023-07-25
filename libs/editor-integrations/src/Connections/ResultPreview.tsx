@@ -174,7 +174,7 @@ const buttonLook = {
   backgroundColor: cssVar('tintedBackgroundColor'),
   cursor: 'pointer',
   ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 };
 
@@ -202,7 +202,7 @@ const resultPreviewContainerStyles = css(
   {
     display: 'flex',
     gap: 8,
-    border: `1px solid ${cssVar('highlightColor')}`,
+    border: `1px solid ${cssVar('backgroundDefault')}`,
     borderRadius: 12,
     padding: 16,
     div: {

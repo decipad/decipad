@@ -13,8 +13,8 @@ const spoilerStyles = css({
 });
 
 const milkIsSpoiledStyles = css({
-  backgroundColor: cssVar('strongHighlightColor'),
-  color: cssVar('normalTextColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
+  color: cssVar('textDefault'),
   cursor: 'text',
 });
 

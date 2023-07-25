@@ -16,11 +16,11 @@ export const plateButtonCss = css`
   background-color: ${cssVar('backgroundColor')};
 
   :hover {
-    background-color: ${cssVar('highlightColor')};
+    background-color: ${cssVar('backgroundDefault')};
   }
 
   :hover {
-    background-color: ${cssVar('strongHighlightColor')};
+    background-color: ${cssVar('backgroundHeavy')};
   }
 
   padding: 4px 10px;

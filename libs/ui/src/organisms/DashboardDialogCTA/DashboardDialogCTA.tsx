@@ -42,7 +42,7 @@ export const DashboardDialogCTA = ({
       {secondaryText && (
         <p
           css={css(p14Regular, {
-            ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+            ...setCssVar('currentTextColor', cssVar('textSubdued')),
             gridRow: 'text',
           })}
         >

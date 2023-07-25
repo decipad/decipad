@@ -9,7 +9,7 @@ const buttonWrapperStyles = css({
   width: '100%',
   marginTop: '12px',
   textDecoration: 'none',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
 });
 
 export const VerifyEmail = ({ email }: { email: string }): ReturnType<FC> => {

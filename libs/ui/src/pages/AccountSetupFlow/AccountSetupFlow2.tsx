@@ -38,7 +38,7 @@ const bottomStyles = css({
 
 const stepStyles = css(
   p12Medium,
-  setCssVar('currentTextColor', cssVar('weakerTextColor')),
+  setCssVar('currentTextColor', cssVar('textDisabled')),
   {
     flexGrow: 3,
     display: 'flex',

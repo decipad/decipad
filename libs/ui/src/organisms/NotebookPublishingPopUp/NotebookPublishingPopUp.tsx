@@ -33,7 +33,7 @@ const popUpStyles = css({
 
   background: cssVar('backgroundColor'),
   border: '1px solid',
-  borderColor: cssVar('strongHighlightColor'),
+  borderColor: cssVar('backgroundHeavy'),
   borderRadius: '8px',
   boxShadow: `0px 2px 16px -4px ${smallShadow.rgba}`,
 });
@@ -60,7 +60,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
   justifyContent: 'space-between',
   padding: 8,
   alignItems: 'flex-start',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: 8,
   button: {
     height: 18,
@@ -76,7 +76,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
  * The styles for the description of the pop up.
  */
 const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakerTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textDisabled')),
 });
 
 /**
@@ -84,7 +84,7 @@ const descriptionStyles = css(p13Regular, {
  */
 const clipboardWrapperStyles = css({
   border: '1px solid',
-  borderColor: cssVar('highlightColor'),
+  borderColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
   display: 'flex',
   alignItems: 'center',
@@ -99,7 +99,7 @@ const clipboardWrapperStyles = css({
 const copyButtonStyles = css(p13Regular, {
   display: 'flex',
   alignItems: 'center',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '6px 12px',
   borderRadius: '6px',
 });
@@ -119,7 +119,7 @@ const copyButtonIconStyles = css({
  */
 const padLinkTextStyles = css(
   p13Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     userSelect: 'all',
 
@@ -245,7 +245,7 @@ export const NotebookPublishingPopUp = ({
                     gap: 4,
                     alignItems: 'center',
                     svg: {
-                      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+                      ...setCssVar('currentTextColor', cssVar('textSubdued')),
                     },
                   }}
                 >
@@ -255,7 +255,7 @@ export const NotebookPublishingPopUp = ({
                   <p
                     css={css(
                       p14Medium,
-                      setCssVar('currentTextColor', cssVar('weakTextColor'))
+                      setCssVar('currentTextColor', cssVar('textSubdued'))
                     )}
                   >
                     {isPublishing

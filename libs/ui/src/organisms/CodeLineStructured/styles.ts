@@ -47,7 +47,7 @@ export const variableNameContainerStyles = css({
 
 export const codeContainerStyles = css(code, {
   gridArea: 'code',
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   lineHeight,
   display: 'block',
   flexGrow: 1,

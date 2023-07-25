@@ -11,7 +11,7 @@ import { useSimplePagination } from '../../utils/usePagination';
 import { useMaterializedResult } from '../../hooks';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   color: cssVar('currentTextColor'),
   display: 'inline-block',
   lineHeight: 1.2,

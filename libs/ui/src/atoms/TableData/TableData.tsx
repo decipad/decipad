@@ -38,7 +38,7 @@ const tdPlaceholderStyles = css({
   },
 
   '&:first-of-type::before': {
-    ...setCssVar('normalTextColor', cssVar('weakTextColor')),
+    ...setCssVar('normalTextColor', cssVar('textSubdued')),
     ...p12Medium,
     backgroundColor: 'transparent',
 
@@ -62,7 +62,7 @@ const editableStyles = css({
 });
 
 const tdDisabledStyles = css({
-  ...setCssVar('normalTextColor', cssVar('weakerTextColor')),
+  ...setCssVar('normalTextColor', cssVar('textDisabled')),
 });
 
 const alignRightStyles = css({

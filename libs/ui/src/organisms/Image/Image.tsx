@@ -47,7 +47,7 @@ const imagePlaceholderStyles = css({
     transparent 100%
   ),
   linear-gradient(
-    180deg, ${cssVar('highlightColor')} 30.41%, ${cssVar(
+    180deg, ${cssVar('backgroundDefault')} 30.41%, ${cssVar(
     'tintedBackgroundColor'
   )} 100%
   )

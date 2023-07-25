@@ -134,7 +134,7 @@ export const LiveCode = ({
 const liveCodeWrapperStyles = css(codeBlock.structuredVariableStyles, {
   display: 'flex',
   gap: 2,
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   padding: '2px 2px 2px 6px',
   width: 'fit-content',
   marginBottom: 8,
@@ -154,7 +154,7 @@ const liveInputStyles = css({
   display: 'flex',
   padding: '0px 4px',
   alignItems: 'center',
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
 });
 const labelStyles = css(p10Medium, {
   display: 'flex',

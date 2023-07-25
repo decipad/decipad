@@ -72,5 +72,5 @@ const Title = styled.h2(p32Medium, {
 
 const StatusLine = styled.div(p14Medium, {
   marginTop: '8px',
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
 });

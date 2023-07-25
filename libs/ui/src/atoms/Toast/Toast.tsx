@@ -124,18 +124,18 @@ const errorStyle = css(baseStyles, {
 });
 
 const infoStyle = css(baseStyles, {
-  backgroundColor: cssVar('strongTextColor'),
+  backgroundColor: cssVar('textHeavy'),
   color: cssVar('backgroundColor'),
 });
 
 const successStyle = css(baseStyles, {
   backgroundColor: cssVar('toastOk'),
-  color: cssVar('strongTextColor'),
+  color: cssVar('textHeavy'),
 });
 
 const warningStyle = css(baseStyles, {
   backgroundColor: cssVar('toastWarning'),
-  color: cssVar('strongTextColor'),
+  color: cssVar('textHeavy'),
 });
 
 const iconStyles = css({

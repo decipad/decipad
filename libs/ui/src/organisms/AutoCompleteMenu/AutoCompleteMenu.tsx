@@ -351,7 +351,7 @@ const hotKeyStyle = css({
   padding: '0 4px',
   border: `1px ${cssVar('strongerHighlightColor')} solid`,
   backgroundColor: cssVar('backgroundColor'),
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
 });
 
 const exploreDocsLinkIconStyles = css({
@@ -377,7 +377,7 @@ const footerStyles = css(
     bottom: '0px',
     height: '26px',
     lineHeight: '24px',
-    background: cssVar('highlightColor'),
+    background: cssVar('backgroundDefault'),
     boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
     margin: '0px 0px',
     display: 'flex',
@@ -386,7 +386,7 @@ const footerStyles = css(
     gap: '4px',
     zIndex: '4',
   },
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
+  setCssVar('currentTextColor', cssVar('textSubdued'))
 );
 
 const resultStyles = css({

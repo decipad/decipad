@@ -85,8 +85,8 @@ const dataViewColumnHeaderAlignRightStyles = css({
 });
 
 const dataViewColumnHeaderGlobalStyles = {
-  color: cssVar('weakTextColor'),
-  backgroundColor: cssVar('highlightColor'),
+  color: cssVar('textSubdued'),
+  backgroundColor: cssVar('backgroundDefault'),
 };
 
 const dataViewColumnHeaderRotateStyles = css({

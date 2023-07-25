@@ -244,7 +244,7 @@ const outputWrapperStyles = css(codeLog, {
   overflow: 'auto',
   overflowX: 'hidden',
   height: logDetailHeight + 1, // as per design
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '0 0 12px 12px',
   borderBottom: `1px solid ${cssVar('borderHighlightColor')}`,
   padding: '10px',
@@ -299,11 +299,11 @@ const copyPasteWrapperStyle = css({
   cursor: 'pointer',
   ':hover': {
     backgroundColor: cssVar('tintedBackgroundColor'),
-    outline: `solid 1px ${cssVar('strongHighlightColor')}`,
+    outline: `solid 1px ${cssVar('backgroundHeavy')}`,
   },
 });
 const copyPasteButtonStyle = css({
   width: 20,
   height: 20,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
 });

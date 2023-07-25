@@ -73,7 +73,7 @@ export const ErrorBlock: React.FC<ErrorBlockProps> = ({
             data-testid="error-block"
             css={[
               errorMessageStypes,
-              type === 'info' && { color: cssVar('normalTextColor') },
+              type === 'info' && { color: cssVar('textDefault') },
             ]}
           >
             {type !== 'info' &&

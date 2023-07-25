@@ -142,7 +142,7 @@ const dashboardPartHideOnMobile = () =>
 
 const dashboardMainSidebarStyles = css({
   display: 'grid',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
 
   gridTemplateColumns: '[workspaceselector] auto [action] 1fr',
   [smallScreenQuery]: {

@@ -18,7 +18,7 @@ const styles = css({
   backgroundColor: cssVar('backgroundColor'),
   border: `1px solid ${cssVar('borderColor')}`,
   borderRadius: '8px',
-  boxShadow: `3px 3px 24px ${cssVar('highlightColor')}`,
+  boxShadow: `3px 3px 24px ${cssVar('backgroundDefault')}`,
 
   zIndex: '2',
 });

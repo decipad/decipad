@@ -38,7 +38,7 @@ const titleAndToggleStyles = css(horizontalGroupStyles, {
  * The styles for the description of the pop up.
  */
 const descriptionStyles = css(p13Regular, {
-  ...setCssVar('currentTextColor', cssVar('weakerTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textDisabled')),
 });
 
 const invitationButtonContentStyles = css({

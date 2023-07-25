@@ -61,7 +61,7 @@ export const NavigationItem = ({
   iconStyles = css({ height: 18, width: 18 }),
   wrapperStyles = css({}),
   isActive = false,
-  backgroundColor = cssVar('highlightColor'),
+  backgroundColor = cssVar('backgroundDefault'),
 
   onClick,
   onLinkClick,
@@ -203,7 +203,7 @@ const activeStyles = (backgroundColor: OpaqueColor | string) =>
 
 const navigationItemButtonStyles = (backgroundColor: OpaqueColor | string) =>
   css(p14Regular, {
-    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textDefault')),
 
     cursor: 'pointer',
 
@@ -227,7 +227,7 @@ const leftSideStyles = css(p14Regular, {
 });
 
 const iconStylez = css(
-  setCssVar('currentTextColor', cssVar('normalTextColor')),
+  setCssVar('currentTextColor', cssVar('textDefault')),
   {
     minHeight: '50%',
     position: 'relative',

@@ -34,7 +34,7 @@ export const importTableDragHandleStyles = css({
   cursor: 'pointer',
   borderRadius: '6px 0 0px 6px',
   backgroundColor: cssVar('tableLiveMakeHeaderButton'),
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   ...setCssVar('slashColorLight', 'transparent'),
   ':hover': {
     ...setCssVar('slashColorLight', 'transparent'),
@@ -48,10 +48,10 @@ export const normalDragHandleStyles = css({
   width: '18px',
   height: '18px',
   borderRadius: '6px',
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   padding: '5px',
   ':hover': {
-    background: cssVar('highlightColor'),
+    background: cssVar('backgroundDefault'),
   },
 });
 

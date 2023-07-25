@@ -6,7 +6,7 @@ export const AreaChart = (): ReturnType<FC> => (
     <title>Area Chart</title>
     <path
       d="M2 2V14H14"
-      stroke={cssVar('strongTextColor')}
+      stroke={cssVar('textHeavy')}
       strokeWidth="1.2"
       strokeLinecap="round"
       strokeLinejoin="round"
@@ -17,7 +17,7 @@ export const AreaChart = (): ReturnType<FC> => (
     />
     <path
       d="M4.5 9L6.22265 6.41602C6.39592 6.15612 6.68763 6 7 6V6V6C7.31476 6 7.61115 6.14819 7.8 6.4L8.54482 7.39309C8.78506 7.71341 9.25331 7.74669 9.53644 7.46356L10.3506 6.64937C10.4463 6.55373 10.576 6.5 10.7112 6.5V6.5C10.8904 6.5 11.0564 6.59399 11.1486 6.7476L12.5 9"
-      stroke={cssVar('strongTextColor')}
+      stroke={cssVar('textHeavy')}
       strokeLinecap="round"
     />
   </svg>

@@ -18,7 +18,7 @@ const verticalPadding = '12px';
 
 const styles = css(
   callout.typography,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     borderRadius: '12px',
 
@@ -32,7 +32,7 @@ const styles = css(
 );
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   alignItems: 'center',
   display: 'grid',
   height: `calc(${callout.typography?.fontSize} * ${callout.typography?.lineHeight})`,
@@ -66,7 +66,7 @@ export const Callout = ({
         {
           backgroundColor: transparency(swatchesThemed(darkTheme)[color], 0.4)
             .rgba,
-          color: cssVar('weakTextColor'),
+          color: cssVar('textSubdued'),
         },
       ]}
     >

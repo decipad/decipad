@@ -15,7 +15,7 @@ const styles = css({
 
   overflow: 'hidden',
 
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
 
   [smallScreenQuery]: {
     gridTemplateColumns: '1fr',
@@ -32,7 +32,7 @@ const leftSideStyles = css({
 const rightSideStyles = css({
   background: `center right 5% / 90% 50% no-repeat radial-gradient(farthest-side, ${cssVar(
     'strongHighlightColor'
-  )}, ${cssVar('highlightColor')})`,
+  )}, ${cssVar('backgroundDefault')})`,
 
   [smallScreenQuery]: {
     display: 'none',

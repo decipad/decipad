@@ -18,7 +18,7 @@ const wrapperStyles = (focused: boolean) =>
       borderRadius: '6px',
     },
     ...(focused && {
-      backgroundColor: cssVar('highlightColor'),
+      backgroundColor: cssVar('backgroundDefault'),
       borderRadius: '6px',
     }),
   });
@@ -44,7 +44,7 @@ const textStyles = css({
 });
 
 const identifierStyles = css(p12Medium, {
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
   textOverflow: 'ellipsis',
   whiteSpace: 'nowrap',
   position: 'relative',
@@ -83,7 +83,7 @@ const getAutocompleteIconFor = (type: ACItemType) => {
     date: <Calendar />,
     table: <TableSmall />,
     column: <TableSmall />,
-    function: <Formula strokeColor={cssVar('weakerTextColor')} />,
+    function: <Formula strokeColor={cssVar('textDisabled')} />,
   };
   const selected = icons[type] || <Number />;
   return selected;

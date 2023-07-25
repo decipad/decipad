@@ -28,7 +28,7 @@ const tdCounterStyles = css({
     paddingLeft: table.firstTdPaddingLeft,
   },
   '&:first-of-type::before': {
-    ...setCssVar('normalTextColor', cssVar('weakTextColor')),
+    ...setCssVar('normalTextColor', cssVar('textSubdued')),
     ...p12Medium,
     backgroundColor: 'transparent',
 

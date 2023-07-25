@@ -24,7 +24,7 @@ const contentWrapper = css({
   padding: '12px',
   borderRadius: '8px',
   maxWidth: '272px',
-  boxShadow: `0px 1px 2px ${cssVar('highlightColor')}, 0px 2px 12px ${cssVar(
+  boxShadow: `0px 1px 2px ${cssVar('backgroundDefault')}, 0px 2px 12px ${cssVar(
     'highlightColor'
   )}`,
 });

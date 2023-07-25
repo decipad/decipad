@@ -22,7 +22,7 @@ const innerStyles = css(p13Bold, {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'center',
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
 
   borderRadius: '6px',
   height: '32px',

@@ -62,7 +62,7 @@ const revertChangesStyles = css([
     gap: '4px',
     borderRadius: '6px',
     height: '32px',
-    color: cssVar('weakerTextColor'),
+    color: cssVar('textDisabled'),
     backgroundColor: cssVar('buttonHoverBackground'),
     ':hover': {
       backgroundColor: cssVar('buttonHoverBackgroundHover'),
@@ -71,7 +71,7 @@ const revertChangesStyles = css([
 ]);
 
 const activeRevertChangesStyles = css({
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
   ':hover': {
     backgroundColor: cssVar('buttonHoverBackgroundHover'),
   },

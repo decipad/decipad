@@ -5,11 +5,11 @@ export const Globe = (): ReturnType<React.FC> => (
     <title>Globe</title>
     <path
       d="M6 2L3 4.5L4 7H5L6 6L8 5.5L9 5L10 3.5V2.5L6 2Z"
-      fill={cssVar('strongHighlightColor')}
+      fill={cssVar('backgroundHeavy')}
     />
     <path
       d="M11 9L12.5 10L13.5 10.5L13 11.5L12 12.5L11 13.5L8.5 14V13L8 12L7 11L7.5 9.5L8 8.5H9.5L11 9Z"
-      fill={cssVar('strongHighlightColor')}
+      fill={cssVar('backgroundHeavy')}
     />
     <path
       d="M8 14C11.3137 14 14 11.3137 14 8C14 4.68629 11.3137 2 8 2C4.68629 2 2 4.68629 2 8C2 11.3137 4.68629 14 8 14Z"

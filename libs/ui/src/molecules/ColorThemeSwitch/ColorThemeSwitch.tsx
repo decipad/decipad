@@ -93,7 +93,7 @@ const themeButtonStyles = css({
 });
 
 const labelStyles = css(p13Regular, {
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
 
   width: '100%',
   marginLeft: '8px',

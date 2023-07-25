@@ -61,7 +61,7 @@ const contentStyles = css(p12Medium, {
 });
 
 const lightContentStyles = css(contentStyles, {
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
 });
 
 const darkContentStyles = css(contentStyles, {

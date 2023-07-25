@@ -35,11 +35,11 @@ const triggerStyles = (readOnly: boolean, selected: boolean) =>
     alignItems: 'center',
     transition: 'all 0.2s ease-in-out',
     marginTop: '4px',
-    ...(selected && { backgroundColor: cssVar('highlightColor') }),
+    ...(selected && { backgroundColor: cssVar('backgroundDefault') }),
     ...(!readOnly && {
       border: `1px solid ${cssVar('borderColor')}`,
       ':hover': {
-        backgroundColor: cssVar('highlightColor'),
+        backgroundColor: cssVar('backgroundDefault'),
       },
       cursor: 'pointer',
     }),
@@ -52,7 +52,7 @@ const textWrapperStyles = css({
 });
 
 const iconWrapperStyles = css({
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   alignItems: 'center',
   display: 'grid',
   height: `20px`,
@@ -96,7 +96,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
       css={[
         p14Regular,
         charLimit,
-        !lineResult?.result && { color: cssVar('weakerTextColor') },
+        !lineResult?.result && { color: cssVar('textDisabled') },
       ]}
     >
       {result}
@@ -131,7 +131,7 @@ export const DisplayWidget: FC<DisplayWidgetDropdownProps> = ({
         onClick={() => !readOnly && onChangeOpen(!openMenu)}
         data-testid="result-widget"
       >
-        <span css={[p24Medium, { color: cssVar('strongTextColor') }]}>
+        <span css={[p24Medium, { color: cssVar('textHeavy') }]}>
           {lineResult?.result?.type.kind !== 'type-error' &&
           lineResult?.result ? (
             <CodeResult {...lineResult.result} />

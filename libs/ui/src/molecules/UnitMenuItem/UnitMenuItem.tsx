@@ -22,11 +22,11 @@ const menuItemStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textDefault')),
   },
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
   borderRadius: '6px',
   padding: '6px 10px',
 
@@ -37,7 +37,7 @@ const inputStyles = css(p13Medium, {
 
 const buttonStyles = css(p12Medium, {
   ':hover, :focus': {
-    background: cssVar('strongHighlightColor'),
+    background: cssVar('backgroundHeavy'),
   },
 
   borderRadius: '6px',

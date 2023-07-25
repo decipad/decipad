@@ -204,7 +204,7 @@ const importFileActionStyles = css({
 const importFileWrapperStyles = css({
   width: '100%',
 
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
 
   display: 'flex',
@@ -229,7 +229,7 @@ const titleStyles = css(p15Medium, {
 });
 
 const titleWrapperStyles = css({
-  color: cssVar('strongTextColor'),
+  color: cssVar('textHeavy'),
   height: '30px',
   width: '100%',
   display: 'flex',

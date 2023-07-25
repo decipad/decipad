@@ -49,12 +49,12 @@ export const MessageBlock: FC<MessageBlockProps> = ({
 
 const titleStyles = css({
   ...p12Bold,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 const messageStyles = css({
   ...p12Regular,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 const getMessageBlockType = (type: string) => {
@@ -62,22 +62,22 @@ const getMessageBlockType = (type: string) => {
     case 'error':
       return {
         backgroundColor: cssVar('errorBlockError'),
-        color: cssVar('normalTextColor'),
+        color: cssVar('textDefault'),
       };
     case 'warning':
       return {
         backgroundColor: cssVar('errorBlockWarning'),
-        color: cssVar('normalTextColor'),
+        color: cssVar('textDefault'),
       };
     case 'annotationWarning':
       return {
         backgroundColor: cssVar('errorBlockAnnotationWarning'),
-        color: cssVar('normalTextColor'),
+        color: cssVar('textDefault'),
       };
     default:
       return {
         backgroundColor: cssVar('toastOk'),
-        color: cssVar('normalTextColor'),
+        color: cssVar('textDefault'),
       };
   }
 };

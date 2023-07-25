@@ -300,7 +300,7 @@ export const NotebookTopbar = ({
           isWriter && !isServerSideRendering() ? null : (
             <div
               css={css(p13Medium, {
-                color: cssVar('weakTextColor'),
+                color: cssVar('textSubdued'),
                 display: 'flex',
               })}
             >
@@ -336,7 +336,7 @@ export const NotebookTopbar = ({
         ) : (
           <p
             css={css(p13Medium, {
-              color: cssVar('weakTextColor'),
+              color: cssVar('textSubdued'),
               [tinyPhone]: {
                 display: 'none',
               },

@@ -33,9 +33,9 @@ const dateCellStyles = {
 
 const calendarHeaderStyles = {
   ...p13Medium,
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
   paddingBottom: '16px',
-  borderBottom: `solid 1px ${cssVar('highlightColor')}`,
+  borderBottom: `solid 1px ${cssVar('backgroundDefault')}`,
   margin: 'auto 10px',
 };
 
@@ -58,7 +58,7 @@ const DatePickerStyles: FC = () => {
           border: 'none',
           padding: '22px 2px',
           margin: '0 10px',
-          color: cssVar('normalTextColor'),
+          color: cssVar('textDefault'),
         },
         'div.react-datepicker-popper[data-placement^=bottom] div.react-datepicker__triangle':
           {
@@ -106,7 +106,7 @@ const DatePickerStyles: FC = () => {
           datePickerHeaderStyles,
         '.react-datepicker .react-datepicker__header': {
           borderBottom: '1px solid',
-          borderBottomColor: cssVar('highlightColor'),
+          borderBottomColor: cssVar('backgroundDefault'),
         },
         'div.react-datepicker__month-container > div.react-datepicker__header > div.react-datepicker__current-month':
           calendarHeaderStyles,
@@ -127,7 +127,7 @@ const DatePickerStyles: FC = () => {
           },
         'div.react-datepicker .react-datepicker__header': { border: 'none' },
         '.react-datepicker__day--outside-month': {
-          color: `${cssVar('strongHighlightColor')} !important`,
+          color: `${cssVar('backgroundHeavy')} !important`,
           pointerEvents: 'none',
         },
         '.react-datepicker .react-datepicker__time-container': {
@@ -139,7 +139,7 @@ const DatePickerStyles: FC = () => {
         '.react-datepicker .react-datepicker__day-name , .react-datepicker .react-datepicker__time-name':
           {
             ...p14Medium,
-            color: cssVar('weakerTextColor'),
+            color: cssVar('textDisabled'),
           },
         'div.react-datepicker__today-button': {
           border: 'none',
@@ -220,7 +220,7 @@ export const GlobalStyles: React.FC<React.PropsWithChildren<unknown>> = ({
         '.excalidraw div .ToolIcon__icon': {
           width: '32px',
           height: '32px',
-          backgroundColor: cssVar('highlightColor'),
+          backgroundColor: cssVar('backgroundDefault'),
           borderRadius: 6,
         },
         'div.App-bottom-bar > div.Island, div.App-bottom-bar > div.Island > footer.App-toolbar':

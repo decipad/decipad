@@ -48,7 +48,7 @@ const typeStyles: Record<
       borderRadius: 0,
       boxShadow: '',
       backgroundColor: cssVar('backgroundColor'),
-      ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+      ...setCssVar('currentTextColor', cssVar('textDefault')),
       ':hover, :focus': {
         backgroundColor: cssVar('tintedBackgroundColor'),
       },
@@ -58,7 +58,7 @@ const typeStyles: Record<
       borderRadius: 0,
       boxShadow: '',
       backgroundColor: cssVar('backgroundColor'),
-      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+      ...setCssVar('currentTextColor', cssVar('textSubdued')),
     },
   },
   primary: {

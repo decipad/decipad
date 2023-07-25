@@ -66,7 +66,7 @@ const wrapperStyle = (offsetTop: number, translateX: number) =>
 
       borderRadius: '12px',
       border: `1px solid ${cssVar('borderHighlightColor')}`,
-      backgroundColor: cssVar('highlightColor'),
+      backgroundColor: cssVar('backgroundDefault'),
 
       boxShadow: `0px 3px 24px -4px ${mediumShadow.rgba}`,
     },

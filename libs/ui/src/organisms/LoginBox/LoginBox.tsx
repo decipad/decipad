@@ -62,7 +62,7 @@ const shadowStyles = css({
   height: '182px',
   width: '320px',
 
-  background: cssVar('weakerTextColor'),
+  background: cssVar('textDisabled'),
   filter: 'blur(80px)',
   transform: 'translateY(52px)',
 });

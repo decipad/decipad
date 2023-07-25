@@ -43,11 +43,11 @@ const inlineResultStyles = css(resultBubbleStyles, {
 
   padding: '2px 8px',
 
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
 });
 
 const smartColumnCellStyles = css(p12Regular, {
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
   display: 'inline-flex',
   padding: '0 6px 0 10px',
   alignItems: 'center',

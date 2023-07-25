@@ -15,7 +15,7 @@ const placeholderStyles = css({
 
   label: {
     ...p16Regular,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textSubdued')),
 
     pointerEvents: 'none',
     userSelect: 'none',

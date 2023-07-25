@@ -60,7 +60,7 @@ export const TextAndIconButton = ({
       data-testid={`text-icon-button:${text}`}
       css={[
         buttonTextStyles(size, notSelectedLook),
-        notSelectedLook && { color: cssVar('weakerTextColor') },
+        notSelectedLook && { color: cssVar('textDisabled') },
       ]}
     >
       {text}

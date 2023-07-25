@@ -69,7 +69,7 @@ const headerWrapperStyles = css({
 });
 
 const iconWrapperStyles = ({ variant }: Variant) =>
-  css(setCssVar('currentTextColor', cssVar('weakTextColor')), {
+  css(setCssVar('currentTextColor', cssVar('textSubdued')), {
     display: 'grid',
     height: '20px',
     width: '20px',
@@ -91,7 +91,7 @@ const buttonWrapperStyles = ({ variant }: Variant) =>
     padding: '2px',
     flexShrink: 0,
     ':hover': {
-      backgroundColor: cssVar('highlightColor'),
+      backgroundColor: cssVar('backgroundDefault'),
       borderRadius: '50%',
     },
     ...(variant === 'display' && {

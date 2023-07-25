@@ -74,7 +74,7 @@ const pFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 );
 
 const pDefault: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textDefault')),
   color: cssVar('currentTextColor'),
   fontFamily: pFontFamily,
   fontStyle: 'normal',
@@ -87,7 +87,7 @@ const pDefault: TypographyStyles = {
 
 export const p8Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   fontSize: `${8 / usualRemPxs}rem`,
   lineHeight: 1,
 };
@@ -97,7 +97,7 @@ export const p8Medium: TypographyStyles = {
 };
 export const p10Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   fontSize: `${10 / usualRemPxs}rem`,
   lineHeight: 1,
 };
@@ -107,7 +107,7 @@ export const p10Medium: TypographyStyles = {
 };
 export const p12Regular: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   fontSize: `${12 / usualRemPxs}rem`,
   lineHeight: 1.4,
 };
@@ -157,7 +157,7 @@ export const p15Regular: TypographyStyles = {
 };
 export const p15Medium: TypographyStyles = {
   ...p15Regular,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   fontWeight: 500,
   lineHeight: 1,
 };
@@ -184,7 +184,7 @@ export const p18Medium: TypographyStyles = {
 };
 export const p20Medium: TypographyStyles = {
   ...pDefault,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   fontWeight: 500,
 };
 export const p24Medium: TypographyStyles = {
@@ -208,7 +208,7 @@ const mFontFamily: TypographyStyles['fontFamily'] = simpleFontIfTesting(
 );
 
 export const jsCode: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   color: cssVar('currentTextColor'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
@@ -231,7 +231,7 @@ export const code: TypographyStyles = {
 };
 
 export const codeLog: TypographyStyles = {
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   color: cssVar('currentTextColor'),
   fontFamily: mFontFamily,
   fontStyle: 'normal',
@@ -244,7 +244,7 @@ export const codeLog: TypographyStyles = {
 
 export const inputLabel = css({
   ...p13Medium,
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
   marginBottom: '8px',
 });
 

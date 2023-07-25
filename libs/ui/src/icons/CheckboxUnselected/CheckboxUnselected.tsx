@@ -9,7 +9,7 @@ export const CheckboxUnselected = (): ReturnType<React.FC> => (
       width="11.8"
       height="11.8"
       rx="2.4"
-      stroke={cssVar('normalTextColor')}
+      stroke={cssVar('textDefault')}
       strokeWidth="1.2"
     />
     <path

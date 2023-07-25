@@ -18,7 +18,7 @@ const labelContainerStyles = css({
 });
 
 const hoveredBubbleStyles = css({
-  backgroundColor: cssVar('strongHighlightColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
 });
 
 const bubbleStyles = css(codeBlock.variableStyles, {

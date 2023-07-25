@@ -6,7 +6,7 @@ export const Edit: FC = () => (
     <title>Edit</title>
     <path
       d="M13.0066 8.5C13.9829 9.47632 14.5303 10.0237 15.5066 11"
-      stroke={cssVar('weakTextColor')}
+      stroke={cssVar('textSubdued')}
       strokeWidth="1.3125"
       strokeLinecap="round"
       strokeLinejoin="round"

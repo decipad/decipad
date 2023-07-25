@@ -30,7 +30,7 @@ const bulletStyles = css({
 
   display: 'grid',
   alignContent: 'center',
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 type UnorderedListProps = {

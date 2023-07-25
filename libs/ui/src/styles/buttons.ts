@@ -29,6 +29,6 @@ export const closeButtonStyles = css({
   display: 'grid',
   borderRadius: 4,
   ':hover': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });

@@ -19,7 +19,7 @@ export const FolderCross = (): ReturnType<React.FC> => (
     />
     <path
       d="M8.75977 11.2409C8.75977 11.0377 8.92447 10.873 9.12764 10.873H12.9903C13.1935 10.873 13.3582 11.0377 13.3582 11.2409V13.2642C13.3582 13.6706 13.0288 14 12.6224 14H9.49551C9.08917 14 8.75977 13.6706 8.75977 13.2642V11.2409Z"
-      fill={cssVar('highlightColor')}
+      fill={cssVar('backgroundDefault')}
       stroke={cssVar('currentTextColor')}
       strokeLinecap="round"
       strokeLinejoin="round"

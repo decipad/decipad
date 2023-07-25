@@ -53,7 +53,7 @@ export const DndPreview = () => {
               backgroundColor: cssVar('backgroundColor'),
               border: `1px solid ${cssVar('borderColor')}`,
               borderRadius: '8px',
-              ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+              ...setCssVar('currentTextColor', cssVar('textSubdued')),
             },
             {
               transform: 'rotate(3deg)',

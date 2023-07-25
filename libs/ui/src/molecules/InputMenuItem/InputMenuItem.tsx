@@ -7,7 +7,7 @@ import { cssVar, p13Medium, red200, setCssVar } from '../../primitives';
 import { menu } from '../../styles';
 
 const menuItemStyles = css({
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   background: cssVar('backgroundColor'),
 
   alignItems: 'center',
@@ -27,9 +27,9 @@ const labelStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textDefault')),
   },
 
   border: `1px solid ${cssVar('borderColor')}`,
@@ -44,7 +44,7 @@ const inputStyles = css(p13Medium, {
   width: 0, // Override vendor default width so flex basis can apply
   flex: '0 1 100%',
 
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
 });
 
 const errorInputStyles = css({

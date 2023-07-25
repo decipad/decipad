@@ -127,7 +127,7 @@ export const EditWorkspaceModal: React.FC<EditWorkspaceModalProps> = ({
 
 const headingStyles = css(
   p13Medium,
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
+  setCssVar('currentTextColor', cssVar('textSubdued'))
 );
 
 const modalStyles = css({

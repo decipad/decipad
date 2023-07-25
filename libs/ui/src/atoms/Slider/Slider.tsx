@@ -29,7 +29,7 @@ const sliderStyles = css({
 });
 
 const trackStyles = css({
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   position: 'relative',
   flexGrow: 1,
   borderRadius: '9999px',

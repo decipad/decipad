@@ -23,7 +23,7 @@ const itemStyles = css({
 
   '::before': {
     ...p16Regular,
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textSubdued')),
     textAlign: 'center',
 
     content: `counter(${listItemCounter}) "."`,

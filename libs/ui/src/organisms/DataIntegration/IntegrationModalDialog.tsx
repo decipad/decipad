@@ -123,7 +123,7 @@ const dataCardStyles = css(p14Medium, {
 const importFileWrapperStyles = css({
   width: '100%',
 
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   borderRadius: '6px',
 
   display: 'flex',

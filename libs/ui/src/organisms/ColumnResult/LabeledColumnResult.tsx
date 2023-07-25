@@ -14,7 +14,7 @@ import { cellLeftPaddingStyles } from '../../styles/table';
 import { useSimplePagination } from '../../utils/usePagination';
 
 const rowLabelStyles = css(cellLeftPaddingStyles, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   color: cssVar('currentTextColor'),
   display: 'inline-block',
   lineHeight: 1.2,

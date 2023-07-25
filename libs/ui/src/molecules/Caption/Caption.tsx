@@ -34,7 +34,7 @@ const nameWrapperStyles = css({
 });
 
 const iconWrapperStyles = css(
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     display: 'grid',
     height: '20px',
@@ -50,7 +50,7 @@ const iconWrapperStyles = css(
 
 const placeholderStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     display: 'grid',
     overflow: 'hidden',
@@ -64,7 +64,7 @@ const placeholderStyles = css(
     '::before': {
       ...display,
       ...p14Regular,
-      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+      ...setCssVar('currentTextColor', cssVar('textSubdued')),
       pointerEvents: 'none',
       content: 'attr(aria-placeholder)',
       opacity: placeholderOpacity,

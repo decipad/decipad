@@ -402,8 +402,8 @@ const anchorStyles = css(gridStyles, {
   clipPath: 'inset(0 -12px 0 -12px round 12px)',
   transition: `background-color ${shortAnimationDuration} ease-out, box-shadow ${shortAnimationDuration} ease-out`,
   ':hover, :focus': {
-    backgroundColor: cssVar('highlightColor'),
-    boxShadow: `0px 0px 0px 12px ${cssVar('highlightColor')}`,
+    backgroundColor: cssVar('backgroundDefault'),
+    boxShadow: `0px 0px 0px 12px ${cssVar('backgroundDefault')}`,
   },
 });
 
@@ -419,11 +419,11 @@ const nameStyles = css({
   textOverflow: 'ellipsis',
 
   ...p14Medium,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 });
 
 const noNameNameStyles = css({
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
 });
 
 const notebookListInlineTags = css({
@@ -448,7 +448,7 @@ const menuActionsStyles = css({
 
   transition: `opacity ${shortAnimationDuration} ease-out`,
 
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
 
   position: 'relative',
   opacity: 1,
@@ -464,9 +464,9 @@ const calendarIconStyles = css({
 const creationDateStyles = css(p12Medium, {
   paddingTop: '8px',
   lineHeight: '20px',
-  backgroundColor: cssVar('highlightColor'),
+  backgroundColor: cssVar('backgroundDefault'),
   border: `1px solid ${cssVar('borderColor')}`,
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
   margin: '-7px',
   borderRadius: '0 0 8px 8px',
   padding: '4px 8px',

@@ -17,13 +17,13 @@ const dataViewRowStyles = css({
   borderBottom: `1px solid ${cssVar('borderColor')}`,
 
   '&:last-of-type': {
-    borderBottomColor: cssVar('normalTextColor'),
+    borderBottomColor: cssVar('textDefault'),
   },
 });
 
 const dataViewRowGlobalStyles = css({
-  color: cssVar('weakTextColor'),
-  backgroundColor: cssVar('highlightColor'),
+  color: cssVar('textSubdued'),
+  backgroundColor: cssVar('backgroundDefault'),
 });
 
 export const DataViewRow = ({

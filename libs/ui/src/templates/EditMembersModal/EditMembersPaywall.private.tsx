@@ -97,16 +97,16 @@ const Heading = styled.h3(p32Medium, {
 });
 
 const SubHeading = styled.h4(p14Bold, {
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
 });
 
 const Paragraph = styled.p(p14Regular, {
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
 });
 
 const List = styled.ul(p14Regular, {
   alignSelf: 'flex-start',
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
   listStyle: 'inside',
 
   '> li::marker': {

@@ -23,7 +23,7 @@ const wrapperStyle = css([
     padding: '6px 12px',
 
     border: `1px solid ${cssVar('borderColor')}`,
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('backgroundDefault'),
 
     display: 'flex',
     alignItems: 'center',

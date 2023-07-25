@@ -95,7 +95,7 @@ export const NumberCatalogItem = ({
                 transform: 'translateY(-4px)',
               },
               'svg > path': {
-                stroke: cssVar('strongHighlightColor'),
+                stroke: cssVar('backgroundHeavy'),
               },
             })}
           >
@@ -117,7 +117,7 @@ export const NumberCatalogItem = ({
               css={css(p12Medium, {
                 marginLeft: '8px',
                 alignSelf: 'center',
-                color: cssVar('weakTextColor'),
+                color: cssVar('textSubdued'),
               })}
             >
               {isTable(result.result.type) ? (
@@ -152,7 +152,7 @@ const dragHandleStyles = css({
     height: '10px',
   },
   'svg > path': {
-    fill: cssVar('weakTextColor'),
+    fill: cssVar('textSubdued'),
   },
 });
 

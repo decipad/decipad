@@ -13,7 +13,7 @@ export const Table: FC<TableIconProps> = ({
   strokeColor,
   noBackground,
 }) => {
-  const currentStroke = strokeColor || cssVar('strongTextColor');
+  const currentStroke = strokeColor || cssVar('textHeavy');
   return (
     <svg
       css={css}

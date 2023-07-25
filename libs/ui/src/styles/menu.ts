@@ -14,7 +14,7 @@ export const itemStyles = css(p14Regular, {
 
   backgroundColor: cssVar('backgroundColor'),
   '&:hover, &:focus, &[data-selected="true"]': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('backgroundDefault'),
   },
 
   outline: 'none',
@@ -32,6 +32,6 @@ export const itemDisabledStyles = css(itemStyles, {
 export const soonStyles = css(p8Medium, {
   padding: '2px 4px',
   borderRadius: '4px',
-  backgroundColor: cssVar('strongHighlightColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
   height: '12px',
 });

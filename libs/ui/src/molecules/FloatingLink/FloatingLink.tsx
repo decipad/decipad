@@ -15,7 +15,7 @@ const IconWrapper = styled.div`
   padding-left: 8px;
   padding-right: 8px;
   align-items: center;
-  color: ${cssVar('weakerTextColor')};
+  color: ${cssVar('textDisabled')};
 `;
 
 const InputWrapper = styled.div`
@@ -53,7 +53,7 @@ const VerticalDivider = () => (
     css={css`
       margin-left: 0.5rem;
       margin-right: 0.5rem;
-      background-color: ${cssVar('strongHighlightColor')};
+      background-color: ${cssVar('backgroundHeavy')};
       width: 1px;
       height: 1.25rem;
     `}
@@ -131,7 +131,7 @@ export const FloatingLink = () => {
 
       <div
         css={css`
-          background-color: ${cssVar('strongHighlightColor')};
+          background-color: ${cssVar('backgroundHeavy')};
           height: 1px;
         `}
       />

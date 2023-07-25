@@ -104,7 +104,7 @@ const buttonStyles = css({
   backgroundColor: cssVar('tintedBackgroundColor'),
 
   ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
   display: 'flex',
   flexDirection: 'row',

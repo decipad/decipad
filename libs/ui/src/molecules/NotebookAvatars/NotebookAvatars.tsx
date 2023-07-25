@@ -48,7 +48,7 @@ export const tooltipNameStyles = css({
 
 const tooltipRoleStyles = css({
   ...p12Regular,
-  ...setCssVar('currentTextColor', cssVar('highlightColor')),
+  ...setCssVar('currentTextColor', cssVar('backgroundDefault')),
 });
 
 export type NotebookAvatarsProps = {

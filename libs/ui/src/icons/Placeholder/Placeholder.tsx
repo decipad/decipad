@@ -19,12 +19,12 @@ export const Placeholder = (): ReturnType<FC> => {
         />
         <path
           d="M2 2L14 14"
-          stroke={cssVar('weakTextColor')}
+          stroke={cssVar('textSubdued')}
           strokeWidth="1.11429"
         />
         <path
           d="M14 2L2 14"
-          stroke={cssVar('normalTextColor')}
+          stroke={cssVar('textDefault')}
           strokeWidth="1.11429"
         />
       </g>
@@ -34,7 +34,7 @@ export const Placeholder = (): ReturnType<FC> => {
         width="12"
         height="12"
         rx="6"
-        stroke={cssVar('weakTextColor')}
+        stroke={cssVar('textSubdued')}
         strokeWidth="1.11429"
         strokeLinecap="round"
         strokeLinejoin="round"

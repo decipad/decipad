@@ -8,10 +8,10 @@ const verticalPadding = '6px';
 
 const styles = css(
   blockAlignment.blockquote.typography,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
     padding: `${verticalPadding} 30px ${verticalPadding} 12px`,
-    borderLeft: `4px solid ${cssVar('highlightColor')}`,
+    borderLeft: `4px solid ${cssVar('backgroundDefault')}`,
     wordBreak: 'break-word',
   }
 );

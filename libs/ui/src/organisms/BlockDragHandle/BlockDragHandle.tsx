@@ -36,7 +36,7 @@ const handleButtonStyle = css({
   borderRadius: '6px',
 
   ':hover': {
-    background: cssVar('highlightColor'),
+    background: cssVar('backgroundDefault'),
   },
 });
 
@@ -186,7 +186,7 @@ export const BlockDragHandle = ({
           {children}
           {aiButton}
           <MenuItem disabled>
-            <hr css={{ color: cssVar('highlightColor') }} />
+            <hr css={{ color: cssVar('backgroundDefault') }} />
           </MenuItem>
           {/* onDelete can be disabled by the parent component */}
           {isThisBlockUsedInCalculations ? (

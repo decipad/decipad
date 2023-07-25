@@ -46,7 +46,7 @@ const themeIconStyles = css({
 });
 
 const themePickerStyles = css({
-  backgroundColor: cssVar('strongHighlightColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
   width: '32px',
   height: '64px',
   borderRadius: '8px',
@@ -58,7 +58,7 @@ const themePickerStyles = css({
 });
 
 const activeThemePickerStyles = css({
-  backgroundColor: cssVar('strongHighlightColor'),
+  backgroundColor: cssVar('backgroundHeavy'),
 });
 
 const toggleThemeSwitchStyles = css({

@@ -42,7 +42,7 @@ const paginationControlWrapperTdStyles = css({
 });
 
 const pageDescriptionStyles = css(p13Regular, {
-  color: cssVar('normalTextColor'),
+  color: cssVar('textDefault'),
   padding: '0 8px',
 });
 

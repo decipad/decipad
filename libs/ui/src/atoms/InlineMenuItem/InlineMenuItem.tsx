@@ -14,8 +14,8 @@ const inlineMenuStyles = css({
 
   clipPath: 'inset(-8px -8px -8px -8px round 8px)',
   ':hover, &[data-focused="true"]': {
-    backgroundColor: cssVar('highlightColor'),
-    boxShadow: `0px 0px 0px 8px ${cssVar('highlightColor')}`,
+    backgroundColor: cssVar('backgroundDefault'),
+    boxShadow: `0px 0px 0px 8px ${cssVar('backgroundDefault')}`,
   },
 });
 
@@ -44,13 +44,13 @@ const titleStyles = css(
 const descriptionStyles = css(p12Regular);
 
 const disabledStyles = css(
-  setCssVar('currentTextColor', cssVar('weakerTextColor'))
+  setCssVar('currentTextColor', cssVar('textDisabled'))
 );
 const enabledStyles = css(
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
+  setCssVar('currentTextColor', cssVar('textSubdued'))
 );
 const blackFontStyles = css(
-  setCssVar('currentTextColor', cssVar('strongTextColor'))
+  setCssVar('currentTextColor', cssVar('textHeavy'))
 );
 
 interface InlineMenuItemProps {

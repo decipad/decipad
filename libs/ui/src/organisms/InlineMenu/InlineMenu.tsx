@@ -23,7 +23,7 @@ const styles = css(
 
     ':empty::before': {
       ...p14Regular,
-      ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+      ...setCssVar('currentTextColor', cssVar('textSubdued')),
       content: '"No matching items found"',
     },
   },

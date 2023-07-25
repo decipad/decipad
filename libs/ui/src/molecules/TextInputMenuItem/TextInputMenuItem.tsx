@@ -14,11 +14,11 @@ const menuItemStyles = css({
 });
 
 const inputStyles = css(p13Medium, {
-  ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textSubdued')),
   ':focus-within': {
-    ...setCssVar('currentTextColor', cssVar('normalTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textDefault')),
   },
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
   borderRadius: '6px',
 
   // Make input adjust alongside button

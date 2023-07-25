@@ -88,7 +88,7 @@ const inputStyles = css({
 
 const termsAndPrivacyStyles = css(
   p10Regular,
-  setCssVar('currentTextColor', cssVar('weakerTextColor')),
+  setCssVar('currentTextColor', cssVar('textDisabled')),
   {}
 );
 
@@ -103,7 +103,7 @@ const bottomStyles = css({
 
 const stepStyles = css(
   p12Medium,
-  setCssVar('currentTextColor', cssVar('weakerTextColor')),
+  setCssVar('currentTextColor', cssVar('textDisabled')),
   {
     flexGrow: 100,
     display: 'flex',
@@ -138,18 +138,18 @@ const backCardStyles = css({
   display: 'flex',
   flexDirection: 'column',
 
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
   boxShadow: '0px 3px 24px -10px black',
 });
 
 const nameStyles = css(
   p14Medium,
-  setCssVar('currentTextColor', cssVar('strongTextColor'))
+  setCssVar('currentTextColor', cssVar('textHeavy'))
 );
 
 const usernameStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
+  setCssVar('currentTextColor', cssVar('textSubdued'))
 );
 
 const backCardAvatarStyles = css({
@@ -173,15 +173,15 @@ const frontCardStyles = css({
   flexDirection: 'column',
   gap: '6px',
 
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
   boxShadow: '0px 3px 24px -10px black',
 });
 
 const descriptionStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   {
-    border: `1px dashed ${cssVar('weakerTextColor')}`,
+    border: `1px dashed ${cssVar('textDisabled')}`,
     borderRadius: '8px',
     padding: '8px 12px',
     minHeight: '80px',
@@ -190,12 +190,12 @@ const descriptionStyles = css(
 
 const placeholderStyles = css(
   descriptionStyles,
-  setCssVar('currentTextColor', cssVar('weakerTextColor'))
+  setCssVar('currentTextColor', cssVar('textDisabled'))
 );
 
 const frontCardBottomStyles = css(
   p14Regular,
-  setCssVar('currentTextColor', cssVar('normalTextColor')),
+  setCssVar('currentTextColor', cssVar('textDefault')),
   {
     display: 'flex',
     gap: '8px',

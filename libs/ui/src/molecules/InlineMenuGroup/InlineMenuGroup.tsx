@@ -7,7 +7,7 @@ import { cssVar, p13Medium, setCssVar } from '../../primitives';
 
 const titleStyles = css(
   p13Medium,
-  setCssVar('currentTextColor', cssVar('weakTextColor')),
+  setCssVar('currentTextColor', cssVar('textSubdued')),
   { padding: '4px 2px' }
 );
 

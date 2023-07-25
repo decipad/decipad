@@ -25,8 +25,8 @@ const dataViewTableHeaderAlignRightStyles = css({
 });
 
 const dataViewTableHeaderGlobalStyles = css({
-  color: cssVar('weakTextColor'),
-  backgroundColor: cssVar('highlightColor'),
+  color: cssVar('textSubdued'),
+  backgroundColor: cssVar('backgroundDefault'),
 });
 
 const dataViewTableHeaderRotatedStyles = css({

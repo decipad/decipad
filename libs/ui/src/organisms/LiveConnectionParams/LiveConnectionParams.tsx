@@ -21,7 +21,7 @@ const buttonStyles = css({
   border: `1px solid ${cssVar('borderColor')}`,
   backgroundColor: cssVar('tintedBackgroundColor'),
   ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 

@@ -5,7 +5,7 @@ import { RemoteData } from '../hooks';
 
 const completionCss = css({
   ...p16Regular,
-  background: cssVar('highlightColor'),
+  background: cssVar('backgroundDefault'),
   borderRadius: 5,
   marginBottom: 8,
   padding: 8,

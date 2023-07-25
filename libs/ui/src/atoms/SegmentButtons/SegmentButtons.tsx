@@ -91,7 +91,7 @@ export const SegmentButtons: FC<SegmentButtonsProps> = ({
                 borderRadius: 6,
                 ':hover, :focus': {
                   backgroundColor: 'initial',
-                  color: cssVar('strongTextColor'),
+                  color: cssVar('textHeavy'),
                 },
               },
               variant === 'topbar' && {
@@ -150,11 +150,11 @@ const segmentButtonsStyles = css(hideOnPrint, {
 
 const segmentButtonStyle = css({
   ':hover, :focus': {
-    backgroundColor: cssVar('strongHighlightColor'),
+    backgroundColor: cssVar('backgroundHeavy'),
   },
 });
 
 const segmentDisabledButtonStyle = css({
   cursor: 'not-allowed',
-  '& svg': { ...setCssVar('currentTextColor', cssVar('strongHighlightColor')) },
+  '& svg': { ...setCssVar('currentTextColor', cssVar('backgroundHeavy')) },
 });

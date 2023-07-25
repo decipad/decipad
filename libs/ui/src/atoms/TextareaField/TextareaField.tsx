@@ -14,9 +14,9 @@ const inputStyles = css({
   borderRadius: '6px',
 
   ...p14Regular,
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   '&::placeholder': {
-    ...setCssVar('currentTextColor', cssVar('weakTextColor')),
+    ...setCssVar('currentTextColor', cssVar('textSubdued')),
   },
 });
 

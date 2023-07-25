@@ -327,10 +327,10 @@ export const WorkspaceNavigation = ({
                     wrapperStyles={css({
                       'div[aria-label="lefty"]': { paddingLeft: 16 },
                       'button div': {
-                        color: cssVar('weakerTextColor'),
+                        color: cssVar('textDisabled'),
                       },
                       'button div span svg path': {
-                        stroke: cssVar('weakerTextColor'),
+                        stroke: cssVar('textDisabled'),
                       },
                     })}
                     iconStyles={css({ width: 12, height: 12 })}

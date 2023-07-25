@@ -21,7 +21,7 @@ const wrapper = css({
     display: 'none',
   },
   '&:hover': {
-    backgroundColor: cssVar('highlightColor'),
+    backgroundColor: cssVar('backgroundDefault'),
     borderRadius: '6px',
     'aside:last-child': {
       display: 'flex',
@@ -143,7 +143,7 @@ export const SelectItem: FC<SelectItemProps> = ({
       css={[
         wrapper,
         focusedItem === item.index && {
-          backgroundColor: cssVar('highlightColor'),
+          backgroundColor: cssVar('backgroundDefault'),
           borderRadius: '6px',
         },
       ]}

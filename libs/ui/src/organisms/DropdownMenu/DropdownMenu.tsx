@@ -52,13 +52,13 @@ const footerStyles = css(
     bottom: '0px',
     height: '32px',
     lineHeight: '24px',
-    background: cssVar('highlightColor'),
+    background: cssVar('backgroundDefault'),
     boxShadow: `0px -1px 0px ${cssVar('borderColor')}`,
     display: 'flex',
     alignItems: 'center',
     gap: '4px',
   },
-  setCssVar('currentTextColor', cssVar('weakTextColor'))
+  setCssVar('currentTextColor', cssVar('textSubdued'))
 );
 
 const hotKeyStyle = css({
@@ -71,7 +71,7 @@ const hotKeyStyle = css({
   padding: '0 6px',
   border: `1px ${cssVar('strongerHighlightColor')} solid`,
   backgroundColor: cssVar('backgroundColor'),
-  color: cssVar('weakTextColor'),
+  color: cssVar('textSubdued'),
 });
 
 export type DropdownMenuProps = EditItemsOptions & {

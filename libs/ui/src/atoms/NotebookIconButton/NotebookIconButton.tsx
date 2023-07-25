@@ -12,7 +12,7 @@ import {
 import { baseSwatches } from '../../utils';
 
 const buttonStyles = css({
-  ...setCssVar('currentTextColor', cssVar('strongTextColor')),
+  ...setCssVar('currentTextColor', cssVar('textHeavy')),
   width: '24px',
   height: '24px',
   borderRadius: '4px',

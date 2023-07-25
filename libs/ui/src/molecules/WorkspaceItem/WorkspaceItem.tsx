@@ -77,7 +77,7 @@ export const WorkspaceItem = ({
           <strong
             css={css(
               p14Medium,
-              setCssVar('currentTextColor', cssVar('strongTextColor')),
+              setCssVar('currentTextColor', cssVar('textHeavy')),
               {
                 textAlign: 'left',
                 whiteSpace: 'nowrap',
@@ -91,7 +91,7 @@ export const WorkspaceItem = ({
           <span
             css={css(p12Regular, {
               textAlign: 'left',
-              color: cssVar('weakTextColor'),
+              color: cssVar('textSubdued'),
             })}
           >
             {membersCount} member{membersCount === 1 ? '' : 's'}
