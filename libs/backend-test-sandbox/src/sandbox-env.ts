@@ -3,6 +3,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parse as parseDotEnv } from 'dotenv';
 import { nanoid } from 'nanoid';
+import { fromIni } from '@aws-sdk/credential-providers';
 import { Config } from './config';
 import baseUrl from './base-url';
 import getPorts from './get-ports';
@@ -21,6 +22,12 @@ export async function createSandboxEnv(
   // we have to inject some of these variables into the worker
   // process so that some libraries that run on the tests work.
   Object.assign(process.env, baseConfig);
+
+  const credentials = await fromIni({ profile: 'default' })();
+  const credentialsEnv = {
+    AWS_ACCESS_KEY_ID: credentials.accessKeyId,
+    AWS_SECRET_ACCESS_KEY: credentials.secretAccessKey,
+  };
 
   const envBaseConfig = {
     PATH: process.env.PATH,
@@ -74,6 +81,7 @@ export async function createSandboxEnv(
   // the final sandbox environment:
   const env = {
     ...baseConfig,
+    ...credentialsEnv,
     ...envBaseConfig,
     ...appConfig,
   };
