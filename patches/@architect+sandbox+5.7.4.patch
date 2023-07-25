@@ -1,3 +1,15 @@
+diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/env/index.js b/node_modules/@architect/sandbox/src/invoke-lambda/env/index.js
+index aa09dfe..7e19c07 100644
+--- a/node_modules/@architect/sandbox/src/invoke-lambda/env/index.js
++++ b/node_modules/@architect/sandbox/src/invoke-lambda/env/index.js
+@@ -22,6 +22,7 @@ module.exports = function getEnv (params, requestID) {
+ 
+   // Runtime environment variables
+   let env = {
++    ...process.env,
+     // AWS-specific
+     AWS_ACCESS_KEY_ID,
+     AWS_LAMBDA_FUNCTION_MEMORY_SIZE: lambda.config.memory,
 diff --git a/node_modules/@architect/sandbox/src/invoke-lambda/warn.js b/node_modules/@architect/sandbox/src/invoke-lambda/warn.js
 index 2413332..625da81 100644
 --- a/node_modules/@architect/sandbox/src/invoke-lambda/warn.js
