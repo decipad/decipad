@@ -75,7 +75,7 @@ export const Editor = (props: EditorProps) => {
   // Cursor remote presence
   // useCursors(editor);
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   const containerRef = useRef<HTMLDivElement>(null);

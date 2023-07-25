@@ -27,7 +27,6 @@ import {
 import { SelectedTab } from 'libs/ui/src/organisms/EditorSidebar/types';
 import { FC, lazy, useCallback, useEffect, useMemo, useState } from 'react';
 import { Subject } from 'rxjs';
-import { useSearchParams } from 'react-router-dom';
 import { ErrorPage, Frame, RequireSession } from '../../meta';
 import Topbar from './Topbar';
 import { useAnimateMutations } from './hooks/useAnimateMutations';
@@ -55,7 +54,7 @@ const Notebook: FC = () => {
 
   const { setCurrentWorkspaceInfo } = useCurrentWorkspaceStore();
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   const {

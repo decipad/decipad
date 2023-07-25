@@ -164,7 +164,7 @@ export const NotebookTopbar = ({
 
   const navigate = useNavigate();
 
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
 
   const workspaceName = isSharedNotebook

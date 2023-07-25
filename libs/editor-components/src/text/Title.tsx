@@ -15,7 +15,7 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
   assertElementType(element, ELEMENT_H1);
   const editor = useTEditorRef();
   const readOnly = useIsEditorReadOnly();
-  const [searchParams] = useSearchParams();
+  const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
   return (
     <>
