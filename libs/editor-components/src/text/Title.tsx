@@ -17,26 +17,21 @@ export const Title: PlateComponent = ({ attributes, children, element }) => {
   const searchParams = new URLSearchParams(window.location.search);
   const isEmbed = searchParams.get('embed') === 'true';
   return (
-    <>
-      {!isEmbed && (
-        <EditorBlock
-          blockKind="title"
-          data-testid="notebook-title"
-          {...attributes}
-          contentEditable={readOnly ? false : undefined}
-        >
-          <EditorTitle
-            Heading="h1"
-            placeholder={
-              isElementEmpty(editor, element) && !readOnly
-                ? 'My notebook'
-                : undefined
-            }
-          >
-            {children}
-          </EditorTitle>
-        </EditorBlock>
-      )}
-    </>
+    <EditorBlock
+      blockKind="title"
+      data-testid="notebook-title"
+      {...attributes}
+      contentEditable={readOnly ? false : undefined}
+    >
+      <EditorTitle
+        placeholder={
+          isElementEmpty(editor, element) && !readOnly
+            ? 'My notebook'
+            : undefined
+        }
+      >
+        {children}
+      </EditorTitle>
+    </EditorBlock>
   );
 };
