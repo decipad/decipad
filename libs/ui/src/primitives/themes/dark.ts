@@ -28,7 +28,6 @@ import {
   grey200,
   grey300,
   grey400,
-  grey50,
   grey500,
   grey600,
   grey700,
