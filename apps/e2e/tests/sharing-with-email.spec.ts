@@ -92,14 +92,8 @@ test.describe('Sharing pad with email', () => {
     publishedNotebookPage.getByTestId('notebook-title').waitFor();
 
     await createCalculationBlockBelow(publishedNotebookPage, 'Test = 68');
-    // eslint-disable-next-line playwright/valid-expect
-    await waitForExpect(async () => {
-      const count = await publishedNotebookPage
-        .getByTestId('code-line')
-        .count();
-      // eslint-disable-next-line playwright/no-conditional-in-test
-      const acceptableCount = count === 4 || count === 2;
-      expect(acceptableCount).toBe(true);
-    });
+    await expect(
+      publishedNotebookPage.getByTestId('codeline-varname')
+    ).toHaveCount(5);
   });
 });
